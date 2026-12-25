@@ -1,0 +1,604 @@
+{
+  "id": "x1-event-08",
+  "game": "X1",
+  "title": "Camera-relative BG3 window with indirect HDMA",
+  "summary": "X1 USA 1.0, headerless SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The type 2 directory points to a two-state window controller. A busy bit can reject a fresh event. Otherwise it fills WRAM, queues a VRAM transfer, sets display controls, reserves a seven-byte HDMA descriptor and projects fixed world bounds into window coordinates. Setup immediately computes the first table. Subsequent visits update that table before considering retirement. The fixed-region test and the event-origin test must both report outside before display cleanup. None of the 417 type 2 placements in the 13 surveyed X1 streams uses this ID. The code alone establishes no active stage.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/x1-chameleon-arena.md",
+    "XSharp/Engine/Entities/CameraEventSpawner.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80F61E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The normal and filtered event scans set byte widths at $80:D3B7 and $80:D3D8. They double slot +$0A and use the bank $80 word at $F5B0 plus that byte offset.",
+      "notes": {
+        "80F61E": "The word at $80:F5C0 resolves here for ID $08. Call the handler with D pointing at a 16-byte type 2 slot.",
+        "80F622": "Return to the scan after the handler returns long. The shared release path can leave X wide, but RTS consumes no index operand."
+      }
+    },
+    {
+      "at": "87F8A0",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Reject a conflicting first visit, otherwise service the state and then test two independent retirement conditions.",
+      "notes": {
+        "87F8A0": "Read the byte offset into the two-word program-bank state table.",
+        "87F8A2": "An initialized slot bypasses the shared busy-bit test.",
+        "87F8A4": "Only offset zero checks the sign of the shared byte.",
+        "87F8A7": "Bit 7 set rejects the new slot without resetting display state or clearing the shared bit.",
+        "87F8A9": "Call initialization for offset zero or the table updater for two. Neither path returns until after building a table. Both return with byte widths.",
+        "87F8AC": "Check camera position against the fixed rectangle with margins. The helper restores both byte widths and returns its decision in carry.",
+        "87F8AF": "Clear carry keeps this event regardless of its own coordinates.",
+        "87F8B1": "$82:806E computes unsigned 16-bit (slot X minus camera X plus 64) and compares with 384. If smaller, it checks the Y equivalent against 352. It returns byte A and preserves index width.",
+        "87F8B5": "Clear carry means the event origin remains within X offsets -64 through 319 and Y offsets -64 through 287. Retain the effect even though the fixed-region check failed.",
+        "87F8B9": "Both outside checks passed. Clear only bit 7 of the shared byte.",
+        "87F8BE": "Restore the main-screen shadow to $13.",
+        "87F8C1": "Write the same value to the main-screen port.",
+        "87F8C4": "Clear the sub-screen shadow.",
+        "87F8C7": "Clear the sub-screen enable port.",
+        "87F8CA": "Clear the BG3 and BG4 window setting.",
+        "87F8CD": "Clear its shadow.",
+        "87F8D0": "Reset the first color control.",
+        "87F8D3": "Reset its shadow.",
+        "87F8D6": "Reset the second color control.",
+        "87F8D9": "Reset its shadow.",
+        "87F8DC": "Clear main-screen window masking.",
+        "87F8DF": "Reset the associated shadow.",
+        "87F8E2": "Load the saved descriptor byte offset, not an HDMA channel number.",
+        "87F8E4": "Disable the selected record by clearing its first byte only.",
+        "87F8E7": "Tail-call $82:8387. It clears a byte at $7E:[slot +$0C] for a nonzero link, then zeros slot words +$00, +$02 and +$0E."
+      }
+    },
+    {
+      "at": "87F8EB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retain the event after either inside result.",
+      "notes": {
+        "87F8EB": "Leave the descriptor and shared bit in place for a later visit."
+      }
+    },
+    {
+      "at": "87F8EC",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Reject startup without taking ownership.",
+      "notes": {
+        "87F8EC": "Tail-call the same slot release as ordinary retirement, bypassing the display reset."
+      }
+    },
+    {
+      "at": "87F8F4",
+      "count": 39,
+      "m": 8,
+      "x": 8,
+      "role": "Initial state. Claim the shared bit, queue the WRAM fill for transfer and look for an inactive HDMA record.",
+      "notes": {
+        "87F8F6": "Set the next state to byte offset two before any resource work.",
+        "87F8FA": "Claim bit 7 of $1F2C, preserving every other bit.",
+        "87F8FD": "Fill the transfer source and append an eight-byte transfer request. This returns in byte mode.",
+        "87F902": "Write $E0 to the fixed-color port.",
+        "87F905": "Write the same byte to $00CB. The other two shadows are not written here.",
+        "87F90A": "Initialize the left boundary port to one.",
+        "87F90D": "Initialize the right boundary port to zero.",
+        "87F912": "Set the main-screen shadow to $17. Unlike teardown this step leaves the hardware write to a separate path.",
+        "87F917": "Set the sub-screen shadow to $13.",
+        "87F91C": "Select the BG3 window behavior with $03.",
+        "87F91F": "Mirror that selection.",
+        "87F924": "Set the first color-control register to $02.",
+        "87F927": "Record the corresponding shadow.",
+        "87F92C": "Set the second color-control register to $7F.",
+        "87F92F": "Record the corresponding shadow.",
+        "87F934": "Select BG3 for main-screen window masking with bit 2.",
+        "87F937": "Record the masking shadow.",
+        "87F93A": "Use word A while clearing the two scroll words.",
+        "87F93C": "Clear the BG3 vertical scroll shadow.",
+        "87F93F": "Clear the BG3 horizontal scroll shadow.",
+        "87F942": "Return to byte A for the descriptor scan.",
+        "87F944": "Start at the first descriptor.",
+        "87F946": "Read the active flag at this offset.",
+        "87F949": "The first zero flag wins.",
+        "87F94D": "Advance by one seven-byte descriptor in byte arithmetic.",
+        "87F950": "Repeat with no local end-of-array check. The normal consumer at $80:8281 visits seven records."
+      }
+    },
+    {
+      "at": "87F952",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Configure an indirect two-register transfer, then update the table on this same visit.",
+      "notes": {
+        "87F952": "Retain X in the slot for later deactivation.",
+        "87F956": "Descriptor mode $41 selects indirect HDMA and the two-register transfer pattern.",
+        "87F95B": "Destination offset $26 starts the pair at $2126 and $2127.",
+        "87F960": "The table address low byte is $D2.",
+        "87F965": "The table address high byte is $0A.",
+        "87F96A": "Set the table bank to zero.",
+        "87F96F": "Set the indirect data bank to zero as well.",
+        "87F972": "Activate the previously zero flag only after filling the other six fields.",
+        "87F975": "Branch to the regular state without an additional subroutine return address."
+      }
+    },
+    {
+      "at": "87F977",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Fallback table for a rectangle outside the viewport. Entry comes from word-mode comparisons in the updater.",
+      "notes": {
+        "87F977": "Keep A at sixteen bits for overlapping word stores.",
+        "87F979": "Clear the outside boundary pair in staging memory.",
+        "87F97F": "Start a one-line entry at offset zero.",
+        "87F985": "Overwrite the second byte with the pointer low byte $E2.",
+        "87F98B": "Finish the pointer as $0AE2 and write the following zero count. The resulting table has one indirect entry and a terminator.",
+        "87F98E": "Restore byte A before returning.",
+        "87F990": "Return to the fixed-region retirement check even when nothing intersected."
+      }
+    },
+    {
+      "at": "87F991",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Project the horizontal interval. Camera values are word coordinates. Comparisons use unsigned subtraction flags.",
+      "notes": {
+        "87F991": "Widen A only. This is the second table destination and the fall-through target from setup.",
+        "87F993": "Read the world right bound 2912 from $86:E471.",
+        "87F997": "Subtract the camera left coordinate.",
+        "87F99A": "Borrow selects the fallback table.",
+        "87F99C": "Equality is also outside at this edge.",
+        "87F9A1": "Keep positive differences below 256.",
+        "87F9A3": "Clamp a larger difference to 255.",
+        "87F9A6": "Save the right edge as a word in absolute scratch.",
+        "87F9AD": "Form camera X plus 256 in word arithmetic.",
+        "87F9B1": "Subtract the left bound 2304 from the viewport end.",
+        "87F9B4": "Reject a viewport ending before the bound.",
+        "87F9B6": "An end exactly at the left bound is outside too.",
+        "87F9BB": "A positive difference below 256 needs conversion to a screen coordinate.",
+        "87F9BD": "Otherwise clamp the left edge to zero.",
+        "87F9C0": "Join the common left-edge write."
+      }
+    },
+    {
+      "at": "87F9C2",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Complete the left edge and evaluate vertical entry.",
+      "notes": {
+        "87F9C2": "Save the positive viewport overlap for subtraction.",
+        "87F9C9": "Compute 256 minus the overlap, equivalent here to 2304 minus camera X.",
+        "87F9CC": "Store the projected left edge.",
+        "87F9CF": "Read the upper world bound 607.",
+        "87F9D3": "Subtract camera Y.",
+        "87F9D6": "Test the result sign bit, rather than unsigned borrow, for clipping to row zero.",
+        "87F9DB": "A nonnegative top at 224 or later is outside.",
+        "87F9DD": "Keep the nonnegative visible top."
+      }
+    },
+    {
+      "at": "87F9DF",
+      "count": 14,
+      "m": 16,
+      "x": 8,
+      "role": "Test the lower bound. A rectangle extending below the viewport uses a fixed 240-line count.",
+      "notes": {
+        "87F9DF": "Clamp a negative projected top to zero.",
+        "87F9E2": "Save the projected top, zero through 223 on the accepted path.",
+        "87F9E8": "Compare the camera top with the world bottom 720.",
+        "87F9EB": "Equality or greater selects the fallback table.",
+        "87F9EE": "Form camera Y plus 224.",
+        "87F9F2": "Subtract the bottom bound.",
+        "87F9F5": "If the bottom fits or equals the viewport end, compute the actual difference.",
+        "87F9FA": "For a bottom below the viewport, write 240 to bottom scratch.",
+        "87F9FD": "Set the middle count itself to 240, independent of the previously calculated top.",
+        "87FA00": "Bypass the normal subtraction of top from bottom."
+      }
+    },
+    {
+      "at": "87FA02",
+      "count": 69,
+      "m": 16,
+      "x": 8,
+      "role": "Build variable-length indirect records in the staging buffer. Each entry has a line-count byte and a little-endian address word.",
+      "notes": {
+        "87FA02": "Save camera Y plus 224 minus world bottom.",
+        "87FA09": "Subtract this excess from 224 for the projected bottom.",
+        "87FA0C": "Store bottom in screen coordinates.",
+        "87FA10": "Subtract the clipped top.",
+        "87FA13": "Store the interior line count. At camera Y 496 the top is 111 and this count is 113. At Y 495 the other path instead selects 240.",
+        "87FA16": "Set both outside boundary bytes to zero.",
+        "87FA19": "Return to byte arithmetic. All table stores from here are individual bytes.",
+        "87FA1E": "Write the left edge at staging offset $12.",
+        "87FA24": "Write the right edge at offset $13.",
+        "87FA27": "Y is a byte cursor into the table starting at $0B22.",
+        "87FA29": "Use the low byte of the top as the leading outside run length.",
+        "87FA2C": "Skip a zero top entirely to avoid an early terminator.",
+        "87FA2E": "A positive count through 127 needs one outside record.",
+        "87FA32": "For counts 128 through 223 emit 127 lines first.",
+        "87FA37": "Write the outside pair address low byte.",
+        "87FA3C": "Complete the address $0AE2. Three increments skip the entire record.",
+        "87FA46": "Remove the 127 lines already represented.",
+        "87FA48": "Write the remaining upper outside count.",
+        "87FA4D": "Use the low byte of $0AE2 again.",
+        "87FA52": "Finish the outside pointer and advance the cursor by three.",
+        "87FA58": "Load the middle count. The 240-line case also enters here.",
+        "87FA5B": "Values with bit 7 clear fit a single entry.",
+        "87FA5F": "Start the long middle case with 127 lines.",
+        "87FA64": "The interior pair is two bytes after the outside pair.",
+        "87FA69": "Complete the pointer $0AE4, then advance Y by three.",
+        "87FA73": "The 240-line case leaves 113 lines after this subtraction.",
+        "87FA75": "Write the remaining interior count.",
+        "87FA7A": "Write the interior pointer low byte.",
+        "87FA7F": "Finish the $0AE4 pointer and advance by three.",
+        "87FA87": "Return to the outside pair for one line.",
+        "87FA8C": "Write the low byte of the outside address.",
+        "87FA91": "Complete the final pointer to $0AE2.",
+        "87FA96": "Append the zero terminator. At most five three-byte entries plus one terminator fit before the outside pair at offset $10.",
+        "87FA99": "Return with byte A and byte indexes, ready for the retirement checks."
+      }
+    },
+    {
+      "at": "87FA9A",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Check the wider fixed region independently of both viewport intersection and the slot origin.",
+      "notes": {
+        "87FA9A": "Widen A and both indexes. Each SEC before subtraction starts an independent unsigned comparison.",
+        "87FAA0": "Form camera X minus 64 modulo 65536.",
+        "87FAA4": "Compare with right bound 2912.",
+        "87FAA7": "Carry marks a position past the right margin. A wrapped subtraction for camera X below 64 also sets this condition.",
+        "87FAA9": "Load left bound 2304.",
+        "87FAAD": "Subtract 320 to obtain 1984.",
+        "87FAB1": "Compare that threshold with camera X.",
+        "87FAB4": "Camera X at or below 1984 is outside.",
+        "87FABA": "Form camera Y minus 64, also modulo 65536.",
+        "87FABE": "Compare with bottom 720.",
+        "87FAC1": "The lower outside threshold is 784 for ordinary camera coordinates.",
+        "87FAC3": "Load the upper bound 607.",
+        "87FAC7": "Subtract 320 here too, giving 287.",
+        "87FACB": "Compare that threshold with camera Y.",
+        "87FACE": "Camera Y at or below 287 is outside.",
+        "87FAD0": "Clear carry from the final comparison survives SEP. The retained rectangle spans X 1985 through 2975 and Y 288 through 783 inclusive.",
+        "87FAD2": "Return clear to skip the slot-origin test."
+      }
+    },
+    {
+      "at": "87FAD3",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return to the caller with the outside result.",
+      "notes": {
+        "87FAD3": "Restore byte widths without changing the set carry flag.",
+        "87FAD5": "The caller now checks the event origin before releasing anything."
+      }
+    },
+    {
+      "at": "87FAD6",
+      "count": 46,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare a constant WRAM block and append its transfer request to the shared queue.",
+      "notes": {
+        "87FAD8": "Set the WRAM port bank selector. Its low bit selects the upper 64 KiB.",
+        "87FADD": "Set the high address byte to $D0.",
+        "87FAE2": "Set the low byte to zero. The queued source later confirms $7F:D000.",
+        "87FAE9": "Initialize the decrementing byte count to zero. The loop executes before decrement, so each group writes 256 pairs.",
+        "87FAEB": "Write the constant low byte through the auto-increment port.",
+        "87FAEE": "Write the constant high byte through the same port.",
+        "87FAF2": "Loop through the first 512 bytes.",
+        "87FAF6": "Begin each pair in group two.",
+        "87FAF9": "Complete the pair.",
+        "87FAFD": "Finish the second 512-byte group.",
+        "87FB01": "Begin each pair in group three.",
+        "87FB04": "Complete the pair.",
+        "87FB08": "Finish the third 512-byte group.",
+        "87FB0C": "Begin each pair in group four.",
+        "87FB0F": "Complete the pair.",
+        "87FB13": "Finish the last group. The four loops write 2048 bytes altogether.",
+        "87FB15": "Read a byte offset into the transfer queue.",
+        "87FB1A": "Write the transfer control byte zero.",
+        "87FB1D": "Widen A for the three unaligned queue words, leaving X at eight bits.",
+        "87FB22": "Set the destination VRAM word address to $0800.",
+        "87FB28": "Set the byte transfer length to $0800.",
+        "87FB2E": "Write source address $D000.",
+        "87FB31": "Restore byte A.",
+        "87FB35": "Write the source bank $7F.",
+        "87FB3A": "Advance the queue cursor by one eight-byte record.",
+        "87FB3C": "Publish the new cursor. This append does not itself perform the VRAM transfer.",
+        "87FB3F": "Return to display setup with eight-bit A and indexes."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 direct page at $1D08 + $10 * i, 0 <= i < 16",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary state used as a byte offset into the program-bank word table. Zero initializes and two updates. There is no local masking or range check.",
+      "refs": [
+        "87F8A0",
+        "87F8A2",
+        "87F8A9",
+        "87F8F6"
+      ]
+    },
+    {
+      "base": "Type 2 direct page at $1D08 + $10 * i, 0 <= i < 16",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Byte offset of the selected HDMA descriptor. Valid offsets in the seven-record display scan are 0, 7, 14, 21, 28, 35 and 42.",
+      "refs": [
+        "87F952",
+        "87F8E2",
+        "87F8E4"
+      ]
+    },
+    {
+      "base": "Type 2 direct page at $1D08 + $10 * i, 0 <= i < 16",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Event X coordinate in pixels. The $82:806E origin test subtracts camera left and adds 64 before the unsigned comparison.",
+      "refs": [
+        "87F8B1"
+      ]
+    },
+    {
+      "base": "Type 2 direct page at $1D08 + $10 * i, 0 <= i < 16",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Event Y coordinate in pixels. The same origin test reads this only when the horizontal offset passes.",
+      "refs": [
+        "87F8B1"
+      ]
+    },
+    {
+      "base": "Type 2 direct page at $1D08 + $10 * i, 0 <= i < 16",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional offset in bank $7E. Shared release at $82:8387 clears the byte at this offset when the word is nonzero.",
+      "refs": [
+        "87F8E7",
+        "87F8EC"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$1F2C",
+      "size": 1,
+      "meaning": "Bit 7 rejects an uninitialized slot if already set. Initialization sets the bit. Ordinary retirement clears it, whereas rejection leaves it set.",
+      "refs": [
+        "87F8A4",
+        "87F8A7",
+        "87F8FA",
+        "87F8B9"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Camera left in pixels. The projected rectangle intersects horizontally for X 2049 through 2911. The wider check uses different limits.",
+      "refs": [
+        "87F997",
+        "87F9A9",
+        "87FA9C",
+        "87FAB1"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$1E50",
+      "size": 2,
+      "meaning": "Camera top in pixels. The visible projection path accepts Y 384 through 719. The lower overflow rule applies through 495.",
+      "refs": [
+        "87F9D3",
+        "87F9E5",
+        "87FAB6",
+        "87FACB"
+      ]
+    },
+    {
+      "base": "ROM at DBR $86",
+      "offset": "$E471",
+      "size": 8,
+      "meaning": "Four consecutive world-coordinate words in pixels. Offsets 0, 2, 4 and 6 store right 2912, left 2304, bottom 720 and top 607. Projection and retirement both use these constants.",
+      "refs": [
+        "87F993",
+        "87F9B1",
+        "87F9CF",
+        "87F9E8",
+        "87FAA4",
+        "87FAA9",
+        "87FABE",
+        "87FAC3"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$0000",
+      "size": 10,
+      "meaning": "Temporary words at offsets 0, 2, 4, 6 and 8 for left, right, top, bottom and middle count. The oversized lower band stores 240 in both final words. These are absolute accesses outside the actor direct page.",
+      "refs": [
+        "87F9CC",
+        "87F9A6",
+        "87F9E2",
+        "87F9FA",
+        "87F9FD",
+        "87FA0C",
+        "87FA13"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$0AA1",
+      "size": 49,
+      "meaning": "Seven display descriptors, each seven bytes. The active flag leads mode $41, destination $26, table pointer $00:0AD2 and indirect bank zero. X is a byte offset from the first record.",
+      "refs": [
+        "87F946",
+        "87F94D",
+        "87F956",
+        "87F95B",
+        "87F960",
+        "87F965",
+        "87F96A",
+        "87F96F",
+        "87F972",
+        "87F8E4"
+      ]
+    },
+    {
+      "base": "Staging at $00:0B22",
+      "offset": "+$00",
+      "size": 16,
+      "meaning": "One to five indirect entries of three bytes followed by zero. Each count is at most 127, followed by either $0AE2 for outside or $0AE4 for inside. The copy at $80:841C moves this block to $00:0AD2 when enabled.",
+      "refs": [
+        "87F97F",
+        "87F985",
+        "87F98B",
+        "87FA32",
+        "87FA48",
+        "87FA5F",
+        "87FA75",
+        "87FA87",
+        "87FA96"
+      ]
+    },
+    {
+      "base": "Staging at $00:0B22",
+      "offset": "+$10",
+      "size": 4,
+      "meaning": "The outside left and right bytes are both zero. The next pair gives the clipped left and right. After the display copy these pairs occupy $00:0AE2 and $00:0AE4. The fallback only needs the zero pair.",
+      "refs": [
+        "87F979",
+        "87FA16",
+        "87FA1E",
+        "87FA24"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$00A3",
+      "size": 1,
+      "meaning": "Byte offset to the next free transfer queue entry. The producer advances by eight using byte arithmetic.",
+      "refs": [
+        "87FB15",
+        "87FB3A",
+        "87FB3C"
+      ]
+    },
+    {
+      "base": "Transfer queue at $0500",
+      "offset": "+ X",
+      "size": 8,
+      "meaning": "Control byte, destination VRAM word address, byte count, source address word, source bank. The request uses destination $0800 and size $0800 bytes. Consumer code at $80:8332 and following uses this same stride.",
+      "refs": [
+        "87FB1A",
+        "87FB22",
+        "87FB28",
+        "87FB2E",
+        "87FB35"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:D000",
+      "size": 2048,
+      "meaning": "Source block filled through the WRAM port as four groups of 256 identical words. The queue entry references this bank and address directly.",
+      "refs": [
+        "87FAD8",
+        "87FADD",
+        "87FAE2",
+        "87FAEB",
+        "87FAF6",
+        "87FB01",
+        "87FB0C",
+        "87FB2E",
+        "87FB35"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F61F",
+      "width": 3,
+      "bank": "87",
+      "target": "87F8A0",
+      "use": "80F61E",
+      "meaning": "The event veneer contains the complete long handler address immediately after the JSL opcode."
+    },
+    {
+      "at": "87F8F0",
+      "width": 2,
+      "bank": "87",
+      "target": "87F8F4",
+      "use": "87F8A9",
+      "meaning": "Offset zero selects initialization. These two state words use program bank $87."
+    },
+    {
+      "at": "87F8F2",
+      "width": 2,
+      "bank": "87",
+      "target": "87F991",
+      "use": "87F8A9",
+      "meaning": "Offset two selects the updater. The initialized state also branches here directly on its first visit."
+    },
+    {
+      "at": "87F8AD",
+      "width": 2,
+      "bank": "87",
+      "target": "87FA9A",
+      "use": "87F8AC",
+      "meaning": "Same-bank call to the fixed-region test after both state handlers."
+    },
+    {
+      "at": "87F8B2",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "87F8B1",
+      "meaning": "Long call to the slot-origin test made only when the fixed-region check sets carry."
+    },
+    {
+      "at": "87F8E8",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "87F8E7",
+      "meaning": "Normal retirement jumps to the shared linked-slot release."
+    },
+    {
+      "at": "87F8ED",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "87F8EC",
+      "meaning": "Conflict rejection jumps to the same release without resetting display controls."
+    },
+    {
+      "at": "87F8FE",
+      "width": 2,
+      "bank": "87",
+      "target": "87FAD6",
+      "use": "87F8FD",
+      "meaning": "Initialization calls the WRAM fill and queued-transfer producer in the same bank."
+    }
+  ],
+  "gaps": [
+    "The placement inventory is empty for this ID. No dynamic constructor, live stage, activation sequence or event parameter meaning was demonstrated. The handler never reads slot +$0B directly.",
+    "CameraEventSpawner models the X1 event pool. Its pool code does not establish an enabled managed route for this unplaced effect. No assertion of a visible XSharp discrepancy follows from this static review.",
+    "Absolute ROM reads use the normal DBR $86 assumption, consistent with $80:801B and the adjacent X1 event research. No tracing of every possible caller, hardware transfer timing, layer composition or on-screen result was performed.",
+    "The descriptor scan has no visible seven-record limit or failure return. The queue append likewise has no local capacity check. Availability of both resources, sharing of the staging buffer and preservation of unrelated display state in real play were not tested. No other ROM revision was checked."
+  ]
+}

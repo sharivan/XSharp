@@ -1,0 +1,715 @@
+{
+  "id": "x2-service-019abf",
+  "game": "X2",
+  "title": "Strike Chain rope coordinates and link lifetime",
+  "summary": "X2 USA ordinary and charged hooks publish the same 20-byte WRAM layout. A shared integer Y at $7F:B800 precedes nine integer X words from gun to hook. In binary arithmetic each midpoint is ((a + b) & $FFFF) >> 1. Seven such operations write indexes 4, 6, 7, 5, 2, 1 and 3 in that order. With gun 120 and hook 125, index 5 becomes 122 from midpoints 122 and 123. Direct interpolation rounded down would give 123. Both allocators request indexes 8 down to 0 and stop at the first miss, retaining the hook end of a partial rope. The publisher still writes every X when Y is $FFFF, but preserves this removal marker. Actor $03 checks it before reading X. These are static CPU-side results.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-strike-chain.md",
+    "docs/parity/x2-strike-chain/README.md",
+    "EnemyExtractor/PlayerWeaponExtractor.StrikeChain.cs",
+    "XSharpShared/Engine/Players/X2/X2StrikeChainControl.cs",
+    "XSharpShared/Engine/Players/X2/X2StrikeChainSegmentControl.cs",
+    "XSharp/Engine/NativeStrikeChain.cs",
+    "XSharp/Engine/Entities/Effects/X2StrikeChainSegment.cs",
+    "XSharp.Tests/X2StrikeChainTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "019897",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Ordinary hook initialization after REP #$20 at $987B.",
+      "notes": {
+        "019897": "Read the hook's integer Y in M16.",
+        "019899": "Initialize the full shared word directly in bank $7F, replacing a prior removal marker.",
+        "01989D": "Restore M8 for the rest of initialization."
+      }
+    },
+    {
+      "at": "01A719",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Charged hook initialization after REP #$20 at $A6FD.",
+      "notes": {
+        "01A719": "Use the charged hook's initial integer Y.",
+        "01A71B": "Initialize the very same shared word as the ordinary hook.",
+        "01A71F": "Restore M8."
+      }
+    },
+    {
+      "at": "019904",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary launch, following a successful initial probe.",
+      "notes": {
+        "019904": "The placement routine returns with M8/X8.",
+        "019907": "Request ordinary segment actors, starting at index 8.",
+        "01990A": "Publish immediately even when the segment allocator stopped early."
+      }
+    },
+    {
+      "at": "01A78A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Charged launch after the initial probe.",
+      "notes": {
+        "01A78A": "Apply the current gun placement.",
+        "01A78D": "Request charged links in descending index order.",
+        "01A790": "Publish immediately using the common geometry routine."
+      }
+    },
+    {
+      "at": "0198C2",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary phase handler has returned in M8/X8.",
+      "notes": {
+        "0198C6": "Phase $06 skips horizontal and vertical follow but still rebuilds the rope.",
+        "0198C8": "Apply horizontal player displacement and the reference clamp.",
+        "0198CB": "Apply the signed vertical gun offset.",
+        "0198CE": "Use the resulting hook position. Successful launch also published once inside the handler.",
+        "0198D1": "Transfer to the shared presentation service."
+      }
+    },
+    {
+      "at": "01A748",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Charged common update after the phase checkpoint.",
+      "notes": {
+        "01A74C": "Keep the latched position in phase $06.",
+        "01A74E": "Otherwise update integer X.",
+        "01A751": "Follow player Y using the same offset helper as the ordinary hook.",
+        "01A754": "All these paths rebuild coordinates from the current gun and hook.",
+        "01A757": "Transfer to the shared presentation service."
+      }
+    },
+    {
+      "at": "019A7E",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Compute integer hook Y from the current pose without touching its fractional byte.",
+      "notes": {
+        "019A7E": "Load the 8-bit byte offset from $1F44. There is no shift or bounds test here.",
+        "019A81": "Start the high byte of the scratch displacement at zero.",
+        "019A84": "Read the signed Y component at DBR:$B5F7 + X, adjacent to the X magnitude read by $9B29.",
+        "019A87": "Store the low byte in absolute scratch. STA preserves the load's sign flag.",
+        "019A8A": "Nonnegative offsets already have a zero high byte.",
+        "019A8C": "A negative offset needs a high byte of $FF.",
+        "019A8F": "Widen only A. The index remains 8-bit.",
+        "019A91": "Read the player's current integer Y.",
+        "019A95": "Add the sign-extended displacement modulo 65536.",
+        "019A98": "Write +$08..09 and leave +$07 unchanged.",
+        "019A9A": "The next helper receives M8/X8."
+      }
+    },
+    {
+      "at": "019ABF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the publisher in M8/X8 from either hook.",
+      "notes": {
+        "019ABF": "$9B29 reads the indexed X magnitude, chooses sign from facing and adds player X. Its RTS at $9B46 leaves M16/X8."
+      }
+    },
+    {
+      "at": "019AC2",
+      "count": 45,
+      "m": 16,
+      "x": 8,
+      "role": "Publish integer X positions by recursive unsigned midpoint subdivision, then conditionally refresh shared Y.",
+      "notes": {
+        "019AC2": "Cache the returned gun X as a word in the hook's direct page.",
+        "019AC4": "Push literal $067F. The next two PLBs consume $7F and $06 in order.",
+        "019AC7": "DBR becomes $7F for absolute table accesses. Direct-page +$05 and +$39 still address the hook.",
+        "019AC8": "X[0] is gun X.",
+        "019ACB": "Clear carry before adding. Every later midpoint also begins with a separate CLC.",
+        "019ACC": "Add the integer hook X to gun X in M16.",
+        "019ACE": "LSR shifts in zero, discarding the addition's carry-out and the sum's low bit.",
+        "019ACF": "X[4] = mid(X[0], hook).",
+        "019AD6": "X[6] = mid(X[4], hook).",
+        "019ADD": "X[7] = mid(X[6], hook).",
+        "019AE0": "Reload the center to fill the remaining hook-side gap.",
+        "019AE8": "X[5] = mid(X[4], X[6]).",
+        "019AEF": "The gun-side split uses the cached direct-page word.",
+        "019AF2": "X[2] = mid(X[4], X[0]).",
+        "019AF9": "X[1] = mid(X[2], X[0]).",
+        "019B04": "X[3] = mid(X[4], X[2]).",
+        "019B09": "X[8] is the integer hook X, copied exactly.",
+        "019B0C": "Check the previous shared Y only after writing every X word.",
+        "019B12": "Preserve $FFFF on a simultaneous removal request so the common tail cannot reactivate the rope.",
+        "019B16": "Otherwise replace Y with the hook's current integer Y.",
+        "019B19": "Load DBR=$06 from the other byte of the literal, independent of incoming DBR.",
+        "019B1A": "Narrow A again. X has stayed 8-bit throughout."
+      }
+    },
+    {
+      "at": "019A32",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary cleanup entry.",
+      "notes": {
+        "019A32": "Call the shared writer of $FFFF at $7F:B800 before releasing the hook."
+      }
+    },
+    {
+      "at": "01A89C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Charged cleanup entry.",
+      "notes": {
+        "01A89C": "Use the same removal word for charged links."
+      }
+    },
+    {
+      "at": "019A9D",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary small-actor requests. The hook remains the direct page.",
+      "notes": {
+        "019A9D": "Select 16-bit indexes while A remains 8-bit.",
+        "019A9F": "Index 8 is the hook end.",
+        "019AA2": "Scan for the first available slot. Success sets Z and returns its address in X.",
+        "019AA6": "Failure terminates allocation immediately. Earlier links remain allocated.",
+        "019AA8": "Increment the low byte of the free slot's zero header, leaving its routine byte zero.",
+        "019AAD": "Store actor type $03.",
+        "019AB1": "Store index 8 through 0 with bit 7 clear.",
+        "019AB6": "Copy the hook flags to the new actor.",
+        "019ABA": "After index zero, DEY gives $FFFF and ends the loop.",
+        "019ABC": "Both completion and failure return with M8/X8."
+      }
+    },
+    {
+      "at": "01A8BA",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Charged allocation uses the same pool and encodes the charged flag in each index.",
+      "notes": {
+        "01A8BA": "Widen both indexes only.",
+        "01A8BC": "Start at index 8.",
+        "01A8BF": "Request one free slot at a time.",
+        "01A8C3": "A nonzero result stops allocation without undoing previous writes.",
+        "01A8C5": "Activate the slot with a byte increment.",
+        "01A8CA": "Use the ordinary link actor type $03.",
+        "01A8CE": "Set bit 7 in A after copying Y. The actual loop counter stays unchanged.",
+        "01A8D0": "Store $88 through $80 when all slots are available.",
+        "01A8D5": "Copy the parent's flags.",
+        "01A8D9": "Repeat through index 0.",
+        "01A8DB": "Restore 8-bit indexes on either exit."
+      }
+    },
+    {
+      "at": "00DAB1",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "First-free scan called with M8/X16 by both allocators.",
+      "notes": {
+        "00DAB1": "Select M16/X16, leaving the caller's Y counter intact.",
+        "00DAB3": "Start at the first small-object record.",
+        "00DAB6": "Read both the active byte and routine byte as one word.",
+        "00DAB9": "Only an entirely zero word qualifies. Branch to the shared success exit with X still pointing at the record.",
+        "00DABD": "Advance by $20 bytes.",
+        "00DAC4": "Continue below $0CC8. The twelve candidates are $0B48 through $0CA8.",
+        "00DAC6": "Failure restores only M8.",
+        "00DAC8": "Return A=1 and Z clear with 16-bit indexes."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Found a free small slot.",
+      "notes": {
+        "00DAFF": "Set M and Z, preserving X16 and the slot address. The caller uses BNE to detect failure.",
+        "00DB01": "Return without allocating. The requesting loop marks the slot in use."
+      }
+    },
+    {
+      "at": "00D107",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Small-actor update scan over the same twelve records. Widths before SEP #$30 are normalized locally.",
+      "notes": {
+        "00D107": "Force 16-bit A before loading the first direct-page address. Incoming X width does not affect this prefix.",
+        "00D10C": "Set D to the current record.",
+        "00D10D": "Normalize to M8/X8 before testing the active byte.",
+        "00D111": "Skip an inactive record. This byte test differs from the allocator's word test.",
+        "00D113": "Dispatch the current record using a near call.",
+        "00D116": "Clear M and carry for the stride. A deleted link can return with X16, which affects no operand before the next SEP #$30.",
+        "00D119": "Use a $20-byte stride.",
+        "00D11F": "Reenter at TCD for each address below $0CC8.",
+        "00D121": "Normalize both widths on loop exit."
+      }
+    },
+    {
+      "at": "00D14D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Small-actor directory lookup.",
+      "notes": {
+        "00D14D": "A is explicitly narrowed, X is already 8-bit from the scan.",
+        "00D151": "Clear bit 7 of the per-record +$0E byte.",
+        "00D153": "Read the actor type.",
+        "00D155": "Double $03 to get the byte offset $06.",
+        "00D157": "Use the program-bank word at $F9EA + $06, expressed here in the bank $00 LoROM view."
+      }
+    },
+    {
+      "at": "00FA0F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type $03 trampoline.",
+      "notes": {
+        "00FA0F": "Long call into bank $01 with the small record still in D.",
+        "00FA13": "After the handler's long return, resume the small-object scan by RTS."
+      }
+    },
+    {
+      "at": "01849D",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a segment once and test the shared rope lifetime on every visit.",
+      "notes": {
+        "01849F": "A nonzero routine bypasses one-time initialization.",
+        "0184A1": "Mark this link initialized.",
+        "0184A5": "Set the slot's +$18 parameter to 2.",
+        "0184A9": "Set +$12 to 4.",
+        "0184AD": "Select the chain's animation group $47.",
+        "0184B1": "Read the packed index as an 8-bit value to test its sign.",
+        "0184B3": "A clear charged flag keeps selector $04.",
+        "0184B5": "A set flag selects $0A.",
+        "0184B7": "Initialize this actor's own animation state.",
+        "0184BB": "Force M16/X16 for the coordinate reads.",
+        "0184BD": "Stage a switch to bank $7F followed by a return to $06.",
+        "0184C0": "Select the shared table's data bank.",
+        "0184C1": "Read the shared Y word before indexing any X coordinate.",
+        "0184C7": "Any Y other than $FFFF enters the live-link path.",
+        "0184C9": "Reload DBR=$06 on the removal path.",
+        "0184CA": "Tail transfer to the slot cleanup routine in M16/X16 without advancing or presenting the link."
+      }
+    },
+    {
+      "at": "0184CE",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Consume one live segment coordinate and advance the link's own animation.",
+      "notes": {
+        "0184CE": "Copy only the integer Y word and retain the slot's +$07 fraction.",
+        "0184D0": "M16 reads the packed index and adjacent byte together.",
+        "0184D2": "Discard the upper byte and the charged bit. Valid producers supply indexes 0 through 8.",
+        "0184D5": "Multiply by two to index 16-bit words.",
+        "0184D7": "Read $7F:B802 + 2 * index, ending at $7F:B812.",
+        "0184DA": "Copy integer X without touching the slot's +$04 fraction.",
+        "0184DC": "Set DBR back to $06 on the live path.",
+        "0184DD": "Restore M8/X8 for the two shared services.",
+        "0184DF": "Advance the link animation, including on its first live update.",
+        "0184E3": "Tail transfer to the shared presentation routine."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Small-record release entered by the sentinel branch.",
+      "notes": {
+        "00DB5C": "Use 16-bit stores on the current direct page.",
+        "00DB5E": "Clear both header bytes so this record qualifies for the next allocation scan.",
+        "00DB60": "Also clear +$02..03.",
+        "00DB62": "Clear +$0E..0F. No position bytes are cleared in this path.",
+        "00DB64": "Restore M8. X stays 16-bit until the outer scan normalizes widths.",
+        "00DB66": "Return through the type $03 trampoline."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Hook direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Phase byte. A resulting phase $06 bypasses both follow calculations but still publishes new X words.",
+      "refs": [
+        "0198C2",
+        "0198C6",
+        "01A748",
+        "01A74C"
+      ]
+    },
+    {
+      "base": "Hook direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer hook X in pixels, the source of index 8 and the hook-side midpoint tree.",
+      "refs": [
+        "019ACC",
+        "019AD3",
+        "019ADA",
+        "019B07"
+      ]
+    },
+    {
+      "base": "Hook direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer hook Y in pixels. The shared table receives this value unless its previous Y is already $FFFF.",
+      "refs": [
+        "019897",
+        "01A719",
+        "019A98",
+        "019B14"
+      ]
+    },
+    {
+      "base": "Hook direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Flags copied to each allocated segment in both forms.",
+      "refs": [
+        "019AB4",
+        "019AB6",
+        "01A8D3",
+        "01A8D5"
+      ]
+    },
+    {
+      "base": "Hook direct page",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Integer gun X returned by $9B29 and cached across the data-bank switch for midpoint calculations.",
+      "refs": [
+        "019AC2",
+        "019AEF",
+        "019AF6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Scratch displacement in integer pixels, sign-extended by setting the high byte to zero or $FF.",
+      "refs": [
+        "019A81",
+        "019A87",
+        "019A8C",
+        "019A95"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Current integer player Y used to refresh the hook when it is free to follow.",
+      "refs": [
+        "019A91"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F44",
+      "size": 1,
+      "meaning": "Byte offset into the current muzzle displacement data. No rescaling in this routine.",
+      "refs": [
+        "019A7E"
+      ]
+    },
+    {
+      "base": "Pose data in the incoming DBR",
+      "offset": "$B5F7,X",
+      "size": 1,
+      "meaning": "Signed vertical offset in pixels. With the normal $06 data bank and offset zero, $06:B5F7 is $FD, or minus three.",
+      "refs": [
+        "019A84"
+      ]
+    },
+    {
+      "base": "Rope table at $7F:B800",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "One shared integer Y in pixels. $FFFF retires links, survives the update tail and can be replaced by a fresh hook's initialization.",
+      "refs": [
+        "019899",
+        "01A71B",
+        "019B0C",
+        "019B12",
+        "019B16",
+        "0184C1",
+        "0184C4"
+      ]
+    },
+    {
+      "base": "Rope table at $7F:B800",
+      "offset": "+$02",
+      "size": 18,
+      "meaning": "Nine little-endian integer X words, stride two bytes. Gun at index 0 and hook at index 8. Each inner word is a separately truncated midpoint of its parents.",
+      "refs": [
+        "019AC8",
+        "019ACF",
+        "019AD6",
+        "019ADD",
+        "019AE8",
+        "019AF2",
+        "019AF9",
+        "019B04",
+        "019B09",
+        "0184D7"
+      ]
+    },
+    {
+      "base": "Small record at $0B48 + $20 * slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation byte. Allocation requires this and +$01 to be zero, while the update scan reads only this byte. Slot numbers range from 0 through 11.",
+      "refs": [
+        "00DAB6",
+        "019AA8",
+        "01A8C5",
+        "00D10F",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Small record at $0B48 + $20 * slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Link initialization state. Starts at zero and becomes one on first visit. A 16-bit clear removes both header bytes.",
+      "refs": [
+        "01849D",
+        "0184A1",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Small record at $0B48 + $20 * slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied from the selected node, leaving the slot's fractional byte at +$04 untouched.",
+      "refs": [
+        "0184D7",
+        "0184DA"
+      ]
+    },
+    {
+      "base": "Small record at $0B48 + $20 * slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied from the shared word, preserving +$07.",
+      "refs": [
+        "0184C1",
+        "0184CE"
+      ]
+    },
+    {
+      "base": "Small record at $0B48 + $20 * slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Actor type $03 indexes the trampoline directory with offset $06.",
+      "refs": [
+        "019AAD",
+        "01A8CA",
+        "00D153",
+        "00D155"
+      ]
+    },
+    {
+      "base": "Small record at $0B48 + $20 * slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Bits 0 through 6 identify the node. Bit 7 selects charged animation. Producers emit $08 through $00 or $88 through $80. Reading a word and masking $007F also drops +$0C.",
+      "refs": [
+        "019AB1",
+        "01A8CE",
+        "01A8D0",
+        "0184B1",
+        "0184D0",
+        "0184D2"
+      ]
+    },
+    {
+      "base": "Small record at $0B48 + $20 * slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Copy of the parent flags at allocation.",
+      "refs": [
+        "019AB6",
+        "01A8D5"
+      ]
+    },
+    {
+      "base": "Small record at $0B48 + $20 * slot",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Animation group $47. The packed index's high bit selects the specific script.",
+      "refs": [
+        "0184AD",
+        "0184B1",
+        "0184B7"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "019908",
+      "width": 2,
+      "bank": "01",
+      "target": "019A9D",
+      "use": "019907",
+      "meaning": "Successful ordinary launch requests the link slots."
+    },
+    {
+      "at": "01990B",
+      "width": 2,
+      "bank": "01",
+      "target": "019ABF",
+      "use": "01990A",
+      "meaning": "Ordinary launch publishes immediately after the allocation attempt."
+    },
+    {
+      "at": "01A78E",
+      "width": 2,
+      "bank": "01",
+      "target": "01A8BA",
+      "use": "01A78D",
+      "meaning": "Successful charged launch requests slots with charged indexes."
+    },
+    {
+      "at": "01A791",
+      "width": 2,
+      "bank": "01",
+      "target": "019ABF",
+      "use": "01A790",
+      "meaning": "Charged launch uses exactly the same coordinate publisher."
+    },
+    {
+      "at": "0198CC",
+      "width": 2,
+      "bank": "01",
+      "target": "019A7E",
+      "use": "0198CB",
+      "meaning": "Ordinary nonlatched vertical follow."
+    },
+    {
+      "at": "0198CF",
+      "width": 2,
+      "bank": "01",
+      "target": "019ABF",
+      "use": "0198CE",
+      "meaning": "Ordinary unconditional post-phase publication."
+    },
+    {
+      "at": "01A752",
+      "width": 2,
+      "bank": "01",
+      "target": "019A7E",
+      "use": "01A751",
+      "meaning": "Charged nonlatched vertical follow."
+    },
+    {
+      "at": "01A755",
+      "width": 2,
+      "bank": "01",
+      "target": "019ABF",
+      "use": "01A754",
+      "meaning": "Charged unconditional post-phase publication."
+    },
+    {
+      "at": "019AC0",
+      "width": 2,
+      "bank": "01",
+      "target": "019B29",
+      "use": "019ABF",
+      "meaning": "Obtain the current horizontal gun position. The callee returns with 16-bit A."
+    },
+    {
+      "at": "019A33",
+      "width": 2,
+      "bank": "01",
+      "target": "019B1D",
+      "use": "019A32",
+      "meaning": "Ordinary cleanup writes the removal marker."
+    },
+    {
+      "at": "01A89D",
+      "width": 2,
+      "bank": "01",
+      "target": "019B1D",
+      "use": "01A89C",
+      "meaning": "Charged cleanup writes the same marker."
+    },
+    {
+      "at": "019AA3",
+      "width": 3,
+      "target": "00DAB1",
+      "use": "019AA2",
+      "meaning": "Ordinary scan of the twelve small records."
+    },
+    {
+      "at": "01A8C0",
+      "width": 3,
+      "target": "00DAB1",
+      "use": "01A8BF",
+      "meaning": "Charged scan of the same records."
+    },
+    {
+      "at": "00D114",
+      "width": 2,
+      "bank": "00",
+      "target": "00D14D",
+      "use": "00D113",
+      "meaning": "Enter the small-object dispatch from the active slot scan."
+    },
+    {
+      "at": "00F9F0",
+      "width": 2,
+      "bank": "00",
+      "target": "00FA0F",
+      "use": "00D157",
+      "meaning": "Type $03 selects the word at $F9EA + 2 * 3 in the execution bank, shown via bank $00."
+    },
+    {
+      "at": "00FA10",
+      "width": 3,
+      "target": "01849D",
+      "use": "00FA0F",
+      "meaning": "Trampoline passes the current record to the link controller."
+    },
+    {
+      "at": "0184CB",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "0184CA",
+      "meaning": "A segment seeing $FFFF jumps directly to record release."
+    },
+    {
+      "at": "0184E4",
+      "width": 3,
+      "target": "00D859",
+      "use": "0184E3",
+      "meaning": "Live links transfer to the common presentation routine after consuming their node."
+    }
+  ],
+  "gaps": [
+    "The reviewed $00 and $01 addresses describe CPU code in the ROM mapping. The $7F:B800 region contains writable coordinate data. No executable relocation into that table is implied. The incoming data bank for pose reads is assumed to be $06 on the normal route. The allowed pose-index range and its upstream producer were not established here.",
+    "X2StrikeChainControl.SegmentOrigin uses the same wrapped midpoint rule. X2StrikeChainTests uses the 118-to-178 case. Additional discriminating arithmetic inputs are 120 to 125 for repeated truncation and $8000 to $8002 for 16-bit carry loss, which makes the central X equal to 1.",
+    "The native link sees shared Y=$FFFF as removal regardless of how it arose. X2StrikeChainSegment uses the owning controller's RopeActive flag, while NativeStrikeChain models the twelve slots only when UseOriginalObjectSlots is enabled. Whether a live hook can reach Y=$FFFF or overlap another owner in normal play is unverified.",
+    "This review traces coordinate publication, record lifetime and the handoff to presentation. It does not measure update order across subsystems, visible frames, camera transforms or final screen pixels. No emulator or managed test suite was run."
+  ]
+}

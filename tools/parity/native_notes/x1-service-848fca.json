@@ -1,0 +1,612 @@
+{
+  "id": "x1-service-848fca",
+  "game": "X1",
+  "title": "Pose requests and the eight-byte OBJ transfer queue",
+  "summary": "X1 USA 1.0. A selector or expired frame timer writes an image and sets bit 7 at actor +$17. The scheduler clears that bit before looking up a bank $85 list. A zero initial count consumes the request without modifying the transfer queue. Otherwise each five-byte descriptor contributes one eight-byte queue record. The scheduler publishes the byte cursor only after processing a terminal descriptor. The consumer at $80:8330..8377 sends these fields to VRAM and DMA registers and clears the cursor and tile budget. Word arithmetic applies a per-resource source offset and an actor tile displacement. The projectile and boss examples share the service but use different image tables and source banks.",
+  "sources": [
+    "EnemyExtractor/X1DynamicSpriteTiles.cs",
+    "EnemyExtractor/PlayerWeaponExtractor.X1WeaponAtlas.cs",
+    "docs/parity/x1-shotgun-ice/README.md",
+    "docs/bosses/review/X1-StormEagle.md",
+    "docs/parity/native-code/x1/x1-shotgun-ice.md",
+    "docs/parity/native-code/x1/x1-storm-eagle.md"
+  ],
+  "blocks": [
+    {
+      "at": "848FC8",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Clean-image exit with no pending data-bank byte.",
+      "notes": {
+        "848FC8": "Restore the flags saved at entry. The clean branch never changes DB."
+      }
+    },
+    {
+      "at": "848FC9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Clean return in the byte mode used by the reviewed callers.",
+      "notes": {
+        "848FC9": "RTL returns to the caller, including callers that tail-jumped here."
+      }
+    },
+    {
+      "at": "848FCA",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Check the request and arrange the data banks on the stack.",
+      "notes": {
+        "848FCA": "Preserve caller status, including both width bits.",
+        "848FCB": "Force byte widths regardless of caller state.",
+        "848FCD": "Read the first comparison byte by long address.",
+        "848FD5": "Equal bytes skip the counter update.",
+        "848FD7": "Increment this byte on inequality, even before inspecting the request.",
+        "848FDC": "Bit 7 clear goes directly to the status-only return.",
+        "848FE0": "Clear the pending bit before any table lookup, retaining the seven-bit image.",
+        "848FE2": "Push $86 then $85. The second byte remains for the common dirty exit.",
+        "848FE5": "Select DB=$85 for the descriptor table and list."
+      }
+    },
+    {
+      "at": "848FE6",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the resource base, image list and output cursor.",
+      "notes": {
+        "848FE6": "Use 16-bit A, X and Y.",
+        "848FEA": "Use only actor +$10, excluding neighboring flags.",
+        "848FED": "Two bytes per resource base.",
+        "848FEF": "Read the source adjustment through a long address independent of DB.",
+        "848FF3": "Absolute scratch word in low WRAM, outside the actor direct page.",
+        "848FF8": "Exclude +$18 from the image index.",
+        "848FFB": "Double the cleared image byte for the relative word table.",
+        "848FFE": "Read a word at DB=$85, offset (+$31) + 2 times image.",
+        "849000": "Add the table base to the relative offset with carry cleared at $84:8FFD.",
+        "849002": "X now addresses the first descriptor in the same bank.",
+        "849006": "Only the low queue cursor byte participates.",
+        "849009": "Use the zero-extended byte offset as the output index.",
+        "84900A": "Keep word indices while narrowing A.",
+        "84900F": "Zero first count consumes the image request without publishing any queue record."
+      }
+    },
+    {
+      "at": "849011",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Prepare one queue entry. Subsequent iterations enter with word A and normalize it immediately.",
+      "notes": {
+        "849011": "Force byte A for either entry and retain word indices.",
+        "849015": "Write $80 for the consumer to load into $2115.",
+        "84901B": "Convert the count to whole 32-byte units by dropping bit zero.",
+        "849020": "Accumulate the tile budget modulo 256.",
+        "849026": "Word A and clear carry for the transfer size.",
+        "849028": "Discard the hidden high accumulator byte.",
+        "84902F": "Store count times 16 as a little-endian byte length.",
+        "849032": "Fetch the low 16 source address bits.",
+        "849036": "Add the resource base modulo 65536. Overflow does not change the source bank.",
+        "849039": "Write the adjusted source word.",
+        "84903C": "Read image and tile index together.",
+        "84903E": "Keep only actor +$18 in the high byte.",
+        "849045": "After four shifts the displacement equals the tile index times 16 VRAM words."
+      }
+    },
+    {
+      "at": "849048",
+      "count": 19,
+      "m": 16,
+      "x": 16,
+      "role": "Compose the destination and advance separate source and queue cursors.",
+      "notes": {
+        "84904A": "Descriptor byte three is the original source bank.",
+        "84904D": "Publish the bank unchanged.",
+        "849053": "Store the low byte of the tile displacement.",
+        "849056": "Descriptor byte four combines destination page and end flag.",
+        "849059": "Bit seven selects the final record handler.",
+        "84905E": "Add the high displacement byte to the seven-bit destination page.",
+        "849061": "Finish this nonfinal destination word.",
+        "849064": "Clear carry and restore word A for both cursor additions.",
+        "849067": "Advance Y by eight bytes.",
+        "84906C": "Advance X by five bytes. The prior Y addition leaves carry clear within the queue.",
+        "849070": "Continue without repeating the initial count-zero test."
+      }
+    },
+    {
+      "at": "849072",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Commit the final record and publish the new byte cursor.",
+      "notes": {
+        "849072": "Truncate X and Y to bytes, retaining the low output cursor.",
+        "849074": "Remove the end flag.",
+        "849077": "Add the displacement high byte, at most $0F. The sum is at most $8E, leaving carry clear.",
+        "84907A": "Store the high destination byte at the final queue entry.",
+        "84907E": "Add eight to the low cursor with carry clear from the bounded destination addition.",
+        "849080": "Write the next free offset to $00A3 only at list completion."
+      }
+    },
+    {
+      "at": "849083",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dirty exit. The zero-count branch arrives with 16-bit indices and the final-record route with byte indices.",
+      "notes": {
+        "849083": "Pop the reserved $86 into DB. This is a fixed bank, independent of the incoming DB.",
+        "849084": "Restore caller status and register widths."
+      }
+    },
+    {
+      "at": "849085",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Dirty return under the reviewed restored caller widths.",
+      "notes": {
+        "849085": "Return to the long-call site."
+      }
+    },
+    {
+      "at": "848EEA",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Advance an existing sequence only when the duration byte expires.",
+      "notes": {
+        "848EEA": "Save caller flags and then the incoming bank.",
+        "848EEC": "Use byte countdown and marker reads.",
+        "848EF0": "A nonzero countdown goes directly to the restore path without marking a transfer.",
+        "848EF5": "Use DB=$AF while advancing the current sequence.",
+        "848EF6": "Word A, byte indices and clear carry.",
+        "848EFA": "Advance three bytes past duration, marker and image.",
+        "848EFF": "If the old marker lacks bit seven, A already points to the next record.",
+        "848F01": "For a negative marker use the following word as a relative branch.",
+        "848F03": "Add the indirect word to its own address, inheriting carry from the three-byte advance.",
+        "848F05": "Converge on installation of the next record."
+      }
+    },
+    {
+      "at": "848F07",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Build a pose script pointer from the assembly and input selector.",
+      "notes": {
+        "848F08": "Preserve DB during script selection.",
+        "848F09": "Set A, X and Y to words.",
+        "848F0B": "Save the selector temporarily. Only its low byte is used.",
+        "848F13": "Cache the zero-extended assembly index.",
+        "848F18": "Compute three times the assembly for a long pointer directory.",
+        "848F1C": "Fetch the low word of the entry at $AF:A000 + X.",
+        "848F20": "Store the script table offset.",
+        "848F24": "Read byte two as its bank.",
+        "848F29": "Install that bank for indirect reads.",
+        "848F2F": "Reduce the caller selector to a byte.",
+        "848F32": "Two bytes per selector. Shifting a zero-extended byte clears carry in word A.",
+        "848F34": "Read the selected relative word using +$14 as the base.",
+        "848F36": "Resolve the script address within the bank."
+      }
+    },
+    {
+      "at": "848F38",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Install the frame. The timer path has byte X and the selector path word X until SEP.",
+      "notes": {
+        "848F38": "Store the resolved word pointer before narrowing registers.",
+        "848F3A": "Normalize both paths to byte A and byte indices.",
+        "848F3E": "Duration is the first byte.",
+        "848F44": "Marker is the second byte.",
+        "848F49": "Load the third byte as the image.",
+        "848F4D": "Set bit seven to request transfer even when this image has a zero descriptor."
+      }
+    },
+    {
+      "at": "848F4F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Common script return.",
+      "notes": {
+        "848F4F": "Restore incoming DB.",
+        "848F50": "Restore the flags saved by the chosen entry."
+      }
+    },
+    {
+      "at": "848F51",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "The reviewed actor callers use byte mode.",
+      "notes": {
+        "848F51": "Return with the request status in the actor."
+      }
+    },
+    {
+      "at": "83A3BC",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Charged Shotgun Ice sled resource setup.",
+      "notes": {
+        "83A3BE": "Select resource index $FF.",
+        "83A3C2": "Use assembly $95."
+      }
+    },
+    {
+      "at": "83A406",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Sled initial selection and immediate transfer.",
+      "notes": {
+        "83A406": "Word A holds table offset $B049.",
+        "83A409": "Store the bank $85 table offset in the actor.",
+        "83A40B": "Restore byte A before selecting the script.",
+        "83A417": "Selector zero in assembly $95 starts on image zero.",
+        "83A41B": "Resolve $85:B049 + $0018 to $85:B061. The first descriptor continues to a second, final descriptor.",
+        "83A41F": "Pass control to the general presentation routine."
+      }
+    },
+    {
+      "at": "83A429",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "The sled checks for new image requests again after its phase dispatch.",
+      "notes": {
+        "83A42B": "Run the indexed phase.",
+        "83A42E": "The scheduler checks whether the phase installed a new image."
+      }
+    },
+    {
+      "at": "83A450",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Sled phase zero provides a caller for the timer entry.",
+      "notes": {
+        "83A450": "Advance the three-byte script before the common post-phase request check."
+      }
+    },
+    {
+      "at": "87D89B",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Storm Eagle chooses a cached resource and its own table.",
+      "notes": {
+        "87D89D": "Resource $83 indexes the word at $7F:8106.",
+        "87D8AD": "Switch to word A for the following offsets.",
+        "87D8B7": "Install table $85:B32E.",
+        "87D8B9": "Return A to byte mode."
+      }
+    },
+    {
+      "at": "87DBCB",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Storm Eagle pairs a selector change with an immediate request check.",
+      "notes": {
+        "87DBCD": "Select assembly $8A.",
+        "87DBD5": "Save selector two.",
+        "87DBD7": "The directory entry at $AF:A19E selects $AF:DBCA. Selector two resolves to $AF:DC3E and starts on image 32.",
+        "87DBDB": "The image 32 word at $85:B36E adds $004A to $B32E. The two-record list starts at $85:B378. Image 33 instead resolves to the zero count at $85:B377."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Resource index. Twice this byte indexes a little-endian base in $7F:8000. The sled sets $FF and Storm Eagle sets $83.",
+      "refs": [
+        "83A3BE",
+        "87D89D",
+        "848FE8",
+        "848FEF"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Image in bits zero through six and transfer request in bit seven. A zero list still clears the request.",
+      "refs": [
+        "848F49",
+        "848F4D",
+        "848FDA",
+        "848FE0",
+        "848FF6"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Unsigned OBJ tile displacement. Each tile adds 16 VRAM words to the destination.",
+      "refs": [
+        "84903C",
+        "84903E",
+        "849045"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Image-table base in bank $85. The next word at base plus twice the image is a relative offset, added back to the base within 16 bits.",
+      "refs": [
+        "83A409",
+        "87D8B7",
+        "848FFE",
+        "849000"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$8000 + 2 * resource",
+      "size": 2,
+      "meaning": "Unsigned source address adjustment. The long indexed load permits indices $00..$FF. A two-byte result is copied to absolute $0000.",
+      "refs": [
+        "848FEF",
+        "848FF3",
+        "849036"
+      ]
+    },
+    {
+      "base": "Bank $85 descriptor at X, stride five",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Length in 16-byte units. Only a zero at the first record bypasses queue construction. Half this byte, rounded down, contributes to the budget.",
+      "refs": [
+        "84900C",
+        "849018",
+        "849023"
+      ]
+    },
+    {
+      "base": "Bank $85 descriptor at X, stride five",
+      "offset": "+$01",
+      "size": 3,
+      "meaning": "Source offset low word and source bank byte. Only the word is adjusted by the selected resource base.",
+      "refs": [
+        "849032",
+        "849036",
+        "84904A"
+      ]
+    },
+    {
+      "base": "Bank $85 descriptor at X, stride five",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "Bits 0..6 are the destination word address high byte before tile displacement. Bit 7 ends the list after this descriptor.",
+      "refs": [
+        "849056",
+        "849059",
+        "849074"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A3",
+      "size": 1,
+      "meaning": "Next free byte offset from $0500. Normal records advance this cursor by eight. A zero start count leaves it unchanged.",
+      "refs": [
+        "849003",
+        "849006",
+        "849080"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F25",
+      "size": 1,
+      "meaning": "Shared upload budget in 32-byte units. Each record adds its own count shifted right by one with byte wrap.",
+      "refs": [
+        "84901D",
+        "849020"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F9D",
+      "size": 1,
+      "meaning": "Counter incremented on unequal long-address comparison before the pending-bit test.",
+      "refs": [
+        "848FD7"
+      ]
+    },
+    {
+      "base": "WRAM $0500 + Y, stride eight",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "VRAM increment control $80, read at $80:8342 for $2115.",
+      "refs": [
+        "849015"
+      ]
+    },
+    {
+      "base": "WRAM $0500 + Y, stride eight",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Destination word address equals ((page and $7F) times 256) plus actor tile index times 16. Read at $80:834A for $2116.",
+      "refs": [
+        "849053",
+        "849061",
+        "84907A"
+      ]
+    },
+    {
+      "base": "WRAM $0500 + Y, stride eight",
+      "offset": "+$03",
+      "size": 2,
+      "meaning": "DMA byte length, count times 16. Read at $80:8350 for $4305.",
+      "refs": [
+        "84902F"
+      ]
+    },
+    {
+      "base": "WRAM $0500 + Y, stride eight",
+      "offset": "+$05",
+      "size": 3,
+      "meaning": "Adjusted source address word and unmodified bank. Read at $80:8356 and $80:835E for $4302 and $4304.",
+      "refs": [
+        "849039",
+        "84904D"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Remaining updates of the current frame. A decrement to zero installs the next frame.",
+      "refs": [
+        "848EEE",
+        "848F3E"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Current sequence address. Selector setup first stores the script-table base here. On expiry the stepper adds three and can follow the word there if marker bit seven was set.",
+      "refs": [
+        "848F20",
+        "848F34",
+        "848F38",
+        "848EF8",
+        "848F01",
+        "848F03"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script marker. Bit seven enables the relative word following the current record when its duration expires.",
+      "refs": [
+        "848EFD",
+        "848EFF",
+        "848F44"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Assembly index with a three-byte pointer at $AF:A000 plus three times this value. This differs from the resource index at +$10.",
+      "refs": [
+        "83A3C2",
+        "87DBCD",
+        "848F0E",
+        "848F1C",
+        "848F24"
+      ]
+    },
+    {
+      "base": "ROM bank $85",
+      "offset": "$B049",
+      "size": 24,
+      "meaning": "Twelve relative words in this sled table. Images 0..4 and 9..11 give $0018. Images 5..8 give $0022. The lists therefore begin at $85:B061 and $85:B06B.",
+      "refs": [
+        "83A406",
+        "83A409",
+        "848FFE",
+        "849000"
+      ]
+    },
+    {
+      "base": "ROM bank $85",
+      "offset": "$B32E",
+      "size": 68,
+      "meaning": "Eagle transfer directory of 34 relative words. Images 0 and 28 select $B372, image 32 selects $B378 and all other entries select the zero record at $B377.",
+      "refs": [
+        "87D8B4",
+        "87D8B7",
+        "848FFE",
+        "849000"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "83A418",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "83A417",
+      "meaning": "Sled selector installation."
+    },
+    {
+      "at": "83A41C",
+      "width": 3,
+      "bank": "84",
+      "target": "848FCA",
+      "use": "83A41B",
+      "meaning": "Initial sled transfer request."
+    },
+    {
+      "at": "83A42F",
+      "width": 3,
+      "bank": "84",
+      "target": "848FCA",
+      "use": "83A42E",
+      "meaning": "Post-phase sled transfer request."
+    },
+    {
+      "at": "83A451",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "83A450",
+      "meaning": "Advance the current sled script."
+    },
+    {
+      "at": "87DBD8",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "87DBD7",
+      "meaning": "Eagle dive selector installation."
+    },
+    {
+      "at": "87DBDC",
+      "width": 3,
+      "bank": "84",
+      "target": "848FCA",
+      "use": "87DBDB",
+      "meaning": "Eagle dive transfer request."
+    },
+    {
+      "at": "AFA1BF",
+      "width": 3,
+      "bank": "AF",
+      "target": "AFE0E7",
+      "use": "848F1C",
+      "meaning": "Sled script table. Three-byte assembly directory entry. The low word is read here and the bank at $84:8F24."
+    },
+    {
+      "at": "AFA19E",
+      "width": 3,
+      "bank": "AF",
+      "target": "AFDBCA",
+      "use": "848F1C",
+      "meaning": "Eagle dive script table. Three-byte assembly directory entry. The low word is read here and the bank at $84:8F24."
+    }
+  ],
+  "gaps": [
+    "Static CPU review only. No timing, pixel, cache lifetime or VRAM residency comparison. The NMI consumer is reviewed separately.",
+    "X1DynamicSpriteTiles.Compose replays an initial frame and a canonical sequence, limits lists to 32 records and rejects odd half-tile counts. The scheduler tests only the first count for zero and terminates on the destination high bit. It does not enforce these extractor checks or validate the cursor capacity here.",
+    "The weapon atlas and cached tile extractor operate on prepared source ranges. In the native queue the effective address depends on live $7F:8000 entries and actor +$18. Their values at each invocation were not measured.",
+    "The comparison before the dirty test also executes on clean frames. The purpose and later use of $1F9D are outside this review."
+  ]
+}

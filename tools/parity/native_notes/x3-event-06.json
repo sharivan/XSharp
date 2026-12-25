@@ -1,0 +1,456 @@
+{
+  "id": "x3-event-06",
+  "game": "X3",
+  "title": "Unplaced BG3 scroll bands",
+  "summary": "X3 USA revision byte $00, SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Type 2 selector $06 has a unique veneer at $80:F733 and reaches $03:F95C. All 15 ROM streams located through $3C:CE4B agree with the placement inventory for all 673 type 2 records. None uses $06. The same absence was checked across the 14 primary packages and their one alternate Vile-alive stream. The controller rejects a second instance, reserves an HDMA descriptor and updates three moving BG3 scroll bands and a one-line tail while camera X is in [$0B00, $1680). The first out-of-range update selects cleanup, and the next dispatch releases the descriptor. Initialization and cleanup have different return widths. The standard pass at $00:DB5D tests a nonzero active byte. The restricted pass at $00:DB7E requires bit 7. Both select byte widths and double the ID for an indexed JSR through $00:F6CF. Both widen A and clear carry after the veneer before advancing D by $10. The bank $08 interrupt image runs in bank $7E. Its descriptor loop at ROM $08:8156 visits seven rows at $08D1 + 7*i for channels 7 through 1. On the ordinary display path $08:8314..8329 publishes the channel mask and, when nonzero, copies $50 bytes from $00:0952 to $00:0902. This links the controller staging rows to the HDMA source.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/x3-event-review.md",
+    "tools/parity/test_native_event_handlers.py",
+    "docs/parity/native-code/x3/x3-interrupts.md",
+    "docs/parity/native-code/x3/x3-proximity.md",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "XSharp/Engine/Entities/Logical/ScrollingOverlay.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80F733",
+      "m": 8,
+      "x": 8,
+      "role": "Enter the controller through the selector $06 veneer.",
+      "notes": {
+        "80F733": "The directory word at $80:F6DB is $F733. The bank $00 dispatch uses the same LoROM bytes as this bank $80 mirror. JSL sets PBR to $03.",
+        "80F737": "RTS returns to the indexed JSR. This fixed-width opcode is unaffected by the returning M and X flags."
+      },
+      "count": 2
+    },
+    {
+      "at": "03F95C",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch on the current controller state.",
+      "notes": {
+        "03F95C": "The slot is direct page. The normal dispatcher supplies 8-bit X for this unscaled offset.",
+        "03F95E": "Read a 16-bit target in PBR $03 from the three consecutive words at $F961. There is no local index check."
+      },
+      "count": 2
+    },
+    {
+      "at": "03F967",
+      "m": 8,
+      "x": 8,
+      "role": "Reject a duplicate or initialize the scrolling controller.",
+      "notes": {
+        "03F967": "The shared scan checks the sixteen slots at $1D18..$1E17 for the same +$0A ID and returns Y as twice the number of other matches. SEP #$30 at $04:D41A leaves byte widths.",
+        "03F96C": "Nonzero Y jumps straight to retirement at $03:F98D. It skips descriptor release because this slot has not reserved one.",
+        "03F970": "Set state $02. The camera range is first checked on a later dispatch.",
+        "03F974": "Write $01 to the local byte at +$03.",
+        "03F976": "Use word clears for both scroll shadows and both local words.",
+        "03F978": "Reset the BG3 vertical scroll shadow.",
+        "03F97B": "Reset the BG3 horizontal scroll shadow.",
+        "03F97E": "Initialize the wrapping phase to zero.",
+        "03F980": "Zero the word at +$08. No subsequent use is visible here.",
+        "03F982": "Return to byte mode for the descriptor search.",
+        "03F984": "The local helper returns with 16-bit A and 8-bit indexes."
+      },
+      "count": 14
+    },
+    {
+      "at": "03F987",
+      "m": 16,
+      "x": 8,
+      "role": "Return from initialization with word A.",
+      "notes": {
+        "03F987": "The final REP #$20 of the allocation helper is still in effect. The veneer RTS is width independent."
+      },
+      "count": 1
+    },
+    {
+      "at": "03F988",
+      "m": 8,
+      "x": 8,
+      "role": "Release a reserved row and retire the event.",
+      "notes": {
+        "03F988": "Recover the descriptor byte offset saved at allocation.",
+        "03F98A": "Clear only that row’s active byte, leaving its transfer settings and the shared scroll data untouched.",
+        "03F98D": "The duplicate branch joins here. $02:D917 clears the bank $7E marker if the +$0C pointer is nonzero, clears words at +$00, +$02 and +$0E, and returns with byte A and word X."
+      },
+      "count": 3
+    },
+    {
+      "at": "03F991",
+      "m": 8,
+      "x": 8,
+      "role": "Check the unsigned camera interval and defer release on exit.",
+      "notes": {
+        "03F993": "Read the horizontal camera origin as a word.",
+        "03F999": "Below $0B00, branch to the state change without updating any bands.",
+        "03F99E": "Only a value strictly below $1680 after the lower test reaches the update branch.",
+        "03F9A4": "Select state $04. Cleanup runs on a subsequent dispatch, even if camera X returns to range."
+      },
+      "count": 10
+    },
+    {
+      "at": "03F9A7",
+      "m": 16,
+      "x": 8,
+      "role": "Run the scroll update on the in-range branch.",
+      "notes": {
+        "03F9A7": "The upper comparison leaves A wide. Restore byte A before calling.",
+        "03F9A9": "Compute the next table at $0952. The helper finishes with M8 and X8.",
+        "03F9AC": "Return to the veneer without changing the active state."
+      },
+      "count": 3
+    },
+    {
+      "at": "03F9AD",
+      "m": 8,
+      "x": 8,
+      "role": "Compute three scrolling rows, the final fixed row and the terminator.",
+      "notes": {
+        "03F9AD": "Use 16-bit A and Y for all positions. The arithmetic below assumes binary mode.",
+        "03F9B2": "Add $FFFF with carry clear to decrement the phase modulo $10000. The first update changes zero to $FFFF.",
+        "03F9B7": "Keep the phase in Y. Its subsequent divisions are logical shifts.",
+        "03F9BC": "Subtract the accepted left boundary $0B00.",
+        "03F9BF": "Compute horizontal base H = (cameraX - $0B00) >> 1, in the range $0000 through $05BF.",
+        "03F9C0": "Store H in the BG3 horizontal shadow.",
+        "03F9C3": "Use the absolute scratch word at $0002 for H.",
+        "03F9C6": "The last row takes H directly.",
+        "03F9CA": "Shift the unsigned phase right once. The first update changes $FFFF to $7FFF.",
+        "03F9D0": "Write row 1 X as H + (phase >> 1).",
+        "03F9D4": "Shift the previous quotient again.",
+        "03F9DA": "Write row 2 X as H + (phase >> 2).",
+        "03F9DE": "One further logical shift divides the original phase by eight.",
+        "03F9E4": "Write row 3 X as H + (phase >> 3).",
+        "03F9EB": "Form D = (cameraY - $0400) modulo $10000. No vertical admission check precedes this subtraction.",
+        "03F9EE": "Save the unscaled difference temporarily.",
+        "03F9F2": "Add $FE58, equivalent to subtracting $01A8 modulo $10000.",
+        "03F9F5": "The last row uses cameraY - $05A8 modulo $10000.",
+        "03F9FB": "Four logical shifts form V = D >> 4.",
+        "03F9FF": "Replace the temporary with V for both vertical steps and the count calculation.",
+        "03FA03": "Store V >> 1 over H in scratch. This routine does not read the new value again.",
+        "03FA09": "First-row Y is V.",
+        "03FA10": "Second-row Y is twice V.",
+        "03FA17": "Third-row Y is three times V.",
+        "03FA1A": "Restore byte widths for the control bytes.",
+        "03FA1F": "Compute ($20 - lowByte(V)) modulo $100. There is no clamp or separate repeat-bit mask.",
+        "03FA22": "Store the same raw line-control byte in all three moving row headers.",
+        "03FA2D": "Set the last row control to one.",
+        "03FA30": "Terminate the table with a zero control byte."
+      },
+      "count": 65
+    },
+    {
+      "at": "03FA34",
+      "m": 8,
+      "x": 8,
+      "role": "Search for an unused seven-byte HDMA descriptor.",
+      "notes": {
+        "03FA34": "Start with byte X = 0.",
+        "03FA36": "Test the active marker of the current row.",
+        "03FA39": "Reserve only a zero row.",
+        "03FA3D": "Advance by seven modulo 256. No check limits this search to the seven rows consumed by the display loop.",
+        "03FA40": "Test the next candidate."
+      },
+      "count": 8
+    },
+    {
+      "at": "03FA42",
+      "m": 8,
+      "x": 8,
+      "role": "Set the BG3 HDMA parameters before publishing the row.",
+      "notes": {
+        "03FA42": "Save the descriptor byte offset at +$02 for retirement.",
+        "03FA46": "DMAP = $03 selects direct mode 3, two writes each to the first and next ports.",
+        "03FA4B": "BBAD = $11 selects BG3 horizontal and vertical scroll ports $2111 and $2112.",
+        "03FA50": "Set the table address low byte to $02.",
+        "03FA55": "The high byte $09 gives address $0902.",
+        "03FA5A": "The table bank is $00, giving the low WRAM mirror $00:0902.",
+        "03FA5F": "Set the indirect bank field to zero. The selected mode is direct.",
+        "03FA62": "Increment the zero marker to one after writing all six transfer parameters, before clearing the vertical staging words.",
+        "03FA65": "Widen A for the four initial word clears.",
+        "03FA67": "Clear the first vertical field at $0955.",
+        "03FA6A": "Clear the second vertical field at $095A.",
+        "03FA6D": "Clear the third vertical field at $095F.",
+        "03FA70": "Clear the last vertical field at $0964. This helper writes neither the control bytes nor the horizontal words.",
+        "03FA73": "Return without narrowing A."
+      },
+      "count": 20
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 slot direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even state byte used as a table offset. $00 initializes, $02 updates, $04 deactivates the reserved descriptor.",
+      "refs": [
+        "03F95C",
+        "03F95E",
+        "03F970",
+        "03F9A4"
+      ]
+    },
+    {
+      "base": "Type 2 slot direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Byte displacement from $08D1 for the reserved seven-byte descriptor. The normal consumer reads offsets $00, $07, $0E, $15, $1C, $23 and $2A.",
+      "refs": [
+        "03FA42",
+        "03F988",
+        "03F98A"
+      ]
+    },
+    {
+      "base": "Type 2 slot direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Initialized to one. This routine does not branch on it.",
+      "refs": [
+        "03F974"
+      ]
+    },
+    {
+      "base": "Type 2 slot direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Wrapping horizontal phase. Reset before allocation and decremented once per in-range update. Logical divisions by two, four and eight control the first three horizontal scroll words.",
+      "refs": [
+        "03F97E",
+        "03F9AF",
+        "03F9B5",
+        "03F9B7",
+        "03F9CA",
+        "03F9D4",
+        "03F9DE"
+      ]
+    },
+    {
+      "base": "Type 2 slot direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Zeroed on initialization. The running branch obtains its vertical input from camera Y instead.",
+      "refs": [
+        "03F980",
+        "03F9E7"
+      ]
+    },
+    {
+      "base": "Camera origin",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Unsigned camera X. Updates run from $0B00 inclusive to $1680 exclusive. Half the displacement from the lower bound becomes the base scroll.",
+      "refs": [
+        "03F993",
+        "03F996",
+        "03F99B",
+        "03F9B8",
+        "03F9BC",
+        "03F9BF"
+      ]
+    },
+    {
+      "base": "Camera origin",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera Y. The difference from $0400 wraps as a 16-bit word before logical division by sixteen.",
+      "refs": [
+        "03F9E7",
+        "03F9EB",
+        "03F9FB",
+        "03F9FF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00BD..$00C0",
+      "size": 4,
+      "meaning": "BG3 horizontal and vertical scroll shadows. Initialization clears both words. In-range updates write only the horizontal word here.",
+      "refs": [
+        "03F978",
+        "03F97B",
+        "03F9C0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000..$0003",
+      "size": 4,
+      "meaning": "Two absolute scratch words, distinct from the slot direct page. The first holds D and then V. The second holds H and then V >> 1.",
+      "refs": [
+        "03F9C3",
+        "03F9EE",
+        "03F9FF",
+        "03FA03",
+        "03FA1F"
+      ]
+    },
+    {
+      "base": "HDMA descriptor at $08D1 + X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active marker. A zero value allows allocation. Increment publishes the descriptor. Normal cleanup clears only this byte.",
+      "refs": [
+        "03FA36",
+        "03FA39",
+        "03FA62",
+        "03F98A"
+      ]
+    },
+    {
+      "base": "HDMA descriptor at $08D1 + X",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "DMAP $03 and BBAD $11 select two consecutive writes to $2111 followed by two to $2112.",
+      "refs": [
+        "03FA46",
+        "03FA4B"
+      ]
+    },
+    {
+      "base": "HDMA descriptor at $08D1 + X",
+      "offset": "+$03",
+      "size": 3,
+      "meaning": "Direct table address assembled from $02, $09 and $00 in little-endian order. The table is in low WRAM, distinct from its producer buffer.",
+      "refs": [
+        "03FA50",
+        "03FA55",
+        "03FA5A"
+      ]
+    },
+    {
+      "base": "HDMA descriptor at $08D1 + X",
+      "offset": "+$06",
+      "size": 1,
+      "meaning": "Indirect bank byte set to zero even though the controller uses direct mode.",
+      "refs": [
+        "03FA5F"
+      ]
+    },
+    {
+      "base": "Scroll staging rows at $0952 + 5*i",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Line-control byte. Rows 0 through 2 use ($20 - lowByte(V)) modulo $100, row 3 uses $01. A zero control ends the table, so the four stored records need not all be consumed.",
+      "refs": [
+        "03FA1F",
+        "03FA22",
+        "03FA25",
+        "03FA28",
+        "03FA2D"
+      ]
+    },
+    {
+      "base": "Scroll staging rows at $0952 + 5*i",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Horizontal scroll word. The moving rows add phase shifted by one, two or three bits to H. The last row uses H.",
+      "refs": [
+        "03F9D0",
+        "03F9DA",
+        "03F9E4",
+        "03F9C6"
+      ]
+    },
+    {
+      "base": "Scroll staging rows at $0952 + 5*i",
+      "offset": "+$03",
+      "size": 2,
+      "meaning": "Vertical word. Rows 0, 1 and 2 use V, 2V and 3V. The last uses the wrapped difference cameraY - $05A8.",
+      "refs": [
+        "03FA09",
+        "03FA10",
+        "03FA17",
+        "03F9F5",
+        "03FA67",
+        "03FA6A",
+        "03FA6D",
+        "03FA70"
+      ]
+    },
+    {
+      "base": "Scroll staging buffer",
+      "offset": "$0966",
+      "size": 1,
+      "meaning": "Zero terminator immediately after four five-byte records.",
+      "refs": [
+        "03FA30"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F734",
+      "width": 3,
+      "bank": "03",
+      "target": "03F95C",
+      "use": "80F733",
+      "meaning": "Three-byte little-endian operand for the only selector in the X3 type 2 directory that calls this controller."
+    },
+    {
+      "at": "03F961",
+      "width": 2,
+      "bank": "03",
+      "target": "03F967",
+      "use": "03F95E",
+      "meaning": "Entry +$00 initializes the slot if no other active slot has the same ID."
+    },
+    {
+      "at": "03F963",
+      "width": 2,
+      "bank": "03",
+      "target": "03F991",
+      "use": "03F95E",
+      "meaning": "Entry +$02 tests horizontal camera bounds before building the scroll table."
+    },
+    {
+      "at": "03F965",
+      "width": 2,
+      "bank": "03",
+      "target": "03F988",
+      "use": "03F95E",
+      "meaning": "Entry +$04 disables the reserved descriptor before retiring the slot."
+    },
+    {
+      "at": "03F968",
+      "width": 3,
+      "bank": "04",
+      "target": "04D3E8",
+      "use": "03F967",
+      "meaning": "Long call to the matching-ID scan. Its comparison excludes the current direct page from the returned count."
+    },
+    {
+      "at": "03F985",
+      "width": 2,
+      "bank": "03",
+      "target": "03FA34",
+      "use": "03F984",
+      "meaning": "Bank $03 local call to reserve a direct HDMA descriptor."
+    },
+    {
+      "at": "03F98E",
+      "width": 3,
+      "bank": "02",
+      "target": "02D917",
+      "use": "03F98D",
+      "meaning": "Long tail jump to the marker-rearming retirement entry. Its RTL uses the return address supplied by the veneer."
+    },
+    {
+      "at": "03F9AA",
+      "width": 2,
+      "bank": "03",
+      "target": "03F9AD",
+      "use": "03F9A9",
+      "meaning": "Near call to the four-record scroll table builder in bank $03."
+    }
+  ],
+  "gaps": [
+    "Static control flow and queue format only. No placement establishes a stage, no dynamic creator has been confirmed and no live HDMA timing or rendered result was observed. The camera interval is a sustain check after the controller exists, not evidence of activation.",
+    "The descriptor search has no local capacity check. The normal display consumer examines seven rows. Which producer or scheduling rule guarantees a free row is unresolved.",
+    "The packed event parameter at +$0B is not consulted by the reviewed handler. No enabled XSharp route or behavioral discrepancy is inferred for this unplaced ID.",
+    "A generated zero count stops HDMA immediately and bit 7 can change transfer behavior. No observed camera Y range proves that the stored rows are always displayed as four ordinary bands.",
+    "XSharp ScrollingOverlay.Advance handles activation boxes and a dedicated snowfall branch. Similar scrolling effects do not establish a mapping for $06."
+  ]
+}

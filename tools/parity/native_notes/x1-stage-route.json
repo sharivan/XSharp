@@ -1,0 +1,1293 @@
+{
+  "id": "x1-stage-route",
+  "game": "X1",
+  "title": "Stage Select cursor, confirmation and stage handoff",
+  "summary": "X1 USA 1.0, SHA-1 449a00631208fbcc8d58209e66d0d488674b7fb1. On the first visit to major state zero, $1F9B gates Stage Select. The selector processes horizontal movement and then vertical movement before newly pressed Y or B. Simultaneous direction and confirmation therefore uses the new cell. The 4 by 4 board has eight direct stage cells, three page controls, four center cells sharing a cached destination and one gated fortress cell. Owning all eight weapons seeds the fortress cursor without immediately changing the global stage to nine. Confirmation commits the stage before the exit countdown. The next major state checks the completion mask again to choose the introduction or direct preload. Byte immediates, explicit width resets and one-byte dispatch offsets support M8/X8. Program-bank pointers use $80. Data tables assume reset DBR $86.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-boot-scheduler.md",
+    "docs/parity/native-code/x1/x1-interrupts.md",
+    "docs/parity/native-code/x1/x1-checkpoint-loader.md"
+  ],
+  "blocks": [
+    {
+      "at": "80953F",
+      "m": 8,
+      "x": 8,
+      "role": "Route the task by major state.",
+      "notes": {
+        "809541": "The first two entries switch from selection to stage setup.",
+        "80953F": "D is zero before the selector saves it. The byte offset is already doubled."
+      },
+      "count": 2
+    },
+    {
+      "at": "809550",
+      "m": 8,
+      "x": 8,
+      "role": "Decide whether to enter the selector or initialize stage zero.",
+      "notes": {
+        "809552": "A nonzero visit latch bypasses reset and the $1F9B test.",
+        "809554": "Set the latch before setup.",
+        "809559": "Clear $09D1 words starting at $0BA8, including the $1E48 selector record.",
+        "809562": "Test this route byte only on a fresh visit.",
+        "809565": "Nonzero enters the selector. Zero instead takes the stage-zero setup below.",
+        "809567": "Clear the stage and $1F99.",
+        "80955C": "Clear the display headers, including $0AA1 used by $C13C.",
+        "80956F": "Set major offset two and clear the two local state bytes."
+      },
+      "count": 16
+    },
+    {
+      "at": "809576",
+      "m": 8,
+      "x": 8,
+      "role": "Enter Stage Select.",
+      "notes": {
+        "809576": "The tail jump keeps the task return address."
+      },
+      "count": 1
+    },
+    {
+      "at": "80BCD1",
+      "m": 8,
+      "x": 8,
+      "role": "Switch direct page and snapshot the cursor.",
+      "notes": {
+        "80BCD2": "Set D to $1E48. The selector uses this record as direct page.",
+        "80BCD8": "Save the previous column at +$22.",
+        "80BCDC": "Save the previous row at +$24.",
+        "80BCE0": "Use an even byte offset into four words.",
+        "80BCE3": "Process pending selector work even on a phase change.",
+        "80BCE6": "Restore the caller direct page before the two shared updates."
+      },
+      "count": 14
+    },
+    {
+      "at": "80BCF7",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize selector state and choose the first cell.",
+      "notes": {
+        "80BCF9": "Schedule opening.",
+        "80BCFB": "Reset the confirmation marker.",
+        "80BCFD": "Clear the fortress latch before testing all eight flags.",
+        "80BD09": "Opening starts at step seven.",
+        "80BD0B": "Page zero permits cached center confirmation.",
+        "80BD0F": "Pack ownership flags into the permuted selector mask.",
+        "80BD12": "Prepare display state.",
+        "80BD18": "Keep an existing nonzero stage.",
+        "80BD1C": "A zero stage defaults to one in global memory.",
+        "80BD21": "Use that stage unless the fortress latch is set.",
+        "80BD23": "Override only the local destination with nine.",
+        "80BD25": "Keep the one-based destination. Subtract one for the coordinate lookup.",
+        "80BD29": "Nine column entries indexed by destination minus one.",
+        "80BD2E": "Parallel row table at $86:9B82."
+      },
+      "count": 28
+    },
+    {
+      "at": "80C13C",
+      "m": 8,
+      "x": 8,
+      "role": "Pack eight high-byte ownership flags and check the first display header.",
+      "notes": {
+        "80C13E": "Read offsets $0E,$0C,...,$00 at stride two.",
+        "80C143": "Only bit 6 contributes.",
+        "80C145": "Skip unowned entries.",
+        "80C148": "Divide the even offset by two to obtain a mask index.",
+        "80C14D": "OR the permuted single-bit mask into +$0D.",
+        "80C151": "Stop after offset zero underflows.",
+        "80C153": "Start with X zero.",
+        "80C158": "An empty header admits initialization.",
+        "80C15E": "The addition changes A only. No TAX precedes the reread of the same header."
+      },
+      "count": 20
+    },
+    {
+      "at": "80C160",
+      "m": 8,
+      "x": 8,
+      "role": "Install the first header and compute the fortress latch.",
+      "notes": {
+        "80C160": "Mark the first entry active.",
+        "80C17E": "Finish the contiguous header.",
+        "80C188": "Anything short of $FF leaves the fortress locked.",
+        "80C18A": "Increment the zero-initialized byte at +$1E."
+      },
+      "count": 19
+    },
+    {
+      "at": "80BE0C",
+      "m": 8,
+      "x": 8,
+      "role": "Finish initialization with a three-visit timer.",
+      "notes": {
+        "80BE13": "The first decrement occurs in the opening phase."
+      },
+      "count": 5
+    },
+    {
+      "at": "80BE16",
+      "m": 8,
+      "x": 8,
+      "role": "Count down opening steps.",
+      "notes": {
+        "80BE19": "Decrement before testing expiry.",
+        "80BE1B": "A nonzero timer returns immediately.",
+        "80BE1F": "Reload three.",
+        "80BE23": "A preexisting zero step ends opening.",
+        "80BE26": "Otherwise decrement the step and apply it."
+      },
+      "count": 11
+    },
+    {
+      "at": "80BE2C",
+      "m": 8,
+      "x": 8,
+      "role": "Enable input after the final zero-step interval.",
+      "notes": {
+        "80BE2E": "Seven decrements and a final zero test take eight groups of three opening visits.",
+        "80BE32": "Change the display mask.",
+        "80BE37": "Clear four headers identified by +$10 through +$13.",
+        "80BE49": "Also reached by non-expired visits."
+      },
+      "count": 13
+    },
+    {
+      "at": "80BE4A",
+      "m": 8,
+      "x": 8,
+      "role": "Move before checking newly pressed button bits.",
+      "notes": {
+        "80BE4A": "Start with no recorded movement.",
+        "80BE4C": "Both axes can change in this call.",
+        "80BE4F": "$00AC is the high byte of the press word stored at $80:81C2.",
+        "80BE54": "Y ($40) confirms without testing B.",
+        "80BE5B": "If B ($80) is also clear skip confirmation. Start alone is insufficient.",
+        "80BE5D": "Dispatch once from the new cell even if both confirmation bits are set.",
+        "80BE60": "Follow with movement-dependent work, including on a confirmation visit.",
+        "80BE63": "Update the associated controller."
+      },
+      "count": 12
+    },
+    {
+      "at": "80BF4C",
+      "m": 8,
+      "x": 8,
+      "role": "Right takes priority over left and wraps modulo four.",
+      "notes": {
+        "80BF51": "Without a horizontal edge go straight to the vertical mask with the input still in A.",
+        "80BF55": "Bit 0 clear selects left when bit 1 was pressed.",
+        "80BF5A": "Wrap the incremented column to 0 through 3.",
+        "80BF5E": "Adjust only when reaching column two.",
+        "80BF62": "Top row keeps column two.",
+        "80BF66": "Bottom row also keeps it.",
+        "80BF68": "Middle rows skip from column one to column three.",
+        "80BF69": "Commit horizontal movement first."
+      },
+      "count": 17
+    },
+    {
+      "at": "80BF6D",
+      "m": 8,
+      "x": 8,
+      "role": "Apply the opposite horizontal adjustment.",
+      "notes": {
+        "80BF70": "Decrement wraps from zero to three.",
+        "80BF74": "Only a candidate column of one needs row checks.",
+        "80BF7C": "Outer rows keep column one.",
+        "80BF7E": "Middle rows decrement once more to zero."
+      },
+      "count": 11
+    },
+    {
+      "at": "80BF81",
+      "m": 8,
+      "x": 8,
+      "role": "Up takes priority over down using the current column.",
+      "notes": {
+        "80BF81": "Reload the edge byte after horizontal movement.",
+        "80BF86": "Neither vertical bit set skips to comparison.",
+        "80BF8A": "Bit 3 clear selects down when bit 2 was pressed.",
+        "80BF8F": "Wrap the decremented row.",
+        "80BF93": "Only a candidate row of one needs column checks.",
+        "80BF95": "Read the already updated column on diagonal input.",
+        "80BF9D": "Interior columns skip from row two to row zero.",
+        "80BF9E": "Commit the row before comparing."
+      },
+      "count": 17
+    },
+    {
+      "at": "80BFA2",
+      "m": 8,
+      "x": 8,
+      "role": "Finish downward motion and update the destination cache.",
+      "notes": {
+        "80BFA5": "Wrap the incremented row.",
+        "80BFA9": "Only a candidate row of two can need correction.",
+        "80BFB3": "Interior columns advance again to row three.",
+        "80BFBA": "A changed column takes the update path immediately.",
+        "80BFC0": "Unchanged coordinates keep the cache and skip the movement event.",
+        "80BFC8": "Mark this visit as moved.",
+        "80BFCF": "Form 4 * row + column.",
+        "80BFD2": "Read one byte per cell, separately from the confirmation table.",
+        "80BFD5": "Negative entries preserve the previous destination.",
+        "80BFD9": "All eight ordinary destinations update the cache.",
+        "80BFDD": "A locked fortress cell preserves it.",
+        "80BFDF": "Store the new destination at +$1D.",
+        "80BFE1": "Reevaluate the completion indicator.",
+        "80BFE4": "Refresh the selector state even on a stationary visit."
+      },
+      "count": 36
+    },
+    {
+      "at": "80C231",
+      "m": 8,
+      "x": 8,
+      "role": "Compute the ordinary completed-stage indicator.",
+      "notes": {
+        "80C231": "Clear the indicator before testing the page.",
+        "80C235": "Only page zero can set it.",
+        "80C23B": "The fortress has no ordinary completion bit.",
+        "80C23E": "Use destination minus one to retrieve the permuted bit.",
+        "80C243": "Missing ownership leaves the indicator zero.",
+        "80C247": "Set +$0E to $10 for a completed ordinary stage."
+      },
+      "count": 13
+    },
+    {
+      "at": "80BFE8",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by the post-movement cell.",
+      "notes": {
+        "80BFED": "Each row contains four columns.",
+        "80BFEF": "Double the cell number. Word offsets are $00 through $1E.",
+        "80BFF1": "Jump through the program-bank table. The chosen handler returns to $80:BE60 via the earlier JSR."
+      },
+      "count": 8
+    },
+    {
+      "at": "80C014",
+      "m": 8,
+      "x": 8,
+      "role": "Top-left control selects page zero.",
+      "notes": {
+        "80C018": "No work when this page is already active.",
+        "80C01A": "Switch pages and save the outgoing page.",
+        "80C01D": "Yield through the task scheduler.",
+        "80C034": "Returning to page zero resets the cache to one.",
+        "80C036": "Request a common update."
+      },
+      "count": 15
+    },
+    {
+      "at": "80C039",
+      "m": 8,
+      "x": 8,
+      "role": "Confirm ordinary stage 1.",
+      "notes": {
+        "80C039": "Supply stage 1 directly, irrespective of the cache.",
+        "80C03B": "Join the confirmation stores."
+      },
+      "count": 2
+    },
+    {
+      "at": "80C03D",
+      "m": 8,
+      "x": 8,
+      "role": "Confirm ordinary stage 8.",
+      "notes": {
+        "80C03D": "Supply stage 8 directly, irrespective of the cache.",
+        "80C03F": "Join the confirmation stores."
+      },
+      "count": 2
+    },
+    {
+      "at": "80C041",
+      "m": 8,
+      "x": 8,
+      "role": "Confirm ordinary stage 3.",
+      "notes": {
+        "80C041": "Supply stage 3 directly, irrespective of the cache.",
+        "80C043": "Join the confirmation stores."
+      },
+      "count": 2
+    },
+    {
+      "at": "80C045",
+      "m": 8,
+      "x": 8,
+      "role": "Confirm ordinary stage 4.",
+      "notes": {
+        "80C045": "Supply stage 4 directly, irrespective of the cache.",
+        "80C047": "Join the confirmation stores."
+      },
+      "count": 2
+    },
+    {
+      "at": "80C049",
+      "m": 8,
+      "x": 8,
+      "role": "Confirm ordinary stage 5.",
+      "notes": {
+        "80C049": "Supply stage 5 directly, irrespective of the cache.",
+        "80C04B": "Join the confirmation stores."
+      },
+      "count": 2
+    },
+    {
+      "at": "80C04D",
+      "m": 8,
+      "x": 8,
+      "role": "Confirm ordinary stage 7.",
+      "notes": {
+        "80C04D": "Supply stage 7 directly, irrespective of the cache.",
+        "80C04F": "Join the confirmation stores."
+      },
+      "count": 2
+    },
+    {
+      "at": "80C051",
+      "m": 8,
+      "x": 8,
+      "role": "Confirm ordinary stage 6.",
+      "notes": {
+        "80C051": "Supply stage 6 directly, irrespective of the cache.",
+        "80C053": "Join the confirmation stores."
+      },
+      "count": 2
+    },
+    {
+      "at": "80C055",
+      "m": 8,
+      "x": 8,
+      "role": "Confirm ordinary stage 2.",
+      "notes": {
+        "80C055": "Supply stage 2 directly, irrespective of the cache.",
+        "80C057": "Join the confirmation stores."
+      },
+      "count": 2
+    },
+    {
+      "at": "80C059",
+      "m": 8,
+      "x": 8,
+      "role": "Commit the destination while deferring the major state change.",
+      "notes": {
+        "80C059": "Store the new stage in global WRAM.",
+        "80C05C": "Two increments change phase $04 to $06.",
+        "80C060": "Start the exit at substate zero.",
+        "80C062": "Increment the local confirmation marker while major state remains zero."
+      },
+      "count": 6
+    },
+    {
+      "at": "80C065",
+      "m": 8,
+      "x": 8,
+      "role": "Top-right control selects page two.",
+      "notes": {
+        "80C069": "Repeated confirmation of this page returns.",
+        "80C06B": "Pass two to the page swap.",
+        "80C077": "Use a word index for the next request.",
+        "80C080": "Restore byte indexes.",
+        "80C088": "Set the deferred update marker."
+      },
+      "count": 15
+    },
+    {
+      "at": "80C08B",
+      "m": 8,
+      "x": 8,
+      "role": "Four central cells share the cache on page zero.",
+      "notes": {
+        "80C08D": "Other pages skip the stage stores.",
+        "80C08F": "Use the destination retained from the last eligible cell.",
+        "80C093": "Nine still requires the fortress gate.",
+        "80C095": "Otherwise commit the cached ordinary stage."
+      },
+      "count": 6
+    },
+    {
+      "at": "80C097",
+      "m": 8,
+      "x": 8,
+      "role": "The nonzero page path never commits a stage.",
+      "notes": {
+        "80C099": "Other values return immediately.",
+        "80C09D": "For six the branch also targets the next RTS."
+      },
+      "count": 5
+    },
+    {
+      "at": "80C0A0",
+      "m": 8,
+      "x": 8,
+      "role": "Bottom-left control selects page four.",
+      "notes": {
+        "80C0A4": "No change if four is already active.",
+        "80C0A6": "Pass four to the common page swap.",
+        "80C0B8": "Request the common update."
+      },
+      "count": 11
+    },
+    {
+      "at": "80C0BB",
+      "m": 8,
+      "x": 8,
+      "role": "Check the fortress gate for direct and cached confirmation.",
+      "notes": {
+        "80C0BD": "Locked returns without setting a stage or exit phase.",
+        "80C0BF": "Load the progression byte.",
+        "80C0C3": "Add nine in byte mode with no range clamp.",
+        "80C0C5": "Join ordinary stage commitment."
+      },
+      "count": 6
+    },
+    {
+      "at": "80C0C8",
+      "m": 8,
+      "x": 8,
+      "role": "Ignore a locked fortress confirmation.",
+      "notes": {
+        "80C0C8": "Return to the same movement-dependent follow-up."
+      },
+      "count": 1
+    },
+    {
+      "at": "80C24A",
+      "m": 8,
+      "x": 8,
+      "role": "Switch pages without committing a stage.",
+      "notes": {
+        "80C24A": "Keep the requested page across the first operation.",
+        "80C24D": "Save the old page at +$14.",
+        "80C251": "First index is twice the outgoing page plus two.",
+        "80C257": "Install the saved incoming byte.",
+        "80C25B": "Second index is twice the incoming page.",
+        "80C25F": "Clear the pending local marker."
+      },
+      "count": 14
+    },
+    {
+      "at": "80BE68",
+      "m": 8,
+      "x": 8,
+      "role": "Advance the confirmed exit through a separate word table.",
+      "notes": {
+        "80BE68": "Run the associated controller before each substate.",
+        "80BE6C": "Use the even offset at +$02.",
+        "80BE6E": "Eleven table words cover $00 through $14."
+      },
+      "count": 3
+    },
+    {
+      "at": "80BE87",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the exit countdown.",
+      "notes": {
+        "80BE89": "Select substate two.",
+        "80BE93": "Request the transition before arming the timer.",
+        "80BE98": "First delay is four exit visits."
+      },
+      "count": 9
+    },
+    {
+      "at": "80BE9B",
+      "m": 8,
+      "x": 8,
+      "role": "Four substates share a countdown and temporary buffer fill.",
+      "notes": {
+        "80BE9D": "Return on a nonzero remaining count.",
+        "80BE9F": "Advance by two to the paired restore state.",
+        "80BEA5": "Leave one visit before restoration.",
+        "80BEA7": "Save the data bank across block moves.",
+        "80BEB3": "Copy 512 bytes from $00:0300 to $7F:E000. A is the byte count minus one.",
+        "80BEB9": "Seed the first word with all bits set.",
+        "80BEC6": "Forward overlap propagates the first byte across the next 511 bytes.",
+        "80BECB": "Restore the original data bank.",
+        "80BECE": "Mark the buffer pending."
+      },
+      "count": 23
+    },
+    {
+      "at": "80BED2",
+      "m": 8,
+      "x": 8,
+      "role": "Restore the buffer and choose the next delay.",
+      "notes": {
+        "80BED4": "The paired state normally enters with one remaining.",
+        "80BED6": "Advance the exit substate before the threshold check.",
+        "80BEDC": "Default delay is four.",
+        "80BEEA": "Restore all 512 bytes from $7F:E000 to $00:0300.",
+        "80BEEF": "Restore the data bank after MVN.",
+        "80BEF2": "Mark the restored buffer pending.",
+        "80BEF9": "The first three pairs retain the four-visit delay.",
+        "80BEFD": "After the fourth pair the new offset is $12. Wait 24 visits."
+      },
+      "count": 22
+    },
+    {
+      "at": "80BF00",
+      "m": 8,
+      "x": 8,
+      "role": "After the hold prepare the closing countdown.",
+      "notes": {
+        "80BF05": "Wait for the countdown to reach zero.",
+        "80BF07": "Reset the closing step to zero.",
+        "80BF0E": "Apply the starting step.",
+        "80BF18": "Arm the three-visit timer.",
+        "80BF1A": "Advance by two to the last exit substate."
+      },
+      "count": 14
+    },
+    {
+      "at": "80BF1F",
+      "m": 8,
+      "x": 8,
+      "role": "Repeat each closing step for three visits.",
+      "notes": {
+        "80BF24": "Nonzero countdown returns.",
+        "80BF28": "Reload three even on the final visit.",
+        "80BF2E": "Only a step already at seven or higher completes the handoff.",
+        "80BF31": "Advance by one and process the new step."
+      },
+      "count": 12
+    },
+    {
+      "at": "80BF37",
+      "m": 8,
+      "x": 8,
+      "role": "Leave Stage Select through the global task state.",
+      "notes": {
+        "80BF37": "Two absolute increments take $00D2 from zero to two with D still at $1E48.",
+        "80BF3D": "Reset the setup substate.",
+        "80BF40": "Clear the nested latch.",
+        "80BF48": "Clear the display shadow. No new stage lookup occurs here."
+      },
+      "count": 8
+    },
+    {
+      "at": "809579",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the newly cleared setup substate.",
+      "notes": {
+        "809579": "Save two camera words before indexing.",
+        "809587": "Restore M8 for the byte-oriented setup handlers.",
+        "80958B": "Offset zero starts the stage gate. Offset $16 leads toward checkpoint loading."
+      },
+      "count": 8
+    },
+    {
+      "at": "8095A6",
+      "m": 8,
+      "x": 8,
+      "role": "Handle stage zero or an introduction bypass.",
+      "notes": {
+        "8095A6": "Clear the setup marker.",
+        "8095AC": "Only nonzero stages consult the eligibility table.",
+        "8095B0": "Set the next setup offset to $16.",
+        "8095B2": "Mirror the same value into $1FA0."
+      },
+      "count": 7
+    },
+    {
+      "at": "8095B6",
+      "m": 8,
+      "x": 8,
+      "role": "Test ordinary stages against a fresh completion mask.",
+      "notes": {
+        "8095B6": "The table at $86:88C0 contains one for stages 1 through 8 and zero for 0 and 9 through 12.",
+        "8095B9": "Zero follows the $16 path.",
+        "8095BD": "A second check excludes stages at least nine.",
+        "8095BF": "Repack the eight ownership flags in stage order, distinct from selector display order.",
+        "8095C2": "Reload the stage after the helper consumed X.",
+        "8095C5": "The bit is one shifted left by stage minus one.",
+        "8095C8": "A completed ordinary stage follows the same $16 path as a fortress stage.",
+        "8095CC": "Otherwise schedule introduction phase two before its remaining initialization."
+      },
+      "count": 10
+    }
+  ],
+  "fields": [
+    {
+      "base": "Global WRAM",
+      "offset": "$00AC",
+      "size": 1,
+      "meaning": "High byte of port-one press edges. Bits 0,1,2,3 are right, left, down, up. Bits 6 and 7 are Y and B.",
+      "refs": [
+        "80BF4C",
+        "80BF84",
+        "80BE4F",
+        "80BE56"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$00D2",
+      "size": 1,
+      "meaning": "Even major offset. Selector zero advances to setup two after the transition.",
+      "refs": [
+        "80953F",
+        "80956F",
+        "80BF37",
+        "80BF3A"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$00D3",
+      "size": 1,
+      "meaning": "First-visit latch for major state zero. Setup reuses it for its own even offsets.",
+      "refs": [
+        "809550",
+        "809554",
+        "80BF3D",
+        "809589",
+        "8095B0",
+        "8095CC"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1F9B",
+      "size": 1,
+      "meaning": "Nonzero admits Stage Select on the first visit to major state zero.",
+      "refs": [
+        "809562"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Stage ID. Zero defaults to one on selector entry. Confirmation overwrites it before exit starts.",
+      "refs": [
+        "80BD15",
+        "80BD1C",
+        "80C059",
+        "8095A9"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1F7B",
+      "size": 1,
+      "meaning": "Fortress progression byte added to nine.",
+      "refs": [
+        "80C0BF"
+      ]
+    },
+    {
+      "base": "Weapon WRAM",
+      "offset": "$1F88 + 2*i",
+      "size": 1,
+      "meaning": "Bit 6 of each ordinary weapon high byte, i=0 through 7.",
+      "refs": [
+        "80C140",
+        "80C143"
+      ]
+    },
+    {
+      "base": "Selector D=$1E48",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase offset, 0 setup, 2 opening, 4 input, 6 exit.",
+      "refs": [
+        "80BCDE",
+        "80BCF9",
+        "80BE2E",
+        "80C05C"
+      ]
+    },
+    {
+      "base": "Selector D=$1E48",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even exit offset zero through $14.",
+      "refs": [
+        "80C060",
+        "80BE6C",
+        "80BE89",
+        "80BED6",
+        "80BF1A"
+      ]
+    },
+    {
+      "base": "Selector D=$1E48",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Current page. Zero permits confirmation of the cached center destination.",
+      "refs": [
+        "80BD0B",
+        "80C08B",
+        "80C257"
+      ]
+    },
+    {
+      "base": "Selector D=$1E48",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "Column 0 through 3. Old value at +$22.",
+      "refs": [
+        "80BCD6",
+        "80BD2C",
+        "80BF69",
+        "80BF7F",
+        "80BFED"
+      ]
+    },
+    {
+      "base": "Selector D=$1E48",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Row 0 through 3. Old value at +$24.",
+      "refs": [
+        "80BCDA",
+        "80BD31",
+        "80BF9E",
+        "80BFB4",
+        "80BFE8"
+      ]
+    },
+    {
+      "base": "Selector D=$1E48",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Movement marker reset before processing input.",
+      "refs": [
+        "80BE4A",
+        "80BFC8"
+      ]
+    },
+    {
+      "base": "Selector D=$1E48",
+      "offset": "+$0C",
+      "size": 1,
+      "meaning": "Countdown in phase visits, decremented before expiry tests.",
+      "refs": [
+        "80BE13",
+        "80BE19",
+        "80BE98",
+        "80BEFD",
+        "80BF22"
+      ]
+    },
+    {
+      "base": "Selector D=$1E48",
+      "offset": "+$0D",
+      "size": 1,
+      "meaning": "Permuted completion mask. All eight flags produce $FF.",
+      "refs": [
+        "80C13C",
+        "80C14D",
+        "80C184"
+      ]
+    },
+    {
+      "base": "Selector D=$1E48",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Opening counts down from seven, closing counts up from zero.",
+      "refs": [
+        "80BD09",
+        "80BE26",
+        "80BF07",
+        "80BF31"
+      ]
+    },
+    {
+      "base": "Selector D=$1E48",
+      "offset": "+$15",
+      "size": 1,
+      "meaning": "Local confirmation marker incremented after the stage store.",
+      "refs": [
+        "80BCFB",
+        "80C062"
+      ]
+    },
+    {
+      "base": "Selector D=$1E48",
+      "offset": "+$1D",
+      "size": 1,
+      "meaning": "One-based destination retained on page controls, center cells and the locked fortress. Returning to page zero seeds one.",
+      "refs": [
+        "80BD25",
+        "80BFDF",
+        "80C034",
+        "80C08F"
+      ]
+    },
+    {
+      "base": "Selector D=$1E48",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Fortress latch set only when all eight completion flags are present.",
+      "refs": [
+        "80BCFD",
+        "80C18A",
+        "80BD1F",
+        "80BFDB",
+        "80C0BB"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$9B79",
+      "size": 9,
+      "meaning": "Columns for stages 1 through 8 and the fortress, indexed by destination minus one.",
+      "refs": [
+        "80BD29"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$9B82",
+      "size": 9,
+      "meaning": "Rows by the same index.",
+      "refs": [
+        "80BD2E"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$9B8B",
+      "size": 8,
+      "meaning": "Single-bit masks $01,$80,$04,$08,$10,$40,$20,$02 in weapon order.",
+      "refs": [
+        "80C14A"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$9B93",
+      "size": 16,
+      "meaning": "Row-major cells. $80 retains the cache. $09 requires the fortress latch.",
+      "refs": [
+        "80BFD2"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$88C0",
+      "size": 13,
+      "meaning": "Introduction eligibility for stages 0 through 12.",
+      "refs": [
+        "8095B6"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$88CD",
+      "size": 9,
+      "meaning": "Index zero unused here, indices 1 through 8 supply successive powers of two.",
+      "refs": [
+        "8095C5"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$E000",
+      "size": 512,
+      "meaning": "Backup of the work buffer during each of four exit pulses.",
+      "refs": [
+        "80BEB3",
+        "80BEEA"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "809544",
+      "width": 2,
+      "bank": "80",
+      "target": "809550",
+      "use": "809541",
+      "meaning": "Major offset zero selects the menu gate."
+    },
+    {
+      "at": "809546",
+      "width": 2,
+      "bank": "80",
+      "target": "809579",
+      "use": "809541",
+      "meaning": "Major offset two dispatches the selected stage setup."
+    },
+    {
+      "at": "809577",
+      "width": 2,
+      "bank": "80",
+      "target": "80BCD1",
+      "use": "809576",
+      "meaning": "Both a nonzero initial route and later selector visits reach this tail jump."
+    },
+    {
+      "at": "80955A",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB55",
+      "use": "809559",
+      "meaning": "Word clear covering the menu record before the first visit."
+    },
+    {
+      "at": "80955D",
+      "width": 2,
+      "bank": "80",
+      "target": "808BCB",
+      "use": "80955C",
+      "meaning": "Reset the seven display headers."
+    },
+    {
+      "at": "80BCEF",
+      "width": 2,
+      "bank": "80",
+      "target": "80BCF7",
+      "use": "80BCE0",
+      "meaning": "Initialize the controller."
+    },
+    {
+      "at": "80BCF1",
+      "width": 2,
+      "bank": "80",
+      "target": "80BE16",
+      "use": "80BCE0",
+      "meaning": "Advance the opening countdown."
+    },
+    {
+      "at": "80BCF3",
+      "width": 2,
+      "bank": "80",
+      "target": "80BE4A",
+      "use": "80BCE0",
+      "meaning": "Accept cursor and confirmation input."
+    },
+    {
+      "at": "80BCF5",
+      "width": 2,
+      "bank": "80",
+      "target": "80BE68",
+      "use": "80BCE0",
+      "meaning": "Advance the exit substate."
+    },
+    {
+      "at": "80BD10",
+      "width": 2,
+      "bank": "80",
+      "target": "80C13C",
+      "use": "80BD0F",
+      "meaning": "Form the selector flag mask and test for $FF."
+    },
+    {
+      "at": "80BE4D",
+      "width": 2,
+      "bank": "80",
+      "target": "80BF4C",
+      "use": "80BE4C",
+      "meaning": "Move on the current input before confirmation."
+    },
+    {
+      "at": "80BE5E",
+      "width": 2,
+      "bank": "80",
+      "target": "80BFE8",
+      "use": "80BE5D",
+      "meaning": "Compute a word offset into the 16-cell table."
+    },
+    {
+      "at": "80BFE2",
+      "width": 2,
+      "bank": "80",
+      "target": "80C231",
+      "use": "80BFE1",
+      "meaning": "Test the completion bit of the cached destination."
+    },
+    {
+      "at": "80BFF4",
+      "width": 2,
+      "bank": "80",
+      "target": "80C014",
+      "use": "80BFF1",
+      "meaning": "Column 0, row 0. Choose page zero."
+    },
+    {
+      "at": "80BFF6",
+      "width": 2,
+      "bank": "80",
+      "target": "80C039",
+      "use": "80BFF1",
+      "meaning": "Column 1, row 0. Stage 1."
+    },
+    {
+      "at": "80BFF8",
+      "width": 2,
+      "bank": "80",
+      "target": "80C03D",
+      "use": "80BFF1",
+      "meaning": "Column 2, row 0. Stage 8."
+    },
+    {
+      "at": "80BFFA",
+      "width": 2,
+      "bank": "80",
+      "target": "80C065",
+      "use": "80BFF1",
+      "meaning": "Column 3, row 0. Choose page two."
+    },
+    {
+      "at": "80BFFC",
+      "width": 2,
+      "bank": "80",
+      "target": "80C041",
+      "use": "80BFF1",
+      "meaning": "Column 0, row 1. Stage 3."
+    },
+    {
+      "at": "80BFFE",
+      "width": 2,
+      "bank": "80",
+      "target": "80C08B",
+      "use": "80BFF1",
+      "meaning": "Column 1, row 1. Cached destination."
+    },
+    {
+      "at": "80C000",
+      "width": 2,
+      "bank": "80",
+      "target": "80C08B",
+      "use": "80BFF1",
+      "meaning": "Column 2, row 1. Cached destination."
+    },
+    {
+      "at": "80C002",
+      "width": 2,
+      "bank": "80",
+      "target": "80C045",
+      "use": "80BFF1",
+      "meaning": "Column 3, row 1. Stage 4."
+    },
+    {
+      "at": "80C004",
+      "width": 2,
+      "bank": "80",
+      "target": "80C049",
+      "use": "80BFF1",
+      "meaning": "Column 0, row 2. Stage 5."
+    },
+    {
+      "at": "80C006",
+      "width": 2,
+      "bank": "80",
+      "target": "80C08B",
+      "use": "80BFF1",
+      "meaning": "Column 1, row 2. Cached destination."
+    },
+    {
+      "at": "80C008",
+      "width": 2,
+      "bank": "80",
+      "target": "80C08B",
+      "use": "80BFF1",
+      "meaning": "Column 2, row 2. Cached destination."
+    },
+    {
+      "at": "80C00A",
+      "width": 2,
+      "bank": "80",
+      "target": "80C04D",
+      "use": "80BFF1",
+      "meaning": "Column 3, row 2. Stage 7."
+    },
+    {
+      "at": "80C00C",
+      "width": 2,
+      "bank": "80",
+      "target": "80C0A0",
+      "use": "80BFF1",
+      "meaning": "Column 0, row 3. Choose page four."
+    },
+    {
+      "at": "80C00E",
+      "width": 2,
+      "bank": "80",
+      "target": "80C051",
+      "use": "80BFF1",
+      "meaning": "Column 1, row 3. Stage 6."
+    },
+    {
+      "at": "80C010",
+      "width": 2,
+      "bank": "80",
+      "target": "80C055",
+      "use": "80BFF1",
+      "meaning": "Column 2, row 3. Stage 2."
+    },
+    {
+      "at": "80C012",
+      "width": 2,
+      "bank": "80",
+      "target": "80C0BB",
+      "use": "80BFF1",
+      "meaning": "Column 3, row 3. Gated fortress destination."
+    },
+    {
+      "at": "80C0C6",
+      "width": 2,
+      "bank": "80",
+      "target": "80C059",
+      "use": "80C0C5",
+      "meaning": "The fortress route shares the stage store and exit marker."
+    },
+    {
+      "at": "80C01B",
+      "width": 2,
+      "bank": "80",
+      "target": "80C24A",
+      "use": "80C01A",
+      "meaning": "Save the old selector page and apply the incoming one."
+    },
+    {
+      "at": "80C06C",
+      "width": 2,
+      "bank": "80",
+      "target": "80C24A",
+      "use": "80C06B",
+      "meaning": "Save the old selector page and apply the incoming one."
+    },
+    {
+      "at": "80C0A7",
+      "width": 2,
+      "bank": "80",
+      "target": "80C24A",
+      "use": "80C0A6",
+      "meaning": "Save the old selector page and apply the incoming one."
+    },
+    {
+      "at": "80BE71",
+      "width": 2,
+      "bank": "80",
+      "target": "80BE87",
+      "use": "80BE6E",
+      "meaning": "Exit offset $00. Initialize."
+    },
+    {
+      "at": "80BE73",
+      "width": 2,
+      "bank": "80",
+      "target": "80BE9B",
+      "use": "80BE6E",
+      "meaning": "Exit offset $02. Wait then fill."
+    },
+    {
+      "at": "80BE75",
+      "width": 2,
+      "bank": "80",
+      "target": "80BED2",
+      "use": "80BE6E",
+      "meaning": "Exit offset $04. Restore the buffer."
+    },
+    {
+      "at": "80BE77",
+      "width": 2,
+      "bank": "80",
+      "target": "80BE9B",
+      "use": "80BE6E",
+      "meaning": "Exit offset $06. Wait then fill."
+    },
+    {
+      "at": "80BE79",
+      "width": 2,
+      "bank": "80",
+      "target": "80BED2",
+      "use": "80BE6E",
+      "meaning": "Exit offset $08. Restore the buffer."
+    },
+    {
+      "at": "80BE7B",
+      "width": 2,
+      "bank": "80",
+      "target": "80BE9B",
+      "use": "80BE6E",
+      "meaning": "Exit offset $0A. Wait then fill."
+    },
+    {
+      "at": "80BE7D",
+      "width": 2,
+      "bank": "80",
+      "target": "80BED2",
+      "use": "80BE6E",
+      "meaning": "Exit offset $0C. Restore the buffer."
+    },
+    {
+      "at": "80BE7F",
+      "width": 2,
+      "bank": "80",
+      "target": "80BE9B",
+      "use": "80BE6E",
+      "meaning": "Exit offset $0E. Wait then fill."
+    },
+    {
+      "at": "80BE81",
+      "width": 2,
+      "bank": "80",
+      "target": "80BED2",
+      "use": "80BE6E",
+      "meaning": "Exit offset $10. Restore the buffer."
+    },
+    {
+      "at": "80BE83",
+      "width": 2,
+      "bank": "80",
+      "target": "80BF00",
+      "use": "80BE6E",
+      "meaning": "Exit offset $12. Hold then start closing."
+    },
+    {
+      "at": "80BE85",
+      "width": 2,
+      "bank": "80",
+      "target": "80BF1F",
+      "use": "80BE6E",
+      "meaning": "Exit offset $14. Advance closing steps."
+    },
+    {
+      "at": "80958E",
+      "width": 2,
+      "bank": "80",
+      "target": "8095A6",
+      "use": "80958B",
+      "meaning": "Initial setup tests introduction eligibility."
+    },
+    {
+      "at": "809590",
+      "width": 2,
+      "bank": "80",
+      "target": "809721",
+      "use": "80958B",
+      "meaning": "Offset two continues the ordinary introduction."
+    },
+    {
+      "at": "8095A4",
+      "width": 2,
+      "bank": "80",
+      "target": "80991B",
+      "use": "80958B",
+      "meaning": "Offset $16 starts preparation for the checkpoint path."
+    },
+    {
+      "at": "8095C0",
+      "width": 2,
+      "bank": "80",
+      "target": "80A001",
+      "use": "8095BF",
+      "meaning": "Recompute the ownership mask from bit 6 of the eight weapon high bytes."
+    }
+  ],
+  "gaps": [
+    "Static selector visits are not measured display frames. No live input or XSharp campaign comparison. The separate stage-end handler decides when to clear $D2 and $D3.",
+    "The selector adds nine to $1F7B without a range guard. Values 0 through 3 give stages 9 through 12. The documented stage-end route handles value 4 separately. No claim that exceptional combinations reach confirmation.",
+    "Setup assumes the normal cleared header at $0AA1. An occupied first header would cause the local loop to reread it without changing X. An actual gameplay stall was not established. The display requests and optional page contents are outside this trace."
+  ]
+}

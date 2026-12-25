@@ -1,0 +1,1038 @@
+{
+  "id": "x1-event-1e",
+  "game": "X1",
+  "title": "Slide Cannon owner and independent child allocation",
+  "summary": "X1 USA 1.0 SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Type 2 ID $1E has eight placements in stage 07, all with parameter $01. The owner spends a platform attempt and then a gun attempt. A failed regular allocation ends the loop for that update and consumes the attempt. A separate small child is retried until its first successful allocation. Out-of-range owners rearm the placement. The children check the saved owner address against an active byte and ID $1E after their own updates. The ordinary scheduler visits regular and small children before the owner. Dispatch establishes 8-bit M and X. REP and SEP select wider indexes and arithmetic. Absolute low RAM uses the WRAM mirror, and TDC stores 16-bit parent slot addresses.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/entity-proximity-activation.md",
+    "docs/parity/native-code/x1/x1-proximity.md",
+    "docs/enemies/native/review/X1-SlideCannon.md",
+    "docs/enemies/native/review/X1-SlideCannonBase.md",
+    "XSharp.LevelSandbox/Assets/Levels/X1/07.xlevel",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/SlideCannon.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/SlideCannonBase.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/X1SlideCannonControl.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DB90",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Select the stage event stream with D already zero.",
+      "notes": {
+        "80DB90": "Set byte widths.",
+        "80DB95": "Install data bank $85.",
+        "80DB96": "Stage $07 selects offset $0E after doubling.",
+        "80DB9B": "Widen A for a table word.",
+        "80DB9D": "Stage 07 resolves through $85:82D0 to $85:97B6. The eight consecutive owner headers run from $85:9958 through $85:9989 at stride seven.",
+        "80DBA0": "Save the source cursor."
+      }
+    },
+    {
+      "at": "80DD87",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Populate a newly allocated slot from a source record in bank $85.",
+      "notes": {
+        "80DD87": "Y is three on this part of successful admission.",
+        "80DD8A": "Copy the controller ID.",
+        "80DD90": "Copy the placement parameter unchanged.",
+        "80DD96": "Write low X.",
+        "80DD9B": "Keep five upper X coordinate bits.",
+        "80DD9D": "Commit high X.",
+        "80DDA0": "Increment the active byte, leaving the vacant phase byte zero.",
+        "80DDA7": "Link to the bank $7E placement state by its low address."
+      }
+    },
+    {
+      "at": "80D267",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Regular actors are visited before the small and event passes.",
+      "notes": {
+        "80D26A": "Zero selects the normal actor pass.",
+        "80D26C": "Otherwise run the alternate pass.",
+        "80D26F": "Rejoin the main sequence."
+      }
+    },
+    {
+      "at": "80D271",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Regular pass and selection of the small-object pass.",
+      "notes": {
+        "80D271": "Walk regular actors, including prior $3F records.",
+        "80D276": "Temporarily set the high bit.",
+        "80D27C": "Skip the next service on nonzero $1F19.",
+        "80D27E": "Call the intervening service.",
+        "80D282": "Clear the temporary byte.",
+        "80D288": "A nonzero switch bypasses three calls.",
+        "80D28A": "First intervening pass.",
+        "80D28D": "Second intervening pass.",
+        "80D290": "Third intervening pass.",
+        "80D296": "Zero selects the ordinary small-effect loop.",
+        "80D298": "Otherwise run the alternate small-effect pass.",
+        "80D29B": "Continue with event selection."
+      }
+    },
+    {
+      "at": "80D29D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Small effects are visited before the event owner.",
+      "notes": {
+        "80D29D": "Run the normal small-object loop, including earlier $38 records.",
+        "80D2A0": "Read the type 2 pass selector.",
+        "80D2A3": "Zero selects the normal owner scan.",
+        "80D2A5": "Otherwise only slots with bit seven set are dispatched.",
+        "80D2A8": "Join the scheduler tail."
+      }
+    },
+    {
+      "at": "80D2AA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Invoke the ordinary type 2 scan.",
+      "notes": {
+        "80D2AA": "New children cannot be visited retroactively by the earlier regular and small passes."
+      }
+    },
+    {
+      "at": "80D3B1",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Type 2 scan over sixteen direct pages.",
+      "notes": {
+        "80D3B3": "First owner slot is $1D08.",
+        "80D3B6": "Set D to the current slot.",
+        "80D3B7": "Use byte A and byte indexes during dispatch.",
+        "80D3BB": "Skip an inactive record.",
+        "80D3BF": "Double $1E to offset $3C.",
+        "80D3C1": "The word at $80:F5EC selects $80:F68C in the program bank.",
+        "80D3C4": "Widen A and clear carry after the controller returns.",
+        "80D3C7": "Step by sixteen from D.",
+        "80D3CA": "Exclusive end address.",
+        "80D3CD": "Repeat below $1E08.",
+        "80D3CF": "Reset both widths to eight."
+      }
+    },
+    {
+      "at": "80D3D2",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate type 2 pass has a stricter active test.",
+      "notes": {
+        "80D3D4": "Begin at the same slot base.",
+        "80D3D7": "Select this direct page.",
+        "80D3D8": "Normalize widths.",
+        "80D3DC": "A clear bit seven skips dispatch even when the active byte is one.",
+        "80D3E2": "Use the same bank-local table and doubled ID.",
+        "80D3E5": "Normalize A and carry.",
+        "80D3E8": "Use the same 16-byte stride.",
+        "80D3EE": "Continue below the exclusive end.",
+        "80D3F0": "Restore byte widths."
+      }
+    },
+    {
+      "at": "80F68C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 2 ID $1E veneer.",
+      "notes": {
+        "80F68C": "Call the owner in bank $82 with D identifying the event record.",
+        "80F690": "Return to the type 2 scanner."
+      }
+    },
+    {
+      "at": "82FE74",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize attempt budget and small-effect latch before the proximity test.",
+      "notes": {
+        "82FE74": "Read the phase in byte mode.",
+        "82FE76": "Existing owners keep their remaining attempts and latch.",
+        "82FE7A": "Seed two regular attempts.",
+        "82FE7C": "Clear the small-effect success latch.",
+        "82FE7E": "Test camera distance on every invocation.",
+        "82FE82": "Clear carry keeps the owner active.",
+        "82FE84": "Otherwise rearm the placement and release this slot."
+      }
+    },
+    {
+      "at": "82FE88",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Commit initialization and inspect the regular budget.",
+      "notes": {
+        "82FE8A": "Save phase two before allocation so failure cannot reinitialize the counter.",
+        "82FE8E": "A nonzero budget authorizes another regular attempt.",
+        "82FE90": "Once exhausted, continue to the small-effect gate."
+      }
+    },
+    {
+      "at": "82FE93",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Spend one attempt before searching for a regular record.",
+      "notes": {
+        "82FE93": "The decremented count is also the intended child role.",
+        "82FE95": "Use 16-bit indexes for a slot address.",
+        "82FE97": "Search the 15 regular records. Success leaves word X and byte A.",
+        "82FE9B": "Failure ends the regular loop for this update with no refund. The small-effect path still runs.",
+        "82FE9D": "Widen A for coordinate arithmetic.",
+        "82FEA1": "Isolate the parameter from the adjacent pointer byte.",
+        "82FEA4": "Zero selects positive horizontal offsets.",
+        "82FEAB": "Role zero selects the farther negative offset.",
+        "82FEB0": "Store signed -32 pixels for the nonzero-parameter platform.",
+        "82FEB3": "Join vertical placement."
+      }
+    },
+    {
+      "at": "82FEB6",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Nonzero parameter, gun role.",
+      "notes": {
+        "82FEB9": "Store signed -48 pixels from the owner.",
+        "82FEBC": "Join vertical placement."
+      }
+    },
+    {
+      "at": "82FEBF",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Zero parameter, mirrored layout.",
+      "notes": {
+        "82FEC1": "Isolate the role.",
+        "82FEC4": "Role zero selects the farther positive offset.",
+        "82FEC9": "Store +32 pixels for the platform.",
+        "82FECC": "Join vertical placement."
+      }
+    },
+    {
+      "at": "82FECF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Zero parameter, gun role.",
+      "notes": {
+        "82FED2": "Store +48 pixels from the owner."
+      }
+    },
+    {
+      "at": "82FED5",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Determine vertical displacement from the role.",
+      "notes": {
+        "82FED7": "Isolate the remaining count.",
+        "82FEDA": "Role zero selects the elevated gun.",
+        "82FEDC": "The platform keeps owner Y.",
+        "82FEDF": "Join the coordinate calculations."
+      }
+    },
+    {
+      "at": "82FEE2",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Gun height adjustment.",
+      "notes": {
+        "82FEE5": "Stage sixteen pixels for subtraction from Y."
+      }
+    },
+    {
+      "at": "82FEE8",
+      "count": 20,
+      "m": 16,
+      "x": 16,
+      "role": "Initialize one regular child and immediately continue after success.",
+      "notes": {
+        "82FEEB": "Add the signed offset to owner X modulo 65536.",
+        "82FEEE": "Store the integer X word.",
+        "82FEF4": "Subtract zero or sixteen pixels.",
+        "82FEF7": "Store the integer Y word.",
+        "82FEFA": "D still identifies the event owner.",
+        "82FEFB": "Store its address in the child.",
+        "82FEFE": "Restore byte A while keeping word X.",
+        "82FF02": "Use regular actor ID $3F for both roles.",
+        "82FF05": "Mark the slot active.",
+        "82FF0A": "Copy the remaining count as role one for platform or zero for gun.",
+        "82FF0F": "Copy the complete owner parameter byte.",
+        "82FF12": "Restore byte indexes.",
+        "82FF14": "A second successful trial can occur during the same owner update."
+      }
+    },
+    {
+      "at": "82FF17",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Try the small child independently of the regular results.",
+      "notes": {
+        "82FF17": "A is eight bits. The failed regular trial can arrive with word X, the exhausted path with byte X.",
+        "82FF19": "Prior success suppresses further attempts.",
+        "82FF1B": "Normalize indexes to 16 bits.",
+        "82FF1D": "Search the separate 31-record pool.",
+        "82FF21": "A failed search leaves the latch clear for the next update."
+      }
+    },
+    {
+      "at": "82FF23",
+      "count": 23,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize one linked small object even if neither regular child was admitted.",
+      "notes": {
+        "82FF23": "Activate the small slot.",
+        "82FF28": "Set ID $38 in the small-object category.",
+        "82FF2D": "Set subtype three.",
+        "82FF32": "Set the owner latch only after successful allocation.",
+        "82FF36": "Clear the small attributes byte.",
+        "82FF39": "Clear local +$0C.",
+        "82FF3E": "Use linked mode two.",
+        "82FF41": "Widen A for position and link words.",
+        "82FF46": "Always subtract 36 pixels, independent of the owner parameter.",
+        "82FF49": "Commit small X.",
+        "82FF4F": "Subtract eight pixels from Y.",
+        "82FF52": "Commit small Y.",
+        "82FF56": "Save D as the owner address at the end of the 32-byte slot."
+      }
+    },
+    {
+      "at": "82FF59",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Common owner return.",
+      "notes": {
+        "82FF59": "The successful child path arrives with both widths 16. Latch or failure paths can arrive narrower. SEP restores byte A and indexes on every path."
+      }
+    },
+    {
+      "at": "82806E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Unsigned upper-exclusive proximity bounds.",
+      "notes": {
+        "82806E": "Widen A only.",
+        "828073": "Subtract camera left.",
+        "828077": "Bias by 64 pixels modulo 65536.",
+        "82807D": "Carry set rejects relative X outside -64 through +319.",
+        "828082": "Subtract camera top.",
+        "828086": "Apply the same bias.",
+        "828089": "Carry stays clear for relative Y from -64 through +287 inclusive.",
+        "82808C": "Restore byte A without altering carry."
+      }
+    },
+    {
+      "at": "828387",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Rearm the placement and release the owner.",
+      "notes": {
+        "828389": "Use a word index for the pointer.",
+        "82838D": "A zero link skips the banked write.",
+        "828393": "Select bank $7E.",
+        "828394": "Reset the linked placement state to zero.",
+        "828397": "Restore the data bank.",
+        "828398": "Plain release entry also used by the children.",
+        "82839A": "Clear activation and phase.",
+        "82839C": "Clear the remaining budget and adjacent byte.",
+        "82839E": "Clear the last word of this event slot including the latch.",
+        "8283A0": "Restore byte A. This entry leaves X wide."
+      }
+    },
+    {
+      "at": "828321",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "First-free regular search.",
+      "notes": {
+        "828321": "Make both widths 16.",
+        "828323": "Start at $0E68.",
+        "828326": "Read activation and phase as one word.",
+        "828329": "A zero word selects the vacant exit.",
+        "82832D": "Advance 64 bytes.",
+        "828334": "Continue below $1228 for 15 total records.",
+        "828338": "Return one with Z clear if full."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "First-free small-object search.",
+      "notes": {
+        "8282D3": "Widen A and indexes.",
+        "8282D5": "Start at $1928.",
+        "8282DB": "Zero occupancy word selects the current slot.",
+        "8282DF": "Advance 32 bytes.",
+        "8282E6": "Continue below $1D08 for 31 records.",
+        "8282EA": "Return one with Z clear if full."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Shared vacant exit.",
+      "notes": {
+        "82833B": "Set M and Z together. X retains the free slot address. The caller marks it active."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the regular child in the normal enemy pass.",
+      "notes": {
+        "80D546": "Widen A with byte indexes from the normal loop.",
+        "80D54A": "Save X.",
+        "80D54E": "Save Y.",
+        "80D550": "Restore byte A.",
+        "80D554": "Clear the prior submission bit.",
+        "80D558": "Double regular ID $3F to offset $7E.",
+        "80D55A": "The word at $80:F971 selects the regular veneer."
+      }
+    },
+    {
+      "at": "80FB02",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Regular $3F veneer for both roles.",
+      "notes": {
+        "80FB02": "Call the shared Slide Cannon controller.",
+        "80FB06": "Return to the regular scan."
+      }
+    },
+    {
+      "at": "87B216",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Run the selected regular child state before role-specific handling.",
+      "notes": {
+        "87B216": "The vacant word supplied an initial phase of zero.",
+        "87B218": "The first word selects the common initializer.",
+        "87B21D": "The platform skips the center probe.",
+        "87B21F": "The gun calls the terrain probe.",
+        "87B225": "Nonzero takes the blocked branch.",
+        "87B227": "Zero allows weapon scans.",
+        "87B229": "Join combat processing."
+      }
+    },
+    {
+      "at": "87B254",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Regular child parent validation follows presentation.",
+      "notes": {
+        "87B256": "Platform role one skips the player damage call.",
+        "87B258": "The gun requests contact processing.",
+        "87B25C": "Present the child before validating its owner.",
+        "87B260": "Use word indexes for the parent address.",
+        "87B262": "Load the link saved at $82:FEFB.",
+        "87B267": "An inactive owner causes release.",
+        "87B269": "Check the current ID of the referenced slot.",
+        "87B26E": "An active $1E suffices. No coordinate or generation test is present.",
+        "87B270": "Restore byte indexes. The lethal path can also enter here with byte X.",
+        "87B272": "Release only this child.",
+        "87B276": "Restore byte indexes before returning."
+      }
+    },
+    {
+      "at": "87B283",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize shared actor state and distinguish the platform.",
+      "notes": {
+        "87B283": "Initialize a regular actor.",
+        "87B28B": "Save bits one through three.",
+        "87B28D": "Clear local $29.",
+        "87B28F": "Clear local $2A.",
+        "87B293": "Parameter zero bypasses the facing bit write.",
+        "87B299": "Nonzero sets bit six.",
+        "87B29D": "Set six HP.",
+        "87B2A1": "Store two points of contact damage.",
+        "87B2A5": "Set the draw selector.",
+        "87B2A9": "Role zero selects gun initialization.",
+        "87B2AD": "Set the platform weapon exclusion.",
+        "87B2AF": "Set platform idle selector zero.",
+        "87B2B3": "Set the alternate selector.",
+        "87B2B5": "Join common setup."
+      }
+    },
+    {
+      "at": "87B2B8",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Gun setup and platform rectangle selection.",
+      "notes": {
+        "87B2BA": "Set gun damage row one.",
+        "87B2BC": "Set gun idle selector one.",
+        "87B2C0": "Set the alternate selector.",
+        "87B2C2": "Clear local $34.",
+        "87B2C4": "Clear local $35.",
+        "87B2C6": "Widen A to select the rectangle address.",
+        "87B2CD": "Role zero selects the gun rectangle.",
+        "87B2D2": "Platform rectangle low word $D1BC.",
+        "87B2D4": "Join speed setup."
+      }
+    },
+    {
+      "at": "87B2D7",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Gun rectangle and positive travel speed.",
+      "notes": {
+        "87B2DA": "Store the gun rectangle low word $D1C1.",
+        "87B2DE": "Isolate the inherited parameter for both roles.",
+        "87B2E1": "Zero selects negative speed.",
+        "87B2E6": "Nonzero sets +$0100, one pixel per movement step in 8.8 units.",
+        "87B2E8": "Join the initial wait."
+      }
+    },
+    {
+      "at": "87B2EB",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Mirrored travel speed and common wait.",
+      "notes": {
+        "87B2EE": "Store -$0100 for parameter zero.",
+        "87B2F0": "Return to byte operations.",
+        "87B2F4": "Set both roles to an initial 90-update wait.",
+        "87B2F8": "Initialize the chosen script."
+      }
+    },
+    {
+      "at": "80D361",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Normal small-object dispatch with D on the current record.",
+      "notes": {
+        "80D361": "Normalize both widths.",
+        "80D365": "Skip inactive slots.",
+        "80D369": "Clear the prior submission bit.",
+        "80D36D": "Double small ID $38 to offset $70.",
+        "80D36F": "Select the veneer through $80:F43F."
+      }
+    },
+    {
+      "at": "80F563",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Small $38 veneer.",
+      "notes": {
+        "80F563": "Call the small-object controller.",
+        "80F567": "Return to the scanner."
+      }
+    },
+    {
+      "at": "87F477",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Mode two preserves the owner pointer during small-object setup.",
+      "notes": {
+        "87F479": "Existing records dispatch by mode.",
+        "87F47B": "Advance phase on the initial call.",
+        "87F481": "Mode two bypasses the write that would replace the owner address with a timer.",
+        "87F488": "Other modes initialize +$1E as a word timer.",
+        "87F48A": "Normalize A after the join.",
+        "87F48E": "Set a local timer to sixteen.",
+        "87F490": "Load subtype three.",
+        "87F493": "Two shifts give a four-byte record stride.",
+        "87F495": "Index the data-bank table by scaled subtype.",
+        "87F49D": "Store the runtime mapping byte.",
+        "87F4A3": "Preserve bits four through six.",
+        "87F4AB": "Merge the selected low nibble.",
+        "87F4B0": "Store the draw selector.",
+        "87F4B5": "Store the assembly selector.",
+        "87F4BA": "Initialize the script and return through the shared service."
+      }
+    },
+    {
+      "at": "87F4BE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Small mode dispatch.",
+      "notes": {
+        "87F4BE": "Use the mode as an already scaled byte offset.",
+        "87F4C0": "Offset two selects the linked update at $87:F4F8."
+      }
+    },
+    {
+      "at": "87F4F8",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Small-child lifetime also depends on an active owner with ID $1E.",
+      "notes": {
+        "87F4F8": "Advance animation.",
+        "87F4FC": "Present before checking the link.",
+        "87F500": "Use word X for the owner address.",
+        "87F502": "Read the pointer preserved by mode two.",
+        "87F507": "Inactive owners branch directly to release with word X.",
+        "87F509": "Read the current owner ID.",
+        "87F50E": "An active $1E preserves the small child.",
+        "87F510": "A different ID restores byte X before release.",
+        "87F512": "Tail-release the small slot. Both index widths can reach this opcode."
+      }
+    },
+    {
+      "at": "87F516",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Linked child accepted.",
+      "notes": {
+        "87F516": "Restore byte indexes before returning."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Stage 07 source in bank $85",
+      "offset": "$9958",
+      "size": 56,
+      "meaning": "Eight consecutive seven-byte rows at event indices 56 through 63. Header $02, Y word, ID $1E, parameter $01, packed X word. X is 1564 and Y values are 1348, 1492, 1572, 1700, 1876, 2164, 2292 and 2452.",
+      "refs": [
+        "80DB9D",
+        "80DD87",
+        "80DD8A",
+        "80DD90",
+        "80DD96",
+        "80DD9D"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1D08",
+      "size": 256,
+      "meaning": "Sixteen 16-byte event records through base $1DF8. The ordinary pass accepts a nonzero active byte and the alternate pass requires bit seven.",
+      "refs": [
+        "80D3B3",
+        "80D3BB",
+        "80D3C7",
+        "80D3CA",
+        "80D3DC"
+      ]
+    },
+    {
+      "base": "Type 2 owner direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero initializes this owner. Value two preserves the budget and latch across eligible updates.",
+      "refs": [
+        "82FE74",
+        "82FE76",
+        "82FE8A"
+      ]
+    },
+    {
+      "base": "Type 2 owner direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Remaining regular attempts. Two initially, one after the platform attempt, zero after the gun attempt. Decrement precedes the trial and is not reversed on failure.",
+      "refs": [
+        "82FE7A",
+        "82FE8C",
+        "82FE93",
+        "82FE9B",
+        "82FF08"
+      ]
+    },
+    {
+      "base": "Type 2 owner direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Unsigned integer world X in pixels. Signed relative offsets are added modulo 65536.",
+      "refs": [
+        "82FEE8",
+        "82FEEB",
+        "82FF43",
+        "82FF46"
+      ]
+    },
+    {
+      "base": "Type 2 owner direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "World Y in pixels. Subtract zero for platform, sixteen for gun and eight for the small child.",
+      "refs": [
+        "82FEF1",
+        "82FEF4",
+        "82FF4C",
+        "82FF4F"
+      ]
+    },
+    {
+      "base": "Type 2 owner direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $1E identifies the owner in both child checks. It is independent of the three child IDs or roles.",
+      "refs": [
+        "80DD8A",
+        "80D3BD",
+        "87B269",
+        "87B26C",
+        "87F509",
+        "87F50C"
+      ]
+    },
+    {
+      "base": "Type 2 owner direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero puts the platform and gun to the right with negative initial travel. Any nonzero byte places them on the left with positive travel. Copied unchanged to each regular child.",
+      "refs": [
+        "80DD90",
+        "82FE9F",
+        "82FEA1",
+        "82FF0D",
+        "82FF0F",
+        "87B2DC",
+        "87B2E1"
+      ]
+    },
+    {
+      "base": "Type 2 owner direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Low address of the placement state in bank $7E. The rearm path clears that byte if the pointer is nonzero.",
+      "refs": [
+        "80DDA7",
+        "82838B",
+        "82838D",
+        "828394"
+      ]
+    },
+    {
+      "base": "Type 2 owner direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Small-effect success latch. Zero while pending. Set to one only after finding a small record. Cleared with the last word on owner release.",
+      "refs": [
+        "82FE7C",
+        "82FF17",
+        "82FF19",
+        "82FF32",
+        "82839E"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Signed horizontal scratch offset in pixels. Parameter one gives -32 for platform and -48 for gun. Parameter zero mirrors the signs.",
+      "refs": [
+        "82FEB0",
+        "82FEB9",
+        "82FEC9",
+        "82FED2",
+        "82FEEB"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Nonnegative vertical scratch magnitude subtracted from Y.",
+      "refs": [
+        "82FEDC",
+        "82FEE5",
+        "82FEF4"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0E68",
+      "size": 960,
+      "meaning": "Fifteen regular records at 64-byte stride, ending before $1228. A vacant first word permits allocation.",
+      "refs": [
+        "828323",
+        "828326",
+        "82832D",
+        "828331"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1928",
+      "size": 992,
+      "meaning": "Thirty-one small records at 32-byte stride, ending before $1D08. Independent of regular allocation.",
+      "refs": [
+        "8282D5",
+        "8282D8",
+        "8282DF",
+        "8282E3"
+      ]
+    },
+    {
+      "base": "Regular child in the $0E68 pool",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Owner direct page saved by TDC. The child reads its active byte and ID using this low RAM address.",
+      "refs": [
+        "82FEFA",
+        "82FEFB",
+        "87B262",
+        "87B264",
+        "87B269"
+      ]
+    },
+    {
+      "base": "Regular child in the $0E68 pool",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Role one is the platform with shot exclusion. Role zero is the gun with the terrain and contact calls.",
+      "refs": [
+        "82FF0A",
+        "87B21B",
+        "87B254",
+        "87B2A7",
+        "87B2AD"
+      ]
+    },
+    {
+      "base": "Regular child in the $0E68 pool",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Initial signed 8.8 horizontal speed. Stage 07 starts both roles at +1 pixel per movement step after the initial wait.",
+      "refs": [
+        "87B2E6",
+        "87B2EE",
+        "87B2F4"
+      ]
+    },
+    {
+      "base": "Small child in the $1928 pool",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Mode two preserves the owner pointer and indexes the linked update by byte displacement two.",
+      "refs": [
+        "82FF3E",
+        "87F47D",
+        "87F481",
+        "87F4BE"
+      ]
+    },
+    {
+      "base": "Small child in the $1928 pool",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype three selects a four-byte descriptor at byte offset twelve.",
+      "refs": [
+        "82FF2D",
+        "87F490",
+        "87F492",
+        "87F493",
+        "87F495"
+      ]
+    },
+    {
+      "base": "Small child in the $1928 pool",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Owner RAM address preserved in linked mode. The other initialization branch repurposes this word as a timer.",
+      "refs": [
+        "82FF56",
+        "87F481",
+        "87F488",
+        "87F502",
+        "87F504"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Camera left used for the horizontal test. Signed relative interval [-64,320) represented by an unsigned biased comparison.",
+      "refs": [
+        "828073",
+        "828077",
+        "82807A"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1E50",
+      "size": 2,
+      "meaning": "Camera top for the vertical test. Relative interval [-64,288).",
+      "refs": [
+        "828082",
+        "828086",
+        "828089"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8582D0",
+      "width": 2,
+      "target": "8597B6",
+      "use": "80DB9D",
+      "meaning": "Stage 07 stream word at $82C2 plus twice the stage, with DB set to $85.",
+      "bank": "85"
+    },
+    {
+      "at": "80F5EC",
+      "width": 2,
+      "target": "80F68C",
+      "use": "80D3C1",
+      "meaning": "Type 2 directory word for ID $1E at $F5B0 plus $3C. Alternate dispatch at $80:D3E2 uses this same word.",
+      "bank": "80"
+    },
+    {
+      "at": "80F971",
+      "width": 2,
+      "target": "80FB02",
+      "use": "80D55A",
+      "meaning": "Regular actor $3F dispatch word at $F8F3 plus $7E.",
+      "bank": "80"
+    },
+    {
+      "at": "87B279",
+      "width": 2,
+      "target": "87B283",
+      "use": "87B218",
+      "meaning": "Initial state of the two regular children in program bank $87.",
+      "bank": "87"
+    },
+    {
+      "at": "80F43F",
+      "width": 2,
+      "target": "80F563",
+      "use": "80D36F",
+      "meaning": "Small ID $38 dispatch word at $F3CF plus $70.",
+      "bank": "80"
+    },
+    {
+      "at": "87F4C5",
+      "width": 2,
+      "target": "87F4F8",
+      "use": "87F4C0",
+      "meaning": "Mode two selects the second bank-local handler word.",
+      "bank": "87"
+    },
+    {
+      "at": "80F68D",
+      "width": 3,
+      "target": "82FE74",
+      "use": "80F68C",
+      "meaning": "Event $1E veneer calls the reviewed owner."
+    },
+    {
+      "at": "80FB03",
+      "width": 3,
+      "target": "87B216",
+      "use": "80FB02",
+      "meaning": "Regular $3F veneer calls the platform and gun controller."
+    },
+    {
+      "at": "80F564",
+      "width": 3,
+      "target": "87F477",
+      "use": "80F563",
+      "meaning": "Small $38 veneer calls the linked effect."
+    },
+    {
+      "at": "80D2AB",
+      "width": 2,
+      "target": "80D3B1",
+      "use": "80D2AA",
+      "meaning": "Ordinary owner scan.",
+      "bank": "80"
+    },
+    {
+      "at": "80D2A6",
+      "width": 2,
+      "target": "80D3D2",
+      "use": "80D2A5",
+      "meaning": "Alternate owner scan.",
+      "bank": "80"
+    },
+    {
+      "at": "82FE7F",
+      "width": 3,
+      "target": "82806E",
+      "use": "82FE7E",
+      "meaning": "Camera admission rectangle."
+    },
+    {
+      "at": "82FE85",
+      "width": 3,
+      "target": "828387",
+      "use": "82FE84",
+      "meaning": "Rearm the placement and release the owner."
+    },
+    {
+      "at": "82FE98",
+      "width": 3,
+      "target": "828321",
+      "use": "82FE97",
+      "meaning": "Regular first-free allocator."
+    },
+    {
+      "at": "82FF1E",
+      "width": 3,
+      "target": "8282D3",
+      "use": "82FF1D",
+      "meaning": "Small first-free allocator."
+    },
+    {
+      "at": "87B273",
+      "width": 3,
+      "target": "828398",
+      "use": "87B272",
+      "meaning": "Release an invalid regular child."
+    },
+    {
+      "at": "87F513",
+      "width": 3,
+      "target": "828398",
+      "use": "87F512",
+      "meaning": "Release an invalid small child."
+    }
+  ],
+  "gaps": [
+    "The stage package contains the eight native rows in events/native.json. Its entities/entities.json contains no Slide Cannon entry or mapped actor at those coordinates. The coverage inventory labels the owner route open. SlideCannon.OnPostSpawn starts from a gun and then attempts a platform. The native owner can produce a platform alone on second-attempt failure, or a gun alone if a slot opens after the first attempt fails. The standalone route does not model the separate small child.",
+    "No placed row uses parameter zero here. Its mirrored layout follows from static branches. Camera sweep admission, slot contents and exact live update timing have not been measured.",
+    "The owner checks test only activation and ID. Reuse of the same slot by another active $1E would pass these tests. Actual occurrence is unverified. The owner never directly destroys its children on retirement.",
+    "No emulator or rendering tests were run. Later patrol, attacks and visual output are outside this ownership review. Revision 1 and other games are not covered."
+  ]
+}

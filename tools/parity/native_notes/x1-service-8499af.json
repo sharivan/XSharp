@@ -1,0 +1,569 @@
+{
+  "id": "x1-service-8499af",
+  "game": "X1",
+  "title": "Facing-dependent obstruction before walking and dashing",
+  "summary": "X1 SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The two long calls to $84:99AF use the already stored facing in +$11 bit 6. Idle can first write a new direction to +$69, but the ordinary end-of-update merge into +$11 comes later. The helper samples the leading side at two heights, lower first. A material whose low six bits are $34 through $3F immediately sets carry. Only two misses permit the separate +$2C side mask to decide. For the idle descriptor at $86:A552, the offsets are X = +8 or -8 and Y = +8 then -10 pixels. Carry alone identifies an obstruction. The routine leaves the last probe offsets in the player record, with no write to action, facing, coordinates or contact bytes. At $81:8130 the player wrapper selects M8/X8 and direct page $0BA8. The descriptor assumes the startup data bank $86 from $80:801B..801E. The local sampler preserves caller widths and direct page.",
+  "sources": [
+    "docs/parity/x1-collision-regression/source.json",
+    "docs/parity/x1-collision-regression/README.md",
+    "docs/parity/native-code/x1/x1-player-states.md",
+    "docs/parity/native-code/x1/x1-dash-command.md",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp/Engine/Entities/PlayerCommandDash.cs",
+    "XSharp.Tests/X1WallReplayTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "81813C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Capture the broader player contact state before phase dispatch.",
+      "notes": {
+        "818140": "Save the combined snapshot at +$5E. The obstruction probe later consults +$2C directly.",
+        "81813C": "Read the terrain contact byte.",
+        "81813E": "Merge the second contact byte for ordinary controller tests."
+      }
+    },
+    {
+      "at": "818160",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Bound the lifetime of the secondary contacts in the ordinary player wrapper.",
+      "notes": {
+        "818160": "Use the current primary phase as an index.",
+        "818162": "Run the phase before clearing secondary contacts. Walking and dash admission can still observe them.",
+        "818165": "Clear the entire secondary byte after phase return."
+      }
+    },
+    {
+      "at": "81818F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Commit the requested direction at the common end of the update.",
+      "notes": {
+        "818191": "Keep its lower six bits.",
+        "818193": "Merge the requested orientation from +$69.",
+        "818195": "Publish the resulting attributes. The ordinary idle direction helper writes +$69 before this point.",
+        "818197": "Restore the previous direct page.",
+        "818198": "Restore the saved status. The following RTL does not depend on register widths.",
+        "81818F": "Read the sprite attribute byte used by the earlier side probe."
+      }
+    },
+    {
+      "at": "8182E9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the idle initializer or the continuing idle path.",
+      "notes": {
+        "8182E9": "An even substate byte is already a table offset.",
+        "8182EB": "Offset zero goes to $82F2, offset two to $831B in program bank $81."
+      }
+    },
+    {
+      "at": "8182F2",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Install the idle descriptor before any idle admission test.",
+      "notes": {
+        "818300": "Store the complete pointer at +$20. This is the source of the ordinary idle offsets below.",
+        "8182F4": "Select the continuing idle substate.",
+        "8182F6": "Use A16 for the following word writes. Index width stays eight.",
+        "8182FB": "Store the movement parameter separately from the geometry.",
+        "8182FD": "Load the descriptor address. Its second five-byte group supplies world geometry."
+      }
+    },
+    {
+      "at": "818339",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "A successful idle jump request preempts both the direction change and the side test.",
+      "notes": {
+        "818343": "Blocked jump clearance branches to ordinary movement admission at $81:8348.",
+        "818345": "Clearance lets the jump request exit before the resume counter changes.",
+        "81833D": "Without a fresh jump bit, continue to the walking request logic.",
+        "81833F": "Run the distinct jump clearance test."
+      }
+    },
+    {
+      "at": "818348",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Idle caller. The input helper updates requested orientation, while obstruction reads the stored sprite orientation.",
+      "notes": {
+        "818351": "No direction bypasses the obstruction call and the pre-walk request.",
+        "818353": "Check the side chosen by +$11 bit 6 with the current descriptor.",
+        "818357": "Carry set skips both walking requests and continues with the other idle checks.",
+        "818361": "With no remaining window the pre-walk request still passes through the remaining idle checks.",
+        "818365": "A nonzero window replaces action 2 with action 4 and returns immediately.",
+        "81834A": "Keep an already exhausted resume counter at zero.",
+        "81834C": "Age any remaining resume interval even if this tick will encounter a blocked side.",
+        "81834E": "Read held horizontal input. $81:9576 writes +$69 for left or right and leaves +$11 unchanged.",
+        "81835B": "A clear result writes action 2 for pre-walk.",
+        "81835D": "Clear its substate before checking the resume interval."
+      }
+    },
+    {
+      "at": "818368",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "An obstructed horizontal request can still reach the downward idle test.",
+      "notes": {
+        "818372": "Overwrite the vertical offset with +24 pixels.",
+        "818374": "Use the gated material reader. Its disabled path returns zero.",
+        "818379": "Only the exact returned byte $13 takes this exit.",
+        "81836C": "Without held down, proceed to the upward check.",
+        "81836E": "Discard the last horizontal offset for a probe at the player center.",
+        "81837B": "Request action $28. The earlier side obstruction does not cancel this route."
+      }
+    },
+    {
+      "at": "81837E",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "The upward idle test can also overwrite the side probe offsets.",
+      "notes": {
+        "818382": "Without held up, finish the ordinary idle checks.",
+        "818384": "Test the exact material $12 at relative Y zero and X offsets 0, +8, -8, stopping on a match.",
+        "818387": "A nonzero comparison result means no match.",
+        "81838B": "Set the transition counter to $2A.",
+        "81838D": "Request action $24."
+      }
+    },
+    {
+      "at": "818390",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the ordinary idle branch.",
+      "notes": {
+        "818393": "Add the player pose adjustment to the base value $22.",
+        "818395": "Tail-call the common pose routine without another action write here."
+      }
+    },
+    {
+      "at": "8196E5",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Record the matched upper-route request.",
+      "notes": {
+        "8196E5": "Normalize A and index widths to bytes.",
+        "8196E9": "Write action $24.",
+        "8196EB": "Reset the substate before returning."
+      }
+    },
+    {
+      "at": "8196F7",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Record the matched lower-route request.",
+      "notes": {
+        "8196F7": "Normalize A and index widths to bytes.",
+        "8196FB": "Write action $28.",
+        "8196FD": "Reset the substate before returning."
+      }
+    },
+    {
+      "at": "81977D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return the same rejection value for a failed dash state or a blocked side.",
+      "notes": {
+        "81977D": "A value of 1 makes the caller see Z clear."
+      }
+    },
+    {
+      "at": "819780",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dash caller. States $00, $02, $04 or $0A reach this common check from $81:976D.",
+      "notes": {
+        "819780": "Both command and button paths can use this test. The command refresh at $81:975C comes after acceptance.",
+        "819784": "Carry set forces a nonzero result even when a material compare happened to leave Z set.",
+        "819786": "Return zero with Z set to admit the dash request."
+      }
+    },
+    {
+      "at": "8499AF",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Build the leading-side X offset and sample the lower point. Entry is M8/X8 from both long callers.",
+      "notes": {
+        "8499AF": "Clear the index width flag and carry together. A remains eight bits.",
+        "8499B1": "Load the current 16-bit descriptor offset. Indexed absolute reads use DBR.",
+        "8499B3": "Load horizontal half-width in pixels.",
+        "8499B6": "Add one pixel to reach beyond the hull. INC leaves carry clear.",
+        "8499B7": "Memory BIT transfers attribute bit 6 to V. It does not change carry.",
+        "8499B9": "Set bit 6 keeps the positive displacement, testing the right side.",
+        "8499BB": "Complement then increment for the negative displacement on the left.",
+        "8499BE": "Add the descriptor X center, with carry still clear from entry. Byte arithmetic wraps.",
+        "8499C1": "Save the resulting signed horizontal offset. Both probes share it.",
+        "8499C3": "Load the vertical center offset.",
+        "8499C7": "Add half-height.",
+        "8499CB": "Subtract the inset. The ordinary idle descriptor gives -1 + 17 - 8 = +8.",
+        "8499CE": "Save the signed lower offset.",
+        "8499D0": "The local sampler adds signed offsets to the integer coordinates and returns a material byte in A. It saves P, X and direct page.",
+        "8499D3": "Discard the two high material bits.",
+        "8499D5": "Unsigned threshold test. A masked material of exactly $34 sets both carry and zero.",
+        "8499D7": "A hit skips the upper sample and the contact mask, leaving the lower offset at +$2A."
+      }
+    },
+    {
+      "at": "8499D9",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "After a lower miss sample the upper point at the same X.",
+      "notes": {
+        "8499D9": "Reload the descriptor word. The sampler restored the index width to 16 bits.",
+        "8499DF": "Subtract half-height from the vertical center.",
+        "8499E3": "Add the inset. The idle descriptor gives -1 - 17 + 8 = -10.",
+        "8499E6": "Replace the lower offset with the upper offset.",
+        "8499E8": "Look up this second point. There is no center sample between the two heights.",
+        "8499EB": "Apply the same six-bit material mask.",
+        "8499ED": "The inclusive unsigned cutoff is again $34.",
+        "8499EF": "On a hit, preserve compare carry and skip the contact mask."
+      }
+    },
+    {
+      "at": "8499F1",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Only after both material misses, check the independent side bits.",
+      "notes": {
+        "8499F1": "Start with bit 0 for right-side contact.",
+        "8499F3": "Select the same orientation source as the geometric probe.",
+        "8499F5": "If bit 6 is set, keep mask $01.",
+        "8499F7": "Otherwise choose mask $02 for left-side contact.",
+        "8499F9": "Default to carry clear for a free side.",
+        "8499FA": "Intersect the chosen bit with +$2C alone. Leave both contact bytes unchanged.",
+        "8499FC": "A zero result returns clear carry.",
+        "8499FE": "The selected contact bit forces carry set even when both sampled tiles passed."
+      }
+    },
+    {
+      "at": "8499FF",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Return obstruction in carry with byte registers.",
+      "notes": {
+        "8499FF": "Restore eight-bit indexes without changing carry. This truncates the high bytes of X and Y.",
+        "849A01": "A can contain a masked material, a selected contact bit or zero. Callers test carry first."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action byte. An unobstructed idle request selects $02 or $04. The remaining vertical tests may still write $24 or $28.",
+      "refs": [
+        "81835B",
+        "818365",
+        "8196E9",
+        "8196FB"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Action substate byte. Zero enters idle setup and two selects the continuing idle route. New action requests reset it to zero.",
+      "refs": [
+        "8182E9",
+        "8182F4",
+        "81835D",
+        "8196EB",
+        "8196FD"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Sprite attribute byte. Bit 6 set selects the right probe and mask $01. Clear selects the left probe and mask $02. This is read twice on the two-miss path.",
+      "refs": [
+        "8499B7",
+        "8499F3",
+        "81818F",
+        "818195"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Little-endian descriptor offset. The data bank supplies the bank byte. No null or length check guards the two reads in the side helper.",
+      "refs": [
+        "818300",
+        "8499B1",
+        "8499D9"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Signed X sample displacement in integer pixels. The descriptor center receives either +(half-width + 1) or -(half-width + 1). Both heights use this byte.",
+      "refs": [
+        "8499C1",
+        "81836E"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$2A",
+      "size": 1,
+      "meaning": "Signed Y sample displacement in integer pixels. A lower hit leaves the lower offset, all other side exits leave the upper offset. A subsequent downward probe writes +24.",
+      "refs": [
+        "8499CE",
+        "8499E6",
+        "818372"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Primary terrain contacts included in the earlier combined snapshot. The final side fallback does not read this byte.",
+      "refs": [
+        "81813C"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Secondary contacts. Bit 0 is right and bit 1 is left for this test. The wrapper clears the byte after the player phase returns.",
+      "refs": [
+        "81813E",
+        "8499FA",
+        "818165"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Held directions. Bits 0 and 1 are consumed by the direction helper, bits 2 and 3 select remaining down and up checks.",
+      "refs": [
+        "81834E",
+        "818368",
+        "81837E"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Fresh high input byte. A set bit 7 enables the earlier jump clearance check.",
+      "refs": [
+        "818339",
+        "81833B"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$4F",
+      "size": 1,
+      "meaning": "Unsigned walking resume counter. A nonzero value decreases before obstruction testing, even if no walk is requested.",
+      "refs": [
+        "818348",
+        "81834C",
+        "81835F"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Snapshot formed by combining +$2B and +$2C before the phase handler. Its value can differ from the byte selected for the side fallback.",
+      "refs": [
+        "818140"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$69",
+      "size": 1,
+      "meaning": "Requested facing, conventionally $00 for left and $40 for right. The ordinary wrapper merges it into +$11 after the phase.",
+      "refs": [
+        "81834E",
+        "818193"
+      ]
+    },
+    {
+      "base": "Current descriptor, idle $86:A552",
+      "offset": "+$05",
+      "size": 1,
+      "meaning": "Signed X center in pixels. Idle descriptor value 0. Applied after choosing the signed leading offset.",
+      "refs": [
+        "8499BE"
+      ]
+    },
+    {
+      "base": "Current descriptor, idle $86:A552",
+      "offset": "+$06",
+      "size": 1,
+      "meaning": "Signed Y center in pixels. The idle value $FF represents -1.",
+      "refs": [
+        "8499C3",
+        "8499DB"
+      ]
+    },
+    {
+      "base": "Current descriptor, idle $86:A552",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Horizontal half-width in pixels. The idle value 7 becomes an eight-pixel displacement on either side.",
+      "refs": [
+        "8499B3"
+      ]
+    },
+    {
+      "base": "Current descriptor, idle $86:A552",
+      "offset": "+$08",
+      "size": 1,
+      "meaning": "Vertical half-height in pixels. The idle value is 17. Added below and subtracted above the center.",
+      "refs": [
+        "8499C7",
+        "8499DF"
+      ]
+    },
+    {
+      "base": "Current descriptor, idle $86:A552",
+      "offset": "+$09",
+      "size": 1,
+      "meaning": "Vertical inset of each side sample in pixels. The idle value 8 moves both probes nine pixels away from the center for half-height 17.",
+      "refs": [
+        "8499CB",
+        "8499E3"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8182EE",
+      "width": 2,
+      "bank": "81",
+      "target": "8182F2",
+      "use": "8182EB",
+      "meaning": "First word of the idle substate table, indexed by byte offset 0."
+    },
+    {
+      "at": "8182F0",
+      "width": 2,
+      "bank": "81",
+      "target": "81831B",
+      "use": "8182EB",
+      "meaning": "Second word of the idle substate table, indexed by byte offset 2."
+    },
+    {
+      "at": "8182FE",
+      "width": 2,
+      "bank": "86",
+      "target": "86A552",
+      "use": "8182FD",
+      "meaning": "Immediate 16-bit offset stored at +$20 and loaded into X by $84:99B1. World geometry occupies bytes 5 through 9 with DBR $86."
+    },
+    {
+      "at": "818340",
+      "width": 3,
+      "target": "849958",
+      "use": "81833F",
+      "meaning": "Jump clearance can bypass the walking probe."
+    },
+    {
+      "at": "81834F",
+      "width": 2,
+      "bank": "81",
+      "target": "819576",
+      "use": "81834E",
+      "meaning": "Direction helper called before the idle obstruction test."
+    },
+    {
+      "at": "818354",
+      "width": 3,
+      "target": "8499AF",
+      "use": "818353",
+      "meaning": "Idle requests use the incoming sprite orientation even if requested facing has changed."
+    },
+    {
+      "at": "819781",
+      "width": 3,
+      "target": "8499AF",
+      "use": "819780",
+      "meaning": "Dash admission maps the same carry result to A equal to one on rejection or zero on success."
+    },
+    {
+      "at": "8499D1",
+      "width": 2,
+      "bank": "84",
+      "target": "8490A4",
+      "use": "8499D0",
+      "meaning": "Near call to the terrain material sampler for the lower point, using the current direct page."
+    },
+    {
+      "at": "8499E9",
+      "width": 2,
+      "bank": "84",
+      "target": "8490A4",
+      "use": "8499E8",
+      "meaning": "Upper point uses the same local sampler only after a lower miss."
+    },
+    {
+      "at": "818375",
+      "width": 2,
+      "bank": "81",
+      "target": "819D70",
+      "use": "818374",
+      "meaning": "Downward idle check uses the gated material lookup."
+    },
+    {
+      "at": "81837C",
+      "width": 2,
+      "bank": "81",
+      "target": "8196F7",
+      "use": "81837B",
+      "meaning": "A lower material match requests action $28."
+    },
+    {
+      "at": "818385",
+      "width": 2,
+      "bank": "81",
+      "target": "819FB1",
+      "use": "818384",
+      "meaning": "Upper-route material comparison returns its match in Z."
+    },
+    {
+      "at": "81838E",
+      "width": 2,
+      "bank": "81",
+      "target": "8196E5",
+      "use": "81838D",
+      "meaning": "A match on the upward route requests action $24."
+    }
+  ],
+  "gaps": [
+    "This review reads the local revision only. The README and some C# comments use Rev 1 call sites. The obstruction helper begins at the same address in both spans recorded by source.json, but the caller addresses below follow the local ROM.",
+    "The descriptor is read from +$20 each time. The fixed offsets shown here follow only from the verified idle descriptor. Dash admission precedes dash initialization, so the wider dash hull is not a general assumption at entry.",
+    "Player.cs uses lastDirection for a blocked idle turn. PlayerCommandDash.cs reads BlockedLeft or BlockedRight before assigning the requested facing. Those observations alone do not prove that the managed flags match the two ordered point samples and the independent +$2C fallback.",
+    "No emulator, replay or test run. Useful boundaries for a later trace include material $33 versus $34, flagged material $F4, a lower-only hit, an upper-only hit, +$2B alone versus +$2C alone and a simultaneous turn with a dash request."
+  ]
+}

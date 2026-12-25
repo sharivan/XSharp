@@ -1,0 +1,1178 @@
+{
+  "id": "x1-event-1b",
+  "game": "X1",
+  "title": "Bee Blader's two-pass foreground edits",
+  "summary": "X1 USA 1.0, SHA-1 449a00631208fbcc8d58209e66d0d488674b7fb1. No type 2 placement for ID $1B occurs in the 13 audited stage streams. The Intro deck landing requests command one and wreck settlement requests command two through $83:FE75. A free slot receives mode zero, a one-byte command and two integer coordinates. A full pool drops the request. Each eligible dispatch executes the stage command before inspecting phase. A fresh slot therefore runs the script twice, once while changing phase from zero to one and once just before release. The normal pass can run it on the creation update. The alternate pass skips its positive activity byte. The direct deck-break edit uses no such slot.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/parity/x1-intro/README.md",
+    "docs/parity/x1-intro/event-reservations.md",
+    "XSharp.Bosses.X1/BeeBlader.cs",
+    "XSharp.Bosses.X1/BeeBladerDeck.cs",
+    "XSharp/Engine/Entities/Logical/MapPatch.cs",
+    "XSharp.Tests/IntroBeeBladerTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D25A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "The object pass precedes regular enemies and type 2 records.",
+      "notes": {
+        "80D25D": "Zero selects the ordinary 48-byte object loop.",
+        "80D25F": "An alternate object pass is outside this path.",
+        "80D262": "Both paths converge on the regular enemy selector."
+      }
+    },
+    {
+      "at": "80D264",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Run ordinary stage objects, then choose the enemy loop.",
+      "notes": {
+        "80D264": "The falling deck can allocate an edit during this pass.",
+        "80D26A": "Zero selects normal regular actors.",
+        "80D26C": "Otherwise run the alternate actor pass.",
+        "80D26F": "Skip the ordinary call."
+      }
+    },
+    {
+      "at": "80D271",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Run the normal enemy pool.",
+      "notes": {
+        "80D271": "The wreck can request a foreground edit after the deck pass."
+      }
+    },
+    {
+      "at": "80D2A0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "After intervening services, choose the type 2 visitor.",
+      "notes": {
+        "80D2A0": "Read the independent type 2 pass gate.",
+        "80D2A3": "Zero visits all nonzero activity bytes.",
+        "80D2A5": "Nonzero visits only slots with a negative activity byte.",
+        "80D2A8": "Skip the ordinary pass."
+      }
+    },
+    {
+      "at": "80D2AA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Normal type 2 call.",
+      "notes": {
+        "80D2AA": "A new ID $1B can already run here on the creation update."
+      }
+    },
+    {
+      "at": "80D3B1",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Visit sixteen type 2 slots in address order.",
+      "notes": {
+        "80D3B3": "Start at $1D08.",
+        "80D3B6": "D points at this slot.",
+        "80D3B7": "Set byte accumulator and index widths before each dispatch.",
+        "80D3BB": "Only an activity byte of zero skips the slot.",
+        "80D3BF": "Double the event ID to form a byte offset into 16-bit pointers.",
+        "80D3C1": "ID $1B uses entry $80:F5E6. The indexed JSR reads the pointer in program bank $80.",
+        "80D3C4": "Clear carry and widen A for the address increment.",
+        "80D3C7": "Advance by 16 bytes.",
+        "80D3CD": "Stop before $1E08."
+      }
+    },
+    {
+      "at": "80D3D2",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate visitor uses the same table with a sign gate.",
+      "notes": {
+        "80D3D7": "Install the current slot as direct page.",
+        "80D3D8": "Force M8/X8 again.",
+        "80D3DC": "Zero and positive activity skip dispatch. A newly allocated edit has activity one.",
+        "80D3E2": "Only negative entries reach the same word table.",
+        "80D3EE": "Use the same stride and exclusive end."
+      }
+    },
+    {
+      "at": "80F67D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 2 ID $1B wrapper for USA 1.0.",
+      "notes": {
+        "80F67D": "Enter the edit service by a 24-bit call with D still addressing the type 2 slot.",
+        "80F681": "After the handler's long return, return to the indexed JSR caller."
+      }
+    },
+    {
+      "at": "83FE44",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Mode bit seven clear applies a translated command.",
+      "notes": {
+        "83FE44": "Test only the sign bit of the saved mode byte.",
+        "83FE46": "A negative mode selects the zero-offset entry.",
+        "83FE48": "Widen A only. X and Y remain byte-wide.",
+        "83FE4C": "Copy the integer X word into absolute scratch $002C.",
+        "83FE51": "Copy integer Y into $002E.",
+        "83FE54": "Restore M8 before fetching the command.",
+        "83FE56": "Read exactly one byte. The following stale byte has no role.",
+        "83FE58": "Run the stage script while retaining the two offsets.",
+        "83FE5C": "Check phase after the script restores D and the caller widths.",
+        "83FE5E": "Zero advances phase and retains the slot.",
+        "83FE60": "Every nonzero phase releases after the script, returning to the wrapper."
+      }
+    },
+    {
+      "at": "83FE64",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Mode bit seven set discards both translations.",
+      "notes": {
+        "83FE64": "Use the same command byte as the translated path.",
+        "83FE66": "Run the zero-offset entry, which clears all four offset bytes.",
+        "83FE6C": "The first execution also keeps the slot in this mode.",
+        "83FE6E": "A later execution retires it."
+      }
+    },
+    {
+      "at": "83FE72",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the first dispatch.",
+      "notes": {
+        "83FE72": "Both branches arrive only when phase is zero. Increment it to one."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release the active record without wiping the entire slot.",
+      "notes": {
+        "828398": "Switch to word stores.",
+        "82839A": "Clear activity and phase together, satisfying the allocator's word test.",
+        "82839C": "Clear offsets two and three.",
+        "82839E": "Clear the last two bytes. Positions, ID, mode and command survive.",
+        "8283A0": "Restore M8 and return to the long-call wrapper."
+      }
+    },
+    {
+      "at": "83FE75",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Create the edit dynamically from a producer.",
+      "notes": {
+        "83FE75": "Search the type 2 pool. The result is M8/X16 with Z indicating success."
+      }
+    },
+    {
+      "at": "828307",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find the first slot whose initial word is zero.",
+      "notes": {
+        "828307": "Widen A and both indexes for a word test and absolute slot index.",
+        "828309": "Begin with the lowest type 2 address.",
+        "82830C": "Read both activity and phase, even though the ordinary visitor tests only activity.",
+        "82830F": "A zero word returns the current address in X.",
+        "828313": "Advance by the record size, 16 bytes.",
+        "82831A": "Exclusive bound $1E08 means exactly sixteen candidates ending at $1DF8.",
+        "82831C": "On exhaustion restore byte A but retain 16-bit X.",
+        "82831E": "A one clears Z. The creator must skip all stores."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Shared successful allocation return.",
+      "notes": {
+        "82833B": "SEP #$22 sets M and Z. Index width remains 16 and X still holds the address."
+      }
+    },
+    {
+      "at": "83FE79",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Populate a successful allocation through absolute indexed writes.",
+      "notes": {
+        "83FE79": "Failure branches directly to the common width reset. No retry is queued here.",
+        "83FE7B": "Raise the free low byte from zero to one. Phase was already zero.",
+        "83FE80": "Write ID $1B.",
+        "83FE86": "Copy mode from absolute scratch $0000.",
+        "83FE8C": "Copy only the command byte from $0001. Offset $0D is untouched.",
+        "83FE8F": "Select word transfers for both integer coordinates.",
+        "83FE94": "Store X without overwriting the fractional byte.",
+        "83FE9A": "Store Y without changing the ID at offset $0A.",
+        "83FE9D": "Success arrives with M16, failure with M8. Both leave with M8/X8."
+      }
+    },
+    {
+      "at": "848000",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Zero-offset interpreter entry for negative edit modes.",
+      "notes": {
+        "848000": "Save processor status.",
+        "848001": "Force both widths to eight bits.",
+        "848003": "Clear X low.",
+        "848006": "Clear X high.",
+        "848009": "Clear Y low.",
+        "84800C": "Clear Y high.",
+        "84800F": "Join after the alternate entry's status save."
+      }
+    },
+    {
+      "at": "848011",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Translated entry used by the observed code paths.",
+      "notes": {
+        "848011": "Save status without clearing caller offsets.",
+        "848012": "Converge in byte mode."
+      }
+    },
+    {
+      "at": "848014",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the command using the current stage at execution time.",
+      "notes": {
+        "848014": "Exchange around a zero load to clear the hidden high byte.",
+        "848018": "Shift the byte command to obtain a word-table offset. Commands zero through two all leave carry clear.",
+        "84801A": "Save slot D.",
+        "84801B": "Save DBR.",
+        "84801F": "Set the directory and script bank to $84.",
+        "848023": "Set D to zero for the interpreter.",
+        "848025": "The stage ID is a live global, not a field of this slot.",
+        "848028": "Add the stage displacement and the carry from ASL. The result is eight bits.",
+        "84802C": "Read the selected little-endian pointer low byte.",
+        "84802F": "Write the low byte of the script address.",
+        "848031": "Read the high byte from the next address.",
+        "848034": "Complete the bank $84 script pointer."
+      }
+    },
+    {
+      "at": "8480E9",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Interpreter exit after script handling.",
+      "notes": {
+        "8480E9": "Restore DBR. The ordinary record terminator arrives with M16/X16.",
+        "8480EA": "Restore slot D before phase is inspected.",
+        "8480EB": "Restore the caller's status and both width flags."
+      }
+    },
+    {
+      "at": "8480EC",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the interpreter.",
+      "notes": {
+        "8480EC": "For both ID $1B call sites PLP restores M8/X8."
+      }
+    },
+    {
+      "at": "80D500",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Caller width evidence for the regular Bee Blader body.",
+      "notes": {
+        "80D505": "D points at a regular slot, initially $0E68.",
+        "80D506": "Set M8/X8 for dispatch.",
+        "80D50A": "Skip inactive bodies.",
+        "80D50C": "Enter the regular event switch."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Select the regular body by ID.",
+      "notes": {
+        "80D54A": "Save the old X word.",
+        "80D54E": "Save the old Y word.",
+        "80D550": "Restore byte A without widening the indexes.",
+        "80D554": "Clear flag bit seven.",
+        "80D55A": "ID $22 selects the wrapper at the word entry $80:F937."
+      }
+    },
+    {
+      "at": "80FA71",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Regular ID $22 wrapper.",
+      "notes": {
+        "80FA71": "Long-call the Bee Blader controller."
+      }
+    },
+    {
+      "at": "82B88F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the regular actor phase table.",
+      "notes": {
+        "82B891": "Restore stored status bits.",
+        "82B893": "Run the common position gate.",
+        "82B897": "Even on the carry path, phase $0E reenters the dispatcher.",
+        "82B89B": "Phase $0E uses the word at $82:B8DA."
+      }
+    },
+    {
+      "at": "82B89E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Exception for an active wreck.",
+      "notes": {
+        "82B8A2": "Phase $0E returns to $82:B899 for dispatch."
+      }
+    },
+    {
+      "at": "82BA90",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select the crash step after any remaining recoil.",
+      "notes": {
+        "82BA90": "Update the recoil displacement before reading a crash step.",
+        "82BA93": "Offsets zero, two, four and six index four words.",
+        "82BA95": "Step six can request command two. Step two can create the separate deck."
+      }
+    },
+    {
+      "at": "82BD51",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Apply remaining horizontal recoil in the producer.",
+      "notes": {
+        "82BD55": "Skip on an even clock byte.",
+        "82BD59": "Zero remaining displacement leaves X unchanged.",
+        "82BD5B": "Spend one unit.",
+        "82BD5F": "Decrement integer X by one pixel in word mode."
+      }
+    },
+    {
+      "at": "82BADA",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Stage gate in crash step two after first contact.",
+      "notes": {
+        "82BADD": "Only stage zero follows the ordinary Intro deck path.",
+        "82BADF": "A nonzero stage calls the separate effect routine.",
+        "82BAE7": "Restore a saved horizontal limit.",
+        "82BAEC": "Restore the other horizontal limit.",
+        "82BAEF": "Retire the body before the later Intro steps."
+      }
+    },
+    {
+      "at": "82BAF3",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Intro crash advances independently of deck allocation.",
+      "notes": {
+        "82BAF5": "Advance the body to step four before asking for a deck slot.",
+        "82BAFC": "Set vertical velocity.",
+        "82BB02": "Set the acceleration byte.",
+        "82BB06": "Select the next animation.",
+        "82BB0A": "Request a 48-byte object slot. The allocator returns byte A and word indexes."
+      }
+    },
+    {
+      "at": "8282B9",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Separate stage object allocation for the deck.",
+      "notes": {
+        "8282B9": "Widen A and both indexes.",
+        "8282BE": "Check this stage object's first word.",
+        "8282C1": "Zero takes the shared success return.",
+        "8282C5": "Stride 48 bytes through the deck-capable pool.",
+        "8282CC": "Stop before $1928.",
+        "8282D0": "Failure clears Z with byte A equal to one."
+      }
+    },
+    {
+      "at": "82BB0E",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize a deck only after successful allocation.",
+      "notes": {
+        "82BB0E": "Failure skips the slot writes while body step four remains selected.",
+        "82BB10": "Activate the independent object.",
+        "82BB15": "Write stage object ID eight.",
+        "82BB1B": "Double the body subtype into a coordinate-table byte index.",
+        "82BB1E": "Store the allocated word address in the body."
+      }
+    },
+    {
+      "at": "82BB24",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Step four advances on contact.",
+      "notes": {
+        "82BB26": "Use the crash contact helper.",
+        "82BB29": "A zero result delays the transition.",
+        "82BB30": "Set the next velocity word.",
+        "82BB36": "Select step six, the wreck settlement path."
+      }
+    },
+    {
+      "at": "82BD3B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Shared crash contact predicate.",
+      "notes": {
+        "82BD3B": "Prepare the crash effect state.",
+        "82BD3E": "Update the body.",
+        "82BD41": "Run horizontal terrain handling.",
+        "82BD45": "Update the vertical contact state.",
+        "82BD49": "Run the crash follow-up before reading contact.",
+        "82BD4E": "Only bit two of body offset $2B contributes to the caller's Z result."
+      }
+    },
+    {
+      "at": "82BB4A",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Request edit two at the settled wreck.",
+      "notes": {
+        "82BB4C": "Test the crash contact bit again.",
+        "82BB4F": "Clear bit two skips allocation.",
+        "82BB59": "Translate X by minus 68 pixels, using the actual post-recoil integer coordinate.",
+        "82BB62": "Translate Y by minus 32 pixels.",
+        "82BB69": "Set command two.",
+        "82BB6C": "Set mode zero for the translated path.",
+        "82BB6F": "Create the type 2 edit. The following code proceeds to a separate effect allocation."
+      }
+    },
+    {
+      "at": "80D2F4",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary stage-object loop for the deck producer.",
+      "notes": {
+        "80D2F9": "D selects a 48-byte object, starting at $1628.",
+        "80D2FA": "Use M8/X8 for the object dispatcher.",
+        "80D2FE": "Skip inactive entries.",
+        "80D300": "Call the object switch.",
+        "80D306": "A newly set pass gate can leave the normal iteration path.",
+        "80D30B": "Advance 48 bytes.",
+        "80D311": "Continue below $1928."
+      }
+    },
+    {
+      "at": "80D344",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the deck's separate object table.",
+      "notes": {
+        "80D348": "Save previous X.",
+        "80D34C": "Save previous Y.",
+        "80D34E": "Restore M8, keeping byte indexes.",
+        "80D352": "Clear flag bit seven.",
+        "80D358": "ID eight selects entry $80:F346."
+      }
+    },
+    {
+      "at": "80F384",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Stage object ID eight wrapper.",
+      "notes": {
+        "80F384": "Long-call the deck producer."
+      }
+    },
+    {
+      "at": "82E5CF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Deck lifecycle dispatch.",
+      "notes": {
+        "82E5CF": "Use the phase byte as an even byte offset.",
+        "82E5D1": "Setup, direct road removal and falling are distinct handlers."
+      }
+    },
+    {
+      "at": "82E5DA",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a falling deck from the producer's subtype.",
+      "notes": {
+        "82E5DC": "Select the next phase.",
+        "82E5E6": "Install masked flags.",
+        "82E5F8": "Clear the deck's local latch.",
+        "82E5FC": "Read the doubled byte index with X8, while A is a word.",
+        "82E5FE": "Assuming the ordinary DBR $86, offsets zero and two resolve X to 2672 and 3312.",
+        "82E601": "Set the integer X word.",
+        "82E603": "Corresponding Y values are 392 and 424.",
+        "82E606": "Set the integer Y word.",
+        "82E608": "Clear horizontal velocity.",
+        "82E60A": "Clear vertical velocity.",
+        "82E60F": "Install the descriptor word.",
+        "82E615": "Store the acceleration byte.",
+        "82E61B": "Initialize the byte counter to 24.",
+        "82E61F": "Tail-call animation setup."
+      }
+    },
+    {
+      "at": "82E623",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "The initial road removal bypasses the type 2 pool.",
+      "notes": {
+        "82E625": "Only a decrement to zero returns here. The initialized 24 becomes 23 and falls through.",
+        "82E629": "Select falling phase four.",
+        "82E633": "Set horizontal translation to deck X minus 128.",
+        "82E63C": "Set vertical translation to deck Y minus 40.",
+        "82E643": "Run command zero directly through the translated interpreter entry.",
+        "82E64C": "Skip the player adjustment if the ground bit is clear.",
+        "82E650": "Increment player integer Y by one.",
+        "82E653": "Increment it once more.",
+        "82E65A": "Set bit two of the player status byte.",
+        "82E65D": "Increment the local deck latch."
+      }
+    },
+    {
+      "at": "82E663",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Direct edit early return.",
+      "notes": {
+        "82E663": "A zero result from the counter decrement returns without the edit."
+      }
+    },
+    {
+      "at": "82E664",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Deck landing requests command one.",
+      "notes": {
+        "82E664": "Update vertical motion before checking contacts.",
+        "82E66F": "Use the sign of the word comparison against $FB00.",
+        "82E674": "Clamp the velocity to $FB00 when the negative branch is taken.",
+        "82E676": "Clear the acceleration word.",
+        "82E67A": "Run vertical contact handling.",
+        "82E67E": "Resolve horizontal terrain before reading the final contact byte.",
+        "82E684": "Any nonzero contact byte enters this path, unlike the wreck's bit-two test.",
+        "82E68C": "Request the landing shake before the edit.",
+        "82E698": "Translate X by minus 112 pixels.",
+        "82E6A1": "Translate Y by minus 24 pixels.",
+        "82E6A8": "Set the command byte to one.",
+        "82E6AB": "Set mode zero to retain offsets.",
+        "82E6AE": "Call the same edit allocator as the wreck, using a different script and origin."
+      }
+    },
+    {
+      "at": "82E6C9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "No deck contact.",
+      "notes": {
+        "82E6C9": "Skip the landing event and tail-call the regular presentation service."
+      }
+    },
+    {
+      "at": "82BAC3",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "First crash contact precedes the stage gate.",
+      "notes": {
+        "82BAC5": "Run the crash contact predicate with selector three.",
+        "82BAC8": "The missing contact path skips stage selection.",
+        "82BACC": "Call the common command service.",
+        "82BAD6": "Request impact shake before testing the stage."
+      }
+    },
+    {
+      "at": "82E65F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Continue after the direct command.",
+      "notes": {
+        "82E65F": "Tail transfer after either player-adjustment path."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 slot at $1D08 + 16*n",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity. Allocation tests the whole first word, then increments this byte to one. The alternate visitor requires bit seven set.",
+      "refs": [
+        "82830C",
+        "83FE7B",
+        "80D3B9",
+        "80D3DC",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Type 2 slot at $1D08 + 16*n",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase. Zero on successful allocation. Tested after the script, incremented on the first dispatch, cleared with activity on the second.",
+      "refs": [
+        "82830C",
+        "83FE5C",
+        "83FE6A",
+        "83FE72",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Type 2 slot at $1D08 + 16*n",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Word cleared by retirement. No use by this handler was found.",
+      "refs": [
+        "82839C"
+      ]
+    },
+    {
+      "base": "Type 2 slot at $1D08 + 16*n",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X translation in pixels. Copied as a word between scratch and this slot. The fractional byte at offset four is unused here.",
+      "refs": [
+        "83FE94",
+        "83FE4A",
+        "83FE4C"
+      ]
+    },
+    {
+      "base": "Type 2 slot at $1D08 + 16*n",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y translation in pixels. The fractional byte at offset seven is unused here.",
+      "refs": [
+        "83FE9A",
+        "83FE4F",
+        "83FE51"
+      ]
+    },
+    {
+      "base": "Type 2 slot at $1D08 + 16*n",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Event selector $1B. The visitor doubles this to offset $36. The value survives the release routine.",
+      "refs": [
+        "83FE80",
+        "80D3BD",
+        "80D3BF"
+      ]
+    },
+    {
+      "base": "Type 2 slot at $1D08 + 16*n",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Mode bit seven controls whether to clear or retain translations. Both identified producers pass zero.",
+      "refs": [
+        "83FE86",
+        "83FE44",
+        "83FE46"
+      ]
+    },
+    {
+      "base": "Type 2 slot at $1D08 + 16*n",
+      "offset": "+$0C",
+      "size": 1,
+      "meaning": "Command index, one byte only. The creator never sets +$0D, so reading this as a placement pointer would include stale data.",
+      "refs": [
+        "83FE8C",
+        "83FE56",
+        "83FE64"
+      ]
+    },
+    {
+      "base": "Type 2 slot at $1D08 + 16*n",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "Final slot word cleared by release.",
+      "refs": [
+        "82839E"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Temporary edit mode read by the creator.",
+      "refs": [
+        "82BB6C",
+        "82E6AB",
+        "83FE83"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0001",
+      "size": 1,
+      "meaning": "Temporary edit number. One for the falling deck or two for the wreck.",
+      "refs": [
+        "82BB69",
+        "82E6A8",
+        "83FE89"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$002C",
+      "size": 2,
+      "meaning": "Integer horizontal displacement. The event preserves its own copy across visits.",
+      "refs": [
+        "82BB59",
+        "82E698",
+        "83FE91",
+        "83FE4C",
+        "848003",
+        "848006"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$002E",
+      "size": 2,
+      "meaning": "Integer vertical displacement. A negative mode makes the interpreter zero this word.",
+      "refs": [
+        "82BB62",
+        "82E6A1",
+        "83FE97",
+        "83FE51",
+        "848009",
+        "84800C"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F18",
+      "size": 1,
+      "meaning": "Selects the ordinary or sign-gated type 2 pass. A skipped pass cannot advance this event's phase.",
+      "refs": [
+        "80D2A0",
+        "80D2A3"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Stage ID. Zero permits the Intro deck path and selects row offset $0D in the script directory.",
+      "refs": [
+        "82BADA",
+        "848025",
+        "848028"
+      ]
+    },
+    {
+      "base": "Bee Blader direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even wreck step. Four prepares the bounce, six can queue the settled wreck edit.",
+      "refs": [
+        "82BA93",
+        "82BAF5",
+        "82BB36"
+      ]
+    },
+    {
+      "base": "Bee Blader direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Contact bit two gates the settlement request.",
+      "refs": [
+        "82BD4C",
+        "82BD4E",
+        "82BB4F"
+      ]
+    },
+    {
+      "base": "Deck object direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Any nonzero contact byte triggers the deck landing request.",
+      "refs": [
+        "82E682",
+        "82E684"
+      ]
+    },
+    {
+      "base": "Deck object direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Doubled body subtype used as a byte index into two parallel coordinate-word arrays.",
+      "refs": [
+        "82BB1B",
+        "82E5FC",
+        "82E5FE",
+        "82E603"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$DA31",
+      "size": 8,
+      "meaning": "Two little-endian X words followed by two Y words for the Intro deck. The lookup itself has no bounds test.",
+      "refs": [
+        "82E5FE",
+        "82E603"
+      ]
+    },
+    {
+      "base": "ROM bank $84",
+      "offset": "$B8A2",
+      "size": 1,
+      "meaning": "Stage-zero directory displacement $0D. Starting at $84:B8AF, commands zero through two each use a little-endian pointer with stride two.",
+      "refs": [
+        "848028",
+        "84802C",
+        "848031"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F5E6",
+      "width": 2,
+      "bank": "80",
+      "target": "80F67D",
+      "use": "80D3C1",
+      "meaning": "Normal type 2 directory at $80:F5B0 plus twice $1B. The alternate pass shares the same word."
+    },
+    {
+      "at": "80F937",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA71",
+      "use": "80D55A",
+      "meaning": "Regular actor $22 at $80:F8F3 plus $44."
+    },
+    {
+      "at": "82B8DA",
+      "width": 2,
+      "bank": "82",
+      "target": "82BA90",
+      "use": "82B89B",
+      "meaning": "Wreck phase $0E in the body phase table."
+    },
+    {
+      "at": "82BA9A",
+      "width": 2,
+      "bank": "82",
+      "target": "82BAC3",
+      "use": "82BA95",
+      "meaning": "Step two tests initial contact before checking the stage."
+    },
+    {
+      "at": "82BA9C",
+      "width": 2,
+      "bank": "82",
+      "target": "82BB24",
+      "use": "82BA95",
+      "meaning": "Step four can transition to step six."
+    },
+    {
+      "at": "82BA9E",
+      "width": 2,
+      "bank": "82",
+      "target": "82BB4A",
+      "use": "82BA95",
+      "meaning": "Step six can allocate the wreck edit."
+    },
+    {
+      "at": "80F346",
+      "width": 2,
+      "bank": "80",
+      "target": "80F384",
+      "use": "80D358",
+      "meaning": "Object ID eight at $80:F336 plus $10."
+    },
+    {
+      "at": "82E5D4",
+      "width": 2,
+      "bank": "82",
+      "target": "82E5DA",
+      "use": "82E5D1",
+      "meaning": "Initialize the deck."
+    },
+    {
+      "at": "82E5D6",
+      "width": 2,
+      "bank": "82",
+      "target": "82E623",
+      "use": "82E5D1",
+      "meaning": "Remove the original road directly."
+    },
+    {
+      "at": "82E5D8",
+      "width": 2,
+      "bank": "82",
+      "target": "82E664",
+      "use": "82E5D1",
+      "meaning": "Update falling motion and request the landing edit."
+    },
+    {
+      "at": "84B8AF",
+      "width": 2,
+      "bank": "84",
+      "target": "84C1B0",
+      "use": "84802C",
+      "meaning": "Stage zero command 0 selects a foreground script with 49 map writes per complete invocation."
+    },
+    {
+      "at": "84B8B1",
+      "width": 2,
+      "bank": "84",
+      "target": "84C230",
+      "use": "84802C",
+      "meaning": "Stage zero command 1 selects a foreground script with 42 map writes per complete invocation."
+    },
+    {
+      "at": "84B8B3",
+      "width": 2,
+      "bank": "84",
+      "target": "84C2A9",
+      "use": "84802C",
+      "meaning": "Stage zero command 2 selects a foreground script with 21 map writes per complete invocation."
+    },
+    {
+      "at": "80D265",
+      "width": 2,
+      "bank": "80",
+      "target": "80D2F4",
+      "use": "80D264",
+      "meaning": "The falling deck can allocate an edit during this pass."
+    },
+    {
+      "at": "80D272",
+      "width": 2,
+      "bank": "80",
+      "target": "80D500",
+      "use": "80D271",
+      "meaning": "The wreck can request a foreground edit after the deck pass."
+    },
+    {
+      "at": "80D2A6",
+      "width": 2,
+      "bank": "80",
+      "target": "80D3D2",
+      "use": "80D2A5",
+      "meaning": "Nonzero visits only slots with a negative activity byte."
+    },
+    {
+      "at": "80D2AB",
+      "width": 2,
+      "bank": "80",
+      "target": "80D3B1",
+      "use": "80D2AA",
+      "meaning": "A new ID $1B can already run here on the creation update."
+    },
+    {
+      "at": "80F67E",
+      "width": 3,
+      "bank": "83",
+      "target": "83FE44",
+      "use": "80F67D",
+      "meaning": "Enter the edit service by a 24-bit call with D still addressing the type 2 slot."
+    },
+    {
+      "at": "83FE59",
+      "width": 3,
+      "bank": "84",
+      "target": "848011",
+      "use": "83FE58",
+      "meaning": "Run the stage script while retaining the two offsets."
+    },
+    {
+      "at": "83FE61",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "83FE60",
+      "meaning": "Every nonzero phase releases after the script, returning to the wrapper."
+    },
+    {
+      "at": "83FE67",
+      "width": 3,
+      "bank": "84",
+      "target": "848000",
+      "use": "83FE66",
+      "meaning": "Run the zero-offset entry, which clears all four offset bytes."
+    },
+    {
+      "at": "83FE6F",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "83FE6E",
+      "meaning": "A later execution retires it."
+    },
+    {
+      "at": "83FE76",
+      "width": 3,
+      "bank": "82",
+      "target": "828307",
+      "use": "83FE75",
+      "meaning": "Search the type 2 pool. The result is M8/X16 with Z indicating success."
+    },
+    {
+      "at": "80D50D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Enter the regular event switch."
+    },
+    {
+      "at": "80FA72",
+      "width": 3,
+      "bank": "82",
+      "target": "82B88F",
+      "use": "80FA71",
+      "meaning": "Long-call the Bee Blader controller."
+    },
+    {
+      "at": "82BA91",
+      "width": 2,
+      "bank": "82",
+      "target": "82BD51",
+      "use": "82BA90",
+      "meaning": "Update the recoil displacement before reading a crash step."
+    },
+    {
+      "at": "82BAF0",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "82BAEF",
+      "meaning": "Retire the body before the later Intro steps."
+    },
+    {
+      "at": "82BB0B",
+      "width": 3,
+      "bank": "82",
+      "target": "8282B9",
+      "use": "82BB0A",
+      "meaning": "Request a 48-byte object slot. The allocator returns byte A and word indexes."
+    },
+    {
+      "at": "82BB27",
+      "width": 2,
+      "bank": "82",
+      "target": "82BD3B",
+      "use": "82BB26",
+      "meaning": "Use the crash contact helper."
+    },
+    {
+      "at": "82BB4D",
+      "width": 2,
+      "bank": "82",
+      "target": "82BD3B",
+      "use": "82BB4C",
+      "meaning": "Test the crash contact bit again."
+    },
+    {
+      "at": "82BB70",
+      "width": 3,
+      "bank": "83",
+      "target": "83FE75",
+      "use": "82BB6F",
+      "meaning": "Create the type 2 edit. The following code proceeds to a separate effect allocation."
+    },
+    {
+      "at": "80D301",
+      "width": 2,
+      "bank": "80",
+      "target": "80D344",
+      "use": "80D300",
+      "meaning": "Call the object switch."
+    },
+    {
+      "at": "80F385",
+      "width": 3,
+      "bank": "82",
+      "target": "82E5CF",
+      "use": "80F384",
+      "meaning": "Long-call the deck producer."
+    },
+    {
+      "at": "82E644",
+      "width": 3,
+      "bank": "84",
+      "target": "848011",
+      "use": "82E643",
+      "meaning": "Run command zero directly through the translated interpreter entry."
+    },
+    {
+      "at": "82E6AF",
+      "width": 3,
+      "bank": "83",
+      "target": "83FE75",
+      "use": "82E6AE",
+      "meaning": "Call the same edit allocator as the wreck, using a different script and origin."
+    },
+    {
+      "at": "82BAC6",
+      "width": 2,
+      "bank": "82",
+      "target": "82BD3B",
+      "use": "82BAC5",
+      "meaning": "Run the crash contact predicate with selector three."
+    }
+  ],
+  "gaps": [
+    "The 13 X1 stage streams have no placed ID $1B. Stage zero is established through the Bee Blader crash path. The two direct calls to the creator both use translated mode. No live negative-mode caller, indirect producer or additional stage is established here.",
+    "XSharp's BeeBlader and BeeBladerDeck invoke the authored deck and wreck outputs. MapPatch.ApplyWithXOffset performs one foreground write list per enabled input. These methods alone do not establish the native first-free type 2 reservation, the dropped request on exhaustion, or a second invocation before release. Other engine scheduling was not verified.",
+    "The separate Intro event-reservations study uses USA Rev 1. Its wrapper $80:F667 and its recorded sample timings must not be used as address or execution proof for this USA 1.0 image. The local wrapper here is $80:F67D.",
+    "No emulator was used. The normal object and event order permits same-update execution, without guaranteeing it across alternate passes or holds. The coordinate-table lookup assumes the ordinary $86 data bank and mirrored low WRAM. Absolute map visibility, occupancy in a particular fight and rendering remain unverified."
+  ]
+}

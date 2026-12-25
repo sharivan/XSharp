@@ -1,0 +1,514 @@
+{
+  "id": "x3-service-7e2043",
+  "game": "X3",
+  "title": "OAM source selection, palette requests and HDMA mask",
+  "summary": "The USA X3 NMI runs the ROM code at $08:8043 from $7E:2043. Its callers use byte registers, direct page zero and data bank $06. Channel zero uploads 544 OAM bytes from $00:6000 or a snapshot at $7F:C040. The sprite producer at $03:8DF5 tests a single byte before copying that snapshot, while the NMI reads a word. A full CGRAM request clears both palette requests. A partial request alone refreshes 48 colors. After refreshing display shadows, seven descriptors in ascending memory order configure channels seven down to one. Each enabled descriptor contributes one bit to $C4, with bit zero always clear. The guarded caller publishes that mask after subsequent transfer work.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-interrupts.md",
+    "docs/parity/x23-movies/README.md",
+    "EnemyExtractor/Cpu65816.cs",
+    "docs/parity/native-code/x3/x3-boss-door.md"
+  ],
+  "blocks": [
+    {
+      "at": "08830B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Caller in the guarded NMI path, executing at $7E:230B.",
+      "notes": {
+        "08830B": "This short JSR runs in bank $7E after the $09CE OR $09D0 test succeeds with zero. It returns before the separate VRAM service."
+      }
+    },
+    {
+      "at": "08833F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Caller in the alternate NMI path, executing at $7E:233F.",
+      "notes": {
+        "08833F": "The display selector at offset four enters here directly with byte widths. It bypasses the other path's task gates."
+      }
+    },
+    {
+      "at": "088043",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Upload one complete OAM buffer using DMA channel zero. Execution begins at $7E:2043.",
+      "notes": {
+        "088043": "Both NMI callers arrive with M and X set. Widen only the index registers for address, length and selector loads.",
+        "088045": "Clear DMAP0, selecting the incrementing source and one destination register.",
+        "088048": "Clear the source bank before selecting a buffer.",
+        "08804B": "Reset the low OAM address.",
+        "08804E": "Clear the high address and priority-rotation control.",
+        "088053": "BBAD0 selects $2104, the OAM data port.",
+        "088059": "Write $0220 bytes to the low and high length registers, covering both OAM tables.",
+        "088061": "LDX reads both $1F6A and $1F6B. Either byte being nonzero selects the second buffer.",
+        "088064": "A zero word retains the default bus address $00:6000.",
+        "088066": "Substitute the low word $C040.",
+        "088069": "Substitute WRAM bank $7F.",
+        "08806B": "Write both address bytes to $4302 and $4303.",
+        "08806E": "Set the selected bank independently of the CPU data bank.",
+        "088073": "Launch channel zero with bit zero in MDMAEN."
+      }
+    },
+    {
+      "at": "088076",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "A pending full palette upload consumes both requests.",
+      "notes": {
+        "088076": "Restore bank zero even after an OAM upload from $7F.",
+        "088079": "Test the full palette request byte.",
+        "08807B": "Zero bypasses the full transfer and preserves the partial request.",
+        "08807D": "Start at CGRAM color index zero.",
+        "088082": "Point channel zero at the CGRAM data port $2122.",
+        "088088": "Use source $00:0300.",
+        "08808E": "Length $0200 bytes, or 256 two-byte entries.",
+        "088093": "Launch the full upload.",
+        "088096": "Consume the full request.",
+        "088098": "Also consume the partial request, so simultaneous requests do not duplicate writes."
+      }
+    },
+    {
+      "at": "08809A",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "If still requested, upload a 48-color subrange.",
+      "notes": {
+        "08809A": "Read the partial request after any full upload.",
+        "08809C": "Zero skips the partial transfer.",
+        "0880A0": "Set the destination color index to $90.",
+        "0880A5": "Point channel zero at $2122.",
+        "0880AB": "Use $00:0420, the full buffer plus twice $90.",
+        "0880B1": "Length $0060 bytes, covering color indices $90 through $BF inclusive.",
+        "0880B6": "Launch only channel zero.",
+        "0880B9": "Clear the partial request."
+      }
+    },
+    {
+      "at": "0880BB",
+      "count": 52,
+      "m": 8,
+      "x": 16,
+      "role": "Disable HDMA before refreshing the display shadows.",
+      "notes": {
+        "0880BB": "Disable all HDMA channels. The new mask is built in RAM later in this routine.",
+        "0880C0": "BG1 horizontal scroll, first write from $B5.",
+        "0880C5": "BG1 horizontal scroll, second write from $B6.",
+        "0880CA": "BG1 vertical scroll, first write from $B7.",
+        "0880CF": "BG1 vertical scroll, second write from $B8.",
+        "0880D4": "BG2 horizontal scroll, first write from $B9.",
+        "0880D9": "BG2 horizontal scroll, second write from $BA.",
+        "0880DE": "BG2 vertical scroll, first write from $BB.",
+        "0880E3": "BG2 vertical scroll, second write from $BC.",
+        "0880E8": "BG3 horizontal scroll, first write from $BD.",
+        "0880ED": "BG3 horizontal scroll, second write from $BE.",
+        "0880F2": "BG3 vertical scroll, first write from $BF.",
+        "0880F7": "BG3 vertical scroll, second write from $C0.",
+        "0880FC": "Write the background mode shadow.",
+        "088101": "Write the color window and source selection shadow.",
+        "088106": "Write the color math operator and layer mask.",
+        "08810B": "Apply the BG1 and BG2 window selection.",
+        "088110": "Apply the BG3 and BG4 window selection.",
+        "088115": "Apply the OBJ and color window selection. This byte comes from $C8.",
+        "08811C": "Write the first fixed-color value with the red select bit forced on.",
+        "088123": "Force the green select bit on the second value.",
+        "08812A": "Force the blue select bit on the third value. No high-bit mask precedes any of the three OR operations.",
+        "08812F": "Transfer the BG3 map base and size shadow.",
+        "088134": "Transfer the BG3 and BG4 character base shadow from $C7.",
+        "08813A": "Write the mosaic register from low WRAM."
+      }
+    },
+    {
+      "at": "08813D",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Optionally duplicate two words into two adjacent five-byte records.",
+      "notes": {
+        "08813D": "Test a single byte before widening A.",
+        "088140": "Zero joins the SEP instruction directly with M still set.",
+        "088142": "Enable word reads and writes only on this path.",
+        "088144": "Read the first source word.",
+        "088147": "Write the first destination at offset one from $0972.",
+        "08814A": "Duplicate the same word five bytes later.",
+        "08814D": "Read the next source word.",
+        "088150": "Write the word at offset three from $0972.",
+        "088153": "Duplicate the second word five bytes later, leaving the two leading bytes untouched."
+      }
+    },
+    {
+      "at": "088156",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Start seven HDMA descriptor checks. The initial SEP also accepts the M=8 branch from $08:8140.",
+      "notes": {
+        "088156": "Restore byte A and byte indexes on both paths. This is the last width change before RTS.",
+        "088158": "Initialize the HDMA mask to zero.",
+        "08815A": "The first descriptor starts at offset zero from $08D1.",
+        "08815C": "The first register group begins at $4370, channel seven.",
+        "08815E": "Load the descriptor's enable byte.",
+        "088161": "Any nonzero value copies the six payload bytes.",
+        "088163": "A disabled channel contributes a zero bit.",
+        "088164": "Skip the register writes without clearing the old register contents."
+      }
+    },
+    {
+      "at": "088166",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Install one enabled descriptor at $4300 plus Y.",
+      "notes": {
+        "088166": "Read offset one of the active seven-byte descriptor.",
+        "088169": "Write the channel mode and control bits to DMAP.",
+        "08816C": "Read the destination port byte.",
+        "08816F": "Write BBAD.",
+        "088172": "Read the table pointer low byte.",
+        "088175": "Write A1T low.",
+        "088178": "Read the table pointer high byte.",
+        "08817B": "Write A1T high.",
+        "08817E": "Read the table bank.",
+        "088181": "Write A1B.",
+        "088184": "Read the final payload byte.",
+        "088187": "Write DASB, the indirect bank. Register offsets five and six are skipped.",
+        "08818A": "An enabled channel contributes one bit."
+      }
+    },
+    {
+      "at": "08818B",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Accumulate the mask while walking channels seven down to one.",
+      "notes": {
+        "08818B": "Shift the partial mask left and insert the current enable flag from carry.",
+        "08818F": "Advance the descriptor offset by seven bytes.",
+        "088194": "Move the register offset down by one $10-byte channel group.",
+        "088197": "Repeat while Y is nonzero. Last processed offset is $10 with X equal to $2A.",
+        "088199": "Reserve the low mask bit for channel zero by supplying zero carry.",
+        "08819A": "A final left rotation aligns descriptor zero with bit seven and descriptor six with bit one.",
+        "08819C": "Return in byte mode with a pending mask. The guarded caller writes it to $420C at ROM source $08:8316."
+      }
+    },
+    {
+      "at": "038DF5",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Compare the sprite producer's byte gate with the NMI's word gate.",
+      "notes": {
+        "038DF5": "The PLP at $03:8DF4 restores the byte accumulator and word indexes saved at $03:8DE3 after the sprite record loops. This LDA reads only $1F6A.",
+        "038DF8": "A clear low byte skips the snapshot, even though the NMI's LDX also tests $1F6B.",
+        "038DFA": "Save DB before the block move changes it.",
+        "038DFB": "Use 16-bit count and offsets for MVN.",
+        "038DFD": "Start at source offset $6000.",
+        "038E00": "Start at destination offset $C040.",
+        "038E03": "The byte count is A plus one, giving $0220.",
+        "038E06": "MVN encodes destination bank $7F first and source bank $00 second. Copy $00:6000 through $00:621F to $7F:C040 through $7F:C25F.",
+        "038E09": "The snapshot path explicitly restores byte widths.",
+        "038E0B": "Restore DB after the move."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1F6A",
+      "size": 2,
+      "meaning": "OAM source selector read as a little-endian word by NMI. Zero chooses $00:6000 and any set bit chooses $7F:C040.",
+      "refs": [
+        "088061",
+        "088064"
+      ]
+    },
+    {
+      "base": "DMA channel 0",
+      "offset": "$4300",
+      "size": 1,
+      "meaning": "Transfer mode zero. Reused for the OAM and optional CGRAM requests.",
+      "refs": [
+        "088045"
+      ]
+    },
+    {
+      "base": "DMA channel 0",
+      "offset": "$4301",
+      "size": 1,
+      "meaning": "B-bus port number added to $2100. The routine uses $04 for OAM and $22 for CGRAM.",
+      "refs": [
+        "088053",
+        "088082",
+        "0880A5"
+      ]
+    },
+    {
+      "base": "DMA channel 0",
+      "offset": "$4302",
+      "size": 3,
+      "meaning": "Source address as a 16-bit offset and an independent bank byte. The source bank is restored to zero before testing the palette requests.",
+      "refs": [
+        "08806B",
+        "08806E",
+        "088076",
+        "088088",
+        "0880AB"
+      ]
+    },
+    {
+      "base": "DMA channel 0",
+      "offset": "$4305",
+      "size": 2,
+      "meaning": "Unsigned byte count, loaded with a single 16-bit STY per transfer. OAM uses 544, full CGRAM uses 512 and partial CGRAM uses 96.",
+      "refs": [
+        "088059",
+        "08808E",
+        "0880B1"
+      ]
+    },
+    {
+      "base": "Direct page at $0000",
+      "offset": "+$A1",
+      "size": 1,
+      "meaning": "Nonzero requests all 256 colors from $00:0300 through $00:04FF. Consuming this request also clears $A2.",
+      "refs": [
+        "088079",
+        "088096",
+        "088098"
+      ]
+    },
+    {
+      "base": "Direct page at $0000",
+      "offset": "+$A2",
+      "size": 1,
+      "meaning": "Nonzero requests 48 colors from $00:0420 through $00:047F when no full upload was consumed.",
+      "refs": [
+        "088098",
+        "08809A",
+        "0880B9"
+      ]
+    },
+    {
+      "base": "Direct page at $0000",
+      "offset": "+$B5",
+      "size": 12,
+      "meaning": "Six consecutive pairs of first and second scroll writes, in horizontal then vertical order for BG1, BG2 and BG3. This code passes the bytes through without sign conversion.",
+      "refs": [
+        "0880BE",
+        "0880C3",
+        "0880C8",
+        "0880CD",
+        "0880D2",
+        "0880D7",
+        "0880DC",
+        "0880E1",
+        "0880E6",
+        "0880EB",
+        "0880F0",
+        "0880F5"
+      ]
+    },
+    {
+      "base": "Direct page at $0000",
+      "offset": "+$C5",
+      "size": 4,
+      "meaning": "Window shadows for $2123 and $2124, then character base $210C and finally the $2125 window shadow. The refresh does not visit these four bytes in address order.",
+      "refs": [
+        "088109",
+        "08810E",
+        "088132",
+        "088113"
+      ]
+    },
+    {
+      "base": "Direct page at $0000",
+      "offset": "+$C9",
+      "size": 2,
+      "meaning": "One byte each for $2130 and $2131.",
+      "refs": [
+        "0880FF",
+        "088104"
+      ]
+    },
+    {
+      "base": "Direct page at $0000",
+      "offset": "+$CB",
+      "size": 3,
+      "meaning": "Fixed-color values in red, green and blue order. The code ORs in bit 5, 6 or 7 respectively and forwards the remaining bits unchanged.",
+      "refs": [
+        "088118",
+        "08811F",
+        "088126"
+      ]
+    },
+    {
+      "base": "Direct page at $0000",
+      "offset": "+$CE",
+      "size": 2,
+      "meaning": "BG3 map configuration and background mode, applied to $2109 and $2105 respectively.",
+      "refs": [
+        "08812D",
+        "0880FA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Mosaic shadow sent unchanged to $2106.",
+      "refs": [
+        "088137",
+        "08813A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F75",
+      "size": 1,
+      "meaning": "Nonzero copies two words twice into the high half of the transfer work area before HDMA setup.",
+      "refs": [
+        "08813D",
+        "088140"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0992",
+      "size": 4,
+      "meaning": "Pair of words copied to $0973 and $0975, and again to $0978 and $097A. This routine leaves $0972 and $0977 untouched.",
+      "refs": [
+        "088144",
+        "088147",
+        "08814A",
+        "08814D",
+        "088150",
+        "088153"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08D1",
+      "size": 49,
+      "meaning": "Seven consecutive seven-byte descriptors through $0901. Descriptor i at $08D1 + 7*i controls channel 7-i for i in 0 through 6.",
+      "refs": [
+        "08815E",
+        "08818F",
+        "088194",
+        "088197"
+      ]
+    },
+    {
+      "base": "HDMA descriptor",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Any nonzero byte requests the channel. Zero suppresses its register copy and contributes a zero bit to the output mask.",
+      "refs": [
+        "08815E",
+        "088161",
+        "088163",
+        "08818A"
+      ]
+    },
+    {
+      "base": "HDMA descriptor",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Channel control byte and B-bus destination byte, forwarded to register offsets zero and one without conversion.",
+      "refs": [
+        "088166",
+        "088169",
+        "08816C",
+        "08816F"
+      ]
+    },
+    {
+      "base": "HDMA descriptor",
+      "offset": "+$03",
+      "size": 3,
+      "meaning": "Little-endian table pointer, with a low word and bank byte sent to channel register offsets two through four. Its target depends on runtime data.",
+      "refs": [
+        "088172",
+        "088175",
+        "088178",
+        "08817B",
+        "08817E",
+        "088181"
+      ]
+    },
+    {
+      "base": "HDMA descriptor",
+      "offset": "+$06",
+      "size": 1,
+      "meaning": "Indirect data bank sent to channel register offset seven regardless of the channel control bits.",
+      "refs": [
+        "088184",
+        "088187"
+      ]
+    },
+    {
+      "base": "Direct page at $0000",
+      "offset": "+$C4",
+      "size": 1,
+      "meaning": "Computed HDMA enable mask. Bits 7 through 1 follow the descriptors in ascending address order and bit 0 remains clear. The routine disables HDMA before setup and leaves publication of the mask to its caller.",
+      "refs": [
+        "0880BB",
+        "088158",
+        "08818B",
+        "08819A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F6A",
+      "size": 1,
+      "meaning": "The sprite producer checks only the low byte before copying a snapshot. A high-byte-only value would choose the snapshot for DMA without causing this copy.",
+      "refs": [
+        "038DF5",
+        "038DF8",
+        "088061"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$C040",
+      "size": 544,
+      "meaning": "Snapshot of the default OAM source. Both the producer's count plus one and the DMA length are $0220 bytes.",
+      "refs": [
+        "038E00",
+        "038E03",
+        "038E06",
+        "088059",
+        "088066",
+        "088069"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08830C",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E2043",
+      "use": "08830B",
+      "meaning": "Guarded call. The operand in the ROM source becomes a program-bank-relative address in the WRAM copy."
+    },
+    {
+      "at": "088340",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E2043",
+      "use": "08833F",
+      "meaning": "Alternate display path to the same OAM routine, running from the relocated copy."
+    }
+  ],
+  "gaps": [
+    "Static ROM analysis only. The addresses of the two JSR instructions refer to the original ROM bytes and the target bank comes from execution in WRAM. The source bank for DMA is a separately programmed bus address.",
+    "A word with only $1F6B set would make the snapshot and DMA gates disagree. No observed game state establishes that this occurs. The apparent enable store at $01:E3E2 is behind a call at $01:E1B7 skipped on the reviewed door path because $01:E3DD returns one and $01:E1AA branches to $01:E1BB.",
+    "This review does not establish the owner or intended effect of $1F75, the dynamic HDMA table contents, display timing or a matching XSharp frame. The alternate caller does not perform the guarded caller's $08:8316 mask write in the same sequence."
+  ]
+}

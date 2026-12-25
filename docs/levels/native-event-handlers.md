@@ -1,5 +1,11 @@
 # Native type2 event roots and placement inventory
 
+The [dispatch review](../parity/native-events/README.md) links all 105 slots
+to their immediate return or annotated 65C816 entry. Its [camera tables](../parity/native-camera-locks/README.md)
+resolve the region records separately from the coordinates where a trigger
+enters the object list. The [runtime matrix](type2-runtime-coverage.md)
+records which actions are available during play.
+
 `native-event-handlers-source.json` pins the supported USA ROM revisions and
 their type2 dispatch tables. Type2 is a native dispatcher category, not an
 engine entity class: it includes spatial triggers, controller constructors and

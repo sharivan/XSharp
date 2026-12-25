@@ -1,0 +1,1651 @@
+{
+  "id": "x2-additional-checkpoints-12",
+  "game": "X2",
+  "title": "Stage 12 transport pads and rematch checkpoints",
+  "summary": "Static review of X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. Stage $0C has ten records at $06:ABC8 through $06:ACDF. The default 12.xlevel contains only checkpoint zero and no alternate checkpoint list. All nine further selectors are present in the original stage stream and events/native.json as type 1 ID $40 subtypes 1 through 9. Each can request a type 0 ID $0D pad. Only the larger pad slot tests contact and publishes the unchanged subtype to $1FB4 after two timed phases. Checkpoint 1 also receives surviving-life retries and all eight rematch returns. For selectors 2 through 9 the completion bit at $1FD9 is 1 shifted by selector minus two. Selector 1 has a distinct overlapping mask $14. The all-clear check belongs to a separate type 0 ID $0E. Actor dispatch sets byte A and indices, the allocators return byte A and 16-bit X, and local REP or SEP select the documented exceptions. Data table reads assume the normal DBR $06 established at $00:8036. The event stream uses DBR $29 and indexed jump words use the executing program bank.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-checkpoint-loader.md",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "docs/parity/native-checkpoints/README.md",
+    "docs/levels/native-spatial-triggers.md",
+    "XSharp.LevelSandbox/Assets/Levels/X2/12.xlevel",
+    "XSharp.Bosses.X2/Module.cs",
+    "docs/bosses/encounters/X2-MagnaCentipede.md",
+    "docs/bosses/encounters/X2-MorphMoth.md",
+    "docs/bosses/encounters/X2-WheelGator.md",
+    "docs/bosses/encounters/X2-CrystalSnail.md",
+    "docs/bosses/X2.md"
+  ],
+  "blocks": [
+    {
+      "at": "00DB94",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the stage event list in its own data bank.",
+      "notes": {
+        "00DB94": "Set byte accumulator and indices before changing the data bank.",
+        "00DB99": "Select bank $29.",
+        "00DB9D": "Double stage $0C to byte displacement $18.",
+        "00DBA1": "Read the stream word at $29:D3E9. It points to $29:FD30.",
+        "00DBA4": "Keep the stream offset in scratch."
+      }
+    },
+    {
+      "at": "00DD72",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Publish the placement ID, parameter and horizontal position in the admitted slot.",
+      "notes": {
+        "00DD75": "Event byte 3 goes to slot +$0A.",
+        "00DD7B": "Event byte 4 goes to +$0B without scaling. For ID $40 this is the pad selector.",
+        "00DD81": "Copy the low integer X byte.",
+        "00DD86": "Remove packed event flags from high X.",
+        "00DD8B": "Activate the slot.",
+        "00DD92": "Store the event-row reference separately from its subtype."
+      }
+    },
+    {
+      "at": "00D008",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Type 1 scans forty short slots.",
+      "notes": {
+        "00D00A": "Start at the first $20-byte slot.",
+        "00D00E": "Force byte widths for the actor call.",
+        "00D012": "Skip free slots.",
+        "00D018": "Read the event ID.",
+        "00D01A": "Double it for a table of bank-zero words.",
+        "00D01C": "ID $40 selects the veneer at $F817.",
+        "00D022": "Advance by $20 bytes.",
+        "00D028": "Continue below $1D18."
+      }
+    },
+    {
+      "at": "00F817",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the stage marker to its type 1 service.",
+      "notes": {
+        "00F817": "The marker's direct page contains the placement subtype at +$0B."
+      }
+    },
+    {
+      "at": "2AF185",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Reject used destinations before requesting a pad.",
+      "notes": {
+        "2AF185": "Use the subtype byte directly as X.",
+        "2AF187": "Index the mask at DBR:$E698 with no bounds test.",
+        "2AF18A": "Test the accumulated rematch flags.",
+        "2AF18D": "Zero intersection allows the allocation attempt.",
+        "2AF193": "Blocked markers copy integer X to absolute scratch.",
+        "2AF198": "Copy integer Y as well.",
+        "2AF19F": "Call the separate service with A=3.",
+        "2AF1A3": "Retire the marker without creating the interactive slot."
+      }
+    },
+    {
+      "at": "2AF1A5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt allocation from the type 0 pool.",
+      "notes": {
+        "2AF1A5": "The $00:DA7D search returns 8-bit A and 16-bit X, with Z set for a vacant record."
+      }
+    },
+    {
+      "at": "2AF1A9",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Copy the selector into a larger slot and retire the source marker.",
+      "notes": {
+        "2AF1A9": "Pool exhaustion skips all child writes and still retires the marker.",
+        "2AF1AB": "Set the new slot occupied.",
+        "2AF1B0": "Create type 0 ID $0D, distinct from the type 1 marker.",
+        "2AF1B5": "Pass the subtype through unchanged.",
+        "2AF1BA": "Copy the two integer coordinate words with A and X wide.",
+        "2AF1BE": "Restore byte widths, including the failed path.",
+        "2AF1C0": "Clear the source slot without an explicit event rearm."
+      }
+    },
+    {
+      "at": "08E2D4",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Copy integer coordinates from the marker to the pad.",
+      "notes": {
+        "08E2D6": "Copy X to destination +$05 without touching the fractional byte.",
+        "08E2DB": "Copy Y to destination +$08."
+      }
+    },
+    {
+      "at": "00CFA1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Type 0 uses a separate scan of sixteen larger slots.",
+      "notes": {
+        "00CFA3": "First type 0 slot is $1518.",
+        "00CFA7": "Each dispatched actor starts with byte A and indices.",
+        "00CFAB": "Skip free slots.",
+        "00CFAD": "Dispatch the active slot.",
+        "00CFB3": "A changed hold byte can redirect the scan.",
+        "00CFB8": "Stride $30 contains the pad's +$20 and +$26 fields.",
+        "00CFBE": "Continue while the next slot is below $1818."
+      }
+    },
+    {
+      "at": "00D001",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Index the type 0 jump words by doubled ID.",
+      "notes": {
+        "00D001": "Load ID $0D for a pad or $0E for the all-clear actor.",
+        "00D005": "The two consecutive bank-zero words select different services."
+      }
+    },
+    {
+      "at": "00F60D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the interactive pad.",
+      "notes": {
+        "00F60D": "Call the $30-byte pad controller."
+      }
+    },
+    {
+      "at": "00F612",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the independent all-clear actor.",
+      "notes": {
+        "00F612": "This placement is type 0 ID $0E, with no pad selector."
+      }
+    },
+    {
+      "at": "2AF02D",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Install the pad contact descriptor once.",
+      "notes": {
+        "2AF02F": "Any nonzero initialization byte proceeds to active dispatch.",
+        "2AF031": "Mark initialization complete.",
+        "2AF038": "Store descriptor word $E696. In bank $06 its first four bytes are 0,0,2,20 decimal.",
+        "2AF03C": "No overlap test on this initialization visit."
+      }
+    },
+    {
+      "at": "2AF03D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the active pad by even byte offset.",
+      "notes": {
+        "2AF03D": "Read phase $00, $02, $04 or $06.",
+        "2AF03F": "Select one of four bank $2A words."
+      }
+    },
+    {
+      "at": "2AF04A",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Repeat the completion-mask test before capturing the player.",
+      "notes": {
+        "2AF04A": "Read the inherited subtype.",
+        "2AF04C": "Reuse the marker's byte mask table.",
+        "2AF052": "Any completed bit in the selected mask blocks admission.",
+        "2AF057": "A nonzero player byte at $0A60 also returns without advancing.",
+        "2AF05B": "Use the player slot at $09D8 as the other operand.",
+        "2AF05E": "Test contact with byte A and wide X.",
+        "2AF064": "Only carry set enters the transition.",
+        "2AF068": "Select the floor wait before calling the player helper.",
+        "2AF06E": "Snap integer player X to pad X.",
+        "2AF073": "Snap integer player Y to pad Y.",
+        "2AF078": "Request the player transition. This caller does not branch on a returned success flag."
+      }
+    },
+    {
+      "at": "2AF07D",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for player floor contact and constrain horizontal camera movement.",
+      "notes": {
+        "2AF082": "Stay here while player +$2B bit 2 is clear.",
+        "2AF086": "Select the increasing displacement phase.",
+        "2AF088": "Start its byte counter at zero.",
+        "2AF08F": "Copy current camera X to the requested lower X limit.",
+        "2AF092": "Use the same value for the requested upper limit."
+      }
+    },
+    {
+      "at": "2AF098",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Run a 24-visit displacement ramp.",
+      "notes": {
+        "2AF098": "Increment before comparing.",
+        "2AF09E": "Values 1 through 23 dispatch the alternating offset.",
+        "2AF0A2": "At 24 select the countdown phase.",
+        "2AF0A6": "Seed 24 further visits in a different byte.",
+        "2AF0A8": "Clear the player presentation byte at +$0E.",
+        "2AF0AB": "Try an auxiliary allocation. Neither success nor failure changes the pending selector."
+      }
+    },
+    {
+      "at": "2AF0AF",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate the player X offset by frame parity.",
+      "notes": {
+        "2AF0B3": "Use only the low byte of the amplitude word load.",
+        "2AF0B6": "Store the positive displacement as a word.",
+        "2AF0BC": "Move logic frame bit zero into carry.",
+        "2AF0BD": "Even frames keep the positive displacement.",
+        "2AF0C6": "Odd frames store its two's complement.",
+        "2AF0CF": "Write integer player X as pad X plus signed amplitude, without accumulation."
+      }
+    },
+    {
+      "at": "2AF0D5",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Commit the subtype as a checkpoint only at the countdown endpoint.",
+      "notes": {
+        "2AF0D5": "Decrement the second timer.",
+        "2AF0D7": "The first 23 nonzero remainders reuse amplitude 24 unchanged.",
+        "2AF0D9": "Read the original subtype, with no clamp or translation.",
+        "2AF0DB": "Publish checkpoint 1 through 9 for the supplied placements.",
+        "2AF0E0": "Set the negative transfer flag after the checkpoint write."
+      }
+    },
+    {
+      "at": "2AF0E4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Try a separate short-slot allocation on the phase boundary.",
+      "notes": {
+        "2AF0E4": "The type 1 allocator returns byte A and a wide index."
+      }
+    },
+    {
+      "at": "2AF0E8",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the auxiliary actor if space exists.",
+      "notes": {
+        "2AF0E8": "Z clear bypasses the writes and restores index width.",
+        "2AF0EA": "Activate the free slot.",
+        "2AF0EF": "Set ID $10.",
+        "2AF0F4": "Set variant $2C.",
+        "2AF0F9": "Set phase $1A.",
+        "2AF0FE": "Copy flags $30.",
+        "2AF101": "Restore 8-bit indices before returning."
+      }
+    },
+    {
+      "at": "2AEFC1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the separate all-clear placement.",
+      "notes": {
+        "2AEFC3": "The actor at stage row 11 uses a three-word table in bank $2A."
+      }
+    },
+    {
+      "at": "2AEFCC",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Require all eight completion flags for onward progress.",
+      "notes": {
+        "2AEFD1": "Wait for player floor contact.",
+        "2AEFD8": "Only $1FD9 equal to $FF passes.",
+        "2AEFDC": "Change to phase $02.",
+        "2AEFDE": "Request the player transition.",
+        "2AEFE4": "Invoke the follow-up with A=$30."
+      }
+    },
+    {
+      "at": "2AEFE9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Send the all-clear route through a different transition flag.",
+      "notes": {
+        "2AEFEC": "A negative $1F3F skips the state and selector writes.",
+        "2AEFF0": "Advance to phase $04.",
+        "2AEFF2": "Increment the flag instead of writing $80. An initial zero becomes positive one.",
+        "2AEFF7": "Set the stage variant byte to four. This sequence does not write $1FB4."
+      }
+    },
+    {
+      "at": "08E2DF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Return the stage comparison in Z.",
+      "notes": {
+        "08E2E2": "Equality with $0C selects the rematch path."
+      }
+    },
+    {
+      "at": "08E2F1",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Return to checkpoint 1 after a rematch.",
+      "notes": {
+        "08E2F4": "Call the shared command service before the room writes.",
+        "08E2FA": "All eight rematch branches select checkpoint 1.",
+        "08E2FF": "Publish the same negative transfer value as an activated pad."
+      }
+    },
+    {
+      "at": "298D76",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the Morph Moth rematch result.",
+      "notes": {
+        "298D76": "Test for stage $0C through the shared comparison.",
+        "298D7A": "Only equality enters this rematch branch."
+      }
+    },
+    {
+      "at": "298D8B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Morph Moth return and completion mask.",
+      "notes": {
+        "298D8B": "Queue checkpoint 1 first.",
+        "298D91": "Set bit 0 ($01) for the pad with selector 2.",
+        "298D94": "Continue to actor cleanup."
+      }
+    },
+    {
+      "at": "04A739",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the Wire Sponge rematch result.",
+      "notes": {
+        "04A739": "Test for stage $0C through the shared comparison.",
+        "04A73D": "Only equality enters this rematch branch."
+      }
+    },
+    {
+      "at": "04A74C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Wire Sponge return and completion mask.",
+      "notes": {
+        "04A74C": "Queue checkpoint 1 first.",
+        "04A752": "Set bit 1 ($02) for the pad with selector 3.",
+        "04A755": "Continue to actor cleanup."
+      }
+    },
+    {
+      "at": "07CA51",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the Bubble Crab rematch result.",
+      "notes": {
+        "07CA51": "Test for stage $0C through the shared comparison.",
+        "07CA55": "Only equality enters this rematch branch."
+      }
+    },
+    {
+      "at": "07CA63",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Bubble Crab return and completion mask.",
+      "notes": {
+        "07CA63": "Queue checkpoint 1 first.",
+        "07CA69": "Set bit 2 ($04) for the pad with selector 4.",
+        "07CA6C": "Continue to actor cleanup."
+      }
+    },
+    {
+      "at": "04C2D8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the Flame Stag rematch result.",
+      "notes": {
+        "04C2D8": "Test for stage $0C through the shared comparison.",
+        "04C2DC": "Only equality enters this rematch branch."
+      }
+    },
+    {
+      "at": "04C2EB",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Flame Stag return and completion mask.",
+      "notes": {
+        "04C2EB": "Queue checkpoint 1 first.",
+        "04C2F1": "Set bit 3 ($08) for the pad with selector 5.",
+        "04C2F4": "Continue to actor cleanup."
+      }
+    },
+    {
+      "at": "04B1DA",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the Magna Centipede rematch result.",
+      "notes": {
+        "04B1DA": "Read the stage for a local comparison with $0C.",
+        "04B1DF": "Only equality enters this rematch branch."
+      }
+    },
+    {
+      "at": "04B1ED",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Magna Centipede return and completion mask.",
+      "notes": {
+        "04B1ED": "Queue checkpoint 1 first.",
+        "04B1F3": "Set bit 4 ($10) for the pad with selector 6.",
+        "04B1F6": "Continue to actor cleanup."
+      }
+    },
+    {
+      "at": "07BD52",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the Crystal Snail rematch result.",
+      "notes": {
+        "07BD52": "Read the stage for a local comparison with $0C.",
+        "07BD57": "Only equality enters this rematch branch."
+      }
+    },
+    {
+      "at": "07BD65",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Crystal Snail return and completion mask.",
+      "notes": {
+        "07BD65": "Queue checkpoint 1 first.",
+        "07BD6B": "Set bit 5 ($20) for the pad with selector 7.",
+        "07BD6E": "Continue to actor cleanup."
+      }
+    },
+    {
+      "at": "08F095",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the Overdrive Ostrich rematch result.",
+      "notes": {
+        "08F095": "Test for stage $0C through the shared comparison.",
+        "08F099": "Only equality enters this rematch branch."
+      }
+    },
+    {
+      "at": "08F0A8",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Overdrive Ostrich return and completion mask.",
+      "notes": {
+        "08F0A8": "Queue checkpoint 1 first.",
+        "08F0AE": "Set bit 6 ($40) for the pad with selector 8.",
+        "08F0B1": "Continue to actor cleanup."
+      }
+    },
+    {
+      "at": "03BFC3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the Wheel Gator rematch result.",
+      "notes": {
+        "03BFC3": "Test for stage $0C through the shared comparison.",
+        "03BFC7": "Only equality enters this rematch branch."
+      }
+    },
+    {
+      "at": "03BFD9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Wheel Gator return and completion mask.",
+      "notes": {
+        "03BFD9": "Queue checkpoint 1 first.",
+        "03BFDF": "Set bit 7 ($80) for the pad with selector 9.",
+        "03BFE2": "Continue to actor cleanup."
+      }
+    },
+    {
+      "at": "009785",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch ordinary stage processing or a room transfer.",
+      "notes": {
+        "009785": "Read the even stage task byte.",
+        "009787": "The table has eight word entries through offset $0E."
+      }
+    },
+    {
+      "at": "0098F6",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Check the raw player HP byte before consuming a transfer.",
+      "notes": {
+        "009902": "Run the camera and event scan.",
+        "009908": "Submit the current frame's object processing.",
+        "009911": "Any nonzero raw player HP byte reaches the transfer test.",
+        "009915": "Zero selects death task $06 instead.",
+        "009919": "Seed the death countdown.",
+        "0098F9": "An active alternate path at $1F37 bypasses this normal pass.",
+        "0098FB": "Advance the common random source.",
+        "0098FF": "Run the actor scheduler, including pads and bosses on their enabled passes.",
+        "00990B": "Clear the per-frame byte.",
+        "00991D": "Clear the first of three player input words."
+      }
+    },
+    {
+      "at": "009929",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the negative transfer flag on the normal stage path.",
+      "notes": {
+        "009932": "A negative value such as $80 selects task $0E.",
+        "009934": "Release the player update hold. This block does not clear the subtask byte.",
+        "00992C": "Zero leaves the stage task unchanged.",
+        "00992E": "A positive result takes the separate task $08 path."
+      }
+    },
+    {
+      "at": "0099AA",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "With lives remaining, stage $0C retries start at checkpoint 1.",
+      "notes": {
+        "0099AD": "With no lives left this checkpoint store is bypassed.",
+        "0099AF": "Consume one life.",
+        "0099B4": "Set the stage-loading mode.",
+        "0099B6": "Reset the task.",
+        "0099B8": "Reset the subtask.",
+        "0099BA": "Run the common transition helper.",
+        "0099C2": "Other stages retain their checkpoint in this branch.",
+        "0099C6": "Stage $0C writes checkpoint 1 independently of pad subtype or rematch flags.",
+        "0099D6": "Clear the actor region.",
+        "0099DC": "Continue the reload."
+      }
+    },
+    {
+      "at": "009C0B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the three subtasks of task $0E.",
+      "notes": {
+        "009C0D": "Subtask offsets $00, $02, $04 select setup, camera motion and final wait."
+      }
+    },
+    {
+      "at": "009C16",
+      "count": 41,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve HP through room reload and start the camera above its destination.",
+      "notes": {
+        "009C18": "Advance the subtask to $02 before teardown.",
+        "009C1A": "Begin the transition.",
+        "009C34": "Save the raw HP byte outside the cleared actor region.",
+        "009C3B": "Clear the actor and working region, including $1F36, but preserving $1FB4 and $1FD9.",
+        "009C4E": "Reset the separate work byte at $7F:8400.",
+        "009C57": "Save the word from $09D6.",
+        "009C5D": "Load the selected record's stage resources and camera.",
+        "009C64": "Restore the saved HP byte.",
+        "009C6F": "Save destination camera Y as a word in $D6.",
+        "009C75": "Begin 256 pixels above that Y.",
+        "009C7C": "Initialize the second camera Y copy another 32 pixels higher."
+      }
+    },
+    {
+      "at": "00DA55",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Clear $0ACF words from the actor base during transfer.",
+      "notes": {
+        "00DA5C": "Switch DBR to the low RAM mirror in bank zero.",
+        "00DA5F": "Start at $09D8.",
+        "00DA62": "Clear 2767 words, ending at $1F75 inclusive.",
+        "00DA65": "This clears the transfer flag at $1F36, but the higher selector and mask bytes lie outside the interval.",
+        "00DA6B": "Loop after advancing by two bytes.",
+        "00DA6D": "Restore the caller's status."
+      }
+    },
+    {
+      "at": "00DA6E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the clearing call.",
+      "notes": {
+        "00DA6E": "Restore DBR after the status restore."
+      }
+    },
+    {
+      "at": "009C82",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Move toward the saved camera Y in 32-pixel steps.",
+      "notes": {
+        "009C87": "Add 32 pixels to the camera word.",
+        "009C8A": "Publish the stepped Y.",
+        "009C8F": "The eighth 32-pixel increment reaches equality. It still takes the scan path, so the ninth visit clamps the overshoot.",
+        "009C91": "For these stage coordinates, the first overshoot reaches the final clamp.",
+        "009C95": "Tail-call the scanner while at or below the target."
+      }
+    },
+    {
+      "at": "009C98",
+      "count": 14,
+      "m": 16,
+      "x": 8,
+      "role": "Clamp both camera words on overshoot.",
+      "notes": {
+        "009C98": "This branch arrives from $9C91 with a wide accumulator.",
+        "009C9A": "Replace the stepped value with the saved target.",
+        "009C9D": "Update the companion Y word as well.",
+        "009CBF": "Restore byte A before the player handoff."
+      }
+    },
+    {
+      "at": "009CC1",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the player spawn and additional setup for selector 9.",
+      "notes": {
+        "009CC5": "Select player direct page $09D8.",
+        "009CC6": "Read the chosen spawn, guard and player flags.",
+        "009CCA": "Restore the prior direct page.",
+        "009CCD": "Select final wait subtask $04.",
+        "009CD4": "Only consider extra setup on stage $0C.",
+        "009CDB": "Only checkpoint 9 reaches both additional calls.",
+        "009CE4": "First checkpoint-9-only service with index $50.",
+        "009CE8": "Second checkpoint-9-only service.",
+        "009CEC": "Rejoin the common handoff."
+      }
+    },
+    {
+      "at": "009CEF",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Run the short actor pass during the final wait.",
+      "notes": {
+        "009CF1": "The type 1 placement can be processed here before ordinary stage dispatch resumes.",
+        "009CF4": "Call the next scheduled service.",
+        "009CFB": "Restore the incoming status after the direct page."
+      }
+    },
+    {
+      "at": "009CFC",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the final wait to ordinary play.",
+      "notes": {
+        "009D05": "Wait until the low nibble of $B4 equals fifteen.",
+        "009D09": "Restore task $04.",
+        "009D0B": "Reset the subtask to zero for a later transfer.",
+        "009D0D": "Increment $1F39.",
+        "009D12": "Tail-call the final service."
+      }
+    },
+    {
+      "at": "009D15",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Stay on the transfer wait subtask.",
+      "notes": {
+        "009D15": "Return without changing task or subtask."
+      }
+    },
+    {
+      "at": "009D6E",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Read four load selectors for the destination.",
+      "notes": {
+        "009D6E": "Use 16-bit indices for both lookup levels.",
+        "009D78": "Resolve the selected checkpoint record as an offset from $06:A4C5.",
+        "009D7E": "Write the first selector. It equals the pad number for 2 through 9, but is zero for 1.",
+        "009D84": "The second selector is zero for all ten records.",
+        "009D8A": "The palette selector is one for checkpoint 2 and zero for the other nine.",
+        "009D90": "The fourth selector is two for all ten records."
+      }
+    },
+    {
+      "at": "009DCC",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Stage $0C selector 4 shares a setup path with stages $03 and $0A.",
+      "notes": {
+        "009DD1": "Stage $03 goes directly to the shared path.",
+        "009DD5": "Stage $0A also goes directly there.",
+        "009DD9": "Only stage $0C reaches the additional selector test.",
+        "009DE0": "Within stage $0C, only the record with first selector four qualifies.",
+        "009DE8": "Request setup index $6A.",
+        "009DF0": "Follow with index $22."
+      }
+    },
+    {
+      "at": "009E40",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Stage $0C selector 9 shares an additional setup with stage $08.",
+      "notes": {
+        "009E45": "Stage $08 uses this setup without testing the selector.",
+        "009E49": "Only stage $0C tests the first selector here.",
+        "009E50": "Require the value nine for this stage.",
+        "009E58": "Request index $30.",
+        "009E60": "Then request index $32."
+      }
+    },
+    {
+      "at": "009E82",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Load the camera during stage setup.",
+      "notes": {
+        "009E82": "The common setup calls the camera reader before the transfer saves its target Y."
+      }
+    },
+    {
+      "at": "00E690",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve two relative offsets with a wide index.",
+      "notes": {
+        "00E692": "Mask off the adjacent high byte after reading the checkpoint word.",
+        "00E699": "Save twice the checkpoint number.",
+        "00E69C": "Read and mask the stage in the same way.",
+        "00E6A4": "Stage $0C reads $0084 at $06:A4DD.",
+        "00E6A8": "Add the doubled checkpoint to the relative list offset.",
+        "00E6AC": "Read the final relative record offset from $06:A549 plus twice the point number.",
+        "00E6AF": "Return it in X with no range check. The stage has ten physical words."
+      }
+    },
+    {
+      "at": "00E5E2",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Seed the camera from the selected record.",
+      "notes": {
+        "00E5E9": "Default camera control byte is two.",
+        "00E5EC": "Resolve the same directory entry.",
+        "00E5F4": "Read integer camera X from record +$08.",
+        "00E600": "Copy initial camera Y from +$0A.",
+        "00E609": "Both initial minimum-Y words use that camera Y.",
+        "00E60C": "Checkpoint 1 therefore starts at 768 and checkpoint 2 at 1280 before any deferred adjustment."
+      }
+    },
+    {
+      "at": "00E627",
+      "count": 18,
+      "m": 16,
+      "x": 16,
+      "role": "Load the bounds and camera-program offset.",
+      "notes": {
+        "00E62D": "Set the first requested X limit alongside its effective copy.",
+        "00E636": "Set the second requested X limit.",
+        "00E63F": "Install the maximum Y.",
+        "00E645": "Write the first background parameter.",
+        "00E64B": "Write the second background parameter.",
+        "00E64E": "Record +$1C is the byte offset into the setup word table.",
+        "00E655": "Under DBR $06, checkpoint 8 uses list $00 and keeps control 2. The other eight extra records select $0E, changing control to 4.",
+        "00E659": "Restore the original widths."
+      }
+    },
+    {
+      "at": "00E65A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the camera reader.",
+      "notes": {
+        "00E65A": "The illustrated $9E82 caller uses 8-bit A and indices."
+      }
+    },
+    {
+      "at": "00E65B",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the player portion of the selected checkpoint.",
+      "notes": {
+        "00E660": "Resolve the directory offset using wide X.",
+        "00E666": "Copy the eight-visit teleport guard.",
+        "00E66B": "Copy $40 to player +$69.",
+        "00E672": "Set player integer X from record +$04.",
+        "00E677": "Set player integer Y from record +$06.",
+        "00E679": "Restore the caller's widths."
+      }
+    },
+    {
+      "at": "00E67A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the transfer handoff.",
+      "notes": {
+        "00E67A": "Return with player direct page still selected until the caller restores it."
+      }
+    },
+    {
+      "at": "00E67B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Separate deferred minimum-Y service.",
+      "notes": {
+        "00E680": "Re-read the current record when this separate service runs.",
+        "00E685": "Use stored minimum Y at record +$14. Points 1 and 2 contain 512 and 1024, respectively.",
+        "00E688": "Update the first minimum-Y word.",
+        "00E68B": "Update the companion word.",
+        "00E68E": "Restore the incoming status."
+      }
+    },
+    {
+      "at": "00E68F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the deferred bounds update.",
+      "notes": {
+        "00E68F": "The player-side byte-width call is catalogued separately in the checkpoint loader review."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Stage $0C event stream",
+      "offset": "$29:FD30",
+      "size": 1,
+      "meaning": "First column header of the stage list. The nine seven-byte type 1 ID $40 rows interleave with other actors and column headers. Placement indices are zero-based. Coordinates are decimal pixels, ID and mask bytes are hex.",
+      "refs": [
+        "00DBA1",
+        "00DD75",
+        "00DD7B"
+      ]
+    },
+    {
+      "base": "Type 1 marker",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Unscaled checkpoint selector read directly from placement byte 4, then forwarded unchanged to the type 0 slot on successful allocation.",
+      "refs": [
+        "00DD7B",
+        "2AF185",
+        "2AF1B3",
+        "2AF1B5"
+      ]
+    },
+    {
+      "base": "Type 0 pad",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $0D uses a different dispatch table from the source marker's ID $40.",
+      "refs": [
+        "2AF1B0",
+        "00D001"
+      ]
+    },
+    {
+      "base": "Type 0 pad",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X inherited from the marker.",
+      "refs": [
+        "08E2D6"
+      ]
+    },
+    {
+      "base": "Type 0 pad",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y inherited from the marker.",
+      "refs": [
+        "08E2DB"
+      ]
+    },
+    {
+      "base": "Interactive pad",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Same selector used for the mask tests and ultimately written to $1FB4.",
+      "refs": [
+        "2AF1B5",
+        "2AF04A",
+        "2AF0D9"
+      ]
+    },
+    {
+      "base": "Interactive pad",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero sets up the descriptor and returns. Nonzero enables the action table.",
+      "refs": [
+        "2AF02D",
+        "2AF031"
+      ]
+    },
+    {
+      "base": "Interactive pad",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even phase offset for overlap, wait for floor, displacement ramp and countdown.",
+      "refs": [
+        "2AF03D",
+        "2AF068",
+        "2AF086",
+        "2AF0A2"
+      ]
+    },
+    {
+      "base": "Interactive pad",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Data-bank-relative contact descriptor at $06:E696 with zero center offsets and half extents 2 by 20 pixels.",
+      "refs": [
+        "2AF038",
+        "2AF05E"
+      ]
+    },
+    {
+      "base": "Mask table under DBR $06",
+      "offset": "$E698 + selector",
+      "size": 1,
+      "meaning": "Direct byte index with no local bound check. Subtype 1 reads $E699, shared with the descriptor height. Its $14 mask blocks when bit 2 or 4 is set. Subtypes 2 through 9 use $E69A through $E6A1, one bit each.",
+      "refs": [
+        "2AF187",
+        "2AF04C"
+      ]
+    },
+    {
+      "base": "Interactive pad",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Unsigned displacement in integer pixels. It rises from 0 to 24, then holds at 24 during the second countdown.",
+      "refs": [
+        "2AF088",
+        "2AF098",
+        "2AF0B1"
+      ]
+    },
+    {
+      "base": "Interactive pad",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Countdown in scheduled visits. The last decrement writes the selector after 24 ramp visits and 24 countdown visits, excluding the floor wait.",
+      "refs": [
+        "2AF0A6",
+        "2AF0D5"
+      ]
+    },
+    {
+      "base": "Room RAM",
+      "offset": "$1FD9",
+      "size": 1,
+      "meaning": "One completion bit per rematch. The small marker and interactive pad both test this byte. The separate type 0 ID $0E requires all bits set.",
+      "refs": [
+        "2AF18A",
+        "2AF04F",
+        "2AEFD3"
+      ]
+    },
+    {
+      "base": "Player RAM",
+      "offset": "$0A03",
+      "size": 1,
+      "meaning": "Player terrain byte at +$2B. Bit 2 gates both the pad ramp and the independent all-clear check.",
+      "refs": [
+        "2AF07D",
+        "2AEFCC"
+      ]
+    },
+    {
+      "base": "Player RAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Integer X is snapped to the pad and later overwritten relative to that fixed center. Fractional X is outside these writes.",
+      "refs": [
+        "2AF06E",
+        "2AF0CF"
+      ]
+    },
+    {
+      "base": "Camera RAM",
+      "offset": "$1E6E",
+      "size": 4,
+      "meaning": "Adjacent little-endian lower and upper horizontal limit words. The pad sets both to current camera X before the ramp.",
+      "refs": [
+        "2AF08F",
+        "2AF092"
+      ]
+    },
+    {
+      "base": "Stage $0C list at $06:A549",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Type 1 #0 at $29:FD31 (200,410) uses subtype 1. Hub return mask $14 is the union of the flags for selectors 4 and 6. $06:ABE7 gives player (512,768) and camera (384,768), in decimal pixels.",
+      "refs": [
+        "2AF187",
+        "2AF04C",
+        "2AF0DB",
+        "00E6AC",
+        "00E66F",
+        "00E674"
+      ]
+    },
+    {
+      "base": "Stage $0C list at $06:A549",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Type 1 #3 at $29:FD47 (344,634) uses subtype 2. Mask $01. Morph Moth placement #22, type 3 ID $3B at (1152,1296). $06:AC06 gives player (1072,1280) and camera (1024,1280), in decimal pixels.",
+      "refs": [
+        "2AF187",
+        "2AF04C",
+        "2AF0DB",
+        "00E6AC",
+        "00E66F",
+        "00E674",
+        "298D91"
+      ]
+    },
+    {
+      "base": "Stage $0C list at $06:A549",
+      "offset": "+$06",
+      "size": 2,
+      "meaning": "Type 1 #4 at $29:FD4E (344,762) uses subtype 3. Mask $02. Wire Sponge placement #19, type 3 ID $23 at (896,1159). $06:AC25 gives player (816,1024) and camera (768,1024), in decimal pixels.",
+      "refs": [
+        "2AF187",
+        "2AF04C",
+        "2AF0DB",
+        "00E6AC",
+        "00E66F",
+        "00E674",
+        "04A752"
+      ]
+    },
+    {
+      "base": "Stage $0C list at $06:A549",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Type 1 #5 at $29:FD55 (344,890) uses subtype 4. Mask $04. Bubble Crab placement #7, type 3 ID $1E at (384,1175). $06:AC44 gives player (304,1088) and camera (256,1024), in decimal pixels.",
+      "refs": [
+        "2AF187",
+        "2AF04C",
+        "2AF0DB",
+        "00E6AC",
+        "00E66F",
+        "00E674",
+        "07CA69"
+      ]
+    },
+    {
+      "base": "Stage $0C list at $06:A549",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Type 1 #10 at $29:FD7A (440,922) uses subtype 5. Mask $08. Flame Stag placement #23, type 3 ID $38 at (1408,1176). $06:AC63 gives player (1328,1024) and camera (1280,1024), in decimal pixels.",
+      "refs": [
+        "2AF187",
+        "2AF04C",
+        "2AF0DB",
+        "00E6AC",
+        "00E66F",
+        "00E674",
+        "04C2F1"
+      ]
+    },
+    {
+      "base": "Stage $0C list at $06:A549",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Type 1 #14 at $29:FD99 (584,922) uses subtype 6. Mask $10. Magna Centipede placement #18, type 3 ID $34 at (704,1210). $06:AC82 gives player (560,1024) and camera (512,1024), in decimal pixels.",
+      "refs": [
+        "2AF187",
+        "2AF04C",
+        "2AF0DB",
+        "00E6AC",
+        "00E66F",
+        "00E674",
+        "04B1F3"
+      ]
+    },
+    {
+      "base": "Stage $0C list at $06:A549",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "Type 1 #17 at $29:FDAF (680,890) uses subtype 7. Mask $20. Crystal Snail placement #2, type 3 ID $1D at (208,1056). $06:ACA1 gives player (48,1056) and camera (0,1024), in decimal pixels.",
+      "refs": [
+        "2AF187",
+        "2AF04C",
+        "2AF0DB",
+        "00E6AC",
+        "00E66F",
+        "00E674",
+        "07BD6B"
+      ]
+    },
+    {
+      "base": "Stage $0C list at $06:A549",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Type 1 #16 at $29:FDA8 (680,762) uses subtype 8. Mask $40. Overdrive Ostrich placement #24, type 3 ID $35 at (1576,1932). $06:ACC0 gives player (1584,1792) and camera (1536,1792), in decimal pixels.",
+      "refs": [
+        "2AF187",
+        "2AF04C",
+        "2AF0DB",
+        "00E6AC",
+        "00E66F",
+        "00E674",
+        "08F0AE"
+      ]
+    },
+    {
+      "base": "Stage $0C list at $06:A549",
+      "offset": "+$12",
+      "size": 2,
+      "meaning": "Type 1 #15 at $29:FDA1 (680,634) uses subtype 9. Mask $80. Wheel Gator placement #21, type 3 ID $3C at (896,1384). Companion ID $45 at the same coordinates precedes ID $3C. $06:ACDF gives player (816,1280) and camera (768,1280), in decimal pixels.",
+      "refs": [
+        "2AF187",
+        "2AF04C",
+        "2AF0DB",
+        "00E6AC",
+        "00E66F",
+        "00E674",
+        "03BFDF"
+      ]
+    },
+    {
+      "base": "Room RAM",
+      "offset": "$1FB4",
+      "size": 1,
+      "meaning": "Checkpoint ID within the current stage. Pad, rematch and surviving-life retry each have a direct writer. The resolver widens the byte only for lookup.",
+      "refs": [
+        "2AF0DB",
+        "08E2FA",
+        "0099C6",
+        "009CD6",
+        "00E692"
+      ]
+    },
+    {
+      "base": "Room RAM",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "A negative value requests the room transfer task after a nonzero raw HP check. The transfer clears this byte by clearing the surrounding work region.",
+      "refs": [
+        "2AF0E0",
+        "08E2FF",
+        "009929",
+        "00DA65"
+      ]
+    },
+    {
+      "base": "Stage direct page",
+      "offset": "+$D2",
+      "size": 1,
+      "meaning": "Even task offset. $04 is normal processing, $06 handles death and $0E performs room transfer.",
+      "refs": [
+        "009785",
+        "009915",
+        "009932",
+        "009D09"
+      ]
+    },
+    {
+      "base": "Stage direct page",
+      "offset": "+$D3",
+      "size": 1,
+      "meaning": "When task is $0E, subtask values are $00 for setup, $02 for camera travel and $04 for final wait.",
+      "refs": [
+        "009C0B",
+        "009C18",
+        "009CCD",
+        "009D0B"
+      ]
+    },
+    {
+      "base": "Stage direct page",
+      "offset": "+$D6",
+      "size": 2,
+      "meaning": "Saved camera Y in integer pixels during the transfer. Equality visits the scanner before a subsequent overshoot restores this exact value.",
+      "refs": [
+        "009C6F",
+        "009C8D",
+        "009C98"
+      ]
+    },
+    {
+      "base": "Directory under DBR $06",
+      "offset": "$A4DD",
+      "size": 2,
+      "meaning": "Stage $0C word relative to $A4C5. Value $0084 selects the ten-word list at $A549. Entries range from $0703 to $081A with record stride 31 bytes. These are offsets rather than complete addresses.",
+      "refs": [
+        "00E6A4",
+        "00E6A8",
+        "00E6AC"
+      ]
+    },
+    {
+      "base": "Selected record",
+      "offset": "+$00",
+      "size": 4,
+      "meaning": "Object, tile, palette and fourth setup selectors. The first value drives additional stage-$0C tests for 4 and 9.",
+      "refs": [
+        "009D7B",
+        "009D81",
+        "009D87",
+        "009D8D",
+        "009DDB",
+        "009E4B"
+      ]
+    },
+    {
+      "base": "Selected record",
+      "offset": "+$04",
+      "size": 8,
+      "meaning": "Four little-endian integer words for player X, player Y, camera X and camera Y, in pixels.",
+      "refs": [
+        "00E66F",
+        "00E674",
+        "00E5F1",
+        "00E5FD"
+      ]
+    },
+    {
+      "base": "Selected record",
+      "offset": "+$1C",
+      "size": 3,
+      "meaning": "Camera-program table byte offset, guard count and player +$69 value. Checkpoint 8 is the sole nonzero selector that uses camera program $00.",
+      "refs": [
+        "00E64E",
+        "00E663",
+        "00E668"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "29D3E9",
+      "width": 2,
+      "bank": "29",
+      "target": "29FD30",
+      "use": "00DBA1",
+      "meaning": "Event stream pointer for stage $0C. LDA uses DBR $29 at $D3D1 plus twice the stage ID."
+    },
+    {
+      "at": "00F6D3",
+      "width": 2,
+      "bank": "00",
+      "target": "00F817",
+      "use": "00D01C",
+      "meaning": "Type 1 ID $40 at $F653 + 2*$40."
+    },
+    {
+      "at": "00F818",
+      "width": 3,
+      "target": "2AF185",
+      "use": "00F817",
+      "meaning": "Long call from the marker veneer."
+    },
+    {
+      "at": "2AF1A6",
+      "width": 3,
+      "target": "00DA7D",
+      "use": "2AF1A5",
+      "meaning": "Allocate the interactive type 0 actor."
+    },
+    {
+      "at": "2AF1BB",
+      "width": 3,
+      "target": "08E2D4",
+      "use": "2AF1BA",
+      "meaning": "Copy the marker position."
+    },
+    {
+      "at": "2AF1C1",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "2AF1C0",
+      "meaning": "Retire the type 1 marker."
+    },
+    {
+      "at": "00F5B4",
+      "width": 2,
+      "bank": "00",
+      "target": "00F60D",
+      "use": "00D005",
+      "meaning": "Type 0 ID $0D at $F59A + 2*$0D."
+    },
+    {
+      "at": "00F5B6",
+      "width": 2,
+      "bank": "00",
+      "target": "00F612",
+      "use": "00D005",
+      "meaning": "Type 0 ID $0E, next word."
+    },
+    {
+      "at": "00F60E",
+      "width": 3,
+      "target": "2AF02D",
+      "use": "00F60D",
+      "meaning": "Long call to active pad logic."
+    },
+    {
+      "at": "00F613",
+      "width": 3,
+      "target": "2AEFC1",
+      "use": "00F612",
+      "meaning": "Long call to all-clear logic."
+    },
+    {
+      "at": "2AF042",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF04A",
+      "use": "2AF03F",
+      "meaning": "Pad phase $00, check admission."
+    },
+    {
+      "at": "2AF044",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF07D",
+      "use": "2AF03F",
+      "meaning": "Pad phase $02, wait for floor."
+    },
+    {
+      "at": "2AF046",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF098",
+      "use": "2AF03F",
+      "meaning": "Pad phase $04, ramp."
+    },
+    {
+      "at": "2AF048",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF0D5",
+      "use": "2AF03F",
+      "meaning": "Pad phase $06, countdown and publish."
+    },
+    {
+      "at": "2AF05F",
+      "width": 3,
+      "target": "08D865",
+      "use": "2AF05E",
+      "meaning": "Contact check against the player."
+    },
+    {
+      "at": "2AF079",
+      "width": 3,
+      "target": "08DCDD",
+      "use": "2AF078",
+      "meaning": "Player action request."
+    },
+    {
+      "at": "2AF0AC",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF0E4",
+      "use": "2AF0AB",
+      "meaning": "Try the auxiliary actor."
+    },
+    {
+      "at": "2AF0E5",
+      "width": 3,
+      "target": "00DA97",
+      "use": "2AF0E4",
+      "meaning": "Reserve a short slot."
+    },
+    {
+      "at": "2AEFC6",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AEFCC",
+      "use": "2AEFC3",
+      "meaning": "All-clear phase $00."
+    },
+    {
+      "at": "2AEFC8",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AEFE9",
+      "use": "2AEFC3",
+      "meaning": "All-clear phase $02."
+    },
+    {
+      "at": "2AEFCA",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AEFFA",
+      "use": "2AEFC3",
+      "meaning": "All-clear phase $04, common continuation."
+    },
+    {
+      "at": "298D8C",
+      "width": 3,
+      "target": "08E2F1",
+      "use": "298D8B",
+      "meaning": "Morph Moth return helper."
+    },
+    {
+      "at": "04A74D",
+      "width": 3,
+      "target": "08E2F1",
+      "use": "04A74C",
+      "meaning": "Wire Sponge return helper."
+    },
+    {
+      "at": "07CA64",
+      "width": 3,
+      "target": "08E2F1",
+      "use": "07CA63",
+      "meaning": "Bubble Crab return helper."
+    },
+    {
+      "at": "04C2EC",
+      "width": 3,
+      "target": "08E2F1",
+      "use": "04C2EB",
+      "meaning": "Flame Stag return helper."
+    },
+    {
+      "at": "04B1EE",
+      "width": 3,
+      "target": "08E2F1",
+      "use": "04B1ED",
+      "meaning": "Magna Centipede return helper."
+    },
+    {
+      "at": "07BD66",
+      "width": 3,
+      "target": "08E2F1",
+      "use": "07BD65",
+      "meaning": "Crystal Snail return helper."
+    },
+    {
+      "at": "08F0A9",
+      "width": 3,
+      "target": "08E2F1",
+      "use": "08F0A8",
+      "meaning": "Overdrive Ostrich return helper."
+    },
+    {
+      "at": "03BFDA",
+      "width": 3,
+      "target": "08E2F1",
+      "use": "03BFD9",
+      "meaning": "Wheel Gator return helper."
+    },
+    {
+      "at": "00978E",
+      "width": 2,
+      "bank": "00",
+      "target": "0098D6",
+      "use": "009787",
+      "meaning": "Task $04, ordinary stage update."
+    },
+    {
+      "at": "009790",
+      "width": 2,
+      "bank": "00",
+      "target": "009986",
+      "use": "009787",
+      "meaning": "Task $06, player death."
+    },
+    {
+      "at": "009798",
+      "width": 2,
+      "bank": "00",
+      "target": "009C0B",
+      "use": "009787",
+      "meaning": "Task $0E, room transfer."
+    },
+    {
+      "at": "009C10",
+      "width": 2,
+      "bank": "00",
+      "target": "009C16",
+      "use": "009C0D",
+      "meaning": "Setup subtask."
+    },
+    {
+      "at": "009C12",
+      "width": 2,
+      "bank": "00",
+      "target": "009C82",
+      "use": "009C0D",
+      "meaning": "Camera subtask."
+    },
+    {
+      "at": "009C14",
+      "width": 2,
+      "bank": "00",
+      "target": "009CEF",
+      "use": "009C0D",
+      "meaning": "Final wait subtask."
+    },
+    {
+      "at": "009C3C",
+      "width": 2,
+      "bank": "00",
+      "target": "00DA55",
+      "use": "009C3B",
+      "meaning": "Clear actors before loading the destination."
+    },
+    {
+      "at": "009C5E",
+      "width": 2,
+      "bank": "00",
+      "target": "009D6E",
+      "use": "009C5D",
+      "meaning": "Load the selected checkpoint."
+    },
+    {
+      "at": "009CC7",
+      "width": 3,
+      "target": "00E65B",
+      "use": "009CC6",
+      "meaning": "Initialize the player from the destination record."
+    },
+    {
+      "at": "009D79",
+      "width": 2,
+      "bank": "00",
+      "target": "00E690",
+      "use": "009D78",
+      "meaning": "Resolve the four setup bytes."
+    },
+    {
+      "at": "009E83",
+      "width": 2,
+      "bank": "00",
+      "target": "00E5E2",
+      "use": "009E82",
+      "meaning": "Read the initial camera geometry."
+    },
+    {
+      "at": "00E5ED",
+      "width": 2,
+      "bank": "00",
+      "target": "00E690",
+      "use": "00E5EC",
+      "meaning": "Camera-directory lookup."
+    },
+    {
+      "at": "00E661",
+      "width": 2,
+      "bank": "00",
+      "target": "00E690",
+      "use": "00E660",
+      "meaning": "Player-directory lookup."
+    },
+    {
+      "at": "00E681",
+      "width": 2,
+      "bank": "00",
+      "target": "00E690",
+      "use": "00E680",
+      "meaning": "Deferred bound lookup."
+    }
+  ],
+  "gaps": [
+    "All nine selectors have static producers, conditioned on placement admission, free slots, overlap, contact flags and continued scheduling. No controller run verifies that every pad can be approached or that a particular rematch always spawns.",
+    "The 12.xlevel entities list lacks these nine pad placements. XSharp.Bosses.X2/Module.cs handles stage 12 for Overdrive Ostrich but explicitly excludes that stage or requires an ordinary stage for the other seven bodies. These findings concern this package and registration code only.",
+    "The meaning of the special $14 mask for selector 1 beyond its two tested bits, the blocked-pad service at $2A:A811 and the external setup calls for checkpoint 9 are not resolved. Coordinate and mask associations identify expected rooms, not a guarantee of runtime ownership."
+  ]
+}

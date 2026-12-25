@@ -1,0 +1,805 @@
+{
+  "id": "x1-service-8490a0",
+  "game": "X1",
+  "title": "Actor material probes and Crusher floor replacement",
+  "summary": "Static X1 review for SHA-1 449a00631208fbcc8d58209e66d0d488674b7fb1. The actor entry used by $88:8270 and $81:9D76 converts D into an entity index and joins the documented foreground sampler. The accumulator carries the low material byte, while the final PLD sets Z and N from the restored direct page. Crusher's detached head tests both sides at Y+32 before allowing changes at Y+24. The attached drill proceeds to the Y+24 row on contact. The replacement pass compares raw material bytes, writes the right column before the left and exposes a provisional map to subsequent probes. A four-bit index selects the final map word. An adjacent broken map receives a single independent recalculation, including the map above the current column. The explicit map writer shares the foreground index routine with the sampler. This order matters when two adjacent changes are visible to later probes in the same update.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-terrain-slopes.md",
+    "MegaEDXCore/Research/mmx1-slope-contact.json",
+    "docs/parity/native-code/x1/x1-bosspider.md",
+    "docs/parity/native-code/x1/x1-water-surface.md",
+    "docs/parity/x1-intro/README.md",
+    "XSharp.Enemies.X1/Enemies/Functional/CrusherTerrain.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/CrusherMotion.cs",
+    "XSharp.Tests/CrusherTerrainTests.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/CrusherParts.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/Crusher.cs",
+    "XSharp.Tests/CrusherMotionTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "8490A0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long-call entry with the actor base in D. The Crusher callers shown here use M8/X8.",
+      "notes": {
+        "8490A0": "Call the local actor adapter with D as the actor base. $88:8270 consumes an exact $3B comparison. $81:9D76 passes the material through a separate water-related wrapper.",
+        "8490A3": "RTL leaves the status from the local return intact."
+      }
+    },
+    {
+      "at": "8490A4",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Adapt an actor-relative probe to the existing direct-page-zero sampler.",
+      "notes": {
+        "8490A4": "Push the 16-bit actor direct page.",
+        "8490A5": "Preserve X before widening it. This saves one byte on the illustrated path.",
+        "8490A6": "Save P for the shared return.",
+        "8490A7": "Widen A and both indices.",
+        "8490AA": "Use the former direct page as the absolute 16-bit actor index.",
+        "8490AE": "Set D to zero for global scratch and indexed actor accesses.",
+        "8490AF": "Use M8/X16 for the signed offset arithmetic.",
+        "8490B1": "Join $84:90BA. Actor +$29 and +$2A are signed byte offsets added to integer words +$05 and +$08. The separate prologue at $84:90B3 takes an existing actor index."
+      }
+    },
+    {
+      "at": "8490F6",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Material lookup after the shared coordinate arithmetic and REP at $84:90F4. This tail connects the read to the map writer below.",
+      "notes": {
+        "849101": "Stage the low word of the material base address.",
+        "849106": "The next low byte supplies the bank. Only three of the four staged bytes form the long pointer.",
+        "849108": "Fetch a word at base plus Y. There is no multiplication of the map ID by two.",
+        "8490F6": "Compute the foreground byte offset. The helper indexes $7E:E800 using the scene row and column and adds the offset within a 16 by 16 grid of words.",
+        "8490F9": "Read the current map word, including a replacement by $84:9111.",
+        "8490FD": "Use the full map ID as the byte offset in the material directory.",
+        "84910A": "Keep its low byte, including bits 6 and 7.",
+        "84910D": "Restore caller widths and flags, replacing the AND result flags."
+      }
+    },
+    {
+      "at": "84910E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Actor return after PLP restored the caller's widths.",
+      "notes": {
+        "849110": "RTS returns to $84:90A3 with the PLD flags.",
+        "84910E": "Pop X at its entry width. A retains the material.",
+        "84910F": "PLD restores D and overwrites N and Z from that word. A zero material alone does not set the return Z flag."
+      }
+    },
+    {
+      "at": "849111",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Foreground map writer, shown for the first provisional write. Final writes enter with M16/X8.",
+      "notes": {
+        "849111": "Call the local writer with coordinates in global scratch $0000 and $0002 and the new map word at $0008.",
+        "849114": "Return to the map-changing actor. Neither return instruction depends on the index width."
+      }
+    },
+    {
+      "at": "849115",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Compute the same foreground index using explicit scratch coordinates. PHP saves the incoming widths on both call paths.",
+      "notes": {
+        "849115": "Save status before forcing both widths to 16.",
+        "849116": "Save the actor direct page.",
+        "849120": "Load the full replacement map word from global scratch.",
+        "849122": "Replace the live WRAM map immediately. This store is separate from the later display update.",
+        "849126": "Restore the actor direct page.",
+        "849127": "Restore the caller's widths. X and Y were scratch registers.",
+        "84911C": "Select direct page zero for coordinates and the new map word.",
+        "84911D": "Resolve the cell using the same program-bank entry as the material sampler."
+      }
+    },
+    {
+      "at": "849128",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Width-independent return shown for a provisional write.",
+      "notes": {
+        "849128": "Return to the long-call wrapper."
+      }
+    },
+    {
+      "at": "8286D5",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Detached head visibility, landing and preflight probes. The effect helper saves P at $84:A4AB and restores it at $84:A4A9. The actor is in M8/X8 for the offset stores.",
+      "notes": {
+        "828701": "Exact $34 also skips the update.",
+        "828705": "Use +8 for the second probe.",
+        "828707": "Probe the right side on the same row.",
+        "828713": "Reject exact $34 on the right.",
+        "828715": "Invoke the two-column change only after the separate gate checks.",
+        "8286D7": "Skip the fall if the previous visibility byte is zero and go to the phase change.",
+        "8286D9": "Advance the detached head. The movement helper saves status on entry.",
+        "8286DD": "Resolve contact before probing materials. The collision wrapper saves P and D.",
+        "8286E5": "No ground contact returns without falling through to phase four.",
+        "8286E7": "Trigger the impact effect before testing whether any map will be replaced.",
+        "8286EB": "Clear the head field at +$27 even if the later probes suppress terrain replacement.",
+        "8286EF": "Select the gate row 32 pixels below the integer head position.",
+        "8286F3": "Start eight pixels left.",
+        "8286F5": "Probe the actor-relative material.",
+        "8286F9": "This BEQ tests the restored D. For nonzero actor D, fall through even when A is zero.",
+        "8286FD": "Unsigned codes below $0D skip the ground update.",
+        "82870B": "The immediate BEQ again sees Z from PLD. A normal, nonzero actor address falls through.",
+        "82870F": "Reject a right code below $0D.",
+        "82871A": "Write phase four even when the gate skipped the terrain call."
+      }
+    },
+    {
+      "at": "828792",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Attached drill after collision resolution. The byte contact mask and pulse call precede the terrain update.",
+      "notes": {
+        "828792": "Resolve contact on the attached drill path using the same status-saving wrapper.",
+        "828798": "Test bit 2 of the contact byte.",
+        "82879A": "With no contact, jump past the impact setup.",
+        "82879E": "Enter substate six.",
+        "8287A2": "Pass 30 to the pulse routine. Its PHP and PLP preserve M8/X8.",
+        "8287A8": "Set the head countdown to 16.",
+        "8287AA": "Enter the same two-column writer without the detached head's preliminary row test.",
+        "8287AD": "Continue at the head's common chain update."
+      }
+    },
+    {
+      "at": "8289B2",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Right column at integer (X+8,Y+24). The sole admission test here is an unsigned byte comparison.",
+      "notes": {
+        "8289B4": "Set the work row to 24 pixels below the head.",
+        "8289B8": "Set the right offset to +8.",
+        "8289BA": "Clear the latch for the once-per-impact effect batch.",
+        "8289BC": "Clear the primary replacement mask.",
+        "8289BE": "Read the current right material.",
+        "8289C4": "If it is below $34, leave the right cell intact and start the left column.",
+        "8289C8": "Only exact $35 selects the second family.",
+        "8289CC": "Initialize mask bit 3 for $35.",
+        "8289CE": "Latch that the right column already requested the shared effect batch.",
+        "8289D0": "Request the effect batch once. The helper forces X16, attempts allocations from Y=5 down to zero and returns through SEP #$10 at $82:8AD6.",
+        "8289D3": "Set A and index width to 16 and clear carry for the X addition.",
+        "8289DA": "Store X+8 in absolute scratch.",
+        "8289E3": "Store Y+24 in absolute scratch.",
+        "8289E6": "Default provisional map ID for other admitted materials.",
+        "8289EE": "Keep $0307 if the family bit is clear.",
+        "8289F0": "Use $0304 for the $35 family.",
+        "8289F4": "Place the 16-bit map ID at $0008.",
+        "8289F7": "Write the provisional cell before sampling any neighbor."
+      }
+    },
+    {
+      "at": "8289FB",
+      "count": 19,
+      "m": 16,
+      "x": 16,
+      "role": "Refresh adjacent cells, then recompute the original point for the right column's final map.",
+      "notes": {
+        "8289FB": "Restore byte widths before the neighbor walk.",
+        "8289FD": "Build +$1F and refresh immediately adjacent broken maps. This changes the probe offsets.",
+        "828A00": "Use A16 with X8 and clear carry.",
+        "828A07": "Rebuild X+8 because neighboring probes used the global scratch words.",
+        "828A10": "Rebuild Y+24.",
+        "828A18": "Scale the low-byte mask by two for a 16-bit table entry.",
+        "828A1A": "Read the replacement map ID at $86:C0EA plus twice the four-bit mask, assuming the level data bank $86.",
+        "828A1D": "Pass the selected map word to the writer.",
+        "828A20": "Commit the right column before processing the left.",
+        "828A24": "Request display refresh after the final write. $80:B8DB saves the bank, D and P. $80:B9C7 restores status.",
+        "828A28": "Return to byte accumulator mode."
+      }
+    },
+    {
+      "at": "828A2A",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Left column at integer (X-8,Y+24). A prior right-side change remains visible.",
+      "notes": {
+        "828A2C": "Reset the work row after the earlier neighbor scan.",
+        "828A30": "Select the signed offset -8.",
+        "828A32": "Clear the mask for the new column, preserving +$0F.",
+        "828A34": "Read the current left material.",
+        "828A3A": "Skip the left replacement for codes below $34.",
+        "828A3E": "Only $35 changes the initial family.",
+        "828A42": "Start with mask bit 3 set.",
+        "828A46": "If the right column already triggered effects, skip a second batch.",
+        "828A48": "Request effects on the first successful column.",
+        "828A4B": "Force both widths to 16 and clear carry.",
+        "828A52": "Use X-8, adding signed $FFF8 modulo 65536.",
+        "828A5B": "Use Y+24.",
+        "828A66": "Keep $0307 when the mask is zero.",
+        "828A68": "Choose $0304 for the second family.",
+        "828A6C": "Stage the provisional map word.",
+        "828A6F": "Change the left map before examining its neighbors."
+      }
+    },
+    {
+      "at": "828A73",
+      "count": 21,
+      "m": 16,
+      "x": 16,
+      "role": "Finalize the left column. Clear the primary mask on both exit paths.",
+      "notes": {
+        "828A75": "Refresh neighbors, including the right column if its material now selects a broken map.",
+        "828A7F": "Rebuild X-8 in absolute scratch.",
+        "828A88": "Rebuild Y+24.",
+        "828A90": "Double the four-bit mask.",
+        "828A92": "Use the same 16-word table as the right column.",
+        "828A95": "Stage the final map ID.",
+        "828A98": "Write the left column using the resolved index.",
+        "828A9C": "Request display-side refresh after the WRAM change.",
+        "828AA2": "Clear the primary mask even when the left probe was rejected."
+      }
+    },
+    {
+      "at": "828AD9",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "First neighbor, one cell to the right of the active column.",
+      "notes": {
+        "828ADE": "Move the signed X offset right by 16 pixels.",
+        "828AE0": "Read the right neighbor after the provisional center write.",
+        "828AE6": "A raw value at least $34 sets the right-edge bit.",
+        "828AEA": "Code $0F requires an independent neighbor recalculation.",
+        "828AEE": "Only the remaining code $10 also requests a recalculation.",
+        "828AF0": "Rebuild this broken neighbor without propagating a second refresh.",
+        "828AF3": "Proceed without setting the right-edge bit."
+      }
+    },
+    {
+      "at": "828AF5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Right edge is present.",
+      "notes": {
+        "828AF7": "OR bit 0 into the primary mask."
+      }
+    },
+    {
+      "at": "828AF9",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Second neighbor, one cell left of the active column.",
+      "notes": {
+        "828AFE": "Subtract 32 pixels from the previous right offset.",
+        "828B00": "Fetch the left material.",
+        "828B06": "An unsigned code at least $34 takes the left-edge path.",
+        "828B0A": "Rebuild a broken $0F neighbor.",
+        "828B0E": "Skip rebuilding unless the other broken code $10 matches.",
+        "828B10": "Recompute the left neighbor from three surrounding edges.",
+        "828B13": "Skip the primary left-edge bit for a broken map."
+      }
+    },
+    {
+      "at": "828B15",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Left edge is present.",
+      "notes": {
+        "828B17": "OR bit 2 into the primary mask."
+      }
+    },
+    {
+      "at": "828B19",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Third neighbor, below the current column.",
+      "notes": {
+        "828B1E": "Restore the original X offset.",
+        "828B25": "Move the vertical probe down one cell.",
+        "828B27": "Fetch the lower material.",
+        "828B2D": "Codes at least $34 set the lower-edge bit.",
+        "828B31": "Rebuild the lower $0F neighbor.",
+        "828B35": "Other codes skip recalculation except $10.",
+        "828B37": "Recompute the lower broken neighbor once.",
+        "828B3A": "Skip the primary lower-edge bit."
+      }
+    },
+    {
+      "at": "828B3C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Lower edge is present.",
+      "notes": {
+        "828B3E": "OR bit 1 into the primary mask."
+      }
+    },
+    {
+      "at": "828B40",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Fourth neighbor, above the current column. There is no corresponding mask bit.",
+      "notes": {
+        "828B45": "Move up by 32 pixels from the lower probe.",
+        "828B47": "Fetch the upper material.",
+        "828B4D": "A code at least $34 ends the scan without changing the mask.",
+        "828B51": "Refresh an upper neighbor with code $0F.",
+        "828B55": "Skip further work unless the code is $10.",
+        "828B57": "Recalculate the upper broken neighbor.",
+        "828B5A": "Return with the probe offset on the upper cell. The caller rebuilds its own center."
+      }
+    },
+    {
+      "at": "828B5B",
+      "count": 69,
+      "m": 8,
+      "x": 8,
+      "role": "Rebuild one adjacent broken map. The entry receives raw material $0F or $10 in A and the neighbor's signed offsets in the record. This helper issues three reads and no recursive calls.",
+      "notes": {
+        "828B5B": "Reset the secondary mask without changing the material in A.",
+        "828B5F": "Only $10 selects the second family.",
+        "828B63": "Initialize bit 3 for a broken $10 map.",
+        "828B6A": "Probe 16 pixels right of the broken neighbor.",
+        "828B6C": "Read the right material relative to that neighbor.",
+        "828B72": "Below $34, leave bit 0 clear.",
+        "828B76": "Set the secondary right bit.",
+        "828B7D": "Move two cells left from the right position.",
+        "828B7F": "Read the left material.",
+        "828B85": "Below $34, leave bit 2 clear.",
+        "828B89": "Set the secondary left bit.",
+        "828B90": "Return X to the broken neighbor.",
+        "828B97": "Move down a cell.",
+        "828B99": "Read the lower material.",
+        "828B9F": "Below $34, leave bit 1 clear.",
+        "828BA3": "Set the secondary lower bit.",
+        "828BAA": "Restore the original neighbor Y offset.",
+        "828BAC": "Initialize the X sign-extension byte to zero.",
+        "828BB1": "Store the low byte of signed X.",
+        "828BB4": "Nonnegative X keeps a zero high byte.",
+        "828BB6": "Negative X receives high byte $FF.",
+        "828BB9": "Initialize the Y sign-extension byte.",
+        "828BBE": "Store the low byte of signed Y.",
+        "828BC1": "Nonnegative Y keeps a zero high byte.",
+        "828BC3": "Negative Y receives high byte $FF.",
+        "828BC6": "Clear carry and widen A for the absolute coordinate sums.",
+        "828BCD": "Pass head X plus signed neighbor X.",
+        "828BD6": "Pass head Y plus signed neighbor Y.",
+        "828BDE": "Double the low-byte secondary mask for a word lookup.",
+        "828BE0": "Fetch the map from the same bank-$86 table.",
+        "828BE3": "Stage the replacement word.",
+        "828BE6": "Commit this neighbor before the main walk resumes.",
+        "828BEA": "Request display refresh for this neighbor.",
+        "828BF0": "Clear the secondary mask without disturbing the primary one."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Crusher head direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Detached routine state. The retirement transition writes four, including cases where terrain replacement was skipped.",
+      "refs": [
+        "82871A"
+      ]
+    },
+    {
+      "base": "Crusher head direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Attached drill substate. Contact enters state six.",
+      "refs": [
+        "82879E"
+      ]
+    },
+    {
+      "base": "Crusher head direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer head X in pixels. Each column recomputes its world coordinate with either +8 or -8. Neighbor updates add sign-extended offsets.",
+      "refs": [
+        "8289D5",
+        "828A4D",
+        "828BC8"
+      ]
+    },
+    {
+      "base": "Crusher head direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer head Y in pixels. Column writes use +24, eight pixels above the detached gate's +32 row.",
+      "refs": [
+        "8289DD",
+        "828A55",
+        "828BD0"
+      ]
+    },
+    {
+      "base": "Crusher head direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Attached head delay initialized to 16 on impact.",
+      "refs": [
+        "8287A8"
+      ]
+    },
+    {
+      "base": "Crusher head direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Zero bypasses the detached fall and landing work. The managed comparison interprets this as the prior visibility flag.",
+      "refs": [
+        "8286D5",
+        "8286D7"
+      ]
+    },
+    {
+      "base": "Crusher head direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "One-pass latch. Set if the right column caused the effect request so the left need not request it again.",
+      "refs": [
+        "8289BA",
+        "8289CE",
+        "828A44",
+        "828A46"
+      ]
+    },
+    {
+      "base": "Crusher head direct page",
+      "offset": "+$19",
+      "size": 1,
+      "meaning": "Secondary four-bit mask for a broken neighbor. Bit 3 selects material $10. Bits 0, 1, 2 encode right, lower and left codes at least $34 respectively.",
+      "refs": [
+        "828B5B",
+        "828B63",
+        "828B76",
+        "828B89",
+        "828BA3",
+        "828BD9",
+        "828BF0"
+      ]
+    },
+    {
+      "base": "Crusher head direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Primary four-bit mask. Bit 3 selects material $35. Bits 0, 1, 2 encode right, lower and left edges. The upper probe can refresh a neighbor and contributes no bit.",
+      "refs": [
+        "8289BC",
+        "8289CC",
+        "828A13",
+        "828A42",
+        "828AF7",
+        "828B17",
+        "828B3E",
+        "828AA2"
+      ]
+    },
+    {
+      "base": "Crusher head direct page",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Signed horizontal probe offset in pixels. The detached gate goes left then right. The replacement pass goes right then left. Neighbors use 16-pixel steps.",
+      "refs": [
+        "8286F3",
+        "828705",
+        "8289B8",
+        "828A30",
+        "828ADE",
+        "828AFE",
+        "828BB1"
+      ]
+    },
+    {
+      "base": "Crusher head direct page",
+      "offset": "+$2A",
+      "size": 1,
+      "meaning": "Signed vertical probe offset in pixels. The detached gate uses +32. The replacement row is +24. Its vertical neighbors are +40 and +8.",
+      "refs": [
+        "8286EF",
+        "8289B4",
+        "828A2C",
+        "828B25",
+        "828B45",
+        "828BBE"
+      ]
+    },
+    {
+      "base": "Crusher head direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Contact flags after the collision resolver. Bit 2 permits the impact path.",
+      "refs": [
+        "8286E1",
+        "8286E3",
+        "828796",
+        "828798"
+      ]
+    },
+    {
+      "base": "X1 low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Integer world X of the sample or explicit replacement, with the local offsets rebuilt after neighbor calls.",
+      "refs": [
+        "8289DA",
+        "828A07",
+        "828A52",
+        "828A7F",
+        "828BCD",
+        "84911D"
+      ]
+    },
+    {
+      "base": "X1 low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Integer world Y of the sample or replacement.",
+      "refs": [
+        "8289E3",
+        "828A10",
+        "828A5B",
+        "828A88",
+        "828BD6",
+        "84911D"
+      ]
+    },
+    {
+      "base": "X1 low WRAM",
+      "offset": "$0008",
+      "size": 2,
+      "meaning": "New map word for an explicit replacement. The common index helper leaves this input available at $84:9120.",
+      "refs": [
+        "8289F4",
+        "828A1D",
+        "828A6C",
+        "828A95",
+        "828BE3",
+        "849120"
+      ]
+    },
+    {
+      "base": "X1 low WRAM",
+      "offset": "$0B92",
+      "size": 3,
+      "meaning": "Little-endian 24-bit material-table base. Low word from $0B92 and bank from $0B94. A word fetch also reads $0B95, which is outside the pointer.",
+      "refs": [
+        "8490FE",
+        "849103",
+        "849108"
+      ]
+    },
+    {
+      "base": "X1 low WRAM",
+      "offset": "$0010",
+      "size": 3,
+      "meaning": "Temporary long material pointer at D zero. The indirect load adds the map ID as a byte index.",
+      "refs": [
+        "849101",
+        "849106",
+        "849108"
+      ]
+    },
+    {
+      "base": "X1 foreground cell words at $7E:2000",
+      "offset": "+X",
+      "size": 2,
+      "meaning": "Live map ID at an even byte offset from the foreground scene index. Both paths use the same cell address.",
+      "refs": [
+        "8490F6",
+        "8490F9",
+        "84911D",
+        "849122"
+      ]
+    },
+    {
+      "base": "X1 ROM bank $86",
+      "offset": "$C0EA",
+      "size": 32,
+      "meaning": "Sixteen little-endian map IDs, stride two. Index is a four-bit neighbor mask, including the family bit. The values range from $0300 to $030B. They are map numbers rather than code addresses.",
+      "refs": [
+        "828A1A",
+        "828A92",
+        "828BE0"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8490A1",
+      "width": 2,
+      "bank": "84",
+      "target": "8490A4",
+      "use": "8490A0",
+      "meaning": "Long-call wrapper enters the actor adapter in program bank $84."
+    },
+    {
+      "at": "8490F7",
+      "width": 2,
+      "bank": "84",
+      "target": "84916A",
+      "use": "8490F6",
+      "meaning": "Compute the foreground index for a material read."
+    },
+    {
+      "at": "849112",
+      "width": 2,
+      "bank": "84",
+      "target": "849115",
+      "use": "849111",
+      "meaning": "Local entry of the explicit foreground map writer."
+    },
+    {
+      "at": "84911E",
+      "width": 2,
+      "bank": "84",
+      "target": "84916A",
+      "use": "84911D",
+      "meaning": "Compute the matching index for a map write."
+    },
+    {
+      "at": "8286F6",
+      "width": 3,
+      "bank": "84",
+      "target": "8490A0",
+      "use": "8286F5",
+      "meaning": "Detached left material at signed offset (-8,+32)."
+    },
+    {
+      "at": "828708",
+      "width": 3,
+      "bank": "84",
+      "target": "8490A0",
+      "use": "828707",
+      "meaning": "Detached right material at signed offset (+8,+32)."
+    },
+    {
+      "at": "828716",
+      "width": 2,
+      "bank": "82",
+      "target": "8289B2",
+      "use": "828715",
+      "meaning": "Detached head invokes the two-column routine after the material gate."
+    },
+    {
+      "at": "8287AB",
+      "width": 2,
+      "bank": "82",
+      "target": "8289B2",
+      "use": "8287AA",
+      "meaning": "Attached drill invokes the same routine after the pulse setup."
+    },
+    {
+      "at": "8289BF",
+      "width": 3,
+      "bank": "84",
+      "target": "8490A0",
+      "use": "8289BE",
+      "meaning": "Right column probe (+8,+24)."
+    },
+    {
+      "at": "828A35",
+      "width": 3,
+      "bank": "84",
+      "target": "8490A0",
+      "use": "828A34",
+      "meaning": "Left column probe (-8,+24)."
+    },
+    {
+      "at": "8289F8",
+      "width": 3,
+      "bank": "84",
+      "target": "849111",
+      "use": "8289F7",
+      "meaning": "Right provisional map write."
+    },
+    {
+      "at": "828A70",
+      "width": 3,
+      "bank": "84",
+      "target": "849111",
+      "use": "828A6F",
+      "meaning": "Left provisional map write."
+    },
+    {
+      "at": "828A21",
+      "width": 3,
+      "bank": "84",
+      "target": "849111",
+      "use": "828A20",
+      "meaning": "Right final map write."
+    },
+    {
+      "at": "828A99",
+      "width": 3,
+      "bank": "84",
+      "target": "849111",
+      "use": "828A98",
+      "meaning": "Left final map write."
+    },
+    {
+      "at": "8289FE",
+      "width": 2,
+      "bank": "82",
+      "target": "828AD9",
+      "use": "8289FD",
+      "meaning": "Right column four-neighbor walk."
+    },
+    {
+      "at": "828A76",
+      "width": 2,
+      "bank": "82",
+      "target": "828AD9",
+      "use": "828A75",
+      "meaning": "Left column four-neighbor walk."
+    },
+    {
+      "at": "828AF1",
+      "width": 2,
+      "bank": "82",
+      "target": "828B5B",
+      "use": "828AF0",
+      "meaning": "Recalculate the broken right neighbor."
+    },
+    {
+      "at": "828B11",
+      "width": 2,
+      "bank": "82",
+      "target": "828B5B",
+      "use": "828B10",
+      "meaning": "Recalculate the broken left neighbor."
+    },
+    {
+      "at": "828B38",
+      "width": 2,
+      "bank": "82",
+      "target": "828B5B",
+      "use": "828B37",
+      "meaning": "Recalculate the broken lower neighbor."
+    },
+    {
+      "at": "828B58",
+      "width": 2,
+      "bank": "82",
+      "target": "828B5B",
+      "use": "828B57",
+      "meaning": "Recalculate the broken upper neighbor."
+    },
+    {
+      "at": "828BE7",
+      "width": 3,
+      "bank": "84",
+      "target": "849111",
+      "use": "828BE6",
+      "meaning": "Commit a broken neighbor's corrected map."
+    },
+    {
+      "at": "828BEB",
+      "width": 3,
+      "bank": "80",
+      "target": "80B8D7",
+      "use": "828BEA",
+      "meaning": "Separate display update after the neighbor write."
+    }
+  ],
+  "gaps": [
+    "XSharp.Enemies.X1/Enemies/Functional/CrusherTerrain.cs and docs/parity/x1-intro/README.md cite $82:89B9 and $82:8B62 for the USA Rev 1 movie revision. In the pinned extraction revision those positions are operands and the verified JSR targets are $82:89B2 and $82:8B5B. Keep the two address sets separate. No Rev 1 binary comparison was performed.",
+    "The shared sampler body from $84:90BA and the scene index at $84:916A are covered in x1-terrain-slopes.md. The short material return is shown here for an actor calling with X8. No assumption is made that Y or condition codes are preserved across this call.",
+    "Static only. The controlled material grids in CrusherTerrainTests.cs exercise update order and immediate neighbor writes. The tests were not run here. Actual slot exhaustion, stage-specific material pointer contents, display refresh and whole-scene timing remain unverified.",
+    "CrusherMotion.AdvanceHead proceeds directly from detached contact to its BreakGround helper. That helper tests Y+24 to invoke the terrain callback. In the pinned ROM the earlier Y+32 probes reject $34 and codes below $0D on either side for nonzero actor D. A useful regression would supply a uniform $34 floor after contact and compare attached versus detached calls. No live discrepancy or applicability to another revision has been established."
+  ]
+}

@@ -1,0 +1,572 @@
+{
+  "id": "x1-event-0e",
+  "game": "X1",
+  "title": "Intro carrier request, checkpoint and enemy reservation",
+  "summary": "X1 USA 1.0 (SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1). The sole packaged type 2 selector $0E is stage 00, source row 87 at (6848,384), parameter zero, match zero, flags four. The handler uses neither those coordinates nor the parameter as its threshold. At integer player X >= 7008 it requests horizontal camera limits 6976..7424, stores checkpoint 2 and advances the local phase. It always returns at that point. A later eligible visit needs camera X >= 6880 and a free enemy record. Failure retains the event for another visit. Success activates enemy $1A and retires the event without copying location or parameter. The enemy pass precedes this event pass, so the regular enemy dispatch cannot run the new carrier earlier in that same pass. The USA Rev 1 Intro evidence uses different code addresses. All code and data addresses below were checked against USA 1.0.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/native-event-handlers.md",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/native-spatial-triggers.md",
+    "docs/parity/x1-intro/event-reservations.md",
+    "docs/parity/x1-intro/README.md",
+    "XSharp.LevelSandbox/Assets/Levels/X1/00.xlevel",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/RoadAttackerCarrier.cs",
+    "XSharp.Tests/RoadAttackerSpawnTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D2A0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the type 2 scan after the enemy pass.",
+      "notes": {
+        "80D2A0": "Read the type 2 update selector in byte X.",
+        "80D2A3": "Zero chooses the ordinary nonzero-occupancy scan.",
+        "80D2A5": "Nonzero chooses only slots whose leading byte has bit 7 set.",
+        "80D2A8": "Skip the alternate call and join the next subsystem."
+      }
+    },
+    {
+      "at": "80D2AA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Call the ordinary event pass.",
+      "notes": {
+        "80D2AA": "Visit occupied slots in increasing address order."
+      }
+    },
+    {
+      "at": "80D3B1",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary scan of sixteen direct-page records.",
+      "notes": {
+        "80D3B3": "Set the initial direct page from a 16-bit literal.",
+        "80D3B6": "TCD also receives the next record address on the loop back edge.",
+        "80D3B7": "Reestablish byte A and indexes before inspecting each record.",
+        "80D3BB": "Skip an inactive record without touching its stale selector.",
+        "80D3BF": "Double the selector in byte A to index a program-bank word table.",
+        "80D3C1": "For selector $0E, X=$1C and $80:F5CC points to $80:F63C. No local bounds check precedes this indirect JSR.",
+        "80D3C4": "The incoming widths shown fit an empty slot. Handlers may return with other widths. REP widens A and clears carry before reading D.",
+        "80D3C7": "Step by 16 bytes independently of the handler return value.",
+        "80D3CD": "Stop before $1E08. The final record starts at $1DF8.",
+        "80D3CF": "Normalize both widths for the scheduler."
+      }
+    },
+    {
+      "at": "80D3D2",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scan of the same records and selector table.",
+      "notes": {
+        "80D3D4": "Use the same $1D08 base.",
+        "80D3D8": "Force byte registers before testing the leading byte.",
+        "80D3DC": "Only a negative leading byte is dispatched.",
+        "80D3E0": "Double the one-byte selector.",
+        "80D3E2": "The indirect call uses the same bank $80 directory.",
+        "80D3E5": "Reset carry and widen A regardless of the returned mode.",
+        "80D3EE": "Use the same stride and exclusive upper bound.",
+        "80D3F0": "Normalize A and indexes before return."
+      }
+    },
+    {
+      "at": "80F63C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the carrier event through its type 2 veneer.",
+      "notes": {
+        "80F63C": "Long call from the bank $80 word-table target. The dispatcher has forced M=8 and X=8. D is the current event, not the player."
+      }
+    },
+    {
+      "at": "80F640",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return from the veneer to the selected scan.",
+      "notes": {
+        "80F640": "RTS has no width-dependent operand. The phase-zero route shown returns M=16 and X=8. The camera and allocation routes return M=8 and X=16. Both scans normalize the widths before reading the next slot."
+      }
+    },
+    {
+      "at": "82FB2F",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the player, publish the request once and stop this visit.",
+      "notes": {
+        "82FB2F": "Read the one-byte phase from the event slot with byte X.",
+        "82FB31": "Any nonzero phase goes straight to the camera gate. The player threshold is never retested there.",
+        "82FB33": "Widen only A. X remains eight bits for the checkpoint store.",
+        "82FB35": "Read integer player X at $0BA8 + 5, excluding its fractional byte.",
+        "82FB3B": "Unsigned X below $1B60 leaves all event and request fields unchanged. Equality qualifies.",
+        "82FB40": "Request minimum camera left $1B40, decimal 6976. This does not set the current camera position.",
+        "82FB46": "Request maximum camera left $1D00, decimal 7424.",
+        "82FB4B": "Write one byte, checkpoint $02. There is no comparison with the prior checkpoint.",
+        "82FB4E": "INC uses M=16, so the write spans +$01 and +$02. The tested low byte is zero, so it becomes one without carrying into the adjacent byte.",
+        "82FB50": "Return even when the camera already qualifies. The later failed gates branch to this same width-independent RTL with M=8 and X=16."
+      }
+    },
+    {
+      "at": "82FB51",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the camera and an available carrier slot.",
+      "notes": {
+        "82FB51": "This branch left the entry before REP #$20. Widen only indexes and keep A eight bits.",
+        "82FB53": "Read the current integer camera left, distinct from both requested limits.",
+        "82FB59": "Unsigned left below $1AE0, decimal 6880, returns with the event still active.",
+        "82FB5B": "Search the separate 64-byte enemy bank. The allocator returns byte A and 16-bit X.",
+        "82FB5F": "Nonzero result leaves the event in its current phase and retries on a later eligible dispatch.",
+        "82FB61": "Success left X at a slot whose leading word is zero. Increment its first byte to one. D still points to the event.",
+        "82FB66": "Set the enemy selector to $1A. This branch writes no enemy coordinates, parameter or back pointer.",
+        "82FB69": "Tail-call the event cleanup. Its RTL returns to the veneer without another call frame."
+      }
+    },
+    {
+      "at": "828321",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Scan the enemy bank by first free word, returning a failure byte on exhaustion.",
+      "notes": {
+        "828321": "Use 16-bit A and indexes to test occupancy and calculate slot addresses.",
+        "828323": "Begin with X=$0E68.",
+        "828329": "A zero leading word qualifies. A zero first byte alone does not guarantee allocation.",
+        "82832D": "Advance by $40 bytes.",
+        "828334": "Continue while X is below $1228. There are 15 candidates, ending at $11E8.",
+        "828336": "Narrow A only.",
+        "828338": "Return A=1 and Z clear for the caller BNE."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Report a free slot without occupying it.",
+      "notes": {
+        "82833B": "Set M and Z. X remains 16 bits and points at the free record. The caller performs the claim."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Retire only the event direct page.",
+      "notes": {
+        "828398": "Use word stores for the three clears.",
+        "82839A": "Clear +$00 and +$01, disabling future dispatch and resetting the phase.",
+        "82839C": "Clear +$02 and +$03.",
+        "82839E": "Clear +$0E and +$0F. The middle bytes +$04 through +$0D, including the selector, are left alone.",
+        "8283A0": "Narrow A and retain 16-bit X.",
+        "8283A2": "Return directly to the RTS at $80:F640."
+      }
+    },
+    {
+      "at": "80D267",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the enemy update path earlier in the scheduler.",
+      "notes": {
+        "80D267": "Read the separate enemy update selector.",
+        "80D26A": "Zero calls the ordinary enemy pass at $80:D271.",
+        "80D26C": "Nonzero calls the restricted pass. The newly allocated positive byte $01 cannot by itself qualify for its negative-byte dispatch.",
+        "80D26F": "Both enemy paths rejoin at $80:D274 before the type 2 scan."
+      }
+    },
+    {
+      "at": "80D271",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Call the ordinary enemy pass.",
+      "notes": {
+        "80D271": "This pass runs before the branch at $80:D2A0 in the reviewed scheduler."
+      }
+    },
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Visit the same bank searched by the event allocator.",
+      "notes": {
+        "80D502": "Start at the first enemy record.",
+        "80D505": "Install its direct page.",
+        "80D506": "Force 8-bit A and indexes.",
+        "80D50A": "Skip a zero leading byte.",
+        "80D50C": "A positive occupancy byte also receives normal dispatch.",
+        "80D512": "Use the same $40-byte stride as the allocator.",
+        "80D518": "Terminate at $1228 exclusive.",
+        "80D51A": "Return to the scheduler in byte mode."
+      }
+    },
+    {
+      "at": "80D51D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted enemy path checks bit 7 before dispatching an actor.",
+      "notes": {
+        "80D51F": "Use the same starting address.",
+        "80D527": "Skip vacant slots.",
+        "80D529": "A positive occupancy byte takes the alternate branch to $80:D530 instead of the actor dispatcher.",
+        "80D52B": "Negative occupancy reaches the selector dispatch directly.",
+        "80D52E": "Resume the restricted loop increment."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the new enemy selector on a later dispatch.",
+      "notes": {
+        "80D548": "Copy the integer position words into the prior-position fields on ordinary dispatch.",
+        "80D550": "The restricted dispatch enters here. Select byte A.",
+        "80D554": "Clear bit 7 of enemy +$0E.",
+        "80D556": "Read +$0A of the enemy, now $1A.",
+        "80D558": "Twice $1A is byte offset $34.",
+        "80D55A": "Use the distinct enemy table at $80:F8F3. Its word at $80:F927 selects $80:FA49."
+      }
+    },
+    {
+      "at": "80FA49",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the enemy $1A veneer to its own controller.",
+      "notes": {
+        "80FA49": "The first carrier instruction is reached through a separate long call to $88:93A4 on USA 1.0. Event $0E never calls this controller directly."
+      }
+    },
+    {
+      "at": "80E60D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "A separate checkpoint load uses the saved selector later.",
+      "notes": {
+        "80E60D": "Save flags. The following SEP and REP establish the widths for the lookup.",
+        "80E610": "Enable 16-bit X and Y.",
+        "80E614": "Write the loader control byte before the lookup.",
+        "80E617": "Resolve the checkpoint record index. This is a consumer of $1F81, not a direct call from the carrier.",
+        "80E61C": "Read the camera X word seven bytes into the selected record.",
+        "80E61F": "Publish it as current camera X during checkpoint loading."
+      }
+    },
+    {
+      "at": "80E6A4",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Convert stage and checkpoint bytes to a record offset in DB=$86.",
+      "notes": {
+        "80E6A4": "Use 16-bit A. The caller already enabled 16-bit indexes.",
+        "80E6A9": "Keep only the checkpoint byte from the word at $1F81.",
+        "80E6AD": "Save twice the checkpoint number, four for checkpoint two.",
+        "80E6B3": "Mask the stage at $1F7A to one byte.",
+        "80E6B6": "Double it for a word offset into the stage directory.",
+        "80E6B8": "For stage zero read relative offset $001A at $86:A780.",
+        "80E6BC": "Add the checkpoint byte offset to get $001E. No local range check is performed.",
+        "80E6C0": "Read $00AC from $86:A79E for stage zero and checkpoint two.",
+        "80E6C3": "Return the record offset in X, relative to $86:A780. The example resolves to $86:A82C.",
+        "80E6C4": "Narrow A and leave X 16 bits."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Event D=$1D08 + $10 * i, 0 <= i < 16",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte. Nonzero for normal dispatch and bit 7 set for restricted dispatch. Cleared by the low half of a word store on success.",
+      "refs": [
+        "80D3B9",
+        "80D3DA",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Event D=$1D08 + $10 * i, 0 <= i < 16",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase tested as a byte. Zero waits for player X. Every nonzero value waits for camera X and allocation. The transition uses a 16-bit increment into +$02 without a carry.",
+      "refs": [
+        "82FB2F",
+        "82FB4E",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Event D=$1D08 + $10 * i, 0 <= i < 16",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "The first byte is preserved by the high half of INC at +$01. Both bytes clear on retirement.",
+      "refs": [
+        "82FB4E",
+        "82839C"
+      ]
+    },
+    {
+      "base": "Event D=$1D08 + $10 * i, 0 <= i < 16",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 2 ID $0E. Both paths double this value to index the event table. Retirement leaves this byte untouched.",
+      "refs": [
+        "80D3BD",
+        "80D3DE"
+      ]
+    },
+    {
+      "base": "Event D=$1D08 + $10 * i, 0 <= i < 16",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "Trailing word reset on event retirement. Its previous value is not examined by this handler.",
+      "refs": [
+        "82839E"
+      ]
+    },
+    {
+      "base": "Enemy record X=$0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Availability test uses a zero word. The claim increments only the low byte, leaving the initial high byte zero.",
+      "refs": [
+        "828326",
+        "82FB61"
+      ]
+    },
+    {
+      "base": "Enemy record X=$0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "The event installs enemy ID $1A in the allocated record, subsequently indexed by the enemy dispatcher.",
+      "refs": [
+        "82FB66",
+        "80D556"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Integer player X in pixels, read unsigned at the first gate.",
+      "refs": [
+        "82FB35",
+        "82FB38"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Current integer camera left, compared unsigned with 6880 in the second phase.",
+      "refs": [
+        "82FB53",
+        "82FB56",
+        "80E61F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5E",
+      "size": 2,
+      "meaning": "Requested minimum camera left in pixels. Set to 6976.",
+      "refs": [
+        "82FB40"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Requested maximum camera left in pixels. Set to 7424.",
+      "refs": [
+        "82FB46"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F81",
+      "size": 1,
+      "meaning": "Checkpoint byte overwritten with two at the gate. The later checkpoint lookup masks away the adjacent byte.",
+      "refs": [
+        "82FB4B",
+        "80E6A6",
+        "80E6A9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F18",
+      "size": 1,
+      "meaning": "Zero selects the ordinary type 2 scan and nonzero selects its restricted variant.",
+      "refs": [
+        "80D2A0",
+        "80D2A3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F15",
+      "size": 1,
+      "meaning": "Separate update selector for the enemy bank.",
+      "refs": [
+        "80D267",
+        "80D26A"
+      ]
+    },
+    {
+      "base": "DB=$86, checkpoint directory $A780",
+      "offset": "+$001E",
+      "size": 2,
+      "meaning": "Relative word for stage zero, checkpoint two. Its $00AC offset resolves to record $86:A82C by adding the same table base.",
+      "refs": [
+        "80E6B8",
+        "80E6BC",
+        "80E6C0"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F5CC",
+      "width": 2,
+      "bank": "80",
+      "target": "80F63C",
+      "use": "80D3C1",
+      "meaning": "The 35-word event table starts at $80:F5B0. Selector $0E indexes byte offset $1C. The restricted JSR at $80:D3E2 uses this same word."
+    },
+    {
+      "at": "80F63D",
+      "width": 3,
+      "bank": "82",
+      "target": "82FB2F",
+      "use": "80F63C",
+      "meaning": "Three-byte operand of the event veneer JSL."
+    },
+    {
+      "at": "82FB5C",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "82FB5B",
+      "meaning": "Reserve by scanning the enemy records for a free leading word."
+    },
+    {
+      "at": "82FB6A",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "82FB69",
+      "meaning": "Tail transfer to the three-word event cleanup on success only."
+    },
+    {
+      "at": "80D2AB",
+      "width": 2,
+      "bank": "80",
+      "target": "80D3B1",
+      "use": "80D2AA",
+      "meaning": "Ordinary type 2 scan."
+    },
+    {
+      "at": "80D2A6",
+      "width": 2,
+      "bank": "80",
+      "target": "80D3D2",
+      "use": "80D2A5",
+      "meaning": "Restricted type 2 scan."
+    },
+    {
+      "at": "80D26D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D51D",
+      "use": "80D26C",
+      "meaning": "Restricted enemy scan."
+    },
+    {
+      "at": "80D272",
+      "width": 2,
+      "bank": "80",
+      "target": "80D500",
+      "use": "80D271",
+      "meaning": "Ordinary enemy scan."
+    },
+    {
+      "at": "80D50D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Ordinary enemy dispatch with prior-position copies."
+    },
+    {
+      "at": "80D52C",
+      "width": 2,
+      "bank": "80",
+      "target": "80D550",
+      "use": "80D52B",
+      "meaning": "Restricted enemy dispatch bypasses the position copies."
+    },
+    {
+      "at": "80F927",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA49",
+      "use": "80D55A",
+      "meaning": "The bank $80 enemy directory at $F8F3 uses two bytes per ID. Enemy $1A selects this word at offset $34."
+    },
+    {
+      "at": "80FA4A",
+      "width": 3,
+      "bank": "88",
+      "target": "8893A4",
+      "use": "80FA49",
+      "meaning": "Long transfer from enemy $1A veneer to the carrier controller."
+    },
+    {
+      "at": "80E618",
+      "width": 2,
+      "bank": "80",
+      "target": "80E6A4",
+      "use": "80E617",
+      "meaning": "Call the separate checkpoint record lookup."
+    },
+    {
+      "at": "80E6B9",
+      "width": 2,
+      "bank": "86",
+      "target": "86A780",
+      "use": "80E6B8",
+      "meaning": "DB-relative base operand for the stage directory, indexed by twice the stage number."
+    },
+    {
+      "at": "80E6C1",
+      "width": 2,
+      "bank": "86",
+      "target": "86A780",
+      "use": "80E6C0",
+      "meaning": "The second indexed read uses the same base and adds the selected stage offset and twice the checkpoint number."
+    }
+  ],
+  "gaps": [
+    "Static evidence only. The Intro capture in event-reservations.md identifies USA Rev 1 at $80:F626 and $82:FB36. Its movie frames and observed event slot are not timings or fixed slot identities for the checked USA 1.0 image.",
+    "The package row and dispatcher establish the route once admitted. The scanner window, allocation of that placement, changes to the restricted-update flags and exact first eligible update were not replayed. The child controller beyond $88:93A4 is out of scope.",
+    "The exporter maps the stage 00 selector to logic_road_attacker_carrier. RoadAttackerCarrier.OnThink uses separate activation and startup returns, waits for camera left 6880 and reserves a 15-slot enemy pool when original slots are enabled. Without that option it can advance without a native reservation. Its camera right edge 7680 corresponds to the requested maximum left 7424 plus a 256-pixel viewport. The strict profile can defer publishing the camera bounds.",
+    "The reviewed managed activation branch does not visibly assign checkpoint 2. Whether another subsystem mirrors that byte at the same time is unresolved. The selector lookup below illustrates a later use if stage and checkpoint remain 0 and 2. The event does not itself reload the checkpoint or call that lookup."
+  ]
+}

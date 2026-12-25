@@ -1,0 +1,469 @@
+{
+  "id": "x1-service-81942b",
+  "game": "X1",
+  "title": "Dash recovery firing pose and special weapon energy admission",
+  "summary": "Static analysis of the pinned X1 USA revision. Dash recovery passes $16 to a firing helper that writes gun offset $2C only after slot admission, local activation and a nonzero pose gate. The adjacent firing helper adds a sequence flag nibble and restores the previous countdown. Special weapons require at least one whole energy point even when the base cost is fractional. Request $04 applies a second saturating debit and adds nine to the actor. The debit and one-based firing marker precede the player +$3D test. The helper consumes the pending request on every exit.",
+  "sources": [
+    "docs/parity/x1-charge-admission.md",
+    "docs/parity/x1-charge-admission-source.json",
+    "XSharpShared/Engine/Players/X1/X1ArmBusterControl.cs",
+    "XSharpShared/Engine/Players/NativeWeaponEnergyCost.cs",
+    "XSharp/Engine/PlayerWeapons.cs",
+    "EnemyExtractor/PlayerWeaponExtractor.ChameleonSting.cs",
+    "XSharp/Engine/Entities/PlayerX1GunPose.cs",
+    "XSharp.Tests/NativeWeaponEnergyTests.cs",
+    "docs/parity/native-code/x1/x1-dash-command.md",
+    "docs/parity/native-code/x1/x1-buster-charge.md"
+  ],
+  "blocks": [
+    {
+      "at": "8189CB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dash recovery submits its fixed selector from the byte-width player action.",
+      "notes": {
+        "8189CB": "The recovery handler reaches this load on a pending request or a fresh Shot bit. It passes $16 directly.",
+        "8189CD": "The callee returns to the recovery countdown at $81:89D0 on both acceptance and rejection."
+      }
+    },
+    {
+      "at": "81942B",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Save the fixed selector and check quota, per-pass ownership and the special selector gate.",
+      "notes": {
+        "81942B": "Store the call argument in absolute low RAM. This differs from direct-page +$00 at the player base.",
+        "819436": "Both compared bytes are $EE in the pinned image. The conditional flag write is bypassed.",
+        "81943A": "The unequal path would set bit 7 at $1F9E.",
+        "819441": "Reject an unsigned active count at or above the current quota.",
+        "819446": "Reject a second marker in this pass.",
+        "81944C": "Only selector $08 receives the additional ownership test before allocation.",
+        "819450": "For $08, reject even an ordinary request when charged ownership is nonzero.",
+        "819452": "Search the eight $40-byte records for a zero first word. The helper sets M8 and leaves 16-bit indexes on either result."
+      }
+    },
+    {
+      "at": "819456",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Map the request and commit its marker before checking local activation.",
+      "notes": {
+        "819456": "Z clear reports a full pool. Z set leaves X at a free candidate.",
+        "819458": "The shared mapper keeps Y as the candidate during special-weapon debit. Its success exit restores X from Y and sets flags from the nonzero address.",
+        "81945B": "Z set rejects admission or insufficient whole energy. Mapped actor zero can succeed because TYX supplies the success flags.",
+        "81945D": "Convert the actor number to a one-based marker.",
+        "81945E": "Publish the marker after any energy debit and before the +$3D gate.",
+        "819461": "The command helper saves X, narrows its indexes internally and restores X at width 16.",
+        "819464": "V receives bit 6 of the player flag byte.",
+        "819466": "Skip the optional command if the bit is clear.",
+        "81946A": "Consume bit 6 only.",
+        "81946E": "The command queue saves the status and both index registers, restoring the incoming widths.",
+        "819474": "A nonzero +$3D skips local activation, leaving the marker and any debit intact.",
+        "819476": "Increment player ownership only on local activation.",
+        "819478": "Activate the candidate by incrementing its zero first byte.",
+        "81947B": "Clear the primary slot variant byte.",
+        "81947E": "Allow an extra record for Buster actor $02. The helper preserves the primary X and can leave a nonzero hidden accumulator high byte if the rescan fails."
+      }
+    },
+    {
+      "at": "819481",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Check the actor gate and use a fixed gun-offset pair independently of pose flags.",
+      "notes": {
+        "819481": "Reload the marker, normally actor ID plus one.",
+        "819484": "The accumulator is byte-wide. This AND leaves its hidden high byte unchanged.",
+        "819486": "Y is 16-bit. TAY transfers the full accumulator. The ordinary success path has a zero high byte.",
+        "819487": "With DBR $86 and high byte zero, index $BB1F by the marker. Verified special actors $11, $12 and $14 have zero entries.",
+        "81948A": "A zero entry skips the timer, slot pose and animation writes after activation.",
+        "81948E": "Set the player firing timer to 16.",
+        "819490": "Reset the player sequence offset.",
+        "819492": "Read the original argument directly. This path does not add the low nibble of +$0F.",
+        "819496": "Store twice the selector as the byte offset of a coordinate pair. Recovery passes $16, producing $2C.",
+        "819499": "Reload the undoubled selector for the player sequence.",
+        "81949C": "Select the sequence. The helper saves P at $84:8F07 and restores it at $84:8F50."
+      }
+    },
+    {
+      "at": "8194A0",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Consume every attempt and restore byte indexes.",
+      "notes": {
+        "8194A0": "The displayed entry mode is the post-scan path. Early rejects can arrive with X8 already set. SEP makes both paths identical.",
+        "8194A2": "Clear the pending request even if quota, allocation, mapping, energy or pose selection failed.",
+        "8194A4": "Return M8 and X8 to the action handler."
+      }
+    },
+    {
+      "at": "8194D2",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Special-weapon branch of the shared mapper. Y still points to the free candidate.",
+      "notes": {
+        "8194D2": "The caller entered the mapper with M8 and X16. The branch at $81:94D0 skips this section for selector zero.",
+        "8194D4": "Read +$33 and +$34 together into X. A zero upper byte makes the even selector the byte offset for all three word tables.",
+        "8194D6": "Read the selected packed energy word.",
+        "8194D9": "Test whole energy bits 8 through 13. Fractional energy alone cannot pass, even if it could pay a fractional cost.",
+        "8194DC": "Zero branches directly to SEP #$20 and RTS at $81:9533. Z stays set and the energy word remains unchanged.",
+        "8194DE": "Discard the top two bits before subtraction.",
+        "8194E2": "Subtract the base cost from the low 14 bits with carry initially set.",
+        "8194E5": "A nonnegative difference skips the clamp.",
+        "8194E7": "Saturate an underfunded debit at zero.",
+        "8194EA": "Force the upper two bits on the stored word.",
+        "8194ED": "Commit the base debit before considering the charged increment.",
+        "8194F0": "Initialize the extra actor offset word to zero.",
+        "8194F5": "Ignore the adjacent byte loaded with the request.",
+        "8194FB": "Only request $04 enters the additional debit and actor offset path.",
+        "819500": "Remove the two forced bits from the already debited amount.",
+        "819504": "Subtract the charged supplement at the same selector offset.",
+        "819507": "A nonnegative result bypasses the second clamp.",
+        "819509": "Saturate again if the supplement exceeds the remainder.",
+        "81950C": "Reapply both top bits.",
+        "81950F": "Store the final packed charged balance.",
+        "819515": "Use nine as the charged actor-number increment."
+      }
+    },
+    {
+      "at": "819518",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Build the actor ID after energy admission.",
+      "notes": {
+        "819518": "Narrow only the accumulator. Both indexes remain words.",
+        "81951E": "Selector $02 alone clears the candidate variant at this early stage.",
+        "819520": "Recover the candidate record address from Y.",
+        "819521": "Zero the variant before the caller checks +$3D.",
+        "819524": "Divide the unsigned selector byte by two.",
+        "819526": "Add six to get ordinary actors 7 through 14 for selectors 2 through 16 in steps of two.",
+        "819529": "Add the low byte of the scratch offset. Charged actors are 16 through 23.",
+        "81952C": "Replace the provisional Buster mapping. The shared exit at $81:952F reads this byte and restores X from Y."
+      }
+    },
+    {
+      "at": "8193F1",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Compare the adjacent variable-pose entry after its own activation step.",
+      "notes": {
+        "8193F6": "Transfer the marker using the same M8 to X16 convention.",
+        "8193F7": "Read the same actor-dependent pose gate.",
+        "8193FA": "If zero, branch to the other cleanup.",
+        "8193FE": "Initialize the same timer to 16.",
+        "819400": "Clear the sequence offset.",
+        "819404": "Keep the previous sequence countdown in absolute $0001.",
+        "819407": "Save the wide primary slot address.",
+        "81940A": "Isolate the current sequence flag nibble.",
+        "81940D": "Add the incoming pose base before selecting the sequence.",
+        "819410": "Selection refreshes player +$0F and +$13 at $84:8F44 and $84:8F3E.",
+        "819414": "Restore the primary slot index.",
+        "819415": "Read the newly selected sequence flags, which may differ from the flags before the call.",
+        "81941A": "Add the new low nibble to the saved base.",
+        "81941E": "Write twice that sum to the slot. The fixed path at $81:9492 never performs this addition.",
+        "819424": "Restore the pre-call countdown and fall through to the other cleanup."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "The low byte is the weapon selector. The energy path reads a full word including +$34 into X. Validated offsets assume +$34 zero and ordinary selectors $02 through $10 in steps of two.",
+      "refs": [
+        "819448",
+        "8194D4",
+        "81951A"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Unsigned active-projectile count. Compared with the quota before allocation and incremented after the +$3D gate.",
+      "refs": [
+        "81943D",
+        "819476"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$67",
+      "size": 1,
+      "meaning": "Active projectile quota. Equality already rejects another attempt.",
+      "refs": [
+        "81943F"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$7D",
+      "size": 1,
+      "meaning": "Charged ownership count. Selector $08 checks it before the slot scan independently of the later request-level ownership gate.",
+      "refs": [
+        "81944E"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$59",
+      "size": 1,
+      "meaning": "Pending request byte. Value four selects the charged supplement for special weapons. Every return clears the request.",
+      "refs": [
+        "8194F3",
+        "8194A2"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Nonzero skips local activation after mapping, any ammunition debit and the marker write. This test precedes the player and slot increments.",
+      "refs": [
+        "819472"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$87",
+      "size": 1,
+      "meaning": "Bit 6 requests an additional command and is cleared when consumed.",
+      "refs": [
+        "819464",
+        "81946A"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$50",
+      "size": 1,
+      "meaning": "Firing timer loaded with $10 only after a nonzero actor gate.",
+      "refs": [
+        "81948E",
+        "8193FE"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$6F",
+      "size": 1,
+      "meaning": "Player sequence offset reset when a firing pose is requested.",
+      "refs": [
+        "819490",
+        "819400"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Low four bits select the variable pose offset. Read on both sides of sequence selection in the variable path.",
+      "refs": [
+        "819408",
+        "819415"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "The variable path saves and restores the prior sequence countdown across pose selection. The fixed path does not perform this preservation.",
+      "refs": [
+        "819402",
+        "819424"
+      ]
+    },
+    {
+      "base": "Absolute low RAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Saved selector argument. Recovery uses $16. The slot receives a doubled offset and the sequence receives the original selector.",
+      "refs": [
+        "81942B",
+        "819492",
+        "819499"
+      ]
+    },
+    {
+      "base": "Absolute low RAM",
+      "offset": "$0004",
+      "size": 2,
+      "meaning": "Extra actor offset initialized to zero, changed to nine for special request $04. The final addition uses the low byte.",
+      "refs": [
+        "8194F0",
+        "819515",
+        "819529"
+      ]
+    },
+    {
+      "base": "Absolute low RAM",
+      "offset": "$1F0D",
+      "size": 1,
+      "meaning": "Shared one-based actor marker. A nonzero value blocks another firing request in the same pass. It can survive skipped local activation.",
+      "refs": [
+        "819443",
+        "81945E",
+        "819481"
+      ]
+    },
+    {
+      "base": "Absolute low RAM",
+      "offset": "$1F85 + X",
+      "size": 2,
+      "meaning": "Selected packed energy amount. Bits 0 through 7 are fractional, bits 8 through 13 are whole points, and writes force bits 14 and 15. One point is 256 units.",
+      "refs": [
+        "8194D6",
+        "8194ED",
+        "8194FD",
+        "81950F"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$BA92 + X",
+      "size": 2,
+      "meaning": "Unsigned base cost in 1/256 point units at the even selector offset. The eight costs are 128, 128, 256, 16, 256, 256, 256 and 256.",
+      "refs": [
+        "8194E2"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$BAA4 + X",
+      "size": 2,
+      "meaning": "Unsigned extra cost for request $04, same units and offsets. The eight supplements are 640, 896, 256, 752, 256, 256, 256 and 128.",
+      "refs": [
+        "819504"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$BB1F + Y",
+      "size": 1,
+      "meaning": "A zero gate leaves a locally activated candidate without the pose writes. At ordinary marker indexes 1 through 24, zeros occur at $12, $13 and $15, corresponding to actors $11, $12 and $14.",
+      "refs": [
+        "819487",
+        "8193F7"
+      ]
+    },
+    {
+      "base": "Candidate weapon record at $1228 + $40 times slot index 0 through 7",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte. Incremented from zero only if the +$3D gate permits local activation.",
+      "refs": [
+        "819478"
+      ]
+    },
+    {
+      "base": "Candidate weapon record at $1228 + $40 times slot index 0 through 7",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Special actor number equals 6 plus half the selector, plus 9 only for request $04.",
+      "refs": [
+        "81952C"
+      ]
+    },
+    {
+      "base": "Candidate weapon record at $1228 + $40 times slot index 0 through 7",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Variant. Selector $02 clears it during mapping and all local activations clear it again.",
+      "refs": [
+        "819521",
+        "81947B"
+      ]
+    },
+    {
+      "base": "Candidate weapon record at $1228 + $40 times slot index 0 through 7",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Byte index into the gun offset pairs. Recovery writes $2C when the gate permits. The variable path incorporates the post-selection flag nibble.",
+      "refs": [
+        "819496",
+        "81941E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8189CE",
+      "width": 2,
+      "bank": "81",
+      "target": "81942B",
+      "use": "8189CD",
+      "meaning": "Recovery passes selector $16 to the fixed firing helper in program bank $81."
+    },
+    {
+      "at": "819453",
+      "width": 3,
+      "bank": "82",
+      "target": "82833E",
+      "use": "819452",
+      "meaning": "Search the weapon pool and return byte accumulator with word indexes."
+    },
+    {
+      "at": "819459",
+      "width": 2,
+      "bank": "81",
+      "target": "8194A5",
+      "use": "819458",
+      "meaning": "Shared admission and mapping routine. Its nonzero-selector arm begins at $81:94D2."
+    },
+    {
+      "at": "819462",
+      "width": 2,
+      "bank": "81",
+      "target": "819FFA",
+      "use": "819461",
+      "meaning": "Command control with wide primary index saved and restored."
+    },
+    {
+      "at": "81946F",
+      "width": 3,
+      "bank": "80",
+      "target": "8088CD",
+      "use": "81946E",
+      "meaning": "Optional command queue call preserving status and index registers."
+    },
+    {
+      "at": "81947F",
+      "width": 2,
+      "bank": "81",
+      "target": "819D3D",
+      "use": "81947E",
+      "meaning": "Optional secondary Buster record after primary activation."
+    },
+    {
+      "at": "81949D",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81949C",
+      "meaning": "Fixed sequence selection after writing the gun pair index."
+    },
+    {
+      "at": "819411",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "819410",
+      "meaning": "Variable sequence selection before computing the gun pair index."
+    }
+  ],
+  "gaps": [
+    "The Chameleon Sting extractor sets minimumShotEnergy to 1 with 256 units per point. PlayerWeapons.TryFireSelectedWeapon compares the raw amount to that minimum and debits only after the fire callback succeeds. At 128 units the native $3F00 test rejects the shot, while the generated minimum alone allows it. No installed profile or live callback was exercised.",
+    "X1ArmBusterControl.GunPose adds the low nibble to the supplied base. The recovery caller needs an effective zero nibble to obtain $2C. Actual pose selection in each managed action was not replayed.",
+    "DBR $86 follows the reset setup at $80:801B and the existing pinned table layout. The code reads +$34 as the high byte of the selector for debit indexing. All documented table bounds assume this byte is zero. No dynamic bank or selector trace was taken.",
+    "If the secondary Buster scan exhausts the pool after primary actor $02, the scan can retain $14 in the hidden high byte from the final $1428 stride. The M8 AND cannot clear it before the wide TAY. This would index $86:CF22 rather than $86:BB22. Both bytes are nonzero in this revision. Reachability in normal play remains open.",
+    "The meaning of player +$3D, the complete set of external marker consumers and the runtime visibility of suppressed poses remain unresolved. No emulation was performed."
+  ]
+}

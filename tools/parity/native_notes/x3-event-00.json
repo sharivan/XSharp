@@ -1,0 +1,1082 @@
+{
+  "id": "x3-event-00",
+  "game": "X3",
+  "title": "Camera lock rectangles, edge commands and release order",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Type 2 event $00 resolves a bank-$03 rectangle once and then tests the player on every eligible visit, including the first. A match writes the camera transition step and an ordered subset of requested limits. The separate retirement test follows the writes. Across 15 event streams 405 placements reference 373 distinct rectangle addresses. In 205 placements the event marker is outside its own half-open rectangle. Ten of 26 same-stage overlap pairs write a conflicting value to at least one shared edge. Slot order resolves such writes. Bank $80 addresses below use the same LoROM bytes as bank $00, matching the event directory's address convention. An offline check matched all 405 marker positions, rectangle edges and optional limit values in source order against the packaged camera-lock entities. This counts the shared 11.xlevel package once for stage $0B and again for the identical lock sequence at stage $0E.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/native-spatial-triggers.md",
+    "docs/parity/native-code/x3/x3-camera-scroll.md",
+    "docs/parity/native-code/x3/x3-proximity.md",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/Entities/Triggers/CameraLockTrigger.cs",
+    "XSharp/Engine/Entities/NativeCameraBoundsControl.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X3/01.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X3/11.xlevel",
+    "XSharp/Engine/Entities/NativeCameraBoundsController.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DA23",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the type 2 pass after the prior object pass.",
+      "notes": {
+        "80DA23": "Read the type 2 dispatch mask as a byte.",
+        "80DA26": "Zero selects the regular pass at $DA2D.",
+        "80DA28": "Otherwise visit only slots with status bit 7 set.",
+        "80DA2B": "Join the next pass at $DA30."
+      }
+    },
+    {
+      "at": "80DA2D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Regular dispatch call.",
+      "notes": {
+        "80DA2D": "Run the nonzero-status loop."
+      }
+    },
+    {
+      "at": "80DB5D",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Regular loop over 16 direct-page slots in ascending address order.",
+      "notes": {
+        "80DB5D": "Widen A for the initial slot base.",
+        "80DB62": "Install the slot as D.",
+        "80DB63": "Set byte registers before checking status and indexing the directory.",
+        "80DB67": "A zero status skips this slot.",
+        "80DB69": "Read the event ID at +$0A.",
+        "80DB6B": "Convert the ID to a byte offset in a word directory.",
+        "80DB6D": "ID zero reads the first program-bank pointer at $F6CF.",
+        "80DB70": "Use word arithmetic and clear carry, including after handlers that left X wide.",
+        "80DB73": "Advance D by the 16-byte stride.",
+        "80DB79": "Continue while below the exclusive end $1E18.",
+        "80DB7B": "Normalize M and X to eight bits."
+      }
+    },
+    {
+      "at": "80DB7E",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass with the same slot range and program-bank directory.",
+      "notes": {
+        "80DB80": "Start at $1D18.",
+        "80DB83": "Install this slot as D.",
+        "80DB84": "Force byte A and indexes.",
+        "80DB88": "A nonnegative status byte skips the call. A normally claimed status of one is skipped.",
+        "80DB8E": "Use the same ID-to-veneer table as the regular pass.",
+        "80DB94": "Advance by one 16-byte slot.",
+        "80DB9A": "Repeat through the slot at $1E08.",
+        "80DB9C": "Restore byte widths on exit."
+      }
+    },
+    {
+      "at": "80F715",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "ID $00 bank-switch veneer. The scheduler selects 8-bit A and indexes before the indirect JSR.",
+      "notes": {
+        "80F715": "Long call to the X3 camera-lock routine in bank $03.",
+        "80F719": "Return to the scheduler by its local JSR. Neither RTS nor the next REP depends on the returned index width."
+      }
+    },
+    {
+      "at": "03DD76",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Save DB and explicitly bind bank $03 for the pointer and instruction-data reads.",
+      "notes": {
+        "03DD76": "Preserve the incoming data bank.",
+        "03DD7A": "Install $03 using a byte push. Absolute low addresses continue to address the WRAM mirror.",
+        "03DD7B": "The state is already an even byte offset.",
+        "03DD7D": "Call initialization for zero or the resident test for two.",
+        "03DD80": "Test release after player processing, whether or not the rectangle matched.",
+        "03DD83": "Restore DB. Release can leave X at 16 bits. Neither final instruction uses an index operand.",
+        "03DD84": "Return to the bank-$80 veneer."
+      }
+    },
+    {
+      "at": "03DD89",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the slot's sub-ID to a cached pointer and fall through on this same visit.",
+      "notes": {
+        "03DD8B": "Switch the slot to state two before looking up the record.",
+        "03DD8D": "Use 16-bit A and indexes for both pointer reads.",
+        "03DD8F": "Read the parameter and the low byte of the row link together.",
+        "03DD91": "Keep only the parameter byte at +$0B.",
+        "03DD95": "Save twice the parameter in absolute scratch $0000, independent of D.",
+        "03DD98": "Read the current stage selector.",
+        "03DD9B": "Discard the adjacent byte.",
+        "03DD9E": "Double the stage for a table of words.",
+        "03DDA0": "Get the stage's row address from $03:DE43 plus twice the stage.",
+        "03DDA4": "Add the parameter displacement to the row, not to the directory base.",
+        "03DDA8": "Dereference the row word in DB=$03. The result is an absolute offset in this bank.",
+        "03DDAB": "Cache the record pointer at +$04. Its high byte now occupies the first byte of the old marker X."
+      }
+    },
+    {
+      "at": "03DDAD",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Resident test and byte-command loop. REP normalizes either the byte-mode dispatch or word-mode fallthrough.",
+      "notes": {
+        "03DDAD": "Establish word widths even on direct state-two entry.",
+        "03DDAF": "Reload the cached record address, ignoring the original event coordinates.",
+        "03DDB1": "Use the integer player X word.",
+        "03DDB7": "An unsigned X at or above the right edge is outside.",
+        "03DDBC": "An unsigned X below the left edge is outside.",
+        "03DDBE": "Use the integer player Y word.",
+        "03DDC4": "Bottom equality is outside.",
+        "03DDC9": "Top equality is allowed.",
+        "03DDCE": "Every match sets the 16-bit transition step to two before processing commands.",
+        "03DDD1": "Narrow only A. X retains the 16-bit record cursor.",
+        "03DDD3": "Read one byte from record +$08 plus the running command count.",
+        "03DDD6": "Zero ends the sequence without touching omitted limits.",
+        "03DDDA": "Clear the hidden high byte after widening A.",
+        "03DDDD": "Convert the one-based command ID to a zero-based index.",
+        "03DDDF": "The second shift gives a four-byte record displacement.",
+        "03DDE1": "Save the current rectangle cursor while X becomes the write destination.",
+        "03DDE2": "Load the absolute low-WRAM destination from the selected command.",
+        "03DDE6": "Read its 16-bit value from the next word.",
+        "03DDE9": "Write the requested limit. A higher slot can overwrite this edge in the same pass.",
+        "03DDEC": "Restore the rectangle cursor.",
+        "03DDED": "Advance one command byte without modifying the slot's cached pointer.",
+        "03DDEE": "Repeat through the zero terminator."
+      }
+    },
+    {
+      "at": "03DDF0",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Return from a completed list or a failed rectangle comparison.",
+      "notes": {
+        "03DDF0": "Force both widths to eight. Failed word comparisons arrive with A still wide."
+      }
+    },
+    {
+      "at": "03DDF3",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Test rectangular residency against two 384-pixel scroll windows using subtraction signs.",
+      "notes": {
+        "03DDF3": "Widen both register classes for edge arithmetic.",
+        "03DDF9": "Subtract 64 pixels from horizontal scroll.",
+        "03DDFC": "Store the lower window boundary in the slot at +$08.",
+        "03DDFF": "Add 384 to get scroll X plus 320.",
+        "03DE02": "Use slot +$06 for the upper boundary.",
+        "03DE04": "Use the cached pointer, even after the command cursor advanced.",
+        "03DE0B": "Release when right minus the lower boundary has its sign bit set. Equality survives.",
+        "03DE0F": "If right is below the upper boundary, proceed directly to the Y test.",
+        "03DE16": "Otherwise release when left is at or beyond the upper boundary.",
+        "03DE1C": "Build the Y window from camera Y minus 64.",
+        "03DE1F": "Reuse the same low-bound scratch word.",
+        "03DE25": "The Y upper boundary also uses plus 320.",
+        "03DE2C": "A bottom edge below the low boundary releases the slot.",
+        "03DE30": "A bottom edge below the upper boundary avoids the top check.",
+        "03DE37": "Top at or beyond the upper boundary releases the slot.",
+        "03DE39": "The retained path leaves both registers in byte mode."
+      }
+    },
+    {
+      "at": "03DE3C",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Out-of-range release.",
+      "notes": {
+        "03DE3C": "Change A and indexes to bytes for the shared release entry.",
+        "03DE3E": "Rearm the linked event row and retire the slot. The callee leaves 16-bit indexes."
+      }
+    },
+    {
+      "at": "03DE42",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return after release.",
+      "notes": {
+        "03DE42": "Return before the stage directory. The next byte belongs to a pointer word."
+      }
+    },
+    {
+      "at": "02D917",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Rearm without erasing the cached rectangle bytes. The next claim starts with state zero.",
+      "notes": {
+        "02D919": "Use a 16-bit link offset with a byte marker store.",
+        "02D91B": "Fetch the link at +$0C, beyond the lock scratch words.",
+        "02D91D": "A null link skips the row write but still releases the slot.",
+        "02D923": "Use data bank $7E temporarily.",
+        "02D924": "Clear the compact event marker for another admission.",
+        "02D927": "Restore the lock routine's bank.",
+        "02D92A": "Zero status and state together.",
+        "02D92C": "Clear +$02 and +$03.",
+        "02D92E": "Clear the final two bytes of this 16-byte slot.",
+        "02D930": "Narrow A but leave indexes wide."
+      }
+    },
+    {
+      "at": "80DF2B",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Scanner excerpt after loading a source pointer into $18. D is zero and the scanner has word indexes.",
+      "notes": {
+        "80DF2B": "Save the compact-row bank.",
+        "80DF31": "Select DB=$3C for the packed event record.",
+        "80DF36": "Keep the type nibble from the source.",
+        "80DF39": "Double the type. Type 2 selects offset four.",
+        "80DF3B": "Call the shared slot allocator. It returns M=8 and X=16."
+      }
+    },
+    {
+      "at": "02D832",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Allocation by type.",
+      "notes": {
+        "02D832": "Select word widths explicitly.",
+        "02D834": "Dispatch at $D837 plus the caller's doubled event type."
+      }
+    },
+    {
+      "at": "02D88D",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "First available type 2 slot in ascending order.",
+      "notes": {
+        "02D88F": "Start the scan at $1D18.",
+        "02D892": "Read both status and first state as a word.",
+        "02D895": "An all-zero word selects this slot.",
+        "02D899": "Add the 16-byte stride.",
+        "02D8A0": "Visit offsets below $1E18.",
+        "02D8A4": "No slot. A=1 clears Z and the scanner makes no claim."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Shared allocation success exit.",
+      "notes": {
+        "02D8C1": "SEP explicitly sets both M and Z, leaving X wide and pointing at the free slot."
+      }
+    },
+    {
+      "at": "80DF3F",
+      "count": 32,
+      "m": 8,
+      "x": 16,
+      "role": "Populate the newly claimed slot. The source parameter at +4 becomes the slot's +$0B.",
+      "notes": {
+        "80DF3F": "Z clear on exhaustion skips both the row marker and the slot writes.",
+        "80DF47": "Select WRAM bank $7E.",
+        "80DF4A": "Mark the compact row with byte one.",
+        "80DF4C": "Restore DB=$3C to load the event.",
+        "80DF4D": "Start at +1, the first byte of integer Y.",
+        "80DF53": "Install marker Y low.",
+        "80DF59": "Install marker Y high.",
+        "80DF5F": "Copy ID $00 for this handler.",
+        "80DF65": "Copy the full parameter byte. No high-bit mask applies.",
+        "80DF6B": "Copy marker X low.",
+        "80DF70": "Keep five high X bits and discard the column terminator and other flags.",
+        "80DF72": "Complete the 13-bit X coordinate.",
+        "80DF75": "Increment the initially zero status to one. The state at +1 remains zero.",
+        "80DF78": "Select a word for the reverse link.",
+        "80DF7C": "Store the compact-row address for release at +$0C."
+      }
+    },
+    {
+      "at": "80DF1E",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Admission guard for a compact row already selected by the camera scan. Y is one before this block.",
+      "notes": {
+        "80DF1E": "Read the marker at the current five-byte row.",
+        "80DF20": "Discard the following Y byte.",
+        "80DF23": "Any nonzero marker skips the allocation.",
+        "80DF27": "Read the packed bank-$3C record offset at row +3.",
+        "80DF29": "Keep the source address in scratch $18."
+      }
+    },
+    {
+      "at": "80DF7F",
+      "count": 15,
+      "m": 16,
+      "x": 16,
+      "role": "Advance after a claim or failed allocation. The nonzero-marker branch enters at $DF82.",
+      "notes": {
+        "80DF7F": "Force word A. Failed allocation arrives in byte mode.",
+        "80DF81": "Restore the compact row bank after reading the source.",
+        "80DF88": "Advance the row pointer by five bytes.",
+        "80DF8C": "Stop at the exclusive end.",
+        "80DF8E": "Set Y to one for the next cached Y coordinate.",
+        "80DF94": "Subtract the scan band start with 16-bit wraparound.",
+        "80DF98": "A result at least as large as the band height ends this run.",
+        "80DF9A": "Otherwise return to the marker guard with Y still one."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2A",
+      "size": 1,
+      "meaning": "Zero selects the regular type 2 pass. A nonzero byte selects the bit-7 filter. This flag can suppress normal locks without retiring them.",
+      "refs": [
+        "80DA23",
+        "80DA26",
+        "80DA28",
+        "80DA2D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Stage index read on the first visit only. Its low byte is doubled to select a bank-$03 word. State two keeps the cached pointer.",
+      "refs": [
+        "03DD98",
+        "03DD9B",
+        "03DD9E",
+        "03DDA0"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D, $1D18 + $10 times slot index",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status. Allocation requires status and the adjacent state to be zero. A new admission increments this byte to one. The lock handler never sets bit 7.",
+      "refs": [
+        "02D892",
+        "80DF75",
+        "80DB65",
+        "80DB86",
+        "80DB88",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D, $1D18 + $10 times slot index",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte displacement into $03:DD85. Zero resolves the pointer. Two reuses it. Both paths perform the same player test.",
+      "refs": [
+        "03DD7B",
+        "03DD7D",
+        "03DD8B"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D, $1D18 + $10 times slot index",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Cached 16-bit rectangle address in DB=$03. It overlaps the old marker X low byte at +$05. The command cursor advances in X only.",
+      "refs": [
+        "80DF6B",
+        "03DDAB",
+        "03DDAF",
+        "03DDED",
+        "03DE04"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D, $1D18 + $10 times slot index",
+      "offset": "+$06",
+      "size": 2,
+      "meaning": "Retirement high threshold. The X test overwrites the original high byte of marker X. The Y test then overwrites the same word with camera Y plus 320.",
+      "refs": [
+        "80DF72",
+        "03DE02",
+        "03DE14",
+        "03DE25",
+        "03DE35"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D, $1D18 + $10 times slot index",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Marker Y on admission. The retirement test reuses the word for camera X minus 64 and, if still resident, camera Y minus 64.",
+      "refs": [
+        "80DF53",
+        "80DF59",
+        "03DDFC",
+        "03DE09",
+        "03DE1F",
+        "03DE2A"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D, $1D18 + $10 times slot index",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Event ID. For this review the zero byte indexes the first word at $80:F6CF. Both dispatcher variants double this byte.",
+      "refs": [
+        "80DF5F",
+        "80DB69",
+        "80DB6D",
+        "80DB8A",
+        "80DB8E"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D, $1D18 + $10 times slot index",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Unsigned rectangle selector for the current stage. The three high bits removed from X play no part in this value.",
+      "refs": [
+        "80DF65",
+        "03DD8F",
+        "03DD91",
+        "03DD94"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D, $1D18 + $10 times slot index",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Address of a five-byte compact event row in bank $7E. Release clears its marker when the link is nonzero. The slot reset clears selected words without erasing the cached rectangle itself.",
+      "refs": [
+        "80DF7C",
+        "02D91B",
+        "02D91D",
+        "02D924",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Bank $03",
+      "offset": "$DE43",
+      "size": 30,
+      "meaning": "Fifteen stage pointer words, $00 to $0E. The last redirects to the same row as $0B. No instruction here checks the stage or selector against row lengths.",
+      "refs": [
+        "03DDA0",
+        "03DDA4"
+      ]
+    },
+    {
+      "base": "Bank $03",
+      "offset": "$DE61",
+      "size": 910,
+      "meaning": "The span up to the first rectangle at $E1EF contains 455 pointer words. Adjacent distinct row bases imply capacities of 32, 32, 32, 32, 31, 48, 31, 52, 32, 32, 37, 32, 16 and 16 words in stage order $00 through $0D. There are 396 distinct pointer targets. The 405 placements use 373 of these words and 373 distinct targets.",
+      "refs": [
+        "03DDA0",
+        "03DDA4",
+        "03DDA8"
+      ]
+    },
+    {
+      "base": "Rectangle in bank $03",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Right edge, exclusive in the unsigned player comparison. The signed-difference retirement check retains equality with scroll X minus 64.",
+      "refs": [
+        "03DDB4",
+        "03DDB7",
+        "03DE06",
+        "03DE0B"
+      ]
+    },
+    {
+      "base": "Rectangle in bank $03",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Left edge, inclusive for the player. At or beyond scroll X plus 320 it releases an ordinary ordered rectangle.",
+      "refs": [
+        "03DDB9",
+        "03DDBC",
+        "03DE11",
+        "03DE16"
+      ]
+    },
+    {
+      "base": "Rectangle in bank $03",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Bottom edge, exclusive for the player. It must be strictly below scroll Y minus 64 for the lower-window release.",
+      "refs": [
+        "03DDC1",
+        "03DDC4",
+        "03DE27",
+        "03DE2C"
+      ]
+    },
+    {
+      "base": "Rectangle in bank $03",
+      "offset": "+$06",
+      "size": 2,
+      "meaning": "Top edge, inclusive for the player. The retirement check uses plus 320 on Y as well as X.",
+      "refs": [
+        "03DDC6",
+        "03DDC9",
+        "03DE32",
+        "03DE37"
+      ]
+    },
+    {
+      "base": "Rectangle in bank $03",
+      "offset": "+$08 and following",
+      "size": 1,
+      "meaning": "One-based command IDs ending in zero. Across the placements, 125 lists have one command, 218 have two, 27 have three and 35 have four. The handler has no local maximum count. The used IDs span $01 to $90 with 80 distinct values.",
+      "refs": [
+        "03DDD3",
+        "03DDD6",
+        "03DDDD",
+        "03DDE2",
+        "03DDED"
+      ]
+    },
+    {
+      "base": "Four-byte command at $03:F2CC + 4 times (ID - 1)",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Destination offset in DB=$03, addressing a low-WRAM mirror. All 782 command references across placed records point to $1E6E, $1E70, $1E78 or $1E7E. No placed list writes any one edge twice.",
+      "refs": [
+        "03DDE2",
+        "03DDE5",
+        "03DDE9"
+      ]
+    },
+    {
+      "base": "Four-byte command at $03:F2CC + 4 times (ID - 1)",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Requested camera-origin limit in pixels. These are directed edge requests. No width or height is added by the native writer.",
+      "refs": [
+        "03DDE6",
+        "03DDE9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X used for the rectangle match. The marker only supplies a streaming location. In 205 of 405 placements it falls outside this half-open rectangle.",
+      "refs": [
+        "03DDB1",
+        "03DDB4",
+        "03DDB9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player integer Y used only after both X checks succeed.",
+      "refs": [
+        "03DDBE",
+        "03DDC1",
+        "03DDC6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E62",
+      "size": 2,
+      "meaning": "Transition step overwritten with two on every match, before reading the first command. The effective camera bounds are updated elsewhere.",
+      "refs": [
+        "03DDCB",
+        "03DDCE",
+        "03DDD3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E6E",
+      "size": 2,
+      "meaning": "Requested left limit, 179 references among the placed command lists. An omitted edge preserves its prior value.",
+      "refs": [
+        "03DDE2",
+        "03DDE9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E70",
+      "size": 2,
+      "meaning": "Requested right limit, 185 references. The exporter adds 256 for the corresponding world-space MaximumX.",
+      "refs": [
+        "03DDE2",
+        "03DDE9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E78",
+      "size": 2,
+      "meaning": "Requested top limit, 207 references.",
+      "refs": [
+        "03DDE2",
+        "03DDE9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E7E",
+      "size": 2,
+      "meaning": "Requested bottom limit, 211 references. The exporter adds 224 for MaximumY, independently of the 384-pixel retirement window.",
+      "refs": [
+        "03DDE2",
+        "03DDE9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Integer horizontal scroll used after lock writes. The lifetime of this slot depends on its entire rectangle.",
+      "refs": [
+        "03DDF5",
+        "03DDF9",
+        "03DDFF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Integer vertical scroll used if horizontal residency succeeded.",
+      "refs": [
+        "03DE18",
+        "03DE1C",
+        "03DE22"
+      ]
+    },
+    {
+      "base": "Bank $03 command table",
+      "offset": "$F2CC",
+      "size": 576,
+      "meaning": "The span addressed by IDs $01 through $90 contains 144 four-byte cells. The largest placed selector $90 uses $03:F508, with destination $1E70 and value $0D40. The code does not encode a maximum index.",
+      "refs": [
+        "03DDDD",
+        "03DDDF",
+        "03DDE2",
+        "03DDE6"
+      ]
+    },
+    {
+      "base": "Bank $03 rectangle storage",
+      "offset": "$E1EF",
+      "size": 4317,
+      "meaning": "The area up to $F2CC has 396 distinct targets of directory words. The 82 words absent from placed selectors comprise 72 words pointing at 13 empty records and ten pointing at nonempty rectangles. A separate unreferenced nine-byte pattern at $E826 has four $2000 edges and a zero terminator. The half-open comparison makes these equal-edge rectangles empty.",
+      "refs": [
+        "03DDA8",
+        "03DDB4",
+        "03DDB9",
+        "03DDD3"
+      ]
+    },
+    {
+      "base": "Stage $01, record $03:E23A",
+      "offset": "+$08",
+      "size": 5,
+      "meaning": "Parameter $06, marker $3C:D1DD at (1664,480). The rectangle covers [1568,1696) by [432,704). Commands $02, $1B, $17 and $60 request bottom 512, top 256, right 2048 and left 1280, then zero terminates the list.",
+      "refs": [
+        "03DDA8",
+        "03DDD3",
+        "03DDE2",
+        "03DDE6",
+        "03DDE9"
+      ]
+    },
+    {
+      "base": "Stage $01, record $03:E221",
+      "offset": "+$08",
+      "size": 4,
+      "meaning": "Parameter $04, marker $3C:D1E4 at (1664,640), exactly on the excluded right edge. Its rectangle covers [1568,1664) by [512,704). Commands $02, $1B and $73 request bottom 512, top 256 and right 1536. At (1600,576) both rectangles apply if both are dispatched. The later slot determines the right edge, while only $06 writes the left edge.",
+      "refs": [
+        "03DDB7",
+        "03DDD3",
+        "03DDE9",
+        "80DB73",
+        "80DB79"
+      ]
+    },
+    {
+      "base": "Stage $01, record $03:E297",
+      "offset": "+$08",
+      "size": 3,
+      "meaning": "Parameter $0E, marker $3C:D28B at (2688,1408). Commands $1F and $4A request right 2304 and top 1280 without setting a left limit. The native loop does not reconcile these with the previous left limit. BaseEngine.SetCameraConstraints can expand the world box when the directed right request is too small.",
+      "refs": [
+        "03DDA8",
+        "03DDD3",
+        "03DDE9"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F6CF",
+      "width": 2,
+      "bank": "80",
+      "target": "80F715",
+      "use": "80DB6D",
+      "meaning": "First word of the type 2 directory. Both the regular and restricted passes use this veneer for ID $00."
+    },
+    {
+      "at": "80F716",
+      "width": 3,
+      "bank": "03",
+      "target": "03DD76",
+      "use": "80F715",
+      "meaning": "The long operand of the ID $00 veneer selects the bank-$03 handler."
+    },
+    {
+      "at": "80DA29",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB7E",
+      "use": "80DA28",
+      "meaning": "Restricted, high-bit-only slot loop."
+    },
+    {
+      "at": "80DA2E",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB5D",
+      "use": "80DA2D",
+      "meaning": "Ordinary ascending slot loop."
+    },
+    {
+      "at": "80DF3C",
+      "width": 3,
+      "bank": "02",
+      "target": "02D832",
+      "use": "80DF3B",
+      "meaning": "Common allocator selected by the doubled source type."
+    },
+    {
+      "at": "02D83B",
+      "width": 2,
+      "bank": "02",
+      "target": "02D88D",
+      "use": "02D834",
+      "meaning": "Word at type 2 displacement four. The pool runs from $1D18 to $1E08."
+    },
+    {
+      "at": "03DD85",
+      "width": 2,
+      "bank": "03",
+      "target": "03DD89",
+      "use": "03DD7D",
+      "meaning": "Offset zero resolves the pointer and falls directly into the match test."
+    },
+    {
+      "at": "03DD87",
+      "width": 2,
+      "bank": "03",
+      "target": "03DDAD",
+      "use": "03DD7D",
+      "meaning": "Offset two reuses the pointer from +$04."
+    },
+    {
+      "at": "03DD81",
+      "width": 2,
+      "bank": "03",
+      "target": "03DDF3",
+      "use": "03DD80",
+      "meaning": "Retirement always follows the rectangle test."
+    },
+    {
+      "at": "03DE3F",
+      "width": 3,
+      "bank": "02",
+      "target": "02D917",
+      "use": "03DE3E",
+      "meaning": "Long release call rearming the compact source marker."
+    },
+    {
+      "at": "03DDA1",
+      "width": 2,
+      "bank": "03",
+      "target": "03DE43",
+      "use": "03DDA0",
+      "meaning": "Stage-directory base operand. DB=$03 and X is twice the stage."
+    },
+    {
+      "at": "03DDE3",
+      "width": 2,
+      "bank": "03",
+      "target": "03F2CC",
+      "use": "03DDE2",
+      "meaning": "Destination table base. Y is four times the decremented command ID."
+    },
+    {
+      "at": "03DDE7",
+      "width": 2,
+      "bank": "03",
+      "target": "03F2CE",
+      "use": "03DDE6",
+      "meaning": "Corresponding value word. The table uses the same Y displacement."
+    },
+    {
+      "at": "03DE43",
+      "width": 2,
+      "bank": "03",
+      "target": "03DE61",
+      "use": "03DDA0",
+      "meaning": "Stage $00 selects this row for 23 camera-lock placements."
+    },
+    {
+      "at": "03DE45",
+      "width": 2,
+      "bank": "03",
+      "target": "03DEA1",
+      "use": "03DDA0",
+      "meaning": "Stage $01 selects this row for 27 camera-lock placements."
+    },
+    {
+      "at": "03DE47",
+      "width": 2,
+      "bank": "03",
+      "target": "03DEE1",
+      "use": "03DDA0",
+      "meaning": "Stage $02 selects this row for 26 camera-lock placements."
+    },
+    {
+      "at": "03DE49",
+      "width": 2,
+      "bank": "03",
+      "target": "03DF21",
+      "use": "03DDA0",
+      "meaning": "Stage $03 selects this row for 30 camera-lock placements."
+    },
+    {
+      "at": "03DE4B",
+      "width": 2,
+      "bank": "03",
+      "target": "03DF61",
+      "use": "03DDA0",
+      "meaning": "Stage $04 selects this row for 27 camera-lock placements."
+    },
+    {
+      "at": "03DE4D",
+      "width": 2,
+      "bank": "03",
+      "target": "03DF9F",
+      "use": "03DDA0",
+      "meaning": "Stage $05 selects this row for 40 camera-lock placements."
+    },
+    {
+      "at": "03DE4F",
+      "width": 2,
+      "bank": "03",
+      "target": "03DFFF",
+      "use": "03DDA0",
+      "meaning": "Stage $06 selects this row for 33 camera-lock placements."
+    },
+    {
+      "at": "03DE51",
+      "width": 2,
+      "bank": "03",
+      "target": "03E03D",
+      "use": "03DDA0",
+      "meaning": "Stage $07 selects this row for 51 camera-lock placements."
+    },
+    {
+      "at": "03DE53",
+      "width": 2,
+      "bank": "03",
+      "target": "03E0A5",
+      "use": "03DDA0",
+      "meaning": "Stage $08 selects this row for 22 camera-lock placements."
+    },
+    {
+      "at": "03DE55",
+      "width": 2,
+      "bank": "03",
+      "target": "03E0E5",
+      "use": "03DDA0",
+      "meaning": "Stage $09 selects this row for 25 camera-lock placements."
+    },
+    {
+      "at": "03DE57",
+      "width": 2,
+      "bank": "03",
+      "target": "03E125",
+      "use": "03DDA0",
+      "meaning": "Stage $0A selects this row for 30 camera-lock placements."
+    },
+    {
+      "at": "03DE59",
+      "width": 2,
+      "bank": "03",
+      "target": "03E16F",
+      "use": "03DDA0",
+      "meaning": "Stage $0B selects this row for 25 camera-lock placements."
+    },
+    {
+      "at": "03DE5B",
+      "width": 2,
+      "bank": "03",
+      "target": "03E1AF",
+      "use": "03DDA0",
+      "meaning": "Stage $0C selects this row for 13 camera-lock placements."
+    },
+    {
+      "at": "03DE5D",
+      "width": 2,
+      "bank": "03",
+      "target": "03E1CF",
+      "use": "03DDA0",
+      "meaning": "Stage $0D selects this row for 8 camera-lock placements."
+    },
+    {
+      "at": "03DE5F",
+      "width": 2,
+      "bank": "03",
+      "target": "03E16F",
+      "use": "03DDA0",
+      "meaning": "Stage $0E selects this row for 25 camera-lock placements. This is the same pointer as stage $0B."
+    },
+    {
+      "at": "03DEA1",
+      "width": 2,
+      "bank": "03",
+      "target": "03E1EF",
+      "use": "03DDA8",
+      "meaning": "Stage $01 parameter zero points at the first physical rectangle."
+    },
+    {
+      "at": "03DEA9",
+      "width": 2,
+      "bank": "03",
+      "target": "03E221",
+      "use": "03DDA8",
+      "meaning": "Stage $01 parameter $04, the narrow rectangle at the shared test point."
+    },
+    {
+      "at": "03DEAD",
+      "width": 2,
+      "bank": "03",
+      "target": "03E23A",
+      "use": "03DDA8",
+      "meaning": "Stage $01 parameter $06, the wider rectangle at the shared test point."
+    },
+    {
+      "at": "03DEBD",
+      "width": 2,
+      "bank": "03",
+      "target": "03E297",
+      "use": "03DDA8",
+      "meaning": "Stage $01 parameter $0E issues a right request with no left request."
+    },
+    {
+      "at": "03DE81",
+      "width": 2,
+      "bank": "03",
+      "target": "03E66C",
+      "use": "03DDA8",
+      "meaning": "Stage $00 parameter $10 has no placed event $00 in that stream. This nonempty record encodes top 1280 and left 5376."
+    },
+    {
+      "at": "03DE87",
+      "width": 2,
+      "bank": "03",
+      "target": "03E68D",
+      "use": "03DDA8",
+      "meaning": "Stage $00 parameter $13 has no placed event $00 in that stream. This nonempty record encodes right and left 6144."
+    },
+    {
+      "at": "03DED1",
+      "width": 2,
+      "bank": "03",
+      "target": "03E311",
+      "use": "03DDA8",
+      "meaning": "Stage $01 parameter $18 has no placed event $00 in that stream. This nonempty record encodes bottom 2304, top 2048, right and left 7424."
+    },
+    {
+      "at": "03DED3",
+      "width": 2,
+      "bank": "03",
+      "target": "03E31E",
+      "use": "03DDA8",
+      "meaning": "Stage $01 parameter $19 has no placed event $00 in that stream. This nonempty record encodes bottom and top 2048, right 7424 and left 6144."
+    },
+    {
+      "at": "03DED5",
+      "width": 2,
+      "bank": "03",
+      "target": "03E32B",
+      "use": "03DDA8",
+      "meaning": "Stage $01 parameter $1A has no placed event $00 in that stream. This nonempty record encodes bottom 2304, top 2048, right and left 7424."
+    },
+    {
+      "at": "03DED7",
+      "width": 2,
+      "bank": "03",
+      "target": "03E338",
+      "use": "03DDA8",
+      "meaning": "Stage $01 parameter $1B has no placed event $00 in that stream. This nonempty record encodes bottom and top 2304, right and left 7424."
+    },
+    {
+      "at": "03DF7F",
+      "width": 2,
+      "bank": "03",
+      "target": "03E40A",
+      "use": "03DDA8",
+      "meaning": "Stage $04 parameter $0F has no placed event $00 in that stream. This nonempty record encodes bottom 1792, right and left 2816."
+    },
+    {
+      "at": "03DF81",
+      "width": 2,
+      "bank": "03",
+      "target": "03E416",
+      "use": "03DDA8",
+      "meaning": "Stage $04 parameter $10 has no placed event $00 in that stream. This nonempty record encodes bottom 1280, right 4352 and left 2560."
+    },
+    {
+      "at": "03E139",
+      "width": 2,
+      "bank": "03",
+      "target": "03EEB7",
+      "use": "03DDA8",
+      "meaning": "Stage $0A parameter $0A has no placed event $00 in that stream. This nonempty record encodes right 2816."
+    },
+    {
+      "at": "03E147",
+      "width": 2,
+      "bank": "03",
+      "target": "03EF03",
+      "use": "03DDA8",
+      "meaning": "Stage $0A parameter $11 has no placed event $00 in that stream. This nonempty record encodes bottom 512 and left 3328."
+    },
+    {
+      "at": "03DE93",
+      "width": 2,
+      "bank": "03",
+      "target": "03E6CD",
+      "use": "03DDA8",
+      "meaning": "Stage $00 parameter $19, an unused pointer to a zero-area rectangle with an empty list."
+    }
+  ],
+  "gaps": [
+    "The directory lengths follow adjacent distinct row addresses and the first physical rectangle. The handler itself has no range or command-count checks. Ten nonempty records lack matching placed event selectors in the checked streams. Scripted use, historical purpose and reachability are unconfirmed.",
+    "Package comparison used entities/entities.json from X3/00.xlevel through 13.xlevel. It reconstructed markers from the region origin plus CameraEntryOffset, added 256 and 224 only to the native far edges, and compared optional writes in event order. This checks stored metadata. It cannot establish dynamic residency, response timing or a particular overlap order.",
+    "The signed subtraction tests were checked numerically for 428 distinct axis intervals at all scroll values 0 through 8191. All 3,506,176 cases matched the ordinary edge tests used in CameraLockTrigger. Coordinates outside this range, actual camera trajectories and interaction with shake were not emulated.",
+    "NativeCameraBoundsControl.Request changes requested bounds without resetting TransitionStep. Its default of two agrees with the lock writer, but a different imported step would require separate tracing. BaseEngine and the optional bounds controller can normalize the host world box. No gameplay divergence or whole-scene parity is asserted."
+  ]
+}

@@ -1,0 +1,880 @@
+{
+  "id": "x2-service-08b79a",
+  "game": "X2",
+  "title": "Shot admission and fixed firing poses by player state",
+  "summary": "The X2 routine at $08:B79A admits a shot before requesting an animation. In player code D=$09D8, and $0000 is absolute scratch outside the player record. The helper saves the caller's byte there, checks the active limit, request flag and selection-specific locks, then searches for a slot. Returning with a live slot does not guarantee a new pose. The actor-plus-one lookup can suppress the pose after the count and header have already changed. An enabled pose writes twice the caller's unmodified byte to weapon +$3C and $1F44 before requesting the original byte from $08:C65A. The adjacent phase-dependent helper computes its selector twice, on opposite sides of the animation call. These routines run from ROM bank $08, outside the relocated interrupt code.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-player-states.md",
+    "docs/parity/native-code/x2/x2-weapon-slots.md",
+    "docs/parity/native-code/x2/x2-air-dash.md",
+    "docs/parity/native-code/x2/x2-wall-contact.md",
+    "docs/parity/x2-bubble-splash/README.md",
+    "docs/parity/player-armor-source.json",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp/Engine/Entities/PlayerSpecialWeaponCharge.cs",
+    "docs/parity/stag-wall-kick-entry-instructions.csv",
+    "XSharp/Engine/ProfileAssets.cs",
+    "XSharp/Engine/NativeCrystalHunter.cs",
+    "XSharp/Engine/NativeSpeedBurner.cs",
+    "XSharp/Engine/PlayerWeapons.cs",
+    "XSharp/Engine/Players/SnesBusterChargeControl.cs",
+    "XSharp/Engine/Entities/PlayerFiringPose.cs",
+    "XSharp.Assets.X2/Profiles/crystal-hunter.json",
+    "XSharp.Assets.X2/Profiles/speed-burner.json",
+    "XSharp.Assets.X2/Profiles/bubble-splash.json",
+    "docs/parity/x2-crystal-hunter/README.md",
+    "docs/parity/x2-speed-burner/README.md"
+  ],
+  "blocks": [
+    {
+      "at": "0896DA",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Neutral state supplies the byte at player +$73.",
+      "notes": {
+        "0896DC": "A queued action bypasses the need for a new Shot edge.",
+        "0896E0": "Test the fresh Shot bit in +$3B. The byte immediate and following branch establish M8.",
+        "0896E2": "Skip the entire request when neither input is present.",
+        "0896E7": "Add the byte to zero with carry clear.",
+        "0896E9": "Call with the resulting selector in A, before testing Jump."
+      }
+    },
+    {
+      "at": "089766",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Walking startup uses a constant firing selector.",
+      "notes": {
+        "089768": "A queued action goes directly to the base load.",
+        "089772": "Base $1D produces gun offset $3A if the pose is enabled.",
+        "08976E": "Otherwise require the new Shot bit."
+      }
+    },
+    {
+      "at": "089AD0",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Wall kick preparation separates firing from the continuation animation.",
+      "notes": {
+        "089AD2": "Queued actions also reach this shot path.",
+        "089AD8": "Without a fresh or queued shot, go directly to the continuation.",
+        "089ADC": "The firing selector is $1B, corresponding to byte offset $36.",
+        "089AE1": "Tail call the timer service with $64. This value is separate from the shot selector."
+      }
+    },
+    {
+      "at": "089DAD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Ground recovery handles the shot before decrementing its timer.",
+      "notes": {
+        "089DAF": "Request selector $17, corresponding to byte offset $2E.",
+        "089DB2": "Decrement the recovery timer after the helper returns."
+      }
+    },
+    {
+      "at": "089E01",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Air recovery uses the same shot selector.",
+      "notes": {
+        "089E03": "Request $17 before the recovery countdown.",
+        "089E06": "Decrement +$4E independently of whether a pose was written."
+      }
+    },
+    {
+      "at": "08962F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Locate additional call sites through the player state table.",
+      "notes": {
+        "089631": "Read program-bank words at $08:9634 plus X. Offset $2A selects the $22 caller and $40 selects a timer-driven handler.",
+        "08962F": "The state is already an even byte offset. The dispatcher uses byte indexes in this active player path."
+      }
+    },
+    {
+      "at": "08B2F6",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "State $2A uses $22 both as an animation base and as a fixed shot selector.",
+      "notes": {
+        "08B2F8": "A nonzero substate skips initialization.",
+        "08B2FA": "Advance the substate and increment +$64.",
+        "08B2FE": "Clear the contact byte and both probe bytes at +$2B and +$2C.",
+        "08B304": "Initialize movement through the local service.",
+        "08B307": "Call the shared player setup routine.",
+        "08B30D": "The initial animation request adds +$6F to base $22.",
+        "08B30F": "Request that animation before the shot test.",
+        "08B314": "A queued request bypasses the fresh Shot test.",
+        "08B31A": "No request and no fresh edge skips the call.",
+        "08B31C": "Apply held left or right to +$69 first.",
+        "08B321": "The firing selector is $22 without +$6F. Its doubled value is $44."
+      }
+    },
+    {
+      "at": "08B96A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "The left input takes priority before the $2A shot.",
+      "notes": {
+        "08B96C": "Check held bit $02 first.",
+        "08B96E": "Try the other direction when it is absent.",
+        "08B970": "Clear the facing byte and return without checking the other bit."
+      }
+    },
+    {
+      "at": "08B973",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Check held right when held left is absent.",
+      "notes": {
+        "08B975": "Leave +$69 unchanged when neither bit is present.",
+        "08B979": "Set +$69 to $40 for held bit $01."
+      }
+    },
+    {
+      "at": "08B3B6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the timer-driven caller through its substate table.",
+      "notes": {
+        "08B3B6": "Read the current substate byte.",
+        "08B3B8": "The third word at $08:B3BF supplies substate $04."
+      }
+    },
+    {
+      "at": "08B3C1",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "State $40 clears the selection and existing charge before its timer sequence.",
+      "notes": {
+        "08B3C3": "Set substate $02 for the next dispatch.",
+        "08B3C5": "Select zero before any repeated requests.",
+        "08B3C7": "Clear the four bytes at +$58 through +$5B, including the previous queued code.",
+        "08B3CF": "Clear both stored charge bytes at +$8E and +$8F.",
+        "08B3D5": "Set the low WRAM byte $1F23 to four."
+      }
+    },
+    {
+      "at": "08B400",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "The end of the $40 initializer seeds a ten-visit timer.",
+      "notes": {
+        "08B400": "The preceding REP #$20 and word store to +$31 leave A16 here. SEP #$20 restores byte operations.",
+        "08B404": "Set +$8B to ten before the first $02 substate visit.",
+        "08B406": "Mirror the byte at $1F45 and $1F4F. Both addresses clear at the later expiry.",
+        "08B40C": "Run the player image setup.",
+        "08B411": "Tail call the animation wrapper with selector $49."
+      }
+    },
+    {
+      "at": "08B414",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "State $40 substate $02 starts the repeated request timer on expiry.",
+      "notes": {
+        "08B414": "Predecrement the first timer.",
+        "08B416": "If still nonzero, return without attempting a shot.",
+        "08B41A": "Change the substate to $04 for its next dispatch.",
+        "08B41E": "Initialize the next timer to $C8, or 200 visits. With no outside changes the first 199 visits request a shot and visit 200 takes the zero exit."
+      }
+    },
+    {
+      "at": "08B421",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "On timer expiry the handler leaves before the shot call.",
+      "notes": {
+        "08B421": "Predecrement the byte at +$8B.",
+        "08B423": "A nonzero result reaches the shot path directly.",
+        "08B425": "Clear both low-WRAM bytes on the zero tick.",
+        "08B42D": "Exit through the state service with A=$1E."
+      }
+    },
+    {
+      "at": "08B430",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "On a nonzero timer tick request selector zero without a local Shot edge test.",
+      "notes": {
+        "08B432": "Use zero as the firing selector, subject to all the common admission gates.",
+        "08B437": "Tail call the timer service with the separate selector $49."
+      }
+    },
+    {
+      "at": "08B79A",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Save the raw selector and evaluate count, publication and selection gates.",
+      "notes": {
+        "08B79A": "Save one byte in absolute low WRAM. No addition of +$6F or +$0F occurs in this helper.",
+        "08B79F": "Compare the current count with the selected limit as unsigned bytes.",
+        "08B7A1": "Count at or above the limit branches backward to the shared cleanup at $08:B795.",
+        "08B7A6": "A nonzero previously published actor-plus-one value also blocks the request.",
+        "08B7AA": "Selection zero goes directly to the allocator and bypasses both +$A5 and +$7D here.",
+        "08B7B0": "For nonzero selections, reject when +$A5 bit 2 is set.",
+        "08B7B6": "Selection $02 bypasses this +$7D check.",
+        "08B7BA": "Selection $06 also bypasses it.",
+        "08B7BE": "Selection $0C is the third exemption.",
+        "08B7C2": "Otherwise a nonzero +$7D uses the local cleanup. The later $B837 request-specific gate is separate.",
+        "08B7C4": "$00:DB02 sets REP #$30 and scans nine $40-byte records from $10D8 through $12D8. Both exits restore A8 only. A free zero header leaves X16 at the record and Z set."
+      }
+    },
+    {
+      "at": "08B7C8",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve a candidate and publish the result before the late veto.",
+      "notes": {
+        "08B7C8": "Z clear indicates a full pool. The request is consumed even if no candidate was found.",
+        "08B7CA": "The shared descriptor routine can debit energy and initialize fields before returning. On normal success $08:B92C restores the candidate via TYX.",
+        "08B7CD": "Test the returned Z flag. TYX can clear Z for a nonzero address even when the actor byte in A is zero. The special $20 path instead sets Z and skips ordinary activation.",
+        "08B7CF": "Increment the actor byte modulo 256.",
+        "08B7D0": "Publish actor plus one before evaluating +$3D.",
+        "08B7D3": "The service saves X with PHX, temporarily selects byte indexes and restores X16 with REP #$10 and PLX.",
+        "08B7D6": "BIT copies +$87 bit 6 into V.",
+        "08B7D8": "Skip the additional service when that flag is clear.",
+        "08B7DC": "Clear the consumed flag before the call.",
+        "08B7E0": "The shared system call saves both word indexes and status, then restores status before pulling Y and X."
+      }
+    },
+    {
+      "at": "08B7E4",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Activate the candidate only when the late control byte is clear.",
+      "notes": {
+        "08B7E6": "Nonzero +$3D reaches cleanup with the publication already made. This path does not undo a prior debit.",
+        "08B7E8": "Increment the byte-sized active count.",
+        "08B7EA": "Set the low byte of the previously empty header to one by incrementing it.",
+        "08B7ED": "Clear candidate parameter +$18.",
+        "08B7F2": "A zero pending code keeps that default.",
+        "08B7F6": "For a nonzero code, copy player +$A9 to the candidate parameter."
+      }
+    },
+    {
+      "at": "08B7F9",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Select the subtype before testing the actor-specific firing pose.",
+      "notes": {
+        "08B7F9": "Initialize the subtype to zero. LDY consumes two operand bytes because X and Y remain wide.",
+        "08B800": "Only selection $0C considers the $1F35 override.",
+        "08B805": "Zero leaves the subtype at zero.",
+        "08B807": "Pass through the nonzero byte to weapon +$30.",
+        "08B80A": "Use subtype one for this override.",
+        "08B80E": "Write the low byte of Y to weapon +$0B.",
+        "08B811": "Reload the published actor plus one.",
+        "08B814": "A8 AND #$FF does not itself zero the hidden B register. The normal success paths enter with B zero.",
+        "08B816": "TAY transfers the full accumulator to Y16. The zero high-byte invariant matters to the following absolute indexed read.",
+        "08B817": "With DB=$06, read one byte at $06:AFDB plus actor plus one. For example, actor $08 reads $01 at $06:AFE4 and actor $11 reads $00 at $06:AFED.",
+        "08B81A": "Zero skips the new timer, offset and animation request but leaves the record active. No existing pose fields are explicitly cleared on this exit."
+      }
+    },
+    {
+      "at": "08B81C",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Write the doubled gun offset before issuing the undoubled animation request.",
+      "notes": {
+        "08B81E": "Set the pose countdown to $10. The surrounding player state can service it later in the same dispatch.",
+        "08B820": "Clear the +$6F animation offset.",
+        "08B822": "Read the byte saved on entry.",
+        "08B825": "Double modulo 256 to obtain the byte offset.",
+        "08B826": "Store the offset in weapon +$3C while X still holds the record address.",
+        "08B829": "Publish the same byte in low WRAM.",
+        "08B82C": "Reload the original selector for the animation service.",
+        "08B82F": "The $C65A wrapper calls $08:C690. PHP and PLP there preserve widths, but X is no longer needed after this call."
+      }
+    },
+    {
+      "at": "08B832",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Consume the request and return with byte indexes.",
+      "notes": {
+        "08B832": "The +$7D rejection arrives with X8. Post-allocation paths arrive with X16. SEP #$10 handles either width.",
+        "08B834": "Clear +$59 on all routes through this exit."
+      }
+    },
+    {
+      "at": "08B795",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Earlier gates reuse the preceding helper's cleanup.",
+      "notes": {
+        "08B795": "Normalize the index width for both early and shared callers.",
+        "08B797": "Discard the pending request, including on a full active count."
+      }
+    },
+    {
+      "at": "08B76F",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Compare the phase-dependent selector used by the neighboring shot routine.",
+      "notes": {
+        "08B771": "Save the current animation countdown at player +$13.",
+        "08B774": "Preserve the candidate X16 across the animation service.",
+        "08B777": "Extract the old low nibble from player +$0F.",
+        "08B77A": "Add the caller base in $0000 to obtain the animation request.",
+        "08B77D": "Request this animation. $08:C6CB and $08:C6CD load and write the new +$0F before returning.",
+        "08B780": "Recover the weapon record index.",
+        "08B781": "Read the phase byte again after the animation request.",
+        "08B786": "Use its current low nibble plus the caller base for the weapon offset.",
+        "08B789": "Double the second calculation as a byte.",
+        "08B78A": "Write the weapon offset to the restored record.",
+        "08B78D": "Mirror that offset at $1F44.",
+        "08B793": "Restore the old countdown from $0001. The fixed selector path omits this save and restore."
+      }
+    },
+    {
+      "at": "08B862",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Trace the zero-selection path and its high accumulator byte.",
+      "notes": {
+        "08B862": "Copy the nonzero candidate address from X to Y.",
+        "08B866": "Use unsigned request divided by two. The free-record word read in $00:DB07 left hidden accumulator byte B zero.",
+        "08B867": "Read the provisional actor from the bank $06 request table.",
+        "08B86A": "Store the provisional actor to weapon +$0A.",
+        "08B86D": "Only actor zero evaluates the +$55 and +$63 override.",
+        "08B871": "Skip the override if +$55 is zero.",
+        "08B875": "Also skip if +$63 is nonzero.",
+        "08B879": "Use actor $06 on the override.",
+        "08B87E": "Write zero at candidate +$12 through the actual slot address in Y.",
+        "08B883": "Nonzero selections continue to the energy calculation.",
+        "08B885": "Selection zero jumps to the common return sequence without altering B."
+      }
+    },
+    {
+      "at": "08B8C9",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Establish the ordinary row and charge predicate after the initial energy debit.",
+      "notes": {
+        "08B8C9": "Clear the word at $0004 for the ordinary actor row.",
+        "08B8CE": "Mask the loaded request to its unsigned byte, leaving B zero.",
+        "08B8D4": "A request other than $04 reaches the ordinal calculation with the ordinary row and B zero."
+      }
+    },
+    {
+      "at": "08B8FC",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Select the alternate actor row following the charge debit.",
+      "notes": {
+        "08B8FC": "The charged path loads eleven as a word, also leaving B zero.",
+        "08B8FF": "Set the second row displacement immediately before SEP #$20."
+      }
+    },
+    {
+      "at": "08B902",
+      "count": 16,
+      "m": 16,
+      "x": 16,
+      "role": "Inspect the special-selection return contract used by the pose gate.",
+      "notes": {
+        "08B902": "Return to A8. The preceding masked request or word $000B has already cleared B. X and Y remain 16-bit.",
+        "08B906": "Divide the even selection by two.",
+        "08B908": "Add the row displacement, zero for the ordinary row or eleven for request $04.",
+        "08B90C": "Read an actor byte at $06:AF61 plus X. The two rows contain eleven byte entries each.",
+        "08B90F": "Negative entries bypass TYX. The $FF at charged ordinal zero is bypassed by the earlier selection-zero path for standard selections.",
+        "08B913": "A result other than $20 proceeds to the candidate write.",
+        "08B915": "For result $20 set player flag $20 instead.",
+        "08B917": "Advance $1F1D twice.",
+        "08B91D": "Count this special action here.",
+        "08B91F": "Set Z so that $08:B7CD skips activation and the pose lookup.",
+        "08B921": "Return through SEP #$20 without restoring the record index."
+      }
+    },
+    {
+      "at": "08B923",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Normal descriptor success restores the record address and determines Z.",
+      "notes": {
+        "08B923": "Write the special actor byte to the record indexed by Y.",
+        "08B926": "Selection zero also jumps here. This store still uses the lookup index in X, before the candidate pointer is restored.",
+        "08B929": "Load the selected actor byte, which can be zero for an ordinary Buster.",
+        "08B92C": "TYX sets Z from the 16-bit candidate address. A nonzero slot address permits actor zero to pass $08:B7CD.",
+        "08B92D": "SEP #$20 preserves Z. Early energy exits may reach this fixed-size instruction in A16."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even byte offset into the bank $08 player state table. Entries $2A and $40 supply two additional fixed selector callers.",
+      "refs": [
+        "08962F"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Per-state substate. State $40 uses pre-scaled byte offsets 0, 2 and 4 for its three entries.",
+      "refs": [
+        "08B3B6",
+        "08B3C3",
+        "08B41A"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation flags and phase. The adjacent phase-based path masks bits 0..3 independently before and after the animation request.",
+      "refs": [
+        "08B775",
+        "08B781"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Animation countdown saved and restored only on the compared phase-based path.",
+      "refs": [
+        "08B76F",
+        "08B793"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Even weapon selection from $00 to $14 on the documented paths. Selection zero uses provisional actor IDs directly. Nonzero selections divide by two for the two actor rows.",
+      "refs": [
+        "08B7A8",
+        "08B7B2",
+        "08B7FC",
+        "08B881",
+        "08B904"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Unsigned active count. The normal path increments it before reading the pose mask. Special action $20 increments it separately.",
+      "refs": [
+        "08B79D",
+        "08B7E8",
+        "08B91D"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "New input bits. Bit 6 supplies a fresh Shot request when no queued code is present.",
+      "refs": [
+        "0896DE",
+        "08976A",
+        "089AD4",
+        "08B316"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Nonzero suppresses ordinary activation after actor publication. Its higher-level meaning is unresolved.",
+      "refs": [
+        "08B7E4"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$50",
+      "size": 1,
+      "meaning": "Pose countdown initialized to sixteen when the actor permits a new pose.",
+      "refs": [
+        "08B81E"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$59",
+      "size": 1,
+      "meaning": "Queued request code, consumed even on rejection. Code $04 selects the second actor row for nonzero weapon selections.",
+      "refs": [
+        "0896DA",
+        "08B312",
+        "08B7F0",
+        "08B834",
+        "08B797",
+        "08B8CC"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$67",
+      "size": 1,
+      "meaning": "Unsigned limit for the active count. Equality already blocks the shot.",
+      "refs": [
+        "08B79F"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$69",
+      "size": 1,
+      "meaning": "Facing byte used by the $2A caller. Held bit 1 selects zero before bit 0 can select $40.",
+      "refs": [
+        "08B970",
+        "08B979"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$6F",
+      "size": 1,
+      "meaning": "Offset added to ordinary animation initialization and cleared for an enabled new firing pose.",
+      "refs": [
+        "08B30D",
+        "08B820"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$73",
+      "size": 1,
+      "meaning": "Neutral firing selector added to zero. No subsequent phase displacement is added at $08:B79A.",
+      "refs": [
+        "0896E7"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$7D",
+      "size": 1,
+      "meaning": "Nonzero blocks the initial request except for selections $00, $02, $06 and $0C. A separate test exists at $08:B84F.",
+      "refs": [
+        "08B7C0"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$8B",
+      "size": 1,
+      "meaning": "State $40 countdown byte. The first timer is ten, the second is 200. Both handlers decrement before testing for zero.",
+      "refs": [
+        "08B404",
+        "08B414",
+        "08B41E",
+        "08B421"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$A5",
+      "size": 1,
+      "meaning": "Bit 2 blocks nonzero weapon selections at the first admission test.",
+      "refs": [
+        "08B7AC",
+        "08B7AE"
+      ]
+    },
+    {
+      "base": "Low WRAM $7E:0000",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Absolute scratch containing the raw selector. This is separate from player direct page +$00.",
+      "refs": [
+        "08B79A",
+        "08B822",
+        "08B82C"
+      ]
+    },
+    {
+      "base": "Low WRAM $7E:0000",
+      "offset": "$1F1E",
+      "size": 1,
+      "meaning": "Actor plus one. A prior nonzero byte blocks admission. On the new path it is published before the +$3D test.",
+      "refs": [
+        "08B7A3",
+        "08B7D0",
+        "08B811"
+      ]
+    },
+    {
+      "base": "Low WRAM $7E:0000",
+      "offset": "$1F44",
+      "size": 1,
+      "meaning": "Double the pose selector modulo 256, mirrored from the value stored at weapon +$3C.",
+      "refs": [
+        "08B829",
+        "08B78D"
+      ]
+    },
+    {
+      "base": "Weapon record at $10D8 + $40 times slot 0..8",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Low byte of the two-byte header checked by the allocator. This increment follows the late +$3D test.",
+      "refs": [
+        "08B7EA"
+      ]
+    },
+    {
+      "base": "Weapon record at $10D8 + $40 times slot 0..8",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Actor byte written before header activation. Zero is permitted on the ordinary Buster path.",
+      "refs": [
+        "08B86A",
+        "08B923",
+        "08B929"
+      ]
+    },
+    {
+      "base": "Weapon record at $10D8 + $40 times slot 0..8",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype zero by default, one for selection $0C with nonzero $1F35.",
+      "refs": [
+        "08B80E"
+      ]
+    },
+    {
+      "base": "Weapon record at $10D8 + $40 times slot 0..8",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Auxiliary parameter. Zero by default, copied from player +$A9 on nonzero requests.",
+      "refs": [
+        "08B7ED",
+        "08B7F6"
+      ]
+    },
+    {
+      "base": "Weapon record at $10D8 + $40 times slot 0..8",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Receives the nonzero $1F35 value on the $0C subtype-one path. No clear is present here on other paths.",
+      "refs": [
+        "08B807"
+      ]
+    },
+    {
+      "base": "Weapon record at $10D8 + $40 times slot 0..8",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Byte offset obtained by doubling the selected firing pose. A zero pose-gate entry leaves this byte untouched by the helper.",
+      "refs": [
+        "08B826",
+        "08B78A"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$AF61",
+      "size": 22,
+      "meaning": "Two rows of eleven actor bytes, indexed by selection divided by two plus zero or eleven. Selection zero takes an earlier branch.",
+      "refs": [
+        "08B90C"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$AFDB",
+      "size": 25,
+      "meaning": "One byte per actor plus one, indexed with Y16. The inspected range through actor $17 covers the mapped special shots. No terminal bound is encoded here.",
+      "refs": [
+        "08B817"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08965E",
+      "width": 2,
+      "bank": "08",
+      "target": "08B2F6",
+      "use": "089631",
+      "meaning": "State $2A, indexed by a pre-scaled byte offset into the bank $08 state table."
+    },
+    {
+      "at": "089674",
+      "width": 2,
+      "bank": "08",
+      "target": "08B3B6",
+      "use": "089631",
+      "meaning": "State $40 uses its own substate dispatcher."
+    },
+    {
+      "at": "08B3BD",
+      "width": 2,
+      "bank": "08",
+      "target": "08B414",
+      "use": "08B3B8",
+      "meaning": "Substate $02 of state $40 counts down before changing to $04."
+    },
+    {
+      "at": "08B3BF",
+      "width": 2,
+      "bank": "08",
+      "target": "08B421",
+      "use": "08B3B8",
+      "meaning": "Substate $04 of state $40 calls the fixed-selector helper on nonzero timer results."
+    },
+    {
+      "at": "0896EA",
+      "width": 2,
+      "bank": "08",
+      "target": "08B79A",
+      "use": "0896E9",
+      "meaning": "Neutral selector from +$73."
+    },
+    {
+      "at": "089773",
+      "width": 2,
+      "bank": "08",
+      "target": "08B79A",
+      "use": "089772",
+      "meaning": "Walk-start selector $1D."
+    },
+    {
+      "at": "089ADD",
+      "width": 2,
+      "bank": "08",
+      "target": "08B79A",
+      "use": "089ADC",
+      "meaning": "Wall kick preparation selector $1B."
+    },
+    {
+      "at": "089DB0",
+      "width": 2,
+      "bank": "08",
+      "target": "08B79A",
+      "use": "089DAF",
+      "meaning": "Ground recovery selector $17."
+    },
+    {
+      "at": "089E04",
+      "width": 2,
+      "bank": "08",
+      "target": "08B79A",
+      "use": "089E03",
+      "meaning": "Air recovery selector $17."
+    },
+    {
+      "at": "08B31D",
+      "width": 2,
+      "bank": "08",
+      "target": "08B96A",
+      "use": "08B31C",
+      "meaning": "Update facing before attempting state $2A fire."
+    },
+    {
+      "at": "08B322",
+      "width": 2,
+      "bank": "08",
+      "target": "08B79A",
+      "use": "08B321",
+      "meaning": "State $2A selector $22."
+    },
+    {
+      "at": "08B433",
+      "width": 2,
+      "bank": "08",
+      "target": "08B79A",
+      "use": "08B432",
+      "meaning": "State $40 substate $04 uses selector zero."
+    },
+    {
+      "at": "08B7C5",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB02",
+      "use": "08B7C4",
+      "meaning": "Long call to the nine-record allocator."
+    },
+    {
+      "at": "08B7CB",
+      "width": 2,
+      "bank": "08",
+      "target": "08B837",
+      "use": "08B7CA",
+      "meaning": "Shared selection, energy and actor decision."
+    },
+    {
+      "at": "08B7D4",
+      "width": 2,
+      "bank": "08",
+      "target": "08C4E9",
+      "use": "08B7D3",
+      "meaning": "Service preserving the 16-bit record index."
+    },
+    {
+      "at": "08B7E1",
+      "width": 3,
+      "bank": "00",
+      "target": "008549",
+      "use": "08B7E0",
+      "meaning": "Optional system call guarded by player flag $40."
+    },
+    {
+      "at": "08B830",
+      "width": 2,
+      "bank": "08",
+      "target": "08C65A",
+      "use": "08B82F",
+      "meaning": "Request the raw animation selector after storing the doubled weapon offset."
+    },
+    {
+      "at": "08B77E",
+      "width": 2,
+      "bank": "08",
+      "target": "08C65A",
+      "use": "08B77D",
+      "meaning": "The adjacent phase-dependent route calls this service before writing the weapon offset."
+    },
+    {
+      "at": "08B3BB",
+      "width": 2,
+      "bank": "08",
+      "target": "08B3C1",
+      "use": "08B3B8",
+      "meaning": "State $40 substate zero initializes the two-timer sequence."
+    }
+  ],
+  "gaps": [
+    "Static pose discrepancy for charged Crystal Hunter and Speed Burner. With actor IDs $10 and $17 from $06:AF6D and $06:AF74, the bytes at $06:AFEC and $06:AFF3 are zero. Their ordinary actors $07 and $0E instead read one at $06:AFE3 and $06:AFEA. The charged path therefore skips the new pose at $08:B81A while retaining the activated record.",
+    "In XSharp, the X2 crystal-hunter.json and speed-burner.json profiles select the charge clock and omit usesFiringPose. ProfileAssets.cs defaults that property to true. PlayerSpecialWeaponCharge.cs routes successful charged requests for these weapons through FireSpecialWithPose, which sets Shooting and resets shotFrameCounter. NativeCrystalHunter.cs and NativeSpeedBurner.cs both have charged success paths. Charged Bubble Splash explicitly bypasses FireSpecialWithPose and its actor $11 reads zero at $06:AFED. Compare the two other weapons before any later state change overrides the presentation. No visible duration or movie divergence was measured.",
+    "Walk-start comparison. $08:9772 can request selector $1D and publish $3A on an enabled pose. Player.cs RefreshStandingShotAnimation returns early for PreWalking with UsesOriginalWalkClock, and GetAnimation excludes PreWalking from its shooting variant. This comparison covers those methods only. It does not determine the final presented image or gun attachment.",
+    "Register interpretation assumes the documented player DB=$06 and valid offsets. The retained Stag trace records D=$09D8 and P=$34 in player code. This audit did not measure DB or follow every producer of +$33, +$59, +$73 or $1F1E. The actor mask reads have no local bounds test.",
+    "The timer-driven request count assumes uninterrupted visits to state $40 with no other changes to +$8B. Admission failures, interruptions and later weapon processing can alter the actual number of shots. The service side effects beyond the observed CPU flags and register preservation were outside this review."
+  ]
+}

@@ -1,0 +1,1311 @@
+{
+  "id": "x3-service-04c0f7",
+  "game": "X3",
+  "title": "Terrain probes, position restoration and contact bits",
+  "summary": "X3's ordinary terrain call resolves the moving side first, then the vertical axis. A different long-call entry shares the same dispatch but selects restoration of saved integer coordinates. Three 64-word tables interpret the same low six material bits differently. Side results distinguish a blocking hit, a miss and a handled sample that does not set a wall bit. Mud illustrates the distinction. Floor mud advances Y by 32 subpixels, while side mud halves the integer displacement and upper mud returns a miss. The ordinary Frost Shield caller explicitly reads the stored contact byte. Its enlarged grounded hitboxes retain compact terrain extents. This trace extends the checkpoint and terrain motion reviews. It is static evidence for the local X3 revision.",
+  "sources": [
+    "docs/parity/x3-frost-shield/README.md",
+    "XSharp/Engine/Players/X3FrostShieldControl.cs",
+    "XSharp/Engine/Players/X3WeaponHitboxes.cs",
+    "XSharp/Engine/Entities/PlayerTerrainMotion.cs",
+    "XSharpShared/Engine/Collision/CollisionData.cs",
+    "docs/parity/native-code/x3/x3-checkpoint-loader.md",
+    "docs/parity/native-code/x3/x3-terrain-motion.md",
+    "docs/parity/native-code/x3/x3-frost-shield.md",
+    "XSharp/Engine/Entities/Weapons/X3FrostShieldWeapon.cs",
+    "XSharp/Engine/Collision/X3ProjectileTerrain.cs"
+  ],
+  "blocks": [
+    {
+      "at": "01A7FF",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Flight tests the side bits after updating the origin and speed.",
+      "notes": {
+        "01A7FF": "Restore the byte accumulator before requesting terrain resolution.",
+        "01A801": "Use the ordinary entry with the projectile direct page.",
+        "01A807": "Test right and left together.",
+        "01A809": "If either bit is set, go to impact without reading the floor flag.",
+        "01A80B": "Otherwise transfer to the ordinary exit."
+      }
+    },
+    {
+      "at": "01A886",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "The rebound caller tests only the floor bit.",
+      "notes": {
+        "01A886": "End vertical word arithmetic.",
+        "01A888": "Recompute contact with the compact shape.",
+        "01A88E": "Isolate floor support.",
+        "01A890": "Remain in the current phase without support.",
+        "01A892": "Two increments advance the byte offset by one table entry.",
+        "01A896": "Exit through the common tail."
+      }
+    },
+    {
+      "at": "04C0F7",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary long entry. PHP and PHD save caller widths and actor base.",
+      "notes": {
+        "04C0F9": "Use full words for descriptor, base and scratch.",
+        "04C0FB": "Read the descriptor offset at actor +$20.",
+        "04C0FD": "A null descriptor returns before clearing +$2B.",
+        "04C100": "Transfer the original D into the 16-bit actor index.",
+        "04C104": "Rebind D to zero.",
+        "04C105": "Zero selects normal coordinate writes."
+      }
+    },
+    {
+      "at": "04C0E6",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate long entry used at $07:FF12. It bypasses the descriptor-null test.",
+      "notes": {
+        "04C0E8": "Force 16-bit A and indexes before TDC and TAX.",
+        "04C0EF": "Rebind D to zero after saving the actor base in X.",
+        "04C0F3": "Write the word one at $14 to select restoration.",
+        "04C0F5": "Join the ordinary path at contact clearing."
+      }
+    },
+    {
+      "at": "04C107",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Common prologue and epilogue. The two caller examples enter with byte registers.",
+      "notes": {
+        "04C109": "Keep +$2C while selecting zero for +$2B.",
+        "04C10C": "Clear exactly the terrain flags byte.",
+        "04C10E": "Reconcile X first. Its epilogue restores 16-bit registers.",
+        "04C111": "Test Y using the resulting X.",
+        "04C114": "Restore caller D even on a null descriptor.",
+        "04C115": "Restore caller flags. The caller reads the contact field explicitly."
+      }
+    },
+    {
+      "at": "04C116",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Long return for the byte-mode callers.",
+      "notes": {
+        "04C116": "Return to either caller after PLP."
+      }
+    },
+    {
+      "at": "04C1E5",
+      "count": 18,
+      "m": 16,
+      "x": 16,
+      "role": "Choose a moving side only when the whole integer X word changes.",
+      "notes": {
+        "04C1EA": "Subtract the saved integer X, independent of the fraction at +$04.",
+        "04C1EC": "Retain the wrapped displacement in scratch.",
+        "04C1F0": "SEP preserved Z from the word subtraction. Equal integer positions skip the side pass.",
+        "04C1F2": "Read the descriptor offset in Y with the actor base in X.",
+        "04C1F7": "BIT copies facing bit 6 into V.",
+        "04C1F9": "V clear keeps the center offset. V set negates its byte.",
+        "04C1FE": "BIT now reads bit 7 of the displacement's low byte, not bit 15.",
+        "04C200": "A clear sign selects the positive edge.",
+        "04C203": "Subtract horizontal half-extent on the negative edge.",
+        "04C206": "Both edges join at offset storage."
+      }
+    },
+    {
+      "at": "04C208",
+      "count": 26,
+      "m": 8,
+      "x": 16,
+      "role": "Probe the side at center Y, then the two inset samples in order.",
+      "notes": {
+        "04C209": "Add the half-extent to the mirrored center.",
+        "04C20C": "The signed byte stored here also chooses which contact bit is updated.",
+        "04C211": "Use the descriptor Y center for the first probe.",
+        "04C213": "Test the center.",
+        "04C216": "Stop on a handled result, even when the selected contact bit was cleared.",
+        "04C21E": "Start from center Y minus vertical half-extent.",
+        "04C222": "Add descriptor +$09 as the upper inset.",
+        "04C225": "Install the second Y offset.",
+        "04C227": "Try the upper point.",
+        "04C22A": "Stop before the lower point on a handled result.",
+        "04C236": "The last offset is center Y plus half-extent minus inset.",
+        "04C239": "Install the last sample Y.",
+        "04C23B": "Try the lower point.",
+        "04C23E": "Restore word registers on all side exits."
+      }
+    },
+    {
+      "at": "04C24E",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Side sample and material dispatch. Save handler status before testing which edge it represents.",
+      "notes": {
+        "04C24E": "Read material and one-based local coordinates from the map sampler.",
+        "04C253": "Snapshot integer X into scratch $10.",
+        "04C257": "Snapshot integer Y into $12.",
+        "04C259": "Record the unmasked side material.",
+        "04C25B": "Preserve the actor index in scratch $2C.",
+        "04C25D": "Limit dispatch to 64 materials.",
+        "04C260": "Use XBA, LDA zero and XBA to zero-extend the doubled index.",
+        "04C265": "Call the side handler through the program-bank word table.",
+        "04C268": "Preserve the handler's N and Z bits.",
+        "04C269": "Recover the actor index. A handler may have changed X.",
+        "04C26D": "Test the signed X offset at +$29.",
+        "04C26F": "Choose mask one for a nonnegative offset.",
+        "04C271": "Choose mask two for a negative offset.",
+        "04C273": "Recover handler flags while retaining the chosen mask in A."
+      }
+    },
+    {
+      "at": "04C274",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Interpret returned N and Z under the restored byte mode.",
+      "notes": {
+        "04C274": "Zero clears this bit and returns zero to continue the sample loop.",
+        "04C276": "Negative clears this bit but returns one to stop the loop.",
+        "04C27A": "A positive result sets the chosen bit.",
+        "04C27C": "Restore integer coordinates only if requested.",
+        "04C27F": "Return a nonzero handled result."
+      }
+    },
+    {
+      "at": "04C282",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Side miss.",
+      "notes": {
+        "04C286": "Clear only the selected bit.",
+        "04C288": "Run the same coordinate policy on a miss.",
+        "04C28B": "Force Z set so the next side point can be tried."
+      }
+    },
+    {
+      "at": "04C28E",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Negative side result.",
+      "notes": {
+        "04C292": "Clear this side without disturbing other bits.",
+        "04C294": "Jump to the handled return, bypassing the positive OR."
+      }
+    },
+    {
+      "at": "04C241",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Coordinate policy shared by the three axes.",
+      "notes": {
+        "04C241": "Load the low byte of the mode at $14.",
+        "04C243": "Zero returns with Z set and leaves coordinates as modified.",
+        "04C247": "Restore the saved X integer only.",
+        "04C249": "The final flag-setting instruction on this path loads saved Y.",
+        "04C24B": "Restore the Y integer. STY preserves Z from LDY."
+      }
+    },
+    {
+      "at": "04C316",
+      "count": 28,
+      "m": 8,
+      "x": 16,
+      "role": "Side classes $33 through $3D. Separate integer correction and gated drift response.",
+      "notes": {
+        "04C316": "Retrieve the actor base from the saved word.",
+        "04C318": "Prepare a positive high byte.",
+        "04C31D": "Compute 17 minus one-based local X for a negative side offset.",
+        "04C321": "Keep this positive adjustment when the side is negative.",
+        "04C323": "Otherwise use $FF as the high byte.",
+        "04C329": "Two's complement the local X byte for a nonnegative side offset.",
+        "04C32D": "Add to integer X low, preserving the separate fraction.",
+        "04C333": "Propagate the carry and sign into integer X high.",
+        "04C338": "Skip both drift changes outside the enabled context.",
+        "04C33C": "Clear the signed slope drift word.",
+        "04C344": "Negate the flat drift word before returning to byte mode.",
+        "04C348": "Report a blocking side."
+      }
+    },
+    {
+      "at": "04C34B",
+      "count": 22,
+      "m": 8,
+      "x": 16,
+      "role": "Side class $11. Move the actor toward its prior X but suppress the wall bit.",
+      "notes": {
+        "04C34D": "Reload the actor base with word indexes.",
+        "04C354": "Compare previous X against current X as unsigned words.",
+        "04C356": "Retain rounding addend one when the previous position is greater or equal.",
+        "04C35B": "Save the zero or one rounding addend.",
+        "04C35E": "Sum the integer positions modulo 65536.",
+        "04C360": "Divide by two. The discarded low bit is in C.",
+        "04C361": "Even sums need no adjustment.",
+        "04C364": "For odd sums round toward the previous integer X in the ordinary nonwrapping range.",
+        "04C366": "Write integer X only, preserving its fractional byte.",
+        "04C36A": "LDX is still 16-bit. This gate reads the word $1F2E through $1F2F.",
+        "04C36D": "A zero word suppresses the extra status update.",
+        "04C371": "Set bit 3 in $0A56 without clearing other bits.",
+        "04C374": "Return $FF. The side dispatcher clears the wall bit and stops further sampling."
+      }
+    },
+    {
+      "at": "04C126",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Y direction is selected after any side correction.",
+      "notes": {
+        "04C128": "Compare current and reference integer Y.",
+        "04C12A": "Equality delegates to the motion-word check.",
+        "04C12C": "Nonnegative difference selects the floor, otherwise fall through to the ceiling."
+      }
+    },
+    {
+      "at": "04C11E",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Use the vertical velocity when integer Y has not changed.",
+      "notes": {
+        "04C120": "Zero motion consults the mode flag.",
+        "04C122": "Positive native vertical motion checks the ceiling.",
+        "04C124": "Negative motion checks the floor."
+      }
+    },
+    {
+      "at": "04C117",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Zero vertical movement.",
+      "notes": {
+        "04C119": "Normal mode still tests support under a stationary actor.",
+        "04C11B": "The alternate entry skips vertical work. The caller's PLP restores widths."
+      }
+    },
+    {
+      "at": "04C12E",
+      "count": 37,
+      "m": 16,
+      "x": 16,
+      "role": "Upper probes use center, left and right X at a fixed top offset.",
+      "notes": {
+        "04C12E": "Narrow A but keep X and Y wide.",
+        "04C136": "Subtract descriptor half-height from its Y center.",
+        "04C139": "Store the signed top offset.",
+        "04C140": "Negate center X only when facing bit 6 is set.",
+        "04C145": "Store the facing-adjusted center X.",
+        "04C147": "First sample at upper center.",
+        "04C14A": "Stop on Z clear after the entire helper, including coordinate restoration.",
+        "04C153": "Apply the same facing adjustment again.",
+        "04C15C": "Install center X minus the half-width.",
+        "04C15E": "Try upper left.",
+        "04C161": "Skip upper right on Z clear.",
+        "04C16A": "Recompute the mirrored center.",
+        "04C173": "Install center X plus the half-width.",
+        "04C175": "Try upper right.",
+        "04C178": "Restore 16-bit registers."
+      }
+    },
+    {
+      "at": "04C3B3",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Upper material call and contact bit 3.",
+      "notes": {
+        "04C3B7": "Clear only the upper contact bit before each probe.",
+        "04C3B9": "Fetch the raw material at the current signed offsets.",
+        "04C3BE": "Save integer X.",
+        "04C3C2": "Save integer Y.",
+        "04C3C4": "Record all eight material bits.",
+        "04C3C6": "Save the actor index.",
+        "04C3C8": "Mask to six bits before doubling.",
+        "04C3CB": "Zero-extend the byte displacement into X.",
+        "04C3D0": "Use the upper-handler table in program bank $04.",
+        "04C3D3": "Z set goes to the short miss return.",
+        "04C3DB": "Set bit 3 on an accepted upper contact.",
+        "04C3DD": "Apply the coordinate policy.",
+        "04C3E0": "Explicitly set the nonzero result on a hit."
+      }
+    },
+    {
+      "at": "04C3E3",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Upper miss passes through the final Z flag.",
+      "notes": {
+        "04C3E3": "Recover the actor index.",
+        "04C3E5": "A normal miss returns Z set. In restore mode stored Y determines Z.",
+        "04C3E8": "No explicit zero load occurs before returning."
+      }
+    },
+    {
+      "at": "04C481",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Upper classes $33 through $3D.",
+      "notes": {
+        "04C481": "Recover the actor for correction.",
+        "04C486": "Use 17 minus one-based local Y.",
+        "04C48B": "Move integer Y down without changing the fraction.",
+        "04C491": "Add the low-byte carry to integer Y high.",
+        "04C493": "Return a nonzero hit."
+      }
+    },
+    {
+      "at": "04C4B4",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Upper class $11.",
+      "notes": {
+        "04C4B6": "Set scratch $1E to $63.",
+        "04C4B8": "Return zero, leaving the ceiling bit clear."
+      }
+    },
+    {
+      "at": "04C17B",
+      "count": 50,
+      "m": 16,
+      "x": 16,
+      "role": "Lower probes sample the center first and may try two corners.",
+      "notes": {
+        "04C17D": "Start with a four-pixel extension.",
+        "04C183": "Retain four unless $1F2E is nonzero, in which case use six.",
+        "04C18A": "A nonzero actor +$2F overrides the extension to zero.",
+        "04C192": "Combine the extension with the center marker in bit 7.",
+        "04C19D": "Store center Y plus the vertical half-extent.",
+        "04C1A4": "Mirror the center X according to facing bit 6.",
+        "04C1A9": "Save center X for the first probe.",
+        "04C1AB": "Test support under the center.",
+        "04C1AE": "Z clear ends the pass before the corners.",
+        "04C1B4": "Clear only the center marker for the remaining probes.",
+        "04C1BD": "Rebuild the mirrored center.",
+        "04C1C6": "Subtract the horizontal half-extent for lower left.",
+        "04C1C8": "Try the left corner.",
+        "04C1CB": "Z clear skips the right corner.",
+        "04C1D4": "Rebuild the mirrored center.",
+        "04C1DD": "Add the horizontal half-extent for lower right.",
+        "04C1DF": "Try the last corner.",
+        "04C1E2": "Restore word widths."
+      }
+    },
+    {
+      "at": "04C4F7",
+      "count": 45,
+      "m": 8,
+      "x": 16,
+      "role": "Preserve the geometric offset while extending the material sample. Only the handler result sets bit 2.",
+      "notes": {
+        "04C4F9": "Preserve the original bottom offset.",
+        "04C501": "Temporarily extend it by the low seven bits of $08.",
+        "04C503": "Query material at that extended position.",
+        "04C506": "Expose the raw value to the actor.",
+        "04C508": "Keep the attribute bits for the material helper.",
+        "04C50A": "Multiply only the low six bits by two.",
+        "04C512": "Store the zero-extended table displacement.",
+        "04C514": "Preserve the actor index.",
+        "04C517": "Restore the geometric bottom offset.",
+        "04C51F": "Clear bit 2 before the handler.",
+        "04C521": "Prepare a zero high byte for scratch $00.",
+        "04C523": "Start the vertical offset high byte at zero.",
+        "04C527": "Write the geometric offset's low byte.",
+        "04C529": "Nonnegative offsets remain zero-extended.",
+        "04C52B": "Supply $FF for a negative high byte.",
+        "04C52F": "Preserve integer X.",
+        "04C533": "Preserve integer Y.",
+        "04C537": "Dispatch through the lower material table.",
+        "04C53A": "A zero response goes to the short miss return.",
+        "04C542": "Set bit 2 on a nonzero response.",
+        "04C544": "Clear the two gated player work bytes.",
+        "04C547": "Apply the coordinate policy.",
+        "04C54A": "Force Z clear on a hit."
+      }
+    },
+    {
+      "at": "04C54D",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Lower miss shares the upper miss flag behavior.",
+      "notes": {
+        "04C54D": "Recover X for a possible coordinate restore.",
+        "04C54F": "The restore helper supplies the final Z flag.",
+        "04C552": "Return without forcing a zero result."
+      }
+    },
+    {
+      "at": "04C95C",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Lower class $11 adds one eighth of a pixel and requests no probe extension.",
+      "notes": {
+        "04C95C": "Use a word accumulator and clear carry.",
+        "04C965": "Add $20 to the low two coordinate bytes beginning with the Y fraction.",
+        "04C96D": "Carry into the third coordinate byte.",
+        "04C973": "Store a nonzero extension override for subsequent lower tests.",
+        "04C977": "Write $63 to scratch $1E as for the upper handler.",
+        "04C979": "This direction reports a hit."
+      }
+    },
+    {
+      "at": "04C97C",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Post-contact handling checks the high bit of the player context.",
+      "notes": {
+        "04C97F": "Skip the two clears if bit 7 of $1F2E is clear.",
+        "04C981": "Clear $0A51.",
+        "04C984": "Clear $0A52."
+      }
+    },
+    {
+      "at": "04C716",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "No-contact response shared by all three tables.",
+      "notes": {
+        "04C716": "Set Z with a byte result of zero."
+      }
+    },
+    {
+      "at": "07FEDE",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "A separate actor pass uses the coordinate-restore entry before deciding on velocity changes.",
+      "notes": {
+        "07FEE0": "OR the saved control byte into +$11.",
+        "07FEE4": "Request zero floor extension before the motion calls.",
+        "07FEE6": "Invoke the first motion helper.",
+        "07FEEA": "Integrate before checking the linked slot.",
+        "07FEEE": "Use a full slot offset in X.",
+        "07FEF5": "A zero status takes the state-4 exit.",
+        "07FEFC": "State 4 in the linked slot takes the same exit.",
+        "07FEFE": "Narrow the index registers again.",
+        "07FF00": "First eligibility call.",
+        "07FF04": "A nonzero result exits.",
+        "07FF06": "Second eligibility call.",
+        "07FF0A": "A negative result exits.",
+        "07FF0C": "Zero skips the mask clear.",
+        "07FF10": "Otherwise clear bits $0E in +$11.",
+        "07FF12": "Request integer restoration after each probe.",
+        "07FF1A": "Either side bit takes the secondary floor test.",
+        "07FF1E": "Floor alone selects the vertical response.",
+        "07FF20": "With neither side nor floor set, return without decrementing +$36."
+      }
+    },
+    {
+      "at": "07FF4B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "When a side bit is set the floor still has priority.",
+      "notes": {
+        "07FF4D": "A simultaneous floor hit also selects the vertical response."
+      }
+    },
+    {
+      "at": "07FF22",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "The vertical response has an extra conditional path on count eight.",
+      "notes": {
+        "07FF2A": "Negate the signed motion word modulo 65536.",
+        "07FF2E": "Use only the low byte of +$36.",
+        "07FF34": "Counts other than eight skip the additional adjustments.",
+        "07FF36": "This is still a word read of +$0B and +$0C.",
+        "07FF38": "A zero word selects horizontal negation too.",
+        "07FF3F": "Save the logically shifted half.",
+        "07FF47": "Store the sum of logical half and quarter. This is not a signed divide for negative words.",
+        "07FF49": "Join the byte countdown."
+      }
+    },
+    {
+      "at": "07FF4F",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "A side-only hit negates the horizontal word. A second path enters at $FF51 with A already wide.",
+      "notes": {
+        "07FF4F": "Select a word accumulator.",
+        "07FF57": "Store the negated horizontal velocity.",
+        "07FF59": "Both response paths return to byte arithmetic.",
+        "07FF5B": "Consume one count.",
+        "07FF5D": "Zero takes the state-4 exit.",
+        "07FF5F": "Otherwise return."
+      }
+    },
+    {
+      "at": "07FF61",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "State-4 exit. The earliest linked-slot checks enter with 16-bit indexes, normalized immediately here.",
+      "notes": {
+        "07FF61": "Ensure byte index registers on all paths.",
+        "07FF65": "Set actor state to four.",
+        "07FF67": "Clear the nested state.",
+        "07FF69": "Also used by the unchanged and continuing responses."
+      }
+    },
+    {
+      "at": "01A861",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Rebound restores the compact descriptor in word mode.",
+      "notes": {
+        "01A861": "Load the data-bank offset of the compact record.",
+        "01A864": "Install it for the support test at $01:A888.",
+        "01A866": "The common exit normalizes widths."
+      }
+    },
+    {
+      "at": "01A8D9",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "The final stationary phase changes the actor descriptor.",
+      "notes": {
+        "01A8D9": "Advance the phase offset twice.",
+        "01A8DF": "Start the $F0 countdown.",
+        "01A8E1": "Select word mode before computing the descriptor.",
+        "01A8E5": "Keep four bits of the variant.",
+        "01A8E9": "Save twice the variant.",
+        "01A8EF": "Eight times the variant plus twice the variant gives the ten-byte stride.",
+        "01A8F2": "Add the base offset. The preceding sum leaves carry clear.",
+        "01A8F5": "Install $BA08 or $BA12 for variant zero or one.",
+        "01A8F7": "Return through the common exit."
+      }
+    },
+    {
+      "at": "01A8FA",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Recheck lower contact during the stationary countdown.",
+      "notes": {
+        "01A8FC": "An exhausted timer skips the probe.",
+        "01A8FE": "Consume a tick before testing support.",
+        "01A900": "Use the grounded descriptor for this probe.",
+        "01A908": "Loss of support exits to the break path.",
+        "01A90A": "Keep the phase while supported."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor at original D",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Unsigned 24-bit X position in units of 1/256 pixel. The integer word starts at +$05 and can change without touching the fraction.",
+      "refs": [
+        "04C1E7",
+        "04C32D",
+        "04C333",
+        "04C366",
+        "04C247"
+      ]
+    },
+    {
+      "base": "Actor at original D",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y position in the same format. Ordinary upper correction changes the integer word. Lower class $11 also writes the fraction.",
+      "refs": [
+        "04C126",
+        "04C48B",
+        "04C491",
+        "04C965",
+        "04C96D",
+        "04C24B"
+      ]
+    },
+    {
+      "base": "Actor at original D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 reverses the sign of the descriptor center X byte before adding or subtracting the horizontal half-extent.",
+      "refs": [
+        "04C1F7",
+        "04C1F9",
+        "04C13E",
+        "04C1A2"
+      ]
+    },
+    {
+      "base": "Actor at original D",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed horizontal and native vertical velocity words. With equal integer Y, a positive vertical word selects the upper test and a negative one the lower test.",
+      "refs": [
+        "04C11E",
+        "04C122",
+        "07FF2A",
+        "07FF57"
+      ]
+    },
+    {
+      "base": "Actor at original D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Little-endian descriptor address in the current data bank. Only the ordinary entry checks for a zero word before use.",
+      "refs": [
+        "04C0FB",
+        "04C0FD",
+        "04C1F2",
+        "04C130",
+        "04C194"
+      ]
+    },
+    {
+      "base": "Actor at original D",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Reference integer X followed by Y. A zero X delta skips all side samples. Bit 7 of its low byte chooses the side edge when it is nonzero.",
+      "refs": [
+        "04C1EA",
+        "04C1F0",
+        "04C1FE",
+        "04C128"
+      ]
+    },
+    {
+      "base": "Actor at original D",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Signed byte offsets X and Y added to actor position by the sampler. The sign of X selects the reported side. Offsets need not be symmetric about zero.",
+      "refs": [
+        "04C20C",
+        "04C211",
+        "04C225",
+        "04C239",
+        "04C26D"
+      ]
+    },
+    {
+      "base": "Actor at original D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Contact bits $01 nonnegative X offset, $02 negative X offset, $04 support and $08 upper contact. Clearing this byte preserves the neighbor at +$2C.",
+      "refs": [
+        "04C10C",
+        "04C27A",
+        "04C292",
+        "04C3DB",
+        "04C542",
+        "01A807",
+        "01A88E"
+      ]
+    },
+    {
+      "base": "Actor at original D",
+      "offset": "+$2D",
+      "size": 1,
+      "meaning": "Last side material including its two high attribute bits. A skipped side pass does not reset this field.",
+      "refs": [
+        "04C259",
+        "04C25D"
+      ]
+    },
+    {
+      "base": "Actor at original D",
+      "offset": "+$2E",
+      "size": 1,
+      "meaning": "Last upper or lower material before masking. This slot is reused across vertical samples.",
+      "refs": [
+        "04C3C4",
+        "04C506"
+      ]
+    },
+    {
+      "base": "Actor at original D",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "A nonzero value disables the normal four- or six-pixel reach. Lower class $11 stores eight here.",
+      "refs": [
+        "04C188",
+        "04C18C",
+        "04C973",
+        "07FEE4"
+      ]
+    },
+    {
+      "base": "Descriptor at DB:[actor +$20]",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Signed X and Y centers for terrain. The raw records at $06:B9EA, $06:B9F4 and $06:B9FE have X centers 0, -7 and -13, with Y center zero in each. Here +$05 and +$06 are used even though X3WeaponHitboxes.At decodes the first pair of bytes for its box.",
+      "refs": [
+        "04C1F4",
+        "04C20E",
+        "04C132",
+        "04C19F"
+      ]
+    },
+    {
+      "base": "Descriptor at DB:[actor +$20]",
+      "offset": "+$07",
+      "size": 2,
+      "meaning": "Horizontal and vertical half-extents. The three Frost Shield examples respectively use (5,5), (14,7) and (17,9) pixels.",
+      "refs": [
+        "04C203",
+        "04C21E",
+        "04C159",
+        "04C19A"
+      ]
+    },
+    {
+      "base": "Descriptor at DB:[actor +$20]",
+      "offset": "+$09",
+      "size": 1,
+      "meaning": "Side inset added to the top edge and subtracted from the bottom edge. The three examples all contain eight. In the compact record this produces offsets +3 and -3 after the center. Sorting them would change probe order.",
+      "refs": [
+        "04C222",
+        "04C236"
+      ]
+    },
+    {
+      "base": "Scratch at D=$0000",
+      "offset": "+$08",
+      "size": 1,
+      "meaning": "Lower extension in the low seven bits, initially 4 or 6 or overridden to 0. Bit 7 marks only the initial center probe.",
+      "refs": [
+        "04C192",
+        "04C1B4",
+        "04C4FC"
+      ]
+    },
+    {
+      "base": "Scratch at D=$0000",
+      "offset": "+$0C",
+      "size": 1,
+      "meaning": "One-based horizontal position within the sampled 16-pixel tile. For ordinary walls the correction is 17 minus this value on the negative side or minus this value on the nonnegative side.",
+      "refs": [
+        "04C31D",
+        "04C325",
+        "04C32D"
+      ]
+    },
+    {
+      "base": "Scratch at D=$0000",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "One-based vertical tile position. Upper correction adds 17 minus this value to integer Y.",
+      "refs": [
+        "04C486",
+        "04C48B"
+      ]
+    },
+    {
+      "base": "Scratch at D=$0000",
+      "offset": "+$10",
+      "size": 4,
+      "meaning": "Integer X and Y snapshots in adjacent words for each material call. The shared helper restores these words only. A nested sample can replace them.",
+      "refs": [
+        "04C253",
+        "04C257",
+        "04C3BE",
+        "04C3C2",
+        "04C52F",
+        "04C533",
+        "04C245",
+        "04C249"
+      ]
+    },
+    {
+      "base": "Scratch at D=$0000",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Ordinary zero or alternate one. In the alternate mode, the final LDY of saved Y determines Z after a vertical miss. A nonzero Y therefore skips later corners even with the contact bit still clear. Side misses explicitly force zero.",
+      "refs": [
+        "04C0F3",
+        "04C105",
+        "04C241",
+        "04C249",
+        "04C28B",
+        "04C3E5",
+        "04C54F"
+      ]
+    },
+    {
+      "base": "Scratch at D=$0000",
+      "offset": "+$2C",
+      "size": 2,
+      "meaning": "Actor base saved while X addresses a program-bank dispatch word. Independent of actor +$2C.",
+      "refs": [
+        "04C25B",
+        "04C269",
+        "04C3C6",
+        "04C514"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2E",
+      "size": 2,
+      "meaning": "Most paths here test the first byte. The side mud gate loads both bytes with X16. The post-floor helper instead tests the first byte's sign.",
+      "refs": [
+        "04C335",
+        "04C36A",
+        "04C180",
+        "04C97C"
+      ]
+    },
+    {
+      "base": "Program bank $04",
+      "offset": "$C296",
+      "size": 128,
+      "meaning": "64 side-handler words indexed by twice the masked material. Class $11 halves displacement, $33 through $3D use the common wall response and $3E or $3F use special entries. All other classes return zero.",
+      "refs": [
+        "04C25D",
+        "04C265"
+      ]
+    },
+    {
+      "base": "Program bank $04",
+      "offset": "$C3E9",
+      "size": 128,
+      "meaning": "64 upper-handler words. $00, $0F and $10 select $C469. $0D and $0E select $C496. $11 uses $C4B4. $33 through $3D use $C481. $3E and $3F use separate entries. The remaining words select $C716.",
+      "refs": [
+        "04C3C8",
+        "04C3D0"
+      ]
+    },
+    {
+      "base": "Program bank $04",
+      "offset": "$C553",
+      "size": 128,
+      "meaning": "64 lower-handler words. The low six material bits choose the entry. The raw byte is separately retained. $01 through $0C select slope paths, $11 sinks, $13 and $33 through $36 share the flat path, $37 and $38 use opposite belts.",
+      "refs": [
+        "04C508",
+        "04C50A",
+        "04C537"
+      ]
+    },
+    {
+      "base": "Actor at $07:FF12",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Response count. Eight enables an additional word check at +$0B. A handled response decrements it once, even if both motion words changed.",
+      "refs": [
+        "07FF2C",
+        "07FF31",
+        "07FF36",
+        "07FF5B",
+        "07FF5D"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$B9EA",
+      "size": 10,
+      "meaning": "Compact ordinary record. Hitbox half-height at +$03 is seven. Terrain half-height at +$08 is five.",
+      "refs": [
+        "01A861",
+        "01A864",
+        "01A888",
+        "04C19A"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$BA08",
+      "size": 20,
+      "meaning": "Two ten-byte records. Hitbox Y and half-extents are (-7,15,9) and (-12,23,14). Both terrain tuples use center (0,0), half-extents (5,5) and inset 5. Ground contact therefore still uses a bottom offset of five before adding reach.",
+      "refs": [
+        "01A8F2",
+        "01A8F5",
+        "01A900",
+        "04C196",
+        "04C19A",
+        "04C19D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01A802",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "01A801",
+      "meaning": "Ordinary projectile flight checks both side bits."
+    },
+    {
+      "at": "01A889",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "01A888",
+      "meaning": "Rebound checks lower contact."
+    },
+    {
+      "at": "07FF13",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0E6",
+      "use": "07FF12",
+      "meaning": "Alternate call followed by a separate motion response."
+    },
+    {
+      "at": "04C10F",
+      "width": 2,
+      "bank": "04",
+      "target": "04C1E5",
+      "use": "04C10E",
+      "meaning": "Resolve the moving side."
+    },
+    {
+      "at": "04C112",
+      "width": 2,
+      "bank": "04",
+      "target": "04C126",
+      "use": "04C111",
+      "meaning": "Choose the vertical pass."
+    },
+    {
+      "at": "04C214",
+      "width": 2,
+      "bank": "04",
+      "target": "04C24E",
+      "use": "04C213",
+      "meaning": "First moving-side point."
+    },
+    {
+      "at": "04C228",
+      "width": 2,
+      "bank": "04",
+      "target": "04C24E",
+      "use": "04C227",
+      "meaning": "First inset point."
+    },
+    {
+      "at": "04C23C",
+      "width": 2,
+      "bank": "04",
+      "target": "04C24E",
+      "use": "04C23B",
+      "meaning": "Second inset point."
+    },
+    {
+      "at": "04C148",
+      "width": 2,
+      "bank": "04",
+      "target": "04C3B3",
+      "use": "04C147",
+      "meaning": "Upper center."
+    },
+    {
+      "at": "04C15F",
+      "width": 2,
+      "bank": "04",
+      "target": "04C3B3",
+      "use": "04C15E",
+      "meaning": "Upper left."
+    },
+    {
+      "at": "04C176",
+      "width": 2,
+      "bank": "04",
+      "target": "04C3B3",
+      "use": "04C175",
+      "meaning": "Upper right."
+    },
+    {
+      "at": "04C1AC",
+      "width": 2,
+      "bank": "04",
+      "target": "04C4F7",
+      "use": "04C1AB",
+      "meaning": "Lower center."
+    },
+    {
+      "at": "04C1C9",
+      "width": 2,
+      "bank": "04",
+      "target": "04C4F7",
+      "use": "04C1C8",
+      "meaning": "Lower left."
+    },
+    {
+      "at": "04C1E0",
+      "width": 2,
+      "bank": "04",
+      "target": "04C4F7",
+      "use": "04C1DF",
+      "meaning": "Lower right."
+    },
+    {
+      "at": "04C24F",
+      "width": 2,
+      "bank": "04",
+      "target": "04BE62",
+      "use": "04C24E",
+      "meaning": "Signed side sample."
+    },
+    {
+      "at": "04C3BA",
+      "width": 2,
+      "bank": "04",
+      "target": "04BE62",
+      "use": "04C3B9",
+      "meaning": "Signed upper sample."
+    },
+    {
+      "at": "04C504",
+      "width": 2,
+      "bank": "04",
+      "target": "04BE62",
+      "use": "04C503",
+      "meaning": "Extended lower sample."
+    },
+    {
+      "at": "04C27D",
+      "width": 2,
+      "bank": "04",
+      "target": "04C241",
+      "use": "04C27C",
+      "meaning": "Handled side policy."
+    },
+    {
+      "at": "04C289",
+      "width": 2,
+      "bank": "04",
+      "target": "04C241",
+      "use": "04C288",
+      "meaning": "Side miss policy."
+    },
+    {
+      "at": "04C3E6",
+      "width": 2,
+      "bank": "04",
+      "target": "04C241",
+      "use": "04C3E5",
+      "meaning": "Upper miss preserves returned Z."
+    },
+    {
+      "at": "04C550",
+      "width": 2,
+      "bank": "04",
+      "target": "04C241",
+      "use": "04C54F",
+      "meaning": "Lower miss preserves returned Z."
+    },
+    {
+      "at": "04C545",
+      "width": 2,
+      "bank": "04",
+      "target": "04C97C",
+      "use": "04C544",
+      "meaning": "Player-context post-contact check."
+    },
+    {
+      "at": "04C298",
+      "width": 2,
+      "bank": "04",
+      "target": "04C716",
+      "use": "04C265",
+      "meaning": "Class $01 selects slope miss."
+    },
+    {
+      "at": "04C2B8",
+      "width": 2,
+      "bank": "04",
+      "target": "04C34B",
+      "use": "04C265",
+      "meaning": "Class $11 selects mud."
+    },
+    {
+      "at": "04C2FC",
+      "width": 2,
+      "bank": "04",
+      "target": "04C316",
+      "use": "04C265",
+      "meaning": "Class $33 selects first ordinary wall."
+    },
+    {
+      "at": "04C310",
+      "width": 2,
+      "bank": "04",
+      "target": "04C316",
+      "use": "04C265",
+      "meaning": "Class $3D selects last ordinary wall."
+    },
+    {
+      "at": "04C312",
+      "width": 2,
+      "bank": "04",
+      "target": "04C377",
+      "use": "04C265",
+      "meaning": "Class $3E selects first special wall."
+    },
+    {
+      "at": "04C314",
+      "width": 2,
+      "bank": "04",
+      "target": "04C383",
+      "use": "04C265",
+      "meaning": "Class $3F selects second special wall."
+    },
+    {
+      "at": "04C3E9",
+      "width": 2,
+      "bank": "04",
+      "target": "04C469",
+      "use": "04C3D0",
+      "meaning": "Class $00 selects context reset."
+    },
+    {
+      "at": "04C3EB",
+      "width": 2,
+      "bank": "04",
+      "target": "04C716",
+      "use": "04C3D0",
+      "meaning": "Class $01 selects slope miss."
+    },
+    {
+      "at": "04C403",
+      "width": 2,
+      "bank": "04",
+      "target": "04C496",
+      "use": "04C3D0",
+      "meaning": "Class $0D selects water."
+    },
+    {
+      "at": "04C40B",
+      "width": 2,
+      "bank": "04",
+      "target": "04C4B4",
+      "use": "04C3D0",
+      "meaning": "Class $11 selects mud."
+    },
+    {
+      "at": "04C45F",
+      "width": 2,
+      "bank": "04",
+      "target": "04C481",
+      "use": "04C3D0",
+      "meaning": "Class $3B selects solid ceiling."
+    },
+    {
+      "at": "04C465",
+      "width": 2,
+      "bank": "04",
+      "target": "04C4BB",
+      "use": "04C3D0",
+      "meaning": "Class $3E selects first special ceiling."
+    },
+    {
+      "at": "04C467",
+      "width": 2,
+      "bank": "04",
+      "target": "04C4C7",
+      "use": "04C3D0",
+      "meaning": "Class $3F selects second special ceiling."
+    },
+    {
+      "at": "04C555",
+      "width": 2,
+      "bank": "04",
+      "target": "04C627",
+      "use": "04C537",
+      "meaning": "Class $01 selects first slope."
+    },
+    {
+      "at": "04C56B",
+      "width": 2,
+      "bank": "04",
+      "target": "04C799",
+      "use": "04C537",
+      "meaning": "Class $0C selects last slope."
+    },
+    {
+      "at": "04C575",
+      "width": 2,
+      "bank": "04",
+      "target": "04C95C",
+      "use": "04C537",
+      "meaning": "Class $11 selects mud."
+    },
+    {
+      "at": "04C579",
+      "width": 2,
+      "bank": "04",
+      "target": "04C5EB",
+      "use": "04C537",
+      "meaning": "Class $13 selects top of ladder."
+    },
+    {
+      "at": "04C5C1",
+      "width": 2,
+      "bank": "04",
+      "target": "04C938",
+      "use": "04C537",
+      "meaning": "Class $37 selects left belt."
+    },
+    {
+      "at": "04C5C3",
+      "width": 2,
+      "bank": "04",
+      "target": "04C92A",
+      "use": "04C537",
+      "meaning": "Class $38 selects right belt."
+    },
+    {
+      "at": "04C5C9",
+      "width": 2,
+      "bank": "04",
+      "target": "04C5EB",
+      "use": "04C537",
+      "meaning": "Class $3B selects ordinary flat surface."
+    },
+    {
+      "at": "01A862",
+      "width": 2,
+      "bank": "06",
+      "target": "06B9EA",
+      "use": "01A861",
+      "meaning": "Compact descriptor immediate with DB=$06."
+    },
+    {
+      "at": "01A8F3",
+      "width": 2,
+      "bank": "06",
+      "target": "06BA08",
+      "use": "01A8F2",
+      "meaning": "Grounded descriptor base immediate under DB=$06, stride ten."
+    },
+    {
+      "at": "01A901",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "01A900",
+      "meaning": "Stationary support call."
+    }
+  ],
+  "gaps": [
+    "Static control flow only. The usual data bank $06 is supported by the boot sequence and checked descriptor examples. No runtime state or object identity was captured for $07:FF12.",
+    "The restoration mode is not a pure query. It saves only integer positions per call. Fractional movement, flags, material fields and other handler effects can survive. Nested calls may reuse scratch. The actual occurrence of a vertical miss at nonzero saved Y on the alternate path needs a trace.",
+    "The midpoint matches PlayerTerrainMotion.ApplyMudResistance for ordinary nonwrapping coordinates with the same samples. That method tests three fixed Y offsets. The native service derives offsets from each descriptor. This is not evidence of equivalence across all shapes.",
+    "The special wall and ceiling branches, individual slope formulas, map addressing and the wider effects of the bank-$07 actor helpers are outside this trace.",
+    "The ordinary X3FrostShieldWeapon.Resolve path uses WorldCollider and GetCollisionBox returns GetHitbox. The detached charged branch alone calls X3ProjectileTerrain.Probe here. Check rebound and grounded support with separate terrain extents before inferring an in-game difference. The native +$05..+$09 tuple is distinct from the actor hitbox at +$00..+$03."
+  ]
+}

@@ -1,0 +1,770 @@
+{
+  "id": "x3-service-04a407",
+  "game": "X3",
+  "title": "Fixed firing poses, shot limits and deferred actions",
+  "summary": "X3 USA. $04:A407 is a shared shot launcher used by idle, ladder, recovery and scripted callers. It tests the existing limit before refreshing it. Pool failure consumes the request without a debit or pose reset. A normal builder return can succeed with type zero because TYX sets Z from the slot. Activation is separate from the pose decision. With a zero high index byte and DBR $06, alternate remaps of selections $06, $0A and $0C produce types $12, $14 and $15. Their policy codes $06, $04 and $02 dispatch to actions $72, $70 and $6E respectively. Ordinary selection $06 produces type $09 and policy zero, retaining the active record without the direct firing pose. The player entry sets DP to $09D8 and M/X to 8/8. Slot search switches to 8/16 until either cleanup exit.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-player-states.md",
+    "docs/parity/native-code/x3/x3-hyper-charge.md",
+    "docs/parity/native-code/x3/x3-z-saber.md",
+    "docs/parity/native-code/x3/x3-wall-contact.md",
+    "docs/parity/x3-triad-thunder/README.md",
+    "XSharp/Engine/NativeFrostShield.cs",
+    "XSharp/Engine/NativeAcidBurst.cs"
+  ],
+  "blocks": [
+    {
+      "at": "04830B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Supply the idle firing selector.",
+      "notes": {
+        "04830E": "Idle adds +$73 to a zero base with carry clear. The caller arrives on a pending request or fresh Shot.",
+        "048310": "Pass the resulting selector to the fixed-pose launcher with byte A and indices."
+      }
+    },
+    {
+      "at": "048B4B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Service firing during ground dash recovery.",
+      "notes": {
+        "048B4D": "A pending request bypasses the fresh Shot test.",
+        "048B53": "Without a request, skip the launcher when +$3B bit 6 is clear.",
+        "048B57": "Pass selector $1E, also used by airborne recovery at $04:8BAC.",
+        "048B5A": "Only then decrement the recovery timer."
+      }
+    },
+    {
+      "at": "049F51",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the ladder pose and service a pending or fresh shot.",
+      "notes": {
+        "049F53": "A nonzero substate skips ladder entry.",
+        "049F55": "Mark entry complete.",
+        "049F57": "Increment +$64 and clear the current contact snapshot and its two inputs.",
+        "049F5F": "Call the ladder entry helper before restoring the air-speed reference.",
+        "049F62": "Restore +$5C to $0178.",
+        "049F68": "Add the current firing pose offset to $29.",
+        "049F6A": "Initialize the ladder pose.",
+        "049F6F": "A pending request skips the fresh input requirement.",
+        "049F75": "Skip firing if fresh Shot is clear.",
+        "049F77": "Update facing from held Left or Right before attempting the shot.",
+        "049F7C": "The firing selector passed here is always $29, without the +$6F offset.",
+        "049F7F": "Clear both vertical velocity bytes regardless of the launch result."
+      }
+    },
+    {
+      "at": "04956B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the substate of action $5A.",
+      "notes": {
+        "04956B": "Use the substate directly as a byte offset into a word table.",
+        "04956D": "Substate $14 selects the periodic firing path."
+      }
+    },
+    {
+      "at": "0496D0",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Gate an automatic firing request by the shared counter.",
+      "notes": {
+        "0496D3": "Mask the three low bits of $09CC.",
+        "0496D5": "Only a multiple of eight reaches the launch call.",
+        "0496D9": "Supply selector $21 with no fresh Shot check at this site. The common gate can still reject the request."
+      }
+    },
+    {
+      "at": "04A021",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the substate of action $40.",
+      "notes": {
+        "04A021": "Load the even substate byte.",
+        "04A023": "Offsets $00, $02 and $04 select three adjacent program-bank words."
+      }
+    },
+    {
+      "at": "04A074",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the repeated call window.",
+      "notes": {
+        "04A076": "Stay in the waiting substate until the byte timer reaches zero.",
+        "04A07A": "Select the last substate.",
+        "04A07E": "Seed 200 ticks. The next substate decrements before testing whether to request a shot."
+      }
+    },
+    {
+      "at": "04A081",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Exit the repeated request window at zero.",
+      "notes": {
+        "04A083": "Request a shot only for nonzero results. A window starting at 200 allows 199 attempts if uninterrupted.",
+        "04A085": "Clear $1F45 and $1F4F on the expiration update.",
+        "04A08D": "Request action $1E instead of making another launch attempt."
+      }
+    },
+    {
+      "at": "04A090",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt a shot on each continuing update.",
+      "notes": {
+        "04A092": "Pass selector zero without checking the fresh Shot bit here.",
+        "04A097": "Then run pose maintenance with fallback $50, even after a rejected attempt."
+      }
+    },
+    {
+      "at": "04A402",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Consume the pending request on early exit.",
+      "notes": {
+        "04A402": "The other launcher arrives from $04:A377 or $04:A37F with 16-bit indices. The early branches below arrive with 8-bit indices. Both leave in byte mode.",
+        "04A404": "Clear the request byte only. No animation reset or slot release is performed here."
+      }
+    },
+    {
+      "at": "04A407",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Save the caller selector and check the transient lock.",
+      "notes": {
+        "04A407": "Store the 8-bit selector at absolute $0000, outside the player direct page.",
+        "04A40E": "Proceed only when +$AC bit 5 is clear.",
+        "04A410": "A lock discards the request before the count check."
+      }
+    },
+    {
+      "at": "04A412",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Check the old shot limit before installing the table value.",
+      "notes": {
+        "04A414": "Compare the unsigned active count against the limit already present at +$67.",
+        "04A416": "An equal or higher count rejects the request without refreshing the limit.",
+        "04A41A": "Divide the even selection byte by two for the byte table.",
+        "04A41C": "DBR $06 gives the weapon limit at $06:B380 + index.",
+        "04A41F": "Refresh +$67 for later calls. This does not recheck the current request.",
+        "04A424": "Reject a second request if $1F1E is already nonzero, even after refreshing +$67.",
+        "04A428": "Selection zero bypasses both additional locks.",
+        "04A42C": "Hyper Charge ($12) also bypasses them.",
+        "04A432": "Other selections stop when +$A5 bit 2 is set.",
+        "04A436": "A zero +$7D permits the request-kind test.",
+        "04A438": "A nonzero +$7D skips allocation and takes the second cleanup exit."
+      }
+    },
+    {
+      "at": "04A43B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Separate support request $20 from shots before the pool search.",
+      "notes": {
+        "04A43F": "Every request except $20 proceeds to the shot allocator.",
+        "04A441": "Consume the support request immediately.",
+        "04A445": "Set deferred action code $08. This code indexes the fourth word of the deferred table after subtraction.",
+        "04A447": "Skip shot allocation and charging."
+      }
+    },
+    {
+      "at": "04A44A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Search for a free shot record.",
+      "notes": {
+        "04A44A": "The pool scans nine records at $10D8..$12D8, stride $40. It returns 8-bit A and 16-bit indices on both paths."
+      }
+    },
+    {
+      "at": "04A44E",
+      "count": 39,
+      "m": 8,
+      "x": 16,
+      "role": "Distinguish pool exhaustion, builder rejection, record activation and pose policy.",
+      "notes": {
+        "04A44E": "Z clear from the pool search means no record was free. Skip the builder and any energy debit.",
+        "04A450": "The common builder can seed a type byte before deciding whether to debit. X is the free slot offset on normal success.",
+        "04A453": "Branch on Z set. On normal success $04:A552 executes TYX, setting Z from the nonzero slot offset even if A holds type zero.",
+        "04A455": "Bias the returned type by one so type zero still gives a nonzero marker.",
+        "04A456": "Publish the marker before the late +$3D gate.",
+        "04A459": "The command helper saves and restores 16-bit X while using byte indices internally.",
+        "04A45E": "Skip the next command path if +$87 bit 6 is clear.",
+        "04A462": "Consume bit 6 before testing selection $12.",
+        "04A468": "Hyper Charge skips the extra command, leaving the bit cleared.",
+        "04A46C": "Submit the CPU-side command. The queue entry saves index registers and processor status.",
+        "04A472": "A nonzero +$3D skips activation, after the marker and any builder debit. This exit does not roll either back.",
+        "04A474": "Increment the active count.",
+        "04A476": "Activate the chosen record by incrementing its leading byte.",
+        "04A479": "Default the auxiliary shot byte to zero.",
+        "04A47E": "Request zero retains the default.",
+        "04A482": "For a nonzero request copy +$A9 to shot +$18.",
+        "04A485": "Prepare a zero subtype for nonzero selections. The immediate is a word because Y is 16-bit.",
+        "04A48C": "For selection zero load two bytes at +$B6. Only the low byte is subsequently stored.",
+        "04A48F": "Write the resulting byte to shot +$0B.",
+        "04A492": "Reload the type-plus-one marker.",
+        "04A495": "A is 8-bit. This mask leaves the hidden accumulator high byte unchanged.",
+        "04A497": "TAY transfers to 16-bit Y. The byte-table interpretation assumes a zero high byte.",
+        "04A498": "Read the corresponding policy byte at $06:B3DB + Y under DBR $06.",
+        "04A49B": "Zero keeps the shot active and skips the firing pose.",
+        "04A49F": "A value of one installs the caller selector.",
+        "04A4A1": "Larger values request a deferred action through +$B8.",
+        "04A4A3": "Skip the direct pose writes when deferring an action."
+      }
+    },
+    {
+      "at": "04A4A5",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Choose the extended firing timer.",
+      "notes": {
+        "04A4A9": "Only selection $0A uses the long timer.",
+        "04A4AD": "Pass 60 to the common pose setup."
+      }
+    },
+    {
+      "at": "04A4AF",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Install a firing pose without the moving launcher phase adjustment.",
+      "notes": {
+        "04A4AF": "Default to 16 timer units.",
+        "04A4B1": "Store the chosen firing timer.",
+        "04A4B3": "Clear the ordinary pose offset.",
+        "04A4B5": "Reload the caller selector from scratch.",
+        "04A4B9": "Store twice the selector, modulo 256, at shot +$3C.",
+        "04A4BC": "Mirror the doubled byte at $1F44.",
+        "04A4C2": "Load the animation using the original undoubled selector. No phase nibble is added."
+      }
+    },
+    {
+      "at": "04A4C5",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Normalize widths and consume the request.",
+      "notes": {
+        "04A4C5": "Post-search paths arrive with 16-bit indices. Earlier bypasses can already have byte indices.",
+        "04A4C7": "All exits through this point clear +$59, including pool exhaustion and a successful launch."
+      }
+    },
+    {
+      "at": "04A53A",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve the ordinary special-weapon type between the debit and the builder return.",
+      "notes": {
+        "04A53C": "Halve the even selection. The zero and $12 paths bypass this remap.",
+        "04A53E": "Add the debit helper offset, zero normally or $0B for request four.",
+        "04A542": "With DBR $06, read the remapped type from $06:B38B plus the computed index.",
+        "04A545": "A high-bit entry branches directly to $04:A553, bypassing the TYX success path. The reviewed ordinary selection rows are nonnegative.",
+        "04A547": "Replace the candidate type at shot +$0A before returning through $04:A54A."
+      }
+    },
+    {
+      "at": "04A605",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the nonzero deferred code in the post-action service.",
+      "notes": {
+        "04A606": "Subtract two from +$B8, already loaded and checked by $04:A600. Codes 2, 4, 6 and 8 produce word offsets 0, 2, 4 and 6.",
+        "04A609": "Consume the code before dispatch.",
+        "04A60B": "Jump through the four program-bank words at $04:A60E. No local bounds check protects arbitrary codes."
+      }
+    },
+    {
+      "at": "04A7ED",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Apply deferred code $02.",
+      "notes": {
+        "04A7F1": "Request action $6E with substate zero. The charged remap for selection $0C leads here through the policy table."
+      }
+    },
+    {
+      "at": "04A7F5",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Apply deferred code $04.",
+      "notes": {
+        "04A7F9": "Request action $70 with substate zero. The charged remap for selection $0A leads here through the policy table."
+      }
+    },
+    {
+      "at": "04A7FD",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Apply deferred code $06.",
+      "notes": {
+        "04A801": "Request action $72 with substate zero. The charged remap for selection $06 leads here through the policy table."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Substate. Actions $40 and $5A use it as a byte offset into distinct word tables.",
+      "refs": [
+        "04A021",
+        "04A07A",
+        "04956B"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Even weapon selection. Zero and $12 bypass two locks. Selection $0A lengthens the direct firing pose.",
+      "refs": [
+        "04A418",
+        "04A426",
+        "04A464",
+        "04A488",
+        "04A4A5",
+        "04A53A"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Active shot count. Compared with the previous limit before refreshing it and incremented only after the late gate.",
+      "refs": [
+        "04A412",
+        "04A474"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "High byte of fresh controls. Bit 6 requests a shot if +$59 was clear.",
+      "refs": [
+        "048B4F",
+        "049F71"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "A nonzero byte suppresses slot activation after the builder and marker writes. Its producer is outside this slice.",
+      "refs": [
+        "04A470"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$50",
+      "size": 1,
+      "meaning": "Firing timer seed, $3C for selection $0A and $10 otherwise on the direct pose path. Later pose maintenance controls expiry.",
+      "refs": [
+        "04A4B1"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$59",
+      "size": 1,
+      "meaning": "Pending request kind. Zero permits an ordinary fresh shot. Value $20 defers a support action instead of allocating a shot. Both cleanup exits clear the byte.",
+      "refs": [
+        "048B4B",
+        "049F6D",
+        "04A43B",
+        "04A404",
+        "04A4C7"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$67",
+      "size": 1,
+      "meaning": "Cached shot limit. Admission checks its previous value, then refreshes it from the selected weapon row.",
+      "refs": [
+        "04A414",
+        "04A41F"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$6F",
+      "size": 1,
+      "meaning": "Pose selector offset. Added to $29 on ladder entry and cleared on direct firing pose installation.",
+      "refs": [
+        "049F68",
+        "04A4B3"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$73",
+      "size": 1,
+      "meaning": "Offset added to the zero idle firing base before calling the launcher.",
+      "refs": [
+        "04830E"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$7D",
+      "size": 1,
+      "meaning": "Nonzero blocks the allocation path for selections other than zero and $12.",
+      "refs": [
+        "04A434"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$87",
+      "size": 1,
+      "meaning": "Bit 6 is consumed on a successful builder return, before testing for selection $12 and before late activation suppression.",
+      "refs": [
+        "04A45C",
+        "04A462"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$8B",
+      "size": 1,
+      "meaning": "Substate countdown for action $40. Its last phase seeds 200 and attempts firing on each nonzero decrement result.",
+      "refs": [
+        "04A074",
+        "04A07E",
+        "04A081"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$A5",
+      "size": 1,
+      "meaning": "Bit 2 gates ordinary special-weapon attempts before testing +$7D.",
+      "refs": [
+        "04A42E"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$A9",
+      "size": 1,
+      "meaning": "Auxiliary byte copied to shot +$18 for a nonzero request.",
+      "refs": [
+        "04A480"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$AC",
+      "size": 1,
+      "meaning": "Bit 5 inhibits this launcher before the count comparison.",
+      "refs": [
+        "04A40C"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$B6",
+      "size": 2,
+      "meaning": "A 16-bit Y load reads +$B6 and +$B7. Byte transfer into A and STA forward only the low character byte to shot +$0B.",
+      "refs": [
+        "04A48C",
+        "04A48E",
+        "04A48F"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$B8",
+      "size": 1,
+      "meaning": "Deferred action code. The policy table can select $02, $04 or $06. Support request $20 writes $08. Dispatch clears the code before tail transfer.",
+      "refs": [
+        "04A445",
+        "04A4A1",
+        "04A609"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Scratch byte containing the raw selector supplied by the caller. Its doubled value identifies the shot pose and its original value initializes the animation.",
+      "refs": [
+        "04A407",
+        "04A4B5",
+        "04A4BF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0004",
+      "size": 1,
+      "meaning": "Low byte of the remap offset prepared by the debit helper. Zero selects the basic row and $0B the alternate row.",
+      "refs": [
+        "04A53E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1E",
+      "size": 1,
+      "meaning": "Shared shot marker, zero when available and type plus one after builder success. It is written before +$3D can prevent activation.",
+      "refs": [
+        "04A421",
+        "04A456",
+        "04A492"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F44",
+      "size": 1,
+      "meaning": "Mirror of the doubled firing selector also written to the active record.",
+      "refs": [
+        "04A4BC"
+      ]
+    },
+    {
+      "base": "Shot record indexed by X ($10D8..$12D8, stride $40)",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Low byte of the slot occupancy word. Incrementing it activates a free slot after the late gate.",
+      "refs": [
+        "04A476"
+      ]
+    },
+    {
+      "base": "Shot record indexed by Y",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Builder type. A valid nonnegative special-weapon remap replaces the candidate here.",
+      "refs": [
+        "04A547"
+      ]
+    },
+    {
+      "base": "Shot record indexed by X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Character byte for selection zero. Other selections store zero.",
+      "refs": [
+        "04A48F"
+      ]
+    },
+    {
+      "base": "Shot record indexed by X",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Cleared on activation, then overwritten with +$A9 only for a pending request.",
+      "refs": [
+        "04A479",
+        "04A482"
+      ]
+    },
+    {
+      "base": "Shot record indexed by X",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Byte offset equal to twice the caller selector on the direct firing-pose path.",
+      "refs": [
+        "04A4B9"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$B380",
+      "size": 10,
+      "meaning": "Ten verified one-byte limits for even selections $00 through $12. In order the limits are 3, 2, 1, 1, 1, 1, 1, 2, 3 and 3. The index is selection divided by two.",
+      "refs": [
+        "04A41C"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$B38B",
+      "size": 22,
+      "meaning": "Two rows with stride $0B. Ordinary even selections $02 through $10 use columns 1 through 8. The byte gives the shot type.",
+      "refs": [
+        "04A542"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$B3DB",
+      "size": 25,
+      "meaning": "Reviewed range of the byte policy table, offsets $00 through $18. Type plus one selects the row. Zero skips pose installation, one uses the caller pose and larger observed codes defer an action. This is not a proven upper bound for other callers.",
+      "refs": [
+        "04A498"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "048311",
+      "width": 2,
+      "bank": "04",
+      "target": "04A407",
+      "use": "048310",
+      "meaning": "Idle entry passes the selector derived from +$73."
+    },
+    {
+      "at": "048B58",
+      "width": 2,
+      "bank": "04",
+      "target": "04A407",
+      "use": "048B57",
+      "meaning": "Ground dash recovery supplies $1E."
+    },
+    {
+      "at": "049F7D",
+      "width": 2,
+      "bank": "04",
+      "target": "04A407",
+      "use": "049F7C",
+      "meaning": "Ladder firing supplies $29."
+    },
+    {
+      "at": "049584",
+      "width": 2,
+      "bank": "04",
+      "target": "0496D0",
+      "use": "04956D",
+      "meaning": "Action $5A substate $14 indexes the word at $9570 + $14."
+    },
+    {
+      "at": "0496DA",
+      "width": 2,
+      "bank": "04",
+      "target": "04A407",
+      "use": "0496D9",
+      "meaning": "Periodic call with selector $21."
+    },
+    {
+      "at": "04A028",
+      "width": 2,
+      "bank": "04",
+      "target": "04A074",
+      "use": "04A023",
+      "meaning": "Action $40 substate $02 selects the window setup."
+    },
+    {
+      "at": "04A02A",
+      "width": 2,
+      "bank": "04",
+      "target": "04A081",
+      "use": "04A023",
+      "meaning": "Action $40 substate $04 selects the countdown and shot attempts."
+    },
+    {
+      "at": "04A093",
+      "width": 2,
+      "bank": "04",
+      "target": "04A407",
+      "use": "04A092",
+      "meaning": "Repeated requests supply selector zero."
+    },
+    {
+      "at": "04A098",
+      "width": 2,
+      "bank": "04",
+      "target": "04A617",
+      "use": "04A097",
+      "meaning": "Maintain the fallback animation after the repeated shot attempt."
+    },
+    {
+      "at": "04A44B",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8C4",
+      "use": "04A44A",
+      "meaning": "Long call to search the weapon record pool before the builder."
+    },
+    {
+      "at": "04A451",
+      "width": 2,
+      "bank": "04",
+      "target": "04A4CA",
+      "use": "04A450",
+      "meaning": "The common shot builder and resource gate use the 16-bit slot offset."
+    },
+    {
+      "at": "04A45A",
+      "width": 2,
+      "bank": "04",
+      "target": "04B829",
+      "use": "04A459",
+      "meaning": "Common command preparation before the late activation check."
+    },
+    {
+      "at": "04A4C3",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8F4",
+      "use": "04A4C2",
+      "meaning": "Initialize the script selected by the original byte."
+    },
+    {
+      "at": "04A60E",
+      "width": 2,
+      "bank": "04",
+      "target": "04A7ED",
+      "use": "04A60B",
+      "meaning": "Deferred code $02 selects action $6E."
+    },
+    {
+      "at": "04A610",
+      "width": 2,
+      "bank": "04",
+      "target": "04A7F5",
+      "use": "04A60B",
+      "meaning": "Deferred code $04 selects action $70."
+    },
+    {
+      "at": "04A612",
+      "width": 2,
+      "bank": "04",
+      "target": "04A7FD",
+      "use": "04A60B",
+      "meaning": "Deferred code $06 selects action $72."
+    },
+    {
+      "at": "04A614",
+      "width": 2,
+      "bank": "04",
+      "target": "04A881",
+      "use": "04A60B",
+      "meaning": "Deferred code $08 selects action $5C."
+    }
+  ],
+  "gaps": [
+    "Static analysis of the local revision. No runtime evidence here proves the frequency of the late +$3D veto, the full range of +$59, or which scripted attempts result in an active record.",
+    "The absolute ROM loads use the ordinary DBR $06 assumption from $00:8038..803B. TAY at $04:A497 uses a 16-bit destination. A byte AND cannot independently zero the hidden accumulator high byte. The free-slot word and normal debit paths provide zero-high values, but every exceptional input has not been traced.",
+    "The remap analysis covers ordinary even selections $02 through $10 and offsets $00 and $0B. A negative row would jump past TYX. No such path is claimed for these selections.",
+    "NativeFrostShield.cs and NativeAcidBurst.cs enforce per-weapon count limits directly. These checks alone do not establish equivalence to the old-limit comparison followed by refresh, particularly when $04:AE7B has just set +$67 to five. The gameplay effect remains unverified."
+  ]
+}

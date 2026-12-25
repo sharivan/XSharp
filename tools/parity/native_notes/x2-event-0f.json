@@ -1,0 +1,853 @@
+{
+  "id": "x2-event-0f",
+  "game": "X2",
+  "title": "Stage 07 vertical BG2 switch and two-page rise",
+  "summary": "X2 USA SHA-1 637079014421563283cded6aeaa0604597b2e33c. Only type 2 ID $0F reaches $03:F6F5 in the 35-entry directory. Bank $80 mirrors $00 for this code. The word at $80:F856 selects $80:F8C5. Stage 07 row 97 at $29:EFC2 places it at (6112,384) with parameter zero. The camera reader admits its $BF column by position and a free type 2 slot. The adjacent row 96 at the same point is a separate type 1 event. Once active, this controller samples the player integer Y on every visit. Y below 256 hides BG2 while enabling half-speed camera tracking, then restores visibility after 20 decrements. Y at least 256 hides BG2 for two consecutive rises, then shows it and holds the second page. A band change preempts any action, including a wait. State $06 keeps sampling Y without releasing the event slot. Only a same-ID duplicate explicitly retires here. With one background pass before each event visit, a first request at tick 0 reaches the second request at 17 and the held position (256,256) at 34. These counts assume uninterrupted updates and no competing coordinate writes.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/native-spatial-triggers.md",
+    "docs/levels/x2-event-review.md",
+    "docs/levels/native-level-animation.md",
+    "MegaEDXCore/Research/mmx2-usa-runtime.json",
+    "XSharp.LevelSandbox/Assets/Levels/X2/07.xlevel",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp/Engine/Entities/Logical/BackgroundTransition.cs",
+    "XSharp/Engine/Entities/Logical/BackgroundFollow.cs",
+    "XSharp.Tests/X2BackgroundTransitionTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80F8C5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Unique directory veneer for type 2 ID $0F.",
+      "notes": {
+        "80F8C5": "The ordinary and restricted pool scans force A8 and X8 before an indexed JSR through $F838 + 2*ID. For ID $0F the word at $F856 is $F8C5.",
+        "80F8C9": "RTS after the long return. The normal path retains X8. Duplicate disposal can return with X16, which does not affect the width-independent RTS."
+      }
+    },
+    {
+      "at": "03F6F5",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "On the first visit check for an already occupied slot of this ID.",
+      "notes": {
+        "03F6F5": "D points at one of sixteen $10-byte event records. +$01 is the local initialization flag.",
+        "03F6F7": "An initialized record skips the duplicate scan and retains its band history.",
+        "03F6F9": "Search $1D18 through $1E08. A nonzero first word and equal +$0A count even if the other record has yet to initialize. The helper excludes D itself and exits with SEP #$30.",
+        "03F6FD": "Y is twice the number of other matches. The maximum is 30, so an eight-bit transfer is sufficient.",
+        "03F6FE": "Only Y zero accepts this instance. Neither subtype nor position disambiguates duplicates.",
+        "03F700": "Tail-call $00:DB4B. If +$0C is nonzero, release its bank-$7E marker. Clear words +$00, +$02 and +$0E and return long. There is no local offscreen retirement branch."
+      }
+    },
+    {
+      "at": "03F704",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Seed an impossible band and sample before dispatching the action.",
+      "notes": {
+        "03F704": "Set the zero initialization byte to one.",
+        "03F708": "Provisional action $04 aliases the tracking action. The first band comparison overwrites it under the verified table bounds.",
+        "03F70C": "Band sentinel $06 differs from both legal scan results, $00 and $02.",
+        "03F710": "Snapshot the previous band in +$05, replacing the low byte of the streamed X coordinate.",
+        "03F712": "Run the Y test even during the countdown, page waits and idle action.",
+        "03F715": "Reload the resulting action, not the band. An unchanged band can have completed action $06.",
+        "03F717": "Use the raw even byte offset into four 16-bit program-bank pointers at $F71B.",
+        "03F71A": "Return long after the selected action returns locally."
+      }
+    },
+    {
+      "at": "03F7A2",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Unsigned Y classification and change detection.",
+      "notes": {
+        "03F7A2": "Widen A for the position comparison. The immediate X and Y operands remain bytes.",
+        "03F7A4": "Start at threshold byte offset zero.",
+        "03F7A6": "Exactly one 16-bit threshold is tested.",
+        "03F7A8": "Use the player integer Y word at $09E0. The slot position, player X and parameter do not enter the decision.",
+        "03F7AB": "DB:$F17A + X. In the normal data bank $06 the sole word is $0100. The instruction does not use the program bank.",
+        "03F7AE": "BCC means unsigned player Y below 256 selects band zero. Equality takes the increment path.",
+        "03F7B1": "Increment X twice for a two-byte table stride and action offset $02.",
+        "03F7B3": "The one-entry bound leaves Y zero on the high path, so no second word is read.",
+        "03F7B5": "Return to byte A before writing the band.",
+        "03F7B7": "Store the current band unconditionally.",
+        "03F7BB": "Equal to the saved band preserves the current action and all substate progress.",
+        "03F7BD": "On a change, immediately replace the action with $00 or $02.",
+        "03F7BF": "Restart the new action at substate zero. This does not clear the background busy flag."
+      }
+    },
+    {
+      "at": "03F723",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the half-speed tracking branch.",
+      "notes": {
+        "03F725": "Nonzero substate enters the timer decrement.",
+        "03F727": "Change the zero substate to one. This is a flag, not an indexed dispatch in this branch.",
+        "03F72B": "Seed $14, decimal 20. The entry visit returns without decrementing.",
+        "03F72F": "Clear bit $02 in the main-screen shadow while preserving every other bit. $08:8334 forwards this byte to $212C.",
+        "03F734": "Select background mode $02. No explicit write here clears the old transition busy flag or the camera offsets.",
+        "03F737": "Allow the background dispatcher to snapshot its previous X and Y before tracking.",
+        "03F73C": "Enable the extra background update at $00:DEF9."
+      }
+    },
+    {
+      "at": "03F740",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Restore BG2 at the end of the tracking delay.",
+      "notes": {
+        "03F740": "One byte decrement per subsequent controller visit, assuming the band stays unchanged.",
+        "03F742": "Nonzero returns without touching visibility.",
+        "03F746": "The twentieth decrement restores bit $02.",
+        "03F74B": "Set action $06. Future visits still run the Y classifier."
+      }
+    },
+    {
+      "at": "03F74E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the three stages of the rise sequence.",
+      "notes": {
+        "03F74E": "The rise path uses +$03 as a byte offset $00, $02 or $04.",
+        "03F750": "Three bank-local words precede the code at $F759. There is no extra index scaling."
+      }
+    },
+    {
+      "at": "03F759",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Hide BG2 and request the first rise.",
+      "notes": {
+        "03F75B": "Install the first wait state.",
+        "03F75D": "The two coordinates are written as words.",
+        "03F762": "Set background X to zero.",
+        "03F768": "Set the requested background Y to 256.",
+        "03F76B": "Restore byte A before the mask operation.",
+        "03F76F": "Clear BG2 in the main-screen shadow.",
+        "03F772": "Request mode $06 through $00:E019. Its helper at $E01D saves a non-$06 prior mode in $1E9B, writes $06 to $1E99 and $1F3A and clears $1E9A.",
+        "03F776": "Return. Action $06 also jumps directly to this instruction and performs none of the preceding writes."
+      }
+    },
+    {
+      "at": "03F777",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the first completion and change only the horizontal coordinate.",
+      "notes": {
+        "03F77A": "While the busy byte is nonzero, return. The player Y classifier still precedes this wait on every visit.",
+        "03F77E": "Set the final wait offset.",
+        "03F782": "Write low X byte zero.",
+        "03F787": "Write high X byte one, giving 256. Background Y is inherited from the first completion.",
+        "03F78A": "Restart mode $06 at this X. It will snapshot the current Y on the next background tick."
+      }
+    },
+    {
+      "at": "03F78F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the second rise.",
+      "notes": {
+        "03F792": "Require the busy byte to clear a second time.",
+        "03F796": "Set action $06. Substate $04 remains until another band change.",
+        "03F79A": "Restore BG2 visibility.",
+        "03F79D": "$00:E009 sets mode and snapshot gate to $0C and clears $1E98. The corresponding background action returns immediately."
+      }
+    },
+    {
+      "at": "00CF21",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Background work precedes the type 2 update in this ordinary loop.",
+      "notes": {
+        "00CF24": "A nonzero $1F2B skips these three calls. Counts of background updates can therefore differ from counts of visits to the event.",
+        "00CF26": "Advance the foreground camera first. This call restores status.",
+        "00CF29": "Apply a pending camera anchor. The function exits via SEP #$30 at $D24D.",
+        "00CF2C": "Advance the background before the later type 2 passes at $CF41 or $CF46. A rise requested there begins on a subsequent background update."
+      }
+    },
+    {
+      "at": "00DEDC",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Switch to the background direct page and dispatch its current mode.",
+      "notes": {
+        "00DEDC": "Preserve caller flags and direct page.",
+        "00DEDE": "Use word A and keep byte X. The caller at $CF2C has just received SEP #$30 from $D228.",
+        "00DEE3": "D=$1E98 makes +$05 and +$08 the background position words.",
+        "00DEE6": "Nonzero +$12 skips both snapshots. The tracking entry clears this gate.",
+        "00DEEA": "Save the previous horizontal position.",
+        "00DEEE": "Save the previous vertical position.",
+        "00DEF2": "Use mode +$01 as the unscaled even offset into $DF09.",
+        "00DEF7": "Skip the extra update when +$00 is zero.",
+        "00DEF9": "The enabled path enters $B3B7, which saves and restores D and P. Its downstream work is outside the position calculation.",
+        "00DEFE": "Publish the horizontal position to $00B9.",
+        "00DF03": "Publish the vertical position to $00BB even on the held mode.",
+        "00DF06": "Return to the caller direct page.",
+        "00DF07": "Restore its flags."
+      }
+    },
+    {
+      "at": "00DF08",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the ordinary loop.",
+      "notes": {
+        "00DF08": "For the $CF2C caller, restored A and indices are byte-sized."
+      }
+    },
+    {
+      "at": "00DF23",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Hold the existing coordinates.",
+      "notes": {
+        "00DF23": "Mode $0C returns immediately. The dispatcher still publishes +$05 and +$08."
+      }
+    },
+    {
+      "at": "00DF24",
+      "count": 15,
+      "m": 16,
+      "x": 8,
+      "role": "Start tracking and adjust a nonnegative horizontal displacement.",
+      "notes": {
+        "00DF24": "Form target Y using unsigned half camera Y plus its stored offset.",
+        "00DF27": "Form target X in the same way.",
+        "00DF2F": "A set sign bit on target X minus saved X selects the negative path.",
+        "00DF34": "For ordinary displacements below 16, keep the target. The tests use N after CMP.",
+        "00DF39": "In the ordinary 16 through 263 range take one positive step from the previous X.",
+        "00DF41": "On the large positive branch store target X minus 256.",
+        "00DF43": "Continue with the Y axis."
+      }
+    },
+    {
+      "at": "00DF45",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Positive horizontal step.",
+      "notes": {
+        "00DF4B": "Write saved X plus 16 instead of using the target directly.",
+        "00DF4D": "Continue to Y."
+      }
+    },
+    {
+      "at": "00DF4F",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Negative horizontal displacement.",
+      "notes": {
+        "00DF52": "Form the 16-bit two’s complement magnitude.",
+        "00DF56": "Small negative changes keep the target.",
+        "00DF5B": "The middle range uses the negative step.",
+        "00DF63": "On the large negative branch store target X plus 256.",
+        "00DF65": "Continue to Y."
+      }
+    },
+    {
+      "at": "00DF67",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Negative horizontal step.",
+      "notes": {
+        "00DF6D": "Store saved X minus 16 and fall through to Y."
+      }
+    },
+    {
+      "at": "00DF6F",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Nonnegative vertical displacement.",
+      "notes": {
+        "00DF74": "The high bit of target Y minus saved Y selects the negative path.",
+        "00DF79": "A small difference keeps target Y.",
+        "00DF7E": "The middle range takes one positive step.",
+        "00DF86": "For the large positive case use target Y minus 256.",
+        "00DF88": "Join the return."
+      }
+    },
+    {
+      "at": "00DF8A",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Positive vertical step.",
+      "notes": {
+        "00DF90": "Store saved Y plus 16.",
+        "00DF92": "Join the return."
+      }
+    },
+    {
+      "at": "00DF94",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Negative vertical displacement.",
+      "notes": {
+        "00DF97": "Form the two’s complement magnitude.",
+        "00DF9B": "Keep a small change.",
+        "00DFA0": "The middle range uses a negative step.",
+        "00DFA8": "For the large negative case store target Y plus 256.",
+        "00DFAA": "Join the return."
+      }
+    },
+    {
+      "at": "00DFAC",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Negative vertical step and shared tracking return.",
+      "notes": {
+        "00DFB2": "Store saved Y minus 16.",
+        "00DFB4": "All tracking paths rejoin the dispatcher here."
+      }
+    },
+    {
+      "at": "00E07B",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Resolve the half-speed horizontal target.",
+      "notes": {
+        "00E07E": "Unsigned shift of foreground camera X.",
+        "00E080": "Use the separate horizontal offset at $1EA2.",
+        "00E082": "Write the tentative X position before adjustment."
+      }
+    },
+    {
+      "at": "00E085",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Resolve the half-speed vertical target.",
+      "notes": {
+        "00E088": "Unsigned shift of foreground camera Y.",
+        "00E08A": "Use the vertical offset at $1EA4.",
+        "00E08C": "Write the tentative Y before adjustment."
+      }
+    },
+    {
+      "at": "00DFDB",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Rise mode selects one of two local handlers.",
+      "notes": {
+        "00DFDB": "Use byte X to read the substate. The accumulator is still 16 bits.",
+        "00DFDD": "Read one of two words at $DFE0 indexed by substate zero or two."
+      }
+    },
+    {
+      "at": "00DFE4",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "On the first background visit store target Y and add 256.",
+      "notes": {
+        "00DFE6": "Snapshot target Y in +$1C ($1EB4).",
+        "00DFEC": "Store target plus $0100. For page one the value becomes $0200.",
+        "00DFF0": "Set substate $02 with byte X, preserving the saved prior mode at +$03."
+      }
+    },
+    {
+      "at": "00DFF3",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Subtract 16 per later visit, restore the prior mode and release the wait.",
+      "notes": {
+        "00DFF9": "Write Y minus $10.",
+        "00DFFD": "Stop only on exact equality with the saved target. With no competing write this takes 16 subtractions after the first offset visit.",
+        "00DFFF": "Read the previously saved mode as a byte.",
+        "00E001": "Restore +$01 before clearing the saved byte.",
+        "00E003": "Word STZ clears both substate +$02 and saved mode +$03.",
+        "00E005": "A remains 16-bit. Clear $1F3A and adjacent $1F3B. The event reads only the low byte.",
+        "00E008": "Return to the dispatcher. The later event visit can observe completion in this same update."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 direct page, $1D18 through $1E08 in steps of $10",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialization flag. Zero tests duplicates before activation. Once set, the controller enters the band sampler directly.",
+      "refs": [
+        "03F6F5",
+        "03F704"
+      ]
+    },
+    {
+      "base": "Type 2 direct page, $1D18 through $1E08 in steps of $10",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action byte, already a program-bank table offset. $00 and $04 share the tracking handler, $02 enters the two-rise sequence and $06 returns immediately. The band test precedes even the idle return.",
+      "refs": [
+        "03F708",
+        "03F715",
+        "03F74B",
+        "03F796",
+        "03F7BD"
+      ]
+    },
+    {
+      "base": "Type 2 direct page, $1D18 through $1E08 in steps of $10",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Action-local substate. Zero or one for tracking and zero, two or four for the page sequence. Reset only on a band change in the reviewed controller.",
+      "refs": [
+        "03F723",
+        "03F727",
+        "03F74E",
+        "03F75B",
+        "03F77E",
+        "03F7BF"
+      ]
+    },
+    {
+      "base": "Type 2 direct page, $1D18 through $1E08 in steps of $10",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "Current band byte. Initialized to $06, then $00 for Y below $0100 or $02 for Y at least $0100.",
+      "refs": [
+        "03F70C",
+        "03F70E",
+        "03F7B7"
+      ]
+    },
+    {
+      "base": "Type 2 direct page, $1D18 through $1E08 in steps of $10",
+      "offset": "+$05",
+      "size": 1,
+      "meaning": "Previous band saved before sampling. Reuses the streamed X low byte installed at $00:DD81. The handler has no subsequent anchor-X test.",
+      "refs": [
+        "03F710",
+        "03F7B9"
+      ]
+    },
+    {
+      "base": "Type 2 direct page, $1D18 through $1E08 in steps of $10",
+      "offset": "+$06",
+      "size": 1,
+      "meaning": "Tracking countdown. Reuses the high X byte installed at $00:DD88. Its first decrement is on the visit after initialization.",
+      "refs": [
+        "03F72B",
+        "03F740"
+      ]
+    },
+    {
+      "base": "Type 2 direct page, $1D18 through $1E08 in steps of $10",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Event ID $0F. The duplicate scan compares this byte using occupied slot words. The adjacent parameter at +$0B is zero in this placement and does not select a branch.",
+      "refs": [
+        "03F6F9"
+      ]
+    },
+    {
+      "base": "Type 2 direct page, $1D18 through $1E08 in steps of $10",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Little-endian placement latch address in bank $7E. Duplicate disposal releases the latch if present. State $06 never calls the disposal routine.",
+      "refs": [
+        "03F700"
+      ]
+    },
+    {
+      "base": "ROM source bank $29",
+      "offset": "$EFC2",
+      "size": 7,
+      "meaning": "Stage 07 record in column $BF. The type byte is $02, the Y word is $0180, the ID and parameter are $0F and $00, and packed X is $17E0. The package retains index 97, match zero and flags zero. These coordinates admit the record through the camera reader at $00:DD34. The controller then uses player Y.",
+      "refs": [
+        "80F8C5",
+        "03F7A8"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$F17A",
+      "size": 2,
+      "meaning": "One unsigned little-endian threshold of $0100. The byte offset X starts at zero and advances by two only after the comparison. Bank $06 is the normal game data-bank assumption, consistent with $00:8038 and the adjoining X2 threshold table used by the exporter.",
+      "refs": [
+        "03F7A6",
+        "03F7AB",
+        "03F7B1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player integer Y in pixels, compared as an unsigned word. Neither fractional Y nor a horizontal gate participates.",
+      "refs": [
+        "03F7A8",
+        "03F7AB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C1",
+      "size": 1,
+      "meaning": "Main-screen enable shadow. TRB clears BG2 bit $02 and TSB restores it without changing other bits.",
+      "refs": [
+        "03F72F",
+        "03F746",
+        "03F76F",
+        "03F79A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2B",
+      "size": 1,
+      "meaning": "A nonzero byte bypasses foreground, anchor and background work in this update sequence. The later type 2 scan has its own gate.",
+      "refs": [
+        "00CF21",
+        "00CF24"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3A",
+      "size": 2,
+      "meaning": "The event polls a single low byte. The mode request sets that byte to $06. Completion uses a word clear spanning $1F3A and $1F3B. The adjacent byte has no established separate meaning here.",
+      "refs": [
+        "03F777",
+        "03F78F",
+        "00E005"
+      ]
+    },
+    {
+      "base": "Background direct page D=$1E98",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Gate for the extra background call. Tracking sets it to one. The final hold request clears it. The mode dispatch itself occurs before this test.",
+      "refs": [
+        "03F73C",
+        "00DEF5",
+        "00DEF9"
+      ]
+    },
+    {
+      "base": "Background direct page D=$1E98",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Mode byte at $1E99. $02 follows at half speed, $06 processes a rise, $0C holds. The table takes raw even offsets.",
+      "refs": [
+        "03F734",
+        "00DEF0",
+        "00DEF2",
+        "00E001"
+      ]
+    },
+    {
+      "base": "Background direct page D=$1E98",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Rise substate at $1E9A. The request clears it and the first service visit sets it to two.",
+      "refs": [
+        "00DFDB",
+        "00DFF0",
+        "00E003"
+      ]
+    },
+    {
+      "base": "Background direct page D=$1E98",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Prior mode at $1E9B, saved by the request helper when the existing mode differs from $06. The final step restores this byte, then clears it as part of a word.",
+      "refs": [
+        "03F772",
+        "00DFFF",
+        "00E001",
+        "00E003"
+      ]
+    },
+    {
+      "base": "Background direct page D=$1E98",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Background X in pixels at $1E9D. Page one writes a zero word. Page two writes low zero and high one on separate byte stores.",
+      "refs": [
+        "03F762",
+        "03F782",
+        "03F787",
+        "00DEFC"
+      ]
+    },
+    {
+      "base": "Background direct page D=$1E98",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Background Y in pixels at $1EA0. The first page requests $0100. The second reuses the completed word. Mode $06 temporarily adds $0100 and subsequently subtracts $0010 per update.",
+      "refs": [
+        "03F768",
+        "00DFE4",
+        "00DFEC",
+        "00DFF9"
+      ]
+    },
+    {
+      "base": "Background direct page D=$1E98",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Existing horizontal tracking offset at $1EA2, added to the unsigned half of foreground camera X. The event leaves it unchanged.",
+      "refs": [
+        "00E080"
+      ]
+    },
+    {
+      "base": "Background direct page D=$1E98",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Existing vertical tracking offset at $1EA4, added to the unsigned half of foreground camera Y. The event leaves it unchanged.",
+      "refs": [
+        "00E08A"
+      ]
+    },
+    {
+      "base": "Background direct page D=$1E98",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Snapshot inhibition byte at $1EAA. Zero enables saving both prior coordinates for tracking. The hold request sets $0C.",
+      "refs": [
+        "03F737",
+        "00DEE4",
+        "00DEE6"
+      ]
+    },
+    {
+      "base": "Background direct page D=$1E98",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Saved Y target at $1EB4 used for an exact equality stop in mode $06.",
+      "refs": [
+        "00DFE6",
+        "00DFFB"
+      ]
+    },
+    {
+      "base": "Background direct page D=$1E98",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Previous X at $1EBA used by the tracking correction.",
+      "refs": [
+        "00DEEA",
+        "00DF2D",
+        "00DF46",
+        "00DF68"
+      ]
+    },
+    {
+      "base": "Background direct page D=$1E98",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Previous Y at $1EBC used by the tracking correction.",
+      "refs": [
+        "00DEEE",
+        "00DF72",
+        "00DF8B",
+        "00DFAD"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F8C6",
+      "width": 3,
+      "target": "03F6F5",
+      "use": "80F8C5",
+      "meaning": "Three-byte operand at $80:F8C6 calls the stage 07 vertical background controller."
+    },
+    {
+      "at": "03F6FA",
+      "width": 3,
+      "target": "08DE4A",
+      "use": "03F6F9",
+      "meaning": "Collect other live slots of the same ID without filtering by parameter or coordinates."
+    },
+    {
+      "at": "03F701",
+      "width": 3,
+      "target": "00DB4B",
+      "use": "03F700",
+      "meaning": "Duplicate retirement, with an optional streamed placement latch to clear."
+    },
+    {
+      "at": "03F713",
+      "width": 2,
+      "bank": "03",
+      "target": "03F7A2",
+      "use": "03F712",
+      "meaning": "The band test can replace both action and substate before this update dispatches."
+    },
+    {
+      "at": "03F71B",
+      "width": 2,
+      "bank": "03",
+      "target": "03F723",
+      "use": "03F717",
+      "meaning": "Action $00 starts or advances the tracking delay."
+    },
+    {
+      "at": "03F71D",
+      "width": 2,
+      "bank": "03",
+      "target": "03F74E",
+      "use": "03F717",
+      "meaning": "Action $02 dispatches the two-page sequence."
+    },
+    {
+      "at": "03F71F",
+      "width": 2,
+      "bank": "03",
+      "target": "03F723",
+      "use": "03F717",
+      "meaning": "Action $04 shares the $00 handler. It is seeded before the first classification."
+    },
+    {
+      "at": "03F721",
+      "width": 2,
+      "bank": "03",
+      "target": "03F776",
+      "use": "03F717",
+      "meaning": "Action $06 lands on a bare RTS also used by the first page request."
+    },
+    {
+      "at": "03F753",
+      "width": 2,
+      "bank": "03",
+      "target": "03F759",
+      "use": "03F750",
+      "meaning": "Offset zero requests the first page."
+    },
+    {
+      "at": "03F755",
+      "width": 2,
+      "bank": "03",
+      "target": "03F777",
+      "use": "03F750",
+      "meaning": "Offset two waits for the first rise before requesting the next."
+    },
+    {
+      "at": "03F757",
+      "width": 2,
+      "bank": "03",
+      "target": "03F78F",
+      "use": "03F750",
+      "meaning": "Offset four waits for the second rise before revealing the background."
+    },
+    {
+      "at": "03F773",
+      "width": 3,
+      "target": "00E019",
+      "use": "03F772",
+      "meaning": "Start a vertical background rise at (0,256)."
+    },
+    {
+      "at": "03F78B",
+      "width": 3,
+      "target": "00E019",
+      "use": "03F78A",
+      "meaning": "Request the second rise without writing the Y word again."
+    },
+    {
+      "at": "03F79E",
+      "width": 3,
+      "target": "00E009",
+      "use": "03F79D",
+      "meaning": "Leave the second position held and disable the extra update."
+    },
+    {
+      "at": "00CF2D",
+      "width": 2,
+      "bank": "00",
+      "target": "00DEDC",
+      "use": "00CF2C",
+      "meaning": "Local background dispatcher uses D=$1E98, separate from the type 2 slot."
+    },
+    {
+      "at": "00DF0B",
+      "width": 2,
+      "bank": "00",
+      "target": "00DF24",
+      "use": "00DEF2",
+      "meaning": "Mode $02 computes half-speed tracking for both axes."
+    },
+    {
+      "at": "00DF0F",
+      "width": 2,
+      "bank": "00",
+      "target": "00DFDB",
+      "use": "00DEF2",
+      "meaning": "Mode $06 selects a substate of the vertical rise."
+    },
+    {
+      "at": "00DF15",
+      "width": 2,
+      "bank": "00",
+      "target": "00DF23",
+      "use": "00DEF2",
+      "meaning": "Mode $0C selects the return at the end of the preceding mode."
+    },
+    {
+      "at": "00DF25",
+      "width": 2,
+      "bank": "00",
+      "target": "00E085",
+      "use": "00DF24",
+      "meaning": "Vertical half-camera target with the existing +$0C offset."
+    },
+    {
+      "at": "00DF28",
+      "width": 2,
+      "bank": "00",
+      "target": "00E07B",
+      "use": "00DF27",
+      "meaning": "Horizontal half-camera target with the existing +$0A offset."
+    },
+    {
+      "at": "00DFE0",
+      "width": 2,
+      "bank": "00",
+      "target": "00DFE4",
+      "use": "00DFDD",
+      "meaning": "Rise substate zero, initial offset."
+    },
+    {
+      "at": "00DFE2",
+      "width": 2,
+      "bank": "00",
+      "target": "00DFF3",
+      "use": "00DFDD",
+      "meaning": "Rise substate two, repeated subtraction."
+    }
+  ],
+  "gaps": [
+    "The stage 07 package retains native row 97, but its authored entities contain no background transition or follow receiver. MMXCoreLoader has an event $0F case for Type 0 (X1) and an X2 background transition for ID $0C on stage 02. The X2 Item Tracer fallback reads type 1 ID $3B. No equivalent stage 07 type 2 $0F route was found. The separate stage 07 type 1 ID $32 overlay does not establish this behavior.",
+    "XSharp BackgroundTransition.OnThink is a greenhouse controller with X bands and X-dependent retirement. This event selects only by unsigned Y and has no equivalent position retirement. The greenhouse controller calls Change(default, Half). This event writes mode $02 without explicitly zeroing the existing X and Y offsets. A visible difference depends on the incoming offsets.",
+    "A change to tracking during a rise replaces mode $06 without a local clear of $1F3A. A later change back requests a fresh first page. No live trace established how competing background writers, stage teardown, restricted scheduler passes or interruption affect the final display.",
+    "Static admission example from $00:DC59 and $00:DD21. A normal rightward boundary crossing from camera X 5855 to 5856 probes column $BF and accepts Y 384 when camera Y is 129 through 416, given an available slot and clear latch. Initial loading and vertical exposure can also admit it. No controller-only visit or timing measurement was performed."
+  ]
+}

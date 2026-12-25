@@ -1,0 +1,946 @@
+{
+  "id": "x1-event-07",
+  "game": "X1",
+  "title": "Unplaced proximity trigger for actor $02",
+  "summary": "X1 USA 1.0, SHA-1 449a00631208fbcc8d58209e66d0d488674b7fb1. Type 2 ID $07 can request a type 3 actor $02, whose dispatch resolves to Chill Penguin. The controller attempts allocation on the first eligible update and every 90 eligible updates thereafter. The absolute difference of the unsigned integer coordinates must be below 128 pixels on each axis. A full pool consumes the attempt and leaves the RNG untouched. On success the original seed's low bit selects the camera's left edge or X+256, with Y at camera top +32. After the proximity and spawn logic, the controller checks its own camera bounds, even on a skipped or failed attempt. Its child belongs to a pool already visited in this dispatcher pass. There are zero $07 placements among 417 type 2 records in 13 X1 packages. This is a potential code path, with no demonstrated in-stage trigger.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/native-event-handlers.md",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/x1-event-review.md",
+    "docs/parity/native-code/x1/x1-proximity.md",
+    "docs/parity/native-code/x1/x1-chill-penguin.md",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/Entities/CameraEventSpawner.cs",
+    "XSharp.Bosses.X1/Module.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X1/08.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X1/10.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80D267",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Earlier in the stage dispatcher, choose the type 3 actor pass.",
+      "notes": {
+        "80D267": "Read the actor pass selector.",
+        "80D26A": "Zero selects ordinary actor processing.",
+        "80D26C": "Otherwise use the restricted pass.",
+        "80D26F": "Both paths rejoin before the later type 2 selection."
+      }
+    },
+    {
+      "at": "80D271",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary actor pass.",
+      "notes": {
+        "80D271": "Visit the pool that this event can later populate. A new actor misses this traversal."
+      }
+    },
+    {
+      "at": "80D2A0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "The type 2 choice follows the actor pass and intervening work.",
+      "notes": {
+        "80D2A0": "Read the controller pass selector.",
+        "80D2A3": "Zero enters the ordinary pass.",
+        "80D2A5": "A nonzero selector restricts dispatch to controllers with activity bit 7 set.",
+        "80D2A8": "Continue past the alternate call."
+      }
+    },
+    {
+      "at": "80D2AA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary type 2 pass.",
+      "notes": {
+        "80D2AA": "Dispatch all active type 2 slots."
+      }
+    },
+    {
+      "at": "80D3B1",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary controller traversal. TCD gives D the current 16-byte slot. SEP fixes M8/X8 before each dispatch.",
+      "notes": {
+        "80D3B3": "Begin at $1D08.",
+        "80D3B6": "Select the current slot as direct page.",
+        "80D3BB": "Skip zero activity bytes.",
+        "80D3BD": "Read the controller ID.",
+        "80D3BF": "Double the ID for a program-bank pointer table. ID $07 yields offset $0E.",
+        "80D3C1": "Read the word at $80:F5BE and enter the $80:F619 wrapper.",
+        "80D3C4": "Reset A to word width and clear carry. A retired controller can return X16 without affecting this arithmetic.",
+        "80D3C7": "Advance by $10 bytes.",
+        "80D3CD": "Stop before $1E08 after sixteen slots."
+      }
+    },
+    {
+      "at": "80D3D2",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted traversal over the same slots and program-bank dispatch table.",
+      "notes": {
+        "80D3D4": "Use the same first address as the ordinary pass.",
+        "80D3D7": "Set the direct page for this controller.",
+        "80D3DC": "Skip every slot whose activity byte has bit 7 clear.",
+        "80D3E2": "Call by twice the controller ID with byte index and accumulator widths.",
+        "80D3E8": "Advance one record.",
+        "80D3EE": "Continue while the next slot is below $1E08."
+      }
+    },
+    {
+      "at": "80F619",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 2 ID $07 call wrapper. The final RTS is width independent, shown on the keep-alive path.",
+      "notes": {
+        "80F619": "Enter the bank-$81 routine with the controller direct page intact.",
+        "80F61D": "Return to the controller traversal after the handler or the retirement tail returns."
+      }
+    },
+    {
+      "at": "81FD6C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish a new controller from a running one.",
+      "notes": {
+        "81FD6C": "Read the phase byte at +$01.",
+        "81FD6E": "Zero takes first-time setup.",
+        "81FD70": "All nonzero phases skip setup and reuse the saved countdown."
+      }
+    },
+    {
+      "at": "81FD72",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Common jump reached from $81:FDBD.",
+      "notes": {
+        "81FD72": "Run camera retirement after every path, including a failed proximity test."
+      }
+    },
+    {
+      "at": "81FD75",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize only once, then test player proximity and consume one eligible update.",
+      "notes": {
+        "81FD75": "Move the initial zero phase to one.",
+        "81FD79": "Set a one-tick countdown and fall through to the probe on this same dispatch.",
+        "81FD7B": "Compare both axes with the integer player position. This path does not consult controller +$0B.",
+        "81FD7E": "If either axis fails, preserve the remaining count.",
+        "81FD80": "Decrement the byte only on an eligible update.",
+        "81FD82": "Keep counting until the result reaches zero.",
+        "81FD84": "Search the type 3 pool before drawing any random value. The allocator returns M8/X16 and sets Z on success."
+      }
+    },
+    {
+      "at": "81FD88",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Allocate actor $02 at a camera-relative point. X is the allocated 16-bit address and D remains the controller.",
+      "notes": {
+        "81FD88": "A full pool skips the random draw and all actor writes but still reloads the countdown.",
+        "81FD8A": "Use a 16-bit accumulator for the random result and coordinates.",
+        "81FD8C": "One draw on success. The helper preserves the word widths and X.",
+        "81FD90": "Mask bit 8 of the returned accumulator. It comes from bit 0 of the pre-draw seed.",
+        "81FD93": "Preserve the chosen 0 or 256 pixel displacement for the parameter calculation.",
+        "81FD95": "Add camera left with carry cleared. The sum wraps at 16 bits.",
+        "81FD98": "Set the child integer X word. The fractional byte at +$04 is untouched.",
+        "81FD9B": "Read camera top.",
+        "81FD9F": "Add 32 pixels modulo 65536.",
+        "81FDA2": "Set child integer Y, retaining +$07.",
+        "81FDA5": "Recover the chosen horizontal offset.",
+        "81FDA6": "Two logical shifts convert 0 or $0100 to 0 or $0040.",
+        "81FDAA": "Invert bit 6 of the low byte.",
+        "81FDAC": "Left edge gives child parameter $40. X+256 gives $00.",
+        "81FDB1": "Assign type 3 ID $02.",
+        "81FDB4": "Increment the previously zero activity byte after initializing the coordinates, parameter and ID. The new value is $01."
+      }
+    },
+    {
+      "at": "81FDB7",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Common success or exhaustion path. The jump also accepts M8/X8 paths that skipped the attempt.",
+      "notes": {
+        "81FDB7": "Restore eight-bit index registers after the allocator.",
+        "81FDBB": "Reload 90 eligible updates even after allocation failure.",
+        "81FDBD": "Return through the camera test trampoline. Skipped attempts branch directly here without a reload."
+      }
+    },
+    {
+      "at": "81FDC0",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Compute ordinary absolute differences between unsigned integer words. Carry selects whether to negate each subtraction result.",
+      "notes": {
+        "81FDC2": "Use the controller's integer X, with the corresponding player X below.",
+        "81FDC5": "Subtract integer player X.",
+        "81FDC8": "With no borrow, the difference is already nonnegative. Otherwise complement it and increment to form its magnitude.",
+        "81FDD1": "Reject X distance of 128 pixels or more. No Y read is needed on failure.",
+        "81FDD3": "Read the controller Y word.",
+        "81FDD6": "Subtract integer player Y with carry initially set.",
+        "81FDD9": "Keep the difference when there is no borrow. Otherwise form its two's complement.",
+        "81FDE2": "Reject a Y distance of 128 pixels or more.",
+        "81FDE6": "A zero byte gives Z set, admitting the current countdown tick."
+      }
+    },
+    {
+      "at": "81FDE9",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Distance failure.",
+      "notes": {
+        "81FDE9": "Narrow A while keeping the caller's eight-bit index width.",
+        "81FDEB": "Return one with Z clear so the caller skips the countdown decrement."
+      }
+    },
+    {
+      "at": "81FDEE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Cull the controller by camera position only after handling any pending allocation.",
+      "notes": {
+        "81FDEE": "Check the controller coordinates in D. The actor's new coordinates are in a different record.",
+        "81FDF2": "Carry clear keeps the current phase and timer.",
+        "81FDF4": "Outside the camera range, release the controller and optionally clear its placement byte. No child release is requested."
+      }
+    },
+    {
+      "at": "81FDF8",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Controller remains active.",
+      "notes": {
+        "81FDF8": "Return through the type 2 wrapper."
+      }
+    },
+    {
+      "at": "828321",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 allocator on the event's call path.",
+      "notes": {
+        "828321": "Force word accumulator and indices.",
+        "828323": "Select the first candidate at $0E68.",
+        "828326": "Read activity and phase as one word.",
+        "828329": "A zero word grants the first matching address without writing it.",
+        "828334": "Scan below $1228, giving fifteen records through $11E8.",
+        "828338": "Exhaustion returns A8 equal to one with Z clear and X16.",
+        "82832D": "Advance by the 64-byte type 3 stride."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Success return from the allocator.",
+      "notes": {
+        "82833B": "Set M and Z while leaving X16 at the granted record."
+      }
+    },
+    {
+      "at": "849086",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Derive the side bit from the generator's word return. Let s be the incoming seed and p = (3*s) mod 65536.",
+      "notes": {
+        "849086": "Preserve M16/X16 from the successful allocation path.",
+        "849089": "Load s from the little-endian seed.",
+        "849091": "Exchange bytes. The low byte of p moves to the high accumulator byte.",
+        "849092": "Switch to A8, preserving the high accumulator byte until the return.",
+        "849094": "Write high(p) to the seed's high byte.",
+        "849098": "Add high(p) to the original seed's low byte, with carry cleared.",
+        "84908D": "Discard the shift carry before adding s to twice s.",
+        "84908E": "Compute the low 16 bits of 3*s.",
+        "84909B": "Store the low-byte sum modulo 256. This does not overwrite the high accumulator byte.",
+        "84909E": "Restore M16. Bit 8 of A equals bit 0 of p, which equals bit 0 of s. Reading the updated seed word would give a different rule."
+      }
+    },
+    {
+      "at": "84909F",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Word return on this call path.",
+      "notes": {
+        "84909F": "X still points to the available child record."
+      }
+    },
+    {
+      "at": "82806E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Unsigned camera range test with 16-bit wraparound. Each coordinate is biased by 64 pixels.",
+      "notes": {
+        "828073": "Subtract camera left from controller X.",
+        "828077": "Add 64, discarding any previous carry.",
+        "828082": "Subtract camera top from controller Y.",
+        "828086": "Apply the same positive bias on Y.",
+        "828089": "A biased Y of 352 or more sets carry. Ordinary relative ranges that survive are -64 through 319 on X and -64 through 287 on Y.",
+        "82807D": "If the biased X word is at least 384, return carry set immediately.",
+        "82808C": "Narrow A while preserving the comparison carry."
+      }
+    },
+    {
+      "at": "828387",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Controller retirement with an optional placement link.",
+      "notes": {
+        "828389": "Use a word index for the link.",
+        "828393": "Temporarily select WRAM bank $7E.",
+        "828394": "Clear one byte at the linked address.",
+        "828397": "Restore DBR before clearing the local slot.",
+        "82838B": "Read the controller's +$0C word.",
+        "82838D": "A zero link bypasses the rearm store."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Release the record in D. This sequence also serves the child's separate stage-rejection path, which can enter with X8.",
+      "notes": {
+        "82839A": "Clear activity and phase together.",
+        "82839C": "Clear the local countdown and adjacent byte.",
+        "82839E": "Clear the word at +$0E. The link, ID and position remain in the record.",
+        "8283A0": "Return with A8. The controller retirement path retains X16."
+      }
+    },
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary type 3 traversal before the controller pass.",
+      "notes": {
+        "80D502": "Use the same first slot as the allocator.",
+        "80D505": "Set D to this actor.",
+        "80D50A": "Only a zero activity byte skips the ordinary handler.",
+        "80D50C": "The newly written $01 is eligible on a subsequent ordinary pass if still present.",
+        "80D512": "Advance $40 bytes.",
+        "80D518": "Stop at $1228."
+      }
+    },
+    {
+      "at": "80D51D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted type 3 pass.",
+      "notes": {
+        "80D51F": "Start at $0E68.",
+        "80D522": "Make this slot the actor direct page.",
+        "80D527": "Empty slots skip both work paths.",
+        "80D529": "Activity $01 lacks bit 7, so the newly created actor bypasses its state handler in this pass.",
+        "80D52B": "Only high-bit activity reaches the restricted actor dispatch.",
+        "80D52E": "Continue to the loop tail."
+      }
+    },
+    {
+      "at": "80D530",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Alternative restricted-pass work for a nonzero activity byte with bit 7 clear.",
+      "notes": {
+        "80D532": "If +$0E has bit 7 clear too, skip the helper.",
+        "80D534": "Call the separate presentation helper without entering the state table.",
+        "80D53B": "Advance by one type 3 stride.",
+        "80D541": "Continue through the same fifteen slots."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 dispatcher. ID $02 resolves through its own actor table.",
+      "notes": {
+        "80D54A": "Snapshot integer X at +$22 for the ordinary path.",
+        "80D54E": "Snapshot integer Y at +$24.",
+        "80D550": "The restricted branch can enter here, skipping the position snapshots.",
+        "80D554": "Clear bit 7 in +$0E.",
+        "80D558": "Double the actor ID into a word-table byte offset.",
+        "80D55A": "ID $02 selects the word at $80:F8F7."
+      }
+    },
+    {
+      "at": "80F9D1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Separate type 3 wrapper for child ID $02.",
+      "notes": {
+        "80F9D1": "Call the actor phase dispatcher identified by the X1 Penguin study.",
+        "80F9D5": "Return to the ascending actor scan."
+      }
+    },
+    {
+      "at": "81B50C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the first actor phase. The event set only the activity byte of the zero occupancy word.",
+      "notes": {
+        "81B50C": "If unchanged since creation, +$01 is zero because the allocator required both low bytes clear.",
+        "81B50E": "Index a program-bank table by the phase byte. Offset zero goes to $81:B519."
+      }
+    },
+    {
+      "at": "81B519",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Initial child admission can still reject the actor after a successful allocation.",
+      "notes": {
+        "81B519": "Read local substate +$02. The emitter never initializes it.",
+        "81B51B": "A retained nonzero substate bypasses initialization and enters the existing countdown.",
+        "81B51D": "Read the current stage and its bit-6 flag for stages below nine.",
+        "81B521": "Zero admits setup.",
+        "81B523": "Otherwise release the child directly through $82:8398, without the placement-link clear."
+      }
+    },
+    {
+      "at": "84AAD3",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the separate stage flag check made by a fresh actor.",
+      "notes": {
+        "84AAD3": "Read the current stage byte.",
+        "84AAD8": "Stages nine and above bypass the bit test.",
+        "84AADA": "Scale by two for the stage table.",
+        "84AADC": "Read the low byte at $1F86 plus twice the stage number.",
+        "84AAE1": "If bit 6 is clear, return zero.",
+        "84AAE3": "Increment the byte at $1F23 on the rejecting path.",
+        "84AAE6": "Return one, causing the actor to release itself."
+      }
+    },
+    {
+      "at": "84AAE9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor can proceed past the stage test.",
+      "notes": {
+        "84AAE9": "Return zero with Z set."
+      }
+    },
+    {
+      "at": "81B527",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Accepted phase-zero actor setup through the branch before a separate optional request.",
+      "notes": {
+        "81B527": "Initialize the three shared bytes in the setup helper.",
+        "81B52B": "Advance the actor substate.",
+        "81B52F": "Start the actor's independent countdown at 60.",
+        "81B534": "When $1F26 is zero, reach the decrement directly. The optional request path is outside this event review."
+      }
+    },
+    {
+      "at": "849FE6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Shared byte setup from the accepted actor path.",
+      "notes": {
+        "849FE8": "Store 30 at $0BAA.",
+        "849FEB": "Clear $0BAB.",
+        "849FEE": "Store 30 at $0C16."
+      }
+    },
+    {
+      "at": "81B53C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Initial actor countdown, distinct from the event countdown.",
+      "notes": {
+        "81B53C": "Decrement the actor's own +$34 byte, including the setup invocation on the direct path.",
+        "81B53E": "Zero continues at $81:B541 into the actor's next initialization step.",
+        "81B540": "Otherwise leave the actor active and return."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "X1 type 2 record at $1D08 + $10 * slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity flags. Ordinary dispatch requires a nonzero byte and restricted dispatch requires bit 7. This handler never sets bit 7 itself.",
+      "refs": [
+        "80D3B9",
+        "80D3BB",
+        "80D3DA",
+        "80D3DC",
+        "82839A"
+      ]
+    },
+    {
+      "base": "X1 type 2 record at $1D08 + $10 * slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase. A zero entry initializes phase one, while any nonzero value retains the current timer.",
+      "refs": [
+        "81FD6C",
+        "81FD75",
+        "82839A"
+      ]
+    },
+    {
+      "base": "X1 type 2 record at $1D08 + $10 * slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Remaining eligible calls. Initialize to one, decrement only within both player intervals and reload $5A after each attempt. A zero byte on a running record wraps to $FF at decrement.",
+      "refs": [
+        "81FD79",
+        "81FD80",
+        "81FD82",
+        "81FDBB",
+        "82839C"
+      ]
+    },
+    {
+      "base": "X1 type 2 record at $1D08 + $10 * slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Controller integer X in pixels, used both for player proximity and the later camera test.",
+      "refs": [
+        "81FDC2",
+        "828071"
+      ]
+    },
+    {
+      "base": "X1 type 2 record at $1D08 + $10 * slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Controller integer Y in pixels, tested after the X check on each path.",
+      "refs": [
+        "81FDD3",
+        "828080"
+      ]
+    },
+    {
+      "base": "X1 type 2 record at $1D08 + $10 * slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $07 is doubled to index the controller table. The actor parameter written later comes from the RNG selection, independent of the controller's subtype.",
+      "refs": [
+        "80D3BD",
+        "80D3BF",
+        "80D3DE",
+        "80D3E0"
+      ]
+    },
+    {
+      "base": "X1 type 2 record at $1D08 + $10 * slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional pointer offset in WRAM bank $7E. A nonzero value identifies the placement activity byte cleared on camera retirement.",
+      "refs": [
+        "82838B",
+        "82838D",
+        "828394"
+      ]
+    },
+    {
+      "base": "X1 type 3 record at $0E68 + $40 * slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte. The allocator tests a word here. Incrementing the first byte of a free slot activates it as $01 after all the other event writes.",
+      "refs": [
+        "828326",
+        "81FDB4",
+        "80D508",
+        "80D529"
+      ]
+    },
+    {
+      "base": "X1 type 3 record at $0E68 + $40 * slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Actor phase stored in the upper byte of the tested occupancy word. Remains zero after the activity increment, selecting the first phase.",
+      "refs": [
+        "828326",
+        "81FDB4",
+        "81B50C"
+      ]
+    },
+    {
+      "base": "X1 type 3 record at $0E68 + $40 * slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Child substate outside the word tested by the allocator. A zero value permits the stage check and a nonzero value bypasses it.",
+      "refs": [
+        "81B519",
+        "81B51B",
+        "81B52B"
+      ]
+    },
+    {
+      "base": "X1 type 3 record at $0E68 + $40 * slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels. Even seed gives camera left and odd seed gives camera left plus $100. The preceding fraction remains unchanged.",
+      "refs": [
+        "81FD95",
+        "81FD98",
+        "80D548"
+      ]
+    },
+    {
+      "base": "X1 type 3 record at $0E68 + $40 * slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels equal to camera top plus $20 modulo $10000. The preceding fraction remains unchanged.",
+      "refs": [
+        "81FD9B",
+        "81FD9F",
+        "81FDA2",
+        "80D54C"
+      ]
+    },
+    {
+      "base": "X1 type 3 record at $0E68 + $40 * slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 3 child ID $02. Its own program-bank dispatch table resolves to the Penguin actor.",
+      "refs": [
+        "81FDB1",
+        "80D556",
+        "80D55A"
+      ]
+    },
+    {
+      "base": "X1 type 3 record at $0E68 + $40 * slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter $40 at the left camera edge or $00 at the opposite edge. The writer derives it from the saved displacement. No later interpretation of this byte is assumed.",
+      "refs": [
+        "81FD93",
+        "81FDA5",
+        "81FDAA",
+        "81FDAC"
+      ]
+    },
+    {
+      "base": "X1 type 3 record at $0E68 + $40 * slot",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "The accepted actor loads 60 here and decrements it on the direct path. This is independent of the controller's 90-tick reload.",
+      "refs": [
+        "81B52F",
+        "81B53C"
+      ]
+    },
+    {
+      "base": "X1 low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Integer player X in pixels. Unsigned absolute difference 127 passes and 128 fails.",
+      "refs": [
+        "81FDC5",
+        "81FDD1"
+      ]
+    },
+    {
+      "base": "X1 low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Integer player Y in pixels, tested only after horizontal admission. Unsigned absolute difference 128 fails.",
+      "refs": [
+        "81FDD6",
+        "81FDE2"
+      ]
+    },
+    {
+      "base": "X1 low WRAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Camera left in pixels. Used for the child's spawn point and for the controller's retirement range.",
+      "refs": [
+        "81FD95",
+        "828073"
+      ]
+    },
+    {
+      "base": "X1 low WRAM",
+      "offset": "$1E50",
+      "size": 2,
+      "meaning": "Camera top in pixels. The child is 32 pixels below this point. Controller retirement uses a separate biased interval.",
+      "refs": [
+        "81FD9B",
+        "828082"
+      ]
+    },
+    {
+      "base": "X1 low WRAM",
+      "offset": "$0BA6",
+      "size": 2,
+      "meaning": "Little-endian generator seed. For p = 3 times the old seed modulo 65536, store high(p) in the high byte and low(old seed) + high(p) modulo 256 in the low byte. The accumulator high byte instead contains low(p).",
+      "refs": [
+        "849089",
+        "84908E",
+        "849091",
+        "849094",
+        "849098",
+        "84909B",
+        "81FD90"
+      ]
+    },
+    {
+      "base": "X1 low WRAM",
+      "offset": "$1F15",
+      "size": 1,
+      "meaning": "Nonzero selects restricted processing of the actor pool earlier in the same dispatcher.",
+      "refs": [
+        "80D267",
+        "80D26A"
+      ]
+    },
+    {
+      "base": "X1 low WRAM",
+      "offset": "$1F18",
+      "size": 1,
+      "meaning": "Nonzero selects restricted processing of the type 2 pool.",
+      "refs": [
+        "80D2A0",
+        "80D2A3"
+      ]
+    },
+    {
+      "base": "X1 low WRAM",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Stage index used by a child entering phase zero with substate zero. At least nine bypasses the flag lookup.",
+      "refs": [
+        "84AAD3",
+        "84AAD8"
+      ]
+    },
+    {
+      "base": "X1 low WRAM",
+      "offset": "$1F86 + 2 * stage",
+      "size": 1,
+      "meaning": "Bit 6 of the selected byte for stage values zero through eight. If set, increment $1F23 and return a nonzero result to the child.",
+      "refs": [
+        "84AADA",
+        "84AADC",
+        "84AAE1",
+        "84AAE3"
+      ]
+    },
+    {
+      "base": "X1 low WRAM",
+      "offset": "$1F23",
+      "size": 1,
+      "meaning": "Byte incremented by the actor's stage-rejection branch.",
+      "refs": [
+        "84AAE3"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D2AB",
+      "width": 2,
+      "bank": "80",
+      "target": "80D3B1",
+      "use": "80D2AA",
+      "meaning": "Call the ordinary type 2 traversal when $1F18 is zero."
+    },
+    {
+      "at": "80D2A6",
+      "width": 2,
+      "bank": "80",
+      "target": "80D3D2",
+      "use": "80D2A5",
+      "meaning": "Restricted traversal when $1F18 is nonzero."
+    },
+    {
+      "at": "80F5BE",
+      "width": 2,
+      "bank": "80",
+      "target": "80F619",
+      "use": "80D3C1",
+      "meaning": "ID $07 selects word seven of 35, indexed from zero at $80:F5B0 with stride two. The restricted pass uses the same word at $80:D3E2."
+    },
+    {
+      "at": "80F61A",
+      "width": 3,
+      "bank": "81",
+      "target": "81FD6C",
+      "use": "80F619",
+      "meaning": "Long operand in the JSL followed by RTS for controller ID $07."
+    },
+    {
+      "at": "81FD7C",
+      "width": 2,
+      "bank": "81",
+      "target": "81FDC0",
+      "use": "81FD7B",
+      "meaning": "Local two-axis test before the countdown."
+    },
+    {
+      "at": "81FD85",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "81FD84",
+      "meaning": "Search the type 3 pool for a free record."
+    },
+    {
+      "at": "81FD8D",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "81FD8C",
+      "meaning": "Draw a word only on successful allocation."
+    },
+    {
+      "at": "81FDBE",
+      "width": 2,
+      "bank": "81",
+      "target": "81FD72",
+      "use": "81FDBD",
+      "meaning": "Return all three paths to the camera-test trampoline."
+    },
+    {
+      "at": "81FD73",
+      "width": 2,
+      "bank": "81",
+      "target": "81FDEE",
+      "use": "81FD72",
+      "meaning": "Forward to the controller camera check."
+    },
+    {
+      "at": "81FDEF",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "81FDEE",
+      "meaning": "Compute the controller's camera range result."
+    },
+    {
+      "at": "81FDF5",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "81FDF4",
+      "meaning": "Tail call to rearm and release on camera exit."
+    },
+    {
+      "at": "80D272",
+      "width": 2,
+      "bank": "80",
+      "target": "80D500",
+      "use": "80D271",
+      "meaning": "Earlier ordinary type 3 pass."
+    },
+    {
+      "at": "80D26D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D51D",
+      "use": "80D26C",
+      "meaning": "Earlier restricted type 3 pass."
+    },
+    {
+      "at": "80D50D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Ordinary actor position snapshot and dispatch."
+    },
+    {
+      "at": "80D52C",
+      "width": 2,
+      "bank": "80",
+      "target": "80D550",
+      "use": "80D52B",
+      "meaning": "Restricted actor dispatch omits the position snapshot."
+    },
+    {
+      "at": "80F8F7",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9D1",
+      "use": "80D55A",
+      "meaning": "Type 3 ID $02 indexes the word at $80:F8F3 + 4, distinct from the controller table."
+    },
+    {
+      "at": "80F9D2",
+      "width": 3,
+      "bank": "81",
+      "target": "81B50C",
+      "use": "80F9D1",
+      "meaning": "Actor $02 long call to the Penguin phase dispatcher."
+    },
+    {
+      "at": "81B511",
+      "width": 2,
+      "bank": "81",
+      "target": "81B519",
+      "use": "81B50E",
+      "meaning": "The child phase is initially zero. This is the first entry of the four-word phase table indexed by byte offsets 0, 2, 4 and 6."
+    },
+    {
+      "at": "81B51E",
+      "width": 3,
+      "bank": "84",
+      "target": "84AAD3",
+      "use": "81B51D",
+      "meaning": "Test the current stage flag for a fresh actor."
+    },
+    {
+      "at": "81B524",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "81B523",
+      "meaning": "Release only the rejected actor, skipping the placement rearm logic."
+    },
+    {
+      "at": "81B528",
+      "width": 3,
+      "bank": "84",
+      "target": "849FE6",
+      "use": "81B527",
+      "meaning": "Accepted actor's three-byte setup routine."
+    }
+  ],
+  "gaps": [
+    "The 13 packaged events/native.json arrays match the recorded SHA-256 hashes. Type 3 ID $02 has separate placements in stages 8 and 10. These entries establish no route to type 2 ID $07. In banks $80 through $88, the four direct long calls found to the type 2 allocator $82:8307 at $82:C35C, $82:F0B6, $82:F0F7 and $83:FE75 are followed by writes of IDs $12, $10, $11 and $1B respectively. The nearby $81:FD22 load of $07 belongs to a type 3 allocation at $81:FCF5. Other construction paths remain unconfirmed.",
+    "The examined MMXCoreLoader type 2 switch has no dedicated X1 $07 mapping. XSharp.Bosses.X1/Module.cs separately registers actor $02 and selects the rematch for stage 10. This review does not establish a missing placed event. The downstream use of the generated child parameter $40 or $00 and the effect of retained child fields beyond initial admission need separate checks.",
+    "Static review only. Timing counts eligible dispatches. Neither alternate revisions nor live controller behavior were tested. Stage-specific asset availability for an actor created through this path is unknown."
+  ]
+}

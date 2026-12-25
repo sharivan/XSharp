@@ -1,0 +1,1732 @@
+{
+  "id": "x3-life-cycle",
+  "game": "X3",
+  "title": "Heart Tank capacity, extra lives and death recovery",
+  "summary": "Static review of X3 USA, SHA-1 b226f7ec59283b05c1e276e2f433893f45027cac. New game starts with two reserve lives and 16 HP capacity. Item IDs $03 and $04 share a reward capped at nine lives. Heart Tank ID $0B sets the ownership mask before checking the 32 HP ceiling. With nonzero HP, room for two points and uninterrupted item updates, the two increments occur on acquisition-handler visits 84 and 88 after admission. Stage entry recomputes capacity as 16 + 2 * popcount($1FD4). Ordinary death checks reserve lives before decrementing, so one reserve still permits a retry. Stage $0C changes every nonzero checkpoint to 1 on this route. With no reserves the game-over state clears the stage-entry marker and restores two lives after its nested service returns.",
+  "sources": [
+    "docs/levels/native-spatial-triggers.md",
+    "docs/parity/native-code/x3/x3-checkpoint-loader.md",
+    "tools/parity/test_native_event_handlers.py",
+    "tools/parity/build_pause_menu_fixtures.py",
+    "XSharpShared/Engine/Consts.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Games/GameManager.cs",
+    "XSharp/Engine/Entities/Items/HeartTank.cs",
+    "XSharp/Engine/Entities/Player.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00997F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the main selector bytes and enter the scheduler. The short immediates in both target paths establish M8/X8.",
+      "notes": {
+        "009987": "Load a byte offset, not an ordinal requiring another shift.",
+        "009989": "Call the initialization or active directory through program-bank words at $9991.",
+        "00997F": "Clear the outer state and its three nested selectors.",
+        "00998C": "Run the shared synchronization step after the selected routine returns.",
+        "00998F": "Read the next selection."
+      }
+    },
+    {
+      "at": "009995",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Start a new game by clearing stage and progress bytes.",
+      "notes": {
+        "009995": "Clear the stage selector.",
+        "0099A1": "Reset the flags used by the sign-set death route.",
+        "0099AD": "Clear the last byte of this initialization group."
+      }
+    },
+    {
+      "at": "0099B0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "New-game inventory initialization within the $9995 routine.",
+      "notes": {
+        "0099B2": "Two reserve lives.",
+        "0099B7": "Seed maximum HP at 16.",
+        "0099BA": "Clear the equipment byte.",
+        "0099C0": "Mark the next stage entry as fresh.",
+        "0099C3": "Start with no collected heart bits.",
+        "0099C9": "Use word stores to clear the four adjacent reserve-tank records.",
+        "0099CB": "Clear the first two records.",
+        "0099CE": "Clear the second pair.",
+        "0099D1": "Return to M8 after clearing the tank pairs.",
+        "0099D3": "Run the remaining initialization helper.",
+        "0099D8": "Write the starting equipment work flag."
+      }
+    },
+    {
+      "at": "0099DB",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Finish selecting the active directory.",
+      "notes": {
+        "0099DD": "Outer state $02 selects $99F9 on the next dispatch.",
+        "0099DF": "Initialize the inner state.",
+        "0099E1": "Reset its phase."
+      }
+    },
+    {
+      "at": "0099F9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The inner six-word directory includes stage play and game over.",
+      "notes": {
+        "0099F9": "Load the inner selector directly as an even offset.",
+        "0099FB": "Offsets $04 and $0A select $9AD6 and $A17C."
+      }
+    },
+    {
+      "at": "009AD6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Stage phase directory.",
+      "notes": {
+        "009AD6": "Read the stage phase in X8.",
+        "009AD8": "Offsets $00, $04 and $06 select entry, active play and death wait."
+      }
+    },
+    {
+      "at": "009AED",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Stage entry has a first pass and a subsequent position transition.",
+      "notes": {
+        "009AEF": "Once +$D3 is nonzero, skip initialization and resume at $9B5C.",
+        "009AF5": "This long call targets WRAM at $7E:26A6. Its installed implementation is outside this review.",
+        "009AFB": "Set the stage-load work byte after the call.",
+        "009AFE": "Mark the first pass in progress before setup continues."
+      }
+    },
+    {
+      "at": "009B2E",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Fresh entry and ordinary retry differ before checkpoint setup.",
+      "notes": {
+        "009B31": "A nonzero stage marker bypasses the two destruction-byte clears and $DD5E.",
+        "009B33": "Clear the first destruction byte only for a fresh entry.",
+        "009B36": "Clear the second destruction byte.",
+        "009B39": "Perform the extra fresh-entry service.",
+        "009B3C": "Both paths run the same checkpoint setup.",
+        "009B41": "Record that the stage has now been entered."
+      }
+    },
+    {
+      "at": "00A1C9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Checkpoint setup initializes the player HP byte before capacity reconstruction.",
+      "notes": {
+        "00A1C9": "Select X16 while keeping A8.",
+        "00A1CD": "Seed $09FF with $A0, meaning low seven bits 32 and bit 7 set. This is independent of collected hearts."
+      }
+    },
+    {
+      "at": "00A1FF",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "After reading a checkpoint record, clear the previous death signal.",
+      "notes": {
+        "00A1FF": "Narrow indexes after the record reads.",
+        "00A201": "Clear the completion byte tested by the death wait."
+      }
+    },
+    {
+      "at": "009B5C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Subsequent stage-entry visits advance toward a saved 16-bit target.",
+      "notes": {
+        "009B5C": "Clear M and carry for a word addition.",
+        "009B61": "Advance the working value by $20.",
+        "009B64": "Store the candidate.",
+        "009B69": "Exact equality still runs the normal transition tail.",
+        "009B6B": "After excluding equality, a clear N from CMP enters the finalization path in M16.",
+        "009B6F": "Transfer to the shared transition step."
+      }
+    },
+    {
+      "at": "009B72",
+      "count": 19,
+      "m": 16,
+      "x": 8,
+      "role": "Finalize entry, rebuilding the HP limit before applying the player's checkpoint coordinates.",
+      "notes": {
+        "009B74": "Restore the saved target into the first position word.",
+        "009B77": "Set its companion to the same target.",
+        "009B7A": "Return to M8 before rebuilding capacity.",
+        "009B7C": "Count all eight ownership bits on this entry, including retries.",
+        "009B80": "Save the scheduler's direct page.",
+        "009B84": "Install the player record at D=$09D8.",
+        "009B85": "Read the selected checkpoint and apply player coordinates.",
+        "009B89": "Restore scheduler D before writing the state bytes.",
+        "009B8C": "Set the first setup flag.",
+        "009B8F": "Set the second setup flag.",
+        "009B94": "Advance stage phase to $02.",
+        "009B96": "Clear its subphase.",
+        "009B9B": "Read a stage-indexed parameter using the current stage byte.",
+        "009B9E": "Tail transfer to the next service."
+      }
+    },
+    {
+      "at": "04DBA6",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Recompute capacity from the eight ownership bits, preserving caller flags.",
+      "notes": {
+        "04DBA6": "Save processor status before forcing M8/X8.",
+        "04DBA9": "Inspect exactly eight bits.",
+        "04DBAB": "Clear the byte counter in low WRAM.",
+        "04DBAE": "Read the Heart Tank mask once.",
+        "04DBB1": "Rotate the next original top bit into carry. The incoming carry cannot reach carry-out during these eight iterations.",
+        "04DBB2": "A clear bit contributes nothing.",
+        "04DBB4": "Count a collected bit.",
+        "04DBB8": "Repeat until X reaches zero.",
+        "04DBBD": "Double the count.",
+        "04DBBF": "Add the base 16 HP after clearing carry.",
+        "04DBC1": "The result ranges from 16 through 32 in steps of two.",
+        "04DBC4": "Restore caller status."
+      }
+    },
+    {
+      "at": "04DBC5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the capacity helper after PLP.",
+      "notes": {
+        "04DBC5": "The stage-entry caller resumes in M8/X8."
+      }
+    },
+    {
+      "at": "038FED",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "The HP display service dispatches by a byte widened to an index word.",
+      "notes": {
+        "038FED": "Clear A in M8.",
+        "038FEF": "Move that zero into the register's high byte.",
+        "038FF0": "Read the phase without changing the zero high byte.",
+        "038FF3": "Transfer the zero-extended word to X16.",
+        "038FF4": "Offset $02 selects the capacity comparison path."
+      }
+    },
+    {
+      "at": "03904E",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Read the current capacity and inspect the high bit of the player HP byte.",
+      "notes": {
+        "039050": "Set a work byte to $10.",
+        "039063": "Write its high byte.",
+        "039065": "Read the current HP byte.",
+        "039068": "Bit 7 set selects the capacity comparison.",
+        "03905B": "Copy capacity into direct-page scratch.",
+        "03905F": "The next two stores construct the word $09FF in scratch.",
+        "03906A": "The other path skips this comparison."
+      }
+    },
+    {
+      "at": "03906D",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "The marked HP value is compared with the rebuilt limit.",
+      "notes": {
+        "039072": "Below capacity, this branch skips the write back to $09FF.",
+        "039074": "Equality or excess selects the limit.",
+        "039077": "Store the limit without bit 7. For a marked value $A0 this yields the current limit when at most 32.",
+        "03906D": "Keep only the seven value bits.",
+        "03906F": "Compare unsigned HP with capacity.",
+        "03907A": "Stage the selected value in scratch."
+      }
+    },
+    {
+      "at": "009C28",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Active stage updates have a preliminary gating condition.",
+      "notes": {
+        "009C2B": "A nonnegative work byte bypasses the mask gate.",
+        "009C2D": "Advance the gated counter.",
+        "009C32": "Force its top bit back on.",
+        "009C3B": "A zero intersection allows normal processing.",
+        "009C3D": "Otherwise jump to the immediate return at $9C99."
+      }
+    },
+    {
+      "at": "009C40",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Update the stage before the raw HP decision.",
+      "notes": {
+        "009C43": "Skip the first service when $1F24 is set.",
+        "009C45": "Run the optional service.",
+        "009C4B": "A pending $1F37 route bypasses the HP test shown here.",
+        "009C4D": "Call the pre-update helper.",
+        "009C51": "Run the actor passes, including the gated item scan.",
+        "009C54": "Continue stage processing.",
+        "009C57": "Invoke the shared $A2FA helper.",
+        "009C5A": "Run the final shared service before reading HP.",
+        "009C5D": "Clear $1F71."
+      }
+    },
+    {
+      "at": "009C60",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Only a raw zero HP byte starts this death wait.",
+      "notes": {
+        "009C60": "Unlike item eligibility, this read has no $7F mask.",
+        "009C63": "Any nonzero value continues outside the death path.",
+        "009C67": "Select stage phase $06.",
+        "009C6B": "Seed the byte countdown with $F0, or 240 updates.",
+        "009C6D": "Widen A for three adjacent word clears.",
+        "009C6F": "Clear $0A0E..0F.",
+        "009C72": "Clear $0A10..11.",
+        "009C75": "Clear $0A12..13.",
+        "009C78": "Restore M8 before return."
+      }
+    },
+    {
+      "at": "009CDE",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "A completion signal can end the wait before timeout.",
+      "notes": {
+        "009CDE": "Decrement the byte timer once per visit.",
+        "009CE0": "Expiration jumps past this visit's update services directly to resolution.",
+        "009CE2": "Increment the work counter before the actor dispatcher.",
+        "009CE5": "Continue actor processing while waiting.",
+        "009CE8": "Run the stage update service.",
+        "009CEB": "Run the final shared service.",
+        "009CF1": "Zero signal and time remaining return via $9D5E without charging a life.",
+        "009CF5": "Begin the common transition sequence.",
+        "009CFA": "Invoke the second transition service.",
+        "009CFF": "Finish the common setup before examining the signal's sign."
+      }
+    },
+    {
+      "at": "049338",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "A producer of the death signal after a direct-page countdown.",
+      "notes": {
+        "049338": "Decrement the local countdown.",
+        "049342": "Increment the shared signal. Starting from zero this produces $01.",
+        "049345": "The local +$B6 byte selects whether to set the sign bit.",
+        "049347": "Zero leaves the incremented signal unmodified.",
+        "049349": "Otherwise merge bit 7. A zero starting signal now yields $81.",
+        "04933A": "Nonzero skips the signal write.",
+        "04933E": "Select local phase $06.",
+        "04934C": "Clear the adjacent work byte.",
+        "04934F": "Clear its companion."
+      }
+    },
+    {
+      "at": "009D02",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "The sign of the signal selects a separate recovery path.",
+      "notes": {
+        "009D05": "A clear bit 7, including a zero timeout, reaches the reserve-life decision.",
+        "009D07": "Run transition setup on the sign-set path.",
+        "009D0D": "Stage zero enters game over without consulting reserve lives.",
+        "009D11": "For other stages set bit 6 in $1FB2.",
+        "009D16": "Select stage phase $10 without decrementing $1FB4.",
+        "009D18": "Reset subphase.",
+        "009D1A": "Join the common transition tail, skipping the ordinary checkpoint rewrite."
+      }
+    },
+    {
+      "at": "009D1C",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary recovery checks the reserve count before decrement and normalizes the stage $0C checkpoint.",
+      "notes": {
+        "009D1F": "An initial zero goes directly to game over.",
+        "009D21": "An initial one becomes zero and still grants this retry.",
+        "009D26": "Reenter the stage directory at inner state $04.",
+        "009D28": "Reset stage phase to $00 for loading.",
+        "009D2A": "Reset its subphase for the first entry pass.",
+        "009D2C": "Run the common transition setup.",
+        "009D34": "Other stages skip the checkpoint rewrite.",
+        "009D39": "Checkpoint zero on stage $0C also remains zero.",
+        "009D3D": "Collapse every nonzero checkpoint in stage $0C to checkpoint one.",
+        "009D42": "Run shared setup for index zero.",
+        "009D47": "Repeat for index one.",
+        "009D4A": "Continue transition setup.",
+        "009D4D": "Run the next shared service.",
+        "009D50": "Complete the shared sequence.",
+        "009D53": "Tail transfer. The reviewed stores on this path leave $1FB6 unchanged."
+      }
+    },
+    {
+      "at": "009D56",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Select the game-over state without wrapping the life byte.",
+      "notes": {
+        "009D58": "Set inner selector $0A to run $A17C.",
+        "009D5A": "Clear stage phase.",
+        "009D5C": "Clear subphase.",
+        "009D5E": "Also serves as the early return from the death wait."
+      }
+    },
+    {
+      "at": "00A17C",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Game-over route resets stage persistence first and replenishes lives after its nested service.",
+      "notes": {
+        "00A17C": "Begin the transition.",
+        "00A17F": "Clear the stage work byte.",
+        "00A182": "Clear the marker that normally preserves destruction flags on retry.",
+        "00A185": "Clear $1FDA separately.",
+        "00A18A": "Write the transition parameter.",
+        "00A18D": "Prepare the next state.",
+        "00A190": "Continue shared setup.",
+        "00A197": "Call the first indexed setup service.",
+        "00A19D": "Call the second setup service.",
+        "00A1A1": "Synchronize before resetting the two indexed records.",
+        "00A1A6": "Process index zero.",
+        "00A1AB": "Process index one.",
+        "00A1AE": "Start the common sequence.",
+        "00A1B1": "Continue the common sequence.",
+        "00A1B4": "Call the next transition helper.",
+        "00A1B7": "Call the common tail as a subroutine here.",
+        "00A1BA": "Run the nested service at $EEEE before the reserve count is restored.",
+        "00A1BF": "Restore two lives on return.",
+        "00A1C2": "Clear inner selector.",
+        "00A1C4": "Clear stage phase.",
+        "00A1C6": "Clear its subphase."
+      }
+    },
+    {
+      "at": "00D9BE",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Item scheduling switches on the shared hold byte.",
+      "notes": {
+        "00D9BE": "Read $1F28 as an 8-bit index register value.",
+        "00D9C1": "Zero selects the unrestricted item scan.",
+        "00D9C3": "Otherwise call the restricted scan.",
+        "00D9C6": "Continue with the next category."
+      }
+    },
+    {
+      "at": "00D9C8",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Normal item scan call.",
+      "notes": {
+        "00D9C8": "Scan all active records from the first slot."
+      }
+    },
+    {
+      "at": "00DAA0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Normal item scan, one direct page per $30-byte record.",
+      "notes": {
+        "00DAA2": "Start at $1518.",
+        "00DAA5": "Install the record as direct page.",
+        "00DAA6": "Force M8/X8 for the handler.",
+        "00DAAA": "Skip an inactive item.",
+        "00DAAC": "Snapshot and dispatch a live item.",
+        "00DAB2": "A pickup can set $1F28 mid-scan. Use the restricted increment path for subsequent slots.",
+        "00DAB7": "Advance by $30 from the current direct page.",
+        "00DABD": "Stop at $1818 exclusive, giving sixteen records.",
+        "00DABF": "Restore M8/X8."
+      }
+    },
+    {
+      "at": "00DAC2",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scan lets records with bit 7 set continue running.",
+      "notes": {
+        "00DAC4": "Use the same first record.",
+        "00DAC7": "Install this slot's direct page.",
+        "00DAC8": "Normalize both widths.",
+        "00DACC": "An empty slot advances immediately.",
+        "00DACE": "An active record with bit 7 clear skips its controller.",
+        "00DAD0": "A negative header dispatches directly at $DAFA, bypassing the position snapshot.",
+        "00DAD3": "Check whether processing this item released the hold."
+      }
+    },
+    {
+      "at": "00DAD5",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted presentation gate and possible return to normal processing.",
+      "notes": {
+        "00DAD7": "Skip the secondary service for a nonnegative +$0E.",
+        "00DAD9": "Call the secondary service without running this item's normal controller.",
+        "00DADD": "Reread the hold after each slot.",
+        "00DAE0": "If cleared, rejoin the normal scan from the current record's tail.",
+        "00DAE5": "Otherwise advance by the same $30-byte stride.",
+        "00DAEB": "Repeat below $1818.",
+        "00DAED": "Normalize both widths on exit."
+      }
+    },
+    {
+      "at": "00DAF0",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Item dispatch uses a program-bank word table, shown in the $00 LoROM view.",
+      "notes": {
+        "00DAF4": "Snapshot integer X.",
+        "00DAF8": "Snapshot integer Y.",
+        "00DAFA": "Both entry paths converge with M8/X8 after this SEP.",
+        "00DAFE": "Clear bit 7 in +$0E before calling the actor.",
+        "00DB00": "Read the unscaled item ID.",
+        "00DB02": "Double it to index two-byte words.",
+        "00DB04": "IDs $03 and $04 share a trampoline. ID $0B has a dedicated Heart Tank trampoline."
+      }
+    },
+    {
+      "at": "00F4DC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Extra-life trampoline.",
+      "notes": {
+        "00F4DC": "Call the life actor for both directory aliases.",
+        "00F4E0": "Return to the item scan."
+      }
+    },
+    {
+      "at": "01D933",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Life pickup routine dispatch.",
+      "notes": {
+        "01D935": "Use the even routine byte to choose a near handler.",
+        "01D938": "Refresh the collision descriptor after the selected handler returns.",
+        "01D93B": "Return to the item trampoline."
+      }
+    },
+    {
+      "at": "01D96A",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Active life pickup first checks the external retention predicate.",
+      "notes": {
+        "01D96A": "Check the slot before running the movement substate.",
+        "01D96E": "Carry clear enters the movement directory.",
+        "01D972": "A nonnegative parameter selects deferred retirement on the rejected path.",
+        "01D974": "The sign-set parameter uses the other removal service."
+      }
+    },
+    {
+      "at": "01D979",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Deferred retirement of a rejected life pickup.",
+      "notes": {
+        "01D97B": "Schedule routine $04."
+      }
+    },
+    {
+      "at": "01D97E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Life movement directory.",
+      "notes": {
+        "01D97E": "Load a byte index into three words.",
+        "01D980": "Offset $04 selects the supported pickup path."
+      }
+    },
+    {
+      "at": "01DA46",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Supported extra-life item rechecks the floor.",
+      "notes": {
+        "01DA46": "Run the current contact probe.",
+        "01DA4E": "Bit 2 preserves support and permits the lifetime checks.",
+        "01DA52": "Loss of support selects motion phase $02.",
+        "01DA54": "Clear the low vertical speed byte.",
+        "01DA56": "Clear its high byte before returning."
+      }
+    },
+    {
+      "at": "01DA59",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "A supported record can skip the lifetime counter or expire before testing contact.",
+      "notes": {
+        "01DA5B": "Nonzero attachment state skips the lifetime counter.",
+        "01DA5F": "A sign-set parameter also bypasses expiration here.",
+        "01DA65": "At least 60 visits remaining skips the secondary decrement.",
+        "01DA67": "Advance the secondary countdown in the final interval.",
+        "01DA69": "Decrement the primary lifetime.",
+        "01DA6B": "Continue only if time remains.",
+        "01DA6F": "Schedule routine $04 without granting a life on this path."
+      }
+    },
+    {
+      "at": "01DA72",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "The secondary counter affects one service but still permits pickup checks.",
+      "notes": {
+        "01DA76": "An odd secondary counter branches directly to the player test.",
+        "01DA78": "The other path runs this shared service first."
+      }
+    },
+    {
+      "at": "01DA7C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Supported life pickup collision path.",
+      "notes": {
+        "01DA7F": "A nonzero $0A8E suppresses collection.",
+        "01DA84": "Mask the HP marker.",
+        "01DA86": "Reject a player with no value bits left.",
+        "01DA88": "Select X16 for the player pointer.",
+        "01DA8A": "Use player record $09D8.",
+        "01DA8D": "Test overlap.",
+        "01DA91": "Restore X8 before returning to item code.",
+        "01DA93": "Carry clear skips the reward.",
+        "01DA95": "A hit enters the shared life grant."
+      }
+    },
+    {
+      "at": "01DA97",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Missed the life pickup.",
+      "notes": {
+        "01DA97": "Continue the ordinary item service."
+      }
+    },
+    {
+      "at": "01DA9C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Life routine $04.",
+      "notes": {
+        "01DA9C": "Release the item through the shared service."
+      }
+    },
+    {
+      "at": "01DAA1",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "The life cap check compares 9 against the stored reserve count.",
+      "notes": {
+        "01DAA3": "A holds the upper bound, so carry indicates that the stored count is at most nine.",
+        "01DAA6": "Exactly nine skips both the increment and the request.",
+        "01DAA8": "After equality is excluded, carry set means fewer than nine.",
+        "01DAAA": "An over-limit byte is repaired to nine.",
+        "01DAAD": "Skip the increment on repair."
+      }
+    },
+    {
+      "at": "01DAAF",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Increment once below the cap. All successful contacts retire the pickup.",
+      "notes": {
+        "01DAB1": "Issue the CPU-side request on the increment path only.",
+        "01DAB5": "Add one reserve life.",
+        "01DAB8": "Equal and excessive values join here.",
+        "01DABA": "Select routine $04 in every case."
+      }
+    },
+    {
+      "at": "00F4FF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Heart Tank trampoline.",
+      "notes": {
+        "00F4FF": "Enter the Heart Tank controller with the item direct page still installed.",
+        "00F503": "Return to the item scan."
+      }
+    },
+    {
+      "at": "01E83D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Heart Tank main routine selection.",
+      "notes": {
+        "01E83D": "Read the even routine offset.",
+        "01E83F": "Select initialization, active processing or release."
+      }
+    },
+    {
+      "at": "01E848",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Suppress a Heart Tank whose parameter intersects the ownership mask.",
+      "notes": {
+        "01E848": "The item parameter is used directly as a mask.",
+        "01E84A": "Test the intersection with the collected bits.",
+        "01E84D": "A zero intersection permits initialization.",
+        "01E84F": "Otherwise release the duplicate without granting HP."
+      }
+    },
+    {
+      "at": "01E853",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the eligible tank.",
+      "notes": {
+        "01E855": "Select active routine $02.",
+        "01E857": "Clear +$12.",
+        "01E859": "Clear attachment state +$28.",
+        "01E85B": "Read the setup byte from long WRAM.",
+        "01E861": "Index a stage parameter using the current stage.",
+        "01E867": "Save that byte in scratch.",
+        "01E86E": "Combine it with a second long WRAM byte.",
+        "01E871": "Copy the combined flags into the actor.",
+        "01E873": "Retain a second copy.",
+        "01E87A": "Install the initial descriptor as a 16-bit address.",
+        "01E87C": "Restore the 8-bit accumulator.",
+        "01E87E": "Run the common item service.",
+        "01E884": "Set the resource group.",
+        "01E888": "Initialize the selected state."
+      }
+    },
+    {
+      "at": "01E88D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Active Heart Tank retention check.",
+      "notes": {
+        "01E88D": "Call the shared retention predicate.",
+        "01E891": "Carry clear permits processing.",
+        "01E893": "Carry set leaves through the external removal routine."
+      }
+    },
+    {
+      "at": "01E897",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Heart Tank movement and acquisition directory.",
+      "notes": {
+        "01E897": "Refresh the descriptor from attachment state.",
+        "01E89A": "Load the even movement or reward phase.",
+        "01E89C": "Phase $06 selects the acquisition state machine."
+      }
+    },
+    {
+      "at": "01E8D7",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "First motion phase can enter acquisition immediately.",
+      "notes": {
+        "01E8D7": "Run the terrain service.",
+        "01E8DB": "Check whether the player can take the tank.",
+        "01E8DF": "A miss returns without entering acquisition.",
+        "01E8E3": "Select phase $06.",
+        "01E8E5": "Clear the reward substate.",
+        "01E8E7": "Mark $1F4F with the phase value.",
+        "01E8EA": "Run admission in this same item update."
+      }
+    },
+    {
+      "at": "01E912",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "The second movement path can also start acquisition.",
+      "notes": {
+        "01E912": "Check terrain before the player test.",
+        "01E916": "Test eligibility and overlap.",
+        "01E91A": "A miss continues the normal item path.",
+        "01E91E": "Set phase $06.",
+        "01E920": "Start reward substate zero.",
+        "01E922": "Publish the phase value.",
+        "01E925": "Run admission immediately."
+      }
+    },
+    {
+      "at": "01E92D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Supported tank verifies floor contact before testing the player.",
+      "notes": {
+        "01E92D": "Refresh contact data.",
+        "01E935": "Bit 2 keeps the item supported.",
+        "01E939": "If support is lost, select phase $02.",
+        "01E93B": "Clear low vertical speed.",
+        "01E93D": "Clear high vertical speed."
+      }
+    },
+    {
+      "at": "01E940",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Supported pickup entry.",
+      "notes": {
+        "01E940": "Run the regular item service.",
+        "01E944": "Call the player test.",
+        "01E948": "A miss branches past acquisition.",
+        "01E94C": "Set phase $06.",
+        "01E94E": "Clear the local reward substate.",
+        "01E950": "Publish $06 to $1F4F.",
+        "01E953": "Enter the reward directory in the same visit."
+      }
+    },
+    {
+      "at": "01D699",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Shared Heart Tank contact predicate.",
+      "notes": {
+        "01D69C": "Block pickup while $0A8E is nonzero.",
+        "01D6A3": "Reject zero low-seven-bit player HP.",
+        "01D6A8": "Also require $1F1D to be zero.",
+        "01D6AA": "Widen indexes for the player record address.",
+        "01D6AC": "Use $09D8 as the player base.",
+        "01D6AF": "Call the shared overlap test.",
+        "01D6B3": "Narrow indexes without changing carry.",
+        "01D6B5": "Clear carry is a miss.",
+        "01D6B7": "A successful test returns one, with Z clear."
+      }
+    },
+    {
+      "at": "01D6BA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Shared pickup rejection.",
+      "notes": {
+        "01D6BA": "Return zero with Z set."
+      }
+    },
+    {
+      "at": "01E95B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Acquisition directory with four near pointers.",
+      "notes": {
+        "01E95B": "Use local +$03 as the byte offset.",
+        "01E95D": "Select admission, wait, HP increments or restoration."
+      }
+    },
+    {
+      "at": "01E968",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Admission writes ownership before applying the capacity gate.",
+      "notes": {
+        "01E96B": "Ignore bit 7 for this HP check.",
+        "01E96D": "Zero HP skips the ownership write and selects retirement.",
+        "01E96F": "Read the supplied parameter as a byte mask.",
+        "01E971": "Set every matching ownership bit before reading capacity.",
+        "01E977": "Compare capacity with 32 HP.",
+        "01E979": "Only lower values start the timed sequence.",
+        "01E97D": "At or above the limit, release without a timed HP increase."
+      }
+    },
+    {
+      "at": "01E980",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Hold the actor categories and allow the acquiring tank to continue.",
+      "notes": {
+        "01E982": "Select waiting substate $02.",
+        "01E986": "Begin a run of seven byte stores of value 1 to $1F25..2B.",
+        "01E98F": "Hold the item category itself, selecting the restricted scan on later visits.",
+        "01E998": "Set the seventh control byte at $1F2B.",
+        "01E99B": "Write 1 at player +$0E.",
+        "01E9A0": "Set the tank's active-header bit 7. This enables continued dispatch during the item hold.",
+        "01E9A4": "Seed the four-update cadence before the long wait.",
+        "01E9A6": "Enter the shared player-state hold helper.",
+        "01E9AC": "Use +$27 first as an 80-update countdown.",
+        "01E9B0": "Issue a CPU-side request after initializing the timers.",
+        "01E989": "Set $1F26.",
+        "01E98C": "Set $1F27.",
+        "01E992": "Set $1F29.",
+        "01E995": "Set $1F2A."
+      }
+    },
+    {
+      "at": "01E9B5",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Wait exactly 80 visits before arming the two increments.",
+      "notes": {
+        "01E9B5": "Decrement once per dispatch of substate $02.",
+        "01E9B7": "If time remains, return without touching the four-update counter.",
+        "01E9BB": "Select increment substate $04.",
+        "01E9BF": "Repurpose +$27 as two pending increments.",
+        "01E9C1": "There is no increment on the visit that expires the initial wait."
+      }
+    },
+    {
+      "at": "01E9C2",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Advance one capacity point and one current HP every fourth eligible visit.",
+      "notes": {
+        "01E9C7": "Zero low-seven-bit HP selects restoration immediately.",
+        "01E9C9": "Decrement the four-visit countdown.",
+        "01E9CB": "Nonzero skips both increments but still runs the common tail.",
+        "01E9CF": "Reset the countdown to four.",
+        "01E9D4": "Increment capacity in A.",
+        "01E9D7": "Below 32, commit directly.",
+        "01E9DB": "At the ceiling, select restoration before storing the final point.",
+        "01E9DF": "Commit the new capacity, clamped to 32.",
+        "01E9E2": "Increment the stored HP byte directly.",
+        "01E9E7": "Force bit 7 to mark an update.",
+        "01E9EC": "Issue a CPU-side request per committed point.",
+        "01E9F0": "Consume one pending increment.",
+        "01E9F2": "A nonzero remainder leaves the current substate intact, including a prior ceiling decision.",
+        "01E9F6": "Zero HP or exhausted budget selects restoration substate $06.",
+        "01E9F8": "Branch to the seven-record toggle loop on every visit."
+      }
+    },
+    {
+      "at": "01E9FA",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the held categories one dispatch after completion.",
+      "notes": {
+        "01E9FA": "Begin clearing all seven hold bytes.",
+        "01EA03": "Clear the item gate, allowing the scanner to resume normal handling of later slots.",
+        "01EA0C": "Clear the last flag at $1F2B.",
+        "01EA11": "Schedule routine $04 for release.",
+        "01EA15": "Clear only bit 7 of the record header.",
+        "01EA17": "Invoke the companion player-state restore helper.",
+        "01EA1B": "Jump to the seven-record reset loop.",
+        "01E9FD": "Clear $1F26.",
+        "01EA00": "Clear $1F27.",
+        "01EA06": "Clear $1F29.",
+        "01EA09": "Clear $1F2A."
+      }
+    },
+    {
+      "at": "01EA1D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the tank through the shared item release routine.",
+      "notes": {
+        "01EA1D": "Clear the acquisition work flag.",
+        "01EA20": "Tail transfer to the same routine that removes duplicates."
+      }
+    },
+    {
+      "at": "01EA24",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Increment-substate tail updates seven stride-four fields.",
+      "notes": {
+        "01EA24": "Use offsets $18, $14, $10, $0C, $08, $04 and $00.",
+        "01EA29": "Toggle bit 2.",
+        "01EA2B": "Write the result to DBR:$6003 + X.",
+        "01EA32": "Repeat until the 8-bit index underflows."
+      }
+    },
+    {
+      "at": "01EA35",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restoration tail resets the same fields.",
+      "notes": {
+        "01EA35": "Start at the highest of the seven offsets.",
+        "01EA39": "Set each field to $34 without reading its prior value.",
+        "01EA40": "After stepping down by four, repeat for nonnegative offsets."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB4",
+      "size": 1,
+      "meaning": "Unsigned reserve lives. New-game and post-service defaults are two. Ordinary death decrements only a positive count. Pickups cap the byte at nine.",
+      "refs": [
+        "0099B2",
+        "009D1C",
+        "009D21",
+        "00A1BF",
+        "01DAA3",
+        "01DAAA",
+        "01DAB5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD4",
+      "size": 1,
+      "meaning": "Ownership mask with eight independently counted bits. The Heart Tank checks for any overlap with its parameter at initialization and ORs in the parameter on valid admission.",
+      "refs": [
+        "0099C3",
+        "01E84A",
+        "01E971",
+        "04DBAE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD2",
+      "size": 1,
+      "meaning": "Maximum HP in whole points. Stage reconstruction computes 16 plus twice the number of owned bits. The timed reward writes single steps up to 32.",
+      "refs": [
+        "0099B7",
+        "04DBC1",
+        "03906F",
+        "01E974",
+        "01E9D1",
+        "01E9DF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "Player HP at player +$27. The low seven bits supply the numeric value to item checks. Bit 7 selects an update path. The stage death decision tests the whole byte.",
+      "refs": [
+        "00A1CD",
+        "039065",
+        "039077",
+        "009C60",
+        "01D69E",
+        "01E968",
+        "01E9C2",
+        "01E9E2",
+        "01E9E7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F22",
+      "size": 1,
+      "meaning": "Byte offset widened into X for the HP service directory. Offset two selects the demonstrated capacity check.",
+      "refs": [
+        "038FF0",
+        "038FF3",
+        "038FF4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Stage index. Only $0C receives the checkpoint normalization in ordinary death recovery. Stage zero also has a distinct sign-set outcome.",
+      "refs": [
+        "009995",
+        "009D0A",
+        "009D2F",
+        "009D32"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB5",
+      "size": 1,
+      "meaning": "Checkpoint selector. On stage $0C ordinary recovery keeps zero and turns every nonzero value into one.",
+      "refs": [
+        "009D36",
+        "009D39",
+        "009D3D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB6",
+      "size": 1,
+      "meaning": "Stage-entry marker. Fresh entry clears the destruction masks. Retry can keep them. New game and game over clear the marker.",
+      "refs": [
+        "0099C0",
+        "009B2E",
+        "009B41",
+        "00A182"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FE0",
+      "size": 2,
+      "meaning": "Two adjacent destruction flag bytes. The setup routine clears both only when the stage-entry marker is zero.",
+      "refs": [
+        "009B33",
+        "009B36"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1C",
+      "size": 1,
+      "meaning": "Death completion and route signal. Nonzero permits early resolution. Bit 7 selects a path that bypasses the life decrement.",
+      "refs": [
+        "00A201",
+        "049342",
+        "049349",
+        "009CEE",
+        "009D02",
+        "009D05"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB2",
+      "size": 1,
+      "meaning": "Bit 6 is set on the sign-set recovery route for nonzero stage indexes.",
+      "refs": [
+        "0099A1",
+        "009D11"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F25",
+      "size": 7,
+      "meaning": "Seven category-control bytes from $1F25 through $1F2B. The Heart Tank sets them to 1 before waiting and clears them together during restoration.",
+      "refs": [
+        "01E986",
+        "01E98F",
+        "01E998",
+        "01E9FA",
+        "01EA03",
+        "01EA0C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F28",
+      "size": 1,
+      "meaning": "Item scan gate inside the seven-byte range. The scan checks it at entry and after each record so a change takes effect within the pass.",
+      "refs": [
+        "00D9BE",
+        "00DAAF",
+        "00DADD",
+        "01E98F",
+        "01EA03"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F4F",
+      "size": 1,
+      "meaning": "Shared work byte set to $06 on the three Heart Tank contact paths. The release handler explicitly clears it. Stage setup can also set it to 1.",
+      "refs": [
+        "01E8E7",
+        "01E922",
+        "01E950",
+        "01EA1D",
+        "009B8F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1D",
+      "size": 1,
+      "meaning": "Nonzero denies the shared Heart Tank contact predicate before the overlap check.",
+      "refs": [
+        "01D6A5",
+        "01D6A8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A8E",
+      "size": 1,
+      "meaning": "Collection blocker observed in both supported life contact and Heart Tank eligibility checks.",
+      "refs": [
+        "01DA7C",
+        "01D699"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Temporary population count, cleared and incremented once per owned bit within the capacity routine.",
+      "refs": [
+        "04DBAB",
+        "04DBB4",
+        "04DBBA"
+      ]
+    },
+    {
+      "base": "Scheduler direct page",
+      "offset": "+$D0",
+      "size": 1,
+      "meaning": "Outer byte offset $00 selects initialization, $02 selects the active directory.",
+      "refs": [
+        "00997F",
+        "009987",
+        "0099DD"
+      ]
+    },
+    {
+      "base": "Scheduler direct page",
+      "offset": "+$D1",
+      "size": 1,
+      "meaning": "Inner byte offset $04 selects stage dispatch, $0A selects game over.",
+      "refs": [
+        "0099F9",
+        "009D26",
+        "009D58",
+        "00A1C2"
+      ]
+    },
+    {
+      "base": "Scheduler direct page",
+      "offset": "+$D2",
+      "size": 1,
+      "meaning": "Stage phase offsets include $00 for loading, $04 for normal play, $06 for death wait and $10 on the alternate recovery path.",
+      "refs": [
+        "009AD6",
+        "009C67",
+        "009D16",
+        "009D28",
+        "009D5A"
+      ]
+    },
+    {
+      "base": "Scheduler direct page",
+      "offset": "+$D3",
+      "size": 1,
+      "meaning": "Stage subphase. Clearing it forces the first entry pass on recovery.",
+      "refs": [
+        "009AED",
+        "009AFE",
+        "009B96",
+        "009D2A",
+        "009D5C"
+      ]
+    },
+    {
+      "base": "Scheduler direct page",
+      "offset": "+$D6",
+      "size": 1,
+      "meaning": "Countdown during stage phase $06 only, initialized to 240 and decremented per death-wait visit. Stage entry uses the same address as a wider target.",
+      "refs": [
+        "009C6B",
+        "009CDE",
+        "009CE0"
+      ]
+    },
+    {
+      "base": "Signal producer direct page",
+      "offset": "+$8B",
+      "size": 1,
+      "meaning": "Local countdown reaching zero allows the completion byte to be incremented.",
+      "refs": [
+        "049338",
+        "04933A"
+      ]
+    },
+    {
+      "base": "Signal producer direct page",
+      "offset": "+$B6",
+      "size": 1,
+      "meaning": "Nonzero additionally sets bit 7 of the completion signal. This block does not identify the source of the selector.",
+      "refs": [
+        "049345",
+        "049347",
+        "049349"
+      ]
+    },
+    {
+      "base": "Item record at $1518 + $30 * slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation byte. Bit 7 allows the tank controller to keep executing while ordinary active items are held. Slots range from 0 through 15.",
+      "refs": [
+        "00DAA8",
+        "00DACA",
+        "00DACE",
+        "01E9A0",
+        "01EA15"
+      ]
+    },
+    {
+      "base": "Item record at $1518 + $30 * slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main routine byte offset $00 for setup, $02 active and $04 release in both reviewed controllers.",
+      "refs": [
+        "01D933",
+        "01DABA",
+        "01E83D",
+        "01E855",
+        "01E97D",
+        "01EA11"
+      ]
+    },
+    {
+      "base": "Item record at $1518 + $30 * slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Movement phase offset. The Heart Tank selects acquisition at $06 from any of three successful contact paths.",
+      "refs": [
+        "01D97E",
+        "01E89A",
+        "01E8E3",
+        "01E91E",
+        "01E94C"
+      ]
+    },
+    {
+      "base": "Item record at $1518 + $30 * slot",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Heart Tank reward substate $00 admission, $02 wait, $04 increment, $06 restore. Used directly as a byte offset into four near words.",
+      "refs": [
+        "01E94E",
+        "01E95B",
+        "01E982",
+        "01E9BB",
+        "01E9DB",
+        "01E9F6"
+      ]
+    },
+    {
+      "base": "Item record at $1518 + $30 * slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Item ID. The dispatcher doubles this byte for the pointer table at $F49B. $03 and $04 alias the life controller. $0B selects Heart Tank.",
+      "refs": [
+        "00DB00",
+        "00DB02",
+        "00DB04"
+      ]
+    },
+    {
+      "base": "Item record at $1518 + $30 * slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Heart Tank ownership parameter, tested and stored as a mask with no local one-hot validation.",
+      "refs": [
+        "01E848",
+        "01E84A",
+        "01E96F",
+        "01E971"
+      ]
+    },
+    {
+      "base": "Item record at $1518 + $30 * slot",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Four-visit countdown frozen throughout the initial wait. Decremented only in the HP increment phase with nonzero masked HP.",
+      "refs": [
+        "01E9A4",
+        "01E9C9",
+        "01E9CF"
+      ]
+    },
+    {
+      "base": "Item record at $1518 + $30 * slot",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Two successive units. First 80 wait visits, then two pending whole-point rewards.",
+      "refs": [
+        "01E9AC",
+        "01E9B5",
+        "01E9BF",
+        "01E9F0"
+      ]
+    },
+    {
+      "base": "Absolute data in DBR",
+      "offset": "$6003 + X",
+      "size": 1,
+      "meaning": "Seven fields spaced four bytes apart, X from $18 down to zero. Acquisition toggles bit 2, restoration writes $34.",
+      "refs": [
+        "01EA26",
+        "01EA2B",
+        "01EA39"
+      ]
+    },
+    {
+      "base": "Extra-life item direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Remaining supported lifetime on the expiring branch. A nonzero +$28 or negative +$0B skips this countdown.",
+      "refs": [
+        "01DA59",
+        "01DA5D",
+        "01DA61",
+        "01DA69"
+      ]
+    },
+    {
+      "base": "Extra-life item direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Secondary counter decremented below 60 remaining visits. Its low bit gates the service before pickup testing.",
+      "refs": [
+        "01DA67",
+        "01DA72",
+        "01DA74"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "009991",
+      "width": 2,
+      "bank": "00",
+      "target": "009995",
+      "use": "009989",
+      "meaning": "Outer offset zero initializes stage and inventory bytes."
+    },
+    {
+      "at": "009993",
+      "width": 2,
+      "bank": "00",
+      "target": "0099F9",
+      "use": "009989",
+      "meaning": "Outer offset two selects the active directory."
+    },
+    {
+      "at": "009A02",
+      "width": 2,
+      "bank": "00",
+      "target": "009AD6",
+      "use": "0099FB",
+      "meaning": "Inner offset four resumes the stage phase dispatcher."
+    },
+    {
+      "at": "009A08",
+      "width": 2,
+      "bank": "00",
+      "target": "00A17C",
+      "use": "0099FB",
+      "meaning": "Inner offset $0A selects game over."
+    },
+    {
+      "at": "009ADB",
+      "width": 2,
+      "bank": "00",
+      "target": "009AED",
+      "use": "009AD8",
+      "meaning": "Stage phase $00 starts loading or continues its transition."
+    },
+    {
+      "at": "009ADF",
+      "width": 2,
+      "bank": "00",
+      "target": "009C28",
+      "use": "009AD8",
+      "meaning": "Stage phase $04 runs active updates."
+    },
+    {
+      "at": "009AE1",
+      "width": 2,
+      "bank": "00",
+      "target": "009CDE",
+      "use": "009AD8",
+      "meaning": "Stage phase $06 tests the countdown and completion signal."
+    },
+    {
+      "at": "009AEB",
+      "width": 2,
+      "bank": "00",
+      "target": "00A0A5",
+      "use": "009AD8",
+      "meaning": "Stage phase $10 is the sign-set route for nonzero stages. Its destination is outside the review."
+    },
+    {
+      "at": "009B3D",
+      "width": 2,
+      "bank": "00",
+      "target": "00A1C9",
+      "use": "009B3C",
+      "meaning": "Enter common stage setup with the initial marked HP byte."
+    },
+    {
+      "at": "009B7D",
+      "width": 3,
+      "target": "04DBA6",
+      "use": "009B7C",
+      "meaning": "Rebuild capacity from the ownership mask."
+    },
+    {
+      "at": "009B86",
+      "width": 3,
+      "target": "00E5CC",
+      "use": "009B85",
+      "meaning": "Apply the checkpoint's player record after capacity reconstruction."
+    },
+    {
+      "at": "038FF9",
+      "width": 2,
+      "bank": "03",
+      "target": "03904E",
+      "use": "038FF4",
+      "meaning": "Offset two in the bank $03 directory selects the HP comparison path."
+    },
+    {
+      "at": "00D9C4",
+      "width": 2,
+      "bank": "00",
+      "target": "00DAC2",
+      "use": "00D9C3",
+      "meaning": "Restricted item scan."
+    },
+    {
+      "at": "00D9C9",
+      "width": 2,
+      "bank": "00",
+      "target": "00DAA0",
+      "use": "00D9C8",
+      "meaning": "Unrestricted item scan."
+    },
+    {
+      "at": "00DAAD",
+      "width": 2,
+      "bank": "00",
+      "target": "00DAF0",
+      "use": "00DAAC",
+      "meaning": "Snapshot the current item and dispatch it."
+    },
+    {
+      "at": "00DAD1",
+      "width": 2,
+      "bank": "00",
+      "target": "00DAFA",
+      "use": "00DAD0",
+      "meaning": "Held items with negative headers enter after the snapshot stores."
+    },
+    {
+      "at": "00F4A1",
+      "width": 2,
+      "bank": "00",
+      "target": "00F4DC",
+      "use": "00DB04",
+      "meaning": "First alias of the extra-life controller at $F49B + 2 * 3."
+    },
+    {
+      "at": "00F4A3",
+      "width": 2,
+      "bank": "00",
+      "target": "00F4DC",
+      "use": "00DB04",
+      "meaning": "Second alias at $F49B + 2 * 4."
+    },
+    {
+      "at": "00F4B1",
+      "width": 2,
+      "bank": "00",
+      "target": "00F4FF",
+      "use": "00DB04",
+      "meaning": "Heart Tank trampoline at $F49B + 2 * $0B."
+    },
+    {
+      "at": "00F4DD",
+      "width": 3,
+      "target": "01D933",
+      "use": "00F4DC",
+      "meaning": "Call the extra-life controller in bank $01."
+    },
+    {
+      "at": "00F500",
+      "width": 3,
+      "target": "01E83D",
+      "use": "00F4FF",
+      "meaning": "Call the Heart Tank controller in bank $01."
+    },
+    {
+      "at": "01D93E",
+      "width": 2,
+      "bank": "01",
+      "target": "01D96A",
+      "use": "01D935",
+      "meaning": "Life routine $02 processes the active item."
+    },
+    {
+      "at": "01D940",
+      "width": 2,
+      "bank": "01",
+      "target": "01DA9C",
+      "use": "01D935",
+      "meaning": "Life routine $04 releases it."
+    },
+    {
+      "at": "01D987",
+      "width": 2,
+      "bank": "01",
+      "target": "01DA46",
+      "use": "01D980",
+      "meaning": "Movement phase $04 leads to the supported collision path."
+    },
+    {
+      "at": "01E842",
+      "width": 2,
+      "bank": "01",
+      "target": "01E848",
+      "use": "01E83F",
+      "meaning": "Heart Tank routine $00 checks ownership."
+    },
+    {
+      "at": "01E844",
+      "width": 2,
+      "bank": "01",
+      "target": "01E88D",
+      "use": "01E83F",
+      "meaning": "Heart Tank routine $02 performs the active check."
+    },
+    {
+      "at": "01E846",
+      "width": 2,
+      "bank": "01",
+      "target": "01EA1D",
+      "use": "01E83F",
+      "meaning": "Heart Tank routine $04 clears the acquisition marker before removal."
+    },
+    {
+      "at": "01E8A3",
+      "width": 2,
+      "bank": "01",
+      "target": "01E92D",
+      "use": "01E89C",
+      "meaning": "Supported phase $04 checks floor contact first."
+    },
+    {
+      "at": "01E8A5",
+      "width": 2,
+      "bank": "01",
+      "target": "01E95B",
+      "use": "01E89C",
+      "meaning": "Phase $06 dispatches the four reward states."
+    },
+    {
+      "at": "01E945",
+      "width": 3,
+      "target": "01D699",
+      "use": "01E944",
+      "meaning": "Test player eligibility and collision before entering the acquisition path."
+    },
+    {
+      "at": "01E954",
+      "width": 2,
+      "bank": "01",
+      "target": "01E95B",
+      "use": "01E953",
+      "meaning": "The supported pickup enters reward processing immediately."
+    },
+    {
+      "at": "01E960",
+      "width": 2,
+      "bank": "01",
+      "target": "01E968",
+      "use": "01E95D",
+      "meaning": "Admission at offset zero."
+    },
+    {
+      "at": "01E962",
+      "width": 2,
+      "bank": "01",
+      "target": "01E9B5",
+      "use": "01E95D",
+      "meaning": "Initial 80-visit wait at offset two."
+    },
+    {
+      "at": "01E964",
+      "width": 2,
+      "bank": "01",
+      "target": "01E9C2",
+      "use": "01E95D",
+      "meaning": "Capacity and HP updates at offset four."
+    },
+    {
+      "at": "01E966",
+      "width": 2,
+      "bank": "01",
+      "target": "01E9FA",
+      "use": "01E95D",
+      "meaning": "Category release at offset six."
+    },
+    {
+      "at": "01E9A7",
+      "width": 3,
+      "target": "04D0E8",
+      "use": "01E9A6",
+      "meaning": "Shared player hold helper on Heart Tank admission."
+    },
+    {
+      "at": "01EA18",
+      "width": 3,
+      "target": "04D130",
+      "use": "01EA17",
+      "meaning": "Shared restoration helper after the seven gate bytes are cleared."
+    },
+    {
+      "at": "01EA21",
+      "width": 3,
+      "target": "02D928",
+      "use": "01EA20",
+      "meaning": "Final tail transfer to the item removal service."
+    }
+  ],
+  "gaps": [
+    "No emulator, movie or test suite was run. Counts are invocations of the selected item or stage handler. The death wait can be shortened by the observed completion signal. Timing in displayed frames and ordering of the HP service relative to the first playable update are unverified.",
+    "The generic path in BaseEngine.StartHeartTankAcquiring schedules two increments after delays of 84 and 4. Its HeartTankAcquiringStep increments both values without the per-step 32-point ceiling or low-seven-bit HP check shown here. GameManager.OnLevelLoaded separately derives normal capacity from the Heart Tank count unless an override applies. The reachability of over-limit or interrupted cases through the X3 host remains unproven.",
+    "The native stage $0C rewrite deserves a checkpoint-specific test. BaseEngine.LoadLevel() passes the current checkpoint point on reload. This review did not establish every upstream selection path or prove a live mismatch.",
+    "The sign-set signal producer uses local +$B6. Its full input history, the continuation of stage phase $10, contents of the relocated $7E:26A6 service and choices inside $00:EEEE are outside the reviewed paths. No alternate-character or game-over menu behavior is inferred.",
+    "The pickup logic proves use of an ownership byte mask. It does not enumerate level placements or establish that every supplied mask is one-hot. The supported extra-life collision path is representative. Its other movement handlers and the functions behind external collision predicates were not exhaustively reviewed."
+  ]
+}

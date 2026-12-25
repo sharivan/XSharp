@@ -1,0 +1,631 @@
+{
+  "id": "x1-service-80b58d",
+  "game": "X1",
+  "title": "Foreground and background preload build sixteen rows of paired transfer records",
+  "summary": "In local X1 SHA-1 449a00631208fbcc8d58209e66d0d488674b7fb1, $80:9E0E and $80:9E11 call $B584 and $B58D for foreground and background. Both use the same descending offsets from 240 to 0 in steps of 16 pixels. Each row resolves 18 map cells, split at 256-pixel boundaries into two segments or three when the first cell is column 15. Each segment produces two variable-length records in bank $7E, totaling 160 or 168 bytes per row. $8100 hands off after each pair except the final pair of each pass. For stage $05 with a nonzero live selector at $1F08, $9E2B increases background X by $0100 and $9E30 repeats only the background pass. This flips the initial destination page and advances the source layout column by one while keeping the same 16-pixel column within the page.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-checkpoint-loader.md",
+    "docs/parity/native-code/x1/x1-camera-scroll.md",
+    "docs/parity/native-code/x1/x1-interrupts.md",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "docs/levels/native-stage-variants.md"
+  ],
+  "blocks": [
+    {
+      "at": "80B584",
+      "m": 8,
+      "x": 8,
+      "role": "Foreground pass from $80:9E0E, called in byte mode.",
+      "notes": {
+        "80B584": "Save the incoming data bank because row assembly switches banks.",
+        "80B586": "Use 16-bit accumulator and index registers before selecting work data.",
+        "80B588": "Load foreground scroll, addressing bases and map pointer.",
+        "80B58B": "Join the common descending-row loop."
+      },
+      "count": 5
+    },
+    {
+      "at": "80B58D",
+      "m": 8,
+      "x": 8,
+      "role": "Background pass from $80:9E11 and the optional repeat at $80:9E30.",
+      "notes": {
+        "80B58D": "Save the incoming data bank.",
+        "80B58F": "Widen both register groups just as for the foreground entry.",
+        "80B591": "Reload background coordinates on every pass, including the extra stage $05 pass."
+      },
+      "count": 4
+    },
+    {
+      "at": "80B594",
+      "m": 16,
+      "x": 16,
+      "role": "Two row calls per iteration, starting at offset 240. Each call returns the next offset and its sign.",
+      "notes": {
+        "80B594": "Start at 15 times the 16-pixel row stride.",
+        "80B597": "Build the first row of a pair.",
+        "80B59A": "Exit on a negative result. With the seeded even row count this test never takes the exit.",
+        "80B59C": "Build the second row.",
+        "80B59F": "Exit after processing offset zero. The next value is $FFF0.",
+        "80B5A1": "Preserve the next offset as a word.",
+        "80B5A2": "Hand off to the task scheduler. The saved status restores word mode when execution resumes.",
+        "80B5A5": "Recover the next offset.",
+        "80B5A6": "Repeat without reseeding the offset."
+      },
+      "count": 9
+    },
+    {
+      "at": "80B5A8",
+      "m": 16,
+      "x": 16,
+      "role": "Restore caller status.",
+      "notes": {
+        "80B5A8": "At the reviewed loader call sites P restores byte widths."
+      },
+      "count": 1
+    },
+    {
+      "at": "80B5A9",
+      "m": 8,
+      "x": 8,
+      "role": "Restore caller data bank and return.",
+      "notes": {
+        "80B5A9": "Undo the map-bank selection left by the final row."
+      },
+      "count": 2
+    },
+    {
+      "at": "80B5AB",
+      "m": 16,
+      "x": 16,
+      "role": "Prepare one 18-cell row and step the offset down.",
+      "notes": {
+        "80B5AB": "Save the 16-bit offset independently of scratch coordinates.",
+        "80B5AD": "Add the offset to the selected layer Y with carry cleared.",
+        "80B5B0": "Write world Y for this row.",
+        "80B5B5": "Restart X at the same layer origin for every row.",
+        "80B5B7": "Append paired row records via the status-preserving wrapper.",
+        "80B5BA": "Retrieve the original offset.",
+        "80B5BC": "Subtract 16, leaving the sign flag for the caller."
+      },
+      "count": 11
+    },
+    {
+      "at": "80B67E",
+      "m": 16,
+      "x": 16,
+      "role": "Shared entry normalizes register widths around the row builder.",
+      "notes": {
+        "80B67F": "The builder starts with both M and index widths set to 16 bits.",
+        "80B681": "Call the full horizontal row producer.",
+        "80B684": "Restore the status saved at wrapper entry."
+      },
+      "count": 4
+    },
+    {
+      "at": "80B685",
+      "m": 16,
+      "x": 16,
+      "role": "Wrapper return on the preload path.",
+      "notes": {
+        "80B685": "The preload caller continues with a word accumulator and word indexes."
+      },
+      "count": 1
+    },
+    {
+      "at": "80B79D",
+      "m": 16,
+      "x": 16,
+      "role": "Start with 18 map cells. Split the first segment at the next 256-pixel boundary.",
+      "notes": {
+        "80B79D": "$B9CB computes the destination word address in +$10 and the 32-column layout byte address in +$14.",
+        "80B7A9": "Save c = (X >> 4) & 15, the initial cell column within the scene.",
+        "80B7B1": "First segment length n = 16 - c, in the range 1 through 16.",
+        "80B7B9": "Unprocessed cells = 18 - n, in the range 2 through 17.",
+        "80B7BE": "Mask the initial queue offset to eleven bits. No capacity reservation occurs here.",
+        "80B7C5": "First record starts at $F000 plus the masked offset.",
+        "80B7CB": "The two shifts cannot set carry for n at most 16. Add four bytes for a record header.",
+        "80B7D0": "Second record starts exactly 4 + 4n bytes after the first.",
+        "80B7D5": "Set the bank of the first indirect long destination to $7E.",
+        "80B7D7": "Set the same bank on the second long pointer."
+      },
+      "count": 30
+    },
+    {
+      "at": "80B7D9",
+      "m": 16,
+      "x": 16,
+      "role": "Write two four-byte transfer headers with identical mode and byte count. Re-entry uses byte indexes already, and SEP sets both widths explicitly.",
+      "notes": {
+        "80B7D9": "Use byte indexes and accumulator to initialize both records.",
+        "80B7DF": "Write $80 to the first transfer mode byte.",
+        "80B7E1": "Write $80 to the second transfer mode byte.",
+        "80B7E8": "Write the little-endian VRAM destination at offset 1.",
+        "80B7EE": "The second record starts 32 destination words later.",
+        "80B7F8": "Header offset 3 gives the payload length in bytes, four per cell.",
+        "80B7FA": "The two records have equal length.",
+        "80B7FC": "Y now points to the first payload byte at offset 4."
+      },
+      "count": 21
+    },
+    {
+      "at": "80B7FD",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the first 16-bit cell ID in a scene segment.",
+      "notes": {
+        "80B802": "Use DBR $7E to dereference the selected layer layout.",
+        "80B803": "Read one scene selector byte through the address at +$14.",
+        "80B80B": "After zero extension and byte swap, shift once more for a 512-byte scene stride in 16-bit address arithmetic.",
+        "80B80D": "Read the scene-array base from fixed bank zero, independent of DBR.",
+        "80B811": "Store the scene start.",
+        "80B81E": "Add two bytes per column within the scene.",
+        "80B829": "Add 32 bytes per row. The resulting pointer addresses one word in a 16 by 16 grid."
+      },
+      "count": 26
+    },
+    {
+      "at": "80B82B",
+      "m": 16,
+      "x": 8,
+      "role": "Expand each cell into four consecutive map words. The first two words enter the first record and the other two enter the second.",
+      "notes": {
+        "80B830": "Restore bank $7E before each scene-grid read.",
+        "80B833": "Read the map ID as an unsigned word.",
+        "80B839": "Add the map pointer low word to eight times the ID. No bank carry is propagated.",
+        "80B83D": "Store the within-bank map address.",
+        "80B841": "Fetch the map bank independently from fixed bank zero.",
+        "80B846": "Use the selected bank for all four indirect map reads.",
+        "80B849": "Read map word 0. Each pair of INC instructions advances the source pointer by two bytes.",
+        "80B84F": "Write word 0 at the current first-record payload offset.",
+        "80B859": "Write word 1 two bytes later in the first record.",
+        "80B85D": "Y was rewound by two bytes to align the second record.",
+        "80B863": "Write word 2 at the matching offset in the second record.",
+        "80B86D": "Write word 3 two bytes later in the second record.",
+        "80B871": "Advance the grid word pointer by two bytes across this and the next increment.",
+        "80B875": "Count down the segment length.",
+        "80B877": "Another cell re-enters with M16 and 8-bit indexes."
+      },
+      "count": 45
+    },
+    {
+      "at": "80B879",
+      "m": 16,
+      "x": 8,
+      "role": "Finish the row or start another segment of up to sixteen cells.",
+      "notes": {
+        "80B87B": "A zero remainder finishes the row and publishes the queue end.",
+        "80B881": "Append immediately after the second record. Y equals 4 + 4n.",
+        "80B888": "A remainder below 16 fits in a final partial scene.",
+        "80B88E": "Subtract a full scene. Only an initial column of 15 leaves one more cell after that scene.",
+        "80B893": "Process 16 cells next.",
+        "80B895": "Join the pointer and destination update."
+      },
+      "count": 15
+    },
+    {
+      "at": "80B897",
+      "m": 16,
+      "x": 8,
+      "role": "Tail segment shorter than a complete scene.",
+      "notes": {
+        "80B897": "The accumulator still holds the remainder.",
+        "80B899": "All remaining cells now belong to this segment."
+      },
+      "count": 2
+    },
+    {
+      "at": "80B89B",
+      "m": 16,
+      "x": 8,
+      "role": "Advance the layout column, reset horizontal cell position and alternate destination pages.",
+      "notes": {
+        "80B8A3": "Second pointer again follows 4 + 4n bytes after the first.",
+        "80B8AB": "Keep the low five bits of the incremented layout address.",
+        "80B8B4": "Preserve the original row and replace only the column. Column 31 therefore wraps to zero in the same row.",
+        "80B8BC": "OR with $00FF and increment to reach the next 256-pixel X boundary.",
+        "80B8C0": "Toggle the destination page bit worth $0400 VRAM words.",
+        "80B8C6": "Clear the five low address bits to start the new destination row at column zero.",
+        "80B8C8": "Write headers and expand cells again without repeating the initial split."
+      },
+      "count": 23
+    },
+    {
+      "at": "80B8CB",
+      "m": 16,
+      "x": 8,
+      "role": "Publish the new end offset after all segments.",
+      "notes": {
+        "80B8CD": "Y plus the second pointer low word is the exclusive end.",
+        "80B8D3": "Store end minus $F000 at $00A5 without another mask. Each row consumes 144 payload bytes plus 8 per segment.",
+        "80B8D6": "Return with 16-bit accumulator and 8-bit indexes. The wrapper restores the saved flags."
+      },
+      "count": 7
+    },
+    {
+      "at": "80BA69",
+      "m": 16,
+      "x": 16,
+      "role": "Populate layer work words from foreground state.",
+      "notes": {
+        "80BA6C": "Foreground destination base is $5000 VRAM words.",
+        "80BA72": "Copy the current foreground X from $1E4D.",
+        "80BA78": "Copy foreground Y from $1E50.",
+        "80BA7E": "Save the earlier X sample from $1E6A for shared work state.",
+        "80BA84": "Save the earlier Y sample from $1E6C.",
+        "80BA8A": "Select foreground layout at $7E:E800.",
+        "80BA90": "Select expanded scene words starting at $7E:2000.",
+        "80BA96": "Copy bytes $0B95 and $0B96 to the map pointer low word.",
+        "80BA9C": "Overwrite its high address byte with the same $0B96 and append the bank from $0B97."
+      },
+      "count": 19
+    },
+    {
+      "at": "80BAA0",
+      "m": 16,
+      "x": 16,
+      "role": "Populate the same work words from background state.",
+      "notes": {
+        "80BAA3": "Background destination base is $5800 VRAM words.",
+        "80BAA9": "Copy background X, including any stage-specific change to $1E8D.",
+        "80BAAF": "Copy background Y from $1E90.",
+        "80BAB5": "Copy the earlier background X from $1EAA.",
+        "80BABB": "Copy the earlier background Y from $1EAC.",
+        "80BAC1": "Select background layout at $7E:EC00.",
+        "80BAC7": "Select expanded scene words starting at $7E:A600.",
+        "80BACD": "Copy bytes $0B98 and $0B99 into the map pointer.",
+        "80BAD3": "Overlap the address high byte and append the map bank from $0B9A."
+      },
+      "count": 19
+    }
+  ],
+  "fields": [
+    {
+      "base": "Direct page scratch",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "World X in pixels. Reset from the layer origin on each row and advanced to a scene boundary between segments.",
+      "refs": [
+        "80B5B5",
+        "80B7A0",
+        "80B813",
+        "80B8BC"
+      ]
+    },
+    {
+      "base": "Direct page scratch",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "World Y in pixels, selected layer origin plus one of sixteen row offsets.",
+      "refs": [
+        "80B5B0",
+        "80B820"
+      ]
+    },
+    {
+      "base": "Direct page scratch",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Current segment cell count. Starts at 16 minus the within-scene X column. A later segment has at most sixteen cells.",
+      "refs": [
+        "80B7B1",
+        "80B7F4",
+        "80B875",
+        "80B893",
+        "80B897"
+      ]
+    },
+    {
+      "base": "Direct page scratch",
+      "offset": "+$06",
+      "size": 2,
+      "meaning": "Number of cells not yet assigned to a segment. A row contains eighteen cells total.",
+      "refs": [
+        "80B7B9",
+        "80B879",
+        "80B88E",
+        "80B899"
+      ]
+    },
+    {
+      "base": "Direct page scratch",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "Scratch word for scene base and column offset. Reused for the five-bit layout column on page changes.",
+      "refs": [
+        "80B811",
+        "80B81E",
+        "80B8AB"
+      ]
+    },
+    {
+      "base": "Direct page scratch",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Destination VRAM word address from $B9CB. Bit 10 alternates pages and bits 0 through 4 locate a column.",
+      "refs": [
+        "80B79D",
+        "80B7E6",
+        "80B8C0",
+        "80B8C6"
+      ]
+    },
+    {
+      "base": "Direct page scratch",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Bank $7E layout address from $B9CB. The low five bits wrap independently of the row.",
+      "refs": [
+        "80B79D",
+        "80B803",
+        "80B8A5",
+        "80B8B4"
+      ]
+    },
+    {
+      "base": "Direct page scratch",
+      "offset": "+$18",
+      "size": 2,
+      "meaning": "Bank $7E address of a map ID, calculated from layer scene base + 512 times scene selector + 32 times cell row + 2 times cell column, modulo 65536.",
+      "refs": [
+        "80B829",
+        "80B833",
+        "80B871"
+      ]
+    },
+    {
+      "base": "Direct page scratch",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Within-bank address of a map entry. Eight-byte stride from the selected base, read as four words in DBR selected from $1FAF.",
+      "refs": [
+        "80B83D",
+        "80B846",
+        "80B849",
+        "80B853",
+        "80B85D",
+        "80B867"
+      ]
+    },
+    {
+      "base": "Direct page scratch",
+      "offset": "+$20",
+      "size": 3,
+      "meaning": "Little-endian indirect long destination for the first record. The setup stores a word at +$22 with $7E in its low byte.",
+      "refs": [
+        "80B7C5",
+        "80B7D5",
+        "80B7DF",
+        "80B84F",
+        "80B881"
+      ]
+    },
+    {
+      "base": "Direct page scratch",
+      "offset": "+$24",
+      "size": 3,
+      "meaning": "Second indirect long destination, 4 + 4n bytes beyond the first. The bank remains $7E across segment changes.",
+      "refs": [
+        "80B7D0",
+        "80B7D7",
+        "80B7E1",
+        "80B863",
+        "80B8A3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A5",
+      "size": 2,
+      "meaning": "Queue end in bytes relative to $7E:F000. Only the input offset is masked to eleven bits in this producer. The consumer at $80:BA09 checks offsets against $0800.",
+      "refs": [
+        "80B7BB",
+        "80B7BE",
+        "80B8D3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FA1",
+      "size": 2,
+      "meaning": "Destination base in VRAM words, foreground $5000 or background $5800. Used by the address helper at $B9CB.",
+      "refs": [
+        "80BA6C",
+        "80BAA3",
+        "80B79D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FA3",
+      "size": 2,
+      "meaning": "Selected layer X origin in whole pixels.",
+      "refs": [
+        "80BA72",
+        "80BAA9",
+        "80B5B2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FA5",
+      "size": 2,
+      "meaning": "Selected layer Y origin in whole pixels.",
+      "refs": [
+        "80BA78",
+        "80BAAF",
+        "80B5AD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FA7",
+      "size": 4,
+      "meaning": "Two previous scroll words, X then Y. Copied during setup even though this full preload uses the current origin.",
+      "refs": [
+        "80BA7E",
+        "80BA84",
+        "80BAB5",
+        "80BABB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAB",
+      "size": 2,
+      "meaning": "Base of expanded map-ID grids within bank $7E. Foreground $2000, background $A600.",
+      "refs": [
+        "80BA90",
+        "80BAC7",
+        "80B80D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAD",
+      "size": 3,
+      "meaning": "Map table pointer written by overlapping 16-bit stores. The producer uses the low word for offsets and independently loads byte $1FAF as DBR.",
+      "refs": [
+        "80BA96",
+        "80BA9C",
+        "80BACD",
+        "80BAD3",
+        "80B839",
+        "80B841"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB0",
+      "size": 2,
+      "meaning": "Layer layout base in bank $7E, foreground $E800 or background $EC00. The address helper adds the selected scene row and column.",
+      "refs": [
+        "80BA8A",
+        "80BAC1",
+        "80B79D"
+      ]
+    },
+    {
+      "base": "Transfer record in $7E:F000 queue",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Transfer mode byte $80 in each row record. The consumer at $80:BA26 forwards the byte to $2115.",
+      "refs": [
+        "80B7DF",
+        "80B7E1"
+      ]
+    },
+    {
+      "base": "Transfer record in $7E:F000 queue",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Destination address in VRAM words. The second header adds 32 words to the first destination.",
+      "refs": [
+        "80B7E8",
+        "80B7EE"
+      ]
+    },
+    {
+      "base": "Transfer record in $7E:F000 queue",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Payload size in bytes, four per cell. Range 4 through 64 in multiples of four. Data starts at offset 4.",
+      "refs": [
+        "80B7F8",
+        "80B7FA",
+        "80B7FC"
+      ]
+    },
+    {
+      "base": "Transfer record in $7E:F000 queue",
+      "offset": "+$04",
+      "size": 4,
+      "meaning": "First cell payload in a variable-length record. Consecutive cells have four-byte stride. For each cell the first record receives map words 0 and 1, the second receives words 2 and 3.",
+      "refs": [
+        "80B84F",
+        "80B859",
+        "80B863",
+        "80B86D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80B589",
+      "width": 2,
+      "bank": "80",
+      "target": "80BA69",
+      "use": "80B588",
+      "meaning": "Select foreground data before joining the common full preload."
+    },
+    {
+      "at": "80B592",
+      "width": 2,
+      "bank": "80",
+      "target": "80BAA0",
+      "use": "80B591",
+      "meaning": "Select background data on both initial and repeated passes."
+    },
+    {
+      "at": "80B598",
+      "width": 2,
+      "bank": "80",
+      "target": "80B5AB",
+      "use": "80B597",
+      "meaning": "First row of the current pair."
+    },
+    {
+      "at": "80B59D",
+      "width": 2,
+      "bank": "80",
+      "target": "80B5AB",
+      "use": "80B59C",
+      "meaning": "Second row of the current pair."
+    },
+    {
+      "at": "80B5A3",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80B5A2",
+      "meaning": "Suspend this task between nonfinal pairs. The routine saves status before changing widths."
+    },
+    {
+      "at": "80B5B8",
+      "width": 2,
+      "bank": "80",
+      "target": "80B67E",
+      "use": "80B5B7",
+      "meaning": "Pass row world coordinates to the status-preserving wrapper."
+    },
+    {
+      "at": "80B682",
+      "width": 2,
+      "bank": "80",
+      "target": "80B79D",
+      "use": "80B681",
+      "meaning": "Produce the horizontal transfer records in word mode."
+    },
+    {
+      "at": "80B79E",
+      "width": 2,
+      "bank": "80",
+      "target": "80B9CB",
+      "use": "80B79D",
+      "meaning": "Compute the first VRAM and layout addresses from the selected layer and world coordinates."
+    },
+    {
+      "at": "80B8C9",
+      "width": 2,
+      "bank": "80",
+      "target": "80B7D9",
+      "use": "80B8C8",
+      "meaning": "Loop back to the record header builder after a horizontal scene boundary."
+    }
+  ],
+  "gaps": [
+    "Static control flow only. $80:8100 saves status and scheduler state, with restoration through $80:80F4. The seven internal handoffs per complete pass do not establish display frames, queue drain timing or visible results.",
+    "The preload entry preserves DBR but inherits direct page and does not initialize it. The low-WRAM scratch interpretation assumes D = 0 and a data bank mapping low WRAM. Absolute accesses after the map read also depend on that mapping. This path does not prove every stage supplies a valid map bank or scene index.",
+    "MMXCore.cs provides the editor-side layout and eight-byte map format. The static producer documents queue ordering and address arithmetic. Equivalence of the editor, live CPU and rendering pipeline remains untested."
+  ]
+}

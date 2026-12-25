@@ -1,0 +1,570 @@
+{
+  "id": "x1-service-819e04",
+  "game": "X1",
+  "title": "Dash exits, collision record timing and jump clearance",
+  "summary": "In X1 header revision $00, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1, $81:9E04 only restores the ordinary collision record. A jump edge first checks overhead materials with the outgoing dash geometry. At Y minus 20 pixels it tests center, X plus 9 and X minus 9 in order. The first masked value at least $34 terminates sampling even when equipment bit 0 permits that value ($3C). An accepted jump therefore wins over missing support. Both the jump and unsupported exits restore $A552 before requesting their actions and bypass +$52 decrement. A blocked or released grounded dash requests recovery instead. Timeout uses the same recovery request after movement. Recovery restores $A552, resets the speed magnitude and starts +$4E on its first controller call. These distinctions separate the time of a controller request from the time of the collision record switch.",
+  "sources": [
+    "docs/parity/x1-collision-regression/source.json",
+    "docs/parity/iceless/ground-jump-source.json",
+    "docs/parity/iceless/ceiling-source.json",
+    "docs/parity/command-dash/README.md",
+    "MegaEDXCore/Research/mmx1-slope-contact.json",
+    "XSharp/Engine/Entities/Player.cs"
+  ],
+  "blocks": [
+    {
+      "at": "818928",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the outgoing dash geometry, speed and movement timer.",
+      "notes": {
+        "81892A": "Set the dash marker to $10 before the jump and support tests.",
+        "81892C": "Widen only A. X and Y remain byte registers.",
+        "818931": "Write $0375 as the movement magnitude.",
+        "818936": "Install $BB38 in the world collision record pointer at +$20.",
+        "81893B": "Store $A597 in a separate word. The exit helper does not change +$31.",
+        "81893D": "Restore the byte accumulator used by the controller.",
+        "818941": "Initialize +$52 to $20. This is separate from the marker at +$55."
+      }
+    },
+    {
+      "at": "818955",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "A fresh jump can leave dash before the support test.",
+      "notes": {
+        "818957": "Test bit 7 of the fresh upper input byte.",
+        "818959": "No jump edge goes straight to the floor test.",
+        "81895B": "Call the overhead material check with the outgoing record still selected. It returns with 8-bit A and indexes.",
+        "81895F": "Carry set rejects the jump, then the floor test still runs.",
+        "818961": "On success restore the ordinary record before changing action.",
+        "818964": "Tail-jump to the jump request. No movement or duration decrement intervenes."
+      }
+    },
+    {
+      "at": "818967",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "The unsupported exit shares only the record restoration with the jump exit.",
+      "notes": {
+        "818969": "Test the retained floor bit.",
+        "81896B": "With support, proceed to the forward-contact and hold tests.",
+        "81896D": "Without support, restore the ordinary record on this same controller call.",
+        "818970": "Transfer to the fall request, bypassing the movement countdown."
+      }
+    },
+    {
+      "at": "818973",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "The grounded exit takes a different path.",
+      "notes": {
+        "818977": "Facing bit $40 keeps the Right mask $01. Otherwise use Left $02.",
+        "81897B": "Compare the chosen direction with the contact snapshot.",
+        "81897D": "A matching side contact bypasses the input check.",
+        "81897F": "Evaluate the hold rule for the current dash origin.",
+        "818982": "A nonzero result allows movement.",
+        "818984": "Blocked or released dash requests recovery directly. There is no call to $81:9E04 on this branch."
+      }
+    },
+    {
+      "at": "818987",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Only a moving dash spends one count of +$52.",
+      "notes": {
+        "818987": "Integrate signed horizontal velocity before testing duration.",
+        "81898B": "Decrement the byte after movement.",
+        "81898D": "A nonnegative result, including zero, continues the dash.",
+        "81898F": "A negative result requests recovery. Starting at $20, uninterrupted motion reaches $FF on step 33."
+      }
+    },
+    {
+      "at": "8189A0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "The first recovery call restores the record separately and starts its own timer.",
+      "notes": {
+        "8189A2": "Any nonzero substate skips these initialization writes.",
+        "8189A4": "Mark initialization complete.",
+        "8189A6": "Use word stores for the magnitude and record.",
+        "8189AB": "Reset the magnitude to $0178.",
+        "8189B0": "Install $A552 directly. Unlike the two airborne exits, recovery changes the record at initialization.",
+        "8189B2": "Use bytes again.",
+        "8189B6": "Start the separate recovery countdown at eight."
+      }
+    },
+    {
+      "at": "8189D0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Recovery expiration consumes its own timer.",
+      "notes": {
+        "8189D0": "This decrement is reached on the entry update as well.",
+        "8189D2": "A nonzero remainder permits further input checks.",
+        "8189D4": "Expiration clears the walking resume window.",
+        "8189D6": "Request idle on expiration."
+      }
+    },
+    {
+      "at": "8195E2",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Jump selection distinguishes the dash marker from the current action.",
+      "notes": {
+        "8195E2": "Force 8-bit widths.",
+        "8195E6": "Set +$2F to eight.",
+        "8195EC": "Walking ($04) has a separate branch. The outgoing dash action is $14.",
+        "8195EE": "Read the marker left intact by $81:9E04.",
+        "8195F0": "A nonzero marker selects the $0375 air speed branch."
+      }
+    },
+    {
+      "at": "819646",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "The marked jump path requests action $06 with the dash magnitude.",
+      "notes": {
+        "819648": "Select jump.",
+        "81964A": "Reset its substate.",
+        "81964C": "Widen A for the magnitude.",
+        "819651": "Preserve dash-scale movement by writing $0375 explicitly.",
+        "819653": "Restore byte A before the next call.",
+        "819655": "Tail-jump to the action vector loader. The jump controller itself has not been dispatched here."
+      }
+    },
+    {
+      "at": "819658",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "The unsupported exit requests fall without replacing the movement magnitude.",
+      "notes": {
+        "819658": "Normalize both widths to eight bits.",
+        "81965C": "Set action $08.",
+        "81965E": "Reset its substate for later initialization.",
+        "819662": "Set +$2F to eight. This path leaves +$52 and +$55 untouched."
+      }
+    },
+    {
+      "at": "819709",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Grounded recovery request changes the controller before the hull.",
+      "notes": {
+        "819709": "Use byte stores.",
+        "81970D": "Select action $20.",
+        "81970F": "Clear the substate and return without rewriting +$20, +$52 or +$4E."
+      }
+    },
+    {
+      "at": "819E04",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "The common airborne dash-exit helper has one memory write.",
+      "notes": {
+        "819E04": "REP widens A only. Both reviewed callers arrive with 8-bit X and Y.",
+        "819E06": "Load the ordinary collision record offset $A552.",
+        "819E09": "Overwrite the whole little-endian pointer at +$20 and +$21. There are no action, timer or speed writes here.",
+        "819E0B": "Return A to byte mode without changing index width.",
+        "819E0D": "Return to the caller that chooses jump or fall."
+      }
+    },
+    {
+      "at": "849958",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Test the center two pixels above the current world collision box.",
+      "notes": {
+        "849958": "Widen only the indexes for the pointer read. A remains a byte.",
+        "84995A": "Read the word at player +$20. Indexed absolute loads use DBR, assumed $86 for these player records.",
+        "84995C": "Start with the signed vertical center offset at record +$06.",
+        "849960": "Subtract the vertical half extent at record +$08.",
+        "849963": "Set carry again so the extra two-pixel subtraction has no incoming borrow.",
+        "849966": "Store the signed vertical sample offset. Both reviewed records yield $EC, or -20 pixels.",
+        "849968": "Read the horizontal center offset from record +$05.",
+        "84996B": "Store the center X sample offset.",
+        "84996D": "Sample using the player direct page. The sampler saves and restores status, X and D. All three calls enter with 8-bit A and 16-bit indexes.",
+        "849970": "Retain the low six material bits.",
+        "849974": "Unsigned material $34 or higher skips both remaining probes. Carry and A survive SEP at the common decision."
+      }
+    },
+    {
+      "at": "849976",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Only a center material below $34 permits the positive X sample.",
+      "notes": {
+        "849976": "Reload the same record. A is still a byte and indexes remain 16-bit.",
+        "84997C": "Add record +$07 to +$05 without mirroring for facing.",
+        "84997F": "Set the horizontal sample to +9 for dash or +7 for ordinary geometry. Reuse the same Y.",
+        "849981": "Read material at the positive X sample.",
+        "849984": "Discard both upper material bits.",
+        "849988": "The first value reaching $34 or above decides the result. Skip negative X in that case."
+      }
+    },
+    {
+      "at": "84998A",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "If both earlier samples were below the threshold, test negative X.",
+      "notes": {
+        "84998A": "Reload the record with 16-bit X.",
+        "849990": "Subtract the horizontal radius from the center.",
+        "849993": "Set the offset to -9 pixels for dash or -7 for ordinary geometry.",
+        "849995": "Perform the third and last read.",
+        "849998": "Reduce to six bits.",
+        "84999A": "Carry reports whether this final material is at least $34."
+      }
+    },
+    {
+      "at": "84999C",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Classify the first threshold hit, with one equipment exception.",
+      "notes": {
+        "84999C": "Restore 8-bit X and Y without changing carry. A is already 8-bit.",
+        "84999E": "If every sample was below $34, return carry clear directly.",
+        "8499A0": "Only hit material $3C can be accepted.",
+        "8499A2": "Other hits go to the explicit carry-set return.",
+        "8499A4": "Read the equipment byte only on a $3C hit.",
+        "8499A9": "A clear bit 0 rejects the jump.",
+        "8499AB": "With bit 0 set accept this hit without sampling any remaining positions.",
+        "8499AC": "Return carry clear to the dash controller."
+      }
+    },
+    {
+      "at": "8499AD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Reject a blocking material, or share the final return with the all-clear path.",
+      "notes": {
+        "8499AD": "Set carry for a rejected hit.",
+        "8499AE": "A branch from $84:999E enters here directly and retains clear carry."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action byte. Dash $14 can request jump $06, fall $08 or recovery $20.",
+      "refs": [
+        "8195E8",
+        "819648",
+        "81965C",
+        "81970D"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Substate. Each request clears this byte. The recovery handler increments it once on entry.",
+      "refs": [
+        "8189A0",
+        "8189A4",
+        "81964A",
+        "81965E",
+        "81970F"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Little-endian record offset read with 16-bit X. The dash record is $BB38 and ordinary geometry is $A552. Absolute indexed reads assume DBR $86.",
+      "refs": [
+        "818936",
+        "8189B0",
+        "819E09",
+        "84995A",
+        "849976",
+        "84998A"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Signed horizontal probe displacement from integer player X in pixels. Center, positive X, then negative X. Only the probes actually attempted update this byte.",
+      "refs": [
+        "84996B",
+        "84997F",
+        "849993"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$2A",
+      "size": 1,
+      "meaning": "Signed vertical displacement from integer player Y, computed once as center Y minus vertical radius minus two pixels.",
+      "refs": [
+        "849966"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Both airborne requests write the byte $08 here. No countdown semantics for this byte are assumed.",
+      "refs": [
+        "8195E6",
+        "819662"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Separate word set to $A597 at dash entry. The ordinary record restoration at $81:9E04 does not write this field.",
+      "refs": [
+        "81893B"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Upper fresh-input byte. Bit 7 requests jump before the support test.",
+      "refs": [
+        "818955"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$4E",
+      "size": 1,
+      "meaning": "Recovery countdown measured in recovery updates, seeded to eight at recovery initialization.",
+      "refs": [
+        "8189B6",
+        "8189D0"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$52",
+      "size": 1,
+      "meaning": "Dash movement countdown. Decremented only after position integration. Bit 7 of the result terminates the moving dash, so zero still continues.",
+      "refs": [
+        "818941",
+        "81898B"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$55",
+      "size": 1,
+      "meaning": "Dash marker set to $10. The jump selector reads it as zero versus nonzero after ordinary collision geometry has been restored.",
+      "refs": [
+        "81892A",
+        "8195EE"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$5C",
+      "size": 2,
+      "meaning": "Horizontal speed magnitude in 1/256 pixel per update. Dash and marked jump write $0375. Recovery initialization writes $0178.",
+      "refs": [
+        "818931",
+        "8189AB",
+        "819651"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Contact snapshot. Bit 2 means support. On the supported path bit 0 or bit 1 is tested against facing before continued motion.",
+      "refs": [
+        "818967",
+        "81897B"
+      ]
+    },
+    {
+      "base": "Collision record at DBR:X, X from player +$20",
+      "offset": "+$05",
+      "size": 1,
+      "meaning": "Signed center X displacement in pixels. Zero in $86:BB38 and $86:A552.",
+      "refs": [
+        "849968",
+        "849978",
+        "84998C"
+      ]
+    },
+    {
+      "base": "Collision record at DBR:X, X from player +$20",
+      "offset": "+$06",
+      "size": 1,
+      "meaning": "Signed center Y displacement in pixels. Both records use $FF (-1).",
+      "refs": [
+        "84995C"
+      ]
+    },
+    {
+      "base": "Collision record at DBR:X, X from player +$20",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Unsigned horizontal half extent. Dash uses nine pixels, ordinary geometry seven. The helper tests both signs independent of facing.",
+      "refs": [
+        "84997C",
+        "849990"
+      ]
+    },
+    {
+      "base": "Collision record at DBR:X, X from player +$20",
+      "offset": "+$08",
+      "size": 1,
+      "meaning": "Vertical half extent in pixels. Both records store $11 (17).",
+      "refs": [
+        "849960"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$1F99",
+      "size": 1,
+      "meaning": "Equipment bit 0 allows material $3C when this is the first qualifying sample. Other bits do not affect this branch.",
+      "refs": [
+        "8499A4"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "81895C",
+      "width": 3,
+      "bank": "84",
+      "target": "849958",
+      "use": "81895B",
+      "meaning": "Far call to the three-position overhead check before changing the dash record."
+    },
+    {
+      "at": "818962",
+      "width": 2,
+      "bank": "81",
+      "target": "819E04",
+      "use": "818961",
+      "meaning": "Dash jump restores the ordinary record."
+    },
+    {
+      "at": "818965",
+      "width": 2,
+      "bank": "81",
+      "target": "8195E2",
+      "use": "818964",
+      "meaning": "After the record switch request jump."
+    },
+    {
+      "at": "81896E",
+      "width": 2,
+      "bank": "81",
+      "target": "819E04",
+      "use": "81896D",
+      "meaning": "Losing support restores the same record."
+    },
+    {
+      "at": "818971",
+      "width": 2,
+      "bank": "81",
+      "target": "819658",
+      "use": "818970",
+      "meaning": "After the record switch request fall."
+    },
+    {
+      "at": "818980",
+      "width": 2,
+      "bank": "81",
+      "target": "819D1A",
+      "use": "81897F",
+      "meaning": "Origin-dependent hold test."
+    },
+    {
+      "at": "818985",
+      "width": 2,
+      "bank": "81",
+      "target": "819709",
+      "use": "818984",
+      "meaning": "Release or forward contact enters recovery without movement."
+    },
+    {
+      "at": "818988",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "use": "818987",
+      "meaning": "Horizontal position integration on a continued dash."
+    },
+    {
+      "at": "818990",
+      "width": 2,
+      "bank": "81",
+      "target": "819709",
+      "use": "81898F",
+      "meaning": "Expiration enters recovery after a movement."
+    },
+    {
+      "at": "8189D7",
+      "width": 2,
+      "bank": "81",
+      "target": "8195CC",
+      "use": "8189D6",
+      "meaning": "Request idle at the end of recovery."
+    },
+    {
+      "at": "819656",
+      "width": 2,
+      "bank": "81",
+      "target": "81992A",
+      "use": "819655",
+      "meaning": "Load the jump action vector after setting the magnitude."
+    },
+    {
+      "at": "84996E",
+      "width": 2,
+      "bank": "84",
+      "target": "8490A4",
+      "use": "84996D",
+      "meaning": "Sample the center from the current direct page."
+    },
+    {
+      "at": "849982",
+      "width": 2,
+      "bank": "84",
+      "target": "8490A4",
+      "use": "849981",
+      "meaning": "Sample the positive X offset."
+    },
+    {
+      "at": "849996",
+      "width": 2,
+      "bank": "84",
+      "target": "8490A4",
+      "use": "849995",
+      "meaning": "Sample the negative X offset."
+    }
+  ],
+  "gaps": [
+    "Static analysis only. The ordinary player data bank is assumed to be $86 from reset setup at $80:801E. The two record layouts were read at $86:BB38 and $86:A552. Dynamic bank changes and competing writes by other actors were not traced.",
+    "Player.OnThink in XSharp/Engine/Entities/Player.cs uses !BlockedUp in jumpBeforeSupportLoss. That property combines contact sources. This review has not established that it reproduces the native order or the early exit on permitted material $3C. For a discriminating test place $3C at center with bit 0 set and $34 at X plus 9, then interchange the two materials. Only the first arrangement permits the dash jump under this native check.",
+    "The pre-jump check at $84:9958 is distinct from the later collision pass described in docs/parity/iceless/ceiling-source.json. No claim is made about the eventual collision result, actual movement in a stage, or a measured XSharp discrepancy."
+  ]
+}

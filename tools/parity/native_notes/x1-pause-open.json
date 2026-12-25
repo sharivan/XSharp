@@ -1,0 +1,1507 @@
+{
+  "id": "x1-pause-open",
+  "game": "X1",
+  "title": "Pause opening, cursor search and selection on close",
+  "summary": "Mega Man X USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The pause dispatcher installs direct page $1EC8 and uses two even byte offsets for main phase and active substate. The cursor starts at half the equipped weapon byte. An update crosses columns before applying Up or Down, compares only the final candidate and gives reserve use priority over Start. Closing compares the final cursor to the equipped row. Every different row triggers cleanup of selected slot fields before the weapon-range check, even when a reserve or Escape leaves the weapon unchanged. The implementation has separate cursor and preview fields. A separate arithmetic check of the decoded search rules matched all 252 retained X1 navigation transitions. This was a static review with existing fixtures.",
+  "sources": [
+    "docs/native-pause-menus.md",
+    "docs/parity/pause-menus/native-clocks.json",
+    "docs/parity/pause-menus/x1-base-timing.csv",
+    "docs/parity/pause-menus/x1-full-timing.csv",
+    "docs/parity/pause-menus/x1-navigation.csv",
+    "docs/parity/pause-menus/native-exits.json",
+    "docs/parity/pause-menus/x1-runtime.json",
+    "docs/parity/pause-menus/x1-opening-input.csv",
+    "XSharpShared/Engine/Menus/X1PauseMenuController.cs",
+    "XSharp.Tests/X1PauseMenuTests.cs",
+    "XSharp/Engine/NativePauseMenu.cs"
+  ],
+  "blocks": [
+    {
+      "at": "808979",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the opening brightness ramp in direct page zero.",
+      "notes": {
+        "808979": "Force byte accumulator and indices.",
+        "808982": "Add Y, two on this path.",
+        "808984": "Remove the forced-blank bit.",
+        "808988": "Keep values below 15.",
+        "808992": "Repeat until brightness reaches 15.",
+        "80897F": "Brightness 15 returns. Below 15 the compare clears carry for the addition.",
+        "80898A": "Clamp to 15.",
+        "80898C": "Publish the next brightness.",
+        "80898F": "Wait with the argument from X, one on this path."
+      }
+    },
+    {
+      "at": "808994",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the completed ramp.",
+      "notes": {
+        "808994": "The caller restores the menu direct page."
+      }
+    },
+    {
+      "at": "80911C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "First gameplay admission site.",
+      "notes": {
+        "80911C": "Call the Start gate in the current program bank."
+      }
+    },
+    {
+      "at": "809179",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "First gameplay dispatch site.",
+      "notes": {
+        "809179": "Tail jump to the pause page dispatcher."
+      }
+    },
+    {
+      "at": "80951C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Establish the extra availability byte for row nine.",
+      "notes": {
+        "80951C": "Load the availability mask.",
+        "80951E": "Set $1F98 to $40. The independent Escape action check still applies."
+      }
+    },
+    {
+      "at": "809AA0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Second gameplay admission site.",
+      "notes": {
+        "809AA0": "Use the same opening conditions."
+      }
+    },
+    {
+      "at": "809B36",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Second gameplay dispatch site.",
+      "notes": {
+        "809B36": "Use the same menu record and dispatcher."
+      }
+    },
+    {
+      "at": "809E7E",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Admit Start only when the pause gate is clear and the player has HP.",
+      "notes": {
+        "809E81": "Any nonzero $1F3B vetoes opening.",
+        "809E86": "Use the low seven bits of player HP.",
+        "809E88": "Zero HP prevents opening.",
+        "809E8D": "Test bit 4 of the mapped high byte.",
+        "809E8F": "Reject an update without a new Start press.",
+        "809E93": "Issue the initial transition request.",
+        "809E98": "Store $01 at $1F24 before the transition.",
+        "809E9B": "Run the context backup.",
+        "809E9E": "Call the common update service.",
+        "809EA3": "Issue the transition request again.",
+        "809EAA": "Fade the stage with wait argument one and brightness step two.",
+        "809EAF": "Call the next setup service with A equal to $42.",
+        "809EB5": "Save $0BA1 in direct-page scratch.",
+        "809EB7": "Clear the source byte for the menu context.",
+        "809EBC": "Run the transition service with Y equal to $80.",
+        "809EBF": "Reset both menu state bytes by tail jump. This admission call does not run the page initializer."
+      }
+    },
+    {
+      "at": "809EC2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Reject a pause request.",
+      "notes": {
+        "809EC2": "All three admission failures arrive before the transition writes."
+      }
+    },
+    {
+      "at": "80C431",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the pause record independently of the caller direct page.",
+      "notes": {
+        "80C431": "Select byte widths.",
+        "80C433": "Clear the main phase.",
+        "80C436": "Clear the active substate.",
+        "80C439": "The next dispatcher call enters setup."
+      }
+    },
+    {
+      "at": "80C43A",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Select a main phase by an even byte offset.",
+      "notes": {
+        "80C43A": "Save incoming status.",
+        "80C43B": "Save the caller direct page.",
+        "80C43C": "Force M8/X8 before reading the adjacent phase bytes.",
+        "80C43E": "Push the pause record base.",
+        "80C441": "Install direct page $1EC8.",
+        "80C442": "Read the phase byte alone.",
+        "80C444": "Index four program-bank words by offsets 0, 2, 4 or 6 without an explicit range check.",
+        "80C447": "Restore the original direct page.",
+        "80C448": "Restore caller status before the fixed-width jump."
+      }
+    },
+    {
+      "at": "80C449",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Join the common return path.",
+      "notes": {
+        "80C449": "The jump encoding is independent of restored register widths. Byte-mode entry is shown."
+      }
+    },
+    {
+      "at": "80C454",
+      "count": 54,
+      "m": 8,
+      "x": 8,
+      "role": "Save stage context and initialize the main page.",
+      "notes": {
+        "80C454": "Use word counts and address registers for the block move.",
+        "80C456": "Save DBR.",
+        "80C460": "Copy 256 bytes from $00:0300 to $7F:C000. The encoded operand gives the destination bank first.",
+        "80C463": "Restore DBR.",
+        "80C464": "Clear the word starting at the pending exit byte.",
+        "80C466": "Clear four scroll words from $00B4 through $00BB.",
+        "80C475": "Preserve the X word from $1E4D.",
+        "80C47A": "Preserve the Y word from $1E50.",
+        "80C47C": "Clear the original stage X and Y words.",
+        "80C482": "Return to byte widths.",
+        "80C484": "Back up the records needed by the menu.",
+        "80C487": "Save the next context fields.",
+        "80C48C": "Set both $1F11 and $1F12 to four.",
+        "80C494": "Set $1F10 to six.",
+        "80C497": "Complete the blocking page load before selecting the cursor.",
+        "80C49A": "Read the equipped weapon offset.",
+        "80C49D": "Halve the offset to obtain the initial row.",
+        "80C49E": "Set the committed cursor at $1ED2.",
+        "80C4A0": "Increment the first record byte.",
+        "80C4A5": "Initialize $0AA2 to one.",
+        "80C4AA": "Set $0AA3 to $26.",
+        "80C4AD": "Resolve the initial cursor record pointer.",
+        "80C4B2": "Set phase two for the next call.",
+        "80C4B4": "Preserve DBR across the backup.",
+        "80C4C0": "Save 160 bytes from $00:1928 at $7F:BB00.",
+        "80C4C5": "Restore DBR.",
+        "80C4C8": "Invoke the setup service with Y equal to $14.",
+        "80C4CC": "Clear four initialization bytes spaced $20 apart.",
+        "80C4D8": "Update the menu records once.",
+        "80C4DB": "Return through the primary dispatcher."
+      }
+    },
+    {
+      "at": "80C4DC",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the brightness ramp before processing commands.",
+      "notes": {
+        "80C4DC": "Save the menu direct page.",
+        "80C4E0": "Use direct page zero for the brightness helper.",
+        "80C4E5": "Run the blocking ramp with wait parameter one and increment two.",
+        "80C4E8": "Recover the menu direct page.",
+        "80C4EB": "Make phase four active.",
+        "80C4ED": "Update the menu records.",
+        "80C4F0": "Return without processing navigation on this call."
+      }
+    },
+    {
+      "at": "80C4F1",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select navigation or transfer.",
+      "notes": {
+        "80C4F1": "Refresh the menu records first.",
+        "80C4F4": "Use the active substate as a byte offset.",
+        "80C4F6": "Jump through the two words at $80:C4F9. The handler returns to the primary caller."
+      }
+    },
+    {
+      "at": "80C4FD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Process active-page input.",
+      "notes": {
+        "80C4FD": "Normalize to M8/X8.",
+        "80C4FF": "Resolve directional input and button priority.",
+        "80C502": "Return through the primary dispatcher."
+      }
+    },
+    {
+      "at": "80C503",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the exit fade.",
+      "notes": {
+        "80C507": "Issue the transition request.",
+        "80C50D": "Zero pending exit selects normal resume.",
+        "80C50F": "Save the menu direct page.",
+        "80C513": "Switch to direct page zero.",
+        "80C514": "Call the alternate fade entry for a stage exit.",
+        "80C517": "Recover the menu direct page.",
+        "80C518": "Join the common restoration path."
+      }
+    },
+    {
+      "at": "80C51A",
+      "count": 50,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the stage and apply the final selection after resetting the phase bytes.",
+      "notes": {
+        "80C51A": "Save the menu direct page for normal resume.",
+        "80C51E": "Install direct page zero.",
+        "80C523": "Run the ordinary fade with X equal to one and Y equal to two.",
+        "80C526": "Restore the menu direct page.",
+        "80C527": "Use word copies for coordinates.",
+        "80C52B": "Restore X to the stage and its scroll mirror.",
+        "80C533": "Restore Y to the stage and its scroll mirror.",
+        "80C53C": "Restore the second X mirror.",
+        "80C542": "Restore the second Y mirror.",
+        "80C549": "Set both transition bytes to four.",
+        "80C553": "Install direct page zero temporarily.",
+        "80C554": "Call the common update.",
+        "80C557": "Recover the menu direct page.",
+        "80C558": "Clear the three transition bytes.",
+        "80C561": "Restore stage resources.",
+        "80C568": "Publish bit 7 with the pending exit flag.",
+        "80C56B": "Clear the phase.",
+        "80C56D": "Clear the active substate while retaining the cursor.",
+        "80C56F": "Restore the backed-up records.",
+        "80C572": "Restore the remaining menu context.",
+        "80C575": "Apply the final choice on both normal and Escape paths.",
+        "80C57A": "Set bit zero in $00A1.",
+        "80C57D": "Preserve DBR over the transfer.",
+        "80C589": "Copy 160 bytes from $7F:BB00 back to $00:1928.",
+        "80C58E": "Restore DBR.",
+        "80C58F": "Return through the phase dispatcher."
+      }
+    },
+    {
+      "at": "80C695",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Process crossing before vertical movement.",
+      "notes": {
+        "80C695": "Read the committed cursor.",
+        "80C697": "Initialize the working candidate.",
+        "80C699": "Read the high byte of mapped presses.",
+        "80C69E": "Skip crossing if neither horizontal bit is set.",
+        "80C6A0": "Left, Right and both together use one crossing operation.",
+        "80C6A3": "Read the same input byte again.",
+        "80C6A8": "No vertical input ends navigation.",
+        "80C6AC": "Without Up the remaining input must be Down.",
+        "80C6AE": "Up wins when both vertical bits are set.",
+        "80C6B1": "Skip Down after Up."
+      }
+    },
+    {
+      "at": "80C6B3",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the final row while retaining previews on nonweapon choices.",
+      "notes": {
+        "80C6B3": "Apply Down after any crossing.",
+        "80C6B8": "Compare the final candidate with the original cursor.",
+        "80C6BA": "An unchanged row skips preview replacement and movement notification.",
+        "80C6BC": "Publish the cursor before testing action buttons.",
+        "80C6C0": "Rows 9 through 13 retain the previous preview.",
+        "80C6C2": "Widen A and Y for the request.",
+        "80C6C4": "Ignore the hidden high accumulator byte.",
+        "80C6C9": "Form $0100 plus twice the cursor.",
+        "80C6CD": "Send the preview index in Y without modifying $0BDB.",
+        "80C6D1": "Restore byte widths.",
+        "80C6D5": "Notify movement once for the final result.",
+        "80C6D9": "Refresh the cursor pointer even if unchanged."
+      }
+    },
+    {
+      "at": "80C6DC",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Reserve activation takes priority over Start.",
+      "notes": {
+        "80C6DF": "Test bit 6 of the mapped high byte.",
+        "80C6E1": "Without a use press, continue to Start.",
+        "80C6E7": "Cursors below 10 cannot activate reserves.",
+        "80C6E9": "Read player HP, replacing the cursor in A.",
+        "80C6EC": "Discard the HP high bit.",
+        "80C6F1": "Equality with capacity continues to Start. The comparison tests equality only.",
+        "80C6F4": "Subtract ten from masked HP with byte wrap.",
+        "80C6F6": "Use this HP-derived index for the gain calculation.",
+        "80C6F9": "Enter transfer substate two without rechecking the selected reserve.",
+        "80C6FD": "Initialize the countdown to four.",
+        "80C701": "Start with one HP per transfer step.",
+        "80C703": "Read $1F83 plus the HP-derived byte. HP below ten puts this address above $1FFF.",
+        "80C70A": "A low nibble below 14 retains a one-HP step.",
+        "80C70C": "A low nibble of 14 or 15 raises the gain to two.",
+        "80C70E": "A successful activation returns without testing Start."
+      }
+    },
+    {
+      "at": "80C70F",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Choose a normal close or validate Escape.",
+      "notes": {
+        "80C712": "Test Start.",
+        "80C714": "Without Start leave the phase unchanged.",
+        "80C71A": "All rows other than nine request normal close, including reserves.",
+        "80C71C": "Check the current stage and its completion bit.",
+        "80C71F": "Return on denied Escape without advancing the phase.",
+        "80C721": "Set the pending stage-exit flag.",
+        "80C725": "Emit the accepted-exit notification.",
+        "80C729": "Save the menu direct page.",
+        "80C72D": "Use direct page zero temporarily.",
+        "80C730": "Wait with argument 60.",
+        "80C733": "Recover the menu record.",
+        "80C734": "Two increments advance the main phase from four to six.",
+        "80C738": "Return to the dispatcher."
+      }
+    },
+    {
+      "at": "80C739",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "Debit the selected reserve and restore the equipped row when its low nibble empties.",
+      "notes": {
+        "80C739": "Count down one transfer update.",
+        "80C73B": "Wait until the counter reaches zero.",
+        "80C73F": "Reload four.",
+        "80C743": "Issue the transfer notification.",
+        "80C747": "Read the actual selected cursor for the debit.",
+        "80C74A": "Subtract ten from the cursor, unlike the activation lookup.",
+        "80C74C": "X now indexes the selected reserve.",
+        "80C755": "At capacity skip the HP update but still debit the reserve.",
+        "80C758": "Add the latched gain.",
+        "80C75D": "Keep results below capacity.",
+        "80C75F": "Clamp other results to capacity.",
+        "80C762": "Store HP.",
+        "80C765": "Save X across the display update.",
+        "80C766": "Refresh the HP display.",
+        "80C76A": "Decrement the full reserve byte. An owned empty $80 becomes $7F.",
+        "80C76D": "Refresh the reserve entry.",
+        "80C775": "A nonzero low nibble keeps transfer active.",
+        "80C777": "Run the post-transfer service.",
+        "80C77A": "Refresh the reserve display.",
+        "80C77D": "Return to navigation.",
+        "80C77F": "Read the equipped weapon instead of the preview.",
+        "80C783": "Reset the cursor without requesting a preview.",
+        "80C785": "Return to the main dispatcher."
+      }
+    },
+    {
+      "at": "80C786",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Construct the cursor record pointer.",
+      "notes": {
+        "80C786": "Read the committed cursor.",
+        "80C788": "Double for a two-byte stride, yielding offsets $00 through $1A.",
+        "80C78A": "Widen A while keeping X narrow.",
+        "80C78C": "Read a word from $86:A03F plus twice the row with DBR $86.",
+        "80C78F": "Save its low word in $0AA4..$0AA5.",
+        "80C792": "Resume byte writes.",
+        "80C796": "Set the adjacent bank byte to $86.",
+        "80C799": "Repeat $86 at the end of the seven-byte record.",
+        "80C79C": "Return without committing a weapon."
+      }
+    },
+    {
+      "at": "80C79D",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Cross from left rows into the right column.",
+      "notes": {
+        "80C79D": "Read the working cursor.",
+        "80C7A1": "Rows five and above follow separate rules.",
+        "80C7A4": "Start at the corresponding right row.",
+        "80C7A6": "Remember the initial candidate to bound a cycle.",
+        "80C7A8": "Save the candidate while testing availability.",
+        "80C7AB": "Index by twice the candidate minus two.",
+        "80C7AD": "Candidate nine reads $1F98.",
+        "80C7B1": "The second shift moves original bit 6 into carry.",
+        "80C7B2": "Accept an available row.",
+        "80C7B6": "Try the preceding row.",
+        "80C7B9": "Remain within the right column.",
+        "80C7BB": "Wrap below five to nine.",
+        "80C7BF": "Stop after a full cycle.",
+        "80C7C1": "A failed search leaves the working cursor unchanged."
+      }
+    },
+    {
+      "at": "80C7C2",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Cross from the right to the left column.",
+      "notes": {
+        "80C7C4": "Reserve rows begin at 10.",
+        "80C7C7": "Subtract five to find the opposite row.",
+        "80C7C9": "Row zero is always accepted.",
+        "80C7CB": "Save a nonzero candidate.",
+        "80C7D0": "Read its weapon byte.",
+        "80C7D5": "Accept original bit 6 set.",
+        "80C7DA": "If the preceding weapons are unavailable select the buster.",
+        "80C7DC": "Continue toward zero."
+      }
+    },
+    {
+      "at": "80C7DE",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Cross within the upper reserve pair.",
+      "notes": {
+        "80C7E0": "Rows 12 and 13 use the lower branch.",
+        "80C7E4": "Row 11 moves directly to 10.",
+        "80C7E6": "Row 10 tests the second reserve.",
+        "80C7E9": "Missing ownership blocks movement.",
+        "80C7ED": "Empty low six bits also block movement.",
+        "80C7EF": "An owned positive reserve selects row 11."
+      }
+    },
+    {
+      "at": "80C7F1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Decrement odd reserve rows unconditionally.",
+      "notes": {
+        "80C7F1": "Rows 11 and 13 move to 10 and 12 without checking the destination.",
+        "80C7F2": "Join the working cursor store."
+      }
+    },
+    {
+      "at": "80C7F4",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Cross within the lower reserve pair.",
+      "notes": {
+        "80C7F4": "Reuse the comparison against 12. Row 13 decrements directly.",
+        "80C7F6": "Row 12 tests the fourth reserve.",
+        "80C7F9": "An unowned fourth reserve falls back to 11.",
+        "80C7FD": "An empty fourth reserve also selects 11 without checking it.",
+        "80C7FF": "Otherwise select 13.",
+        "80C801": "Join the cursor store."
+      }
+    },
+    {
+      "at": "80C803",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Share the row-eleven result.",
+      "notes": {
+        "80C803": "This may be a valid move from 10 or a fallback from 12.",
+        "80C805": "Join the working store."
+      }
+    },
+    {
+      "at": "80C807",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Finish a crossing operation.",
+      "notes": {
+        "80C807": "Recover the saved candidate.",
+        "80C809": "Store the working cursor. A vertical request may still change it.",
+        "80C80B": "Return to input processing."
+      }
+    },
+    {
+      "at": "80C80C",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Begin Up in the left weapon column.",
+      "notes": {
+        "80C810": "Separate right-column and reserve rows.",
+        "80C812": "Move toward the preceding row.",
+        "80C813": "Accept row zero directly.",
+        "80C815": "Test a positive left row for ownership.",
+        "80C817": "Underflow from zero starts at reserve row 12.",
+        "80C819": "Test it before subtracting two."
+      }
+    },
+    {
+      "at": "80C81B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Search left weapons upward.",
+      "notes": {
+        "80C81B": "Cache the candidate.",
+        "80C820": "Read its weapon byte.",
+        "80C825": "Accept bit 6 set.",
+        "80C829": "Continue toward zero."
+      }
+    },
+    {
+      "at": "80C82B",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Cycle upward through the right column.",
+      "notes": {
+        "80C82D": "Reserves instead step by two.",
+        "80C832": "Results at least five stay in the column.",
+        "80C834": "Wrap below five to nine.",
+        "80C836": "Cache the row.",
+        "80C83A": "A full cycle returns unchanged.",
+        "80C83F": "Read the row availability byte.",
+        "80C844": "Accept bit 6 set.",
+        "80C848": "Continue the cycle."
+      }
+    },
+    {
+      "at": "80C84A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Step upward through the reserve grid.",
+      "notes": {
+        "80C84A": "Decrement twice to keep the same reserve column.",
+        "80C84C": "Save the candidate. Wrap from zero enters here at 12.",
+        "80C850": "Rows at least 10 index the reserves.",
+        "80C852": "Leaving the grid begins at left weapon four.",
+        "80C854": "Test its ownership."
+      }
+    },
+    {
+      "at": "80C856",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Test the reserve reached by Up.",
+      "notes": {
+        "80C857": "Convert the cursor to a byte offset.",
+        "80C85A": "Read the reserve.",
+        "80C85D": "Skip unowned entries.",
+        "80C861": "Accept a positive low-six-bit amount.",
+        "80C865": "Otherwise step upward by two."
+      }
+    },
+    {
+      "at": "80C867",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Complete Up.",
+      "notes": {
+        "80C867": "Recover the candidate.",
+        "80C869": "Store the working cursor.",
+        "80C86B": "A completed cycle can return without a write."
+      }
+    },
+    {
+      "at": "80C86C",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Begin Down in the left weapon column.",
+      "notes": {
+        "80C870": "Separate right and reserve rows.",
+        "80C872": "Advance one left row.",
+        "80C875": "Rows below five require an availability test.",
+        "80C877": "Beyond four begin with reserve row 10.",
+        "80C879": "Test this entry before the next step."
+      }
+    },
+    {
+      "at": "80C87B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Search left weapons downward.",
+      "notes": {
+        "80C87B": "Save the candidate.",
+        "80C880": "Test the corresponding weapon byte.",
+        "80C885": "Accept bit 6 set.",
+        "80C889": "Continue toward the reserve grid."
+      }
+    },
+    {
+      "at": "80C88B",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Cycle downward through the right column.",
+      "notes": {
+        "80C88D": "Reserves use the two-row step.",
+        "80C892": "Stay in rows five through nine.",
+        "80C894": "Wrap beyond nine to five.",
+        "80C896": "Save the candidate.",
+        "80C89A": "Stop unchanged after a complete cycle.",
+        "80C89F": "Test the weapon byte or the row-nine sentinel.",
+        "80C8A4": "Accept bit 6 set.",
+        "80C8A8": "Continue cycling."
+      }
+    },
+    {
+      "at": "80C8AA",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Advance downward through reserves.",
+      "notes": {
+        "80C8AA": "Increment twice to stay in the current column.",
+        "80C8AC": "Save the candidate. Entry from row four starts here at 10.",
+        "80C8B0": "Only rows below 14 index a reserve.",
+        "80C8B2": "Beyond the grid choose zero.",
+        "80C8B4": "Store zero directly."
+      }
+    },
+    {
+      "at": "80C8B6",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Handle the special lower-right fallback.",
+      "notes": {
+        "80C8B7": "Convert to a byte offset.",
+        "80C8BA": "Read the candidate reserve.",
+        "80C8BD": "Reject missing ownership.",
+        "80C8C1": "Accept a positive amount masked by $3F.",
+        "80C8C7": "Continue by two unless the rejected candidate was 13.",
+        "80C8C9": "After a failed 13 test 12 separately.",
+        "80C8CC": "An unowned third reserve selects zero.",
+        "80C8D0": "An empty third reserve selects zero.",
+        "80C8D2": "Otherwise select 12.",
+        "80C8D4": "Join the store."
+      }
+    },
+    {
+      "at": "80C8D6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Complete Down.",
+      "notes": {
+        "80C8D6": "Recover the candidate.",
+        "80C8D8": "Publish the working cursor.",
+        "80C8DA": "A complete cycle can return unchanged."
+      }
+    },
+    {
+      "at": "80C952",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Validate the Escape request against stage completion.",
+      "notes": {
+        "80C955": "Reject stage zero.",
+        "80C959": "Reject stages nine and above.",
+        "80C95B": "Double the one-based stage index.",
+        "80C95D": "Stages one through eight address even bytes $1F88 through $1F96.",
+        "80C962": "Require bit 6.",
+        "80C964": "Return nonzero."
+      }
+    },
+    {
+      "at": "80C965",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Stay in the menu on denial.",
+      "notes": {
+        "80C967": "Issue the denied-action notification.",
+        "80C96B": "Return zero explicitly.",
+        "80C96D": "The caller skips both exit and phase writes."
+      }
+    },
+    {
+      "at": "80C96E",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve seven records before cursor setup.",
+      "notes": {
+        "80C96E": "Save widths.",
+        "80C96F": "Use word counts and addresses.",
+        "80C971": "Begin at the first seven-byte record.",
+        "80C977": "MVN copies 49 bytes for this count.",
+        "80C97A": "Save DBR.",
+        "80C97B": "Copy $00:0AA1 through $00:0AD1 to $7F:B600.",
+        "80C97E": "Restore DBR.",
+        "80C97F": "Clear the leading word of each record.",
+        "80C991": "The seventh starts at $0ACB.",
+        "80C994": "Only A is narrowed here.",
+        "80C996": "Disable HDMA via the channel mask.",
+        "80C999": "Recover saved status."
+      }
+    },
+    {
+      "at": "80C99A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the backup.",
+      "notes": {
+        "80C99A": "The reviewed caller supplied M8/X8."
+      }
+    },
+    {
+      "at": "80CE3E",
+      "count": 39,
+      "m": 8,
+      "x": 8,
+      "role": "Commit the weapon selection after the cleanup decision.",
+      "notes": {
+        "80CE3E": "Read the equipped even offset.",
+        "80CE42": "Compare its halved value to the final cursor.",
+        "80CE44": "An unchanged row skips cleanup and the weapon write.",
+        "80CE46": "Cleanup precedes the weapon-range check. A different reserve or Escape row reaches this call too.",
+        "80CE49": "Reload the cursor.",
+        "80CE4D": "Rows nine and above retain $0BDB and restore its preview.",
+        "80CE4F": "Double the accepted weapon row.",
+        "80CE50": "Commit the selected weapon here.",
+        "80CE55": "The buster skips the extra nonzero weapon service.",
+        "80CE5B": "Pass Y equal to the doubled row plus $3E.",
+        "80CE68": "Pass Y equal to the doubled row plus $40 and X equal to $30.",
+        "80CE6C": "Call the player update service.",
+        "80CE70": "Index by the undoubled cursor.",
+        "80CE72": "Read $86:BAB8 plus the row.",
+        "80CE75": "Set the selected parameter at $0C0F.",
+        "80CE78": "Clear $0BDD and $0C0B for a changed weapon.",
+        "80CE80": "Set bit 6 of the return flag without losing the other bits.",
+        "80CE83": "All branches finish with the equipped selection.",
+        "80CE88": "Exclude the following byte.",
+        "80CE8C": "Add $0100 to the already doubled weapon byte.",
+        "80CE90": "Restore the equipped preview independently of navigation.",
+        "80CE94": "Restore byte mode.",
+        "80CE96": "Return to the closing phase."
+      }
+    },
+    {
+      "at": "80CE97",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the indexed field in every listed record.",
+      "notes": {
+        "80CE97": "Request an address list at absolute low RAM $0000.",
+        "80CE9B": "Test the byte count before widening indices.",
+        "80CE9D": "A zero count returns immediately.",
+        "80CE9F": "Use 16-bit Y offsets and X bases.",
+        "80CEA1": "Subtract the word stride before indexing in reverse order.",
+        "80CEA3": "A negative offset ends the loop.",
+        "80CEA5": "Read one little-endian address.",
+        "80CEA8": "Clear one byte at that base plus $28 with M8.",
+        "80CEAB": "Continue backwards."
+      }
+    },
+    {
+      "at": "80CEAD",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Return from the clearing loop.",
+      "notes": {
+        "80CEAD": "Narrow indices after the final word.",
+        "80CEAF": "Empty and nonempty results return to the row check."
+      }
+    },
+    {
+      "at": "84AC63",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Gather a bounded list of occupied records for cleanup.",
+      "notes": {
+        "84AC63": "Widen A, X and Y.",
+        "84AC65": "Y counts list bytes.",
+        "84AC68": "Start at $1628.",
+        "84AC6B": "Test the occupancy word.",
+        "84AC6E": "Skip a zero word.",
+        "84AC70": "Read type +$0A in byte mode.",
+        "84AC75": "Exclude zero.",
+        "84AC79": "Exclude three.",
+        "84AC7D": "Other types below six qualify. These are 1, 2, 4 and 5.",
+        "84AC81": "At six and above only $0B qualifies.",
+        "84AC83": "Widen A for the base pointer.",
+        "84AC86": "Append the record base to the list at absolute $0000.",
+        "84AC8A": "Second increment completes a two-byte stride.",
+        "84AC8B": "Normalize A for the address step. The rejected type path may arrive M8.",
+        "84AC8F": "Advance $30 bytes.",
+        "84AC96": "The exclusive upper bound $1928 yields 16 slots and at most 32 bytes of addresses.",
+        "84AC98": "Return to byte mode. The maximum byte count fits in Y.",
+        "84AC9A": "Return to the reverse clearing loop."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Pause direct page $1EC8",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even main offset. Zero initializes, two fades, four operates and six closes.",
+      "refs": [
+        "80C433",
+        "80C442",
+        "80C4B2",
+        "80C4EB",
+        "80C734",
+        "80C736",
+        "80C56B"
+      ]
+    },
+    {
+      "base": "Pause direct page $1EC8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even active substate. Zero navigates and two transfers reserve energy.",
+      "refs": [
+        "80C436",
+        "80C4F4",
+        "80C6F9",
+        "80C77D",
+        "80C56D"
+      ]
+    },
+    {
+      "base": "Pause direct page $1EC8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Saved stage X word.",
+      "refs": [
+        "80C475",
+        "80C529"
+      ]
+    },
+    {
+      "base": "Pause direct page $1EC8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Saved stage Y word.",
+      "refs": [
+        "80C47A",
+        "80C531"
+      ]
+    },
+    {
+      "base": "Pause direct page $1EC8",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Committed cursor at $1ED2. Rows zero through eight are weapons, nine is Escape and 10 through 13 are reserves.",
+      "refs": [
+        "80C49E",
+        "80C695",
+        "80C6BC",
+        "80C716",
+        "80C747",
+        "80C783",
+        "80C786",
+        "80CE42"
+      ]
+    },
+    {
+      "base": "Pause direct page $1EC8",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Working cursor at $1ED3. Crossing writes are visible to the vertical search on the same update.",
+      "refs": [
+        "80C697",
+        "80C79D",
+        "80C809",
+        "80C80C",
+        "80C869",
+        "80C86C",
+        "80C8D8",
+        "80C6B6"
+      ]
+    },
+    {
+      "base": "Pause direct page $1EC8",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Initial right-column candidate for the crossing cycle guard.",
+      "refs": [
+        "80C7A6",
+        "80C7BD"
+      ]
+    },
+    {
+      "base": "Pause direct page $1EC8",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Saved search candidate during availability tests.",
+      "refs": [
+        "80C7A8",
+        "80C7CB",
+        "80C807",
+        "80C81B",
+        "80C836",
+        "80C84C",
+        "80C867",
+        "80C87B",
+        "80C896",
+        "80C8AC",
+        "80C8D6"
+      ]
+    },
+    {
+      "base": "Pause direct page $1EC8",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Transfer countdown initialized and reloaded to four.",
+      "refs": [
+        "80C6FD",
+        "80C739",
+        "80C73F"
+      ]
+    },
+    {
+      "base": "Pause direct page $1EC8",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "One or two HP per step, calculated at activation from the low nibble of the HP-indexed byte.",
+      "refs": [
+        "80C701",
+        "80C70C",
+        "80C758"
+      ]
+    },
+    {
+      "base": "Pause direct page $1EC8",
+      "offset": "+$21",
+      "size": 1,
+      "meaning": "Pending exit flag. Cleared by word initialization and incremented only on accepted Escape.",
+      "refs": [
+        "80C464",
+        "80C721",
+        "80C50B",
+        "80C564"
+      ]
+    },
+    {
+      "base": "X1 low RAM",
+      "offset": "$0BE3",
+      "size": 1,
+      "meaning": "Mapped high press byte. Masks $03, $08, $04, $40 and $10 govern crossing, Up, Down, reserve use and Start.",
+      "refs": [
+        "809E8A",
+        "80C699",
+        "80C6A3",
+        "80C6DC",
+        "80C70F"
+      ]
+    },
+    {
+      "base": "X1 low RAM",
+      "offset": "$0BDB",
+      "size": 1,
+      "meaning": "Equipped weapon as an even offset. Opening and transfer completion halve it. Closing doubles a changed weapon cursor.",
+      "refs": [
+        "80C49A",
+        "80C77F",
+        "80CE3E",
+        "80CE50",
+        "80CE85"
+      ]
+    },
+    {
+      "base": "X1 low RAM",
+      "offset": "$0BCF",
+      "size": 1,
+      "meaning": "Player HP masked with $7F before comparison to capacity at $1F9A.",
+      "refs": [
+        "809E83",
+        "80C6E9",
+        "80C74D",
+        "80C762"
+      ]
+    },
+    {
+      "base": "X1 low RAM",
+      "offset": "$1F83",
+      "size": 4,
+      "meaning": "Reserve bytes indexed by cursor minus ten. Availability uses bit 7 and low six bits where tested. Debit changes the whole byte and completion tests the low nibble. The initial gain lookup may lie outside this array.",
+      "refs": [
+        "80C7E6",
+        "80C7F6",
+        "80C85A",
+        "80C8BA",
+        "80C8C9",
+        "80C703",
+        "80C76A",
+        "80C770"
+      ]
+    },
+    {
+      "base": "X1 low RAM",
+      "offset": "$1F88",
+      "size": 16,
+      "meaning": "Eight entries at stride two. The first byte carries availability in bit 6. Escape uses the same bytes via $1F86 plus twice the stage.",
+      "refs": [
+        "80C7AD",
+        "80C7D0",
+        "80C820",
+        "80C83F",
+        "80C880",
+        "80C89F",
+        "80C95D"
+      ]
+    },
+    {
+      "base": "X1 low RAM",
+      "offset": "$1F98",
+      "size": 1,
+      "meaning": "Additional availability byte reached by the row-nine index. The stage-exit check is independent.",
+      "refs": [
+        "80951E",
+        "80C7AD",
+        "80C83F",
+        "80C89F"
+      ]
+    },
+    {
+      "base": "X1 low RAM",
+      "offset": "$1F24",
+      "size": 1,
+      "meaning": "One on admission. Closing sets bit 7, preserves the pending exit bit in bit 0 and adds bit 6 on a weapon change.",
+      "refs": [
+        "809E98",
+        "80C568",
+        "80CE80"
+      ]
+    },
+    {
+      "base": "X1 low RAM",
+      "offset": "$1F3B",
+      "size": 1,
+      "meaning": "A nonzero byte suppresses the opening check.",
+      "refs": [
+        "809E7E"
+      ]
+    },
+    {
+      "base": "X1 low RAM",
+      "offset": "$0AA1",
+      "size": 7,
+      "meaning": "First of seven saved records. The cursor pointer uses the word at +3 and bank $86 at +5, with another $86 at +6.",
+      "refs": [
+        "80C971",
+        "80C97F",
+        "80C4A0",
+        "80C4A5",
+        "80C4AA",
+        "80C78F",
+        "80C796",
+        "80C799"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$A03F",
+      "size": 28,
+      "meaning": "Fourteen little-endian words, indexed by twice the cursor. Reserve addresses are not in ascending cursor order.",
+      "refs": [
+        "80C78C",
+        "80C78F",
+        "80C796"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$BAB8",
+      "size": 9,
+      "meaning": "One parameter byte per accepted weapon row.",
+      "refs": [
+        "80CE70",
+        "80CE72",
+        "80CE75"
+      ]
+    },
+    {
+      "base": "X1 low RAM",
+      "offset": "$0000",
+      "size": 32,
+      "meaning": "Up to 16 record addresses in ascending order. The consumer traverses the words in reverse.",
+      "refs": [
+        "84AC86",
+        "80CEA5"
+      ]
+    },
+    {
+      "base": "Slot $1628 plus $30 times index 0 through 15",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type byte checked after a nonzero occupancy word. Types 1, 2, 4, 5 and $0B enter the list.",
+      "refs": [
+        "84AC72",
+        "84AC77",
+        "84AC7B",
+        "84AC7F"
+      ]
+    },
+    {
+      "base": "Slot from scratch list",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Cleared for each listed record on a differing cursor before the final weapon range check.",
+      "refs": [
+        "80CEA8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80C44C",
+      "width": 2,
+      "bank": "80",
+      "target": "80C454",
+      "use": "80C444",
+      "meaning": "Setup through the bank $80 phase table."
+    },
+    {
+      "at": "80C44E",
+      "width": 2,
+      "bank": "80",
+      "target": "80C4DC",
+      "use": "80C444",
+      "meaning": "Opening brightness ramp through the bank $80 phase table."
+    },
+    {
+      "at": "80C450",
+      "width": 2,
+      "bank": "80",
+      "target": "80C4F1",
+      "use": "80C444",
+      "meaning": "Active page through the bank $80 phase table."
+    },
+    {
+      "at": "80C452",
+      "width": 2,
+      "bank": "80",
+      "target": "80C503",
+      "use": "80C444",
+      "meaning": "Stage restore and final selection through the bank $80 phase table."
+    },
+    {
+      "at": "80C4F9",
+      "width": 2,
+      "bank": "80",
+      "target": "80C4FD",
+      "use": "80C4F6",
+      "meaning": "Active substate zero selects ordinary input."
+    },
+    {
+      "at": "80C4FB",
+      "width": 2,
+      "bank": "80",
+      "target": "80C739",
+      "use": "80C4F6",
+      "meaning": "Active substate two selects reserve transfer."
+    },
+    {
+      "at": "80911D",
+      "width": 2,
+      "bank": "80",
+      "target": "809E7E",
+      "use": "80911C",
+      "meaning": "First pause admission call."
+    },
+    {
+      "at": "809AA1",
+      "width": 2,
+      "bank": "80",
+      "target": "809E7E",
+      "use": "809AA0",
+      "meaning": "Second pause admission call."
+    },
+    {
+      "at": "80917A",
+      "width": 2,
+      "bank": "80",
+      "target": "80C43A",
+      "use": "809179",
+      "meaning": "First stage path into the page dispatcher."
+    },
+    {
+      "at": "809B37",
+      "width": 2,
+      "bank": "80",
+      "target": "80C43A",
+      "use": "809B36",
+      "meaning": "Second stage path into the same dispatcher."
+    },
+    {
+      "at": "809EC0",
+      "width": 2,
+      "bank": "80",
+      "target": "80C431",
+      "use": "809EBF",
+      "meaning": "Reset both phase bytes."
+    },
+    {
+      "at": "80C485",
+      "width": 2,
+      "bank": "80",
+      "target": "80C96E",
+      "use": "80C484",
+      "meaning": "Save the seven cursor records."
+    },
+    {
+      "at": "80C498",
+      "width": 2,
+      "bank": "80",
+      "target": "80C590",
+      "use": "80C497",
+      "meaning": "Blocking menu load."
+    },
+    {
+      "at": "80C4AE",
+      "width": 2,
+      "bank": "80",
+      "target": "80C786",
+      "use": "80C4AD",
+      "meaning": "Initial cursor record."
+    },
+    {
+      "at": "80C4E6",
+      "width": 2,
+      "bank": "80",
+      "target": "808979",
+      "use": "80C4E5",
+      "meaning": "Opening brightness service."
+    },
+    {
+      "at": "80C500",
+      "width": 2,
+      "bank": "80",
+      "target": "80C695",
+      "use": "80C4FF",
+      "meaning": "Active navigation and actions."
+    },
+    {
+      "at": "80C6A1",
+      "width": 2,
+      "bank": "80",
+      "target": "80C79D",
+      "use": "80C6A0",
+      "meaning": "Shared horizontal search."
+    },
+    {
+      "at": "80C6AF",
+      "width": 2,
+      "bank": "80",
+      "target": "80C80C",
+      "use": "80C6AE",
+      "meaning": "Up search takes priority."
+    },
+    {
+      "at": "80C6B4",
+      "width": 2,
+      "bank": "80",
+      "target": "80C86C",
+      "use": "80C6B3",
+      "meaning": "Down search with Up clear."
+    },
+    {
+      "at": "80C6CE",
+      "width": 3,
+      "target": "828011",
+      "use": "80C6CD",
+      "meaning": "Preview a changed weapon cursor."
+    },
+    {
+      "at": "80C6DA",
+      "width": 2,
+      "bank": "80",
+      "target": "80C786",
+      "use": "80C6D9",
+      "meaning": "Rebuild the final cursor record."
+    },
+    {
+      "at": "80C71D",
+      "width": 2,
+      "bank": "80",
+      "target": "80C952",
+      "use": "80C71C",
+      "meaning": "Test Escape eligibility."
+    },
+    {
+      "at": "80C576",
+      "width": 2,
+      "bank": "80",
+      "target": "80CE3E",
+      "use": "80C575",
+      "meaning": "Apply the choice during close."
+    },
+    {
+      "at": "80CE47",
+      "width": 2,
+      "bank": "80",
+      "target": "80CE97",
+      "use": "80CE46",
+      "meaning": "Run cleanup before checking the weapon range."
+    },
+    {
+      "at": "80CE91",
+      "width": 3,
+      "target": "828011",
+      "use": "80CE90",
+      "meaning": "Restore the equipped preview."
+    },
+    {
+      "at": "80CE98",
+      "width": 3,
+      "target": "84AC63",
+      "use": "80CE97",
+      "meaning": "Gather up to sixteen occupied record bases."
+    },
+    {
+      "at": "86A03F",
+      "width": 2,
+      "bank": "86",
+      "target": "86A05B",
+      "use": "80C78C",
+      "meaning": "Cursor 0 selects this word. The service copies it to $0AA4 and supplies the bank at $80:C796."
+    },
+    {
+      "at": "86A041",
+      "width": 2,
+      "bank": "86",
+      "target": "86A065",
+      "use": "80C78C",
+      "meaning": "Cursor 1 selects this word. The service copies it to $0AA4 and supplies the bank at $80:C796."
+    },
+    {
+      "at": "86A043",
+      "width": 2,
+      "bank": "86",
+      "target": "86A06F",
+      "use": "80C78C",
+      "meaning": "Cursor 2 selects this word. The service copies it to $0AA4 and supplies the bank at $80:C796."
+    },
+    {
+      "at": "86A045",
+      "width": 2,
+      "bank": "86",
+      "target": "86A079",
+      "use": "80C78C",
+      "meaning": "Cursor 3 selects this word. The service copies it to $0AA4 and supplies the bank at $80:C796."
+    },
+    {
+      "at": "86A047",
+      "width": 2,
+      "bank": "86",
+      "target": "86A083",
+      "use": "80C78C",
+      "meaning": "Cursor 4 selects this word. The service copies it to $0AA4 and supplies the bank at $80:C796."
+    },
+    {
+      "at": "86A049",
+      "width": 2,
+      "bank": "86",
+      "target": "86A08D",
+      "use": "80C78C",
+      "meaning": "Cursor 5 selects this word. The service copies it to $0AA4 and supplies the bank at $80:C796."
+    },
+    {
+      "at": "86A04B",
+      "width": 2,
+      "bank": "86",
+      "target": "86A097",
+      "use": "80C78C",
+      "meaning": "Cursor 6 selects this word. The service copies it to $0AA4 and supplies the bank at $80:C796."
+    },
+    {
+      "at": "86A04D",
+      "width": 2,
+      "bank": "86",
+      "target": "86A0A1",
+      "use": "80C78C",
+      "meaning": "Cursor 7 selects this word. The service copies it to $0AA4 and supplies the bank at $80:C796."
+    },
+    {
+      "at": "86A04F",
+      "width": 2,
+      "bank": "86",
+      "target": "86A0AB",
+      "use": "80C78C",
+      "meaning": "Cursor 8 selects this word. The service copies it to $0AA4 and supplies the bank at $80:C796."
+    },
+    {
+      "at": "86A051",
+      "width": 2,
+      "bank": "86",
+      "target": "86A0B5",
+      "use": "80C78C",
+      "meaning": "Cursor 9 selects this word. The service copies it to $0AA4 and supplies the bank at $80:C796."
+    },
+    {
+      "at": "86A053",
+      "width": 2,
+      "bank": "86",
+      "target": "86A0BF",
+      "use": "80C78C",
+      "meaning": "Cursor 10 selects this word. The service copies it to $0AA4 and supplies the bank at $80:C796."
+    },
+    {
+      "at": "86A055",
+      "width": 2,
+      "bank": "86",
+      "target": "86A0D9",
+      "use": "80C78C",
+      "meaning": "Cursor 11 selects this word. The service copies it to $0AA4 and supplies the bank at $80:C796."
+    },
+    {
+      "at": "86A057",
+      "width": 2,
+      "bank": "86",
+      "target": "86A0CC",
+      "use": "80C78C",
+      "meaning": "Cursor 12 selects this word. The service copies it to $0AA4 and supplies the bank at $80:C796."
+    },
+    {
+      "at": "86A059",
+      "width": 2,
+      "bank": "86",
+      "target": "86A0E6",
+      "use": "80C78C",
+      "meaning": "Cursor 13 selects this word. The service copies it to $0AA4 and supplies the bank at $80:C796."
+    }
+  ],
+  "gaps": [
+    "This is the USA 1.0 ROM. Other X1 revisions were not studied. The broader role of the $1F3B admission guard and the gameplay meaning of slot +$28 remain unresolved.",
+    "The retained opening traces show phase two on relative update 24, brightness ramp from 25, phase four on 33 and first menu command on 34. The static call graph and archived traces do not establish a scheduler for every stage load. No emulator or live menu test was run.",
+    "X1PauseMenuController.Update uses HP below capacity for reserve activation. The native equality branch rejects exact capacity and would also admit an out-of-range HP above capacity. No reachable over-capacity input was established.",
+    "The managed controller returns a close result for a nonweapon row without a replacement slot. This review does not establish whether every host reproduces the native cleanup of listed records for a differing nonweapon cursor. The 252 directional fixtures do not test that effect.",
+    "The $86 data-bank interpretation follows the pinned X1 runtime manifest and the explicit bank write at $80:C796. The meanings of the cursor payloads, graphics transfer services and subsequent stage exit are outside this review."
+  ]
+}

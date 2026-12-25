@@ -1,0 +1,786 @@
+{
+  "id": "x2-service-01892b",
+  "game": "X2",
+  "title": "Saved firing pose, initial muzzle position and X-only buster tracking",
+  "summary": "The X2 USA long-call helper at $01:892B reads the pose byte cached in the weapon, takes facing from weapon +$11 bit 6, and adds signed pixel offsets to the player's current integer coordinates. The horizontal table byte is unsigned until facing is applied. The vertical byte is sign-extended. Neither the player's fractions nor the slot's fractions are copied. The slot retains its original fractions. Two busters use different entry points to track only X during preparation. ID $01 skips Y at $01:891D after an explicit initial Y write in its caller. ID $03 initializes through $01:892B, then jumps to $01:8C07, whose return leaves A wide. X2BusterControl.cs reflects this distinction. The interpretation of $01:88ED in x2-arm-buster-source.json would incorrectly imply Y tracking if applied to the actual ID $03 preparation path.",
+  "sources": [
+    "docs/parity/x2-strike-chain/README.md",
+    "docs/parity/x2-arm-buster-source.json",
+    "docs/parity/x2-buster-flight-source.json",
+    "XSharp/Engine/Entities/PlayerGunOrigin.cs",
+    "XSharpShared/Engine/Players/X2/X2BusterControl.cs",
+    "XSharpShared/Engine/Players/X2/BusterAnimationData.cs",
+    "XSharpShared/Engine/Players/X2/X2ArmBusterControl.cs",
+    "XSharpShared/Engine/Players/X2/X2ArmBusterData.g.cs",
+    "XSharp.Tests/X2WeaponLaunchTests.cs",
+    "XSharp.Tests/X2BusterControlTests.cs",
+    "XSharp.Tests/X2ArmBusterTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "008036",
+      "m": 16,
+      "x": 16,
+      "role": "Establish the initial data bank. REP #$30 at $00:801E precedes this setup.",
+      "notes": {
+        "008036": "Use byte A and indexes for the bank change.",
+        "008038": "Select $06 for data accessed outside the program bank.",
+        "00803B": "Pop the bank byte into DB. The reviewed placement code inherits DB."
+      },
+      "count": 4
+    },
+    {
+      "at": "0897CC",
+      "m": 8,
+      "x": 8,
+      "role": "Walking controller supplies selector base nine to a phase-dependent request.",
+      "notes": {
+        "0897CE": "A nonzero +$59 takes the request path immediately.",
+        "0897D2": "Otherwise test controller flag $40.",
+        "0897D4": "Skip the call when neither condition holds.",
+        "0897D6": "This selector is a pair number before phase addition and doubling.",
+        "0897D8": "Enter the phase-aware request routine with A = 9."
+      },
+      "count": 7
+    },
+    {
+      "at": "08B6E7",
+      "m": 8,
+      "x": 8,
+      "role": "Save the incoming controller base before checking admission.",
+      "notes": {
+        "08B6E7": "The byte at global $0000 belongs to the player request here. Placement reuses the same scratch later."
+      },
+      "count": 1
+    },
+    {
+      "at": "08B76F",
+      "m": 8,
+      "x": 16,
+      "role": "Accepted phase-dependent request. The word-sized slot index survives the animation selection call.",
+      "notes": {
+        "08B76F": "Read the previous animation countdown. The successful allocator path leaves X wide, as also shown by LDY #$0000 at $08:B746.",
+        "08B771": "Save the countdown for restoration after script selection.",
+        "08B774": "Preserve the slot address on the stack.",
+        "08B775": "Sample the outgoing animation flag.",
+        "08B777": "Only its low nibble contributes to the selector.",
+        "08B77A": "Add the saved controller base without carry in.",
+        "08B77D": "The wrapper calls $08:C690, which stores a script flag into +$0F at $08:C6CD and restores processor status.",
+        "08B780": "Recover the 16-bit weapon slot index.",
+        "08B781": "Read +$0F again after the call. Do not assume the two flag samples are equal.",
+        "08B783": "Keep just the new low nibble.",
+        "08B786": "Add the original controller base again.",
+        "08B789": "Double the sum in byte A. This produces an even byte offset, with wrap at 256.",
+        "08B78A": "Publish the selected offset to the weapon record before the later weapon pass.",
+        "08B78D": "Mirror the same offset in global $1F44. The long placement helper uses the slot copy.",
+        "08B790": "Recover the saved countdown.",
+        "08B793": "Restore timing even though the active script changed."
+      },
+      "count": 18
+    },
+    {
+      "at": "01892B",
+      "m": 8,
+      "x": 8,
+      "role": "Shared long-call placement. D addresses the weapon slot and DB selects the $06 table. No index-width change occurs here.",
+      "notes": {
+        "018930": "Store the magnitude in the low scratch byte.",
+        "018933": "Zero-extend horizontal magnitude to a word.",
+        "018936": "Start with a zero high byte for vertical displacement.",
+        "018939": "Read the adjacent signed vertical byte.",
+        "018941": "Decrement zero to $FF for a negative vertical displacement.",
+        "018944": "Widen A for word arithmetic. X stays 8-bit.",
+        "018949": "BIT reads a word at +$10. V now reflects bit 6 of +$11.",
+        "018951": "Clear carry before adding the signed displacement.",
+        "018952": "Use the player integer X at execution time.",
+        "018955": "Replace only the weapon's integer X. Slot +$04 survives.",
+        "018957": "Fetch the current player integer Y.",
+        "018960": "Restore byte A for these callers. The routine ends with RTL.",
+        "01892B": "Read the saved byte offset directly into X. There is no further doubling or range check.",
+        "01892D": "Fetch unsigned horizontal magnitude from DB:$B5F6 + X.",
+        "01893C": "Store vertical displacement low byte. STA leaves the load's sign flag intact.",
+        "01893F": "A nonnegative offset needs no sign extension.",
+        "01894B": "The set bit keeps positive horizontal magnitude for right-facing shots.",
+        "01894D": "Complement then increment to negate the word for left-facing shots.",
+        "01895B": "Add the sign-extended vertical displacement independently of facing.",
+        "01895E": "Replace only the weapon's integer Y. Slot +$07 survives."
+      },
+      "count": 24
+    },
+    {
+      "at": "01986A",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary Strike Chain supplies direction immediately before the long placement call.",
+      "notes": {
+        "019871": "Store the merged flags, including facing at bit 6.",
+        "019875": "Cache a separate facing-only byte. The shared helper reads +$11 instead.",
+        "019877": "Place both integer coordinates using the saved slot pose.",
+        "01986A": "Read the player flags in the weapon pass.",
+        "01986D": "Retain the three bits in mask $70."
+      },
+      "count": 7
+    },
+    {
+      "at": "01A6EC",
+      "m": 8,
+      "x": 8,
+      "role": "Charged Strike Chain uses the same interface.",
+      "notes": {
+        "01A6EC": "Read current player flags.",
+        "01A6F3": "Copy the facing bit into the weapon's flag byte.",
+        "01A6F7": "Store an isolated copy at +$38.",
+        "01A6F9": "Run the full placement before the charged velocity setup."
+      },
+      "count": 7
+    },
+    {
+      "at": "01A799",
+      "m": 8,
+      "x": 8,
+      "role": "A second charged launch path can refresh both coordinates.",
+      "notes": {
+        "01A799": "Advance the animation through a status-preserving helper.",
+        "01A79D": "Repeat the long placement, rereading the current player words while indexing with the slot's saved pose.",
+        "01A7A1": "Return to the local caller."
+      },
+      "count": 3
+    },
+    {
+      "at": "00D100",
+      "m": 8,
+      "x": 8,
+      "role": "Identify the buster IDs by the weapon dispatch table. The scheduler narrows A at $00:D0FA and uses byte indexes.",
+      "notes": {
+        "00D100": "Read the slot ID after the scheduler has selected its direct page.",
+        "00D102": "Double the ID to select a word in the program bank.",
+        "00D104": "ID $01 selects $00:F95E and ID $03 selects $00:F968."
+      },
+      "count": 4
+    },
+    {
+      "at": "00F95E",
+      "m": 8,
+      "x": 8,
+      "role": "ID $01 trampoline.",
+      "notes": {
+        "00F95E": "Call the semi-charged buster state machine."
+      },
+      "count": 2
+    },
+    {
+      "at": "00F968",
+      "m": 8,
+      "x": 8,
+      "role": "ID $03 trampoline.",
+      "notes": {
+        "00F968": "Call the charged buster state machine."
+      },
+      "count": 2
+    },
+    {
+      "at": "018658",
+      "m": 8,
+      "x": 8,
+      "role": "Semi-charged buster dispatch.",
+      "notes": {
+        "018658": "Read an even routine offset from the slot.",
+        "01865A": "Offset zero initializes. Offset two enters the active substate dispatcher."
+      },
+      "count": 2
+    },
+    {
+      "at": "01866C",
+      "m": 8,
+      "x": 8,
+      "role": "ID $01 initializes X through the common buster code and then sets Y explicitly.",
+      "notes": {
+        "018674": "Store $FF in the low byte of the flag pair.",
+        "018676": "Widen A and clear carry before the explicit Y calculation.",
+        "018678": "Read the current player integer Y.",
+        "018683": "Bind the initial collision descriptor.",
+        "018688": "Write the secondary table address into the slot.",
+        "018694": "Store signed horizontal speed in 1/256 pixel units per update.",
+        "018696": "Clear vertical speed.",
+        "01866C": "The shared buster initializer signs the Y offset and leaves it in scratch for this caller.",
+        "01866F": "Increment the global byte without altering placement scratch.",
+        "01867B": "Consume the offset left by $01:88ED.",
+        "01867E": "Initialize integer Y even though the ID comparison in $01:891D skipped its store.",
+        "01868D": "Test the same facing bit as the placement routine.",
+        "01868F": "Keep +$0600 for a rightward shot. Otherwise use -$0600."
+      },
+      "count": 18
+    },
+    {
+      "at": "0186AD",
+      "m": 8,
+      "x": 8,
+      "role": "Active ID $01 substate dispatch.",
+      "notes": {
+        "0186AD": "Read the even secondary state.",
+        "0186AF": "Secondary state zero selects the preparation path."
+      },
+      "count": 2
+    },
+    {
+      "at": "0186C9",
+      "m": 8,
+      "x": 8,
+      "role": "During ID $01 preparation, continue tracking the player's integer X after advancing the animation.",
+      "notes": {
+        "0186CB": "Skip script initialization when the substate latch has already advanced.",
+        "0186CD": "Mark initialization done.",
+        "0186D1": "Start script zero via the status-preserving selector.",
+        "0186D7": "While the marker is clear, skip the transition but still advance and refresh X.",
+        "0186DB": "Select the next secondary state before this update's tracking.",
+        "0186DD": "Clear the latch for the next state.",
+        "0186DF": "Advance the animation with caller widths restored on return.",
+        "0186E3": "Enter the shared arithmetic below its initializer. ID $01 skips the Y write.",
+        "0186E6": "Widen A again after the helper's SEP #$20.",
+        "0186EA": "Only the low seven flag bits contribute to the collision descriptor offset.",
+        "0186EE": "Add that byte offset to the semi-charged descriptor base.",
+        "0186F1": "Store the descriptor address.",
+        "0186F3": "Restore byte A for the caller."
+      },
+      "count": 20
+    },
+    {
+      "at": "0188CD",
+      "m": 8,
+      "x": 8,
+      "role": "Buster-specific initializer. Later tracking calls enter at $01:88ED below these writes.",
+      "notes": {
+        "0188CF": "Set the active routine to two.",
+        "0188D1": "Default the low flag bits to $04.",
+        "0188D7": "ID $01 selects $06 instead.",
+        "0188DB": "Save the low-bit contribution in shared scratch.",
+        "0188E4": "Retain player flag bits 4 through 6.",
+        "0188E9": "Publish the facing bit and local low bits together.",
+        "0188EB": "Clear the slot contact inhibit and fall through."
+      },
+      "count": 14
+    },
+    {
+      "at": "0188ED",
+      "m": 8,
+      "x": 8,
+      "role": "Local buster calculation. ID $01 skips the final Y write, while the signed offset remains available to its initializer.",
+      "notes": {
+        "018901": "Skip the high-byte decrement for nonnegative offsets.",
+        "018903": "Sign-extend negative Y.",
+        "018906": "Switch to word arithmetic.",
+        "018914": "Add the player's current integer X.",
+        "018917": "Write only the integer word at +$05.",
+        "018919": "Read weapon ID with X still 8-bit.",
+        "018926": "Only the fall-through path stores integer Y.",
+        "018928": "Restore byte A before the local return.",
+        "0188ED": "Use the pose saved in the weapon.",
+        "0188EF": "Read horizontal magnitude.",
+        "0188F2": "Store its low byte.",
+        "0188F5": "Zero-extend the horizontal magnitude.",
+        "0188F8": "Initialize the vertical high byte to zero.",
+        "0188FB": "Fetch signed vertical displacement.",
+        "0188FE": "Retain the offset even on the ID $01 path.",
+        "01890B": "Test slot +$11 bit 6 through the high byte of the flag word.",
+        "01890D": "Right-facing uses the magnitude unchanged.",
+        "01890F": "Complement and increment to form the left-facing offset.",
+        "01891D": "ID $01 skips all Y arithmetic here, including on repeated preparation updates.",
+        "01891F": "The fall-through path reads the player's Y. ID $03 uses a different routine during preparation."
+      },
+      "count": 27
+    },
+    {
+      "at": "018AC7",
+      "m": 8,
+      "x": 8,
+      "role": "Charged buster dispatch.",
+      "notes": {
+        "018AC7": "Select an even routine offset from +$01.",
+        "018AC9": "Offset zero selects the full initial placement. Offset two enters the secondary dispatch."
+      },
+      "count": 3
+    },
+    {
+      "at": "018AD7",
+      "m": 8,
+      "x": 8,
+      "role": "ID $03 uses the shared long-call helper at initialization, before X-only tracking begins.",
+      "notes": {
+        "018AD9": "Advance the main routine to two.",
+        "018ADB": "Set the initial contact inhibit.",
+        "018ADD": "Increment the same global byte touched in ID $01 initialization.",
+        "018AE2": "Write the low byte of the flag pair.",
+        "018AE4": "Read the player's current flags.",
+        "018AEB": "Copy facing into weapon +$11.",
+        "018AED": "Set integer X and Y once through the long-call placement helper.",
+        "018AF3": "Store the low byte of a secondary table address.",
+        "018AF7": "Complete the word $9CC1.",
+        "018AFB": "Select the charged sprite record."
+      },
+      "count": 18
+    },
+    {
+      "at": "018B04",
+      "m": 8,
+      "x": 8,
+      "role": "Select ID $03 preparation or flight.",
+      "notes": {
+        "018B04": "Load the secondary routine byte.",
+        "018B06": "Offset zero calls $8B26. That path returns here with a wide accumulator through the tail jump to $8C07."
+      },
+      "count": 2
+    },
+    {
+      "at": "018B26",
+      "m": 8,
+      "x": 8,
+      "role": "ID $03 preparation switches state at the marker but still executes one last horizontal refresh on that update.",
+      "notes": {
+        "018B28": "Skip first-entry setup on subsequent updates.",
+        "018B2A": "Advance the initialization latch.",
+        "018B2C": "Clear the contact inhibit.",
+        "018B30": "Start the preparation script with byte widths restored on return.",
+        "018B36": "A clear marker skips the transition.",
+        "018B3A": "Select the flight substate for the following dispatch.",
+        "018B3C": "Reset its entry latch.",
+        "018B3E": "Advance the animation before repositioning.",
+        "018B42": "Tail-jump to the separate X-only calculation. This path never reaches the conditional Y store at $01:8926."
+      },
+      "count": 13
+    },
+    {
+      "at": "018C07",
+      "m": 8,
+      "x": 8,
+      "role": "Charged X-only tracking helper. It prepares both offsets but consumes only X.",
+      "notes": {
+        "018C07": "Read the same slot pose as the initial placement.",
+        "018C09": "Fetch horizontal magnitude.",
+        "018C0C": "Prepare horizontal scratch.",
+        "018C0F": "Zero-extend it.",
+        "018C12": "Clear vertical high byte.",
+        "018C15": "Fetch the second byte of the same pair.",
+        "018C18": "Write the Y offset to scratch only.",
+        "018C1B": "Skip sign extension for nonnegative Y.",
+        "018C1D": "Complete the signed scratch word for negative Y.",
+        "018C20": "Widen A. No matching SEP occurs before this RTS.",
+        "018C25": "Read facing from the high byte of the flags.",
+        "018C27": "Keep the positive magnitude for rightward placement.",
+        "018C29": "Negate the horizontal displacement for leftward placement.",
+        "018C2E": "Read the current player X, without reading player Y.",
+        "018C31": "Replace only integer X. Launch Y and both slot fractions survive.",
+        "018C33": "Return directly to $01:8B09 with 16-bit A and 8-bit indexes."
+      },
+      "count": 19
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation flag byte. Low nibble is sampled twice around the script selection call on the phase-dependent path.",
+      "refs": [
+        "08B775",
+        "08B777",
+        "08B781",
+        "08B783"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Animation countdown preserved across a phase-dependent request.",
+      "refs": [
+        "08B76F",
+        "08B793"
+      ]
+    },
+    {
+      "base": "Global low RAM",
+      "offset": "$1F44",
+      "size": 1,
+      "meaning": "Shared mirror of the doubled selector. $01:892B obtains its own saved copy from the weapon.",
+      "refs": [
+        "08B78D",
+        "01892B"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Even byte offset, equal to twice the selected pair number modulo 256 on the reviewed producer. All three placement routines use the byte without scaling.",
+      "refs": [
+        "08B78A",
+        "01892B",
+        "0188ED",
+        "018C07"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing occupies bit 6. A 16-bit BIT at +$10 reads it into V. A set bit selects positive displacement.",
+      "refs": [
+        "019871",
+        "01A6F3",
+        "018AEB",
+        "0188E9",
+        "018949",
+        "01890B",
+        "018C25"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Strike Chain's separate copy of facing, either $00 or $40. The shared placement code reads +$11 instead.",
+      "refs": [
+        "019875",
+        "01A6F7"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels, computed with word wrap. The adjacent fraction at +$04 is never part of these stores.",
+      "refs": [
+        "018955",
+        "018917",
+        "018C31"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels, with fraction at +$07 preserved. ID $01 initializes it in the caller. ID $03 initializes it in the long helper. Neither reviewed buster preparation branch follows later player Y motion.",
+      "refs": [
+        "01895E",
+        "018926",
+        "01867E"
+      ]
+    },
+    {
+      "base": "Global low RAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X in pixels. Only the two integer bytes are read when adding the facing-dependent displacement.",
+      "refs": [
+        "018952",
+        "018914",
+        "018C2E"
+      ]
+    },
+    {
+      "base": "Global low RAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player integer Y in pixels. The initial placement reads this word at execution time.",
+      "refs": [
+        "018957",
+        "01891F",
+        "018678"
+      ]
+    },
+    {
+      "base": "Global low RAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Request phase uses low byte for controller base and high byte for saved countdown. In the later placement phase the same word holds zero-extended horizontal magnitude.",
+      "refs": [
+        "08B6E7",
+        "08B771",
+        "08B786",
+        "08B790",
+        "018930",
+        "018933",
+        "018946"
+      ]
+    },
+    {
+      "base": "Global low RAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Sign-extended vertical displacement in pixels. ID $01 consumes the scratch word in its initializer even though the common buster routine skips the Y store.",
+      "refs": [
+        "018936",
+        "01893C",
+        "018941",
+        "01895B",
+        "0188FE",
+        "018903",
+        "01867B"
+      ]
+    },
+    {
+      "base": "Data bank $06, gun offset pairs",
+      "offset": "$B5F6",
+      "size": 146,
+      "meaning": "The 73 pairs in the arm-buster extraction occupy $B5F6 through $B687. Within each two-byte entry, horizontal magnitude is unsigned and vertical displacement is signed. The next documented table begins at $B688. This span comes from local extraction metadata.",
+      "refs": [
+        "01892D",
+        "018939",
+        "0188EF",
+        "0188FB",
+        "018C09",
+        "018C15"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Weapon ID, dispatched as a doubled byte offset. ID $01 selects the semi-charged preparation branch and ID $03 selects the charged branch.",
+      "refs": [
+        "00D100",
+        "0188D3",
+        "018919",
+        "01891B"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even main routine offset. Both reviewed initializers set two for active updates.",
+      "refs": [
+        "018658",
+        "0188CF",
+        "018AC7",
+        "018AD9"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even secondary offset. Zero prepares the shot and two selects the following phase on the next dispatch.",
+      "refs": [
+        "0186AD",
+        "0186DB",
+        "018B04",
+        "018B3A"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "First-entry latch for each preparation or flight phase.",
+      "refs": [
+        "0186C9",
+        "0186CD",
+        "0186DD",
+        "018B26",
+        "018B2A",
+        "018B3C"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation flag byte. Bit 7 selects the next state. The low seven bits also supply the ID $01 collision descriptor byte offset.",
+      "refs": [
+        "0186D5",
+        "0186E8",
+        "0186EA",
+        "018B34"
+      ]
+    },
+    {
+      "base": "Global low RAM",
+      "offset": "$09E9",
+      "size": 1,
+      "meaning": "Player flags sampled during weapon initialization. Bit 6 supplies firing direction.",
+      "refs": [
+        "01986A",
+        "01A6EC",
+        "0188E1",
+        "018AE4"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0897D9",
+      "width": 2,
+      "bank": "08",
+      "target": "08B6E7",
+      "use": "0897D8",
+      "meaning": "Walking request supplies base nine."
+    },
+    {
+      "at": "08B77E",
+      "width": 2,
+      "bank": "08",
+      "target": "08C65A",
+      "use": "08B77D",
+      "meaning": "Select the firing script between two flag samples."
+    },
+    {
+      "at": "01892E",
+      "width": 2,
+      "bank": "06",
+      "target": "06B5F6",
+      "use": "01892D",
+      "meaning": "Absolute indexed operand names the horizontal column. DB supplies bank $06. X is the already doubled offset."
+    },
+    {
+      "at": "01893A",
+      "width": 2,
+      "bank": "06",
+      "target": "06B5F7",
+      "use": "018939",
+      "meaning": "Absolute indexed operand selects the vertical column of the same two-byte records."
+    },
+    {
+      "at": "019878",
+      "width": 3,
+      "bank": "01",
+      "target": "01892B",
+      "use": "019877",
+      "meaning": "Ordinary Strike Chain placement."
+    },
+    {
+      "at": "01A6FA",
+      "width": 3,
+      "bank": "01",
+      "target": "01892B",
+      "use": "01A6F9",
+      "meaning": "Charged Strike Chain placement."
+    },
+    {
+      "at": "01A79E",
+      "width": 3,
+      "bank": "01",
+      "target": "01892B",
+      "use": "01A79D",
+      "meaning": "Charged placement after the animation advance."
+    },
+    {
+      "at": "00F90F",
+      "width": 2,
+      "bank": "00",
+      "target": "00F95E",
+      "use": "00D104",
+      "meaning": "ID $01, indexed word at $F90D + 2."
+    },
+    {
+      "at": "00F913",
+      "width": 2,
+      "bank": "00",
+      "target": "00F968",
+      "use": "00D104",
+      "meaning": "ID $03, indexed word at $F90D + 6."
+    },
+    {
+      "at": "00F95F",
+      "width": 3,
+      "bank": "01",
+      "target": "018658",
+      "use": "00F95E",
+      "meaning": "Long operand for the semi-charged buster."
+    },
+    {
+      "at": "00F969",
+      "width": 3,
+      "bank": "01",
+      "target": "018AC7",
+      "use": "00F968",
+      "meaning": "Long operand for the charged buster."
+    },
+    {
+      "at": "018662",
+      "width": 2,
+      "bank": "01",
+      "target": "01866C",
+      "use": "01865A",
+      "meaning": "Program-bank main table, byte offset zero for ID $01 initialization."
+    },
+    {
+      "at": "018664",
+      "width": 2,
+      "bank": "01",
+      "target": "0186AD",
+      "use": "01865A",
+      "meaning": "Main table, byte offset two for ID $01 activity."
+    },
+    {
+      "at": "01866D",
+      "width": 2,
+      "bank": "01",
+      "target": "0188CD",
+      "use": "01866C",
+      "meaning": "Local initializer falls through to the buster placement calculation."
+    },
+    {
+      "at": "0186C5",
+      "width": 2,
+      "bank": "01",
+      "target": "0186C9",
+      "use": "0186AF",
+      "meaning": "Secondary table, first word for ID $01 preparation."
+    },
+    {
+      "at": "0186E4",
+      "width": 2,
+      "bank": "01",
+      "target": "0188ED",
+      "use": "0186E3",
+      "meaning": "Direct re-entry below the shared initializer preserves existing slot flags."
+    },
+    {
+      "at": "018ACD",
+      "width": 2,
+      "bank": "01",
+      "target": "018AD7",
+      "use": "018AC9",
+      "meaning": "Program-bank main table, first word for ID $03 initialization."
+    },
+    {
+      "at": "018ACF",
+      "width": 2,
+      "bank": "01",
+      "target": "018B04",
+      "use": "018AC9",
+      "meaning": "Main table, byte offset two for ID $03 activity."
+    },
+    {
+      "at": "018AEE",
+      "width": 3,
+      "bank": "01",
+      "target": "01892B",
+      "use": "018AED",
+      "meaning": "The charged buster initially writes both integer coordinates."
+    },
+    {
+      "at": "018B22",
+      "width": 2,
+      "bank": "01",
+      "target": "018B26",
+      "use": "018B06",
+      "meaning": "Secondary table, first word for ID $03 preparation."
+    },
+    {
+      "at": "018B43",
+      "width": 2,
+      "bank": "01",
+      "target": "018C07",
+      "use": "018B42",
+      "meaning": "Local JMP operand. The tail target returns via the earlier indexed JSR."
+    }
+  ],
+  "gaps": [
+    "The occupancy checks, weapon selection and fixed-pose request path between the sampled controller inputs and placement are outside this review. No claim is made that every request writes a fresh +$3C.",
+    "Two managed tables matched the local ROM prefix byte for byte. BusterAnimationData has 64 pairs and X2ArmBusterData has 73 pairs. The code at $01:892B has no parity or bounds check on its byte index. The managed limits do not prove which offsets are reachable for each pose.",
+    "The project metadata describes observations after player integration and before world pushout. This review establishes which words the code reads. The precise update schedule, all live DB values and all player poses have not been traced here.",
+    "X2WeaponLaunchOrigin in PlayerGunOrigin.cs can return the reserved origin when integration, scheduling or pose prerequisites are missing. Its fraction retention depends on original object slots. The native placement helper writes integer words unconditionally."
+  ]
+}

@@ -1,0 +1,1448 @@
+{
+  "id": "x2-event-04",
+  "game": "X2",
+  "title": "Unplaced crossing controller and directional actions",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. Type 2 ID $04 selects $80:F892 and then $01:F7B9. The bank $29 streams for stages 0 through 12 contain 529 type 2 records among 1,427 events, with zero ID $04 placements of this type. The same 13 package arrays match the inventory hashes and counts. The controller samples a side on initialization, dispatches on later changes and finally tests camera distance. With DB=$06, parameter zero compares Y and the next eleven compare X. Two 12-word tables select camera and coordinate changes, display bytes, or creation and removal of four scenery groups. A partial group survives an allocation failure, and any existing member suppresses the entire corresponding creation pass. This is a static path, with no established stage activation.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/native-spatial-triggers.md",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "MegaEDXCore/Research/mmx2-usa-runtime.json",
+    "tools/parity/extract_native_event_handlers.py",
+    "tools/levels/hooks/x1_crossings.py"
+  ],
+  "blocks": [
+    {
+      "at": "00CF3C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the type 2 slot pass using the shared scheduler gate.",
+      "notes": {
+        "00CF3C": "Read the byte gate using X8.",
+        "00CF3F": "Zero selects the ordinary pass.",
+        "00CF41": "A nonzero gate runs only slots with bit 7 set in the active byte.",
+        "00CF44": "Skip the ordinary pass."
+      }
+    },
+    {
+      "at": "00CF46",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary scheduler call.",
+      "notes": {
+        "00CF46": "Run all type 2 slots whose active byte is nonzero."
+      }
+    },
+    {
+      "at": "00D05E",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Walk sixteen $10-byte type 2 slots with an ordinary active-byte test.",
+      "notes": {
+        "00D060": "First slot starts at $1D18.",
+        "00D063": "Set D to the slot base every iteration.",
+        "00D064": "Use byte widths for the active byte and ID.",
+        "00D068": "Skip a zero active byte.",
+        "00D06A": "Read the type 2 ID at slot +$0A.",
+        "00D06C": "Double the ID to select a word.",
+        "00D06E": "ID $04 fetches the local word at $00:F840. Its ROM mirror is the inventory entry $80:F840.",
+        "00D071": "Select a word accumulator and clear carry before moving the direct page.",
+        "00D074": "Increment D's address by the $10-byte slot size.",
+        "00D077": "Use $1E18 as the exclusive end.",
+        "00D07A": "Repeat for lower addresses.",
+        "00D07C": "Finish with byte registers."
+      }
+    },
+    {
+      "at": "00D07F",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass over the same type 2 pool.",
+      "notes": {
+        "00D081": "Start at $1D18.",
+        "00D084": "Assign the candidate slot to D.",
+        "00D085": "Use byte widths for both tests.",
+        "00D089": "Skip an active byte whose bit 7 is clear, including the value one.",
+        "00D08B": "Use the same event ID byte.",
+        "00D08D": "Convert the ID to a local pointer offset.",
+        "00D08F": "Use the same program-bank table as the ordinary pass.",
+        "00D095": "Advance by $10.",
+        "00D098": "Compare to $1E18.",
+        "00D09B": "Repeat below the limit.",
+        "00D09D": "Return in byte mode."
+      }
+    },
+    {
+      "at": "00D813",
+      "count": 16,
+      "m": 16,
+      "x": 8,
+      "role": "Check whether the event remains in the expanded camera rectangle.",
+      "notes": {
+        "00D813": "Force M16 regardless of callback result. The register-indirect widths play no role here.",
+        "00D818": "Subtract current camera X from the event X.",
+        "00D81C": "Bias the wrapped difference by 64.",
+        "00D81F": "Compare unsigned against 384, corresponding to -64 through +319 near the camera.",
+        "00D822": "Outside X returns carry set and skips Y.",
+        "00D827": "Subtract camera Y from the event Y.",
+        "00D82B": "Apply the same 64-unit bias.",
+        "00D82E": "Compare unsigned against 352, corresponding to -64 through +287.",
+        "00D831": "Restore M8 without disturbing carry."
+      }
+    },
+    {
+      "at": "00DA7D",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find a first free scenery slot for the four creation callbacks.",
+      "notes": {
+        "00DA7D": "The first call uses M8/X8. Further iterations already have X16. REP makes the scan identical in both cases.",
+        "00DA7F": "Begin at $1518 on every allocation attempt.",
+        "00DA82": "Read the active and primary state bytes together.",
+        "00DA85": "A zero word selects this slot. The search leaves Y unchanged.",
+        "00DA89": "Advance by $30 bytes.",
+        "00DA8D": "Compare with exclusive end $1818.",
+        "00DA90": "Keep searching below the end.",
+        "00DA92": "Keep X16 when restoring a byte accumulator.",
+        "00DA94": "Return one with Z clear when no slot is free."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return a free base in X with a byte accumulator.",
+      "notes": {
+        "00DAFF": "SEP #$22 selects M8 and sets Z, leaving both indexes 16-bit."
+      }
+    },
+    {
+      "at": "00DB4B",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Release a linked event row if present, then clear the local actor.",
+      "notes": {
+        "00DB4B": "Select a byte accumulator.",
+        "00DB4D": "Select 16-bit indexes even if the callback returned with X8.",
+        "00DB4F": "Load the event's row address from +$0C.",
+        "00DB51": "Skip the remote write for a zero link.",
+        "00DB57": "Use data bank $7E temporarily.",
+        "00DB58": "Clear the linked row status, allowing later readmission.",
+        "00DB5B": "Restore the previous data bank.",
+        "00DB5E": "Clear the active and primary state bytes.",
+        "00DB60": "Clear the side and adjacent byte.",
+        "00DB62": "Clear the final status word of the $10-byte slot.",
+        "00DB64": "Return M8/X16 for the handler's PLP."
+      }
+    },
+    {
+      "at": "01F7B9",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Save caller status and dispatch on the primary state byte.",
+      "notes": {
+        "01F7B9": "Save flags for all callback return widths.",
+        "01F7BA": "Make A a word for coordinate subtraction.",
+        "01F7BC": "Use byte X and Y so the state indexes are byte offsets.",
+        "01F7BE": "Read +$01 directly. Valid table offsets here are zero and two.",
+        "01F7C0": "JSR through the state table in bank $01. The selected callback may change M or X."
+      }
+    },
+    {
+      "at": "01F7C3",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "All state paths call the distance test after any action.",
+      "notes": {
+        "01F7C3": "M16/X8 is the no-action path. Other callbacks can leave M8/X8, M16/X16 or M8/X16. JSL is width-independent and the callee sets M16."
+      }
+    },
+    {
+      "at": "01F7C7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Use the camera predicate's carry result.",
+      "notes": {
+        "01F7C7": "Carry clear leaves the actor active. The helper selects M8 and preserves the incoming index width.",
+        "01F7C9": "An outside result releases the linked event and clears the slot. The helper enforces X16 itself."
+      }
+    },
+    {
+      "at": "01F7CD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the original caller flags.",
+      "notes": {
+        "01F7CD": "PLP also accepts the X16 return from cleanup or a group callback."
+      }
+    },
+    {
+      "at": "01F7CE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the type 2 veneer.",
+      "notes": {
+        "01F7CE": "RTL uses the byte-mode context saved on entry."
+      }
+    },
+    {
+      "at": "01F7D3",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Initialize the main state and choose the starting side.",
+      "notes": {
+        "01F7D5": "Set +$01 to the monitor offset $02.",
+        "01F7D7": "Compare player and event coordinates.",
+        "01F7DA": "If N is clear, retain the prior side byte. A cleared slot starts at zero.",
+        "01F7DE": "If N is set, initialize +$02 to two. Continue to the monitor on this same call."
+      }
+    },
+    {
+      "at": "01F7E0",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Select the monitor associated with the remembered side.",
+      "notes": {
+        "01F7E0": "Read +$02 as an even offset.",
+        "01F7E2": "Jump to one of two local handlers. Their RTS returns directly to $01:F7C3."
+      }
+    },
+    {
+      "at": "01F7E9",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Handle a transition to a negative difference.",
+      "notes": {
+        "01F7E9": "Read the selected axis again, including immediately after initialization.",
+        "01F7EC": "N clear retains side zero and suppresses the action.",
+        "01F7F0": "Set side two before dispatch. The change persists even if an allocation later fails.",
+        "01F7F2": "This word includes the next byte at +$0C, but X8 discards the high byte after doubling.",
+        "01F7F5": "Use the low byte of twice the parameter.",
+        "01F7F6": "Call through the negative-transition table at $01:F815.",
+        "01F7F9": "RTS is independent of the callback's outgoing widths."
+      }
+    },
+    {
+      "at": "01F7FA",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Handle a transition to a nonnegative difference, including equality.",
+      "notes": {
+        "01F7FA": "Test the axis selected by +$0B.",
+        "01F7FD": "N set keeps the actor on side two.",
+        "01F7FF": "With M16 this clears both +$02 and +$03.",
+        "01F801": "Load the parameter word. Only the low doubled byte reaches X.",
+        "01F805": "Call through the nonnegative-transition table at $01:F82D.",
+        "01F808": "Return to the common distance check in the callback's current mode."
+      }
+    },
+    {
+      "at": "01F809",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Compare player minus event on the axis selected by a byte table.",
+      "notes": {
+        "01F809": "Read the undoubled parameter into X8.",
+        "01F80B": "The word read at DB:$F15A + parameter overlaps the adjacent byte. With DB=$06, row zero begins with $08 and rows $01 through $0B with $05.",
+        "01F80E": "Truncate to the low byte for the axis offset.",
+        "01F80F": "Offset $05 selects player X at $09DD. Offset $08 selects Y at $09E0.",
+        "01F812": "CMP against D+X sets N from bit 15 of the wrapped 16-bit difference. Both callers branch on N, without a signed overflow correction.",
+        "01F814": "Leave the comparison flags intact."
+      }
+    },
+    {
+      "at": "01F845",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Negative transition for parameter zero.",
+      "notes": {
+        "01F845": "Return immediately. Only the opposite transition performs relocation."
+      }
+    },
+    {
+      "at": "01F846",
+      "count": 20,
+      "m": 16,
+      "x": 8,
+      "role": "Replace camera bounds and background position for parameter zero.",
+      "notes": {
+        "01F846": "Read camera X before the move.",
+        "01F849": "Keep old camera X in absolute scratch $0000.",
+        "01F84F": "Keep old camera Y in absolute scratch $0002.",
+        "01F855": "Set camera X to $0100.",
+        "01F858": "Synchronize its previous X.",
+        "01F85B": "Set requested minimum X to $0100.",
+        "01F85E": "Set requested maximum X to the same value.",
+        "01F861": "Set effective minimum X.",
+        "01F864": "Set effective maximum X, locking horizontal motion here.",
+        "01F86A": "Set camera Y to $0800 without corresponding Y-bound writes in this block.",
+        "01F86D": "Synchronize the previous camera Y.",
+        "01F873": "Set background Y to $0380.",
+        "01F876": "Mirror it in the previous background Y.",
+        "01F87C": "Set background X to $0080.",
+        "01F87F": "Mirror it in the previous background X."
+      }
+    },
+    {
+      "at": "01F882",
+      "count": 14,
+      "m": 16,
+      "x": 8,
+      "role": "Rebase the player using bitwise OR and prepare the first position loop.",
+      "notes": {
+        "01F886": "Subtract the old camera X from player X.",
+        "01F889": "Set bit 8 of the difference with OR. This differs from adding $0100 if that bit was already set.",
+        "01F88C": "Update the player's current integer X.",
+        "01F88F": "Update the previous integer X too.",
+        "01F896": "Subtract the old camera Y from player Y.",
+        "01F899": "Force bit 11 with OR $0800.",
+        "01F89C": "Write the current integer Y.",
+        "01F89F": "Write the previous integer Y.",
+        "01F8A2": "Use 16-bit slot addresses for both loops.",
+        "01F8A4": "Start with base $10D8."
+      }
+    },
+    {
+      "at": "01F8A7",
+      "count": 20,
+      "m": 16,
+      "x": 16,
+      "role": "Transform nine records at $40-byte intervals with addition.",
+      "notes": {
+        "01F8A7": "Read X regardless of any active byte.",
+        "01F8AB": "Subtract old camera X.",
+        "01F8AF": "Add $0100 to the difference, using arithmetic rather than the player OR.",
+        "01F8B2": "Replace integer X.",
+        "01F8B5": "Store the same result at +$22.",
+        "01F8C0": "Add $0800.",
+        "01F8C3": "Replace integer Y.",
+        "01F8C6": "Write the same result to +$24.",
+        "01F8CB": "Advance one $40-byte record.",
+        "01F8CF": "Stop before base $1318.",
+        "01F8D2": "Repeat for bases $10D8 through $12D8.",
+        "01F8BC": "Subtract old camera Y."
+      }
+    },
+    {
+      "at": "01F8D4",
+      "count": 21,
+      "m": 16,
+      "x": 16,
+      "role": "Transform twelve bases at $20-byte intervals with OR masks.",
+      "notes": {
+        "01F8D4": "Start at $0B48 and visit every base independent of occupancy.",
+        "01F8DB": "Subtract old camera X.",
+        "01F8DE": "Force bit 8 in the X difference.",
+        "01F8E1": "Store X at +$05.",
+        "01F8E4": "The additional word at +$22 lands at +$02 of the next $20-byte stride.",
+        "01F8EB": "Subtract old camera Y.",
+        "01F8EE": "Force bit 11 of the Y difference.",
+        "01F8F1": "Store Y at +$08.",
+        "01F8F4": "The additional word at +$24 lands at +$04 of the next stride, including the low byte of its X at +$05.",
+        "01F8F9": "Advance the base by $20 despite the two larger write offsets.",
+        "01F8FD": "Stop before $0CC8. The last base is $0CA8, so the final extra stores begin at $0CCA and $0CCC.",
+        "01F900": "The next iteration reads X after the preceding iteration's overlapping writes.",
+        "01F902": "Restore X8 for return."
+      }
+    },
+    {
+      "at": "01F905",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Apply the display combination shared by negative row $01 and nonnegative row $02.",
+      "notes": {
+        "01F905": "Select byte stores for display mirrors.",
+        "01F909": "Main screen mask $13.",
+        "01F90E": "Subscreen mask $10.",
+        "01F913": "Color control byte $02.",
+        "01F918": "Color operation byte $4B."
+      }
+    },
+    {
+      "at": "01F91C",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Apply the opposite combination for rows $01 and $02.",
+      "notes": {
+        "01F91C": "Both indexes and accumulator return in byte mode.",
+        "01F920": "Select main screen mask $17.",
+        "01F923": "Clear the subscreen mask.",
+        "01F926": "Clear the first color control byte.",
+        "01F929": "Clear the second color control byte."
+      }
+    },
+    {
+      "at": "01F92D",
+      "count": 17,
+      "m": 16,
+      "x": 8,
+      "role": "Remove every occupied scenery slot with ID $0E.",
+      "notes": {
+        "01F92D": "Select word widths for occupancy and address arithmetic.",
+        "01F92F": "Scan from $1518.",
+        "01F935": "A zero leading word skips the slot.",
+        "01F93A": "Keep only the low byte of the ID and parameter pair.",
+        "01F93D": "Match the scenery ID $0E.",
+        "01F940": "Different IDs are left alone.",
+        "01F942": "Clear the active and state bytes.",
+        "01F945": "Clear the following state word. There is no call to the linked-event release helper.",
+        "01F94A": "Advance by $30 bytes.",
+        "01F94E": "Stop before $1818.",
+        "01F951": "Continue after matches too, so removal covers all sixteen slots."
+      }
+    },
+    {
+      "at": "01F954",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Suppress group $0E creation if any member already exists.",
+      "notes": {
+        "01F954": "Use word indexes and occupancy reads.",
+        "01F956": "Start at the first scenery base.",
+        "01F95C": "A free slot does not end the search for duplicates.",
+        "01F961": "Discard the adjacent parameter byte.",
+        "01F964": "Compare the ID with $0E.",
+        "01F967": "Advance if the occupied slot has another ID.",
+        "01F969": "Return at the first matching member. A partial group is not topped up."
+      }
+    },
+    {
+      "at": "01F96A",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Finish the duplicate scan and start up to 10 allocations for ID $0E.",
+      "notes": {
+        "01F96C": "Next $30-byte base.",
+        "01F970": "Exclusive limit $1818.",
+        "01F973": "Repeat while another slot remains.",
+        "01F975": "Initialize Y to 9 for descending order.",
+        "01F978": "Narrow both registers for the first allocator call.",
+        "01F97A": "JSL is width-independent on subsequent visits with X16. The allocator returns M8/X16 with Z set on success."
+      }
+    },
+    {
+      "at": "01F97E",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Publish each new ID $0E member immediately.",
+      "notes": {
+        "01F97E": "On failure return immediately without undoing any previously created slots.",
+        "01F980": "Increment the free slot's low byte from zero to one.",
+        "01F985": "Install scenery ID $0E.",
+        "01F988": "Set bit 7 on Y values six through nine, giving $89, $88, $87 and $86 first. Values five through zero are unmodified.",
+        "01F989": "Compare the current index with six.",
+        "01F98B": "Below six leave the high bit clear.",
+        "01F98D": "Mark indexes six through nine with bit 7.",
+        "01F98F": "Publish the parameter byte.",
+        "01F992": "Decrement Y as a word.",
+        "01F993": "Continue while Y remains nonnegative."
+      }
+    },
+    {
+      "at": "01F996",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Suppress group $0F creation if any member already exists.",
+      "notes": {
+        "01F996": "Use word indexes and occupancy reads.",
+        "01F998": "Start at the first scenery base.",
+        "01F99E": "A free slot does not end the search for duplicates.",
+        "01F9A3": "Discard the adjacent parameter byte.",
+        "01F9A6": "Compare the ID with $0F.",
+        "01F9A9": "Advance if the occupied slot has another ID.",
+        "01F9AB": "Return at the first matching member. A partial group is not topped up."
+      }
+    },
+    {
+      "at": "01F9AC",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Finish the duplicate scan and start up to 12 allocations for ID $0F.",
+      "notes": {
+        "01F9AE": "Next $30-byte base.",
+        "01F9B2": "Exclusive limit $1818.",
+        "01F9B5": "Repeat while another slot remains.",
+        "01F9B7": "Initialize Y to 11 for descending order.",
+        "01F9BA": "Narrow both registers for the first allocator call.",
+        "01F9BC": "JSL is width-independent on subsequent visits with X16. The allocator returns M8/X16 with Z set on success."
+      }
+    },
+    {
+      "at": "01F9C0",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Publish each new ID $0F member immediately.",
+      "notes": {
+        "01F9C0": "On failure return immediately without undoing any previously created slots.",
+        "01F9C2": "Increment the free slot's low byte from zero to one.",
+        "01F9C7": "Install scenery ID $0F.",
+        "01F9CA": "Copy descending Y values $0B through zero as parameters.",
+        "01F9CB": "Store the per-member parameter.",
+        "01F9CE": "Decrement the word-sized Y index.",
+        "01F9CF": "Continue through index zero, stopping at $FFFF."
+      }
+    },
+    {
+      "at": "01F9D2",
+      "count": 17,
+      "m": 16,
+      "x": 8,
+      "role": "Remove every occupied scenery slot with ID $0F.",
+      "notes": {
+        "01F9D2": "Select word widths for occupancy and address arithmetic.",
+        "01F9D4": "Scan from $1518.",
+        "01F9DA": "A zero leading word skips the slot.",
+        "01F9DF": "Keep only the low byte of the ID and parameter pair.",
+        "01F9E2": "Match the scenery ID $0F.",
+        "01F9E5": "Different IDs are left alone.",
+        "01F9E7": "Clear the active and state bytes.",
+        "01F9EA": "Clear the following state word. There is no call to the linked-event release helper.",
+        "01F9EF": "Advance by $30 bytes.",
+        "01F9F3": "Stop before $1818.",
+        "01F9F6": "Continue after matches too, so removal covers all sixteen slots."
+      }
+    },
+    {
+      "at": "01F9F9",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Suppress group $13 creation if any member already exists.",
+      "notes": {
+        "01F9F9": "Use word indexes and occupancy reads.",
+        "01F9FB": "Start at the first scenery base.",
+        "01FA01": "A free slot does not end the search for duplicates.",
+        "01FA06": "Discard the adjacent parameter byte.",
+        "01FA09": "Compare the ID with $13.",
+        "01FA0C": "Advance if the occupied slot has another ID.",
+        "01FA0E": "Return at the first matching member. A partial group is not topped up."
+      }
+    },
+    {
+      "at": "01FA0F",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Finish the duplicate scan and start up to 7 allocations for ID $13.",
+      "notes": {
+        "01FA11": "Next $30-byte base.",
+        "01FA15": "Exclusive limit $1818.",
+        "01FA18": "Repeat while another slot remains.",
+        "01FA1A": "Initialize Y to 6 for descending order.",
+        "01FA1D": "Narrow both registers for the first allocator call.",
+        "01FA1F": "JSL is width-independent on subsequent visits with X16. The allocator returns M8/X16 with Z set on success."
+      }
+    },
+    {
+      "at": "01FA23",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Publish each new ID $13 member immediately.",
+      "notes": {
+        "01FA23": "On failure return immediately without undoing any previously created slots.",
+        "01FA25": "Increment the free slot's low byte from zero to one.",
+        "01FA2A": "Install scenery ID $13.",
+        "01FA2D": "With DB=$06 the seven bytes at $F166 are consumed backwards, giving $1B, $16, $12, $0F, $09, $06 and $00.",
+        "01FA30": "Store the per-member parameter.",
+        "01FA33": "Decrement the word-sized Y index.",
+        "01FA34": "Continue through index zero, stopping at $FFFF."
+      }
+    },
+    {
+      "at": "01FA37",
+      "count": 17,
+      "m": 16,
+      "x": 8,
+      "role": "Remove every occupied scenery slot with ID $13.",
+      "notes": {
+        "01FA37": "Select word widths for occupancy and address arithmetic.",
+        "01FA39": "Scan from $1518.",
+        "01FA3F": "A zero leading word skips the slot.",
+        "01FA44": "Keep only the low byte of the ID and parameter pair.",
+        "01FA47": "Match the scenery ID $13.",
+        "01FA4A": "Different IDs are left alone.",
+        "01FA4C": "Clear the active and state bytes.",
+        "01FA4F": "Clear the following state word. There is no call to the linked-event release helper.",
+        "01FA54": "Advance by $30 bytes.",
+        "01FA58": "Stop before $1818.",
+        "01FA5B": "Continue after matches too, so removal covers all sixteen slots."
+      }
+    },
+    {
+      "at": "01FA5E",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Suppress group $14 creation if any member already exists.",
+      "notes": {
+        "01FA5E": "Use word indexes and occupancy reads.",
+        "01FA60": "Start at the first scenery base.",
+        "01FA66": "A free slot does not end the search for duplicates.",
+        "01FA6B": "Discard the adjacent parameter byte.",
+        "01FA6E": "Compare the ID with $14.",
+        "01FA71": "Advance if the occupied slot has another ID.",
+        "01FA73": "Return at the first matching member. A partial group is not topped up."
+      }
+    },
+    {
+      "at": "01FA74",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Finish the duplicate scan and start up to 3 allocations for ID $14.",
+      "notes": {
+        "01FA76": "Next $30-byte base.",
+        "01FA7A": "Exclusive limit $1818.",
+        "01FA7D": "Repeat while another slot remains.",
+        "01FA7F": "Initialize Y to 2 for descending order.",
+        "01FA82": "Narrow both registers for the first allocator call.",
+        "01FA84": "JSL is width-independent on subsequent visits with X16. The allocator returns M8/X16 with Z set on success."
+      }
+    },
+    {
+      "at": "01FA88",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Publish each new ID $14 member immediately.",
+      "notes": {
+        "01FA88": "On failure return immediately without undoing any previously created slots.",
+        "01FA8A": "Increment the free slot's low byte from zero to one.",
+        "01FA8F": "Install scenery ID $14.",
+        "01FA92": "With DB=$06 the three bytes at $F16D are read backwards, giving $84, $82 and $00.",
+        "01FA95": "Store the per-member parameter.",
+        "01FA98": "Decrement the word-sized Y index.",
+        "01FA99": "Continue through index zero, stopping at $FFFF."
+      }
+    },
+    {
+      "at": "01FA9C",
+      "count": 17,
+      "m": 16,
+      "x": 8,
+      "role": "Remove every occupied scenery slot with ID $14.",
+      "notes": {
+        "01FA9C": "Select word widths for occupancy and address arithmetic.",
+        "01FA9E": "Scan from $1518.",
+        "01FAA4": "A zero leading word skips the slot.",
+        "01FAA9": "Keep only the low byte of the ID and parameter pair.",
+        "01FAAC": "Match the scenery ID $14.",
+        "01FAAF": "Different IDs are left alone.",
+        "01FAB1": "Clear the active and state bytes.",
+        "01FAB4": "Clear the following state word. There is no call to the linked-event release helper.",
+        "01FAB9": "Advance by $30 bytes.",
+        "01FABD": "Stop before $1818.",
+        "01FAC0": "Continue after matches too, so removal covers all sixteen slots."
+      }
+    },
+    {
+      "at": "01FAC3",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Parameter $0B transition to a negative difference.",
+      "notes": {
+        "01FAC3": "Use byte stores.",
+        "01FAC7": "Set main screen mask $17.",
+        "01FACC": "Set subscreen mask $15.",
+        "01FAD1": "Set color control $02.",
+        "01FAD6": "Set the second color byte to $7F."
+      }
+    },
+    {
+      "at": "01FADA",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Parameter $0B transition back to a nonnegative difference.",
+      "notes": {
+        "01FADA": "Use byte stores. The main screen byte $C1 is left intact.",
+        "01FADC": "Clear the subscreen mask.",
+        "01FADF": "Clear the second color byte.",
+        "01FAE2": "Clear the first color byte."
+      }
+    },
+    {
+      "at": "80F892",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 2 ID $04 veneer in the inventory's bank $80 ROM mirror.",
+      "notes": {
+        "80F892": "JSL to bank $01 with the event direct page still selected.",
+        "80F896": "RTS resumes the caller of the indexed JSR."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "WRAM",
+      "offset": "$1F2A",
+      "size": 1,
+      "meaning": "Zero selects ordinary type 2 processing. Nonzero selects the pass requiring bit 7 of the slot's active byte.",
+      "refs": [
+        "00CF3C",
+        "00CF3F",
+        "00CF41",
+        "00CF46"
+      ]
+    },
+    {
+      "base": "Type 2 event slot at D = $1D18 + n * $10",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte. The normal pass accepts any nonzero value. The alternate pass accepts only values with bit 7 set. The pool holds 16 entries.",
+      "refs": [
+        "00D066",
+        "00D068",
+        "00D087",
+        "00D089",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Type 2 event slot at D = $1D18 + n * $10",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary state as an even byte offset in $01:F7CF. Zero enters the initializer and two monitors the side.",
+      "refs": [
+        "01F7BE",
+        "01F7C0",
+        "01F7D5"
+      ]
+    },
+    {
+      "base": "Type 2 event slot at D = $1D18 + n * $10",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Remembered side offset into $01:F7E5. Zero is nonnegative and two negative. Returning to zero also clears +$03 via a word store.",
+      "refs": [
+        "01F7DE",
+        "01F7E0",
+        "01F7F0",
+        "01F7FF",
+        "00DB60"
+      ]
+    },
+    {
+      "base": "Type 2 event slot at D = $1D18 + n * $10",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer event X used by the side comparison for rows $01..0B under DB=$06 and by the camera rectangle.",
+      "refs": [
+        "01F80B",
+        "01F812",
+        "00D816"
+      ]
+    },
+    {
+      "base": "Type 2 event slot at D = $1D18 + n * $10",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer event Y used by row zero and by the camera rectangle.",
+      "refs": [
+        "01F80B",
+        "01F812",
+        "00D825"
+      ]
+    },
+    {
+      "base": "Type 2 event slot at D = $1D18 + n * $10",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 2 ID doubled in byte arithmetic for the local word table at $F838. This root uses ID $04.",
+      "refs": [
+        "00D06A",
+        "00D06C",
+        "00D06E",
+        "00D08B",
+        "00D08F"
+      ]
+    },
+    {
+      "base": "Type 2 event slot at D = $1D18 + n * $10",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter indexes the axis bytes directly. Its doubled low byte selects a word in each directional action table. The two confirmed tables each contain 12 words.",
+      "refs": [
+        "01F809",
+        "01F7F2",
+        "01F7F5",
+        "01F7F6",
+        "01F801",
+        "01F805"
+      ]
+    },
+    {
+      "base": "Type 2 event slot at D = $1D18 + n * $10",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional little-endian link to a five-byte event row in WRAM bank $7E. A zero link skips row release.",
+      "refs": [
+        "00DB4F",
+        "00DB51",
+        "00DB58"
+      ]
+    },
+    {
+      "base": "Type 2 event slot at D = $1D18 + n * $10",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "Trailing word cleared during actor retirement.",
+      "refs": [
+        "00DB62"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$F15A",
+      "size": 12,
+      "meaning": "Axis bytes for parameters $00 through $0B. The first is $08 for Y and the other eleven are $05 for X. Word loads are truncated by TAX in X8.",
+      "refs": [
+        "01F809",
+        "01F80B",
+        "01F80E",
+        "01F80F",
+        "01F812"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$F166",
+      "size": 7,
+      "meaning": "Group $13 parameters consumed from index six down to zero. Each is one byte.",
+      "refs": [
+        "01FA1A",
+        "01FA2D",
+        "01FA30"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$F16D",
+      "size": 3,
+      "meaning": "Group $14 parameters consumed from index two down to zero. Each is one byte.",
+      "refs": [
+        "01FA7F",
+        "01FA92",
+        "01FA95"
+      ]
+    },
+    {
+      "base": "Scenery slot at $1518 + n * $30",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "The first word determines occupancy. Group creation increments the low byte and removal clears both bytes. Bases span $1518 through $17E8.",
+      "refs": [
+        "00DA82",
+        "01F932",
+        "01F942",
+        "01F980",
+        "01F9C2",
+        "01FA25",
+        "01FA8A"
+      ]
+    },
+    {
+      "base": "Scenery slot at $1518 + n * $30",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Second status word cleared on group removal. The removal loop performs no event-row rearm.",
+      "refs": [
+        "01F945",
+        "01F9EA",
+        "01FA4F",
+        "01FAB4"
+      ]
+    },
+    {
+      "base": "Scenery slot at $1518 + n * $30",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Scenery type ID used for whole-pool duplicate detection and removal, then written separately on creation.",
+      "refs": [
+        "01F937",
+        "01F985",
+        "01F9C7",
+        "01FA2A",
+        "01FA8F"
+      ]
+    },
+    {
+      "base": "Scenery slot at $1518 + n * $30",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Group parameter. ID $0E marks values 6..9 with bit 7. ID $0F uses descending indices 11..0. IDs $13 and $14 use explicit bank-$06 bytes.",
+      "refs": [
+        "01F98D",
+        "01F98F",
+        "01F9CB",
+        "01FA30",
+        "01FA95"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "Absolute scratch words holding the old camera X and Y during the nonnegative row zero callback.",
+      "refs": [
+        "01F849",
+        "01F84F",
+        "01F886",
+        "01F896",
+        "01F8AB",
+        "01F8BC"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X. During relocation the code subtracts old camera X and forces bit 8 of the word.",
+      "refs": [
+        "01F80F",
+        "01F882",
+        "01F88C"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player integer Y. During relocation the code subtracts old camera Y and forces bit 11.",
+      "refs": [
+        "01F80F",
+        "01F892",
+        "01F89C"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09FA",
+      "size": 4,
+      "meaning": "Previous integer X and Y words are both synchronized with the relocated player.",
+      "refs": [
+        "01F88F",
+        "01F89F"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera integer X. The relocation writes $0100 before the common retirement check.",
+      "refs": [
+        "01F846",
+        "01F855",
+        "00D818"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera integer Y. The relocation writes $0800 before the common retirement check.",
+      "refs": [
+        "01F84C",
+        "01F86A",
+        "00D827"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E66",
+      "size": 4,
+      "meaning": "Effective horizontal camera minimum and maximum, set to $0100 together.",
+      "refs": [
+        "01F861",
+        "01F864"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E6E",
+      "size": 4,
+      "meaning": "Requested horizontal minimum and maximum, both set to $0100.",
+      "refs": [
+        "01F85B",
+        "01F85E"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E7A",
+      "size": 4,
+      "meaning": "Previous camera X and Y updated to the new coordinates.",
+      "refs": [
+        "01F858",
+        "01F86D"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E9D",
+      "size": 2,
+      "meaning": "Background X set to $0080.",
+      "refs": [
+        "01F87C"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1EA0",
+      "size": 2,
+      "meaning": "Background Y set to $0380.",
+      "refs": [
+        "01F873"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1EBA",
+      "size": 4,
+      "meaning": "Previous background X and Y set to the relocated values.",
+      "refs": [
+        "01F876",
+        "01F87F"
+      ]
+    },
+    {
+      "base": "Nine bases at $10D8 + n * $40",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X rebased with addition. The same value goes to +$22 within the stride.",
+      "refs": [
+        "01F8A7",
+        "01F8AF",
+        "01F8B2",
+        "01F8B5"
+      ]
+    },
+    {
+      "base": "Nine bases at $10D8 + n * $40",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y rebased with addition and also written to +$24.",
+      "refs": [
+        "01F8B8",
+        "01F8C0",
+        "01F8C3",
+        "01F8C6"
+      ]
+    },
+    {
+      "base": "Twelve bases at $0B48 + n * $20",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "X rebased by OR $0100. The extra store at +$22 addresses the following stride's +$02.",
+      "refs": [
+        "01F8D7",
+        "01F8DE",
+        "01F8E1",
+        "01F8E4"
+      ]
+    },
+    {
+      "base": "Twelve bases at $0B48 + n * $20",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Y rebased by OR $0800. The extra word at +$24 overlaps the next iteration's X input at its low byte.",
+      "refs": [
+        "01F8E7",
+        "01F8EE",
+        "01F8F1",
+        "01F8F4"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$00C1",
+      "size": 2,
+      "meaning": "Main and subscreen mask bytes. Parameter $0B's nonnegative action only clears the subscreen byte in this pair.",
+      "refs": [
+        "01F909",
+        "01F90E",
+        "01F920",
+        "01F923",
+        "01FAC7",
+        "01FACC",
+        "01FADC"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$00C9",
+      "size": 2,
+      "meaning": "Color control and operation bytes modified by parameters $01, $02 and $0B. These callbacks access RAM rather than writing the PPU directly.",
+      "refs": [
+        "01F913",
+        "01F918",
+        "01F926",
+        "01F929",
+        "01FAD1",
+        "01FAD6",
+        "01FADF",
+        "01FAE2"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00CF42",
+      "width": 2,
+      "bank": "00",
+      "target": "00D07F",
+      "use": "00CF41",
+      "meaning": "Restricted pass selected by nonzero $1F2A."
+    },
+    {
+      "at": "00CF47",
+      "width": 2,
+      "bank": "00",
+      "target": "00D05E",
+      "use": "00CF46",
+      "meaning": "Normal type 2 pass."
+    },
+    {
+      "at": "00F840",
+      "width": 2,
+      "bank": "00",
+      "target": "00F892",
+      "use": "00D06E",
+      "meaning": "ID $04 selects the ninth byte of the bank-local table at $00:F838. The inventory uses the equivalent $80:F840 and $80:F892 mirror."
+    },
+    {
+      "at": "01F7C4",
+      "width": 3,
+      "target": "00D813",
+      "use": "01F7C3",
+      "meaning": "Post-action camera-distance test."
+    },
+    {
+      "at": "01F7CA",
+      "width": 3,
+      "target": "00DB4B",
+      "use": "01F7C9",
+      "meaning": "Release the linked row and deactivate the actor if outside."
+    },
+    {
+      "at": "01F7CF",
+      "width": 2,
+      "bank": "01",
+      "target": "01F7D3",
+      "use": "01F7C0",
+      "meaning": "Main state zero initializes the side."
+    },
+    {
+      "at": "01F7D1",
+      "width": 2,
+      "bank": "01",
+      "target": "01F7E0",
+      "use": "01F7C0",
+      "meaning": "Main state two enters the side monitor directly."
+    },
+    {
+      "at": "01F7D8",
+      "width": 2,
+      "bank": "01",
+      "target": "01F809",
+      "use": "01F7D7",
+      "meaning": "First side sample during initialization."
+    },
+    {
+      "at": "01F7E5",
+      "width": 2,
+      "bank": "01",
+      "target": "01F7E9",
+      "use": "01F7E2",
+      "meaning": "Remembered side zero tests for a negative change."
+    },
+    {
+      "at": "01F7E7",
+      "width": 2,
+      "bank": "01",
+      "target": "01F7FA",
+      "use": "01F7E2",
+      "meaning": "Remembered side two tests for a nonnegative change."
+    },
+    {
+      "at": "01F7EA",
+      "width": 2,
+      "bank": "01",
+      "target": "01F809",
+      "use": "01F7E9",
+      "meaning": "Repeated sample from the nonnegative side."
+    },
+    {
+      "at": "01F7FB",
+      "width": 2,
+      "bank": "01",
+      "target": "01F809",
+      "use": "01F7FA",
+      "meaning": "Repeated sample from the negative side."
+    },
+    {
+      "at": "01F815",
+      "width": 2,
+      "bank": "01",
+      "target": "01F845",
+      "use": "01F7F6",
+      "meaning": "Parameter $00, entering negative side. Return without changing coordinates."
+    },
+    {
+      "at": "01F817",
+      "width": 2,
+      "bank": "01",
+      "target": "01F905",
+      "use": "01F7F6",
+      "meaning": "Parameter $01, entering negative side. Set display bytes $13, $10, $02, $4B."
+    },
+    {
+      "at": "01F819",
+      "width": 2,
+      "bank": "01",
+      "target": "01F91C",
+      "use": "01F7F6",
+      "meaning": "Parameter $02, entering negative side. Set main mask $17 and clear three bytes."
+    },
+    {
+      "at": "01F81B",
+      "width": 2,
+      "bank": "01",
+      "target": "01F92D",
+      "use": "01F7F6",
+      "meaning": "Parameter $03, entering negative side. Remove every $0E member."
+    },
+    {
+      "at": "01F81D",
+      "width": 2,
+      "bank": "01",
+      "target": "01F954",
+      "use": "01F7F6",
+      "meaning": "Parameter $04, entering negative side. Create up to ten $0E members."
+    },
+    {
+      "at": "01F81F",
+      "width": 2,
+      "bank": "01",
+      "target": "01F9D2",
+      "use": "01F7F6",
+      "meaning": "Parameter $05, entering negative side. Remove every $0F member."
+    },
+    {
+      "at": "01F821",
+      "width": 2,
+      "bank": "01",
+      "target": "01F996",
+      "use": "01F7F6",
+      "meaning": "Parameter $06, entering negative side. Create up to twelve $0F members."
+    },
+    {
+      "at": "01F823",
+      "width": 2,
+      "bank": "01",
+      "target": "01FA37",
+      "use": "01F7F6",
+      "meaning": "Parameter $07, entering negative side. Remove every $13 member."
+    },
+    {
+      "at": "01F825",
+      "width": 2,
+      "bank": "01",
+      "target": "01F9F9",
+      "use": "01F7F6",
+      "meaning": "Parameter $08, entering negative side. Create up to seven $13 members."
+    },
+    {
+      "at": "01F827",
+      "width": 2,
+      "bank": "01",
+      "target": "01FA9C",
+      "use": "01F7F6",
+      "meaning": "Parameter $09, entering negative side. Remove every $14 member."
+    },
+    {
+      "at": "01F829",
+      "width": 2,
+      "bank": "01",
+      "target": "01FA5E",
+      "use": "01F7F6",
+      "meaning": "Parameter $0A, entering negative side. Create up to three $14 members."
+    },
+    {
+      "at": "01F82B",
+      "width": 2,
+      "bank": "01",
+      "target": "01FAC3",
+      "use": "01F7F6",
+      "meaning": "Parameter $0B, entering negative side. Set the four display bytes to $17, $15, $02, $7F."
+    },
+    {
+      "at": "01F82D",
+      "width": 2,
+      "bank": "01",
+      "target": "01F846",
+      "use": "01F805",
+      "meaning": "Parameter $00, entering nonnegative side. Relocate camera, player and both record ranges."
+    },
+    {
+      "at": "01F82F",
+      "width": 2,
+      "bank": "01",
+      "target": "01F91C",
+      "use": "01F805",
+      "meaning": "Parameter $01, entering nonnegative side. Set main mask $17 and clear three bytes."
+    },
+    {
+      "at": "01F831",
+      "width": 2,
+      "bank": "01",
+      "target": "01F905",
+      "use": "01F805",
+      "meaning": "Parameter $02, entering nonnegative side. Set display bytes $13, $10, $02, $4B."
+    },
+    {
+      "at": "01F833",
+      "width": 2,
+      "bank": "01",
+      "target": "01F954",
+      "use": "01F805",
+      "meaning": "Parameter $03, entering nonnegative side. Create up to ten $0E members."
+    },
+    {
+      "at": "01F835",
+      "width": 2,
+      "bank": "01",
+      "target": "01F92D",
+      "use": "01F805",
+      "meaning": "Parameter $04, entering nonnegative side. Remove every $0E member."
+    },
+    {
+      "at": "01F837",
+      "width": 2,
+      "bank": "01",
+      "target": "01F996",
+      "use": "01F805",
+      "meaning": "Parameter $05, entering nonnegative side. Create up to twelve $0F members."
+    },
+    {
+      "at": "01F839",
+      "width": 2,
+      "bank": "01",
+      "target": "01F9D2",
+      "use": "01F805",
+      "meaning": "Parameter $06, entering nonnegative side. Remove every $0F member."
+    },
+    {
+      "at": "01F83B",
+      "width": 2,
+      "bank": "01",
+      "target": "01F9F9",
+      "use": "01F805",
+      "meaning": "Parameter $07, entering nonnegative side. Create up to seven $13 members."
+    },
+    {
+      "at": "01F83D",
+      "width": 2,
+      "bank": "01",
+      "target": "01FA37",
+      "use": "01F805",
+      "meaning": "Parameter $08, entering nonnegative side. Remove every $13 member."
+    },
+    {
+      "at": "01F83F",
+      "width": 2,
+      "bank": "01",
+      "target": "01FA5E",
+      "use": "01F805",
+      "meaning": "Parameter $09, entering nonnegative side. Create up to three $14 members."
+    },
+    {
+      "at": "01F841",
+      "width": 2,
+      "bank": "01",
+      "target": "01FA9C",
+      "use": "01F805",
+      "meaning": "Parameter $0A, entering nonnegative side. Remove every $14 member."
+    },
+    {
+      "at": "01F843",
+      "width": 2,
+      "bank": "01",
+      "target": "01FADA",
+      "use": "01F805",
+      "meaning": "Parameter $0B, entering nonnegative side. Clear the three bytes other than the main mask."
+    },
+    {
+      "at": "01F97B",
+      "width": 3,
+      "target": "00DA7D",
+      "use": "01F97A",
+      "meaning": "Find the first available scenery slot for the next member of group $0E."
+    },
+    {
+      "at": "01F9BD",
+      "width": 3,
+      "target": "00DA7D",
+      "use": "01F9BC",
+      "meaning": "Find the first available scenery slot for the next member of group $0F."
+    },
+    {
+      "at": "01FA20",
+      "width": 3,
+      "target": "00DA7D",
+      "use": "01FA1F",
+      "meaning": "Find the first available scenery slot for the next member of group $13."
+    },
+    {
+      "at": "01FA85",
+      "width": 3,
+      "target": "00DA7D",
+      "use": "01FA84",
+      "meaning": "Find the first available scenery slot for the next member of group $14."
+    },
+    {
+      "at": "80F893",
+      "width": 3,
+      "target": "01F7B9",
+      "use": "80F892",
+      "meaning": "Long operand of the ID $04 JSL in the X2 inventory mirror."
+    }
+  ],
+  "gaps": [
+    "The table exists in the checked X2 ROM, but no placement triggers this root in the 13 scanned streams. Runtime construction by other handlers was not exhaustively excluded. The existing X1 crossing hook targets X1 placements and does not establish a matching X2 stage behavior.",
+    "The normal data-bank interpretation uses $06, as set during initialization at $00:8038..803B. The handler does not set DB itself. The side and group byte tables use DB, while indexed subroutine pointers use the program bank. No bounds checks protect the state or parameter tables here.",
+    "The second coordinate loop steps by $20 but also writes at +$22 and +$24. These addresses fall beyond each stride. Their intended role and the effect on surrounding live data are unresolved. No assumption that they are ordinary previous-coordinate fields is needed.",
+    "No runtime evidence establishes actual character or scenery identities, display composition, intended destination, allocation success or a visual transition. Static examination does not demonstrate XSharp parity."
+  ]
+}

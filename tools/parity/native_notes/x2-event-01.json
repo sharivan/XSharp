@@ -1,0 +1,424 @@
+{
+  "id": "x2-event-01",
+  "game": "X2",
+  "title": "Camera window table and six-byte descriptor",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. The type 2 directory at $80:F838 contains $F883 for ID $01 at $80:F83A. Both $80:D06E and $80:D08F dispatch through this table with byte registers and D on one of sixteen $10-byte slots at $1D18..$1E17. A first claimant sets a global latch, marks its own slot $FF and enters a recurring camera-based table writer. A duplicate goes through the common release routine instead. The writer emits a six-byte descriptor at $08D1 plus an eight-bit cursor. The observed NMI consumer uses a seven-byte layout, so the output cannot be assumed to program the apparent window registers. The 13 primary X2 ROM event streams at the word directory $29:D3D1 contain 529 type 2 records and none for $01. The ID, parameter and position counts match the native streams in all 13 X2 packages and the placement inventory.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/00.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/12.xlevel",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "docs/parity/native-code/x2/x2-dynamic-trigger.md"
+  ],
+  "blocks": [
+    {
+      "at": "80F883",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the bank-$01 handler and return to the slot loop.",
+      "notes": {
+        "80F883": "Directory byte offset $02 selects this long-call veneer. The ordinary and sign-only loops set M=8 and X=8 before testing slot +$00.",
+        "80F887": "Return to the indirect JSR caller after the handler or the release service returns long."
+      }
+    },
+    {
+      "at": "01F49E",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Reject duplicate first-time requests.",
+      "notes": {
+        "01F49E": "Check the byte at +$01 in the current controller slot.",
+        "01F4A0": "Any nonzero state bypasses the latch test and goes straight to the per-call update.",
+        "01F4A2": "Advance the initially zero state before checking for an existing claimant.",
+        "01F4A4": "Read the global byte, without comparing it with the slot index.",
+        "01F4A7": "Zero admits this slot.",
+        "01F4A9": "Tail-call $00:DB4B. It clears the $7E bank byte indexed by +$0C if the word is nonzero, then clears words +$00, +$02 and +$0E before RTL. This path does not emit a descriptor."
+      }
+    },
+    {
+      "at": "01F4AD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Claim the latch and retain a negative activity byte.",
+      "notes": {
+        "01F4AD": "Increment the observed zero to one. This routine has no corresponding release of the global latch.",
+        "01F4B2": "Store $FF at +$00, meeting both the nonzero and the negative activity tests."
+      }
+    },
+    {
+      "at": "01F4B4",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Measure horizontal overlap from the left.",
+      "notes": {
+        "01F4B4": "Only the accumulator widens. Indexes stay eight bits.",
+        "01F4B6": "Read the camera's integer left edge in pixels.",
+        "01F4BA": "Subtract $0900 in a word.",
+        "01F4BD": "If the difference has bit 15 clear, check the right boundary instead.",
+        "01F4C2": "Complete the two's complement to get the distance back to $0900.",
+        "01F4C6": "A distance of at least 256 in the ordinary map range selects the outside pair.",
+        "01F4C8": "Retain only the low byte for the visible endpoints.",
+        "01F4CA": "For camera X from $0801 through $08FF the first byte is $0900 minus X.",
+        "01F4CF": "Set the second byte to $FF.",
+        "01F4D2": "Skip the right-edge calculation."
+      }
+    },
+    {
+      "at": "01F4D4",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Measure overlap from the right.",
+      "notes": {
+        "01F4D4": "Clear the word at absolute $0000. The first endpoint is zero and the adjacent scratch byte is also cleared.",
+        "01F4DB": "Subtract current X from the upper reference $0B60.",
+        "01F4DE": "Negative distance goes outside.",
+        "01F4E0": "An exact match with $0B60 is also outside.",
+        "01F4E2": "Compare the positive distance to 256 as a word.",
+        "01F4E5": "Narrow A without disturbing the comparison's N flag.",
+        "01F4E7": "A distance of at least 256 saturates the second endpoint to $FF.",
+        "01F4E9": "For X from $0A61 through $0B5F write $0B60 minus X as a byte.",
+        "01F4EC": "Skip the saturation store."
+      }
+    },
+    {
+      "at": "01F4EE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Join the in-range cases.",
+      "notes": {
+        "01F4F0": "With the first endpoint zero, write $FF for X from $0900 through $0A60.",
+        "01F4F3": "Branch past the outside case without changing either byte."
+      }
+    },
+    {
+      "at": "01F4F5",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Select the outside pair.",
+      "notes": {
+        "01F4F5": "All incoming paths to this label still have a 16-bit accumulator.",
+        "01F4F9": "Set the first byte to $FF.",
+        "01F4FC": "Set the second byte to zero."
+      }
+    },
+    {
+      "at": "01F4FF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Build the staged table and descriptor.",
+      "notes": {
+        "01F4FF": "Both endpoint paths now have M=8 and X=8. Call the table builder with bytes at absolute $0000 and $0002.",
+        "01F502": "Return to $80:F887. There is no position-based retirement check."
+      }
+    },
+    {
+      "at": "01F503",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Build the upper half of the vertical phase range.",
+      "notes": {
+        "01F509": "Subtract integer camera Y from $0160 in 16 bits.",
+        "01F50C": "Keep only the low byte for the phase p. This repeats every 256 pixels.",
+        "01F510": "A phase below $80 uses the other split.",
+        "01F513": "Subtract $80 from p.",
+        "01F515": "Write the second count as p minus $80.",
+        "01F51B": "Subtract that count from $60 with byte wrapping.",
+        "01F51E": "Write the third count, even if the preceding one is zero.",
+        "01F523": "The first count is $7F.",
+        "01F526": "Write a zero after the three records.",
+        "01F529": "Use word writes for the indirect address fields.",
+        "01F52E": "Point the first run at $090E.",
+        "01F531": "The second run uses the same word.",
+        "01F537": "The third run points at $0910.",
+        "01F53A": "Join the data-pair writer with M=16."
+      }
+    },
+    {
+      "at": "01F53C",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Build the lower half of the vertical phase range.",
+      "notes": {
+        "01F53C": "Use c = (p minus 1) modulo 256. Phase zero yields $FF.",
+        "01F53D": "Store c in the first count byte.",
+        "01F541": "Test c plus $7F and preserve both the carry and the low-byte value.",
+        "01F543": "Carry selects the shortened list, including p=0.",
+        "01F547": "A sum at least $E0 also selects the shortened list. This applies to p=$62..$7F.",
+        "01F54B": "For p=$01..$61 store a second count of $7F.",
+        "01F551": "The third count is $60 minus c.",
+        "01F554": "Store that third count, including zero at p=$61.",
+        "01F557": "Clear the byte after the three records.",
+        "01F55A": "Join the common address stores."
+      }
+    },
+    {
+      "at": "01F55C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "End the lower-phase list at its third count.",
+      "notes": {
+        "01F55F": "Subtract c from $E0 using byte arithmetic. With p zero, c=$FF and the result is $E1.",
+        "01F562": "Store the resulting second count.",
+        "01F565": "Clear the third count. This path leaves $095B untouched."
+      }
+    },
+    {
+      "at": "01F568",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Fill the lower-phase address words.",
+      "notes": {
+        "01F568": "Switch to 16-bit stores.",
+        "01F56D": "First record uses $090E.",
+        "01F573": "Second record uses $0910.",
+        "01F576": "Third record uses $0910 even when its count is zero."
+      }
+    },
+    {
+      "at": "01F579",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Write the two pairs used by the staged address words.",
+      "notes": {
+        "01F579": "Write two zero bytes to $095E..$095F. The conditional NMI copy from $0952 to $0902 places them at $090E.",
+        "01F57C": "Switch back to byte stores.",
+        "01F581": "Place the first horizontal endpoint at $0960, corresponding to $0910 after the copy.",
+        "01F587": "Place the second endpoint at $0961, corresponding to $0911."
+      }
+    },
+    {
+      "at": "01F58A",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Append six bytes at the independent write cursor.",
+      "notes": {
+        "01F58A": "Load an eight-bit offset from $08D0. No size or alignment check precedes the indexed stores.",
+        "01F58F": "The first byte is $41. At cursor zero this falls on the NMI consumer's enable byte.",
+        "01F594": "Write $26 in the second position.",
+        "01F599": "Write low byte $02.",
+        "01F59E": "Write high byte $09. Together the middle bytes contain the base of the copy destination.",
+        "01F5A3": "Write a zero in the fifth position.",
+        "01F5A6": "Write another zero in the sixth position. No seventh byte is written.",
+        "01F5AB": "Advance by six with byte wrap.",
+        "01F5AD": "Commit the new cursor. Each admitted call appends again.",
+        "01F5B0": "Return with byte widths."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 controller direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte. The successful first claim stores $FF, satisfying both slot loops. Duplicate release clears the word spanning this and the state byte.",
+      "refs": [
+        "01F4B2",
+        "01F4A9"
+      ]
+    },
+    {
+      "base": "Type 2 controller direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Local initialization state. Zero tries a first claim and all nonzero states go directly to the camera calculation.",
+      "refs": [
+        "01F49E",
+        "01F4A2"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Shared claim latch. This handler increments it only on a zero test. No owner identity is stored here.",
+      "refs": [
+        "01F4A4",
+        "01F4AD"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Integer camera X used for comparisons with $0900 and $0B60.",
+      "refs": [
+        "01F4B6",
+        "01F4DB"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Integer camera Y used to compute a repeating eight-bit phase.",
+      "refs": [
+        "01F509"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "First horizontal endpoint, normally zero, $0900 minus X or $FF. The right-side path clears two scratch bytes.",
+      "refs": [
+        "01F4CA",
+        "01F4D4",
+        "01F4F9",
+        "01F57E"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0002",
+      "size": 1,
+      "meaning": "Second horizontal endpoint, normally $FF, $0B60 minus X or zero.",
+      "refs": [
+        "01F4CF",
+        "01F4E9",
+        "01F4F0",
+        "01F4FC",
+        "01F584"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0952",
+      "size": 3,
+      "meaning": "First record of a three-byte stride table. Count byte followed by little-endian $090E. Conditional copy moves this record to $0902.",
+      "refs": [
+        "01F523",
+        "01F52E",
+        "01F53D",
+        "01F56D"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0955",
+      "size": 3,
+      "meaning": "Second count and word. The word is $090E for p at least $80 and $0910 below $80.",
+      "refs": [
+        "01F515",
+        "01F531",
+        "01F54B",
+        "01F562",
+        "01F573"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0958",
+      "size": 3,
+      "meaning": "Third count and word $0910. Some paths explicitly clear this count.",
+      "refs": [
+        "01F51E",
+        "01F537",
+        "01F554",
+        "01F565",
+        "01F576"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$095B",
+      "size": 1,
+      "meaning": "Trailing zero in the three-record branches. Shortened lists terminate earlier.",
+      "refs": [
+        "01F526",
+        "01F557"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$095E",
+      "size": 2,
+      "meaning": "Two cleared data bytes at offset $0C in the staging buffer, copied to $090E when enabled.",
+      "refs": [
+        "01F579"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0960",
+      "size": 2,
+      "meaning": "Pair of independent endpoint bytes at offset $0E, copied to $0910 when enabled.",
+      "refs": [
+        "01F581",
+        "01F587"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$08D0",
+      "size": 1,
+      "meaning": "Byte offset of the next append. Increases by six modulo 256. This routine contains no reset or bounds check.",
+      "refs": [
+        "01F58A",
+        "01F5AD"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$08D1 + X",
+      "size": 6,
+      "meaning": "Producer payload $41 $26 $02 $09 $00 $00, where X is the cursor before increment. The seven-byte NMI record format has a separate leading activity byte.",
+      "refs": [
+        "01F58F",
+        "01F594",
+        "01F599",
+        "01F59E",
+        "01F5A3",
+        "01F5A6"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F884",
+      "width": 3,
+      "bank": "01",
+      "target": "01F49E",
+      "use": "80F883",
+      "meaning": "The JSL operand at the ID $01 veneer selects the one-time claim and repeated update routine."
+    },
+    {
+      "at": "01F4AA",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "01F4A9",
+      "meaning": "Tail call to release a duplicate slot and return directly to the veneer."
+    },
+    {
+      "at": "01F500",
+      "width": 2,
+      "bank": "01",
+      "target": "01F503",
+      "use": "01F4FF",
+      "meaning": "Bank-local call to build the vertical records and append the descriptor."
+    }
+  ],
+  "gaps": [
+    "No placement was found in the thirteen primary streams. The type 2 switch in ROMExporter/MegaEDX/MMXCoreLoader.cs has no case for this ID. A separate creator, stage use, global latch reset and cursor initialization are unconfirmed. The handler itself reads neither slot subtype nor world coordinates.",
+    "The NMI consumer in ROM $08:8156..819C runs at $7E:2156 after relocation. Its seven-byte stride uses $08D1 as enable and $08D2..D7 as hardware parameters at offset zero. If this producer starts at zero without intervening adjustment, $41 acts as enable and $26 goes to the channel control register. The producer's six-byte advance also fails to align the next record. No adapter or successful display effect is established.",
+    "The conditional 80-byte MVN at ROM $08:8326, running at $7E:2326, explains the $50 difference between staged bytes and address words. The handler alone cannot guarantee the copy or consumption. Zero counts and counts with bit 7 set are recorded literally. A visible scanline range cannot be inferred for every Y.",
+    "All findings are static for the named ROM. The X comparisons use sign bits of 16-bit differences. The piecewise descriptions assume ordinary nonwrapping stage positions."
+  ]
+}

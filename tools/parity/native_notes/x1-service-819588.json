@@ -1,0 +1,784 @@
+{
+  "id": "x1-service-819588",
+  "game": "X1",
+  "title": "Helmet-dependent pose selectors and three armor records",
+  "summary": "On X1 revision $00, $81:9588 writes player +$16 as $00 or $18 according to helmet bit $01 of $1F99. The paired $81:95AA chooses $66 or $A4. Both reset +$01 in all three $20-byte armor records and write +$10 as $5D or $A5 respectively, regardless of equipment. A separate initializer at $81:9D7E only increments the active bytes for bits $02, $04 and $08. At $AF:A000 + 3 times player +$16, the two standard selectors both point to $AF:A210 and both alternate selectors point to $AF:CF96. Their four corresponding entries at $8D:8000 are distinct. A common sequence does not identify a unique assembly. The draw pass tests +$00 and +$0E before submitting each armor record, then tests player +$0E independently.",
+  "sources": [
+    "docs/parity/player-armor-source.json",
+    "tools/parity/extract_armor_source.py",
+    "docs/parity/player-armor-poses.md",
+    "docs/parity/x1-intro/highway-graphics.md",
+    "docs/parity/native-code/x1/x1-dash-command.md",
+    "docs/parity/native-code/x1/x1-boss-door.md"
+  ],
+  "blocks": [
+    {
+      "at": "819588",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Standard family. Callers use 8-bit A and X. The two immediate LDX operands and byte-aligned BIT confirm this width.",
+      "notes": {
+        "819588": "Default to selector $00.",
+        "81958A": "Read the X1 equipment byte.",
+        "81958F": "If mask $01 is absent, keep X at zero.",
+        "819591": "Helmet present selects $18.",
+        "819593": "Write the byte to player +$16, absolute $0BBE when D = $0BA8.",
+        "819597": "Write $5D to +$10 in the first armor record at $0C38.",
+        "81959A": "Repeat for the record at $0C58.",
+        "81959D": "Repeat for the record at $0C78.",
+        "8195A0": "Restart the first record at +$01 = 0.",
+        "8195A3": "Reset the same byte in the middle record.",
+        "8195A6": "Reset the final record even if it is inactive.",
+        "8195A9": "Return with A = $5D and X still holding the chosen selector."
+      }
+    },
+    {
+      "at": "8195AA",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate family. The same byte widths and fixed destinations apply. Only the selector pair and the value for +$10 change.",
+      "notes": {
+        "8195AA": "Start at $66 for the no-helmet case.",
+        "8195AC": "Test the same X1 equipment byte.",
+        "8195B1": "Leave X unchanged for a clear helmet bit.",
+        "8195B3": "Helmet present chooses $A4.",
+        "8195B5": "Store the alternate player selector.",
+        "8195B9": "Write $A5 into record zero at +$10.",
+        "8195BC": "Repeat at stride $20.",
+        "8195BF": "Write +$10 in the last record.",
+        "8195C2": "Reset the first record phase.",
+        "8195C5": "Reset the second record phase.",
+        "8195C8": "Reset the third record phase.",
+        "8195CB": "Return without changing any +$00 active byte."
+      }
+    },
+    {
+      "at": "81824F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Player initialization tail. The pose call saves and restores status. The jump enters the armor loop with byte A.",
+      "notes": {
+        "818251": "Issue pose request $47 through the shared sequence routine.",
+        "818255": "Tail jump into the separate equipment initializer."
+      }
+    },
+    {
+      "at": "819D7E",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Index setup and conditional activation. A starts at 8 bits. REP widens X and Y before loading the base address and ordinal.",
+      "notes": {
+        "819D7E": "Use word indexes for absolute WRAM record bases.",
+        "819D80": "Start player +$16 at zero.",
+        "819D85": "Move bit 0 into carry, leaving equipment bits 1 through 7 in the shifted byte.",
+        "819D86": "Save the remaining mask at absolute $0000, outside the player direct page.",
+        "819D89": "Carry clear keeps selector zero.",
+        "819D8D": "Set selector $18 for the helmet case.",
+        "819D8F": "Begin with absolute record address $0C38.",
+        "819D92": "Number the three records from zero.",
+        "819D95": "Shift the working byte. Successive carries correspond to original masks $02, $04 and $08.",
+        "819D98": "Clear carry skips all writes to the current record, including its active byte.",
+        "819D9A": "Increment +$00 modulo 256. This is not a fixed store of one.",
+        "819D9D": "Clear +$0A only in selected records.",
+        "819DA0": "Initialize +$01 to zero in selected records.",
+        "819DA4": "Store the zero-based ordinal at +$0B.",
+        "819DA9": "Use the same $5D default at +$10 as $81:9588.",
+        "819DAC": "Clear carry and widen A for pointer arithmetic.",
+        "819DAF": "Step by $0020 bytes even on the skipped path.",
+        "819DB3": "Restore byte A for the next mask shift.",
+        "819DB6": "Stop after three records. The remaining shifted bits do not create records here.",
+        "819DB9": "Repeat for another equipment bit while Y differs from three.",
+        "819DBB": "Return to byte A and indexes."
+      }
+    },
+    {
+      "at": "81891C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Ground dash call site in state $14. This short excerpt links the previously reviewed caller to the two independent selector inputs.",
+      "notes": {
+        "81891C": "Select the standard family before constructing a sequence number.",
+        "81891F": "Start the request at $13.",
+        "818922": "With carry clear, add player +$6F modulo 256.",
+        "818924": "Pass the request in A. The player selector is already at +$16."
+      }
+    },
+    {
+      "at": "818BF1",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "A second standard-family caller uses a screen-relative X comparison and an explicit word store to +$31. Index width stays at one byte.",
+      "notes": {
+        "818BF3": "Select substate $04.",
+        "818BF5": "Widen A for the position and velocity words.",
+        "818BFC": "Subtract the camera coordinate from the player integer X word.",
+        "818C02": "If the sign after comparison with $0080 is clear, retain X = 0.",
+        "818C06": "Write $00 or $40 to player +$69.",
+        "818C0B": "The word BIT at +$68 exposes bit 6 of +$69 in V.",
+        "818C0D": "When V is set keep $0178, otherwise replace it with $FE88.",
+        "818C12": "Store a signed horizontal velocity of +376 or -376 in 8.8 units.",
+        "818C17": "Write the word $A597 to +$31.",
+        "818C19": "Restore byte A before the pose helper.",
+        "818C1B": "Choose $00 or $18 from the equipment byte.",
+        "818C20": "Submit sequence $2B for that selector."
+      }
+    },
+    {
+      "at": "818E86",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The player substate at +$03 is an unscaled byte offset into a three-word program-bank table.",
+      "notes": {
+        "818E86": "Read the substate with an 8-bit index.",
+        "818E88": "Offsets $00, $02 and $04 select setup, conditional change and a return respectively."
+      }
+    },
+    {
+      "at": "818E91",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "First entry into the paired pose transition. The $81:9E85 helper ends with SEP #$30, leaving subsequent stores byte-sized.",
+      "notes": {
+        "818E93": "Next dispatch uses offset $02.",
+        "818E97": "Store $08 at player +$2F.",
+        "818E9E": "Only $1F7A = $09 writes the facing byte here.",
+        "818EA2": "Set player +$69 to $40.",
+        "818EA4": "Clear +$5B and +$58.",
+        "818EA8": "Call the helper which widens registers internally and returns with both widths short.",
+        "818EAD": "Write the low byte of $A597.",
+        "818EB1": "Complete the word at +$31 with high byte $A5.",
+        "818EB3": "Apply standard selectors and reset all three armor phases.",
+        "818EB8": "Request sequence $44.",
+        "818EBC": "Tail transfer to the motion helper."
+      }
+    },
+    {
+      "at": "818EBF",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "The next substate changes families only if both player flags pass. No word operations occur in the caller.",
+      "notes": {
+        "818EC1": "Without +$0F bit 7, continue the current family at $81:8EED.",
+        "818EC7": "Without +$5E bit 2, take the same continuation.",
+        "818ECB": "Call a separate command service before the state change.",
+        "818ED1": "Advance to offset $04, whose table word leads to RTS.",
+        "818ED5": "Set bit $02 in player +$11.",
+        "818ED9": "Set bit $80 in player +$7E.",
+        "818EDB": "Switch to selectors $66 or $A4 and write $A5 to each armor +$10.",
+        "818EE0": "Install low byte $86 at +$31.",
+        "818EE4": "Complete the word $A886.",
+        "818EE8": "Request sequence zero under the alternate selector.",
+        "818EEC": "Return immediately after the family change."
+      }
+    },
+    {
+      "at": "818EED",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "The deferred transition updates the ongoing pose and movement. The velocity comparison explicitly widens A and restores it before flags are examined.",
+      "notes": {
+        "818EED": "Advance the current sequence without performing either family reset.",
+        "818EF5": "If bit 2 is clear, skip the three local clear operations.",
+        "818EF7": "Clear +$2F and both bytes of vertical velocity.",
+        "818EFD": "Call the movement routine before the word comparison.",
+        "818F06": "Compare $FA80 with the current vertical velocity word.",
+        "818F08": "Skip replacement when the comparison result has its sign bit set.",
+        "818F0A": "Otherwise write $FA80 to +$1C.",
+        "818F12": "When +$0F bit 6 is clear, retain $02 in A. Otherwise use zero.",
+        "818F19": "OR in a byte indexed by $1F7A from $BAC2 in the current data bank.",
+        "818F1C": "Publish the resulting flag byte at +$11.",
+        "818F21": "If +$0F bit 0 was clear, return through the shared RTS.",
+        "818F25": "Otherwise tail jump with A = 0."
+      }
+    },
+    {
+      "at": "818F28",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Shared return for an unchanged pose and the third table entry.",
+      "notes": {
+        "818F28": "Offset $04 of the $8E8B table performs no local pose writes."
+      }
+    },
+    {
+      "at": "818F29",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Standalone entry to the alternate family. Unlike the table-driven case, its substate is a one-time latch.",
+      "notes": {
+        "818F2B": "Any nonzero substate returns without issuing another request.",
+        "818F2D": "Increment the zero byte to one.",
+        "818F2F": "Apply the alternate selector and reset all three armor phases.",
+        "818F34": "Write the low byte of $A886.",
+        "818F38": "Write the high byte.",
+        "818F3C": "Issue sequence zero for this family.",
+        "818F40": "Both the initial and later calls return here."
+      }
+    },
+    {
+      "at": "818F4E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "One additional caller dispatches by an 8-bit byte offset. Only the entry word is followed here.",
+      "notes": {
+        "818F4E": "Read +$03.",
+        "818F50": "Offset zero reaches the $4E sequence setup."
+      }
+    },
+    {
+      "at": "818F5B",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Standard family with a five-count initial byte at +$8B.",
+      "notes": {
+        "818F5D": "Advance to offset $02.",
+        "818F5F": "Clear +$30.",
+        "818F66": "Write word $A597 after REP #$20.",
+        "818F68": "Restore byte A.",
+        "818F6C": "Initialize +$8B to five.",
+        "818F6E": "Select the standard family.",
+        "818F73": "Submit sequence $4E."
+      }
+    },
+    {
+      "at": "818FB4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Second entry table indexed by player +$03. Only the setup word is followed.",
+      "notes": {
+        "818FB4": "Read the byte offset.",
+        "818FB6": "Offset zero selects the $22 request setup."
+      }
+    },
+    {
+      "at": "818FBF",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Standard family with initial value $C8 at +$8B.",
+      "notes": {
+        "818FC1": "Advance to offset $02.",
+        "818FC3": "Clear +$30 and +$6E.",
+        "818FCC": "Write word $A597 while A is wide.",
+        "818FCE": "Restore byte A.",
+        "818FD2": "Initialize +$8B to $C8.",
+        "818FD4": "Choose a standard-family selector.",
+        "818FD9": "Submit sequence $22."
+      }
+    },
+    {
+      "at": "80D585",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Draw-pass prefix. SEP and REP fix byte A and word indexes before the calls. This prefix establishes call ordering and DB for the record tests.",
+      "notes": {
+        "80D585": "Save caller flags and data bank.",
+        "80D587": "Use 8-bit A.",
+        "80D589": "Select 16-bit indexes before the draw passes.",
+        "80D58B": "First preparation call.",
+        "80D58E": "Second preparation call.",
+        "80D591": "Third preparation call.",
+        "80D597": "Set DB to $8D. The low WRAM mirror is reachable there.",
+        "80D598": "Process earlier queues.",
+        "80D59B": "Visit the three armor records in ascending address order.",
+        "80D59E": "Then visit the player record separately.",
+        "80D5A1": "Continue with the later queues."
+      }
+    },
+    {
+      "at": "80D681",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "The three records have independent eligibility gates, evaluated with byte A and word X.",
+      "notes": {
+        "80D681": "Test +$00 of the $0C38 record.",
+        "80D684": "An inactive first record skips both the second test and submission.",
+        "80D686": "Read +$0E of this record.",
+        "80D689": "Skip when it is zero.",
+        "80D68B": "Pass the full base address in X.",
+        "80D68E": "Process the first eligible record.",
+        "80D694": "Skip the inactive $0C58 record.",
+        "80D699": "Also require its +$0E byte.",
+        "80D69E": "Process the second eligible record.",
+        "80D6A4": "Skip the inactive $0C78 record.",
+        "80D6A9": "Also require its +$0E byte.",
+        "80D6AE": "Process the third eligible record.",
+        "80D6B1": "Return even if all three records were skipped."
+      }
+    },
+    {
+      "at": "80D6B2",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "The adjacent player pass starts from the fixed player record base. Indexed direct-page reads assume D = 0 in this draw context.",
+      "notes": {
+        "80D6B2": "Load player address $0BA8 into word X.",
+        "80D6B5": "Test player +$0E.",
+        "80D6B7": "Return if it is zero. This short pass omits the armor +$00 check.",
+        "80D6B9": "Use the same assembly lookup as the armor records."
+      }
+    },
+    {
+      "at": "80D6BD",
+      "count": 48,
+      "m": 8,
+      "x": 16,
+      "role": "Shared record lookup through construction of the selected frame pointer. A is initially a byte and X a word. REP #$21 switches to word arithmetic.",
+      "notes": {
+        "80D6BD": "Extract bit $40 from +$11 into scratch $0B.",
+        "80D6C5": "Mask the low six bits separately.",
+        "80D6CB": "Copy +$18 to scratch $10.",
+        "80D6CD": "Initialize the high byte for sign extension.",
+        "80D6D1": "Skip the high byte decrement when +$19 is nonnegative.",
+        "80D6D3": "Choose high byte $FF for a negative offset.",
+        "80D6D5": "Complete the signed offset at scratch $18.",
+        "80D6D7": "Select word A and clear carry.",
+        "80D6DE": "Subtract the camera Y word after adding the signed correction to actor Y.",
+        "80D6E1": "Save camera-relative Y.",
+        "80D6E6": "Subtract the camera X word from actor X.",
+        "80D6E9": "Save camera-relative X.",
+        "80D6EB": "Preserve the record base before X becomes a directory offset.",
+        "80D6EC": "Read actor +$16 and +$17 as a word.",
+        "80D6EE": "Keep the unsigned selector byte at +$16.",
+        "80D6F5": "Compute 3 times the selector for a packed long-pointer table.",
+        "80D6F8": "Load the address word from $8D:8000 + 3 * selector.",
+        "80D6FC": "Store the low word of the scratch pointer at $1C.",
+        "80D6FE": "A word load at entry +2 includes the bank byte and one extra byte.",
+        "80D702": "Store both bytes. Long-indirect reads from $1C consume only $1C..$1E.",
+        "80D704": "Recover the actor record base.",
+        "80D705": "Read the frame index at +$17.",
+        "80D707": "Discard bit 7 and all of the neighboring byte.",
+        "80D70E": "Multiply the masked index by three for the next packed directory.",
+        "80D711": "Load the selected address word via the first 24-bit pointer.",
+        "80D713": "Write it to scratch $18..$19.",
+        "80D715": "Step only one byte for the overlapping second word read.",
+        "80D716": "Read the address high byte and bank together.",
+        "80D718": "Complete scratch pointer $18..$1A. This review ends before reading frame content."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1F99",
+      "size": 1,
+      "meaning": "Equipment bits. Bit 0 chooses the helmet selector. Bits 1, 2 and 3 select armor slots in increasing address order. Higher bits are unused by this three-step loop.",
+      "refs": [
+        "81958A",
+        "8195AC",
+        "819D82",
+        "819D85",
+        "819D95"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Unsigned working mask in the initializer. The first shift takes place in A and three follow in memory.",
+      "refs": [
+        "819D86",
+        "819D95"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Byte offset in the $8E8B dispatch table or a zero/nonzero latch at $81:8F29. Incrementing it by one is specific to the latter path.",
+      "refs": [
+        "818E86",
+        "818E93",
+        "818ED1",
+        "818F29",
+        "818F2D"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Flag byte in the conditional transition. Bit 7 permits the alternate family if +$5E bit 2 also passes. Bits 6 and 0 affect the continuation.",
+      "refs": [
+        "818EBF",
+        "818EC1",
+        "818F10",
+        "818F1E",
+        "818F20"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Unsigned family selector. Standard values $00/$18 and alternate values $66/$A4 index both packed directories. Distinct from the sequence requested through A.",
+      "refs": [
+        "819593",
+        "8195B5",
+        "819D80",
+        "819D8D",
+        "80D6EC"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Frame selector at draw time. Only bits 0 through 6 index the second long-pointer directory.",
+      "refs": [
+        "80D705",
+        "80D707",
+        "80D70E"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Little-endian word $A597 in the reviewed standard entries and $A886 in the alternate entries. Its consumer is outside this note.",
+      "refs": [
+        "818C17",
+        "818EAD",
+        "818EB1",
+        "818EE0",
+        "818EE4",
+        "818F34",
+        "818F38",
+        "818F66",
+        "818FCC"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Bit $04 is required together with the sign bit of +$0F for the pose family change at $81:8EDB.",
+      "refs": [
+        "818EC3",
+        "818EC5",
+        "818EC7",
+        "818EF1"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$6F",
+      "size": 1,
+      "meaning": "Unsigned contribution to the ground dash sequence argument $13 + this byte, separate from the equipment-dependent family.",
+      "refs": [
+        "818922"
+      ]
+    },
+    {
+      "base": "Armor slots at $0C38, $0C58 and $0C78, stride $20",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte incremented only for a selected mask bit. The draw pass requires a nonzero byte. Neither family switch activates a record.",
+      "refs": [
+        "819D9A",
+        "80D681",
+        "80D691",
+        "80D6A1"
+      ]
+    },
+    {
+      "base": "Armor slots at $0C38, $0C58 and $0C78, stride $20",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Per-record phase cleared in all three slots by both family switches and only in selected slots by initialization.",
+      "refs": [
+        "8195A0",
+        "8195A3",
+        "8195A6",
+        "8195C2",
+        "8195C5",
+        "8195C8",
+        "819DA0"
+      ]
+    },
+    {
+      "base": "Armor slots at $0C38, $0C58 and $0C78, stride $20",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Cleared only on the selected initialization branch. Meaning after initialization is unresolved here.",
+      "refs": [
+        "819D9D"
+      ]
+    },
+    {
+      "base": "Armor slots at $0C38, $0C58 and $0C78, stride $20",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Record ordinal 0, 1 or 2 stored from Y on activation. A skipped record still consumes an ordinal.",
+      "refs": [
+        "819DA3",
+        "819DA4",
+        "819DB5"
+      ]
+    },
+    {
+      "base": "Armor slots at $0C38, $0C58 and $0C78, stride $20",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Second nonzero gate required for each armor submission after the active-byte test.",
+      "refs": [
+        "80D686",
+        "80D696",
+        "80D6A6"
+      ]
+    },
+    {
+      "base": "Armor slots at $0C38, $0C58 and $0C78, stride $20",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Family byte $5D or $A5. It is separate from the actor +$16 read by the shared draw lookup.",
+      "refs": [
+        "819597",
+        "81959A",
+        "81959D",
+        "8195B9",
+        "8195BC",
+        "8195BF",
+        "819DA9"
+      ]
+    },
+    {
+      "base": "Draw scratch, D = 0",
+      "offset": "$001C",
+      "size": 3,
+      "meaning": "Little-endian directory pointer. A fourth byte written to $1F is outside the long-indirect operand.",
+      "refs": [
+        "80D6FC",
+        "80D702",
+        "80D711",
+        "80D716"
+      ]
+    },
+    {
+      "base": "Draw scratch, D = 0",
+      "offset": "$0018",
+      "size": 3,
+      "meaning": "Reused after the signed position correction. Overlapping word stores form the selected 24-bit frame pointer.",
+      "refs": [
+        "80D6D5",
+        "80D713",
+        "80D718"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "818256",
+      "width": 2,
+      "bank": "81",
+      "target": "819D7E",
+      "use": "818255",
+      "meaning": "Equipment initialization tail jump."
+    },
+    {
+      "at": "81891D",
+      "width": 2,
+      "bank": "81",
+      "target": "819588",
+      "use": "81891C",
+      "meaning": "Ground dash initializes the standard family."
+    },
+    {
+      "at": "818925",
+      "width": 3,
+      "target": "848F07",
+      "use": "818924",
+      "meaning": "Dash passes its sequence request to the common selector lookup."
+    },
+    {
+      "at": "818C1C",
+      "width": 2,
+      "bank": "81",
+      "target": "819588",
+      "use": "818C1B",
+      "meaning": "Standard family before request $2B."
+    },
+    {
+      "at": "818EB4",
+      "width": 2,
+      "bank": "81",
+      "target": "819588",
+      "use": "818EB3",
+      "meaning": "Standard setup for the two-phase transition."
+    },
+    {
+      "at": "818EDC",
+      "width": 2,
+      "bank": "81",
+      "target": "8195AA",
+      "use": "818EDB",
+      "meaning": "Switch after both player flags pass."
+    },
+    {
+      "at": "818F30",
+      "width": 2,
+      "bank": "81",
+      "target": "8195AA",
+      "use": "818F2F",
+      "meaning": "One-time alternate setup."
+    },
+    {
+      "at": "818F6F",
+      "width": 2,
+      "bank": "81",
+      "target": "819588",
+      "use": "818F6E",
+      "meaning": "Standard selector before sequence $4E."
+    },
+    {
+      "at": "818FD5",
+      "width": 2,
+      "bank": "81",
+      "target": "819588",
+      "use": "818FD4",
+      "meaning": "Standard selector before sequence $22."
+    },
+    {
+      "at": "80D59C",
+      "width": 2,
+      "bank": "80",
+      "target": "80D681",
+      "use": "80D59B",
+      "meaning": "Check armor slots before the player."
+    },
+    {
+      "at": "80D59F",
+      "width": 2,
+      "bank": "80",
+      "target": "80D6B2",
+      "use": "80D59E",
+      "meaning": "Separate fixed player check."
+    },
+    {
+      "at": "80D68F",
+      "width": 2,
+      "bank": "80",
+      "target": "80D6BD",
+      "use": "80D68E",
+      "meaning": "Submit $0C38 after the two local gates."
+    },
+    {
+      "at": "80D69F",
+      "width": 2,
+      "bank": "80",
+      "target": "80D6BD",
+      "use": "80D69E",
+      "meaning": "Submit $0C58 after the two local gates."
+    },
+    {
+      "at": "80D6AF",
+      "width": 2,
+      "bank": "80",
+      "target": "80D6BD",
+      "use": "80D6AE",
+      "meaning": "Submit $0C78 after the two local gates."
+    },
+    {
+      "at": "80D6BA",
+      "width": 2,
+      "bank": "80",
+      "target": "80D6BD",
+      "use": "80D6B9",
+      "meaning": "Resolve the player assembly from its own record."
+    },
+    {
+      "at": "818E8B",
+      "width": 2,
+      "bank": "81",
+      "target": "818E91",
+      "use": "818E88",
+      "meaning": "Substate zero, first of three little-endian words in bank $81."
+    },
+    {
+      "at": "818E8D",
+      "width": 2,
+      "bank": "81",
+      "target": "818EBF",
+      "use": "818E88",
+      "meaning": "Byte offset $02 tests whether to change families."
+    },
+    {
+      "at": "818E8F",
+      "width": 2,
+      "bank": "81",
+      "target": "818F28",
+      "use": "818E88",
+      "meaning": "Byte offset $04 returns immediately."
+    },
+    {
+      "at": "818F53",
+      "width": 2,
+      "bank": "81",
+      "target": "818F5B",
+      "use": "818F50",
+      "meaning": "Offset zero initializes sequence $4E. Other words are outside the review."
+    },
+    {
+      "at": "818FB9",
+      "width": 2,
+      "bank": "81",
+      "target": "818FBF",
+      "use": "818FB6",
+      "meaning": "Offset zero initializes sequence $22. Other words are outside the review."
+    },
+    {
+      "at": "8D8000",
+      "width": 3,
+      "target": "8D8210",
+      "use": "80D6F8",
+      "meaning": "Assembly directory for +$16 = $00. The word at $80:D6F8 and the low byte of the read at $80:D6FE form the long pointer."
+    },
+    {
+      "at": "8D8048",
+      "width": 3,
+      "target": "8D87EF",
+      "use": "80D6F8",
+      "meaning": "Assembly directory for +$16 = $18. The word at $80:D6F8 and the low byte of the read at $80:D6FE form the long pointer."
+    },
+    {
+      "at": "8D8132",
+      "width": 3,
+      "target": "8D9C47",
+      "use": "80D6F8",
+      "meaning": "Assembly directory for +$16 = $66. The word at $80:D6F8 and the low byte of the read at $80:D6FE form the long pointer."
+    },
+    {
+      "at": "8D81EC",
+      "width": 3,
+      "target": "8DA8CB",
+      "use": "80D6F8",
+      "meaning": "Assembly directory for +$16 = $A4. The word at $80:D6F8 and the low byte of the read at $80:D6FE form the long pointer."
+    }
+  ],
+  "gaps": [
+    "The $84:8F07 sequence helper is documented separately. Its $84:8F1C word read and $84:8F24 bank read were checked for these selectors. The $AF:A000 directory data is not decoded as CPU instructions.",
+    "Static control and pointer metadata only. The four verified entries do not establish frame contents, final OAM, layer alignment, color, update latency or parity with XSharp.",
+    "The $AF:A000 and $8D:8000 directory lookups mask the selector to a byte without a visible table-length check. Only the four selectors used by the paired helpers were resolved here.",
+    "The two flag tests in the conditional transition are proved at their byte offsets. The meanings of every caller state and of the +$31 word are not established by these paths.",
+    "The draw review assumes D = 0 and follows the pointer setup only. The intermediate armor update that consumes +$10 and produces its own +$16 is outside these blocks. The equipment initializer does not clear inactive records, so their prior state matters.",
+    "The historical highway graphics notes use different code offsets. This note follows the header revision $00 entry at $80:D6BD and its indexed table read at $80:D6F8."
+  ]
+}

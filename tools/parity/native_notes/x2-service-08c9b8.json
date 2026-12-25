@@ -1,0 +1,458 @@
+{
+  "id": "x2-service-08c9b8",
+  "game": "X2",
+  "title": "Pose upload requests and the eight-byte VRAM queue",
+  "summary": "Static X2 review, SHA-1 637079014421563283CDED6AEAA0604597B2E33C. $08:C9B8 consumes the pending bit on actor +$17, resolves a bank-$05 list through +$31 and expands six-byte descriptors to eight-byte queue entries. A clean pose or a zero first length publishes no entries. An active list adds a per-resource source offset and a per-actor destination page, then publishes the new queue end only at the last record. The service builds transfer requests without advancing the animation script. The queue reader at ROM $08:8239..827E executes at $7E:2239..227E in the copied interrupt routine. The producer itself is outside that relocated span. An accepted request leaves DBR=$06 using the second byte pushed by PEA, independent of its value on entry.",
+  "sources": [
+    "EnemyExtractor/X2DynamicSpriteTiles.cs",
+    "EnemyExtractor/README.md",
+    "docs/parity/x2-capsule-overlay-source.json",
+    "docs/parity/x2-capsule-world.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-crystal-snail.md",
+    "docs/parity/native-code/x2/x2-capsule.md"
+  ],
+  "blocks": [
+    {
+      "at": "07B873",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Crystal Snail explicitly requests another upload of the current pose.",
+      "notes": {
+        "07B873": "The caller has returned from the status-preserving movement helper $00:DA02 in byte mode.",
+        "07B875": "Set bit 7 without replacing the low seven pose bits.",
+        "07B877": "Process the request. This call does not itself select a new script entry."
+      }
+    },
+    {
+      "at": "01CD8B",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Part-specific upload directory used by capsule actor $4E.",
+      "notes": {
+        "01CD8B": "Initialization at $01:CD7C widened only A. The low byte is the capsule part.",
+        "01CD90": "Double the part index for two-byte entries.",
+        "01CD91": "X remains eight bits. The four part indices produce offsets 0, 2, 4 and 6.",
+        "01CD92": "Read a word in the caller data bank, $06 or its $86 ROM mirror.",
+        "01CD95": "Save the bankless base at actor +$31. Its entries will be read in bank $05."
+      }
+    },
+    {
+      "at": "01CDA4",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Active capsule path when its animation flag requests a part-specific resource.",
+      "notes": {
+        "01CDA6": "The low byte of twice the part selects the paired data row.",
+        "01CDA8": "Read the second byte of the part row from $06:D7D7 + 2*part.",
+        "01CDAB": "Replace the graphics resource identifier.",
+        "01CDAD": "The earlier branch at $01:CDA2 can also reach this call with the old resource."
+      }
+    },
+    {
+      "at": "08C9B6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Clean-pose exit shared with the preceding code.",
+      "notes": {
+        "08C9B6": "Restore P directly. No bank byte was pushed on the clean path."
+      }
+    },
+    {
+      "at": "08C9B7",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to a caller that entered with byte registers.",
+      "notes": {
+        "08C9B7": "RTL leaves the original DBR in place."
+      }
+    },
+    {
+      "at": "08C9B8",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the request and select the first descriptor.",
+      "notes": {
+        "08C9B8": "Save the caller status.",
+        "08C9B9": "Force byte accumulator and index registers before testing the pending bit.",
+        "08C9BD": "Bit 7 clear returns through $08:C9B6, without touching the queue.",
+        "08C9C1": "Acknowledge the request before looking up the list, including for empty lists.",
+        "08C9C3": "Push $06 then $05. The first PLB takes $05 and the final PLB takes $06.",
+        "08C9C7": "Widen A, X and Y for word addresses. The actor direct page remains unchanged.",
+        "08C9CB": "Isolate the graphics resource byte.",
+        "08C9D0": "Read a source-base word at $7F:8000 + 2*resource via long addressing.",
+        "08C9D4": "Absolute low RAM $0000 receives the base. This is distinct from actor-relative direct-page access.",
+        "08C9D9": "Use only the acknowledged pose byte.",
+        "08C9DD": "Y = twice the pose, an even byte offset from 0 to $FE.",
+        "08C9DF": "Read a relative word through the actor pointer in DBR=$05.",
+        "08C9E1": "Add the table base to the relative word, retaining the low 16 bits as X.",
+        "08C9E4": "Load the queue end cursor.",
+        "08C9EA": "Y is now the zero-extended byte offset into the queue.",
+        "08C9EB": "Return to byte A while retaining wide X and Y.",
+        "08C9ED": "Inspect the first descriptor length only.",
+        "08C9F0": "Zero selects the bank and status epilogue. No cursor or accounting update follows."
+      }
+    },
+    {
+      "at": "08C9F2",
+      "count": 31,
+      "m": 8,
+      "x": 16,
+      "role": "Expand a descriptor into one request for DMA channel zero.",
+      "notes": {
+        "08C9F2": "The first iteration arrives in byte A. Subsequent iterations jump here in word A and narrow immediately.",
+        "08C9F6": "Queue +0 receives $80, the value consumed by the $2115 write.",
+        "08C9FC": "Shift the 16-byte length count right once.",
+        "08CA01": "Accumulate floor(length / 2) in the byte at $1F38, wrapping on overflow.",
+        "08CA04": "Read the explicit source bank from descriptor +3.",
+        "08CA07": "Write that bank to queue +7 independently of source-word addition.",
+        "08CA0D": "Widen A and clear carry before scaling the unsigned length.",
+        "08CA16": "Four shifts convert the count to bytes at queue +3.",
+        "08CA19": "Read the 16-bit relative source offset.",
+        "08CA20": "Queue +5 receives the low word of the resource base plus that offset. Carry cannot increment the separately stored bank.",
+        "08CA23": "This word spans the pose byte and actor +$18.",
+        "08CA25": "Isolate the high byte before four right shifts.",
+        "08CA2C": "Store 16 * actor[+$18] as a VRAM word adjustment at absolute $0002.",
+        "08CA2F": "Read the descriptor destination and last-entry bit as one word.",
+        "08CA32": "Bit 15 marks the final descriptor and selects the publish path."
+      }
+    },
+    {
+      "at": "08CA34",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Nonfinal destination and continuation.",
+      "notes": {
+        "08CA35": "Add the word adjustment to the untagged destination.",
+        "08CA38": "Queue +1 receives the resulting VRAM word address.",
+        "08CA3C": "Add eight to the queue byte offset, inheriting ADC carry.",
+        "08CA41": "Advance six bytes in the descriptor list with the carry left by the Y increment.",
+        "08CA45": "Continue at record expansion, bypassing the initial zero-length test."
+      }
+    },
+    {
+      "at": "08CA47",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Strip the final marker and publish the queue end.",
+      "notes": {
+        "08CA47": "Remove bit 15 before adding the destination adjustment.",
+        "08CA4E": "Store the last adjusted word address.",
+        "08CA51": "Narrow the accumulator. Index registers remain wide.",
+        "08CA54": "Add one queue stride to the low byte of the current Y cursor.",
+        "08CA56": "Commit the new byte cursor only after the final descriptor has been expanded."
+      }
+    },
+    {
+      "at": "08CA59",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Leave the bank-$05 request path.",
+      "notes": {
+        "08CA59": "Pop the $06 saved by PEA for both empty and nonempty lists.",
+        "08CA5A": "Restore original processor flags and register widths."
+      }
+    },
+    {
+      "at": "08CA5B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the illustrated byte-mode callers.",
+      "notes": {
+        "08CA5B": "The pending request bit is now clear."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Capsule part index. The four illustrated cases use a stride of two both for the upload table pointers and the assembly/resource pairs.",
+      "refs": [
+        "01CD8B",
+        "01CDA6"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Graphics resource number. The CPU masks it to a byte before doubling for the $7F:8000 word table.",
+      "refs": [
+        "01CDAB",
+        "08C9C9",
+        "08C9CB"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Pending upload flag in bit 7 and local pose index in the low seven bits. A caller may request the same pose again by setting only bit 7.",
+      "refs": [
+        "07B875",
+        "08C9BB",
+        "08C9C1",
+        "08C9D7"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Unsigned destination adjustment in units of 16 VRAM words. This service obtains it as the high byte of the word read at +$17.",
+      "refs": [
+        "08CA23",
+        "08CA25",
+        "08CA2C"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Address within bank $05 of a table of little-endian offsets relative to its own start. The active request replaces the table bank via PLB before dereferencing the word.",
+      "refs": [
+        "01CD95",
+        "08C9DF",
+        "08C9E1"
+      ]
+    },
+    {
+      "base": "Absolute low RAM mirror",
+      "offset": "+$0000",
+      "size": 2,
+      "meaning": "Transient resource source base fetched from the long WRAM table. Added to the descriptor source offset modulo 65536.",
+      "refs": [
+        "08C9D4",
+        "08CA1D"
+      ]
+    },
+    {
+      "base": "Absolute low RAM mirror",
+      "offset": "+$0002",
+      "size": 2,
+      "meaning": "Transient destination adjustment, 16 * actor[+$18] VRAM words.",
+      "refs": [
+        "08CA2C",
+        "08CA35",
+        "08CA4B"
+      ]
+    },
+    {
+      "base": "Absolute low RAM mirror",
+      "offset": "+$00A4",
+      "size": 1,
+      "meaning": "Next free byte offset in the $0500 queue. Read as an unsigned byte, updated only after the final entry. The relocated interrupt reader compares its byte offset to this end cursor.",
+      "refs": [
+        "08C9E4",
+        "08C9E7",
+        "08CA56"
+      ]
+    },
+    {
+      "base": "Absolute low RAM mirror",
+      "offset": "+$1F38",
+      "size": 1,
+      "meaning": "Cumulative floor(length / 2) per emitted descriptor, modulo 256. For even lengths this counts 32-byte units.",
+      "refs": [
+        "08C9FE",
+        "08CA01"
+      ]
+    },
+    {
+      "base": "Bank $05 descriptor at X, six-byte stride",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Length in 16-byte units. Only a zero first length bypasses the loop. A nonempty list ends on destination bit 15.",
+      "refs": [
+        "08C9ED",
+        "08C9F9",
+        "08CA0A"
+      ]
+    },
+    {
+      "base": "Bank $05 descriptor at X, six-byte stride",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Source offset in bytes relative to the resource base, little-endian.",
+      "refs": [
+        "08CA19",
+        "08CA1D"
+      ]
+    },
+    {
+      "base": "Bank $05 descriptor at X, six-byte stride",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Source bank copied verbatim to the output record.",
+      "refs": [
+        "08CA04",
+        "08CA07"
+      ]
+    },
+    {
+      "base": "Bank $05 descriptor at X, six-byte stride",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Low 15 bits give the base VRAM word address. Bit 15 terminates the list after this entry.",
+      "refs": [
+        "08CA2F",
+        "08CA32",
+        "08CA47"
+      ]
+    },
+    {
+      "base": "Queue at $0500 + Y, eight-byte stride",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Value $80 for the VRAM increment control register $2115. The reader at $7E:2249 loads this first.",
+      "refs": [
+        "08C9F6"
+      ]
+    },
+    {
+      "base": "Queue at $0500 + Y, eight-byte stride",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Adjusted VRAM word address forwarded to $2116..2117. Both continuation and final paths write this field.",
+      "refs": [
+        "08CA38",
+        "08CA4E"
+      ]
+    },
+    {
+      "base": "Queue at $0500 + Y, eight-byte stride",
+      "offset": "+$03",
+      "size": 2,
+      "meaning": "Transfer byte count, forwarded to channel zero $4305..4306.",
+      "refs": [
+        "08CA16"
+      ]
+    },
+    {
+      "base": "Queue at $0500 + Y, eight-byte stride",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Source address low word, forwarded to $4302..4303.",
+      "refs": [
+        "08CA20"
+      ]
+    },
+    {
+      "base": "Queue at $0500 + Y, eight-byte stride",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Source bank forwarded to $4304 before the $420B transfer trigger.",
+      "refs": [
+        "08CA07"
+      ]
+    },
+    {
+      "base": "WRAM $7F:8000 + 2 * resource",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Unsigned resource base word at byte offset 2 * resource. Byte-sized indices address offsets $0000..$01FE. This service reads the existing mapping without constructing it.",
+      "refs": [
+        "08C9CF",
+        "08C9D0"
+      ]
+    },
+    {
+      "base": "Bank $05 table at actor +$31, indexed by pose",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Relative entry at byte offset 2 * pose. For capsule part zero, pose 0 reads $0054 at $05:A20A and reaches the empty marker $05:A25E. Pose 20 decimal reads $0048 at $05:A232 and reaches the two records at $05:A252 and $05:A258. Their byte lengths are $0100 and $00E0. With zero page adjustment the destinations are $6400 and $6500.",
+      "refs": [
+        "08C9DD",
+        "08C9DF",
+        "08C9E1",
+        "08C9F0",
+        "08CA32"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07B878",
+      "width": 3,
+      "bank": "08",
+      "target": "08C9B8",
+      "use": "07B877",
+      "meaning": "Crystal Snail requests its current pose again after setting the pending bit."
+    },
+    {
+      "at": "01CDAE",
+      "width": 3,
+      "bank": "08",
+      "target": "08C9B8",
+      "use": "01CDAD",
+      "meaning": "Capsule marker uses the same producer after the resource selection gate."
+    },
+    {
+      "at": "08C9D1",
+      "width": 3,
+      "bank": "7F",
+      "target": "7F8000",
+      "use": "08C9D0",
+      "meaning": "Long indexed base operand for source address words, two bytes per resource."
+    },
+    {
+      "at": "01CD93",
+      "width": 2,
+      "bank": "06",
+      "target": "06D7CF",
+      "use": "01CD92",
+      "meaning": "Absolute indexed operand in the standard caller data bank, equivalent to the $86:D7CF LoROM mirror. Four observed two-byte part entries."
+    },
+    {
+      "at": "06D7CF",
+      "width": 2,
+      "bank": "05",
+      "target": "05A20A",
+      "use": "01CD92",
+      "meaning": "Part zero word read from the bank-$06 directory. Saved at actor +$31 and resolved in bank $05 by $08:C9DF."
+    },
+    {
+      "at": "06D7D1",
+      "width": 2,
+      "bank": "05",
+      "target": "05A25F",
+      "use": "01CD92",
+      "meaning": "Part one upload table. The bank comes from the producer PLB, not the directory."
+    },
+    {
+      "at": "06D7D3",
+      "width": 2,
+      "bank": "05",
+      "target": "05A2B4",
+      "use": "01CD92",
+      "meaning": "Part two upload table selected with X = 4."
+    },
+    {
+      "at": "06D7D5",
+      "width": 2,
+      "bank": "05",
+      "target": "05A309",
+      "use": "01CD92",
+      "meaning": "Part three upload table selected with X = 6."
+    }
+  ],
+  "gaps": [
+    "No emulator, graphics extraction or hardware timing test. The consumer is identified for field interpretation only. Its channel setup and drain loop belong to the relocated NMI review. Queue ownership, interrupt ordering and limits imposed by callers have not been proved here.",
+    "EnemyExtractor/X2DynamicSpriteTiles.cs applies descriptors to a predecoded resource, retaining prior content on an empty list. It restricts source bank to $7F, rejects partial tiles and caps traversal at 128 records. This CPU producer has no equivalent validation in its loop. Its page adjustment, resource base and live queue cursor must be considered separately from a canonical forward-frame replay.",
+    "The normal +8 queue stride and +6 source stride assume no arithmetic carry into the next ADC. The native loop does not clear carry between the adjusted nonfinal destination, Y increment and X increment. A valid 15-bit destination and an 8-bit page cannot overflow the 16-bit destination sum. The final cursor is stored as one byte. No guard against a full queue or an unterminated list was found in this producer.",
+    "Pose indexing is limited to 0..127 by the request bit. This does not guarantee that every actor has 128 entries or that all computed offsets are valid LoROM addresses. The four capsule bindings are examples with part values 0..3. Other table bases, dynamic source placement, and the policy associated with $1F38 remain caller dependent."
+  ]
+}

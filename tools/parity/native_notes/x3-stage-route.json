@@ -1,0 +1,2629 @@
+{
+  "id": "x3-stage-route",
+  "game": "X3",
+  "title": "Stage completion, Stage Select confirmation and the next stage",
+  "summary": "Static review of X3 USA header revision 00, SHA-1 b226f7ec59283b05c1e276e2f433893f45027cac. The stage-clear actor can open Stage Select, mark a weapon or set final progress. The later completion dispatcher handles the two-weapon and eight-weapon milestones before returning to main mode zero. The selection cursor is a nine-byte record offset, independent of the selected stage and its progression variant. Main mode handling uses byte registers and direct page zero. The selector temporarily installs $1E58. Reset code at $00:8038 loads DBR $06, consistent with the checked record bytes. The intervening screen accepts $00A9 masked by $D0 or $00A8 masked by $C0. Stage Select instead tests $00AD masked by $D0 before direction. Its all-eight zero-latch branch commits a map endpoint without selecting a stage. Map initialization can already set the latch before input, so a mandatory second confirmation cannot be inferred. Once a stage is committed, the exit requires one setup dispatch, sixteen alternating dispatches and thirty divider visits. The handoff then uses mode two to choose optional entry or direct preparation before mode four.",
+  "sources": [
+    "docs/levels/native-stage-variants.md",
+    "XSharpShared/Engine/Menus/NativeStageExitRules.cs",
+    "XSharp.Tests/NativeStageExitTests.cs",
+    "XSharp/Engine/Games/GameManager.cs",
+    "docs/parity/native-code/x3/x3-doppler-route.md"
+  ],
+  "blocks": [
+    {
+      "at": "00DCC0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary actor pass leading to the progress writer.",
+      "notes": {
+        "00DCC2": "Start at $0D18, with 15 records at stride $40 through the exclusive bound $10D8.",
+        "00DCC5": "Install the record as direct page.",
+        "00DCC6": "Set byte registers before the activity test.",
+        "00DCCA": "Skip free records.",
+        "00DCCC": "Snapshot position and dispatch.",
+        "00DCD2": "Nonzero $1F27 takes the alternate continuation.",
+        "00DCD7": "Advance one record.",
+        "00DCDD": "Repeat below the upper bound."
+      }
+    },
+    {
+      "at": "00DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by twice the actor ID.",
+      "notes": {
+        "00DD14": "Save integer X at +$22.",
+        "00DD18": "Save integer Y at +$24.",
+        "00DD1A": "Return to byte accumulator.",
+        "00DD1E": "Remove bit 7 from +$0E.",
+        "00DD20": "ID four gives offset eight.",
+        "00DD24": "The word at $00:FA37 reaches the bank $07 stub."
+      }
+    },
+    {
+      "at": "00FB1B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Stage-clear actor stub.",
+      "notes": {
+        "00FB1B": "Call the progress writer."
+      }
+    },
+    {
+      "at": "07979F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "First completion enables the selector gate.",
+      "notes": {
+        "0797A2": "An already nonzero gate permits the stage-specific test.",
+        "0797A6": "Enable Stage Select on fresh mode-zero entry.",
+        "0797A9": "Skip the inventory write."
+      }
+    },
+    {
+      "at": "0797AB",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Final-stage progress branch.",
+      "notes": {
+        "0797B0": "Stages other than $0D reach an unchecked table lookup.",
+        "0797B4": "Set progress five, the later mode-six condition.",
+        "0797B7": "Join the common exit."
+      }
+    },
+    {
+      "at": "0797B9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Translate stage to inventory and signal completion.",
+      "notes": {
+        "0797BA": "Stages 1 through 8 index bytes 2, 12, 10, 0, 4, 6, 14 and 8 at $06:BCBB..BCC2.",
+        "0797C0": "Write $FF to the selected high byte, including ownership bit 6.",
+        "0797C3": "All three branches increment $1F36.",
+        "0797C6": "Tail-call common actor removal."
+      }
+    },
+    {
+      "at": "009987",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Outer dispatch loop with direct page zero.",
+      "notes": {
+        "009989": "Selector two reads the second word at $00:9993.",
+        "00998C": "Synchronize after dispatch returns.",
+        "00998F": "Repeat at the outer selector."
+      }
+    },
+    {
+      "at": "0099F9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Main mode dispatch.",
+      "notes": {
+        "0099FB": "Six words at $99FE..$9A09. Offsets 0, 2 and 4 select the return gate, preparation and stage operation."
+      }
+    },
+    {
+      "at": "009AD6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the stage substate.",
+      "notes": {
+        "009AD8": "Offset $0A reaches completion after preceding exit logic selects it."
+      }
+    },
+    {
+      "at": "009D79",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch completion by even byte offset.",
+      "notes": {
+        "009D7B": "Entries $0C and $18 start sequences using the same three handlers. Only the reviewed offsets are listed."
+      }
+    },
+    {
+      "at": "009DA2",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize completion delay.",
+      "notes": {
+        "009DA2": "Clear the transition byte.",
+        "009DA7": "Next entry runs the delay.",
+        "009DAB": "Invoke the transition helper with Y equal to two.",
+        "009DB0": "Seed 60. The first decrement occurs on the next dispatch."
+      }
+    },
+    {
+      "at": "009DB3",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Optionally run the stage sequence and test progress.",
+      "notes": {
+        "009DB5": "A nonzero remainder returns through the preceding RTS.",
+        "009DB9": "Write provisional step four.",
+        "009DBD": "Restore the timer byte.",
+        "009DBF": "Run the transition helper.",
+        "009DC2": "Clear the status byte.",
+        "009DC5": "Reset the working scene.",
+        "009DCB": "Nonzero $1FD5 skips the optional sequence.",
+        "009DD0": "Stage zero also skips it.",
+        "009DD2": "This sequence uses $0D18 as direct page and restores page zero at $00:A605.",
+        "009DD5": "Run the reset path regardless.",
+        "009DDD": "Only progress five bypasses both inventory tests.",
+        "009DDF": "Select mode six."
+      }
+    },
+    {
+      "at": "009DE2",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Test the two-weapon milestone.",
+      "notes": {
+        "009DE2": "Build ownership mask and count.",
+        "009DE6": "Read the count, separate from the mask in Y.",
+        "009DEA": "Only exactly two acquisitions can take this branch.",
+        "009DEF": "V is bit 6 of $1FB0. Once set, skip this sequence.",
+        "009DF1": "Start the two-weapon sequence."
+      }
+    },
+    {
+      "at": "009DF3",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Test all eight or enter an intervening screen.",
+      "notes": {
+        "009DF3": "Recompute the mask and compare with $FF.",
+        "009DF6": "Any missing bit selects ordinary return.",
+        "009DFB": "Nonzero progress also selects ordinary return.",
+        "009E00": "All eight, progress zero and bit 7 clear start the second milestone.",
+        "009E02": "Run the intervening screen loop. Reset the main mode only after this call returns.",
+        "009E05": "Return to the main mode-zero gate.",
+        "009E07": "Force fresh entry."
+      }
+    },
+    {
+      "at": "009E0A",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule the two-weapon sequence.",
+      "notes": {
+        "009E0C": "Issue the transition request.",
+        "009E0F": "Load stage $0C, checkpoint selector seven.",
+        "009E14": "Request the extra resource group.",
+        "009E17": "Synchronize.",
+        "009E1C": "Set bit 6 while retaining other flags.",
+        "009E21": "Choose the $0C, $0E, $10 chain."
+      }
+    },
+    {
+      "at": "009E24",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule the all-eight sequence.",
+      "notes": {
+        "009E26": "Issue the transition request.",
+        "009E29": "Load stage zero, checkpoint selector three.",
+        "009E2E": "Set $E0 in $1FB0. The selector later tests a separate bit in $1FB2.",
+        "009E33": "Choose the $18, $1A, $1C chain."
+      }
+    },
+    {
+      "at": "009E36",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Progress five bypasses ordinary return.",
+      "notes": {
+        "009E38": "Select mode six.",
+        "009E3A": "Clear four subordinate bytes through $D5.",
+        "009E44": "Set $1FB3 to one."
+      }
+    },
+    {
+      "at": "00A49D",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Reconstruct the ownership mask and count.",
+      "notes": {
+        "00A49D": "Clear the mask.",
+        "00A49F": "Clear the count.",
+        "00A4A1": "Start at offset 14 in eight two-byte records.",
+        "00A4A3": "Shift results toward the high end.",
+        "00A4A5": "M8 BIT takes V from inventory bit 6.",
+        "00A4A8": "A clear bit adds neither a mask bit nor a count.",
+        "00A4AC": "Set bit zero in the rolling mask.",
+        "00A4AE": "Count the bit once.",
+        "00A4B2": "Decrement twice until X wraps from zero to $FE.",
+        "00A4B6": "Return the mask with Z set exactly when all eight are present."
+      }
+    },
+    {
+      "at": "00A578",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Scene for all eight weapons.",
+      "notes": {
+        "00A578": "Use stage zero.",
+        "00A57D": "Select checkpoint three.",
+        "00A580": "Reset the working scene.",
+        "00A585": "Request the common group.",
+        "00A588": "Synchronize.",
+        "00A58B": "Tail-call target setup."
+      }
+    },
+    {
+      "at": "00A58E",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Scene for two weapons.",
+      "notes": {
+        "00A590": "Use stage $0C.",
+        "00A595": "Select checkpoint seven.",
+        "00A598": "Reset the working scene.",
+        "00A59D": "Request the common group.",
+        "00A5A0": "Synchronize.",
+        "00A5A3": "Tail-call target setup."
+      }
+    },
+    {
+      "at": "00A54F",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Seed the shared target and initial position.",
+      "notes": {
+        "00A54F": "Run stage preparation.",
+        "00A552": "Continue stage initialization.",
+        "00A557": "Set $1F23 and $1F22 to four.",
+        "00A55D": "Synchronize before reading position.",
+        "00A565": "Save a word target, reusing the timer location.",
+        "00A56B": "Begin $0100 below the target.",
+        "00A572": "Put the related word another $20 below the new value."
+      }
+    },
+    {
+      "at": "009E6C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Advance by $20 until the target is exceeded.",
+      "notes": {
+        "009E6C": "Widen A and clear carry.",
+        "009E74": "Apply the step before testing.",
+        "009E79": "Equality still continues.",
+        "009E7B": "Within the seeded range only a positive difference reaches the clamp.",
+        "009E7F": "Continue on equality or a negative difference."
+      }
+    },
+    {
+      "at": "009E82",
+      "count": 19,
+      "m": 16,
+      "x": 8,
+      "role": "Clamp the target and advance the chain.",
+      "notes": {
+        "009E84": "Store the target in both position words.",
+        "009E90": "Temporarily use player direct page $09D8.",
+        "009E91": "Call the player helper before restoring direct page.",
+        "009E98": "Initialize two pairs of limits to zero and $00E0.",
+        "009EA9": "Advance $D3 by two.",
+        "009EAD": "Tail-call the transition helper."
+      }
+    },
+    {
+      "at": "009EB0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the low nibble of $B4 to reach fifteen.",
+      "notes": {
+        "009EB6": "A lower value keeps the state.",
+        "009EB8": "Increment twice on the terminal value.",
+        "009EBE": "Set both gates.",
+        "009EC4": "Run the scene pass even when advancing.",
+        "009EC7": "Tail-call the common update."
+      }
+    },
+    {
+      "at": "009ECA",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Both milestones rejoin the ordinary return screen.",
+      "notes": {
+        "009ECA": "Increment the scene counter.",
+        "009ECD": "Call the scene controller.",
+        "009ED2": "Set both update gates.",
+        "009ED8": "Run the scene pass.",
+        "009EDB": "Finish the shared update before checking the sign.",
+        "009EE1": "Bit 7 clear returns through $00:9F1A. A set sign allows cleanup.",
+        "009EE5": "Start cleanup.",
+        "009EE8": "Complete transition.",
+        "009EEB": "Clear scene status.",
+        "009EEE": "Reset the scene.",
+        "009EF1": "Enter the same screen as ordinary completion.",
+        "009EF4": "Return to mode zero.",
+        "009EF6": "Force fresh selector gate evaluation."
+      }
+    },
+    {
+      "at": "009F1A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for milestone exit.",
+      "notes": {
+        "009F1A": "Return without changing the main mode."
+      }
+    },
+    {
+      "at": "00EEEE",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Intervening screen before returning to mode zero.",
+      "notes": {
+        "00EEF0": "Use byte registers on every pass.",
+        "00EEF5": "Use $1E58 as screen control record.",
+        "00EEF8": "Even offsets zero through six select four routines.",
+        "00EEFD": "Leave the loop when the active byte clears.",
+        "00EF02": "Use direct page zero for common helpers.",
+        "00EF03": "Run the first screen update.",
+        "00EF07": "Run the second screen update.",
+        "00EF0A": "Finish the shared pass.",
+        "00EF0D": "Synchronize before the next iteration.",
+        "00EF10": "Reinstall the record and test its next state."
+      }
+    },
+    {
+      "at": "00EF12",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Finalize the screen with direct page zero.",
+      "notes": {
+        "00EF15": "Install direct page zero.",
+        "00EF16": "Finish the update.",
+        "00EF19": "Synchronize.",
+        "00EF1C": "Restore direct page.",
+        "00EF1D": "Restore incoming status."
+      }
+    },
+    {
+      "at": "00EF1E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to completion.",
+      "notes": {
+        "00EF1E": "Both reviewed callers enter with byte registers."
+      }
+    },
+    {
+      "at": "00EF27",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Initial screen record.",
+      "notes": {
+        "00EF27": "Clear actor and screen records.",
+        "00EF2A": "Mark this screen active.",
+        "00EF34": "Select step two.",
+        "00EF38": "Set $1F23 and $1F22 to four.",
+        "00EF3E": "Call the progress-data helper. Remaining setup is outside this review."
+      }
+    },
+    {
+      "at": "00EF83",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Advance to input.",
+      "notes": {
+        "00EF87": "Use direct page zero temporarily.",
+        "00EF88": "Clear transition value.",
+        "00EF8B": "Call the transition helper.",
+        "00EF91": "Switch to state four."
+      }
+    },
+    {
+      "at": "00EF94",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Intervening screen acceptance test.",
+      "notes": {
+        "00EF99": "Any $D0 bit in $00A9 advances to dismissal.",
+        "00EFA0": "Otherwise require at least one $C0 bit in $00A8.",
+        "00EFA4": "Advance to step six. Stage Select tests a different input byte."
+      }
+    },
+    {
+      "at": "00EFA7",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Dismiss the intervening screen.",
+      "notes": {
+        "00EFA9": "Begin dismissal.",
+        "00EFB0": "Use direct page zero.",
+        "00EFB1": "Finish the transition.",
+        "00EFB6": "Set the low three bits of $00A3.",
+        "00EFB9": "Synchronize.",
+        "00EFBC": "Restore screen direct page.",
+        "00EFBD": "Clear activity and all three state bytes.",
+        "00EFC5": "Reset the working scene before leaving."
+      }
+    },
+    {
+      "at": "009A0A",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Enter Stage Select or bypass it on a fresh mode-zero pass.",
+      "notes": {
+        "009A0C": "Existing substate skips setup and resumes Stage Select directly.",
+        "009A0E": "Mark setup entered.",
+        "009A10": "Reset display state.",
+        "009A13": "Clear actor and menu records below the progress fields.",
+        "009A16": "Call the next setup helper.",
+        "009A19": "Complete setup before examining the selector gate.",
+        "009A1F": "Nonzero $1FD3 enters Stage Select from this fresh path.",
+        "009A21": "Otherwise force stage zero.",
+        "009A24": "Reset the associated progress byte.",
+        "009A29": "Skip straight to main mode two.",
+        "009A2B": "Clear four subordinate mode bytes.",
+        "009A33": "Clear all three selector state bytes."
+      }
+    },
+    {
+      "at": "009A3D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Run the selector.",
+      "notes": {
+        "009A3D": "Tail-call the selector wrapper."
+      }
+    },
+    {
+      "at": "008841",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Reset work records while preserving permanent progress.",
+      "notes": {
+        "008843": "Start in byte mode to install DBR zero.",
+        "008848": "The previous bank remains on the stack.",
+        "00884B": "Begin at $09D8.",
+        "00884E": "Count $0ACF words, through $1F75 inclusive.",
+        "008851": "Clear both selector and map records. Progress and the saved cursor lie above the end.",
+        "008857": "Advance by two and repeat until the count expires.",
+        "008859": "Restore incoming status."
+      }
+    },
+    {
+      "at": "00885A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Restore data bank after clearing.",
+      "notes": {
+        "00885A": "Byte-mode callers recover the incoming bank."
+      }
+    },
+    {
+      "at": "00C203",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Install the selector record for one phase dispatch.",
+      "notes": {
+        "00C207": "Direct page starts at $1E58.",
+        "00C20A": "Seven entries use even phase offsets from zero to $0C.",
+        "00C20D": "Restore caller direct page.",
+        "00C210": "Set $1F22 and reset the three scratch bytes at $E4..E6.",
+        "00C220": "Use direct page zero for the next pass.",
+        "00C221": "Update the $1818 record pool.",
+        "00C225": "Tail-call the common end of the update."
+      }
+    },
+    {
+      "at": "00C236",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "First count under direct page zero.",
+      "notes": {
+        "00C236": "Reset selector and map work records.",
+        "00C23D": "Use direct page zero for the first ownership count.",
+        "00C23E": "The count here lands at absolute $002C.",
+        "00C244": "Request the first setup group.",
+        "00C247": "Synchronize.",
+        "00C24C": "Request the next group.",
+        "00C24F": "Synchronize.",
+        "00C256": "Choose a setup branch based on the temporary count. The selector counts again later."
+      }
+    },
+    {
+      "at": "00C2C7",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the retained cursor and recalculate ownership in the selector record.",
+      "notes": {
+        "00C2C7": "The intervening setup restores selector direct page at $00:C286 and byte indexes at $00:C2AE.",
+        "00C2CA": "Restore the prior byte offset before the inventory test.",
+        "00C2CC": "This call writes $1E84, separate from $002C.",
+        "00C2D0": "Exactly eight flags override the saved cursor.",
+        "00C2D4": "Run the partial-inventory setup request.",
+        "00C2D8": "Join cursor initialization."
+      }
+    },
+    {
+      "at": "00C2DA",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Override the cursor for full ownership and reset the selector phase.",
+      "notes": {
+        "00C2DC": "Offset $3F identifies the lower center record.",
+        "00C2E0": "Issue the full-inventory setup request.",
+        "00C2E6": "Seed the previous cursor with $FF so the first comparison differs.",
+        "00C2EA": "Initialize the upper center toggle to zero.",
+        "00C2F4": "Advance to phase two.",
+        "00C2F6": "Clear both substate bytes."
+      }
+    },
+    {
+      "at": "038063",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Count eight ownership bits in the current direct page.",
+      "notes": {
+        "038063": "Set both widths to eight bits.",
+        "038067": "The last of eight relevant high bytes lies at offset $0E.",
+        "038069": "V receives bit 6 of the inventory byte.",
+        "03806C": "Skip the increment on a missing flag.",
+        "038071": "Walk backward in two-byte strides including offset zero.",
+        "038073": "Store the count under the caller direct page.",
+        "038075": "Return Z set only for all eight."
+      }
+    },
+    {
+      "at": "00C2FB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Phase two has two steps.",
+      "notes": {
+        "00C2FD": "Use a byte offset in the setup table."
+      }
+    },
+    {
+      "at": "00C304",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Check the special sequence before normal preparation.",
+      "notes": {
+        "00C308": "Less than eight bypasses the extra call.",
+        "00C30A": "Test whether the first all-eight presentation is pending.",
+        "00C30D": "If pending, defer this request until phase six.",
+        "00C311": "Request index zero immediately otherwise.",
+        "00C317": "Advance to substate two."
+      }
+    },
+    {
+      "at": "00C31A",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Visit eight possible ownership markers.",
+      "notes": {
+        "00C31A": "A wrapper switches to direct page zero and calls the mask builder.",
+        "00C320": "Test the mask against a byte at $06:9C76 plus X.",
+        "00C323": "Skip absent entries.",
+        "00C327": "Read the corresponding selector from $06:9C5E plus X.",
+        "00C32A": "Forward the selector while the mask and index remain stacked.",
+        "00C32E": "Synchronize before restoring the loop state.",
+        "00C335": "Stop after offset seven.",
+        "00C338": "Read the next marker."
+      }
+    },
+    {
+      "at": "00C33A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Start phase four.",
+      "notes": {
+        "00C33C": "Select phase four and reset both subordinate bytes."
+      }
+    },
+    {
+      "at": "00C343",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the entry transition.",
+      "notes": {
+        "00C345": "Offsets zero and two initialize and advance the transition."
+      }
+    },
+    {
+      "at": "00C34C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize entry transition.",
+      "notes": {
+        "00C34E": "Start at one.",
+        "00C352": "Use a two-call divider.",
+        "00C356": "Advance to step two."
+      }
+    },
+    {
+      "at": "00C359",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the entry divider.",
+      "notes": {
+        "00C35B": "Only zero permits the next value."
+      }
+    },
+    {
+      "at": "00C35E",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Publish entry values one through fifteen.",
+      "notes": {
+        "00C360": "Reload the divider.",
+        "00C364": "Publish before incrementing.",
+        "00C368": "Retain the next value.",
+        "00C36C": "After writing fifteen, the increment reaches sixteen and selects the next phase."
+      }
+    },
+    {
+      "at": "00C36F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Determine whether the first all-eight sequence is pending.",
+      "notes": {
+        "00C373": "Temporarily address the record at $0D98.",
+        "00C374": "Clear one cursor comparison byte.",
+        "00C378": "Set its companion to $FF.",
+        "00C37B": "Reset the selector timer after restoring D.",
+        "00C37D": "Ask the three-condition gate.",
+        "00C380": "Carry clear goes directly to active input.",
+        "00C384": "Carry set picks phase six."
+      }
+    },
+    {
+      "at": "00C386",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Commit phase six or active phase $0A.",
+      "notes": {
+        "00C388": "Write the chosen phase and clear both substate bytes."
+      }
+    },
+    {
+      "at": "00C41D",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Extra phase requires all eight, zero progress and no previous presentation.",
+      "notes": {
+        "00C421": "A count other than eight returns carry clear.",
+        "00C426": "Nonzero $1FAF skips the sequence.",
+        "00C42D": "A set $20 in $1FB2 records an earlier visit.",
+        "00C42F": "Carry set identifies the first qualifying entry."
+      }
+    },
+    {
+      "at": "00C431",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Reject the extra phase.",
+      "notes": {
+        "00C431": "Clear carry for ordinary entry."
+      }
+    },
+    {
+      "at": "00C38F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Five timed steps precede active input on the first qualifying visit.",
+      "notes": {
+        "00C391": "Offsets 0, 2, 4, 6 and 8 select the five handlers."
+      }
+    },
+    {
+      "at": "00C39E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Record the first qualifying visit and start its delay.",
+      "notes": {
+        "00C3A0": "Set bit 5 of $1FB2, distinct from $1FB0 used after a stage.",
+        "00C3A5": "Start at 80.",
+        "00C3A9": "Select step two."
+      }
+    },
+    {
+      "at": "00C3AC",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Count down 80 visits before changing steps.",
+      "notes": {
+        "00C3AE": "Return until the timer reaches zero.",
+        "00C3B2": "Issue the transition request.",
+        "00C3B8": "Start at 60.",
+        "00C3BC": "Select step four."
+      }
+    },
+    {
+      "at": "00C3BF",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Step four alternates paired scroll words according to timer bit one.",
+      "notes": {
+        "00C3C5": "REP changes M without changing the preceding BIT result.",
+        "00C3CA": "Set both words to two on the set-bit path.",
+        "00C3D0": "Rejoin with word accumulator."
+      }
+    },
+    {
+      "at": "00C3D2",
+      "count": 16,
+      "m": 16,
+      "x": 8,
+      "role": "Finish step four after 60 updates.",
+      "notes": {
+        "00C3D2": "The clear-bit path writes zero to both words.",
+        "00C3D8": "Narrow A after both paths.",
+        "00C3DE": "Odd values skip the two calls.",
+        "00C3E2": "Issue the event request.",
+        "00C3E6": "Run the companion helper on even values.",
+        "00C3EC": "Wait for the decrement to reach zero.",
+        "00C3F0": "Load 120.",
+        "00C3F4": "Enter step six."
+      }
+    },
+    {
+      "at": "00C3F7",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Step six defers the earlier request.",
+      "notes": {
+        "00C3FB": "Only the pre-decrement value 116 triggers this request.",
+        "00C3FF": "Pass index zero, deferred by the gate in phase two.",
+        "00C405": "Wait until the timer expires.",
+        "00C409": "Seed the last 80 updates.",
+        "00C40D": "Advance to step eight."
+      }
+    },
+    {
+      "at": "00C410",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the optional phase.",
+      "notes": {
+        "00C412": "Return until the last delay expires.",
+        "00C416": "Select active phase $0A and clear both substates."
+      }
+    },
+    {
+      "at": "00C433",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Phase-eight table entry.",
+      "notes": {
+        "00C433": "Return without changing state. The observed paths select six or ten directly."
+      }
+    },
+    {
+      "at": "00C434",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Update the cursor and map before reading confirmation or direction.",
+      "notes": {
+        "00C434": "M8 is explicit. The first two helpers each start with SEP #$30.",
+        "00C436": "Update main cursor using the existing selection.",
+        "00C43A": "Process the second cursor if the map latch permits.",
+        "00C43E": "Service the map, which can change $1EBF before the confirmation test.",
+        "00C442": "Update the $0D98 record.",
+        "00C446": "Run the optional record update.",
+        "00C44A": "Read selector input.",
+        "00C44E": "Z clear means confirmation and skips movement filtering.",
+        "00C454": "An unchanged offset is simply republished.",
+        "00C45A": "With eight flags use the map-state branch.",
+        "00C460": "With fewer than eight, only $3F needs correction.",
+        "00C464": "Compare proposed and previous offsets independently of the direction bit.",
+        "00C467": "A lower proposal skips back to $36.",
+        "00C469": "Store the corrected offset."
+      }
+    },
+    {
+      "at": "00C46B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Skip the unavailable lower center forward.",
+      "notes": {
+        "00C46C": "Advance from $3F to $48.",
+        "00C46E": "Save either corrected offset.",
+        "00C470": "Commit cursor change."
+      }
+    },
+    {
+      "at": "00C472",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Request a map state when all eight are present.",
+      "notes": {
+        "00C476": "Offsets other than $3F request four.",
+        "00C47A": "At $3F request two."
+      }
+    },
+    {
+      "at": "00C47C",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the accepted cursor.",
+      "notes": {
+        "00C47E": "Write map state at $1E98 plus one. The next map update can override this value.",
+        "00C481": "Reset selector timer.",
+        "00C485": "Update prior accepted offset.",
+        "00C487": "Copy the offset to $0DCC and $0E0E, including when unchanged."
+      }
+    },
+    {
+      "at": "00C48E",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Check whether confirmation must first latch the map.",
+      "notes": {
+        "00C492": "Counts other than eight reach the record lookup immediately.",
+        "00C497": "A nonzero map latch also permits lookup on this input.",
+        "00C49D": "Lower center requests the negative endpoint.",
+        "00C4A1": "Other positions request the positive endpoint."
+      }
+    },
+    {
+      "at": "00C4A3",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "The zero-latch branch commits only an endpoint.",
+      "notes": {
+        "00C4A5": "Store $01 or $FF in the map record.",
+        "00C4A8": "Clear its movement byte.",
+        "00C4AB": "Return through cursor publication without writing a stage ID."
+      }
+    },
+    {
+      "at": "00C4AD",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Accept an ordinary stage record.",
+      "notes": {
+        "00C4AF": "Read the ninth byte of the $06:9C04 record indexed by cursor byte offset.",
+        "00C4B2": "Negative values select special records.",
+        "00C4B4": "Write direct stage ID.",
+        "00C4B9": "Latch the ordinary endpoint.",
+        "00C4BC": "Commit the selected stage."
+      }
+    },
+    {
+      "at": "00C4BE",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Upper center toggles while lower center selects a route.",
+      "notes": {
+        "00C4C0": "Only $FF proceeds to progress mapping.",
+        "00C4C6": "The $80 record complements the toggle and remains in phase $0A.",
+        "00C4CA": "Issue the request without saving the cursor or changing the stage."
+      }
+    },
+    {
+      "at": "00C4CF",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve lower center from progression.",
+      "notes": {
+        "00C4D1": "Latch the negative endpoint.",
+        "00C4D9": "Progress below four uses the additive route.",
+        "00C4DD": "Larger values select stage five directly."
+      }
+    },
+    {
+      "at": "00C4DF",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Commit a stage separately from the saved cursor.",
+      "notes": {
+        "00C4E0": "Progress zero through three selects $0A through $0D.",
+        "00C4E2": "Store the proposed stage.",
+        "00C4E7": "Only the $0B case checks the destruction flag.",
+        "00C4EE": "A set $10 in $1FD8 preserves $0B.",
+        "00C4F2": "Otherwise substitute event stream $0E.",
+        "00C4F7": "Select exit phase $0C.",
+        "00C4F9": "Reset both subordinate bytes.",
+        "00C4FF": "Retain the undecoded cursor offset for next visit.",
+        "00C504": "Issue confirmation request after committing selection."
+      }
+    },
+    {
+      "at": "008038",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Establish the data bank used by stage and inventory lookup tables.",
+      "notes": {
+        "008038": "Load bank six at reset.",
+        "00803B": "Install DBR $06. Indirect program dispatch still uses its code bank."
+      }
+    },
+    {
+      "at": "038000",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Confirmation has priority over all movement bits.",
+      "notes": {
+        "038000": "Read the byte at $00AD from the selector direct page context.",
+        "038005": "Continue only when no $D0 bit is set.",
+        "038007": "Return Z clear without changing the cursor."
+      }
+    },
+    {
+      "at": "038008",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Process up first.",
+      "notes": {
+        "03800D": "No up bit permits the down test.",
+        "038012": "Subtract one five-column row of nine-byte records.",
+        "038014": "Nonnegative result is already in range.",
+        "038017": "Wrap by the full 90-byte table length.",
+        "038019": "Store the new offset."
+      }
+    },
+    {
+      "at": "03801B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Process down second.",
+      "notes": {
+        "03801D": "With down clear test horizontal movement.",
+        "038022": "Add one row.",
+        "038026": "Keep the offset if below the end.",
+        "038028": "Carry is set by CMP on the wrap path, so subtraction removes exactly $5A.",
+        "03802A": "Join cursor update."
+      }
+    },
+    {
+      "at": "03802C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Left takes precedence over right.",
+      "notes": {
+        "03802E": "Test right only if left is clear.",
+        "038032": "At the first upper column use the wrap branch.",
+        "038036": "The first lower column also wraps.",
+        "038039": "Move left one record.",
+        "03803B": "Store the new offset."
+      }
+    },
+    {
+      "at": "03803D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Wrap left within a row.",
+      "notes": {
+        "03803E": "Add four columns to reach the last record in this row.",
+        "038040": "Join cursor update."
+      }
+    },
+    {
+      "at": "038042",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Move right if no earlier bit won.",
+      "notes": {
+        "038044": "With no direction, return Z set without an event.",
+        "03804A": "Wrap from the last upper record.",
+        "03804E": "Wrap from the last lower record.",
+        "038051": "Move right by one record.",
+        "038053": "Store the new offset."
+      }
+    },
+    {
+      "at": "038055",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Return a non-confirmation result.",
+      "notes": {
+        "038056": "Right-wrap subtracts four columns.",
+        "038058": "Write the proposed record offset before the caller applies its $3F filter.",
+        "03805C": "Issue the movement request.",
+        "038060": "Explicitly set Z for movement and idle."
+      }
+    },
+    {
+      "at": "0380C8",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Main cursor record wrapper.",
+      "notes": {
+        "0380C8": "Establish byte modes.",
+        "0380CE": "Direct page is $0D18 for this child.",
+        "0380D1": "Byte offset two selects its coordinate reader.",
+        "0380D4": "Restore selector direct page."
+      }
+    },
+    {
+      "at": "0380F1",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Main cursor coordinate lookup.",
+      "notes": {
+        "0380F1": "Read the current cursor offset rather than a resolved stage number.",
+        "0380F6": "Read the first word at $06:9C04 plus the cursor offset.",
+        "0380F9": "Write the first X coordinate.",
+        "0380FB": "Read the second word.",
+        "0380FE": "Write the first Y coordinate.",
+        "038102": "Update the child sequence.",
+        "038106": "Submit this cursor."
+      }
+    },
+    {
+      "at": "03810B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Second cursor record wrapper.",
+      "notes": {
+        "03810B": "Establish byte modes.",
+        "038111": "Use child direct page $0D58.",
+        "038115": "A zero endpoint latch skips this cursor.",
+        "038119": "Offset two selects the second coordinate reader.",
+        "03811C": "Restore selector direct page."
+      }
+    },
+    {
+      "at": "038139",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Second cursor coordinate lookup.",
+      "notes": {
+        "03813C": "Read the ninth byte before the coordinate words.",
+        "038141": "Skip the upper center record with code $80.",
+        "038145": "Read the third word.",
+        "038148": "Write the second X coordinate.",
+        "03814A": "Read the fourth word.",
+        "03814D": "Write the second Y coordinate.",
+        "038151": "Update its sequence.",
+        "038155": "Submit the secondary cursor."
+      }
+    },
+    {
+      "at": "03815A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Map service runs before the confirmation test.",
+      "notes": {
+        "03815E": "Install map direct page $1E98.",
+        "038161": "A zero latch leaves the current phase untouched.",
+        "038165": "A nonzero latch forces state eight before dispatch.",
+        "038169": "Five words cover offsets zero through eight.",
+        "038170": "Restrict the position to its low nine bits.",
+        "038173": "Publish a scroll shadow at $00B7.",
+        "038178": "Restore selector direct page."
+      }
+    },
+    {
+      "at": "038184",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Map initialization can satisfy the latch in the same update.",
+      "notes": {
+        "038186": "Zero the published position.",
+        "03818E": "Start at internal position $0200.",
+        "038194": "Set map +$27, absolute $1EBF, to one before the input reader.",
+        "038196": "Clear movement and comparison bytes.",
+        "0381A1": "The branch target equals fallthrough. Both results install the same next state.",
+        "0381A5": "Set state two."
+      }
+    },
+    {
+      "at": "0381A8",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for lower center with zero latch.",
+      "notes": {
+        "0381AD": "Only offset $3F proceeds to a state change."
+      }
+    },
+    {
+      "at": "0381B0",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Request movement toward the alternate endpoint.",
+      "notes": {
+        "0381B2": "Set map state four."
+      }
+    },
+    {
+      "at": "0381B5",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Decrease map position while lower center remains selected.",
+      "notes": {
+        "0381B7": "Mark motion active.",
+        "0381BB": "Save the previous comparison byte.",
+        "0381C2": "Leaving lower center selects the reverse direction.",
+        "0381CB": "Equality at $0100 finishes movement before another subtraction.",
+        "0381CF": "Decrease by two and return to byte mode."
+      }
+    },
+    {
+      "at": "0381D4",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Finish at the alternate endpoint.",
+      "notes": {
+        "0381D6": "Clear movement.",
+        "0381DA": "Store negative latch $FF."
+      }
+    },
+    {
+      "at": "0381DD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Reverse toward the ordinary endpoint.",
+      "notes": {
+        "0381DF": "Set map state six."
+      }
+    },
+    {
+      "at": "0381E2",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Increase map position unless the cursor returns to lower center.",
+      "notes": {
+        "0381E4": "Mark motion active.",
+        "0381E8": "Save the previous comparison byte.",
+        "0381EF": "Returning to lower center reverses direction.",
+        "0381F8": "Equality at $0200 ends movement.",
+        "0381FC": "Increase by two."
+      }
+    },
+    {
+      "at": "038201",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Finish at the ordinary endpoint.",
+      "notes": {
+        "038203": "Clear movement.",
+        "038207": "Store positive latch one.",
+        "03820B": "Set map state two."
+      }
+    },
+    {
+      "at": "03820E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Reverse toward lower center.",
+      "notes": {
+        "038210": "Set map state four."
+      }
+    },
+    {
+      "at": "038213",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Force the ordinary endpoint for a positive latch.",
+      "notes": {
+        "038215": "Invalidate the prior comparison with $FF.",
+        "038217": "The byte load supplies N. REP widens A without changing N.",
+        "03821B": "A negative latch selects the other endpoint.",
+        "038220": "Positive latch gives $0200, published as zero after masking.",
+        "038222": "Join byte-mode return."
+      }
+    },
+    {
+      "at": "038224",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Force the alternate endpoint for a negative latch.",
+      "notes": {
+        "038227": "Use $0100.",
+        "038229": "Restore byte A."
+      }
+    },
+    {
+      "at": "00C510",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Exit phase keeps four record services and omits input.",
+      "notes": {
+        "00C510": "Update the main cursor.",
+        "00C514": "Service the secondary cursor.",
+        "00C518": "Update the map.",
+        "00C51C": "Update the dependent record.",
+        "00C522": "Four word entries select exit substates 0, 2, 4 and 6."
+      }
+    },
+    {
+      "at": "00C52D",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the exit sequence.",
+      "notes": {
+        "00C52D": "Explicitly use byte registers.",
+        "00C531": "Seed a two-update divider.",
+        "00C535": "Initial descending value is 14.",
+        "00C539": "Seed eight pairs of changes.",
+        "00C53D": "Set the control shadow and initialize $C9 and $CA.",
+        "00C54A": "Advance to substate two.",
+        "00C54C": "Clear the next substate byte."
+      }
+    },
+    {
+      "at": "00C54F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "First update of each pair.",
+      "notes": {
+        "00C551": "Write $1F into the three consecutive shadow bytes.",
+        "00C55C": "Switch to step four."
+      }
+    },
+    {
+      "at": "00C55F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Second update of each pair.",
+      "notes": {
+        "00C55F": "Clear all three shadow bytes.",
+        "00C568": "Decrement only here, once per pair.",
+        "00C56A": "Exit the alternating loop on the eighth decrement.",
+        "00C56E": "Otherwise repeat from step two."
+      }
+    },
+    {
+      "at": "00C571",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Switch from the eight pairs to the descending transition.",
+      "notes": {
+        "00C571": "Reset the other two control bytes.",
+        "00C57A": "Install direct page zero for the helper.",
+        "00C57D": "Call with argument eight.",
+        "00C583": "Restore selector direct page.",
+        "00C586": "Begin the next transition with Y equal to four.",
+        "00C58B": "Enter step six."
+      }
+    },
+    {
+      "at": "00C58E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Throttle the last transition.",
+      "notes": {
+        "00C590": "Only every second visit reaches the write."
+      }
+    },
+    {
+      "at": "00C593",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Write the current value before decrementing.",
+      "notes": {
+        "00C595": "Reload the divider.",
+        "00C599": "Publish 14 down to zero inclusive.",
+        "00C59D": "Keep the decremented byte.",
+        "00C59F": "After publishing zero, the stored $FF reaches handoff on this very visit."
+      }
+    },
+    {
+      "at": "00C5A2",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Leave Stage Select through main mode two.",
+      "notes": {
+        "00C5A2": "Use byte registers for each mode field.",
+        "00C5A4": "Two increments move main mode from zero to two.",
+        "00C5AA": "Reset all four subordinate bytes through $D5.",
+        "00C5B8": "Restore the register setting at $2107 before returning."
+      }
+    },
+    {
+      "at": "009A40",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Stage preparation uses a separate three-word dispatch.",
+      "notes": {
+        "009A42": "Step zero checks inventory, two runs an optional sequence and four prepares the selected stage."
+      }
+    },
+    {
+      "at": "009A4B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Bypass the optional sequence for stage zero or a previously acquired stage weapon.",
+      "notes": {
+        "009A4B": "Reset $1FD5 on each selection.",
+        "009A51": "Nonzero stage IDs require the table test.",
+        "009A55": "Set the flag that also skips the later stage-completion sequence.",
+        "009A5A": "Select step four directly."
+      }
+    },
+    {
+      "at": "009A5D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "First entries to eligible stages can take the optional route.",
+      "notes": {
+        "009A5D": "The fifteen-byte table at $06:891D contains one only for stages one to eight.",
+        "009A60": "Zero returns to the bypass path.",
+        "009A62": "Rebuild the inventory mask.",
+        "009A68": "AND with the byte at $06:892C plus stage ID.",
+        "009A6B": "A set matching ownership bit bypasses the sequence.",
+        "009A6F": "Otherwise select step two with $1FD5 still clear."
+      }
+    },
+    {
+      "at": "009A72",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Run the optional stage entry.",
+      "notes": {
+        "009A72": "Tail-call its own controller."
+      }
+    },
+    {
+      "at": "00BECE",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Optional stage sequence checks input after updating two actor pools.",
+      "notes": {
+        "00BED2": "Use record $0D18 as direct page.",
+        "00BED6": "Dispatch ten even steps through $12.",
+        "00BED9": "Restore the caller page.",
+        "00BEDA": "Run the ordinary actor pass.",
+        "00BEDD": "Run the smaller record pass.",
+        "00BEE5": "Before step four, ignore the skip test.",
+        "00BEE9": "Step $12 and above also ignore it.",
+        "00BEF0": "During steps four through $10, require a $D0 bit in $00A9.",
+        "00BEF4": "Set the timer at $0D18 plus $35 to one.",
+        "00BEF9": "Select the final step $12.",
+        "00BEFF": "Restore direct page zero.",
+        "00BF00": "Continue through the common pass."
+      }
+    },
+    {
+      "at": "00C1D6",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Optional entry returns to preparation step four.",
+      "notes": {
+        "00C1D8": "Countdown still active continues through the child service.",
+        "00C1DC": "Run the transition helper.",
+        "00C1E2": "Install direct page zero.",
+        "00C1E3": "Complete the reset.",
+        "00C1E9": "Restore the sequence record.",
+        "00C1ED": "Restore the stage ID from $0D3E.",
+        "00C1F2": "Set the next preparation step to four.",
+        "00C1F5": "Clear $D3 through $D5.",
+        "00C1FE": "Service the record."
+      }
+    },
+    {
+      "at": "009A75",
+      "count": 40,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the selected stage and enter main mode four.",
+      "notes": {
+        "009A75": "Start checkpoint selector at zero.",
+        "009A7B": "A zero $1FB3 preserves zero.",
+        "009A7F": "Otherwise set the checkpoint selector to four.",
+        "009A82": "Run stage setup.",
+        "009A87": "Set the mode control byte.",
+        "009A8C": "Write the work RAM flag.",
+        "009A92": "Call the shared helper with X zero.",
+        "009A97": "Repeat the shared helper with X one.",
+        "009A9A": "Initialize display state.",
+        "009A9D": "Clear work records.",
+        "009AA0": "Run the next setup helper.",
+        "009AA3": "Finish shared setup.",
+        "009AA8": "Request the common banked resource.",
+        "009AAC": "Synchronize.",
+        "009AB1": "Select the second helper index.",
+        "009AB6": "Prepare the common group.",
+        "009AB9": "Synchronize again.",
+        "009AC1": "Only selected $0E needs local substitution.",
+        "009AC3": "Use $0B for this argument alone. The stored event stage remains $0E.",
+        "009AC9": "Y receives twice the adjusted ID plus four.",
+        "009ACA": "Request the stage-specific group.",
+        "009ACF": "Select stage-operation mode four.",
+        "009AD1": "Clear both initial state bytes."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD3",
+      "size": 1,
+      "meaning": "Selector admission byte. The clear writer changes a zero value to one. Nonzero enables the selector on a fresh return to mode zero. A continuing substate skips this test.",
+      "refs": [
+        "07979F",
+        "0797A6",
+        "009A1C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "Transition status. The actor increments this byte and the milestone exit requires bit 7.",
+      "refs": [
+        "0797C3",
+        "009EDE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB0",
+      "size": 1,
+      "meaning": "Milestone flags. Bit 6 gates exactly two, bit 7 gates all eight. The latter path sets all three high bits.",
+      "refs": [
+        "009DEC",
+        "009DFD",
+        "009E1C",
+        "009E2E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FBC",
+      "size": 1,
+      "meaning": "First of eight ownership bytes, stride two. The counter reads bit 6 independently of ammunition.",
+      "refs": [
+        "0797C0",
+        "00A4A5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00D1",
+      "size": 1,
+      "meaning": "Main even mode offset. Zero reevaluates entry and six takes the final branch.",
+      "refs": [
+        "0099F9",
+        "009E05",
+        "009E38",
+        "009EF4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00D2",
+      "size": 1,
+      "meaning": "Mode substate. During stage operation $0A dispatches completion.",
+      "refs": [
+        "009AD6",
+        "009E07",
+        "009EF6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00D3",
+      "size": 1,
+      "meaning": "Completion step as an even table offset. The two milestone chains preserve distinct values while sharing code.",
+      "refs": [
+        "009D79",
+        "009DA7",
+        "009E21",
+        "009E33"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00D6",
+      "size": 2,
+      "meaning": "Initially a byte countdown. The milestone setup overwrites it with a word position target.",
+      "refs": [
+        "009DB0",
+        "009DB3",
+        "00A565",
+        "009E77"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB2",
+      "size": 1,
+      "meaning": "Bit 5 marks a previous first all-eight entry sequence, independently of the milestone flags in $1FB0.",
+      "refs": [
+        "00C428",
+        "00C3A0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Event stage ID. Lower center can substitute $0E for $0B before saving the cursor.",
+      "refs": [
+        "0797AB",
+        "00C4B4",
+        "00C4E2",
+        "00C4F2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAF",
+      "size": 1,
+      "meaning": "Progress byte. Value five bypasses the ordinary return. The selector maps values zero to three additively and larger values to stage five.",
+      "refs": [
+        "0797B4",
+        "009DD8",
+        "00C423",
+        "00C4D4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD6",
+      "size": 1,
+      "meaning": "Saved nine-byte record offset, distinct from stage ID. Full ownership overrides it on entry.",
+      "refs": [
+        "00C2C7",
+        "00C4FF"
+      ]
+    },
+    {
+      "base": "Selector direct page $1E58",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase offset into the seven-word program-bank table. Phase ten processes input and twelve leaves the selector.",
+      "refs": [
+        "00C208",
+        "00C2F4",
+        "00C33C",
+        "00C388",
+        "00C416",
+        "00C4F7"
+      ]
+    },
+    {
+      "base": "Selector direct page $1E58",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Two subordinate bytes reset on phase changes. The first indexes the nested word tables.",
+      "refs": [
+        "00C2FB",
+        "00C343",
+        "00C38F",
+        "00C4F9",
+        "00C4FB"
+      ]
+    },
+    {
+      "base": "Selector direct page $1E58",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Entry divider then optional phase countdown. Its four durations are 80, 60, 120 and 80 selector updates.",
+      "refs": [
+        "00C352",
+        "00C359",
+        "00C3A5",
+        "00C3AC",
+        "00C3B8",
+        "00C3EA",
+        "00C3F0",
+        "00C403",
+        "00C409",
+        "00C410"
+      ]
+    },
+    {
+      "base": "Selector direct page $1E58",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Current cursor at $1E81, a byte offset in the ten-record table. Upper row $00 to $24, lower $2D to $51, stride nine.",
+      "refs": [
+        "00C2CA",
+        "00C2DC",
+        "00C46E",
+        "00C4AD",
+        "00C4FD"
+      ]
+    },
+    {
+      "base": "Selector direct page $1E58",
+      "offset": "+$2A",
+      "size": 1,
+      "meaning": "Previous accepted cursor. Seeded to $FF. Its unsigned relationship to a proposed $3F determines the pre-unlock skip direction.",
+      "refs": [
+        "00C2E6",
+        "00C452",
+        "00C462",
+        "00C485"
+      ]
+    },
+    {
+      "base": "Selector direct page $1E58",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Upper middle toggle. The $80 record complements the whole byte between zero and $FF.",
+      "refs": [
+        "00C2EA",
+        "00C4C2",
+        "00C4C6"
+      ]
+    },
+    {
+      "base": "Selector direct page $1E58",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Count at $1E84 of the eight ownership flags, cached during initialization.",
+      "refs": [
+        "038073",
+        "00C41D",
+        "00C456",
+        "00C48E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00AD",
+      "size": 1,
+      "meaning": "Selector input. The confirmation mask $D0 outranks directional masks $08, $04, $02 and $01 in that order.",
+      "refs": [
+        "038000",
+        "038008"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A9",
+      "size": 1,
+      "meaning": "Separate input byte for the intervening screen and for a possible skip in the optional stage entry.",
+      "refs": [
+        "00EF94",
+        "00BEEB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD5",
+      "size": 1,
+      "meaning": "Bypass flag set for stage zero, table-ineligible IDs and acquired stage weapons. A later completion also checks this flag.",
+      "refs": [
+        "009A4B",
+        "009A55",
+        "009DC8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB5",
+      "size": 1,
+      "meaning": "Checkpoint selector. Milestone scenes use three or seven. Normal stage preparation writes zero or four according to $1FB3.",
+      "refs": [
+        "00A57D",
+        "00A595",
+        "009A75",
+        "009A7F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B4",
+      "size": 1,
+      "meaning": "Transition value. Entry publishes 1 through 15 and exit publishes 14 through zero. A milestone sequence independently checks the low nibble.",
+      "refs": [
+        "00C364",
+        "00C599",
+        "009EB0"
+      ]
+    },
+    {
+      "base": "Selector direct page $1E58",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Exit pair count. Eight decrements require sixteen alternating step dispatches.",
+      "refs": [
+        "00C539",
+        "00C568"
+      ]
+    },
+    {
+      "base": "Selector direct page $1E58",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Current transition value. Exit decrements it only on an expired two-call divider.",
+      "refs": [
+        "00C34E",
+        "00C362",
+        "00C368",
+        "00C535",
+        "00C597",
+        "00C59D"
+      ]
+    },
+    {
+      "base": "Map direct page $1E98",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even offset into five map handlers. A nonzero endpoint byte forces state eight before dispatch.",
+      "refs": [
+        "00C47E",
+        "038165",
+        "038167",
+        "0381A5"
+      ]
+    },
+    {
+      "base": "Map direct page $1E98",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Internal position. The map publishes the low nine bits at $00B7. Endpoints $0200 and $0100 become zero and $0100.",
+      "refs": [
+        "03818E",
+        "0381CF",
+        "0381FC",
+        "038220",
+        "038227",
+        "03816E"
+      ]
+    },
+    {
+      "base": "Map direct page $1E98",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Absolute $1EBF. Zero permits motion, one forces the ordinary endpoint and $FF forces the alternate endpoint. The controller can initialize it to one before the first input read.",
+      "refs": [
+        "03815F",
+        "038194",
+        "0381DA",
+        "038207",
+        "00C494",
+        "00C4A5"
+      ]
+    },
+    {
+      "base": "Map direct page $1E98",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Absolute $1EC1. Movement sets it and endpoint completion or a zero-latch confirmation clears it.",
+      "refs": [
+        "0381B7",
+        "0381D6",
+        "0381E4",
+        "038203",
+        "00C4A8"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$9C04",
+      "size": 9,
+      "meaning": "Ten consecutive records. Four little-endian words hold primary X, primary Y, secondary X and secondary Y. The ninth byte gives 1, 2, $80, 3, 4 on the top row and 5, 6, $FF, 7, 8 on the lower row.",
+      "refs": [
+        "0380F6",
+        "0380FB",
+        "038145",
+        "03814A",
+        "03813C",
+        "00C4AF"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$891D",
+      "size": 1,
+      "meaning": "Eligibility byte indexed by the selected stage. The fifteen checked entries cover IDs zero through $0E. Only IDs one to eight have value one.",
+      "refs": [
+        "009A5D"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$892C",
+      "size": 1,
+      "meaning": "Stage mask lookup indexed by stage ID. IDs one through eight use $02, $40, $20, $01, $04, $08, $80 and $10 respectively.",
+      "refs": [
+        "009A68"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FA37",
+      "width": 2,
+      "bank": "00",
+      "target": "00FB1B",
+      "use": "00DD24",
+      "meaning": "Actor ID four at byte offset 08 hex, one word in the program bank."
+    },
+    {
+      "at": "009993",
+      "width": 2,
+      "bank": "00",
+      "target": "0099F9",
+      "use": "009989",
+      "meaning": "Main game dispatch at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "0099FE",
+      "width": 2,
+      "bank": "00",
+      "target": "009A0A",
+      "use": "0099FB",
+      "meaning": "Game mode at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "009A00",
+      "width": 2,
+      "bank": "00",
+      "target": "009A40",
+      "use": "0099FB",
+      "meaning": "Game mode at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "009A02",
+      "width": 2,
+      "bank": "00",
+      "target": "009AD6",
+      "use": "0099FB",
+      "meaning": "Game mode at byte offset 04 hex, one word in the program bank."
+    },
+    {
+      "at": "009A04",
+      "width": 2,
+      "bank": "00",
+      "target": "00A178",
+      "use": "0099FB",
+      "meaning": "Game mode at byte offset 06 hex, one word in the program bank."
+    },
+    {
+      "at": "009AE5",
+      "width": 2,
+      "bank": "00",
+      "target": "009D79",
+      "use": "009AD8",
+      "meaning": "Completion at byte offset 0A hex, one word in the program bank."
+    },
+    {
+      "at": "009D7E",
+      "width": 2,
+      "bank": "00",
+      "target": "009DA2",
+      "use": "009D7B",
+      "meaning": "Completion step at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "009D80",
+      "width": 2,
+      "bank": "00",
+      "target": "009DB3",
+      "use": "009D7B",
+      "meaning": "Completion step at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "009D8A",
+      "width": 2,
+      "bank": "00",
+      "target": "009E6C",
+      "use": "009D7B",
+      "meaning": "Completion step at byte offset 0C hex, one word in the program bank."
+    },
+    {
+      "at": "009D8C",
+      "width": 2,
+      "bank": "00",
+      "target": "009EB0",
+      "use": "009D7B",
+      "meaning": "Completion step at byte offset 0E hex, one word in the program bank."
+    },
+    {
+      "at": "009D8E",
+      "width": 2,
+      "bank": "00",
+      "target": "009ECA",
+      "use": "009D7B",
+      "meaning": "Completion step at byte offset 10 hex, one word in the program bank."
+    },
+    {
+      "at": "009D96",
+      "width": 2,
+      "bank": "00",
+      "target": "009E6C",
+      "use": "009D7B",
+      "meaning": "Completion step at byte offset 18 hex, one word in the program bank."
+    },
+    {
+      "at": "009D98",
+      "width": 2,
+      "bank": "00",
+      "target": "009EB0",
+      "use": "009D7B",
+      "meaning": "Completion step at byte offset 1A hex, one word in the program bank."
+    },
+    {
+      "at": "009D9A",
+      "width": 2,
+      "bank": "00",
+      "target": "009ECA",
+      "use": "009D7B",
+      "meaning": "Completion step at byte offset 1C hex, one word in the program bank."
+    },
+    {
+      "at": "00EF1F",
+      "width": 2,
+      "bank": "00",
+      "target": "00EF27",
+      "use": "00EEF8",
+      "meaning": "Intervening screen step at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "00EF21",
+      "width": 2,
+      "bank": "00",
+      "target": "00EF83",
+      "use": "00EEF8",
+      "meaning": "Intervening screen step at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "00EF23",
+      "width": 2,
+      "bank": "00",
+      "target": "00EF94",
+      "use": "00EEF8",
+      "meaning": "Intervening screen step at byte offset 04 hex, one word in the program bank."
+    },
+    {
+      "at": "00EF25",
+      "width": 2,
+      "bank": "00",
+      "target": "00EFA7",
+      "use": "00EEF8",
+      "meaning": "Intervening screen step at byte offset 06 hex, one word in the program bank."
+    },
+    {
+      "at": "00DCCD",
+      "width": 2,
+      "bank": "00",
+      "target": "00DD10",
+      "use": "00DCCC",
+      "meaning": "Actor update entry."
+    },
+    {
+      "at": "00FB1C",
+      "width": 3,
+      "bank": "07",
+      "target": "07979F",
+      "use": "00FB1B",
+      "meaning": "Stage-clear progress writer."
+    },
+    {
+      "at": "0797C7",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "0797C6",
+      "meaning": "Actor removal."
+    },
+    {
+      "at": "009DD3",
+      "width": 2,
+      "bank": "00",
+      "target": "00A5C5",
+      "use": "009DD2",
+      "meaning": "Optional stage sequence."
+    },
+    {
+      "at": "009DE3",
+      "width": 2,
+      "bank": "00",
+      "target": "00A49D",
+      "use": "009DE2",
+      "meaning": "Ownership mask and count."
+    },
+    {
+      "at": "009DF4",
+      "width": 2,
+      "bank": "00",
+      "target": "00A49D",
+      "use": "009DF3",
+      "meaning": "Second ownership test."
+    },
+    {
+      "at": "009E03",
+      "width": 2,
+      "bank": "00",
+      "target": "00EEEE",
+      "use": "009E02",
+      "meaning": "Intervening screen."
+    },
+    {
+      "at": "009E10",
+      "width": 2,
+      "bank": "00",
+      "target": "00A58E",
+      "use": "009E0F",
+      "meaning": "Two-weapon setup."
+    },
+    {
+      "at": "009E2A",
+      "width": 2,
+      "bank": "00",
+      "target": "00A578",
+      "use": "009E29",
+      "meaning": "Eight-weapon setup."
+    },
+    {
+      "at": "00A58C",
+      "width": 2,
+      "bank": "00",
+      "target": "00A54F",
+      "use": "00A58B",
+      "meaning": "Shared target setup."
+    },
+    {
+      "at": "00A5A4",
+      "width": 2,
+      "bank": "00",
+      "target": "00A54F",
+      "use": "00A5A3",
+      "meaning": "Shared target setup."
+    },
+    {
+      "at": "009EF2",
+      "width": 2,
+      "bank": "00",
+      "target": "00EEEE",
+      "use": "009EF1",
+      "meaning": "Milestone exit through the common screen."
+    },
+    {
+      "at": "00C228",
+      "width": 2,
+      "bank": "00",
+      "target": "00C236",
+      "use": "00C20A",
+      "meaning": "Selector phase at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "00C22A",
+      "width": 2,
+      "bank": "00",
+      "target": "00C2FB",
+      "use": "00C20A",
+      "meaning": "Selector phase at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "00C22C",
+      "width": 2,
+      "bank": "00",
+      "target": "00C343",
+      "use": "00C20A",
+      "meaning": "Selector phase at byte offset 04 hex, one word in the program bank."
+    },
+    {
+      "at": "00C22E",
+      "width": 2,
+      "bank": "00",
+      "target": "00C38F",
+      "use": "00C20A",
+      "meaning": "Selector phase at byte offset 06 hex, one word in the program bank."
+    },
+    {
+      "at": "00C230",
+      "width": 2,
+      "bank": "00",
+      "target": "00C433",
+      "use": "00C20A",
+      "meaning": "Selector phase at byte offset 08 hex, one word in the program bank."
+    },
+    {
+      "at": "00C232",
+      "width": 2,
+      "bank": "00",
+      "target": "00C434",
+      "use": "00C20A",
+      "meaning": "Selector phase at byte offset 0A hex, one word in the program bank."
+    },
+    {
+      "at": "00C234",
+      "width": 2,
+      "bank": "00",
+      "target": "00C510",
+      "use": "00C20A",
+      "meaning": "Selector phase at byte offset 0C hex, one word in the program bank."
+    },
+    {
+      "at": "00C300",
+      "width": 2,
+      "bank": "00",
+      "target": "00C304",
+      "use": "00C2FD",
+      "meaning": "Marker setup at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "00C302",
+      "width": 2,
+      "bank": "00",
+      "target": "00C31A",
+      "use": "00C2FD",
+      "meaning": "Marker setup at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "00C348",
+      "width": 2,
+      "bank": "00",
+      "target": "00C34C",
+      "use": "00C345",
+      "meaning": "Entry transition at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "00C34A",
+      "width": 2,
+      "bank": "00",
+      "target": "00C359",
+      "use": "00C345",
+      "meaning": "Entry transition at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "00C394",
+      "width": 2,
+      "bank": "00",
+      "target": "00C39E",
+      "use": "00C391",
+      "meaning": "First all-eight sequence at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "00C396",
+      "width": 2,
+      "bank": "00",
+      "target": "00C3AC",
+      "use": "00C391",
+      "meaning": "First all-eight sequence at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "00C398",
+      "width": 2,
+      "bank": "00",
+      "target": "00C3BF",
+      "use": "00C391",
+      "meaning": "First all-eight sequence at byte offset 04 hex, one word in the program bank."
+    },
+    {
+      "at": "00C39A",
+      "width": 2,
+      "bank": "00",
+      "target": "00C3F7",
+      "use": "00C391",
+      "meaning": "First all-eight sequence at byte offset 06 hex, one word in the program bank."
+    },
+    {
+      "at": "00C39C",
+      "width": 2,
+      "bank": "00",
+      "target": "00C410",
+      "use": "00C391",
+      "meaning": "First all-eight sequence at byte offset 08 hex, one word in the program bank."
+    },
+    {
+      "at": "009A14",
+      "width": 2,
+      "bank": "00",
+      "target": "008841",
+      "use": "009A13",
+      "meaning": "Clear work records."
+    },
+    {
+      "at": "009A3E",
+      "width": 2,
+      "bank": "00",
+      "target": "00C203",
+      "use": "009A3D",
+      "meaning": "Stage Select wrapper."
+    },
+    {
+      "at": "00C23F",
+      "width": 3,
+      "bank": "03",
+      "target": "038063",
+      "use": "00C23E",
+      "meaning": "Ownership count in direct page zero."
+    },
+    {
+      "at": "00C2CD",
+      "width": 3,
+      "bank": "03",
+      "target": "038063",
+      "use": "00C2CC",
+      "meaning": "Ownership count in selector page."
+    },
+    {
+      "at": "00C30B",
+      "width": 2,
+      "bank": "00",
+      "target": "00C41D",
+      "use": "00C30A",
+      "meaning": "Check for a pending first presentation."
+    },
+    {
+      "at": "00C31B",
+      "width": 3,
+      "bank": "00",
+      "target": "00A493",
+      "use": "00C31A",
+      "meaning": "Mask provider switching to direct page zero."
+    },
+    {
+      "at": "00C37E",
+      "width": 2,
+      "bank": "00",
+      "target": "00C41D",
+      "use": "00C37D",
+      "meaning": "Determine whether phase six is required."
+    },
+    {
+      "at": "00C437",
+      "width": 3,
+      "bank": "03",
+      "target": "0380C8",
+      "use": "00C436",
+      "meaning": "Main cursor service."
+    },
+    {
+      "at": "00C43B",
+      "width": 3,
+      "bank": "03",
+      "target": "03810B",
+      "use": "00C43A",
+      "meaning": "Secondary cursor service."
+    },
+    {
+      "at": "00C43F",
+      "width": 3,
+      "bank": "03",
+      "target": "03815A",
+      "use": "00C43E",
+      "meaning": "Map service."
+    },
+    {
+      "at": "00C443",
+      "width": 3,
+      "bank": "03",
+      "target": "03822D",
+      "use": "00C442",
+      "meaning": "Dependent record service."
+    },
+    {
+      "at": "00C447",
+      "width": 3,
+      "bank": "03",
+      "target": "0384B1",
+      "use": "00C446",
+      "meaning": "Optional record service."
+    },
+    {
+      "at": "00C44B",
+      "width": 3,
+      "bank": "03",
+      "target": "038000",
+      "use": "00C44A",
+      "meaning": "Confirmation and movement reader."
+    },
+    {
+      "at": "0380D6",
+      "width": 2,
+      "bank": "03",
+      "target": "0380DA",
+      "use": "0380D1",
+      "meaning": "Main cursor at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "0380D8",
+      "width": 2,
+      "bank": "03",
+      "target": "0380F1",
+      "use": "0380D1",
+      "meaning": "Main cursor at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "03811E",
+      "width": 2,
+      "bank": "03",
+      "target": "038122",
+      "use": "038119",
+      "meaning": "Secondary cursor at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "038120",
+      "width": 2,
+      "bank": "03",
+      "target": "038139",
+      "use": "038119",
+      "meaning": "Secondary cursor at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "03817A",
+      "width": 2,
+      "bank": "03",
+      "target": "038184",
+      "use": "038169",
+      "meaning": "Map state at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "03817C",
+      "width": 2,
+      "bank": "03",
+      "target": "0381A8",
+      "use": "038169",
+      "meaning": "Map state at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "03817E",
+      "width": 2,
+      "bank": "03",
+      "target": "0381B5",
+      "use": "038169",
+      "meaning": "Map state at byte offset 04 hex, one word in the program bank."
+    },
+    {
+      "at": "038180",
+      "width": 2,
+      "bank": "03",
+      "target": "0381E2",
+      "use": "038169",
+      "meaning": "Map state at byte offset 06 hex, one word in the program bank."
+    },
+    {
+      "at": "038182",
+      "width": 2,
+      "bank": "03",
+      "target": "038213",
+      "use": "038169",
+      "meaning": "Map state at byte offset 08 hex, one word in the program bank."
+    },
+    {
+      "at": "00C525",
+      "width": 2,
+      "bank": "00",
+      "target": "00C52D",
+      "use": "00C522",
+      "meaning": "Selector exit at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "00C527",
+      "width": 2,
+      "bank": "00",
+      "target": "00C54F",
+      "use": "00C522",
+      "meaning": "Selector exit at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "00C529",
+      "width": 2,
+      "bank": "00",
+      "target": "00C55F",
+      "use": "00C522",
+      "meaning": "Selector exit at byte offset 04 hex, one word in the program bank."
+    },
+    {
+      "at": "00C52B",
+      "width": 2,
+      "bank": "00",
+      "target": "00C58E",
+      "use": "00C522",
+      "meaning": "Selector exit at byte offset 06 hex, one word in the program bank."
+    },
+    {
+      "at": "009A45",
+      "width": 2,
+      "bank": "00",
+      "target": "009A4B",
+      "use": "009A42",
+      "meaning": "Stage preparation at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "009A47",
+      "width": 2,
+      "bank": "00",
+      "target": "009A72",
+      "use": "009A42",
+      "meaning": "Stage preparation at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "009A49",
+      "width": 2,
+      "bank": "00",
+      "target": "009A75",
+      "use": "009A42",
+      "meaning": "Stage preparation at byte offset 04 hex, one word in the program bank."
+    },
+    {
+      "at": "00BF03",
+      "width": 2,
+      "bank": "00",
+      "target": "00BF17",
+      "use": "00BED6",
+      "meaning": "Optional stage entry at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "00BF15",
+      "width": 2,
+      "bank": "00",
+      "target": "00C1D6",
+      "use": "00BED6",
+      "meaning": "Optional stage entry at byte offset 12 hex, one word in the program bank."
+    },
+    {
+      "at": "00C511",
+      "width": 3,
+      "bank": "03",
+      "target": "0380C8",
+      "use": "00C510",
+      "meaning": "Retain main cursor during exit."
+    },
+    {
+      "at": "00C515",
+      "width": 3,
+      "bank": "03",
+      "target": "03810B",
+      "use": "00C514",
+      "meaning": "Retain second cursor during exit."
+    },
+    {
+      "at": "00C519",
+      "width": 3,
+      "bank": "03",
+      "target": "03815A",
+      "use": "00C518",
+      "meaning": "Service map during exit."
+    },
+    {
+      "at": "009A63",
+      "width": 2,
+      "bank": "00",
+      "target": "00A49D",
+      "use": "009A62",
+      "meaning": "Rebuild the mask before resolving the stage route."
+    },
+    {
+      "at": "009A73",
+      "width": 2,
+      "bank": "00",
+      "target": "00BECE",
+      "use": "009A72",
+      "meaning": "Optional stage sequence."
+    },
+    {
+      "at": "00BEDB",
+      "width": 2,
+      "bank": "00",
+      "target": "00DCC0",
+      "use": "00BEDA",
+      "meaning": "Actor pool update."
+    },
+    {
+      "at": "00BEDE",
+      "width": 2,
+      "bank": "00",
+      "target": "00DB07",
+      "use": "00BEDD",
+      "meaning": "Secondary record pass."
+    },
+    {
+      "at": "009A9E",
+      "width": 2,
+      "bank": "00",
+      "target": "008841",
+      "use": "009A9D",
+      "meaning": "Clear work records before stage setup."
+    },
+    {
+      "at": "009ACB",
+      "width": 2,
+      "bank": "00",
+      "target": "00B47A",
+      "use": "009ACA",
+      "meaning": "Request group based on adjusted stage ID."
+    }
+  ],
+  "gaps": [
+    "Static control flow only. No emulator timing or XSharp runtime comparison. Object creation conditions, the intervening player rise and all alternate scene branches were not traced here. The increment of $1F36 alone does not guarantee that bit 7 becomes set.",
+    "All counts refer to visits to a state under uninterrupted dispatch. The 47 exit visits and the optional 341 phase-six visits do not establish video-frame counts. The source and repeat behavior of $00AD and the reachability of every zero-latch case are unverified.",
+    "The X3 permutation in NativeStageExitRules matches the one-based slots derived from both ownership tables. CampaignGameManager.CompleteStage records a completed level, while OnNativePauseMenuExit loads a configured selection level. Those methods alone do not establish equivalence to the ROM selector, optional sequences or timers.",
+    "Only the gate and final step of the optional stage-entry sequence are covered. The setup branches between $00:C256 and $00:C2C7, display resource contents, scene scripts and all interrupt interactions remain outside this static review."
+  ]
+}

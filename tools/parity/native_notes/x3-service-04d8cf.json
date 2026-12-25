@@ -1,0 +1,1745 @@
+{
+  "id": "x3-service-04d8cf",
+  "game": "X3",
+  "title": "Stage $0C boss selection and the zero-HP weapon gate",
+  "summary": "Static review of X3 USA B226F7EC59283B05C1E276E2F433893F45027CAC. Two adjacent helpers have independent inputs. $04:D8CF compares the stage byte with $0C and returns the compare flags. At admission, five of the eight bosses additionally check a room selector. The other three reach the player-action wait directly on a rematch. The setup numbers and completion bits follow different orders. $04:D8D5 tests the player's low seven health bits in combat. Zero writes 1 to the boss's +$30. A live player leaves that byte alone. All eight sampled combat callers proceed to recovery and action selection before scanning weapons. A nonzero +$30 at scan time suppresses that scan. The actor direct page stays selected and low WRAM is accessed through DB. Byte dispatch and one-byte immediates establish M8/X8 in the boss callers. The scan widens indices explicitly and restores byte widths on its no-hit exit. These are ROM bus entries with direct long calls, with no work-RAM relocation required for the reviewed targets.",
+  "sources": [
+    "docs/bosses/review/X3-BlizzardBuffalo-details.md",
+    "docs/parity/native-code/x3/x3-map-animation.md",
+    "docs/parity/native-code/x3/x3-boss-damage.md",
+    "XSharp.Bosses.X3/GravityBeetle.cs",
+    "XSharp.Bosses.X3/BlastHornet.cs",
+    "XSharp.Bosses.X3/BlizzardBuffalo.cs",
+    "XSharp.Bosses.X3/ToxicSeahorse.cs",
+    "docs/bosses/encounters/X3-BlastHornet.md",
+    "docs/bosses/encounters/X3-BlizzardBuffalo.md",
+    "docs/bosses/encounters/X3-GravityBeetle.md",
+    "docs/bosses/encounters/X3-ToxicSeahorse.md",
+    "docs/bosses/encounters/X3-VoltCatfish.md",
+    "docs/bosses/encounters/X3-CrushCrawfish.md",
+    "docs/bosses/encounters/X3-TunnelRhino.md",
+    "docs/bosses/encounters/X3-NeonTiger.md"
+  ],
+  "blocks": [
+    {
+      "at": "04D8CF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Return the stage comparison without converting it to a boolean.",
+      "notes": {
+        "04D8CF": "Read the current stage byte. A retains this value on return.",
+        "04D8D2": "Set Z on stage $0C. C reports unsigned stage >= $0C, so the equality callers must test Z.",
+        "04D8D4": "RTL preserves the result of CMP for the caller's BEQ or BNE."
+      }
+    },
+    {
+      "at": "04D8D5",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Latch weapon suppression if the player has no remaining HP.",
+      "notes": {
+        "04D8D5": "Read the player's health byte, independently of the current boss's direct page.",
+        "04D8D8": "Ignore bit 7. Both $00 and $80 count as zero health.",
+        "04D8DA": "A live player returns immediately, preserving any prior +$30 value.",
+        "04D8DE": "Overwrite the boss byte with 1. This is a store, so other bits are replaced.",
+        "04D8E0": "Both paths return nonzero in A. There is no early exit from the caller's action here."
+      }
+    },
+    {
+      "at": "04D1CA",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Handle player flags at admission, separately from combat suppression.",
+      "notes": {
+        "04D1CA": "Read the same player health source used later in combat.",
+        "04D1CF": "Zero after masking skips every write in this routine. The caller still resumes.",
+        "04D1D6": "Bit $10 set selects the alternate flag update at $04:D1E9.",
+        "04D1DA": "Write $9E to the player control byte.",
+        "04D1DF": "Clear bit 7 of $0A7D without modifying its other bits.",
+        "04D1E2": "Reuse the $80 mask as the value stored in $0A46.",
+        "04D1E5": "Clear $0A08 on this path only."
+      }
+    },
+    {
+      "at": "04D1E9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate admission flag update.",
+      "notes": {
+        "04D1EB": "Set bit 5 of $0A7D, preserving the remaining bits.",
+        "04D1EE": "Zero health also returns here without changing the player bytes."
+      }
+    },
+    {
+      "at": "04D8E1",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Request the return transition after a rematch.",
+      "notes": {
+        "04D8E1": "Read one byte from DB:$8917 for a separate external service.",
+        "04D8E4": "Call that service before writing the transition fields. Its payload is outside this review.",
+        "04D8EA": "Set checkpoint 1 before the caller records its own completion mask.",
+        "04D8EF": "Replace the transition byte with $80, independent of its previous value."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release the current actor without awarding completion.",
+      "notes": {
+        "02D928": "Switch to word stores while keeping the current actor direct page.",
+        "02D92A": "Clear status and the adjacent lifecycle byte.",
+        "02D92C": "Clear both local state bytes at +$02 and +$03.",
+        "02D92E": "Clear the +$0E and +$0F pair.",
+        "02D930": "Restore byte A for the long return. Both selector mismatch and completion can tail-jump here."
+      }
+    },
+    {
+      "at": "04CB74",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the body gate before iterating weapon slots.",
+      "notes": {
+        "04CB74": "Clear V and widen indices. A remains byte-wide for the body fields.",
+        "04CB7A": "Write back body health with bit 7 cleared even when the next check rejects this scan.",
+        "04CB7C": "Zero body health returns the no-hit result.",
+        "04CB7E": "Read the same direct-page byte that $04:D8D5 may have set before the action.",
+        "04CB80": "Any nonzero value bypasses the complete weapon loop.",
+        "04CB84": "A zero visibility byte also bypasses the loop.",
+        "04CB86": "Start at the first 64-byte weapon slot, $10D8."
+      }
+    },
+    {
+      "at": "04CB89",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Reject inactive or inhibited weapons before the ID-specific tests.",
+      "notes": {
+        "04CB89": "Return to byte A on each iteration. The first entry is already byte-wide.",
+        "04CB8E": "Skip an inactive weapon slot.",
+        "04CB93": "Skip this weapon if its own +$30 is nonzero. X distinguishes it from the body.",
+        "04CB9A": "IDs other than $12 proceed to the two whole-scan termination tests.",
+        "04CB9E": "For ID $12, a nonzero body +$2F skips only this slot.",
+        "04CBA0": "Otherwise test this slot for overlap."
+      }
+    },
+    {
+      "at": "04CBA2",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Terminate the scan for two specific IDs or process the first overlap.",
+      "notes": {
+        "04CBA4": "An eligible ID $0C ends the entire scan.",
+        "04CBA8": "ID $15 has the same terminating behavior.",
+        "04CBAA": "The overlap helper returns with byte A and word indices. Its missing-descriptor exits clear carry.",
+        "04CBAE": "Carry clear continues the slot loop.",
+        "04CBB0": "Carry set transfers the current weapon to the response logic, with no further iteration here."
+      }
+    },
+    {
+      "at": "04CBB3",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Advance one slot with a 16-bit comparison.",
+      "notes": {
+        "04CBB3": "Widen A and clear carry for the pointer increment.",
+        "04CBB6": "Add 64 bytes per weapon slot.",
+        "04CBBD": "Continue below $1318. The half-open range includes nine slots, ending at $12D8."
+      }
+    },
+    {
+      "at": "04CBBF",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Return the no-hit result.",
+      "notes": {
+        "04CBBF": "Normalize both widths. Early rejections arrive with byte A and loop exhaustion arrives with word A.",
+        "04CBC1": "Return zero with Z set and N clear."
+      }
+    },
+    {
+      "at": "399C74",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Blast Hornet entry dispatch.",
+      "notes": {
+        "399C74": "Read the entry phase as a byte offset.",
+        "399C76": "Use the program-bank word at $9C79 for phase 0. The next two words belong to later entry phases."
+      }
+    },
+    {
+      "at": "399C7F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Blast Hornet stage and ordinary ownership gate.",
+      "notes": {
+        "399C7F": "Call the shared stage comparison with byte A.",
+        "399C83": "Stage $0C jumps directly to the player action check without a local selector comparison.",
+        "399C85": "BIT copies bit 6 of $1FBE into V.",
+        "399C88": "V clear admits the ordinary encounter without the rematch wait.",
+        "399C8A": "An already cleared room jumps to the Blast Hornet completion path."
+      }
+    },
+    {
+      "at": "399C8D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Blast Hornet final admission condition.",
+      "notes": {
+        "399C8D": "Only the rematch route tests the player's action here.",
+        "399C90": "A nonzero action returns via the local RTL and leaves the candidate pending.",
+        "399C92": "Both accepted routes run the shared player admission helper."
+      }
+    },
+    {
+      "at": "399CB7",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Blast Hornet rematch setup $04.",
+      "notes": {
+        "399CB7": "Compare stage again after admission setup.",
+        "399CBB": "Ordinary stages skip the rematch setup request.",
+        "399CBF": "Write setup $04. This ID is separate from completion mask $01.",
+        "399CC2": "Request the selected rematch setup, then return to the caller."
+      }
+    },
+    {
+      "at": "399DF6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Blast Hornet combat call order.",
+      "notes": {
+        "399DF6": "Test the player's masked HP and conditionally overwrite the boss suppression byte.",
+        "399DFA": "Recovery runs regardless of the previous result.",
+        "399E00": "Call the current Blast Hornet action before the weapon scan.",
+        "399E03": "The weapon pass reads +$30 after the action. Its return is consumed by the subsequent combat logic."
+      }
+    },
+    {
+      "at": "39A143",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Blast Hornet ordinary completion.",
+      "notes": {
+        "39A143": "Recheck stage on exit.",
+        "39A147": "A rematch bypasses the ordinary $1FBE write.",
+        "39A14B": "Replace $1FBE with $FF, including bit 6 tested on admission.",
+        "39A14E": "Increment the transition byte on an ordinary completion.",
+        "39A151": "Skip the rematch path and release the actor."
+      }
+    },
+    {
+      "at": "39A153",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Blast Hornet rematch completion mask $01.",
+      "notes": {
+        "39A153": "Request a checkpoint return before modifying the completion mask.",
+        "39A159": "OR $01 into $1FDA, preserving the previous rematch bits.",
+        "39A15C": "The ordinary and rematch exits converge on the actor release."
+      }
+    },
+    {
+      "at": "03C896",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Blizzard Buffalo entry dispatch.",
+      "notes": {
+        "03C896": "Read the entry phase as a byte offset.",
+        "03C898": "Use the program-bank word at $C89B for phase 0. The next two words belong to later entry phases."
+      }
+    },
+    {
+      "at": "03C8A1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Blizzard Buffalo stage and ordinary ownership gate.",
+      "notes": {
+        "03C8A1": "Call the shared stage comparison with byte A.",
+        "03C8A5": "Stage $0C jumps directly to the player action check without a local selector comparison.",
+        "03C8A7": "BIT copies bit 6 of $1FC8 into V.",
+        "03C8AA": "V clear admits the ordinary encounter without the rematch wait.",
+        "03C8AC": "An already cleared room jumps to the Blizzard Buffalo completion path."
+      }
+    },
+    {
+      "at": "03C8AF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Blizzard Buffalo final admission condition.",
+      "notes": {
+        "03C8AF": "Only the rematch route tests the player's action here.",
+        "03C8B2": "A nonzero action returns via the local RTL and leaves the candidate pending.",
+        "03C8B4": "Both accepted routes run the shared player admission helper."
+      }
+    },
+    {
+      "at": "03C8E0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Blizzard Buffalo rematch setup $05.",
+      "notes": {
+        "03C8E0": "Compare stage again after admission setup.",
+        "03C8E4": "Ordinary stages skip the rematch setup request.",
+        "03C8E8": "Write setup $05. This ID is separate from completion mask $02.",
+        "03C8EB": "Request the selected rematch setup, then return to the caller."
+      }
+    },
+    {
+      "at": "03C9F7",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Blizzard Buffalo combat call order.",
+      "notes": {
+        "03C9F7": "Test the player's masked HP and conditionally overwrite the boss suppression byte.",
+        "03C9FB": "Recovery runs regardless of the previous result.",
+        "03CA0A": "Call the current Blizzard Buffalo action before the weapon scan.",
+        "03CA0D": "The weapon pass reads +$30 after the action. Its return is consumed by the subsequent combat logic.",
+        "03CA01": "Write $FF to the first window boundary before dispatch.",
+        "03CA05": "The byte increment wraps to zero for the second boundary."
+      }
+    },
+    {
+      "at": "03CD8F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Blizzard Buffalo completion prelude.",
+      "notes": {
+        "03CD91": "Remove bit 7 of $1F3F before the stage comparison, including the already-cleared route."
+      }
+    },
+    {
+      "at": "03CD94",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Blizzard Buffalo ordinary completion.",
+      "notes": {
+        "03CD94": "Recheck stage on exit.",
+        "03CD98": "A rematch bypasses the ordinary $1FC8 write.",
+        "03CD9C": "Replace $1FC8 with $FF, including bit 6 tested on admission.",
+        "03CD9F": "Increment the transition byte on an ordinary completion.",
+        "03CDA2": "Skip the rematch path and release the actor."
+      }
+    },
+    {
+      "at": "03CDA4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Blizzard Buffalo rematch completion mask $02.",
+      "notes": {
+        "03CDA4": "Request a checkpoint return before modifying the completion mask.",
+        "03CDAA": "OR $02 into $1FDA, preserving the previous rematch bits.",
+        "03CDAD": "The ordinary and rematch exits converge on the actor release."
+      }
+    },
+    {
+      "at": "13F26E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Gravity Beetle entry dispatch.",
+      "notes": {
+        "13F26E": "Read the entry phase as a byte offset.",
+        "13F270": "Use the program-bank word at $F273 for phase 0. The next two words belong to later entry phases."
+      }
+    },
+    {
+      "at": "13F279",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Gravity Beetle stage and ordinary ownership gate.",
+      "notes": {
+        "13F279": "Call the shared stage comparison with byte A.",
+        "13F27D": "Stage $0C requires selection $06 before testing the player action.",
+        "13F27F": "BIT copies bit 6 of $1FC6 into V.",
+        "13F282": "V clear admits the ordinary encounter without the rematch wait.",
+        "13F284": "An already cleared room jumps to the Gravity Beetle completion path."
+      }
+    },
+    {
+      "at": "13F287",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Gravity Beetle room selection.",
+      "notes": {
+        "13F287": "Read the selected rematch encounter.",
+        "13F28C": "Only selection $06 reaches the player-action gate.",
+        "13F28E": "Wrong selection releases this actor immediately without completion writes."
+      }
+    },
+    {
+      "at": "13F292",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Gravity Beetle final admission condition.",
+      "notes": {
+        "13F292": "Only the rematch route tests the player's action here.",
+        "13F295": "A nonzero action returns via the local RTL and leaves the candidate pending.",
+        "13F297": "Both accepted routes run the shared player admission helper."
+      }
+    },
+    {
+      "at": "13F2C5",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Gravity Beetle rematch setup $06.",
+      "notes": {
+        "13F2C5": "Compare stage again after admission setup.",
+        "13F2C9": "Ordinary stages skip the rematch setup request.",
+        "13F2CD": "Write setup $06. This ID is separate from completion mask $20.",
+        "13F2D0": "Request the selected rematch setup, then return to the caller."
+      }
+    },
+    {
+      "at": "13F3EA",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Gravity Beetle combat call order.",
+      "notes": {
+        "13F3EA": "Test the player's masked HP and conditionally overwrite the boss suppression byte.",
+        "13F3EE": "Recovery runs regardless of the previous result.",
+        "13F3F4": "Call the current Gravity Beetle action before the weapon scan.",
+        "13F3F7": "The weapon pass reads +$30 after the action. Its return is consumed by the subsequent combat logic."
+      }
+    },
+    {
+      "at": "13F7B4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Gravity Beetle completion prelude.",
+      "notes": {
+        "13F7B6": "Remove bit 7 of $1F3F before the stage comparison, including the already-cleared route."
+      }
+    },
+    {
+      "at": "13F7B9",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Gravity Beetle ordinary completion.",
+      "notes": {
+        "13F7B9": "Recheck stage on exit.",
+        "13F7BD": "A rematch bypasses the ordinary $1FC6 write.",
+        "13F7C1": "Replace $1FC6 with $FF, including bit 6 tested on admission.",
+        "13F7C4": "Increment the transition byte on an ordinary completion.",
+        "13F7C7": "Skip the rematch path and release the actor."
+      }
+    },
+    {
+      "at": "13F7C9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Gravity Beetle rematch completion mask $20.",
+      "notes": {
+        "13F7C9": "Request a checkpoint return before modifying the completion mask.",
+        "13F7CF": "OR $20 into $1FDA, preserving the previous rematch bits.",
+        "13F7D2": "The ordinary and rematch exits converge on the actor release."
+      }
+    },
+    {
+      "at": "13E4C6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Toxic Seahorse entry dispatch.",
+      "notes": {
+        "13E4C6": "Read the entry phase as a byte offset.",
+        "13E4C8": "Use the program-bank word at $E4CB for phase 0. The next two words belong to later entry phases."
+      }
+    },
+    {
+      "at": "13E4D1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Toxic Seahorse stage and ordinary ownership gate.",
+      "notes": {
+        "13E4D1": "Call the shared stage comparison with byte A.",
+        "13E4D5": "Stage $0C requires selection $07 before testing the player action.",
+        "13E4D7": "BIT copies bit 6 of $1FBC into V.",
+        "13E4DA": "V clear admits the ordinary encounter without the rematch wait.",
+        "13E4DC": "An already cleared room jumps to the Toxic Seahorse completion path."
+      }
+    },
+    {
+      "at": "13E4DF",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Toxic Seahorse room selection.",
+      "notes": {
+        "13E4DF": "Read the selected rematch encounter.",
+        "13E4E4": "Only selection $07 reaches the player-action gate.",
+        "13E4E6": "Wrong selection releases this actor immediately without completion writes."
+      }
+    },
+    {
+      "at": "13E4EA",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Toxic Seahorse final admission condition.",
+      "notes": {
+        "13E4EA": "Only the rematch route tests the player's action here.",
+        "13E4ED": "A nonzero action returns via the local RTL and leaves the candidate pending.",
+        "13E4EF": "Both accepted routes run the shared player admission helper."
+      }
+    },
+    {
+      "at": "13E512",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Toxic Seahorse rematch setup $07.",
+      "notes": {
+        "13E512": "Compare stage again after admission setup.",
+        "13E516": "Ordinary stages skip the rematch setup request.",
+        "13E51A": "Write setup $07. This ID is separate from completion mask $04.",
+        "13E51D": "Request the selected rematch setup, then return to the caller."
+      }
+    },
+    {
+      "at": "13E641",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Toxic Seahorse combat call order.",
+      "notes": {
+        "13E641": "Test the player's masked HP and conditionally overwrite the boss suppression byte.",
+        "13E645": "Recovery runs regardless of the previous result.",
+        "13E64B": "Call the current Toxic Seahorse action before the weapon scan.",
+        "13E64E": "The weapon pass reads +$30 after the action. Its return is consumed by the subsequent combat logic."
+      }
+    },
+    {
+      "at": "13E9BF",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Toxic Seahorse ordinary completion.",
+      "notes": {
+        "13E9BF": "Recheck stage on exit.",
+        "13E9C3": "A rematch bypasses the ordinary $1FBC write.",
+        "13E9C7": "Replace $1FBC with $FF, including bit 6 tested on admission.",
+        "13E9CA": "Increment the transition byte on an ordinary completion.",
+        "13E9CD": "Skip the rematch path and release the actor."
+      }
+    },
+    {
+      "at": "13E9CF",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Toxic Seahorse rematch completion mask $04.",
+      "notes": {
+        "13E9CF": "Request a checkpoint return before modifying the completion mask.",
+        "13E9D5": "OR $04 into $1FDA, preserving the previous rematch bits.",
+        "13E9D8": "The ordinary and rematch exits converge on the actor release."
+      }
+    },
+    {
+      "at": "13EA9A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Volt Catfish entry dispatch.",
+      "notes": {
+        "13EA9A": "Read the entry phase as a byte offset.",
+        "13EA9C": "Use the program-bank word at $EA9F for phase 0. The next two words belong to later entry phases."
+      }
+    },
+    {
+      "at": "13EAA5",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Volt Catfish stage and ordinary ownership gate.",
+      "notes": {
+        "13EAA5": "Call the shared stage comparison with byte A.",
+        "13EAA9": "Stage $0C jumps directly to the player action check without a local selector comparison.",
+        "13EAAB": "BIT copies bit 6 of $1FC0 into V.",
+        "13EAAE": "V clear admits the ordinary encounter without the rematch wait.",
+        "13EAB0": "An already cleared room jumps to the Volt Catfish completion path."
+      }
+    },
+    {
+      "at": "13EAB3",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Volt Catfish final admission condition.",
+      "notes": {
+        "13EAB3": "Only the rematch route tests the player's action here.",
+        "13EAB6": "A nonzero action returns via the local RTL and leaves the candidate pending.",
+        "13EAB8": "Both accepted routes run the shared player admission helper."
+      }
+    },
+    {
+      "at": "13EADB",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Volt Catfish rematch setup $08.",
+      "notes": {
+        "13EADB": "Compare stage again after admission setup.",
+        "13EADF": "Ordinary stages skip the rematch setup request.",
+        "13EAE3": "Write setup $08. This ID is separate from completion mask $10.",
+        "13EAE6": "Request the selected rematch setup, then return to the caller."
+      }
+    },
+    {
+      "at": "13EBEC",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Volt Catfish combat call order.",
+      "notes": {
+        "13EBEC": "Test the player's masked HP and conditionally overwrite the boss suppression byte.",
+        "13EBF0": "Recovery runs regardless of the previous result.",
+        "13EBF6": "Call the current Volt Catfish action before the weapon scan.",
+        "13EBF9": "The weapon pass reads +$30 after the action. Its return is consumed by the subsequent combat logic."
+      }
+    },
+    {
+      "at": "13F0B6",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Volt Catfish ordinary completion.",
+      "notes": {
+        "13F0B6": "Recheck stage on exit.",
+        "13F0BA": "A rematch bypasses the ordinary $1FC0 write.",
+        "13F0BE": "Replace $1FC0 with $FF, including bit 6 tested on admission.",
+        "13F0C1": "Increment the transition byte on an ordinary completion.",
+        "13F0C4": "Skip the rematch path and release the actor."
+      }
+    },
+    {
+      "at": "13F0C6",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Volt Catfish rematch completion mask $10.",
+      "notes": {
+        "13F0C6": "Request a checkpoint return before modifying the completion mask.",
+        "13F0CC": "OR $10 into $1FDA, preserving the previous rematch bits.",
+        "13F0CF": "The ordinary and rematch exits converge on the actor release."
+      }
+    },
+    {
+      "at": "03D077",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Crush Crawfish entry dispatch.",
+      "notes": {
+        "03D077": "Read the entry phase as a byte offset.",
+        "03D079": "Use the program-bank word at $D07C for phase 0. The next two words belong to later entry phases."
+      }
+    },
+    {
+      "at": "03D082",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Crush Crawfish stage and ordinary ownership gate.",
+      "notes": {
+        "03D082": "Call the shared stage comparison with byte A.",
+        "03D086": "Stage $0C requires selection $09 before testing the player action.",
+        "03D088": "BIT copies bit 6 of $1FC2 into V.",
+        "03D08B": "V clear admits the ordinary encounter without the rematch wait.",
+        "03D08D": "An already cleared room jumps to the Crush Crawfish completion path."
+      }
+    },
+    {
+      "at": "03D090",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Crush Crawfish room selection.",
+      "notes": {
+        "03D090": "Read the selected rematch encounter.",
+        "03D095": "Only selection $09 reaches the player-action gate.",
+        "03D097": "Wrong selection releases this actor immediately without completion writes."
+      }
+    },
+    {
+      "at": "03D09B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Crush Crawfish final admission condition.",
+      "notes": {
+        "03D09B": "Only the rematch route tests the player's action here.",
+        "03D09E": "A nonzero action returns via the local RTL and leaves the candidate pending.",
+        "03D0A0": "Both accepted routes run the shared player admission helper."
+      }
+    },
+    {
+      "at": "03D0C3",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Crush Crawfish rematch setup $09.",
+      "notes": {
+        "03D0C3": "Read the stage byte directly for the inline comparison.",
+        "03D0C8": "Ordinary stages skip the rematch setup request.",
+        "03D0CC": "Write setup $09. This ID is separate from completion mask $80.",
+        "03D0CF": "Tail-jump to the setup routine. The ordinary path reaches the local RTL.",
+        "03D0C6": "Use the same $0C equality test as the common helper."
+      }
+    },
+    {
+      "at": "03D0D3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Crush Crawfish waiting or ordinary return.",
+      "notes": {
+        "03D0D3": "Reached without invoking the rematch setup."
+      }
+    },
+    {
+      "at": "03D1E2",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Crush Crawfish combat call order.",
+      "notes": {
+        "03D1E2": "Test the player's masked HP and conditionally overwrite the boss suppression byte.",
+        "03D1E6": "Recovery runs regardless of the previous result.",
+        "03D1EC": "Call the current Crush Crawfish action before the weapon scan.",
+        "03D1EF": "The weapon pass reads +$30 after the action. Its return is consumed by the subsequent combat logic."
+      }
+    },
+    {
+      "at": "03D5AB",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Crush Crawfish ordinary completion.",
+      "notes": {
+        "03D5AB": "Recheck stage on exit.",
+        "03D5AF": "A rematch bypasses the ordinary $1FC2 write.",
+        "03D5B3": "Replace $1FC2 with $FF, including bit 6 tested on admission.",
+        "03D5B6": "Increment the transition byte on an ordinary completion.",
+        "03D5B9": "Skip the rematch path and release the actor."
+      }
+    },
+    {
+      "at": "03D5BB",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Crush Crawfish rematch completion mask $80.",
+      "notes": {
+        "03D5BB": "Request a checkpoint return before modifying the completion mask.",
+        "03D5C1": "OR $80 into $1FDA, preserving the previous rematch bits.",
+        "03D5C4": "The ordinary and rematch exits converge on the actor release."
+      }
+    },
+    {
+      "at": "3FE617",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Tunnel Rhino entry dispatch.",
+      "notes": {
+        "3FE617": "Read the entry phase as a byte offset.",
+        "3FE619": "Use the program-bank word at $E61C for phase 0. The next two words belong to later entry phases."
+      }
+    },
+    {
+      "at": "3FE622",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Tunnel Rhino stage and ordinary ownership gate.",
+      "notes": {
+        "3FE622": "Read stage directly for the inline equivalent of the shared comparison.",
+        "3FE627": "Stage $0C requires selection $0A before testing the player action.",
+        "3FE629": "BIT copies bit 6 of $1FCA into V.",
+        "3FE62C": "V clear admits the ordinary encounter without the rematch wait.",
+        "3FE62E": "An already cleared room jumps to the Tunnel Rhino completion path.",
+        "3FE625": "Compare the stage against $0C in the caller."
+      }
+    },
+    {
+      "at": "3FE631",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Tunnel Rhino room selection.",
+      "notes": {
+        "3FE631": "Read the selected rematch encounter.",
+        "3FE636": "Only selection $0A reaches the player-action gate.",
+        "3FE638": "Wrong selection releases this actor immediately without completion writes."
+      }
+    },
+    {
+      "at": "3FE63C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Tunnel Rhino final admission condition.",
+      "notes": {
+        "3FE63C": "Only the rematch route tests the player's action here.",
+        "3FE63F": "A nonzero action returns via the local RTL and leaves the candidate pending.",
+        "3FE641": "Both accepted routes run the shared player admission helper."
+      }
+    },
+    {
+      "at": "3FE664",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Tunnel Rhino rematch setup $0A.",
+      "notes": {
+        "3FE664": "Read the stage byte directly for the inline comparison.",
+        "3FE669": "Ordinary stages skip the rematch setup request.",
+        "3FE66D": "Write setup $0A. This ID is separate from completion mask $40.",
+        "3FE670": "Request the selected rematch setup, then return to the caller.",
+        "3FE667": "Use the same $0C equality test as the common helper."
+      }
+    },
+    {
+      "at": "3FE793",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Tunnel Rhino combat call order.",
+      "notes": {
+        "3FE793": "Test the player's masked HP and conditionally overwrite the boss suppression byte.",
+        "3FE797": "Recovery runs regardless of the previous result.",
+        "3FE79D": "Call the current Tunnel Rhino action before the weapon scan.",
+        "3FE7A7": "The weapon pass reads +$30 after the action. Its return is consumed by the subsequent combat logic.",
+        "3FE7A2": "Nonzero +$36 bypasses the additional local helper.",
+        "3FE7A4": "Run the local helper before the weapon pass."
+      }
+    },
+    {
+      "at": "3FEB0A",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Tunnel Rhino ordinary completion.",
+      "notes": {
+        "3FEB0A": "Recheck stage on exit.",
+        "3FEB0E": "A rematch bypasses the ordinary $1FCA write.",
+        "3FEB12": "Replace $1FCA with $FF, including bit 6 tested on admission.",
+        "3FEB15": "Increment the transition byte on an ordinary completion.",
+        "3FEB18": "Skip the rematch path and release the actor."
+      }
+    },
+    {
+      "at": "3FEB1A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Tunnel Rhino rematch completion mask $40.",
+      "notes": {
+        "3FEB1A": "Request a checkpoint return before modifying the completion mask.",
+        "3FEB20": "OR $40 into $1FDA, preserving the previous rematch bits.",
+        "3FEB23": "The ordinary and rematch exits converge on the actor release."
+      }
+    },
+    {
+      "at": "13DCD5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Neon Tiger entry dispatch.",
+      "notes": {
+        "13DCD5": "Read the entry phase as a byte offset.",
+        "13DCD7": "Use the program-bank word at $DCDA for phase 0. The next two words belong to later entry phases."
+      }
+    },
+    {
+      "at": "13DCE0",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Neon Tiger stage and ordinary ownership gate.",
+      "notes": {
+        "13DCE0": "Call the shared stage comparison with byte A.",
+        "13DCE4": "Stage $0C requires selection $0B before testing the player action.",
+        "13DCE6": "BIT copies bit 6 of $1FC4 into V.",
+        "13DCE9": "V clear admits the ordinary encounter without the rematch wait.",
+        "13DCEB": "An already cleared room jumps to the Neon Tiger completion path."
+      }
+    },
+    {
+      "at": "13DCEE",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Neon Tiger room selection.",
+      "notes": {
+        "13DCEE": "Read the selected rematch encounter.",
+        "13DCF3": "Only selection $0B reaches the player-action gate.",
+        "13DCF5": "Wrong selection releases this actor immediately without completion writes."
+      }
+    },
+    {
+      "at": "13DCF9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Neon Tiger final admission condition.",
+      "notes": {
+        "13DCF9": "Only the rematch route tests the player's action here.",
+        "13DCFC": "A nonzero action returns via the local RTL and leaves the candidate pending.",
+        "13DCFE": "Both accepted routes run the shared player admission helper."
+      }
+    },
+    {
+      "at": "13DD21",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Neon Tiger rematch setup $0B.",
+      "notes": {
+        "13DD21": "Compare stage again after admission setup.",
+        "13DD25": "Ordinary stages skip the rematch setup request.",
+        "13DD29": "Write setup $0B. This ID is separate from completion mask $08.",
+        "13DD2C": "Request the selected rematch setup, then return to the caller."
+      }
+    },
+    {
+      "at": "13DE40",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Neon Tiger combat call order.",
+      "notes": {
+        "13DE40": "Test the player's masked HP and conditionally overwrite the boss suppression byte.",
+        "13DE44": "Recovery runs regardless of the previous result.",
+        "13DE4A": "Call the current Neon Tiger action before the weapon scan.",
+        "13DE4D": "The weapon pass reads +$30 after the action. Its return is consumed by the subsequent combat logic."
+      }
+    },
+    {
+      "at": "13E3A2",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Neon Tiger ordinary completion.",
+      "notes": {
+        "13E3A2": "Recheck stage on exit.",
+        "13E3A6": "A rematch bypasses the ordinary $1FC4 write.",
+        "13E3AA": "Replace $1FC4 with $FF, including bit 6 tested on admission.",
+        "13E3AD": "Increment the transition byte on an ordinary completion.",
+        "13E3B0": "Skip the rematch path and release the actor."
+      }
+    },
+    {
+      "at": "13E3B2",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Neon Tiger rematch completion mask $08.",
+      "notes": {
+        "13E3B2": "Request a checkpoint return before modifying the completion mask.",
+        "13E3B8": "OR $08 into $1FDA, preserving the previous rematch bits.",
+        "13E3BB": "The ordinary and rematch exits converge on the actor release."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "Player HP occupies bits 0 through 6. Zero bypasses the admission flag change and sets a body suppression byte during combat.",
+      "refs": [
+        "04D8D5",
+        "04D8D8",
+        "04D1CA",
+        "04D1CD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A7D",
+      "size": 1,
+      "meaning": "Admission tests bit 4. The set path sets bit 5. The clear path removes bit 7.",
+      "refs": [
+        "04D1D1",
+        "04D1D4",
+        "04D1DF",
+        "04D1EB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB5",
+      "size": 1,
+      "meaning": "Checkpoint number set to 1 during the shared rematch return.",
+      "refs": [
+        "04D8EA"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Weapon scan suppression byte. Zero HP in the player prepass writes 1. Positive HP does not clear it. The later scan tests its current value after the action.",
+      "refs": [
+        "04D8DE",
+        "04CB7E",
+        "04CB80"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "The weapon pass clears bit 7 of boss health first. A zero result rejects the scan.",
+      "refs": [
+        "04CB76",
+        "04CB78",
+        "04CB7A",
+        "04CB7C"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "A zero body visibility value blocks weapon scanning. The release path clears this byte together with +$0F.",
+      "refs": [
+        "04CB82",
+        "04CB84",
+        "02D92E"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Nonzero skips a candidate of ID $12 without stopping later weapons.",
+      "refs": [
+        "04CB9C",
+        "04CB9E"
+      ]
+    },
+    {
+      "base": "Weapon slot at X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "A zero status skips the candidate. X ranges over $10D8 through $12D8, with stride $40.",
+      "refs": [
+        "04CB86",
+        "04CB8B",
+        "04CB8E",
+        "04CBB6",
+        "04CBBD"
+      ]
+    },
+    {
+      "base": "Weapon slot at X",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "An independent per-weapon inhibit byte, tested before the weapon ID.",
+      "refs": [
+        "04CB90",
+        "04CB93"
+      ]
+    },
+    {
+      "base": "Weapon slot at X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Weapon ID. $12 has its own exclusion test. Eligible $0C and $15 end the pass.",
+      "refs": [
+        "04CB95",
+        "04CB98",
+        "04CBA2",
+        "04CBA6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FBE",
+      "size": 1,
+      "meaning": "Blast Hornet ordinary ownership byte. Bit 6 selects the cleared-stage bypass. The ordinary exit writes $FF.",
+      "refs": [
+        "399C85",
+        "39A14B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FC8",
+      "size": 1,
+      "meaning": "Blizzard Buffalo ordinary ownership byte. Bit 6 selects the cleared-stage bypass. The ordinary exit writes $FF.",
+      "refs": [
+        "03C8A7",
+        "03CD9C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FC6",
+      "size": 1,
+      "meaning": "Gravity Beetle ordinary ownership byte. Bit 6 selects the cleared-stage bypass. The ordinary exit writes $FF.",
+      "refs": [
+        "13F27F",
+        "13F7C1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FBC",
+      "size": 1,
+      "meaning": "Toxic Seahorse ordinary ownership byte. Bit 6 selects the cleared-stage bypass. The ordinary exit writes $FF.",
+      "refs": [
+        "13E4D7",
+        "13E9C7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FC0",
+      "size": 1,
+      "meaning": "Volt Catfish ordinary ownership byte. Bit 6 selects the cleared-stage bypass. The ordinary exit writes $FF.",
+      "refs": [
+        "13EAAB",
+        "13F0BE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FC2",
+      "size": 1,
+      "meaning": "Crush Crawfish ordinary ownership byte. Bit 6 selects the cleared-stage bypass. The ordinary exit writes $FF.",
+      "refs": [
+        "03D088",
+        "03D5B3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FCA",
+      "size": 1,
+      "meaning": "Tunnel Rhino ordinary ownership byte. Bit 6 selects the cleared-stage bypass. The ordinary exit writes $FF.",
+      "refs": [
+        "3FE629",
+        "3FEB12"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FC4",
+      "size": 1,
+      "meaning": "Neon Tiger ordinary ownership byte. Bit 6 selects the cleared-stage bypass. The ordinary exit writes $FF.",
+      "refs": [
+        "13DCE6",
+        "13E3AA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Stage ID. $0C selects the rematch path. Tunnel Rhino inlines admission and setup comparisons. Crush Crawfish inlines the setup comparison only.",
+      "refs": [
+        "04D8CF",
+        "03D0C3",
+        "3FE622",
+        "3FE664"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FE0",
+      "size": 1,
+      "meaning": "Room selector tested locally by Gravity Beetle ($06), Toxic Seahorse ($07), Crush Crawfish ($09), Tunnel Rhino ($0A) and Neon Tiger ($0B). A mismatch releases only this actor.",
+      "refs": [
+        "13F287",
+        "13E4DF",
+        "03D090",
+        "3FE631",
+        "13DCEE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DA",
+      "size": 1,
+      "meaning": "Player action byte. A nonzero value defers a matching rematch candidate without removing it. Ordinary ownership does not depend on this wait.",
+      "refs": [
+        "399C8D",
+        "03C8AF",
+        "13F292",
+        "13E4EA",
+        "13EAB3",
+        "03D09B",
+        "3FE63C",
+        "13DCF9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F18",
+      "size": 1,
+      "meaning": "Rematch setup ID. Values $04 through $0B select Blast Hornet, Blizzard Buffalo, Gravity Beetle, Toxic Seahorse, Volt Catfish, Crush Crawfish, Tunnel Rhino and Neon Tiger in that order.",
+      "refs": [
+        "399CBF",
+        "03C8E8",
+        "13F2CD",
+        "13E51A",
+        "13EAE3",
+        "03D0CC",
+        "3FE66D",
+        "13DD29"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FDA",
+      "size": 1,
+      "meaning": "Completion bits 0 through 7 represent Blast Hornet, Blizzard Buffalo, Toxic Seahorse, Neon Tiger, Volt Catfish, Gravity Beetle, Tunnel Rhino and Crush Crawfish in that order. Use the explicit mask, not a shift by setup ID minus four.",
+      "refs": [
+        "39A159",
+        "03CDAA",
+        "13F7CF",
+        "13E9D5",
+        "13F0CC",
+        "03D5C1",
+        "3FEB20",
+        "13E3B8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "Ordinary completion increments this byte. Rematch completion replaces it with $80 after selecting checkpoint 1.",
+      "refs": [
+        "04D8EF",
+        "39A14E",
+        "03CD9F",
+        "13F7C4",
+        "13E9CA",
+        "13F0C1",
+        "03D5B6",
+        "3FEB15",
+        "13E3AD"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Entry phase indexes the three-word dispatch by even byte offsets 0, 2 and 4. Offset zero selects admission. The combat code reuses this byte with a different action table.",
+      "refs": [
+        "399C74",
+        "03C896",
+        "13F26E",
+        "13E4C6",
+        "13EA9A",
+        "03D077",
+        "3FE617",
+        "13DCD5"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04CBAB",
+      "width": 3,
+      "bank": "04",
+      "target": "04CC5C",
+      "use": "04CBAA",
+      "meaning": "Overlap check called with X pointing to the candidate weapon."
+    },
+    {
+      "at": "04CBB1",
+      "width": 2,
+      "bank": "04",
+      "target": "04CEDC",
+      "use": "04CBB0",
+      "meaning": "Same-bank jump to resolve the first overlap."
+    },
+    {
+      "at": "399C79",
+      "width": 2,
+      "bank": "39",
+      "target": "399C7F",
+      "use": "399C76",
+      "meaning": "Blast Hornet admission is the first word of the three-entry introduction dispatch."
+    },
+    {
+      "at": "399C80",
+      "width": 3,
+      "bank": "04",
+      "target": "04D8CF",
+      "use": "399C7F",
+      "meaning": "Blast Hornet stage comparison at admission."
+    },
+    {
+      "at": "399C8B",
+      "width": 2,
+      "bank": "39",
+      "target": "39A143",
+      "use": "399C8A",
+      "meaning": "Already-cleared Blast Hornet skips combat and still reaches progression writes."
+    },
+    {
+      "at": "399CC3",
+      "width": 3,
+      "bank": "00",
+      "target": "00B1DC",
+      "use": "399CC2",
+      "meaning": "Blast Hornet long call after selecting setup $04."
+    },
+    {
+      "at": "399DF7",
+      "width": 3,
+      "bank": "04",
+      "target": "04D8D5",
+      "use": "399DF6",
+      "meaning": "Blast Hornet player-health prepass before recovery."
+    },
+    {
+      "at": "399E04",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "use": "399E03",
+      "meaning": "Blast Hornet checks incoming weapons after the action."
+    },
+    {
+      "at": "39A154",
+      "width": 3,
+      "bank": "04",
+      "target": "04D8E1",
+      "use": "39A153",
+      "meaning": "Blast Hornet uses the shared checkpoint return before applying mask $01."
+    },
+    {
+      "at": "03C89B",
+      "width": 2,
+      "bank": "03",
+      "target": "03C8A1",
+      "use": "03C898",
+      "meaning": "Blizzard Buffalo admission is the first word of the three-entry introduction dispatch."
+    },
+    {
+      "at": "03C8A2",
+      "width": 3,
+      "bank": "04",
+      "target": "04D8CF",
+      "use": "03C8A1",
+      "meaning": "Blizzard Buffalo stage comparison at admission."
+    },
+    {
+      "at": "03C8AD",
+      "width": 2,
+      "bank": "03",
+      "target": "03CD8F",
+      "use": "03C8AC",
+      "meaning": "Already-cleared Blizzard Buffalo skips combat and still reaches progression writes."
+    },
+    {
+      "at": "03C8EC",
+      "width": 3,
+      "bank": "00",
+      "target": "00B1DC",
+      "use": "03C8EB",
+      "meaning": "Blizzard Buffalo long call after selecting setup $05."
+    },
+    {
+      "at": "03C9F8",
+      "width": 3,
+      "bank": "04",
+      "target": "04D8D5",
+      "use": "03C9F7",
+      "meaning": "Blizzard Buffalo player-health prepass before recovery."
+    },
+    {
+      "at": "03CA0E",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "use": "03CA0D",
+      "meaning": "Blizzard Buffalo checks incoming weapons after the action."
+    },
+    {
+      "at": "03CDA5",
+      "width": 3,
+      "bank": "04",
+      "target": "04D8E1",
+      "use": "03CDA4",
+      "meaning": "Blizzard Buffalo uses the shared checkpoint return before applying mask $02."
+    },
+    {
+      "at": "13F273",
+      "width": 2,
+      "bank": "13",
+      "target": "13F279",
+      "use": "13F270",
+      "meaning": "Gravity Beetle admission is the first word of the three-entry introduction dispatch."
+    },
+    {
+      "at": "13F27A",
+      "width": 3,
+      "bank": "04",
+      "target": "04D8CF",
+      "use": "13F279",
+      "meaning": "Gravity Beetle stage comparison at admission."
+    },
+    {
+      "at": "13F285",
+      "width": 2,
+      "bank": "13",
+      "target": "13F7B4",
+      "use": "13F284",
+      "meaning": "Already-cleared Gravity Beetle skips combat and still reaches progression writes."
+    },
+    {
+      "at": "13F2D1",
+      "width": 3,
+      "bank": "00",
+      "target": "00B1DC",
+      "use": "13F2D0",
+      "meaning": "Gravity Beetle long call after selecting setup $06."
+    },
+    {
+      "at": "13F3EB",
+      "width": 3,
+      "bank": "04",
+      "target": "04D8D5",
+      "use": "13F3EA",
+      "meaning": "Gravity Beetle player-health prepass before recovery."
+    },
+    {
+      "at": "13F3F8",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "use": "13F3F7",
+      "meaning": "Gravity Beetle checks incoming weapons after the action."
+    },
+    {
+      "at": "13F7CA",
+      "width": 3,
+      "bank": "04",
+      "target": "04D8E1",
+      "use": "13F7C9",
+      "meaning": "Gravity Beetle uses the shared checkpoint return before applying mask $20."
+    },
+    {
+      "at": "13E4CB",
+      "width": 2,
+      "bank": "13",
+      "target": "13E4D1",
+      "use": "13E4C8",
+      "meaning": "Toxic Seahorse admission is the first word of the three-entry introduction dispatch."
+    },
+    {
+      "at": "13E4D2",
+      "width": 3,
+      "bank": "04",
+      "target": "04D8CF",
+      "use": "13E4D1",
+      "meaning": "Toxic Seahorse stage comparison at admission."
+    },
+    {
+      "at": "13E4DD",
+      "width": 2,
+      "bank": "13",
+      "target": "13E9BF",
+      "use": "13E4DC",
+      "meaning": "Already-cleared Toxic Seahorse skips combat and still reaches progression writes."
+    },
+    {
+      "at": "13E51E",
+      "width": 3,
+      "bank": "00",
+      "target": "00B1DC",
+      "use": "13E51D",
+      "meaning": "Toxic Seahorse long call after selecting setup $07."
+    },
+    {
+      "at": "13E642",
+      "width": 3,
+      "bank": "04",
+      "target": "04D8D5",
+      "use": "13E641",
+      "meaning": "Toxic Seahorse player-health prepass before recovery."
+    },
+    {
+      "at": "13E64F",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "use": "13E64E",
+      "meaning": "Toxic Seahorse checks incoming weapons after the action."
+    },
+    {
+      "at": "13E9D0",
+      "width": 3,
+      "bank": "04",
+      "target": "04D8E1",
+      "use": "13E9CF",
+      "meaning": "Toxic Seahorse uses the shared checkpoint return before applying mask $04."
+    },
+    {
+      "at": "13EA9F",
+      "width": 2,
+      "bank": "13",
+      "target": "13EAA5",
+      "use": "13EA9C",
+      "meaning": "Volt Catfish admission is the first word of the three-entry introduction dispatch."
+    },
+    {
+      "at": "13EAA6",
+      "width": 3,
+      "bank": "04",
+      "target": "04D8CF",
+      "use": "13EAA5",
+      "meaning": "Volt Catfish stage comparison at admission."
+    },
+    {
+      "at": "13EAB1",
+      "width": 2,
+      "bank": "13",
+      "target": "13F0B6",
+      "use": "13EAB0",
+      "meaning": "Already-cleared Volt Catfish skips combat and still reaches progression writes."
+    },
+    {
+      "at": "13EAE7",
+      "width": 3,
+      "bank": "00",
+      "target": "00B1DC",
+      "use": "13EAE6",
+      "meaning": "Volt Catfish long call after selecting setup $08."
+    },
+    {
+      "at": "13EBED",
+      "width": 3,
+      "bank": "04",
+      "target": "04D8D5",
+      "use": "13EBEC",
+      "meaning": "Volt Catfish player-health prepass before recovery."
+    },
+    {
+      "at": "13EBFA",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "use": "13EBF9",
+      "meaning": "Volt Catfish checks incoming weapons after the action."
+    },
+    {
+      "at": "13F0C7",
+      "width": 3,
+      "bank": "04",
+      "target": "04D8E1",
+      "use": "13F0C6",
+      "meaning": "Volt Catfish uses the shared checkpoint return before applying mask $10."
+    },
+    {
+      "at": "03D07C",
+      "width": 2,
+      "bank": "03",
+      "target": "03D082",
+      "use": "03D079",
+      "meaning": "Crush Crawfish admission is the first word of the three-entry introduction dispatch."
+    },
+    {
+      "at": "03D083",
+      "width": 3,
+      "bank": "04",
+      "target": "04D8CF",
+      "use": "03D082",
+      "meaning": "Crush Crawfish stage comparison at admission."
+    },
+    {
+      "at": "03D08E",
+      "width": 2,
+      "bank": "03",
+      "target": "03D5AB",
+      "use": "03D08D",
+      "meaning": "Already-cleared Crush Crawfish skips combat and still reaches progression writes."
+    },
+    {
+      "at": "03D0D0",
+      "width": 3,
+      "bank": "00",
+      "target": "00B1DC",
+      "use": "03D0CF",
+      "meaning": "Crush Crawfish tail jump after selecting setup $09."
+    },
+    {
+      "at": "03D1E3",
+      "width": 3,
+      "bank": "04",
+      "target": "04D8D5",
+      "use": "03D1E2",
+      "meaning": "Crush Crawfish player-health prepass before recovery."
+    },
+    {
+      "at": "03D1F0",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "use": "03D1EF",
+      "meaning": "Crush Crawfish checks incoming weapons after the action."
+    },
+    {
+      "at": "03D5BC",
+      "width": 3,
+      "bank": "04",
+      "target": "04D8E1",
+      "use": "03D5BB",
+      "meaning": "Crush Crawfish uses the shared checkpoint return before applying mask $80."
+    },
+    {
+      "at": "3FE61C",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE622",
+      "use": "3FE619",
+      "meaning": "Tunnel Rhino admission is the first word of the three-entry introduction dispatch."
+    },
+    {
+      "at": "3FE62F",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEB0A",
+      "use": "3FE62E",
+      "meaning": "Already-cleared Tunnel Rhino skips combat and still reaches progression writes."
+    },
+    {
+      "at": "3FE671",
+      "width": 3,
+      "bank": "00",
+      "target": "00B1DC",
+      "use": "3FE670",
+      "meaning": "Tunnel Rhino long call after selecting setup $0A."
+    },
+    {
+      "at": "3FE794",
+      "width": 3,
+      "bank": "04",
+      "target": "04D8D5",
+      "use": "3FE793",
+      "meaning": "Tunnel Rhino player-health prepass before recovery."
+    },
+    {
+      "at": "3FE7A8",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "use": "3FE7A7",
+      "meaning": "Tunnel Rhino checks incoming weapons after the action."
+    },
+    {
+      "at": "3FEB1B",
+      "width": 3,
+      "bank": "04",
+      "target": "04D8E1",
+      "use": "3FEB1A",
+      "meaning": "Tunnel Rhino uses the shared checkpoint return before applying mask $40."
+    },
+    {
+      "at": "13DCDA",
+      "width": 2,
+      "bank": "13",
+      "target": "13DCE0",
+      "use": "13DCD7",
+      "meaning": "Neon Tiger admission is the first word of the three-entry introduction dispatch."
+    },
+    {
+      "at": "13DCE1",
+      "width": 3,
+      "bank": "04",
+      "target": "04D8CF",
+      "use": "13DCE0",
+      "meaning": "Neon Tiger stage comparison at admission."
+    },
+    {
+      "at": "13DCEC",
+      "width": 2,
+      "bank": "13",
+      "target": "13E3A2",
+      "use": "13DCEB",
+      "meaning": "Already-cleared Neon Tiger skips combat and still reaches progression writes."
+    },
+    {
+      "at": "13DD2D",
+      "width": 3,
+      "bank": "00",
+      "target": "00B1DC",
+      "use": "13DD2C",
+      "meaning": "Neon Tiger long call after selecting setup $0B."
+    },
+    {
+      "at": "13DE41",
+      "width": 3,
+      "bank": "04",
+      "target": "04D8D5",
+      "use": "13DE40",
+      "meaning": "Neon Tiger player-health prepass before recovery."
+    },
+    {
+      "at": "13DE4E",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "use": "13DE4D",
+      "meaning": "Neon Tiger checks incoming weapons after the action."
+    },
+    {
+      "at": "13E3B3",
+      "width": 3,
+      "bank": "04",
+      "target": "04D8E1",
+      "use": "13E3B2",
+      "meaning": "Neon Tiger uses the shared checkpoint return before applying mask $08."
+    }
+  ],
+  "gaps": [
+    "GravityBeetle.cs, ToxicSeahorse.cs, BlastHornet.cs and BlizzardBuffalo.cs return from OnThink before ordinary controller advancement when the player is dying or has zero health. In a dispatched native combat update, $04:D8D5 instead writes +$30 and the sampled callers still run recovery and action selection. A trace of the outer game scheduler is needed to tell whether combat updates actually continue during player death. The local control-flow difference alone does not establish a visible discrepancy.",
+    "The three candidates without a local $1FE0 check may still be filtered by room loading or activation elsewhere. The setup transfer at $00:B1DC, portal placement, completion persistence and transition timing are outside this review.",
+    "Check the intervening action for writes to +$30 before assuming suppression lasts through the weapon pass. Overlap geometry, damage response and player contact are separate operations. No live test, emulator run or build was performed."
+  ]
+}

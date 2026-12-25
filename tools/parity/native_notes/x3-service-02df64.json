@@ -1,0 +1,1448 @@
+{
+  "id": "x3-service-02df64",
+  "game": "X3",
+  "title": "When a flash counter changes damage, motion or capture",
+  "summary": "The $02:DF64 helper applies the old counter before action selection without gating motion. Neon Tiger replaces 59 with 240 during recoil setup and reloads 90 on landing. Toxic Seahorse reloads 60 after one setup, any airborne motion and 50 grounded dispatches. Nine airborne calls put the old expiry on that exact reload update, so the receiver can differ despite identical new counts. Blast Hornet uses the same helper to time capture damage. Its release path sets 120 without installing receiver 1 and consumes the first count immediately on reentering combat.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boss-damage.md",
+    "docs/parity/native-code/x3/x3-blast-hornet.md",
+    "docs/parity/native-code/x3/x3-toxic-seahorse.md",
+    "docs/parity/native-code/x3/x3-neon-tiger.md",
+    "docs/bosses/review/X3-BlastHornet-details.md",
+    "docs/parity/x3-gravity-well/README.md",
+    "XSharp.Bosses.X3/Controllers/BlastHornetControl.cs",
+    "XSharp.Bosses.X3/Controllers/BlastHornetGravityControl.cs",
+    "XSharp.Bosses.X3/BlastHornet.cs",
+    "XSharp.Tests/X3BlastHornetGravityTests.cs",
+    "XSharp.Bosses.X3/Controllers/NeonTigerControl.cs",
+    "XSharp.Tests/X3NeonTigerControlTests.cs",
+    "XSharp.Bosses.X3/Controllers/ToxicSeahorseControl.cs",
+    "XSharp.Tests/X3ToxicSeahorseControlTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "02DF64",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Handle a zero counter without row restoration.",
+      "notes": {
+        "02DF64": "The three active boss callers supply byte A and indexes. Read the counter before the action.",
+        "02DF66": "Nonzero selects the active path.",
+        "02DF68": "On zero, use the complete saved attribute byte.",
+        "02DF6A": "OR the saved byte into the current byte. Neither receiver nor count changes.",
+        "02DF6C": "This route leaves incoming carry unchanged."
+      }
+    },
+    {
+      "at": "02DF6D",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the shared phase and consume one active dispatch.",
+      "notes": {
+        "02DF6F": "Remove bits 1 through 3 from the current attributes, preserving the other bits.",
+        "02DF71": "Read the global clock independently of this timer.",
+        "02DF75": "The second shift moves original bit 1 into carry.",
+        "02DF76": "Skip the first OR on phases 0 and 1 modulo four.",
+        "02DF7A": "On phases 2 and 3 merge the saved byte.",
+        "02DF7C": "Consume one count after choosing the phase.",
+        "02DF7E": "A remaining count leaves the receiver unchanged.",
+        "02DF82": "The 1 to 0 edge always merges the saved byte, including phases 0 and 1.",
+        "02DF84": "Use the current shared saved row on the expiry edge.",
+        "02DF87": "Restore the live receiver before any subsequent action.",
+        "02DF89": "Carry on this path reflects clock bit 1. The callers below reload the action unconditionally."
+      }
+    },
+    {
+      "at": "399BA9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select the Hornet primary routine.",
+      "notes": {
+        "399BA9": "Force byte registers before indexing the six-word program-bank table.",
+        "399BAB": "Read the primary byte as an unscaled even displacement.",
+        "399BAD": "$02 selects combat, $06 the captured update and $08 its release."
+      }
+    },
+    {
+      "at": "399DF6",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "In normal combat, tick, move, then scan.",
+      "notes": {
+        "399DF6": "Run the shared prepass.",
+        "399DFA": "Advance the current flash before reading the action.",
+        "399DFE": "Read the action regardless of carry, zero or negative on return.",
+        "399E00": "Run the selected action, including the pullback reached after capture.",
+        "399E03": "The weapon scan sees the post-action receiver.",
+        "399E07": "A negative result bypasses the ordinary flash setup.",
+        "399E09": "A surviving positive hit installs the ordinary timer.",
+        "399E0D": "A zero result still checks remaining HP."
+      }
+    },
+    {
+      "at": "399E39",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "A surviving ordinary hit arms the next update.",
+      "notes": {
+        "399E3B": "Issue the ordinary hit notification.",
+        "399E41": "Set the counter to 60 after this update already ran the helper.",
+        "399E45": "Select receiver 1 for this ordinary hit.",
+        "399E49": "Clear attribute bits 1 through 3 immediately.",
+        "399E4B": "Go to publication without another tick."
+      }
+    },
+    {
+      "at": "399BBC",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Choose charged or periodic handling on each captured update.",
+      "notes": {
+        "399BBE": "A nonzero latch means the pose is already installed.",
+        "399BC0": "Record the first captured update.",
+        "399BC4": "Save pose selector 8.",
+        "399BC6": "Initialize that pose.",
+        "399BCA": "Sample global flags on every captured dispatch.",
+        "399BCF": "Bit 3 clear allows the ordinary pulse sequence to start or continue.",
+        "399BD3": "Latch a future fall without clearing the other reaction bits.",
+        "399BD5": "Set the action substate to zero.",
+        "399BD7": "Skip both pulse damage and the timer helper on this charged update."
+      }
+    },
+    {
+      "at": "399BD9",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Use post-decrement flash values as the damage clock.",
+      "notes": {
+        "399BDD": "Skip setup after the first visit with the global charged flag clear.",
+        "399BE1": "Latch periodic setup separately from the charged-fall bit.",
+        "399BE5": "Start a 120-count sequence.",
+        "399BE9": "Issue the initial notification before consuming the first count.",
+        "399BEF": "Clear bits 1 through 3 before the helper re-evaluates the global phase.",
+        "399BF1": "Spend one count immediately, including on the setup call.",
+        "399BF5": "Read the resulting byte independently of the return flags.",
+        "399BF9": "Require remainder 2 modulo 32. Starting at 120 gives 98, 66, 34 and 2.",
+        "399BFB": "Other values proceed to the reaction without losing HP.",
+        "399BFF": "Notify before debiting health.",
+        "399C03": "Debit one point on active calls 22, 54, 86 and 118.",
+        "399C05": "A surviving pulse continues to the reaction.",
+        "399C07": "A lethal final pulse takes defeat before any source-loss check."
+      }
+    },
+    {
+      "at": "399C0A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Hand a surviving hold to the reaction dispatcher.",
+      "notes": {
+        "399C0A": "Tail transfer. The ordinary fight action and weapon scan are bypassed here."
+      }
+    },
+    {
+      "at": "02DB3F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Decode the packed reaction byte into two independent table offsets.",
+      "notes": {
+        "02DB41": "Use the low three bits for the one-based reaction code.",
+        "02DB43": "Subtract one before doubling. There is no bounds test here.",
+        "02DB45": "Code 3 selects byte offset 4.",
+        "02DB48": "Bits 3 and 4 carry the inner phase.",
+        "02DB4C": "Save the even phase offset 0, 2, 4 or 6 after two shifts.",
+        "02DB4F": "Save byte widths across reaction handlers which can leave both registers wide.",
+        "02DB50": "Use the derived byte offset into the program-bank table. Only the reaction 3 entry is followed here."
+      }
+    },
+    {
+      "at": "02DB53",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Branch on handler carry before restoring caller flags.",
+      "notes": {
+        "02DB53": "Test carry from the selected operation before restoring the original status. This branch also accepts wide registers from the shake. Its encoding is width independent.",
+        "02DB55": "Carry clear restores status and bypasses the visibility call."
+      }
+    },
+    {
+      "at": "02DB56",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Bypass visibility on a clear return.",
+      "notes": {
+        "02DB56": "After PLP, byte widths are those of the captured caller. Both exits still reach the offscreen test."
+      }
+    },
+    {
+      "at": "02DB58",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Recover widths on the carry-set path.",
+      "notes": {
+        "02DB58": "Restore saved byte widths. The shake arrives wide while setup and source loss arrive narrow. Both use the same single-byte PLP."
+      }
+    },
+    {
+      "at": "02DB59",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Run common visibility and removal checks after the reaction.",
+      "notes": {
+        "02DB59": "Carry-set paths refresh visibility, including initialization and source loss.",
+        "02DB5D": "Check the offscreen condition after either path.",
+        "02DB61": "Carry clear preserves the phase chosen by the reaction.",
+        "02DB65": "An out-of-bounds result can supersede the pending release with primary routine 4.",
+        "02DB69": "Clear flag $40 in the packed reaction byte."
+      }
+    },
+    {
+      "at": "02DD0A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch reaction three using its phase offset.",
+      "notes": {
+        "02DD0A": "Read the low scratch byte written at $02:DB4C.",
+        "02DD0D": "Two reviewed entries, zero for setup and two for holding. Other raw offsets are unguarded."
+      }
+    },
+    {
+      "at": "02DB82",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Set the active phase on first capture.",
+      "notes": {
+        "02DB84": "Write 30 without starting a decrement loop here.",
+        "02DB88": "Remove old phase bits 3 and 4.",
+        "02DB8E": "Set bits 7 and 3, retaining the reaction code and direction flag.",
+        "02DB90": "Request visibility work. No source lookup or shake occurs on this entry."
+      }
+    },
+    {
+      "at": "02DD14",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Check the source only on later captured dispatches.",
+      "notes": {
+        "02DD14": "The source validator returns a separate carry result.",
+        "02DD17": "A valid slot allows the shake.",
+        "02DD19": "A missing source selects release without a final shake."
+      }
+    },
+    {
+      "at": "02DD1C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Apply a shake with the source still present.",
+      "notes": {
+        "02DD1C": "The helper sets 16-bit A and indexes on either axis."
+      }
+    },
+    {
+      "at": "02DD1F",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Return after a wide shake.",
+      "notes": {
+        "02DD1F": "Both registers remain 16-bit with carry set. The enclosing PHP and PLP handle restoration."
+      }
+    },
+    {
+      "at": "02DB97",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Request release at the next primary dispatch.",
+      "notes": {
+        "02DB99": "Select routine 8. This does not immediately run the fall or recovery.",
+        "02DB9B": "Clear the auxiliary capture byte.",
+        "02DB9D": "Request the visibility pass before returning."
+      }
+    },
+    {
+      "at": "02DDD3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Validate the first weapon slot by identity and state.",
+      "notes": {
+        "02DDD3": "Save caller flags before the byte checks.",
+        "02DDD6": "Read weapon slot $10D8 plus $0A.",
+        "02DDDB": "ID $15 bypasses the extra test of slot byte $0E.",
+        "02DDDF": "Any other ID except $0C rejects the source.",
+        "02DDE4": "ID $0C additionally requires nonzero slot byte $0E.",
+        "02DDE9": "Both source IDs require a live slot.",
+        "02DDEE": "Both also require a zero byte at +$30. The primary routine at +$01 is not checked.",
+        "02DDF0": "Restore status before returning the success flag."
+      }
+    },
+    {
+      "at": "02DDF1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return a valid source.",
+      "notes": {
+        "02DDF1": "Set carry after PLP so the status restoration cannot erase the result."
+      }
+    },
+    {
+      "at": "02DDF3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Restore flags on a failed source test.",
+      "notes": {
+        "02DDF3": "Leave the source and actor records unchanged."
+      }
+    },
+    {
+      "at": "02DDF4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Signal an invalid source.",
+      "notes": {
+        "02DDF4": "Clear carry to request release."
+      }
+    },
+    {
+      "at": "02DCCE",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the common horizontal shake.",
+      "notes": {
+        "02DCD2": "Bit 5 set changes the destination to Y. Code $03 with no extra flags uses X.",
+        "02DCD4": "Widen both A and indexes.",
+        "02DCD9": "Keep the global clock modulo four.",
+        "02DCDC": "Use two bytes per signed delta.",
+        "02DCDE": "Read +1, -1, -1, +1 from DBR:$BC06 using the X3 data bank $06.",
+        "02DCE4": "Change only the integer X word. The fraction survives.",
+        "02DCE6": "Return set carry to the outer dispatcher."
+      }
+    },
+    {
+      "at": "02DCE8",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "The optional vertical branch changes only the coordinate destination.",
+      "notes": {
+        "02DCE8": "Use the same 16-bit arithmetic as the X path.",
+        "02DCED": "Mask the clock to two bits.",
+        "02DCF2": "Read the same four signed words.",
+        "02DCF8": "Apply the delta to the integer Y word without touching the fraction.",
+        "02DCFA": "Return carry set with wide registers."
+      }
+    },
+    {
+      "at": "02D58A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Compare integer position to the outer camera bounds.",
+      "notes": {
+        "02D58F": "Subtract camera left from integer actor X modulo 65536.",
+        "02D593": "Bias by 64.",
+        "02D599": "Carry set for X outside [-64,320). Keep it through SEP and return.",
+        "02D59E": "Otherwise test integer Y relative to the camera top.",
+        "02D5A5": "Y outside [-64,288) sets carry.",
+        "02D5A8": "Restore byte A while leaving the boundary result in carry."
+      }
+    },
+    {
+      "at": "399C0E",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Separate an ordinary release from a latched charged fall.",
+      "notes": {
+        "399C12": "Without the charged latch, skip falling and impact damage.",
+        "399C16": "A nonzero substate skips speed setup. The charged hold cleared this byte.",
+        "399C1A": "Set the stored vertical high byte to -8, which means downward motion.",
+        "399C1C": "Clear only the vertical fraction of velocity. Horizontal speed survives.",
+        "399C1E": "Apply vertical movement without an X update.",
+        "399C22": "Resolve terrain after movement.",
+        "399C2A": "Only floor bit 2 permits impact. Other outcomes bypass flash ticking and ordinary movement.",
+        "399C30": "For ordinary positive boss HP, seven or more survives the six-point loss.",
+        "399C32": "At six or less, set HP to zero.",
+        "399C34": "Enter defeat without resuming combat."
+      }
+    },
+    {
+      "at": "399C37",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare a surviving release.",
+      "notes": {
+        "399C38": "Subtract six only after a surviving charged impact.",
+        "399C3A": "Commit the new HP.",
+        "399C3E": "Issue an impact notification.",
+        "399C42": "An ordinary release joins here.",
+        "399C44": "Reload 120 without writing the live receiver.",
+        "399C48": "Use the dive and return action.",
+        "399C4A": "Start its pullback substate immediately.",
+        "399C4E": "Record pose selector 4.",
+        "399C50": "Install pose 4 before resuming.",
+        "399C54": "Skip the fall-only exit."
+      }
+    },
+    {
+      "at": "399C56",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Exit an airborne release.",
+      "notes": {
+        "399C56": "Publish state and tick the pose without reaching $02:DF64."
+      }
+    },
+    {
+      "at": "399C59",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Resume on the release dispatch itself.",
+      "notes": {
+        "399C5B": "Set primary routine 2.",
+        "399C5D": "Clear the pose, pulse and fall latches.",
+        "399C5F": "Discard the packed reaction.",
+        "399C61": "Jump directly into combat. Its helper consumes one of the 120 counts before action selection."
+      }
+    },
+    {
+      "at": "02D812",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Subtract upward-positive speed from the fractional Y pair.",
+      "notes": {
+        "02D812": "Save the byte widths of the caller.",
+        "02D815": "Take the position fraction and integer low byte as a word.",
+        "02D818": "Subtract the signed vertical velocity.",
+        "02D81A": "Store the low 16 bits before updating the high byte.",
+        "02D81E": "Test the speed sign without disturbing borrow.",
+        "02D820": "A negative stored velocity takes the $FF sign-extension path.",
+        "02D824": "A nonnegative speed propagates only the borrow.",
+        "02D826": "Store the top integer byte.",
+        "02D828": "Restore the caller flags."
+      }
+    },
+    {
+      "at": "02D829",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return for the nonnegative path.",
+      "notes": {
+        "02D829": "Return with the original byte widths."
+      }
+    },
+    {
+      "at": "02D82A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Complete a downward step.",
+      "notes": {
+        "02D82C": "Subtract $FF with the borrow from the low word.",
+        "02D82E": "Update the high position byte while preserving the separately stored fraction.",
+        "02D830": "Restore caller status."
+      }
+    },
+    {
+      "at": "02D831",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after negative speed integration.",
+      "notes": {
+        "02D831": "Return with the original byte widths."
+      }
+    },
+    {
+      "at": "13DCA0",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Confirm byte widths for the Tiger caller.",
+      "notes": {
+        "13DCA0": "Explicitly narrow the accumulator and indexes.",
+        "13DCA4": "Use byte offset two for live combat."
+      }
+    },
+    {
+      "at": "13DE40",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Process Tiger motion even during a nonzero counter.",
+      "notes": {
+        "13DE40": "Shared prepass.",
+        "13DE44": "Run the existing timer before reading the action.",
+        "13DE48": "Load the action without testing carry or the attribute result.",
+        "13DE4A": "Call the action by even displacement, with $0E identifying the knockback path.",
+        "13DE4D": "Resolve incoming weapons after movement.",
+        "13DE51": "Defeat bypasses surviving-hit setup.",
+        "13DE53": "A surviving hit reaches the weapon-column checks.",
+        "13DE57": "Zero HP still goes to defeat on a zero scan result.",
+        "13DE5E": "Player state $74 suppresses a passive contact pass.",
+        "13DE60": "Check player contact only on this eligible path.",
+        "13DE64": "Skip the surviving-hit handler."
+      }
+    },
+    {
+      "at": "13DE66",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Install an ordinary timer even when a special action is selected.",
+      "notes": {
+        "13DE66": "Load the accepted weapon column.",
+        "13DE6B": "Column $0A selects the special displacement.",
+        "13DE6F": "Only $13 also selects it. All other columns skip to ordinary hit handling.",
+        "13DE73": "Seed a 30-count action timer.",
+        "13DE77": "Select action $0E.",
+        "13DE79": "Clear its substep.",
+        "13DE7D": "Install pose $12.",
+        "13DE83": "Issue a common hit notification.",
+        "13DE89": "The hit update ends with flash count 60.",
+        "13DE8D": "Use receiver 1 on the ordinary hit path.",
+        "13DE91": "Clear attribute bits 1 through 3.",
+        "13DE93": "Publish without another decrement."
+      }
+    },
+    {
+      "at": "13E32A",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Replace the remaining count on the next Tiger action.",
+      "notes": {
+        "13E32C": "Nonzero substep skips the one-time velocity setup.",
+        "13E330": "The common helper already changed 60 to 59. Overwrite that value with 240.",
+        "13E334": "When the charge byte is zero keep the previous action timer.",
+        "13E338": "Otherwise seed a ten-update interval.",
+        "13E33E": "Facing bit 6 clear chooses positive horizontal velocity.",
+        "13E342": "Facing right uses -1 for the signed high byte."
+      }
+    },
+    {
+      "at": "13E344",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the knockback motion without a displacement yet.",
+      "notes": {
+        "13E344": "Choose horizontal high byte +1.",
+        "13E346": "Write the selected signed high byte.",
+        "13E348": "Clear the horizontal fractional component.",
+        "13E34A": "Clear the vertical fractional component.",
+        "13E34E": "Set initial upward speed to two pixels per update.",
+        "13E352": "Use a quarter-pixel vertical increment in the acceleration helper.",
+        "13E354": "Clear the horizontal acceleration byte.",
+        "13E358": "Enter substep 4. The first movement occurs on a later update."
+      }
+    },
+    {
+      "at": "13E35B",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Apply movement and independently reload the flash on landing.",
+      "notes": {
+        "13E35D": "Zero charge goes directly to the auxiliary call.",
+        "13E35F": "Only a nonzero charge spends this interval.",
+        "13E361": "Before expiry proceed directly to movement.",
+        "13E365": "Restart the ten-count interval.",
+        "13E367": "Remove one charge unit.",
+        "13E369": "Refresh charge-dependent state before the movement call.",
+        "13E36C": "Apply acceleration and displacement.",
+        "13E370": "Resolve terrain before interpreting flags.",
+        "13E378": "Any side flag clears horizontal velocity.",
+        "13E37A": "Clear the fractional byte.",
+        "13E37C": "Clear the signed high byte as well.",
+        "13E37E": "Test the original flags for floor contact even after side contact.",
+        "13E380": "Stay in knockback without a floor.",
+        "13E384": "On landing, replace the decremented count with 90. No receiver write occurs here.",
+        "13E388": "Select action 4.",
+        "13E38A": "Reset the substep."
+      }
+    },
+    {
+      "at": "13E493",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Confirm the Seahorse dispatch convention.",
+      "notes": {
+        "13E493": "The byte index convention follows the actor loop at $80:DCC6 and the adjacent action and substep fields.",
+        "13E495": "Offset two enters combat via the program-bank table."
+      }
+    },
+    {
+      "at": "13E641",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Toxic Seahorse dispatch uses the same tick before movement.",
+      "notes": {
+        "13E641": "Run the prepass.",
+        "13E645": "Update any previous count.",
+        "13E649": "Read the action without testing the helper result.",
+        "13E64B": "Use the even action offset to select motion.",
+        "13E64E": "Scan incoming weapons using the resulting live row.",
+        "13E652": "A lethal result bypasses timer setup.",
+        "13E654": "A surviving hit enters the reaction logic.",
+        "13E658": "Zero HP also selects defeat.",
+        "13E65A": "Resolve passive contact when still eligible.",
+        "13E65E": "Skip surviving-hit setup."
+      }
+    },
+    {
+      "at": "13E660",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Select the stagger and set the initial 60-count timer.",
+      "notes": {
+        "13E664": "If already in action $0A, skip both timer setup and receiver changes.",
+        "13E66B": "Column $0D enters stagger.",
+        "13E66F": "Column $21 also enters stagger.",
+        "13E673": "Only $16 additionally selects the special path.",
+        "13E677": "The action timer starts at 60 as well.",
+        "13E67B": "Select stagger.",
+        "13E67D": "Schedule the setup substep.",
+        "13E681": "Select pose 2.",
+        "13E687": "Initialize the independent flash timer to 60.",
+        "13E68B": "Clear the flash attribute bits.",
+        "13E68F": "Issue the hit notification.",
+        "13E695": "Install receiver 1.",
+        "13E697": "Leave both counters unchanged for the remainder of this update."
+      }
+    },
+    {
+      "at": "13E95A",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Count stagger setup as a flash update.",
+      "notes": {
+        "13E95C": "On later updates select the airborne or grounded path.",
+        "13E960": "Overwrite the action timer with 50. The flash timer has reached 59.",
+        "13E964": "A zero flight byte skips velocity clearing.",
+        "13E966": "Clear both velocity words for an airborne stagger.",
+        "13E970": "Select substep 2 without spending the first of the 50 updates."
+      }
+    },
+    {
+      "at": "13E973",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "An airborne update consumes flash time only.",
+      "notes": {
+        "13E975": "Only a flight byte already zero on entry reaches the grounded delay.",
+        "13E977": "Move with acceleration.",
+        "13E97B": "Even if this corrects to the floor, return before decrementing the action timer."
+      }
+    },
+    {
+      "at": "13E980",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Compare expiry on the final grounded update.",
+      "notes": {
+        "13E980": "Spend one of 50 grounded dispatches.",
+        "13E982": "Wait until this delay reaches zero.",
+        "13E986": "Reload only the flash count. One setup, nine airborne and 50 grounded updates put the old count exactly at zero before this write.",
+        "13E98A": "Request a single jump.",
+        "13E98C": "Choose jump without rewriting the receiver.",
+        "13E98E": "Start its first substate on a later dispatch."
+      }
+    },
+    {
+      "at": "01A506",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Start the ordinary Gravity Well scan.",
+      "notes": {
+        "01A508": "Place a 60-count argument in low scratch.",
+        "01A50B": "Run the actor scan before subsequent pools."
+      }
+    },
+    {
+      "at": "01B9DA",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Start the charged scan.",
+      "notes": {
+        "01B9DC": "Place a one-count argument in the same scratch byte.",
+        "01B9DF": "Call the same actor scan used by the ordinary form."
+      }
+    },
+    {
+      "at": "01A5AB",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Configure the boss-capable actor pool.",
+      "notes": {
+        "01A5AB": "Force both widths to 16 bits.",
+        "01A5B0": "Store stride $40.",
+        "01A5B6": "Store exclusive limit $10D8.",
+        "01A5B9": "Start at $0D18 for 15 possible actors.",
+        "01A5BC": "Jump over the configuration for a different pool."
+      }
+    },
+    {
+      "at": "01A5CF",
+      "count": 29,
+      "m": 16,
+      "x": 16,
+      "role": "Test eligibility and use a relative response directory.",
+      "notes": {
+        "01A5CF": "Use byte A while keeping 16-bit slot indexes.",
+        "01A5D4": "Skip inactive slots.",
+        "01A5DB": "Require primary routine 2.",
+        "01A5E0": "A nonzero actor byte +$30 rejects a new binding.",
+        "01A5E4": "Use the weapon ID at source +$0A as the byte column.",
+        "01A5E7": "Zero extend that column.",
+        "01A5EF": "Keep only the low byte of the actor receiver word.",
+        "01A5F2": "Double the receiver number for the relative word index.",
+        "01A5F4": "Read a relative word measured in bytes from $06:E4A5. Add the same base again when reading a response.",
+        "01A5F9": "Add the weapon column before the second indexed load.",
+        "01A5FD": "Read a word, then keep only the selected low byte.",
+        "01A604": "A zero response bypasses every capture write.",
+        "01A608": "Initialize the packed reaction from the nonzero lookup.",
+        "01A60E": "Store the caller argument in the actor. Reaction three overwrites it on entry.",
+        "01A613": "Change the selected actor to primary 6."
+      }
+    },
+    {
+      "at": "01A616",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Advance the scan from accepted or rejected records.",
+      "notes": {
+        "01A616": "Return to word arithmetic even on an early byte-mode rejection.",
+        "01A61A": "Add the configured stride.",
+        "01A620": "Stop at the exclusive limit.",
+        "01A623": "Continue with the next candidate in Y."
+      }
+    },
+    {
+      "at": "01A625",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Finish the source-side binding scan.",
+      "notes": {
+        "01A625": "Restore byte registers for the next pool."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Boss direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even primary offset. Normal combat is $02. The actor scan selects $06 on a valid capture. The source-loss handler selects $08 before the outer camera check.",
+      "refs": [
+        "399BAB",
+        "01A5D6",
+        "01A613",
+        "02DB99",
+        "02DB65",
+        "399C5B"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action byte. The common timer leaves it alone. Each reviewed combat caller dispatches immediately after its timer call.",
+      "refs": [
+        "399DFE",
+        "13DE48",
+        "13E649",
+        "399C48",
+        "13DE77",
+        "13E388",
+        "13E67B",
+        "13E98C"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Substate byte. A charged Hornet hold clears it. Tiger and Seahorse use it to distinguish setup from ongoing recoil or stagger.",
+      "refs": [
+        "399BD5",
+        "399C14",
+        "399C4A",
+        "13E32A",
+        "13E358",
+        "13E95A",
+        "13E970"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Live attribute byte. The timer clears mask $0E on active updates and ORs the full saved byte on phase or expiry. Facing bit $40 independently controls Tiger recoil direction.",
+      "refs": [
+        "02DF6A",
+        "02DF6F",
+        "02DF7A",
+        "02DF82",
+        "399BEF",
+        "13DE91",
+        "13E33A",
+        "13E68B"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Remaining HP byte. Hornet checks for a zero result after a pulse and compares against seven before charged impact damage.",
+      "refs": [
+        "399C03",
+        "399C2C",
+        "399C32",
+        "399C3A"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Live damage receiver. On ordinary accepted hits all three examples set 1. Only a nonzero-to-zero timer edge forces a restore. A timer reload alone supplies no new receiver.",
+      "refs": [
+        "02DF87",
+        "399E45",
+        "13DE8D",
+        "13E695",
+        "01A5EC"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Remaining flash dispatches. The byte does not wrap because zero skips DEC. Counts are sampled after decrement by Hornet pulses, and replaced by actions in the Tiger and Seahorse paths.",
+      "refs": [
+        "02DF64",
+        "02DF7C",
+        "399BE5",
+        "399BF5",
+        "399C44",
+        "399E41",
+        "13DE89",
+        "13E330",
+        "13E384",
+        "13E687",
+        "13E986"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Saved attribute byte. TSB merges every set bit into +$11. Its zero-entry path does not restore a receiver.",
+      "refs": [
+        "02DF68",
+        "02DF78",
+        "02DF80"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Clock low byte. Original bit 1 selects the flash phase. Reaction shake reads a word and keeps bits 0 and 1 of the same clock.",
+      "refs": [
+        "02DF71",
+        "02DF75",
+        "02DCD6",
+        "02DCD9",
+        "02DCEA",
+        "02DCED"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$1F57",
+      "size": 1,
+      "meaning": "Saved receiver shared across the boss context. The helper reads it only on the 1 to 0 transition.",
+      "refs": [
+        "02DF84",
+        "02DF87"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$1F2F",
+      "size": 1,
+      "meaning": "Weapon column of a surviving hit. Tiger checks $0A and $13. Seahorse checks $0D, $21 and $16 only outside stagger.",
+      "refs": [
+        "13DE66",
+        "13DE69",
+        "13DE6D",
+        "13E666",
+        "13E669",
+        "13E66D",
+        "13E671"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$1FFF",
+      "size": 1,
+      "meaning": "Bit 3 suppresses ordinary Hornet pulses while set. The source slot test remains independent of this bit.",
+      "refs": [
+        "399BCA",
+        "399BCD",
+        "399BCF"
+      ]
+    },
+    {
+      "base": "Blast Hornet direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Capture latches. Bit 0 marks first pose setup, bit 1 marks the 120-count pulse setup, bit 2 remembers a charged update across later global changes. Recovery clears the entire byte.",
+      "refs": [
+        "399BBC",
+        "399BC0",
+        "399BD3",
+        "399BE1",
+        "399C10",
+        "399C5D"
+      ]
+    },
+    {
+      "base": "Blast Hornet direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical velocity in 1/256 pixels per update, positive upward. $F800 subtracts negative eight from Y each charged fall step.",
+      "refs": [
+        "399C1A",
+        "399C1C",
+        "02D818",
+        "02D81E"
+      ]
+    },
+    {
+      "base": "Blast Hornet direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fractional byte followed by the integer Y word. The vertical integrator subtracts a signed velocity from the low word and propagates borrow through the high byte.",
+      "refs": [
+        "02D815",
+        "02D81A",
+        "02D826",
+        "02D82E"
+      ]
+    },
+    {
+      "base": "Captured actor direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "The actor scan requires zero before assigning the source argument. Reaction 3 overwrites it with 30 and does not gate its first update on that value. The release request clears it.",
+      "refs": [
+        "01A5DD",
+        "01A60E",
+        "02DB84",
+        "02DB9B"
+      ]
+    },
+    {
+      "base": "Captured actor direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Response code in bits 0 through 2, inner phase in bits 3 and 4, axis selection in bit 5. Reaction 3 with input $03 becomes $8B on setup. Bit 6 can be cleared by the outside-camera path.",
+      "refs": [
+        "01A608",
+        "02DB3F",
+        "02DB48",
+        "02DB88",
+        "02DB8E",
+        "02DCCE",
+        "02DB69",
+        "399C5F"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Reused scratch. The binding scan zero-extends a weapon column here. Later the capture dispatcher overwrites the low byte with the reaction phase offset.",
+      "refs": [
+        "01A5E4",
+        "01A5E7",
+        "01A5F9",
+        "02DB4C",
+        "02DD0A"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$0002",
+      "size": 1,
+      "meaning": "Binding argument. The ordinary scan sets 60 and the charged scan 1 before copying the value to eligible actors.",
+      "refs": [
+        "01A508",
+        "01B9DC",
+        "01A60B"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$0010",
+      "size": 2,
+      "meaning": "Stride of the reviewed actor scan, $40 bytes.",
+      "refs": [
+        "01A5B0",
+        "01A61A"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$0014",
+      "size": 2,
+      "meaning": "Exclusive address $10D8. Starting at $0D18 with the $40 stride admits 15 records.",
+      "refs": [
+        "01A5B6",
+        "01A5B9",
+        "01A61D"
+      ]
+    },
+    {
+      "base": "Gravity Well weapon record at $10D8",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Both recognized weapon IDs require a nonzero active byte. This test is separate from checking the primary routine.",
+      "refs": [
+        "02DDE6",
+        "02DDE9"
+      ]
+    },
+    {
+      "base": "Gravity Well weapon record at $10D8",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $0C requires the extra +$0E gate. ID $15 bypasses that gate. Other IDs fail the source test.",
+      "refs": [
+        "02DDD6",
+        "02DDD9",
+        "02DDDD"
+      ]
+    },
+    {
+      "base": "Gravity Well weapon record at $10D8",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Ordinary source state must be nonzero. Its charged counterpart does not take this conditional branch.",
+      "refs": [
+        "02DDE1",
+        "02DDE4"
+      ]
+    },
+    {
+      "base": "Gravity Well weapon record at $10D8",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "The source slot must keep this byte at zero, independently of the captured target byte with the same offset.",
+      "refs": [
+        "02DDEB",
+        "02DDEE"
+      ]
+    },
+    {
+      "base": "X3 ROM bank $06",
+      "offset": "$E4A5",
+      "size": 2,
+      "meaning": "Directory base. Each receiver contributes a two-byte relative displacement at twice its ID. Row $12 contributes $02A6, reaching $06:E74B. Row $01 contributes $019C, reaching $06:E641. Columns $0C and $15 yield 3 in the first row and 0 in the second.",
+      "refs": [
+        "01A5F2",
+        "01A5F4",
+        "01A5F9",
+        "01A5FD",
+        "01A601"
+      ]
+    },
+    {
+      "base": "X3 data bank $06",
+      "offset": "$BC06",
+      "size": 8,
+      "meaning": "Four signed 16-bit integer displacements at twice the clock phase. The sequence is +1, -1, -1, +1 pixels. Either axis uses the same table.",
+      "refs": [
+        "02DCDC",
+        "02DCDE",
+        "02DCF0",
+        "02DCF2"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera left in integer pixels. The outer test compares wrapped actor X minus camera left plus 64 against 384.",
+      "refs": [
+        "02D58F",
+        "02D593",
+        "02D596"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera top in integer pixels. The outer test compares wrapped actor Y minus camera top plus 64 against 352.",
+      "refs": [
+        "02D59E",
+        "02D5A2",
+        "02D5A5"
+      ]
+    },
+    {
+      "base": "Neon Tiger direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Charge units. Nonzero starts a ten-dispatch interval and spends one unit at expiry. The action moves whether the interval expires or not.",
+      "refs": [
+        "13E332",
+        "13E35B",
+        "13E367"
+      ]
+    },
+    {
+      "base": "Neon Tiger direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Initial recoil preset 30, replaced by a ten-count interval when charge remains. Independent of the longer flash count.",
+      "refs": [
+        "13DE73",
+        "13E338",
+        "13E35F",
+        "13E365"
+      ]
+    },
+    {
+      "base": "Neon Tiger direct page",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Two signed velocity words. Setup picks horizontal speed minus or plus one and upward speed two. Side contact clears both horizontal bytes before the floor test.",
+      "refs": [
+        "13E346",
+        "13E348",
+        "13E34A",
+        "13E34E",
+        "13E37A",
+        "13E37C"
+      ]
+    },
+    {
+      "base": "Neon Tiger direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain mask. Either low bit suppresses horizontal speed and bit 2 reloads the counter to 90 on landing. Both can apply together.",
+      "refs": [
+        "13E374",
+        "13E376",
+        "13E37E",
+        "13E384"
+      ]
+    },
+    {
+      "base": "Toxic Seahorse direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Any nonzero value selects airborne stagger movement. A floor correction that clears this byte takes effect on the following delay test.",
+      "refs": [
+        "13E962",
+        "13E973",
+        "13E975",
+        "13E97B"
+      ]
+    },
+    {
+      "base": "Toxic Seahorse direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Stagger action count. The surviving hit presets 60. The first action replaces it with 50, and only later grounded dispatches spend it.",
+      "refs": [
+        "13E677",
+        "13E960",
+        "13E980"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "399BB2",
+      "width": 2,
+      "bank": "39",
+      "target": "399DF6",
+      "use": "399BAD",
+      "meaning": "Combat at primary offset $02 in the Hornet program-bank table."
+    },
+    {
+      "at": "399BB6",
+      "width": 2,
+      "bank": "39",
+      "target": "399BBC",
+      "use": "399BAD",
+      "meaning": "Captured at primary offset $06 in the same table."
+    },
+    {
+      "at": "399BB8",
+      "width": 2,
+      "bank": "39",
+      "target": "399C0E",
+      "use": "399BAD",
+      "meaning": "Release at primary offset $08 in the same table."
+    },
+    {
+      "at": "13DCA9",
+      "width": 2,
+      "bank": "13",
+      "target": "13DE40",
+      "use": "13DCA4",
+      "meaning": "Tiger primary offset $02 enters ordinary combat."
+    },
+    {
+      "at": "13DECE",
+      "width": 2,
+      "bank": "13",
+      "target": "13E32A",
+      "use": "13DE4A",
+      "meaning": "Tiger action $0E selects recoil from the eight-entry word table at $13:DEC0."
+    },
+    {
+      "at": "13E49A",
+      "width": 2,
+      "bank": "13",
+      "target": "13E641",
+      "use": "13E495",
+      "meaning": "Seahorse primary offset $02 enters ordinary combat."
+    },
+    {
+      "at": "13E6D2",
+      "width": 2,
+      "bank": "13",
+      "target": "13E95A",
+      "use": "13E64B",
+      "meaning": "Seahorse action $0A selects stagger from the six-entry word table at $13:E6C8."
+    },
+    {
+      "at": "02DB70",
+      "width": 2,
+      "bank": "02",
+      "target": "02DD0A",
+      "use": "02DB50",
+      "meaning": "Reaction 3 uses byte offset four at $02:DB6C after subtracting one and doubling."
+    },
+    {
+      "at": "02DD10",
+      "width": 2,
+      "bank": "02",
+      "target": "02DB82",
+      "use": "02DD0D",
+      "meaning": "Inner phase zero selects first-capture setup."
+    },
+    {
+      "at": "02DD12",
+      "width": 2,
+      "bank": "02",
+      "target": "02DD14",
+      "use": "02DD0D",
+      "meaning": "Inner phase one selects the source check at byte offset two."
+    },
+    {
+      "at": "399DFB",
+      "width": 3,
+      "bank": "02",
+      "target": "02DF64",
+      "use": "399DFA",
+      "meaning": "Tick in normal Hornet combat."
+    },
+    {
+      "at": "399BF2",
+      "width": 3,
+      "bank": "02",
+      "target": "02DF64",
+      "use": "399BF1",
+      "meaning": "Tick in the separate periodic capture path."
+    },
+    {
+      "at": "13DE45",
+      "width": 3,
+      "bank": "02",
+      "target": "02DF64",
+      "use": "13DE44",
+      "meaning": "Tick before Tiger action selection."
+    },
+    {
+      "at": "13E646",
+      "width": 3,
+      "bank": "02",
+      "target": "02DF64",
+      "use": "13E645",
+      "meaning": "Tick before Seahorse action selection."
+    },
+    {
+      "at": "399C0B",
+      "width": 3,
+      "bank": "02",
+      "target": "02DB3F",
+      "use": "399C0A",
+      "meaning": "Tail transfer from a surviving captured update."
+    },
+    {
+      "at": "02DD15",
+      "width": 2,
+      "bank": "02",
+      "target": "02DDD3",
+      "use": "02DD14",
+      "meaning": "Test the source on active holds."
+    },
+    {
+      "at": "02DD1A",
+      "width": 2,
+      "bank": "02",
+      "target": "02DB97",
+      "use": "02DD19",
+      "meaning": "Select a later release after losing the source."
+    },
+    {
+      "at": "02DD1D",
+      "width": 2,
+      "bank": "02",
+      "target": "02DCCE",
+      "use": "02DD1C",
+      "meaning": "Execute the signed shake while the source survives."
+    },
+    {
+      "at": "02DB5A",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "02DB59",
+      "meaning": "Refresh visibility before the outer gate."
+    },
+    {
+      "at": "02DB5E",
+      "width": 3,
+      "bank": "02",
+      "target": "02D58A",
+      "use": "02DB5D",
+      "meaning": "Apply the outer camera bounds to the reaction result."
+    },
+    {
+      "at": "399C1F",
+      "width": 3,
+      "bank": "02",
+      "target": "02D812",
+      "use": "399C1E",
+      "meaning": "Integrate only Y on a latched fall."
+    },
+    {
+      "at": "399C23",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "399C22",
+      "meaning": "Check the proposed fall against terrain."
+    },
+    {
+      "at": "399C62",
+      "width": 2,
+      "bank": "39",
+      "target": "399DF6",
+      "use": "399C61",
+      "meaning": "Transfer directly into combat following a surviving release."
+    },
+    {
+      "at": "01A50C",
+      "width": 2,
+      "bank": "01",
+      "target": "01A5AB",
+      "use": "01A50B",
+      "meaning": "Ordinary actor scan with argument 60."
+    },
+    {
+      "at": "01B9E0",
+      "width": 2,
+      "bank": "01",
+      "target": "01A5AB",
+      "use": "01B9DF",
+      "meaning": "Charged actor scan with argument 1."
+    },
+    {
+      "at": "13E36D",
+      "width": 3,
+      "bank": "02",
+      "target": "02D6F8",
+      "use": "13E36C",
+      "meaning": "Integrate Tiger movement after setup."
+    },
+    {
+      "at": "13E371",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "13E370",
+      "meaning": "Resolve side and floor contact for recoil."
+    },
+    {
+      "at": "13E978",
+      "width": 3,
+      "bank": "02",
+      "target": "02D6F8",
+      "use": "13E977",
+      "meaning": "Advance an airborne stagger update."
+    },
+    {
+      "at": "13E97C",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "13E97B",
+      "meaning": "The stagger calls terrain without falling through to the delay."
+    }
+  ],
+  "gaps": [
+    "Static X3 USA control flow only. The flash helper has no independent movement gate. Slot scheduling, pause and lag, visible flashing, live collisions and encounter parity were not measured.",
+    "BlastHornetGravityControl remembers the charged argument at TryBind, whereas $39:9BD3 sets the fall latch only on a captured body update with global bit 3 set. Test a charged binding followed by loss of that bit before the first body dispatch. Reachability of this ordering remains unproven.",
+    "BlastHornet.AdvanceGravity uses a managed reference and lifetime flags. The native source predicate reads the fixed $10D8 slot, with separate +$0E and +$30 gates. Check a slot that requests retirement before being cleared, or one that is reused. The outer camera rejection also needs a room trace.",
+    "ToxicSeahorseControl.Stagger and the common flash helper imply a boundary at nine airborne motion calls. Compare eight and nine calls including the floor-correcting update, then 50 grounded calls. With no intervening hits or row changes, both cases reload 60. Only the latter has already restored the live receiver. Existing stagger tests distinguish flight and floor timing. No test was run here.",
+    "No work-RAM relocation is used for these ROM entries. Absolute reads at $BC06 assume DBR $06 or its mirror. Only response 3 and its two expected phase offsets are traced. Other reactions, the auxiliary Tiger update and full terrain and visibility services are outside this analysis."
+  ]
+}

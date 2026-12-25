@@ -1,0 +1,826 @@
+{
+  "id": "x1-event-1c",
+  "game": "X1",
+  "title": "Factory spawner for regular actor $2A",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Type 2 event $1C is a timed spawner in the 16-byte event pool. All nine verified placements are in stage 04. Six at Y=523 use parameter $03 and reload 143 eligible updates, three at Y=265 use $00 and reload 240. Both absolute player separations must reach 40 pixels and fewer than four active regular $2A actors may exist for the countdown to advance. A full regular pool costs the complete interval but consumes no random draw. Success copies integer coordinates and selects a child parameter from random bit one. The camera check follows both phases, so an eligible spawn can precede retirement on the same dispatch. Variant zero initializes eight HP and variant one initializes twelve HP.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/parity/native-code/x1/x1-camera-lock.md",
+    "docs/parity/native-code/x1/x1-proximity.md",
+    "docs/parity/x1-capsule-acquisition.md",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X1/04.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80D3BD",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Active type 2 record after SEP #$30 at $80:D3B7.",
+      "notes": {
+        "80D3BD": "Read the byte ID of the 16-byte event record selected as direct page.",
+        "80D3BF": "Double $1C to $38 for the word directory.",
+        "80D3C1": "Call the veneer at the program-bank word $F5B0 + $38. The alternate scan at $80:D3E2 shares this table."
+      }
+    },
+    {
+      "at": "80F682",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Entry from the event directory in byte mode.",
+      "notes": {
+        "80F682": "Enter the spawner in bank $83 using the current event direct page."
+      }
+    },
+    {
+      "at": "80F686",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the event scanner.",
+      "notes": {
+        "80F686": "On a retained event indices are bytes. The retirement helper leaves them at 16 bits. RTS uses neither width."
+      }
+    },
+    {
+      "at": "83FEA0",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Two local phases followed by one unconditional camera check.",
+      "notes": {
+        "83FEA0": "Load the event phase as a byte offset.",
+        "83FEA2": "Call one of two bank $83 words, with no local bounds check.",
+        "83FEA5": "Both phase returns reach the same retirement path."
+      }
+    },
+    {
+      "at": "83FEAC",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Initialization consumes an update without running the proximity test.",
+      "notes": {
+        "83FEAE": "Set the next phase to two.",
+        "83FEB2": "Write one to the low timer byte only. The following phase decrements a word.",
+        "83FEB6": "Store the event ID $1C.",
+        "83FEB8": "Continue to the shared camera test, without attempting allocation."
+      }
+    },
+    {
+      "at": "83FEB9",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Gate countdown on both player separations and the active regular-actor count.",
+      "notes": {
+        "83FEB9": "Get a byte blocker from the local distance helper.",
+        "83FEBC": "Nonzero skips the count and leaves the timer unchanged.",
+        "83FEC0": "Temporarily place the child ID in the event ID byte for the generic counter.",
+        "83FEC2": "The helper returns twice the match count in byte Y.",
+        "83FEC8": "Restore the event ID before any count-based exit.",
+        "83FECA": "Move the count in bytes into byte A.",
+        "83FECD": "For possible Y values 0..30 the nonnegative result means Y is at least eight, thus four or more matches. Freeze the timer.",
+        "83FECF": "Switch to word A for the timer and interval selections.",
+        "83FED1": "Spend one eligible update. This operation spans offsets two and three.",
+        "83FED3": "A nonzero remainder skips allocation.",
+        "83FED7": "Keep only the source parameter and mask off the adjacent link byte.",
+        "83FEDA": "Nonzero parameters take the remaining interval branches.",
+        "83FEDF": "Parameter zero reloads $00F0 or 240 eligible updates.",
+        "83FEE1": "Call the allocator after reloading."
+      }
+    },
+    {
+      "at": "83FEE4",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Select the nonzero interval by exact parameter value.",
+      "notes": {
+        "83FEE7": "Parameter one goes to the 192-update interval.",
+        "83FEEC": "Parameter two goes to the 184-update interval.",
+        "83FEF1": "All other nonzero bytes, including the six $03 rows, reload $008F or 143.",
+        "83FEF3": "Join the allocation path."
+      }
+    },
+    {
+      "at": "83FEF6",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Parameter one interval.",
+      "notes": {
+        "83FEF9": "Reload $00C0.",
+        "83FEFB": "Proceed to allocation."
+      }
+    },
+    {
+      "at": "83FEFE",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Parameter two interval.",
+      "notes": {
+        "83FF01": "Reload $00B8.",
+        "83FF03": "Proceed to allocation."
+      }
+    },
+    {
+      "at": "83FF06",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Request a regular actor after committing the new interval.",
+      "notes": {
+        "83FF06": "Use byte A on entry to the allocator.",
+        "83FF08": "Search for a free regular actor. It returns byte A and word X/Y."
+      }
+    },
+    {
+      "at": "83FF0C",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Populate only a successful allocation and draw one parameter byte.",
+      "notes": {
+        "83FF0C": "No slot leaves the full interval in place and skips all child writes and randomness.",
+        "83FF12": "Copy the event integer X word without the fractional byte.",
+        "83FF17": "Copy the event integer Y word.",
+        "83FF1E": "Store the regular actor ID $2A.",
+        "83FF21": "Increment the zero activity byte to one. Phase remains zero.",
+        "83FF24": "Save the child address as a 16-bit index.",
+        "83FF25": "Draw one shared random byte after activation.",
+        "83FF29": "Isolate bit one.",
+        "83FF2B": "Clear bit produces zero.",
+        "83FF2D": "Map the set bit to one.",
+        "83FF2F": "Recover the child address.",
+        "83FF30": "Set the child parameter, independent of the placement interval byte."
+      }
+    },
+    {
+      "at": "83FF33",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Common phase return normalizes multiple incoming widths.",
+      "notes": {
+        "83FF33": "Set M and X flags. The distance and cap gates arrive as 8/8, countdown as 16/8, and allocation routes as 8/16.",
+        "83FF35": "Return to $83:FEA5 for the camera test."
+      }
+    },
+    {
+      "at": "83FF36",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Reject if either integer axis has a separation strictly below 40.",
+      "notes": {
+        "83FF36": "Use 16-bit arithmetic for both absolute differences.",
+        "83FF3B": "Subtract player X from the event X word.",
+        "83FF3E": "Carry set means no borrow and no negation needed.",
+        "83FF43": "Finish the unsigned magnitude after a borrow.",
+        "83FF47": "A horizontal difference below 40 blocks even when vertically distant.",
+        "83FF4C": "Subtract player Y from the event Y word.",
+        "83FF4F": "Keep a difference without borrow.",
+        "83FF54": "Otherwise negate the difference.",
+        "83FF58": "A vertical difference below 40 blocks independently.",
+        "83FF5C": "Return zero for both differences at least 40, including equality."
+      }
+    },
+    {
+      "at": "83FF5F",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Distance blocker return.",
+      "notes": {
+        "83FF5F": "Restore byte A.",
+        "83FF61": "Return one with Z clear to hold the countdown."
+      }
+    },
+    {
+      "at": "83FF64",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "The post-phase test can retire a newly initialized or just-firing event.",
+      "notes": {
+        "83FF64": "Use event coordinates and camera origin, independent of the player-distance check.",
+        "83FF68": "Carry clear retains the event.",
+        "83FF6A": "Tail-call linked placement release and local slot clearing."
+      }
+    },
+    {
+      "at": "83FF6E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Keep the active event.",
+      "notes": {
+        "83FF6E": "Return through the bank $80 veneer."
+      }
+    },
+    {
+      "at": "84A1D0",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Shared regular-actor count produces a list of slot addresses and returns its byte size.",
+      "notes": {
+        "84A1D0": "Use word indices for the pool and result list.",
+        "84A1D5": "Begin at the first of fifteen regular slots.",
+        "84A1DB": "An empty activity and phase word does not count.",
+        "84A1E2": "Compare the candidate ID to the temporary $2A in the caller direct page.",
+        "84A1E6": "Skip a different type. REP preserves the comparison zero flag.",
+        "84A1E9": "Write the matching slot address into absolute low WRAM scratch.",
+        "84A1ED": "Save caller direct page for the self comparison.",
+        "84A1F3": "Skip counting the caller itself. This event lives outside the regular pool.",
+        "84A1F5": "Each accepted address advances Y twice.",
+        "84A1F9": "Regular stride is $40.",
+        "84A200": "Search through $11E8 and stop before $1228.",
+        "84A202": "Return with byte indices. The maximum result is 30, twice fifteen."
+      }
+    },
+    {
+      "at": "828321",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "The free-slot scan uses the same fifteen regular records.",
+      "notes": {
+        "828321": "Enter word mode for A and both indices.",
+        "828329": "A zero first word is required, including the phase byte.",
+        "82832D": "Advance $40 bytes.",
+        "828334": "Repeat while below $1228.",
+        "828338": "Return one with Z clear if full. X remains 16 bits."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Allocator success.",
+      "notes": {
+        "82833B": "Set Z and narrow A while X retains the free address."
+      }
+    },
+    {
+      "at": "82806E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Extended camera test returns carry from the first failing comparison or the final Y comparison.",
+      "notes": {
+        "828073": "Subtract camera left from integer X.",
+        "828077": "Bias by 64 with word wrap.",
+        "82807D": "An unsigned biased value at least 384 rejects X, permitting relative positions -64 through 319.",
+        "828082": "Subtract camera top from integer Y.",
+        "828089": "The biased Y must be below 352, permitting -64 through 287.",
+        "82808C": "Narrow A while retaining carry."
+      }
+    },
+    {
+      "at": "828387",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Retirement clears a linked WRAM state byte and three local words.",
+      "notes": {
+        "828389": "Use a word index for the optional link.",
+        "82838D": "Zero link skips the bank switch.",
+        "828393": "Set DB to $7E for the placement state.",
+        "828394": "Clear one state byte, allowing a future placement scan.",
+        "828397": "Restore DB.",
+        "82839A": "Clear activity and phase together.",
+        "82839C": "Clear both timer bytes.",
+        "82839E": "Clear offsets $0E and $0F. Other fields including the link are not cleared here.",
+        "8283A0": "Return with byte A and word X/Y."
+      }
+    },
+    {
+      "at": "80DD78",
+      "count": 23,
+      "m": 8,
+      "x": 16,
+      "role": "Successful source scan copies a seven-byte event into a free slot. DB=$85, direct page zero and word X/Y.",
+      "notes": {
+        "80DD78": "Y starts at source byte one. The allocated slot is in X.",
+        "80DD7E": "Copy integer Y low byte.",
+        "80DD84": "Copy integer Y high byte.",
+        "80DD8A": "Byte three becomes event ID $1C.",
+        "80DD8D": "Read the interval parameter at offset four.",
+        "80DD90": "Install it at event +$0B.",
+        "80DD96": "Write integer X low byte.",
+        "80DD9B": "Keep five bits of the high X byte, discarding column flags.",
+        "80DD9D": "Write integer X high byte.",
+        "80DDA0": "Mark the slot active without modifying its zero phase.",
+        "80DDA7": "Install the placement state address for the later release at $82:8387."
+      }
+    },
+    {
+      "at": "80D556",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "The child belongs to the regular directory. This path runs when its own slot is dispatched.",
+      "notes": {
+        "80D556": "Read the regular ID with the child as direct page.",
+        "80D558": "Double $2A to $54.",
+        "80D55A": "Use the word at $80:F8F3 + $54, distinct from the event and small-effect tables."
+      }
+    },
+    {
+      "at": "80FA99",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Regular object $2A veneer.",
+      "notes": {
+        "80FA99": "Run the newly allocated regular controller.",
+        "80FA9D": "Return to the regular scan."
+      }
+    },
+    {
+      "at": "879B70",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The reserved child starts with phase zero.",
+      "notes": {
+        "879B70": "Read the current child phase.",
+        "879B72": "The first word of the state table selects initialization."
+      }
+    },
+    {
+      "at": "879BEB",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Child parameter one takes a separate setup helper.",
+      "notes": {
+        "879BEB": "Reset this child status.",
+        "879BEF": "Zero goes to the shared initializer.",
+        "879BF1": "Nonzero uses the local initializer.",
+        "879BF4": "Both paths rejoin at the ID store."
+      }
+    },
+    {
+      "at": "879BF7",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "The child parameter also selects the initial health.",
+      "notes": {
+        "879BF7": "Variant zero calls the ordinary actor initializer.",
+        "879BFD": "Write $2A to the regular actor ID.",
+        "879C05": "Replace bits one through three with $08.",
+        "879C09": "Retain the selected bits in local scratch.",
+        "879C0D": "The nonzero child takes the 12 HP branch.",
+        "879C11": "Variant zero receives eight HP.",
+        "879C13": "Continue to common body setup."
+      }
+    },
+    {
+      "at": "879C16",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Set contact parameters, local state and distinct body descriptors.",
+      "notes": {
+        "879C18": "Variant one receives twelve HP.",
+        "879C1C": "Store the response index.",
+        "879C20": "Both variants set contact damage to three.",
+        "879C24": "Set the local mode to six.",
+        "879C28": "Seed the local state at one.",
+        "879C2A": "Clear local counters and flags through the following stores.",
+        "879C3A": "Initialize this parameter to four.",
+        "879C3E": "Skip the facing helper for variant one.",
+        "879C40": "Variant zero faces the player before choosing its descriptor.",
+        "879C49": "Install descriptor offset $CE16.",
+        "879C4B": "Join with word A."
+      }
+    },
+    {
+      "at": "879C4E",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Finish child initialization with the shared downward velocity and selector.",
+      "notes": {
+        "879C53": "Variant one uses descriptor offset $CE2A.",
+        "879C58": "Both paths write signed vertical speed $FE80, or -384 in 1/256 pixel units.",
+        "879C5E": "Initialize acceleration to $30.",
+        "879C62": "Start selector zero.",
+        "879C66": "Return to the regular actor controller."
+      }
+    },
+    {
+      "at": "879ED4",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Variant zero chooses right when the player is at or beyond child X.",
+      "notes": {
+        "879EDA": "Compare the two integer positions by subtraction.",
+        "879EDC": "Borrow selects left.",
+        "879EE4": "Set bit six on the right-facing path.",
+        "879EE6": "Return through the shared exit."
+      }
+    },
+    {
+      "at": "879EE9",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Variant zero left-facing branch.",
+      "notes": {
+        "879EE9": "Restore byte mode.",
+        "879EEF": "Clear facing bit six.",
+        "879EF1": "Return to descriptor selection."
+      }
+    },
+    {
+      "at": "879FAA",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Nonzero child parameter initializes a distinct assembly.",
+      "notes": {
+        "879FAC": "Select child phase two.",
+        "879FB0": "Use assembly $45.",
+        "879FB6": "Store the resource-specific tile offset.",
+        "879FBC": "Set the initial flags.",
+        "879FBE": "Clear the local status.",
+        "879FC2": "Clear horizontal speed.",
+        "879FC4": "Clear vertical speed before common initialization.",
+        "879FC6": "Clear both acceleration bytes.",
+        "879FCA": "Return to the child initializer."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 direct page, $1D08 + $10 times slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase byte. Offset zero initializes. Offset two waits and attempts further spawns. Cleared together with the activity byte on retirement.",
+      "refs": [
+        "83FEA0",
+        "83FEAE",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Type 2 direct page, $1D08 + $10 times slot",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Little-endian countdown of eligible updates. Initialization changes only its low byte. Reload occurs before checking for a vacancy.",
+      "refs": [
+        "83FEB2",
+        "83FED1",
+        "83FEDF",
+        "83FEF1",
+        "83FEF9",
+        "83FF01",
+        "82839C"
+      ]
+    },
+    {
+      "base": "Type 2 direct page, $1D08 + $10 times slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer event X in pixels. Used for both player separation and camera retirement and copied to the child.",
+      "refs": [
+        "83FF10",
+        "83FF38",
+        "828071"
+      ]
+    },
+    {
+      "base": "Type 2 direct page, $1D08 + $10 times slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer event Y in pixels. Used for the second independent player separation and camera test.",
+      "refs": [
+        "83FF15",
+        "83FF49",
+        "828080"
+      ]
+    },
+    {
+      "base": "Type 2 direct page, $1D08 + $10 times slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Event ID $1C. Temporarily becomes $2A during the regular-pool count. Restored before the cap can skip the timer.",
+      "refs": [
+        "80D3BD",
+        "83FEB6",
+        "83FEC0",
+        "84A1E2",
+        "83FEC8"
+      ]
+    },
+    {
+      "base": "Type 2 direct page, $1D08 + $10 times slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Placement parameter, copied by the source scanner at $80:DD90. Values 0, 1, 2 and all others select 240, 192, 184 and 143 respectively.",
+      "refs": [
+        "83FED5",
+        "83FED7",
+        "83FEE4",
+        "83FEE9"
+      ]
+    },
+    {
+      "base": "Type 2 direct page, $1D08 + $10 times slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional offset of a five-byte placement record in bank $7E, installed at $80:DDA7. A nonzero link permits retirement to reset the record state.",
+      "refs": [
+        "82838B",
+        "828394"
+      ]
+    },
+    {
+      "base": "Regular child, $0E68 + $40 times slot",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Combined low activity and high phase bytes. Count and allocation inspect the word. Activation increments the low byte only.",
+      "refs": [
+        "84A1D8",
+        "828326",
+        "83FF21"
+      ]
+    },
+    {
+      "base": "Regular child, $0E68 + $40 times slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied without copying a subpixel byte.",
+      "refs": [
+        "83FF12"
+      ]
+    },
+    {
+      "base": "Regular child, $0E68 + $40 times slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied without copying a subpixel byte.",
+      "refs": [
+        "83FF17"
+      ]
+    },
+    {
+      "base": "Regular child, $0E68 + $40 times slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Regular object ID $2A. All matching nonempty regular slots contribute regardless of their origin.",
+      "refs": [
+        "84A1DF",
+        "83FF1E"
+      ]
+    },
+    {
+      "base": "Regular child, $0E68 + $40 times slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Fresh variant zero or one selected by bit one of the shared draw. This is separate from the source event parameter. Zero selects eight HP and descriptor $CE16. One selects twelve HP and descriptor $CE2A.",
+      "refs": [
+        "83FF29",
+        "83FF30",
+        "879BED",
+        "879C0B",
+        "879C3C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000 + Y",
+      "size": 2,
+      "meaning": "Scratch list of matched regular-slot addresses. Y counts bytes with a two-byte stride. The spawner uses only its length.",
+      "refs": [
+        "84A1E9",
+        "84A1F5",
+        "84A1F6",
+        "83FECA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player integer X in pixels. The separation uses unsigned subtraction followed by negation on borrow.",
+      "refs": [
+        "83FF3B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Player integer Y in pixels, tested only when the horizontal difference is at least 40.",
+      "refs": [
+        "83FF4C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Camera left used by the extended retention rectangle.",
+      "refs": [
+        "828073"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E50",
+      "size": 2,
+      "meaning": "Camera top used by the extended retention rectangle.",
+      "refs": [
+        "828082"
+      ]
+    },
+    {
+      "base": "Stage 04 bank $85 source event, seven bytes",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "Stage 04 event stream starts here via the directory at $85:82CA. Seven-byte event headers for parameter $03 are at $8EC7, $8ECF, $8EDF, $8EE7, $8EEF and $8EFF. Parameter $00 uses $906E, $907E and $9096. The local timer reads the parameter copied from offset four.",
+      "refs": [
+        "80DD8D",
+        "80DD90",
+        "83FED5"
+      ]
+    },
+    {
+      "base": "Regular child, $0E68 + $40 times slot",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initial child health, eight or twelve by parameter.",
+      "refs": [
+        "879C11",
+        "879C18"
+      ]
+    },
+    {
+      "base": "Regular child, $0E68 + $40 times slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Contact descriptor offset selected by the variant stored at child +$0B.",
+      "refs": [
+        "879C49",
+        "879C53"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F5E8",
+      "width": 2,
+      "bank": "80",
+      "target": "80F682",
+      "use": "80D3C1",
+      "meaning": "Type 2 ID $1C. Offset $38 in the 35-word directory at $80:F5B0."
+    },
+    {
+      "at": "80F683",
+      "width": 3,
+      "bank": "83",
+      "target": "83FEA0",
+      "use": "80F682",
+      "meaning": "Long target of the X1 $1C veneer."
+    },
+    {
+      "at": "83FEA8",
+      "width": 2,
+      "bank": "83",
+      "target": "83FEAC",
+      "use": "83FEA2",
+      "meaning": "Offset zero initializes the event."
+    },
+    {
+      "at": "83FEAA",
+      "width": 2,
+      "bank": "83",
+      "target": "83FEB9",
+      "use": "83FEA2",
+      "meaning": "Offset two waits and attempts a spawn."
+    },
+    {
+      "at": "83FEA6",
+      "width": 2,
+      "bank": "83",
+      "target": "83FF64",
+      "use": "83FEA5",
+      "meaning": "Camera and retirement tail shared by both phases."
+    },
+    {
+      "at": "83FF09",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "83FF08",
+      "meaning": "Allocate from the regular pool, independent of the event pool."
+    },
+    {
+      "at": "83FF26",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "83FF25",
+      "meaning": "Shared byte draw only on successful allocation."
+    },
+    {
+      "at": "83FEBA",
+      "width": 2,
+      "bank": "83",
+      "target": "83FF36",
+      "use": "83FEB9",
+      "meaning": "Local separation blocker."
+    },
+    {
+      "at": "83FF65",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "83FF64",
+      "meaning": "Extended camera rectangle test."
+    },
+    {
+      "at": "83FF6B",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "83FF6A",
+      "meaning": "Rearm a linked source row and clear the event slot."
+    },
+    {
+      "at": "83FEC3",
+      "width": 3,
+      "bank": "84",
+      "target": "84A1D0",
+      "use": "83FEC2",
+      "meaning": "Count matching regular actors using the temporary ID."
+    },
+    {
+      "at": "80F947",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA99",
+      "use": "80D55A",
+      "meaning": "Regular object $2A uses the table at $80:F8F3."
+    },
+    {
+      "at": "80FA9A",
+      "width": 3,
+      "bank": "87",
+      "target": "879B70",
+      "use": "80FA99",
+      "meaning": "The regular child has its own bank $87 controller."
+    },
+    {
+      "at": "879BDF",
+      "width": 2,
+      "bank": "87",
+      "target": "879BEB",
+      "use": "879B72",
+      "meaning": "Initial phase for a vacant regular slot freshly marked active."
+    },
+    {
+      "at": "879BF2",
+      "width": 2,
+      "bank": "87",
+      "target": "879FAA",
+      "use": "879BF1",
+      "meaning": "Local initialization for the nonzero child parameter."
+    },
+    {
+      "at": "879BF8",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "879BF7",
+      "meaning": "Common initialization for child parameter zero."
+    },
+    {
+      "at": "879C41",
+      "width": 3,
+      "bank": "87",
+      "target": "879ED4",
+      "use": "879C40",
+      "meaning": "Face the player during variant zero initialization."
+    }
+  ],
+  "gaps": [
+    "The checked stage 04 package preserves all nine rows in events/native.json. Its entities/entities.json contains no entity at those origins. The inspected type 2 exporter switch has no $1C binding and the runtime inventory marks this X1 route open. This static analysis does not add a runtime controller.",
+    "The initializer writes one byte of the two-byte timer. A first eligible attempt one update after initialization assumes a zero high byte. The reviewed retirement path clears both bytes, but admission does not explicitly initialize that high byte.",
+    "No emulator execution, frame counts in a live room, contention between spawners or full child behavior verified. Parameters $01 and $02 have decoded branches but no matching placements here. The game-specific name of regular $2A is not established by these records.",
+    "This note distinguishes the regular pool actor at $87:9B70 from the separate small-pool dialogue object $2A. It follows the two child initialization paths only. The spawner copies no placement link or parent pointer into the regular slot."
+  ]
+}

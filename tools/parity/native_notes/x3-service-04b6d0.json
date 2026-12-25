@@ -1,0 +1,810 @@
+{
+  "id": "x3-service-04b6d0",
+  "game": "X3",
+  "title": "Player palette wrapper, effect reset and restored object lists",
+  "summary": "X3 USA $04:B6D0 preserves the processor status across the near palette call. The door and capsule pass M16/X16 while the station and another actor use M8/X8. Restoring the width bits does not recover register values. Some callers first clear seven player bytes at $04:8E81. The bank-zero restore path instead tests $0A66, conditionally refreshes the palette and clears five bytes, then always resets four global bytes and moves selected objects beyond the camera. This path filters pointers in four restored lists, without scanning every live slot. All listed routines execute at their ROM bus addresses. The bank $7F copies supply data, not relocated code.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boss-door.md",
+    "docs/parity/native-code/x3/x3-ride-dock.md",
+    "docs/parity/x3-hyper-chip.md",
+    "docs/parity/armor-capsules.md",
+    "XSharp/Engine/Entities/Objects/RideArmorStation.cs"
+  ],
+  "blocks": [
+    {
+      "at": "04B6D0",
+      "m": 8,
+      "x": 8,
+      "role": "Save the caller status for a cross-bank palette refresh. The byte form is shown. The same three instructions also accept word widths.",
+      "notes": {
+        "04B6D0": "Save P before the near routine changes widths. Neither A nor the indexes are saved here.",
+        "04B6D1": "The selector sets M8/X16 at entry and reaches SEP #$30 at $04:B71A before RTS.",
+        "04B6D4": "Restore caller flags, including M and X. The high halves of the indexes were cleared when the selector narrowed them."
+      },
+      "count": 3
+    },
+    {
+      "at": "04B6D5",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the long caller with its original widths.",
+      "notes": {
+        "04B6D5": "Shown for M8/X8. On the door and capsule paths this same RTL executes with M16/X16."
+      },
+      "count": 1
+    },
+    {
+      "at": "048E81",
+      "m": 8,
+      "x": 8,
+      "role": "Clear seven player bytes before selected external refreshes.",
+      "notes": {
+        "048E81": "Force M8/X8 even if the caller was using a word index. There is no status save here.",
+        "048E83": "Clear $0A30. The conditional bank-zero reset omits this byte.",
+        "048E86": "Clear $0A33 before its lower neighbor.",
+        "048E89": "Clear $0A32.",
+        "048E8C": "Clear the byte which independently guards the bank-zero palette refresh.",
+        "048E8F": "Clear $0A67.",
+        "048E92": "Also clear the separate byte $0A8F.",
+        "048E95": "Clear $0A31 last. This byte is also absent from the bank-zero reset.",
+        "048E9A": "Issue the shared CPU command request. Its status restore returns the already narrowed widths.",
+        "048E9E": "Return with byte indexes regardless of entry width."
+      },
+      "count": 11
+    },
+    {
+      "at": "01E0FA",
+      "m": 8,
+      "x": 8,
+      "role": "Door caller uses a word-sized velocity save and a word-width refresh.",
+      "notes": {
+        "01E0FA": "Widen A for the horizontal velocity.",
+        "01E0FF": "Keep both velocity bytes at door +$1C.",
+        "01E101": "Widen the indexes too.",
+        "01E103": "Call the status wrapper as M16/X16 without the seven-byte reset.",
+        "01E107": "Normalize back to byte widths explicitly for the following player flag.",
+        "01E10B": "Set only bit 0 after the refresh."
+      },
+      "count": 8
+    },
+    {
+      "at": "03D7A7",
+      "m": 8,
+      "x": 8,
+      "role": "Ride Armor station admits a conditional refresh, then unconditionally clears two palette-buffer words.",
+      "notes": {
+        "03D7A7": "$04:D4C9 has returned M8/X8. Read the selected weapon byte.",
+        "03D7AC": "Selection $12 skips the increment and both long calls.",
+        "03D7AE": "Increment before either call, unlike $05:C85C.",
+        "03D7B1": "Clear the effect bytes.",
+        "03D7B5": "Request the player palette with byte indexes.",
+        "03D7B9": "Both paths join with an eight-bit accumulator.",
+        "03D7BB": "Zero the first four bytes of the buffer even when the refresh was skipped.",
+        "03D7C4": "Last of four separate byte stores.",
+        "03D7C9": "Preload the station countdown with 20.",
+        "03D7CB": "Jump to the station tail."
+      },
+      "count": 14
+    },
+    {
+      "at": "03D93B",
+      "m": 8,
+      "x": 8,
+      "role": "Station cancellation conditionally releases the player counter.",
+      "notes": {
+        "03D93B": "Read the current count, independent of the earlier weapon comparison.",
+        "03D93E": "Zero bypasses decrement.",
+        "03D940": "Subtract one from a nonzero count.",
+        "03D945": "Clear bit 7 of the separate hold field."
+      },
+      "count": 5
+    },
+    {
+      "at": "03AA71",
+      "m": 8,
+      "x": 16,
+      "role": "Linked-object overlap uses a word index through the first indexed store.",
+      "notes": {
+        "03AA71": "REP #$10 at $03:AA6F enables the word pointer at +$0C. The accumulator remains a byte.",
+        "03AA73": "Test overlap while X identifies the linked object.",
+        "03AA77": "A miss bypasses this reset path.",
+        "03AA7B": "The CPU request saves X and restores it after restoring P.",
+        "03AA81": "Write $04 at the linked object +$01 with X16.",
+        "03AA84": "The first instruction of this helper forces X8, truncating the linked pointer."
+      },
+      "count": 8
+    },
+    {
+      "at": "03AA88",
+      "m": 8,
+      "x": 8,
+      "role": "The next indexed store has the same operand but a different register contract.",
+      "notes": {
+        "03AA88": "The preceding reset returned M8/X8. The selector is allowed to overwrite X.",
+        "03AA8C": "Here $0A54 increments after both calls.",
+        "03AA91": "No new REP or LDX intervenes. The effective offset is $0001 plus an eight-bit index, bounded by $0100.",
+        "03AA94": "Advance the direct-page substate twice.",
+        "03AA9A": "Set a local timer to $78."
+      },
+      "count": 8
+    },
+    {
+      "at": "00FCD3",
+      "m": 8,
+      "x": 8,
+      "role": "Route a byte-width object update through a bank-zero stub.",
+      "notes": {
+        "00FCD3": "The handler uses a single-byte phase. The immediate operands after initialization confirm byte widths.",
+        "00FCD7": "Return to the near caller after the long object routine."
+      },
+      "count": 2
+    },
+    {
+      "at": "05C837",
+      "m": 8,
+      "x": 8,
+      "role": "Select one of three object phases.",
+      "notes": {
+        "05C837": "Read the even phase as an unscaled byte offset.",
+        "05C839": "Program-bank words begin at $05:C83C. No local index bound."
+      },
+      "count": 2
+    },
+    {
+      "at": "05C842",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the object, then switch the player palette before testing the stage.",
+      "notes": {
+        "05C842": "The common initializer ends with SEP #$30 at $02:E1A9.",
+        "05C848": "Apply the actor palette with an eight-bit Y. The loader restores P.",
+        "05C84E": "Clear bits 1 through 3 of the object attribute byte.",
+        "05C852": "Set bit zero without touching facing.",
+        "05C854": "Reset player effects first.",
+        "05C858": "Refresh the player palette with M8/X8.",
+        "05C85C": "Increment the player-side counter after both calls.",
+        "05C861": "Set local +$10 to $89.",
+        "05C865": "Set +$18 to $80.",
+        "05C869": "Select local value $04 at +$12.",
+        "05C86D": "Seed +$35 with three, then clear +$36 and +$38.",
+        "05C878": "Stage $0A joins the facing inversion.",
+        "05C87C": "Only stage $06 also takes the inversion.",
+        "05C882": "Toggle bit 6 without changing other attributes.",
+        "05C88A": "Store the complement of the resulting facing bit, either zero or $40.",
+        "05C891": "Issue the outgoing request after the actor state is complete.",
+        "05C895": "Return from initialization."
+      },
+      "count": 36
+    },
+    {
+      "at": "13C374",
+      "m": 8,
+      "x": 16,
+      "role": "At capsule overlay completion use the stage reward to choose the final beam resource.",
+      "notes": {
+        "13C374": "The previous byte stores selected substate $08 and a 30-update wait. Widen both registers.",
+        "13C379": "Keep the low byte of $1FAE as a stage index.",
+        "13C37D": "The $06:CCFA table uses a byte stride, despite the word read.",
+        "13C380": "Discard the next entry before comparing.",
+        "13C386": "For a zero-extended byte the negative result means reward 0 through 3.",
+        "13C388": "Higher values, including Hyper Chip reward 8, use this selector.",
+        "13C38B": "Join the lower-reward path at the resource loader."
+      },
+      "count": 10
+    },
+    {
+      "at": "13C38D",
+      "m": 16,
+      "x": 16,
+      "role": "Select the lower reward group.",
+      "notes": {
+        "13C38D": "Word Y is required for this selector."
+      },
+      "count": 1
+    },
+    {
+      "at": "13C390",
+      "m": 16,
+      "x": 16,
+      "role": "Keep the beam request and the player refresh in their native order.",
+      "notes": {
+        "13C390": "The loader saves P at $01:805B and restores it at $01:80B6.",
+        "13C394": "Refresh the player after the beam load. Both calls see M16/X16.",
+        "13C398": "Restore byte widths for the capsule state dispatcher."
+      },
+      "count": 4
+    },
+    {
+      "at": "008DB7",
+      "m": 8,
+      "x": 8,
+      "role": "Gate the post-restore service with bit 6 of a shared flag.",
+      "notes": {
+        "008DBA": "This path first requires bit 7.",
+        "008DBE": "Set $1F71 before restoring the saved data.",
+        "008DC1": "Restore both WRAM ranges and normalize M/X.",
+        "008DC4": "Memory BIT places bit 6 in V independently of the accumulator value.",
+        "008DC7": "Skip the refresh and object-list pass if bit 6 is clear.",
+        "008DC9": "Run the conditional refresh and common object-list pass."
+      },
+      "count": 8
+    },
+    {
+      "at": "009CAF",
+      "m": 8,
+      "x": 8,
+      "role": "A second bank-zero path uses the same pair of services.",
+      "notes": {
+        "009CB1": "Set the same byte before copying.",
+        "009CB4": "Restore the two ranges with byte widths on return.",
+        "009CBA": "Only bit 6 of the memory BIT result controls this call.",
+        "009CBC": "Dispatch the same post-restore routine."
+      },
+      "count": 6
+    },
+    {
+      "at": "00A38F",
+      "m": 8,
+      "x": 8,
+      "role": "Restore two saved WRAM ranges, including the four pointer lists.",
+      "notes": {
+        "00A38F": "Preserve the caller data bank because block moves change it.",
+        "00A390": "Use 16-bit source, destination and length-minus-one registers.",
+        "00A39B": "MVN encodes destination bank first. Copy 12 bytes from $7F:B400 to $00:00E2.",
+        "00A3A7": "Copy $180 bytes from $7F:B40C to $00:0700 through $00:087F. The middle $100 bytes are examined below.",
+        "00A3AA": "Return with M8/X8 in both callers.",
+        "00A3AC": "Restore the previous data bank."
+      },
+      "count": 13
+    },
+    {
+      "at": "00A4FD",
+      "m": 8,
+      "x": 8,
+      "role": "Conditionally refresh and clear a subset of effects, then always invalidate listed object positions.",
+      "notes": {
+        "00A4FD": "Both entry sites arrive with M8/X8 from the copy helper.",
+        "00A500": "Any nonzero $0A66 skips the palette call and all five player-byte clears.",
+        "00A502": "Refresh before the five clears. This order differs from the station.",
+        "00A506": "Normalize the widths after the wrapper.",
+        "00A508": "Clear $0A33 then $0A32. Neither $0A30 nor $0A31 is cleared here.",
+        "00A50E": "Zero $0A66 and $0A67 on the admitted path.",
+        "00A514": "Clear $0A8F last.",
+        "00A517": "The shared tail clears $1F45, $1F32, $1F64 and $1F35 even when refresh was skipped.",
+        "00A525": "Clear bit 2 of $0A7D only.",
+        "00A528": "Tail-call the list filter. Its RTS returns directly to the original JSR."
+      },
+      "count": 16
+    },
+    {
+      "at": "00A3EE",
+      "m": 8,
+      "x": 8,
+      "role": "Compute the replacement horizontal position once.",
+      "notes": {
+        "00A3EE": "REP #$31 selects M16/X16 and clears carry.",
+        "00A3F0": "Read integer camera X.",
+        "00A3F6": "Keep camera X plus 384 pixels modulo 65536 as a direct-page word."
+      },
+      "count": 4
+    },
+    {
+      "at": "00A3F8",
+      "m": 16,
+      "x": 16,
+      "role": "List 1 at $0740 checks the first eligible interval.",
+      "notes": {
+        "00A3F8": "Start at byte offset $3E, the last of 32 word entries.",
+        "00A3FB": "Read the unsigned object offset from $0740 plus X.",
+        "00A401": "Values below $10D8 need the lower range test.",
+        "00A406": "Values at or above $1318 also fail this interval.",
+        "00A408": "Accept [$10D8,$1318) directly."
+      },
+      "count": 7
+    },
+    {
+      "at": "00A40A",
+      "m": 16,
+      "x": 16,
+      "role": "List 1 applies the lower interval and advances in reverse order.",
+      "notes": {
+        "00A40D": "Below $0B48 skips the write.",
+        "00A412": "At or above $0CC8 skips it too.",
+        "00A414": "Convert the accepted pointer word to Y, with no alignment check.",
+        "00A417": "Overwrite integer X at pointer +$05, leaving the fractional byte untouched.",
+        "00A41C": "Two decrements step to the previous word. Terminate after offset zero underflows."
+      },
+      "count": 10
+    },
+    {
+      "at": "00A41E",
+      "m": 16,
+      "x": 16,
+      "role": "List 2 at $0780 checks the first eligible interval.",
+      "notes": {
+        "00A41E": "Start at byte offset $3E, the last of 32 word entries.",
+        "00A421": "Read the unsigned object offset from $0780 plus X.",
+        "00A427": "Values below $10D8 need the lower range test.",
+        "00A42C": "Values at or above $1318 also fail this interval.",
+        "00A42E": "Accept [$10D8,$1318) directly."
+      },
+      "count": 7
+    },
+    {
+      "at": "00A430",
+      "m": 16,
+      "x": 16,
+      "role": "List 2 applies the lower interval and advances in reverse order.",
+      "notes": {
+        "00A433": "Below $0B48 skips the write.",
+        "00A438": "At or above $0CC8 skips it too.",
+        "00A43A": "Convert the accepted pointer word to Y, with no alignment check.",
+        "00A43D": "Overwrite integer X at pointer +$05, leaving the fractional byte untouched.",
+        "00A442": "Two decrements step to the previous word. Terminate after offset zero underflows."
+      },
+      "count": 10
+    },
+    {
+      "at": "00A444",
+      "m": 16,
+      "x": 16,
+      "role": "List 3 at $07C0 checks the first eligible interval.",
+      "notes": {
+        "00A444": "Start at byte offset $3E, the last of 32 word entries.",
+        "00A447": "Read the unsigned object offset from $07C0 plus X.",
+        "00A44D": "Values below $10D8 need the lower range test.",
+        "00A452": "Values at or above $1318 also fail this interval.",
+        "00A454": "Accept [$10D8,$1318) directly."
+      },
+      "count": 7
+    },
+    {
+      "at": "00A456",
+      "m": 16,
+      "x": 16,
+      "role": "List 3 applies the lower interval and advances in reverse order.",
+      "notes": {
+        "00A459": "Below $0B48 skips the write.",
+        "00A45E": "At or above $0CC8 skips it too.",
+        "00A460": "Convert the accepted pointer word to Y, with no alignment check.",
+        "00A463": "Overwrite integer X at pointer +$05, leaving the fractional byte untouched.",
+        "00A468": "Two decrements step to the previous word. Terminate after offset zero underflows."
+      },
+      "count": 10
+    },
+    {
+      "at": "00A46A",
+      "m": 16,
+      "x": 16,
+      "role": "List 4 at $0800 checks the first eligible interval.",
+      "notes": {
+        "00A46A": "Start at byte offset $3E, the last of 32 word entries.",
+        "00A46D": "Read the unsigned object offset from $0800 plus X.",
+        "00A473": "Values below $10D8 need the lower range test.",
+        "00A478": "Values at or above $1318 also fail this interval.",
+        "00A47A": "Accept [$10D8,$1318) directly."
+      },
+      "count": 7
+    },
+    {
+      "at": "00A47C",
+      "m": 16,
+      "x": 16,
+      "role": "List 4 applies the lower interval and advances in reverse order.",
+      "notes": {
+        "00A47F": "Below $0B48 skips the write.",
+        "00A484": "At or above $0CC8 skips it too.",
+        "00A486": "Convert the accepted pointer word to Y, with no alignment check.",
+        "00A489": "Overwrite integer X at pointer +$05, leaving the fractional byte untouched.",
+        "00A48E": "Two decrements step to the previous word. Terminate after offset zero underflows."
+      },
+      "count": 10
+    },
+    {
+      "at": "00A490",
+      "m": 16,
+      "x": 16,
+      "role": "Finish the near tail call.",
+      "notes": {
+        "00A490": "Restore byte widths after the fourth 32-word pass.",
+        "00A492": "Return through the stack entry from the original $A4FD call."
+      },
+      "count": 2
+    }
+  ],
+  "fields": [
+    {
+      "base": "Restored WRAM",
+      "offset": "$0740",
+      "size": 64,
+      "meaning": "32 little-endian object offsets. Both eligible pointer intervals are half-open. Other values skip the position write.",
+      "refs": [
+        "00A3FB",
+        "00A417"
+      ]
+    },
+    {
+      "base": "Restored WRAM",
+      "offset": "$0780",
+      "size": 64,
+      "meaning": "32 little-endian object offsets. Both eligible pointer intervals are half-open. Other values skip the position write.",
+      "refs": [
+        "00A421",
+        "00A43D"
+      ]
+    },
+    {
+      "base": "Restored WRAM",
+      "offset": "$07C0",
+      "size": 64,
+      "meaning": "32 little-endian object offsets. Both eligible pointer intervals are half-open. Other values skip the position write.",
+      "refs": [
+        "00A447",
+        "00A463"
+      ]
+    },
+    {
+      "base": "Restored WRAM",
+      "offset": "$0800",
+      "size": 64,
+      "meaning": "32 little-endian object offsets. Both eligible pointer intervals are half-open. Other values skip the position write.",
+      "refs": [
+        "00A46D",
+        "00A489"
+      ]
+    },
+    {
+      "base": "Player WRAM",
+      "offset": "$0A30",
+      "size": 2,
+      "meaning": "Two separate state bytes zeroed by the full reset. The conditional post-restore reset omits both.",
+      "refs": [
+        "048E83",
+        "048E95"
+      ]
+    },
+    {
+      "base": "Player WRAM",
+      "offset": "$0A32",
+      "size": 2,
+      "meaning": "Adjacent state bytes cleared individually, high address first, by both reset paths.",
+      "refs": [
+        "048E86",
+        "048E89",
+        "00A508",
+        "00A50B"
+      ]
+    },
+    {
+      "base": "Player WRAM",
+      "offset": "$0A66",
+      "size": 1,
+      "meaning": "A nonzero byte suppresses the bank-zero refresh and subset reset, without suppressing the list pass.",
+      "refs": [
+        "048E8C",
+        "00A4FD",
+        "00A50E"
+      ]
+    },
+    {
+      "base": "Player WRAM",
+      "offset": "$0A67",
+      "size": 1,
+      "meaning": "Second adjacent byte cleared on both reset paths, without a branch test here.",
+      "refs": [
+        "048E8F",
+        "00A511"
+      ]
+    },
+    {
+      "base": "Player WRAM",
+      "offset": "$0A8F",
+      "size": 1,
+      "meaning": "Separate effect byte reset by either path.",
+      "refs": [
+        "048E92",
+        "00A514"
+      ]
+    },
+    {
+      "base": "Player WRAM",
+      "offset": "$0A54",
+      "size": 1,
+      "meaning": "Byte incremented before the station refresh but after the other actor refreshes. The station cancellation path guards against underflow.",
+      "refs": [
+        "03D7AE",
+        "03AA8C",
+        "05C85C",
+        "03D93B",
+        "03D940"
+      ]
+    },
+    {
+      "base": "Player WRAM",
+      "offset": "$0A0B",
+      "size": 1,
+      "meaning": "Weapon selection. At the station $12 bypasses both preparation and player palette refresh.",
+      "refs": [
+        "03D7A7",
+        "03D7AA"
+      ]
+    },
+    {
+      "base": "Palette buffer",
+      "offset": "$0300",
+      "size": 4,
+      "meaning": "Four bytes cleared by separate byte stores on either station admission path.",
+      "refs": [
+        "03D7BB",
+        "03D7BE",
+        "03D7C1",
+        "03D7C4"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1F37",
+      "size": 1,
+      "meaning": "Bit 6 gates the post-copy reset service at both bank-zero sites.",
+      "refs": [
+        "008DC4",
+        "009CB7"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Unsigned stage index used to look up a one-byte capsule reward and to adjust actor facing in stages $06 and $0A.",
+      "refs": [
+        "13C376",
+        "05C873"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$CCFA",
+      "size": 11,
+      "meaning": "Stage reward entries through index $0A inclusive. Entry $0A contains $08. This caller does not check the index bound.",
+      "refs": [
+        "13C37D",
+        "13C380"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$B40C",
+      "size": 384,
+      "meaning": "Saved block copied to $00:0700. Four contiguous 64-byte pointer lists occupy offsets $40 through $13F within the restored block.",
+      "refs": [
+        "00A39E",
+        "00A3A7"
+      ]
+    },
+    {
+      "base": "Direct page",
+      "offset": "$00",
+      "size": 2,
+      "meaning": "Scratch word storing camera X plus 384, then reused by all four passes.",
+      "refs": [
+        "00A3F6",
+        "00A415",
+        "00A43B",
+        "00A461",
+        "00A487"
+      ]
+    },
+    {
+      "base": "Listed object",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X word replaced for every accepted list entry. This loop does not clear the active flag.",
+      "refs": [
+        "00A417",
+        "00A43D",
+        "00A463",
+        "00A489"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04B6D2",
+      "width": 2,
+      "bank": "04",
+      "target": "04B6D6",
+      "use": "04B6D1",
+      "meaning": "Program-bank near call to the common selector. Only the wrapper preserves the incoming status."
+    },
+    {
+      "at": "048E9B",
+      "width": 3,
+      "bank": "01",
+      "target": "01802B",
+      "use": "048E9A",
+      "meaning": "CPU command request after clearing the player effect bytes."
+    },
+    {
+      "at": "01E104",
+      "width": 3,
+      "bank": "04",
+      "target": "04B6D0",
+      "use": "01E103",
+      "meaning": "Word-width door refresh after the velocity save."
+    },
+    {
+      "at": "03D7B2",
+      "width": 3,
+      "bank": "04",
+      "target": "048E81",
+      "use": "03D7B1",
+      "meaning": "Station preparation when selection differs from $12."
+    },
+    {
+      "at": "03D7B6",
+      "width": 3,
+      "bank": "04",
+      "target": "04B6D0",
+      "use": "03D7B5",
+      "meaning": "Refresh after the seven-byte reset."
+    },
+    {
+      "at": "03AA74",
+      "width": 3,
+      "bank": "04",
+      "target": "04CC5C",
+      "use": "03AA73",
+      "meaning": "Overlap with the object addressed by the word index."
+    },
+    {
+      "at": "03AA85",
+      "width": 3,
+      "bank": "04",
+      "target": "048E81",
+      "use": "03AA84",
+      "meaning": "Narrow the index and clear the player effect bytes."
+    },
+    {
+      "at": "03AA89",
+      "width": 3,
+      "bank": "04",
+      "target": "04B6D0",
+      "use": "03AA88",
+      "meaning": "Byte-width wrapper after the linked-object store."
+    },
+    {
+      "at": "00FCD4",
+      "width": 3,
+      "bank": "05",
+      "target": "05C837",
+      "use": "00FCD3",
+      "meaning": "Long dispatch into the object phase table."
+    },
+    {
+      "at": "05C83C",
+      "width": 2,
+      "bank": "05",
+      "target": "05C842",
+      "use": "05C839",
+      "meaning": "Offset zero initializes the actor and restores player effects."
+    },
+    {
+      "at": "05C83E",
+      "width": 2,
+      "bank": "05",
+      "target": "05C896",
+      "use": "05C839",
+      "meaning": "Offset two reaches the secondary dispatch."
+    },
+    {
+      "at": "05C840",
+      "width": 2,
+      "bank": "05",
+      "target": "05CA07",
+      "use": "05C839",
+      "meaning": "Offset four selects a separate handler outside this review."
+    },
+    {
+      "at": "05C843",
+      "width": 3,
+      "bank": "02",
+      "target": "02E15C",
+      "use": "05C842",
+      "meaning": "Common object initialization and descriptor lookup."
+    },
+    {
+      "at": "05C849",
+      "width": 3,
+      "bank": "01",
+      "target": "01805B",
+      "use": "05C848",
+      "meaning": "First load the actor resource, then restore the player separately."
+    },
+    {
+      "at": "05C855",
+      "width": 3,
+      "bank": "04",
+      "target": "048E81",
+      "use": "05C854",
+      "meaning": "Full effect reset immediately before the player refresh."
+    },
+    {
+      "at": "05C859",
+      "width": 3,
+      "bank": "04",
+      "target": "04B6D0",
+      "use": "05C858",
+      "meaning": "Player refresh before the local stage-dependent facing calculation."
+    },
+    {
+      "at": "13C391",
+      "width": 3,
+      "bank": "01",
+      "target": "01805B",
+      "use": "13C390",
+      "meaning": "Load the final beam resource selected in word Y."
+    },
+    {
+      "at": "13C395",
+      "width": 3,
+      "bank": "04",
+      "target": "04B6D0",
+      "use": "13C394",
+      "meaning": "Restore the player palette separately from the beam."
+    },
+    {
+      "at": "008DC2",
+      "width": 2,
+      "bank": "00",
+      "target": "00A38F",
+      "use": "008DC1",
+      "meaning": "Near call restores saved data from bank $7F."
+    },
+    {
+      "at": "009CB5",
+      "width": 2,
+      "bank": "00",
+      "target": "00A38F",
+      "use": "009CB4",
+      "meaning": "Near call restores saved data from bank $7F."
+    },
+    {
+      "at": "008DCA",
+      "width": 2,
+      "bank": "00",
+      "target": "00A4FD",
+      "use": "008DC9",
+      "meaning": "Near call after the bit 6 test."
+    },
+    {
+      "at": "009CBD",
+      "width": 2,
+      "bank": "00",
+      "target": "00A4FD",
+      "use": "009CBC",
+      "meaning": "Near call after the bit 6 test."
+    },
+    {
+      "at": "00A503",
+      "width": 3,
+      "bank": "04",
+      "target": "04B6D0",
+      "use": "00A502",
+      "meaning": "Refresh only when the saved effect-state byte is zero."
+    },
+    {
+      "at": "00A529",
+      "width": 2,
+      "bank": "00",
+      "target": "00A3EE",
+      "use": "00A528",
+      "meaning": "Near tail jump to four bounded pointer-list passes."
+    }
+  ],
+  "gaps": [
+    "The native station conditionally increments $0A54 and resets player effects before the palette refresh. The station entity enters Centering without an explicit counterpart to that sequence in its admission method. Other host systems may handle part of this work. This is a comparison point, not an observed gameplay failure.",
+    "At $03:AA91 the second indexed write uses an eight-bit X after palette processing. Its precise destination depends on the palette path. Do not infer a second write to the same linked object from identical instruction operands.",
+    "The restored word entries are range-tested without validating alignment, ownership or active state. The code does not identify all producers of these lists or assign a full gameplay meaning to $0A66. Absolute low addresses assume the usual WRAM mirror, and the capsule reward table assumes data bank $06.",
+    "Static CPU control flow only. No test of color output, timing, actor visibility or event frequency. The palette selector and copy loop are separate services."
+  ]
+}

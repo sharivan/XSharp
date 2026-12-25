@@ -1,0 +1,760 @@
+{
+  "id": "x3-service-04a63c",
+  "game": "X3",
+  "title": "Ordinary player animation family and transfer selection",
+  "summary": "On the pinned X3 USA revision, $04:A63C selects the ordinary assembly and a separate transfer table. X uses the same $05:CE45 transfer table with assembly $00 or $18, chosen by armor bit zero. A nonzero +$B6 selects $4A and $05:D6A8. The separate initializer at $04:B5BB conditionally populates three records at $20-byte intervals. Ordinary X family setup rewrites two fields in all three records regardless of ownership. The player refresh key contains only the low transfer pointer byte and the low seven image bits. The first grounded arm shot resets the family, while the stored shot retains it. The wait selector also uses the low-byte cache to decide whether to refresh the family. The explicit alternate-idle input in X3PlayerWaitControl.Advance mirrors the wait selector branch for action $1E. Its grounded case also advances a newly selected script on the decision pass.",
+  "sources": [
+    "docs/parity/x3-presentation-checks.md",
+    "docs/parity/x3-player-wait.md",
+    "docs/parity/x23-movies/README.md",
+    "EnemyExtractor/X3CapsulePlayerArtExporter.cs",
+    "XSharp/Engine/Players/X3PlayerWaitControl.cs"
+  ],
+  "blocks": [
+    {
+      "at": "048088",
+      "m": 8,
+      "x": 8,
+      "role": "Compare the transfer key after the player action has run.",
+      "notes": {
+        "048088": "The service ends with SEP #$30 at $04:B3C1. The following BIT reads a byte.",
+        "048090": "Read just the low byte of the transfer table word at +$31.",
+        "048094": "A changed low byte calls the transfer helper even if the image number is unchanged.",
+        "048098": "Ignore the high bit of +$17 when comparing the image number.",
+        "04808B": "Use bit six of $0CD3 through the processor overflow flag.",
+        "04808E": "A set bit bypasses the key checks and requests a call.",
+        "04809C": "Skip the call when the low pointer byte and masked image both match and the override is clear.",
+        "04809E": "The helper at $04:BCA2 has its own bit-seven gate. Reaching the call alone does not prove a queued transfer.",
+        "0480A4": "Cache only the low pointer byte at +$B3 on either path.",
+        "0480AA": "Store the masked image ID at player +$A4. This is distinct from absolute queue cursor $00A4."
+      },
+      "count": 16
+    },
+    {
+      "at": "04823F",
+      "m": 8,
+      "x": 8,
+      "role": "Enter the reviewed handlers through the active player action table.",
+      "notes": {
+        "048241": "Index a bank-$04 word table with no scale or local bounds check.",
+        "04823F": "Load the even action offset directly."
+      },
+      "count": 2
+    },
+    {
+      "at": "048AC8",
+      "m": 8,
+      "x": 8,
+      "role": "Example caller on horizontal air dash entry. Both widths are bytes.",
+      "notes": {
+        "048AC8": "Install the ordinary animation family before applying the action selector.",
+        "048ACB": "Start at selector $16. This immediate is distinct from the player field at +$16.",
+        "048ACE": "Add the player selector bias with carry explicitly cleared.",
+        "048AD0": "Load the selected script. At bias $50 the selector becomes $66."
+      },
+      "count": 5
+    },
+    {
+      "at": "04936E",
+      "m": 8,
+      "x": 8,
+      "role": "Wait handler substate dispatch.",
+      "notes": {
+        "049370": "Word offset four selects the grounded wait path at $04:93C8.",
+        "04936E": "Load the unscaled wait substate."
+      },
+      "count": 2
+    },
+    {
+      "at": "049379",
+      "m": 8,
+      "x": 8,
+      "role": "Start the wait in the ordinary family and test support.",
+      "notes": {
+        "049382": "Restore the ordinary collision descriptor. The helper narrows A at $04:B655.",
+        "049389": "Floor support selects the grounded initializer.",
+        "049391": "Load selector $57.",
+        "049394": "Tail-call the action motion initializer. No position integration occurs in this block.",
+        "04937B": "Use a $50 selector bias on entry.",
+        "04937F": "Select the ordinary transfer and assembly family.",
+        "04938D": "Without support, use substate two."
+      },
+      "count": 13
+    },
+    {
+      "at": "049397",
+      "m": 8,
+      "x": 8,
+      "role": "Enter grounded wait directly from the ordinary-family setup.",
+      "notes": {
+        "049399": "Set substate four.",
+        "04939B": "Clear the two local flags at +$2F and +$55.",
+        "0493A1": "Tail-call the selector loader for $50. The first tick is deferred to a subsequent grounded pass."
+      },
+      "count": 6
+    },
+    {
+      "at": "0493A4",
+      "m": 8,
+      "x": 8,
+      "role": "Advance air wait before checking for a landing.",
+      "notes": {
+        "0493A4": "Tick the preexisting air animation first.",
+        "0493AB": "Remain airborne when floor bit two is clear.",
+        "0493AF": "On support, change to grounded substate four.",
+        "0493B1": "Clear the auxiliary byte.",
+        "0493B5": "Install selector $50 and return without advancing that new selection here."
+      },
+      "count": 9
+    },
+    {
+      "at": "0493B8",
+      "m": 8,
+      "x": 8,
+      "role": "Clamp the stored velocity after the airborne movement call.",
+      "notes": {
+        "0493B8": "Integrate via the ordinary movement helper first.",
+        "0493BB": "Switch to word data for the bound comparison.",
+        "0493BF": "Compare the bound at +$5F against the updated speed by wrapped word subtraction.",
+        "0493C1": "A negative comparison result preserves velocity.",
+        "0493C3": "Otherwise replace the stored speed. This does not undo displacement.",
+        "0493C5": "Return to byte data before RTS."
+      },
+      "count": 8
+    },
+    {
+      "at": "0493C8",
+      "m": 8,
+      "x": 8,
+      "role": "Reach the selector gate on grounded wait updates.",
+      "notes": {
+        "0493CC": "Action $46 bypasses the floor test even if contact is lost.",
+        "0493D2": "With support, retain the current substate.",
+        "0493D4": "Otherwise reset the substate, but still select or advance idle on this pass.",
+        "0493D6": "Tail-call the idle selection and tick logic."
+      },
+      "count": 8
+    },
+    {
+      "at": "0493FC",
+      "m": 8,
+      "x": 8,
+      "role": "The first arm action can prepare a later stored-shot override.",
+      "notes": {
+        "049400": "Bit zero of +$AC suppresses this flag-setting path.",
+        "049406": "A missing Shot edge leaves +$87 unchanged.",
+        "04940A": "Set mask $02 without disturbing the other flags.",
+        "04940E": "Offset zero enters the first shot at $04:9417."
+      },
+      "count": 10
+    },
+    {
+      "at": "049417",
+      "m": 8,
+      "x": 8,
+      "role": "The first grounded arm-shot entry reselects the ordinary family.",
+      "notes": {
+        "049419": "Advance the action substate to two.",
+        "049425": "Add the saved phase to $30 with carry clear.",
+        "049427": "Load the selector in the newly chosen family.",
+        "04941D": "Set bit zero of the action flags.",
+        "04941F": "Restore the character-specific ordinary animation family before selecting this script.",
+        "04942A": "Consume the saved phase."
+      },
+      "count": 10
+    },
+    {
+      "at": "049481",
+      "m": 8,
+      "x": 8,
+      "role": "The stored arm action has a different substate table.",
+      "notes": {
+        "049481": "Use the incoming substate as a byte offset.",
+        "049483": "Offset zero enters the stored-shot initializer."
+      },
+      "count": 2
+    },
+    {
+      "at": "04948C",
+      "m": 8,
+      "x": 8,
+      "role": "Stored-shot entry retains the current assembly and transfer pointer.",
+      "notes": {
+        "049492": "Set the same action flag as first-shot entry.",
+        "049494": "Default selector base is $36.",
+        "04948E": "Select the running substate.",
+        "04949A": "Keep $36 when mask $02 is clear.",
+        "04949C": "Otherwise consume that mask only.",
+        "04949E": "Select base $2A for the override.",
+        "0494A2": "Add the saved phase with carry clear.",
+        "0494A4": "Load the script without a preceding $04:A63C call.",
+        "0494A7": "Clear the saved phase after use."
+      },
+      "count": 15
+    },
+    {
+      "at": "04A63C",
+      "m": 8,
+      "x": 8,
+      "role": "Install the ordinary animation family for a nonzero character selector.",
+      "notes": {
+        "04A63C": "Force M and X to byte widths before reading the player record.",
+        "04A640": "The $B6 zero path handles X separately.",
+        "04A642": "With DBR=$06, read the low byte of the bank-$05 table word at $06:B26A.",
+        "04A645": "Write the low byte to the player transfer pointer.",
+        "04A64A": "The two byte stores build $D6A8 at +$31.",
+        "04A64E": "Select assembly $4A for the nonzero character route.",
+        "04A652": "Store $FF to the first of three control bytes at a $20-byte stride.",
+        "04A658": "Complete the three writes. The corresponding record +$10 values are not reset by this branch.",
+        "04A65B": "Return with both widths set to eight bits."
+      },
+      "count": 14
+    },
+    {
+      "at": "04A65C",
+      "m": 8,
+      "x": 8,
+      "role": "Choose an X animation assembly independently of the ordinary transfer table.",
+      "notes": {
+        "04A65C": "Read the other little-endian table word, starting at $06:B268.",
+        "04A664": "The low and high stores build $CE45 at +$31.",
+        "04A668": "Use assembly zero by default.",
+        "04A66D": "Test bit zero of the armor byte without changing A.",
+        "04A66F": "When clear, retain zero. No other equipment bit is used in this choice.",
+        "04A671": "With bit zero set, replace the assembly index by $18.",
+        "04A673": "Store the assembly index at +$16 independently of the pointer at +$31.",
+        "04A677": "Set record +$10 to $5D, matching the separate equipment initializer at $04:B5E6.",
+        "04A67D": "The same byte is written at $0AF8, $0B18 and $0B38.",
+        "04A680": "Clear the first companion control byte.",
+        "04A686": "Finish clearing the three control bytes.",
+        "04A689": "The caller still needs to choose a script selector."
+      },
+      "count": 19
+    },
+    {
+      "at": "04B90F",
+      "m": 8,
+      "x": 8,
+      "role": "Choose an ordinary selector unless the global state requests the alternate branch.",
+      "notes": {
+        "04B912": "A zero absolute $0060 selects the ordinary $50 branch.",
+        "04B917": "So does nonzero $1F51.",
+        "04B91E": "Only $0060 nonzero, $1F51 zero and $1F50 equal to two select the $87 branch.",
+        "04B924": "Skip family setup when the cached low transfer byte is $45.",
+        "04B926": "Otherwise reinstall the ordinary family for the current character.",
+        "04B92B": "Compare the desired selector against the cached script selector.",
+        "04B92D": "No selector change still advances the current script.",
+        "04B92F": "Load selector $50 when it differs.",
+        "04B932": "Share the final advance with the alternate branch."
+      },
+      "count": 16
+    },
+    {
+      "at": "04B934",
+      "m": 8,
+      "x": 8,
+      "role": "Apply the same low-byte guard to the alternate selector.",
+      "notes": {
+        "04B938": "The same $45 comparison can preserve the prior family.",
+        "04B93A": "Call ordinary family setup if the cached byte differs.",
+        "04B93D": "Use selector $87 on this branch.",
+        "04B941": "If unchanged, skip only the selection call.",
+        "04B943": "Install the changed selector.",
+        "04B946": "Both branches advance exactly once, including after a new selection."
+      },
+      "count": 10
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Ordinary assembly ID. X uses $00 or $18 according to armor bit zero. A nonzero character selector uses $4A.",
+      "refs": [
+        "04A64E",
+        "04A673"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$6F",
+      "size": 1,
+      "meaning": "Bias added to the base horizontal air dash selector $16 using byte arithmetic.",
+      "refs": [
+        "048ACE",
+        "04937B"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$90",
+      "size": 1,
+      "meaning": "Phase added to first-shot base $30, then cleared.",
+      "refs": [
+        "049425",
+        "04942A"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$B6",
+      "size": 1,
+      "meaning": "Character selector tested before the armor check. Zero selects the X path.",
+      "refs": [
+        "04A63E",
+        "04A640"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD1",
+      "size": 1,
+      "meaning": "Armor inventory. Only bit zero affects the ordinary X animation assembly here.",
+      "refs": [
+        "04A66A",
+        "04A66D"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Little-endian transfer-table offset used with bank $05. The ordinary X path writes $CE45, and the other character path writes $D6A8. Only the low byte is used as the family part of the comparison key.",
+      "refs": [
+        "04A645",
+        "04A64A",
+        "04A65F",
+        "04A664",
+        "048090",
+        "0480A2"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Bit seven marks a newly loaded entry. The player-side comparison masks it out, while the transfer helper tests it separately.",
+      "refs": [
+        "048096",
+        "048098",
+        "0480A6",
+        "0480A8"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$A4",
+      "size": 1,
+      "meaning": "Cached image ID with bit seven stripped. Absolute $00A4 addresses a different variable.",
+      "refs": [
+        "04809A",
+        "0480AA"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$B3",
+      "size": 1,
+      "meaning": "Cached low byte of the transfer table offset. Value $45 skips both calls to ordinary setup in $04:B90F. The high byte is never tested here.",
+      "refs": [
+        "048092",
+        "0480A4",
+        "04B920",
+        "04B934"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$AD",
+      "size": 1,
+      "meaning": "Cached animation selector used for deciding whether to reload before a tick.",
+      "refs": [
+        "04B92B",
+        "04B93F"
+      ]
+    },
+    {
+      "base": "Equipment record $0AE8 + $20*n, n=0..2",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Cleared in enabled records during initialization. Ordinary X setup clears all three. The other character path writes $FF to all three.",
+      "refs": [
+        "04A652",
+        "04A655",
+        "04A658",
+        "04A680",
+        "04A683",
+        "04A686"
+      ]
+    },
+    {
+      "base": "Equipment record $0AE8 + $20*n, n=0..2",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "The enabled-record initializer and ordinary X setup write $5D. Ordinary X writes this field even if its equipment bit is clear.",
+      "refs": [
+        "04A677",
+        "04A67A",
+        "04A67D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0CD3",
+      "size": 1,
+      "meaning": "Bit six bypasses both player-side transfer key comparisons. It does not remove the later helper gate.",
+      "refs": [
+        "04808B",
+        "04808E"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action doubles as the byte offset into a bank-$04 pointer table. In wait substate four the handler also compares the action directly to $46.",
+      "refs": [
+        "04823F",
+        "0493C8",
+        "0493CA"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Substate byte offset. A lost floor can reset the wait substate to zero before an idle tick.",
+      "refs": [
+        "04936E",
+        "0493D4",
+        "04940C",
+        "049481"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$87",
+      "size": 1,
+      "meaning": "Mask $02 can be set during action $4A and consumed by the $4C entry to change its selector base from $36 to $2A.",
+      "refs": [
+        "04940A",
+        "049498",
+        "04949C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0060",
+      "size": 1,
+      "meaning": "A nonzero task state is required to select alternate idle. The local wait research identifies it as the text task.",
+      "refs": [
+        "04B90F",
+        "04B912"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F50",
+      "size": 2,
+      "meaning": "Two independent bytes, the visibility counter and mouth state. Alternate idle requires the first equal two and the second equal zero.",
+      "refs": [
+        "04B914",
+        "04B919",
+        "04B91C",
+        "04B91E"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical speed compared after movement during airborne wait. Positive values correspond to upward motion.",
+      "refs": [
+        "0493BF",
+        "0493C3"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$5F",
+      "size": 2,
+      "meaning": "Vertical speed bound compared against the post-movement word using the N flag.",
+      "refs": [
+        "0493BD",
+        "0493BF",
+        "0493C1"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Contact snapshot. Mask $04 indicates support. Action $46 bypasses this test only on the reviewed grounded branch.",
+      "refs": [
+        "049385",
+        "049387",
+        "0493A7",
+        "0493A9",
+        "0493CE",
+        "0493D0"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04809F",
+      "width": 3,
+      "bank": "04",
+      "target": "04BCA2",
+      "use": "04809E",
+      "meaning": "Invoke the transfer service after the player-side key check."
+    },
+    {
+      "at": "048269",
+      "width": 2,
+      "bank": "04",
+      "target": "04936E",
+      "use": "048241",
+      "meaning": "Action $1E shares the wait dispatcher with $46."
+    },
+    {
+      "at": "048291",
+      "width": 2,
+      "bank": "04",
+      "target": "04936E",
+      "use": "048241",
+      "meaning": "Player action $46 reaches the wait dispatcher."
+    },
+    {
+      "at": "048295",
+      "width": 2,
+      "bank": "04",
+      "target": "0493FC",
+      "use": "048241",
+      "meaning": "Player action $4A, first arm action."
+    },
+    {
+      "at": "048297",
+      "width": 2,
+      "bank": "04",
+      "target": "049481",
+      "use": "048241",
+      "meaning": "Player action $4C, stored arm action."
+    },
+    {
+      "at": "048AC9",
+      "width": 2,
+      "bank": "04",
+      "target": "04A63C",
+      "use": "048AC8",
+      "meaning": "Ordinary family setup on horizontal air dash entry."
+    },
+    {
+      "at": "048AD1",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8F4",
+      "use": "048AD0",
+      "meaning": "Install the selected dash script in the current assembly."
+    },
+    {
+      "at": "049373",
+      "width": 2,
+      "bank": "04",
+      "target": "049379",
+      "use": "049370",
+      "meaning": "Phase zero initializes the ordinary family and selects grounded or airborne wait."
+    },
+    {
+      "at": "049375",
+      "width": 2,
+      "bank": "04",
+      "target": "0493A4",
+      "use": "049370",
+      "meaning": "Phase two advances air wait."
+    },
+    {
+      "at": "049377",
+      "width": 2,
+      "bank": "04",
+      "target": "0493C8",
+      "use": "049370",
+      "meaning": "Wait substate $04 reaches the idle selector gate via $04:93D6."
+    },
+    {
+      "at": "049380",
+      "width": 2,
+      "bank": "04",
+      "target": "04A63C",
+      "use": "04937F",
+      "meaning": "Both ordinary wait initializers begin with the ordinary family."
+    },
+    {
+      "at": "049383",
+      "width": 2,
+      "bank": "04",
+      "target": "04B645",
+      "use": "049382",
+      "meaning": "Restore the ordinary terrain and collision descriptor."
+    },
+    {
+      "at": "049392",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8F4",
+      "use": "049391",
+      "meaning": "Start airborne wait selector $57."
+    },
+    {
+      "at": "049395",
+      "width": 2,
+      "bank": "04",
+      "target": "04AF67",
+      "use": "049394",
+      "meaning": "Tail transfer to the ordinary action motion loader."
+    },
+    {
+      "at": "0493A2",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8F4",
+      "use": "0493A1",
+      "meaning": "Select ordinary idle on grounded wait entry."
+    },
+    {
+      "at": "0493A5",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8FB",
+      "use": "0493A4",
+      "meaning": "Advance air wait before looking for support."
+    },
+    {
+      "at": "0493B6",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8F4",
+      "use": "0493B5",
+      "meaning": "On landing, start the grounded selector without another tick."
+    },
+    {
+      "at": "0493B9",
+      "width": 2,
+      "bank": "04",
+      "target": "04B86C",
+      "use": "0493B8",
+      "meaning": "Advance movement before comparing the stored vertical speed."
+    },
+    {
+      "at": "0493D7",
+      "width": 2,
+      "bank": "04",
+      "target": "04B90F",
+      "use": "0493D6",
+      "meaning": "Grounded wait tail transfer to the selector gate."
+    },
+    {
+      "at": "049411",
+      "width": 2,
+      "bank": "04",
+      "target": "049417",
+      "use": "04940E",
+      "meaning": "First arm substate $00 sets up the ordinary family."
+    },
+    {
+      "at": "049420",
+      "width": 2,
+      "bank": "04",
+      "target": "04A63C",
+      "use": "04941F",
+      "meaning": "Ordinary family setup for the first grounded arm shot."
+    },
+    {
+      "at": "049428",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8F4",
+      "use": "049427",
+      "meaning": "Install the $30 plus saved phase selector."
+    },
+    {
+      "at": "049486",
+      "width": 2,
+      "bank": "04",
+      "target": "04948C",
+      "use": "049483",
+      "meaning": "Stored arm substate $00 retains the prior family."
+    },
+    {
+      "at": "0494A5",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8F4",
+      "use": "0494A4",
+      "meaning": "The stored shot loads its selector in the retained family."
+    },
+    {
+      "at": "04B927",
+      "width": 2,
+      "bank": "04",
+      "target": "04A63C",
+      "use": "04B926",
+      "meaning": "Ordinary branch refresh when the cached low byte differs from $45."
+    },
+    {
+      "at": "04B930",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8F4",
+      "use": "04B92F",
+      "meaning": "Install changed selector $50."
+    },
+    {
+      "at": "04B93B",
+      "width": 2,
+      "bank": "04",
+      "target": "04A63C",
+      "use": "04B93A",
+      "meaning": "Alternate branch uses the same refresh."
+    },
+    {
+      "at": "04B944",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8F4",
+      "use": "04B943",
+      "meaning": "Install changed selector $87."
+    },
+    {
+      "at": "04B947",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8FB",
+      "use": "04B946",
+      "meaning": "Tick the current script on both paths."
+    },
+    {
+      "at": "06B268",
+      "width": 2,
+      "bank": "05",
+      "target": "05CE45",
+      "use": "04A65C",
+      "meaning": "Ordinary X transfer table. The low and high bytes are read at $04:A65C and $04:A661. The transfer helper loads DBR $05 at $04:BCB6 before $04:BCCF reads a relative word with (+$31),Y."
+    },
+    {
+      "at": "06B26A",
+      "width": 2,
+      "bank": "05",
+      "target": "05D6A8",
+      "use": "04A642",
+      "meaning": "Other ordinary character table. The two byte loads at $04:A642 and $04:A647 assemble the offset used in bank $05 by the same transfer helper."
+    }
+  ],
+  "gaps": [
+    "Static CPU and ROM-table evidence only. No new emulator capture or rendering check. Selecting an animation script, calling the transfer helper and completing a visible upload are separate events.",
+    "Ordinary setup reads words through the normal DBR=$06 mapping. The transfer service chooses bank $05 internally. Other callers with a different DBR, uninitialized record contents or out-of-range action offsets were not assumed to follow this mapping.",
+    "The cached low byte cannot uniquely identify an arbitrary transfer table. The code establishes the comparison, not the reachability of collisions between different tables. The producer of the $0CD3 override and the consumer of each equipment record are not traced end to end.",
+    "The XSharp wait controller covers the ordinary $1E path. Action $46, the character-dependent family reload and the transfer cache require separate coverage. This comparison reads managed code without executing it."
+  ]
+}

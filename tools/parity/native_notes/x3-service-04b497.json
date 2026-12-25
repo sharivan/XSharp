@@ -1,0 +1,737 @@
+{
+  "id": "x3-service-04b497",
+  "game": "X3",
+  "title": "Dash effect $0B allocation, scheduling and retirement",
+  "summary": "In X3 USA, $04:B497 receives subtype 1, 2 or 3 from the grounded, horizontal air and upward dash paths. It reserves a small effect slot only when player +$B6 is zero and the allocator finds space. The producer writes neither position nor animation state. The first effect update takes the integer player position, retains the slot fractions and sets bit 7 of the active byte. That bit determines whether the alternate pool pass can run the effect. Subtypes 1 and 2 return directly after animation setup. Subtype 3 immediately tests the current player action and animation marker and can advance its clock in the same call. Subsequent updates only track player coordinates for subtype zero.",
+  "sources": [
+    "XSharp/Engine/Players/ArmorAirDashControl.cs",
+    "XSharp/Engine/Players/X3ArmorDashData.cs",
+    "XSharp/Engine/Players/X3ArmorCapsuleWorldControl.cs",
+    "docs/parity/x23-movies/README.md",
+    "docs/parity/x3-frost-shield/README.md",
+    "docs/parity/command-dash/README.md"
+  ],
+  "blocks": [
+    {
+      "at": "048000",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Establish the player direct page and the byte-mode calling convention.",
+      "notes": {
+        "048000": "Save incoming status.",
+        "048001": "Preserve the preceding direct page.",
+        "048002": "Use eight-bit accumulator and indices for player dispatch.",
+        "048004": "Push the player record address $09D8.",
+        "048007": "Install the player record as the direct page."
+      }
+    },
+    {
+      "at": "048AA8",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Ground dash requests subtype one.",
+      "notes": {
+        "048AA8": "BIT copies bit 6 of the current animation flags to V.",
+        "048AAA": "Skip the request when V is clear.",
+        "048AAC": "The byte immediate selects subtype 1.",
+        "048AAE": "Request effect $0B, then resume the player animation path."
+      }
+    },
+    {
+      "at": "048B22",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Forward air dash requests subtype two.",
+      "notes": {
+        "048B22": "Read the current animation flag byte.",
+        "048B24": "Skip the effect when bit 6 is clear.",
+        "048B26": "Pass subtype 2.",
+        "048B28": "Call the shared producer with byte registers."
+      }
+    },
+    {
+      "at": "048C6B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Upward dash requests subtype three on the taken event path.",
+      "notes": {
+        "048C6B": "The event gate at $04:8C61 tests bit 6 before the animation step. The selected branch supplies byte 3.",
+        "048C6D": "Request a slot on each qualifying update. This call has no previous-event comparison.",
+        "048C70": "Continue to the animation update independent of allocation success."
+      }
+    },
+    {
+      "at": "04B497",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Gate the request and search the small-effect pool.",
+      "notes": {
+        "04B497": "Read player +$B6 into Y without destroying the subtype in A.",
+        "04B499": "Any nonzero value skips the scratch write and allocation.",
+        "04B49B": "Store the byte subtype in absolute $0000 across the search.",
+        "04B49E": "The allocator tests zero words at $1818 through $1CF8 in steps of $20. Both exits return M8/X16, with Z set on success."
+      }
+    },
+    {
+      "at": "04B4A2",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Use the 16-bit slot address with byte stores.",
+      "notes": {
+        "04B4A2": "An exhausted pool returns Z clear. No effect record is changed on failure.",
+        "04B4A4": "Increment the free slot low byte from zero to one. The high byte +$01 remains zero until dispatch.",
+        "04B4A9": "Assign effect ID $0B to the new slot.",
+        "04B4AC": "Read player +$A2.",
+        "04B4AE": "Combine with player +$69 using a bitwise OR.",
+        "04B4B0": "Save the raw combined flags, masked later during effect initialization.",
+        "04B4B3": "Recover the subtype after the allocator changed A.",
+        "04B4B6": "Save the subtype in the record. Neither coordinate is copied on this path."
+      }
+    },
+    {
+      "at": "04B4B9",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Return through the same index-width reset on all paths.",
+      "notes": {
+        "04B4B9": "SEP #$10 restores eight-bit indices after the allocator and is harmless on the already narrow inhibited path.",
+        "04B4BB": "The caller does not receive a usable 16-bit slot address in X."
+      }
+    },
+    {
+      "at": "80DA16",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the small-effect pass in the main scheduler.",
+      "notes": {
+        "80DA16": "Inspect the byte at $1F29 separately from the following pool control at $1F2A.",
+        "80DA19": "When zero call the full pass at $80:DA20.",
+        "80DA1B": "A nonzero control selects the restricted pass.",
+        "80DA1E": "Skip the full pass after returning."
+      }
+    },
+    {
+      "at": "80DA20",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule every occupied effect slot.",
+      "notes": {
+        "80DA20": "Call the full pass. Its effects can include positive, newly allocated slots."
+      }
+    },
+    {
+      "at": "80DB07",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Visit all 40 small slots and dispatch each nonzero active byte.",
+      "notes": {
+        "80DB07": "Widen A for a direct-page address.",
+        "80DB09": "Begin at $1818.",
+        "80DB0C": "Each iteration makes the effect record the direct page.",
+        "80DB0D": "Reduce both register widths before reading the active byte and dispatch index.",
+        "80DB11": "Skip a slot whose low active byte is zero.",
+        "80DB15": "Clear bit 7 of +$0E before dispatch, preserving its other bits.",
+        "80DB17": "Use the effect ID in +$0A.",
+        "80DB19": "Double in byte mode. ID $0B yields a byte index of $16.",
+        "80DB1B": "Read the program-bank word at $80:F527 + $16. There is no local range check.",
+        "80DB1E": "Set M16 and clear carry before stepping from the current direct page.",
+        "80DB21": "Advance by one $20-byte slot.",
+        "80DB27": "Continue while the next address is below $1D18.",
+        "80DB29": "Return to byte mode after the last record.",
+        "80DB2B": "Return to the selected scheduler path."
+      }
+    },
+    {
+      "at": "80DB2C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Restrict dispatch to active slots with bit 7 already set.",
+      "notes": {
+        "80DB2E": "Start at the same pool base.",
+        "80DB31": "Use the current record as direct page.",
+        "80DB32": "Restore byte registers for slot flags.",
+        "80DB36": "Skip empty slots.",
+        "80DB38": "A positive status skips the handler. A new $01 slot cannot initialize in this pass.",
+        "80DB3C": "Clear the prior visibility high bit for a dispatched slot.",
+        "80DB42": "Resolve the same effect word as in the full pass. Initialized $81 slots qualify.",
+        "80DB45": "Advance without the alternate visibility-only path."
+      }
+    },
+    {
+      "at": "80DB47",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh visibility conditionally for a positive slot, then step the pool.",
+      "notes": {
+        "80DB47": "Test the visibility byte on the nondispatch path.",
+        "80DB49": "Leave the slot alone unless +$0E has bit 7 set.",
+        "80DB4B": "Refresh visibility without calling the effect handler.",
+        "80DB4F": "Clear carry and widen A for address addition.",
+        "80DB52": "Advance $20 bytes.",
+        "80DB58": "Loop below the exclusive bound $1D18.",
+        "80DB5A": "Restore byte widths.",
+        "80DB5C": "Return after the restricted pass."
+      }
+    },
+    {
+      "at": "80F5E6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the short indexed call to the long effect routine.",
+      "notes": {
+        "80F5E6": "The selected directory entry reaches this bank $80 stub. Call effect $0B in bank $01.",
+        "80F5EA": "Return to the caller of the indexed JSR."
+      }
+    },
+    {
+      "at": "01F5BC",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize an effect at the current player position and split by subtype.",
+      "notes": {
+        "01F5BE": "An initialized slot skips the setup and enters the update at $01:F601.",
+        "01F5C0": "Set +$01 to one.",
+        "01F5C4": "Set bit 7 of the active byte, taking a fresh $01 record to $81.",
+        "01F5C6": "Clear +$18.",
+        "01F5CA": "Set +$12 to two for the visibility service.",
+        "01F5CE": "Retain only bits 4 through 6 of the producer flags.",
+        "01F5D2": "Write the masked flags with bit 1 forced on.",
+        "01F5D4": "Use word copies for whole pixels.",
+        "01F5D9": "Copy player integer X into the slot, leaving +$04 untouched.",
+        "01F5DE": "Copy player integer Y, leaving +$07 untouched.",
+        "01F5E0": "Return to a byte subtype test.",
+        "01F5E6": "Every subtype other than three takes the table-selected initialization path.",
+        "01F5EA": "Subtype 3 selects group $39.",
+        "01F5EE": "Install selector zero and return to this handler.",
+        "01F5F2": "Run the ordinary lifetime check in this same dispatch."
+      }
+    },
+    {
+      "at": "01F5F4",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the other subtypes and return without an immediate update.",
+      "notes": {
+        "01F5F6": "Assign group $60.",
+        "01F5F8": "Use the unscaled subtype as a byte index.",
+        "01F5FA": "With DBR $06, subtypes 0, 1 and 2 read selectors 0, 1 and 1.",
+        "01F5FD": "This tail call returns directly to the bank $80 stub. No player-state comparison occurs on this first dispatch."
+      }
+    },
+    {
+      "at": "01F601",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Track only subtype zero and test lifetime before animation advancement.",
+      "notes": {
+        "01F601": "Select the subtype as an eight-bit index.",
+        "01F603": "All three observed dash requests retain the original position after initialization.",
+        "01F60A": "Subtype zero alone follows the current player integer X.",
+        "01F60F": "Refresh its integer Y as well.",
+        "01F613": "Read the current action at player +$02.",
+        "01F616": "Compare against the byte at $06:D8CA plus subtype. Rows 0 through 3 require $0E, $14, $54 and $68 respectively.",
+        "01F619": "Retire immediately when the action differs.",
+        "01F61D": "Bit 7 clear permits visibility and animation processing. No countdown check precedes this test.",
+        "01F61F": "A mismatched action or an already marked animation returns through the slot clear routine."
+      }
+    },
+    {
+      "at": "01F623",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh visibility before advancing a surviving effect.",
+      "notes": {
+        "01F623": "Update the visibility field. There is no conditional test of its result in this handler.",
+        "01F627": "Tail-call the animation clock. A marker reached here is observed on the next dispatch."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the effect by clearing three words.",
+      "notes": {
+        "02D928": "Widen only the accumulator.",
+        "02D92A": "Clear both active and initialization bytes so the allocator sees a zero word.",
+        "02D92C": "Clear +$02 and +$03. The fractional coordinate at +$04 survives.",
+        "02D92E": "Clear visibility and animation flags together. Neither coordinate word is erased.",
+        "02D930": "Restore the byte accumulator.",
+        "02D932": "Return through the bank $80 stub."
+      }
+    },
+    {
+      "at": "04B94A",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the effect clock on the surviving path.",
+      "notes": {
+        "04B94A": "Save the caller status, M8/X8 on the reviewed effect path.",
+        "04B94B": "Save the caller data bank.",
+        "04B94E": "Decrement the remaining duration immediately on entry.",
+        "04B950": "When nonzero, restore the caller data bank and flags without changing the current row.",
+        "04B955": "Use bank $3F for animation data.",
+        "04B956": "Widen A and clear carry for a three-byte entry stride.",
+        "04B95A": "Advance the script pointer by one three-byte entry.",
+        "04B95F": "A nonnegative flag byte selects the next entry directly. The effect lifetime test already excluded negative flags."
+      }
+    },
+    {
+      "at": "04B967",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the group directory and relative selector offset.",
+      "notes": {
+        "04B967": "Save caller widths.",
+        "04B968": "Save the caller data bank.",
+        "04B969": "Use word arithmetic for the group and selector offsets.",
+        "04B96B": "Stash the incoming selector in scratch. Only the low byte will be used.",
+        "04B970": "Mask the group to one byte.",
+        "04B973": "Save the group index.",
+        "04B978": "Double plus the saved value gives a three-byte directory stride.",
+        "04B97C": "Read the low word of the long group pointer at $3F:8000 + 3 times the group.",
+        "04B980": "Install the low word in the effect record.",
+        "04B984": "Read the third byte of the same directory pointer.",
+        "04B989": "Use that byte as DBR. The reviewed groups both select $3F.",
+        "04B98F": "Mask the selector to one byte before doubling.",
+        "04B993": "Y is the byte offset of the relative selector word.",
+        "04B994": "The word at group base plus Y is relative to the group base, not to the individual word.",
+        "04B996": "Add the relative offset. Doubling the masked byte left carry clear."
+      }
+    },
+    {
+      "at": "04B998",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "Install or advance the animation row without consuming its duration.",
+      "notes": {
+        "04B998": "Store the resolved address. The selector path arrives with X16 and the clock path can arrive with X8. This store is independent of the index width.",
+        "04B99A": "Return to byte accumulator and indices.",
+        "04B99E": "Load the entire initial countdown. The dash effect may immediately call the clock separately.",
+        "04B9A4": "Publish the second byte as flags including the marker bit.",
+        "04B9A9": "Store the third row byte.",
+        "04B9AD": "Set bit 7 on the new entry in +$17.",
+        "04B9AF": "Restore DBR before the state comparisons or subsequent calls.",
+        "04B9B0": "Restore the widths saved by the active animation entry point."
+      }
+    },
+    {
+      "at": "04B9B1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the bank $80 stub or to the subtype-three continuation.",
+      "notes": {
+        "04B9B1": "Long return with the original byte widths for this effect."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "X3 player direct page $09D8",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Player animation flags. Bit 6 triggers a request, with no edge filtering in the reviewed callers.",
+      "refs": [
+        "048AA8",
+        "048B22"
+      ]
+    },
+    {
+      "base": "X3 player direct page $09D8",
+      "offset": "+$69",
+      "size": 1,
+      "meaning": "Flags combined with +$A2 before the effect is initialized. Only bits 4..6 survive the effect mask.",
+      "refs": [
+        "04B4AE"
+      ]
+    },
+    {
+      "base": "X3 player direct page $09D8",
+      "offset": "+$A2",
+      "size": 1,
+      "meaning": "Other source byte for the new effect flags.",
+      "refs": [
+        "04B4AC"
+      ]
+    },
+    {
+      "base": "X3 player direct page $09D8",
+      "offset": "+$B6",
+      "size": 1,
+      "meaning": "Any nonzero value at $0A8E suppresses the request before scratch or pool access.",
+      "refs": [
+        "04B497"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Temporary subtype byte used across the pool search. The inhibited path leaves it unchanged.",
+      "refs": [
+        "04B49B",
+        "04B4B3"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$1F29",
+      "size": 1,
+      "meaning": "Pool control. Zero selects a full update. A nonzero value only dispatches handlers for records with bit 7 of +$00 set.",
+      "refs": [
+        "80DA16"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$09DA",
+      "size": 1,
+      "meaning": "Current player action at +$02. This is compared with the subtype-specific lifetime gate on every continuing effect update.",
+      "refs": [
+        "01F613"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Integer player X in pixels. Sampled at effect initialization and again only for subtype zero.",
+      "refs": [
+        "01F5D6",
+        "01F607"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Integer player Y in pixels, sampled independently of the prior contents of the effect slot.",
+      "refs": [
+        "01F5DB",
+        "01F60C"
+      ]
+    },
+    {
+      "base": "X3 effect slot at $1818 + $20 times slot index",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte. Allocation changes zero to one. Initialization sets bit 7. The restricted pass dispatches only active records with that bit set. The allocator tests this byte together with +$01.",
+      "refs": [
+        "04B4A4",
+        "80DB0F",
+        "80DB34",
+        "01F5C4",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "X3 effect slot at $1818 + $20 times slot index",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialization latch. Zero on allocation, incremented once when first dispatched. The word clear at removal resets both +$00 and +$01.",
+      "refs": [
+        "01F5BC",
+        "01F5C0",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "X3 effect slot at $1818 + $20 times slot index",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Whole-pixel X. The producer does not assign it and initialization does not overwrite the fractional byte at +$04.",
+      "refs": [
+        "01F5D9",
+        "01F60A"
+      ]
+    },
+    {
+      "base": "X3 effect slot at $1818 + $20 times slot index",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Whole-pixel Y. The fractional byte at +$07 is left untouched.",
+      "refs": [
+        "01F5DE",
+        "01F60F"
+      ]
+    },
+    {
+      "base": "X3 effect slot at $1818 + $20 times slot index",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Effect ID $0B doubles to $16 for the bank $80 dispatch word.",
+      "refs": [
+        "04B4A9",
+        "80DB17",
+        "80DB3E"
+      ]
+    },
+    {
+      "base": "X3 effect slot at $1818 + $20 times slot index",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype byte. Requests 1 and 2 select group $60 and subtype 3 uses $39. The separate subtype-zero update refreshes coordinates.",
+      "refs": [
+        "04B4B6",
+        "01F5E2",
+        "01F5F8",
+        "01F601"
+      ]
+    },
+    {
+      "base": "X3 effect slot at $1818 + $20 times slot index",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility. The full pass clears bit 7 before dispatch. Positive slots on the restricted pass can receive visibility processing only when this bit is already set.",
+      "refs": [
+        "80DB15",
+        "80DB3C",
+        "80DB47",
+        "02D92E"
+      ]
+    },
+    {
+      "base": "X3 effect slot at $1818 + $20 times slot index",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Current effect animation flags. A set bit 7 ends this effect at the next lifetime test before decrementing the remaining duration.",
+      "refs": [
+        "01F61B",
+        "04B9A4",
+        "02D92E"
+      ]
+    },
+    {
+      "base": "X3 effect slot at $1818 + $20 times slot index",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Producer writes player +$A2 OR +$69. The handler keeps mask $70 and forces $02.",
+      "refs": [
+        "04B4B0",
+        "01F5CC",
+        "01F5D2"
+      ]
+    },
+    {
+      "base": "X3 effect slot at $1818 + $20 times slot index",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Visibility-service index set to $02.",
+      "refs": [
+        "01F5CA"
+      ]
+    },
+    {
+      "base": "X3 effect slot at $1818 + $20 times slot index",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Remaining duration in calls to the effect clock. Only the vertical subtype among the three reviewed callers can decrement it immediately after setup.",
+      "refs": [
+        "04B94E",
+        "04B99E"
+      ]
+    },
+    {
+      "base": "X3 effect slot at $1818 + $20 times slot index",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Group address during setup, then the current three-byte animation entry in bank $3F.",
+      "refs": [
+        "04B980",
+        "04B994",
+        "04B998",
+        "04B958"
+      ]
+    },
+    {
+      "base": "X3 effect slot at $1818 + $20 times slot index",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Animation group. $39 uses selector zero, $60 uses a subtype-indexed selector.",
+      "refs": [
+        "01F5EA",
+        "01F5F6",
+        "04B96E"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$D8C7",
+      "size": 3,
+      "meaning": "Three byte selectors for subtypes 0..2 in group $60. These are 0, 1 and 1. Subtype 3 bypasses this table.",
+      "refs": [
+        "01F5FA"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$D8CA",
+      "size": 4,
+      "meaning": "Required player action by subtype 0..3. The four entries read $0E, $14, $54 and $68. No local range check precedes this comparison.",
+      "refs": [
+        "01F616"
+      ]
+    },
+    {
+      "base": "ROM bank $3F",
+      "offset": "$DDA2",
+      "size": 2,
+      "meaning": "Group $39 selector zero has offset $0002 and starts at $3F:DDA4. The marker is at $3F:DDB3 after five unmarked rows with duration two each.",
+      "refs": [
+        "04B994",
+        "04B996"
+      ]
+    },
+    {
+      "base": "ROM bank $3F",
+      "offset": "$DA11",
+      "size": 4,
+      "meaning": "Group $60 selector words $0004 and $0015 lead to $3F:DA15 and $3F:DA26. Selector one reaches the marker at $3F:DA38 after unmarked durations 4, 2, 2, 2, 2 and 2.",
+      "refs": [
+        "04B994",
+        "04B996"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "048AAF",
+      "width": 2,
+      "bank": "04",
+      "target": "04B497",
+      "use": "048AAE",
+      "meaning": "Grounded dash passes subtype one."
+    },
+    {
+      "at": "048B29",
+      "width": 2,
+      "bank": "04",
+      "target": "04B497",
+      "use": "048B28",
+      "meaning": "Forward air dash passes subtype two."
+    },
+    {
+      "at": "048C6E",
+      "width": 2,
+      "bank": "04",
+      "target": "04B497",
+      "use": "048C6D",
+      "meaning": "Upward dash passes subtype three."
+    },
+    {
+      "at": "04B49F",
+      "width": 3,
+      "target": "02D859",
+      "use": "04B49E",
+      "meaning": "Search for the first free $20-byte effect record and return with a wide X index."
+    },
+    {
+      "at": "80DA1C",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB2C",
+      "use": "80DA1B",
+      "meaning": "Restricted pass through the small-effect pool."
+    },
+    {
+      "at": "80DA21",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB07",
+      "use": "80DA20",
+      "meaning": "Full pass through the small-effect pool."
+    },
+    {
+      "at": "80F5E7",
+      "width": 3,
+      "target": "01F5BC",
+      "use": "80F5E6",
+      "meaning": "The bank $80 call stub enters the effect handler in bank $01."
+    },
+    {
+      "at": "01F5EF",
+      "width": 3,
+      "target": "04B967",
+      "use": "01F5EE",
+      "meaning": "Install the vertical selector, then resume the effect handler."
+    },
+    {
+      "at": "01F5FE",
+      "width": 3,
+      "target": "04B967",
+      "use": "01F5FD",
+      "meaning": "Other subtypes use a tail jump that ends their first update."
+    },
+    {
+      "at": "01F620",
+      "width": 3,
+      "target": "02D928",
+      "use": "01F61F",
+      "meaning": "Release a record on an action mismatch or a marked animation."
+    },
+    {
+      "at": "01F624",
+      "width": 3,
+      "target": "02D636",
+      "use": "01F623",
+      "meaning": "Refresh visibility before advancing a surviving effect."
+    },
+    {
+      "at": "01F628",
+      "width": 3,
+      "target": "04B94A",
+      "use": "01F627",
+      "meaning": "Tail-call the frame clock and return to the stub."
+    },
+    {
+      "at": "80F53D",
+      "width": 2,
+      "bank": "80",
+      "target": "80F5E6",
+      "use": "80DB1B",
+      "meaning": "The full effect pass doubles ID $0B and reads this bank-relative word at $80:F527 + $16. The restricted pass at $80:DB42 reads the same word."
+    },
+    {
+      "at": "3F80AB",
+      "width": 3,
+      "target": "3FDDA2",
+      "use": "04B97C",
+      "meaning": "Group $39 uses the long pointer at $3F:8000 + 3 times $39. The low word is read here and the bank at $04:B984."
+    },
+    {
+      "at": "3F8120",
+      "width": 3,
+      "target": "3FDA11",
+      "use": "04B97C",
+      "meaning": "Group $60 uses the same three-byte directory format. The high byte read at $04:B984 selects bank $3F."
+    }
+  ],
+  "gaps": [
+    "Static X3 USA analysis. No replay established the ordering of player motion and effect updates, the exact first visible update or allocation success when other actors compete for slots.",
+    "ArmorAirDashControl.Advance models the movement and upward event test. Its snapshot contains no native $0B effect slot or allocation outcome. Other host and presentation APIs were not audited for equivalents.",
+    "In X3ArmorDashData the upward event row has flags $44 for two updates. This permits two consecutive requests while the dash continues. Inhibition or slot pressure may reduce the realized count.",
+    "The launch gate matches the $0A8E interaction guard described in X3ArmorCapsuleWorldControl. Its broader meaning remains unconfirmed. The three direct producer calls observed pass 1, 2 and 3. The source of subtype zero is unresolved.",
+    "The indexed short reads use the usual X3 DBR $06 set at $80:8038..803B. These selector and action values agree with the dash states. This review did not trace every intervening bank change. The $80 dispatch directory is program-bank relative. No relocated WRAM code is needed for the traced entry."
+  ]
+}

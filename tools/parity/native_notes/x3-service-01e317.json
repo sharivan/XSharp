@@ -1,0 +1,880 @@
+{
+  "id": "x3-service-01e317",
+  "game": "X3",
+  "title": "Door panels update the world before queuing visible tile rows",
+  "summary": "X3 US item $07 and $11 doors write six 16-pixel foreground cells. Opening selects six words by the low six parameter bits and visits columns first. Closing selects three words by stage and visits each row twice, left then right. Each cell changes the world map before a separate camera test allows or skips two graphics records. For ordinary camera differences the accepted pixel intervals are [-16,272) horizontally and [-16,240) vertically. A fully visible six-cell pass appends 96 bytes. The opening routine can run both before and after the wait, with no equality check on the old map. The reviewed code executes in ROM. Bank $7E here holds mutable data and queued writes.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boss-door.md",
+    "docs/levels/native-boss-doors.md",
+    "MegaEDXCore/MegaEDX/BossDoorMaps.cs",
+    "XSharp/Engine/Entities/Objects/BossDoor.cs"
+  ],
+  "blocks": [
+    {
+      "at": "01E08B",
+      "m": 8,
+      "x": 8,
+      "role": "Establish the fixed panel X in the item initialization path.",
+      "notes": {
+        "01E08B": "The prior door dispatch supplies 8-bit A and indexes. Widen A for integer coordinates.",
+        "01E08F": "Cache the integer X from +$05 in +$1A."
+      },
+      "count": 3
+    },
+    {
+      "at": "01E139",
+      "m": 8,
+      "x": 8,
+      "role": "Select the early reveal on entry to opening mode.",
+      "notes": {
+        "01E13B": "Test bit 6 of the original parameter.",
+        "01E13D": "A set bit skips this first reveal.",
+        "01E13F": "The near call enters the six-cell writer with both widths at eight bits."
+      },
+      "count": 4
+    },
+    {
+      "at": "01E18A",
+      "m": 8,
+      "x": 8,
+      "role": "Reach the same reveal at the opening-to-crossing handoff.",
+      "notes": {
+        "01E18A": "The completed wait and its bit-6 bypass both reach this call after the player requests."
+      },
+      "count": 1
+    },
+    {
+      "at": "01E217",
+      "m": 8,
+      "x": 8,
+      "role": "Check the low five bits before restoring the closed pattern.",
+      "notes": {
+        "01E219": "The close bypass uses five bits. The open table uses six.",
+        "01E21D": "Skip restoration when the masked value equals $11.",
+        "01E21F": "Otherwise restore three stage-selected rows."
+      },
+      "count": 5
+    },
+    {
+      "at": "01E317",
+      "m": 8,
+      "x": 8,
+      "role": "Select the opening record. All indirect loads through +$27 assume the normal data bank $06.",
+      "notes": {
+        "01E317": "Widen A only. X still reads a single ID byte.",
+        "01E319": "Begin with the $07 opening table.",
+        "01E320": "ID $07 retains $D653.",
+        "01E322": "The other path, including ID $11, selects $D737.",
+        "01E325": "Temporarily save the 16-bit table base in low RAM.",
+        "01E32A": "Keep six bits from the parameter and discard the adjacent byte.",
+        "01E32F": "Temporarily save four times the selector.",
+        "01E332": "The third shift produces eight times the selector and a clear carry.",
+        "01E333": "Add the saved product to get a 12-byte stride.",
+        "01E337": "Add the table base to the byte displacement.",
+        "01E33A": "Point to the first of six little-endian foreground map IDs."
+      },
+      "count": 17
+    },
+    {
+      "at": "01E33C",
+      "m": 16,
+      "x": 8,
+      "role": "Reveal the left column from top to bottom. Both long-call wrappers restore status and D.",
+      "notes": {
+        "01E33C": "Read the top-left map ID through the door cursor.",
+        "01E33E": "Pass its word through global scratch.",
+        "01E343": "Use the saved door X for the whole left column.",
+        "01E34C": "Top row uses the current door Y minus 16 pixels.",
+        "01E34F": "Change the world map unconditionally.",
+        "01E353": "Submit the top-left cell for camera clipping and possible queuing.",
+        "01E357": "Increment the 16-bit cursor twice to reach word 1.",
+        "01E35D": "Pass the middle-left map ID.",
+        "01E362": "Use unmodified Y.",
+        "01E365": "Write the middle-left map.",
+        "01E369": "Queue it only when in range.",
+        "01E36D": "Advance two bytes to word 2.",
+        "01E373": "Pass the bottom-left map ID.",
+        "01E37C": "Bottom row uses Y plus 16 pixels.",
+        "01E37F": "Write the bottom-left map.",
+        "01E383": "Submit it to the graphics queue helper."
+      },
+      "count": 28
+    },
+    {
+      "at": "01E387",
+      "m": 16,
+      "x": 8,
+      "role": "Continue with the right column using three more words.",
+      "notes": {
+        "01E387": "Advance two bytes to word 3, with no reset to word 0.",
+        "01E38D": "Pass the top-right map ID.",
+        "01E396": "Set X to the original anchor plus 16 pixels.",
+        "01E39F": "Return to Y minus 16.",
+        "01E3A2": "Write the top-right map.",
+        "01E3A6": "Submit the top-right cell.",
+        "01E3AA": "Advance two bytes to word 4.",
+        "01E3B0": "Pass the middle-right map ID.",
+        "01E3B5": "Use original Y.",
+        "01E3B8": "Write the middle-right map.",
+        "01E3BC": "Submit the middle-right cell.",
+        "01E3C0": "Advance two bytes to the final word, offset +$0A.",
+        "01E3C6": "Pass the bottom-right map ID.",
+        "01E3CF": "Set Y to the bottom row.",
+        "01E3D2": "Write the bottom-right map.",
+        "01E3D6": "Submit the bottom-right cell.",
+        "01E3DA": "Restore 8-bit A. Index width was preserved."
+      },
+      "count": 34
+    },
+    {
+      "at": "01E269",
+      "m": 8,
+      "x": 8,
+      "role": "Select the closed pattern by stage. The result is one word for each row.",
+      "notes": {
+        "01E269": "Widen A while retaining an eight-bit ID read in X.",
+        "01E26B": "The $07 closed table starts at $D59F.",
+        "01E272": "Retain that base for ID $07.",
+        "01E274": "The alternate family uses $D5F9.",
+        "01E277": "Save the base temporarily in low RAM.",
+        "01E27D": "Use the low byte of the stage value.",
+        "01E281": "Save twice the stage.",
+        "01E284": "The previous shift cannot overflow from an eight-bit stage. Add twice the stage to four times the stage.",
+        "01E287": "Add the resulting six-byte displacement to the table address.",
+        "01E28A": "Store the cursor at row zero."
+      },
+      "count": 16
+    },
+    {
+      "at": "01E28C",
+      "m": 16,
+      "x": 8,
+      "role": "Restore the same top word on the left and right.",
+      "notes": {
+        "01E28E": "Stage record word 0 stays in $0008 for both calls.",
+        "01E293": "Use the anchor for the left cell.",
+        "01E29C": "Set the top row at Y minus 16.",
+        "01E29F": "Write the left cell.",
+        "01E2A3": "Attempt to queue it.",
+        "01E2AD": "Move 16 pixels right, preserving Y and the map ID.",
+        "01E2B0": "Write the right cell.",
+        "01E2B4": "Attempt to queue it."
+      },
+      "count": 16
+    },
+    {
+      "at": "01E2B8",
+      "m": 16,
+      "x": 8,
+      "role": "Move down one row after both columns have been visited.",
+      "notes": {
+        "01E2B8": "Advance the cursor by two with two word increments.",
+        "01E2BE": "Reset X to the left column.",
+        "01E2C3": "Set the middle row at Y.",
+        "01E2C8": "Read word 1 once for both columns.",
+        "01E2CB": "Write middle left.",
+        "01E2CF": "Submit middle left.",
+        "01E2D9": "Set the right column.",
+        "01E2DC": "Write middle right.",
+        "01E2E0": "Submit middle right."
+      },
+      "count": 16
+    },
+    {
+      "at": "01E2E4",
+      "m": 16,
+      "x": 8,
+      "role": "Finish the stage-selected triplet at Y plus 16.",
+      "notes": {
+        "01E2E4": "Advance two bytes to word 2.",
+        "01E2EA": "Return to left X.",
+        "01E2F3": "Set the bottom row.",
+        "01E2F8": "Save the bottom map ID.",
+        "01E2FB": "Write bottom left.",
+        "01E2FF": "Submit bottom left.",
+        "01E30C": "Write bottom right.",
+        "01E310": "Submit bottom right.",
+        "01E314": "Narrow A before returning to door logic.",
+        "01E309": "Move to right X."
+      },
+      "count": 20
+    },
+    {
+      "at": "04BEC0",
+      "m": 16,
+      "x": 8,
+      "role": "Enter the common foreground word writer from the door.",
+      "notes": {
+        "04BEC0": "The near helper preserves the door's incoming processor status and direct page.",
+        "04BEC3": "Return to the paired graphics call."
+      },
+      "count": 2
+    },
+    {
+      "at": "04BEC4",
+      "m": 16,
+      "x": 8,
+      "role": "Write the resolved cell independently of viewport position.",
+      "notes": {
+        "04BEC4": "Save the caller's status.",
+        "04BEC6": "Use word-sized A, X and Y for indexing.",
+        "04BECB": "Use direct page zero while reading shared arguments.",
+        "04BECC": "Return a scene index in Y and a byte offset in X.",
+        "04BECF": "Read the global map ID, independent of the door's +$08 Y coordinate.",
+        "04BED1": "Replace one 16-bit map ID at $7E:2800 plus the resolved offset.",
+        "04BED5": "Restore the door's direct page.",
+        "04BED6": "Restore M=16 and X=8 for this caller."
+      },
+      "count": 10
+    },
+    {
+      "at": "04BED7",
+      "m": 16,
+      "x": 8,
+      "role": "Return to the long-call wrapper.",
+      "notes": {
+        "04BED7": "Return without a visibility test."
+      },
+      "count": 1
+    },
+    {
+      "at": "04BF2F",
+      "m": 16,
+      "x": 16,
+      "role": "Translate pixel coordinates into a scene and an even byte offset within that scene.",
+      "notes": {
+        "04BF32": "Set the layout directory offset to $E800.",
+        "04BF37": "Set the long pointer bank to $7E and clear the adjacent byte.",
+        "04BF3F": "Store 32 times the local row from Y bits 4 through 7.",
+        "04BF49": "Retain twice the local column from X bits 4 through 7.",
+        "04BF4F": "The in-scene displacement is row times 32 plus column times 2, from $0000 to $01FE.",
+        "04BF57": "Keep the five-bit scene column from the high byte of X.",
+        "04BF5B": "Select five scene-row bits from Y.",
+        "04BF62": "Add column to row times 32.",
+        "04BF65": "Read at $7E:E800 plus the scene-grid entry index.",
+        "04BF67": "Use only the low byte of this 16-bit fetch.",
+        "04BF6A": "Retain the scene ID in Y.",
+        "04BF6C": "After XBA, double the high-byte value for a $0200-byte scene stride in 16-bit arithmetic.",
+        "04BF6E": "Add the within-scene word displacement.",
+        "04BF70": "Return the byte offset in X."
+      },
+      "count": 38
+    },
+    {
+      "at": "00BB6C",
+      "m": 16,
+      "x": 8,
+      "role": "Enter the graphics producer after the world write.",
+      "notes": {
+        "00BB6C": "The near routine restores the incoming widths on all exits.",
+        "00BB6F": "Return to the door's next cell."
+      },
+      "count": 2
+    },
+    {
+      "at": "00BB70",
+      "m": 16,
+      "x": 8,
+      "role": "Set up foreground parameters and check the left margin.",
+      "notes": {
+        "00BB70": "Save the caller's DB before switching to WRAM and definition data.",
+        "00BB72": "Save incoming widths and other flags.",
+        "00BB73": "Widen A and indexes for clipping and queue arithmetic.",
+        "00BB78": "Select global direct page zero.",
+        "00BB79": "Set the foreground bases and camera sample.",
+        "00BB7F": "Subtract horizontal scroll from the cell X.",
+        "00BB83": "Bias the relative coordinate by 16 pixels.",
+        "00BB86": "A clear sign bit continues to the upper bound.",
+        "00BB88": "Otherwise restore caller state without appending any bytes."
+      },
+      "count": 14
+    },
+    {
+      "at": "00BB8B",
+      "m": 16,
+      "x": 16,
+      "role": "Reject the right edge and beyond.",
+      "notes": {
+        "00BB8B": "Compare biased X against 288 pixels.",
+        "00BB8E": "N set after the comparison accepts biased X below 288 following the nonnegative check.",
+        "00BB90": "X at camera plus 272 is already excluded."
+      },
+      "count": 3
+    },
+    {
+      "at": "00BB93",
+      "m": 16,
+      "x": 16,
+      "role": "Check the top margin.",
+      "notes": {
+        "00BB96": "Subtract vertical scroll.",
+        "00BB9A": "Apply the same 16-pixel bias.",
+        "00BB9D": "Continue for a nonnegative biased Y.",
+        "00BB9F": "Skip queuing above the top margin."
+      },
+      "count": 7
+    },
+    {
+      "at": "00BBA2",
+      "m": 16,
+      "x": 16,
+      "role": "Reject the bottom edge and beyond.",
+      "notes": {
+        "00BBA2": "The biased vertical limit is 256 pixels.",
+        "00BBA5": "Accept Y below camera plus 240 after the lower bound check.",
+        "00BBA7": "Otherwise leave the queue untouched."
+      },
+      "count": 3
+    },
+    {
+      "at": "00BBAA",
+      "m": 16,
+      "x": 16,
+      "role": "Prepare two eight-byte records, one per tile row.",
+      "notes": {
+        "00BBAA": "Compute the destination word address and the WRAM layout byte address.",
+        "00BBB1": "Load the 16-bit queue byte cursor.",
+        "00BBB6": "Store control byte $80 for the upper row.",
+        "00BBBA": "Set the same control eight bytes later for the lower row.",
+        "00BBBE": "X now addresses the destination field.",
+        "00BBC3": "Store the first row's word address.",
+        "00BBC8": "One tilemap row occupies 32 words.",
+        "00BBCB": "Store the lower row destination.",
+        "00BBD5": "Set the first payload length to four bytes.",
+        "00BBD9": "Set the second length to four bytes.",
+        "00BBDD": "X now points at the first payload, cursor plus four."
+      },
+      "count": 21
+    },
+    {
+      "at": "00BBDE",
+      "m": 8,
+      "x": 16,
+      "role": "Look up the newly stored map ID in WRAM, then resolve its eight-byte tile definition.",
+      "notes": {
+        "00BBE3": "Set DB=$7E for the layout directory.",
+        "00BBE4": "Load a scene byte through the pointer built in $14.",
+        "00BBEC": "Scale by 512 bytes after the byte exchange.",
+        "00BBEE": "Add the foreground map base word from bank zero.",
+        "00BBF2": "Keep the scene address in scratch.",
+        "00BBFD": "Add twice the local map column.",
+        "00BBFF": "Keep the address for the selected column.",
+        "00BC08": "Add 32 bytes per local map row.",
+        "00BC0A": "Save the 16-bit address within WRAM.",
+        "00BC11": "Select WRAM for the map ID fetch.",
+        "00BC14": "Read the current foreground map ID from the resolved cell.",
+        "00BC18": "Three shifts scale the ID by eight bytes, modulo $10000.",
+        "00BC1A": "Add the low word of the definition pointer.",
+        "00BC1E": "Save the resulting definition offset."
+      },
+      "count": 38
+    },
+    {
+      "at": "00BC20",
+      "m": 16,
+      "x": 16,
+      "role": "Append four definition words and commit the new cursor.",
+      "notes": {
+        "00BC22": "Read the definition bank independently from bank zero.",
+        "00BC27": "Switch DB to that bank.",
+        "00BC2A": "Read the first little-endian tile word through $1C.",
+        "00BC30": "Write the upper-left word at original cursor plus 4.",
+        "00BC34": "The prior two increments advance the source by one word.",
+        "00BC3A": "Write upper right at cursor plus 6.",
+        "00BC44": "Write lower left at cursor plus 12.",
+        "00BC4E": "Write lower right at cursor plus 14.",
+        "00BC52": "Read the queue byte cursor through the active DB's low memory mapping.",
+        "00BC59": "Commit both records by adding $10 bytes.",
+        "00BC5C": "Both rejected and accepted cells restore the saved processor status here."
+      },
+      "count": 26
+    },
+    {
+      "at": "00BC5D",
+      "m": 16,
+      "x": 8,
+      "role": "Finish the common exit with the restored caller widths.",
+      "notes": {
+        "00BC5D": "Return D to the item slot.",
+        "00BC5E": "Restore the caller's data bank before the next indirect map read."
+      },
+      "count": 3
+    },
+    {
+      "at": "00BC60",
+      "m": 16,
+      "x": 16,
+      "role": "Resolve the two horizontal tilemap pages and the 32-column layout byte index.",
+      "notes": {
+        "00BC62": "X bit 8 selects the horizontal page.",
+        "00BC68": "Add either zero or $0400 words to the foreground destination base.",
+        "00BC6B": "Keep the page base.",
+        "00BC75": "Store twice the local 16-pixel map column.",
+        "00BC7F": "Combine it with 64 words per local map row.",
+        "00BC81": "Add the page base. The within-page sum cannot set carry.",
+        "00BC83": "Store the top-left word destination.",
+        "00BC8B": "Capture the five-bit scene column.",
+        "00BC96": "Add the column to 32 times the scene row.",
+        "00BC98": "Add the $E800 layout base. The preceding sum fits ten bits.",
+        "00BC9B": "Store the layout byte address for DB=$7E."
+      },
+      "count": 35
+    },
+    {
+      "at": "00BC9E",
+      "m": 16,
+      "x": 16,
+      "role": "Set foreground-specific bases and capture the camera words for each submission.",
+      "notes": {
+        "00BCA1": "Set the foreground destination base to $5000 words.",
+        "00BCA7": "Copy horizontal scroll for clipping.",
+        "00BCAD": "Copy vertical scroll for clipping.",
+        "00BCB3": "Copy a second horizontal word not used by these four range tests.",
+        "00BCB9": "Copy its vertical counterpart.",
+        "00BCBF": "Set the foreground layout base at offset $E800.",
+        "00BCC5": "Set the foreground map base at offset $2800.",
+        "00BCCB": "Copy the definition pointer low word from $09C5.",
+        "00BCD1": "The overlapping word from $09C6 supplies the high offset byte again and the bank at $1FF0."
+      },
+      "count": 19
+    }
+  ],
+  "fields": [
+    {
+      "base": "Door item at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Current vertical integer position in pixels. The writer uses Y minus 16, Y and Y plus 16.",
+      "refs": [
+        "01E346",
+        "01E360",
+        "01E376",
+        "01E399",
+        "01E3B3",
+        "01E3C9"
+      ]
+    },
+    {
+      "base": "Door item at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $07 selects the primary table pair. The other path covers intermediate item $11.",
+      "refs": [
+        "01E31C",
+        "01E31E",
+        "01E26E",
+        "01E270"
+      ]
+    },
+    {
+      "base": "Door item at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Bits 0 through 5 index the opening table. Bit 6 bypasses the initial call only. The closing bypass compares bits 0 through 4 with $11.",
+      "refs": [
+        "01E139",
+        "01E13B",
+        "01E328",
+        "01E32A",
+        "01E217",
+        "01E219"
+      ]
+    },
+    {
+      "base": "Door item at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Integer X saved from +$05. Both passes use this anchor and the point 16 pixels to its right.",
+      "refs": [
+        "01E08D",
+        "01E08F",
+        "01E341",
+        "01E390",
+        "01E291",
+        "01E2A7"
+      ]
+    },
+    {
+      "base": "Door item at D",
+      "offset": "+$27",
+      "size": 2,
+      "meaning": "Near data pointer to the current map ID. Each pair of increments advances two bytes with M=16. The final displacement is 10 bytes for opening or 4 bytes for closing.",
+      "refs": [
+        "01E33A",
+        "01E33C",
+        "01E357",
+        "01E359",
+        "01E3C4",
+        "01E28A",
+        "01E2F6"
+      ]
+    },
+    {
+      "base": "$06:D653 or $06:D737",
+      "offset": "+12 * (parameter & $3F)",
+      "size": 12,
+      "meaning": "Six opening words. The first three run down the left column and the next three down the right. The adjacent bases differ by 19 records, with no range check here.",
+      "refs": [
+        "01E319",
+        "01E322",
+        "01E32A",
+        "01E333",
+        "01E337",
+        "01E33C",
+        "01E38B"
+      ]
+    },
+    {
+      "base": "$06:D59F or $06:D5F9",
+      "offset": "+6 * stage",
+      "size": 6,
+      "meaning": "Top, middle and bottom map IDs. Each row reuses one word for both columns. The bases are 15 records apart.",
+      "refs": [
+        "01E26B",
+        "01E274",
+        "01E284",
+        "01E287",
+        "01E28C",
+        "01E2C6",
+        "01E2F6"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Unsigned stage index used instead of the parameter for restoration.",
+      "refs": [
+        "01E27A",
+        "01E27D"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "World X in integer pixels during both services. Also temporary arithmetic storage before the first cell.",
+      "refs": [
+        "01E32F",
+        "01E343",
+        "01E396",
+        "04BF41",
+        "00BB7C",
+        "00BC60"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "World Y in integer pixels during both services. Initially holds the opening table base.",
+      "refs": [
+        "01E325",
+        "01E34C",
+        "01E362",
+        "01E37C",
+        "04BF39",
+        "00BB93"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0006",
+      "size": 2,
+      "meaning": "Even byte displacement within a 16 by 16 grid of map words.",
+      "refs": [
+        "04BF4F",
+        "04BF6E"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0008",
+      "size": 2,
+      "meaning": "Map ID supplied to the world writer. The graphics routine reads it back from the scene.",
+      "refs": [
+        "01E33E",
+        "01E28E",
+        "04BECF",
+        "04BED1",
+        "00BC14"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0010",
+      "size": 3,
+      "meaning": "World writer's temporary long layout pointer to $7E:E800. The queue path independently reuses its low word for the tilemap destination.",
+      "refs": [
+        "04BF32",
+        "04BF37",
+        "04BF65",
+        "00BC83",
+        "00BBC1"
+      ]
+    },
+    {
+      "base": "$7E:E800",
+      "offset": "+32 * scene row + scene column",
+      "size": 1,
+      "meaning": "Scene number for a 256-pixel square. Both indices are five bits. The two helpers use the same grid position.",
+      "refs": [
+        "04BF54",
+        "04BF5B",
+        "04BF65",
+        "04BF67",
+        "00BC98",
+        "00BBE4"
+      ]
+    },
+    {
+      "base": "$7E:2800",
+      "offset": "+scene * $0200 + local byte displacement",
+      "size": 2,
+      "meaning": "Mutable map ID. The scene product and cell displacement form a 16-bit index. The graphics lookup also adds $2800 in a 16-bit word.",
+      "refs": [
+        "04BF6C",
+        "04BF6E",
+        "04BED1",
+        "00BBEE",
+        "00BC0A",
+        "00BC14"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1FE2",
+      "size": 2,
+      "meaning": "Foreground tilemap base in word units. X bit 8 selects a second page $400 words later.",
+      "refs": [
+        "00BCA1",
+        "00BC62",
+        "00BC68"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1FE4",
+      "size": 2,
+      "meaning": "Integer camera X sampled from $1E5D on each call.",
+      "refs": [
+        "00BCA4",
+        "00BCA7",
+        "00BB7F"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1FE6",
+      "size": 2,
+      "meaning": "Integer camera Y sampled from $1E60 on each call.",
+      "refs": [
+        "00BCAA",
+        "00BCAD",
+        "00BB96"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1FEC",
+      "size": 2,
+      "meaning": "WRAM foreground scene data base, set to $2800 for the graphics lookup.",
+      "refs": [
+        "00BCC5",
+        "00BBEE"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1FEE",
+      "size": 3,
+      "meaning": "The pointer at $09C5 through $09C7 is copied with overlapping word stores. Add eight times the map ID to the offset without carrying into the bank.",
+      "refs": [
+        "00BCC8",
+        "00BCCB",
+        "00BCCE",
+        "00BCD1",
+        "00BC1A",
+        "00BC22"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1FF1",
+      "size": 2,
+      "meaning": "Offset of the foreground layout directory in bank $7E.",
+      "refs": [
+        "00BCBF",
+        "00BC98"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$00A6",
+      "size": 2,
+      "meaning": "Byte cursor into the pending graphics queue. Increases by 16 per accepted cell, including repeats.",
+      "refs": [
+        "00BBB1",
+        "00BC52",
+        "00BC56",
+        "00BC59"
+      ]
+    },
+    {
+      "base": "Queue pair at $7E:F000 + initial cursor",
+      "offset": "+$00 and +$08",
+      "size": 1,
+      "meaning": "Control byte $80 for each eight-byte row record.",
+      "refs": [
+        "00BBB6",
+        "00BBBA"
+      ]
+    },
+    {
+      "base": "Queue pair at $7E:F000 + initial cursor",
+      "offset": "+$01 and +$09",
+      "size": 2,
+      "meaning": "Little-endian destination word addresses. The second row begins $20 words after the first.",
+      "refs": [
+        "00BBC3",
+        "00BBC8",
+        "00BBCB"
+      ]
+    },
+    {
+      "base": "Queue pair at $7E:F000 + initial cursor",
+      "offset": "+$03 and +$0B",
+      "size": 1,
+      "meaning": "Each row payload is four bytes long.",
+      "refs": [
+        "00BBD3",
+        "00BBD5",
+        "00BBD9"
+      ]
+    },
+    {
+      "base": "Queue pair at $7E:F000 + initial cursor",
+      "offset": "+$04 and +$0C",
+      "size": 4,
+      "meaning": "Two adjacent 16-bit tile words for the upper or lower row, copied from successive offsets in the map definition.",
+      "refs": [
+        "00BC30",
+        "00BC3A",
+        "00BC44",
+        "00BC4E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01E140",
+      "width": 2,
+      "bank": "01",
+      "target": "01E317",
+      "use": "01E13F",
+      "meaning": "Early reveal when bit 6 is clear."
+    },
+    {
+      "at": "01E18B",
+      "width": 2,
+      "bank": "01",
+      "target": "01E317",
+      "use": "01E18A",
+      "meaning": "Reveal again at the crossing handoff."
+    },
+    {
+      "at": "01E220",
+      "width": 2,
+      "bank": "01",
+      "target": "01E269",
+      "use": "01E21F",
+      "meaning": "Restore the stage-selected triplet unless the five-bit bypass applies."
+    },
+    {
+      "at": "01E350",
+      "width": 3,
+      "bank": "04",
+      "target": "04BEC0",
+      "use": "01E34F",
+      "meaning": "First opening cell calls the foreground word writer."
+    },
+    {
+      "at": "01E354",
+      "width": 3,
+      "bank": "00",
+      "target": "00BB6C",
+      "use": "01E353",
+      "meaning": "First opening cell then calls the queue producer."
+    },
+    {
+      "at": "01E2A0",
+      "width": 3,
+      "bank": "04",
+      "target": "04BEC0",
+      "use": "01E29F",
+      "meaning": "First closing cell calls the same foreground writer."
+    },
+    {
+      "at": "01E2A4",
+      "width": 3,
+      "bank": "00",
+      "target": "00BB6C",
+      "use": "01E2A3",
+      "meaning": "First closing cell calls the same queue producer."
+    },
+    {
+      "at": "04BEC1",
+      "width": 2,
+      "bank": "04",
+      "target": "04BEC4",
+      "use": "04BEC0",
+      "meaning": "Enter the status-preserving near writer."
+    },
+    {
+      "at": "04BECD",
+      "width": 2,
+      "bank": "04",
+      "target": "04BF2F",
+      "use": "04BECC",
+      "meaning": "Resolve the layout index and the two-byte cell displacement."
+    },
+    {
+      "at": "00BB6D",
+      "width": 2,
+      "bank": "00",
+      "target": "00BB70",
+      "use": "00BB6C",
+      "meaning": "Enter the near queue routine with M=16 and X=8."
+    },
+    {
+      "at": "00BB7A",
+      "width": 2,
+      "bank": "00",
+      "target": "00BC9E",
+      "use": "00BB79",
+      "meaning": "Select the foreground camera sample and table addresses."
+    },
+    {
+      "at": "00BBAB",
+      "width": 2,
+      "bank": "00",
+      "target": "00BC60",
+      "use": "00BBAA",
+      "meaning": "Compute the visible tilemap destination and the WRAM scene directory address."
+    },
+    {
+      "at": "00BB89",
+      "width": 2,
+      "bank": "00",
+      "target": "00BC5C",
+      "use": "00BB88",
+      "meaning": "The left-edge rejection shares the status restore used after successful submission."
+    }
+  ],
+  "gaps": [
+    "This is a static trace of the CPU producer. Queue capacity, consumption, lag, final VRAM contents and visible frame timing were not established.",
+    "The effective table bank assumes the usual DB=$06, mirrored by the exporter's $86 addresses. The extracted index masks describe arithmetic only. They do not establish that every numerical selector or stage is a valid record. The queue cursor access after DB changes assumes the configured definition bank exposes the low RAM mirror.",
+    "ReadBossDoorMaps reproduces the pattern values and expands the closing triplet into two columns. BossDoor.Panel enumerates cells by column and PlacePanels overlays geometry. Native closing queues by row. RevealPanels can remove an overlay and SetPanels skips unchanged cells. This trace does not prove a visible discrepancy or equivalent transfer timing.",
+    "The world index is masked to a 32 by 32 scene grid and resolves through a scene byte. The caller's valid scene range, repeated scene owners and potential map sharing in shipped rooms were not separately verified."
+  ]
+}

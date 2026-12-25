@@ -1,0 +1,1095 @@
+{
+  "id": "x2-service-08beb3",
+  "game": "X2",
+  "title": "Held direction and horizontal speed in jumps, falls and airborne arm shots",
+  "summary": "At $08:BEB3 on X2 USA, no horizontal input leaves the facing byte and horizontal velocity untouched. Left wins if both bits are held. Any chosen direction sets +$69 and signs the retained +$5C word into +$1A without integrating position. Jump entry calls this helper before the active jump body clears velocity and calls it again. The live jump, fall and both airborne arm-shot bodies clear the horizontal word before calling, so neutral means zero on those paths. First airborne shot entry falls through to motion checks. Second entry returns before them. The reviewed calls use bank $08 code with no relocation into a WRAM routine. D=$09D8 in the retained Stag traces. PHP and PLP preserve the incoming status despite mixed A8 and A16 callers. Both use eight-bit indexes. The listed 8-bit entry reflects the jump path, and SEP #$30 normalizes either width before input decoding.",
+  "sources": [
+    "docs/parity/stag-blocked-dash-jump-instructions.csv",
+    "docs/parity/stag-wall-kick-entry-instructions.csv",
+    "docs/parity/stag-wall-floor-instructions.csv",
+    "docs/parity/x2-neon-dash-release.md",
+    "XSharp/Engine/Keys.cs",
+    "XSharp/Engine/Players/SnesArmFiringControl.cs",
+    "XSharp/Engine/Entities/PlayerArmFiring.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp.Tests/StoredArmDashTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "08BEB3",
+      "m": 8,
+      "x": 8,
+      "role": "Sign retained speed for an actual direction and restore caller status.",
+      "notes": {
+        "08BEB3": "Save P before changing widths. Stag 1579 enters twice with P=$34 and $36. Stag 2984 enters with P=$15.",
+        "08BEB4": "Select A8 and eight-bit indexes. This also normalizes the A16 fall site.",
+        "08BEB6": "The held-input resolver returns its decision in Z and writes +$69 only for a direction.",
+        "08BEB9": "Z set means neither direction. Skip the velocity write and restore P directly.",
+        "08BEBB": "Widen only A for the retained magnitude and sign calculation.",
+        "08BEBD": "Read the entire speed word, independent of the previous signed velocity.",
+        "08BEBF": "A word BIT at +$68 copies bit 14 into V, namely bit $40 of +$69.",
+        "08BEC1": "Right keeps the positive magnitude.",
+        "08BEC3": "For Left invert all sixteen bits.",
+        "08BEC6": "Add one to complete two’s complement modulo 65536.",
+        "08BEC7": "Write the signed result to player +$1A. This instruction does not move the player.",
+        "08BEC9": "Restore the saved status. The neutral path reaches PLP in A8 and the writing path in A16. Neither the resolver Z nor the sign V is a caller result."
+      },
+      "count": 12
+    },
+    {
+      "at": "08BECA",
+      "m": 8,
+      "x": 8,
+      "role": "Width-independent return after PLP.",
+      "notes": {
+        "08BECA": "The jump and arm paths resume in A8. The fall caller resumes in A16, as seen at $08:9952 in Stag 2984."
+      },
+      "count": 1
+    },
+    {
+      "at": "08B96A",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve held Left first.",
+      "notes": {
+        "08B96A": "Read the held high input byte, not the pressed edge.",
+        "08B96C": "Check bit $02 before bit $01.",
+        "08B96E": "Only when Left is absent test Right.",
+        "08B970": "Clear the full orientation byte for Left. STZ preserves the preceding Z=0 even when both directions were held."
+      },
+      "count": 5
+    },
+    {
+      "at": "08B973",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve Right or preserve facing.",
+      "notes": {
+        "08B973": "Test bit $01 of the same held byte.",
+        "08B975": "With neither direction, return Z=1 without touching +$69.",
+        "08B977": "The nonzero constant sets Z=0.",
+        "08B979": "Set orientation to exactly $40 for Right."
+      },
+      "count": 5
+    },
+    {
+      "at": "089827",
+      "m": 8,
+      "x": 8,
+      "role": "Jump substate dispatch excludes the three data words.",
+      "notes": {
+        "089827": "Use byte +$03 as an even byte displacement.",
+        "089829": "Select one of three bank-$08 words starting at $982C. There is no local range mask."
+      },
+      "count": 2
+    },
+    {
+      "at": "089832",
+      "m": 8,
+      "x": 8,
+      "role": "Jump entry evaluates direction before the active body.",
+      "notes": {
+        "089834": "Select substate $02 for future updates.",
+        "089836": "No local clear precedes this call. Stag 1579 shows A=$0178 and vx=376 on return at $08:9839."
+      },
+      "count": 3
+    },
+    {
+      "at": "089847",
+      "m": 8,
+      "x": 8,
+      "role": "Active jump checks firing and ceiling contact.",
+      "notes": {
+        "089849": "A pending shot request also permits the firing helper.",
+        "08984F": "With no request or fresh shot, proceed directly to contact.",
+        "089853": "The shot helper restores byte indexes on exit.",
+        "08985A": "Without ceiling bit $08 reach the second direction check.",
+        "08985C": "Ceiling contact goes straight to the fall request, skipping the active horizontal reset."
+      },
+      "count": 11
+    },
+    {
+      "at": "08985F",
+      "m": 8,
+      "x": 8,
+      "role": "Ongoing jump clears both horizontal bytes before recomputing.",
+      "notes": {
+        "08985F": "Clear horizontal velocity low byte with A8.",
+        "089861": "Clear high byte separately.",
+        "089863": "Clear the horizontal decrement byte.",
+        "089865": "Stag 1579 enters again with vx=0 and returns 376. On Stag 1580 the held byte $C0 leaves the cleared value intact.",
+        "08986A": "Nonnegative vertical speed proceeds to the held Jump check.",
+        "08986C": "Negative vertical velocity requests fall.",
+        "08986F": "Dispatch the new fall state immediately."
+      },
+      "count": 8
+    },
+    {
+      "at": "089872",
+      "m": 8,
+      "x": 8,
+      "role": "Held Jump determines continuation.",
+      "notes": {
+        "089876": "Held bit $80 allows the other air checks.",
+        "089878": "Released Jump requests fall.",
+        "08987B": "Transfer to the fall handler in this update."
+      },
+      "count": 5
+    },
+    {
+      "at": "08987E",
+      "m": 8,
+      "x": 8,
+      "role": "Jump can leave before displacement.",
+      "notes": {
+        "089880": "If Up is clear continue to the movement wrapper.",
+        "089882": "Run the Up admission helper.",
+        "089885": "A nonzero result also continues movement.",
+        "089889": "A zero result sets +$4E to $2A.",
+        "08988B": "Take the alternate state path before integration."
+      },
+      "count": 7
+    },
+    {
+      "at": "08988E",
+      "m": 8,
+      "x": 8,
+      "role": "Surviving jump motion.",
+      "notes": {
+        "08988E": "Apply velocity and the decrement bytes through the movement wrapper.",
+        "089891": "Apply the separate displacement at +$79.",
+        "089896": "Continue through the pose and timer helper."
+      },
+      "count": 4
+    },
+    {
+      "at": "089899",
+      "m": 8,
+      "x": 8,
+      "role": "Jump substate $04 only waits here.",
+      "notes": {
+        "089899": "Decrement byte +$84.",
+        "08989B": "Nonzero exits without the direction helper.",
+        "08989F": "On zero set +$03 to $02. This visit still returns."
+      },
+      "count": 5
+    },
+    {
+      "at": "089949",
+      "m": 8,
+      "x": 8,
+      "role": "The falling caller supplies A16 to the same routine.",
+      "notes": {
+        "089949": "Clear the single horizontal decrement byte before widening.",
+        "08994B": "Switch A to word width, leaving eight-bit indexes.",
+        "08994D": "One word clear replaces both byte clears from the jump body.",
+        "08994F": "At retained Stag 2984, state $12 is already requested. P=$15 and vx=0 at entry.",
+        "089952": "Return with P=$15 and vx=885. This LDA reads a word, as it did before the nested SEP.",
+        "089956": "Skip the vertical write when limit minus current velocity has bit 15 set.",
+        "089958": "Otherwise use the +$5F word as vertical speed."
+      },
+      "count": 8
+    },
+    {
+      "at": "089839",
+      "m": 8,
+      "x": 8,
+      "role": "Continue from jump setup to the active substate code.",
+      "notes": {
+        "08983B": "Invoke the shared CPU service.",
+        "089842": "Add the current pose offset to the jump base.",
+        "089844": "Request the pose and fall through to $08:9847 without returning to the state dispatcher."
+      },
+      "count": 6
+    },
+    {
+      "at": "08ADAC",
+      "m": 8,
+      "x": 8,
+      "role": "Airborne first shot in player state $4E.",
+      "notes": {
+        "08ADB0": "Without a fresh Shot skip the buffer write.",
+        "08ADB4": "Latch bit $02 of +$87 before dispatch.",
+        "08ADB6": "Use the substate byte directly.",
+        "08ADB8": "Three little-endian local pointers start at $ADBB. Expected offsets are $00, $02 and $04."
+      },
+      "count": 7
+    },
+    {
+      "at": "08ADC1",
+      "m": 8,
+      "x": 8,
+      "role": "First-air entry reaches the motion checks on this same visit.",
+      "notes": {
+        "08ADC3": "Select substate $02.",
+        "08ADC7": "Set firing flag $01.",
+        "08ADC9": "Clear +$64.",
+        "08ADCD": "Set the vertical decrement to $40.",
+        "08ADD2": "Add the incoming phase byte to selector $3C.",
+        "08ADD4": "Request the first-air pose.",
+        "08ADD9": "Clear the first emission marker.",
+        "08ADDB": "Consume the phase offset and fall directly through into $08:ADDD."
+      },
+      "count": 14
+    },
+    {
+      "at": "08AEF3",
+      "m": 8,
+      "x": 8,
+      "role": "First-air wait substate $04.",
+      "notes": {
+        "08AEF3": "Decrement the wait byte.",
+        "08AEF5": "While nonzero return without motion.",
+        "08AEF9": "On expiry select $02 and still return."
+      },
+      "count": 5
+    },
+    {
+      "at": "08AEFC",
+      "m": 8,
+      "x": 8,
+      "role": "Airborne second shot in player state $50.",
+      "notes": {
+        "08AEFC": "Load the substate byte.",
+        "08AEFE": "Dispatch through three program-bank words at $AF01. No local bounds test."
+      },
+      "count": 2
+    },
+    {
+      "at": "08AF07",
+      "m": 8,
+      "x": 8,
+      "role": "Second-air setup explicitly returns before motion.",
+      "notes": {
+        "08AF09": "Select substate $02 for the next visit.",
+        "08AF0D": "Set firing flag $01.",
+        "08AF0F": "Clear +$64.",
+        "08AF13": "Install the same $40 vertical decrement.",
+        "08AF15": "Default selector $42 uses an eight-bit immediate index.",
+        "08AF1B": "If the buffer flag is clear keep that selector.",
+        "08AF1D": "Consume +$87 bit $02.",
+        "08AF1F": "A buffered second shot uses base $36.",
+        "08AF23": "Add the incoming phase offset.",
+        "08AF25": "Request the selected pose.",
+        "08AF2A": "Clear the second emission marker.",
+        "08AF2C": "Reset the phase offset.",
+        "08AF2E": "Return before $08:AF2F. No active direction call or integration on this entry."
+      },
+      "count": 21
+    },
+    {
+      "at": "08B033",
+      "m": 8,
+      "x": 8,
+      "role": "Second-air substate $04.",
+      "notes": {
+        "08B033": "The third second-air pointer leads directly to a return."
+      },
+      "count": 1
+    },
+    {
+      "at": "08ADDD",
+      "m": 8,
+      "x": 8,
+      "role": "First airborne shot checks support before signing VX.",
+      "notes": {
+        "08ADDD": "Read latched contact bits.",
+        "08ADE1": "If support bit $04 is clear, keep the same A for the ceiling test.",
+        "08ADE7": "Save the low three pose bits for the grounded selector.",
+        "08ADE9": "Clear +$2F.",
+        "08ADEB": "Request the corresponding grounded shot before the direction routine."
+      },
+      "count": 8
+    },
+    {
+      "at": "08ADEE",
+      "m": 8,
+      "x": 8,
+      "role": "First airborne shot resets VX and conditionally cancels upward speed.",
+      "notes": {
+        "08ADF0": "No ceiling contact skips the two vertical clears.",
+        "08ADF2": "Clear vertical speed low byte on ceiling contact.",
+        "08ADF4": "Clear its high byte.",
+        "08ADF6": "Clear horizontal speed low byte unconditionally in air.",
+        "08ADF8": "Clear its high byte.",
+        "08ADFA": "Clear the horizontal decrement.",
+        "08ADFC": "Sign +$5C into +$1A from held Left or Right. No input retains the just-cleared word.",
+        "08AE01": "A negative high byte means descent and skips the Jump-release clear.",
+        "08AE07": "A held Jump preserves the upward word.",
+        "08AE09": "Otherwise clear upward speed low byte.",
+        "08AE0B": "Clear the high byte as well."
+      },
+      "count": 15
+    },
+    {
+      "at": "08AE0D",
+      "m": 8,
+      "x": 8,
+      "role": "First airborne shot can leave before side checks.",
+      "notes": {
+        "08AE11": "Up clear reaches the fresh Jump check.",
+        "08AE13": "Test the Up admission helper.",
+        "08AE16": "Nonzero returns to the fresh Jump path.",
+        "08AE18": "Run the corresponding outstanding-stock fallback.",
+        "08AE1B": "Clear the active firing flag.",
+        "08AE20": "Set +$4E to $2A.",
+        "08AE22": "Exit before ordinary integration."
+      },
+      "count": 10
+    },
+    {
+      "at": "08AE25",
+      "m": 8,
+      "x": 8,
+      "role": "First airborne shot has a direct route to side admission.",
+      "notes": {
+        "08AE27": "Test pressed Jump independently of the earlier held Jump bit.",
+        "08AE29": "No edge reaches the contact mask directly. The fresh Jump path is separate."
+      },
+      "count": 3
+    },
+    {
+      "at": "08AE8C",
+      "m": 8,
+      "x": 8,
+      "role": "First airborne shot compares both horizontal bits after signing velocity.",
+      "notes": {
+        "08AE8C": "Reload the original held byte even though the direction helper already chose one facing.",
+        "08AE8E": "Retain both horizontal bits. A simultaneous input yields $03 here.",
+        "08AE90": "Intersect the raw pair with +$5E, independently of the chosen sign.",
+        "08AE92": "No overlap continues into the emission gate.",
+        "08AE98": "Material value $36 bypasses the side exit as well.",
+        "08AE9A": "Try the pending stock fallback.",
+        "08AE9D": "Clear the active firing flag.",
+        "08AEA0": "Request state $12 without running the ordinary movement tail."
+      },
+      "count": 10
+    },
+    {
+      "at": "08AF2F",
+      "m": 8,
+      "x": 8,
+      "role": "Second airborne shot checks support before signing VX.",
+      "notes": {
+        "08AF2F": "Read latched contact bits.",
+        "08AF33": "If support bit $04 is clear, keep the same A for the ceiling test.",
+        "08AF39": "Save the low three pose bits for the grounded selector.",
+        "08AF3B": "Clear +$2F.",
+        "08AF3D": "Request the corresponding grounded shot before the direction routine."
+      },
+      "count": 8
+    },
+    {
+      "at": "08AF40",
+      "m": 8,
+      "x": 8,
+      "role": "Second airborne shot resets VX and conditionally cancels upward speed.",
+      "notes": {
+        "08AF42": "No ceiling contact skips the two vertical clears.",
+        "08AF44": "Clear vertical speed low byte on ceiling contact.",
+        "08AF46": "Clear its high byte.",
+        "08AF48": "Clear horizontal speed low byte unconditionally in air.",
+        "08AF4A": "Clear its high byte.",
+        "08AF4C": "Clear the horizontal decrement.",
+        "08AF4E": "Sign +$5C into +$1A from held Left or Right. No input retains the just-cleared word.",
+        "08AF53": "A negative high byte means descent and skips the Jump-release clear.",
+        "08AF59": "A held Jump preserves the upward word.",
+        "08AF5B": "Otherwise clear upward speed low byte.",
+        "08AF5D": "Clear the high byte as well."
+      },
+      "count": 15
+    },
+    {
+      "at": "08AF5F",
+      "m": 8,
+      "x": 8,
+      "role": "Second airborne shot can leave before side checks.",
+      "notes": {
+        "08AF63": "Up clear reaches the fresh Jump check.",
+        "08AF65": "Test the Up admission helper.",
+        "08AF68": "Nonzero returns to the fresh Jump path.",
+        "08AF6A": "Run the corresponding outstanding-stock fallback.",
+        "08AF6D": "Clear the active firing flag.",
+        "08AF72": "Set +$4E to $2A.",
+        "08AF74": "Exit before ordinary integration."
+      },
+      "count": 10
+    },
+    {
+      "at": "08AF77",
+      "m": 8,
+      "x": 8,
+      "role": "Second airborne shot has a direct route to side admission.",
+      "notes": {
+        "08AF79": "Test pressed Jump independently of the earlier held Jump bit.",
+        "08AF7B": "No edge reaches the contact mask directly. The fresh Jump path is separate."
+      },
+      "count": 3
+    },
+    {
+      "at": "08AFDE",
+      "m": 8,
+      "x": 8,
+      "role": "Second airborne shot compares both horizontal bits after signing velocity.",
+      "notes": {
+        "08AFDE": "Reload the original held byte even though the direction helper already chose one facing.",
+        "08AFE0": "Retain both horizontal bits. A simultaneous input yields $03 here.",
+        "08AFE2": "Intersect the raw pair with +$5E, independently of the chosen sign.",
+        "08AFE4": "No overlap continues into the emission gate.",
+        "08AFEA": "Material value $36 bypasses the side exit as well.",
+        "08AFEC": "Try the pending stock fallback.",
+        "08AFEF": "Clear the active firing flag.",
+        "08AFF2": "Request state $12 without running the ordinary movement tail."
+      },
+      "count": 10
+    },
+    {
+      "at": "08AEBE",
+      "m": 8,
+      "x": 8,
+      "role": "First-shot buffer can transfer before ordinary motion.",
+      "notes": {
+        "08AEC2": "Without animation bit $10 check for script completion instead.",
+        "08AEC8": "Also require the earlier buffered Shot bit.",
+        "08AECA": "Re-evaluate requested facing without rewriting horizontal speed.",
+        "08AECD": "Request $50 and return through the state setter, skipping the motion tail."
+      },
+      "count": 8
+    },
+    {
+      "at": "08AED0",
+      "m": 8,
+      "x": 8,
+      "role": "First airborne shot completion gate.",
+      "notes": {
+        "08AED2": "When animation bit 7 is clear continue to motion.",
+        "08AED6": "Set +$87 bit $04 for the fall handoff.",
+        "08AED8": "Clear the active firing flag.",
+        "08AEDB": "Request fall without the ordinary position step."
+      },
+      "count": 6
+    },
+    {
+      "at": "08AEDE",
+      "m": 8,
+      "x": 8,
+      "role": "First airborne shot continues to position integration.",
+      "notes": {
+        "08AEDE": "Run the animation advance helper on this path.",
+        "08AEE1": "Widen A for the signed velocity fields.",
+        "08AEE7": "Skip vertical replacement if bit 15 of limit minus speed is set.",
+        "08AEE9": "Otherwise write the vertical limit.",
+        "08AEEB": "Restore byte A.",
+        "08AEED": "Apply the velocity decrements and integrate the coordinates.",
+        "08AEF0": "Tail-call the separate +$79 horizontal displacement."
+      },
+      "count": 9
+    },
+    {
+      "at": "08B010",
+      "m": 8,
+      "x": 8,
+      "role": "Second airborne shot completion gate.",
+      "notes": {
+        "08B012": "When animation bit 7 is clear continue to motion.",
+        "08B016": "Set +$87 bit $04 for the fall handoff.",
+        "08B018": "Clear the active firing flag.",
+        "08B01B": "Request fall without the ordinary position step."
+      },
+      "count": 6
+    },
+    {
+      "at": "08B01E",
+      "m": 8,
+      "x": 8,
+      "role": "Second airborne shot continues to position integration.",
+      "notes": {
+        "08B01E": "Run the animation advance helper on this path.",
+        "08B021": "Widen A for the signed velocity fields.",
+        "08B027": "Skip vertical replacement if bit 15 of limit minus speed is set.",
+        "08B029": "Otherwise write the vertical limit.",
+        "08B02B": "Restore byte A.",
+        "08B02D": "Apply the velocity decrements and integrate the coordinates.",
+        "08B030": "Tail-call the separate +$79 horizontal displacement."
+      },
+      "count": 9
+    },
+    {
+      "at": "08BA57",
+      "m": 8,
+      "x": 8,
+      "role": "Side request changes state without locally clearing horizontal velocity.",
+      "notes": {
+        "08BA57": "Normalize both register widths.",
+        "08BA59": "Reset +$55.",
+        "08BA5B": "Reset +$2F.",
+        "08BA5D": "Reset +$6C.",
+        "08BA61": "Transfer with A=$12 to the state setter."
+      },
+      "count": 6
+    },
+    {
+      "at": "08BAB9",
+      "m": 8,
+      "x": 8,
+      "role": "Select the second-air entry.",
+      "notes": {
+        "08BAB9": "Normalize A and indexes.",
+        "08BABD": "Set state $50 through the common state setter."
+      },
+      "count": 3
+    },
+    {
+      "at": "08C664",
+      "m": 8,
+      "x": 8,
+      "role": "Update the player state and reset the substate.",
+      "notes": {
+        "08C664": "Store A as the new player state.",
+        "08C666": "Reset +$03 to zero. This helper does not integrate motion."
+      },
+      "count": 3
+    },
+    {
+      "at": "08C61A",
+      "m": 8,
+      "x": 8,
+      "role": "Bank-zero motion wrapper.",
+      "notes": {
+        "08C61A": "Call the integrator through the original 24-bit operand."
+      },
+      "count": 2
+    },
+    {
+      "at": "08C2D3",
+      "m": 8,
+      "x": 8,
+      "role": "Apply a distinct signed displacement to the 24-bit horizontal coordinate.",
+      "notes": {
+        "08C2D3": "Clear carry and work in A16.",
+        "08C2D5": "Initialize the sign-extension scratch to zero.",
+        "08C2D8": "Read the signed horizontal offset in subpixels.",
+        "08C2DA": "Positive and zero amounts retain a zero upper extension.",
+        "08C2DC": "Negative displacement selects $FFFF as the extension.",
+        "08C2DF": "Add to the low coordinate word, beginning with the fractional byte.",
+        "08C2E1": "Store the low sixteen bits.",
+        "08C2E3": "Select A8 without disturbing carry.",
+        "08C2E7": "Add the low extension byte and the retained carry into the high coordinate byte.",
+        "08C2EA": "Commit the high coordinate. The stored horizontal speed is untouched."
+      },
+      "count": 12
+    },
+    {
+      "at": "08962F",
+      "m": 8,
+      "x": 8,
+      "role": "Player state dispatch into the reviewed handlers.",
+      "notes": {
+        "08962F": "Load the even primary state byte as the word-table displacement.",
+        "089631": "Program-bank indexed jump through $9634. Only states $06, $08, $4E and $50 are linked here."
+      },
+      "count": 2
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page, D=$09D8 in the retained Stag traces",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Player state written by the common state setter, including wall $12 and second airborne shot $50.",
+      "refs": [
+        "08962F",
+        "08C664"
+      ]
+    },
+    {
+      "base": "Player direct page, D=$09D8 in the retained Stag traces",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even substate offset $00, $02 or $04 into three bank-local words per reviewed dispatcher.",
+      "refs": [
+        "089827",
+        "089834",
+        "08ADB6",
+        "08ADC3",
+        "08AEFC",
+        "08AF09",
+        "08C666"
+      ]
+    },
+    {
+      "base": "Player direct page, D=$09D8 in the retained Stag traces",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Horizontal coordinate with a low fractional byte and two whole pixel bytes. The separate +$79 adjustment propagates carry through all three bytes.",
+      "refs": [
+        "08C2DF",
+        "08C2E1",
+        "08C2E5",
+        "08C2EA"
+      ]
+    },
+    {
+      "base": "Player direct page, D=$09D8 in the retained Stag traces",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation flags. The low three bits survive the ground transfer, bit $10 permits a buffered transition and bit $80 selects completion.",
+      "refs": [
+        "08ADE3",
+        "08AF35",
+        "08AEBE",
+        "08AED0",
+        "08B010"
+      ]
+    },
+    {
+      "base": "Player direct page, D=$09D8 in the retained Stag traces",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in 1/256 pixel units per movement update. A neutral direction leaves the input word unchanged. Active air paths clear it at the caller.",
+      "refs": [
+        "08BEC7",
+        "08985F",
+        "089861",
+        "08994D",
+        "08ADF6",
+        "08ADF8",
+        "08AF48",
+        "08AF4A"
+      ]
+    },
+    {
+      "base": "Player direct page, D=$09D8 in the retained Stag traces",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical velocity with positive ascent and negative descent. Arm-shot movement checks the sign of the high byte before applying Jump release.",
+      "refs": [
+        "08ADFF",
+        "08AE09",
+        "08AE0B",
+        "08AF51",
+        "08AF5B",
+        "08AF5D",
+        "08AEE5",
+        "08B025"
+      ]
+    },
+    {
+      "base": "Player direct page, D=$09D8 in the retained Stag traces",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Vertical velocity decrement initialized to $40 subpixels per movement update squared by either airborne arm entry.",
+      "refs": [
+        "08ADCD",
+        "08AF13"
+      ]
+    },
+    {
+      "base": "Player direct page, D=$09D8 in the retained Stag traces",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Horizontal velocity decrement byte. Active movement clears it independently of both velocity bytes.",
+      "refs": [
+        "089863",
+        "089949",
+        "08ADFA",
+        "08AF4C"
+      ]
+    },
+    {
+      "base": "Player direct page, D=$09D8 in the retained Stag traces",
+      "offset": "+$2D",
+      "size": 1,
+      "meaning": "A value of $36 bypasses the airborne firing side exit despite a matching held contact bit.",
+      "refs": [
+        "08AE94",
+        "08AFE6"
+      ]
+    },
+    {
+      "base": "Player direct page, D=$09D8 in the retained Stag traces",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Held input high byte. Masks $01, $02, $08 and $80 indicate Right, Left, Up and Jump. Horizontal sign selection gives Left priority while the side test keeps both bits.",
+      "refs": [
+        "08B96A",
+        "089872",
+        "08AE03",
+        "08AF55",
+        "08AE8C",
+        "08AFDE"
+      ]
+    },
+    {
+      "base": "Player direct page, D=$09D8 in the retained Stag traces",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Pressed-edge input high byte. Mask $40 buffers a shot and $80 selects the fresh Jump detour.",
+      "refs": [
+        "08ADAC",
+        "08AE25",
+        "08AF77"
+      ]
+    },
+    {
+      "base": "Player direct page, D=$09D8 in the retained Stag traces",
+      "offset": "+$5C",
+      "size": 2,
+      "meaning": "Retained horizontal magnitude in subpixels. Stag 1579 uses $0178 (376), while 2984 uses $0375 (885). The sign helper does not modify this word.",
+      "refs": [
+        "08BEBD"
+      ]
+    },
+    {
+      "base": "Player direct page, D=$09D8 in the retained Stag traces",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Latched contact bits. Right $01 and Left $02 align with the held input mask. Support $04 and ceiling $08 are tested first in both arm states.",
+      "refs": [
+        "089856",
+        "08ADDD",
+        "08AF2F",
+        "08AE90",
+        "08AFE2"
+      ]
+    },
+    {
+      "base": "Player direct page, D=$09D8 in the retained Stag traces",
+      "offset": "+$5F",
+      "size": 2,
+      "meaning": "Vertical limit word compared to velocity using the N flag of the subtraction result.",
+      "refs": [
+        "089952",
+        "08AEE3",
+        "08B023"
+      ]
+    },
+    {
+      "base": "Player direct page, D=$09D8 in the retained Stag traces",
+      "offset": "+$69",
+      "size": 1,
+      "meaning": "Requested facing byte, $00 for Left and $40 for Right. Word BIT at +$68 reads its bit 6 into V. Neutral preserves the entire byte.",
+      "refs": [
+        "08B970",
+        "08B979",
+        "08BEBF"
+      ]
+    },
+    {
+      "base": "Player direct page, D=$09D8 in the retained Stag traces",
+      "offset": "+$79",
+      "size": 2,
+      "meaning": "Separate signed horizontal displacement in subpixels. Added to position after the speed integration, without changing VX.",
+      "refs": [
+        "08C2D8"
+      ]
+    },
+    {
+      "base": "Player direct page, D=$09D8 in the retained Stag traces",
+      "offset": "+$7E",
+      "size": 1,
+      "meaning": "Bit $01 is set at both airborne firing entries.",
+      "refs": [
+        "08ADC7",
+        "08AF0D"
+      ]
+    },
+    {
+      "base": "Player direct page, D=$09D8 in the retained Stag traces",
+      "offset": "+$84",
+      "size": 1,
+      "meaning": "Countdown for the jump and first airborne shot wait substates. Zero after decrement selects $02 for the following visit.",
+      "refs": [
+        "089899",
+        "08AEF3"
+      ]
+    },
+    {
+      "base": "Player direct page, D=$09D8 in the retained Stag traces",
+      "offset": "+$87",
+      "size": 1,
+      "meaning": "Bit $02 buffers the second shot and controls its entry selector. Bit $04 marks the fall handoff on script completion.",
+      "refs": [
+        "08ADB4",
+        "08AEC4",
+        "08AF19",
+        "08AF1D",
+        "08AED6",
+        "08B016"
+      ]
+    },
+    {
+      "base": "Player direct page, D=$09D8 in the retained Stag traces",
+      "offset": "+$90",
+      "size": 1,
+      "meaning": "Low-three-bit pose offset carried between airborne and grounded firing. Added to the base selector, then cleared.",
+      "refs": [
+        "08ADD2",
+        "08ADDB",
+        "08ADE7",
+        "08AF23",
+        "08AF2C",
+        "08AF39"
+      ]
+    },
+    {
+      "base": "Absolute scratch in the current data bank",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Zero or $FFFF used for sign extension. The final ADC consumes its low byte and carry from the low coordinate word.",
+      "refs": [
+        "08C2D5",
+        "08C2DC",
+        "08C2E7"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08982C",
+      "width": 2,
+      "bank": "08",
+      "target": "089832",
+      "use": "089829",
+      "meaning": "Jump dispatch entry at byte offset $00 within three contiguous bank-$08 words."
+    },
+    {
+      "at": "08982E",
+      "width": 2,
+      "bank": "08",
+      "target": "089847",
+      "use": "089829",
+      "meaning": "Jump dispatch entry at byte offset $02 within three contiguous bank-$08 words."
+    },
+    {
+      "at": "089830",
+      "width": 2,
+      "bank": "08",
+      "target": "089899",
+      "use": "089829",
+      "meaning": "Jump dispatch entry at byte offset $04 within three contiguous bank-$08 words."
+    },
+    {
+      "at": "08BEB7",
+      "width": 2,
+      "bank": "08",
+      "target": "08B96A",
+      "use": "08BEB6",
+      "meaning": "Local held-direction resolver used after normalizing both register widths."
+    },
+    {
+      "at": "089837",
+      "width": 2,
+      "bank": "08",
+      "target": "08BEB3",
+      "use": "089836",
+      "meaning": "Jump entry calls with A8 before a local velocity clear."
+    },
+    {
+      "at": "089866",
+      "width": 2,
+      "bank": "08",
+      "target": "08BEB3",
+      "use": "089865",
+      "meaning": "Active jump calls with A8 after two byte clears."
+    },
+    {
+      "at": "089950",
+      "width": 2,
+      "bank": "08",
+      "target": "08BEB3",
+      "use": "08994F",
+      "meaning": "Fall calls with A16 after a word clear."
+    },
+    {
+      "at": "08ADBB",
+      "width": 2,
+      "bank": "08",
+      "target": "08ADC1",
+      "use": "08ADB8",
+      "meaning": "First airborne shot substate $00. Program-bank word, indexed by the even +$03 displacement."
+    },
+    {
+      "at": "08ADBD",
+      "width": 2,
+      "bank": "08",
+      "target": "08ADDD",
+      "use": "08ADB8",
+      "meaning": "First airborne shot substate $02. Program-bank word, indexed by the even +$03 displacement."
+    },
+    {
+      "at": "08ADBF",
+      "width": 2,
+      "bank": "08",
+      "target": "08AEF3",
+      "use": "08ADB8",
+      "meaning": "First airborne shot substate $04. Program-bank word, indexed by the even +$03 displacement."
+    },
+    {
+      "at": "08AF01",
+      "width": 2,
+      "bank": "08",
+      "target": "08AF07",
+      "use": "08AEFE",
+      "meaning": "Second airborne shot substate $00. Program-bank word, indexed by the even +$03 displacement."
+    },
+    {
+      "at": "08AF03",
+      "width": 2,
+      "bank": "08",
+      "target": "08AF2F",
+      "use": "08AEFE",
+      "meaning": "Second airborne shot substate $02. Program-bank word, indexed by the even +$03 displacement."
+    },
+    {
+      "at": "08AF05",
+      "width": 2,
+      "bank": "08",
+      "target": "08B033",
+      "use": "08AEFE",
+      "meaning": "Second airborne shot substate $04. Program-bank word, indexed by the even +$03 displacement."
+    },
+    {
+      "at": "08ADFD",
+      "width": 2,
+      "bank": "08",
+      "target": "08BEB3",
+      "use": "08ADFC",
+      "meaning": "First active airborne shot calls with byte A after clearing VX and its decrement."
+    },
+    {
+      "at": "08ADEC",
+      "width": 2,
+      "bank": "08",
+      "target": "08BAA4",
+      "use": "08ADEB",
+      "meaning": "First airborne shot tail transfer to grounded state selection."
+    },
+    {
+      "at": "08AEA1",
+      "width": 2,
+      "bank": "08",
+      "target": "08BA57",
+      "use": "08AEA0",
+      "meaning": "First airborne shot side transition."
+    },
+    {
+      "at": "08AF4F",
+      "width": 2,
+      "bank": "08",
+      "target": "08BEB3",
+      "use": "08AF4E",
+      "meaning": "Second active airborne shot calls with byte A after clearing VX and its decrement."
+    },
+    {
+      "at": "08AF3E",
+      "width": 2,
+      "bank": "08",
+      "target": "08BAAB",
+      "use": "08AF3D",
+      "meaning": "Second airborne shot tail transfer to grounded state selection."
+    },
+    {
+      "at": "08AFF3",
+      "width": 2,
+      "bank": "08",
+      "target": "08BA57",
+      "use": "08AFF2",
+      "meaning": "Second airborne shot side transition."
+    },
+    {
+      "at": "08AEEE",
+      "width": 2,
+      "bank": "08",
+      "target": "08C61A",
+      "use": "08AEED",
+      "meaning": "First airborne firing movement call."
+    },
+    {
+      "at": "08AEF1",
+      "width": 2,
+      "bank": "08",
+      "target": "08C2D3",
+      "use": "08AEF0",
+      "meaning": "First airborne firing displacement tail call."
+    },
+    {
+      "at": "08B02E",
+      "width": 2,
+      "bank": "08",
+      "target": "08C61A",
+      "use": "08B02D",
+      "meaning": "Second airborne firing movement call."
+    },
+    {
+      "at": "08B031",
+      "width": 2,
+      "bank": "08",
+      "target": "08C2D3",
+      "use": "08B030",
+      "meaning": "Second airborne firing displacement tail call."
+    },
+    {
+      "at": "08AECB",
+      "width": 2,
+      "bank": "08",
+      "target": "08B96A",
+      "use": "08AECA",
+      "meaning": "Refresh orientation for the buffered second shot."
+    },
+    {
+      "at": "08AECE",
+      "width": 2,
+      "bank": "08",
+      "target": "08BAB9",
+      "use": "08AECD",
+      "meaning": "Transfer to the second-air state selector."
+    },
+    {
+      "at": "08C61B",
+      "width": 3,
+      "bank": "00",
+      "target": "00D919",
+      "use": "08C61A",
+      "meaning": "Long call from the movement wrapper to the velocity integrator."
+    },
+    {
+      "at": "08963A",
+      "width": 2,
+      "bank": "08",
+      "target": "089827",
+      "use": "089631",
+      "meaning": "State $06 is a byte offset into consecutive little-endian bank-$08 words."
+    },
+    {
+      "at": "08963C",
+      "width": 2,
+      "bank": "08",
+      "target": "0898A2",
+      "use": "089631",
+      "meaning": "State $08 is a byte offset into consecutive little-endian bank-$08 words."
+    },
+    {
+      "at": "089682",
+      "width": 2,
+      "bank": "08",
+      "target": "08ADAC",
+      "use": "089631",
+      "meaning": "State $4E is a byte offset into consecutive little-endian bank-$08 words."
+    },
+    {
+      "at": "089684",
+      "width": 2,
+      "bank": "08",
+      "target": "08AEFC",
+      "use": "089631",
+      "meaning": "State $50 is a byte offset into consecutive little-endian bank-$08 words."
+    }
+  ],
+  "gaps": [
+    "The retained Stag instruction CSVs corroborate right and neutral input in jump and fall. They do not capture a simultaneous Left and Right decision, the airborne shot paths or a neutral call with nonzero incoming velocity. No new emulator, managed test or replay was run.",
+    "PlayerArmFiring.AdvanceNativeArmFiring selects Left before Right for movement, matching the sign helper, but its early wall check collapses the two input bits to one side. Native $08:AE8C and $08:AFDE intersect both held bits with +$5E after signing velocity. With both bits held, right-only contact and +$2D other than $36, the native horizontal sign is left while the contact check can still select the wall path. The managed early check tests left contact only for those key flags. Reachability through input filtering and agreement of contact and material gates are unverified.",
+    "The native airborne routines write +$1A before checking side contact and before a buffered first-to-second transition. In PlayerArmFiring.cs the side-contact and DeferredMotion exits set nativeArmMotion to zero and return before the normal horizontal velocity assignment. This is a local difference in write order. Its effect on final stored velocity, facing or later movement under actual play is unverified.",
+    "The post-emission tails below show the eight-bit index route with no allocation attempt or a successful allocation. A failed $00:DB02 can also enter them with wide indexes. The shown tail instructions through the next helper call have width-independent index operands. Further index recovery on that alternate path, ladder conditions, fresh Jump detours and collision response are outside this review."
+  ]
+}

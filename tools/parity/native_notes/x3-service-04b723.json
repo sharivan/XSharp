@@ -1,0 +1,379 @@
+{
+  "id": "x3-service-04b723",
+  "game": "X3",
+  "title": "Ladder-body mount probes and signed horizontal alignment",
+  "summary": "In the X3 USA player update, $04:B723 samples material $12 at integer X, X+8, then X-8. All attempts share the row selected by player +$B6, either Y or Y+4. Success is returned in Z, while A and +$86 contain the last signed horizontal offset even on failure. Grounded, rising, falling and airborne charge requests all save $2A in +$4E before choosing mount action $24. That saved byte is the next action ID. The first mount pass sign-extends +$86, adds it to integer X and centers the resulting 16-pixel column without changing the fractional byte. On the animation marker, the mount handler installs action $2A through $04:B900 and returns. These findings come from static control flow only.",
+  "sources": [
+    "docs/parity/x3-basic-buster-source.json",
+    "docs/parity/native-code/x3/x3-player-states.md",
+    "docs/parity/native-code/x3/x3-air-dash.md",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharpShared/Engine/PlayerPhysicsProfile.cs",
+    "XSharp.Tests/OriginalLadderRomTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "0484B6",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Check the held Up bit during ascent. The taken Jump bit test at $04:84AE preserved A from +$37.",
+      "notes": {
+        "0484B8": "Up clear proceeds to ordinary movement at $84C6.",
+        "0484BA": "Test for attachment before the horizontal and vertical motion updates.",
+        "0484BD": "Z clear continues normal ascent. Otherwise $84BF-$84C3 saves $2A at +$4E and requests mount through $A89D."
+      }
+    },
+    {
+      "at": "04859F",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "During ordinary fall, test the same material after the movement calls at $04:8599 and $04:859C.",
+      "notes": {
+        "04859F": "Use the byte input view. Index registers remain in byte mode.",
+        "0485A5": "Without held Up, skip the ladder service.",
+        "0485A7": "Probe at the post-motion position.",
+        "0485AA": "Only Z set accepts the transition.",
+        "0485AE": "Write continuation ID $2A. The mount handler reads this value directly as its next action.",
+        "0485B0": "Transfer to the same mount setter as ascent."
+      }
+    },
+    {
+      "at": "049905",
+      "role": "The first airborne charge path adds state cleanup to a successful upward mount.",
+      "notes": {
+        "049909": "No held Up means no ladder test.",
+        "049910": "Invoke the first charge-state helper before selecting the mount.",
+        "049913": "Clear bit 0 of +$7E through the shared helper.",
+        "049918": "Record the climbing action to use after the mount marker.",
+        "04990B": "Reuse the same three-point service.",
+        "04990E": "On miss, continue with the existing charge path.",
+        "04991A": "Request action $24."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 10
+    },
+    {
+      "at": "049A5A",
+      "role": "The second airborne charge path uses a different cleanup call before the same mount.",
+      "notes": {
+        "049A5E": "Skip on released Up.",
+        "049A60": "Test the ladder material at the player's anchor row.",
+        "049A63": "A miss leaves this branch without a mount request.",
+        "049A65": "This path calls $9C51 instead of $9C31.",
+        "049A68": "Clear the same low flag bit after the charge-specific helper.",
+        "049A6D": "Preserve the same follow-up ID.",
+        "049A6F": "Request the shared mount action."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 10
+    },
+    {
+      "at": "049CF7",
+      "role": "Isolate the common charge-path flag clear.",
+      "notes": {
+        "049CF9": "Clear only bit 0. The material gate below uses a different bit of +$7E."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 3
+    },
+    {
+      "at": "04B723",
+      "role": "Choose the row for all three possible body probes.",
+      "notes": {
+        "04B723": "Read the player selector, at $0A8E when D is $09D8.",
+        "04B725": "The zero case uses the integer anchor Y with no adjustment.",
+        "04B729": "Otherwise add four pixels to Y for all horizontal candidates.",
+        "04B72B": "Join the common center probe."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 5
+    },
+    {
+      "at": "04B72D",
+      "role": "Test center, right, then left. Preserve the final CMP flags across the offset copy.",
+      "notes": {
+        "04B72D": "The default row has zero vertical displacement.",
+        "04B72F": "Begin at the unshifted integer X coordinate.",
+        "04B731": "Sample the center first. At $04:B5AD, +$7E bit 4 forces result zero. Otherwise $04:BE4F adds signed pixel offsets +$29 and +$2A to integer X and Y via $04:BE69. The map sampler restores incoming register widths.",
+        "04B734": "Only material $12 admits a body mount.",
+        "04B736": "A center match selects offset zero immediately.",
+        "04B73A": "Prepare the candidate eight pixels to the right.",
+        "04B73C": "Repeat the gated material lookup.",
+        "04B741": "An accepted right-hand candidate prevents any left probe.",
+        "04B745": "Use byte $F8 for the signed offset -8.",
+        "04B747": "The left-hand sample is the last attempt.",
+        "04B74A": "The last comparison also supplies the flags on total failure.",
+        "04B74C": "Save the comparison status before LDA changes N and Z.",
+        "04B74F": "Copy the last tested offset even when no sample matched.",
+        "04B751": "Restore the comparison result and the incoming byte widths. A is still the offset."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 18
+    },
+    {
+      "at": "04B752",
+      "role": "Return with the status saved at $04:B74C.",
+      "notes": {
+        "04B752": "Callers branch on restored Z. A successful +8 probe leaves nonzero A, while a failed search leaves $F8."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 1
+    },
+    {
+      "at": "049E9D",
+      "role": "Action $24 at table word $04:826F centers the selected column once and waits for a marker.",
+      "notes": {
+        "049E9F": "A nonzero phase skips all initial alignment.",
+        "049EA1": "Increment phase once so later passes only inspect the marker.",
+        "049EA3": "Run the common player pose setup.",
+        "049EA6": "Widen A and clear carry for signed offset addition.",
+        "049EAA": "Discard the adjacent byte from the word read at +$86.",
+        "049EB0": "Only offsets with bit 7 set require sign extension.",
+        "049EB5": "Add the signed displacement to the current integer X coordinate.",
+        "049EB7": "Temporarily retain the selected column position.",
+        "049EBB": "Round down to a 16-pixel cell boundary.",
+        "049EBF": "Add eight pixels to reach the cell center.",
+        "049EC2": "Overwrite only +$05 and +$06. The fraction at +$04 survives.",
+        "049EC4": "Clear the word at +$79 before narrowing the accumulator.",
+        "049EC8": "Reset the animation timing byte.",
+        "049ECC": "Initialize selector $76.",
+        "049ED1": "If +$0F bit 7 is clear, use the animation continuation.",
+        "049ED3": "Fetch the saved action ID. No countdown occurs in this path.",
+        "049ED5": "The setter installs +$02 and clears +$03. The $2A word at $04:8275 points to $04:9F51 on the next action dispatch."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 26
+    },
+    {
+      "at": "049ED8",
+      "role": "Continue the mount while its marker is clear.",
+      "notes": {
+        "049EDA": "Tail-call shared animation handling with selector $76."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "The initial mount pass changes this phase from zero to one. Subsequent passes preserve the aligned position.",
+      "refs": [
+        "049E9D",
+        "049EA1"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Horizontal 16.8 position. The signed offset and cell-centering operations affect the integer word at +$05, preserving the fraction at +$04.",
+      "refs": [
+        "049EB5",
+        "049EB7",
+        "049EBB",
+        "049EC2"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation marker. A set bit 7 takes the saved-action path.",
+      "refs": [
+        "049ECF",
+        "049ED1"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Signed horizontal sample offset in pixels, successively $00, $08 and $F8 until a match.",
+      "refs": [
+        "04B72F",
+        "04B73A",
+        "04B745",
+        "04B74D"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$2A",
+      "size": 1,
+      "meaning": "Signed vertical sample displacement in whole pixels. The mount sets zero or +4 once before testing the three columns.",
+      "refs": [
+        "04B729",
+        "04B72D"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "High byte of held input. Mask $08 enables the Up request.",
+      "refs": [
+        "0484B6",
+        "0485A1",
+        "0485A3",
+        "049905",
+        "049A5A"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$4E",
+      "size": 1,
+      "meaning": "Continuation action ID $2A. The marker path loads it without decrementing and passes it directly to the action setter.",
+      "refs": [
+        "0485AE",
+        "049918",
+        "049A6D",
+        "049ED3",
+        "049ED5"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$50",
+      "size": 1,
+      "meaning": "Animation timing byte cleared once before initializing selector $76.",
+      "refs": [
+        "049EC8"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$7E",
+      "size": 1,
+      "meaning": "The two charge paths clear bit 0. The material gate called at $04:B731 checks bit 4 independently.",
+      "refs": [
+        "049CF9",
+        "04B731"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$79",
+      "size": 2,
+      "meaning": "Word cleared during mount initialization before switching A back to eight bits. Further meaning is unresolved.",
+      "refs": [
+        "049EC4"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$86",
+      "size": 1,
+      "meaning": "Last horizontal offset, including $F8 on a total miss. The mount code masks the adjacent byte from the word read and sign-extends bit 7.",
+      "refs": [
+        "04B74F",
+        "049EA8",
+        "049EAA",
+        "049EAD",
+        "049EB2"
+      ]
+    },
+    {
+      "base": "Player D = $09D8",
+      "offset": "+$B6",
+      "size": 1,
+      "meaning": "The player selector at $0A8E chooses Y when zero and Y+4 otherwise.",
+      "refs": [
+        "04B723",
+        "04B725"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0484BB",
+      "width": 2,
+      "bank": "04",
+      "target": "04B723",
+      "use": "0484BA",
+      "meaning": "Jump-path call before movement."
+    },
+    {
+      "at": "0485A8",
+      "width": 2,
+      "bank": "04",
+      "target": "04B723",
+      "use": "0485A7",
+      "meaning": "Fall-path call after movement."
+    },
+    {
+      "at": "0485B1",
+      "width": 2,
+      "bank": "04",
+      "target": "04A89D",
+      "use": "0485B0",
+      "meaning": "Fall path selects the same mount setter."
+    },
+    {
+      "at": "04990C",
+      "width": 2,
+      "bank": "04",
+      "target": "04B723",
+      "use": "04990B",
+      "meaning": "First aerial charge continuation calls the same probe."
+    },
+    {
+      "at": "049A61",
+      "width": 2,
+      "bank": "04",
+      "target": "04B723",
+      "use": "049A60",
+      "meaning": "Second aerial charge continuation calls the same probe."
+    },
+    {
+      "at": "04B732",
+      "width": 2,
+      "bank": "04",
+      "target": "04B5AD",
+      "use": "04B731",
+      "meaning": "First gated sample at the anchor X."
+    },
+    {
+      "at": "04B73D",
+      "width": 2,
+      "bank": "04",
+      "target": "04B5AD",
+      "use": "04B73C",
+      "meaning": "Second gated sample, +8 pixels horizontally."
+    },
+    {
+      "at": "04B748",
+      "width": 2,
+      "bank": "04",
+      "target": "04B5AD",
+      "use": "04B747",
+      "meaning": "Last gated sample, -8 pixels horizontally."
+    },
+    {
+      "at": "049ED6",
+      "width": 2,
+      "bank": "04",
+      "target": "04B900",
+      "use": "049ED5",
+      "meaning": "Write the action selected by the saved follow-up byte and clear its phase."
+    }
+  ],
+  "gaps": [
+    "Player.TryGetLadderMountOrigin uses the same horizontal order at one fixed actor-relative Y before the world transform. No equivalent of the nonzero +$B6 four-pixel shift or the +$7E bit-$10 suppression is visible in that method. Whether callers or alternate character support cover these conditions still needs a paired trace.",
+    "The existing X1/X2 acquisition assertions in OriginalLadderRomTests do not exercise these X3 branches. Player.UpdateOriginalLadderMount uses a duration counter. The native controller reads a marker, and this review establishes no fixed frame count for that marker.",
+    "The horizontal displacement at +$86 is written on a miss as well. Reachability of unusual input combinations, the selector's character-specific scope and live animation timing remain unverified. The later climbing and top-transition handlers are reviewed separately. No emulator or test project was run."
+  ]
+}

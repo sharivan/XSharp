@@ -1,0 +1,1056 @@
+{
+  "id": "x1-service-80d2c1",
+  "game": "X1",
+  "title": "Alternate vehicle and actor passes during selector changes",
+  "summary": "The restricted fixed-vehicle entry bypasses the ordinary controller even for a negative active byte. It checks bit 7 of $0E26 before requesting presentation. The enemy sweep later samples the same selector $1F15 again and gives negative active bytes a type-dispatch exception. Between these reads player action $0C can set or clear seven selectors, so one global decision at the start of the update loses ordering information. Separately, the restricted $1F14 pass revisits eight bases from the $1F13 sweep before reaching the ordinary $1428 pool. Static X1 USA analysis checks the local source spans and follows M8 and X8 after the scheduler's explicit width changes. Slot access uses D, absolute low-RAM operands assume the usual WRAM mirror and indexed jump words come from the program bank.",
+  "sources": [
+    "docs/objects/x1-ride-armor-source.json",
+    "MegaEDXCore/Research/mmx1-ride-armor.json",
+    "docs/parity/native-code/x1/x1-ride-armor.md",
+    "docs/parity/native-code/x1/x1-chill-penguin.md",
+    "docs/parity/native-code/x1/x1-bosspider.md",
+    "docs/parity/native-code/x1/x1-shotgun-ice.md",
+    "docs/parity/native-code/x1/x1-player-states.md",
+    "XSharp/Engine/BaseEngine.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D203",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Sample the fixed vehicle selector before the player update.",
+      "notes": {
+        "80D203": "Save the caller's status. Incoming widths do not affect PHP or PHD. REP and SEP immediately establish the widths used here.",
+        "80D204": "Preserve the caller's direct page across all the slot passes.",
+        "80D207": "Use 8-bit indices while A remains 16-bit.",
+        "80D20C": "Nonzero $1F19 skips both player position copies.",
+        "80D211": "Snapshot player X as an integer word.",
+        "80D217": "Snapshot player Y as an integer word.",
+        "80D21A": "Use an 8-bit accumulator as well as 8-bit indices.",
+        "80D21C": "Clear the separate byte at $1F0D.",
+        "80D21F": "Sample the current $1F15, a byte, before the player can change it.",
+        "80D222": "Zero takes the normal vehicle path.",
+        "80D224": "Any nonzero selector uses the restricted vehicle routine.",
+        "80D227": "Bypass the normal vehicle check and rejoin at the player call."
+      }
+    },
+    {
+      "at": "80D229",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Update the player between the fixed vehicle and the actor sweeps.",
+      "notes": {
+        "80D229": "Only the zero-selector route calls the normal vehicle handler.",
+        "80D22C": "Both vehicle paths update the player. A player-state handler can write new selectors before later sweeps.",
+        "80D230": "Clear the player byte at $0BD4.",
+        "80D233": "Read $1F13 after the player returns.",
+        "80D236": "Zero selects the normal eight-slot pass.",
+        "80D238": "Nonzero selects the restricted pass beginning at $1228.",
+        "80D23B": "Continue with another read of $1F13."
+      }
+    },
+    {
+      "at": "80D23D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Sample the same selector again for the next pool.",
+      "notes": {
+        "80D23D": "Run the normal pass through $1228..$1427.",
+        "80D240": "Read $1F13 again instead of retaining X from the preceding sweep.",
+        "80D243": "Zero selects the ordinary pass through $0C98..$0E17.",
+        "80D245": "Nonzero selects the restricted twelve-slot pass.",
+        "80D248": "Bypass the normal call."
+      }
+    },
+    {
+      "at": "80D24A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Select the next bank-$80 type table and scan range.",
+      "notes": {
+        "80D24A": "Visit $0C98..$0E17 using the ordinary pass.",
+        "80D24D": "A separate byte controls the pool whose normal base is $1428.",
+        "80D250": "Zero selects eight slots beginning at $1428.",
+        "80D252": "Nonzero selects sixteen slots beginning at $1228. The lower half overlaps the earlier sweep.",
+        "80D255": "Skip the ordinary call."
+      }
+    },
+    {
+      "at": "80D257",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Sample the selector for the $1628 pool.",
+      "notes": {
+        "80D257": "The ordinary $1428 pass uses only the upper half of the restricted range.",
+        "80D25A": "Read the current value of $1F16.",
+        "80D25D": "Zero requests the ordinary $30-byte stride pass.",
+        "80D25F": "Nonzero enters its restricted counterpart.",
+        "80D262": "Rejoin before the second $1F15 sample."
+      }
+    },
+    {
+      "at": "80D264",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Sample the enemy selector independently of the vehicle.",
+      "notes": {
+        "80D264": "The normal $1628 pass returns to the selector load.",
+        "80D267": "Read $1F15 again. Several handlers can run between this load and $80:D21F.",
+        "80D26A": "Zero selects normal enemy updates.",
+        "80D26C": "Nonzero uses the restricted enemy pass. Positive active records have a different bounds helper here than the vehicle.",
+        "80D26F": "Continue after the ordinary enemy call."
+      }
+    },
+    {
+      "at": "80D271",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Recheck $1F19 for later work and then select a separate pool.",
+      "notes": {
+        "80D271": "Only the second zero sample reaches the normal enemy pass.",
+        "80D276": "Bracket the later player check by writing $80 then zero to $1F1C.",
+        "80D27C": "Nonzero $1F19 skips the check.",
+        "80D27E": "Run the player collision pass when enabled.",
+        "80D282": "Both paths clear $1F1C.",
+        "80D285": "Read $1F19 again before the three local services.",
+        "80D288": "Nonzero skips all three calls.",
+        "80D28A": "Call the first gated service.",
+        "80D28D": "Call the service using the optional slot reference at $1F2E.",
+        "80D290": "Call the final gated service.",
+        "80D293": "Sample $1F17 independently of $1F19.",
+        "80D296": "Zero selects the ordinary $1928 pass.",
+        "80D298": "Otherwise enter its restricted pass.",
+        "80D29B": "Rejoin at $1F18."
+      }
+    },
+    {
+      "at": "80D29D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the $1D08 pool pass.",
+      "notes": {
+        "80D29D": "Run the ordinary $1928 pass.",
+        "80D2A0": "Read the final per-pool selector.",
+        "80D2A3": "Zero selects ordinary dispatch.",
+        "80D2A5": "Nonzero selects a pass limited to negative active bytes.",
+        "80D2A8": "Both paths reach the last unconditional sweep."
+      }
+    },
+    {
+      "at": "80D2AA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the direct page and status after the final pass.",
+      "notes": {
+        "80D2AA": "Ordinary $1D08 pass.",
+        "80D2AD": "Always invoke the three-slot $0C38 pass, with no selector test at this call.",
+        "80D2B0": "Restore D saved at $80:D204.",
+        "80D2B1": "Restore the status saved at $80:D203. The next instruction is an RTS."
+      }
+    },
+    {
+      "at": "80D2B2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after restoring the caller's mode.",
+      "notes": {
+        "80D2B2": "This RTS is independent of the restored widths. The reviewed stage call uses byte mode."
+      }
+    },
+    {
+      "at": "80D2B3",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary fixed vehicle entry and shared inactive return.",
+      "notes": {
+        "80D2B3": "Read the absolute byte at $0E18 before changing D.",
+        "80D2B6": "A zero active byte goes straight to the shared RTS.",
+        "80D2B8": "Push the fixed slot base as a word.",
+        "80D2BB": "Install D = $0E18 for the vehicle.",
+        "80D2BC": "Any nonzero active byte runs the normal controller at $83:8000.",
+        "80D2C0": "The alternate entry can branch back to this RTS without changing D."
+      }
+    },
+    {
+      "at": "80D2C1",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted vehicle pass checks the saved presentation flag.",
+      "notes": {
+        "80D2C1": "Test the fixed slot's active byte. There is no negative-value exception here.",
+        "80D2C4": "Zero branches backwards to $80:D2C0, leaving the incoming direct page untouched.",
+        "80D2C6": "Push the fixed address independent of the active byte's sign.",
+        "80D2C9": "Install D = $0E18. No local restoration precedes RTS.",
+        "80D2CA": "Read slot +$0E at $0E26. This path has not cleared bit 7.",
+        "80D2CC": "With bit 7 clear, return without calling the presentation helper.",
+        "80D2CE": "With bit 7 set, request the narrower visibility check. The standard vehicle controller is bypassed in either case.",
+        "80D2D2": "Return to the branch at $80:D227."
+      }
+    },
+    {
+      "at": "80D2D3",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Final unconditional pool of three $20-byte slots.",
+      "notes": {
+        "80D2D5": "The three bases are $0C38, $0C58 and $0C78.",
+        "80D2D8": "Install each direct page before testing its active byte.",
+        "80D2DD": "Skip only an empty slot.",
+        "80D2E1": "Double the type byte using an 8-bit accumulator.",
+        "80D2E3": "Read a bank-$80 word at $F5A9 + X. This pass has no local type bound or +$0E test.",
+        "80D2E9": "Advance by $20.",
+        "80D2EF": "The exclusive upper bound is $0C98.",
+        "80D2F1": "Return with both widths at eight bits."
+      }
+    },
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary enemy sweep over fifteen records.",
+      "notes": {
+        "80D502": "First enemy base is $0E68.",
+        "80D505": "Use the current base for D.",
+        "80D506": "Test a byte regardless of the previous call's accumulator width.",
+        "80D50A": "Skip only an empty record.",
+        "80D50C": "Run the full setup before the type dispatcher.",
+        "80D512": "Each enemy uses $40 bytes.",
+        "80D518": "Stop before $1228.",
+        "80D51A": "Restore eight-bit widths."
+      }
+    },
+    {
+      "at": "80D51D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted enemy sweep, selected by the later $1F15 test.",
+      "notes": {
+        "80D51F": "Use the same starting address as the ordinary sweep.",
+        "80D522": "Install the slot base for direct-page accesses.",
+        "80D523": "Set both widths to eight bits on every iteration.",
+        "80D527": "Skip entirely when +$00 is zero.",
+        "80D529": "A positive active byte takes the presentation-only branch.",
+        "80D52B": "Negative +$00 enters the type dispatch after the position snapshots.",
+        "80D52E": "Advance to the next slot."
+      }
+    },
+    {
+      "at": "80D530",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted positive enemy records use broader bounds.",
+      "notes": {
+        "80D530": "Test the existing +$0E without clearing the high bit.",
+        "80D532": "If bit 7 is clear, skip the helper.",
+        "80D534": "The positive enemy path calls $82:808F. The fixed vehicle calls $82:80B4 instead.",
+        "80D538": "Use a 16-bit accumulator with carry clear for the address update.",
+        "80D53B": "Advance $40 bytes.",
+        "80D541": "Reinstall D while the next base remains below $1228.",
+        "80D543": "Return with byte widths."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy type dispatch has separate ordinary and restricted entry points.",
+      "notes": {
+        "80D54A": "The full entry saves integer X in the word at +$22.",
+        "80D54E": "It saves integer Y in the word at +$24.",
+        "80D550": "Negative active records on the restricted pass enter here, omitting both writes.",
+        "80D554": "Clear bit 7 of +$0E before calling through the type table.",
+        "80D558": "Double the 8-bit type without an explicit range check.",
+        "80D55A": "Use a program-bank word at $80:F8F3 + X. The selected stub returns to the caller of this dispatcher."
+      }
+    },
+    {
+      "at": "82808F",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Check the wider enemy presentation rectangle.",
+      "notes": {
+        "828094": "Subtract camera X from the slot's integer X.",
+        "82809E": "An unsigned result of (relative X + 96) at least 448 rejects the slot.",
+        "8280A3": "Subtract camera Y from the slot's integer Y.",
+        "8280AD": "If unsigned (relative Y + 80) is below 384, enter the same acceptance path as $82:80B4.",
+        "8280B1": "On either rejection, clear all of +$0E. This routine leaves the active byte unchanged."
+      }
+    },
+    {
+      "at": "80D410",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "First restricted $40-byte pool uses the lower eight slots.",
+      "notes": {
+        "80D412": "Begin at $1228.",
+        "80D415": "Install this slot as D.",
+        "80D41A": "An empty slot skips both paths.",
+        "80D41C": "A positive active byte checks the saved presentation bit.",
+        "80D41E": "A negative active byte bypasses the normal snapshot pair.",
+        "80D421": "Continue with the address update."
+      }
+    },
+    {
+      "at": "80D423",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Lower pool presentation and bound.",
+      "notes": {
+        "80D425": "Only a negative +$0E requests presentation.",
+        "80D427": "Use the same narrower helper as the vehicle.",
+        "80D42E": "Use $40-byte strides.",
+        "80D434": "Stop at the exclusive bound $1428."
+      }
+    },
+    {
+      "at": "80D443",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Lower pool dispatch for the sign-bit exception.",
+      "notes": {
+        "80D447": "Clear bit 7 in +$0E.",
+        "80D44B": "Use twice the type as the byte offset.",
+        "80D44D": "The first restricted scan dispatches through the bank-$80 table at $F6A5."
+      }
+    },
+    {
+      "at": "80D46D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "The other restricted $1F13 pool has twelve $20-byte slots.",
+      "notes": {
+        "80D46F": "Start at $0C98.",
+        "80D472": "Install this slot as D.",
+        "80D477": "Skip an empty slot.",
+        "80D479": "A positive active byte takes the presentation path.",
+        "80D47B": "A negative active byte uses the same dispatcher as the full pass.",
+        "80D47E": "Advance without the presentation-only branch."
+      }
+    },
+    {
+      "at": "80D480",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "The scan ends exactly before the fixed vehicle.",
+      "notes": {
+        "80D482": "Skip when +$0E bit 7 is clear.",
+        "80D484": "Otherwise call the same helper as the vehicle.",
+        "80D48B": "The stride is $20.",
+        "80D491": "The exclusive upper bound is $0E18. The scan cannot dispatch the fixed vehicle through this loop."
+      }
+    },
+    {
+      "at": "80D496",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Short-record type dispatch.",
+      "notes": {
+        "80D49A": "Clear bit 7 before a full handler.",
+        "80D49E": "Double the type byte.",
+        "80D4A0": "Jump through the bank-$80 table at $F777."
+      }
+    },
+    {
+      "at": "80D4C0",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "The restricted $1F14 pass starts one pool earlier than its ordinary version.",
+      "notes": {
+        "80D4C2": "Load $1228, also the first base of the earlier $1F13 sweep.",
+        "80D4C5": "Install D even for slots visited by a preceding pass.",
+        "80D4CA": "Skip records whose current active byte is zero.",
+        "80D4CC": "Positive active records test +$0E.",
+        "80D4CE": "Negative active records use the dispatch tail for the $F793 table, even when D is below $1428.",
+        "80D4D1": "Go directly to the next address."
+      }
+    },
+    {
+      "at": "80D4D3",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Combined range spans both groups of eight slots.",
+      "notes": {
+        "80D4D5": "A nonnegative +$0E skips presentation.",
+        "80D4D7": "A negative +$0E requests the narrower bounds helper.",
+        "80D4DE": "Use $40-byte strides.",
+        "80D4E4": "The exclusive upper bound is $1628, making sixteen visits. A visit does not guarantee an update.",
+        "80D4E6": "Restore byte widths."
+      }
+    },
+    {
+      "at": "80D4F3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch a negative active byte from the combined scan.",
+      "notes": {
+        "80D4F7": "This entry clears the high presentation bit but omits the normal snapshots at $80:D4E9.",
+        "80D4FB": "Double the current type byte.",
+        "80D4FD": "Use $80:F793, distinct from the first scan's $80:F6A5 table. No local check separates the two halves of this range."
+      }
+    },
+    {
+      "at": "81812E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "The player takes its own direct page.",
+      "notes": {
+        "81812E": "Preserve caller status before forcing M8 and X8.",
+        "81812F": "Save the current direct page, which can still point to the vehicle.",
+        "818130": "Set both register widths to eight bits.",
+        "818135": "Install D = $0BA8 for player state dispatch."
+      }
+    },
+    {
+      "at": "818160",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The primary player selector uses an even byte offset.",
+      "notes": {
+        "818160": "Read player +$01 after the intervening setup calls.",
+        "818162": "Offset $02 selects the active player routine in program bank $81."
+      }
+    },
+    {
+      "at": "818258",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "The ordinary player route has an earlier conditional exit.",
+      "notes": {
+        "81825B": "A zero $1F23 continues to ordinary action selection.",
+        "81825D": "A negative $1F23 also continues.",
+        "818263": "Offset $1A skips this early exit.",
+        "818267": "A zero +$27 also skips it.",
+        "818269": "Otherwise the player branches to a different routine. Action $0C alone does not guarantee the selector writer runs."
+      }
+    },
+    {
+      "at": "81829C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Current player action dispatch after the preceding counters and helpers.",
+      "notes": {
+        "81829C": "Load the current action byte after other helpers have had a chance to modify it.",
+        "81829E": "Offset $0C reads the word at $81:82AD. There is no additional scaling."
+      }
+    },
+    {
+      "at": "818A45",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action $0C substate dispatch.",
+      "notes": {
+        "818A45": "Read the substate as an even byte offset.",
+        "818A47": "Four consecutive words before $81:8A52 cover offsets 0, 2, 4 and 6. The first two control the gates examined here."
+      }
+    },
+    {
+      "at": "818A52",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "A player action can set all seven selectors after the vehicle call.",
+      "notes": {
+        "818A54": "Move to substate 2 for a later invocation.",
+        "818A56": "Widen A for three paired selector stores.",
+        "818A5B": "The word $0101 sets $1F13 and $1F14 to one.",
+        "818A5E": "Set $1F15 and $1F16 together. This occurs after the vehicle check and before both associated actor sweeps.",
+        "818A61": "Set $1F17 and $1F18 to one.",
+        "818A67": "Store $A597 in the player word at +$31.",
+        "818A69": "Narrow A without replacing its low byte.",
+        "818A6B": "$1F19 receives $97. The later scheduler tests only whether it is zero.",
+        "818A6E": "Call the player setup service after writing the selectors.",
+        "818A71": "Clear the player's +$6B counter.",
+        "818A73": "Clear the byte at +$58.",
+        "818A77": "Set the local countdown to 30.",
+        "818A79": "Also initialize +$64 to 30.",
+        "818A7B": "Run the next player setup helper.",
+        "818A7E": "Run the player pose helper.",
+        "818A83": "Select the action sequence.",
+        "818A87": "The next substate also branches to this RTS while the countdown is nonzero."
+      }
+    },
+    {
+      "at": "818A88",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Substate 2 waits for the countdown to reach zero.",
+      "notes": {
+        "818A8C": "Only the pre-decrement value two reaches the flag clear.",
+        "818A90": "Clear bits $0E of player +$11.",
+        "818A92": "Decrement the 8-bit timer once per invocation.",
+        "818A94": "A nonzero result branches backwards to the shared RTS. From 30, uninterrupted execution reaches zero on invocation 30.",
+        "818A98": "On the zero transition set substate 4 before clearing the scheduler gates."
+      }
+    },
+    {
+      "at": "818AA0",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the three terminal records and release the selectors in the player call.",
+      "notes": {
+        "818AA0": "Resume after the intervening service with byte stores.",
+        "818AA2": "Clear the player's +$0E.",
+        "818AA4": "Deactivate the first slot checked by the final unconditional sweep.",
+        "818AA7": "Deactivate the second slot.",
+        "818AAA": "Deactivate the third slot.",
+        "818AAD": "Release both $1F13 scans.",
+        "818AB0": "Release the combined pass.",
+        "818AB3": "Release $1F15. The enemy sweep can use the new zero on this scheduler invocation. The vehicle has already used its own sample.",
+        "818AB6": "Release the $1628 selector.",
+        "818AB9": "Release the $1928 selector.",
+        "818ABC": "Release the $1D08 selector.",
+        "818ABF": "Release the later $1F19 checks without retroactively taking the position snapshots."
+      }
+    },
+    {
+      "at": "818197",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Restore player-call context.",
+      "notes": {
+        "818197": "Restore the direct page saved by the player entry.",
+        "818198": "Restore its incoming mode before the long return."
+      }
+    },
+    {
+      "at": "818199",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the scheduler in its original byte mode.",
+      "notes": {
+        "818199": "The call from $80:D22C supplies M8 and X8."
+      }
+    },
+    {
+      "at": "80910D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "A stage update can skip the entire scheduler.",
+      "notes": {
+        "80910D": "Read a separate outer gate after the input service.",
+        "809110": "Nonzero skips this scheduler invocation.",
+        "809112": "Advance the shared generator before the scheduler on this path.",
+        "809116": "The existing Ride Armor source record covers this call and the first 45 bytes of the scheduler."
+      }
+    },
+    {
+      "at": "838000",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary vehicle work omitted by the restricted entry.",
+      "notes": {
+        "838005": "Copy the word at $0BDE into the vehicle record.",
+        "83800A": "Copy the word at $0BE2 as well.",
+        "83800E": "Save the vehicle's integer X at +$22.",
+        "838012": "Save the vehicle's integer Y at +$24.",
+        "838014": "Return to byte operations.",
+        "838018": "Use the vehicle state offset at +$01 to dispatch in program bank $83. The alternate entry skips these preparations and this call."
+      }
+    },
+    {
+      "at": "82DCA5",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "A boss can select a subset of the alternate passes.",
+      "notes": {
+        "82DCA7": "On the reviewed Bosspider defeat path, store one in $1F13 using byte width.",
+        "82DCAA": "Select the combined $1F14 scan.",
+        "82DCAD": "Set $1F17. This group of stores leaves $1F15, $1F16, $1F18 and $1F19 untouched."
+      }
+    },
+    {
+      "at": "82DF7F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the first Bosspider defeat substate.",
+      "notes": {
+        "82DF7F": "The earlier transition to primary $06 cleared the substate.",
+        "82DF81": "Substate zero uses the first word in program bank $82 at $DF84."
+      }
+    },
+    {
+      "at": "82DF90",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Maintain a subset of the selectors until a boss countdown expires.",
+      "notes": {
+        "82DF92": "A zero value before decrement clears the three selectors.",
+        "82DF96": "A nonzero timer reasserts $1F13 only.",
+        "82DF99": "Decrement once and skip the clear path, including on the transition to zero.",
+        "82DF9B": "Branch to the common presentation tail."
+      }
+    },
+    {
+      "at": "82DF9E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Release only the three selected passes.",
+      "notes": {
+        "82DF9E": "Clear $1F13.",
+        "82DFA1": "Clear $1F14.",
+        "82DFA4": "Clear $1F17. The shared vehicle and enemy selector is untouched here as well.",
+        "82DFA9": "Advance the defeat substate."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low RAM",
+      "offset": "$1F13",
+      "size": 1,
+      "meaning": "Nonzero selects restricted passes for both eight $40-byte slots at $1228 and twelve $20-byte slots at $0C98. The dispatcher samples it separately for each group.",
+      "refs": [
+        "80D233",
+        "80D240",
+        "818A5B",
+        "82DCA7"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F14",
+      "size": 1,
+      "meaning": "Selects an eight-record pass starting at $1428 when zero or a sixteen-record restricted pass starting at $1228 otherwise. The latter revisits the first eight bases.",
+      "refs": [
+        "80D24D",
+        "80D252",
+        "80D4C2",
+        "82DCAA"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F15",
+      "size": 1,
+      "meaning": "Read before the fixed vehicle and again before the fifteen-record enemy sweep. Any nonzero byte requests each respective restricted path. These are separate samples.",
+      "refs": [
+        "80D21F",
+        "80D267",
+        "818A5E",
+        "818AB3"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F16",
+      "size": 1,
+      "meaning": "Selects the pass starting at $1628. This byte receives the high byte of the word written at $1F15 by the player.",
+      "refs": [
+        "80D25A",
+        "818A5E",
+        "818AB6"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F17",
+      "size": 1,
+      "meaning": "Selects the pass starting at $1928 after the gated services. Also set and cleared independently on the Bosspider path.",
+      "refs": [
+        "80D293",
+        "818A61",
+        "82DCAD",
+        "82DFA4"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F18",
+      "size": 1,
+      "meaning": "Selects the pass starting at $1D08. This receives the high byte of the word written at $1F17.",
+      "refs": [
+        "80D2A0",
+        "818A61",
+        "818ABC"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F19",
+      "size": 1,
+      "meaning": "A nonzero byte inhibits player coordinate snapshots and later checks at their respective sample points. The player entry writes $97, so equality with one would miss this case.",
+      "refs": [
+        "80D209",
+        "80D279",
+        "80D285",
+        "818A6B",
+        "818ABF"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F1C",
+      "size": 1,
+      "meaning": "The scheduler brackets the optional player collision call with $80 and zero even when the call itself is skipped.",
+      "refs": [
+        "80D276",
+        "80D282"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0C38",
+      "size": 96,
+      "meaning": "Three consecutive $20-byte records receive an unconditional final sweep. The action-$0C release path clears the first byte of each.",
+      "refs": [
+        "80D2D5",
+        "80D2E9",
+        "818AA4",
+        "818AA7",
+        "818AAA"
+      ]
+    },
+    {
+      "base": "Fixed vehicle at $0E18",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte. Zero skips both handlers. In the restricted path, even a negative value cannot select the ordinary controller.",
+      "refs": [
+        "80D2B3",
+        "80D2C1",
+        "80D2C4"
+      ]
+    },
+    {
+      "base": "Fixed vehicle at $0E18",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Absolute $0E26. The restricted vehicle handler tests bit 7 before making a presentation request.",
+      "refs": [
+        "80D2CA",
+        "80D2CC",
+        "80D2CE"
+      ]
+    },
+    {
+      "base": "Fixed vehicle at $0E18",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Two little-endian integer coordinate snapshots, X then Y. Only the ordinary controller entry writes this pair in the reviewed fixed-slot paths.",
+      "refs": [
+        "83800E",
+        "838012"
+      ]
+    },
+    {
+      "base": "Current actor direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "In the restricted actor sweeps shown here, zero skips, positive selects the presentation test and bit 7 set selects type dispatch. The fixed vehicle has a different rule.",
+      "refs": [
+        "80D418",
+        "80D475",
+        "80D4C8",
+        "80D525"
+      ]
+    },
+    {
+      "base": "Current actor direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "The reviewed type tables use 8-bit doubling, so a valid byte offset is twice the type modulo 256. Each little-endian two-byte entry is relative to program bank $80. The dispatcher does not validate type ranges.",
+      "refs": [
+        "80D449",
+        "80D49C",
+        "80D4F9",
+        "80D556"
+      ]
+    },
+    {
+      "base": "Current actor direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "On a positive active record, bit 7 requests presentation. The dispatch tails for negative active records instead clear bit 7 before calling through the type table.",
+      "refs": [
+        "80D423",
+        "80D447",
+        "80D4D3",
+        "80D4F7",
+        "80D530",
+        "80D554"
+      ]
+    },
+    {
+      "base": "Current actor direct page",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "For the $40-byte enemy pool at $0E68, the ordinary dispatcher saves two 16-bit integer coordinates. Restricted negative-active dispatch enters after these writes.",
+      "refs": [
+        "80D54A",
+        "80D54E",
+        "80D52B"
+      ]
+    },
+    {
+      "base": "Player direct page at $0BA8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Unscaled even action offset. $0C reaches the substate dispatcher that can set and release the selectors.",
+      "refs": [
+        "81829C",
+        "81829E"
+      ]
+    },
+    {
+      "base": "Player direct page at $0BA8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Action $0C substate byte offset. Zero sets the selectors, two counts down and advances to four on release.",
+      "refs": [
+        "818A45",
+        "818A54",
+        "818A98"
+      ]
+    },
+    {
+      "base": "Player direct page at $0BA8",
+      "offset": "+$8B",
+      "size": 1,
+      "meaning": "Countdown set to 30, decremented by substate two. The release path is taken on a zero result after the decrement.",
+      "refs": [
+        "818A77",
+        "818A88",
+        "818A92",
+        "818A94"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D225",
+      "width": 2,
+      "target": "80D2C1",
+      "use": "80D224",
+      "meaning": "Restricted fixed-slot handler selected by the first $1F15 sample.",
+      "bank": "80"
+    },
+    {
+      "at": "80D22A",
+      "width": 2,
+      "target": "80D2B3",
+      "use": "80D229",
+      "meaning": "Normal fixed-slot handler if $1F15 was zero.",
+      "bank": "80"
+    },
+    {
+      "at": "80D2BD",
+      "width": 3,
+      "target": "838000",
+      "use": "80D2BC",
+      "meaning": "Vehicle simulation entry for a nonzero ordinary slot."
+    },
+    {
+      "at": "80D2CF",
+      "width": 3,
+      "target": "8280B4",
+      "use": "80D2CE",
+      "meaning": "Presentation request for the fixed slot when +$0E bit 7 is set."
+    },
+    {
+      "at": "80D22D",
+      "width": 3,
+      "target": "81812E",
+      "use": "80D22C",
+      "meaning": "Player entry between the two reads of $1F15."
+    },
+    {
+      "at": "80D2AE",
+      "width": 2,
+      "target": "80D2D3",
+      "use": "80D2AD",
+      "meaning": "Final three-slot sweep with no selector at this call site.",
+      "bank": "80"
+    },
+    {
+      "at": "80D26D",
+      "width": 2,
+      "target": "80D51D",
+      "use": "80D26C",
+      "meaning": "Restricted enemy sweep on the second $1F15 test.",
+      "bank": "80"
+    },
+    {
+      "at": "80D272",
+      "width": 2,
+      "target": "80D500",
+      "use": "80D271",
+      "meaning": "Ordinary enemy sweep on the second $1F15 test.",
+      "bank": "80"
+    },
+    {
+      "at": "80D50D",
+      "width": 2,
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Enemy dispatch including the two position snapshots.",
+      "bank": "80"
+    },
+    {
+      "at": "80D52C",
+      "width": 2,
+      "target": "80D550",
+      "use": "80D52B",
+      "meaning": "Enemy dispatch skipping those snapshot writes.",
+      "bank": "80"
+    },
+    {
+      "at": "80D535",
+      "width": 3,
+      "target": "82808F",
+      "use": "80D534",
+      "meaning": "Restricted positive enemy records request the wider bounds test."
+    },
+    {
+      "at": "80D239",
+      "width": 2,
+      "target": "80D410",
+      "use": "80D238",
+      "meaning": "First restricted sweep controlled by $1F13.",
+      "bank": "80"
+    },
+    {
+      "at": "80D246",
+      "width": 2,
+      "target": "80D46D",
+      "use": "80D245",
+      "meaning": "Second restricted sweep controlled by a fresh $1F13 read.",
+      "bank": "80"
+    },
+    {
+      "at": "80D253",
+      "width": 2,
+      "target": "80D4C0",
+      "use": "80D252",
+      "meaning": "The restricted $1F14 pass revisits $1228..$1427 and then scans $1428..$1627.",
+      "bank": "80"
+    },
+    {
+      "at": "80D258",
+      "width": 2,
+      "target": "80D4A3",
+      "use": "80D257",
+      "meaning": "Normal $1F14 pass begins at $1428 and covers eight slots only.",
+      "bank": "80"
+    },
+    {
+      "at": "80D41F",
+      "width": 2,
+      "target": "80D443",
+      "use": "80D41E",
+      "meaning": "Earlier negative-slot dispatch through the $F6A5 table.",
+      "bank": "80"
+    },
+    {
+      "at": "80D47C",
+      "width": 2,
+      "target": "80D496",
+      "use": "80D47B",
+      "meaning": "Short-record dispatch immediately below the fixed vehicle.",
+      "bank": "80"
+    },
+    {
+      "at": "80D4CF",
+      "width": 2,
+      "target": "80D4F3",
+      "use": "80D4CE",
+      "meaning": "Combined negative-slot dispatch through the $F793 table.",
+      "bank": "80"
+    },
+    {
+      "at": "81819C",
+      "width": 2,
+      "target": "818258",
+      "use": "818162",
+      "meaning": "Primary player offset $02 in the bank-$81 table at $819A.",
+      "bank": "81"
+    },
+    {
+      "at": "8182AD",
+      "width": 2,
+      "target": "818A45",
+      "use": "81829E",
+      "meaning": "Action $0C at $81:82A1 plus the even action byte.",
+      "bank": "81"
+    },
+    {
+      "at": "818A4A",
+      "width": 2,
+      "target": "818A52",
+      "use": "818A47",
+      "meaning": "Action $0C substate zero sets the selector bytes.",
+      "bank": "81"
+    },
+    {
+      "at": "818A4C",
+      "width": 2,
+      "target": "818A88",
+      "use": "818A47",
+      "meaning": "Action $0C substate two counts down before clearing the selectors.",
+      "bank": "81"
+    },
+    {
+      "at": "809117",
+      "width": 2,
+      "target": "80D203",
+      "use": "809116",
+      "meaning": "This stage path calls the bank-$80 scheduler when the outer gate permits it.",
+      "bank": "80"
+    },
+    {
+      "at": "82DF84",
+      "width": 2,
+      "target": "82DF90",
+      "use": "82DF81",
+      "meaning": "The initial defeat substate counts down before selectively clearing the scheduler gates.",
+      "bank": "82"
+    }
+  ],
+  "gaps": [
+    "BaseEngine.AdvanceEntityControllers already rechecks FreezingSprites during an update and uses an exception collection. That fact alone does not establish equivalence to the independent slot gates, overlapping ranges, pre-player vehicle pass or positive-record presentation tests.",
+    "A second visit through an overlapping range may skip an actor. A preceding handler can change the active byte, flags, type or a later selector. No live trace established the slot populations or the frequency of these cases.",
+    "Selector writes are examples from the player and Bosspider. This is not an exhaustive list of writers. The vehicle and enemy samples can differ if no intervening code overrides the illustrated transition.",
+    "The visibility helper at $82:80B4 is studied separately. This review establishes call eligibility and the wider $82:808F entry, without claiming rendered output. No emulator, gameplay comparison or drawing was run."
+  ]
+}

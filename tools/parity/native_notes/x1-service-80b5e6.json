@@ -1,0 +1,801 @@
+{
+  "id": "x1-service-80b5e6",
+  "game": "X1",
+  "title": "Camera boundary checks and paired column transfers",
+  "summary": "X1 USA v1.0. When the camera gate at $80:DE15 is nonzero, $80:DE19 invokes $80:B5E6 before publishing the foreground scroll. The background path uses $80:B5F4. Each layer compares previous and current X, then Y, independently after discarding three low bits. A changed band requests one pair per changed axis, even across multiple bands. The sign of the masked subtraction selects current X or X + 256 and current Y or Y + 232 for ordinary deltas. Each column pair occupies $88 bytes. Sixteen four-word map definitions feed two 64-byte payloads. The destination starts at row zero while the writer rotates data by the local map row, wrapping into the next layout cell at most once. Arithmetic checks covered all 16 payload rotations and 4096 combinations of the two layer bases and eight-pixel offsets across a 512 by 256 area.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-camera-scroll.md",
+    "docs/parity/x1-intro/highway-graphics.md",
+    "XSharpShared/Engine/Timing/X1HighwayGraphics.cs",
+    "XSharp.Tests/X1HighwayGraphicsTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80B5E6",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Foreground camera update from $80:DE19, before publishing the scroll.",
+      "notes": {
+        "80B5E6": "Save the incoming status. The camera path has a word accumulator and byte indexes.",
+        "80B5E7": "Save the foreground camera direct page at $1E48.",
+        "80B5E8": "Preserve the caller data bank across the indirect map and definition reads.",
+        "80B5E9": "Force word accumulator and indexes for the comparisons and coordinate arithmetic.",
+        "80B5EE": "Set direct page to zero so scratch offsets do not address the camera record.",
+        "80B5EF": "Seed foreground coordinates and history, $5000 target base, $E800 layout, $2000 map grid and the descriptor pointer from $0B95..97. The setup preserves word widths.",
+        "80B5F2": "Skip the background initializer and enter the shared two-axis checks."
+      }
+    },
+    {
+      "at": "80B5F4",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Background camera entry with a separate source selection.",
+      "notes": {
+        "80B5F4": "The background camera calls here from $80:DF0E with the same width convention.",
+        "80B5F5": "Save its camera direct page at $1E88.",
+        "80B5F6": "Keep the incoming data bank for the shared epilogue.",
+        "80B5F7": "Use 16-bit accumulator and indexes.",
+        "80B5FC": "Switch scratch access to direct page zero.",
+        "80B5FD": "Load background coordinates and history, $5800 target base, $EC00 layout, $A600 map grid and descriptor pointer from $0B98..9A. The setup retains both word widths."
+      }
+    },
+    {
+      "at": "80B600",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Test X before Y and append at most one pair for each changed axis.",
+      "notes": {
+        "80B600": "Compare previous and current X after aligning each to eight pixels.",
+        "80B603": "Equal bands skip the column pair. A taken or untaken branch preserves the comparison sign.",
+        "80B605": "Pass the comparison flags to the horizontal edge selector. Its tail wrapper restores word widths.",
+        "80B608": "Perform a separate test of the original Y values even after a column build.",
+        "80B60B": "Skip the row pair when the Y bands match.",
+        "80B60D": "Use the Y comparison sign for the row edge. The row wrapper also preserves word widths.",
+        "80B610": "Restore the data bank saved at the selected entry.",
+        "80B611": "Restore the caller camera direct page.",
+        "80B612": "Restore status, including the camera path byte indexes."
+      }
+    },
+    {
+      "at": "80B613",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return from the shared camera update.",
+      "notes": {
+        "80B613": "The camera callers resume with their saved widths. The return itself is width independent."
+      }
+    },
+    {
+      "at": "80B614",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Compare the aligned X words.",
+      "notes": {
+        "80B614": "Read the current left edge in pixels.",
+        "80B617": "Discard the low three bits to isolate its eight-pixel band.",
+        "80B61A": "Keep the aligned current value as the right operand.",
+        "80B61C": "Read the preceding left edge.",
+        "80B622": "Return Z and N from previous aligned X minus current aligned X. RTS preserves the flags."
+      }
+    },
+    {
+      "at": "80B625",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Compare the aligned Y words.",
+      "notes": {
+        "80B625": "Read the current top edge in pixels.",
+        "80B628": "Clear the low three bits.",
+        "80B62B": "Save the aligned current value.",
+        "80B62D": "Read the previous top edge.",
+        "80B633": "Return Z and N from previous aligned Y minus current aligned Y."
+      }
+    },
+    {
+      "at": "80B636",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Leftward edge selection for ordinary camera deltas.",
+      "notes": {
+        "80B636": "N set selects the far edge. Equality was already filtered at $B603.",
+        "80B63B": "Use the current X without eight-pixel alignment.",
+        "80B640": "Pair it with the current Y.",
+        "80B642": "Tail-call the column wrapper with scratch coordinates in pixels."
+      }
+    },
+    {
+      "at": "80B645",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Rightward edge selection.",
+      "notes": {
+        "80B649": "Advance one 256-pixel screen width from current X.",
+        "80B64C": "Store the far X coordinate modulo 65536.",
+        "80B651": "Retain current Y.",
+        "80B653": "Build the same pair of columns from the opposite edge."
+      }
+    },
+    {
+      "at": "80B656",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Upward edge selection for ordinary camera deltas.",
+      "notes": {
+        "80B656": "N set chooses the lower edge when the masked Y values differ.",
+        "80B65B": "Use the current Y for the top edge.",
+        "80B660": "Use current X independently of any earlier column build.",
+        "80B662": "Tail-call the separate row wrapper."
+      }
+    },
+    {
+      "at": "80B665",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Downward edge selection.",
+      "notes": {
+        "80B669": "Add 232 pixels to the unmasked current Y.",
+        "80B66C": "Store the lower edge Y modulo 65536.",
+        "80B671": "Use current left X.",
+        "80B673": "Tail-call the row wrapper with the lower edge coordinates."
+      }
+    },
+    {
+      "at": "80B676",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Preserve caller flags around column construction.",
+      "notes": {
+        "80B676": "Save the incoming processor flags, including both operand widths.",
+        "80B677": "Select word widths explicitly for the column builder.",
+        "80B679": "Append two 68-byte records using the selected source coordinates.",
+        "80B67C": "Restore the saved status. The enclosing camera update restores the data bank later."
+      }
+    },
+    {
+      "at": "80B67D",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Finish the column tail call.",
+      "notes": {
+        "80B67D": "On the incremental path this returns directly to the Y test at $B608."
+      }
+    },
+    {
+      "at": "80B686",
+      "count": 22,
+      "m": 16,
+      "x": 16,
+      "role": "Set up two adjacent VRAM columns at the current queue offset.",
+      "notes": {
+        "80B686": "Compute the target word address in $10 and the layout byte address in $14. The helper leaves the accumulator and indexes wide.",
+        "80B68B": "Clear word-address bits 5 through 9 so the transfer starts at row zero in the selected screen.",
+        "80B68E": "Use byte stores for the packet headers.",
+        "80B690": "Keep the queue cursor 16 bits wide.",
+        "80B692": "Read the byte offset of the next free record, relative to $7E:F000.",
+        "80B695": "Write the low byte of the first target at header offset 1.",
+        "80B699": "Increment the low byte only. For the two selected target bases this moves from an even column 0..30 to the adjacent odd column.",
+        "80B69A": "Write the second target low byte one record stride later.",
+        "80B69E": "Recover the masked target high byte from the hidden accumulator high byte.",
+        "80B69F": "Set the first target high byte.",
+        "80B6A3": "Set the same high byte in the second record.",
+        "80B6A9": "Store VMAIN $81, consumed at $80:BA26 for column-oriented transfers.",
+        "80B6AD": "Use the same control byte in the second record.",
+        "80B6B3": "Set a 64-byte payload length in the first header.",
+        "80B6B7": "Set the second payload length to 64 bytes.",
+        "80B6BB": "Advance X by four over the first header."
+      }
+    },
+    {
+      "at": "80B6BF",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Start at the vertical position inside the circular 16-entry column.",
+      "notes": {
+        "80B6BF": "Reestablish 16-bit arithmetic and cursor operations.",
+        "80B6C3": "Keep Y bits 4 through 7, the map row inside a 256-pixel cell.",
+        "80B6C8": "Save four times the row number as a word.",
+        "80B6C9": "Keep the same value as a byte displacement into the payload.",
+        "80B6CF": "Position X at the first header plus four bytes and the row displacement.",
+        "80B6D0": "Recover the scaled row, then divide by four.",
+        "80B6D3": "Temporarily hold the local row number 0..15.",
+        "80B6D8": "Initialize the total number of map entries to 16.",
+        "80B6DD": "Set the first run length to 16 minus the starting row."
+      }
+    },
+    {
+      "at": "80B6DF",
+      "count": 26,
+      "m": 16,
+      "x": 16,
+      "role": "Select the layout cell and locate the first map word in WRAM.",
+      "notes": {
+        "80B6DF": "Use a byte push for the data-bank register.",
+        "80B6E4": "Set DB to $7E before dereferencing the two-byte layout pointer.",
+        "80B6E5": "Read one unsigned layout cell ID at $7E:($14).",
+        "80B6E9": "Zero-extend the cell ID before swapping and shifting left to multiply by $0200.",
+        "80B6EF": "Add the selected map-grid base through a long read of the low WRAM mirror. Each cell covers 16 by 16 map words.",
+        "80B6F3": "Save the resulting 16-bit offset in bank $7E.",
+        "80B6F7": "Isolate the 16-pixel column in this cell and scale it by two bytes per map word.",
+        "80B700": "Hold the selected column in the first row.",
+        "80B704": "Take the 16-pixel local row and scale by $20 bytes per map row.",
+        "80B70B": "Store the resulting map-word address relative to bank $7E."
+      }
+    },
+    {
+      "at": "80B70D",
+      "count": 17,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve each map ID to the four words in its definition.",
+      "notes": {
+        "80B712": "Select $7E again because the previous entry switched to the definition bank.",
+        "80B713": "Read map IDs as words.",
+        "80B715": "Fetch the unmasked map ID using the grid address in $18.",
+        "80B717": "Scale by eight bytes for a four-word definition. Only the low 16 bits survive.",
+        "80B71B": "Add the low word of the selected definition base from the low WRAM mirror.",
+        "80B71F": "Save the definition offset without carrying into the bank.",
+        "80B723": "Read its bank separately from $00:1FAF.",
+        "80B728": "Use the selected bank for all four indirect word reads.",
+        "80B729": "Return to word A for reading and writing the payload."
+      }
+    },
+    {
+      "at": "80B72B",
+      "count": 28,
+      "m": 16,
+      "x": 16,
+      "role": "Interleave each four-word map entry across two contiguous column records.",
+      "notes": {
+        "80B72B": "Fetch word 0 of the current map definition.",
+        "80B72D": "Advance the indirect pointer by two bytes with two word-sized increments.",
+        "80B731": "Store word 0 at the current position of the first payload.",
+        "80B735": "Read word 1 using the same data bank.",
+        "80B73B": "Store word 1 at the same height in the second payload, $44 bytes later.",
+        "80B73F": "Advance the payload cursor by two bytes for the next tile row.",
+        "80B741": "Fetch word 2.",
+        "80B747": "Append word 2 below word 0 in the first column.",
+        "80B74B": "Fetch word 3.",
+        "80B751": "Append word 3 below word 1 in the second column.",
+        "80B755": "Advance to the next pair of tile rows.",
+        "80B75A": "Add $20 bytes to descend one row of the 16-column map grid.",
+        "80B75D": "Save the next map address.",
+        "80B75F": "Consume one of the 16 map entries.",
+        "80B761": "After the last entry, commit the queue end before testing for any further wrap.",
+        "80B763": "Count down the first cell run. After crossing, this word underflows on the next nonfinal entry.",
+        "80B765": "A nonzero value continues in the current cell. The total counter limits the traversal to one possible wrap."
+      }
+    },
+    {
+      "at": "80B767",
+      "count": 19,
+      "m": 16,
+      "x": 16,
+      "role": "Wrap to the beginning of both payloads and descend one layout row.",
+      "notes": {
+        "80B769": "Rewind the cursor by exactly 64 payload bytes, keeping it beyond the header.",
+        "80B76C": "Use the new cursor for the remaining map entries.",
+        "80B770": "Subtract the active layer layout base to get the cell index.",
+        "80B774": "Step 32 layout bytes to the cell below.",
+        "80B777": "Wrap the relative index modulo 1024, consistent with a 32 by 32 layout.",
+        "80B77B": "Reapply the layer base through the current low-memory mirror.",
+        "80B77E": "Store the next layout address for indirect use in bank $7E.",
+        "80B782": "Discard the local pixel Y.",
+        "80B786": "Move Y to the start of the next 256-pixel cell.",
+        "80B789": "Save the aligned Y. The row selector later reloads current Y from layer state.",
+        "80B78B": "Recompute the grid pointer without resetting the total counter or the two payload headers."
+      }
+    },
+    {
+      "at": "80B78E",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Commit exactly two column records.",
+      "notes": {
+        "80B78E": "Keep word width for the queue cursor.",
+        "80B790": "Read the original end offset, independent of the payload cursor after wrapping.",
+        "80B794": "Add two times (4 header bytes plus 64 payload bytes).",
+        "80B797": "Publish the new end offset only after filling both records.",
+        "80B79A": "Return with a word accumulator before the outer status restore."
+      }
+    },
+    {
+      "at": "80B9CB",
+      "count": 35,
+      "m": 16,
+      "x": 16,
+      "role": "Convert pixel coordinates to a target word address and a layout byte address.",
+      "notes": {
+        "80B9CD": "X bit 8 chooses the horizontal screen. Shift it to word-address bit 10.",
+        "80B9D3": "Add the selected layer base in VRAM word units.",
+        "80B9D6": "Keep the horizontal screen origin.",
+        "80B9DA": "Select X bits 4..7 and scale the local map column by two tile words.",
+        "80B9E0": "Save twice the map column in scratch.",
+        "80B9E4": "Take Y bits 4..7 and shift left twice for 64 words per 16-pixel map row.",
+        "80B9EA": "Add the horizontal word offset. The bounded local terms cannot carry out of a word.",
+        "80B9EC": "Add the selected screen origin.",
+        "80B9EE": "Write the raw target for the consumer to mask by orientation.",
+        "80B9F2": "Move the high byte of pixel X to the low byte.",
+        "80B9F3": "Reduce the 256-pixel cell column modulo 32.",
+        "80B9F6": "Save the column index.",
+        "80B9FA": "Select Y bits 8..12 and divide by eight to obtain a multiple of 32.",
+        "80BA01": "Add the column to get an index 0..1023, so carry into the next addition is clear.",
+        "80BA03": "Add the selected layer layout base.",
+        "80BA06": "Save the layout byte offset for a bank $7E indirect read."
+      }
+    },
+    {
+      "at": "80DF05",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Background camera after setting D to $1E88. Follow phase zero to establish the second entry call convention.",
+      "notes": {
+        "80DF05": "Read the even phase byte using the camera byte-index convention. The preceding $DEF3 widens A and $DEF8 installs the camera direct page.",
+        "80DF07": "Index the program-bank word table by byte offset. The phase-zero handler below returns with word A and byte indexes.",
+        "80DF0A": "Check the camera enable byte after the handler.",
+        "80DF0C": "A zero gate skips queuing and proceeds directly to scroll publication.",
+        "80DF0E": "Use the background layer initializer and shared incremental path, which preserve the incoming status.",
+        "80DF13": "Publish the background X word.",
+        "80DF18": "Publish the background Y word.",
+        "80DF1B": "Restore the preceding direct page.",
+        "80DF1C": "Restore the saved caller flags before the width-independent return."
+      }
+    },
+    {
+      "at": "80DF30",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Phase zero of the background camera.",
+      "notes": {
+        "80DF30": "Use byte A for the phase field.",
+        "80DF34": "Select byte offset 2 for a later dispatch.",
+        "80DF36": "Widen A on return without changing the index width."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Active layer in low WRAM",
+      "offset": "$1FA1",
+      "size": 2,
+      "meaning": "VRAM base in words. The foreground initializer selects $5000 and the background initializer $5800.",
+      "refs": [
+        "80B9D3"
+      ]
+    },
+    {
+      "base": "Active layer in low WRAM",
+      "offset": "$1FA3",
+      "size": 2,
+      "meaning": "Current X in pixels, loaded from $1E4D for foreground or $1E8D for background.",
+      "refs": [
+        "80B614",
+        "80B638",
+        "80B645",
+        "80B65D",
+        "80B66E"
+      ]
+    },
+    {
+      "base": "Active layer in low WRAM",
+      "offset": "$1FA5",
+      "size": 2,
+      "meaning": "Current Y in pixels, from $1E50 or $1E90.",
+      "refs": [
+        "80B625",
+        "80B63D",
+        "80B64E",
+        "80B658",
+        "80B665"
+      ]
+    },
+    {
+      "base": "Active layer in low WRAM",
+      "offset": "$1FA7",
+      "size": 2,
+      "meaning": "Previous X in pixels, from $1E6A or $1EAA.",
+      "refs": [
+        "80B61C"
+      ]
+    },
+    {
+      "base": "Active layer in low WRAM",
+      "offset": "$1FA9",
+      "size": 2,
+      "meaning": "Previous Y in pixels, from $1E6C or $1EAC.",
+      "refs": [
+        "80B62D"
+      ]
+    },
+    {
+      "base": "Active layer in low WRAM",
+      "offset": "$1FAB",
+      "size": 2,
+      "meaning": "Map-grid offset within bank $7E. Foreground uses $2000 and background $A600. Each unsigned layout byte selects a $200-byte grid.",
+      "refs": [
+        "80B6EF"
+      ]
+    },
+    {
+      "base": "Active layer in low WRAM",
+      "offset": "$1FAD",
+      "size": 3,
+      "meaning": "Little-endian definition base word followed by a bank byte. Setup copies overlapping words from $0B95..97 or $0B98..9A. The map ID contributes eight times its value modulo 65536 to the word only.",
+      "refs": [
+        "80B71B",
+        "80B723",
+        "80B728"
+      ]
+    },
+    {
+      "base": "Active layer in low WRAM",
+      "offset": "$1FB0",
+      "size": 2,
+      "meaning": "Layout byte-array offset in bank $7E. The foreground array starts at $E800 and the background array at $EC00. Each has 32 rows of 32 byte indices.",
+      "refs": [
+        "80BA03",
+        "80B770",
+        "80B77B"
+      ]
+    },
+    {
+      "base": "Direct page with D = $0000",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Temporarily holds an aligned coordinate for CMP. The builder receives the unaligned edge X in pixels here.",
+      "refs": [
+        "80B61A",
+        "80B622",
+        "80B62B",
+        "80B633",
+        "80B63B",
+        "80B64C",
+        "80B660",
+        "80B671",
+        "80B9CB"
+      ]
+    },
+    {
+      "base": "Direct page with D = $0000",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Edge Y in pixels. Aligned to the next 256-pixel cell if the map traversal wraps.",
+      "refs": [
+        "80B640",
+        "80B651",
+        "80B65B",
+        "80B66C",
+        "80B6C1",
+        "80B789"
+      ]
+    },
+    {
+      "base": "Direct page with D = $0000",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "First cell run length initialized to 16 minus the local map row. Zero causes one wrap. The post-wrap decrements can underflow without a second wrap before the total reaches zero.",
+      "refs": [
+        "80B6D3",
+        "80B6DB",
+        "80B6DD",
+        "80B763"
+      ]
+    },
+    {
+      "base": "Direct page with D = $0000",
+      "offset": "+$06",
+      "size": 2,
+      "meaning": "Total map entries remaining, initialized to 16 and decremented once for each four-word definition.",
+      "refs": [
+        "80B6D8",
+        "80B75F"
+      ]
+    },
+    {
+      "base": "Direct page with D = $0000",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "Temporary word for the local column, layout index component, initial payload displacement and grid address arithmetic.",
+      "refs": [
+        "80B9E0",
+        "80B9F6",
+        "80B6C9",
+        "80B6F3",
+        "80B700"
+      ]
+    },
+    {
+      "base": "Direct page with D = $0000",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "VRAM word target before orientation masking. It contains a $400-word screen selector, two words per local map column and 64 words per local map row.",
+      "refs": [
+        "80B9D6",
+        "80B9EE",
+        "80B689",
+        "80B68B"
+      ]
+    },
+    {
+      "base": "Direct page with D = $0000",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Indirect offset of the layout byte in bank $7E. The cell index is ((Y >> 8) & 31) * 32 + ((X >> 8) & 31).",
+      "refs": [
+        "80BA06",
+        "80B6E5",
+        "80B76D",
+        "80B77E"
+      ]
+    },
+    {
+      "base": "Direct page with D = $0000",
+      "offset": "+$18",
+      "size": 2,
+      "meaning": "Indirect map-word offset in bank $7E. Add $20 per map row until the layout cell boundary.",
+      "refs": [
+        "80B70B",
+        "80B715",
+        "80B757",
+        "80B75D"
+      ]
+    },
+    {
+      "base": "Direct page with D = $0000",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Indirect four-word definition offset in the data bank from $1FAF. Each word advances the offset by two bytes.",
+      "refs": [
+        "80B71F",
+        "80B72B",
+        "80B735",
+        "80B741",
+        "80B74B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A5",
+      "size": 2,
+      "meaning": "End offset in bytes relative to $7E:F000. Each completed column pair advances it by $88. The builder makes no local queue-capacity check.",
+      "refs": [
+        "80B692",
+        "80B790",
+        "80B797"
+      ]
+    },
+    {
+      "base": "Queue at $7E:F000 plus the incoming word at $00A5",
+      "offset": "+$00 and +$44",
+      "size": 1,
+      "meaning": "Each record starts with VMAIN $81. The consumer transfers this byte to $2115.",
+      "refs": [
+        "80B6A9",
+        "80B6AD"
+      ]
+    },
+    {
+      "base": "Queue at $7E:F000 plus the incoming word at $00A5",
+      "offset": "+$01 and +$45",
+      "size": 2,
+      "meaning": "Little-endian VRAM word targets. The second column starts one word after the first.",
+      "refs": [
+        "80B695",
+        "80B69A",
+        "80B69F",
+        "80B6A3"
+      ]
+    },
+    {
+      "base": "Queue at $7E:F000 plus the incoming word at $00A5",
+      "offset": "+$03 and +$47",
+      "size": 1,
+      "meaning": "Payload byte count, fixed at $40 in each column record.",
+      "refs": [
+        "80B6B3",
+        "80B6B7"
+      ]
+    },
+    {
+      "base": "Queue at $7E:F000 plus the incoming word at $00A5",
+      "offset": "+$04",
+      "size": 64,
+      "meaning": "First column payload, 32 words. Each of 16 map definitions supplies words 0 and 2 at its circular row offset.",
+      "refs": [
+        "80B731",
+        "80B747"
+      ]
+    },
+    {
+      "base": "Queue at $7E:F000 plus the incoming word at $00A5",
+      "offset": "+$48",
+      "size": 64,
+      "meaning": "Second column payload, 32 words. Each map supplies words 1 and 3 in parallel with the first column.",
+      "refs": [
+        "80B73B",
+        "80B751"
+      ]
+    },
+    {
+      "base": "Background camera direct page at $1E88",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero enables the incremental background update before publishing the current scroll.",
+      "refs": [
+        "80DF0A"
+      ]
+    },
+    {
+      "base": "Background camera direct page at $1E88",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset in the phase table. The initialization path changes zero to two.",
+      "refs": [
+        "80DF05",
+        "80DF34"
+      ]
+    },
+    {
+      "base": "Background camera direct page at $1E88",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Current background horizontal coordinate in pixels, copied to $00B8.",
+      "refs": [
+        "80DF11",
+        "80DF13"
+      ]
+    },
+    {
+      "base": "Background camera direct page at $1E88",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Current background vertical coordinate in pixels, copied to $00BA.",
+      "refs": [
+        "80DF16",
+        "80DF18"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80B5F0",
+      "width": 2,
+      "bank": "80",
+      "target": "80BA69",
+      "use": "80B5EF",
+      "meaning": "Foreground layer initialization by near call."
+    },
+    {
+      "at": "80B5FE",
+      "width": 2,
+      "bank": "80",
+      "target": "80BAA0",
+      "use": "80B5FD",
+      "meaning": "Background layer initialization by near call."
+    },
+    {
+      "at": "80B601",
+      "width": 2,
+      "bank": "80",
+      "target": "80B614",
+      "use": "80B600",
+      "meaning": "Compare horizontal bands."
+    },
+    {
+      "at": "80B606",
+      "width": 2,
+      "bank": "80",
+      "target": "80B636",
+      "use": "80B605",
+      "meaning": "Choose the horizontal edge using the preceding CMP flags."
+    },
+    {
+      "at": "80B609",
+      "width": 2,
+      "bank": "80",
+      "target": "80B625",
+      "use": "80B608",
+      "meaning": "Compare vertical bands."
+    },
+    {
+      "at": "80B60E",
+      "width": 2,
+      "bank": "80",
+      "target": "80B656",
+      "use": "80B60D",
+      "meaning": "Choose the vertical edge."
+    },
+    {
+      "at": "80B643",
+      "width": 2,
+      "bank": "80",
+      "target": "80B676",
+      "use": "80B642",
+      "meaning": "Left-edge tail jump to the column wrapper."
+    },
+    {
+      "at": "80B654",
+      "width": 2,
+      "bank": "80",
+      "target": "80B676",
+      "use": "80B653",
+      "meaning": "Right-edge tail jump to the column wrapper."
+    },
+    {
+      "at": "80B663",
+      "width": 2,
+      "bank": "80",
+      "target": "80B67E",
+      "use": "80B662",
+      "meaning": "Top-edge tail jump to the row wrapper."
+    },
+    {
+      "at": "80B674",
+      "width": 2,
+      "bank": "80",
+      "target": "80B67E",
+      "use": "80B673",
+      "meaning": "Bottom-edge tail jump to the row wrapper."
+    },
+    {
+      "at": "80B67A",
+      "width": 2,
+      "bank": "80",
+      "target": "80B686",
+      "use": "80B679",
+      "meaning": "Append a pair of columns."
+    },
+    {
+      "at": "80B687",
+      "width": 2,
+      "bank": "80",
+      "target": "80B9CB",
+      "use": "80B686",
+      "meaning": "Resolve target and layout addresses for the requested coordinates."
+    },
+    {
+      "at": "80B78C",
+      "width": 2,
+      "bank": "80",
+      "target": "80B6DF",
+      "use": "80B78B",
+      "meaning": "Wrap to another cell within the column build."
+    },
+    {
+      "at": "80DF1E",
+      "width": 2,
+      "bank": "80",
+      "target": "80DF30",
+      "use": "80DF07",
+      "meaning": "First little-endian word at $80:DF1E. A byte index of zero dispatches to the background phase initializer. The table spans nine words before $DF30, with no bounds check here."
+    },
+    {
+      "at": "80DF0F",
+      "width": 2,
+      "bank": "80",
+      "target": "80B5F4",
+      "use": "80DF0E",
+      "meaning": "Background camera hands off to the companion entry before publishing scroll words."
+    }
+  ],
+  "gaps": [
+    "The highway timing note and X1HighwayWork.ChangedColumns use Rev 1 addresses and an area-specific half-speed background assumption. In this image the X comparison is at $80:B614. Each layer supplies its own previous and current coordinates. The managed helper counts horizontal work and does not model these separate Y tests or packet contents.",
+    "The direction branch tests N from a 16-bit subtraction without signed overflow correction. The ordinary edge interpretation assumes small camera movement. Grid IDs, definition offsets and queue capacity have no local bounds check in the column builder. Absolute low-memory accesses after selecting the definition bank assume a bank exposing the low WRAM mirror.",
+    "The phase-zero background path establishes one call convention. Other phase handlers, row construction, DMA scheduling, timing and live rendering are outside this static review. The arithmetic checks used address calculations only."
+  ]
+}

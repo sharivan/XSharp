@@ -1,0 +1,946 @@
+{
+  "id": "x2-event-14",
+  "game": "X2",
+  "title": "Unplaced Wire Sponge constructor and enemy pool reset",
+  "summary": "X2 USA, headerless SHA-1 637079014421563283CDED6AEAA0604597B2E33C. The only type 2 directory entry for $01:FCF4 is ID $14. No such marker occurs among the 529 type 2 records parsed from all 13 ROM streams and checked against the packages. The first dispatch of a zero-state slot advances its state and clears selected words in all 15 enemy records. A later nonzero-state dispatch requests the first free enemy slot, activates ID $23, copies the entire event parameter and writes integer Y=$04A0 only when that parameter is nonzero. The event retires immediately without releasing a linked camera claim. Enemy $23 resolves to Wire Sponge. The two actual type 3 placements in stages 2 and 12 are independent of this unplaced constructor.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/native-spatial-triggers.md",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "docs/parity/native-code/x2/x2-item-tracer.md",
+    "docs/bosses/review/X2-WireSponge.md",
+    "MegaEDXCore/Research/mmx2-wire-sponge.json",
+    "XSharp.Bosses.X2/Module.cs",
+    "XSharp.Bosses.X2/Controllers/WireSpongeControl.cs",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp.Tests/X2EnemySlotPoolTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/02.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/12.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "00CF3C",
+      "m": 8,
+      "x": 8,
+      "role": "Select the type 2 pass after the small-actor work.",
+      "notes": {
+        "00CF3C": "Read the byte controlling the type 2 pass.",
+        "00CF3F": "Zero selects ordinary scanning.",
+        "00CF41": "Nonzero selects the negative-status pass.",
+        "00CF44": "Both paths continue with the next group."
+      },
+      "count": 4
+    },
+    {
+      "at": "00CF46",
+      "m": 8,
+      "x": 8,
+      "role": "Run ordinary type 2 events when the gate is clear.",
+      "notes": {
+        "00CF46": "The enemy pass at $00:CEE4..CEEE precedes this call in the same update sequence.",
+        "00CF49": "Continue after either type 2 pass."
+      },
+      "count": 2
+    },
+    {
+      "at": "00D05E",
+      "m": 8,
+      "x": 8,
+      "role": "Visit the 16 ordinary type 2 slots.",
+      "notes": {
+        "00D060": "Start at $1D18.",
+        "00D063": "Install this slot as direct page.",
+        "00D064": "Set 8-bit A and indexes before dispatch.",
+        "00D068": "Skip status zero. Ordinary camera admission gives qualifying status $01.",
+        "00D06C": "Double the ID for a directory of words.",
+        "00D06E": "ID $14 uses byte offset $28 and the word at $00:F860, mirrored at $80:F860.",
+        "00D074": "Advance by $10 bytes.",
+        "00D07A": "Repeat below $1E18. Last record at $1E08."
+      },
+      "count": 17
+    },
+    {
+      "at": "00D07F",
+      "m": 8,
+      "x": 8,
+      "role": "Restrict dispatch to slots with status bit 7 set.",
+      "notes": {
+        "00D084": "Use the same direct-page layout.",
+        "00D085": "Both widths become 8 bits.",
+        "00D089": "Skip all nonnegative bytes, including $01.",
+        "00D08F": "The same ID lookup applies to admitted records.",
+        "00D095": "Advance by one 16-byte record.",
+        "00D09B": "Repeat through the same last slot."
+      },
+      "count": 17
+    },
+    {
+      "at": "80F8DA",
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the directory word to the long handler.",
+      "notes": {
+        "80F8DA": "The inventory uses bank $80. Bank $00 mirrors this veneer. It is the only match across all 35 entries.",
+        "80F8DE": "The tail-called helpers return via RTL. RTS then returns to the slot iterator."
+      },
+      "count": 2
+    },
+    {
+      "at": "01FCF4",
+      "m": 8,
+      "x": 8,
+      "role": "First dispatch clears enemy headers and leaves the event active.",
+      "notes": {
+        "01FCF4": "Read the event state with the 8-bit index mode set by the iterator.",
+        "01FCF6": "Every nonzero state enters allocation. No comparison against one.",
+        "01FCF8": "Advance the event state from zero to one before the reset.",
+        "01FCFA": "Tail-call the enemy reset. The event belongs to another pool and survives. No child is requested yet."
+      },
+      "count": 4
+    },
+    {
+      "at": "08DDF6",
+      "m": 8,
+      "x": 8,
+      "role": "Clear four words per enemy without erasing each full record.",
+      "notes": {
+        "08DDF6": "Use 16-bit A and indexes throughout the loop.",
+        "08DDF8": "First enemy slot at $0D18.",
+        "08DDFB": "Clear active and routine together.",
+        "08DDFE": "Clear state bytes at offsets $02 and $03.",
+        "08DE01": "This unaligned word spans offsets $27 and $28.",
+        "08DE04": "Clear the word at $0E. Coordinates, ID, parameter and source link remain untouched.",
+        "08DE09": "Advance 64 bytes.",
+        "08DE10": "The exclusive upper bound $10D8 yields 15 records ending at $1098.",
+        "08DE12": "Restore byte widths before returning to the event veneer."
+      },
+      "count": 14
+    },
+    {
+      "at": "01FCFE",
+      "m": 8,
+      "x": 8,
+      "role": "Nonzero event state requests an enemy slot.",
+      "notes": {
+        "01FCFE": "The allocator returns byte A and word X. No branch consumes its result flag before the indexed increment."
+      },
+      "count": 1
+    },
+    {
+      "at": "00DAE5",
+      "m": 8,
+      "x": 8,
+      "role": "Find a zero leading word in the enemy pool.",
+      "notes": {
+        "00DAE5": "Widen A and indexes.",
+        "00DAE7": "Begin at the same pool base cleared on the previous dispatch.",
+        "00DAEA": "Read both the occupied and routine bytes.",
+        "00DAED": "A zero word selects the shared success exit, leaving X at the chosen address.",
+        "00DAF1": "Step over one enemy record.",
+        "00DAF8": "Continue while X remains below $10D8.",
+        "00DAFA": "On exhaustion A becomes 8 bits and X stays at $10D8 in word mode.",
+        "00DAFC": "Return one with Z clear. The constructor ignores that failure indication."
+      },
+      "count": 13
+    },
+    {
+      "at": "00DAFF",
+      "m": 16,
+      "x": 16,
+      "role": "Return success with a word index.",
+      "notes": {
+        "00DAFF": "Set M and Z while keeping X at 16 bits. Both event and enemy searches share this exit.",
+        "00DB01": "Return with byte A and a 16-bit slot address."
+      },
+      "count": 2
+    },
+    {
+      "at": "01FD02",
+      "m": 8,
+      "x": 16,
+      "role": "Activate enemy $23 and forward the event argument.",
+      "notes": {
+        "01FD02": "Increment the low status byte at X. On success zero becomes one. On failure X would already equal $10D8.",
+        "01FD07": "Assign enemy ID $23.",
+        "01FD0A": "Read the type 2 parameter as a full byte.",
+        "01FD0C": "Copy unchanged to the child parameter. STA preserves Z from the load.",
+        "01FD0F": "A zero parameter skips the Y store. No constructor instruction writes X position or a position fraction."
+      },
+      "count": 6
+    },
+    {
+      "at": "01FD11",
+      "m": 8,
+      "x": 16,
+      "role": "Optionally seed integer Y.",
+      "notes": {
+        "01FD11": "Widen A while keeping the 16-bit slot index.",
+        "01FD13": "All nonzero arguments select the same 1184-pixel value.",
+        "01FD16": "Write only the integer Y word. The preceding fractional byte survives."
+      },
+      "count": 3
+    },
+    {
+      "at": "01FD19",
+      "m": 16,
+      "x": 16,
+      "role": "Finish the event immediately after the child writes.",
+      "notes": {
+        "01FD19": "The zero-parameter path arrives with byte A. The illustrated nonzero path arrives with word A. Both leave with byte A and indexes.",
+        "01FD1B": "Jump directly to local slot cleanup, bypassing the linked-row clear at $00:DB58."
+      },
+      "count": 2
+    },
+    {
+      "at": "00DB5C",
+      "m": 8,
+      "x": 8,
+      "role": "Retire the event's local slot.",
+      "notes": {
+        "00DB5C": "The event still owns direct page. Indexed writes to the enemy did not change D.",
+        "00DB5E": "Zero status and state together.",
+        "00DB60": "Zero the bytes at offsets $02 and $03.",
+        "00DB62": "Zero the last word of the event. Its source link at +$0C is untouched.",
+        "00DB64": "Return with byte A to the long-call veneer."
+      },
+      "count": 6
+    },
+    {
+      "at": "00DD15",
+      "m": 16,
+      "x": 16,
+      "role": "Check the active source column before a possible camera admission.",
+      "notes": {
+        "00DD15": "The camera reader has 16-bit A and indexes and DB $7E. Offset one selects the row's Y word.",
+        "00DD1C": "Different row and end pointers permit a range test.",
+        "00DD1E": "An empty interval returns to the scanner."
+      },
+      "count": 5
+    },
+    {
+      "at": "00DD21",
+      "m": 16,
+      "x": 16,
+      "role": "Look for the first qualifying Y.",
+      "notes": {
+        "00DD24": "Compute the 16-bit difference from the lower Y bound.",
+        "00DD28": "Unsigned difference below the span selects this row.",
+        "00DD2D": "Otherwise advance by five bytes per indexed row.",
+        "00DD32": "Repeat the end check before another read."
+      },
+      "count": 10
+    },
+    {
+      "at": "00DD34",
+      "m": 16,
+      "x": 16,
+      "role": "Resolve an unclaimed row into a typed slot request.",
+      "notes": {
+        "00DD39": "Skip any nonzero status without allocating.",
+        "00DD3D": "Y advanced from 1 to 3 for the ROM link.",
+        "00DD3F": "Save the 16-bit source address for the bank $29 read.",
+        "00DD47": "DB now selects bank $29.",
+        "00DD4C": "Use only the low nibble of the first source byte.",
+        "00DD4F": "Multiply the type by two for the allocator word table.",
+        "00DD51": "Call the shared allocator. Its return switches to byte A with word indexes."
+      },
+      "count": 18
+    },
+    {
+      "at": "00DA70",
+      "m": 16,
+      "x": 16,
+      "role": "Dispatch a request by its already doubled type.",
+      "notes": {
+        "00DA72": "Type 2 uses entry $00:DA79. The camera reader passes X=$0004."
+      },
+      "count": 2
+    },
+    {
+      "at": "00DACB",
+      "m": 16,
+      "x": 16,
+      "role": "Allocate one 16-byte event slot.",
+      "notes": {
+        "00DACD": "Start at $1D18, outside the enemy reset interval.",
+        "00DAD3": "A zero first word reaches the shared success return at $00:DAFF.",
+        "00DAD7": "Increment by 16 bytes.",
+        "00DADE": "Try all records below $1E18.",
+        "00DAE2": "Failure returns one with Z clear. The camera reader skips this row."
+      },
+      "count": 13
+    },
+    {
+      "at": "00DD55",
+      "m": 8,
+      "x": 16,
+      "role": "Claim a row and copy ID and parameter without modification.",
+      "notes": {
+        "00DD55": "Unlike the child allocation at $01:FCFE this site tests the failure result.",
+        "00DD5D": "Temporarily select DB $7E for the status write.",
+        "00DD60": "Mark the linked row claimed with value one.",
+        "00DD62": "Restore source bank $29. Its low-memory mirror exposes the local slot.",
+        "00DD69": "Copy low Y.",
+        "00DD6F": "Copy high Y.",
+        "00DD75": "Copy the selector at ROM row +$03 into event +$0A.",
+        "00DD7B": "Copy source +$04 into event +$0B with no masking.",
+        "00DD81": "Copy low X.",
+        "00DD86": "Retain five high X bits and exclude packed flags.",
+        "00DD8B": "Activate the zero first word by incrementing its low byte.",
+        "00DD92": "Link this event to the indexed row. Its cleanup skips rearming that row."
+      },
+      "count": 32
+    },
+    {
+      "at": "00DD95",
+      "m": 16,
+      "x": 16,
+      "role": "Advance through the remaining Y-sorted entries.",
+      "notes": {
+        "00DD95": "A failed allocation arrives with byte A. Success already widened A. Both converge here.",
+        "00DD97": "Restore DB $7E.",
+        "00DD9B": "Advance to the next five-byte row.",
+        "00DDA2": "The exclusive end exits the scan.",
+        "00DDAE": "After the first in-range row, stop on the first later Y miss.",
+        "00DDB0": "Another in-range row repeats the claim test."
+      },
+      "count": 15
+    },
+    {
+      "at": "00DDB3",
+      "m": 16,
+      "x": 16,
+      "role": "Return from the column scan.",
+      "notes": {
+        "00DDB3": "Restore the bank saved by the reader."
+      },
+      "count": 2
+    },
+    {
+      "at": "00D211",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the child ID through the ordinary enemy dispatch.",
+      "notes": {
+        "00D215": "Save integer X before updating the enemy.",
+        "00D219": "Save integer Y, which can still contain the provisional constructor value.",
+        "00D21B": "The normal entry has word A. The alternate entry may already have byte A. Both select byte A here.",
+        "00D21F": "Clear the high submission bit.",
+        "00D221": "Read enemy ID $23 from the activated record.",
+        "00D223": "Double $23 to get byte offset $46.",
+        "00D225": "Resolve $00:FB8E + $46 through the enemy directory, separate from type 2."
+      },
+      "count": 12
+    },
+    {
+      "at": "00FD0D",
+      "m": 8,
+      "x": 8,
+      "role": "Verify the enemy $23 veneer.",
+      "notes": {
+        "00FD0D": "This bank $00 stub calls Wire Sponge. The same low address in bank $01 belongs to the constructor.",
+        "00FD11": "The outer enemy iterator regains control."
+      },
+      "count": 2
+    },
+    {
+      "at": "049A29",
+      "m": 8,
+      "x": 8,
+      "role": "Follow Wire Sponge's initial routine word.",
+      "notes": {
+        "049A29": "A slot cleared by the initial reset normally starts with routine zero.",
+        "049A2B": "Offset zero selects $04:9A35."
+      },
+      "count": 3
+    },
+    {
+      "at": "049A35",
+      "m": 8,
+      "x": 8,
+      "role": "Select the initial body substate.",
+      "notes": {
+        "049A35": "The reset also zeroed +$02 for an untouched slot.",
+        "049A37": "Offset zero enters $04:9A40. Offset two enters the loading state."
+      },
+      "count": 2
+    },
+    {
+      "at": "049A40",
+      "m": 8,
+      "x": 8,
+      "role": "Establish the actual stage gate.",
+      "notes": {
+        "049A40": "Test the global stage independent of the copied event parameter.",
+        "049A44": "Stage 12 bypasses the ordinary clear-bit test.",
+        "049A49": "Other stages also continue when bit 6 at $1FC5 is clear.",
+        "049A4B": "A set ordinary clear flag branches to the completion path."
+      },
+      "count": 5
+    },
+    {
+      "at": "08E2DF",
+      "m": 8,
+      "x": 8,
+      "role": "Compare the current stage to decimal 12.",
+      "notes": {
+        "08E2DF": "Read the stage byte.",
+        "08E2E2": "Z indicates the rematch stage. No read of +$0B occurs."
+      },
+      "count": 3
+    },
+    {
+      "at": "049A4E",
+      "m": 8,
+      "x": 8,
+      "role": "Advance a continuing boss to loading.",
+      "notes": {
+        "049A50": "Set substate $02 for the loading entry.",
+        "049A52": "Run the player-facing setup helper. The intervening presentation work is outside this constructor review."
+      },
+      "count": 3
+    },
+    {
+      "at": "049A78",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the loading gate before coordinate initialization.",
+      "notes": {
+        "049A7B": "A nonzero gate returns at $04:9A77 without reaching the coordinate stores.",
+        "049A7D": "Invoke common initialization when the gate clears.",
+        "049A81": "Return routine to zero.",
+        "049A85": "Set body substate $04."
+      },
+      "count": 7
+    },
+    {
+      "at": "049ABD",
+      "m": 8,
+      "x": 8,
+      "role": "Check which coordinates eventually replace the provisional Y.",
+      "notes": {
+        "049ABD": "This later segment runs on the loading continuation with byte indexes. REP widens A and clears carry.",
+        "049AC5": "The active stage selects the offset, independent of the event argument.",
+        "049AC7": "Ordinary stage uses 208 pixels. Stage 12 selects 192.",
+        "049ACC": "Store that offset in absolute scratch.",
+        "049AD2": "Mask camera X to its $1F00 page bits.",
+        "049AD9": "Store the masked X plus the stage-specific offset.",
+        "049AE1": "Replace integer Y with camera Y masked by $1F00. This can supersede the constructor's $04A0.",
+        "049AE3": "Clear X velocity.",
+        "049AE5": "Clear Y velocity."
+      },
+      "count": 17
+    },
+    {
+      "at": "049A77",
+      "m": 8,
+      "x": 8,
+      "role": "Shared initial-state return.",
+      "notes": {
+        "049A77": "The loading gate can return without initializing coordinates."
+      },
+      "count": 1
+    },
+    {
+      "at": "00D1C1",
+      "m": 8,
+      "x": 8,
+      "role": "Schedule enemy updates independently from the event pass.",
+      "notes": {
+        "00D1C3": "Start with the first enemy record.",
+        "00D1C6": "Select each record as direct page.",
+        "00D1CB": "Skip the cleared records. A successful constructor sets the first byte to one.",
+        "00D1CD": "Call the enemy dispatcher for a nonzero first byte.",
+        "00D1D3": "A set $1F27 redirects the remainder of this pass to alternate handling.",
+        "00D1D8": "Advance by the 64-byte enemy stride.",
+        "00D1DE": "Apply the same exclusive limit as reset and allocation."
+      },
+      "count": 16
+    },
+    {
+      "at": "00D1E3",
+      "m": 8,
+      "x": 8,
+      "role": "Explain why an active status of one does not always run the child.",
+      "notes": {
+        "00D1E8": "Use a record from the same pool.",
+        "00D1ED": "Empty records skip both paths.",
+        "00D1EF": "A positive status such as one bypasses controller dispatch in this pass.",
+        "00D1F1": "Only negative status invokes the controller entry that skips coordinate backup.",
+        "00D1F4": "After controller execution join the common alternate-pass iteration."
+      },
+      "count": 9
+    },
+    {
+      "at": "00D1F6",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00D1F8": "A clear high bit also bypasses resubmission.",
+        "00D1FA": "Resubmit an eligible actor without running its controller.",
+        "00D201": "Rejoin ordinary processing if $1F27 is now clear.",
+        "00D20C": "Iterate through the same 15-slot interval."
+      },
+      "role": "Handle display-only enemies and continue the alternate pass.",
+      "count": 12
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 directory",
+      "offset": "$80:F838",
+      "size": 70,
+      "meaning": "35 little-endian program-bank words. Index $14 uses byte offset $28 at $80:F860. Bank $00 mirrors the directory and veneer.",
+      "refs": [
+        "00D06E",
+        "00D08F",
+        "80F8DA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2A",
+      "size": 1,
+      "meaning": "Zero selects ordinary type 2 processing. Nonzero selects the restricted pass.",
+      "refs": [
+        "00CF3C",
+        "00CF3F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1D18",
+      "size": 256,
+      "meaning": "16 event records at stride $10. Their possible bases run through $1E08.",
+      "refs": [
+        "00DACD",
+        "00DAD7",
+        "00DADB",
+        "00D074",
+        "00D077"
+      ]
+    },
+    {
+      "base": "Type 2 direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Ordinary pass requires a nonzero byte. Restricted pass requires bit 7. Camera admission sets one on an empty slot.",
+      "refs": [
+        "00DD8B",
+        "00D066",
+        "00D087",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Type 2 direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero requests enemy reset. Every nonzero value requests construction on that dispatch. The zero-state path increments this byte once.",
+      "refs": [
+        "01FCF4",
+        "01FCF6",
+        "01FCF8",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Type 2 direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Source selector byte. Value $14 selects the constructor.",
+      "refs": [
+        "00DD75",
+        "00D06A",
+        "00D08B"
+      ]
+    },
+    {
+      "base": "Type 2 direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Unmasked source parameter. All eight bits pass to enemy +$0B. Any nonzero value also requests the same integer Y store.",
+      "refs": [
+        "00DD7B",
+        "01FD0A",
+        "01FD0C",
+        "01FD0F"
+      ]
+    },
+    {
+      "base": "Type 2 direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Little-endian pointer into the five-byte row array in bank $7E. The direct cleanup omits the linked-row clear.",
+      "refs": [
+        "00DD92",
+        "01FD1B"
+      ]
+    },
+    {
+      "base": "Camera row in bank $7E",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "A nonzero byte skips allocation. Successful admission claims this row with one.",
+      "refs": [
+        "00DD34",
+        "00DD39",
+        "00DD60"
+      ]
+    },
+    {
+      "base": "Camera row in bank $7E",
+      "offset": "+$03",
+      "size": 2,
+      "meaning": "Little-endian address of a seven-byte source record in bank $29.",
+      "refs": [
+        "00DD3D",
+        "00DD3F",
+        "00DD47"
+      ]
+    },
+    {
+      "base": "Source record in bank $29",
+      "offset": "+$03",
+      "size": 2,
+      "meaning": "ID followed by parameter. Type is separately selected from the low nibble at source offset zero.",
+      "refs": [
+        "00DD4C",
+        "00DD72",
+        "00DD78"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0D18",
+      "size": 960,
+      "meaning": "15 enemy records at stride $40. Last base $1098. Exclusive end $10D8 is also the failure index.",
+      "refs": [
+        "08DDF8",
+        "08DE09",
+        "08DE0D",
+        "00DAE7",
+        "00DAF5"
+      ]
+    },
+    {
+      "base": "Enemy record",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Status and routine are a combined free-word test. Reset clears both. On allocation the constructor increments only status.",
+      "refs": [
+        "08DDFB",
+        "00DAEA",
+        "01FD02",
+        "049A29"
+      ]
+    },
+    {
+      "base": "Enemy record",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Initial body state and adjacent state byte, both cleared on the reset pass.",
+      "refs": [
+        "08DDFE",
+        "049A35",
+        "049A50"
+      ]
+    },
+    {
+      "base": "Enemy record",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Source parameter zero leaves this word alone. Other values initially select $04A0. Later boss initialization can overwrite it.",
+      "refs": [
+        "01FD16",
+        "00D217",
+        "049AE1"
+      ]
+    },
+    {
+      "base": "Enemy record",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Native child ID $23 dispatches through the enemy word at $00:FBD4.",
+      "refs": [
+        "01FD07",
+        "00D221",
+        "00D225"
+      ]
+    },
+    {
+      "base": "Enemy record",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Exact copy of the event argument. The demonstrated stage comparison uses the global stage instead.",
+      "refs": [
+        "01FD0C",
+        "08E2DF"
+      ]
+    },
+    {
+      "base": "Enemy record",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "Cleared as a word by the reset. Dispatch separately clears the high submission bit of its first byte.",
+      "refs": [
+        "08DE04",
+        "00D21F"
+      ]
+    },
+    {
+      "base": "Enemy record",
+      "offset": "+$27",
+      "size": 2,
+      "meaning": "Unaligned reset spans bytes $27 and $28 of every enemy record.",
+      "refs": [
+        "08DE01"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F27",
+      "size": 1,
+      "meaning": "Selects the normal or restricted enemy pass independently from $1F2A.",
+      "refs": [
+        "00D1D0",
+        "00D1FE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Stage ID. Equality to $0C selects the rematch branch and later the 192-pixel horizontal offset.",
+      "refs": [
+        "08E2DF",
+        "08E2E2",
+        "049AC2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FC5",
+      "size": 1,
+      "meaning": "Bit 6 controls the ordinary cleared-stage branch for enemy $23.",
+      "refs": [
+        "049A46",
+        "049A49"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Integer camera X. Page bits $1F00 are used before adding the 208 or 192 pixel boss offset.",
+      "refs": [
+        "049ACF",
+        "049AD2",
+        "049AD9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Integer camera Y. The boss copies page bits $1F00 into its integer Y word.",
+      "refs": [
+        "049ADB",
+        "049ADE",
+        "049AE1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00CF42",
+      "width": 2,
+      "bank": "00",
+      "target": "00D07F",
+      "use": "00CF41",
+      "meaning": "Restricted event pass."
+    },
+    {
+      "at": "00CF47",
+      "width": 2,
+      "bank": "00",
+      "target": "00D05E",
+      "use": "00CF46",
+      "meaning": "Ordinary event pass."
+    },
+    {
+      "at": "00F860",
+      "width": 2,
+      "bank": "00",
+      "target": "00F8DA",
+      "use": "00D06E",
+      "meaning": "Type 2 ID $14 indexed by the ordinary pass. The inventory mirror at $80:F860 contains the same word and selects $80:F8DA."
+    },
+    {
+      "at": "00F860",
+      "width": 2,
+      "bank": "00",
+      "target": "00F8DA",
+      "use": "00D08F",
+      "meaning": "The restricted pass reads the identical program-bank word."
+    },
+    {
+      "at": "80F8DB",
+      "width": 3,
+      "target": "01FCF4",
+      "use": "80F8DA",
+      "meaning": "The sole directory veneer for this constructor."
+    },
+    {
+      "at": "01FCFB",
+      "width": 3,
+      "target": "08DDF6",
+      "use": "01FCFA",
+      "meaning": "First dispatch tail-call to the enemy reset."
+    },
+    {
+      "at": "01FCFF",
+      "width": 3,
+      "target": "00DAE5",
+      "use": "01FCFE",
+      "meaning": "Second dispatch requests the first free enemy record."
+    },
+    {
+      "at": "01FD1C",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "01FD1B",
+      "meaning": "Bypass linked-row release and clear the local event record."
+    },
+    {
+      "at": "00DD1F",
+      "width": 2,
+      "bank": "00",
+      "target": "00DDB3",
+      "use": "00DD1E",
+      "meaning": "Leave the scan when the row pointers match."
+    },
+    {
+      "at": "00DD52",
+      "width": 3,
+      "target": "00DA70",
+      "use": "00DD51",
+      "meaning": "A possible camera admission uses the generic allocator."
+    },
+    {
+      "at": "00DA79",
+      "width": 2,
+      "bank": "00",
+      "target": "00DACB",
+      "use": "00DA72",
+      "meaning": "Type 2 selects the third 16-bit allocator word."
+    },
+    {
+      "at": "00DDB1",
+      "width": 2,
+      "bank": "00",
+      "target": "00DD34",
+      "use": "00DDB0",
+      "meaning": "Repeat the indexed status test for another Y hit."
+    },
+    {
+      "at": "00D1CE",
+      "width": 2,
+      "bank": "00",
+      "target": "00D211",
+      "use": "00D1CD",
+      "meaning": "Ordinary enemy update with coordinate backup."
+    },
+    {
+      "at": "00D1F2",
+      "width": 2,
+      "bank": "00",
+      "target": "00D21B",
+      "use": "00D1F1",
+      "meaning": "Negative-status enemy update without coordinate backup."
+    },
+    {
+      "at": "00D1FB",
+      "width": 3,
+      "target": "00D834",
+      "use": "00D1FA",
+      "meaning": "Existing display submission for an alternate-pass actor."
+    },
+    {
+      "at": "00FBD4",
+      "width": 2,
+      "bank": "00",
+      "target": "00FD0D",
+      "use": "00D225",
+      "meaning": "Enemy ID $23 selects byte offset $46 into the program-bank directory at $FB8E."
+    },
+    {
+      "at": "00FD0E",
+      "width": 3,
+      "target": "049A29",
+      "use": "00FD0D",
+      "meaning": "The enemy stub calls Wire Sponge's controller."
+    },
+    {
+      "at": "049A2F",
+      "width": 2,
+      "bank": "04",
+      "target": "049A35",
+      "use": "049A2B",
+      "meaning": "Routine offset zero selects the entry substate table."
+    },
+    {
+      "at": "049A3A",
+      "width": 2,
+      "bank": "04",
+      "target": "049A40",
+      "use": "049A37",
+      "meaning": "Initial substate offset zero checks the current stage."
+    },
+    {
+      "at": "049A3C",
+      "width": 2,
+      "bank": "04",
+      "target": "049A78",
+      "use": "049A37",
+      "meaning": "Substate offset two selects the loading gate."
+    },
+    {
+      "at": "049A41",
+      "width": 3,
+      "target": "08E2DF",
+      "use": "049A40",
+      "meaning": "Compare the current stage to $0C."
+    },
+    {
+      "at": "049A4C",
+      "width": 2,
+      "bank": "04",
+      "target": "04A735",
+      "use": "049A4B",
+      "meaning": "Cleared ordinary encounter path."
+    },
+    {
+      "at": "049A53",
+      "width": 3,
+      "target": "08DCDD",
+      "use": "049A52",
+      "meaning": "Helper acting on player flags during entry."
+    },
+    {
+      "at": "049A7E",
+      "width": 3,
+      "target": "00DA22",
+      "use": "049A7D",
+      "meaning": "Common initialization after the loading gate."
+    }
+  ],
+  "gaps": [
+    "The 35 directory words and every type 2 ID, parameter and integer position in the 13 packaged streams were checked against the local ROM. No ID $14 marker was present. Three direct calls to the type 2 allocator at $01:FB0E, $01:FE32 and $04:DC3A initialize IDs $03, $1B and $06 respectively. An indirect or scripted producer of $14 remains unconfirmed.",
+    "The XSharp exporter keeps the native row but has no type 2 case $14 in the reviewed switch. The level loader rejects its negative splitter index. X2BossesModule registers enemy $23 only for variant zero outside stage 12. A placed Wire Sponge and its managed body controller do not establish support for this two-dispatch reset and spawn path.",
+    "If all enemy slots were occupied at the second dispatch, the untested failure result would direct writes to $10D8, the first weapon record. The preceding reset normally makes space. No runtime evidence establishes intervening refill or this boundary case.",
+    "Static review did not establish a stage or input sequence that activates this event. A nonzero parameter requests a provisional Y write. It does not itself prove rematch selection. The reviewed body initialization instead tests the stage and later derives coordinates from the camera."
+  ]
+}

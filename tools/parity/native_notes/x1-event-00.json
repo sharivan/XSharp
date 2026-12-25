@@ -1,0 +1,2212 @@
+{
+  "id": "x1-event-00",
+  "game": "X1",
+  "title": "Camera lock placement aliases and edge requests",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The 165 placements and 165 physical directory words form different sets. Stage $01 subtypes $02 and $03 each appear twice. Stage $0B subtypes $0F and $10 have no placed event and share the final rectangle with stage $0C subtype zero. Placed rows reach all 163 distinct rectangles. Counts of placements with one, two, three and four selectors are 124, 39, 1 and 1 respectively. Every hit sets a two-pixel convergence step before applying its selectors. Only stage $0B subtype $09 has non-camera destinations. Only two distinct region pairs overlap within a stage, both in stage $03. Subtypes $04 and $0D intersect by 16 by 96 pixels. Subtypes $12 and $17 intersect by 32 by 63. Both pairs request different edges. All 165 packaged rectangles and requested world edges match the source as multisets within each stage after adding 256 or 224 to the respective maxima.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/native-spatial-triggers.md",
+    "docs/parity/native-code/x1/x1-camera-scroll.md",
+    "docs/parity/native-code/x1/x1-camera-lock.md",
+    "docs/parity/native-code/x1/x1-proximity.md",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp/Engine/Entities/CameraEventSpawner.cs",
+    "XSharp/Engine/Entities/Triggers/CameraLockTrigger.cs",
+    "XSharp/Engine/Demos/X1IntroCameraLocks.cs",
+    "XSharp.Tests/X1IntroCameraLockTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X1/01.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X1/11.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80F5F6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge from the ID word table to the lock controller.",
+      "notes": {
+        "80F5F6": "Both sweeps install the current slot as D and select byte modes before this long call.",
+        "80F5FA": "Return to the sweep. The retirement path may leave wide indices, which RTS ignores."
+      }
+    },
+    {
+      "at": "81F69B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Evaluate the player before testing camera retirement.",
+      "notes": {
+        "81F69B": "Read the phase as a byte displacement into two program-bank words.",
+        "81F69D": "Offset zero resolves a rectangle. Offset two uses the cached address.",
+        "81F6A0": "The camera test runs after either player outcome.",
+        "81F6A3": "RTL is independent of the index width left by the retention decision."
+      }
+    },
+    {
+      "at": "81F6A8",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Cache the rectangle using two levels of bank-local pointers.",
+      "notes": {
+        "81F6AA": "Set phase two before the first lookup.",
+        "81F6AC": "Widen A and indices to read addresses and offsets.",
+        "81F6AE": "The word contains the subtype and part of the placement link. Mask to the subtype byte.",
+        "81F6B3": "Scale by the two-byte pointer stride.",
+        "81F6B4": "Save the byte displacement in absolute scratch, independent of D.",
+        "81F6B7": "The next mask isolates the stage byte.",
+        "81F6BD": "Double the stage for the directory word index.",
+        "81F6BF": "Read the address of the stage list under DBR $86.",
+        "81F6C3": "Add twice the zero-based subtype. This routine has no local bounds check.",
+        "81F6C7": "Read a rectangle address through X from the same data bank.",
+        "81F6CA": "Store at +$04, overwriting the low placement X byte at +$05."
+      }
+    },
+    {
+      "at": "81F6CC",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Require the integer player position to lie in both half-open intervals.",
+      "notes": {
+        "81F6CC": "Phase two enters narrow and phase zero falls through wide. REP makes both paths use word operations.",
+        "81F6CE": "Recover the pointer to the region, independently of its placement.",
+        "81F6D0": "Read integer player X.",
+        "81F6D6": "Reject X equal to or beyond the right edge.",
+        "81F6DB": "Reject X below the left edge, admitting equality.",
+        "81F6DD": "Read integer player Y.",
+        "81F6E3": "Reject Y equal to or beyond the bottom edge.",
+        "81F6E8": "Reject Y below the top edge, admitting equality.",
+        "81F6ED": "Set the camera limit convergence step to two pixels on each qualifying visit. Camera D = $1E48 makes this the arithmetic operand +$0A."
+      }
+    },
+    {
+      "at": "81F6F0",
+      "count": 17,
+      "m": 16,
+      "x": 16,
+      "role": "Execute an ordered stream of one-based selectors.",
+      "notes": {
+        "81F6F0": "Keep the rectangle pointer wide and switch A to byte reads.",
+        "81F6F2": "Fetch the next selector eight bytes beyond the moving rectangle cursor.",
+        "81F6F5": "Zero ends the list. All 163 unique rectangles have at least one write.",
+        "81F6F7": "Use word A for offset arithmetic and the eventual store.",
+        "81F6FC": "Subtract one after clearing the high byte.",
+        "81F6FF": "Two shifts give an offset of four times the zero-based record number.",
+        "81F700": "Save the rectangle cursor while using X for the destination.",
+        "81F701": "Read the destination address at $86:ECD0 plus Y.",
+        "81F705": "Read the adjacent value word at $86:ECD2 plus Y.",
+        "81F708": "Write both bytes to the low-RAM mirror. Only $86:EC82 selects destinations outside the four camera requests.",
+        "81F70B": "Restore the current rectangle address.",
+        "81F70C": "Advance the selector cursor by one byte.",
+        "81F70D": "Process subsequent selectors in their stored order."
+      }
+    },
+    {
+      "at": "81F70F",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Join the player-test exits.",
+      "notes": {
+        "81F70F": "A terminator enters with byte A and a rejected coordinate with word A. Both leave in byte modes."
+      }
+    },
+    {
+      "at": "81F712",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Check intersection with the 384-pixel bands of the current camera.",
+      "notes": {
+        "81F712": "Comparisons branch on the sign of a 16-bit difference. The ordinary inequalities assume distances below half the word range.",
+        "81F714": "Read horizontal camera scroll.",
+        "81F71B": "Reuse placement Y for scroll X minus 64.",
+        "81F721": "Store scroll X plus 320 at +$06, replacing the old high X byte.",
+        "81F723": "Read the cached region independently of either temporary bound.",
+        "81F72A": "Retire if the right endpoint lies below the low limit. Equality survives despite being excluded by the player test.",
+        "81F72E": "A right edge below the high limit after passing the low limit reaches the Y test.",
+        "81F735": "Otherwise retire if the left edge is at or above the high limit.",
+        "81F737": "Read vertical camera scroll.",
+        "81F73E": "Replace the temporary low edge with Y minus 64.",
+        "81F744": "Replace the high edge with Y plus 320. The vertical span also uses 384.",
+        "81F74B": "A bottom edge below the lower numerical bound retires the slot.",
+        "81F74F": "A bottom edge below the upper bound now retains the slot.",
+        "81F756": "Otherwise retire when the top edge is at or above the high bound.",
+        "81F758": "The surviving slot keeps its cached address and phase."
+      }
+    },
+    {
+      "at": "81F75B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Release a region after the current visit.",
+      "notes": {
+        "81F75B": "Narrow A and both indices before calling the release path.",
+        "81F75D": "Clear the linked claim and free the header without reverting the edge requests."
+      }
+    },
+    {
+      "at": "81F761",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return from the release path.",
+      "notes": {
+        "81F761": "The helper returns with wide X. RTS does not depend on register widths."
+      }
+    },
+    {
+      "at": "828387",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Rearm the placement and clear the selected local words.",
+      "notes": {
+        "828389": "Read the entire link in X.",
+        "82838D": "A zero link goes straight to the local clears.",
+        "828393": "Select bank $7E while writing the placement record.",
+        "828394": "Clear only the linked activity byte.",
+        "828397": "Restore DBR.",
+        "828398": "Use word stores for the local record.",
+        "82839A": "Clear both occupancy and phase.",
+        "82839C": "Clear +$02 and +$03.",
+        "82839E": "Clear the final two bytes. The old pointer and temporary bounds remain in the free slot.",
+        "8283A0": "Narrow A alone before the long return."
+      }
+    },
+    {
+      "at": "80D285",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Order the optional camera update before the type 2 sweep.",
+      "notes": {
+        "80D288": "A nonzero $1F19 skips the three camera calls on this path.",
+        "80D28A": "Run foreground motion and limit convergence before active locks request new bounds.",
+        "80D28D": "Run the dependent camera service.",
+        "80D290": "Advance the background service.",
+        "80D296": "Zero selects ordinary processing of a different pool.",
+        "80D298": "Run its restricted processing.",
+        "80D29B": "Join the type 2 selection point."
+      }
+    },
+    {
+      "at": "80D29D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Select a type 2 sweep from an independent gate.",
+      "notes": {
+        "80D29D": "Process the preceding pool through its ordinary path.",
+        "80D2A0": "Sample $1F18 after that pool has returned.",
+        "80D2A3": "A zero byte permits all active event records.",
+        "80D2A5": "Otherwise process records with occupancy bit 7 set.",
+        "80D2A8": "Skip the ordinary event pass."
+      }
+    },
+    {
+      "at": "80D2AA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the ordinary pass.",
+      "notes": {
+        "80D2AA": "Process sixteen records in increasing slot order."
+      }
+    },
+    {
+      "at": "80D3B1",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Install each slot as D before the event dispatch.",
+      "notes": {
+        "80D3B3": "Begin at $1D08.",
+        "80D3B6": "Set D to the current slot.",
+        "80D3B7": "Every event begins with A, X and Y narrow.",
+        "80D3BB": "Skip a zero occupancy byte.",
+        "80D3BF": "Double the ID for a word offset.",
+        "80D3C1": "The first program-bank word selects the lock veneer.",
+        "80D3C4": "Select word A and clear carry after the event.",
+        "80D3C7": "Advance by sixteen bytes.",
+        "80D3CD": "Stop before $1E08.",
+        "80D3CF": "Restore byte widths."
+      }
+    },
+    {
+      "at": "80D3D2",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Run the alternate scan through the same pointer directory.",
+      "notes": {
+        "80D3D4": "Begin at the same first slot.",
+        "80D3D8": "Force byte widths on each visit.",
+        "80D3DC": "Skip every nonnegative byte, including fresh occupancy one.",
+        "80D3E2": "Read the same ID word table.",
+        "80D3E5": "Reestablish word A and clear carry.",
+        "80D3EE": "Repeat through the record at $1DF8."
+      }
+    },
+    {
+      "at": "80DD5D",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Request a slot for an eligible source record.",
+      "notes": {
+        "80DD5F": "Read the header through the current placement pointer.",
+        "80DD61": "All 165 lock headers have low nibble two.",
+        "80DD64": "Double the pool number for a program-bank table word.",
+        "80DD66": "The allocator reports success in Z and the selected address in X."
+      }
+    },
+    {
+      "at": "8282AC",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Dispatch the search in bank $82.",
+      "notes": {
+        "8282AE": "Pool two uses byte displacement four."
+      }
+    },
+    {
+      "at": "828307",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Require both occupancy and phase to be zero.",
+      "notes": {
+        "828309": "Begin at the first slot.",
+        "82830C": "Read both header bytes together.",
+        "82830F": "Only a zero word reaches the free-slot exit.",
+        "828313": "Try the next sixteen-byte slot.",
+        "82831A": "Continue below the exclusive end.",
+        "82831E": "A full pool returns one with Z clear."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Signal a free slot without writing it.",
+      "notes": {
+        "82833B": "Set M and Z together, retaining the wide slot address in X."
+      }
+    },
+    {
+      "at": "80DD6A",
+      "count": 32,
+      "m": 8,
+      "x": 16,
+      "role": "Copy placement fields before the controller repurposes the coordinates.",
+      "notes": {
+        "80DD6A": "A failed search skips both claim and initialization.",
+        "80DD72": "Temporarily select bank $7E.",
+        "80DD75": "Publish an occupied placement byte.",
+        "80DD77": "Restore the source data bank.",
+        "80DD7E": "Copy placement Y low.",
+        "80DD84": "Copy placement Y high.",
+        "80DD8A": "Store ID zero for this handler.",
+        "80DD90": "Store the persistent subtype at +$0B.",
+        "80DD96": "Copy the low X byte.",
+        "80DD9B": "Strip the three source flags from X high.",
+        "80DD9D": "Copy the five high coordinate bits.",
+        "80DDA0": "Increment the vacant low byte to one while leaving phase zero.",
+        "80DDA7": "Save the pointer to the bank $7E placement state."
+      }
+    },
+    {
+      "at": "80DDF1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Establish the camera direct page and call convergence.",
+      "notes": {
+        "80DDF1": "Preserve the caller status.",
+        "80DDF8": "Select D = $1E48.",
+        "80DDFB": "Run the current motion phase.",
+        "80DE03": "Skip horizontal shake if bit zero is clear.",
+        "80DE05": "Run the optional horizontal update.",
+        "80DE0D": "Skip vertical shake if bit one is clear.",
+        "80DE0F": "Run the optional vertical update.",
+        "80DE12": "Converge the limits using previously requested edges."
+      }
+    },
+    {
+      "at": "80E1CB",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Identify the minimum X step on the inward branch.",
+      "notes": {
+        "80E1CB": "Read the requested minimum X at $1E5E.",
+        "80E1CF": "Skip this edge if it already equals the effective limit.",
+        "80E1D3": "Branch to a separate path according to the sign of the difference against scroll.",
+        "80E1D8": "Apply the word at $1E52 as a pixel step to the current coordinate.",
+        "80E1DC": "Choose the stepped coordinate or the requested edge."
+      }
+    },
+    {
+      "at": "80E20B",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Identify the maximum X step on the inward branch.",
+      "notes": {
+        "80E20B": "Read the requested maximum X at $1E60.",
+        "80E20F": "Skip this edge if it already equals the effective limit.",
+        "80E213": "Branch to a separate path according to the sign of the difference against scroll.",
+        "80E218": "Apply the word at $1E52 as a pixel step to the current coordinate.",
+        "80E21C": "Choose the stepped coordinate or the requested edge."
+      }
+    },
+    {
+      "at": "80E24B",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Identify the minimum Y step on the inward branch.",
+      "notes": {
+        "80E24B": "Read the requested minimum Y at $1E68.",
+        "80E24F": "Skip this edge if it already equals the effective limit.",
+        "80E253": "Branch to a separate path according to the sign of the difference against scroll.",
+        "80E258": "Apply the word at $1E52 as a pixel step to the current coordinate.",
+        "80E25C": "Choose the stepped coordinate or the requested edge."
+      }
+    },
+    {
+      "at": "80E28E",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Identify the maximum Y step on the inward branch.",
+      "notes": {
+        "80E28E": "Read the requested maximum Y at $1E6E.",
+        "80E292": "Skip this edge if it already equals the effective limit.",
+        "80E296": "Branch to a separate path according to the sign of the difference against scroll.",
+        "80E29B": "Apply the word at $1E52 as a pixel step to the current coordinate.",
+        "80E29F": "Choose the stepped coordinate or the requested edge."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5E",
+      "size": 2,
+      "meaning": "Requested camera minimum X. Selected by 31 placements. The exporter adds the corresponding viewport dimension to a maximum.",
+      "refs": [
+        "81F708",
+        "80E1CB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Requested camera maximum X. Selected by 30 placements. The exporter adds the corresponding viewport dimension to a maximum.",
+      "refs": [
+        "81F708",
+        "80E20B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E68",
+      "size": 2,
+      "meaning": "Requested camera minimum Y. Selected by 59 placements. The exporter adds the corresponding viewport dimension to a maximum.",
+      "refs": [
+        "81F708",
+        "80E24B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E6E",
+      "size": 2,
+      "meaning": "Requested camera maximum Y. Selected by 87 placements. The exporter adds the corresponding viewport dimension to a maximum.",
+      "refs": [
+        "81F708",
+        "80E28E"
+      ]
+    },
+    {
+      "base": "Type 2 event at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy. One is active on the ordinary scan. The restricted scan requires bit 7.",
+      "refs": [
+        "80DDA0",
+        "80D3B9",
+        "80D3DA",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Type 2 event at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase zero resolves the pointer and phase two reuses it. Allocation tests this alongside activity.",
+      "refs": [
+        "82830C",
+        "81F69B",
+        "81F6AA",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Type 2 event at D",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Cached rectangle address. Its high byte aliases the old low placement X byte.",
+      "refs": [
+        "80DD96",
+        "81F6CA",
+        "81F6CE",
+        "81F723"
+      ]
+    },
+    {
+      "base": "Type 2 event at D",
+      "offset": "+$06",
+      "size": 2,
+      "meaning": "Upper camera band limit. Initially scroll X plus 320, then scroll Y plus 320 on the vertical path.",
+      "refs": [
+        "80DD9D",
+        "81F721",
+        "81F744"
+      ]
+    },
+    {
+      "base": "Type 2 event at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Placement Y is replaced by the low bound for each tested axis, scroll minus 64.",
+      "refs": [
+        "80DD7E",
+        "80DD84",
+        "81F71B",
+        "81F73E"
+      ]
+    },
+    {
+      "base": "Type 2 event at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID used as a doubled index into the 35-word directory.",
+      "refs": [
+        "80DD8A",
+        "80D3BD",
+        "80D3DE"
+      ]
+    },
+    {
+      "base": "Type 2 event at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero-based index into the stage list. This byte survives initialization.",
+      "refs": [
+        "80DD90",
+        "81F6AE",
+        "81F6B0"
+      ]
+    },
+    {
+      "base": "Type 2 event at D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Bank $7E link. A zero address suppresses the claim clear.",
+      "refs": [
+        "80DDA7",
+        "82838B",
+        "82838D",
+        "828394"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F18",
+      "size": 1,
+      "meaning": "Nonzero selects the restricted type 2 sweep.",
+      "refs": [
+        "80D2A0",
+        "80D2A3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F19",
+      "size": 1,
+      "meaning": "Nonzero bypasses the camera services in this loop.",
+      "refs": [
+        "80D285",
+        "80D288"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Stage number. The low byte is doubled for the first lookup.",
+      "refs": [
+        "81F6B7",
+        "81F6BA",
+        "81F6BD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Absolute scratch holding twice the subtype independently of D.",
+      "refs": [
+        "81F6B4",
+        "81F6C3"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$E4E2",
+      "size": 26,
+      "meaning": "Thirteen stage pointers. The following 330 bytes at $E4FC hold 165 region pointers, ending before the first rectangle at $E646.",
+      "refs": [
+        "81F6BF",
+        "81F6C7"
+      ]
+    },
+    {
+      "base": "Rectangle at DBR:X",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Right, exclusive for the player test. Units are integer world pixels.",
+      "refs": [
+        "81F6D3",
+        "81F725"
+      ]
+    },
+    {
+      "base": "Rectangle at DBR:X",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Left, inclusive for the player test. Units are integer world pixels.",
+      "refs": [
+        "81F6D8",
+        "81F730"
+      ]
+    },
+    {
+      "base": "Rectangle at DBR:X",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Bottom, exclusive for the player test. Units are integer world pixels.",
+      "refs": [
+        "81F6E0",
+        "81F746"
+      ]
+    },
+    {
+      "base": "Rectangle at DBR:X",
+      "offset": "+$06",
+      "size": 2,
+      "meaning": "Top, inclusive for the player test. Units are integer world pixels.",
+      "refs": [
+        "81F6E5",
+        "81F751"
+      ]
+    },
+    {
+      "base": "Rectangle at DBR:X",
+      "offset": "+$08 onward",
+      "size": 1,
+      "meaning": "One-based selector stream ending with a zero byte. The 163 distinct rectangles are contiguous through $86:ECCF inclusive.",
+      "refs": [
+        "81F6F2",
+        "81F6F5",
+        "81F70C"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$ECD0",
+      "size": 280,
+      "meaning": "The 70 referenced selectors range from $01 through $46. Each record contains a destination word followed by its value. No local bound is enforced.",
+      "refs": [
+        "81F6FC",
+        "81F701",
+        "81F705",
+        "81F708"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E52",
+      "size": 2,
+      "meaning": "Convergence step in pixels. Every lock hit writes two before applying its selectors. The same word feeds four camera calculations through D+$0A.",
+      "refs": [
+        "81F6ED",
+        "80DDF8",
+        "80E1D8",
+        "80E218",
+        "80E258",
+        "80E29B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C0",
+      "size": 2,
+      "meaning": "Stage $0B subtype $09 selector $3E writes $1517. The exporter recognizes this pair of video settings as the fortress blend hook.",
+      "refs": [
+        "81F701",
+        "81F705",
+        "81F708"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C9",
+      "size": 2,
+      "meaning": "Selector $3F writes $7F02 before the same program requests minimum X 1536 and maximum Y 768.",
+      "refs": [
+        "81F701",
+        "81F705",
+        "81F708"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F5F7",
+      "width": 3,
+      "bank": "81",
+      "target": "81F69B",
+      "use": "80F5F6",
+      "meaning": "Type 2 ID $00 enters the lock controller in bank $81."
+    },
+    {
+      "at": "81F6A4",
+      "width": 2,
+      "bank": "81",
+      "target": "81F6A8",
+      "use": "81F69D",
+      "meaning": "Phase zero resolves the address and applies the player test on the same visit."
+    },
+    {
+      "at": "81F6A6",
+      "width": 2,
+      "bank": "81",
+      "target": "81F6CC",
+      "use": "81F69D",
+      "meaning": "Phase two reuses the cached pointer."
+    },
+    {
+      "at": "81F6A1",
+      "width": 2,
+      "bank": "81",
+      "target": "81F712",
+      "use": "81F6A0",
+      "meaning": "Check camera retention after the phase call."
+    },
+    {
+      "at": "81F75E",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "81F75D",
+      "meaning": "The shared release path accepts a 16-bit placement link in bank $7E."
+    },
+    {
+      "at": "80D28B",
+      "width": 2,
+      "bank": "80",
+      "target": "80DDF1",
+      "use": "80D28A",
+      "meaning": "Foreground camera update before the event sweep."
+    },
+    {
+      "at": "80D2A6",
+      "width": 2,
+      "bank": "80",
+      "target": "80D3D2",
+      "use": "80D2A5",
+      "meaning": "Restricted type 2 processing."
+    },
+    {
+      "at": "80D2AB",
+      "width": 2,
+      "bank": "80",
+      "target": "80D3B1",
+      "use": "80D2AA",
+      "meaning": "Ordinary type 2 processing."
+    },
+    {
+      "at": "80F5B0",
+      "width": 2,
+      "bank": "80",
+      "target": "80F5F6",
+      "use": "80D3C1",
+      "meaning": "ID zero. The restricted pass reads the same word at $80:D3E2."
+    },
+    {
+      "at": "80DD67",
+      "width": 3,
+      "bank": "82",
+      "target": "8282AC",
+      "use": "80DD66",
+      "meaning": "Search for a vacant record in the selected pool."
+    },
+    {
+      "at": "8282B5",
+      "width": 2,
+      "bank": "82",
+      "target": "828307",
+      "use": "8282AE",
+      "meaning": "Select the 16-record event pool."
+    },
+    {
+      "at": "80DE13",
+      "width": 2,
+      "bank": "80",
+      "target": "80E1CB",
+      "use": "80DE12",
+      "meaning": "Advance the effective bounds using the step at camera D+$0A."
+    },
+    {
+      "at": "86E4E2",
+      "width": 2,
+      "bank": "86",
+      "target": "86E4FC",
+      "use": "81F6BF",
+      "meaning": "Stage $00. Physical pointer count 4. Matching placement count 4."
+    },
+    {
+      "at": "86E4E4",
+      "width": 2,
+      "bank": "86",
+      "target": "86E504",
+      "use": "81F6BF",
+      "meaning": "Stage $01. Physical pointer count 8. Matching placement count 10."
+    },
+    {
+      "at": "86E4E6",
+      "width": 2,
+      "bank": "86",
+      "target": "86E514",
+      "use": "81F6BF",
+      "meaning": "Stage $02. Physical pointer count 11. Matching placement count 11."
+    },
+    {
+      "at": "86E4E8",
+      "width": 2,
+      "bank": "86",
+      "target": "86E52A",
+      "use": "81F6BF",
+      "meaning": "Stage $03. Physical pointer count 25. Matching placement count 25."
+    },
+    {
+      "at": "86E4EA",
+      "width": 2,
+      "bank": "86",
+      "target": "86E55C",
+      "use": "81F6BF",
+      "meaning": "Stage $04. Physical pointer count 12. Matching placement count 12."
+    },
+    {
+      "at": "86E4EC",
+      "width": 2,
+      "bank": "86",
+      "target": "86E574",
+      "use": "81F6BF",
+      "meaning": "Stage $05. Physical pointer count 11. Matching placement count 11."
+    },
+    {
+      "at": "86E4EE",
+      "width": 2,
+      "bank": "86",
+      "target": "86E58A",
+      "use": "81F6BF",
+      "meaning": "Stage $06. Physical pointer count 17. Matching placement count 17."
+    },
+    {
+      "at": "86E4F0",
+      "width": 2,
+      "bank": "86",
+      "target": "86E5AC",
+      "use": "81F6BF",
+      "meaning": "Stage $07. Physical pointer count 14. Matching placement count 14."
+    },
+    {
+      "at": "86E4F2",
+      "width": 2,
+      "bank": "86",
+      "target": "86E5C8",
+      "use": "81F6BF",
+      "meaning": "Stage $08. Physical pointer count 18. Matching placement count 18."
+    },
+    {
+      "at": "86E4F4",
+      "width": 2,
+      "bank": "86",
+      "target": "86E5EC",
+      "use": "81F6BF",
+      "meaning": "Stage $09. Physical pointer count 15. Matching placement count 15."
+    },
+    {
+      "at": "86E4F6",
+      "width": 2,
+      "bank": "86",
+      "target": "86E60A",
+      "use": "81F6BF",
+      "meaning": "Stage $0A. Physical pointer count 12. Matching placement count 12."
+    },
+    {
+      "at": "86E4F8",
+      "width": 2,
+      "bank": "86",
+      "target": "86E622",
+      "use": "81F6BF",
+      "meaning": "Stage $0B. Physical pointer count 17. Matching placement count 15."
+    },
+    {
+      "at": "86E4FA",
+      "width": 2,
+      "bank": "86",
+      "target": "86E644",
+      "use": "81F6BF",
+      "meaning": "Stage $0C. Physical pointer count 1. Matching placement count 1."
+    },
+    {
+      "at": "86E4FC",
+      "width": 2,
+      "bank": "86",
+      "target": "86E646",
+      "use": "81F6C7",
+      "meaning": "Stage $00 region $00. X [2496, 2559), Y [256, 400). Source $85:8402. Ordered selectors $01 ($1E6E = $0100)."
+    },
+    {
+      "at": "86E4FE",
+      "width": 2,
+      "bank": "86",
+      "target": "86E650",
+      "use": "81F6C7",
+      "meaning": "Stage $00 region $01. X [2560, 2623), Y [256, 400). Source $85:840A. Ordered selectors $02 ($1E6E = $0200)."
+    },
+    {
+      "at": "86E500",
+      "width": 2,
+      "bank": "86",
+      "target": "86E65A",
+      "use": "81F6C7",
+      "meaning": "Stage $00 region $02. X [3360, 3423), Y [256, 400). Source $85:8451. Ordered selectors $02 ($1E6E = $0200)."
+    },
+    {
+      "at": "86E502",
+      "width": 2,
+      "bank": "86",
+      "target": "86E664",
+      "use": "81F6C7",
+      "meaning": "Stage $00 region $03. X [3424, 3487), Y [256, 400). Source $85:8461. Ordered selectors $01 ($1E6E = $0100)."
+    },
+    {
+      "at": "86E504",
+      "width": 2,
+      "bank": "86",
+      "target": "86E66E",
+      "use": "81F6C7",
+      "meaning": "Stage $01 region $00. X [1344, 1407), Y [288, 416). Source $85:85F1. Ordered selectors $03 ($1E6E = $011F)."
+    },
+    {
+      "at": "86E506",
+      "width": 2,
+      "bank": "86",
+      "target": "86E678",
+      "use": "81F6C7",
+      "meaning": "Stage $01 region $01. X [1408, 1471), Y [288, 416). Source $85:85F9. Ordered selectors $04 ($1E6E = $021F)."
+    },
+    {
+      "at": "86E508",
+      "width": 2,
+      "bank": "86",
+      "target": "86E682",
+      "use": "81F6C7",
+      "meaning": "Stage $01 region $02. X [5376, 5600), Y [672, 719). Source $85:86E5, $85:86F4. Ordered selectors $04 ($1E6E = $021F)."
+    },
+    {
+      "at": "86E50A",
+      "width": 2,
+      "bank": "86",
+      "target": "86E68C",
+      "use": "81F6C7",
+      "meaning": "Stage $01 region $03. X [5376, 5600), Y [720, 783). Source $85:86EC, $85:86FB. Ordered selectors $05 ($1E6E = $041F)."
+    },
+    {
+      "at": "86E50C",
+      "width": 2,
+      "bank": "86",
+      "target": "86E696",
+      "use": "81F6C7",
+      "meaning": "Stage $01 region $04. X [6784, 6847), Y [416, 672). Source $85:875B. Ordered selectors $04 ($1E6E = $021F), $07 ($1E68 = $011F)."
+    },
+    {
+      "at": "86E50E",
+      "width": 2,
+      "bank": "86",
+      "target": "86E6A1",
+      "use": "81F6C7",
+      "meaning": "Stage $01 region $05. X [6848, 6912), Y [416, 672). Source $85:8763. Ordered selectors $02 ($1E6E = $0200), $06 ($1E68 = $0200)."
+    },
+    {
+      "at": "86E510",
+      "width": 2,
+      "bank": "86",
+      "target": "86E6AC",
+      "use": "81F6C7",
+      "meaning": "Stage $01 region $06. X [6240, 6304), Y [1168, 1216). Source $85:8733. Ordered selectors $08 ($1E60 = $1800)."
+    },
+    {
+      "at": "86E512",
+      "width": 2,
+      "bank": "86",
+      "target": "86E6B6",
+      "use": "81F6C7",
+      "meaning": "Stage $01 region $07. X [6176, 6239), Y [1168, 1216). Source $85:872B. Ordered selectors $09 ($1E60 = $1B00)."
+    },
+    {
+      "at": "86E514",
+      "width": 2,
+      "bank": "86",
+      "target": "86E6C0",
+      "use": "81F6C7",
+      "meaning": "Stage $02 region $00. X [1184, 1247), Y [416, 608). Source $85:8812. Ordered selectors $02 ($1E6E = $0200), $06 ($1E68 = $0200)."
+    },
+    {
+      "at": "86E516",
+      "width": 2,
+      "bank": "86",
+      "target": "86E6CB",
+      "use": "81F6C7",
+      "meaning": "Stage $02 region $01. X [1248, 1311), Y [416, 608). Source $85:8822. Ordered selectors $24 ($1E6E = $0210), $0C ($1E68 = $0100)."
+    },
+    {
+      "at": "86E518",
+      "width": 2,
+      "bank": "86",
+      "target": "86E6D6",
+      "use": "81F6C7",
+      "meaning": "Stage $02 region $02. X [1344, 1392), Y [640, 703). Source $85:882A. Ordered selectors $24 ($1E6E = $0210)."
+    },
+    {
+      "at": "86E51A",
+      "width": 2,
+      "bank": "86",
+      "target": "86E6E0",
+      "use": "81F6C7",
+      "meaning": "Stage $02 region $03. X [84, 1392), Y [704, 767). Source $85:8831. Ordered selectors $0A ($1E6E = $0300)."
+    },
+    {
+      "at": "86E51C",
+      "width": 2,
+      "bank": "86",
+      "target": "86E6EA",
+      "use": "81F6C7",
+      "meaning": "Stage $02 region $04. X [1408, 1471), Y [608, 736). Source $85:8840. Ordered selectors $0C ($1E68 = $0100)."
+    },
+    {
+      "at": "86E51E",
+      "width": 2,
+      "bank": "86",
+      "target": "86E6F4",
+      "use": "81F6C7",
+      "meaning": "Stage $02 region $05. X [1472, 1535), Y [608, 736). Source $85:8865. Ordered selectors $06 ($1E68 = $0200)."
+    },
+    {
+      "at": "86E520",
+      "width": 2,
+      "bank": "86",
+      "target": "86E6FE",
+      "use": "81F6C7",
+      "meaning": "Stage $02 region $06. X [3872, 3967), Y [400, 656). Source $85:88E4. Ordered selectors $06 ($1E68 = $0200)."
+    },
+    {
+      "at": "86E522",
+      "width": 2,
+      "bank": "86",
+      "target": "86E708",
+      "use": "81F6C7",
+      "meaning": "Stage $02 region $07. X [3968, 4031), Y [400, 656). Source $85:88EC. Ordered selectors $0C ($1E68 = $0100)."
+    },
+    {
+      "at": "86E524",
+      "width": 2,
+      "bank": "86",
+      "target": "86E712",
+      "use": "81F6C7",
+      "meaning": "Stage $02 region $08. X [4608, 4671), Y [128, 352). Source $85:891C. Ordered selectors $24 ($1E6E = $0210)."
+    },
+    {
+      "at": "86E526",
+      "width": 2,
+      "bank": "86",
+      "target": "86E71C",
+      "use": "81F6C7",
+      "meaning": "Stage $02 region $09. X [4672, 4735), Y [128, 352). Source $85:8924. Ordered selectors $32 ($1E6E = $0110)."
+    },
+    {
+      "at": "86E528",
+      "width": 2,
+      "bank": "86",
+      "target": "86E726",
+      "use": "81F6C7",
+      "meaning": "Stage $02 region $0A. X [7696, 7760), Y [384, 432). Source $85:89EB. Ordered selectors $01 ($1E6E = $0100)."
+    },
+    {
+      "at": "86E52A",
+      "width": 2,
+      "bank": "86",
+      "target": "86E730",
+      "use": "81F6C7",
+      "meaning": "Stage $03 region $00. X [736, 799), Y [512, 640). Source $85:8A69. Ordered selectors $0C ($1E68 = $0100)."
+    },
+    {
+      "at": "86E52C",
+      "width": 2,
+      "bank": "86",
+      "target": "86E73A",
+      "use": "81F6C7",
+      "meaning": "Stage $03 region $01. X [800, 863), Y [512, 640). Source $85:8A78. Ordered selectors $06 ($1E68 = $0200)."
+    },
+    {
+      "at": "86E52E",
+      "width": 2,
+      "bank": "86",
+      "target": "86E744",
+      "use": "81F6C7",
+      "meaning": "Stage $03 region $02. X [2464, 2527), Y [512, 672). Source $85:8B50. Ordered selectors $02 ($1E6E = $0200)."
+    },
+    {
+      "at": "86E530",
+      "width": 2,
+      "bank": "86",
+      "target": "86E74E",
+      "use": "81F6C7",
+      "meaning": "Stage $03 region $03. X [2528, 2592), Y [512, 672). Source $85:8B67. Ordered selectors $0A ($1E6E = $0300)."
+    },
+    {
+      "at": "86E532",
+      "width": 2,
+      "bank": "86",
+      "target": "86E758",
+      "use": "81F6C7",
+      "meaning": "Stage $03 region $04. X [2784, 2847), Y [800, 896). Source $85:8BBA. Ordered selectors $06 ($1E68 = $0200)."
+    },
+    {
+      "at": "86E534",
+      "width": 2,
+      "bank": "86",
+      "target": "86E762",
+      "use": "81F6C7",
+      "meaning": "Stage $03 region $05. X [2848, 2911), Y [800, 896). Source $85:8BD0. Ordered selectors $0B ($1E68 = $0300)."
+    },
+    {
+      "at": "86E536",
+      "width": 2,
+      "bank": "86",
+      "target": "86E76C",
+      "use": "81F6C7",
+      "meaning": "Stage $03 region $06. X [4128, 4191), Y [800, 944). Source $85:8CBB. Ordered selectors $0A ($1E6E = $0300)."
+    },
+    {
+      "at": "86E538",
+      "width": 2,
+      "bank": "86",
+      "target": "86E776",
+      "use": "81F6C7",
+      "meaning": "Stage $03 region $07. X [4192, 4255), Y [800, 944). Source $85:8CC3. Ordered selectors $0D ($1E6E = $0400)."
+    },
+    {
+      "at": "86E53A",
+      "width": 2,
+      "bank": "86",
+      "target": "86E780",
+      "use": "81F6C7",
+      "meaning": "Stage $03 region $08. X [4512, 4575), Y [1040, 1168). Source $85:8D10. Ordered selectors $0B ($1E68 = $0300)."
+    },
+    {
+      "at": "86E53C",
+      "width": 2,
+      "bank": "86",
+      "target": "86E78A",
+      "use": "81F6C7",
+      "meaning": "Stage $03 region $09. X [4576, 4639), Y [1040, 1168). Source $85:8D20. Ordered selectors $0E ($1E68 = $0400)."
+    },
+    {
+      "at": "86E53E",
+      "width": 2,
+      "bank": "86",
+      "target": "86E794",
+      "use": "81F6C7",
+      "meaning": "Stage $03 region $0A. X [6176, 6240), Y [1024, 1184). Source $85:8DFA. Ordered selectors $13 ($1E6E = $0500)."
+    },
+    {
+      "at": "86E540",
+      "width": 2,
+      "bank": "86",
+      "target": "86E79E",
+      "use": "81F6C7",
+      "meaning": "Stage $03 region $0B. X [448, 512), Y [2384, 2496). Source $85:8A42. Ordered selectors $10 ($1E60 = $1200)."
+    },
+    {
+      "at": "86E542",
+      "width": 2,
+      "bank": "86",
+      "target": "86E7A8",
+      "use": "81F6C7",
+      "meaning": "Stage $03 region $0C. X [2672, 2735), Y [800, 896). Source $85:8B9B. Ordered selectors $12 ($1E5E = $0A00)."
+    },
+    {
+      "at": "86E544",
+      "width": 2,
+      "bank": "86",
+      "target": "86E7B2",
+      "use": "81F6C7",
+      "meaning": "Stage $03 region $0D. X [2736, 2800), Y [800, 896). Source $85:8BAA. Ordered selectors $11 ($1E5E = $0000)."
+    },
+    {
+      "at": "86E546",
+      "width": 2,
+      "bank": "86",
+      "target": "86E7BC",
+      "use": "81F6C7",
+      "meaning": "Stage $03 region $0E. X [6112, 6175), Y [1024, 1184). Source $85:8DEB. Ordered selectors $0D ($1E6E = $0400)."
+    },
+    {
+      "at": "86E548",
+      "width": 2,
+      "bank": "86",
+      "target": "86E7C6",
+      "use": "81F6C7",
+      "meaning": "Stage $03 region $0F. X [6240, 6303), Y [1296, 1440). Source $85:8E0A. Ordered selectors $0E ($1E68 = $0400)."
+    },
+    {
+      "at": "86E54A",
+      "width": 2,
+      "bank": "86",
+      "target": "86E7D0",
+      "use": "81F6C7",
+      "meaning": "Stage $03 region $10. X [6304, 6368), Y [1296, 1440). Source $85:8E1A. Ordered selectors $14 ($1E68 = $0500)."
+    },
+    {
+      "at": "86E54C",
+      "width": 2,
+      "bank": "86",
+      "target": "86E7DA",
+      "use": "81F6C7",
+      "meaning": "Stage $03 region $11. X [7936, 7999), Y [1280, 1376). Source $85:8E97. Ordered selectors $13 ($1E6E = $0500)."
+    },
+    {
+      "at": "86E54E",
+      "width": 2,
+      "bank": "86",
+      "target": "86E7E4",
+      "use": "81F6C7",
+      "meaning": "Stage $03 region $12. X [8000, 8064), Y [1280, 1376). Source $85:8EA7. Ordered selectors $0F ($1E6E = $1F00)."
+    },
+    {
+      "at": "86E550",
+      "width": 2,
+      "bank": "86",
+      "target": "86E7EE",
+      "use": "81F6C7",
+      "meaning": "Stage $03 region $13. X [272, 480), Y [2336, 2384). Source $85:8A23. Ordered selectors $15 ($1E6E = $0900), $16 ($1E68 = $0900), $17 ($1E60 = $0100)."
+    },
+    {
+      "at": "86E552",
+      "width": 2,
+      "bank": "86",
+      "target": "86E7FA",
+      "use": "81F6C7",
+      "meaning": "Stage $03 region $14. X [3904, 3967), Y [2320, 2480). Source $85:8C78. Ordered selectors $15 ($1E6E = $0900)."
+    },
+    {
+      "at": "86E554",
+      "width": 2,
+      "bank": "86",
+      "target": "86E804",
+      "use": "81F6C7",
+      "meaning": "Stage $03 region $15. X [3968, 4031), Y [2320, 2480). Source $85:8C8F. Ordered selectors $18 ($1E6E = $0A00)."
+    },
+    {
+      "at": "86E556",
+      "width": 2,
+      "bank": "86",
+      "target": "86E80E",
+      "use": "81F6C7",
+      "meaning": "Stage $03 region $16. X [4896, 4960), Y [2624, 2688). Source $85:8D5D. Ordered selectors $19 ($1E68 = $0A00)."
+    },
+    {
+      "at": "86E558",
+      "width": 2,
+      "bank": "86",
+      "target": "86E818",
+      "use": "81F6C7",
+      "meaning": "Stage $03 region $17. X [8032, 8096), Y [1312, 1375). Source $85:8EAF. Ordered selectors $11 ($1E5E = $0000)."
+    },
+    {
+      "at": "86E55A",
+      "width": 2,
+      "bank": "86",
+      "target": "86E822",
+      "use": "81F6C7",
+      "meaning": "Stage $03 region $18. X [8032, 8096), Y [1376, 1440). Source $85:8EB6. Ordered selectors $1A ($1E5E = $1F00)."
+    },
+    {
+      "at": "86E55C",
+      "width": 2,
+      "bank": "86",
+      "target": "86E82C",
+      "use": "81F6C7",
+      "meaning": "Stage $04 region $00. X [2048, 2079), Y [528, 672). Source $85:8F0F. Ordered selectors $04 ($1E6E = $021F)."
+    },
+    {
+      "at": "86E55E",
+      "width": 2,
+      "bank": "86",
+      "target": "86E836",
+      "use": "81F6C7",
+      "meaning": "Stage $04 region $01. X [2080, 2111), Y [528, 672). Source $85:8F17. Ordered selectors $1B ($1E6E = $031F)."
+    },
+    {
+      "at": "86E560",
+      "width": 2,
+      "bank": "86",
+      "target": "86E840",
+      "use": "81F6C7",
+      "meaning": "Stage $04 region $02. X [4000, 4031), Y [544, 672). Source $85:901B. Ordered selectors $06 ($1E68 = $0200)."
+    },
+    {
+      "at": "86E562",
+      "width": 2,
+      "bank": "86",
+      "target": "86E84A",
+      "use": "81F6C7",
+      "meaning": "Stage $04 region $03. X [4032, 4063), Y [544, 672). Source $85:902A. Ordered selectors $0C ($1E68 = $0100)."
+    },
+    {
+      "at": "86E564",
+      "width": 2,
+      "bank": "86",
+      "target": "86E854",
+      "use": "81F6C7",
+      "meaning": "Stage $04 region $04. X [4160, 4223), Y [384, 416). Source $85:9041. Ordered selectors $1B ($1E6E = $031F)."
+    },
+    {
+      "at": "86E566",
+      "width": 2,
+      "bank": "86",
+      "target": "86E85E",
+      "use": "81F6C7",
+      "meaning": "Stage $04 region $05. X [4224, 4256), Y [256, 384). Source $85:9050. Ordered selectors $03 ($1E6E = $011F)."
+    },
+    {
+      "at": "86E568",
+      "width": 2,
+      "bank": "86",
+      "target": "86E868",
+      "use": "81F6C7",
+      "meaning": "Stage $04 region $06. X [5472, 5503), Y [272, 416). Source $85:90A6. Ordered selectors $03 ($1E6E = $011F)."
+    },
+    {
+      "at": "86E56A",
+      "width": 2,
+      "bank": "86",
+      "target": "86E872",
+      "use": "81F6C7",
+      "meaning": "Stage $04 region $07. X [5504, 5568), Y [416, 448). Source $85:90AE. Ordered selectors $04 ($1E6E = $021F)."
+    },
+    {
+      "at": "86E56C",
+      "width": 2,
+      "bank": "86",
+      "target": "86E87C",
+      "use": "81F6C7",
+      "meaning": "Stage $04 region $08. X [5504, 5599), Y [624, 655). Source $85:90BC. Ordered selectors $0C ($1E68 = $0100)."
+    },
+    {
+      "at": "86E56E",
+      "width": 2,
+      "bank": "86",
+      "target": "86E886",
+      "use": "81F6C7",
+      "meaning": "Stage $04 region $09. X [5504, 5599), Y [656, 688). Source $85:90C3. Ordered selectors $06 ($1E68 = $0200)."
+    },
+    {
+      "at": "86E570",
+      "width": 2,
+      "bank": "86",
+      "target": "86E890",
+      "use": "81F6C7",
+      "meaning": "Stage $04 region $0A. X [7392, 7423), Y [624, 672). Source $85:9172. Ordered selectors $02 ($1E6E = $0200)."
+    },
+    {
+      "at": "86E572",
+      "width": 2,
+      "bank": "86",
+      "target": "86E89A",
+      "use": "81F6C7",
+      "meaning": "Stage $04 region $0B. X [7360, 7391), Y [624, 672). Source $85:9163. Ordered selectors $04 ($1E6E = $021F)."
+    },
+    {
+      "at": "86E574",
+      "width": 2,
+      "bank": "86",
+      "target": "86E8A4",
+      "use": "81F6C7",
+      "meaning": "Stage $05 region $00. X [672, 736), Y [768, 960). Source $85:9230. Ordered selectors $1B ($1E6E = $031F)."
+    },
+    {
+      "at": "86E576",
+      "width": 2,
+      "bank": "86",
+      "target": "86E8AE",
+      "use": "81F6C7",
+      "meaning": "Stage $05 region $01. X [608, 671), Y [768, 960). Source $85:9212. Ordered selectors $1E ($1E6E = $0600)."
+    },
+    {
+      "at": "86E578",
+      "width": 2,
+      "bank": "86",
+      "target": "86E8B8",
+      "use": "81F6C7",
+      "meaning": "Stage $05 region $02. X [96, 224), Y [1664, 1696). Source $85:91C6. Ordered selectors $1F ($1E68 = $0000)."
+    },
+    {
+      "at": "86E57A",
+      "width": 2,
+      "bank": "86",
+      "target": "86E8C2",
+      "use": "81F6C7",
+      "meaning": "Stage $05 region $03. X [4480, 4511), Y [80, 336). Source $85:9436. Ordered selectors $1B ($1E6E = $031F)."
+    },
+    {
+      "at": "86E57C",
+      "width": 2,
+      "bank": "86",
+      "target": "86E8CC",
+      "use": "81F6C7",
+      "meaning": "Stage $05 region $04. X [4512, 4544), Y [80, 336). Source $85:943E. Ordered selectors $03 ($1E6E = $011F)."
+    },
+    {
+      "at": "86E57E",
+      "width": 2,
+      "bank": "86",
+      "target": "86E8D6",
+      "use": "81F6C7",
+      "meaning": "Stage $05 region $05. X [3808, 3839), Y [512, 576). Source $85:93C1. Ordered selectors $23 ($1E60 = $1900)."
+    },
+    {
+      "at": "86E580",
+      "width": 2,
+      "bank": "86",
+      "target": "86E8E0",
+      "use": "81F6C7",
+      "meaning": "Stage $05 region $06. X [3840, 3872), Y [512, 576). Source $85:93D0. Ordered selectors $22 ($1E60 = $0F00)."
+    },
+    {
+      "at": "86E582",
+      "width": 2,
+      "bank": "86",
+      "target": "86E8EA",
+      "use": "81F6C7",
+      "meaning": "Stage $05 region $07. X [800, 831), Y [1088, 1152). Source $85:9263. Ordered selectors $23 ($1E60 = $1900)."
+    },
+    {
+      "at": "86E584",
+      "width": 2,
+      "bank": "86",
+      "target": "86E8F4",
+      "use": "81F6C7",
+      "meaning": "Stage $05 region $08. X [832, 863), Y [1088, 1152). Source $85:9279. Ordered selectors $46 ($1E60 = $0300)."
+    },
+    {
+      "at": "86E586",
+      "width": 2,
+      "bank": "86",
+      "target": "86E8FE",
+      "use": "81F6C7",
+      "meaning": "Stage $05 region $09. X [3744, 3775), Y [528, 576). Source $85:93A3. Ordered selectors $1B ($1E6E = $031F)."
+    },
+    {
+      "at": "86E588",
+      "width": 2,
+      "bank": "86",
+      "target": "86E908",
+      "use": "81F6C7",
+      "meaning": "Stage $05 region $0A. X [3776, 3808), Y [528, 576). Source $85:93B9. Ordered selectors $02 ($1E6E = $0200)."
+    },
+    {
+      "at": "86E58A",
+      "width": 2,
+      "bank": "86",
+      "target": "86E912",
+      "use": "81F6C7",
+      "meaning": "Stage $06 region $00. X [96, 192), Y [880, 944). Source $85:94DC. Ordered selectors $06 ($1E68 = $0200)."
+    },
+    {
+      "at": "86E58C",
+      "width": 2,
+      "bank": "86",
+      "target": "86E91C",
+      "use": "81F6C7",
+      "meaning": "Stage $06 region $01. X [1440, 1471), Y [528, 624). Source $85:957D. Ordered selectors $0A ($1E6E = $0300)."
+    },
+    {
+      "at": "86E58E",
+      "width": 2,
+      "bank": "86",
+      "target": "86E926",
+      "use": "81F6C7",
+      "meaning": "Stage $06 region $02. X [1472, 1503), Y [528, 624). Source $85:9585. Ordered selectors $02 ($1E6E = $0200)."
+    },
+    {
+      "at": "86E590",
+      "width": 2,
+      "bank": "86",
+      "target": "86E930",
+      "use": "81F6C7",
+      "meaning": "Stage $06 region $03. X [2944, 2975), Y [528, 704). Source $85:95FB. Ordered selectors $02 ($1E6E = $0200), $11 ($1E5E = $0000)."
+    },
+    {
+      "at": "86E592",
+      "width": 2,
+      "bank": "86",
+      "target": "86E93B",
+      "use": "81F6C7",
+      "meaning": "Stage $06 region $04. X [2976, 3007), Y [528, 704). Source $85:9603. Ordered selectors $0A ($1E6E = $0300), $33 ($1E5E = $0B00)."
+    },
+    {
+      "at": "86E594",
+      "width": 2,
+      "bank": "86",
+      "target": "86E946",
+      "use": "81F6C7",
+      "meaning": "Stage $06 region $05. X [2896, 2928), Y [800, 880). Source $85:95EC. Ordered selectors $34 ($1E60 = $0B00), $06 ($1E68 = $0200)."
+    },
+    {
+      "at": "86E596",
+      "width": 2,
+      "bank": "86",
+      "target": "86E951",
+      "use": "81F6C7",
+      "meaning": "Stage $06 region $06. X [2848, 2895), Y [880, 912). Source $85:95E4. Ordered selectors $1C ($1E60 = $1500), $0B ($1E68 = $0300)."
+    },
+    {
+      "at": "86E598",
+      "width": 2,
+      "bank": "86",
+      "target": "86E95C",
+      "use": "81F6C7",
+      "meaning": "Stage $06 region $07. X [3904, 3935), Y [800, 896). Source $85:9641. Ordered selectors $0A ($1E6E = $0300)."
+    },
+    {
+      "at": "86E59A",
+      "width": 2,
+      "bank": "86",
+      "target": "86E966",
+      "use": "81F6C7",
+      "meaning": "Stage $06 region $08. X [3936, 3967), Y [800, 896). Source $85:9650. Ordered selectors $0D ($1E6E = $0400)."
+    },
+    {
+      "at": "86E59C",
+      "width": 2,
+      "bank": "86",
+      "target": "86E970",
+      "use": "81F6C7",
+      "meaning": "Stage $06 region $09. X [5536, 5600), Y [976, 1007). Source $85:9702. Ordered selectors $33 ($1E5E = $0B00)."
+    },
+    {
+      "at": "86E59E",
+      "width": 2,
+      "bank": "86",
+      "target": "86E97A",
+      "use": "81F6C7",
+      "meaning": "Stage $06 region $0A. X [5536, 5600), Y [1008, 1040). Source $85:9709. Ordered selectors $35 ($1E5E = $1500)."
+    },
+    {
+      "at": "86E5A0",
+      "width": 2,
+      "bank": "86",
+      "target": "86E984",
+      "use": "81F6C7",
+      "meaning": "Stage $06 region $0B. X [5440, 5488), Y [1072, 1103). Source $85:96EC. Ordered selectors $1C ($1E60 = $1500), $0B ($1E68 = $0300)."
+    },
+    {
+      "at": "86E5A2",
+      "width": 2,
+      "bank": "86",
+      "target": "86E98F",
+      "use": "81F6C7",
+      "meaning": "Stage $06 region $0C. X [5440, 5488), Y [1104, 1136). Source $85:96F3. Ordered selectors $36 ($1E60 = $1700), $0E ($1E68 = $0400)."
+    },
+    {
+      "at": "86E5A4",
+      "width": 2,
+      "bank": "86",
+      "target": "86E99A",
+      "use": "81F6C7",
+      "meaning": "Stage $06 region $0D. X [6016, 6047), Y [1056, 1200). Source $85:9737. Ordered selectors $35 ($1E5E = $1500), $0E ($1E68 = $0400)."
+    },
+    {
+      "at": "86E5A6",
+      "width": 2,
+      "bank": "86",
+      "target": "86E9A5",
+      "use": "81F6C7",
+      "meaning": "Stage $06 region $0E. X [6048, 6080), Y [1056, 1200). Source $85:9746. Ordered selectors $37 ($1E5E = $1700), $0B ($1E68 = $0300)."
+    },
+    {
+      "at": "86E5A8",
+      "width": 2,
+      "bank": "86",
+      "target": "86E9B0",
+      "use": "81F6C7",
+      "meaning": "Stage $06 region $0F. X [5984, 6032), Y [928, 960). Source $85:972F. Ordered selectors $36 ($1E60 = $1700), $0D ($1E6E = $0400)."
+    },
+    {
+      "at": "86E5AA",
+      "width": 2,
+      "bank": "86",
+      "target": "86E9BB",
+      "use": "81F6C7",
+      "meaning": "Stage $06 region $10. X [5984, 6032), Y [896, 927). Source $85:9728. Ordered selectors $09 ($1E60 = $1B00), $0A ($1E6E = $0300)."
+    },
+    {
+      "at": "86E5AC",
+      "width": 2,
+      "bank": "86",
+      "target": "86E9C6",
+      "use": "81F6C7",
+      "meaning": "Stage $07 region $00. X [96, 160), Y [6032, 6064). Source $85:97E4. Ordered selectors $25 ($1E68 = $1400)."
+    },
+    {
+      "at": "86E5AE",
+      "width": 2,
+      "bank": "86",
+      "target": "86E9D0",
+      "use": "81F6C7",
+      "meaning": "Stage $07 region $01. X [64, 95), Y [5152, 5216). Source $85:97BF. Ordered selectors $27 ($1E60 = $0000), $29 ($1E6E = $1700)."
+    },
+    {
+      "at": "86E5B0",
+      "width": 2,
+      "bank": "86",
+      "target": "86E9DB",
+      "use": "81F6C7",
+      "meaning": "Stage $07 region $02. X [96, 128), Y [5152, 5216). Source $85:97D5. Ordered selectors $26 ($1E60 = $0400), $28 ($1E6E = $1400)."
+    },
+    {
+      "at": "86E5B2",
+      "width": 2,
+      "bank": "86",
+      "target": "86E9E6",
+      "use": "81F6C7",
+      "meaning": "Stage $07 region $03. X [1152, 1183), Y [5152, 5312). Source $85:9882. Ordered selectors $11 ($1E5E = $0000), $25 ($1E68 = $1400)."
+    },
+    {
+      "at": "86E5B4",
+      "width": 2,
+      "bank": "86",
+      "target": "86E9F1",
+      "use": "81F6C7",
+      "meaning": "Stage $07 region $04. X [1184, 1216), Y [5152, 5312). Source $85:9891. Ordered selectors $2A ($1E5E = $0400), $2B ($1E68 = $1100)."
+    },
+    {
+      "at": "86E5B6",
+      "width": 2,
+      "bank": "86",
+      "target": "86E9FC",
+      "use": "81F6C7",
+      "meaning": "Stage $07 region $05. X [1120, 1151), Y [4384, 4448). Source $85:986C. Ordered selectors $26 ($1E60 = $0400), $28 ($1E6E = $1400)."
+    },
+    {
+      "at": "86E5B8",
+      "width": 2,
+      "bank": "86",
+      "target": "86EA07",
+      "use": "81F6C7",
+      "meaning": "Stage $07 region $06. X [1152, 1183), Y [4384, 4448). Source $85:987B. Ordered selectors $2C ($1E60 = $0500), $2D ($1E6E = $1100)."
+    },
+    {
+      "at": "86E5BA",
+      "width": 2,
+      "bank": "86",
+      "target": "86EA12",
+      "use": "81F6C7",
+      "meaning": "Stage $07 region $07. X [1536, 1696), Y [2688, 2752). Source $85:9997. Ordered selectors $1F ($1E68 = $0000), $2E ($1E5E = $0600)."
+    },
+    {
+      "at": "86E5BC",
+      "width": 2,
+      "bank": "86",
+      "target": "86EA1D",
+      "use": "81F6C7",
+      "meaning": "Stage $07 region $08. X [1568, 1792), Y [1696, 1727). Source $85:99BD. Ordered selectors $2F ($1E5E = $0500)."
+    },
+    {
+      "at": "86E5BE",
+      "width": 2,
+      "bank": "86",
+      "target": "86EA27",
+      "use": "81F6C7",
+      "meaning": "Stage $07 region $09. X [1568, 1792), Y [1728, 1759). Source $85:99C4. Ordered selectors $2E ($1E5E = $0600)."
+    },
+    {
+      "at": "86E5C0",
+      "width": 2,
+      "bank": "86",
+      "target": "86EA31",
+      "use": "81F6C7",
+      "meaning": "Stage $07 region $0A. X [1392, 1424), Y [656, 800). Source $85:9900. Ordered selectors $30 ($1E60 = $0600)."
+    },
+    {
+      "at": "86E5C2",
+      "width": 2,
+      "bank": "86",
+      "target": "86EA3B",
+      "use": "81F6C7",
+      "meaning": "Stage $07 region $0B. X [1360, 1391), Y [656, 800). Source $85:98E3. Ordered selectors $2C ($1E60 = $0500)."
+    },
+    {
+      "at": "86E5C4",
+      "width": 2,
+      "bank": "86",
+      "target": "86EA45",
+      "use": "81F6C7",
+      "meaning": "Stage $07 region $0C. X [1376, 1407), Y [32, 112). Source $85:98CE. Ordered selectors $18 ($1E6E = $0A00)."
+    },
+    {
+      "at": "86E5C6",
+      "width": 2,
+      "bank": "86",
+      "target": "86EA4F",
+      "use": "81F6C7",
+      "meaning": "Stage $07 region $0D. X [1408, 1440), Y [32, 112). Source $85:98F2. Ordered selectors $31 ($1E6E = $0000)."
+    },
+    {
+      "at": "86E5C8",
+      "width": 2,
+      "bank": "86",
+      "target": "86EA59",
+      "use": "81F6C7",
+      "meaning": "Stage $08 region $00. X [1536, 1567), Y [1024, 1152). Source $85:9A77. Ordered selectors $0D ($1E6E = $0400)."
+    },
+    {
+      "at": "86E5CA",
+      "width": 2,
+      "bank": "86",
+      "target": "86EA63",
+      "use": "81F6C7",
+      "meaning": "Stage $08 region $01. X [1568, 1599), Y [1024, 1152). Source $85:9A7F. Ordered selectors $13 ($1E6E = $0500)."
+    },
+    {
+      "at": "86E5CC",
+      "width": 2,
+      "bank": "86",
+      "target": "86EA6D",
+      "use": "81F6C7",
+      "meaning": "Stage $08 region $02. X [2656, 2687), Y [1120, 1264). Source $85:9B31. Ordered selectors $06 ($1E68 = $0200), $20 ($1E5E = $0900)."
+    },
+    {
+      "at": "86E5CE",
+      "width": 2,
+      "bank": "86",
+      "target": "86EA78",
+      "use": "81F6C7",
+      "meaning": "Stage $08 region $03. X [2688, 2719), Y [1120, 1264). Source $85:9B47. Ordered selectors $0E ($1E68 = $0400), $11 ($1E5E = $0000)."
+    },
+    {
+      "at": "86E5D0",
+      "width": 2,
+      "bank": "86",
+      "target": "86EA83",
+      "use": "81F6C7",
+      "meaning": "Stage $08 region $04. X [2336, 2384), Y [736, 767). Source $85:9ACF. Ordered selectors $1D ($1E60 = $1C00)."
+    },
+    {
+      "at": "86E5D2",
+      "width": 2,
+      "bank": "86",
+      "target": "86EA8D",
+      "use": "81F6C7",
+      "meaning": "Stage $08 region $05. X [2336, 2384), Y [768, 799). Source $85:9AD6. Ordered selectors $21 ($1E60 = $0A00)."
+    },
+    {
+      "at": "86E5D4",
+      "width": 2,
+      "bank": "86",
+      "target": "86EA97",
+      "use": "81F6C7",
+      "meaning": "Stage $08 region $06. X [2608, 2639), Y [544, 688). Source $85:9B1B. Ordered selectors $13 ($1E6E = $0500)."
+    },
+    {
+      "at": "86E5D6",
+      "width": 2,
+      "bank": "86",
+      "target": "86EAA1",
+      "use": "81F6C7",
+      "meaning": "Stage $08 region $07. X [2640, 2671), Y [544, 688). Source $85:9B2A. Ordered selectors $02 ($1E6E = $0200)."
+    },
+    {
+      "at": "86E5D8",
+      "width": 2,
+      "bank": "86",
+      "target": "86EAAB",
+      "use": "81F6C7",
+      "meaning": "Stage $08 region $08. X [3360, 3391), Y [512, 672). Source $85:9B7E. Ordered selectors $02 ($1E6E = $0200)."
+    },
+    {
+      "at": "86E5DA",
+      "width": 2,
+      "bank": "86",
+      "target": "86EAB5",
+      "use": "81F6C7",
+      "meaning": "Stage $08 region $09. X [3392, 3423), Y [512, 672). Source $85:9B8D. Ordered selectors $0A ($1E6E = $0300)."
+    },
+    {
+      "at": "86E5DC",
+      "width": 2,
+      "bank": "86",
+      "target": "86EABF",
+      "use": "81F6C7",
+      "meaning": "Stage $08 region $0A. X [4000, 4031), Y [816, 928). Source $85:9BBD. Ordered selectors $06 ($1E68 = $0200)."
+    },
+    {
+      "at": "86E5DE",
+      "width": 2,
+      "bank": "86",
+      "target": "86EAC9",
+      "use": "81F6C7",
+      "meaning": "Stage $08 region $0B. X [4032, 4063), Y [816, 928). Source $85:9BC5. Ordered selectors $0B ($1E68 = $0300)."
+    },
+    {
+      "at": "86E5E0",
+      "width": 2,
+      "bank": "86",
+      "target": "86EAD3",
+      "use": "81F6C7",
+      "meaning": "Stage $08 region $0C. X [4544, 4575), Y [768, 928). Source $85:9BE5. Ordered selectors $0B ($1E68 = $0300)."
+    },
+    {
+      "at": "86E5E2",
+      "width": 2,
+      "bank": "86",
+      "target": "86EADD",
+      "use": "81F6C7",
+      "meaning": "Stage $08 region $0D. X [4576, 4607), Y [768, 928). Source $85:9BED. Ordered selectors $0C ($1E68 = $0100)."
+    },
+    {
+      "at": "86E5E4",
+      "width": 2,
+      "bank": "86",
+      "target": "86EAE7",
+      "use": "81F6C7",
+      "meaning": "Stage $08 region $0E. X [5952, 5983), Y [512, 688). Source $85:9C4B. Ordered selectors $0A ($1E6E = $0300)."
+    },
+    {
+      "at": "86E5E6",
+      "width": 2,
+      "bank": "86",
+      "target": "86EAF1",
+      "use": "81F6C7",
+      "meaning": "Stage $08 region $0F. X [5984, 6015), Y [512, 688). Source $85:9C53. Ordered selectors $04 ($1E6E = $021F)."
+    },
+    {
+      "at": "86E5E8",
+      "width": 2,
+      "bank": "86",
+      "target": "86EAFB",
+      "use": "81F6C7",
+      "meaning": "Stage $08 region $10. X [7264, 7295), Y [256, 400). Source $85:9CA2. Ordered selectors $04 ($1E6E = $021F)."
+    },
+    {
+      "at": "86E5EA",
+      "width": 2,
+      "bank": "86",
+      "target": "86EB05",
+      "use": "81F6C7",
+      "meaning": "Stage $08 region $11. X [7296, 7327), Y [256, 400). Source $85:9CB1. Ordered selectors $01 ($1E6E = $0100)."
+    },
+    {
+      "at": "86E5EC",
+      "width": 2,
+      "bank": "86",
+      "target": "86EB0F",
+      "use": "81F6C7",
+      "meaning": "Stage $09 region $00. X [64, 192), Y [2448, 2480). Source $85:9CF0. Ordered selectors $38 ($1E68 = $0700)."
+    },
+    {
+      "at": "86E5EE",
+      "width": 2,
+      "bank": "86",
+      "target": "86EB19",
+      "use": "81F6C7",
+      "meaning": "Stage $09 region $01. X [1600, 1632), Y [1920, 1984). Source $85:9D65. Ordered selectors $30 ($1E60 = $0600)."
+    },
+    {
+      "at": "86E5F0",
+      "width": 2,
+      "bank": "86",
+      "target": "86EB23",
+      "use": "81F6C7",
+      "meaning": "Stage $09 region $02. X [1632, 1664), Y [1920, 1984). Source $85:9D6D. Ordered selectors $39 ($1E60 = $0800)."
+    },
+    {
+      "at": "86E5F2",
+      "width": 2,
+      "bank": "86",
+      "target": "86EB2D",
+      "use": "81F6C7",
+      "meaning": "Stage $09 region $03. X [1856, 1887), Y [1888, 1984). Source $85:9D94. Ordered selectors $15 ($1E6E = $0900)."
+    },
+    {
+      "at": "86E5F4",
+      "width": 2,
+      "bank": "86",
+      "target": "86EB37",
+      "use": "81F6C7",
+      "meaning": "Stage $09 region $04. X [1888, 1920), Y [1888, 1984). Source $85:9D9C. Ordered selectors $3A ($1E6E = $0700)."
+    },
+    {
+      "at": "86E5F6",
+      "width": 2,
+      "bank": "86",
+      "target": "86EB41",
+      "use": "81F6C7",
+      "meaning": "Stage $09 region $05. X [2176, 2207), Y [1888, 1984). Source $85:9DF8. Ordered selectors $11 ($1E5E = $0000), $38 ($1E68 = $0700)."
+    },
+    {
+      "at": "86E5F8",
+      "width": 2,
+      "bank": "86",
+      "target": "86EB4C",
+      "use": "81F6C7",
+      "meaning": "Stage $09 region $06. X [2208, 2272), Y [1856, 1887). Source $85:9E16. Ordered selectors $14 ($1E68 = $0500), $3B ($1E5E = $0800)."
+    },
+    {
+      "at": "86E5FA",
+      "width": 2,
+      "bank": "86",
+      "target": "86EB57",
+      "use": "81F6C7",
+      "meaning": "Stage $09 region $07. X [2080, 2128), Y [1456, 1488). Source $85:9DD2. Ordered selectors $3A ($1E6E = $0700)."
+    },
+    {
+      "at": "86E5FC",
+      "width": 2,
+      "bank": "86",
+      "target": "86EB61",
+      "use": "81F6C7",
+      "meaning": "Stage $09 region $08. X [2080, 2128), Y [1424, 1455). Source $85:9DCB. Ordered selectors $13 ($1E6E = $0500)."
+    },
+    {
+      "at": "86E5FE",
+      "width": 2,
+      "bank": "86",
+      "target": "86EB6B",
+      "use": "81F6C7",
+      "meaning": "Stage $09 region $09. X [3904, 3935), Y [1312, 1424). Source $85:9F21. Ordered selectors $14 ($1E68 = $0500)."
+    },
+    {
+      "at": "86E600",
+      "width": 2,
+      "bank": "86",
+      "target": "86EB75",
+      "use": "81F6C7",
+      "meaning": "Stage $09 region $0A. X [3936, 3967), Y [1312, 1424). Source $85:9F37. Ordered selectors $0C ($1E68 = $0100)."
+    },
+    {
+      "at": "86E602",
+      "width": 2,
+      "bank": "86",
+      "target": "86EB7F",
+      "use": "81F6C7",
+      "meaning": "Stage $09 region $0B. X [3968, 3991), Y [1312, 1392). Source $85:9F5B. Ordered selectors $12 ($1E5E = $0A00)."
+    },
+    {
+      "at": "86E604",
+      "width": 2,
+      "bank": "86",
+      "target": "86EB89",
+      "use": "81F6C7",
+      "meaning": "Stage $09 region $0C. X [3992, 4032), Y [1312, 1392). Source $85:9F94. Ordered selectors $3C ($1E5E = $0F00)."
+    },
+    {
+      "at": "86E606",
+      "width": 2,
+      "bank": "86",
+      "target": "86EB93",
+      "use": "81F6C7",
+      "meaning": "Stage $09 region $0D. X [3904, 3952), Y [368, 400). Source $85:9F0C. Ordered selectors $13 ($1E6E = $0500)."
+    },
+    {
+      "at": "86E608",
+      "width": 2,
+      "bank": "86",
+      "target": "86EB9D",
+      "use": "81F6C7",
+      "meaning": "Stage $09 region $0E. X [3904, 3952), Y [336, 367). Source $85:9F05. Ordered selectors $01 ($1E6E = $0100)."
+    },
+    {
+      "at": "86E60A",
+      "width": 2,
+      "bank": "86",
+      "target": "86EBA7",
+      "use": "81F6C7",
+      "meaning": "Stage $0A region $00. X [1344, 1408), Y [1616, 1648). Source $85:A0F5. Ordered selectors $11 ($1E5E = $0000), $41 ($1E68 = $0600)."
+    },
+    {
+      "at": "86E60C",
+      "width": 2,
+      "bank": "86",
+      "target": "86EBB2",
+      "use": "81F6C7",
+      "meaning": "Stage $0A region $01. X [1344, 1408), Y [1584, 1615). Source $85:A0EE. Ordered selectors $42 ($1E5E = $04C0), $14 ($1E68 = $0500)."
+    },
+    {
+      "at": "86E60E",
+      "width": 2,
+      "bank": "86",
+      "target": "86EBBD",
+      "use": "81F6C7",
+      "meaning": "Stage $0A region $02. X [1312, 1408), Y [1408, 1440). Source $85:A0E6. Ordered selectors $1E ($1E6E = $0600)."
+    },
+    {
+      "at": "86E610",
+      "width": 2,
+      "bank": "86",
+      "target": "86EBC7",
+      "use": "81F6C7",
+      "meaning": "Stage $0A region $03. X [1408, 1440), Y [1312, 1407). Source $85:A0FD. Ordered selectors $13 ($1E6E = $0500)."
+    },
+    {
+      "at": "86E612",
+      "width": 2,
+      "bank": "86",
+      "target": "86EBD1",
+      "use": "81F6C7",
+      "meaning": "Stage $0A region $04. X [3456, 3487), Y [1296, 1456). Source $85:A1ED. Ordered selectors $14 ($1E68 = $0500), $2E ($1E5E = $0600)."
+    },
+    {
+      "at": "86E614",
+      "width": 2,
+      "bank": "86",
+      "target": "86EBDC",
+      "use": "81F6C7",
+      "meaning": "Stage $0A region $05. X [3488, 3520), Y [1296, 1456). Source $85:A1FC. Ordered selectors $06 ($1E68 = $0200), $43 ($1E5E = $0D00)."
+    },
+    {
+      "at": "86E616",
+      "width": 2,
+      "bank": "86",
+      "target": "86EBE7",
+      "use": "81F6C7",
+      "meaning": "Stage $0A region $06. X [3360, 3520), Y [608, 640). Source $85:A1D7. Ordered selectors $44 ($1E60 = $0D00), $13 ($1E6E = $0500)."
+    },
+    {
+      "at": "86E618",
+      "width": 2,
+      "bank": "86",
+      "target": "86EBF2",
+      "use": "81F6C7",
+      "meaning": "Stage $0A region $07. X [3360, 3520), Y [576, 607). Source $85:A1D0. Ordered selectors $10 ($1E60 = $1200), $02 ($1E6E = $0200)."
+    },
+    {
+      "at": "86E61A",
+      "width": 2,
+      "bank": "86",
+      "target": "86EBFD",
+      "use": "81F6C7",
+      "meaning": "Stage $0A region $08. X [4736, 4767), Y [512, 656). Source $85:A266. Ordered selectors $06 ($1E68 = $0200), $43 ($1E5E = $0D00)."
+    },
+    {
+      "at": "86E61C",
+      "width": 2,
+      "bank": "86",
+      "target": "86EC08",
+      "use": "81F6C7",
+      "meaning": "Stage $0A region $09. X [4768, 4800), Y [512, 656). Source $85:A26E. Ordered selectors $1F ($1E68 = $0000), $45 ($1E5E = $1200)."
+    },
+    {
+      "at": "86E61E",
+      "width": 2,
+      "bank": "86",
+      "target": "86EC13",
+      "use": "81F6C7",
+      "meaning": "Stage $0A region $0A. X [4672, 4736), Y [128, 160). Source $85:A242. Ordered selectors $02 ($1E6E = $0200)."
+    },
+    {
+      "at": "86E620",
+      "width": 2,
+      "bank": "86",
+      "target": "86EC1D",
+      "use": "81F6C7",
+      "meaning": "Stage $0A region $0B. X [4672, 4736), Y [96, 127). Source $85:A249. Ordered selectors $31 ($1E6E = $0000)."
+    },
+    {
+      "at": "86E622",
+      "width": 2,
+      "bank": "86",
+      "target": "86EC27",
+      "use": "81F6C7",
+      "meaning": "Stage $0B region $00. X [96, 160), Y [928, 960). Source $85:A2C4. Ordered selectors $06 ($1E68 = $0200)."
+    },
+    {
+      "at": "86E624",
+      "width": 2,
+      "bank": "86",
+      "target": "86EC31",
+      "use": "81F6C7",
+      "meaning": "Stage $0B region $01. X [224, 240), Y [640, 688). Source $85:A2E3. Ordered selectors $02 ($1E6E = $0200)."
+    },
+    {
+      "at": "86E626",
+      "width": 2,
+      "bank": "86",
+      "target": "86EC3B",
+      "use": "81F6C7",
+      "meaning": "Stage $0B region $02. X [624, 656), Y [640, 688). Source $85:A337. Ordered selectors $3D ($1E5E = $0200)."
+    },
+    {
+      "at": "86E628",
+      "width": 2,
+      "bank": "86",
+      "target": "86EC45",
+      "use": "81F6C7",
+      "meaning": "Stage $0B region $03. X [624, 656), Y [592, 624). Source $85:A330. Ordered selectors $0C ($1E68 = $0100)."
+    },
+    {
+      "at": "86E62A",
+      "width": 2,
+      "bank": "86",
+      "target": "86EC4F",
+      "use": "81F6C7",
+      "meaning": "Stage $0B region $04. X [672, 688), Y [272, 432). Source $85:A33F. Ordered selectors $01 ($1E6E = $0100)."
+    },
+    {
+      "at": "86E62C",
+      "width": 2,
+      "bank": "86",
+      "target": "86EC59",
+      "use": "81F6C7",
+      "meaning": "Stage $0B region $05. X [640, 671), Y [272, 432). Source $85:A322. Ordered selectors $02 ($1E6E = $0200)."
+    },
+    {
+      "at": "86E62E",
+      "width": 2,
+      "bank": "86",
+      "target": "86EC63",
+      "use": "81F6C7",
+      "meaning": "Stage $0B region $06. X [1152, 1200), Y [384, 432). Source $85:A38D. Ordered selectors $2A ($1E5E = $0400), $02 ($1E6E = $0200)."
+    },
+    {
+      "at": "86E630",
+      "width": 2,
+      "bank": "86",
+      "target": "86EC6E",
+      "use": "81F6C7",
+      "meaning": "Stage $0B region $07. X [1152, 1183), Y [656, 704). Source $85:A39B. Ordered selectors $0C ($1E68 = $0100)."
+    },
+    {
+      "at": "86E632",
+      "width": 2,
+      "bank": "86",
+      "target": "86EC78",
+      "use": "81F6C7",
+      "meaning": "Stage $0B region $08. X [1184, 1216), Y [656, 704). Source $85:A3AA. Ordered selectors $06 ($1E68 = $0200)."
+    },
+    {
+      "at": "86E634",
+      "width": 2,
+      "bank": "86",
+      "target": "86EC82",
+      "use": "81F6C7",
+      "meaning": "Stage $0B region $09. X [1664, 1712), Y [656, 704). Source $85:A400. Ordered selectors $3E ($00C0 = $1517), $3F ($00C9 = $7F02), $2E ($1E5E = $0600), $0A ($1E6E = $0300)."
+    },
+    {
+      "at": "86E636",
+      "width": 2,
+      "bank": "86",
+      "target": "86EC8F",
+      "use": "81F6C7",
+      "meaning": "Stage $0B region $0A. X [1568, 1600), Y [784, 816). Source $85:A3E9. Ordered selectors $30 ($1E60 = $0600), $06 ($1E68 = $0200)."
+    },
+    {
+      "at": "86E638",
+      "width": 2,
+      "bank": "86",
+      "target": "86EC9A",
+      "use": "81F6C7",
+      "meaning": "Stage $0B region $0B. X [1600, 1632), Y [816, 864). Source $85:A3F1. Ordered selectors $39 ($1E60 = $0800), $0B ($1E68 = $0300)."
+    },
+    {
+      "at": "86E63A",
+      "width": 2,
+      "bank": "86",
+      "target": "86ECA5",
+      "use": "81F6C7",
+      "meaning": "Stage $0B region $0C. X [2688, 2736), Y [896, 944). Source $85:A476. Ordered selectors $12 ($1E5E = $0A00), $06 ($1E68 = $0200)."
+    },
+    {
+      "at": "86E63C",
+      "width": 2,
+      "bank": "86",
+      "target": "86ECB0",
+      "use": "81F6C7",
+      "meaning": "Stage $0B region $0D. X [2640, 2688), Y [656, 688). Source $85:A467. Ordered selectors $0A ($1E6E = $0300), $21 ($1E60 = $0A00)."
+    },
+    {
+      "at": "86E63E",
+      "width": 2,
+      "bank": "86",
+      "target": "86ECBB",
+      "use": "81F6C7",
+      "meaning": "Stage $0B region $0E. X [2688, 2720), Y [528, 656). Source $85:A46F. Ordered selectors $02 ($1E6E = $0200), $40 ($1E60 = $0D00)."
+    },
+    {
+      "at": "86E640",
+      "width": 2,
+      "bank": "86",
+      "target": "86ECC6",
+      "use": "81F6C7",
+      "meaning": "Stage $0B region $0F. X [96, 160), Y [1680, 1712). No matching placement. The final rectangle is shared with stage $0C. Ordered selectors $1F ($1E68 = $0000)."
+    },
+    {
+      "at": "86E642",
+      "width": 2,
+      "bank": "86",
+      "target": "86ECC6",
+      "use": "81F6C7",
+      "meaning": "Stage $0B region $10. X [96, 160), Y [1680, 1712). No matching placement. The final rectangle is shared with stage $0C. Ordered selectors $1F ($1E68 = $0000)."
+    },
+    {
+      "at": "86E644",
+      "width": 2,
+      "bank": "86",
+      "target": "86ECC6",
+      "use": "81F6C7",
+      "meaning": "Stage $0C region $00. X [96, 160), Y [1680, 1712). Source $85:A584. Ordered selectors $1F ($1E68 = $0000)."
+    }
+  ],
+  "gaps": [
+    "Only 133 of 165 placement markers equal the component-wise rounded-up rectangle midpoint. Three lie outside their rectangles at $85:A249, $85:A2C4 and $85:A467. Their stage and subtype pairs are $0A/$0B, $0B/$00 and $0B/$0D. A center-based reconstruction loses the original marker for 32 rows.",
+    "LevelEntityLoader populates the native region map only for X1 stage zero. All four Intro markers match its midpoint rule. The X1 slot path in CameraEventSpawner requires X1RegionIndex and the X1 packages do not supply CameraEntryOffset. Matching geometry alone cannot establish native admission, contention or retirement on the other stages.",
+    "Static review only. Physical placement does not establish player reachability. The analysis assumes standard DBR $86 for the handler, ordinary in-range coordinates for the signed band comparisons and unchanged source streams. Runtime phase ordering outside this loop, visual effects and complete gameplay equivalence were not measured."
+  ]
+}

@@ -1,0 +1,820 @@
+{
+  "id": "x1-service-819e45",
+  "game": "X1",
+  "title": "Stage 08 tired idle triggers small effect $31/07",
+  "summary": "The idle call at $81:831B checks stage $08 and bit 6 of the current animation flags before testing floor support. The normal 172-tick blink script has no such flag. The tired script has one-tick markers at offsets 0, 40 and 80 in its 120-tick cycle. These are script positions, not absolute frame numbers. Each eligible call tries to create small effect $31, variant 7 at player X plus or minus 11 and Y minus 3. The sign comes from player +$69 bit 6. The effect's own script reaches a terminal flag after 24 qualifying advances. That last advance still moves and submits the effect. The next ordinary dispatch retires it. Static evidence separates the stage-specific effect from blink animation. XSharp's PlayerX1StandPresentation retains image and duration but its StandCells pairs alone do not encode the bit-6 event.",
+  "sources": [
+    "docs/parity/x1-intro/player-stand.md",
+    "XSharp/Engine/Entities/PlayerX1StandPresentation.cs",
+    "docs/parity/x1-intro/intro-pulse.md",
+    "docs/parity/x1-capsule-acquisition.md",
+    "XSharp.LevelSandbox/Assets/Levels/X1/08.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "818299",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Select the health-dependent pose offset before action dispatch.",
+      "notes": {
+        "818299": "The byte-mode player path calls the offset helper before selecting the action.",
+        "81829C": "Use the action as an even byte offset.",
+        "81829E": "Action zero indexes the first word at $81:82A1."
+      }
+    },
+    {
+      "at": "819A66",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Set the tired offset at or below the quarter threshold.",
+      "notes": {
+        "819A66": "Read the unsigned threshold source.",
+        "819A69": "Two logical right shifts divide by four, dropping the remainder.",
+        "819A6B": "Compare the quotient against the player's health.",
+        "819A6D": "Carry clear means health is greater than the quotient.",
+        "819A71": "Store $1D for the low-health path. This path does not itself reset +$03."
+      }
+    },
+    {
+      "at": "819A74",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Clear the offset and selectively restart the action.",
+      "notes": {
+        "819A76": "If already clear, keep the current substate.",
+        "819A7A": "An idle player leaving this condition restarts its substate.",
+        "819A7E": "Other actions skip the substate reset except for $18.",
+        "819A82": "Action $18 restarts only with +$6A zero.",
+        "819A84": "Reset the substate before the next dispatch.",
+        "819A86": "Drop the tired offset."
+      }
+    },
+    {
+      "at": "8182E9",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Select idle entry or continuation.",
+      "notes": {
+        "8182E9": "Substate 0 initializes the idle action. Substate 2 jumps directly to the effect check.",
+        "8182EB": "Read two-byte targets in bank $81. The adjacent words are data."
+      }
+    },
+    {
+      "at": "8182F2",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Prepare the initial idle state.",
+      "notes": {
+        "818300": "Install the first idle descriptor.",
+        "818305": "Install the second descriptor.",
+        "818307": "Set movement parameters. The helper narrows A at $81:9949.",
+        "8182F4": "Set the next idle dispatch to offset 2.",
+        "8182F6": "Widen A for the word stores.",
+        "8182FB": "Store the idle motion parameter."
+      }
+    },
+    {
+      "at": "81830A",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Select the pose on idle entry.",
+      "notes": {
+        "818312": "Add the current base selector.",
+        "818315": "Add the health-dependent offset to select the script.",
+        "818317": "Load the first record before falling through to the effect check. The script helper preserves P.",
+        "81830A": "Ensure byte A after movement setup.",
+        "81830C": "The player pose helper chooses assembly $00 or $18."
+      }
+    },
+    {
+      "at": "81831B",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Read the current script event before testing support.",
+      "notes": {
+        "818320": "Only after that call, test floor bit 2.",
+        "818322": "A set bit continues ordinary idle input.",
+        "818324": "Loss of support transfers control to the fall request.",
+        "81831B": "Both idle paths call the stage-specific helper."
+      }
+    },
+    {
+      "at": "818390",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Supply the standing script selector on the idle continuation.",
+      "notes": {
+        "818390": "Normal standing uses $22.",
+        "818393": "With +$73 equal to $1D this becomes $3F.",
+        "818395": "Tail-call the pose timer. The helper can restart or advance the script, after the earlier idle effect check."
+      }
+    },
+    {
+      "at": "819E45",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Qualify a stage-specific event using byte flags.",
+      "notes": {
+        "819E48": "Require stage selector $08.",
+        "819E4A": "All other stages return without allocation.",
+        "819E4C": "BIT in 8-bit mode copies bit 6 of player +$0F into V. The accumulator is not a bit mask for BVC.",
+        "819E4E": "Skip allocation if event bit 6 is clear.",
+        "819E50": "The small-effect search returns with byte A, wide X and Z indicating a free header."
+      }
+    },
+    {
+      "at": "8282D3",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Search 31 small-effect records in ascending address order.",
+      "notes": {
+        "8282D3": "Widen A and indexes before scanning.",
+        "8282D5": "First candidate is $1928.",
+        "8282D8": "Inspect a full header word. Both active and state bytes must be zero.",
+        "8282DB": "A free header branches to the shared success exit without activating it yet.",
+        "8282DF": "Advance $20 bytes per occupied slot.",
+        "8282E3": "The exclusive bound is $1D08. The final candidate is $1CE8.",
+        "8282E6": "Repeat while X remains below the exclusive bound.",
+        "8282E8": "Leave X wide on failure.",
+        "8282EA": "Return A=1 and Z clear."
+      }
+    },
+    {
+      "at": "82833B",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Signal allocation success.",
+      "notes": {
+        "82833B": "Set M and Z. X still holds the full 16-bit candidate address."
+      }
+    },
+    {
+      "at": "819E54",
+      "m": 8,
+      "x": 16,
+      "count": 20,
+      "role": "Write the small-effect request and world position.",
+      "notes": {
+        "819E54": "On exhaustion jump to the mode reset, leaving the pool unchanged.",
+        "819E56": "Increment just the low activity byte of the zero header.",
+        "819E5B": "Assign the small-pool identity $31.",
+        "819E60": "Copy the player's current attribute byte.",
+        "819E65": "Select variant 7.",
+        "819E68": "Widen A and clear carry before coordinate arithmetic.",
+        "819E6C": "Subtract three pixels from integer player Y modulo 65536.",
+        "819E6F": "Only the integer Y word is written. Fraction +$07 remains untouched.",
+        "819E72": "Default horizontal displacement is minus eleven pixels.",
+        "819E75": "With M16, BIT reads +$68 and +$69. V receives bit 14 of the word, which is bit 6 of +$69.",
+        "819E77": "If the bit is clear retain minus eleven.",
+        "819E79": "Otherwise use plus eleven.",
+        "819E7D": "Add integer player X after clearing carry.",
+        "819E7F": "Write integer X without replacing fraction +$04.",
+        "819E82": "Normalize A and both indexes on success and exhaustion."
+      }
+    },
+    {
+      "at": "819E84",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return to the idle floor test.",
+      "notes": {
+        "819E84": "Early stage or flag failure also reaches this return in byte mode."
+      }
+    },
+    {
+      "at": "80D35B",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "Dispatch active records in the ordinary small-effect pass.",
+      "notes": {
+        "80D35D": "Start at the same pool base used by allocation.",
+        "80D360": "Use each record as direct page.",
+        "80D361": "Dispatch in byte mode.",
+        "80D365": "Skip records whose low activity byte is zero.",
+        "80D369": "Clear bit 7 of the display byte before running the actor.",
+        "80D36D": "Double the byte identity for a two-byte jump-table entry.",
+        "80D36F": "ID $31 selects $80:F431 from table $80:F3CF.",
+        "80D372": "Widen A and clear carry after each dispatched or skipped record.",
+        "80D375": "Move to the next $20-byte record.",
+        "80D37B": "Stop before $1D08.",
+        "80D37D": "Leave the loop in byte mode."
+      }
+    },
+    {
+      "at": "80F540",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Bridge the local table to the bank-$82 effect handler.",
+      "notes": {
+        "80F540": "Call the small-pool $31 implementation with the effect as direct page.",
+        "80F544": "Return to the small-pool scan after the long call completes."
+      }
+    },
+    {
+      "at": "82F8FE",
+      "m": 8,
+      "x": 8,
+      "count": 22,
+      "role": "Initialize the first dispatch of small effect $31.",
+      "notes": {
+        "82F900": "Any nonzero state takes the continuation.",
+        "82F902": "Promote the zero state to one.",
+        "82F904": "Clear the auxiliary byte.",
+        "82F908": "Keep attribute bits 4 through 6 from the source.",
+        "82F90C": "Set bit 2 and save the resulting attributes.",
+        "82F90E": "Clear the adjacent attribute byte.",
+        "82F912": "Zero horizontal speed.",
+        "82F914": "Zero vertical speed.",
+        "82F91B": "Variant zero keeps acceleration $0010.",
+        "82F91D": "Every nonzero variant, including 7, uses $0008.",
+        "82F920": "Write both bytes, clearing the horizontal term at +$1F.",
+        "82F926": "Select assembly $17.",
+        "82F928": "Use the variant as the script selector.",
+        "82F92A": "Tail-call initialization. This branch skips motion and the explicit display submission."
+      }
+    },
+    {
+      "at": "82F92E",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Check for a terminal flag before advancing.",
+      "notes": {
+        "82F930": "Continue while bit 7 of the current flags is clear.",
+        "82F932": "A terminal record retires on this dispatch without decrementing its duration again."
+      }
+    },
+    {
+      "at": "82F936",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Advance, integrate and submit the small effect.",
+      "notes": {
+        "82F936": "Advance the script first. Entering a terminal record does not cancel this pass.",
+        "82F93A": "Update both speeds and integrate positions.",
+        "82F93E": "Transfer to presentation even when the script just loaded its terminal flags."
+      }
+    },
+    {
+      "at": "828398",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Retire the small effect by clearing three words.",
+      "notes": {
+        "82839A": "Clear activity and state together, making the header eligible for allocation.",
+        "82839C": "Clear offsets 2 and 3.",
+        "82839E": "Clear display and script flags. Neither position fraction is reset here.",
+        "8283A0": "Return in byte accumulator mode."
+      }
+    },
+    {
+      "at": "8281B2",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Accumulate the unsigned acceleration components into signed velocities.",
+      "notes": {
+        "8281B2": "Save the status for restoration after the shared integrator.",
+        "8281B8": "Keep unsigned byte +$1E only.",
+        "8281BB": "Add the vertical acceleration to the signed 8.8 velocity.",
+        "8281BD": "Variant 7 adds 8 units of 1/256 pixel per update to the upward velocity.",
+        "8281C2": "Keep unsigned byte +$1F as the horizontal term.",
+        "8281C5": "Compute the horizontal term minus old horizontal velocity.",
+        "8281C7": "Complement and increment to obtain old velocity minus the horizontal term.",
+        "8281CB": "Horizontal velocity stays zero for this initialization.",
+        "8281CD": "Continue with the shared position integration."
+      }
+    },
+    {
+      "at": "82820B",
+      "m": 16,
+      "x": 8,
+      "count": 25,
+      "role": "Apply signed 8.8 motion to 24-bit positions.",
+      "notes": {
+        "828211": "Store the low 16 position bits.",
+        "828219": "Use $00 for nonnegative speed or $FF for negative sign extension.",
+        "828222": "Begin the Y subtraction with no borrow.",
+        "828225": "Subtract upward velocity from the low Y word.",
+        "828227": "Commit fraction and low integer Y.",
+        "828230": "Only negative vertical velocity requires $FF extension.",
+        "828237": "Subtract the extension and propagate the previous borrow.",
+        "82820B": "Clear carry before the low-word X addition.",
+        "82820F": "Add horizontal velocity to fraction and integer low byte.",
+        "82821C": "Propagate carry into the high X byte.",
+        "82821E": "Commit X high.",
+        "82822B": "Initialize the high-byte sign extension to zero without disturbing carry.",
+        "82823A": "Commit high Y.",
+        "82823C": "Restore entry flags and register widths."
+      }
+    },
+    {
+      "at": "82823D",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return from motion integration.",
+      "notes": {
+        "82823D": "The effect caller saved byte A and byte indexes."
+      }
+    },
+    {
+      "at": "848EEA",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Advance one animation timer or follow the current script link.",
+      "notes": {
+        "848EEA": "Protect caller mode and data bank.",
+        "848EEE": "Decrement the current byte duration.",
+        "848EF0": "If time remains, restore registers without changing the cursor or flags.",
+        "848EF5": "Use bank $AF for advancing these script records.",
+        "848EFA": "Advance a 16-bit cursor by the three-byte record size.",
+        "848EFD": "Test previous record flags in an 8-bit Y.",
+        "848EFF": "Nonnegative flags select the next triplet directly.",
+        "848F01": "A terminal player record points to a following relative displacement.",
+        "848F03": "Add the displacement to the cursor after the old record.",
+        "848F05": "Use the same record loader as initial selection."
+      }
+    },
+    {
+      "at": "848F07",
+      "m": 8,
+      "x": 8,
+      "count": 24,
+      "role": "Resolve a selected assembly and animation script.",
+      "notes": {
+        "848F07": "Preserve the incoming status and data bank.",
+        "848F0B": "Save the selector for the word lookup below.",
+        "848F10": "Zero-extend the assembly byte.",
+        "848F18": "Compute three times the assembly ID for the long-pointer directory.",
+        "848F1C": "Read the low word of the directory pointer from bank $AF.",
+        "848F20": "Save it as the temporary table base.",
+        "848F24": "Fetch the matching third byte.",
+        "848F29": "Install the selected data bank.",
+        "848F2F": "Use only the low selector byte.",
+        "848F32": "Multiply by two for the relative word table.",
+        "848F34": "Read the unsigned displacement at base plus twice the selector.",
+        "848F36": "Add the assembly base. The selector shift cleared carry."
+      }
+    },
+    {
+      "at": "848F38",
+      "m": 16,
+      "x": 16,
+      "count": 14,
+      "role": "Install one animation triplet or return without changing it.",
+      "notes": {
+        "848F38": "Store the current script address. Initialization arrives with wide indexes, advancement with byte indexes.",
+        "848F3A": "Normalize both widths before reading the three byte fields.",
+        "848F3E": "Set the duration.",
+        "848F44": "Copy flags to +$0F, the source of both the player's event and the effect's terminal test.",
+        "848F49": "Set the image selector.",
+        "848F4D": "Set the image refresh bit.",
+        "848F4F": "Restore the caller's data bank, including the timer-only fast path.",
+        "848F50": "Restore the original status."
+      }
+    },
+    {
+      "at": "848F51",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return from the script service.",
+      "notes": {
+        "848F51": "Both reviewed callers enter and leave in byte mode."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Stage selector. The idle helper permits exactly $08.",
+      "refs": [
+        "819E45"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F9A",
+      "size": 1,
+      "meaning": "Unsigned source of the health threshold. Two logical shifts yield its integer quarter.",
+      "refs": [
+        "819A66"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Current health. A value equal to the quarter threshold still takes the tired path.",
+      "refs": [
+        "819A6B"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$73",
+      "size": 1,
+      "meaning": "Health-dependent pose offset. $1D converts $22 into $3F. Zero keeps normal idle.",
+      "refs": [
+        "819A71",
+        "819A86",
+        "818315",
+        "818393"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Idle dispatch byte. Offset 0 initializes the pose and offset 2 resumes at the effect gate.",
+      "refs": [
+        "819A84",
+        "8182E9",
+        "8182F4"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$69",
+      "size": 1,
+      "meaning": "Horizontal orientation via bit 6 of the high byte in the 16-bit read at +$68. Set adds 11 pixels, clear subtracts 11.",
+      "refs": [
+        "819E75",
+        "819E77"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in world pixels. The spawn reads this word without copying the preceding fraction.",
+      "refs": [
+        "819E7D"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in world pixels. The spawn subtracts 3 before writing the child word.",
+      "refs": [
+        "819E6A",
+        "819E6C"
+      ]
+    },
+    {
+      "base": "Player or effect direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Current script flags. Player bit 6 admits an effect attempt. Effect bit 7 triggers retirement on the next handler visit. The generic animation tick interprets bit 7 as a link indicator.",
+      "refs": [
+        "819E4C",
+        "82F92E",
+        "848EFD",
+        "848F44"
+      ]
+    },
+    {
+      "base": "Player or effect direct page",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Record countdown in script advances. The loader sets it before the advance routine decrements it.",
+      "refs": [
+        "848F3E",
+        "848EEE"
+      ]
+    },
+    {
+      "base": "Player or effect direct page",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Current 16-bit script cursor within the selected data bank. A normal advance steps three bytes.",
+      "refs": [
+        "848F20",
+        "848F38",
+        "848EF8"
+      ]
+    },
+    {
+      "base": "Player or effect direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Assembly index. Three times this byte selects a 24-bit directory record.",
+      "refs": [
+        "82F926",
+        "848F0E",
+        "848F18"
+      ]
+    },
+    {
+      "base": "Small-effect record $1928 + $20 * i",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Allocation tests a zero header word. The low byte marks activity, the high byte is state. There are 31 records, indices 0 through 30.",
+      "refs": [
+        "8282D8",
+        "819E56",
+        "80D363",
+        "82F8FE",
+        "82F902",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Small-effect record $1928 + $20 * i",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Small-pool identity $31. Doubling it yields the $62 byte offset into the bank-$80 dispatch table.",
+      "refs": [
+        "819E5B",
+        "80D36B",
+        "80D36D"
+      ]
+    },
+    {
+      "base": "Small-effect record $1928 + $20 * i",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Variant 7 selects animation 7 and the smaller acceleration shared by nonzero variants.",
+      "refs": [
+        "819E65",
+        "82F919",
+        "82F928"
+      ]
+    },
+    {
+      "base": "Small-effect record $1928 + $20 * i",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Copied player attributes. Initialization keeps mask $70 and sets $04.",
+      "refs": [
+        "819E60",
+        "82F908",
+        "82F90C"
+      ]
+    },
+    {
+      "base": "Small-effect record $1928 + $20 * i",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fixed-point X with low fraction and two integer bytes. Spawn sets the integer word only. Integration adds horizontal velocity.",
+      "refs": [
+        "819E7F",
+        "828211",
+        "82821E"
+      ]
+    },
+    {
+      "base": "Small-effect record $1928 + $20 * i",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fixed-point Y with low fraction and two integer bytes. Spawn sets the integer word only. Integration subtracts vertical velocity.",
+      "refs": [
+        "819E6F",
+        "828227",
+        "82823A"
+      ]
+    },
+    {
+      "base": "Small-effect record $1928 + $20 * i",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal 8.8 velocity. Initially zero and unchanged by variant 7's zero horizontal term.",
+      "refs": [
+        "82F912",
+        "8281CB",
+        "82820F"
+      ]
+    },
+    {
+      "base": "Small-effect record $1928 + $20 * i",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical 8.8 velocity, positive upward. The first step is 8/256 pixel. After 24 steps the velocity is 192/256 and the net upward shift is 2400/256 pixels.",
+      "refs": [
+        "82F914",
+        "8281BD",
+        "828225"
+      ]
+    },
+    {
+      "base": "Small-effect record $1928 + $20 * i",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Two unsigned increments in 1/256 pixel per update squared. Vertical byte 8 for variant 7, horizontal byte zero.",
+      "refs": [
+        "82F91D",
+        "82F920",
+        "8281B6",
+        "8281C0"
+      ]
+    },
+    {
+      "base": "ROM bank $AF",
+      "offset": "$A254",
+      "size": 2,
+      "meaning": "Relative selector $22 entry. $A210 plus $0168 yields $A378. Twelve three-byte idle records total 172 timer advances with no bit-6 events. The following signed displacement of minus 36 loops to the start.",
+      "refs": [
+        "848F34",
+        "848F36",
+        "848F03"
+      ]
+    },
+    {
+      "base": "ROM bank $AF",
+      "offset": "$A28E",
+      "size": 2,
+      "meaning": "Relative selector $3F entry. $A210 plus $01DF yields $A3EF. Seventeen records total 120 advances. $A3EF, $A3FE and $A40D carry $40 for one tick each, at offsets 0, 40 and 80. The final link is minus 51.",
+      "refs": [
+        "848F34",
+        "848F36",
+        "848F44",
+        "819E4C"
+      ]
+    },
+    {
+      "base": "ROM bank $AF",
+      "offset": "$AE3E",
+      "size": 2,
+      "meaning": "Assembly $17 selector 7. $AE30 plus $00A5 yields $AED5. Four successive records have duration 8 each, but the effect checks the fourth record's $80 flag before its timer can run down. The three previous timers consume 24 advances.",
+      "refs": [
+        "848F34",
+        "848F36",
+        "82F92E",
+        "82F930"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "81829A",
+      "width": 2,
+      "bank": "81",
+      "target": "819A66",
+      "use": "818299",
+      "meaning": "Refresh the pose offset ahead of action selection."
+    },
+    {
+      "at": "8182A1",
+      "width": 2,
+      "bank": "81",
+      "target": "8182E9",
+      "use": "81829E",
+      "meaning": "First little-endian action word selects the idle dispatch."
+    },
+    {
+      "at": "8182EE",
+      "width": 2,
+      "bank": "81",
+      "target": "8182F2",
+      "use": "8182EB",
+      "meaning": "First of the two substate words, offset zero."
+    },
+    {
+      "at": "8182F0",
+      "width": 2,
+      "bank": "81",
+      "target": "81831B",
+      "use": "8182EB",
+      "meaning": "Second idle substate word, offset two."
+    },
+    {
+      "at": "818318",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "818317",
+      "meaning": "Initialize an idle script before the first event test."
+    },
+    {
+      "at": "81831C",
+      "width": 2,
+      "bank": "81",
+      "target": "819E45",
+      "use": "81831B",
+      "meaning": "Near call to the stage-specific effect helper."
+    },
+    {
+      "at": "818396",
+      "width": 2,
+      "bank": "81",
+      "target": "819560",
+      "use": "818395",
+      "meaning": "Transfer the standing selector to the shared pose timer."
+    },
+    {
+      "at": "819E51",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "819E50",
+      "meaning": "Find a small-effect record."
+    },
+    {
+      "at": "80F431",
+      "width": 2,
+      "bank": "80",
+      "target": "80F540",
+      "use": "80D36F",
+      "meaning": "Small pool $31 uses $F3CF plus $62. This is a bank-local word, not a direct long actor pointer."
+    },
+    {
+      "at": "80F541",
+      "width": 3,
+      "bank": "82",
+      "target": "82F8FE",
+      "use": "80F540",
+      "meaning": "Long call from the $31 wrapper to its handler."
+    },
+    {
+      "at": "82F92B",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "82F92A",
+      "meaning": "Initialize the script by tail call."
+    },
+    {
+      "at": "82F933",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "82F932",
+      "meaning": "Terminal cleanup tail call."
+    },
+    {
+      "at": "82F937",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "82F936",
+      "meaning": "Advance the effect script."
+    },
+    {
+      "at": "82F93B",
+      "width": 3,
+      "bank": "82",
+      "target": "8281B2",
+      "use": "82F93A",
+      "meaning": "Update velocity and integrate positions."
+    },
+    {
+      "at": "82F93F",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "82F93E",
+      "meaning": "Submit the active effect to the presentation routine."
+    },
+    {
+      "at": "AFA000",
+      "width": 3,
+      "bank": "AF",
+      "target": "AFA210",
+      "use": "848F1C",
+      "meaning": "Assembly zero directory entry. The low word is read here, the bank byte at $84:8F24."
+    },
+    {
+      "at": "AFA048",
+      "width": 3,
+      "bank": "AF",
+      "target": "AFA210",
+      "use": "848F1C",
+      "meaning": "Assembly $18 uses the same script table as assembly zero. Directory stride is three bytes."
+    },
+    {
+      "at": "AFA045",
+      "width": 3,
+      "bank": "AF",
+      "target": "AFAE30",
+      "use": "848F1C",
+      "meaning": "Assembly $17 directory entry for the small effect. The selector table starts at $AF:AE30."
+    }
+  ],
+  "gaps": [
+    "Static analysis of the local X1 revision only. No emulator or engine runs. Script offsets count uninterrupted timer advances, not display frames. The player can restart or suspend a script and can change actions between checks.",
+    "The gate is a level test. A stalled player marker could be sampled again if the caller continues running. A full pool drops that attempt. No retry queue or duplicate-suppression latch was found in this helper.",
+    "The predicted 24 motion steps apply to the ordinary advancing path with an intact effect slot. Paused scheduling, offscreen behavior, actual visibility and the graphical interpretation of the effect were not tested.",
+    "The XSharp comparison is limited to PlayerX1StandPresentation.cs. The missing event bit in its duration/image pairs does not exclude another producer elsewhere. The standing capture documentation refers to a different revision and was used only to locate the script format."
+  ]
+}

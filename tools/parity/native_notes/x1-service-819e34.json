@@ -1,0 +1,563 @@
+{
+  "id": "x1-service-819e34",
+  "game": "X1",
+  "title": "Charge particle allocation, dispatch and release",
+  "summary": "The first visible charge transition tries to allocate a particle once from a twelve-slot pool. The allocator tests a word, but the caller marks only the low byte $FF, so the initial state word becomes $00FF. This negative activity byte allows the effect to update in both pool passes. Failure leaves the player in phase $04 and control still falls through to the held-input path. The effect has no per-player pointer in the setup shown here. Its handler follows the fixed player slot, reads the live countdown and armor, and clears itself when the phase reaches zero. This pool is separate from the projectile ownership counters. The player path uses D=$0BA8 and byte widths after $81:8130. The allocator returns M8/X16 on either branch. The pool loops reset M8/X8 before each call.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-buster-charge.md",
+    "docs/parity/x1-charge-admission.md",
+    "docs/parity/x1-unarmored-charge-particles.md",
+    "XSharp/Engine/Entities/PlayerX1BusterCharge.cs",
+    "XSharp/Engine/Players/NativeChargeParticles.cs"
+  ],
+  "blocks": [
+    {
+      "at": "81984F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Confirm held Shot before the phase-two decrement.",
+      "notes": {
+        "819853": "Held bit $40 enters the timer path. Releasing it here does not reach the effect request."
+      }
+    },
+    {
+      "at": "81985F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Commit the charge phase before allocating any effect.",
+      "notes": {
+        "819865": "Return at $984E unless the new count is exactly $96 (150).",
+        "819869": "The player is already in phase $04 before the effect slot search.",
+        "81985F": "Decrement the player countdown as a byte.",
+        "81986D": "Set the player flag bit $40. Intervening service code is outside this review."
+      }
+    },
+    {
+      "at": "819875",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt the effect once and resume the normal input test on either result.",
+      "notes": {
+        "819879": "The two player bytes +$5B and +$5A receive $03.",
+        "819880": "Reload held input without using the allocation flags.",
+        "819884": "The held path reaches another decrement at $98B2.",
+        "81987D": "Call the local particle request routine with M8/X8."
+      }
+    },
+    {
+      "at": "8198A4",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the phase on the release path after the shot decision.",
+      "notes": {
+        "8198A4": "A later slot dispatch sees phase zero even if a shot was declined.",
+        "8198A6": "Restore player presentation through the shared player service.",
+        "8198AB": "Both charge selector bytes have been reset."
+      }
+    },
+    {
+      "at": "8198AE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the countdown without requiring a particle actor.",
+      "notes": {
+        "8198B0": "A zero counter does not underflow here.",
+        "8198B2": "For a continuous hold this takes $96 to $95 in the same player update."
+      }
+    },
+    {
+      "at": "819E34",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ask for an unused short effect record.",
+      "notes": {
+        "819E34": "The pool scan widens both registers and returns with the accumulator narrowed but X still 16 bits."
+      }
+    },
+    {
+      "at": "819E38",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Commit the slot only when Z is set.",
+      "notes": {
+        "819E38": "Z clear skips all writes on pool exhaustion.",
+        "819E3A": "M8 turns the zero low byte into $FF. The entry-state byte at +$01 remains zero.",
+        "819E3F": "Select effect type $01. There is no owner pointer or initial coordinate store here.",
+        "819E42": "Restore X8 on both branches before returning."
+      }
+    },
+    {
+      "at": "8282ED",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Scan twelve $20-byte records for a zero activity and state pair.",
+      "notes": {
+        "828300": "Repeat while the next unsigned address is below the bound.",
+        "828302": "Narrow A alone. X remains wide.",
+        "828304": "Force Z clear by loading one after exhausting all twelve candidates.",
+        "8282ED": "Force M16/X16 so the vacancy check reads both bytes.",
+        "8282EF": "The first candidate is $0C98.",
+        "8282F2": "Require the whole word at +$00 to be zero. A zero low byte alone is insufficient.",
+        "8282F5": "Return the candidate in X, bypassing the full-pool failure path.",
+        "8282F9": "Increment the address by $20 bytes with carry cleared.",
+        "8282FD": "The address $0E18 is excluded. The final candidate is $0DF8."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Signal success while retaining the 16-bit slot address.",
+      "notes": {
+        "82833B": "SEP #$22 explicitly sets both M and Z. It leaves X16, and the caller can index the slot without another REP."
+      }
+    },
+    {
+      "at": "80D240",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Use the scheduler byte to pick one of two passes over the same pool.",
+      "notes": {
+        "80D243": "A zero selector takes the ordinary pass.",
+        "80D245": "The alternate pass dispatches negative activity bytes unconditionally.",
+        "80D248": "Rejoin the next pool without running both passes."
+      }
+    },
+    {
+      "at": "80D24A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the ordinary pass.",
+      "notes": {
+        "80D24A": "Process all nonzero activity bytes, including $FF."
+      }
+    },
+    {
+      "at": "80D450",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Walk active slots using each record as the direct page.",
+      "notes": {
+        "80D452": "Set the initial slot address in the widened accumulator.",
+        "80D455": "D now identifies the candidate record.",
+        "80D456": "Restore M8/X8 before reading activity and dispatching.",
+        "80D45A": "Skip a zero activity byte. This differs from the allocator's word test.",
+        "80D45C": "Dispatch any other byte through the shared type index.",
+        "80D45F": "Widen A and clear carry before adding the byte stride.",
+        "80D468": "Continue until D+$20 reaches $0E18.",
+        "80D46A": "Return both widths to eight bits."
+      }
+    },
+    {
+      "at": "80D46D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "The alternate pass still runs the charged effect because its activity byte is negative.",
+      "notes": {
+        "80D472": "Change D to this slot before narrowing to M8/X8.",
+        "80D477": "Skip inactive records.",
+        "80D479": "A nonnegative active byte takes a separate display path.",
+        "80D47B": "Activity $FF reaches the same dispatcher used by the ordinary pass.",
+        "80D47E": "Do not also run the other display path."
+      }
+    },
+    {
+      "at": "80D480",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Handle nonnegative active slots and advance the alternate iterator.",
+      "notes": {
+        "80D482": "Skip the display service when bit seven of +$0E is clear.",
+        "80D484": "Call the shared display service without calling the actor handler.",
+        "80D488": "Reconstruct the next record address from D with carry clear.",
+        "80D491": "This pass has the same exclusive upper bound.",
+        "80D493": "Restore M8/X8 before RTS."
+      }
+    },
+    {
+      "at": "80D496",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by a doubled eight-bit effect type.",
+      "notes": {
+        "80D49A": "Clear bit seven of the slot display byte before the update.",
+        "80D49C": "Fetch the type stored by the spawning routine.",
+        "80D49E": "Convert an ID to a two-byte table offset in the byte accumulator.",
+        "80D4A0": "Bank $80 supplies both the indexed table and its near target. No local range check precedes this jump."
+      }
+    },
+    {
+      "at": "80F784",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the charge handler through the type-one table entry.",
+      "notes": {
+        "80F784": "Long call into bank $81 preserves the direct page of the selected slot.",
+        "80F788": "The handler's eventual RTL returns here. RTS then resumes the chosen loop."
+      }
+    },
+    {
+      "at": "81A1B5",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a new charge actor, then test the owning player's phase on every visit.",
+      "notes": {
+        "81A1B7": "An existing state skips initialization but still tests the phase.",
+        "81A1B9": "The initial zero state becomes one.",
+        "81A1BF": "Set +$12 to $02.",
+        "81A1C3": "Start with selector $6F.",
+        "81A1C7": "Clear the private attribute mask and the output attributes.",
+        "81A1CB": "Initialize animation zero only once.",
+        "81A1CF": "Read player +$58 by absolute address while D still points to the effect.",
+        "81A1D2": "Any nonzero phase continues the actor.",
+        "81A1D4": "Tail-jump to immediate slot cleanup on phase zero."
+      }
+    },
+    {
+      "at": "81A1D8",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Promote only at exact countdown matches.",
+      "notes": {
+        "81A1DF": "At $50, take the ordinary promotion regardless of armor.",
+        "81A1E6": "Without bit $02 the count-one path is disabled.",
+        "81A1EF": "Require exact equality with one. All other counts retain the current selector.",
+        "81A1F1": "Write $71 when arms are present and the countdown is one.",
+        "81A1F5": "Merge $06 into the actor's private attribute mask.",
+        "81A1F7": "Join the coordinate update without also applying the lower tier."
+      }
+    },
+    {
+      "at": "81A1F9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the ordinary full-charge indicator.",
+      "notes": {
+        "81A1F9": "X still holds $70 from the first countdown test.",
+        "81A1FD": "Merge $04 into the private mask."
+      }
+    },
+    {
+      "at": "81A1FF",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the fixed player record and advance the existing effect.",
+      "notes": {
+        "81A204": "Copy only the integer player X word.",
+        "81A209": "Copy integer player Y without the preceding fraction.",
+        "81A210": "Keep player attribute bits four through six.",
+        "81A214": "Combine those bits with the saved charge mask for display.",
+        "81A216": "Advance the existing animation even when the selector changed.",
+        "81A21A": "Tail-jump to the shared display service."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release the record and clear the state needed by the next allocation.",
+      "notes": {
+        "82839A": "Clear the activity and initial-state bytes together, restoring eligibility for a word-zero search.",
+        "82839C": "Clear the next two state bytes.",
+        "82839E": "Clear display bytes +$0E and +$0F. Other record data is left intact.",
+        "8283A0": "Return M8 before the long return to the type stub."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player slot $0BA8",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Held input high byte. Bit $40 controls the Shot-held path.",
+      "refs": [
+        "81984F",
+        "819880"
+      ]
+    },
+    {
+      "base": "Player slot $0BA8",
+      "offset": "+$57",
+      "size": 1,
+      "meaning": "Unsigned charge countdown at $0BFF. A transition to $96 requests allocation. The effect uses later exact values $50 and $01.",
+      "refs": [
+        "81985F",
+        "8198B2",
+        "81A1DA",
+        "81A1EA"
+      ]
+    },
+    {
+      "base": "Player slot $0BA8",
+      "offset": "+$58",
+      "size": 1,
+      "meaning": "Charge phase at $0C00. Set to $04 before the effect call. Zero retires an existing actor.",
+      "refs": [
+        "819869",
+        "8198A4",
+        "81A1CF"
+      ]
+    },
+    {
+      "base": "Player slot $0BA8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer player X read by absolute address $0BAD.",
+      "refs": [
+        "81A201"
+      ]
+    },
+    {
+      "base": "Player slot $0BA8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer player Y read at $0BB0.",
+      "refs": [
+        "81A206"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F13",
+      "size": 1,
+      "meaning": "Pool scheduler selector. Zero dispatches all active slots. Nonzero still dispatches negative activity bytes.",
+      "refs": [
+        "80D240",
+        "80D243"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F99",
+      "size": 1,
+      "meaning": "Armor bits. Mask $02 enables the final charge presentation at countdown one.",
+      "refs": [
+        "81A1E1",
+        "81A1E4"
+      ]
+    },
+    {
+      "base": "Effect slot D=$0C98 + $20*i, i=0..11",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte. The allocator checks this and the next byte together. DEC changes a free zero byte to $FF. The update loop tests only this byte.",
+      "refs": [
+        "8282F2",
+        "819E3A",
+        "80D458",
+        "80D475",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Effect slot D=$0C98 + $20*i, i=0..11",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialization state. Must be zero when allocated, increments on first update and clears with the activity byte.",
+      "refs": [
+        "8282F2",
+        "81A1B5",
+        "81A1B9",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Effect slot D=$0C98 + $20*i, i=0..11",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied on each continuing effect update.",
+      "refs": [
+        "81A204"
+      ]
+    },
+    {
+      "base": "Effect slot D=$0C98 + $20*i, i=0..11",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied on each continuing effect update.",
+      "refs": [
+        "81A209"
+      ]
+    },
+    {
+      "base": "Effect slot D=$0C98 + $20*i, i=0..11",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type ID $01. Its doubled value $02 selects the second program-bank pointer at $80:F779.",
+      "refs": [
+        "819E3F",
+        "80D49C",
+        "80D49E"
+      ]
+    },
+    {
+      "base": "Effect slot D=$0C98 + $20*i, i=0..11",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Display flag byte. Bit seven is read on the alternate nonnegative path and cleared before actor dispatch.",
+      "refs": [
+        "80D480",
+        "80D49A",
+        "82839E"
+      ]
+    },
+    {
+      "base": "Effect slot D=$0C98 + $20*i, i=0..11",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Private mask initially zero. TSB preserves existing bits when merging $04 or $06.",
+      "refs": [
+        "81A1C7",
+        "81A1F5",
+        "81A1FD",
+        "81A212"
+      ]
+    },
+    {
+      "base": "Effect slot D=$0C98 + $20*i, i=0..11",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Output attributes. Updated to (player +$11 AND $70) OR slot +$10.",
+      "refs": [
+        "81A1C5",
+        "81A20D",
+        "81A214"
+      ]
+    },
+    {
+      "base": "Effect slot D=$0C98 + $20*i, i=0..11",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sheet selector retained between exact transitions. Starts at $6F, then $70 and optionally $71.",
+      "refs": [
+        "81A1C3",
+        "81A1F1",
+        "81A1F9"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "81987E",
+      "width": 2,
+      "bank": "81",
+      "target": "819E34",
+      "use": "81987D",
+      "meaning": "Near call to attempt charge particle creation after phase $04 is committed."
+    },
+    {
+      "at": "819E35",
+      "width": 3,
+      "bank": "82",
+      "target": "8282ED",
+      "use": "819E34",
+      "meaning": "Long call into the 12-record effect allocator."
+    },
+    {
+      "at": "80D246",
+      "width": 2,
+      "bank": "80",
+      "target": "80D46D",
+      "use": "80D245",
+      "meaning": "Alternate pool pass with activity sign test."
+    },
+    {
+      "at": "80D24B",
+      "width": 2,
+      "bank": "80",
+      "target": "80D450",
+      "use": "80D24A",
+      "meaning": "Ordinary pool pass."
+    },
+    {
+      "at": "80D45D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D496",
+      "use": "80D45C",
+      "meaning": "Ordinary actor update through the shared dispatcher."
+    },
+    {
+      "at": "80D47C",
+      "width": 2,
+      "bank": "80",
+      "target": "80D496",
+      "use": "80D47B",
+      "meaning": "Same dispatcher for the alternate negative-activity path."
+    },
+    {
+      "at": "80F779",
+      "width": 2,
+      "bank": "80",
+      "target": "80F784",
+      "use": "80D4A0",
+      "meaning": "Second of four contiguous pointer words beginning at $F777 before the first stub at $F77F. Type $01 contributes offset two. Valid observed layout spans types $00..$03, with no explicit bound check."
+    },
+    {
+      "at": "80F785",
+      "width": 3,
+      "bank": "81",
+      "target": "81A1B5",
+      "use": "80F784",
+      "meaning": "Long call from the type-one stub into the particle actor."
+    },
+    {
+      "at": "81A1CC",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81A1CB",
+      "meaning": "Initialize animation zero on the first actor update."
+    },
+    {
+      "at": "81A1D5",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "81A1D4",
+      "meaning": "Immediate retirement on phase zero, retaining the long return to $80:F788."
+    },
+    {
+      "at": "81A217",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "81A216",
+      "meaning": "Advance the particle animation."
+    },
+    {
+      "at": "81A21B",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "81A21A",
+      "meaning": "Tail-jump to the same display service also used at $80:D484."
+    }
+  ],
+  "gaps": [
+    "The strict XSharp path kills the effect immediately, while its relaxed path defers retirement. UpdateX1ChargeEffects requests a new effect whenever the palette is active and its reference is null. The native transition shown here makes one allocation attempt and continues on failure. Exhaustion behavior across the rest of the engine was not tested.",
+    "The native actor tests an exactly zero phase after it has been created. StageX1 also suppresses phases below four. The native actor is normally created entering phase four, so this difference alone does not establish a visible mismatch.",
+    "The local SHA-1 pinned image uses $81:A1D4 for the phase-zero jump. The Rev 1 account in x1-charge-admission.md uses $81:A1D9. No emulator comparison, live scheduling measurement, rendering check or animation internals are included. The purpose of the scheduler selector beyond these two passes remains open."
+  ]
+}

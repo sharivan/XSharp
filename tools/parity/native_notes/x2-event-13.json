@@ -1,0 +1,404 @@
+{
+  "id": "x2-event-13",
+  "game": "X2",
+  "title": "One-time eligibility check and camera lock past the event X",
+  "summary": "X2 USA, SHA-1 637079014421563283cded6aeaa0604597b2e33c. Of the 35 type 2 words only selector $13 calls $01:FCB2. The $80 dispatcher and veneer addresses use the LoROM mirror of bank $00. Dispatch sets eight-bit A and indexes with D at the current 16-byte slot. On the first update a zero +$01 is incremented and $1FC3 bit $40 must be set. Later updates skip this test. Whenever the unsigned player X exceeds event X, the routine copies current camera X and Y into both requested limits per axis, increments $1F36 and clears the slot. This path precedes culling and requires no crossing history, Y test or +$0B parameter. Equality still waits. Only an out-of-window wait clears the optional backing latch. The immediate return and direct cleanup keep byte indexes. The external-latch helper returns with word indexes, so the veneer RTS and the dispatcher arithmetic show the ordinary byte-index path until SEP normalizes both paths.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/native-event-handlers.md",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/parity/native-code/x2/x2-checkpoint-loader.md",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "docs/levels/x2-event-review.md",
+    "docs/parity/native-code/x2/x2-dynamic-trigger.md",
+    "docs/parity/native-code/x2/x2-weapon-slots.md"
+  ],
+  "blocks": [
+    {
+      "at": "00D813",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Camera-relative culling uses unsigned comparisons on wrapped word differences.",
+      "notes": {
+        "00D813": "Widen A but preserve the caller index width.",
+        "00D818": "Subtract the camera X from local integer X.",
+        "00D81C": "Bias by 64 pixels, discarding any previous carry.",
+        "00D81F": "Unsigned limit 384 accepts relative X from -64 through +319.",
+        "00D822": "Too far on X immediately returns carry set and skips Y.",
+        "00D827": "Subtract the current camera Y from local integer Y.",
+        "00D82B": "Use the same 64-pixel bias on the vertical axis.",
+        "00D82E": "Unsigned limit 352 accepts relative Y from -64 through +287.",
+        "00D831": "Restore byte A without modifying comparison carry.",
+        "00D833": "Carry clear requires both coordinates in range."
+      }
+    },
+    {
+      "at": "00DB4B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Rearm the backing activation byte on out-of-window retirement.",
+      "notes": {
+        "00DB4B": "Force byte stores.",
+        "00DB4D": "Use word indexes for the external address.",
+        "00DB4F": "Load the optional latch offset from local +$0C.",
+        "00DB51": "Null skips the external write and enters local cleanup.",
+        "00DB53": "Save the original data bank.",
+        "00DB57": "Temporarily use bank $7E.",
+        "00DB58": "Clear one byte at $7E:0000 plus X.",
+        "00DB5B": "Restore DBR before falling through to local cleanup."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the local activation and state words without touching the external latch.",
+      "notes": {
+        "00DB5C": "Widen A only. The direct jumps can arrive with byte indexes and the latch path with word indexes.",
+        "00DB5E": "Clear local +$00 and +$01, including the initialization byte.",
+        "00DB60": "Clear local +$02 and +$03.",
+        "00DB62": "Clear local +$0E and +$0F. Coordinate and pointer words are untouched.",
+        "00DB64": "Narrow A while leaving the incoming index width unchanged.",
+        "00DB66": "Return to the long-call veneer."
+      }
+    },
+    {
+      "at": "01FCB2",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Check a persistent condition once when this slot starts.",
+      "notes": {
+        "01FCB2": "Read the slot-local initialization byte.",
+        "01FCB4": "Any nonzero value skips the global bit test for this update.",
+        "01FCB6": "Increment zero to one before checking the gate.",
+        "01FCB8": "Read one byte at $1FC3.",
+        "01FCBB": "Mask only bit six.",
+        "01FCBD": "A set bit permits the threshold test on this same update.",
+        "01FCBF": "An absent bit retires the local record directly. This path does not clear its external latch."
+      }
+    },
+    {
+      "at": "01FCC3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Compare integer positions, then lock camera coordinates and advance the shared gate.",
+      "notes": {
+        "01FCC3": "Use word A for integer positions and each camera copy.",
+        "01FCC5": "Read event X, not a delta from the previously sampled player position.",
+        "01FCC7": "Compare the event against the current player integer X.",
+        "01FCCA": "Unsigned event X greater than or equal to player X continues waiting. Equality does not fire.",
+        "01FCCC": "Capture the current horizontal camera coordinate.",
+        "01FCCF": "Set requested maximum X to current camera X.",
+        "01FCD2": "Set requested minimum X to that same value.",
+        "01FCD5": "Capture the current vertical camera coordinate.",
+        "01FCD8": "Set requested maximum Y to current camera Y.",
+        "01FCDB": "Set requested minimum Y to the same value.",
+        "01FCDE": "Narrow A before changing the global byte.",
+        "01FCE0": "Increment modulo 256. A preexisting nonzero value is not rejected.",
+        "01FCE3": "Retire the local slot without rearming its external latch."
+      }
+    },
+    {
+      "at": "01FCE7",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Only the waiting path checks the camera-relative activation window.",
+      "notes": {
+        "01FCE7": "Enter from the word comparison and return A to byte width.",
+        "01FCE9": "Check both axes against a padded camera window.",
+        "01FCED": "Carry clear keeps this slot alive.",
+        "01FCEF": "Outside the window, clear the external latch if present and then retire locally."
+      }
+    },
+    {
+      "at": "01FCF3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Continue waiting on a later update.",
+      "notes": {
+        "01FCF3": "Return with the local initialization byte already nonzero."
+      }
+    },
+    {
+      "at": "80D05E",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Normal type 2 dispatch in the $80 LoROM mirror.",
+      "notes": {
+        "80D05E": "Use word A to prepare D. The entry width shown is the byte caller convention.",
+        "80D060": "The first of sixteen local records begins at $1D18.",
+        "80D063": "Select the current event as the direct page.",
+        "80D064": "Force eight-bit accumulator and indexes before reading any record.",
+        "80D068": "Zero skips this iteration.",
+        "80D06A": "Read the event selector from the slot.",
+        "80D06C": "Double the byte for a word-table offset. Selector $13 produces $26.",
+        "80D06E": "Index the program-bank directory at $F838. Entry $13 uses word $F8D5 at $F85E.",
+        "80D071": "Clear carry and widen A. The index width can differ after a release helper, but no index is used before the next SEP.",
+        "80D074": "Advance by sixteen bytes.",
+        "80D077": "$1E18 is the exclusive pool end.",
+        "80D07A": "Repeat until all sixteen addresses have been considered.",
+        "80D07C": "Normalize both widths before returning."
+      }
+    },
+    {
+      "at": "80D07F",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate pass dispatches only records with the high activation bit set.",
+      "notes": {
+        "80D07F": "Use a word to initialize D.",
+        "80D084": "Install this record as D.",
+        "80D085": "Select byte widths before examining the slot.",
+        "80D089": "Skip all +$00 values with bit $80 clear, including zero.",
+        "80D08D": "Double the same selector as the regular pass.",
+        "80D08F": "Use the identical table word and veneer on selector $13.",
+        "80D092": "Widen A and clear carry even after a helper that returned with wide indexes.",
+        "80D095": "Advance by the same $10-byte stride.",
+        "80D09B": "Continue while the address is below $1E18.",
+        "80D09D": "Restore both byte widths."
+      }
+    },
+    {
+      "at": "80F8D5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 2 selector $13 calls the handler in bank $01.",
+      "notes": {
+        "80F8D5": "Call the event with its local record in D.",
+        "80F8D9": "The long return lands here. RTS resumes the dispatcher."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 slot at D, stride $10",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation flag. The regular pass accepts any nonzero byte and the sign-filtered pass requires bit seven. Word cleanup clears activation and the initialization byte together.",
+      "refs": [
+        "80D066",
+        "80D087",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D, stride $10",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialization latch. Zero increments to one before testing the global condition. Nonzero bypasses that condition until the slot is cleared.",
+      "refs": [
+        "01FCB2",
+        "01FCB6",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D, stride $10",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Additional local state word cleared by either retirement path. No interpretation of the bytes is needed by this handler.",
+      "refs": [
+        "00DB60"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D, stride $10",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer event X in pixels. This is the strict horizontal activation threshold and also the horizontal culling coordinate.",
+      "refs": [
+        "01FCC5",
+        "00D816"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D, stride $10",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer event Y in pixels, used only in the waiting-path retention check. It does not gate firing.",
+      "refs": [
+        "00D825"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D, stride $10",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Event selector. The dispatcher doubles this byte to index the program-bank word table. Selector $13 gives offset $26.",
+      "refs": [
+        "80D06A",
+        "80D08B"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D, stride $10",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional word address of an activation byte in bank $7E. Null skips the external clear. Direct cleanup at $00:DB5C never reads this field.",
+      "refs": [
+        "00DB4F",
+        "00DB58"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D, stride $10",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "Trailing word cleared by local cleanup. Its earlier contents have no effect on this handler.",
+      "refs": [
+        "00DB62"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Current integer player X at $09DD. The comparison is unsigned and does not sample a previous X.",
+      "refs": [
+        "01FCC7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FC3",
+      "size": 1,
+      "meaning": "Bit $40 permits initial admission. This is the high byte of the packed resource word at $1FB8 + $0A. Its gameplay meaning is not assumed from the bit position alone.",
+      "refs": [
+        "01FCB8",
+        "01FCBB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Current camera X in pixels. Captured for both requested horizontal limits on firing and subtracted for culling while waiting.",
+      "refs": [
+        "01FCCC",
+        "00D818"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Current camera Y in pixels, captured for both requested vertical limits and used for the vertical retention check.",
+      "refs": [
+        "01FCD5",
+        "00D827"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E70",
+      "size": 2,
+      "meaning": "Requested maximum camera X, written before the minimum.",
+      "refs": [
+        "01FCCF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E6E",
+      "size": 2,
+      "meaning": "Requested minimum camera X. The pair becomes equal to the current camera X.",
+      "refs": [
+        "01FCD2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E7E",
+      "size": 2,
+      "meaning": "Requested maximum camera Y, written before the minimum.",
+      "refs": [
+        "01FCD8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E78",
+      "size": 2,
+      "meaning": "Requested minimum camera Y. The pair becomes equal to the current camera Y.",
+      "refs": [
+        "01FCDB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "Shared control and completion gate. The handler increments the byte after all four camera writes. Other X2 routines test this byte to suppress control or charging.",
+      "refs": [
+        "01FCE0"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F85E",
+      "width": 2,
+      "bank": "80",
+      "target": "80F8D5",
+      "use": "80D06E",
+      "meaning": "Entry $13 of 35 consecutive little-endian program-bank words. Offset $26 from $80:F838. The sign-filtered pass at $80:D08F uses the same entry. Bank $00 is a LoROM mirror of these addresses."
+    },
+    {
+      "at": "80F8D6",
+      "width": 3,
+      "bank": "01",
+      "target": "01FCB2",
+      "use": "80F8D5",
+      "meaning": "Only matching long-call veneer among the 35 X2 type 2 directory entries."
+    },
+    {
+      "at": "01FCC0",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "01FCBF",
+      "meaning": "Local cleanup after a failed initial condition."
+    },
+    {
+      "at": "01FCE4",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "01FCE3",
+      "meaning": "Local cleanup immediately after firing."
+    },
+    {
+      "at": "01FCEA",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "01FCE9",
+      "meaning": "Shared padded camera window."
+    },
+    {
+      "at": "01FCF0",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "01FCEF",
+      "meaning": "Off-screen exit also clears the optional backing byte."
+    }
+  ],
+  "gaps": [
+    "All thirteen X2 events/native.json arrays were inspected. Their 529 type 2 placements cover 17 selectors and include zero $13 rows. The type 2 export switch in MMXCoreLoader.cs has a generic camera-lock case for $00 and no $13 branch. No dedicated $13 route was identified in LevelEntityLoader.cs. This is a dormant handler in those streams and does not establish a missed event in a playable stage.",
+    "The three direct JSL calls to the type 2 allocator at $00:DACB found at $01:FB0E, $01:FE32 and $04:DC3A write selectors $03, $1B and $06 respectively. This limited check cannot exclude indirect creation or a later selector rewrite. No stage activation or external-latch lifetime was observed dynamically.",
+    "The bit test is exact. The reason for requiring $1FC3 bit six and the downstream interpretation of the incremented $1F36 remain open. These are requested camera limits. The update that applies them to effective bounds is outside this handler. No emulator run, host execution or frame comparison was performed."
+  ]
+}

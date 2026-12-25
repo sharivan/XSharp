@@ -1,0 +1,975 @@
+{
+  "id": "x3-service-00b1dc",
+  "game": "X3",
+  "title": "Deferred object loads and scatter transfers at boss transitions",
+  "summary": "On the X3 USA revision, Toxic Seahorse uses a long call and Vile uses a long tail transfer to $00:B1DC. Both install $00:B1FC in scheduler slot $10 and return before that task consumes stage and selector. The task traverses two relative directories, waits for the slot $60 worker, queues remapped transfers, invokes the palette service and yields between six-byte records. Stage $0C selector 7 resolves to one $99 record, seven transfers and six mandatory separator waits. Stage 9 selector 3 resolves to $4F, $5D and $16. The first requests $0580 bytes against a descriptor size of $0560. Keep the worker size and transfer spans separate. These routines execute at their ROM addresses. WRAM holds the scheduler pointer, staging data and queue, with no relocation of the reviewed code.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-toxic-seahorse.md",
+    "docs/parity/native-code/x3/x3-doppler-route.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/bosses/review/toxic-seahorse/Art.md",
+    "docs/levels/native-level-animation.md",
+    "docs/parity/armor-capsules.md",
+    "EnemyExtractor/X3StageSpriteUploads.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs"
+  ],
+  "blocks": [
+    {
+      "at": "13E512",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Request the Toxic Seahorse rematch load.",
+      "notes": {
+        "13E512": "Use the stage predicate from the boss entry path.",
+        "13E516": "Skip registration on a nonzero result.",
+        "13E51A": "Write selector 7 as a byte. The adjacent selector at $1F19 is independent.",
+        "13E51D": "A long call returns here to the local RTL. The caller uses the byte-width actor convention."
+      }
+    },
+    {
+      "at": "05AA16",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Request the fortress exit load.",
+      "notes": {
+        "05AA18": "Publish substate $0C before handing over control.",
+        "05AA1C": "Select object group 3.",
+        "05AA1F": "Long tail transfer. The common RTL consumes the existing long return address."
+      }
+    },
+    {
+      "at": "00B1DC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the long caller to a local registration routine.",
+      "notes": {
+        "00B1DC": "Call the installer in program bank zero.",
+        "00B1DF": "Return after submission, without walking the object directory."
+      }
+    },
+    {
+      "at": "00B1E0",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the scheduler record independently of the caller direct page.",
+      "notes": {
+        "00B1E0": "Save X and Y in their incoming widths. Both sampled callers use byte indexes.",
+        "00B1E2": "Save status before changing M or X.",
+        "00B1E3": "Save the actor direct page.",
+        "00B1E4": "Use a word entry pointer and explicitly select byte indexes next.",
+        "00B1EB": "Set D to zero for scheduler access.",
+        "00B1EC": "Load the word address of the deferred task.",
+        "00B1EF": "Use offset $10 from scheduler base $0030.",
+        "00B1F1": "Temporarily store $10 into the slot status at $0040.",
+        "00B1F4": "Register the entry at $0042 and replace $0040..41 with $0101.",
+        "00B1F7": "Restore the caller direct page.",
+        "00B1F8": "Restore the widths that governed the initial pushes."
+      }
+    },
+    {
+      "at": "00B1F9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the sampled caller indexes.",
+      "notes": {
+        "00B1F9": "Pull Y then X using the restored byte widths for these paths.",
+        "00B1FB": "Return to the long-call bridge."
+      }
+    },
+    {
+      "at": "0081A3",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Trace the two writes of the shared installer for X=$10.",
+      "notes": {
+        "0081A4": "Select word A. X remains byte-sized.",
+        "0081A6": "Store the supplied $B1FC at D+$32+$10.",
+        "0081AB": "Write status 1 and initial countdown 1 at D+$30+$10.",
+        "0081AD": "Restore installer entry widths before returning."
+      }
+    },
+    {
+      "at": "0081AE",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Finish the installer.",
+      "notes": {
+        "0081AE": "The call at $00:B1F4 resumes with word A and byte indexes."
+      }
+    },
+    {
+      "at": "00813C",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the saved pointer during a fresh scheduler dispatch.",
+      "notes": {
+        "008140": "Mark the slot running with status 3.",
+        "008142": "Build the initial stack word from high then low bytes.",
+        "008147": "Switch to that task stack.",
+        "008148": "Read the program-bank word at $0032+X. X=$10 selects the installed $B1FC.",
+        "00813C": "Publish the selected task offset at $A0."
+      }
+    },
+    {
+      "at": "00B1FC",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the stage directory and selector relative to the same base.",
+      "notes": {
+        "00B1FC": "The fresh scheduler jump enters with byte widths. Widen A, X and Y.",
+        "00B201": "Set D to zero.",
+        "00B202": "Push $06 then $08. The $06 byte remains for the task exit.",
+        "00B205": "Select DBR $08 for the two directories and records.",
+        "00B206": "Start the bank $7F staging cursor at zero for this group.",
+        "00B208": "Clear $48..49 with word A.",
+        "00B20A": "This overlapping word clear also resets $4A.",
+        "00B20C": "Read object selector and neighbor together, then discard the high byte.",
+        "00B213": "Save twice the selector as a word byte offset.",
+        "00B215": "Use only the low stage byte at $1FAE.",
+        "00B21D": "Read stage offset at $08:8623 + 2*stage. For $0C, $08:863B holds $01E8. For 9, $08:8635 holds $019A.",
+        "00B221": "Add the doubled selector to the stage offset.",
+        "00B224": "Read another offset from the same base. $08:8819 holds $0A37 for $0C/7. $08:87C3 holds $086E for 9/3.",
+        "00B228": "Keep word indexes while reading individual record bytes."
+      }
+    },
+    {
+      "at": "00B22A",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Check the group terminator and launch one worker.",
+      "notes": {
+        "00B22A": "Resolve $08:905A for $0C/7 or $08:8E91 for 9/3. Record byte zero is the resource ID.",
+        "00B22F": "ID $FF finishes the group. The samples terminate at $08:9060 and $08:8EA3.",
+        "00B231": "Only the low selector byte is written.",
+        "00B233": "Install the $00:B730 worker and set $F5. The shared helper saves word indexes and returns M8/X16 for this caller."
+      }
+    },
+    {
+      "at": "00B236",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Resume after a yield, then prepare transfers and the palette selector.",
+      "notes": {
+        "00B236": "Always yield once before the first poll.",
+        "00B239": "Poll a single byte, unlike the word read at startup.",
+        "00B23B": "Repeat the yield while the worker remains busy.",
+        "00B240": "Save record byte 1 as the low destination byte.",
+        "00B245": "Save record byte 2 as the high destination byte.",
+        "00B247": "Queue the scatter rows or take the staging bypass. X and Y return intact.",
+        "00B24A": "Load record byte 4 first and exchange into hidden B.",
+        "00B24E": "Load record byte 3 into A.",
+        "00B251": "TAY transfers the full pair into word Y, already a byte offset into $06:8180."
+      }
+    },
+    {
+      "at": "00B252",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Select bank six for the auxiliary descriptor program.",
+      "notes": {
+        "00B252": "Save the word record offset while X is repurposed.",
+        "00B253": "Read record byte 5 as the color-index adjustment.",
+        "00B256": "The auxiliary routine consumes only the low byte of the transferred X.",
+        "00B25A": "OR the adjustment shifted right three into the high part of the tile base.",
+        "00B25C": "Preserve directory bank $08.",
+        "00B260": "Set DBR to $06 for the auxiliary lookup.",
+        "00B261": "Apply the program at Y with the low X adjustment. The routine restores the caller status."
+      }
+    },
+    {
+      "at": "00B265",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Publish the second resource byte and advance by six.",
+      "notes": {
+        "00B265": "Restore DBR $08.",
+        "00B268": "Zero the hidden high accumulator before transferring the byte ID into word X.",
+        "00B26E": "Force bit 5 in the final attribute value.",
+        "00B270": "Publish at $7F:8300+ID. The sampled $99 record yields $29. The fortress records yield $2D, $29 and $2F.",
+        "00B274": "Recover the saved record offset.",
+        "00B275": "Six increments advance by one record.",
+        "00B27B": "Yield even after the last nonterminal record.",
+        "00B27E": "Check the next ID after resumption."
+      }
+    },
+    {
+      "at": "00B280",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Terminate the group and remove the scheduled task.",
+      "notes": {
+        "00B282": "Write $04 to the fixed attribute entry for ID $0A.",
+        "00B286": "Clear one status byte at $0040 to release the caller gate.",
+        "00B289": "Consume the saved $06 from the original PEA.",
+        "00B28A": "Retire the current task through the scheduler exit."
+      }
+    },
+    {
+      "at": "00B28D",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Temporarily expose bank six while yielding.",
+      "notes": {
+        "00B28D": "Save the object directory bank on this task stack.",
+        "00B291": "Use DBR $06 while other tasks run.",
+        "00B292": "Request a one-count yield. Stack restoration returns here with byte A and word indexes.",
+        "00B295": "Restore the prior bank before resuming record or scatter reads."
+      }
+    },
+    {
+      "at": "00B2DB",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Recover the worker output base and check the special destination.",
+      "notes": {
+        "00B2DB": "Preserve the record and auxiliary indexes plus D.",
+        "00B2DE": "Widen A for word arithmetic with the existing word indexes.",
+        "00B2E3": "Use the global direct page.",
+        "00B2E9": "Double the unsigned byte ID for the two-byte source table.",
+        "00B2EB": "Load the staging start recorded by the worker for this resource.",
+        "00B2EF": "Save its offset within bank $7F.",
+        "00B2F6": "Any destination except exactly $8000 enters scatter lookup.",
+        "00B2F8": "Skip the queue but still publish the tile base. Stage 3 selector $13 at $08:8A57 uses ID $55 and destination $8000."
+      }
+    },
+    {
+      "at": "00B2FB",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Locate the remap script and test the first length.",
+      "notes": {
+        "00B2FB": "Read a word at $08:D7C9 + 2*ID. For $99, $08:D8FB holds $04DD.",
+        "00B2FF": "Add the table origin, yielding $08:DCA6 for $99. The fortress scripts start at $08:DB25, $08:DB7C and $08:D9EB.",
+        "00B303": "Zero-extend the queue cursor into X.",
+        "00B309": "Reset the word offset within this resource.",
+        "00B30B": "Use byte A with word X and Y for script processing.",
+        "00B310": "A nonzero first length enters the budget check. This test is outside the row loop.",
+        "00B312": "An empty script publishes without any queue writes."
+      }
+    },
+    {
+      "at": "00B315",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Wait when the current queue budget reaches the threshold.",
+      "notes": {
+        "00B315": "Sample the used budget before adding the next row.",
+        "00B31A": "Unsigned values below $40 proceed. The next row size is absent from this comparison.",
+        "00B31C": "Yield when usage is at least $40.",
+        "00B322": "Reload the queue offset after the consumer has had a chance to run.",
+        "00B325": "Recheck the budget without consuming the row."
+      }
+    },
+    {
+      "at": "00B327",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Handle an explicit separator between transfers.",
+      "notes": {
+        "00B32C": "A regular count continues directly to the row writer.",
+        "00B32E": "An $FF separator forces at least one yield even if budget was available.",
+        "00B336": "Repeat the yield until usage is below $40.",
+        "00B33B": "Reload the queue offset after waiting.",
+        "00B33E": "Consume exactly one separator and immediately interpret the following byte as a count."
+      }
+    },
+    {
+      "at": "00B33F",
+      "count": 31,
+      "m": 8,
+      "x": 16,
+      "role": "Build an eight-byte queue entry from a scatter pair.",
+      "notes": {
+        "00B341": "Write command $80 at queue offset zero.",
+        "00B347": "Divide the row count by two, discarding the low bit.",
+        "00B34C": "Add this charge to the byte budget. A $40 row consumes $20 units.",
+        "00B352": "Widen A to convert the unsigned length to bytes.",
+        "00B35B": "Store count times 16 as a two-byte transfer size.",
+        "00B35E": "Keep the byte count for the next source offset.",
+        "00B365": "Store the low word of the source as staging base plus prior row lengths.",
+        "00B36D": "Advance the source by the requested byte count. There is no comparison against the descriptor size here.",
+        "00B373": "Store fixed source bank $7F.",
+        "00B378": "Use the low byte of the object destination unchanged.",
+        "00B37E": "Bit 7 of the row destination selects the terminal path. Both paths still write this row."
+      }
+    },
+    {
+      "at": "00B380",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Publish a nonterminal row and continue in the same script.",
+      "notes": {
+        "00B385": "The high byte is the sum of the seven-bit row offset and the object base high byte.",
+        "00B388": "Use a word addition with carry explicitly cleared.",
+        "00B38A": "Consume the length and destination pair.",
+        "00B390": "Keep the next offset in word X.",
+        "00B393": "Publish only its low byte in the shared queue cursor.",
+        "00B395": "Return to the budget check without another initial-zero test."
+      }
+    },
+    {
+      "at": "00B398",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Publish the final scatter row.",
+      "notes": {
+        "00B39A": "Strip the terminal bit before adding the base high byte.",
+        "00B39F": "Write the same destination format as for nonterminal rows.",
+        "00B3A6": "Publish the low byte of the next offset and fall through without another queue wait."
+      }
+    },
+    {
+      "at": "00B3A8",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Publish both parts of the tile base and restore the object cursor.",
+      "notes": {
+        "00B3A8": "Normalize A to word width. A terminal or empty script arrives at M8. The $8000 bypass already has M16.",
+        "00B3AC": "Retain only the low ID byte.",
+        "00B3B0": "Divide the unsigned destination word by 16 using four shifts.",
+        "00B3B8": "Publish the low result at $7F:8200+ID. The $99 record gives $00, the fortress records $40, $70 and $C0.",
+        "00B3BD": "Pass the upper result to the attribute merge at $00:B25A.",
+        "00B3BF": "Restore D, Y and X before returning with byte A."
+      }
+    },
+    {
+      "at": "00B80C",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Close the worker side of the wait handshake.",
+      "notes": {
+        "00B80C": "Restore the saved data bank on worker completion.",
+        "00B810": "An unsigned output cursor of $8001 or above loops here. Equality at $8000 can finish.",
+        "00B812": "Commit the word cursor for the next resource in this group.",
+        "00B814": "Clear the byte polled by $00:B239.",
+        "00B816": "Leave the worker through the task exit."
+      }
+    },
+    {
+      "at": "01804A",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Normalize the adjustment argument to a byte displacement.",
+      "notes": {
+        "01804A": "Save the status that will restore M8/X16 to the object task.",
+        "018050": "Write the X word to absolute scratch $0002.",
+        "018053": "Clear its high byte, removing any hidden accumulator byte transferred by TAX.",
+        "018056": "Double only the low byte. The sampled $40 adjustment becomes $80 bytes.",
+        "018059": "Enter the shared descriptor reader."
+      }
+    },
+    {
+      "at": "018067",
+      "count": 39,
+      "m": 8,
+      "x": 16,
+      "role": "Walk four-byte metadata rows using the byte-offset selector.",
+      "notes": {
+        "01806A": "Set D to zero for the program pointer and counters.",
+        "01806B": "Read the low pointer byte from $06:8180+Y with DBR supplied by the caller.",
+        "018070": "Read the adjacent high byte into the high half of the program pointer.",
+        "018077": "Set the indirect source bank to $0C.",
+        "018079": "Zero the high count byte before reading any rows.",
+        "01807B": "Begin each row with byte widths.",
+        "018081": "A zero word-count byte ends the program immediately.",
+        "018083": "Save the count for the word copy loop.",
+        "018086": "Use word A and indexes for the row operands.",
+        "01808A": "Store the row source word under the fixed bank byte.",
+        "018093": "Convert the destination index to a byte offset.",
+        "018095": "Add the caller adjustment in bytes.",
+        "01809D": "Advance the metadata pointer by four for these in-range offsets.",
+        "0180A2": "Use the constructed long source pointer and word Y.",
+        "0180A4": "Write one word into low RAM at $0300+X.",
+        "0180AB": "Decrement the remaining word count after advancing both byte indexes by two.",
+        "0180AD": "Repeat until the row is exhausted.",
+        "0180AF": "Return to the next count byte."
+      }
+    },
+    {
+      "at": "0180B1",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Mark the auxiliary update complete.",
+      "notes": {
+        "0180B3": "Publish $01 even for a program that began with zero count.",
+        "0180B5": "Restore D.",
+        "0180B6": "Restore the caller status."
+      }
+    },
+    {
+      "at": "0180B7",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return to the object-task bank restoration.",
+      "notes": {
+        "0180B7": "The sampled caller resumes in M8/X16 at $00:B265."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1F18",
+      "size": 1,
+      "meaning": "Unsigned object selector written before submission. Only its low byte enters the directory lookup.",
+      "refs": [
+        "13E51A",
+        "05AA1C",
+        "00B20C",
+        "00B20F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Unsigned stage number used as a word-table index after masking the adjacent byte.",
+      "refs": [
+        "00B215",
+        "00B218",
+        "00B21B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0040",
+      "size": 1,
+      "meaning": "Status of the second scheduler slot. The preliminary $10 is replaced by one, then three at dispatch. Completion clears it.",
+      "refs": [
+        "00B1F1",
+        "0081AB",
+        "008140",
+        "00B286"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0042",
+      "size": 2,
+      "meaning": "Bank-zero entry word $B1FC stored through the scheduler descriptor at $0030+X for X=$10.",
+      "refs": [
+        "00B1EC",
+        "0081A6",
+        "008148"
+      ]
+    },
+    {
+      "base": "$08:8623 relative directory",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Two-byte stage offsets relative to $8623. The first offset is $0024, leaving 18 word positions before the first subtable. No bounds check is present here.",
+      "refs": [
+        "00B21D"
+      ]
+    },
+    {
+      "base": "$08:8623 + stage offset",
+      "offset": "+2 * selector",
+      "size": 2,
+      "meaning": "Second-level offset is relative to $8623 again. $0C/7 selects $08:905A, 9/3 selects $08:8E91, and 3/$13 selects $08:8A57.",
+      "refs": [
+        "00B213",
+        "00B221",
+        "00B224",
+        "00B22A"
+      ]
+    },
+    {
+      "base": "Bank $08 object record",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Unsigned resource ID. Value $FF ends the group, otherwise advance by six bytes after the record.",
+      "refs": [
+        "00B22A",
+        "00B22D",
+        "00B231",
+        "00B275",
+        "00B27A"
+      ]
+    },
+    {
+      "base": "Bank $08 object record",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Little-endian destination base in VRAM words. Exactly $8000 bypasses scatter submission.",
+      "refs": [
+        "00B23D",
+        "00B242",
+        "00B2F3"
+      ]
+    },
+    {
+      "base": "Bank $08 object record",
+      "offset": "+$03",
+      "size": 2,
+      "meaning": "Little-endian byte offset in the pointer table at $06:8180. No doubling occurs.",
+      "refs": [
+        "00B24A",
+        "00B24E",
+        "00B251",
+        "01806B"
+      ]
+    },
+    {
+      "base": "Bank $08 object record",
+      "offset": "+$05",
+      "size": 1,
+      "meaning": "Index adjustment. Its upper five bits also merge into the published attribute byte after shifting right three.",
+      "refs": [
+        "00B253",
+        "00B25A",
+        "018050",
+        "018053",
+        "018056"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "+$98",
+      "size": 1,
+      "meaning": "Resource ID. The row lookup masks the adjacent byte. The shared worker has an additional dependency on $99 for its separate descriptor index.",
+      "refs": [
+        "00B231",
+        "00B269",
+        "00B2E4",
+        "00B2E6"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "+$F5",
+      "size": 1,
+      "meaning": "Worker busy byte set by the installer. Polling occurs after a mandatory yield.",
+      "refs": [
+        "00B233",
+        "00B239",
+        "00B814"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "+$F9",
+      "size": 2,
+      "meaning": "Cumulative bank $7F output cursor reset once per group and written at worker completion.",
+      "refs": [
+        "00B206",
+        "00B812"
+      ]
+    },
+    {
+      "base": "$7F:8000 source table",
+      "offset": "+2 * ID",
+      "size": 2,
+      "meaning": "Staging offset within bank $7F, independent of the destination remap.",
+      "refs": [
+        "00B2E9",
+        "00B2EB",
+        "00B2EF"
+      ]
+    },
+    {
+      "base": "$08:D7C9 remap directory",
+      "offset": "+2 * ID",
+      "size": 2,
+      "meaning": "Word offset relative to $D7C9 in bank $08. ID $4F uses the entry at $08:D867 to reach $08:DB25.",
+      "refs": [
+        "00B2FB",
+        "00B2FF",
+        "00B302"
+      ]
+    },
+    {
+      "base": "Bank $08 scatter stream",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Length in 16-byte units. A first zero bypasses the stream. A single $FF separator is consumed before the next length and forces a wait.",
+      "refs": [
+        "00B30D",
+        "00B32A",
+        "00B33E",
+        "00B34F",
+        "00B35B"
+      ]
+    },
+    {
+      "base": "Bank $08 scatter stream",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Bit 7 ends the list after this row. Bits 0..6 add to the high byte of the base word address.",
+      "refs": [
+        "00B37B",
+        "00B37E",
+        "00B383",
+        "00B39D"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "+$48",
+      "size": 2,
+      "meaning": "Destination word cached during queue setup. Its value shifted right four is split between the low lookup and the attribute accumulator.",
+      "refs": [
+        "00B240",
+        "00B245",
+        "00B2F1",
+        "00B376",
+        "00B383",
+        "00B3B0"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "+$4A",
+      "size": 1,
+      "meaning": "High part of the shifted destination merged with the adjustment and later with bit 5.",
+      "refs": [
+        "00B3BD",
+        "00B25A",
+        "00B26C",
+        "00B26E"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "+$EE",
+      "size": 2,
+      "meaning": "Current resource start offset in bank $7F.",
+      "refs": [
+        "00B2EF",
+        "00B360"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "+$F0",
+      "size": 2,
+      "meaning": "Number of source bytes scheduled so far for this resource.",
+      "refs": [
+        "00B309",
+        "00B363",
+        "00B36D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F38",
+      "size": 1,
+      "meaning": "Unsigned usage byte checked against $40 before each row. Increment is floor(length / 2), one unit per 32 bytes for even counts.",
+      "refs": [
+        "00B315",
+        "00B331",
+        "00B349",
+        "00B34C"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "+$A4",
+      "size": 1,
+      "meaning": "Queue write cursor in bytes. Reloaded after waits and advanced by eight per row.",
+      "refs": [
+        "00B303",
+        "00B322",
+        "00B33B",
+        "00B393",
+        "00B3A6"
+      ]
+    },
+    {
+      "base": "Transfer queue at $0500+X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Command byte $80.",
+      "refs": [
+        "00B341"
+      ]
+    },
+    {
+      "base": "Transfer queue at $0500+X",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "VRAM word address built one byte at a time.",
+      "refs": [
+        "00B378",
+        "00B385",
+        "00B39F"
+      ]
+    },
+    {
+      "base": "Transfer queue at $0500+X",
+      "offset": "+$03",
+      "size": 2,
+      "meaning": "Little-endian transfer size in bytes, 16 times the unsigned length.",
+      "refs": [
+        "00B35B"
+      ]
+    },
+    {
+      "base": "Transfer queue at $0500+X",
+      "offset": "+$05",
+      "size": 3,
+      "meaning": "Long source address. Word offset is staging start plus previous row sizes and the bank byte is fixed at $7F.",
+      "refs": [
+        "00B365",
+        "00B373"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$8200 + ID",
+      "size": 1,
+      "meaning": "Low eight bits of the base destination shifted right four.",
+      "refs": [
+        "00B3B8"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$8300 + ID",
+      "size": 1,
+      "meaning": "Upper destination bits combined with adjustment bits and $20. The group terminator additionally fixes entry $0A to four.",
+      "refs": [
+        "00B270",
+        "00B282"
+      ]
+    },
+    {
+      "base": "$06:8180 auxiliary pointer table",
+      "offset": "+Y",
+      "size": 2,
+      "meaning": "Program address in DBR $06. For Y=$0182 the pointer is $86F6. The count is at $86F6 and the first source word begins at $86F7.",
+      "refs": [
+        "01806B",
+        "01806E",
+        "018070",
+        "018073"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "+$14",
+      "size": 3,
+      "meaning": "Long pointer assembled from the row source word and fixed high byte $0C.",
+      "refs": [
+        "018077",
+        "01808A",
+        "0180A2"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "13E51E",
+      "width": 3,
+      "target": "00B1DC",
+      "use": "13E51D",
+      "meaning": "Call the shared registration bridge from the rematch."
+    },
+    {
+      "at": "05AA20",
+      "width": 3,
+      "target": "00B1DC",
+      "use": "05AA1F",
+      "meaning": "Tail-transfer to the same entry from the fortress exit."
+    },
+    {
+      "at": "00B1DD",
+      "width": 2,
+      "bank": "00",
+      "target": "00B1E0",
+      "use": "00B1DC",
+      "meaning": "Register the load and return through RTL."
+    },
+    {
+      "at": "00B1F5",
+      "width": 2,
+      "bank": "00",
+      "target": "0081A3",
+      "use": "00B1F4",
+      "meaning": "Populate the scheduler slot selected by X=$10."
+    },
+    {
+      "at": "00B234",
+      "width": 2,
+      "bank": "00",
+      "target": "00B711",
+      "use": "00B233",
+      "meaning": "Install the resource worker in the final slot."
+    },
+    {
+      "at": "00B237",
+      "width": 2,
+      "bank": "00",
+      "target": "00B28D",
+      "use": "00B236",
+      "meaning": "Yield before each worker poll."
+    },
+    {
+      "at": "00B248",
+      "width": 2,
+      "bank": "00",
+      "target": "00B2DB",
+      "use": "00B247",
+      "meaning": "Process the destination and remap script."
+    },
+    {
+      "at": "00B262",
+      "width": 3,
+      "target": "01804A",
+      "use": "00B261",
+      "meaning": "Apply the auxiliary program indexed by Y."
+    },
+    {
+      "at": "00B27C",
+      "width": 2,
+      "bank": "00",
+      "target": "00B28D",
+      "use": "00B27B",
+      "meaning": "Yield between object records."
+    },
+    {
+      "at": "00B28B",
+      "width": 2,
+      "bank": "00",
+      "target": "00815A",
+      "use": "00B28A",
+      "meaning": "Retire the group loader."
+    },
+    {
+      "at": "00B293",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00B292",
+      "meaning": "Use the shared one-count scheduler yield."
+    },
+    {
+      "at": "00B2F9",
+      "width": 2,
+      "bank": "00",
+      "target": "00B3A8",
+      "use": "00B2F8",
+      "meaning": "Bypass scatter writes for the staging destination."
+    },
+    {
+      "at": "00B313",
+      "width": 2,
+      "bank": "00",
+      "target": "00B3A8",
+      "use": "00B312",
+      "meaning": "Skip an empty script."
+    },
+    {
+      "at": "00B31D",
+      "width": 2,
+      "bank": "00",
+      "target": "00B28D",
+      "use": "00B31C",
+      "meaning": "Yield under queue pressure."
+    },
+    {
+      "at": "00B32F",
+      "width": 2,
+      "bank": "00",
+      "target": "00B28D",
+      "use": "00B32E",
+      "meaning": "Force a wait at a stream separator."
+    },
+    {
+      "at": "00B396",
+      "width": 2,
+      "bank": "00",
+      "target": "00B315",
+      "use": "00B395",
+      "meaning": "Continue with the next row after checking budget."
+    },
+    {
+      "at": "00B817",
+      "width": 2,
+      "bank": "00",
+      "target": "00815A",
+      "use": "00B816",
+      "meaning": "Retire the completed worker."
+    },
+    {
+      "at": "00B1ED",
+      "width": 2,
+      "bank": "00",
+      "target": "00B1FC",
+      "use": "008148",
+      "meaning": "The immediate from $00:B1EC is copied into low WRAM $0042 at $00:81A6. The scheduler consumes that word in bank zero for X=$10."
+    },
+    {
+      "at": "068302",
+      "width": 2,
+      "bank": "06",
+      "target": "0686F6",
+      "use": "01806B",
+      "meaning": "Rematch $99 selector $0182. The adjacent high byte is read at $01:8070."
+    },
+    {
+      "at": "06826E",
+      "width": 2,
+      "bank": "06",
+      "target": "06857E",
+      "use": "01806B",
+      "meaning": "Fortress $4F selector $00EE. The adjacent high byte is read at $01:8070."
+    },
+    {
+      "at": "068296",
+      "width": 2,
+      "bank": "06",
+      "target": "0685E1",
+      "use": "01806B",
+      "meaning": "Fortress $5D selector $0116. The adjacent high byte is read at $01:8070."
+    },
+    {
+      "at": "068200",
+      "width": 2,
+      "bank": "06",
+      "target": "0684BD",
+      "use": "01806B",
+      "meaning": "Fortress $16 selector $0080. The adjacent high byte is read at $01:8070."
+    },
+    {
+      "at": "06818C",
+      "width": 2,
+      "bank": "06",
+      "target": "0683A8",
+      "use": "01806B",
+      "meaning": "Staged $55 selector $000C has a zero first count. The adjacent high byte is read at $01:8070."
+    }
+  ],
+  "gaps": [
+    "Static only. A yield is a scheduler request. Neither a video-frame count nor the time or result of a hardware transfer follows from the queue writes. The external consumer, actual contents of staging RAM and competing tasks are outside this review.",
+    "At stage 9 selector 3, $08:8E91 selects $4F. With worker high selector byte $99 zero, $06:F8C0 declares $0560 bytes. $08:DB25 requests $0400 plus $0180 bytes. The extra $20 bytes are outside that declared span. The next record selects $5D, but the intervening yield prevents concluding that its data occupies those bytes when read. No runtime corruption or visible defect is inferred.",
+    "X3StageSpriteUploads.Read enumerates static rows, skips $FF without waiting, returns on any zero length and rejects $8000 as a base. Here zero is tested at the head only, $FF forces a yield, and $8000 takes a special publication path. MMXCore.LoadX3StagedTiles handles selected staging cases separately. These are scope differences. Neither extractor alone models the scheduler.",
+    "The stage and selector bytes are read after registration. Admission, caller-side serialization and any mutation of those bytes before dispatch were not traced. No general safe bounds for malformed directories or queue cursors follow from these examples."
+  ]
+}

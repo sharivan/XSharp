@@ -1,0 +1,952 @@
+{
+  "id": "x1-service-819c0b",
+  "game": "X1",
+  "title": "Dash dust admission, both player call sites and the $31 effect",
+  "summary": "On the pinned X1 revision player actions $14 and $44 both call $81:9C0B before horizontal motion. The routine admits up to six successful dust allocations per counter reset. It requires a clear water bit, logic counter divisible by four, and neither (X,Y+34) nor (X,Y+16) returning raw material $11. The first match short-circuits the second probe. A full pool leaves the budget intact. The producer sets family $31, variant zero and integer position (X,Y+15) without replacing the slot fractions. The normal pool dispatcher reaches $82:F8FE through $80:F431 and $80:F540. Initialization zeros both velocities and stores vertical acceleration $10 with horizontal acceleration zero. Later updates test the previous flag byte before animation and upward motion. The separately gated post-movement family $0B request does not spend the dust budget.",
+  "sources": [
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/Effects/X1DashDust.cs",
+    "XSharp.Tests/X1DashPresentationEffectsTests.cs",
+    "docs/parity/iceless/landing-fix/README.md",
+    "docs/parity/native-code/x1/x1-dash-command.md",
+    "docs/parity/native-code/x1/x1-water-surface.md"
+  ],
+  "blocks": [
+    {
+      "at": "8181C3",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Player initialization selects the alternate action when $1F7F is nonzero.",
+      "notes": {
+        "8181C5": "Select the running player controller.",
+        "8181C9": "Default action is $22.",
+        "8181CE": "Leave the default when $1F7F is zero.",
+        "8181D2": "Otherwise install action $44."
+      }
+    },
+    {
+      "at": "81829C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Player action dispatch with a byte index.",
+      "notes": {
+        "81829C": "Load the even action as a byte offset.",
+        "81829E": "Fetch a program-bank word. The two relevant offsets are $14 and $44."
+      }
+    },
+    {
+      "at": "818904",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Standard dash substates.",
+      "notes": {
+        "818904": "Select by the byte offset in +$03.",
+        "818906": "Offset zero initializes the dash. Offset two resumes at the dust request."
+      }
+    },
+    {
+      "at": "81890D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Reset once on standard dash entry.",
+      "notes": {
+        "818911": "Reset the successful dust count before the initial active pass.",
+        "81890F": "Subsequent visits select the active substate."
+      }
+    },
+    {
+      "at": "81893D",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Initial fall-through and repeated dust calls share the same code.",
+      "notes": {
+        "818941": "Initialize the separate movement timer.",
+        "818943": "Try dust before action, jump, support, cancellation and displacement tests.",
+        "818948": "Continue with the action check independently of the allocation outcome.",
+        "81893D": "Restore M8 following word stores. X remains short."
+      }
+    },
+    {
+      "at": "818987",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "The movement step occurs later on the accepted dash path.",
+      "notes": {
+        "818987": "Apply signed horizontal velocity after the dust attempt.",
+        "81898B": "Decrement the movement timer independently of the emission count.",
+        "81898D": "Zero or positive proceeds to the secondary effect test.",
+        "81898F": "Expired dash bypasses the secondary request."
+      }
+    },
+    {
+      "at": "818992",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "A second kind of effect can be requested after movement.",
+      "notes": {
+        "818994": "Skip the request when bit 6 of +$0F is clear.",
+        "818998": "Submit selector 1 through the independent family $0B producer."
+      }
+    },
+    {
+      "at": "819051",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action $44 also dispatches by an even substate byte.",
+      "notes": {
+        "819051": "Read the substate from +$03.",
+        "819053": "Use the directory at $9056. No local bounds check precedes this jump."
+      }
+    },
+    {
+      "at": "819093",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "The second reset belongs to the $44 action.",
+      "notes": {
+        "819096": "Nonzero $0060 branches out before arming this dash.",
+        "819098": "Use integer words for the camera copy and velocity.",
+        "81909D": "Copy $1E4D to $1E5E.",
+        "8190A3": "Set velocity to $FC8B, or -885 in 1/256 pixel units.",
+        "8190A9": "Select substate four for subsequent dispatches.",
+        "8190AD": "Write the control mask $40.",
+        "8190AF": "Reset the same dust count as standard dash entry."
+      }
+    },
+    {
+      "at": "8190DE",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Action $44 tests camera X plus 136 against the player.",
+      "notes": {
+        "8190E0": "Refresh the mask before the comparison.",
+        "8190E2": "Use word arithmetic with carry clear.",
+        "8190E7": "Compute the 16-bit threshold $1E4D + $0088.",
+        "8190EA": "Compare that threshold with integer player X, unsigned.",
+        "8190EE": "Carry clear means player X is strictly greater. Only that path reaches dust.",
+        "8190F2": "At or below the threshold advance to substate six.",
+        "8190F4": "Clear the mask on transition.",
+        "8190F6": "Clear the high command byte before the remaining transition setup."
+      }
+    },
+    {
+      "at": "819116",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Both effect calls also occur on this alternate movement path.",
+      "notes": {
+        "819116": "Request dust at the old position.",
+        "819119": "Then integrate horizontal velocity.",
+        "819123": "Supply selector 1 just like the regular dash path.",
+        "819126": "Advance the player sequence after the effect calls.",
+        "81911F": "Bit 6 of +$0F gates a separate post-motion request."
+      }
+    },
+    {
+      "at": "819C0B",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Shared dust eligibility and pool request.",
+      "notes": {
+        "819C0F": "Underwater bit 0 prevents terrain sampling and allocation.",
+        "819C15": "Unsigned count of six or more rejects the request.",
+        "819C1C": "Both low bits of the global logic tick must be clear.",
+        "819C1E": "Check two offsets below the current integer origin.",
+        "819C21": "The probe returns Z set for mud at either point.",
+        "819C23": "Scan the small-effect pool. The allocator leaves M8 and X16, with Z set on success."
+      }
+    },
+    {
+      "at": "819C27",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Commit the effect and spend one successful emission.",
+      "notes": {
+        "819C27": "Z clear returns before incrementing the count when the pool is full.",
+        "819C29": "Increment only on a successful allocation.",
+        "819C2B": "Claim the slot by incrementing its first byte.",
+        "819C30": "Assign family $31.",
+        "819C33": "Set variant zero.",
+        "819C38": "Copy player +$11 into the slot before the effect masks it.",
+        "819C3B": "Select word arithmetic and clear carry for the Y offset.",
+        "819C42": "Write integer Y plus 15. Slot +$07 retains its own fraction.",
+        "819C47": "Copy integer X only. Slot +$04 is unchanged."
+      }
+    },
+    {
+      "at": "819C4A",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Normalize the return widths on success and all early exits.",
+      "notes": {
+        "819C4A": "Success arrives with word registers. Early returns use M8 with X8 or X16. SEP forces M8 and X8 for all paths."
+      }
+    },
+    {
+      "at": "819C4D",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Short-circuit mud testing preserves the final comparison flags.",
+      "notes": {
+        "819C4D": "Set the horizontal probe offset to zero.",
+        "819C51": "First vertical offset is $22 or 34 pixels.",
+        "819C53": "Read the terrain byte with the player as direct page.",
+        "819C57": "Compare the raw byte against $11 without masking it.",
+        "819C59": "A match returns immediately with Z set and +$2A still equal to 34.",
+        "819C5D": "Otherwise use offset 16 at the same X.",
+        "819C5F": "Sample again. This path leaves +$2A equal to 16.",
+        "819C63": "The second comparison supplies Z directly to the caller.",
+        "819C65": "RTS preserves the comparison result."
+      }
+    },
+    {
+      "at": "819C66",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Secondary request stores its selector before allocation.",
+      "notes": {
+        "819C66": "Save the supplied selector byte in low WRAM scratch.",
+        "819C69": "Try the same slot pool as dust. X becomes 16-bit."
+      }
+    },
+    {
+      "at": "819C6D",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Secondary request is independent of the water, mud and budget tests.",
+      "notes": {
+        "819C6D": "No free record means no writes to an effect.",
+        "819C6F": "Claim the slot.",
+        "819C74": "This producer writes family $0B, distinct from $31.",
+        "819C79": "Copy the player's +$11 byte.",
+        "819C7F": "Write the saved selector. No position or dust-count write occurs here.",
+        "819C82": "Return to 8-bit indexes."
+      }
+    },
+    {
+      "at": "80D293",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatcher selection after the player and terrain passes.",
+      "notes": {
+        "80D296": "Zero selects the normal pool walk.",
+        "80D298": "Nonzero selects a restricted walk that examines the activity sign bit.",
+        "80D29B": "Join the frame path after the normal-walk call."
+      }
+    },
+    {
+      "at": "80D29D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Normal small-effect pool call.",
+      "notes": {
+        "80D29D": "Process active records, including a newly claimed dust slot if still active."
+      }
+    },
+    {
+      "at": "80D35B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Normal walk uses the record as direct page.",
+      "notes": {
+        "80D35D": "First record address is $1928.",
+        "80D360": "Install this slot as D for the handler.",
+        "80D361": "Force byte accumulator and indexes before accessing the record.",
+        "80D365": "Skip records with activity byte zero.",
+        "80D369": "Clear bit 7 of slot +$0E before dispatch.",
+        "80D36B": "Read family from +$0A.",
+        "80D36D": "Double the family as a byte. The $31 index yields offset $62.",
+        "80D36F": "Call a bank $80 veneer through $F3CF + X.",
+        "80D372": "Use a word accumulator with carry clear for the next record.",
+        "80D375": "Advance by $20 bytes from D.",
+        "80D37B": "Stop at the exclusive end $1D08.",
+        "80D37D": "Restore byte widths on exit."
+      }
+    },
+    {
+      "at": "80D380",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted walk dispatches only active records with bit 7 set.",
+      "notes": {
+        "80D382": "Use the same starting record.",
+        "80D385": "Install each record as D.",
+        "80D38A": "An empty slot is skipped.",
+        "80D38C": "A newly claimed byte of one takes the nonnegative branch, bypassing the family handler.",
+        "80D390": "Clear bit 7 of +$0E before the handler call.",
+        "80D396": "Only negative activity bytes reach the same family table here.",
+        "80D399": "Resume traversal."
+      }
+    },
+    {
+      "at": "80D39B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted-walk fallback and slot stride.",
+      "notes": {
+        "80D39D": "Skip the common positioning helper when +$0E bit 7 is clear.",
+        "80D39F": "This path bypasses the effect logic.",
+        "80D3A6": "Step by $20 bytes.",
+        "80D3AC": "Repeat before $1D08.",
+        "80D3AE": "Return with byte registers."
+      }
+    },
+    {
+      "at": "80F48E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Family $0B dispatch veneer.",
+      "notes": {
+        "80F48E": "The secondary request has a different long target."
+      }
+    },
+    {
+      "at": "80F540",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Family $31 dispatch veneer.",
+      "notes": {
+        "80F540": "Long-call the dust handler in bank $82 with the slot still in D.",
+        "80F544": "Return to the pool walk after the far handler returns."
+      }
+    },
+    {
+      "at": "82F8FE",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Birth pass initializes speeds and starts the sequence without integrating.",
+      "notes": {
+        "82F900": "A nonzero +$01 selects subsequent updates.",
+        "82F902": "Set the initialization byte for later calls.",
+        "82F904": "Clear +$18. The next byte $82:F905 is this instruction's operand.",
+        "82F90C": "Preserve bits 4 through 6 from the copied flags and force bit 2.",
+        "82F90E": "Clear +$12.",
+        "82F910": "Select a word accumulator, keeping byte indexes.",
+        "82F912": "Zero horizontal velocity.",
+        "82F914": "Zero upward velocity.",
+        "82F919": "Read the variant as an 8-bit index even though A is 16-bit.",
+        "82F91B": "Variant zero keeps $0010. Other variants use $0008.",
+        "82F920": "Set upward acceleration and zero the adjacent horizontal acceleration byte.",
+        "82F926": "Set the sequence family field to $17.",
+        "82F928": "Use the variant as the starting sequence selector.",
+        "82F92A": "Tail transfer to initialization. No call to $82:81B2 on this pass."
+      }
+    },
+    {
+      "at": "82F92E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Later passes check the prior flag before movement.",
+      "notes": {
+        "82F930": "Continue only while +$0F bit 7 is clear.",
+        "82F932": "Release before either sequence advancement or motion."
+      }
+    },
+    {
+      "at": "82F936",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Sequence and motion order for surviving slots.",
+      "notes": {
+        "82F936": "Advance the existing sequence after the flag test.",
+        "82F93A": "Apply acceleration before updating the position.",
+        "82F93E": "Tail transfer to the common position handler."
+      }
+    },
+    {
+      "at": "8281B2",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Advance both signed velocity words using separate unsigned bytes.",
+      "notes": {
+        "8281B3": "Use 16-bit accumulator arithmetic.",
+        "8281B8": "Mask to the vertical acceleration byte.",
+        "8281BD": "New upward velocity equals old upward velocity plus +$1E. This is +16 per update for dust.",
+        "8281C2": "Isolate horizontal acceleration at +$1F.",
+        "8281CB": "Negation after subtraction gives old horizontal velocity minus acceleration, zero for this variant.",
+        "8281CD": "Branch to the common position integrator with status saved on the stack."
+      }
+    },
+    {
+      "at": "82820B",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Apply velocity to packed 24-bit coordinates with one fractional byte.",
+      "notes": {
+        "828211": "Update X fraction and the low integer byte together.",
+        "828219": "Use a zero or $FF extension according to the sign of horizontal velocity.",
+        "828227": "Subtract upward velocity from packed Y. Positive velocity moves upward.",
+        "828230": "Negative velocity requires $FF in the extension byte.",
+        "82820B": "Clear carry before the low X addition.",
+        "82821E": "Propagate carry into the high integer X byte.",
+        "82822B": "Start the sign extension at zero without changing carry.",
+        "82823A": "Propagate the borrow and sign through the high Y byte.",
+        "82823C": "Restore the saved caller status before RTL."
+      }
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return on the dust update path.",
+      "notes": {
+        "82823D": "The $82:81B2 caller saved byte register widths."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release selected slot words, leaving positions intact.",
+      "notes": {
+        "828398": "Use word stores only for the following three clears.",
+        "82839A": "Clear activity and initialization together, making the record available again.",
+        "82839C": "Clear the next state word.",
+        "82839E": "Clear +$0E and +$0F. Fractions, velocities and acceleration are untouched.",
+        "8283A0": "Return with byte accumulator."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even byte offset in the action directory. Both $14 and $44 lead to the same dust routine.",
+      "refs": [
+        "8181D2",
+        "81829C"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even offset in the action-specific word table. The standard dash resumes at $02 and the alternate movement path at $04.",
+      "refs": [
+        "818904",
+        "81890F",
+        "819051",
+        "8190A9",
+        "8190F2"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels, used in the unsigned alternate-action test and copied before motion.",
+      "refs": [
+        "8190EA",
+        "819C45"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels before the 15-pixel spawn offset.",
+      "refs": [
+        "819C3D"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit 6 enables the independent family $0B request after movement on continuing paths.",
+      "refs": [
+        "818992",
+        "81911D"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Flags copied into both new effect records.",
+      "refs": [
+        "819C36",
+        "819C77"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in 1/256 pixel units. Action $44 stores -885.",
+      "refs": [
+        "8190A3"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Signed horizontal sampling offset set to zero for the mud test.",
+      "refs": [
+        "819C4D"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$2A",
+      "size": 1,
+      "meaning": "Signed vertical sampling offset, 34 pixels then conditionally 16. The last tested offset remains in this field.",
+      "refs": [
+        "819C51",
+        "819C5D"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$70",
+      "size": 1,
+      "meaning": "Only bit 0 suppresses dust for water.",
+      "refs": [
+        "819C0B",
+        "819C0D"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$75",
+      "size": 1,
+      "meaning": "Unsigned count of successful dust requests, capped at six. Neither terrain rejection nor a full bank increments it.",
+      "refs": [
+        "818911",
+        "8190AF",
+        "819C11",
+        "819C13",
+        "819C29"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Logic counter. Dust passes the phase check when bits 0 and 1 are both clear.",
+      "refs": [
+        "819C17",
+        "819C1A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Integer camera X. Compare player X against this word plus 136 in action $44.",
+      "refs": [
+        "81909A",
+        "8190E4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F17",
+      "size": 1,
+      "meaning": "Zero selects the ordinary small-effect update. Nonzero uses the restricted path.",
+      "refs": [
+        "80D293"
+      ]
+    },
+    {
+      "base": "Small effect record, D or X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte. A new dust record has value 1. Restricted mode only dispatches handlers when bit 7 is set.",
+      "refs": [
+        "819C2B",
+        "80D363",
+        "80D388",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Small effect record, D or X",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialization state, zero at allocation and incremented on first dispatch. Release clears it together with activity.",
+      "refs": [
+        "82F8FE",
+        "82F902",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Small effect record, D or X",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Packed X from fraction through high integer byte. The producer writes only the two integer bytes at +$05.",
+      "refs": [
+        "819C47",
+        "828211",
+        "82821E"
+      ]
+    },
+    {
+      "base": "Small effect record, D or X",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Packed Y with a 1/256 pixel fractional byte. Dust retains the slot fraction and writes the integer at +$08.",
+      "refs": [
+        "819C42",
+        "828227",
+        "82823A"
+      ]
+    },
+    {
+      "base": "Small effect record, D or X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Effect family used as a doubled 8-bit index. Family $31 dispatches through $F431 and $0B through $F3E5.",
+      "refs": [
+        "819C30",
+        "819C74",
+        "80D36B",
+        "80D392"
+      ]
+    },
+    {
+      "base": "Small effect record, D or X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Dust sets variant zero. Nonzero selects the smaller acceleration in the $31 handler.",
+      "refs": [
+        "819C33",
+        "82F919",
+        "82F928"
+      ]
+    },
+    {
+      "base": "Small effect record, D or X",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "A set sign bit at the start of a later pass releases the record before any motion on that pass.",
+      "refs": [
+        "82F92E",
+        "82F930",
+        "82839E"
+      ]
+    },
+    {
+      "base": "Small effect record, D or X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Copied player flags, then masked by $70 and combined with $04 on initialization.",
+      "refs": [
+        "819C38",
+        "82F906",
+        "82F90C"
+      ]
+    },
+    {
+      "base": "Small effect record, D or X",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in 1/256 pixel units, initialized to zero.",
+      "refs": [
+        "82F912",
+        "8281CB",
+        "82820F"
+      ]
+    },
+    {
+      "base": "Small effect record, D or X",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity in 1/256 pixel units. Positive values decrease Y.",
+      "refs": [
+        "82F914",
+        "8281BD",
+        "828225"
+      ]
+    },
+    {
+      "base": "Small effect record, D or X",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned upward acceleration. The dash variant adds $10 per active update.",
+      "refs": [
+        "82F920",
+        "8281B6",
+        "8281B8"
+      ]
+    },
+    {
+      "base": "Small effect record, D or X",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Horizontal acceleration, cleared by the word write at +$1E and read separately.",
+      "refs": [
+        "82F920",
+        "8281C0",
+        "8281C2"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8182B5",
+      "width": 2,
+      "bank": "81",
+      "target": "818904",
+      "use": "81829E",
+      "meaning": "The $14 entry in the player action directory at $82A1."
+    },
+    {
+      "at": "8182E5",
+      "width": 2,
+      "bank": "81",
+      "target": "819051",
+      "use": "81829E",
+      "meaning": "The $44 entry leads to a second controller that also uses the dust helper."
+    },
+    {
+      "at": "818909",
+      "width": 2,
+      "bank": "81",
+      "target": "81890D",
+      "use": "818906",
+      "meaning": "Dash initialization word."
+    },
+    {
+      "at": "81890B",
+      "width": 2,
+      "bank": "81",
+      "target": "818943",
+      "use": "818906",
+      "meaning": "Continued dash word."
+    },
+    {
+      "at": "818944",
+      "width": 2,
+      "bank": "81",
+      "target": "819C0B",
+      "use": "818943",
+      "meaning": "Dust request at the start of the active dash update."
+    },
+    {
+      "at": "818988",
+      "width": 3,
+      "target": "82823E",
+      "use": "818987",
+      "meaning": "Horizontal fixed-point movement."
+    },
+    {
+      "at": "818999",
+      "width": 2,
+      "bank": "81",
+      "target": "819C66",
+      "use": "818998",
+      "meaning": "Secondary post-motion effect request."
+    },
+    {
+      "at": "819058",
+      "width": 2,
+      "bank": "81",
+      "target": "819093",
+      "use": "819053",
+      "meaning": "Offset two prepares the alternate leftward dash when its condition clears."
+    },
+    {
+      "at": "81905A",
+      "width": 2,
+      "bank": "81",
+      "target": "8190DE",
+      "use": "819053",
+      "meaning": "Offset four tests the position threshold before attempting dust."
+    },
+    {
+      "at": "819117",
+      "width": 2,
+      "bank": "81",
+      "target": "819C0B",
+      "use": "819116",
+      "meaning": "Second caller of the six-emission helper."
+    },
+    {
+      "at": "81911A",
+      "width": 3,
+      "target": "82823E",
+      "use": "819119",
+      "meaning": "Integrate horizontal velocity after the second caller's dust request."
+    },
+    {
+      "at": "819124",
+      "width": 2,
+      "bank": "81",
+      "target": "819C66",
+      "use": "819123",
+      "meaning": "Independent optional family $0B request."
+    },
+    {
+      "at": "819127",
+      "width": 3,
+      "target": "848EEA",
+      "use": "819126",
+      "meaning": "Player sequence step."
+    },
+    {
+      "at": "819C1F",
+      "width": 2,
+      "bank": "81",
+      "target": "819C4D",
+      "use": "819C1E",
+      "meaning": "Raw mud comparison at up to two terrain samples."
+    },
+    {
+      "at": "819C24",
+      "width": 3,
+      "target": "8282D3",
+      "use": "819C23",
+      "meaning": "First free 32-byte record between $1928 and $1D08 exclusive."
+    },
+    {
+      "at": "819C54",
+      "width": 3,
+      "target": "8490A0",
+      "use": "819C53",
+      "meaning": "First actor-relative terrain lookup."
+    },
+    {
+      "at": "819C60",
+      "width": 3,
+      "target": "8490A0",
+      "use": "819C5F",
+      "meaning": "Conditional second terrain lookup."
+    },
+    {
+      "at": "819C6A",
+      "width": 3,
+      "target": "8282D3",
+      "use": "819C69",
+      "meaning": "Pool shared by both producers."
+    },
+    {
+      "at": "80D299",
+      "width": 2,
+      "bank": "80",
+      "target": "80D380",
+      "use": "80D298",
+      "meaning": "Restricted small-effect pool dispatch."
+    },
+    {
+      "at": "80D29E",
+      "width": 2,
+      "bank": "80",
+      "target": "80D35B",
+      "use": "80D29D",
+      "meaning": "Normal walk over all 31 effect slots."
+    },
+    {
+      "at": "80F431",
+      "width": 2,
+      "bank": "80",
+      "target": "80F540",
+      "use": "80D36F",
+      "meaning": "Family $31 selects $F3CF + 2*$31. Both normal and restricted dispatchers use this word."
+    },
+    {
+      "at": "80F3E5",
+      "width": 2,
+      "bank": "80",
+      "target": "80F48E",
+      "use": "80D36F",
+      "meaning": "Family $0B selects the word at $F3CF + 2*$0B."
+    },
+    {
+      "at": "80D3A0",
+      "width": 3,
+      "target": "8280B4",
+      "use": "80D39F",
+      "meaning": "Common position handling for selected records."
+    },
+    {
+      "at": "80F48F",
+      "width": 3,
+      "target": "81F0C7",
+      "use": "80F48E",
+      "meaning": "Secondary handler outside this dust review."
+    },
+    {
+      "at": "80F541",
+      "width": 3,
+      "target": "82F8FE",
+      "use": "80F540",
+      "meaning": "Verified entry for the $31 record on this revision."
+    },
+    {
+      "at": "82F92B",
+      "width": 3,
+      "target": "848F07",
+      "use": "82F92A",
+      "meaning": "Start the selected sequence and return to the bank $80 veneer."
+    },
+    {
+      "at": "82F933",
+      "width": 3,
+      "target": "828398",
+      "use": "82F932",
+      "meaning": "Clear selected record words and return to the veneer."
+    },
+    {
+      "at": "82F937",
+      "width": 3,
+      "target": "848EEA",
+      "use": "82F936",
+      "meaning": "Advance the sequence before integrating motion."
+    },
+    {
+      "at": "82F93B",
+      "width": 3,
+      "target": "8281B2",
+      "use": "82F93A",
+      "meaning": "Accelerate upward and subtract horizontal acceleration."
+    },
+    {
+      "at": "82F93F",
+      "width": 3,
+      "target": "8280B4",
+      "use": "82F93E",
+      "meaning": "Post-motion position check."
+    }
+  ],
+  "gaps": [
+    "Static review only. Existing XSharp tests cover mud cell boundaries, a full bank and retained fractions. This pass did not run them or measure live call order, special action $44, the sixth-success boundary or simultaneous $31 and $0B requests with one slot left.",
+    "Player.cs models strict X1 dust with original slots and a phase-adjusted logic clock. Its comment at the ongoing dash emission cites $81:894D, while this image calls $81:9C0B at $81:8943. X1DashDust.cs mentions $82:F905, which here is the operand of the instruction at $82:F904. The entry resolves to $82:F8FE. These address differences alone do not establish a gameplay discrepancy.",
+    "The meaning of $1F7F and $0060 in specific scenes and the consumer of family $0B are outside this review. The handling of later animation flags and exact visible lifetime require separate verification."
+  ]
+}

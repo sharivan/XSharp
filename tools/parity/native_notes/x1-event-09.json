@@ -1,0 +1,750 @@
+{
+  "id": "x1-event-09",
+  "game": "X1",
+  "title": "Checkpoint-gated emitter and small effect lifetime",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Type 2 ID $09 appears once in the reviewed packages, stage 2 index 1 at (128, 544) with parameter zero. Only the first visit tests checkpoint zero. The emitter makes up to three allocations on each of ten visits, abandoning a batch on its first failure. With all attempts successful it produces 30 children and consumes 120 random draws. X is centered at 128. Integer Y is $0200 plus the wrapped low byte of the increasing low-byte base and signed draw, independent of the placement coordinates. Thus a first-batch displacement of -1 initializes Y to 767. The last visit calls the terminal service and retires the parent even after allocation failure. Children have independent motion and retirement.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/x1-event-review.md",
+    "tools/parity/extract_native_event_handlers.py",
+    "XSharp.LevelSandbox/Assets/Levels/X1/02.xlevel",
+    "XSharp/Engine/IO/LevelEntityLoader.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D293",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "One scheduler sequence runs the small-object pass before selecting the type 2 pass.",
+      "notes": {
+        "80D293": "Read the small-pool scheduling selector.",
+        "80D296": "Zero selects the ordinary small-object pass.",
+        "80D298": "Otherwise use the filtered pass.",
+        "80D29B": "Both choices converge at the type 2 selector."
+      }
+    },
+    {
+      "at": "80D29D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "The ordinary small-object pass also precedes the event selector.",
+      "notes": {
+        "80D29D": "Dispatch occupied small slots before events can create more in this sequence.",
+        "80D2A0": "Read the separate type 2 scheduling selector.",
+        "80D2A3": "Zero selects all occupied events.",
+        "80D2A5": "Nonzero selects the sign-filtered event scan.",
+        "80D2A8": "Skip the other event pass."
+      }
+    },
+    {
+      "at": "80D2AA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Call the normal type 2 scan.",
+      "notes": {
+        "80D2AA": "New children created by this pass have missed the preceding small-object scan."
+      }
+    },
+    {
+      "at": "80D3B1",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch type 2 records. Sixteen $10-byte records start at $1D08, separate from the child pool.",
+      "notes": {
+        "80D3B3": "Start at the first event record.",
+        "80D3B6": "Use the current record as the direct page.",
+        "80D3B7": "Select byte A and byte indexes before calling the wrapper.",
+        "80D3BB": "Skip a zero occupancy byte.",
+        "80D3BF": "Double the event ID. ID $09 yields byte offset $12.",
+        "80D3C1": "Read the program-bank word at $F5B0 + $12 = $F5C2.",
+        "80D3C7": "Step by 16 bytes.",
+        "80D3CD": "Continue below the exclusive end $1E08."
+      }
+    },
+    {
+      "at": "80D3D2",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "The filtered pass uses the same event records and directory.",
+      "notes": {
+        "80D3D8": "Select byte operands before the occupancy test.",
+        "80D3DC": "Only occupancy values with bit 7 set reach the handler.",
+        "80D3E2": "Dispatch through the same program-bank word table.",
+        "80D3EE": "Use the same stride and exclusive end as the normal pass."
+      }
+    },
+    {
+      "at": "80F623",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 2 ID $09 veneer. The indexed JSR entered with both widths at eight bits.",
+      "notes": {
+        "80F623": "Call the timed emitter in bank $81. Its RTL resumes at the local RTS.",
+        "80F627": "Return to the selected type 2 scan."
+      }
+    },
+    {
+      "at": "81FDF9",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Check the checkpoint only on the first visit.",
+      "notes": {
+        "81FDF9": "Read the event initialization byte.",
+        "81FDFB": "A nonzero state goes directly to the next batch, skipping the checkpoint and both initializers.",
+        "81FDFD": "Mark the first visit before testing the checkpoint.",
+        "81FDFF": "Read the global checkpoint selector once.",
+        "81FE02": "Checkpoint zero permits initialization and the first allocation batch now.",
+        "81FE04": "Any other checkpoint clears the event record without a request or RNG call."
+      }
+    },
+    {
+      "at": "81FE08",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the event timer once, then set a fresh three-child limit on each visit.",
+      "notes": {
+        "81FE0A": "Replace the source parameter with ten remaining event visits.",
+        "81FE0C": "Set the low-byte vertical base to zero.",
+        "81FE0E": "Reload Y with three, including on the first visit. The inner loop returns below this instruction."
+      }
+    },
+    {
+      "at": "81FE10",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Start an allocation attempt. First entry is M8/X8, subsequent attempts arrive M16/X16. SEP changes only A and neither instruction depends on index width.",
+      "notes": {
+        "81FE10": "Narrow A before each attempt. The allocator itself forces both widths to 16 bits for its scan.",
+        "81FE12": "Find the first zero child header. Both exits return M8/X16 and preserve the attempt count in Y."
+      }
+    },
+    {
+      "at": "81FE16",
+      "count": 36,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize a successful child in place. All four RNG calls preserve X and Y and restore caller status.",
+      "notes": {
+        "81FE16": "Z clear means no slot. Skip all four draws, stop the batch and still consume this event visit.",
+        "81FE18": "Mark the formerly zero header occupied by incrementing its first byte.",
+        "81FE1D": "Assign small-pool ID $03. This is a different directory from the parent event.",
+        "81FE20": "First draw supplies the child lifetime.",
+        "81FE27": "Add 16 to the masked six-bit value for a lifetime of 16 through 79 child visits.",
+        "81FE29": "Write the lifetime in the child, leaving the parent timer independent.",
+        "81FE2C": "Second draw supplies the initial vertical speed.",
+        "81FE32": "Write the low seven bits, 0 through 127.",
+        "81FE35": "Clear the high speed byte. Movement subtracts this signed fixed-point word from Y after applying gravity.",
+        "81FE38": "Third draw supplies a signed vertical displacement.",
+        "81FE3E": "Bit 0 goes to carry, bits 1 through 4 give magnitude 0 through 15.",
+        "81FE3F": "Even values keep positive magnitude. Odd values use the following byte negation.",
+        "81FE45": "Add the event base modulo 256. Carry into the high position byte is discarded.",
+        "81FE47": "Write only the integer Y low byte.",
+        "81FE4C": "Force the integer Y high byte to $02 even on a low-byte underflow.",
+        "81FE4F": "Widen A for the horizontal coordinate. Indexes are still 16-bit.",
+        "81FE51": "Fourth draw supplies the horizontal displacement.",
+        "81FE58": "Bit 0 selects sign and bits 1 through 5 give magnitude 0 through 31.",
+        "81FE59": "Even values skip the 16-bit negation.",
+        "81FE60": "Center the signed result at 128 independently of the event X coordinate.",
+        "81FE63": "Store integer X in the range 97 through 159 as a word.",
+        "81FE66": "Consume one successful iteration. Y began at three.",
+        "81FE67": "Repeat while Y is nonzero. A new attempt first narrows the accumulator."
+      }
+    },
+    {
+      "at": "81FE69",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "End of batch. The third success arrives M16/X16, exhaustion arrives M8/X16. SEP makes subsequent operations identical.",
+      "notes": {
+        "81FE69": "Restore both byte widths regardless of how the batch ended.",
+        "81FE6B": "Consume one event visit even when the first allocation failed.",
+        "81FE6D": "Only nonterminal visits test the remaining count for odd parity.",
+        "81FE71": "Call the terminal command service once. Its downstream behavior is outside the emitter.",
+        "81FE75": "Clear the parent record without iterating over its independently allocated children."
+      }
+    },
+    {
+      "at": "81FE79",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Step the emitter base after selected batches.",
+      "notes": {
+        "81FE7B": "Shift a copy of the remaining timer so carry receives its low bit.",
+        "81FE7C": "An even remainder leaves the base unchanged.",
+        "81FE81": "Add six when the remaining count is 9, 7, 5, 3 or 1.",
+        "81FE83": "The base used on the next visit changes even if this batch was allocation-limited.",
+        "81FE85": "Return to the type 2 veneer."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Small-pool allocation. The first call has byte indexes, retries may already have wide indexes. REP forces both widths wide.",
+      "notes": {
+        "8282D5": "Initialize X at $1928 and leave Y untouched.",
+        "8282D8": "Read both the occupancy and initialization bytes in one word.",
+        "8282DB": "A zero header branches to the shared success exit.",
+        "8282DF": "Advance in $20-byte steps.",
+        "8282E6": "Continue below $1D08, for 31 candidates ending at $1CE8.",
+        "8282EA": "Return A = 1 and Z clear on exhaustion. Only A has been narrowed."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return the child slot address in wide X.",
+      "notes": {
+        "82833B": "Set M and Z. Caller receives byte A, wide indexes and the success flag."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the current direct-page record on rejection, completion or child expiry.",
+      "notes": {
+        "828398": "Widen memory writes to words.",
+        "82839A": "Clear occupancy and initialization state.",
+        "82839C": "Clear the next two state bytes, including the parent vertical base.",
+        "82839E": "Clear the word at +$0E. Coordinates and other fields are not cleared by this service.",
+        "8283A0": "Return to byte A before the long return."
+      }
+    },
+    {
+      "at": "849086",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "The shared random step preserves index registers. Three calls start with byte A and the fourth starts with word A.",
+      "notes": {
+        "849086": "Save caller widths before selecting word A.",
+        "84908E": "Compute three times the current seed modulo 65536 after clearing carry.",
+        "849091": "Move the high product byte into the low accumulator.",
+        "849094": "Replace the high seed byte with that product byte.",
+        "849098": "Add it to the old low seed byte modulo 256.",
+        "84909B": "The new low byte supplies every masked field in the emitter.",
+        "84909E": "Restore the original widths. The fourth draw keeps only six low bits of the word result."
+      }
+    },
+    {
+      "at": "84909F",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return to the emitter after the random step.",
+      "notes": {
+        "84909F": "RTL has the same encoding on the fourth call with word A."
+      }
+    },
+    {
+      "at": "80D35B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary occupied-child scan with 32-byte records.",
+      "notes": {
+        "80D35D": "Use the same pool base as the allocator.",
+        "80D360": "D now selects the small child record.",
+        "80D361": "Use byte widths for the child veneer.",
+        "80D365": "Skip a zero occupancy byte.",
+        "80D369": "Clear bit 7 of the child display byte before dispatch.",
+        "80D36D": "Double child ID $03 into byte offset six.",
+        "80D36F": "Read the program-bank word at $F3D5.",
+        "80D37B": "Continue while the next record address is below $1D08."
+      }
+    },
+    {
+      "at": "80F466",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Small-pool ID $03 veneer.",
+      "notes": {
+        "80F466": "Call the child controller in bank $81."
+      }
+    },
+    {
+      "at": "81EEB7",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Child initialization and lifetime. Initialization falls through to motion and countdown on the same child visit.",
+      "notes": {
+        "81EEB9": "Subsequent visits bypass the per-child setup.",
+        "81EEBB": "Mark this child initialized.",
+        "81EEC1": "Copy the first shared presentation byte into the child.",
+        "81EEC7": "Copy the second shared presentation byte.",
+        "81EEC9": "Reset the adjacent attribute byte.",
+        "81EECD": "Set the child selector for the animation service.",
+        "81EED1": "Initialize animation zero.",
+        "81EED7": "Set gravity to four fixed-point units.",
+        "81EED9": "Clear the adjacent high byte.",
+        "81EEDD": "Clear horizontal speed as a word. The vertical speed seeded by the event is retained.",
+        "81EEE1": "Subtract pool base $1928 from the direct page.",
+        "81EEE4": "Five right shifts divide by the 32-byte record stride.",
+        "81EEEB": "Store the zero-based slot index for the later parity test.",
+        "81EEED": "Update speed and position before testing lifetime.",
+        "81EEF1": "Advance animation before decrementing the child timer.",
+        "81EEF5": "Consume a child visit, including the initialization visit.",
+        "81EEF7": "Nonzero lifetime continues to the parity check.",
+        "81EEF9": "On expiry clear this child before any display request."
+      }
+    },
+    {
+      "at": "81EEFD",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate the display-service request using the pool index.",
+      "notes": {
+        "81EEFF": "XOR the saved index with the global counter byte.",
+        "81EF03": "Equal low bits return immediately.",
+        "81EF05": "Opposite low bits tail-call the camera-relative display service. This does not prove visibility."
+      }
+    },
+    {
+      "at": "81EF09",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return on equal parity.",
+      "notes": {
+        "81EF09": "Resume the child veneer without a display-service call."
+      }
+    },
+    {
+      "at": "8281E8",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the child gravity before displacement.",
+      "notes": {
+        "8281E9": "Read and update the speed as a word.",
+        "8281EE": "Keep only the gravity byte.",
+        "8281F1": "Compute gravity minus the prior vertical speed.",
+        "8281F7": "The negated difference is old speed minus gravity, wrapping to 16 bits.",
+        "8281F9": "Continue into the shared motion path with A wide."
+      }
+    },
+    {
+      "at": "82820B",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Integrate signed 8.8 speeds into three-byte positions with eight fractional bits.",
+      "notes": {
+        "82820F": "Add horizontal speed to the fraction and low pixel byte.",
+        "828211": "Store the low two horizontal position bytes.",
+        "828219": "Choose a zero or negative sign extension for the high-byte addition.",
+        "82821E": "Store the high horizontal pixel byte with propagated carry.",
+        "828225": "Subtract vertical speed from the fraction and low pixel byte, so positive speed moves upward.",
+        "828227": "Store the low two vertical position bytes.",
+        "828230": "Use zero for a nonnegative speed or $FF for a negative high extension.",
+        "828237": "Propagate the low-word borrow into the high pixel byte.",
+        "82823A": "Commit the high vertical byte.",
+        "82823C": "Restore caller status."
+      }
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from motion to the child controller.",
+      "notes": {
+        "82823D": "The child entered with both operands at byte width."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1F81",
+      "size": 1,
+      "meaning": "Checkpoint selector. Only zero admits an uninitialized emitter. This byte is never reread on the subsequent batch path.",
+      "refs": [
+        "81FDFF",
+        "81FE02",
+        "81FDFB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F18",
+      "size": 1,
+      "meaning": "Selects the full or sign-filtered type 2 pass in the illustrated scheduler.",
+      "refs": [
+        "80D2A0",
+        "80D2A3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BA6",
+      "size": 2,
+      "meaning": "Shared random seed. Each allocated child consumes four steps in the order lifetime, speed, Y and X. A failed attempt consumes none.",
+      "refs": [
+        "849089",
+        "849094",
+        "84909B",
+        "81FE20",
+        "81FE2C",
+        "81FE38",
+        "81FE51"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "The child uses only bit zero of this counter to alternate its display-service requests by slot parity.",
+      "refs": [
+        "81EEFF",
+        "81EF02"
+      ]
+    },
+    {
+      "base": "Type 2 record, $1D08 + $10 * i for i = 0 through 15",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy. The full pass accepts nonzero values and the filtered pass requires bit 7.",
+      "refs": [
+        "80D3B9",
+        "80D3DA",
+        "80D3DC"
+      ]
+    },
+    {
+      "base": "Type 2 record, $1D08 + $10 * i for i = 0 through 15",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialization byte. A nonzero value skips the checkpoint and timer initialization.",
+      "refs": [
+        "81FDF9",
+        "81FDFB",
+        "81FDFD"
+      ]
+    },
+    {
+      "base": "Type 2 record, $1D08 + $10 * i for i = 0 through 15",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Unsigned Y base in low-byte pixels. The ten batches use 0, 6, 6, 12, 12, 18, 18, 24, 24 and 30.",
+      "refs": [
+        "81FE0C",
+        "81FE45",
+        "81FE7E",
+        "81FE83"
+      ]
+    },
+    {
+      "base": "Type 2 record, $1D08 + $10 * i for i = 0 through 15",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 2 ID $09 doubled by the scheduler to form a byte offset.",
+      "refs": [
+        "80D3BD",
+        "80D3BF",
+        "80D3DE"
+      ]
+    },
+    {
+      "base": "Type 2 record, $1D08 + $10 * i for i = 0 through 15",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Remaining batch count. The source parameter is replaced with ten on admission. Each visit consumes one, regardless of success count.",
+      "refs": [
+        "81FE0A",
+        "81FE6B",
+        "81FE79"
+      ]
+    },
+    {
+      "base": "Small record, $1928 + $20 * i for i = 0 through 30",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Low occupancy byte incremented from zero. The allocator also requires +$01 to be zero when scanning for a free word.",
+      "refs": [
+        "8282D8",
+        "81FE18",
+        "80D363"
+      ]
+    },
+    {
+      "base": "Small record, $1928 + $20 * i for i = 0 through 30",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialization byte set on the first child visit.",
+      "refs": [
+        "8282D8",
+        "81EEB7",
+        "81EEBB"
+      ]
+    },
+    {
+      "base": "Small record, $1928 + $20 * i for i = 0 through 30",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Zero-based pool index calculated from the direct page, used for display parity.",
+      "refs": [
+        "81EEE1",
+        "81EEE4",
+        "81EEEB",
+        "81EEFD"
+      ]
+    },
+    {
+      "base": "Small record, $1928 + $20 * i for i = 0 through 30",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Horizontal fixed-point position. The emitter writes only the integer word at +$05, centered at 128 with signed displacement from -31 through 31.",
+      "refs": [
+        "81FE60",
+        "81FE63",
+        "82820D",
+        "828211",
+        "82821E"
+      ]
+    },
+    {
+      "base": "Small record, $1928 + $20 * i for i = 0 through 30",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Vertical fixed-point position. The integer low byte at +$08 wraps after base plus signed displacement from -15 through 15. The integer high byte at +$09 is always initialized to two.",
+      "refs": [
+        "81FE45",
+        "81FE47",
+        "81FE4C",
+        "828223",
+        "828227",
+        "82823A"
+      ]
+    },
+    {
+      "base": "Small record, $1928 + $20 * i for i = 0 through 30",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Small-object selector $03, independent of the type 2 event ID.",
+      "refs": [
+        "81FE1D",
+        "80D36B",
+        "80D36D"
+      ]
+    },
+    {
+      "base": "Small record, $1928 + $20 * i for i = 0 through 30",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Lifetime of 16 through 79 child visits. Motion and animation run on the terminal visit before retirement.",
+      "refs": [
+        "81FE29",
+        "81EEF5",
+        "81EEF7"
+      ]
+    },
+    {
+      "base": "Small record, $1928 + $20 * i for i = 0 through 30",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal speed, initialized to zero by the child.",
+      "refs": [
+        "81EEDD",
+        "82820F"
+      ]
+    },
+    {
+      "base": "Small record, $1928 + $20 * i for i = 0 through 30",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 vertical speed. The parent seeds a nonnegative word from 0 through 127. Gravity is subtracted before displacement.",
+      "refs": [
+        "81FE32",
+        "81FE35",
+        "8281F1",
+        "8281F7",
+        "828225"
+      ]
+    },
+    {
+      "base": "Small record, $1928 + $20 * i for i = 0 through 30",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Gravity of four speed units per scheduled child visit. Only the low byte enters the subtraction.",
+      "refs": [
+        "81EED7",
+        "8281EC",
+        "8281EE"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D29E",
+      "width": 2,
+      "target": "80D35B",
+      "use": "80D29D",
+      "meaning": "Ordinary small-object pass before event scheduling.",
+      "bank": "80"
+    },
+    {
+      "at": "80D2A6",
+      "width": 2,
+      "target": "80D3D2",
+      "use": "80D2A5",
+      "meaning": "Sign-filtered type 2 scheduler.",
+      "bank": "80"
+    },
+    {
+      "at": "80D2AB",
+      "width": 2,
+      "target": "80D3B1",
+      "use": "80D2AA",
+      "meaning": "Full type 2 scheduler.",
+      "bank": "80"
+    },
+    {
+      "at": "80F624",
+      "width": 3,
+      "target": "81FDF9",
+      "use": "80F623",
+      "meaning": "Type 2 ID $09 long-call operand."
+    },
+    {
+      "at": "81FE05",
+      "width": 3,
+      "target": "828398",
+      "use": "81FE04",
+      "meaning": "Reject the event when the initial checkpoint is nonzero."
+    },
+    {
+      "at": "81FE13",
+      "width": 3,
+      "target": "8282D3",
+      "use": "81FE12",
+      "meaning": "Allocate one small record per attempt."
+    },
+    {
+      "at": "81FE21",
+      "width": 3,
+      "target": "849086",
+      "use": "81FE20",
+      "meaning": "Draw child lifetime."
+    },
+    {
+      "at": "81FE2D",
+      "width": 3,
+      "target": "849086",
+      "use": "81FE2C",
+      "meaning": "Draw initial vertical speed."
+    },
+    {
+      "at": "81FE39",
+      "width": 3,
+      "target": "849086",
+      "use": "81FE38",
+      "meaning": "Draw low-byte Y displacement."
+    },
+    {
+      "at": "81FE52",
+      "width": 3,
+      "target": "849086",
+      "use": "81FE51",
+      "meaning": "Draw word X displacement."
+    },
+    {
+      "at": "81FE72",
+      "width": 3,
+      "target": "8088CD",
+      "use": "81FE71",
+      "meaning": "Final command service, reached even after allocation exhaustion."
+    },
+    {
+      "at": "81FE76",
+      "width": 3,
+      "target": "828398",
+      "use": "81FE75",
+      "meaning": "Retire the parent on its tenth visit."
+    },
+    {
+      "at": "80F467",
+      "width": 3,
+      "target": "81EEB7",
+      "use": "80F466",
+      "meaning": "Small child ID $03 long-call operand."
+    },
+    {
+      "at": "81EED2",
+      "width": 3,
+      "target": "848F07",
+      "use": "81EED1",
+      "meaning": "Initialize the child animation."
+    },
+    {
+      "at": "81EEEE",
+      "width": 3,
+      "target": "8281E8",
+      "use": "81EEED",
+      "meaning": "Apply gravity and integrate the child position."
+    },
+    {
+      "at": "81EEF2",
+      "width": 3,
+      "target": "848EEA",
+      "use": "81EEF1",
+      "meaning": "Advance the child animation."
+    },
+    {
+      "at": "81EEFA",
+      "width": 3,
+      "target": "828398",
+      "use": "81EEF9",
+      "meaning": "Retire an expired child."
+    },
+    {
+      "at": "81EF06",
+      "width": 3,
+      "target": "8280B4",
+      "use": "81EF05",
+      "meaning": "Conditional camera-relative display service."
+    },
+    {
+      "at": "80F5C2",
+      "width": 2,
+      "target": "80F623",
+      "use": "80D3C1",
+      "meaning": "Type 2 entry $09 at $F5B0 + 2 * 9. The 35-word X1 directory is indexed without a local range guard.",
+      "bank": "80"
+    },
+    {
+      "at": "80F3D5",
+      "width": 2,
+      "target": "80F466",
+      "use": "80D36F",
+      "meaning": "Small child ID $03 at $F3CF + 2 * 3. This bank-$80 word belongs to the small-object table.",
+      "bank": "80"
+    }
+  ],
+  "gaps": [
+    "The XSharp type 2 coverage report lists this selector as open. The stage package proves placement. It does not prove that a controller executes the emitter in XSharp.",
+    "The handler has no player-coordinate test and does not read its own placement coordinates. The upstream admission threshold, actual checkpoint value and pool occupancy at activation remain unmeasured.",
+    "The emitter writes neither fractional position byte. The reviewed retirement service does not clear them. Their values on slot reuse require a separate trace.",
+    "The ordinary small-pool scan precedes the event scan in the illustrated sequence. The first visible child update, subsequent display decisions and the downstream effect of the terminal command were not measured. No behavior is inferred for another ROM revision."
+  ]
+}

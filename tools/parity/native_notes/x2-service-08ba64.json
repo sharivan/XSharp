@@ -1,0 +1,811 @@
+{
+  "id": "x2-service-08ba64",
+  "game": "X2",
+  "title": "Ground dash entry, movement budget and auxiliary slot gates",
+  "summary": "X2 USA SHA-1 637079014421563283cded6aeaa0604597b2e33c. $08:BA64 only installs state $14 and clears its substate. Admission is shared at $BB49, before either caller enters this veneer. The player dispatcher can then select $08:9C70 on the same update. State $14 first uses the six-byte movement record at DB:$AE99, tests a newly pressed Jump before support and checks the forward side and held input before adding horizontal speed. An uninterrupted dash integrates 33 times including the entry and expiry updates. Auxiliary requests have their own phase, pool, material and animation gates. No new emulation. In the retained right-2 CSV, steps 11, 12, 43, 44 and 45 have X values 32768, 33653, 61088, 61973 and 61973 subpixels. Step 44 records $20/$00 and retains +885. The left case first accepts -885 at step 14.",
+  "sources": [
+    "docs/parity/command-dash/README.md",
+    "docs/parity/command-dash/x2-command-dash.csv",
+    "docs/parity/native-code/x2/x2-air-dash.md",
+    "docs/parity/native-code/x2/x2-player-states.md",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp.Tests/CommandDashTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "008036",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "The initial DB setup establishes the bank used for the movement record interpretation.",
+      "notes": {
+        "008036": "After the word copy loop entered with REP #$30 at $801E, select byte accumulator and indices before pushing the bank byte.",
+        "00803B": "Load DBR with $06. Absolute low WRAM accesses still see the low mirror."
+      }
+    },
+    {
+      "at": "089608",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "The active player routine runs command parsing before the separate Dash edge routine. D=$09D8, M8/X8.",
+      "notes": {
+        "089608": "The repeated-direction path can install state $14.",
+        "08960B": "The fresh Dash path follows it. A prior $14 is outside the eligible ground set.",
+        "08960E": "A further service and the pending-transition checks intervene before the dispatch below."
+      }
+    },
+    {
+      "at": "08962F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The active state table is distinct from the outer player phase table.",
+      "notes": {
+        "08962F": "Load the final byte offset after any competing transition.",
+        "089631": "Offset $14 selects the bank-$08 word at $9648. The target is $9C70."
+      }
+    },
+    {
+      "at": "08BB24",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Second direction edge. Admission precedes the command-specific facing refresh.",
+      "notes": {
+        "08BB24": "Call the common gate with byte A and indices.",
+        "08BB27": "A nonzero result falls through to a separate airborne attempt at $BB33.",
+        "08BB29": "Resolve the held horizontal direction. The earlier probe already ran.",
+        "08BB2E": "Clear origin bit 6. Continuation will test forward input.",
+        "08BB30": "Tail jump to the state writer veneer."
+      }
+    },
+    {
+      "at": "08BBB8",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Fresh Dash edge after the wall-buffer logic. The successful button route keeps the existing facing.",
+      "notes": {
+        "08BBB8": "Call the same ground gate.",
+        "08BBBB": "Failure tries the air route instead.",
+        "08BBBF": "Set bit 6 of the origin latch.",
+        "08BBC1": "Join the same ground-state request."
+      }
+    },
+    {
+      "at": "08BB49",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "The ground test admits exactly four incoming main states to the obstruction check.",
+      "notes": {
+        "08BB4B": "State $00 is eligible.",
+        "08BB4F": "State $02 is eligible.",
+        "08BB53": "State $04 is eligible.",
+        "08BB57": "State $0A is the final eligible value.",
+        "08BB59": "Return one with Z clear for a disallowed or obstructed request."
+      }
+    },
+    {
+      "at": "08BB5C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Ground admission uses a carry result. The ground route has no boots requirement here.",
+      "notes": {
+        "08BB5C": "The two-point probe uses the pre-dash shape, returning with byte indices.",
+        "08BB60": "Carry set rejects the request.",
+        "08BB62": "Return zero with Z set on success."
+      }
+    },
+    {
+      "at": "08BA64",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "The assigned entry selects a state without loading movement parameters.",
+      "notes": {
+        "08BA64": "Restore M8/X8 explicitly regardless of caller.",
+        "08BA66": "State offset $14 is decimal 20 in the existing CSV.",
+        "08BA68": "Tail jump, leaving the parser return address in place."
+      }
+    },
+    {
+      "at": "08C664",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the request with M8/X8 from the veneer.",
+      "notes": {
+        "08C664": "Write the main state byte.",
+        "08C666": "Clear only the substate. No movement or timer update occurs here."
+      }
+    },
+    {
+      "at": "089C70",
+      "count": 41,
+      "m": 8,
+      "x": 8,
+      "role": "Ground-dash entry and early jump. On entry X and A are bytes. REP widens only A for three word stores.",
+      "notes": {
+        "089C72": "Any nonzero substate skips initialization, starting at the auxiliary gate.",
+        "089C74": "First invocation changes substate from zero to one.",
+        "089C78": "Briefly set the high byte of VY. The following record load overwrites the entire velocity word.",
+        "089C7A": "Reset the count of successful type-$31 allocations.",
+        "089C7C": "Load the signed horizontal and initial vertical motion from state $14.",
+        "089C81": "Submit a system command through a status-preserving long call.",
+        "089C85": "Set the player image selector and related slots before requesting an animation.",
+        "089C8D": "Request animation index $13 plus the byte at +$6F.",
+        "089C92": "Initialize a separate byte to $10. It is not the dash duration.",
+        "089C94": "Use word-sized A while keeping X and Y byte-sized.",
+        "089C99": "Save the unsigned speed magnitude $0375 in the separate movement field.",
+        "089C9E": "Install the dash shape offset $B045 for the later headroom check.",
+        "089CA3": "Write $9609 into a second word. Its consumer is outside this trace.",
+        "089CA5": "Return to M8 before loading the countdown.",
+        "089CA9": "32 is the initial value, including a valid zero before underflow.",
+        "089CAB": "Attempt an auxiliary allocation before all action and contact exits, even on entry.",
+        "089CB0": "Nonzero +$59 goes directly to the shot-related call.",
+        "089CB6": "Otherwise a missing fresh Shot bit skips the call.",
+        "089CBA": "Pass $13 to the shot service. A request alone does not establish projectile creation.",
+        "089CBD": "Start the fresh Jump test at this opcode.",
+        "089CC1": "Without bit $80 continue to the support test.",
+        "089CC3": "Check three overhead samples in the current shape.",
+        "089CC7": "Blocked headroom falls through to ordinary support handling at $9CCF.",
+        "089CC9": "Restore shape $A153 before leaving the dash.",
+        "089CCC": "Tail jump to the jump handler without testing support or applying the regular dash step."
+      }
+    },
+    {
+      "at": "089CCF",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Support test after the jump opportunity.",
+      "notes": {
+        "089CD3": "Support bit 2 set continues the ground dash.",
+        "089CD5": "Restore the ordinary shape when support is gone.",
+        "089CD8": "Request fall instead of grounded recovery."
+      }
+    },
+    {
+      "at": "089CDB",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Use the forward contact bit before evaluating held input.",
+      "notes": {
+        "089CDD": "BIT copies bit 6 of +$69 into V.",
+        "089CDF": "Keep mask $01 for right. Left selects $02.",
+        "089CE5": "A matching side contact requests recovery before movement.",
+        "089CE7": "Evaluate continuation according to the latched origin.",
+        "089CEA": "Z clear permits movement. Otherwise use the same recovery path.",
+        "089CEC": "Request $20/$00. Unlike Jump or falling this branch does not restore shape here."
+      }
+    },
+    {
+      "at": "089CEF",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Successful horizontal update and expiry. The final movement occurs before the timer result.",
+      "notes": {
+        "089CEF": "The wrapper at $C610 adds signed +$1A to the packed horizontal coordinate.",
+        "089CF2": "Decrement only after moving. The first step leaves $1F.",
+        "089CF4": "Branch on bit 7 after decrement. Step 32 leaves zero, step 33 leaves $FF and requests recovery.",
+        "089CF8": "Skip the second auxiliary request unless animation bit 6 is set.",
+        "089CFC": "Request type $0B with subtype one on the nonterminal path.",
+        "089D01": "Pass $5C into the shared animation continuation."
+      }
+    },
+    {
+      "at": "08BE74",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Load the state movement record with byte indexing and a word-sized sign operation.",
+      "notes": {
+        "08BE76": "Save the even state byte in scratch.",
+        "08BE7B": "Triple the byte offset. $14 selects X=$3C, or ten records of size six.",
+        "08BE7F": "Widen A only. X retains the computed byte offset.",
+        "08BE81": "At DB=$06 the word at $AE5D+$3C is $0375, exactly 885 subpixels.",
+        "08BE84": "With M16, bit 14 of the +$68 word comes from bit 6 of +$69.",
+        "08BE86": "Keep positive motion when facing right.",
+        "08BE88": "Complement then increment to produce $FC8B for left.",
+        "08BE8C": "Store signed horizontal velocity.",
+        "08BE91": "Store the second word, zero in this record. It also overwrites the temporary +$1D byte.",
+        "08BE93": "Narrow A before reading byte four.",
+        "08BE98": "Store zero acceleration. Byte five of this record is not read."
+      }
+    },
+    {
+      "at": "08C2ED",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Command-origin continuation uses the held direction, independent of the Dash button.",
+      "notes": {
+        "08C2EF": "Bit 6 set selects the button route instead.",
+        "08C2F5": "Keep mask $01 for right or replace it with $02 for left.",
+        "08C2F9": "Return Z clear when the forward bit is held."
+      }
+    },
+    {
+      "at": "08C2FC",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Button-origin continuation vetoes the opposite direction first.",
+      "notes": {
+        "08C300": "For right facing use opposite mask $02. For left use $01.",
+        "08C306": "Any opposite input forces failure.",
+        "08C30A": "Otherwise return Z clear if held Dash is set."
+      }
+    },
+    {
+      "at": "08C30D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Explicit button-origin failure.",
+      "notes": {
+        "08C30D": "Return zero and set Z regardless of held Dash."
+      }
+    },
+    {
+      "at": "08C3BF",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Jump and loss of support both reset the shape offset immediately.",
+      "notes": {
+        "08C3BF": "Widen only A for one word.",
+        "08C3C4": "Restore $A153 at +$20.",
+        "08C3C6": "Narrow A before returning."
+      }
+    },
+    {
+      "at": "08D5B5",
+      "count": 40,
+      "m": 8,
+      "x": 8,
+      "role": "Headroom sample order and exception. The caller supplies M8 and REP selects X16 for DB-relative shape reads.",
+      "notes": {
+        "08D5B7": "Read the word-sized current shape offset.",
+        "08D5C3": "Byte arithmetic computes shape[6] minus shape[8] minus 2. DB=$06 and $B045 give $EC, or -20 pixels.",
+        "08D5C8": "First X sample uses shape[5], zero for $B045.",
+        "08D5CA": "Read the center overhead material and mask to six bits.",
+        "08D5D1": "The first code at least $33 goes directly to classification. Later probes are skipped.",
+        "08D5DC": "Second X sample uses shape[5] plus shape[7], or +6.",
+        "08D5DE": "Read the positive-side material.",
+        "08D5E5": "Stop at the first code meeting the unsigned threshold.",
+        "08D5F0": "Third X sample uses shape[5] minus shape[7], or -6.",
+        "08D5F2": "Read and mask the negative-side material.",
+        "08D5F9": "Narrow the indices without changing carry from CMP.",
+        "08D5FB": "Carry clear returns directly, permitting Jump.",
+        "08D5FF": "Any code at or above $33 other than $3C blocks the attempt.",
+        "08D606": "The special $3C exception requires bit zero of $1FD0.",
+        "08D608": "Clear carry for that exception, without resuming the remaining probes."
+      }
+    },
+    {
+      "at": "08D60A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Common headroom result.",
+      "notes": {
+        "08D60A": "Set carry for rejection. A successful low-code test jumps straight to RTL."
+      }
+    },
+    {
+      "at": "08C1D0",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Primary auxiliary gate, called before action testing. Unsuccessful early branches skip all slot writes.",
+      "notes": {
+        "08C1D4": "Local flag bit zero inhibits the request.",
+        "08C1DA": "Do not allocate when the successful request count has reached six.",
+        "08C1E1": "Use the low two bits of absolute $09CC, independent of the local dash countdown.",
+        "08C1E3": "Compare the stored height word against player integer Y.",
+        "08C1E6": "A zero reference or exact equality both pass.",
+        "08C1E8": "Reject when a nonzero reference is strictly below Y numerically.",
+        "08C1EA": "Check material at two downward offsets before allocating.",
+        "08C1ED": "Code $11 at either sample suppresses the request.",
+        "08C1EF": "The allocator returns M8/X16 on success and failure."
+      }
+    },
+    {
+      "at": "08C1F3",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Continue in M8/X16 after allocation. The slot index is a low WRAM address.",
+      "notes": {
+        "08C1F3": "Z clear means no slot, branch to the width-restoring epilogue.",
+        "08C1F5": "Only successful allocations count toward the cap.",
+        "08C1F7": "Increment the low byte of the free slot word.",
+        "08C1FC": "Assign type $31.",
+        "08C1FF": "Clear the subtype.",
+        "08C204": "Copy committed flags from +$11.",
+        "08C207": "Widen A and clear carry before the coordinate sum.",
+        "08C20E": "Write the integer player Y plus 15 pixels.",
+        "08C213": "Write integer player X without copying the fractional bytes."
+      }
+    },
+    {
+      "at": "08C216",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "The shown successful path arrives M16/X16. Earlier skips can arrive M8/X8 or M8/X16. SEP normalizes every path.",
+      "notes": {
+        "08C216": "Restore both byte widths before resuming dash control."
+      }
+    },
+    {
+      "at": "08C01D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Return comparison flags for the height gate with M8 restored.",
+      "notes": {
+        "08C01F": "Read an unsigned 16-bit reference.",
+        "08C022": "Zero bypasses the comparison and returns Z set.",
+        "08C024": "Compare reference minus integer player Y.",
+        "08C026": "Narrow A without changing the Z or C result."
+      }
+    },
+    {
+      "at": "08C219",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Test the exact material value with byte A and X on this route.",
+      "notes": {
+        "08C219": "Both samples use horizontal offset zero.",
+        "08C21D": "First Y offset is +34 pixels.",
+        "08C21F": "Look up the material through the long-call wrapper.",
+        "08C225": "Code $11 returns Z set immediately, without a six-bit mask here.",
+        "08C229": "Second Y offset is +16 pixels.",
+        "08C22B": "Repeat through the same wrapper.",
+        "08C22F": "Return the comparison result directly."
+      }
+    },
+    {
+      "at": "08C232",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Secondary request invoked with subtype one after a nonterminal movement step.",
+      "notes": {
+        "08C232": "Save subtype in low WRAM scratch.",
+        "08C235": "Use the same allocator. This path does not test +$75."
+      }
+    },
+    {
+      "at": "08C239",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "The second allocator call also returns byte A and 16-bit X.",
+      "notes": {
+        "08C239": "No slot skips all writes.",
+        "08C23B": "Activate the returned slot.",
+        "08C240": "Assign type $0B.",
+        "08C247": "Use the bitwise union of +$A2 and +$69 for the slot flags.",
+        "08C24D": "Write the saved subtype.",
+        "08C250": "Narrow X before returning to the dash code."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Both auxiliary calls use this low-WRAM pool scan. The first zero word wins.",
+      "notes": {
+        "00DA97": "Select M16/X16 before the first indexed word test.",
+        "00DA99": "Start at the first slot, $1818.",
+        "00DA9F": "Zero returns the current slot offset.",
+        "00DAA3": "Advance by 32 bytes.",
+        "00DAA7": "The exclusive end is $1D18. There are 40 candidate slots, last at $1CF8.",
+        "00DAAA": "Continue while X is below the unsigned end.",
+        "00DAAC": "Narrow only the accumulator.",
+        "00DAAE": "Return one with Z clear when the pool is full."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Success branch with a 16-bit X index.",
+      "notes": {
+        "00DAFF": "SEP sets both M and Z. A is byte-sized, X remains the 16-bit slot address."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even state byte offset into the dispatch table. Ground admission tests $00, $02, $04 and $0A. The veneer writes $14.",
+      "refs": [
+        "08962F",
+        "08BB49",
+        "08C664",
+        "08BE74"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Cleared on request and incremented to one when ground dash initializes.",
+      "refs": [
+        "08C666",
+        "089C70",
+        "089C74"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity at 1/256 pixel per movement step. The ground record gives +885 right or -885 left.",
+      "refs": [
+        "08BE8C"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical velocity word. The transient high byte $FF is replaced by zero in the ordinary dash setup.",
+      "refs": [
+        "089C78",
+        "08BE91"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Shape offset in the inherited data bank. $B045 during the dash, $A153 restored before jump or fall.",
+      "refs": [
+        "089C9E",
+        "08D5B7",
+        "08C3C4"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Adjacent signed byte offsets for horizontal and vertical terrain samples, in pixels.",
+      "refs": [
+        "08D5C3",
+        "08D5C8",
+        "08D5DC",
+        "08D5F0",
+        "08C219",
+        "08C21D",
+        "08C229"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Second word initialized to $9609. No dereference established by these blocks.",
+      "refs": [
+        "089CA3"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Held mapped word. Low bit mask $80 is Dash. High byte masks $01 and $02 are Right and Left.",
+      "refs": [
+        "08C2F9",
+        "08C304",
+        "08C30A"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "High byte of fresh mapped input. Bit 6 is Shot and bit 7 is Jump.",
+      "refs": [
+        "089CB2",
+        "089CBD"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$52",
+      "size": 1,
+      "meaning": "Remaining dash counter. Decrement occurs after a movement step. Bit 7 terminates after going from zero to $FF.",
+      "refs": [
+        "089CA9",
+        "089CF2"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$55",
+      "size": 1,
+      "meaning": "Separate byte initialized to $10 during the first ground dash dispatch.",
+      "refs": [
+        "089C92"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$5C",
+      "size": 2,
+      "meaning": "Positive movement magnitude $0375 independent of the sign in +$1A.",
+      "refs": [
+        "089C99"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Contact mask. Bit 2 is support, bits 0 and 1 indicate right and left obstructions.",
+      "refs": [
+        "089CCF",
+        "089CE3"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$69",
+      "size": 1,
+      "meaning": "Bit 6 chooses right when set. The 16-bit BIT at +$68 reads this same flag into V.",
+      "refs": [
+        "08BE84",
+        "089CDD",
+        "08C2F3",
+        "08C2FE"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$75",
+      "size": 1,
+      "meaning": "Successful $31 allocation count for this dash. Starts at zero. The request is skipped from six onward.",
+      "refs": [
+        "089C7A",
+        "08C1D6",
+        "08C1F5"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$7E",
+      "size": 1,
+      "meaning": "Origin bit 6, clear for the command and set for the button. The continuation test chooses its branch using V.",
+      "refs": [
+        "08BB2E",
+        "08BBBF",
+        "08C2ED"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Phase source. The primary auxiliary slot gate requires the two low bits to be zero.",
+      "refs": [
+        "08C1DC",
+        "08C1DF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F40",
+      "size": 2,
+      "meaning": "Unsigned height reference. Zero disables the comparison with the integer Y word.",
+      "refs": [
+        "08C01F",
+        "08C024"
+      ]
+    },
+    {
+      "base": "Movement record at DB:$AE5D",
+      "offset": "+$3C",
+      "size": 6,
+      "meaning": "Stride six bytes per state ordinal. For state $14, DB=$06 gives $06:AE99. Bytes 0-1 hold X magnitude, 2-3 initial Y speed, 4 acceleration. The sixth byte is unused here.",
+      "refs": [
+        "08BE81",
+        "08BE8E",
+        "08BE95"
+      ]
+    },
+    {
+      "base": "Auxiliary pool in low WRAM",
+      "offset": "$1818 + n * $20",
+      "size": 32,
+      "meaning": "Slot indices 0 to 39. Word zero indicates availability, +$0A is type, +$0B subtype, +$11 flags, +$05 and +$08 integer coordinates.",
+      "refs": [
+        "00DA99",
+        "00DA9C",
+        "00DAA3",
+        "00DAA7",
+        "08C1FC",
+        "08C1FF",
+        "08C204",
+        "08C20E",
+        "08C213",
+        "08C240",
+        "08C24D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "089648",
+      "width": 2,
+      "bank": "08",
+      "target": "089C70",
+      "use": "089631",
+      "meaning": "The program-bank word at $9634+$14 selects the ground dash. The table contains 51 words from $9634 through $9699, with no local bounds check on the final index."
+    },
+    {
+      "at": "08BB25",
+      "width": 2,
+      "bank": "08",
+      "target": "08BB49",
+      "use": "08BB24",
+      "meaning": "Ground gate from the command route."
+    },
+    {
+      "at": "08BBB9",
+      "width": 2,
+      "bank": "08",
+      "target": "08BB49",
+      "use": "08BBB8",
+      "meaning": "Ground gate from the button route."
+    },
+    {
+      "at": "08BB31",
+      "width": 2,
+      "bank": "08",
+      "target": "08BA64",
+      "use": "08BB30",
+      "meaning": "Tail jump after clearing origin bit 6."
+    },
+    {
+      "at": "08BBC2",
+      "width": 2,
+      "bank": "08",
+      "target": "08BA64",
+      "use": "08BBC1",
+      "meaning": "Tail jump after setting origin bit 6."
+    },
+    {
+      "at": "08BA69",
+      "width": 2,
+      "bank": "08",
+      "target": "08C664",
+      "use": "08BA68",
+      "meaning": "State and substate writer in the program bank."
+    },
+    {
+      "at": "089C7D",
+      "width": 2,
+      "bank": "08",
+      "target": "08BE74",
+      "use": "089C7C",
+      "meaning": "Initial movement-record reader."
+    },
+    {
+      "at": "089CAC",
+      "width": 2,
+      "bank": "08",
+      "target": "08C1D0",
+      "use": "089CAB",
+      "meaning": "Primary auxiliary request before contact checks."
+    },
+    {
+      "at": "089CC4",
+      "width": 3,
+      "bank": "08",
+      "target": "08D5B5",
+      "use": "089CC3",
+      "meaning": "Jump headroom probe on the fresh edge path."
+    },
+    {
+      "at": "089CCA",
+      "width": 2,
+      "bank": "08",
+      "target": "08C3BF",
+      "use": "089CC9",
+      "meaning": "Shape reset before Jump."
+    },
+    {
+      "at": "089CD6",
+      "width": 2,
+      "bank": "08",
+      "target": "08C3BF",
+      "use": "089CD5",
+      "meaning": "Shape reset before fall."
+    },
+    {
+      "at": "089CE8",
+      "width": 2,
+      "bank": "08",
+      "target": "08C2ED",
+      "use": "089CE7",
+      "meaning": "Continuation based on the origin bit."
+    },
+    {
+      "at": "089CED",
+      "width": 2,
+      "bank": "08",
+      "target": "08BA72",
+      "use": "089CEC",
+      "meaning": "Request ground recovery before movement or after expiry."
+    },
+    {
+      "at": "089CF0",
+      "width": 2,
+      "bank": "08",
+      "target": "08C610",
+      "use": "089CEF",
+      "meaning": "Horizontal integration wrapper."
+    },
+    {
+      "at": "089CFD",
+      "width": 2,
+      "bank": "08",
+      "target": "08C232",
+      "use": "089CFC",
+      "meaning": "Secondary request on nonterminal movement."
+    },
+    {
+      "at": "08C1E4",
+      "width": 2,
+      "bank": "08",
+      "target": "08C01D",
+      "use": "08C1E3",
+      "meaning": "Height comparison helper."
+    },
+    {
+      "at": "08C1EB",
+      "width": 2,
+      "bank": "08",
+      "target": "08C219",
+      "use": "08C1EA",
+      "meaning": "Downward sample helper."
+    },
+    {
+      "at": "08C1F0",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "08C1EF",
+      "meaning": "First auxiliary pool search."
+    },
+    {
+      "at": "08C236",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "08C235",
+      "meaning": "Second auxiliary pool search."
+    }
+  ],
+  "gaps": [
+    "Player.cs around lines 2722-2730 calls StartDashSmokeEffect every fourth local dash count outside water on the non-X1 path. The native $C1D0 request instead tests $09CC modulo four before support and release checks, with a six-success cap and additional material, height and slot gates. This is a call-site difference. It does not identify the rendered content of native type $31 or establish a visible mismatch. Compare the spawned slots and rendered results separately.",
+    "The jump-on-support-loss ordering agrees with the dedicated X2 check in Player.cs near 1961. Its comment cites $9CBE, the operand of LDA at $9CBD. The native comparison with bit $80 begins at $9CBF. The managed BlockedUp predicate has not been verified against the three probes and first-hit $3C exception here.",
+    "The DB=$06 assumption follows the boot setup and matching retained velocities. The $08 code addresses are the ROM CPU path, with no $7E relocation observed on these calls. The meaning of +$31, all writers of +$70 and +$75 outside this path, and the on-screen role of each auxiliary slot remain unverified. Other controllers can supersede the dash request before dispatch."
+  ]
+}

@@ -1,0 +1,918 @@
+{
+  "id": "x3-event-1e",
+  "game": "X3",
+  "title": "Stage 03 scrolling BG3 overlay",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Type 2 ID $1E has two stage 03 placements, (2688,2688) and (3968,2112), both parameter zero. The handler tests other occupied slots with the same ID and a piecewise camera region. It does not read the placement parameter. Selectors 2 and 3 precede a 32-call delay, a 12-call rise, steady scrolling, a 16-call decay and a separate cleanup call. Only initialization and steady state test the camera region. A direct-page byte at +$1E lies outside the normal 16-byte event record and aliases the next slot's +$0E except at the end of the pool. Nominal timing assumes no intervening writes to this byte. This is a static CPU review. Both directory call sites force M8 X8, the handler also forces byte widths, and local word arithmetic is explicitly delimited. The shared retirement path returns M8 X16.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/x3-open-event-audit.md",
+    "docs/levels/native-level-animation.md",
+    "XSharp/Engine/Entities/Logical/ScrollingOverlay.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DB65",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary type 2 directory call.",
+      "notes": {
+        "80DB65": "The loop starts with D at $1D18, forces byte widths at $80:DB63 and steps by $10 up to $1E18 exclusive.",
+        "80DB67": "Skip a zero active byte.",
+        "80DB69": "Load the slot ID.",
+        "80DB6B": "Double $1E to obtain byte index $3C.",
+        "80DB6D": "Program-bank pointer at $80:F70B resolves to the $F793 veneer."
+      }
+    },
+    {
+      "at": "80DB86",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Alternative dispatcher uses the same directory.",
+      "notes": {
+        "80DB86": "Byte widths were selected at $80:DB84.",
+        "80DB88": "This pass skips a slot unless its high bit is set.",
+        "80DB8A": "Load the same event ID.",
+        "80DB8E": "The scaled ID reads the same $80:F70B word. The veneer is shared."
+      }
+    },
+    {
+      "at": "80F793",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Single ID $1E veneer.",
+      "notes": {
+        "80F793": "Long-call the actual handler in bank $04.",
+        "80F797": "Return to the directory caller. RTS is width independent, including after the X16 retirement path."
+      }
+    },
+    {
+      "at": "04E1E5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Main state dispatch.",
+      "notes": {
+        "04E1E5": "Select byte accumulator and indices.",
+        "04E1E7": "Use the already scaled state offset, normally zero, two or four.",
+        "04E1E9": "Three words in program bank $04 select initialize, run or restore."
+      }
+    },
+    {
+      "at": "04E1EC",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Rejected activation.",
+      "notes": {
+        "04E1EC": "Retire immediately without touching the overlay register configuration."
+      }
+    },
+    {
+      "at": "04E1F6",
+      "count": 36,
+      "m": 8,
+      "x": 8,
+      "role": "Check for duplicates and position before preparing the overlay.",
+      "notes": {
+        "04E1F6": "The shared scan returns twice the other matching slot count in Y and restores byte widths.",
+        "04E1FB": "Reject any other occupied slot with this ID.",
+        "04E1FD": "Test the camera position before any display writes.",
+        "04E200": "Carry set means outside both rectangles.",
+        "04E204": "Advance the main state to running.",
+        "04E206": "Select the initial loader substate.",
+        "04E20A": "Mirror $02 in $00C9.",
+        "04E20D": "Set CGWSEL to $02 for subscreen color math.",
+        "04E212": "Mirror $3F in $00CA.",
+        "04E215": "Set CGADSUB to $3F, selecting addition without halving.",
+        "04E21A": "Store the main-screen enable mask.",
+        "04E21D": "Enable BG1, BG2 and OBJ on the main screen.",
+        "04E220": "Clear the subscreen mirror.",
+        "04E223": "Disable subscreen layers during loading.",
+        "04E228": "Remember BG3SC value $09.",
+        "04E22B": "Apply the wider BG3 tilemap setting.",
+        "04E230": "Seed the later delay with 32 calls. Loader waits do not decrement it.",
+        "04E232": "Clear D+$1E. At a $10 stride this reaches the following slot's +$0E, or $1E26 from the last slot.",
+        "04E234": "Change to 16-bit accumulator stores.",
+        "04E236": "Clear the vertical scroll word.",
+        "04E239": "Clear the horizontal scroll word.",
+        "04E23C": "Clear words at D+$05 and D+$08. These overlap the usual placement coordinate fields.",
+        "04E243": "Set the first tone to one unit, $0421.",
+        "04E246": "Initialize the second tone identically.",
+        "04E249": "Initialize the third tone identically.",
+        "04E24C": "Restore the byte accumulator before returning."
+      }
+    },
+    {
+      "at": "04E24F",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Restore fixed screen settings, then retire.",
+      "notes": {
+        "04E251": "Write the main-screen mirror again.",
+        "04E254": "Keep the main mask at $13.",
+        "04E257": "Clear the subscreen mirror.",
+        "04E25A": "Turn off the subscreen.",
+        "04E25F": "Set the BG3SC mirror to $08.",
+        "04E262": "Restore the narrower tilemap setting.",
+        "04E265": "Clear CGWSEL.",
+        "04E268": "Clear its mirror.",
+        "04E26B": "Clear CGADSUB.",
+        "04E26E": "Clear its mirror.",
+        "04E271": "Clear the global byte initially set to $64.",
+        "04E274": "Tail-call slot retirement. This exit has no final scroll or tone reset."
+      }
+    },
+    {
+      "at": "04E278",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Seven substate entries.",
+      "notes": {
+        "04E278": "Use the even byte offset at +$02.",
+        "04E27A": "Words at $04:E27D cover $00 through $0C. Offsets two and four deliberately share code."
+      }
+    },
+    {
+      "at": "04E28B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for a free start condition, then launch selector two.",
+      "notes": {
+        "04E28E": "Remain here while $0040 is nonzero.",
+        "04E292": "Set the selector to two.",
+        "04E295": "Launch the task through $00:B5A5. The helper sets $1F5D bit 2.",
+        "04E29B": "Write decimal 100 to $1F60.",
+        "04E2A0": "Move to substate two and return."
+      }
+    },
+    {
+      "at": "04E2A3",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Poll the same completion bit twice.",
+      "notes": {
+        "04E2A8": "As long as bit 2 is set, leave both the selector and substate unchanged.",
+        "04E2AA": "Advance the substate by two using two byte increments.",
+        "04E2AE": "Advance the selector once.",
+        "04E2B6": "After selector three completes, the increment to four bypasses the launch.",
+        "04E2B8": "After selector two completes, launch selector three."
+      }
+    },
+    {
+      "at": "04E2BD",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Count 32 dispatches after both selector waits.",
+      "notes": {
+        "04E2BD": "Decrement the counter seeded during initialization.",
+        "04E2BF": "Return until the result is zero.",
+        "04E2C3": "Set the subscreen layer mirror to BG3 alone.",
+        "04E2C6": "Enable BG3 on the subscreen.",
+        "04E2CB": "Select the rise for the next dispatch."
+      }
+    },
+    {
+      "at": "04E2CE",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Raise three tone words with staggered starting calls.",
+      "notes": {
+        "04E2D7": "Add $0421 to the first word on every rise call.",
+        "04E2DC": "The read spans +$1E and +$1F, but only the low byte is used.",
+        "04E2E2": "Skip both later tones while the old count is below four.",
+        "04E2EB": "Add the same unit to the second word on counts 4 through 11.",
+        "04E2F6": "At count four skip the third word.",
+        "04E2FF": "Add one unit to the third word on counts 5 through 11.",
+        "04E304": "Advance the byte after all three tests.",
+        "04E30A": "Until the incremented count equals 12, remain in the rise.",
+        "04E30E": "Select the steady state. Nominal levels now equal 13, 9 and 8 units.",
+        "04E310": "Branch to the same scroll call on the last rise step."
+      }
+    },
+    {
+      "at": "04E312",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Rise tail.",
+      "notes": {
+        "04E312": "Every rise call updates horizontal scroll, including the last one."
+      }
+    },
+    {
+      "at": "04E316",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Steady state is the only post-setup camera admission test.",
+      "notes": {
+        "04E316": "Repeat the two-rectangle test.",
+        "04E319": "Inside the region, continue scrolling without changing state.",
+        "04E31D": "On the first outside sample, set the decay counter to sixteen.",
+        "04E321": "Start the decay on the next dispatch.",
+        "04E323": "Still advance the scroll on the departure sample."
+      }
+    },
+    {
+      "at": "04E327",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Subtract one unit from each non-baseline tone for sixteen dispatches.",
+      "notes": {
+        "04E32F": "Skip the first subtraction only when the word equals $0421.",
+        "04E335": "Subtract one packed unit from tone one.",
+        "04E33E": "Test tone two against the same exact baseline.",
+        "04E344": "Subtract one unit from tone two.",
+        "04E34D": "Skip tone three if already at the baseline. This is equality, not an unsigned clamp.",
+        "04E353": "Subtract one unit from tone three.",
+        "04E358": "Count down in byte mode. No camera recheck interrupts the decay.",
+        "04E35A": "On a nonfinal call, skip the state transition.",
+        "04E35E": "Set main state four to restore screen registers next time.",
+        "04E360": "Clear the former substate.",
+        "04E362": "Even the last decay call scrolls before returning."
+      }
+    },
+    {
+      "at": "04E366",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Compare unsigned camera position against a piecewise upper boundary.",
+      "notes": {
+        "04E367": "Use 16-bit camera coordinates.",
+        "04E36F": "Reject camera X below $0A00.",
+        "04E374": "Reject X at or above $0F80.",
+        "04E379": "At $0E00 and above take the lower Y limit.",
+        "04E381": "For X in [$0A00,$0E00), reject Y at or above $0AC0.",
+        "04E383": "The remaining first-region positions are admitted."
+      }
+    },
+    {
+      "at": "04E385",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Second rectangle and successful status restore.",
+      "notes": {
+        "04E38B": "For X in [$0E00,$0F80), reject Y at or above $0880.",
+        "04E38D": "Restore caller widths before setting the result flag."
+      }
+    },
+    {
+      "at": "04E38E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Inside result.",
+      "notes": {
+        "04E38E": "Return carry clear for an admitted camera."
+      }
+    },
+    {
+      "at": "04E390",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Outside status restore.",
+      "notes": {
+        "04E390": "Restore the saved caller status on rejection."
+      }
+    },
+    {
+      "at": "04E391",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Outside result.",
+      "notes": {
+        "04E391": "Return carry set for an outside camera."
+      }
+    },
+    {
+      "at": "04E393",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Accumulate camera delta minus two into the BG3 scroll word.",
+      "notes": {
+        "04E394": "Use word arithmetic while retaining byte indices.",
+        "04E39C": "Subtract the camera reference at $1E7A from current X. The copy at $02:E87F records $1E5D there.",
+        "04E39F": "Keep the difference modulo 65536 in absolute scratch, independent of the event direct page.",
+        "04E3A6": "Subtract two from the prior offset.",
+        "04E3AA": "Add the difference with a fresh carry clear.",
+        "04E3AD": "Store the low word. Leftward movement and overflow both wrap naturally.",
+        "04E3B0": "Restore the caller flags before returning."
+      }
+    },
+    {
+      "at": "04E3B1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Scroll return.",
+      "notes": {
+        "04E3B1": "Resume the rise, steady or decay caller with byte widths."
+      }
+    },
+    {
+      "at": "04D3E8",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Detect other occupied slots with the same event ID.",
+      "notes": {
+        "04D3E8": "Widen the accumulator and both indices.",
+        "04D3EA": "Y begins at zero and counts bytes of matching pointers.",
+        "04D3ED": "Walk sixteen records starting at $1D18.",
+        "04D3F3": "A zero leading word skips this slot. This predicate includes +$01 as well as +$00.",
+        "04D3FA": "Compare the candidate ID byte against the current slot ID.",
+        "04D3FE": "A different ID does not count. The parameter at +$0B is never compared.",
+        "04D401": "Copy the matching slot address to the scratch list before testing whether this is the caller.",
+        "04D405": "Save D at $002C for the self comparison.",
+        "04D40B": "Do not advance the output index for the current slot.",
+        "04D40D": "Advance Y by two bytes for every other match.",
+        "04D411": "Advance X by one $10-byte record.",
+        "04D418": "Stop at $1E18 exclusive. For a caller in the pool Y cannot exceed 30.",
+        "04D41A": "Return M8 X8. The count remains in the low byte of Y."
+      }
+    },
+    {
+      "at": "02D917",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the type 2 record and release its optional source byte.",
+      "notes": {
+        "02D919": "Select word indices and a byte accumulator.",
+        "02D91B": "Read the optional 16-bit offset from +$0C.",
+        "02D91D": "A zero pointer skips the external write.",
+        "02D923": "Temporarily set the data bank to $7E.",
+        "02D924": "Clear one source byte at $7E:0000 plus X.",
+        "02D927": "Restore the caller data bank.",
+        "02D92A": "Clear the activity byte and primary state together.",
+        "02D92C": "Clear the substate and countdown.",
+        "02D92E": "Clear the last word of this slot. This can overlap the preceding slot's D+$1E.",
+        "02D930": "Return M8 X16. The subsequent veneer RTS is independent of the index width."
+      }
+    },
+    {
+      "at": "00B5A5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Selector service long-call wrapper.",
+      "notes": {
+        "00B5A5": "Invoke the scheduling helper in bank zero.",
+        "00B5A8": "Return to the event with its saved widths."
+      }
+    },
+    {
+      "at": "00B5A9",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Mark a selector request busy and install its task.",
+      "notes": {
+        "00B5A9": "Save the caller indices, flags and direct page.",
+        "00B5B1": "Set bit 2 of $1F5D before scheduling.",
+        "00B5BB": "Use direct page zero for the scheduler descriptor.",
+        "00B5BC": "Load the 16-bit task address $B5CC.",
+        "00B5C1": "Write the descriptor index $20 as a byte.",
+        "00B5C4": "The scheduler stores the task address at $32+X and $0101 at $30+X.",
+        "00B5C7": "Restore the event direct page.",
+        "00B5C8": "Restore the event widths before pulling saved indices."
+      }
+    },
+    {
+      "at": "00B5C9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the selector veneer.",
+      "notes": {
+        "00B5C9": "Restore Y and X with the same widths used by the caller."
+      }
+    },
+    {
+      "at": "0081A3",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Install the selector task in a scheduler descriptor.",
+      "notes": {
+        "0081A6": "Store the supplied entry at $0052 when X is $20 and D is zero.",
+        "0081AB": "Set the corresponding status word at $0050.",
+        "0081AD": "Restore the immediate scheduling caller's widths."
+      }
+    },
+    {
+      "at": "0081AE",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Scheduler helper return.",
+      "notes": {
+        "0081AE": "Return to $00:B5C7 with X unchanged."
+      }
+    },
+    {
+      "at": "00B5CC",
+      "count": 19,
+      "m": 16,
+      "x": 8,
+      "role": "The scheduled selector lookup uses two byte-scaled indices.",
+      "notes": {
+        "00B5CC": "Force word widths for the task.",
+        "00B5D1": "Select direct page zero.",
+        "00B5D9": "Store twice the low byte of $1F19.",
+        "00B5E2": "Use twice the low byte of $1FAE as the first word index.",
+        "00B5E3": "Read a table-relative offset from DB:$A085 plus X.",
+        "00B5E7": "Add the doubled selector to the first offset.",
+        "00B5EA": "Read the second offset relative to the same base.",
+        "00B5EE": "Use this offset for a word read. No transfer payload is interpreted here.",
+        "00B5F1": "A zero word reaches the completion path that releases the busy flag."
+      }
+    },
+    {
+      "at": "00B670",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Selector task completion.",
+      "notes": {
+        "00B670": "Select the byte accumulator on the direct completion branch.",
+        "00B674": "Clear bit 2 of $1F5D so the overlay can advance.",
+        "00B677": "Tail-call the task exit."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 slot at D = $1D18 + $10 times index 0 through 15",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte. The two dispatch passes test nonzero and bit 7 respectively. The duplicate scan uses a wider leading word.",
+      "refs": [
+        "80DB65",
+        "80DB86",
+        "04D3F0",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Type 2 slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main state byte offset. Zero initializes, two runs, four restores screen settings before retirement.",
+      "refs": [
+        "04E1E7",
+        "04E204",
+        "04E35E"
+      ]
+    },
+    {
+      "base": "Type 2 slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Substate word-table byte offset. Values $00, $02, $04, $06, $08, $0A and $0C select start, two waits, delay, rise, steady and decay.",
+      "refs": [
+        "04E206",
+        "04E278",
+        "04E2A0",
+        "04E2AA",
+        "04E2CB",
+        "04E30E",
+        "04E321",
+        "04E360"
+      ]
+    },
+    {
+      "base": "Type 2 slot",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Remaining calls. Starts at 32 for the startup delay and is reloaded with 16 on the first steady-state sample outside.",
+      "refs": [
+        "04E230",
+        "04E2BD",
+        "04E31D",
+        "04E358"
+      ]
+    },
+    {
+      "base": "Type 2 slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "First placement coordinate word, cleared on successful initialization.",
+      "refs": [
+        "04E23C"
+      ]
+    },
+    {
+      "base": "Type 2 slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Second placement coordinate word, also cleared.",
+      "refs": [
+        "04E23E"
+      ]
+    },
+    {
+      "base": "Type 2 slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID byte. Duplicate detection keys on this value alone after checking the leading word.",
+      "refs": [
+        "80DB69",
+        "80DB8A",
+        "04D3F7",
+        "04D3FA"
+      ]
+    },
+    {
+      "base": "Type 2 slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional little-endian offset into bank $7E. Retirement clears the pointed-to byte only when nonzero.",
+      "refs": [
+        "02D91B",
+        "02D924"
+      ]
+    },
+    {
+      "base": "Type 2 slot",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "Last word of the slot, cleared on retirement. Its low byte can be the previous slot's overlay counter.",
+      "refs": [
+        "02D92E"
+      ]
+    },
+    {
+      "base": "Current event direct page D",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Rise step. The word reads at +$1E mask out +$1F. Writes touch one byte, from $1D36 for the first record to $1E26 for the last. Outside the 16-byte slot allocation.",
+      "refs": [
+        "04E232",
+        "04E2DA",
+        "04E2EE",
+        "04E304",
+        "04E306"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Unsigned camera X in pixels. The overlay accepts $0A00 inclusive through $0F80 exclusive, splitting the range at $0E00.",
+      "refs": [
+        "04E369",
+        "04E398"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Unsigned camera Y in pixels. The exclusive upper limits are $0AC0 for the left rectangle and $0880 for the right.",
+      "refs": [
+        "04E37B",
+        "04E385"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E7A",
+      "size": 2,
+      "meaning": "Camera X reference subtracted before the scroll update. Only the low word of the result is retained.",
+      "refs": [
+        "04E39C"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$00BD",
+      "size": 2,
+      "meaning": "BG3 horizontal offset. Each moving call adds current camera X minus reference X minus two, modulo 65536.",
+      "refs": [
+        "04E239",
+        "04E3A2",
+        "04E3AD"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$00BF",
+      "size": 2,
+      "meaning": "Vertical offset initialized to zero. The shared scroll operation modifies only the horizontal word.",
+      "refs": [
+        "04E236"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$00C1",
+      "size": 2,
+      "meaning": "Main and subscreen byte mirrors for $212C and $212D. The main mask remains $13 and the subscreen changes from zero to four and back.",
+      "refs": [
+        "04E21A",
+        "04E220",
+        "04E2C3",
+        "04E251",
+        "04E257"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$00C9",
+      "size": 2,
+      "meaning": "Two byte mirrors for CGWSEL and CGADSUB. The setup pair is $02 and $3F. Both are zeroed on normal restoration.",
+      "refs": [
+        "04E20A",
+        "04E212",
+        "04E268",
+        "04E26E"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$00CE",
+      "size": 1,
+      "meaning": "BG3SC mirror. The handler writes $09 at entry and $08 at restoration.",
+      "refs": [
+        "04E228",
+        "04E25F"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0302",
+      "size": 6,
+      "meaning": "Three little-endian 16-bit tone words at stride two. One increment is $0421. The unperturbed rise ends at $35AD, $2529 and $2108. Decay uses an exact equality check against $0421 for each word.",
+      "refs": [
+        "04E243",
+        "04E246",
+        "04E249",
+        "04E2D7",
+        "04E2EB",
+        "04E2FF",
+        "04E335",
+        "04E344",
+        "04E353"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0040",
+      "size": 1,
+      "meaning": "Nonzero blocks the first selector launch. The later waits use a separate bit in $1F5D.",
+      "refs": [
+        "04E28B"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F19",
+      "size": 1,
+      "meaning": "Selector number. The overlay requests two and three, then reaches four without scheduling it.",
+      "refs": [
+        "04E292",
+        "04E2AE",
+        "04E2B1",
+        "00B5D2"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F5D",
+      "size": 1,
+      "meaning": "Bit 2 is set when scheduling, polled by both waits and cleared on task completion.",
+      "refs": [
+        "00B5B1",
+        "04E2A3",
+        "00B674"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F60",
+      "size": 1,
+      "meaning": "Written with $64 on the first selector request, cleared on normal restoration.",
+      "refs": [
+        "04E29B",
+        "04E271"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F70B",
+      "width": 2,
+      "bank": "80",
+      "target": "80F793",
+      "use": "80DB6D",
+      "meaning": "ID $1E indexes $80:F6CF plus $3C. The alternative pass at $80:DB8E reads the same little-endian word."
+    },
+    {
+      "at": "80F794",
+      "width": 3,
+      "bank": "04",
+      "target": "04E1E5",
+      "use": "80F793",
+      "meaning": "The only matching veneer long-calls the stage 03 BG3 handler and then returns to the directory."
+    },
+    {
+      "at": "04E1F0",
+      "width": 2,
+      "bank": "04",
+      "target": "04E1F6",
+      "use": "04E1E9",
+      "meaning": "Program-bank word for primary offset 0 to initialize and check duplicates."
+    },
+    {
+      "at": "04E1F2",
+      "width": 2,
+      "bank": "04",
+      "target": "04E278",
+      "use": "04E1E9",
+      "meaning": "Program-bank word for primary offset 2 to dispatch the current substate."
+    },
+    {
+      "at": "04E1F4",
+      "width": 2,
+      "bank": "04",
+      "target": "04E24F",
+      "use": "04E1E9",
+      "meaning": "Program-bank word for primary offset 4 to restore registers and retire."
+    },
+    {
+      "at": "04E27D",
+      "width": 2,
+      "bank": "04",
+      "target": "04E28B",
+      "use": "04E27A",
+      "meaning": "Program-bank word for substate offset $00 selects the initial selector launch."
+    },
+    {
+      "at": "04E27F",
+      "width": 2,
+      "bank": "04",
+      "target": "04E2A3",
+      "use": "04E27A",
+      "meaning": "Program-bank word for substate offset $02 selects the first completion check."
+    },
+    {
+      "at": "04E281",
+      "width": 2,
+      "bank": "04",
+      "target": "04E2A3",
+      "use": "04E27A",
+      "meaning": "Program-bank word for substate offset $04 selects the second completion check."
+    },
+    {
+      "at": "04E283",
+      "width": 2,
+      "bank": "04",
+      "target": "04E2BD",
+      "use": "04E27A",
+      "meaning": "Program-bank word for substate offset $06 selects the 32-call delay."
+    },
+    {
+      "at": "04E285",
+      "width": 2,
+      "bank": "04",
+      "target": "04E2CE",
+      "use": "04E27A",
+      "meaning": "Program-bank word for substate offset $08 selects the staggered rise."
+    },
+    {
+      "at": "04E287",
+      "width": 2,
+      "bank": "04",
+      "target": "04E316",
+      "use": "04E27A",
+      "meaning": "Program-bank word for substate offset $0A selects the steady camera check."
+    },
+    {
+      "at": "04E289",
+      "width": 2,
+      "bank": "04",
+      "target": "04E327",
+      "use": "04E27A",
+      "meaning": "Program-bank word for substate offset $0C selects the 16-call decay."
+    },
+    {
+      "at": "04E1F7",
+      "width": 3,
+      "bank": "04",
+      "target": "04D3E8",
+      "use": "04E1F6",
+      "meaning": "Count other occupied events sharing this ID."
+    },
+    {
+      "at": "04E1FE",
+      "width": 2,
+      "bank": "04",
+      "target": "04E366",
+      "use": "04E1FD",
+      "meaning": "Apply the initial two-region camera test."
+    },
+    {
+      "at": "04E317",
+      "width": 2,
+      "bank": "04",
+      "target": "04E366",
+      "use": "04E316",
+      "meaning": "Repeat the camera test only in steady state."
+    },
+    {
+      "at": "04E1ED",
+      "width": 3,
+      "bank": "02",
+      "target": "02D917",
+      "use": "04E1EC",
+      "meaning": "Retire on rejected initialization."
+    },
+    {
+      "at": "04E275",
+      "width": 3,
+      "bank": "02",
+      "target": "02D917",
+      "use": "04E274",
+      "meaning": "Retire after normal restoration."
+    },
+    {
+      "at": "04E296",
+      "width": 3,
+      "bank": "00",
+      "target": "00B5A5",
+      "use": "04E295",
+      "meaning": "Schedule selector two."
+    },
+    {
+      "at": "04E2B9",
+      "width": 3,
+      "bank": "00",
+      "target": "00B5A5",
+      "use": "04E2B8",
+      "meaning": "Schedule selector three."
+    },
+    {
+      "at": "00B5A6",
+      "width": 2,
+      "bank": "00",
+      "target": "00B5A9",
+      "use": "00B5A5",
+      "meaning": "Invoke the scheduling helper in bank zero."
+    },
+    {
+      "at": "00B5C5",
+      "width": 2,
+      "bank": "00",
+      "target": "0081A3",
+      "use": "00B5C4",
+      "meaning": "Install the task entry using the fixed descriptor index."
+    },
+    {
+      "at": "04E313",
+      "width": 2,
+      "bank": "04",
+      "target": "04E393",
+      "use": "04E312",
+      "meaning": "Update scroll during rise."
+    },
+    {
+      "at": "04E324",
+      "width": 2,
+      "bank": "04",
+      "target": "04E393",
+      "use": "04E323",
+      "meaning": "Update scroll on every steady sample."
+    },
+    {
+      "at": "04E363",
+      "width": 2,
+      "bank": "04",
+      "target": "04E393",
+      "use": "04E362",
+      "meaning": "Update scroll during decay."
+    }
+  ],
+  "gaps": [
+    "ScrollingOverlay.Advance in XSharp/Engine/Entities/Logical/ScrollingOverlay.cs models the two rectangles, 32 updates of delay, staggered 12-step rise, horizontal delta minus two and 16-step decay. The persistent non-snow actor begins that delay directly. It omits the per-slot duplicate scan, the $0040 wait, both selector completion checks and the separate native teardown dispatch. No runtime alignment or visible-frame comparison was made.",
+    "Camera visibility alone does not prove native placement admission. The event allocator, per-frame order of the two dispatcher passes and exact lifetime of the source flag were not traced. Whether neighboring slot writes actually disturb the aliased ramp counter in stage 03 is unknown.",
+    "The CPU selector launch and busy-bit handshake were checked. Transfer contents, duration, screen composition and hardware timing were not measured. The purpose of $1F60 beyond its writes here is unresolved. $1E7A is a camera snapshot, but its exact age at every event dispatch was not established.",
+    "Absolute low-memory references assume the ordinary low WRAM and I/O mirrors. Program-bank jump words are independent of that data-bank assumption."
+  ]
+}

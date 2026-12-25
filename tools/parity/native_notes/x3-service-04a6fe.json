@@ -1,0 +1,595 @@
+{
+  "id": "x3-service-04a6fe",
+  "game": "X3",
+  "title": "Ground jump speed selection and recovery input windows",
+  "summary": "The setup at $04:A6FE always commits state $06. Idle and startup tail-call it. The sustained walk caller at $04:841C returns from setup and dispatches jump at $04:841F during the same update. In active ground dash, a failed clearance query at $04:8A75 rejoins the ordinary floor test. State $04 takes priority over the dash marker. It saves the magnitude of incoming VX and recognizes exactly $01C8 and $0198 for higher impulses. Other states choose $0178 or $0375 air speed from +$55. Landing and grounded dash recovery test fresh Jump only after decrementing their timers, so expiry takes priority. The eight X3 air-dash fixture cases share the same idle launch at step 7, preserving both coordinates at VY +1363. Step 8 advances Y by -1299 at VY +1299. These repeated samples check a single launch condition.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-player-states.md",
+    "docs/parity/native-code/x3/x3-air-dash.md",
+    "docs/parity/native-code/x3/x3-vertical-dash.md",
+    "XSharp.Tests/Fixtures/Armor/x3-air-dash-source.json",
+    "XSharp.Tests/Fixtures/Armor/x3-air-dash.csv",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp.Physics/VerticalPhysics.cs",
+    "XSharpShared/Engine/MegaManX3PhysicsProfile.cs",
+    "XSharpShared/Engine/PlayerPhysicsProfile.cs"
+  ],
+  "blocks": [
+    {
+      "at": "0485B8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the two landing substates at state $0A.",
+      "notes": {
+        "0485B8": "Use the byte substate. The player starts in byte mode at $04:8002 and dispatches $0A through the $04:8255 pointer.",
+        "0485BA": "Use the byte as an unscaled offset into two bank-$04 words. The entries before $85C1 are $00 and $02."
+      }
+    },
+    {
+      "at": "0485C1",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize landing once and count down before examining new Jump input.",
+      "notes": {
+        "0485C3": "Set +$C2 bit 0 while preserving the remaining flags. The airborne gate can consume this bit on an enhanced repeat.",
+        "0485C5": "Prepare the baseline player sheet.",
+        "0485CA": "Select the ongoing landing substate.",
+        "0485CC": "Set the normal air-speed reference before reading input.",
+        "0485D1": "Load four ticks. This same update decrements the counter.",
+        "0485D5": "Issue the entry request before selecting the pose.",
+        "0485DE": "Start the landing animation using $0A plus +$6F.",
+        "0485E3": "Nonzero +$59 routes directly to the action helper.",
+        "0485E9": "Otherwise skip that helper if fresh input bit 6 is clear.",
+        "0485ED": "Pass selector $0A to the action helper.",
+        "0485F0": "Decrement before testing Jump. Starting from four gives three opportunities when uninterrupted.",
+        "0485F2": "Only a nonzero remainder reaches the input tests.",
+        "0485F4": "Clear the resume counter on expiry.",
+        "0485F6": "Return to idle. No Jump test occurs on the expiry path."
+      }
+    },
+    {
+      "at": "0485F9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Accept a fresh landing jump without the active-dash clearance call.",
+      "notes": {
+        "0485FB": "Check the Jump edge in the high input byte.",
+        "0485FD": "With no edge continue to horizontal input.",
+        "0485FF": "Tail-call jump setup before testing steering. Normal landing cleared the dash marker at $04:A769."
+      }
+    },
+    {
+      "at": "048602",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Resume sustained walking immediately if landing receives steering instead.",
+      "notes": {
+        "048606": "Either horizontal direction passes. Neither continues the landing animation.",
+        "048608": "Select walk and clear the dash marker.",
+        "04860B": "Run the walk handler on this update."
+      }
+    },
+    {
+      "at": "04860E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the remaining landing animation.",
+      "notes": {
+        "048610": "Continue with selector $5A."
+      }
+    },
+    {
+      "at": "048A29",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Record the grounded dash marker independently of its movement timer.",
+      "notes": {
+        "048A29": "State $14 dispatches through $04:825F. Read its byte substate with eight-bit X.",
+        "048A2B": "Substate one skips the initialization and resumes at $04:8A5D.",
+        "048A2D": "Set the active substate.",
+        "048A31": "Temporarily replace the high byte of VY before the state motion reload.",
+        "048A33": "Reset the auxiliary count consulted at $04:B42F.",
+        "048A35": "The $14 motion row at DB:$B2AE supplies magnitude $0375 and zero VY. Facing selects the sign of VX.",
+        "048A3A": "Dispatch the initial request only on entry.",
+        "048A3E": "Reset the player sheet.",
+        "048A46": "Select $16 plus +$6F.",
+        "048A4B": "Set +$55 to $10. The following code sets +$5C to $0375, installs the dash descriptor at $04:8A54 and seeds movement timer +$52 separately."
+      }
+    },
+    {
+      "at": "048A8D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Continue a supported ground dash after absent or rejected Jump.",
+      "notes": {
+        "048A91": "Facing right keeps mask $01. Left selects $02.",
+        "048A97": "A matching side contact stops movement before the input helper runs.",
+        "048A99": "Check the required direction or held Dash according to the source latch.",
+        "048A9C": "Z clear permits motion.",
+        "048A9E": "Select grounded dash recovery ($20). This route leaves +$55 intact.",
+        "048A8D": "The clearance call at $04:8A75 sends carry set to the floor check. Carry clear restores the normal descriptor and jumps to $A6FE. This block is the supported continuation."
+      }
+    },
+    {
+      "at": "048AA1",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Move before checking the grounded dash timer.",
+      "notes": {
+        "048AA1": "Apply the signed horizontal step.",
+        "048AA4": "Decrement +$52. This is distinct from the +$55 marker.",
+        "048AA6": "Underflow selects recovery after the last motion step.",
+        "048AAA": "Skip the effect if animation flag bit 6 is clear.",
+        "048AAE": "Dispatch the ground effect request.",
+        "048AB3": "Continue animation with base $66."
+      }
+    },
+    {
+      "at": "048B30",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Enter grounded dash recovery with ordinary reference speed but the dash marker still present.",
+      "notes": {
+        "048B32": "State $20 dispatches through $04:826B. A nonzero byte substate skips the initialization.",
+        "048B34": "Enter substate one.",
+        "048B36": "Write $0178 to +$5C. This helper leaves +$55 untouched.",
+        "048B39": "Select the regular contact descriptor.",
+        "048B3E": "Load eight ticks. After the action check, $04:8B5A decrements this countdown on the entry update too.",
+        "048B40": "Prepare the player sheet.",
+        "048B48": "Use animation $1E plus +$6F."
+      }
+    },
+    {
+      "at": "048B5C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Expire the grounded recovery before reading new Jump input.",
+      "notes": {
+        "048B5C": "Use Z from DEC +$4E at $04:8B5A. Only a nonzero result reaches the Jump test. An uninterrupted countdown allows seven checks.",
+        "048B5E": "Clear the resume counter on expiry.",
+        "048B60": "Return to idle. Its entry clears +$55."
+      }
+    },
+    {
+      "at": "048B63",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "During the open recovery window, Jump wins over steering.",
+      "notes": {
+        "048B65": "Test fresh Jump rather than held Jump.",
+        "048B67": "If absent, allow horizontal input to leave recovery.",
+        "048B69": "Tail-call $A6FE without $C988 here. A retained +$55 causes the speed reference to be rewritten to $0375."
+      }
+    },
+    {
+      "at": "048B6C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "A horizontal hold without Jump discards the dash marker.",
+      "notes": {
+        "048B70": "No horizontal input preserves the countdown.",
+        "048B72": "Request sustained walk via $A6F5, clearing +$55. Unlike landing, this is a tail jump without immediate walk dispatch."
+      }
+    },
+    {
+      "at": "048B75",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Continue grounded recovery.",
+      "notes": {
+        "048B77": "Use selector $5A when both input tests fall through."
+      }
+    },
+    {
+      "at": "04A6F5",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Leave a recovery for walking with the dash marker cleared.",
+      "notes": {
+        "04A6F5": "Normalize to byte registers.",
+        "04A6F7": "Clear +$55 before selecting sustained walk.",
+        "04A6FB": "Request $04.00 through the common writer."
+      }
+    },
+    {
+      "at": "04A6FE",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Normalize register widths and choose jump mode from the pre-transition state.",
+      "notes": {
+        "04A6FE": "Set byte A and byte indexes before any state or flag access.",
+        "04A702": "Write $08 to the auxiliary latch for every accepted request.",
+        "04A704": "Read the old state before $B900 changes it.",
+        "04A708": "Sustained walk ($04) bypasses the +$55 test entirely.",
+        "04A70C": "Any nonzero dash marker takes the fast-air path. This is a byte test, not a bit mask.",
+        "04A710": "Request $06 and clear the substate.",
+        "04A713": "Read the $06 motion row through $AF67. At DB=$06 the row at $B284 gives VX=0, VY=$0553 and Y acceleration $40.",
+        "04A716": "Tail-call $B905 to store the ordinary air-speed magnitude $0178. Return to the original caller."
+      }
+    },
+    {
+      "at": "04A719",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Save the incoming walking magnitude before any motion-table reload.",
+      "notes": {
+        "04A71B": "Select $06 using the byte state writer. It preserves incoming VX. This path bypassed the dash marker test.",
+        "04A71E": "Switch A to 16 bits, leaving X and Y indexes at eight bits.",
+        "04A720": "Read signed 8.8 VX.",
+        "04A722": "Nonnegative values already have the required magnitude.",
+        "04A724": "Invert both bytes then increment to negate a leftward velocity.",
+        "04A728": "Save the magnitude before any jump-speed branch. The walk table at $06:B326 supplies $01C8 and $0198 for classes zero and two.",
+        "04A72D": "Exactly $01C8 branches with word A to the $0621 impulse.",
+        "04A732": "Exactly $0198 branches with word A to the $05C9 impulse.",
+        "04A734": "Only the fallback narrows A here.",
+        "04A736": "Load the default $06 motion row. This route preserves the magnitude in +$5C and bypasses $B905."
+      }
+    },
+    {
+      "at": "04A739",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Choose the first special impulse with word A inherited from $04:A71E.",
+      "notes": {
+        "04A739": "$01C8 walking speed selects upward $0621, or 1569 subpixels per update.",
+        "04A73C": "Skip the second immediate and share the vertical store."
+      }
+    },
+    {
+      "at": "04A73E",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Load the second impulse or finish the first at $04:A741.",
+      "notes": {
+        "04A73E": "$0198 walking speed selects upward $05C9, or 1481 subpixels per update.",
+        "04A741": "Write only VY. Both exceptional paths leave signed VX intact at this point.",
+        "04A743": "Restore byte A for gravity.",
+        "04A747": "Write $40 subpixels per update squared to the Y acceleration byte. Leave +$1F alone.",
+        "04A749": "Return to the caller before any position update."
+      }
+    },
+    {
+      "at": "04A74A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Set dash air speed while retaining the standard vertical impulse.",
+      "notes": {
+        "04A74C": "Commit the same $06.00 state as the ordinary jump.",
+        "04A74F": "Use a word for the air-speed magnitude.",
+        "04A754": "Set +$5C to $0375. This store does not move X.",
+        "04A756": "Restore byte mode before calling the state-table helper.",
+        "04A758": "Tail-call the $06 motion initializer. It preserves +$5C."
+      }
+    },
+    {
+      "at": "04A767",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "A landing request resets the dash marker before entering state $0A.",
+      "notes": {
+        "04A767": "Use byte mode for each independent latch.",
+        "04A769": "Clear +$55 on this landing path.",
+        "04A76B": "Clear the adjacent control field at +$6C.",
+        "04A76D": "Clear +$2F before landing.",
+        "04A771": "Commit $0A.00 through the common writer."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even player state byte. The previous value $04 selects walk-specific handling. The shared writer replaces it with $06 on every setup path.",
+      "refs": [
+        "04A704",
+        "04A710",
+        "04A71B",
+        "04A74C"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Byte substate. Landing uses $00 and $02 as table offsets. Ground dash and recovery increment zero to one instead.",
+      "refs": [
+        "0485B8",
+        "0485CA",
+        "048A29",
+        "048A2D",
+        "048B30",
+        "048B34"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 X velocity. Walking reads both bytes before applying the absolute-value test. The two exceptional impulse stores leave it unchanged until jump dispatch.",
+      "refs": [
+        "04A720",
+        "04A722",
+        "04A724",
+        "04A727"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 Y velocity, positive upward. Special walking launches set it directly. Ordinary and dash launches use the motion initializer.",
+      "refs": [
+        "04A741",
+        "04A713",
+        "04A758"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned downward acceleration in 1/256 pixel per update squared. Special walking impulses explicitly use $40.",
+      "refs": [
+        "04A747"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Auxiliary latch. Set to $08 before any jump selection, cleared before entering landing.",
+      "refs": [
+        "04A702",
+        "04A76D"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "High held-input byte. Either horizontal bit in mask $03 resumes walking when the fresh Jump test did not match.",
+      "refs": [
+        "048602",
+        "048604",
+        "048B6C",
+        "048B6E"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "High fresh-input byte. Bit 7 requests Jump. Landing and grounded recovery test it after decrementing the countdown. The active dash forwards the request to the clearance gate.",
+      "refs": [
+        "0485F9",
+        "0485FB",
+        "048B63",
+        "048B65"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$4E",
+      "size": 1,
+      "meaning": "Predecremented input-window counter in accepted player updates. Landing seeds four and dash recovery seeds eight. Zero leaves for idle before the input test.",
+      "refs": [
+        "0485D1",
+        "0485F0",
+        "048B3E"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$4F",
+      "size": 1,
+      "meaning": "Walking resume counter cleared when the landing or grounded recovery window expires.",
+      "refs": [
+        "0485F4",
+        "048B5E"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$52",
+      "size": 1,
+      "meaning": "Ground dash movement timer. Seeded to $20. Decrement follows the horizontal step and a negative result ends the active dash.",
+      "refs": [
+        "048AA4",
+        "048AA6"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$55",
+      "size": 1,
+      "meaning": "Dash marker, separate from the movement timer. Ground dash writes $10. Non-walk jumps test the whole byte against zero. Walk and landing requests clear it.",
+      "refs": [
+        "048A4B",
+        "04A70A",
+        "04A70C",
+        "04A6F7",
+        "04A769"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$5C",
+      "size": 2,
+      "meaning": "Nonnegative 8.8 air-speed reference. The ordinary reset helper writes $0178. Walking keeps the incoming magnitude. A marked non-walk launch writes $0375 even after the grounded recovery reset.",
+      "refs": [
+        "0485CC",
+        "048B36",
+        "04A716",
+        "04A728",
+        "04A754"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Accumulated contact flags. On the supported dash path, facing selects side mask $01 or $02 before movement.",
+      "refs": [
+        "048A95"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$C2",
+      "size": 1,
+      "meaning": "Landing sets bit 0 without clearing other bits. The X3 enhanced-boots admission gate at $04:A987 can test and clear the same bit.",
+      "refs": [
+        "0485C3"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0485BD",
+      "width": 2,
+      "bank": "04",
+      "target": "0485C1",
+      "use": "0485BA",
+      "meaning": "State $0A entry at substate $00. Word at the base of the landing table."
+    },
+    {
+      "at": "0485BF",
+      "width": 2,
+      "bank": "04",
+      "target": "0485E1",
+      "use": "0485BA",
+      "meaning": "State $0A continuation at substate $02. Skip the timer reload."
+    },
+    {
+      "at": "0485CD",
+      "width": 2,
+      "bank": "04",
+      "target": "04B905",
+      "use": "0485CC",
+      "meaning": "Seed ordinary air speed on landing."
+    },
+    {
+      "at": "048600",
+      "width": 2,
+      "bank": "04",
+      "target": "04A6FE",
+      "use": "0485FF",
+      "meaning": "Landing Jump after the countdown test."
+    },
+    {
+      "at": "048609",
+      "width": 2,
+      "bank": "04",
+      "target": "04A6F5",
+      "use": "048608",
+      "meaning": "Landing steering selects walking."
+    },
+    {
+      "at": "04860C",
+      "width": 2,
+      "bank": "04",
+      "target": "0483E3",
+      "use": "04860B",
+      "meaning": "Immediately execute the walking controller."
+    },
+    {
+      "at": "048A9F",
+      "width": 2,
+      "bank": "04",
+      "target": "04A7A8",
+      "use": "048A9E",
+      "meaning": "Request grounded recovery without clearing the dash marker."
+    },
+    {
+      "at": "048B37",
+      "width": 2,
+      "bank": "04",
+      "target": "04B905",
+      "use": "048B36",
+      "meaning": "Reset +$5C on the first post-dash update."
+    },
+    {
+      "at": "048B6A",
+      "width": 2,
+      "bank": "04",
+      "target": "04A6FE",
+      "use": "048B69",
+      "meaning": "Fresh Jump from grounded dash recovery."
+    },
+    {
+      "at": "048B73",
+      "width": 2,
+      "bank": "04",
+      "target": "04A6F5",
+      "use": "048B72",
+      "meaning": "Without Jump, clear the dash marker and request walking."
+    },
+    {
+      "at": "04A711",
+      "width": 2,
+      "bank": "04",
+      "target": "04B900",
+      "use": "04A710",
+      "meaning": "Set jump state $06 and zero its substate."
+    },
+    {
+      "at": "04A714",
+      "width": 2,
+      "bank": "04",
+      "target": "04AF67",
+      "use": "04A713",
+      "meaning": "Read active-state motion from a six-byte row at DB:$B272 plus three times the even state byte."
+    },
+    {
+      "at": "04A717",
+      "width": 2,
+      "bank": "04",
+      "target": "04B905",
+      "use": "04A716",
+      "meaning": "Finish the ordinary path by assigning $0178 to +$5C."
+    },
+    {
+      "at": "04A737",
+      "width": 2,
+      "bank": "04",
+      "target": "04AF67",
+      "use": "04A736",
+      "meaning": "Walk fallback resets VX and VY from the state row without replacing +$5C."
+    },
+    {
+      "at": "04A759",
+      "width": 2,
+      "bank": "04",
+      "target": "04AF67",
+      "use": "04A758",
+      "meaning": "Dash jump initializes the ordinary vertical impulse after setting air speed."
+    }
+  ],
+  "gaps": [
+    "The fixture covers the ordinary idle impulse. The slope cases, simultaneous wall and Jump input, and timer-expiry priorities are static deductions. No new emulator run was made.",
+    "Word motion records assume DB=$06, consistent with startup and the player-state study. The local jump setup leaves that bank unchanged. Validation does not cover arbitrary external callers or an altered data bank.",
+    "XSharp's X3 profile enables immediate walking jumps and prepared non-walking jumps. Player.GetInitialJumpSpeed selects slope impulses from baseHSpeed. The ROM tests the magnitude of stored VX. Compare a walking update where those values differ before assuming equivalence.",
+    "Player.UpdateOriginalPostDash and the ground-jump speed expression explicitly special-case MegaManX2PhysicsProfile for post-dash Jump priority and speed. X3 has a distinct profile. Test X3 with Dash released, fresh Jump plus steering in ticks one through seven, and an isolated Jump on tick eight. The native path tests expiry first and retains +$55 while recovering. No managed replay was run."
+  ]
+}

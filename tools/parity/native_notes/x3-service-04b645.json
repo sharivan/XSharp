@@ -1,0 +1,944 @@
+{
+  "id": "x3-service-04b645",
+  "game": "X3",
+  "title": "Player entry, stage coordinates and contact descriptor pairs",
+  "summary": "The active player direct page at $09D8 is initialized through outer slot zero. The common route uses a two-level table of byte offsets for the start position, then installs a 16-bit descriptor at +$20. $04:B645 selects the ordinary record and $04:B658 the dash record. Each selects between two characters using +$B6. Under DBR $06, the four ten-byte records change the actor overlap geometry while leaving the last five terrain-probe bytes identical for the same character. With ordinary vertical orientation the lower overlap edge stays at +13 pixels for X and +21 for the other character. The wall probe therefore has the same offset in both poses of each character, despite the change in actor hitbox.",
+  "sources": [
+    "XSharpShared/Engine/Consts.cs",
+    "XSharpShared/Engine/PlayerPhysicsProfile.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "docs/parity/native-code/x3/x3-player-states.md",
+    "docs/parity/native-code/x3/x3-buster-hit.md",
+    "docs/parity/native-code/x3/x3-blizzard-buffalo.md",
+    "docs/parity/native-code/x3/x3-vertical-dash.md",
+    "docs/parity/native-code/x3/x3-air-dash.md"
+  ],
+  "blocks": [
+    {
+      "at": "048054",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter player initialization through outer offset zero.",
+      "notes": {
+        "048054": "The prologue at $04:8002 sets byte registers and PLD installs $09D8. This X load reads an unscaled byte offset.",
+        "048056": "Offset $00 reads the first word at $04:80BF. Offset $02 goes to the active handler documented separately."
+      }
+    },
+    {
+      "at": "0480C3",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Select X by default and initialize player bytes.",
+      "notes": {
+        "048101": "Seed action $22 before the stage-specific overrides.",
+        "0480C3": "Clear the character selector before the ordinary descriptor is installed.",
+        "0480C5": "Recompute $1FD2 from the bits in $1FD4. The long call restores the caller status.",
+        "0480C9": "Clear the global selector mirror.",
+        "0480D2": "Clear the two recovery counter bytes individually.",
+        "0480D8": "OR +$B6 into the cleared mirror.",
+        "0480DF": "Write $FF to +$10. The same store recurs at $80E7.",
+        "0480E3": "Clear the idle pose variant.",
+        "0480ED": "Initialize +$78 to four.",
+        "0480EF": "Clear the horizontal fraction.",
+        "0480F1": "Clear the vertical fraction. Integer coordinates are loaded later on the common path.",
+        "0480F5": "Use the $50 pose base.",
+        "0480FD": "Use active outer phase $02 on the next pass."
+      }
+    },
+    {
+      "at": "048103",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Set up the initial pose and branch by stage and entrance.",
+      "notes": {
+        "048103": "Prepare the ordinary player pose. This service enforces 8-bit A and indexes.",
+        "048108": "Install selector $7D.",
+        "048115": "Check the stage selector before the entrance selector.",
+        "048118": "For nonzero stages the accumulator still contains the stage at $8144.",
+        "048121": "Stage and entrance both zero select action $5A by direct store.",
+        "048123": "Suppress +$0E for this branch.",
+        "048125": "Continue to common setup.",
+        "04810B": "Increment +$0E. A later exception can clear it again.",
+        "04811D": "A nonzero entrance for stage zero reaches the next comparison."
+      }
+    },
+    {
+      "at": "048127",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the action for stage zero, entrance four.",
+      "notes": {
+        "048129": "All other nonzero entrance values reach $8144 with the entrance still in A.",
+        "048130": "A value other than one at $1FB3 selects action $64.",
+        "048134": "Write $30 to +$A2. Common setup later replaces this byte.",
+        "048138": "Select action $7A and clear its substate.",
+        "04813B": "Continue to common setup."
+      }
+    },
+    {
+      "at": "04813D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Alternative action at stage zero, entrance four.",
+      "notes": {
+        "048142": "Continue to common setup.",
+        "04813F": "Install action $64 with substate zero."
+      }
+    },
+    {
+      "at": "048144",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Handle the stage $0C, entrance seven exception.",
+      "notes": {
+        "048146": "Only $0C warrants a second check. A stage-zero entrance of $0C cannot also match seven below.",
+        "048155": "Write four to $1F22.",
+        "04814D": "Other entrances continue to ordinary position initialization.",
+        "04814F": "Clear +$0E and increment +$6E.",
+        "04815C": "Tail-call the action setter with $18. This branch skips the common coordinate and descriptor setup."
+      }
+    },
+    {
+      "at": "04815F",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Seed flags and call the position loader.",
+      "notes": {
+        "048162": "This branch targets its own fallthrough.",
+        "048166": "Initialize +$11 to two.",
+        "048176": "Set +$66 to $FF.",
+        "048180": "Widen A before the long call.",
+        "048182": "The helper saves and restores status. This call returns with A wide and byte indexes.",
+        "04816B": "Index a byte by stage in the current data bank. The first fifteen entries at $06:B3A2 are $20.",
+        "04816E": "Overwrite +$A2 with the stage value.",
+        "04817F": "Transfer four times the stage byte to X. The position helper recomputes X from the two selectors."
+      }
+    },
+    {
+      "at": "048186",
+      "count": 15,
+      "m": 16,
+      "x": 8,
+      "role": "Capture position, set the falling limit and handle the alternate character branch.",
+      "notes": {
+        "048186": "Clear a full word at +$79.",
+        "048193": "Seed the native signed limit with $FA80, or -5.5 pixels per update in Q8.",
+        "048195": "Clear the words at +$A7 and +$B4.",
+        "048199": "Y remains byte-sized here, so only +$B6 is tested.",
+        "04818A": "Copy integer horizontal position to +$22.",
+        "04818E": "Copy integer vertical position to +$24.",
+        "04819B": "For the default character, skip the additional service.",
+        "04819D": "Widen indexes on the nonzero variant path.",
+        "0481A5": "Long call with X=$0030 and Y=$00D2. The next service explicitly normalizes the widths."
+      }
+    },
+    {
+      "at": "0481A9",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Join both paths at the pose service.",
+      "notes": {
+        "0481A9": "The listed widths are those of the default path. The alternate arm entered its preceding call with wide indexes. $04:A63C begins with SEP #$30 and returns with both registers byte-sized."
+      }
+    },
+    {
+      "at": "0481AC",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Install the ordinary contact descriptor before initializing associated slots.",
+      "notes": {
+        "0481AC": "The setup service at $04:B6D6 exits through SEP #$30 at $04:B71A.",
+        "0481AF": "Install the ordinary descriptor using the byte-sized character selector.",
+        "0481B2": "Reassert byte A after the selector has already restored it.",
+        "0481B8": "Clear +$8A, used by the wall-probe gate.",
+        "0481C2": "Use the high seven bits of +$33 as an unsigned byte-table index.",
+        "0481C4": "Read the selected byte from DBR:$B380+X. No local range clamp is present.",
+        "0481C7": "Store the value at +$67.",
+        "0481CB": "Initialize +$2F to eight.",
+        "0481CD": "Tail call the three-slot setup using $1FD1."
+      }
+    },
+    {
+      "at": "04DBA6",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Compute a base of 16 plus twice the number of set bits.",
+      "notes": {
+        "04DBA6": "Save caller status before narrowing the registers.",
+        "04DBA9": "Count exactly eight rotations.",
+        "04DBAB": "Clear the byte accumulator in absolute scratch.",
+        "04DBB1": "ROL exports each original bit to carry. An incoming carry cannot reach carry-out within the eight iterations.",
+        "04DBB2": "Only a set bit increments the count.",
+        "04DBB8": "Repeat for the remaining original bits.",
+        "04DBBD": "Double the count and add $10 after clearing carry.",
+        "04DBC1": "Write an even value in the inclusive range $10 through $20.",
+        "04DBC4": "Restore the incoming status."
+      }
+    },
+    {
+      "at": "04DBC5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to initialization after restoring its byte-sized status.",
+      "notes": {
+        "04DBC5": "Return from the long call."
+      }
+    },
+    {
+      "at": "00E5CC",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Temporarily use byte A and wide indexes to obtain the entrance offset.",
+      "notes": {
+        "00E5CC": "Save the status from the call at $04:8182.",
+        "00E5CD": "Narrow A.",
+        "00E5CF": "Widen both indexes.",
+        "00E5D1": "Use the shared two-level offset resolver."
+      }
+    },
+    {
+      "at": "00E5D4",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Load two player bytes and two integer coordinate words.",
+      "notes": {
+        "00E5D4": "Read DBR:$A901+X. For stage and entrance zero, offset $0088 gives $06:A989 = $12.",
+        "00E5D7": "Install the selected byte at +$64.",
+        "00E5D9": "The adjacent byte at $06:A98A is $40 in the same example.",
+        "00E5DC": "Load the facing byte.",
+        "00E5DE": "Widen A for both coordinate reads.",
+        "00E5E0": "The horizontal source is DBR:$A8E8+X, not the table origin.",
+        "00E5E3": "Write the integer part of the Q8 horizontal position.",
+        "00E5E5": "Read the vertical word two bytes later.",
+        "00E5E8": "Write the integer part of the Q8 vertical position.",
+        "00E5EA": "Restore the saved caller flags."
+      }
+    },
+    {
+      "at": "00E5EB",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return with the caller widths restored.",
+      "notes": {
+        "00E5EB": "At $04:8186 the accumulator is 16-bit and indexes are 8-bit."
+      }
+    },
+    {
+      "at": "00E601",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve byte offsets relative to the data bank table at $A8E4.",
+      "notes": {
+        "00E601": "Use wide A and the caller's wide indexes.",
+        "00E606": "Keep only the low byte of the entrance word.",
+        "00E60A": "Save twice the entrance as a byte offset into a word list.",
+        "00E610": "Keep only the stage byte.",
+        "00E615": "Load the stage-relative list offset. Stage zero points $001E bytes forward to $06:A902.",
+        "00E619": "Add twice the entrance to that relative list offset.",
+        "00E61D": "Read the second relative offset. For stage zero, entrance zero, it is $0088. Integer X=$0180 and Y=$0100 are then read from $06:A970 and $06:A972.",
+        "00E620": "Return this offset in 16-bit X. It is not itself the coordinate.",
+        "00E621": "Restore byte A for the two single-byte lookups."
+      }
+    },
+    {
+      "at": "04B5BB",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Apply four equipment bits, with three related records at a $20-byte stride.",
+      "notes": {
+        "04B5BB": "Widen indexes and retain byte A for the control bits.",
+        "04B5C2": "Shift bit zero into carry and save the remaining bits.",
+        "04B5C6": "When clear leave +$16 zero.",
+        "04B5CA": "When set choose $18 for +$16.",
+        "04B5CC": "Start at $0AE8. The two further record bases are $0B08 and $0B28.",
+        "04B5D2": "For Y=0,1,2 test original bits 1,2,3 in order.",
+        "04B5D5": "Skip writes to an unselected record.",
+        "04B5D7": "Increment its leading byte rather than forcing a fixed value.",
+        "04B5DA": "Clear offsets $0A and $01.",
+        "04B5E1": "Store the zero-based slot ordinal.",
+        "04B5E6": "Write $5D at offset $10.",
+        "04B5E9": "Widen A and clear carry for the pointer increment.",
+        "04B5EC": "Advance the absolute base by $0020.",
+        "04B5F0": "Restore byte A before the next record.",
+        "04B5F6": "Stop at exactly three iterations.",
+        "04B5F8": "Restore both register widths to eight bits."
+      }
+    },
+    {
+      "at": "04B645",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Select the ordinary descriptor, alternate character arm.",
+      "notes": {
+        "04B645": "Always widen A for the pointer load, whether entered from byte setup or a wide recovery call. Index width is inherited.",
+        "04B647": "With byte indexes, load only +$B6 into Y.",
+        "04B649": "A zero selector chooses the X entry.",
+        "04B64B": "Load the alternate ordinary offset $B40E. Its first four bytes are signed center (0,+3) and half-extents (6,18).",
+        "04B64E": "Skip the X immediate and share the word store."
+      }
+    },
+    {
+      "at": "04B650",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Select the ordinary X record and store the chosen pointer.",
+      "notes": {
+        "04B650": "Use $B404 for X, with center (0,-1) and half-extents (6,14).",
+        "04B653": "Write the chosen word to +$20. The bank is supplied by the descriptor reader.",
+        "04B655": "Return byte A even to callers that used a wide accumulator. Y still holds the selector."
+      }
+    },
+    {
+      "at": "04B658",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Select the dash descriptor, alternate character arm.",
+      "notes": {
+        "04B658": "The shown callers enter with wide A. REP also accepts a byte A caller. It leaves index width unchanged.",
+        "04B65A": "Read the same character selector using byte Y.",
+        "04B65C": "Zero selects the X dash entry.",
+        "04B65E": "Use $B422 for the alternate character, with center (0,+10) and half-extents (6,11).",
+        "04B661": "Join the common dash store."
+      }
+    },
+    {
+      "at": "04B663",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Select the X dash record and store the chosen pointer.",
+      "notes": {
+        "04B663": "Use $B418 for X, with center (0,+5) and half-extents (6,8).",
+        "04B666": "Replace the whole pointer. The terrain bytes at offsets five through nine match the ordinary record for that character.",
+        "04B668": "Restore byte A while retaining byte indexes."
+      }
+    },
+    {
+      "at": "048A4D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Install the dash descriptor during grounded dash setup.",
+      "notes": {
+        "048A4D": "Temporarily widen A for the speed word.",
+        "048A52": "Store $0375 as the dash speed reference.",
+        "048A54": "Choose the active descriptor. The helper returns in byte mode."
+      }
+    },
+    {
+      "at": "048A57",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Resume byte-sized grounded setup after the selector.",
+      "notes": {
+        "048A57": "The caller also enforces byte A.",
+        "048A5B": "Store $20 in +$52 before the next service."
+      }
+    },
+    {
+      "at": "048ADB",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Install the same descriptor during horizontal air dash setup.",
+      "notes": {
+        "048ADB": "Widen A while retaining byte indexes.",
+        "048AE0": "Keep the positive magnitude at +$5C.",
+        "048AE4": "Keep it for right-facing movement, or load the negative counterpart for left.",
+        "048AE9": "Store signed horizontal speed.",
+        "048AEB": "Select the dash record, also returning with byte A."
+      }
+    },
+    {
+      "at": "048C24",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Install the same descriptor during the upward dash setup.",
+      "notes": {
+        "048C24": "Prepare a pair of word stores.",
+        "048C29": "Save the common dash speed reference.",
+        "048C2E": "Store the pose word separately from the collision pointer.",
+        "048C30": "Use the same selector as horizontal and grounded dash."
+      }
+    },
+    {
+      "at": "048B80",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the ordinary descriptor during horizontal air dash recovery.",
+      "notes": {
+        "048B80": "Widen A to clear velocity words.",
+        "048B82": "Clear both components before collision selection.",
+        "048B86": "Select the ordinary record with A wide. The selector restores byte mode."
+      }
+    },
+    {
+      "at": "048BD0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the ordinary descriptor during upward dash recovery.",
+      "notes": {
+        "048BD0": "Widen A before the velocity reset.",
+        "048BD2": "Clear both components before the next descriptor change.",
+        "048BD6": "Use the same ordinary record as initialization."
+      }
+    },
+    {
+      "at": "0489F6",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Wall path interprets the returned sample after checking its own gate.",
+      "notes": {
+        "0489F8": "Nonzero +$8A skips the probe.",
+        "0489FA": "Call the descriptor-based probe and receive the sample in A.",
+        "0489FD": "The caller overwrites the helper's comparison flags, checking $3E independently.",
+        "0489FF": "Other values proceed to a $3F check.",
+        "048A03": "Set +$26 to two before the special handler.",
+        "048A05": "Pass control to the separate $3E response."
+      }
+    },
+    {
+      "at": "048A0A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Separate the $3F action from ordinary wall continuation.",
+      "notes": {
+        "048A0C": "A different sample continues at $8A11.",
+        "048A0E": "A $3F sample tail-calls $04:A85D."
+      }
+    },
+    {
+      "at": "04B513",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Compute a terrain point from the back half of the descriptor.",
+      "notes": {
+        "04B513": "Use byte A for the signed sample offsets.",
+        "04B515": "Widen both indexes and clear carry before the addition.",
+        "04B517": "Read the full data-bank-relative descriptor into X.",
+        "04B519": "Fetch the horizontal extent at offset seven, equal to six for all four records.",
+        "04B51C": "Add eight for a reach of fourteen pixels.",
+        "04B51E": "Use bit 6 of +$4F for this wall path, independently of +$69.",
+        "04B520": "Set keeps positive reach. Clear takes its 8-bit negative.",
+        "04B526": "Add the center at offset five, zero in these records.",
+        "04B529": "Store the signed horizontal offset at +$29.",
+        "04B52B": "Load the vertical center at offset six.",
+        "04B52F": "Add the vertical extent at offset eight.",
+        "04B533": "Subtract the inset at offset nine.",
+        "04B536": "Write +8 pixels for X or +16 for the alternate character in either pose.",
+        "04B538": "Obtain the map result or forced zero.",
+        "04B53B": "Compare against $3C without modifying A.",
+        "04B53D": "Return with byte indexes and comparison flags intact."
+      }
+    },
+    {
+      "at": "04B5AD",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Admit the terrain sample only if the suppression bit is clear.",
+      "notes": {
+        "04B5AF": "Test bit 4 of +$7E.",
+        "04B5B1": "The set bit bypasses the map service.",
+        "04B5B3": "Read the map through $04:BE4F, whose inner routine preserves the input status."
+      }
+    },
+    {
+      "at": "04B5B8",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Return the suppressed sample.",
+      "notes": {
+        "04B5B8": "Return zero in the same byte-sized accumulator."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer phase, with $00 for initialization and $02 for the active pass.",
+      "refs": [
+        "048054",
+        "0480FD"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Initial action byte. The ordinary seed is $22. Stage and entrance can change it directly or through the common action setter.",
+      "refs": [
+        "048101",
+        "048121"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "Horizontal position fraction in 1/256 pixel units. Cleared before loading integer position.",
+      "refs": [
+        "0480EF"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Little-endian integer horizontal position in pixels. The loader does not overwrite the preceding fraction.",
+      "refs": [
+        "00E5E3",
+        "048188"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Vertical position fraction in 1/256 pixel units.",
+      "refs": [
+        "0480F1"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Little-endian integer vertical position in pixels.",
+      "refs": [
+        "00E5E8",
+        "04818C"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Player byte selected as $00 or $18 by bit zero of $1FD1 at the end of the common initialization.",
+      "refs": [
+        "04B5BD",
+        "04B5CA"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor offset in the active data bank. The selectors load one of four immediate offsets spaced ten bytes apart. At DBR $06 the ordinary pair is $B404 and $B40E, the dash pair $B418 and $B422. No bank byte is stored.",
+      "refs": [
+        "04B653",
+        "04B666",
+        "04B517"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Copy of the initialized integer X position.",
+      "refs": [
+        "04818A"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Copy of the initialized integer Y position.",
+      "refs": [
+        "04818E"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Signed horizontal sample offset in pixels. +14 for +$4F bit 6 set, otherwise -14.",
+      "refs": [
+        "04B529"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$2A",
+      "size": 1,
+      "meaning": "Signed vertical sample offset, +8 or +16 pixels depending on character.",
+      "refs": [
+        "04B536"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$4F",
+      "size": 1,
+      "meaning": "In this wall path, bit 6 chooses the direction of the terrain sample. Other controller states use the same byte differently.",
+      "refs": [
+        "04B51E"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$5F",
+      "size": 2,
+      "meaning": "Signed Q8 vertical limit initialized to $FA80. This is separate from velocities +$1A and +$1C.",
+      "refs": [
+        "048193"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$64",
+      "size": 1,
+      "meaning": "Additional byte from entrance offset plus $A901. The first stage and entrance select $12. Its downstream use is outside this review.",
+      "refs": [
+        "0480E9",
+        "00E5D7"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$69",
+      "size": 1,
+      "meaning": "Facing flags loaded from the byte at entrance offset plus $A902. Bit 6 is set in the first stage and entrance.",
+      "refs": [
+        "00E5DC"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$7E",
+      "size": 1,
+      "meaning": "Bit 4 suppresses the conditional wall map lookup.",
+      "refs": [
+        "04B5AD"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$B6",
+      "size": 1,
+      "meaning": "Character selector. Zero selects X. Any nonzero byte selects the second record in each pair. Both routines rely on an 8-bit Y load at the reviewed call sites.",
+      "refs": [
+        "0480C3",
+        "0480D6",
+        "048199",
+        "04B647",
+        "04B65A"
+      ]
+    },
+    {
+      "base": "Descriptor selected through player +$20",
+      "offset": "+$00",
+      "size": 4,
+      "meaning": "Overlap center X and Y as signed bytes, then unsigned horizontal and vertical half-extents in pixels. Their interpretation follows the independent $04:CC5C overlap reader. X uses (0,-1,6,14) or (0,5,6,8). The alternate character uses (0,3,6,18) or (0,10,6,11).",
+      "refs": [
+        "04B64B",
+        "04B650",
+        "04B65E",
+        "04B663"
+      ]
+    },
+    {
+      "base": "Descriptor selected through player +$20",
+      "offset": "+$05",
+      "size": 1,
+      "meaning": "Signed horizontal terrain center in pixels, zero in all four records.",
+      "refs": [
+        "04B526"
+      ]
+    },
+    {
+      "base": "Descriptor selected through player +$20",
+      "offset": "+$06",
+      "size": 1,
+      "meaning": "Signed vertical terrain center in pixels, -1 for X and +3 for the other character.",
+      "refs": [
+        "04B52B"
+      ]
+    },
+    {
+      "base": "Descriptor selected through player +$20",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Horizontal terrain extent, six pixels in all four records.",
+      "refs": [
+        "04B519"
+      ]
+    },
+    {
+      "base": "Descriptor selected through player +$20",
+      "offset": "+$08",
+      "size": 1,
+      "meaning": "Vertical terrain extent, seventeen pixels for X and twenty-one for the other character.",
+      "refs": [
+        "04B52F"
+      ]
+    },
+    {
+      "base": "Descriptor selected through player +$20",
+      "offset": "+$09",
+      "size": 1,
+      "meaning": "Inset of eight pixels subtracted for this wall probe.",
+      "refs": [
+        "04B533"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1FAE",
+      "size": 1,
+      "meaning": "Stage byte. A masked 16-bit load doubles it to index the first word table.",
+      "refs": [
+        "048115",
+        "048168",
+        "00E60D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1FB5",
+      "size": 1,
+      "meaning": "Entrance byte. The masked and doubled value indexes the second word list relative to the stage-specific base.",
+      "refs": [
+        "04811A",
+        "048148",
+        "00E603"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1FD1",
+      "size": 1,
+      "meaning": "Bit zero selects +$16. Bits one through three select three related $20-byte records.",
+      "refs": [
+        "04B5BF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1FD2",
+      "size": 1,
+      "meaning": "Computed value $10 plus twice the population count of $1FD4.",
+      "refs": [
+        "04DBC1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1FD4",
+      "size": 1,
+      "meaning": "Eight source flags counted without inspecting any neighboring bytes.",
+      "refs": [
+        "04DBAE"
+      ]
+    },
+    {
+      "base": "Low WRAM $0AE8 + $20 times ordinal 0 through 2",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Leading byte incremented only on a selected equipment slot.",
+      "refs": [
+        "04B5D7"
+      ]
+    },
+    {
+      "base": "Low WRAM $0AE8 + $20 times ordinal 0 through 2",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero-based slot ordinal from Y.",
+      "refs": [
+        "04B5E1"
+      ]
+    },
+    {
+      "base": "Low WRAM $0AE8 + $20 times ordinal 0 through 2",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Constant $5D for the selected slot.",
+      "refs": [
+        "04B5E6"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0480BF",
+      "width": 2,
+      "bank": "04",
+      "target": "0480C3",
+      "use": "048056",
+      "meaning": "Outer phase zero indexes this bank-$04 initialization word."
+    },
+    {
+      "at": "0480C6",
+      "width": 3,
+      "bank": "04",
+      "target": "04DBA6",
+      "use": "0480C5",
+      "meaning": "Long call to the eight-bit population count."
+    },
+    {
+      "at": "048183",
+      "width": 3,
+      "bank": "00",
+      "target": "00E5CC",
+      "use": "048182",
+      "meaning": "Long call to populate entrance-dependent player fields."
+    },
+    {
+      "at": "0481B0",
+      "width": 2,
+      "bank": "04",
+      "target": "04B645",
+      "use": "0481AF",
+      "meaning": "Ordinary descriptor install during common initialization."
+    },
+    {
+      "at": "0481CE",
+      "width": 2,
+      "bank": "04",
+      "target": "04B5BB",
+      "use": "0481CD",
+      "meaning": "Tail call to the four equipment-bit tests."
+    },
+    {
+      "at": "048A55",
+      "width": 2,
+      "bank": "04",
+      "target": "04B658",
+      "use": "048A54",
+      "meaning": "Grounded dash uses the active descriptor."
+    },
+    {
+      "at": "048AEC",
+      "width": 2,
+      "bank": "04",
+      "target": "04B658",
+      "use": "048AEB",
+      "meaning": "Horizontal air dash uses the active descriptor."
+    },
+    {
+      "at": "048C31",
+      "width": 2,
+      "bank": "04",
+      "target": "04B658",
+      "use": "048C30",
+      "meaning": "Upward dash uses the active descriptor."
+    },
+    {
+      "at": "048B87",
+      "width": 2,
+      "bank": "04",
+      "target": "04B645",
+      "use": "048B86",
+      "meaning": "Horizontal recovery restores the ordinary descriptor."
+    },
+    {
+      "at": "048BD7",
+      "width": 2,
+      "bank": "04",
+      "target": "04B645",
+      "use": "048BD6",
+      "meaning": "Upward recovery restores the ordinary descriptor."
+    },
+    {
+      "at": "0489FB",
+      "width": 2,
+      "bank": "04",
+      "target": "04B513",
+      "use": "0489FA",
+      "meaning": "Wall path calls the descriptor-based sample."
+    },
+    {
+      "at": "04B539",
+      "width": 2,
+      "bank": "04",
+      "target": "04B5AD",
+      "use": "04B538",
+      "meaning": "Conditional map sample at the computed point."
+    },
+    {
+      "at": "04B5B4",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE4F",
+      "use": "04B5B3",
+      "meaning": "Long call to the bank-$04 map reader veneer."
+    },
+    {
+      "at": "00E5D2",
+      "width": 2,
+      "bank": "00",
+      "target": "00E601",
+      "use": "00E5D1",
+      "meaning": "Program-bank-relative resolver for the two levels of stage and entrance offsets."
+    },
+    {
+      "at": "04B64C",
+      "width": 2,
+      "bank": "06",
+      "target": "06B40E",
+      "use": "04B64B",
+      "meaning": "Ordinary alternate descriptor. This 16-bit immediate is stored at player +$20 and later used by $04:B517 with absolute indexed reads in DBR $06."
+    },
+    {
+      "at": "04B651",
+      "width": 2,
+      "bank": "06",
+      "target": "06B404",
+      "use": "04B650",
+      "meaning": "Ordinary X descriptor. This 16-bit immediate is stored at player +$20 and later used by $04:B517 with absolute indexed reads in DBR $06."
+    },
+    {
+      "at": "04B65F",
+      "width": 2,
+      "bank": "06",
+      "target": "06B422",
+      "use": "04B65E",
+      "meaning": "Dash alternate descriptor. This 16-bit immediate is stored at player +$20 and later used by $04:B517 with absolute indexed reads in DBR $06."
+    },
+    {
+      "at": "04B664",
+      "width": 2,
+      "bank": "06",
+      "target": "06B418",
+      "use": "04B663",
+      "meaning": "Dash X descriptor. This 16-bit immediate is stored at player +$20 and later used by $04:B517 with absolute indexed reads in DBR $06."
+    }
+  ],
+  "gaps": [
+    "Static review of the pinned X3 image. Data addresses use DBR $06 as established at startup ($00:8038 through $00:803B). No bank byte is encoded by the descriptor immediates. Alternate data-bank contexts, nonstandard index widths and external character-switch callers were not validated.",
+    "The two-level entrance offsets do not encode full pointers. No local selector bounds check was found. The stage-zero, entrance-zero example was read directly. Legal stage and entrance ranges and the meanings of all other entrance bytes remain unresolved. The exceptional $18 route bypasses common initialization.",
+    "The player records contain zero at offset four. Neither the wall sample nor the separately reviewed actor overlap establishes its meaning. The descriptor change does not by itself prove that both characters can reach every dash type.",
+    "XSharpShared/Engine/Consts.cs defines HITBOX and DASHING_HITBOX with the same centers and half-extents as the two X records. Player.GetHitbox chooses these by movement or armor pose, while GetCollisionBox uses the profile. The base profile returns CollisionBox for GroundDashCollisionBox. These facts do not establish identical switch timing, alternate-character coverage, terrain sweep or runtime overlap results. No emulator or engine runs were made."
+  ]
+}

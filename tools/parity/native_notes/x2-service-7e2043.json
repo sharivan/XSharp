@@ -1,0 +1,593 @@
+{
+  "id": "x2-service-7e2043",
+  "game": "X2",
+  "title": "NMI object and palette DMA with seven HDMA descriptors",
+  "summary": "The X2 reset copy maps ROM $08:8000..85DD to $7E:2000..25DD. All blocks in bank $08 below show source addresses. Relative branches there map to the same offset minus $6000 in bank $7E and the absolute JSR words already contain their runtime offsets. NMI establishes D = 0, DBR = $06, binary arithmetic and byte registers before its display dispatch. The $7E:2043 service always transfers 544 OAM bytes once entered. It then consumes either a full 512-byte palette request at $00A1 or a 96-byte request at $00A2. The full transfer clears both flags. Next it writes the cached display registers and builds the HDMA mask from seven records in descending channel order, reserving channel zero. Separate bank-zero helpers preserve exactly those records and the 80-byte staging area. A change to the WRAM palette buffer alone does not establish when the visible palette changes.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "docs/parity/native-code/x2/x2-dynamic-trigger.md",
+    "docs/levels/native-level-animation.md",
+    "EnemyExtractor/Cpu65816.cs"
+  ],
+  "blocks": [
+    {
+      "at": "088303",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Frame dispatcher offsets 0 and 2 share a gate before the service.",
+      "notes": {
+        "088303": "Read the pending frame byte in low WRAM. The relocated NMI prologue selected D = 0, DBR = $06 and byte widths.",
+        "088306": "Combine the second gate without modifying either byte.",
+        "088309": "A nonzero result skips the transfer group and the subsequent $C4 publication.",
+        "08830B": "At $7E:230B the 16-bit operand resolves in program bank $7E, reaching the copy of $08:8043."
+      }
+    },
+    {
+      "at": "08833F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "The offset 4 dispatcher path enters without this pair of tests.",
+      "notes": {
+        "08833F": "The same JSR word now resides at $7E:2340. This caller also supplies M8 and X8."
+      }
+    },
+    {
+      "at": "088043",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize channel zero and start the object attribute memory transfer.",
+      "notes": {
+        "088043": "Runtime $7E:2043. Preserve the byte accumulator while widening X and Y to sixteen bits.",
+        "088045": "DMAP0 = 0 selects an incrementing source and one fixed destination port.",
+        "088048": "Clear the source bank register. Both address bytes for OAM are cleared next.",
+        "08804B": "Set OAMADDL to zero.",
+        "08804E": "Clear OAMADDH, including priority rotation.",
+        "088053": "BBAD0 = $04 targets OAMDATA at $2104.",
+        "088059": "Write the 16-bit byte count $0220 to $4305..4306.",
+        "08805C": "Default to bus address $00:6000.",
+        "088061": "LDX reads the word at $1F6A..1F6B. The staging test at $00:D2AF uses an eight-bit LDA.",
+        "088064": "A zero word keeps the default source.",
+        "088066": "Any nonzero word selects $7F:C040 instead.",
+        "08806B": "Program both offset bytes in $4302..4303.",
+        "08806E": "Program the selected source bank.",
+        "088073": "Start channel zero with MDMAEN bit 0. This write is unconditional once the service starts.",
+        "088076": "Reset the DMA source bank to $00 for either palette transfer."
+      }
+    },
+    {
+      "at": "088079",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Runtime $7E:2079 consumes the full palette request first.",
+      "notes": {
+        "088079": "Check only the low byte at direct-page $A1. The stage palette loader at $00:B236 can increment a word here.",
+        "08807B": "Zero falls through to the separate test at $7E:209A.",
+        "08807D": "Set CGADD to color index zero.",
+        "088082": "Point channel zero at CGDATA, port $2122. Mode zero remains in effect.",
+        "088088": "Use $00:0300 as the start of the full palette buffer.",
+        "08808E": "Set the transfer count to $0200 bytes, covering 256 two-byte colors.",
+        "088093": "Start the transfer before clearing the flags.",
+        "088096": "Consume the full request.",
+        "088098": "Also clear the partial request, so the subsequent test skips its copy."
+      }
+    },
+    {
+      "at": "08809A",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Runtime $7E:209A checks the partial palette request.",
+      "notes": {
+        "08809A": "Read the distinct byte at direct-page $A2.",
+        "08809C": "Zero skips the partial copy. When both were set on entry the full path already cleared this byte.",
+        "0880A0": "CGADD = $90 selects color index 144.",
+        "0880A5": "Target the same $2122 data port.",
+        "0880AB": "Source $00:0420 is $0300 plus twice $90.",
+        "0880B1": "Set the count to $0060 bytes, covering color indices $90..BF inclusive.",
+        "0880B6": "Start channel zero with the bank left at zero by the OAM tail.",
+        "0880B9": "Consume the partial request."
+      }
+    },
+    {
+      "at": "0880BB",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Disable HDMA and publish the six scroll pairs.",
+      "notes": {
+        "0880BB": "Clear HDMAEN before preparing the new register values and channel settings.",
+        "0880C0": "Write $B5 then $B6 to the same BG1 horizontal scroll port.",
+        "0880CA": "The next two byte writes publish $B7 and $B8 to BG1 vertical scroll.",
+        "0880D4": "Publish $B9 and $BA to BG2 horizontal scroll.",
+        "0880DE": "Publish $BB and $BC to BG2 vertical scroll.",
+        "0880E8": "Publish $BD and $BE to BG3 horizontal scroll.",
+        "0880F2": "Publish $BF and $C0 to BG3 vertical scroll. Each low and high byte pair uses one port."
+      }
+    },
+    {
+      "at": "0880FA",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Write background, color math, window and fixed-color register shadows.",
+      "notes": {
+        "0880FC": "Send $CF to BGMODE.",
+        "088101": "Send $C9 to CGWSEL.",
+        "088106": "Send $CA to CGADSUB.",
+        "08810B": "The window selectors at $2123..2125 receive $C5, $C6 and $C8 in that order.",
+        "08811A": "Set red select before writing $CB to COLDATA. The source is not masked here.",
+        "088121": "Force green select for $CC.",
+        "088128": "Force blue select for $CD.",
+        "08812F": "Set BG3SC from $CE.",
+        "088134": "Set BG34NBA from $C7.",
+        "08813A": "Copy $1FAC to MOSAIC."
+      }
+    },
+    {
+      "at": "08813D",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Optionally duplicate two words in the HDMA staging area.",
+      "notes": {
+        "088140": "Zero skips the copies and reaches the same byte-width setup.",
+        "088142": "Use word loads and stores for the four bytes of source data.",
+        "088147": "Write the word at $0992 to $0973.",
+        "08814A": "Write the same word at $0978, five bytes after the first destination.",
+        "088150": "Write the word at $0994 to $0975.",
+        "088153": "Finish the second copy at $097A..097B."
+      }
+    },
+    {
+      "at": "088156",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Prepare a seven-record pass. The listing shows entry after the optional copy.",
+      "notes": {
+        "088156": "Force M8 and X8. The skipped-copy path can enter with M8 and X16.",
+        "088158": "Discard the previous software HDMA mask.",
+        "08815A": "X begins at zero and increases by seven per record.",
+        "08815C": "Y begins at $70, selecting channel 7.",
+        "08815E": "Test the first byte of the current descriptor.",
+        "088161": "Any nonzero byte activates the descriptor.",
+        "088163": "An unused descriptor contributes a zero bit.",
+        "088164": "Skip all six hardware writes for this channel."
+      }
+    },
+    {
+      "at": "088166",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Publish an enabled descriptor to the selected HDMA channel.",
+      "notes": {
+        "088169": "Copy record byte 1 to DMAPn.",
+        "08816F": "Copy byte 2 to BBADn.",
+        "088175": "Copy byte 3 to A1TnL.",
+        "08817B": "Copy byte 4 to A1TnH.",
+        "088181": "Copy byte 5 to A1Bn.",
+        "088187": "Copy byte 6 to DASBn, skipping registers +5 and +6.",
+        "08818A": "An enabled record contributes a one to the mask."
+      }
+    },
+    {
+      "at": "08818B",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Shift enable bits in descending channel order, then leave bit zero clear.",
+      "notes": {
+        "08818B": "Rotate the descriptor carry into bit zero. Record zero eventually reaches bit seven.",
+        "08818F": "Advance the software cursor by seven bytes.",
+        "088194": "Subtract $10 to move down one hardware channel.",
+        "088197": "TYA and subtraction prepare the value copied by TAY. Repeat until Y reaches zero, so the last descriptor starts at $08FB.",
+        "088199": "Supply a final zero bit for channel 0.",
+        "08819A": "Align bits 7 through 1 with the corresponding channels. The result is still in WRAM.",
+        "08819C": "Return in M8 and X8 to the subsequent VRAM transfer call."
+      }
+    },
+    {
+      "at": "088314",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "After the other transfer calls, the shared caller publishes the freshly built mask.",
+      "notes": {
+        "088314": "Read the software mask after the intervening $7E:219D and $7E:2388 calls.",
+        "088316": "Send the mask to HDMAEN. The store preserves Z from the load.",
+        "088319": "A zero mask skips the staging copy.",
+        "08831B": "Use word registers for the block move.",
+        "088323": "MVN consumes count minus one. Here $004F means 80 bytes.",
+        "088326": "Copy $00:0952..09A1 to $00:0902..0951 in ascending order. DBR becomes $00.",
+        "088329": "Restore byte widths."
+      }
+    },
+    {
+      "at": "00C102",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "A separate bank-zero caller saves and disables the descriptors.",
+      "notes": {
+        "00C102": "The surrounding word stores end with an explicit switch to byte widths.",
+        "00C104": "Call the save helper in program bank zero."
+      }
+    },
+    {
+      "at": "00C6C0",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve the descriptors and staging bytes before clearing all channel heads.",
+      "notes": {
+        "00C6C0": "Save the caller status for the return.",
+        "00C6C1": "Set 16-bit accumulator and index registers for MVN.",
+        "00C6C3": "Save DBR since each move changes it to the destination bank.",
+        "00C6CA": "Count minus one $0030 covers exactly seven seven-byte records.",
+        "00C6CD": "Move $00:08D1..0901 to $7F:B600..B630. MVN encodes the destination bank first.",
+        "00C6D6": "Count minus one $004F covers the 80 staging bytes.",
+        "00C6D9": "Move $00:0952..09A1 to $7F:B680..B6CF.",
+        "00C6DC": "Restore the bank used to access low WRAM and hardware.",
+        "00C6DD": "Each of these seven word stores clears both the enable byte and DMAP byte. The rest of each record stays in place.",
+        "00C6EF": "The last cleared pair belongs to the descriptor for channel 1.",
+        "00C6F2": "Switch to a byte accumulator for the I/O write.",
+        "00C6F4": "Disable HDMA directly. This routine does not rebuild $C4.",
+        "00C6F7": "Restore caller widths."
+      }
+    },
+    {
+      "at": "00C6F8",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the save caller.",
+      "notes": {
+        "00C6F8": "Return to $00:C107 with the original register widths."
+      }
+    },
+    {
+      "at": "00C39F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "The complementary caller invokes the restore helper.",
+      "notes": {
+        "00C39F": "Call the bank-zero restore helper. The helper saves status and forces word widths before using either index."
+      }
+    },
+    {
+      "at": "00C6F9",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the saved records and staging area without enabling HDMA directly.",
+      "notes": {
+        "00C6F9": "Preserve the caller status.",
+        "00C6FA": "Use 16-bit registers for both transfers.",
+        "00C6FC": "Preserve the current DBR.",
+        "00C706": "Move 49 bytes from $7F:B600 back to $00:08D1.",
+        "00C712": "Move 80 bytes from $7F:B680 back to $00:0952. The live $0902 area is untouched here.",
+        "00C715": "Restore the previous data bank.",
+        "00C716": "Restore the previous register widths."
+      }
+    },
+    {
+      "at": "00C717",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the restore caller.",
+      "notes": {
+        "00C717": "Return without writing $420C or the software mask."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1F6A",
+      "size": 2,
+      "meaning": "A zero word selects $00:6000. Any nonzero word selects $7F:C040. This consumer uses a full word even though the staging path tests a byte.",
+      "refs": [
+        "088061",
+        "088064",
+        "088066",
+        "088069"
+      ]
+    },
+    {
+      "base": "OAM source bus address",
+      "offset": "$00:6000 or $7F:C040",
+      "size": 544,
+      "meaning": "One contiguous DMA source. The last byte is $00:621F or $7F:C25F respectively. Selection affects only bank and offset.",
+      "refs": [
+        "088059",
+        "08805C",
+        "088066",
+        "08806B",
+        "08806E"
+      ]
+    },
+    {
+      "base": "DMA channel zero",
+      "offset": "$4300",
+      "size": 1,
+      "meaning": "Mode zero remains in effect across the object transfer and whichever palette transfer is taken.",
+      "refs": [
+        "088045"
+      ]
+    },
+    {
+      "base": "DMA channel zero",
+      "offset": "$4301",
+      "size": 1,
+      "meaning": "Destination port selector. $04 writes $2104 for OAM. $22 writes $2122 for the two alternative palette copies.",
+      "refs": [
+        "088053",
+        "088082",
+        "0880A5"
+      ]
+    },
+    {
+      "base": "DMA channel zero",
+      "offset": "$4302..4304",
+      "size": 3,
+      "meaning": "A 16-bit offset and a separate bank byte form the incrementing DMA source. The bank is explicitly zeroed after the object copy.",
+      "refs": [
+        "08806B",
+        "08806E",
+        "088076",
+        "088088",
+        "0880AB"
+      ]
+    },
+    {
+      "base": "DMA channel zero",
+      "offset": "$4305..4306",
+      "size": 2,
+      "meaning": "Unsigned byte count. The object, full palette and partial palette copies use $0220, $0200 and $0060 in that order of tests.",
+      "refs": [
+        "088059",
+        "08808E",
+        "0880B1"
+      ]
+    },
+    {
+      "base": "Direct page, D = 0",
+      "offset": "+$A1",
+      "size": 1,
+      "meaning": "Nonzero requests the entire palette. A completed full upload clears both request bytes before the partial test.",
+      "refs": [
+        "088079",
+        "08807B",
+        "088096",
+        "088098"
+      ]
+    },
+    {
+      "base": "Direct page, D = 0",
+      "offset": "+$A2",
+      "size": 1,
+      "meaning": "Nonzero requests only indices $90 through $BF when the first request was zero. Both completion paths clear it.",
+      "refs": [
+        "088098",
+        "08809A",
+        "08809C",
+        "0880B9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0300..04FF",
+      "size": 512,
+      "meaning": "Full palette staging buffer. The 96-byte subrange $0420..047F begins at color index $90 and ends at $BF.",
+      "refs": [
+        "088088",
+        "08808E",
+        "0880A0",
+        "0880AB",
+        "0880B1"
+      ]
+    },
+    {
+      "base": "Direct page, D = 0",
+      "offset": "+$B5..C0",
+      "size": 12,
+      "meaning": "Six sequential low and high byte pairs, horizontal then vertical for BG1, BG2 and BG3. Each pair is written twice to the same register address using separate byte stores.",
+      "refs": [
+        "0880BE",
+        "0880C0",
+        "0880C5",
+        "0880CA",
+        "0880D4",
+        "0880DE",
+        "0880E8",
+        "0880F2"
+      ]
+    },
+    {
+      "base": "Direct page, D = 0",
+      "offset": "+$CB..CD",
+      "size": 3,
+      "meaning": "Bytes used to program fixed color. The code ORs $20, $40 and $80 respectively, without clearing any other source bits.",
+      "refs": [
+        "08811A",
+        "088121",
+        "088128"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F75",
+      "size": 1,
+      "meaning": "Nonzero duplicates four bytes from $0992..0995 to $0973..0976 and $0978..097B before the descriptor loop.",
+      "refs": [
+        "08813D",
+        "088140",
+        "088147",
+        "08814A",
+        "088150",
+        "088153"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08D1..0901",
+      "size": 49,
+      "meaning": "Seven records in channel order 7 down to 1. Record index i uses register base $4300 + $10 * (7 - i). The save helper clears only the first two bytes of each record.",
+      "refs": [
+        "08815E",
+        "08818F",
+        "088194",
+        "088197",
+        "00C6CD",
+        "00C6DD",
+        "00C6EF"
+      ]
+    },
+    {
+      "base": "HDMA descriptor at $08D1 + 7 * i, i = 0..6",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Zero skips all register writes for this channel. Any nonzero value contributes one set bit to the software mask.",
+      "refs": [
+        "08815E",
+        "088161",
+        "088163",
+        "08818A",
+        "08818B"
+      ]
+    },
+    {
+      "base": "HDMA descriptor at $08D1 + 7 * i, i = 0..6",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Transfer control byte copied unchanged to channel register +0.",
+      "refs": [
+        "088166",
+        "088169"
+      ]
+    },
+    {
+      "base": "HDMA descriptor at $08D1 + 7 * i, i = 0..6",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Destination B-bus register selector copied to channel register +1.",
+      "refs": [
+        "08816C",
+        "08816F"
+      ]
+    },
+    {
+      "base": "HDMA descriptor at $08D1 + 7 * i, i = 0..6",
+      "offset": "+$03..05",
+      "size": 3,
+      "meaning": "Low address, high address and bank of the HDMA table, written to channel registers +2, +3 and +4. The loop does not dereference or bounds-check this address.",
+      "refs": [
+        "088175",
+        "08817B",
+        "088181"
+      ]
+    },
+    {
+      "base": "HDMA descriptor at $08D1 + 7 * i, i = 0..6",
+      "offset": "+$06",
+      "size": 1,
+      "meaning": "Indirect data bank byte copied to register +7. Its effect depends on transfer control.",
+      "refs": [
+        "088184",
+        "088187"
+      ]
+    },
+    {
+      "base": "Direct page, D = 0",
+      "offset": "+$C4",
+      "size": 1,
+      "meaning": "Software HDMA enable mask. Bit n corresponds to channel n for n = 1..7. Bit 0 is forced to zero by the last rotate.",
+      "refs": [
+        "088158",
+        "08818B",
+        "08819A",
+        "088314",
+        "088316"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0952..09A1",
+      "size": 80,
+      "meaning": "Staged HDMA bytes. The gated caller copies these to $0902..0951 when the mask is nonzero. The backup helpers operate on the staging area.",
+      "refs": [
+        "08831D",
+        "088320",
+        "088326",
+        "00C6D9",
+        "00C712"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$B600..B630",
+      "size": 49,
+      "meaning": "Saved copy of the seven complete HDMA records, restored in ascending address order.",
+      "refs": [
+        "00C6CD",
+        "00C706"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$B680..B6CF",
+      "size": 80,
+      "meaning": "Saved copy of the staged area. Restoring it does not directly change the active $0902 area.",
+      "refs": [
+        "00C6D9",
+        "00C712"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08830C",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E2043",
+      "use": "08830B",
+      "meaning": "ROM source of the JSR operand. The copied word at $7E:230C uses program bank $7E. Its target corresponds to source $08:8043."
+    },
+    {
+      "at": "088340",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E2043",
+      "use": "08833F",
+      "meaning": "Second relocated JSR operand at $7E:2340. This caller bypasses the two-byte gate."
+    },
+    {
+      "at": "00C105",
+      "width": 2,
+      "bank": "00",
+      "target": "00C6C0",
+      "use": "00C104",
+      "meaning": "Bank-zero near call to save the seven descriptors and staging bytes."
+    },
+    {
+      "at": "00C3A0",
+      "width": 2,
+      "bank": "00",
+      "target": "00C6F9",
+      "use": "00C39F",
+      "meaning": "Bank-zero near call to restore the saved records and staging area."
+    }
+  ],
+  "gaps": [
+    "The display path at $7E:233F also calls this service, but its tail does not execute the $7E:2316 mask write. The NMI gate and alternate transfer paths must be tracked separately. No claim is made that every NMI transfers these buffers.",
+    "The staging code at $00:D2AF tests the low byte of $1F6A, while the NMI source selection reads both bytes. A high-byte-only difference would select the alternate buffer here. No captured state establishes that this difference occurs during play.",
+    "The interpretation is static. The source buffer producers, HDMA scanline table contents, visibility on a particular display frame and XSharp rendering equivalence were not measured. The optional $1F75 duplication is described only by its reads and writes."
+  ]
+}

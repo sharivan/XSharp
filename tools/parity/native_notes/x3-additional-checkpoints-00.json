@@ -1,0 +1,1982 @@
+{
+  "id": "x3-additional-checkpoints-00",
+  "game": "X3",
+  "title": "Stage 00 scripted checkpoint selection",
+  "summary": "Static review of USA X3 SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC, also recorded by X3/00.xlevel. The stage 00 directory has seven entries. The default package contains only 0, 1 and 2. Its only type 2 events with IDs $02 or $0B are $0B subtypes 1 and 2 at indices 3 and 88, consistent with MMXCore.LoadCheckpoints using the highest low nibble plus one. No alternate checkpoint list was present in the stage 00 archive. The four other selectors have explicit bank-zero writers. Checkpoint 3 has an all-eight-clear path and a temporary redirect with a saved return. Progression 5 selects a sequence writing checkpoint 4 twice, with an explicit stage load on the later path. A separate $38/$39/$3A sequence uses checkpoints 5 and 6 in order unless interrupted. The reviewed code establishes conditional selection and loader calls. A runtime playthrough of any route is unverified. Control bytes and program-bank table displacements use byte A and byte indices, corroborated by the immediate operands and SEP #$30 at $00:AB85. Word camera arithmetic and DB=$06 record access are identified separately.",
+  "sources": [
+    "docs/parity/native-checkpoints/README.md",
+    "docs/parity/native-code/x3/x3-checkpoint-loader.md",
+    "docs/parity/native-code/x3/x3-fortress-boss.md",
+    "docs/parity/native-code/x3/x3-ride-dock.md",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X3/00.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X3/13.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "0083B3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the first bank-zero sequence.",
+      "notes": {
+        "0083B3": "Clear the stage byte. The two record writers also explicitly clear it.",
+        "0083B6": "Transfer to the dispatcher reset."
+      }
+    },
+    {
+      "at": "00885C",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Reset the outer dispatch and step its selected function.",
+      "notes": {
+        "00885C": "Start with offset zero at $38.",
+        "00885E": "Reset the second dispatch offset.",
+        "008860": "Start the script at step zero.",
+        "008862": "Reset $3C. The initial script step clears $3B separately.",
+        "008866": "Use the even offset in the bank-zero word table at $886E.",
+        "008869": "Run the shared frame service after the selected routine.",
+        "00886C": "Repeat with the current outer selector."
+      }
+    },
+    {
+      "at": "0088BB",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Run the second dispatch before checking for a skip.",
+      "notes": {
+        "0088BD": "Offset 0 initializes the sequence. Offset 2 invokes the script.",
+        "0088C2": "An unchanged zero state skips the interruption test.",
+        "0088C8": "Continue normally if bit $10 of the input byte is clear.",
+        "0088CC": "The interruption clears bit 0 of $1FB2.",
+        "0088D1": "Call the external transition service.",
+        "0088D6": "Switch $38 to the next outer entry.",
+        "0088D8": "Clear the secondary selector.",
+        "0088DA": "Discard the current main script step.",
+        "0088DC": "Discard its substep.",
+        "0088DE": "Clear the remaining sequence byte."
+      }
+    },
+    {
+      "at": "0088E9",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the checkpoint 5 script for the next dispatch.",
+      "notes": {
+        "0088EB": "Select the second word of $88E1.",
+        "0088EF": "Seed a separate byte timer with 60.",
+        "0088F1": "Clear the shared $09D1 byte.",
+        "0088F4": "First clear of $C4.",
+        "0088F6": "The second clear writes the same byte.",
+        "0088FA": "Run setup with X zero.",
+        "0088FF": "Repeat setup with X one.",
+        "008902": "Continue the shared reset sequence.",
+        "008905": "Run the next preparation helper.",
+        "008908": "Finish the local preparation calls.",
+        "00890B": "Tail-call the shared setup return."
+      }
+    },
+    {
+      "at": "00890E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the nested script.",
+      "notes": {
+        "00890E": "Use a long call even though the selected script resides in the same program bank."
+      }
+    },
+    {
+      "at": "009115",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by the even byte in $3A.",
+      "notes": {
+        "009115": "Fetch the current byte offset without doubling.",
+        "009117": "Index the table at $911B. Offsets 0, 2, 4 and 6 lead from checkpoint 5 to checkpoint 6."
+      }
+    },
+    {
+      "at": "009133",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Select and load stage 00 checkpoint 5.",
+      "notes": {
+        "009137": "Run the existing work-RAM setup service at $7E:26A6. Its internals are external to this selector.",
+        "00913D": "Write 1 at $7F4C.",
+        "009142": "Select the timing subtable for the following dispatch.",
+        "009144": "Reset that table to its first entry.",
+        "009146": "Prepare the stage context before installing the requested pair.",
+        "009149": "Select stage zero.",
+        "00914C": "Clear $1FD1.",
+        "009151": "Write checkpoint 5, pointing to $06:AA0C.",
+        "009154": "Load the selected record and shift camera Y one page above its initial position.",
+        "009159": "Call an external service after loading.",
+        "00915C": "Continue the post-load setup.",
+        "00915F": "Run the final setup helper before returning."
+      }
+    },
+    {
+      "at": "009163",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the checkpoint 5 timing sequence.",
+      "notes": {
+        "009165": "Index four program-bank words by offsets 0, 2, 4 and 6 in $3B."
+      }
+    },
+    {
+      "at": "009170",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Start the first wait.",
+      "notes": {
+        "009172": "Seed a byte countdown with 48.",
+        "009174": "Use a 16-bit Y argument for the next call.",
+        "009179": "Invoke a separate service with word indices.",
+        "00917D": "Restore byte indices before selecting the next phase.",
+        "009181": "Set $3B to 2.",
+        "009183": "Tail-call the shared transition helper."
+      }
+    },
+    {
+      "at": "009186",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Expire the first wait and prepare a second counter.",
+      "notes": {
+        "009188": "Return while the decremented count is nonzero.",
+        "00918C": "Replace $D8 with 4.",
+        "009190": "Seed $D9 with 128 before entering the status wait.",
+        "009194": "Call the external request service.",
+        "00919A": "Select offset 4 in the subtable."
+      }
+    },
+    {
+      "at": "00919D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the external status to clear.",
+      "notes": {
+        "00919D": "Step the local service.",
+        "0091A0": "Run the second update service.",
+        "0091A7": "Nonzero $0060 leaves the substep unchanged.",
+        "0091AB": "The paired increments advance $3B from 4 to 6."
+      }
+    },
+    {
+      "at": "0091AE",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the checkpoint 5 timing sequence.",
+      "notes": {
+        "0091AE": "Continue the two per-dispatch services.",
+        "0091B1": "Run the second update before reading the counter.",
+        "0091B9": "Only a pre-decrement value of 32 invokes the transition helper.",
+        "0091BB": "Call the transition helper.",
+        "0091BE": "Decrement the 128-count wait after the comparison.",
+        "0091C0": "Return until it expires.",
+        "0091C4": "Seed the next wait with 96.",
+        "0091C8": "Set the high bit by replacing the transition byte with $80.",
+        "0091CD": "Select main step 4.",
+        "0091CF": "Clear the nested substep."
+      }
+    },
+    {
+      "at": "0091D2",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the main step on expiry.",
+      "notes": {
+        "0091D4": "While $D9 remains nonzero the sequence stays at offset 4.",
+        "0091D8": "The second increment makes the byte offset 6. The table also uses this countdown helper at later offsets."
+      }
+    },
+    {
+      "at": "0091DB",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Select and load stage 00 checkpoint 6.",
+      "notes": {
+        "0091DD": "Advance main offset 6 to 8 for the following dispatch.",
+        "0091DF": "Reset the nested step.",
+        "0091E1": "Prepare the load before setting the selectors.",
+        "0091E4": "Force stage zero again.",
+        "0091E7": "Clear $1FD1.",
+        "0091EC": "Write checkpoint 6, pointing to $06:AA2C.",
+        "0091EF": "Tail-call the shared loader with the camera shift."
+      }
+    },
+    {
+      "at": "00997F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the separate $D0 dispatch loop.",
+      "notes": {
+        "00997F": "Clear the outer selector.",
+        "009981": "Reset the next selector.",
+        "009983": "Clear the local phase.",
+        "009985": "Clear the substep.",
+        "009989": "Offset 2 selects the main $D1 dispatcher via the second table word.",
+        "00998C": "Run the shared frame service between dispatches.",
+        "00998F": "Repeat without modifying the selector here."
+      }
+    },
+    {
+      "at": "0099DB",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Activate the $D1 dispatcher after initialization.",
+      "notes": {
+        "0099DD": "Set the outer offset to 2.",
+        "0099DF": "Reset the inner selector.",
+        "0099E1": "Clear the phase offset."
+      }
+    },
+    {
+      "at": "0099F9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select stage preparation, stage processing or the progression-5 branch.",
+      "notes": {
+        "0099FB": "Dispatch a raw byte offset. Entries +2, +4 and +6 provide the three routes traced here."
+      }
+    },
+    {
+      "at": "009AD6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch stage-processing phases.",
+      "notes": {
+        "009AD8": "The table at $9ADB uses stride two. Offsets $06 and $08 lead to two different causes of checkpoint 3 selection."
+      }
+    },
+    {
+      "at": "009CDE",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule a temporary redirect to checkpoint 3 from a nonzero stage.",
+      "notes": {
+        "009CE0": "Timer expiry proceeds directly to the status check preparation.",
+        "009CE2": "Increment the global frame counter while the timer is running.",
+        "009CE5": "Run the first stage service.",
+        "009CE8": "Run the intermediate update.",
+        "009CEB": "Run the next stage service.",
+        "009CF1": "With time remaining, zero $1F1C returns without redirecting.",
+        "009CF5": "Prepare the transition.",
+        "009CFA": "Run the secondary transition helper.",
+        "009CFF": "Complete setup before reading the stage status again.",
+        "009D05": "A clear high bit of $1F1C selects a different path.",
+        "009D07": "Run the common reset service before the stage check.",
+        "009D0D": "Stage zero bypasses the temporary redirect.",
+        "009D11": "Set bit 6 in $1FB2.",
+        "009D16": "Select offset $10 of the current $D2 table.",
+        "009D18": "Reset the temporary sequence to its first substep.",
+        "009D1A": "Join shared end-of-dispatch preparation."
+      }
+    },
+    {
+      "at": "00A0A5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the temporary stage switch.",
+      "notes": {
+        "00A0A7": "Five words select save, wait, camera, readiness and restore phases."
+      }
+    },
+    {
+      "at": "00A0B4",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Save the original stage and checkpoint.",
+      "notes": {
+        "00A0B6": "Schedule the wait at offset two.",
+        "00A0BB": "Preserve the stage in absolute scratch $00E0.",
+        "00A0C1": "Preserve the checkpoint at $00E1.",
+        "00A0C6": "Prepare the delayed switch.",
+        "00A0CB": "Set a 60-dispatch byte countdown."
+      }
+    },
+    {
+      "at": "00A0CE",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Load checkpoint 3 when the wait expires.",
+      "notes": {
+        "00A0D0": "Return until the count reaches zero.",
+        "00A0D4": "Select the camera phase.",
+        "00A0D8": "This byte is later replaced by a word camera target in $00:A565.",
+        "00A0DA": "Clear $09D1.",
+        "00A0DF": "Call an external service before stage setup.",
+        "00A0E2": "Select stage 00 checkpoint 3. The saved pair remains available to the restore phase."
+      }
+    },
+    {
+      "at": "00A12A",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Advance once the low nibble reaches all ones.",
+      "notes": {
+        "00A130": "A value other than 15 leaves the current offset unchanged.",
+        "00A134": "The paired increments select the final substep at offset 8.",
+        "00A138": "Set $1F45 to 1.",
+        "00A13B": "Set $1F4F likewise.",
+        "00A13E": "Step stage processing.",
+        "00A141": "Tail-call the common update."
+      }
+    },
+    {
+      "at": "00A144",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for a negative transition byte.",
+      "notes": {
+        "00A144": "Increment the frame byte.",
+        "00A147": "Update the stage.",
+        "00A14C": "Set $1F45.",
+        "00A14F": "Set $1F4F.",
+        "00A152": "Run the first stage service.",
+        "00A155": "Run the second service before checking the transition.",
+        "00A15B": "A set bit 7 in $1F36 permits restoring the saved pair."
+      }
+    },
+    {
+      "at": "00A15E",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restore both saved selectors before re-entering stage setup.",
+      "notes": {
+        "00A160": "Begin the return transition.",
+        "00A163": "Call the reset service.",
+        "00A166": "Clear $09D1.",
+        "00A16C": "Restore the original stage.",
+        "00A172": "Restore the original checkpoint.",
+        "00A175": "Enter $9A85 directly, bypassing the checkpoint reset at $9A75."
+      }
+    },
+    {
+      "at": "009D5F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Select the separate progression branch.",
+      "notes": {
+        "009D61": "Count down a word at $D6 on this path.",
+        "009D65": "Zero after decrement advances regardless of $1F36.",
+        "009D67": "Run the stage services when the timer remains nonzero.",
+        "009D6A": "Complete the second service before checking $1F36.",
+        "009D70": "A clear high bit holds the current phase.",
+        "009D74": "Select offset $0A of $9ADB.",
+        "009D76": "Start that table at substep zero."
+      }
+    },
+    {
+      "at": "009D79",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch progression substeps.",
+      "notes": {
+        "009D7B": "Offsets zero and two set up and test a delay. Offset $18 resumes after the checkpoint 3 load."
+      }
+    },
+    {
+      "at": "009DA2",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the progression delay.",
+      "notes": {
+        "009DA2": "Reset $1FB6.",
+        "009DA7": "Schedule substep 2.",
+        "009DAB": "Prepare the transition.",
+        "009DB0": "Use the low byte of $D6 for a new 60-dispatch delay."
+      }
+    },
+    {
+      "at": "009DB3",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Check progression 5 before testing campaign ownership.",
+      "notes": {
+        "009DB5": "Return through $9DB2 while the countdown is nonzero.",
+        "009DB9": "Select substep 4 provisionally.",
+        "009DBD": "Refresh the low timer byte.",
+        "009DBF": "Call the reset helper.",
+        "009DC2": "Clear the temporary status byte.",
+        "009DC5": "Run initial preparation.",
+        "009DCB": "Nonzero $1FD5 skips the optional helper.",
+        "009DD0": "Stage zero skips it as well.",
+        "009DD2": "Run the optional setup before testing progression.",
+        "009DD5": "Prepare the next stage context.",
+        "009DDD": "Values other than 5 fall through to the eight-clear test.",
+        "009DDF": "Progression 5 goes to the sequence that selects checkpoint 4."
+      }
+    },
+    {
+      "at": "009DE2",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Test the two-clear branch first.",
+      "notes": {
+        "009DE2": "Build the clear mask and count.",
+        "009DEA": "Counts other than two proceed to the second ownership check.",
+        "009DEF": "For exactly two clears, set bit 6 of $1FB0 also continues to the second check.",
+        "009DF1": "Two clears with that bit absent take a different setup at $9E0A."
+      }
+    },
+    {
+      "at": "009DF3",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Require all eight clears, progression zero and a clear high bit.",
+      "notes": {
+        "009DF3": "Recompute the mask and return flags from a comparison with $FF.",
+        "009DF6": "Reject if any of the eight ownership bits is absent.",
+        "009DFB": "Require $1FAF equal to zero.",
+        "009E00": "Bit 7 clear selects checkpoint 3.",
+        "009E02": "The rejected branch runs a different service.",
+        "009E05": "Reset $D1 on the rejected branch.",
+        "009E07": "Clear the current phase."
+      }
+    },
+    {
+      "at": "00A49D",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Build the eight-bit mask and count from spaced ownership bytes.",
+      "notes": {
+        "00A49D": "Zero the mask.",
+        "00A49F": "Zero the population count.",
+        "00A4A1": "Begin with offset 14. The first inspected byte is $1FCA.",
+        "00A4A3": "Shift earlier results left by one bit.",
+        "00A4A5": "BIT copies the ownership byte’s bit 6 to V.",
+        "00A4A8": "A clear ownership bit contributes zero.",
+        "00A4AC": "Set bit 0 of the mask for an owned entry.",
+        "00A4AE": "Count that entry.",
+        "00A4B2": "Step down by two, ending after offset zero at $1FBC.",
+        "00A4B6": "Return Z set only for mask $FF. The separate count is still in $01."
+      }
+    },
+    {
+      "at": "009E24",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Load checkpoint 3 on the all-clear branch.",
+      "notes": {
+        "009E29": "Call the stage-zero checkpoint 3 setup after the service at $9E26.",
+        "009E2E": "Set bits 5 through 7 in $1FB0, including the high bit tested by the gate.",
+        "009E33": "Resume at $D3 offset $18, which uses the camera transition handler.",
+        "009E26": "Invoke the preceding external service."
+      }
+    },
+    {
+      "at": "00A578",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Install stage 00 checkpoint 3 for either caller.",
+      "notes": {
+        "00A578": "Override the stage with zero.",
+        "00A57D": "Select record 3 at $06:A9CC.",
+        "00A580": "Prepare the stage context.",
+        "00A585": "Issue the secondary setup request.",
+        "00A588": "Run the frame service.",
+        "00A58B": "Use the common camera-shifting loader."
+      }
+    },
+    {
+      "at": "009E36",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule the progression-5 sequence.",
+      "notes": {
+        "009E38": "Choose main offset 6, which routes through $00:A178.",
+        "009E3A": "Initialize the first branch.",
+        "009E3C": "Select the first substep.",
+        "009E3E": "Clear the inner offset.",
+        "009E40": "Clear the remaining sequence byte.",
+        "009E44": "Set $1FB3 to one. This byte also affects stage preparation at $9A78."
+      }
+    },
+    {
+      "at": "00A178",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the checkpoint 4 sequence.",
+      "notes": {
+        "00A178": "Jump within bank zero to the two-way dispatch."
+      }
+    },
+    {
+      "at": "00AB85",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the two checkpoint 4 branches.",
+      "notes": {
+        "00AB85": "Force byte A and byte indices.",
+        "00AB89": "Use the raw $D2 offset in the two-word table at $AB8C."
+      }
+    },
+    {
+      "at": "00AB90",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose a first-branch phase.",
+      "notes": {
+        "00AB92": "Offset zero installs the selectors. Offsets 2 and 4 manage the intervening waits."
+      }
+    },
+    {
+      "at": "00AB9B",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Install checkpoint 4 before the intermediate sequence.",
+      "notes": {
+        "00AB9B": "Prepare before installing the pair.",
+        "00AB9E": "Select stage zero.",
+        "00ABA3": "Select checkpoint 4. The explicit call through $B11D occurs in the later branch.",
+        "00ABA8": "Issue the first setup request.",
+        "00ABAB": "Run the frame service.",
+        "00ABB0": "Issue the second setup request.",
+        "00ABB3": "Run the frame service.",
+        "00ABB8": "Issue the third setup request.",
+        "00ABBB": "Run the frame service.",
+        "00ABC0": "Set $1F23 to 4.",
+        "00ABC3": "Also set $1F22 to 4.",
+        "00ABC6": "Clear the progression byte after using value 5 to enter the sequence.",
+        "00ABCB": "Invoke the external setup service.",
+        "00ABD1": "Invoke it again with the next argument.",
+        "00ABD7": "The paired increments select substep 2.",
+        "00ABD9": "Reset the nested offset."
+      }
+    },
+    {
+      "at": "00AC55",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Run the intermediate state table.",
+      "notes": {
+        "00AC57": "Use the even $D4 byte to select one of eight words. Only the final entry is followed here.",
+        "00AC5A": "Run the shared update.",
+        "00AC5D": "Tail-call the second update."
+      }
+    },
+    {
+      "at": "00AD73",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the last intermediate substep.",
+      "notes": {
+        "00AD76": "Wait while the status at $0060 is nonzero.",
+        "00AD7A": "Advance $D3 from 2 to 4.",
+        "00AD7C": "Reset the nested offset before switching branch.",
+        "00AD80": "Clear bit 2 of $00C1.",
+        "00AD85": "Seed the next delay with 180 dispatches.",
+        "00AD89": "Call the transition helper."
+      }
+    },
+    {
+      "at": "00AD8D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the branch change.",
+      "notes": {
+        "00AD8F": "On zero, switch to the second $D2 table entry.",
+        "00AD91": "Otherwise update while the wait runs.",
+        "00AD94": "Tail-call the companion update."
+      }
+    },
+    {
+      "at": "00AD97",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Select the second branch.",
+      "notes": {
+        "00AD99": "Advance $D2 by two.",
+        "00AD9B": "Reset $D3 to select the first word of $ADAC.",
+        "00AD9D": "Run the transition helper.",
+        "00ADA0": "Clear the first work byte.",
+        "00ADA3": "Clear the second work byte."
+      }
+    },
+    {
+      "at": "00ADA7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the second branch.",
+      "notes": {
+        "00ADA9": "At offset zero select the guard for the explicit stage load."
+      }
+    },
+    {
+      "at": "00ADB2",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Check for the first update of this branch.",
+      "notes": {
+        "00ADB4": "Only zero $D4 enters the one-time checkpoint setup.",
+        "00ADB6": "Later updates jump past the load."
+      }
+    },
+    {
+      "at": "00ADB9",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Install and load stage 00 checkpoint 4.",
+      "notes": {
+        "00ADB9": "Prepare the context a second time.",
+        "00ADBC": "Reassert stage zero.",
+        "00ADC1": "Reassert checkpoint 4, selecting $06:A9EC.",
+        "00ADC6": "Issue a stage request.",
+        "00ADC9": "Call the frame service.",
+        "00ADCC": "Run $B11D, which calls the record loader without the subtraction at $A568.",
+        "00ADCF": "Reset the progression byte.",
+        "00ADD4": "Invoke the external service.",
+        "00ADD8": "Increment the one-time guard.",
+        "00ADDC": "Set $1FB3 to 2.",
+        "00ADDF": "Run the next frame service."
+      }
+    },
+    {
+      "at": "00B11D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Load the checkpoint 4 stage context.",
+      "notes": {
+        "00B11D": "Rebuild the event context.",
+        "00B120": "Call the full resource and camera loader.",
+        "00B125": "Store 4 at $1F23.",
+        "00B128": "Store the same value at $1F22.",
+        "00B12B": "Return by way of the frame service without applying the $A54F camera shift."
+      }
+    },
+    {
+      "at": "009A40",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Check the independent stage preparation route.",
+      "notes": {
+        "009A42": "Use the raw phase offset at $D2 for a three-word table."
+      }
+    },
+    {
+      "at": "009A4B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Select the ordinary checkpoint reset phase for stage zero.",
+      "notes": {
+        "009A4B": "Clear the stage-specific marker.",
+        "009A51": "Other stages follow a separate preparation path.",
+        "009A55": "Mark the stage-zero case.",
+        "009A5A": "Offset 4 selects the checkpoint reset at $9A75."
+      }
+    },
+    {
+      "at": "009A75",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Select 0 or 4 from $1FB3 without changing the current stage.",
+      "notes": {
+        "009A75": "Default the checkpoint to zero.",
+        "009A7B": "If $1FB3 is zero leave this default unchanged.",
+        "009A7F": "Otherwise install 4. This is record 00/4 only when $1FAE is still zero.",
+        "009A82": "Call the shared preparation helper."
+      }
+    },
+    {
+      "at": "80DA3B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Follow an independently verified writer of progression 5 through the dedicated $0CC8 slot.",
+      "notes": {
+        "80DA3E": "An inactive slot returns.",
+        "80DA43": "Use $0CC8 as the actor direct page.",
+        "80DA46": "Double the slot ID into a byte offset.",
+        "80DA48": "ID 1 selects the second program-bank dispatch word.",
+        "80DA4B": "Restore byte registers."
+      }
+    },
+    {
+      "at": "80DA7A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dedicated actor ID 1 wrapper.",
+      "notes": {
+        "80DA7A": "Call the bank-$03 controller with the same slot selected."
+      }
+    },
+    {
+      "at": "03A822",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the relevant actor state.",
+      "notes": {
+        "03A824": "Offset $12 selects the tenth word in the phase table."
+      }
+    },
+    {
+      "at": "03B53D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the last action of this actor phase.",
+      "notes": {
+        "03B53F": "Offset $2C in the action table reaches $03:B863."
+      }
+    },
+    {
+      "at": "03B863",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Index the final four substeps.",
+      "notes": {
+        "03B863": "Call the visibility helper.",
+        "03B867": "Clear the transition byte before the substep.",
+        "03B86C": "Offset 4 prepares a timer. Offset 6 can set the progression byte to 5."
+      }
+    },
+    {
+      "at": "03B957",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Seed the final actor delay on a zero X result.",
+      "notes": {
+        "03B957": "Set both widths to byte before testing the returned X low byte.",
+        "03B95A": "A nonzero result does not advance.",
+        "03B95E": "Move from substep 4 to 6.",
+        "03B962": "Initialize a 240-dispatch byte countdown."
+      }
+    },
+    {
+      "at": "03B965",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Request progression 5 on countdown expiry.",
+      "notes": {
+        "03B967": "Set bit 7 in $1F5F.",
+        "03B96C": "Nonzero remaining count skips both global stores.",
+        "03B970": "Replace the transition byte with 1.",
+        "03B975": "Store progression 5. This produces the value tested at $00:9DDB.",
+        "03B978": "Continue through the shared actor service."
+      }
+    },
+    {
+      "at": "80DD1C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Check another progression writer in the ordinary actor dispatcher.",
+      "notes": {
+        "80DD1E": "Clear the prior visibility high bit.",
+        "80DD20": "Read the current actor ID.",
+        "80DD22": "Double the ID for the word table.",
+        "80DD24": "Entry $04 indexes the word at $80:FA37."
+      }
+    },
+    {
+      "at": "80FB1B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary actor ID 4 wrapper.",
+      "notes": {
+        "80FB1B": "Call $07:979F. The existence of this entry does not prove placement."
+      }
+    },
+    {
+      "at": "07979F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Test the previous transition flag.",
+      "notes": {
+        "0797A2": "Only a previously nonzero $1FD3 reaches the stage test.",
+        "0797A6": "Otherwise set it to 1.",
+        "0797A9": "Skip the progression write and enter the common exit."
+      }
+    },
+    {
+      "at": "0797AB",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Select the stage $0D outcome.",
+      "notes": {
+        "0797B0": "Other stages use a different ownership write.",
+        "0797B4": "On stage $0D with $1FD3 already nonzero, write progression 5.",
+        "0797B7": "Join the transition increment."
+      }
+    },
+    {
+      "at": "0797C3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Leave the ordinary actor branch.",
+      "notes": {
+        "0797C3": "Increment the shared transition byte.",
+        "0797C6": "Release the current actor."
+      }
+    },
+    {
+      "at": "03B93C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Check when the final actor countdown is armed.",
+      "notes": {
+        "03B944": "Subtract four from the word at +$41.",
+        "03B94C": "Add four to the word at +$43.",
+        "03B952": "Temporarily select $0D05 as the direct page.",
+        "03B953": "Run the bounds helper. The continuation tests its X result with byte widths."
+      }
+    },
+    {
+      "at": "03B956",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the actor direct page.",
+      "notes": {
+        "03B956": "Recover the direct page saved before the bounds check."
+      }
+    },
+    {
+      "at": "00A54F",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Load the selected scene and offset the primary camera.",
+      "notes": {
+        "00A54F": "Reset the event context before the load.",
+        "00A552": "Enter the full stage loader with the current stage and checkpoint bytes.",
+        "00A557": "Set $1F23 to 4.",
+        "00A55A": "Set $1F22 to the same value.",
+        "00A55D": "Run the frame service before saving the camera word.",
+        "00A565": "Store the current camera Y in the word $D6/$D7, replacing any previous timer.",
+        "00A56B": "Install saved Y minus 256 pixels, modulo 65536.",
+        "00A572": "Install saved Y minus 288 in the paired camera word. For an unchanged checkpoint 6 Y of 256 the result is $FFE0."
+      }
+    },
+    {
+      "at": "00A1C9",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the record before copying its resource selectors.",
+      "notes": {
+        "00A1C9": "Widen indices before using the two-level directory.",
+        "00A1CD": "Install the default player health byte.",
+        "00A1D4": "Set the context byte at $00CF.",
+        "00A1D9": "Write the first hardware setup byte.",
+        "00A1DE": "Write the second hardware setup byte.",
+        "00A1E1": "Clear $09D1.",
+        "00A1E4": "Resolve both selectors to a record displacement in X.",
+        "00A1EA": "Copy the object selector.",
+        "00A1F0": "Copy the tile selector.",
+        "00A1F6": "Copy the palette selector.",
+        "00A1FC": "Copy the record’s fourth byte."
+      }
+    },
+    {
+      "at": "00E601",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Read relative offsets from the physical checkpoint directory.",
+      "notes": {
+        "00E601": "Switch to word A with word indices already selected.",
+        "00E606": "Mask away the adjacent byte and retain the checkpoint.",
+        "00E60A": "Save twice the checkpoint as a byte displacement.",
+        "00E610": "Mask the stage to its low byte.",
+        "00E615": "Read the stage row displacement from DB=$06. Stage 00 returns $001E.",
+        "00E619": "Add the checkpoint displacement. No count or package-range check is present.",
+        "00E61D": "Read another word relative to $06:A8E4. The result remains a displacement, not an absolute address.",
+        "00E620": "Return that displacement in X.",
+        "00E621": "Restore byte A while retaining word X."
+      }
+    },
+    {
+      "at": "00A282",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Include the extra setup request for checkpoint 3.",
+      "notes": {
+        "00A282": "Initialize camera state from the selected record.",
+        "00A285": "Continue stage initialization.",
+        "00A288": "Run the paired helper.",
+        "00A28B": "Call the frame service before checking the stage.",
+        "00A291": "Nonzero stages skip both local requests.",
+        "00A295": "Stage zero requests setup offset $04.",
+        "00A298": "Run the frame service.",
+        "00A2A0": "Only checkpoint 3 continues to the additional request.",
+        "00A2A4": "Request setup offset $62. Its payload is outside this review.",
+        "00A2A7": "Run the frame service again."
+      }
+    },
+    {
+      "at": "00E552",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Seed camera coordinates and the immediate top limits.",
+      "notes": {
+        "00E557": "Resolve the selectors again for the camera.",
+        "00E55D": "The secondary control byte is 2 on all four records.",
+        "00E565": "Install integer camera X.",
+        "00E568": "Set its paired value.",
+        "00E56B": "Set the X output mirror.",
+        "00E571": "Camera Y is 512, 1792, 1792 or 256 for checkpoints 3 through 6, respectively.",
+        "00E574": "Copy the same Y to its paired location.",
+        "00E577": "Set the Y output mirror.",
+        "00E57A": "Seed the first top limit from camera Y.",
+        "00E57D": "Seed the second top limit from the same word. Checkpoint 6 therefore starts at 256 before any deferred top read."
+      }
+    },
+    {
+      "at": "009E6C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Move toward the saved target on the progression checkpoint 3 route.",
+      "notes": {
+        "009E6C": "Select word A and clear carry for the 32-pixel step.",
+        "009E74": "Write the proposed camera Y.",
+        "009E79": "Equality still takes the waiting exit.",
+        "009E7B": "Only a nonzero difference with bit 15 clear reaches the clamp. With undisturbed inputs, the ninth step after the 256-pixel shift reaches this path.",
+        "009E7F": "Tail-call the stage service without advancing the substep."
+      }
+    },
+    {
+      "at": "009E82",
+      "count": 19,
+      "m": 16,
+      "x": 8,
+      "role": "Clamp and apply player coordinates on the progression route.",
+      "notes": {
+        "009E82": "The taken branch arrives with word A. The waiting exit restores byte A separately.",
+        "009E84": "Restore the saved Y target.",
+        "009E87": "Make the paired camera word agree.",
+        "009E91": "Use direct page $09D8 to load the player fields for the currently selected checkpoint.",
+        "009EAB": "Advance the substep by two in total.",
+        "009EAD": "Tail-call the common transition."
+      }
+    },
+    {
+      "at": "00A0E6",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Move toward the saved target on the temporary checkpoint 3 route.",
+      "notes": {
+        "00A0E6": "Select word A and clear carry for the 32-pixel step.",
+        "00A0EE": "Write the proposed camera Y.",
+        "00A0F3": "Equality still takes the waiting exit.",
+        "00A0F5": "Only a nonzero difference with bit 15 clear reaches the clamp. With undisturbed inputs, the ninth step after the 256-pixel shift reaches this path.",
+        "00A0F9": "Tail-call the stage service without advancing the substep."
+      }
+    },
+    {
+      "at": "00A0FC",
+      "count": 19,
+      "m": 16,
+      "x": 8,
+      "role": "Clamp and apply player coordinates on the temporary route.",
+      "notes": {
+        "00A0FC": "The taken branch arrives with word A. The waiting exit restores byte A separately.",
+        "00A0FE": "Restore the saved Y target.",
+        "00A101": "Make the paired camera word agree.",
+        "00A10B": "Use direct page $09D8 to load the player fields for the currently selected checkpoint.",
+        "00A125": "Advance the substep by two in total.",
+        "00A127": "Tail-call the common transition."
+      }
+    },
+    {
+      "at": "00E5CC",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Load the selected player position on the two checkpoint 3 routes.",
+      "notes": {
+        "00E5D1": "Read the current stage and checkpoint once more.",
+        "00E5D7": "Install the player guard byte. All four records contain 12.",
+        "00E5DC": "Write the +$69 control byte from record +$1E.",
+        "00E5E3": "Install integer player X, 7008 for checkpoint 3.",
+        "00E5E8": "Install integer player Y, 512 for checkpoint 3.",
+        "00E5EA": "Restore the caller flags."
+      }
+    },
+    {
+      "at": "00E5EB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the script.",
+      "notes": {
+        "00E5EB": "Both reviewed checkpoint 3 calls entered with byte registers."
+      }
+    },
+    {
+      "at": "049230",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Check whether a stored camera top may later replace the initial value.",
+      "notes": {
+        "049232": "A nonnegative player +$0F bypasses this decision.",
+        "049236": "Test and clear the high bit at player +$C3.",
+        "049238": "A previously clear bit permits the deferred top read.",
+        "04923C": "The other path invokes a separate player helper.",
+        "04923F": "Skip the deferred read."
+      }
+    },
+    {
+      "at": "049241",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Request the conditional top read.",
+      "notes": {
+        "049241": "Resolve the current record when this branch runs. Its execution for checkpoint 6 has not been established.",
+        "049245": "Continue through the common player handler."
+      }
+    },
+    {
+      "at": "00E5EC",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the stored top only if requested.",
+      "notes": {
+        "00E5F1": "Read the selectors again. They need not match a previous load.",
+        "00E5F6": "Fetch record +$14. For checkpoint 6 this is 1536 rather than the initial 256.",
+        "00E5F9": "Replace the first minimum Y.",
+        "00E5FC": "Replace its pair.",
+        "00E5FF": "Restore caller flags and widths."
+      }
+    },
+    {
+      "at": "00E600",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the player branch.",
+      "notes": {
+        "00E600": "Return with the caller’s byte widths restored."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Stage ID. The explicit selector pairs in the bank-zero scripts use stage zero. The temporary route saves and restores the original stage.",
+      "refs": [
+        "009149",
+        "0091E4",
+        "00A578",
+        "00AB9E",
+        "00ADBC",
+        "00A0B8",
+        "00A16C",
+        "00E60D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB5",
+      "size": 1,
+      "meaning": "Checkpoint index. The bank-zero scripts install 3, 4, 5 and 6 directly. The resolver uses only the low byte of the word read.",
+      "refs": [
+        "00A57D",
+        "00ABA3",
+        "00ADC1",
+        "009A7F",
+        "009151",
+        "0091EC",
+        "00A172",
+        "00E603"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAF",
+      "size": 1,
+      "meaning": "Progression value. Five selects the branch that writes checkpoint 4. Zero is required by the all-clear route to checkpoint 3. Two actor-side writers of value 5 are shown separately.",
+      "refs": [
+        "009DD8",
+        "009DDB",
+        "009DF8",
+        "00ABC6",
+        "00ADCF",
+        "03B975",
+        "0797B4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB0",
+      "size": 1,
+      "meaning": "Bit 6 affects the special two-clear case. Bit 7 blocks the all-clear checkpoint 3 request. On successful setup bits 5 through 7 are set together.",
+      "refs": [
+        "009DEC",
+        "009DEF",
+        "009DFD",
+        "009E00",
+        "009E2E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB3",
+      "size": 1,
+      "meaning": "Nonzero selects 4 instead of 0 in the independent checkpoint reset route. The progression-5 sequence writes 1 initially and 2 after its explicit load.",
+      "refs": [
+        "009A78",
+        "009A7B",
+        "009E44",
+        "00ADDC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FBC",
+      "size": 15,
+      "meaning": "Eight byte values at offsets 0, 2, 4, 6, 8, 10, 12 and 14. Ownership is bit 6. The loop reads the highest address first, so the final mask maps bit 0 to $1FBC and bit 7 to $1FCA.",
+      "refs": [
+        "00A4A1",
+        "00A4A3",
+        "00A4A5",
+        "00A4B2",
+        "00A4B6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "A sign test controls the temporary return and can advance a running word timer into progression testing. The dedicated actor writes 1 on expiry, which does not by itself satisfy the sign test.",
+      "refs": [
+        "009D6D",
+        "009D70",
+        "00A158",
+        "00A15B",
+        "03B867",
+        "03B970",
+        "0797C3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00E0",
+      "size": 2,
+      "meaning": "Temporary stage and checkpoint bytes respectively. Both are restored before resuming at $9A85, which skips the selector reset.",
+      "refs": [
+        "00A0BB",
+        "00A0C1",
+        "00A169",
+        "00A16C",
+        "00A16F",
+        "00A172"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Primary camera Y in pixels. The $A54F wrapper saves it and subtracts 256. The two checkpoint 3 transitions add 32 per dispatch until the overshoot branch restores the target.",
+      "refs": [
+        "00E571",
+        "00A562",
+        "00A56B",
+        "009E74",
+        "009E84",
+        "00A0EE",
+        "00A0FE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E7C",
+      "size": 2,
+      "meaning": "Paired camera Y. The $A54F wrapper initially writes saved Y minus 288 modulo 65536, then the two checkpoint 3 continuations copy the saved target.",
+      "refs": [
+        "00E574",
+        "00A572",
+        "009E87",
+        "00A101"
+      ]
+    },
+    {
+      "base": "Script direct page",
+      "offset": "$38",
+      "size": 4,
+      "meaning": "Four consecutive nested offsets at $38 through $3B. The first sequence uses $39 = 2 to run $3A, where 0 selects checkpoint 5 and 6 selects checkpoint 6. Offset 2 indexes another table by $3B.",
+      "refs": [
+        "008864",
+        "0088BB",
+        "0088EB",
+        "009115",
+        "009163",
+        "009142",
+        "0091CD",
+        "0091D8"
+      ]
+    },
+    {
+      "base": "Script direct page",
+      "offset": "$D0",
+      "size": 5,
+      "meaning": "Offsets for nested dispatch tables at $D0 through $D4. They are raw byte offsets, so a two-byte entry advances an even selector by two. The branch guard at $ADB2 instead checks $D4 only for zero.",
+      "refs": [
+        "009987",
+        "0099F9",
+        "009AD6",
+        "009D79",
+        "00AB87",
+        "00AB90",
+        "00AC55",
+        "00ADB2"
+      ]
+    },
+    {
+      "base": "Script direct page",
+      "offset": "$D6",
+      "size": 2,
+      "meaning": "Phase-dependent scratch. At $9D61 it is a word timer. At $9DB0 and $A0CB the low byte counts down from 60. The $A54F wrapper overwrites the word with camera Y for the scroll.",
+      "refs": [
+        "009D61",
+        "009DB0",
+        "00A0CB",
+        "00A565",
+        "009E77",
+        "00A0F1"
+      ]
+    },
+    {
+      "base": "Script direct page",
+      "offset": "$D8",
+      "size": 2,
+      "meaning": "Two independent bytes in the checkpoint 5 sequence. $D8 starts at 48. $D9 starts at 128 and is replaced with 96 before the last delay leading to checkpoint 6.",
+      "refs": [
+        "009172",
+        "009186",
+        "009190",
+        "0091BE",
+        "0091C4",
+        "0091D2"
+      ]
+    },
+    {
+      "base": "Actor slot $0CC8",
+      "offset": "+$01",
+      "size": 3,
+      "meaning": "Phase $12, action $2C and substep 6 form the dedicated actor route to the progression-5 countdown. These are byte offsets in three separate tables.",
+      "refs": [
+        "03A822",
+        "03B53D",
+        "03B86A"
+      ]
+    },
+    {
+      "base": "Actor slot $0CC8",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "A byte countdown seeded with $F0. The substep tests for zero after decrement and publishes the value 5 only then.",
+      "refs": [
+        "03B962",
+        "03B96A",
+        "03B96C",
+        "03B975"
+      ]
+    },
+    {
+      "base": "Directory $06:A8E4",
+      "offset": "+$0000",
+      "size": 4,
+      "meaning": "The first two little-endian row offsets are $001E and $002C. Their 14-byte difference bounds seven stage-zero entries. The actor and campaign scripts use primary selectors, independent of the package count.",
+      "refs": [
+        "00E615",
+        "00E619"
+      ]
+    },
+    {
+      "base": "Directory $06:A8E4",
+      "offset": "+$0024",
+      "size": 8,
+      "meaning": "Stage 00 checkpoint words 3 through 6 are at $06:A908, $06:A90A, $06:A90C and $06:A90E. Relative displacements $00E8, $0108, $0128 and $0148 resolve against the directory base.",
+      "refs": [
+        "00E609",
+        "00E619",
+        "00E61D",
+        "00E620"
+      ]
+    },
+    {
+      "base": "Directory $06:A8E4",
+      "offset": "+$00E8",
+      "size": 32,
+      "meaning": "Checkpoint 3 at $06:A9CC. Selectors $0E/$00/$08, player (7008,512), camera (6912,512). Horizontal origin limits are both 6912. The two vertical limits are 512. The record has player +$69 = $40. These positions are record values before any script adjustment.",
+      "refs": [
+        "00E61D",
+        "00A1E7",
+        "00A1ED",
+        "00A1F3",
+        "00E562",
+        "00E56E",
+        "00E5E0",
+        "00E5E5",
+        "00E5F6"
+      ]
+    },
+    {
+      "base": "Directory $06:A8E4",
+      "offset": "+$0108",
+      "size": 32,
+      "meaning": "Checkpoint 4 at $06:A9EC. Selectors $00/$00/$00, player (704,1872), camera (512,1792). Horizontal origin limits 256 through 512. Vertical limits both 1792. Player +$69 = 0. These positions are record values before any script adjustment.",
+      "refs": [
+        "00E61D",
+        "00A1E7",
+        "00A1ED",
+        "00A1F3",
+        "00E562",
+        "00E56E",
+        "00E5E0",
+        "00E5E5",
+        "00E5F6"
+      ]
+    },
+    {
+      "base": "Directory $06:A8E4",
+      "offset": "+$0128",
+      "size": 32,
+      "meaning": "Checkpoint 5 at $06:AA0C. Selectors $0A/$00/$00, player (448,1872), camera (256,1792). The limits match checkpoint 4. Player +$69 = 0. These positions are record values before any script adjustment.",
+      "refs": [
+        "00E61D",
+        "00A1E7",
+        "00A1ED",
+        "00A1F3",
+        "00E562",
+        "00E56E",
+        "00E5E0",
+        "00E5E5",
+        "00E5F6"
+      ]
+    },
+    {
+      "base": "Directory $06:A8E4",
+      "offset": "+$0148",
+      "size": 32,
+      "meaning": "Checkpoint 6 at $06:AA2C. Selectors $06/$00/$00, player (7040,256), camera (6912,256). Horizontal origin limits 6912 through 7168. Stored top and bottom are 1536. Initial top is 256. Player +$69 = $40. These positions are record values before any script adjustment.",
+      "refs": [
+        "00E61D",
+        "00A1E7",
+        "00A1ED",
+        "00A1F3",
+        "00E562",
+        "00E56E",
+        "00E5E0",
+        "00E5E5",
+        "00E5F6"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0083B7",
+      "width": 2,
+      "bank": "00",
+      "target": "00885C",
+      "use": "0083B6",
+      "meaning": "Reset the outer scripted sequence."
+    },
+    {
+      "at": "00886E",
+      "width": 2,
+      "bank": "00",
+      "target": "0088BB",
+      "use": "008866",
+      "meaning": "Outer offset zero enters the script controller."
+    },
+    {
+      "at": "0088E1",
+      "width": 2,
+      "bank": "00",
+      "target": "0088E9",
+      "use": "0088BD",
+      "meaning": "Secondary offset zero arms the script."
+    },
+    {
+      "at": "0088E3",
+      "width": 2,
+      "bank": "00",
+      "target": "00890E",
+      "use": "0088BD",
+      "meaning": "Secondary offset two executes the script."
+    },
+    {
+      "at": "00890F",
+      "width": 3,
+      "bank": "00",
+      "target": "009115",
+      "use": "00890E",
+      "meaning": "Nested script invocation."
+    },
+    {
+      "at": "00911B",
+      "width": 2,
+      "bank": "00",
+      "target": "009133",
+      "use": "009117",
+      "meaning": "Checkpoint 5 setup."
+    },
+    {
+      "at": "00911D",
+      "width": 2,
+      "bank": "00",
+      "target": "009163",
+      "use": "009117",
+      "meaning": "Timed steps after selecting checkpoint 5."
+    },
+    {
+      "at": "00911F",
+      "width": 2,
+      "bank": "00",
+      "target": "0091D2",
+      "use": "009117",
+      "meaning": "Delayed advance to offset six."
+    },
+    {
+      "at": "009121",
+      "width": 2,
+      "bank": "00",
+      "target": "0091DB",
+      "use": "009117",
+      "meaning": "Checkpoint 6 setup."
+    },
+    {
+      "at": "009168",
+      "width": 2,
+      "bank": "00",
+      "target": "009170",
+      "use": "009165",
+      "meaning": "Seed the first count."
+    },
+    {
+      "at": "00916A",
+      "width": 2,
+      "bank": "00",
+      "target": "009186",
+      "use": "009165",
+      "meaning": "Wait on $D8."
+    },
+    {
+      "at": "00916C",
+      "width": 2,
+      "bank": "00",
+      "target": "00919D",
+      "use": "009165",
+      "meaning": "Poll the external status."
+    },
+    {
+      "at": "00916E",
+      "width": 2,
+      "bank": "00",
+      "target": "0091AE",
+      "use": "009165",
+      "meaning": "Wait on $D9 and return to the main table."
+    },
+    {
+      "at": "009155",
+      "width": 2,
+      "bank": "00",
+      "target": "00A54F",
+      "use": "009154",
+      "meaning": "Load checkpoint 5 and apply the camera shift."
+    },
+    {
+      "at": "0091F0",
+      "width": 2,
+      "bank": "00",
+      "target": "00A54F",
+      "use": "0091EF",
+      "meaning": "Use the same camera shift after loading checkpoint 6."
+    },
+    {
+      "at": "009993",
+      "width": 2,
+      "bank": "00",
+      "target": "0099F9",
+      "use": "009989",
+      "meaning": "Active $D0 offset 2."
+    },
+    {
+      "at": "009A00",
+      "width": 2,
+      "bank": "00",
+      "target": "009A40",
+      "use": "0099FB",
+      "meaning": "Stage preparation at offset 2."
+    },
+    {
+      "at": "009A02",
+      "width": 2,
+      "bank": "00",
+      "target": "009AD6",
+      "use": "0099FB",
+      "meaning": "Stage processing at offset 4."
+    },
+    {
+      "at": "009A04",
+      "width": 2,
+      "bank": "00",
+      "target": "00A178",
+      "use": "0099FB",
+      "meaning": "Progression-5 sequence at offset 6."
+    },
+    {
+      "at": "009AE1",
+      "width": 2,
+      "bank": "00",
+      "target": "009CDE",
+      "use": "009AD8",
+      "meaning": "Offset $06 tests the interrupt status."
+    },
+    {
+      "at": "009AE3",
+      "width": 2,
+      "bank": "00",
+      "target": "009D5F",
+      "use": "009AD8",
+      "meaning": "Offset $08 tests the progression timer."
+    },
+    {
+      "at": "009AE5",
+      "width": 2,
+      "bank": "00",
+      "target": "009D79",
+      "use": "009AD8",
+      "meaning": "Offset $0A enters the progression table."
+    },
+    {
+      "at": "009AEB",
+      "width": 2,
+      "bank": "00",
+      "target": "00A0A5",
+      "use": "009AD8",
+      "meaning": "Offset $10 enters the temporary redirect."
+    },
+    {
+      "at": "00A0AA",
+      "width": 2,
+      "bank": "00",
+      "target": "00A0B4",
+      "use": "00A0A7",
+      "meaning": "Save the previous pair."
+    },
+    {
+      "at": "00A0AC",
+      "width": 2,
+      "bank": "00",
+      "target": "00A0CE",
+      "use": "00A0A7",
+      "meaning": "Wait and load checkpoint 3."
+    },
+    {
+      "at": "00A0AE",
+      "width": 2,
+      "bank": "00",
+      "target": "00A0E6",
+      "use": "00A0A7",
+      "meaning": "Update the camera."
+    },
+    {
+      "at": "00A0B0",
+      "width": 2,
+      "bank": "00",
+      "target": "00A12A",
+      "use": "00A0A7",
+      "meaning": "Wait on the low nibble of $B4."
+    },
+    {
+      "at": "00A0B2",
+      "width": 2,
+      "bank": "00",
+      "target": "00A144",
+      "use": "00A0A7",
+      "meaning": "Wait for the return flag."
+    },
+    {
+      "at": "00A0E3",
+      "width": 2,
+      "bank": "00",
+      "target": "00A578",
+      "use": "00A0E2",
+      "meaning": "Temporary checkpoint 3 call."
+    },
+    {
+      "at": "009D7E",
+      "width": 2,
+      "bank": "00",
+      "target": "009DA2",
+      "use": "009D7B",
+      "meaning": "Progression setup at offset zero."
+    },
+    {
+      "at": "009D80",
+      "width": 2,
+      "bank": "00",
+      "target": "009DB3",
+      "use": "009D7B",
+      "meaning": "Countdown and progression decision at offset two."
+    },
+    {
+      "at": "009D96",
+      "width": 2,
+      "bank": "00",
+      "target": "009E6C",
+      "use": "009D7B",
+      "meaning": "Checkpoint 3 camera phase at offset $18."
+    },
+    {
+      "at": "009DE0",
+      "width": 2,
+      "bank": "00",
+      "target": "009E36",
+      "use": "009DDF",
+      "meaning": "Progression 5 transfers to the other checkpoint sequence."
+    },
+    {
+      "at": "009DF4",
+      "width": 2,
+      "bank": "00",
+      "target": "00A49D",
+      "use": "009DF3",
+      "meaning": "Recompute ownership and return the comparison flags."
+    },
+    {
+      "at": "009E2A",
+      "width": 2,
+      "bank": "00",
+      "target": "00A578",
+      "use": "009E29",
+      "meaning": "All-eight-clear checkpoint 3 call."
+    },
+    {
+      "at": "00A58C",
+      "width": 2,
+      "bank": "00",
+      "target": "00A54F",
+      "use": "00A58B",
+      "meaning": "Common load and shift for checkpoint 3."
+    },
+    {
+      "at": "00A179",
+      "width": 2,
+      "bank": "00",
+      "target": "00AB85",
+      "use": "00A178",
+      "meaning": "Transfer to the two-branch sequence."
+    },
+    {
+      "at": "00AB8C",
+      "width": 2,
+      "bank": "00",
+      "target": "00AB90",
+      "use": "00AB89",
+      "meaning": "First branch."
+    },
+    {
+      "at": "00AB8E",
+      "width": 2,
+      "bank": "00",
+      "target": "00ADA7",
+      "use": "00AB89",
+      "meaning": "Second branch."
+    },
+    {
+      "at": "00AB95",
+      "width": 2,
+      "bank": "00",
+      "target": "00AB9B",
+      "use": "00AB92",
+      "meaning": "First stage-zero checkpoint 4 write."
+    },
+    {
+      "at": "00AB97",
+      "width": 2,
+      "bank": "00",
+      "target": "00AC55",
+      "use": "00AB92",
+      "meaning": "Intermediate update."
+    },
+    {
+      "at": "00AB99",
+      "width": 2,
+      "bank": "00",
+      "target": "00AD8D",
+      "use": "00AB92",
+      "meaning": "Wait before branch change."
+    },
+    {
+      "at": "00AC6E",
+      "width": 2,
+      "bank": "00",
+      "target": "00AD73",
+      "use": "00AC57",
+      "meaning": "Final intermediate entry, offset $0E."
+    },
+    {
+      "at": "00ADAC",
+      "width": 2,
+      "bank": "00",
+      "target": "00ADB2",
+      "use": "00ADA9",
+      "meaning": "Second branch starts with the one-time guard."
+    },
+    {
+      "at": "00ADCD",
+      "width": 2,
+      "bank": "00",
+      "target": "00B11D",
+      "use": "00ADCC",
+      "meaning": "Load checkpoint 4 through the no-shift path."
+    },
+    {
+      "at": "00B121",
+      "width": 2,
+      "bank": "00",
+      "target": "00A1C9",
+      "use": "00B120",
+      "meaning": "Perform the full stage load."
+    },
+    {
+      "at": "009A45",
+      "width": 2,
+      "bank": "00",
+      "target": "009A4B",
+      "use": "009A42",
+      "meaning": "Stage check at offset 0."
+    },
+    {
+      "at": "009A49",
+      "width": 2,
+      "bank": "00",
+      "target": "009A75",
+      "use": "009A42",
+      "meaning": "Stage preparation at offset 4."
+    },
+    {
+      "at": "80DA73",
+      "width": 2,
+      "bank": "80",
+      "target": "80DA7A",
+      "use": "80DA48",
+      "meaning": "Dedicated $0CC8 slot ID 1."
+    },
+    {
+      "at": "80DA7B",
+      "width": 3,
+      "bank": "03",
+      "target": "03A822",
+      "use": "80DA7A",
+      "meaning": "Bank-$03 actor controller."
+    },
+    {
+      "at": "03A839",
+      "width": 2,
+      "bank": "03",
+      "target": "03B53D",
+      "use": "03A824",
+      "meaning": "State offset $12 of the dedicated actor."
+    },
+    {
+      "at": "03B56E",
+      "width": 2,
+      "bank": "03",
+      "target": "03B863",
+      "use": "03B53F",
+      "meaning": "Action offset $2C."
+    },
+    {
+      "at": "03B875",
+      "width": 2,
+      "bank": "03",
+      "target": "03B965",
+      "use": "03B86C",
+      "meaning": "Substep offset 6 writes progression 5 on timer expiry."
+    },
+    {
+      "at": "80FA37",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB1B",
+      "use": "80DD24",
+      "meaning": "Ordinary ID 4, program-bank word at $FA2F plus 8."
+    },
+    {
+      "at": "80FB1C",
+      "width": 3,
+      "bank": "07",
+      "target": "07979F",
+      "use": "80FB1B",
+      "meaning": "Stage-dependent progression writer."
+    },
+    {
+      "at": "03B873",
+      "width": 2,
+      "bank": "03",
+      "target": "03B93C",
+      "use": "03B86C",
+      "meaning": "Substep offset 4 updates the two bounds before the final countdown."
+    },
+    {
+      "at": "00A553",
+      "width": 2,
+      "bank": "00",
+      "target": "00A1C9",
+      "use": "00A552",
+      "meaning": "Shared resource and camera load for checkpoints 3, 5 and 6."
+    },
+    {
+      "at": "00A1E5",
+      "width": 2,
+      "bank": "00",
+      "target": "00E601",
+      "use": "00A1E4",
+      "meaning": "Record lookup for setup."
+    },
+    {
+      "at": "00A283",
+      "width": 2,
+      "bank": "00",
+      "target": "00E552",
+      "use": "00A282",
+      "meaning": "Camera reader."
+    },
+    {
+      "at": "00E558",
+      "width": 2,
+      "bank": "00",
+      "target": "00E601",
+      "use": "00E557",
+      "meaning": "Camera lookup."
+    },
+    {
+      "at": "00E5D2",
+      "width": 2,
+      "bank": "00",
+      "target": "00E601",
+      "use": "00E5D1",
+      "meaning": "Player lookup."
+    },
+    {
+      "at": "00E5F2",
+      "width": 2,
+      "bank": "00",
+      "target": "00E601",
+      "use": "00E5F1",
+      "meaning": "Deferred top lookup."
+    },
+    {
+      "at": "00E616",
+      "width": 2,
+      "bank": "06",
+      "target": "06A8E4",
+      "use": "00E615",
+      "meaning": "Absolute indexed base for the stage row with DB=$06."
+    },
+    {
+      "at": "00E61E",
+      "width": 2,
+      "bank": "06",
+      "target": "06A8E4",
+      "use": "00E61D",
+      "meaning": "Same bank-$06 base for the record displacement."
+    },
+    {
+      "at": "009E92",
+      "width": 3,
+      "bank": "00",
+      "target": "00E5CC",
+      "use": "009E91",
+      "meaning": "Load player coordinates on the progression branch."
+    },
+    {
+      "at": "00A10C",
+      "width": 3,
+      "bank": "00",
+      "target": "00E5CC",
+      "use": "00A10B",
+      "meaning": "Load player coordinates on the temporary branch."
+    },
+    {
+      "at": "049242",
+      "width": 3,
+      "bank": "00",
+      "target": "00E5EC",
+      "use": "049241",
+      "meaning": "Conditionally replace the camera top."
+    }
+  ],
+  "gaps": [
+    "The verified routes are conditional dispatches. They do not establish controller-only reachability, real frame timing, exact scene identity or a need to expose four additional manual restart points. No emulator, build or gameplay test was used.",
+    "The $1FAF writers establish two ways to produce value 5. The full paths into actor $0CC8 state $12 and through every intermediate $D4 step have not been replayed. Ordinary ID 4 was absent from the type 3 placements in X3/13.xlevel. A spawn or another stage-$0D activation would be needed to prove that separate writer executes.",
+    "The first $00:ABA3 write establishes the pair. The later $00:ADC1 route calls the loader explicitly. Neither a first-phase actor spawn nor every intermediate setup service is inferred from the earlier write. The independent $9A7F write also requires a nonzero $1FB3 while the current stage is zero.",
+    "Checkpoint 6's immediate camera seed, wrapper shift and stored top are separate effects. The later $04:9241 top read depends on player state and the selectors still being current. The code here does not prove that the sequence runs that player action.",
+    "The mask and count at $00:A49D operate on the current state bytes. Earlier stage logic can change those bytes. The alternate trigger at $9D02 is described by its sign test without assuming what produced it."
+  ]
+}

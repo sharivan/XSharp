@@ -1,0 +1,1251 @@
+{
+  "id": "x1-event-21",
+  "game": "X1",
+  "title": "Power plant lighting across two corridors",
+  "summary": "Static X1 USA 1.0 review, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Stage $06 places event $21 twice. Parameter one yields to another matching event, while parameter zero bypasses the duplicate check. Either surviving marker controls both outer intervals using player X. Effect $3A runs earlier in the scheduler, so a new allocation waits for a subsequent eligible pass. The effect uses its own narrower range, latched from one of four word pairs. A rising ramp publishes through 22 or 30 before clamping its counter to 23 or 31. A zero-health update selects a separate fade after the current state executes. The normal dispatcher establishes M8 and X8. Local width changes widen slot pointers, positions and table reads. The stream at $85:94D4 contains 95 entries in 72 columns before the repeated-column terminator. Records 2 and 45 map to the two packaged light markers. The duplicate exit skips the placement rearm entry.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/x1-power-plant.md",
+    "XSharp/Engine/Entities/Logical/PowerPlantLight.cs",
+    "XSharp/Engine/Entities/Effects/PowerPlantPulse.cs",
+    "XSharpShared/Engine/Levels/PowerPlantLightControl.cs",
+    "XSharp/Engine/Entities/CameraEventSpawner.cs",
+    "XSharp/Engine/X1SmallEffectSlots.cs",
+    "XSharp.Tests/PowerPlantLightTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X1/06.xlevel",
+    "docs/levels/entity-proximity-activation.md",
+    "docs/parity/event-activation-source.json",
+    "docs/parity/native-code/x1/x1-proximity.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D3B1",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Normal type 2 dispatch in ascending slot order.",
+      "notes": {
+        "80D3B3": "The first type 2 slot begins at $1D08.",
+        "80D3B6": "Assign the current slot to D.",
+        "80D3B7": "Set M8 and X8 before each active-byte and type read.",
+        "80D3BB": "An empty slot skips the call.",
+        "80D3BF": "Double the current event ID in an eight-bit accumulator.",
+        "80D3C1": "For $21, byte offset $42 selects the little-endian word at $80:F5F2.",
+        "80D3C7": "Advance by $10 bytes per slot.",
+        "80D3CD": "The exclusive bound $1E08 gives sixteen records.",
+        "80D3CF": "Restore both byte widths."
+      }
+    },
+    {
+      "at": "80D3D2",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass tests the slot's active sign bit.",
+      "notes": {
+        "80D3D4": "Start at the same $1D08 base.",
+        "80D3D7": "Make each record the direct page.",
+        "80D3D8": "Restore byte widths for this slot.",
+        "80D3DC": "Skip active bytes $00 through $7F. Only bit 7 set reaches the type table.",
+        "80D3E0": "The same byte doubling selects the program-bank word.",
+        "80D3E2": "Eligible ID $21 slots call the same stub.",
+        "80D3E8": "Advance by $10.",
+        "80D3EE": "Stop before $1E08."
+      }
+    },
+    {
+      "at": "80F69B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Event $21 bank-switching stub.",
+      "notes": {
+        "80F69B": "JSL carries M8, X8 and D pointing to this type 2 slot into the bank-$87 handler.",
+        "80F69F": "Return to the type 2 sweep after the handler's RTL."
+      }
+    },
+    {
+      "at": "87FDC7",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Only parameter 1 yields to an existing event of the same type.",
+      "notes": {
+        "87FDC7": "Read the event parameter byte from the current slot.",
+        "87FDCB": "Every value other than one bypasses duplicate suppression.",
+        "87FDCD": "Count other occupied type 2 slots with ID $21. The other slot's parameter is not tested.",
+        "87FDD1": "Y returns twice the number of matches, in byte mode.",
+        "87FDD3": "Zero means this event continues.",
+        "87FDD5": "With another matching event, clear this event and return without first cleaning up a stored effect."
+      }
+    },
+    {
+      "at": "87FDD9",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Look for any occupied $3A effect before reading the player position.",
+      "notes": {
+        "87FDDB": "Temporarily use $3A as this event's +$0A scan key.",
+        "87FDDD": "Scan the separate $1928 pool by type. There is no effect variant or owner check.",
+        "87FDE3": "Restore event ID $21 before testing the count.",
+        "87FDE7": "No matches clears the local presence byte.",
+        "87FDEB": "One or more matches set +$0E to one.",
+        "87FDED": "Proceed directly to the player X test."
+      }
+    },
+    {
+      "at": "87FDF0",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "First horizontal interval takes priority.",
+      "notes": {
+        "87FDF0": "Only the no-match branch clears +$0E here.",
+        "87FDF2": "Use a 16-bit accumulator for both comparisons.",
+        "87FDF4": "Read the player's integer X at $0BAD. There is no event X, player Y or camera comparison in this decision.",
+        "87FDFA": "A negative result of X minus $0130 skips the first interval.",
+        "87FDFF": "A nonnegative result of X minus $0B33 also skips it. In stage coordinates the interval is [304,2867).",
+        "87FE05": "If any $3A was seen, return. Even a previously stored second variant is left untouched in this interval.",
+        "87FE07": "Clear the saved pointer's low byte.",
+        "87FE09": "Clear its high byte before allocation.",
+        "87FE0B": "Attempt variant zero at integer coordinates (325,1015).",
+        "87FE0E": "Exit without running the second cleanup."
+      }
+    },
+    {
+      "at": "87FE11",
+      "count": 15,
+      "m": 16,
+      "x": 8,
+      "role": "Remove a tracked variant zero before testing the second interval.",
+      "notes": {
+        "87FE11": "Narrow A on either rejected first-interval comparison.",
+        "87FE13": "Inspect the saved slot for a type and variant match. A successful clear also resets +$0E.",
+        "87FE18": "Read player X again after the cleanup.",
+        "87FE1E": "A negative X minus $0D7C excludes the second interval.",
+        "87FE23": "A nonnegative X minus $1BE2 excludes its upper boundary. In stage coordinates the interval is [3452,7138).",
+        "87FE29": "Use the current local presence byte. No second effect-pool count occurs after cleanup.",
+        "87FE2B": "Reset the saved pointer's low byte.",
+        "87FE2D": "Reset the high byte even if the upcoming allocation fails.",
+        "87FE2F": "Attempt variant four at (3584,937).",
+        "87FE32": "Skip cleanup of the second variant while inside this interval."
+      }
+    },
+    {
+      "at": "87FE35",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Outside both intervals attempt the second cleanup, then return.",
+      "notes": {
+        "87FE35": "Both failed second comparisons arrive with M16.",
+        "87FE37": "Try to release the tracked variant four after the earlier variant-zero check.",
+        "87FE3A": "Common exit restores byte accumulator mode. In-range returns and the second cleanup both reach this instruction with M8.",
+        "87FE3C": "The normal path leaves the type 2 event alive for a later sweep."
+      }
+    },
+    {
+      "at": "87FE3D",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Conditional release of the first tracked effect.",
+      "notes": {
+        "87FE3F": "Load the full address word at event +$02 into X. This code has no zero, occupancy, range or generation check.",
+        "87FE46": "Skip the release unless the addressed +$0A still equals $3A.",
+        "87FE4B": "The first cleanup requires variant zero at +$0B.",
+        "87FE4D": "Clear this event's +$0E even if another $3A record was counted earlier.",
+        "87FE51": "Clear the referenced slot's active and primary state bytes together.",
+        "87FE54": "Clear its +$02 and +$03.",
+        "87FE57": "Clear its +$0E and +$0F. The type and variant survive, as does this event's saved pointer.",
+        "87FE5C": "Narrow X before the return."
+      }
+    },
+    {
+      "at": "87FE5F",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Conditional release of the second tracked effect.",
+      "notes": {
+        "87FE61": "Reload the same address word, even following the variant-zero cleanup.",
+        "87FE68": "Skip a type mismatch.",
+        "87FE6F": "Require the variant byte to equal four.",
+        "87FE71": "Clear this event's local presence byte.",
+        "87FE75": "Clear the referenced record's leading word.",
+        "87FE78": "Clear its second word.",
+        "87FE7B": "Clear its +$0E word. This path does not invalidate the event-side pointer either.",
+        "87FE80": "Restore byte index width."
+      }
+    },
+    {
+      "at": "87FE83",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Request an effect slot for the first interval.",
+      "notes": {
+        "87FE85": "Find the first free effect record. X returns as a 16-bit address and Z records success.",
+        "87FE89": "Pool exhausted. Return with the event's saved address still zero.",
+        "87FE8B": "Increment the free slot's low byte to one. Its primary state at +$01 remains zero.",
+        "87FE90": "Install type $3A.",
+        "87FE95": "Set variant zero.",
+        "87FE9D": "Write X = $0145 as an integer word.",
+        "87FEA3": "Write Y = $03F7 as an integer word.",
+        "87FEA7": "Record the effect base at event +$02. This path leaves event +$0E unchanged until a later update.",
+        "87FEA9": "Return with M8 and X8 on success or failure."
+      }
+    },
+    {
+      "at": "87FEAC",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Request an effect slot for the second interval.",
+      "notes": {
+        "87FEAE": "Use the same first-free allocator.",
+        "87FEB2": "On failure, keep the zero pointer and return to the event. A later qualifying dispatch can try again.",
+        "87FEB4": "Activate the allocated record with a byte increment.",
+        "87FEB9": "Install type $3A.",
+        "87FEBE": "Set variant four, a byte offset used by the effect's range table.",
+        "87FEC6": "Write X = $0E00.",
+        "87FECC": "Write Y = $03A9.",
+        "87FED0": "Save the 16-bit effect base in the event.",
+        "87FED2": "Restore both byte widths."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Allocate from 31 effect records.",
+      "notes": {
+        "8282D3": "Use word accumulator and indices to compare both occupancy and slot addresses.",
+        "8282D5": "Start at $1928.",
+        "8282DB": "The first record with both leading bytes zero takes the common success return.",
+        "8282DF": "Advance $20 bytes.",
+        "8282E6": "Stop when the next base reaches the exclusive bound $1D08.",
+        "8282EA": "A full pool returns byte A = 1 and Z clear."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Allocation success returns X and Z.",
+      "notes": {
+        "82833B": "SEP #$22 sets M and Z without narrowing X. The two callers branch on Z clear to handle failure."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release a duplicate event record.",
+      "notes": {
+        "82839A": "Clear the current event's active byte and state.",
+        "82839C": "Discard the saved effect address. This path does not follow it.",
+        "82839E": "Clear the final word in this $10-byte event record.",
+        "8283A2": "Return long to the bank-$80 stub after the tail jump."
+      }
+    },
+    {
+      "at": "84A205",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Scan type 2 records for another event with the current ID.",
+      "notes": {
+        "84A207": "Y counts bytes of qualifying 16-bit addresses.",
+        "84A20A": "Start at $1D08.",
+        "84A210": "Ignore a zero leading word. Occupancy here uses both bytes, unlike the scheduler's active-byte test.",
+        "84A217": "Compare only the candidate ID to this event's +$0A.",
+        "84A21B": "Reject a different type.",
+        "84A21E": "Write the base to scratch at $0000 + Y before testing for self.",
+        "84A222": "Save the caller's D in scratch at $002C.",
+        "84A228": "A self match leaves Y unchanged.",
+        "84A22A": "Two increments count a non-self matching word.",
+        "84A22E": "Use a $10-byte stride.",
+        "84A235": "The exclusive bound is $1E08. At most fifteen other records count for this caller.",
+        "84A237": "Both widths return to 8 bits. Y remains a byte length."
+      }
+    },
+    {
+      "at": "84A23A",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Scan the effect pool using the event's temporary ID.",
+      "notes": {
+        "84A23C": "Set the qualifying byte count to zero.",
+        "84A23F": "First effect slot at $1928.",
+        "84A245": "Skip records with a zero leading word.",
+        "84A24C": "Compare the candidate type only. Any $3A variant can suppress an allocation.",
+        "84A250": "Other types are skipped.",
+        "84A253": "Stage the matching base in scratch. The event consumes only the count.",
+        "84A257": "Save the current event's direct page for the self comparison.",
+        "84A25D": "The event and effect pools are disjoint, so their bases cannot coincide in the reviewed call.",
+        "84A25F": "Increase Y by two for each qualifying effect address.",
+        "84A263": "Step by $20 bytes.",
+        "84A26A": "Stop at the exclusive bound $1D08. The largest byte count is $3E.",
+        "84A26C": "Return to M8 and X8."
+      }
+    },
+    {
+      "at": "80D293",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the small-effect pass before type 2 events.",
+      "notes": {
+        "80D293": "Read the current effect selector after the player and camera services.",
+        "80D296": "Zero selects the normal scan.",
+        "80D298": "Otherwise restrict the small-effect scan.",
+        "80D29B": "Both effect passes precede the event selector at $80:D2A0."
+      }
+    },
+    {
+      "at": "80D29D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the type 2 pass separately from the effect pass.",
+      "notes": {
+        "80D29D": "Run the ordinary small-effect sweep.",
+        "80D2A0": "Read the separate type 2 selector after finishing the effect sweep.",
+        "80D2A3": "Zero permits ordinary event dispatch.",
+        "80D2A5": "Otherwise use the sign-bit filter.",
+        "80D2A8": "Skip the ordinary event pass."
+      }
+    },
+    {
+      "at": "80D2AA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary type 2 pass follows effects.",
+      "notes": {
+        "80D2AA": "A new $3A allocation from this pass cannot reach the earlier effect scan until a later invocation."
+      }
+    },
+    {
+      "at": "80D35B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Normal small-effect pass.",
+      "notes": {
+        "80D35D": "Visit the same 31 records used by the type $3A search and allocator.",
+        "80D360": "D now selects an effect record rather than an event record.",
+        "80D361": "Set both widths to eight bits.",
+        "80D365": "Skip empty records.",
+        "80D369": "Clear the presentation high bit at +$0E.",
+        "80D36D": "Double the type. Type $3A yields offset $74.",
+        "80D36F": "The bank-$80 word at $F443 leads to the lighting effect stub.",
+        "80D375": "Each effect is $20 bytes long.",
+        "80D37B": "End before the first event slot at $1D08."
+      }
+    },
+    {
+      "at": "80D380",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted small-effect pass.",
+      "notes": {
+        "80D382": "Begin with the same pool base.",
+        "80D385": "Assign D to each candidate.",
+        "80D386": "Use byte accumulator and indices on every iteration.",
+        "80D38A": "Skip an inactive slot.",
+        "80D38C": "The newly allocated $3A has active byte one, so it bypasses its handler on this restricted pass.",
+        "80D390": "Negative active bytes have their presentation bit cleared.",
+        "80D396": "Dispatch only these exceptional slots by doubled type.",
+        "80D399": "Bypass the positive-slot branch."
+      }
+    },
+    {
+      "at": "80D39B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Positive effects can request presentation only.",
+      "notes": {
+        "80D39D": "If bit 7 of the positive slot's +$0E is clear, skip the helper.",
+        "80D39F": "Otherwise request presentation without running the light states.",
+        "80D3A6": "Advance by $20.",
+        "80D3AC": "Stop at $1D08."
+      }
+    },
+    {
+      "at": "80F56D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Small effect $3A stub.",
+      "notes": {
+        "80F56D": "The event-created child reaches its own six-way state machine in bank $87.",
+        "80F571": "Return to the small-effect sweep."
+      }
+    },
+    {
+      "at": "87F5FF",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the lighting effect, then check player health.",
+      "notes": {
+        "87F5FF": "Use the current primary state as an unscaled byte offset.",
+        "87F601": "Six adjacent bank-$87 words precede the initialization routine. The dispatch has no local bound check.",
+        "87F607": "Mask bit 7 from the player's health byte.",
+        "87F609": "A nonzero low seven-bit value preserves the state returned by the handler.",
+        "87F60D": "Otherwise select offset $0A for the next dispatch. This write occurs after the current update."
+      }
+    },
+    {
+      "at": "87F61C",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "Configure the lighting registers and default thresholds.",
+      "notes": {
+        "87F61C": "Clear the first software window setting and the corresponding PPU register.",
+        "87F625": "Zero the second window selection as well.",
+        "87F62A": "Set $2125 to $A0.",
+        "87F62D": "Keep the same byte at $00C8.",
+        "87F630": "Zero $212A and $212B.",
+        "87F636": "Clear the software byte at $00C1.",
+        "87F639": "Clear the main and sub screen window mask registers and their software copies.",
+        "87F647": "Store $AF in the color math shadow.",
+        "87F64A": "Write $AF to $2131.",
+        "87F64F": "Initialize all three channel shadows at $00CB..$00CD to zero.",
+        "87F65A": "Default to the powered range check on a subsequent dispatch.",
+        "87F65C": "Zero the internal counter.",
+        "87F660": "Clear the upper-limit latch.",
+        "87F662": "Increment +$10, the outage entry flag. Neither allocation branch explicitly clears this byte.",
+        "87F666": "Default maximum is 23.",
+        "87F66A": "Default minimum is zero.",
+        "87F66F": "BIT transfers bit 6 of $1F90 to V. When set, change the cycle and the inner threshold pair.",
+        "87F671": "Otherwise the variant itself is the byte index, zero or four.",
+        "87F673": "Load the chosen pair of range words."
+      }
+    },
+    {
+      "at": "87F676",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Outage initialization selects the next pair of threshold records.",
+      "notes": {
+        "87F678": "Set upper counter limit 31.",
+        "87F67C": "Set lower counter limit 15.",
+        "87F680": "Select the outage hold and range state at offset eight.",
+        "87F684": "Seed a 96-update hold. A nonzero +$10 can bypass the wait.",
+        "87F689": "Add eight to the variant's byte offset. Variants zero and four now select offsets eight and twelve.",
+        "87F68B": "Pass the resulting index to the shared table reader."
+      }
+    },
+    {
+      "at": "87F68C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Copy the chosen pair of inner X bounds.",
+      "notes": {
+        "87F68E": "Read one word using DBR. With the normal $86 data bank the four left edges are 1256, 6199, 515 and 3743.",
+        "87F691": "Store the inclusive lower bound.",
+        "87F693": "The two increments advance to the right word in the same four-byte record.",
+        "87F695": "Right edges are 2561, 6912, 2561 and 6912 respectively.",
+        "87F698": "Store the exclusive upper bound.",
+        "87F69A": "Restore byte accumulator width."
+      }
+    },
+    {
+      "at": "87F69D",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Powered state compares the player against the latched interval.",
+      "notes": {
+        "87F6A4": "BMI tests bit 15 of player X minus the left edge.",
+        "87F6AB": "BPL excludes equality with the right edge and positive results.",
+        "87F6B1": "When already at the upper limit, stay at this state inside the interval.",
+        "87F6B5": "Otherwise select increasing subtraction at offset four.",
+        "87F6B7": "Initialize the two-count delay without writing a new level."
+      }
+    },
+    {
+      "at": "87F6BA",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Powered state outside the interval.",
+      "notes": {
+        "87F6BE": "If the upper limit has not been latched, stay in the current state.",
+        "87F6C2": "Otherwise select decreasing subtraction at offset six.",
+        "87F6C6": "Both new ramps start with a two-count delay."
+      }
+    },
+    {
+      "at": "87F6C9",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Increase the subtraction counter on timer expiry.",
+      "notes": {
+        "87F6CB": "A nonzero decremented timer takes the shared return.",
+        "87F6CD": "Increment the internal counter before comparing.",
+        "87F6D3": "Only a result below the maximum writes the channel shadows.",
+        "87F6D7": "Set the upper-limit latch.",
+        "87F6DB": "Clamp the internal counter to 23 or 31 without writing that limit to the channels.",
+        "87F6E0": "Recheck the current bit 6 of $1F90. Clear returns to the powered test.",
+        "87F6E4": "Set selects the outage hold.",
+        "87F6E8": "Reload the hold with 96.",
+        "87F6EA": "Skip the channel writes. From zero the largest values written on the way up are 22 and 30."
+      }
+    },
+    {
+      "at": "87F6ED",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Powered upper endpoint.",
+      "notes": {
+        "87F6EF": "Set offset two for another inner range test.",
+        "87F6F1": "Return without writing a new channel value."
+      }
+    },
+    {
+      "at": "87F6F4",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Publish an increasing intermediate step.",
+      "notes": {
+        "87F6F4": "Write the same subtraction to the three channel shadows.",
+        "87F6FA": "This is the third of the three writes.",
+        "87F6FF": "Reload the timer to two.",
+        "87F701": "Return to the player health check."
+      }
+    },
+    {
+      "at": "87F702",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Decrease the counter, publishing through the lower limit.",
+      "notes": {
+        "87F704": "Wait while the decremented timer remains nonzero.",
+        "87F706": "Decrement the internal byte before comparing.",
+        "87F70C": "A nonnegative difference includes equality. Thus the lower limit is published.",
+        "87F70E": "On the step below the limit, clear the upper-limit latch.",
+        "87F712": "Clamp the internal byte back to the minimum.",
+        "87F717": "Read bit 6 again at this endpoint. Clear selects the powered test.",
+        "87F71B": "Otherwise select the outage hold.",
+        "87F71F": "Use 96 for the next hold.",
+        "87F723": "Restore the outage minimum to 15 after a full recovery as well.",
+        "87F725": "Return without publishing the underflow."
+      }
+    },
+    {
+      "at": "87F728",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Powered lower endpoint.",
+      "notes": {
+        "87F72A": "Select the powered range test at offset two.",
+        "87F72C": "Skip the level writes."
+      }
+    },
+    {
+      "at": "87F72F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Publish a decreasing step.",
+      "notes": {
+        "87F72F": "Copy the decremented value to all three channel shadows.",
+        "87F735": "Finish the channel writes.",
+        "87F73A": "Reload a two-count delay.",
+        "87F73C": "All decreasing paths return here."
+      }
+    },
+    {
+      "at": "87F73D",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Outage state checks the range even during a hold.",
+      "notes": {
+        "87F73F": "Nonzero +$10 bypasses decrementing the hold timer.",
+        "87F741": "Otherwise decrement the timer before evaluating the range.",
+        "87F743": "The relative displacement is zero. Both outcomes continue at $87:F745.",
+        "87F74C": "Below the stored left edge selects recovery to zero.",
+        "87F753": "At or beyond the right edge selects that same recovery.",
+        "87F759": "A nonzero entry flag bypasses waiting inside the interval.",
+        "87F75D": "Otherwise a nonzero timer keeps the current level.",
+        "87F761": "At expiry this write of 96 is superseded by the two-count ramp delay.",
+        "87F765": "An upper-limit latch selects the decreasing path.",
+        "87F769": "Select increasing subtraction otherwise.",
+        "87F76B": "Clear the entry flag when beginning the rise.",
+        "87F76D": "Join the common two-count reload."
+      }
+    },
+    {
+      "at": "87F770",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Outage exit lowers the minimum to zero.",
+      "notes": {
+        "87F774": "Arm the entry bypass for a subsequent return.",
+        "87F776": "Allow recovery down to zero while outside the inner interval.",
+        "87F778": "The in-range upper-limit path joins here with an 8-bit accumulator and retains the normal minimum.",
+        "87F77C": "Select decreasing subtraction.",
+        "87F780": "Delay the first step by two invocations.",
+        "87F782": "A still-active hold skips directly here."
+      }
+    },
+    {
+      "at": "87F785",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Health-zero state fades one count on every dispatch.",
+      "notes": {
+        "87F787": "When the counter is zero, return without clearing the slot or changing the state.",
+        "87F789": "Decrease by one without consulting +$1E.",
+        "87F78D": "Write this value to the three shadows.",
+        "87F793": "Finish publishing the fade.",
+        "87F796": "The normal post-state health check still follows."
+      }
+    },
+    {
+      "at": "80DD29",
+      "m": 16,
+      "x": 16,
+      "count": 10,
+      "role": "Check the candidate Y relative to the camera strip.",
+      "notes": {
+        "80DD29": "With D zero and DBR $7E, read the Y word at offset one in a five-byte placement record.",
+        "80DD2C": "Subtract the strip's top coordinate, wrapping in 16 bits.",
+        "80DD30": "Unsigned difference below the strip height qualifies.",
+        "80DD35": "Otherwise step over one five-byte placement record.",
+        "80DD3A": "Return to the column end test."
+      }
+    },
+    {
+      "at": "80DD3C",
+      "m": 16,
+      "x": 16,
+      "count": 24,
+      "role": "Claim eligibility and allocation depend on the stage record.",
+      "notes": {
+        "80DD3E": "The current WRAM record's low byte is its claim state.",
+        "80DD41": "A nonzero claim skips this candidate.",
+        "80DD45": "Read the bank-$85 source address at placement offset three.",
+        "80DD47": "Save the address for the following ROM reads.",
+        "80DD4F": "Select DBR $85 for the source header.",
+        "80DD54": "Both stage $06 lighting headers are $02. Masking with $F8 therefore yields zero.",
+        "80DD59": "Equality with the current threshold is allowed.",
+        "80DD5B": "Only a strictly larger value is rejected.",
+        "80DD61": "Take the low nibble for the allocation type.",
+        "80DD64": "Double type two to obtain byte offset four.",
+        "80DD66": "The allocator returns M8 and X16. Z set means X holds a free $10-byte event slot."
+      }
+    },
+    {
+      "at": "80DD6A",
+      "m": 8,
+      "x": 16,
+      "count": 32,
+      "role": "A successful allocation links the marker and its event record.",
+      "notes": {
+        "80DD6A": "Failure skips the claim and all slot initialization.",
+        "80DD72": "Use bank $7E for the placement flag.",
+        "80DD75": "Write one to the claim byte at $7E:FA0C or $7E:FAE3 for the two stage markers.",
+        "80DD77": "Restore bank $85 for ROM source reads.",
+        "80DD7E": "Copy the low Y byte.",
+        "80DD84": "Copy the high Y byte.",
+        "80DD8A": "Install ID $21 from source offset three.",
+        "80DD90": "Source offset four selects parameter zero or one.",
+        "80DD96": "Copy the low X byte.",
+        "80DD9B": "Mask to five high X bits, excluding the column terminator.",
+        "80DD9D": "Store the remaining high bits.",
+        "80DDA0": "Increment the free slot's active byte to one, eligible in the ordinary sweep.",
+        "80DDA7": "Save the WRAM placement address at +$0C. This path does not initialize the effect pointer at +$02."
+      }
+    },
+    {
+      "at": "8282AC",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Select the type 2 allocator.",
+      "notes": {
+        "8282AE": "The bank-$82 word at $82B1 + 4 points to the sixteen-slot event search."
+      }
+    },
+    {
+      "at": "828307",
+      "m": 16,
+      "x": 16,
+      "count": 13,
+      "role": "Find a free event slot before claiming a lighting marker.",
+      "notes": {
+        "828309": "Start at $1D08.",
+        "82830F": "A zero leading word branches to the same success exit used for effects.",
+        "828313": "Advance by $10 bytes.",
+        "82831A": "Scan all sixteen slots through $1DF8.",
+        "82831E": "If none is vacant return A = 1 with Z clear."
+      }
+    },
+    {
+      "at": "828387",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Generic rearming entry bypassed by the duplicate event.",
+      "notes": {
+        "82838B": "Read the current event's placement link.",
+        "82838D": "No link skips the rearm operation.",
+        "828393": "Set DBR to $7E.",
+        "828394": "Only this earlier entry clears the placement claim. The direct jump from $87:FDD5 starts later at $82:8398.",
+        "828397": "Restore the data bank before clearing the slot."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 event direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte. Ordinary dispatch accepts any nonzero value. Restricted dispatch requires bit 7. Duplicate removal clears this byte and the next.",
+      "refs": [
+        "80D3B9",
+        "80D3DA",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Type 2 event direct page",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Saved small-effect base address. Both starts clear it before allocation. A successful start stores the 16-bit X index. Conditional cleanup does not reset it. This is an address, with no generation check.",
+      "refs": [
+        "87FE07",
+        "87FE09",
+        "87FEA7",
+        "87FED0",
+        "87FE3F",
+        "87FE61"
+      ]
+    },
+    {
+      "base": "Type 2 event direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Event ID $21 doubles as a scan key. It temporarily becomes $3A while scanning effects.",
+      "refs": [
+        "80D3BD",
+        "87FDDB",
+        "87FDE3",
+        "84A24C"
+      ]
+    },
+    {
+      "base": "Type 2 event direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Placement parameter. One runs the duplicate test. Zero bypasses it. The parameter does not select a corridor.",
+      "refs": [
+        "87FDC7",
+        "87FDC9"
+      ]
+    },
+    {
+      "base": "Type 2 event direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Boolean indicating a matching type anywhere in the effect pool at scan time. A successful conditional release forces it to zero. A successful launch leaves it zero until the next scan.",
+      "refs": [
+        "87FDEB",
+        "87FDF0",
+        "87FE03",
+        "87FE27",
+        "87FE4D",
+        "87FE71"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0000",
+      "size": 62,
+      "meaning": "Scratch region for 16-bit slot addresses, indexed by a byte count. The 31-effect case can reach $003D. The helpers also write D at $002C, so a long list can overlap that scratch word. The controller only tests the byte count in Y.",
+      "refs": [
+        "84A21E",
+        "84A222",
+        "84A253",
+        "84A257"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Integer player X in pixels for outer activation and inner intensity control. BMI and BPL use bit 15 of a 16-bit subtraction result.",
+      "refs": [
+        "87FDF4",
+        "87FE18",
+        "87F69F",
+        "87F747"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0BCF",
+      "size": 1,
+      "meaning": "Low seven bits of player health. Zero selects the fade state after the current effect handler completes.",
+      "refs": [
+        "87F604",
+        "87F607",
+        "87F60D"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F90",
+      "size": 1,
+      "meaning": "Bit 6 selects the outage thresholds at initialization. Each completed ramp tests it again when deciding which state to enter.",
+      "refs": [
+        "87F66C",
+        "87F6DD",
+        "87F714"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1928",
+      "size": 992,
+      "meaning": "31 small-effect slots of $20 bytes each. The first zero leading word is available. Allocation and scanning use both leading bytes, while the update pass checks the active byte.",
+      "refs": [
+        "8282D5",
+        "8282D8",
+        "8282DF",
+        "84A242",
+        "80D363"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1D08",
+      "size": 256,
+      "meaning": "16 type 2 slots of $10 bytes each. The duplicate scan compares ID only, excludes D and stops before $1E08.",
+      "refs": [
+        "80D3B3",
+        "84A20A",
+        "84A225",
+        "84A22E",
+        "84A232"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$00CB",
+      "size": 3,
+      "meaning": "Three one-byte channel subtraction shadows. Ramps usually change the three together on alternate eligible state calls. The health-zero state uses consecutive calls.",
+      "refs": [
+        "87F64F",
+        "87F6F4",
+        "87F72F",
+        "87F78D"
+      ]
+    },
+    {
+      "base": "Effect $3A direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even state offset. Zero initializes, two checks the powered interval, four increases the counter, six decreases it, eight checks the outage hold and ten fades on health loss.",
+      "refs": [
+        "87F5FF",
+        "87F65A",
+        "87F6B5",
+        "87F6C2",
+        "87F680",
+        "87F60D"
+      ]
+    },
+    {
+      "base": "Effect $3A direct page",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Two independent bytes, maximum then minimum. Powered defaults are 23 and 0. Outage uses 31 and 15 with a temporary minimum of zero on exit.",
+      "refs": [
+        "87F666",
+        "87F66A",
+        "87F678",
+        "87F67C",
+        "87F776"
+      ]
+    },
+    {
+      "base": "Effect $3A direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer effect X set to 325 or 3584. The preceding fractional byte is outside these writes.",
+      "refs": [
+        "87FE9D",
+        "87FEC6"
+      ]
+    },
+    {
+      "base": "Effect $3A direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer effect Y set to 1015 or 937. The preceding fractional byte is outside these writes.",
+      "refs": [
+        "87FEA3",
+        "87FECC"
+      ]
+    },
+    {
+      "base": "Effect $3A direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Effect type $3A. It is used for the presence scan, the two conditional releases and the effect dispatch.",
+      "refs": [
+        "87FE90",
+        "87FEB9",
+        "87FE41",
+        "87FE63",
+        "80D36B"
+      ]
+    },
+    {
+      "base": "Effect $3A direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Variant offset zero or four. With bit 6 of $1F90 set, initialization adds eight for the threshold pair.",
+      "refs": [
+        "87FE95",
+        "87FEBE",
+        "87F671",
+        "87F686"
+      ]
+    },
+    {
+      "base": "Effect $3A direct page",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "A nonzero value bypasses the outage hold. Initialization increments the old byte. Beginning a rise clears it and leaving the interval sets it to one.",
+      "refs": [
+        "87F662",
+        "87F73D",
+        "87F76B",
+        "87F774"
+      ]
+    },
+    {
+      "base": "Effect $3A direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Upper-limit latch. Set when rising reaches the maximum and cleared on the step below the minimum.",
+      "refs": [
+        "87F660",
+        "87F6D7",
+        "87F70E",
+        "87F763"
+      ]
+    },
+    {
+      "base": "Effect $3A direct page",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Two consecutive little-endian X words copied from the range table. The left bound is inclusive and the right bound exclusive for stage coordinates.",
+      "refs": [
+        "87F691",
+        "87F698",
+        "87F6A2",
+        "87F6A9",
+        "87F74A",
+        "87F751"
+      ]
+    },
+    {
+      "base": "Effect $3A direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Byte countdown in eligible effect calls. A reload of two separates ramp steps. A reload of 96 controls the hold when the bypass is clear.",
+      "refs": [
+        "87F684",
+        "87F6C6",
+        "87F6C9",
+        "87F702",
+        "87F741"
+      ]
+    },
+    {
+      "base": "Effect $3A direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Internal intensity counter. Reaching the maximum clamps this byte without updating the channel shadows on that step.",
+      "refs": [
+        "87F65C",
+        "87F6CD",
+        "87F6DB",
+        "87F706",
+        "87F789"
+      ]
+    },
+    {
+      "base": "ROM data bank $86",
+      "offset": "$E40A",
+      "size": 16,
+      "meaning": "Four consecutive threshold records of four bytes each. In byte-offset order $00, $04, $08, $0C they contain [1256,2561), [6199,6912), [515,2561) and [3743,6912). The two event-created variants keep the indexed reads within these records.",
+      "refs": [
+        "87F68E",
+        "87F695"
+      ]
+    },
+    {
+      "base": "Type 2 event direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Address of a five-byte placement in bank $7E. The duplicate exit leaves the placement's claim untouched. A separate retirement entry rearms it.",
+      "refs": [
+        "80DDA7",
+        "82838B",
+        "828394",
+        "87FDD5"
+      ]
+    },
+    {
+      "base": "Stage $06 event ROM",
+      "offset": "$85:94E4",
+      "size": 7,
+      "meaning": "Zero-based record 2 in column $09. The parameter-zero light is at (304,895). It expands to $7E:FA0C.",
+      "refs": [
+        "80DD45",
+        "80DD8A",
+        "80DD90"
+      ]
+    },
+    {
+      "base": "Stage $06 event ROM",
+      "offset": "$85:9631",
+      "size": 7,
+      "meaning": "Zero-based record 45 in column $70. The parameter-one fallback is at (3598,939). It expands to $7E:FAE3.",
+      "refs": [
+        "80DD45",
+        "80DD8A",
+        "80DD90"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F5F2",
+      "width": 2,
+      "target": "80F69B",
+      "use": "80D3C1",
+      "meaning": "Event $21 uses the program-bank word at $80:F5B0 + 2 times $21 on either eligible sweep.",
+      "bank": "80"
+    },
+    {
+      "at": "80F69C",
+      "width": 3,
+      "target": "87FDC7",
+      "use": "80F69B",
+      "meaning": "Three-byte destination of the event $21 trampoline."
+    },
+    {
+      "at": "87FDCE",
+      "width": 3,
+      "target": "84A205",
+      "use": "87FDCD",
+      "meaning": "Type 2 duplicate search using the current event ID."
+    },
+    {
+      "at": "87FDD6",
+      "width": 3,
+      "target": "828398",
+      "use": "87FDD5",
+      "meaning": "Tail call that clears the current type 2 slot."
+    },
+    {
+      "at": "87FDDE",
+      "width": 3,
+      "target": "84A23A",
+      "use": "87FDDD",
+      "meaning": "Occupancy scan of the separate effect pool using temporary type $3A."
+    },
+    {
+      "at": "87FE0C",
+      "width": 2,
+      "target": "87FE83",
+      "use": "87FE0B",
+      "meaning": "First variant allocation.",
+      "bank": "87"
+    },
+    {
+      "at": "87FE14",
+      "width": 2,
+      "target": "87FE3D",
+      "use": "87FE13",
+      "meaning": "Variant zero cleanup outside the first interval.",
+      "bank": "87"
+    },
+    {
+      "at": "87FE30",
+      "width": 2,
+      "target": "87FEAC",
+      "use": "87FE2F",
+      "meaning": "Second variant allocation.",
+      "bank": "87"
+    },
+    {
+      "at": "87FE38",
+      "width": 2,
+      "target": "87FE5F",
+      "use": "87FE37",
+      "meaning": "Variant four cleanup outside both intervals.",
+      "bank": "87"
+    },
+    {
+      "at": "87FE86",
+      "width": 3,
+      "target": "8282D3",
+      "use": "87FE85",
+      "meaning": "Allocate for the first interval."
+    },
+    {
+      "at": "87FEAF",
+      "width": 3,
+      "target": "8282D3",
+      "use": "87FEAE",
+      "meaning": "Allocate for the second interval."
+    },
+    {
+      "at": "80D299",
+      "width": 2,
+      "target": "80D380",
+      "use": "80D298",
+      "meaning": "Restricted small-effect sweep.",
+      "bank": "80"
+    },
+    {
+      "at": "80D29E",
+      "width": 2,
+      "target": "80D35B",
+      "use": "80D29D",
+      "meaning": "Ordinary small-effect sweep.",
+      "bank": "80"
+    },
+    {
+      "at": "80D2A6",
+      "width": 2,
+      "target": "80D3D2",
+      "use": "80D2A5",
+      "meaning": "Restricted type 2 sweep.",
+      "bank": "80"
+    },
+    {
+      "at": "80D2AB",
+      "width": 2,
+      "target": "80D3B1",
+      "use": "80D2AA",
+      "meaning": "Ordinary type 2 sweep.",
+      "bank": "80"
+    },
+    {
+      "at": "80F443",
+      "width": 2,
+      "target": "80F56D",
+      "use": "80D36F",
+      "meaning": "The $3A effect uses a bank-$80 program pointer at $F3CF + $74.",
+      "bank": "80"
+    },
+    {
+      "at": "80F56E",
+      "width": 3,
+      "target": "87F5FF",
+      "use": "80F56D",
+      "meaning": "Long destination of the lighting effect's stub."
+    },
+    {
+      "at": "87F610",
+      "width": 2,
+      "target": "87F61C",
+      "use": "87F601",
+      "meaning": "Initialize at byte offset $00 in the effect state table.",
+      "bank": "87"
+    },
+    {
+      "at": "87F612",
+      "width": 2,
+      "target": "87F69D",
+      "use": "87F601",
+      "meaning": "Check powered range at byte offset $02 in the effect state table.",
+      "bank": "87"
+    },
+    {
+      "at": "87F614",
+      "width": 2,
+      "target": "87F6C9",
+      "use": "87F601",
+      "meaning": "Increase subtraction at byte offset $04 in the effect state table.",
+      "bank": "87"
+    },
+    {
+      "at": "87F616",
+      "width": 2,
+      "target": "87F702",
+      "use": "87F601",
+      "meaning": "Decrease subtraction at byte offset $06 in the effect state table.",
+      "bank": "87"
+    },
+    {
+      "at": "87F618",
+      "width": 2,
+      "target": "87F73D",
+      "use": "87F601",
+      "meaning": "Check outage range and hold at byte offset $08 in the effect state table.",
+      "bank": "87"
+    },
+    {
+      "at": "87F61A",
+      "width": 2,
+      "target": "87F785",
+      "use": "87F601",
+      "meaning": "Fade after player health reaches zero at byte offset $0A in the effect state table.",
+      "bank": "87"
+    },
+    {
+      "at": "80DD67",
+      "width": 3,
+      "target": "8282AC",
+      "use": "80DD66",
+      "meaning": "Select an allocator by the placement's type nibble."
+    },
+    {
+      "at": "8282B5",
+      "width": 2,
+      "bank": "82",
+      "target": "828307",
+      "use": "8282AE",
+      "meaning": "Type 2 allocator entry at offset four of the bank-$82 address table."
+    }
+  ],
+  "gaps": [
+    "PowerPlantLight.CanSpawnFromProximity rejects either marker when a matching circuit is already active or spawning. The ROM checks duplicates only for parameter one during dispatch. The managed marker uses its own pulse reference. The ROM scans for any $3A, then conditionally clears the saved address by type and variant.",
+    "An immediate change from the second active interval to the first can leave variant four present because the first interval exits before either cleanup. PowerPlantLight.OnThink releases a pulse whose area changes. A normal traversal through the gap can avoid this difference. This is a static edge case, with no trace demonstrating such a transition.",
+    "PowerPlantPulse stores the outage choice on spawn. The ROM latches inner bounds during initialization but rereads $1F90 bit 6 at both ramp endpoints. No evidence here shows that the bit changes during a pulse. Initialization also increments the existing +$10, while PowerPlantLightControl initializes its entry flag to true.",
+    "The health-zero handler fades the shadows and leaves the effect slot allocated when the counter reaches zero. No emulator run, visible timing, final PPU output, slot reuse frequency or complete stage parity was measured. Data reads at $E40A assume the usual $86 bank, consistent with the ROM pairs and packaged ranges.",
+    "The stage package marks both lights as respawnable on proximity. The ROM duplicate path releases its event slot without clearing the associated WRAM claim. A later stage rebuild or checkpoint transition might reset that claim."
+  ]
+}

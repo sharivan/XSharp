@@ -1,0 +1,1391 @@
+{
+  "id": "x3-event-03",
+  "game": "X3",
+  "title": "Blizzard Buffalo snowfall and turbine shutdown",
+  "summary": "X3 USA, SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Type 2 ID $03 occurs only in stage 02 among all 15 verified streams. The three seven-byte records at $3C:D6E4, $3C:D7AD and $3C:D7B4 match package indices 62, 89 and 90 at (3968,800), (5120,640) and (5120,896). All parameters are zero. Admission uses the camera stream, then a same-ID check and three distinct camera rectangles. A normal first activation requests selectors one through three, darkens for 64 admitted visits and rises for 30. Steady exit scrolls once before starting the 30-step fade and 64-step brightness restoration. Waiting then tests the turbine first. Without shutdown a new cycle requires 60 qualifying visits, which need not be consecutive. The bank $80 directory uses the same LoROM bytes as bank $00. The slot scans force byte widths, and the handler locally widens A for coordinates and channel arithmetic. Normal DB $06 supplies the bounds and controller tables.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/x3-event-review.md",
+    "docs/levels/native-level-animation.md",
+    "docs/enemies/native/review/X3-WindTurbine.md",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/Entities/CameraEventSpawner.cs",
+    "XSharp/Engine/Entities/Logical/ScrollingOverlay.cs",
+    "XSharp.Tests/X3SnowfallSlotTests.cs",
+    "docs/parity/native-code/x3/x3-proximity.md",
+    "docs/parity/native-code/x3/x3-camera-scroll.md"
+  ],
+  "blocks": [
+    {
+      "at": "008036",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Establish the ordinary data bank.",
+      "notes": {
+        "008036": "REP #$30 at $00:801E leaves A and indexes at 16 bits throughout the $00:802B..8034 copy loop. SEP #$30 now narrows both to eight bits.",
+        "00803B": "DB = $06 provides the low WRAM and register mirrors as well as the camera data tables above $8000."
+      }
+    },
+    {
+      "at": "00813C",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Start the registered task with byte A and indexes.",
+      "notes": {
+        "00813C": "Select the active task and mark it running.",
+        "008147": "Load the task stack pointer assembled from the two stack bytes.",
+        "008148": "Program-bank jump via $0032 + X. For X = $20 the operand word resides at $0052."
+      }
+    },
+    {
+      "at": "00814B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Resume a previously yielded task.",
+      "notes": {
+        "00814F": "Mark the task running.",
+        "008155": "Switch to its saved stack pointer.",
+        "008156": "Restore status before pulling registers at the saved widths."
+      }
+    },
+    {
+      "at": "008157",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Resume the snow transfer task after yielding.",
+      "notes": {
+        "008157": "The two transfer call sites save word indexes and word A.",
+        "008159": "Return to the instruction after the yield."
+      }
+    },
+    {
+      "at": "00815A",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Finish a task.",
+      "notes": {
+        "00815E": "Clear the low task state byte.",
+        "008160": "Return to the scheduler scan."
+      }
+    },
+    {
+      "at": "008162",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Save transfer registers before yielding.",
+      "notes": {
+        "008164": "Save status after the two word index pushes.",
+        "008169": "Use resume state two with a one-count delay.",
+        "00816C": "Join the shared scheduler suspension path."
+      }
+    },
+    {
+      "at": "008178",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Yield the running task.",
+      "notes": {
+        "00817A": "Write the resume state and delay to the current task.",
+        "00817D": "Save the stack pointer for $00:8153.",
+        "008181": "Continue the task scan with byte registers."
+      }
+    },
+    {
+      "at": "0081A3",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Install a scheduler entry.",
+      "notes": {
+        "0081A6": "Store the supplied word at +$32,X. For this request that resolves to $0052.",
+        "0081AB": "Write $0101 at +$30,X, here $0050.",
+        "0081AD": "Restore caller flags."
+      }
+    },
+    {
+      "at": "0081AE",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return from scheduler registration.",
+      "notes": {
+        "0081AE": "The transfer task has a separate execution path."
+      }
+    },
+    {
+      "at": "00B5A5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Request a transfer task from the snow controller.",
+      "notes": {
+        "00B5A5": "The two snow call sites reach the same local wrapper.",
+        "00B5A8": "Return to the active event after scheduling."
+      }
+    },
+    {
+      "at": "00B5A9",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Set the shared busy bit and register the transfer entry.",
+      "notes": {
+        "00B5B1": "OR bit 2 into $1F5D.",
+        "00B5BB": "Temporarily set D to zero.",
+        "00B5BC": "Load the entry offset $B5CC.",
+        "00B5BF": "Use a task position of $20.",
+        "00B5C1": "Store $20 at $0050 before invoking the task initializer.",
+        "00B5C4": "Install the task header using D = 0 and byte X.",
+        "00B5C7": "Restore the event direct page.",
+        "00B5C8": "Restore the saved argument widths."
+      }
+    },
+    {
+      "at": "00B5C9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the wrapper with the caller indexes.",
+      "notes": {
+        "00B5C9": "The snow requests saved byte Y and X."
+      }
+    },
+    {
+      "at": "00B5CC",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve a stage and selector into a list of transfer descriptors.",
+      "notes": {
+        "00B5CC": "Select word A and indexes.",
+        "00B5D1": "Use direct page zero in this scheduled task.",
+        "00B5D2": "Mask the selector to a byte and double it for a word directory.",
+        "00B5D9": "Save the selector byte offset.",
+        "00B5DB": "Similarly double the stage byte.",
+        "00B5E3": "Read an offset relative to $06:A085. Stage 02 supplies $002A.",
+        "00B5E7": "Add the doubled selector.",
+        "00B5EA": "Read a second relative offset, again based at $06:A085.",
+        "00B5EE": "Read the current descriptor length.",
+        "00B5F1": "A zero word terminates the entire list.",
+        "00B5F3": "Set remaining byte count and clear the per-record cursor.",
+        "00B600": "Proceed when the low byte of $1F38 is below $40.",
+        "00B602": "Otherwise yield to the task scheduler.",
+        "00B605": "Recheck the gate on resumption."
+      }
+    },
+    {
+      "at": "00B607",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Choose the size of the next queue record.",
+      "notes": {
+        "00B607": "Read the queue cursor in word Y with D zero.",
+        "00B60C": "Set the low record control byte to $80. The next field later overwrites the high byte.",
+        "00B612": "Subtract the chunk limit of 1024 bytes.",
+        "00B617": "No borrow means the packet can use the full limit.",
+        "00B61B": "Otherwise queue only the remaining bytes.",
+        "00B61E": "Join the shared packet path with the pending subtraction result at $00."
+      }
+    },
+    {
+      "at": "00B620",
+      "count": 38,
+      "m": 16,
+      "x": 16,
+      "role": "Publish an eight-byte transfer packet, yield, then decide how to continue.",
+      "notes": {
+        "00B623": "Store the full 1024-byte count.",
+        "00B628": "Save remaining minus 1024 as a wrapping word. A partial last packet produces a negative value.",
+        "00B62E": "Add half the byte cursor to the descriptor destination word.",
+        "00B631": "Store the destination at queue offset one.",
+        "00B638": "Add the byte cursor to the source offset without propagating to a different bank.",
+        "00B63A": "Store the source word at queue offset five.",
+        "00B643": "Advance the local cursor by 1024 bytes.",
+        "00B64A": "Copy the bank byte without modification.",
+        "00B651": "Advance the queue byte cursor by eight.",
+        "00B655": "Yield after each packet.",
+        "00B65A": "An exact final packet leaves zero and completes the descriptor.",
+        "00B65C": "A positive remainder revisits the queue gate. A negative remainder finishes.",
+        "00B65E": "Pass the descriptor final word to the follow-up service.",
+        "00B662": "Call once per completed descriptor with X saved.",
+        "00B669": "Advance to the next nine-byte descriptor.",
+        "00B66D": "Loop through the length test."
+      }
+    },
+    {
+      "at": "00B670",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Signal completion and exit the transfer task.",
+      "notes": {
+        "00B674": "Clear bit 2 to release a waiting snow transfer substate.",
+        "00B677": "Return control through the task finalizer."
+      }
+    },
+    {
+      "at": "00DF1E",
+      "count": 18,
+      "m": 16,
+      "x": 16,
+      "role": "From a camera-band hit, test the WRAM marker and request a slot by native type.",
+      "notes": {
+        "00DF23": "Skip an already marked source. The caller selected DB $7E.",
+        "00DF27": "Read the source offset at marker +3.",
+        "00DF31": "Temporarily set data bank $3C for event records.",
+        "00DF36": "Use only the low four bits of the first source byte.",
+        "00DF39": "Double the type to select a word vector.",
+        "00DF3B": "For type two, resolve the allocator at $02:D88D. It returns with byte A and word indexes."
+      }
+    },
+    {
+      "at": "00DF3F",
+      "count": 32,
+      "m": 8,
+      "x": 16,
+      "role": "Mark a successful allocation and attach the source coordinates to it.",
+      "notes": {
+        "00DF3F": "Pool full returns Z clear. In that case skip every marker and slot write.",
+        "00DF47": "Select $7E only while marking the source.",
+        "00DF4A": "Set the WRAM marker to one.",
+        "00DF4C": "Restore $3C for the remaining source reads.",
+        "00DF53": "Copy the two Y bytes to +$08 and +$09.",
+        "00DF5F": "Store event ID at +$0A.",
+        "00DF65": "Copy the parameter to +$0B. The snow handler never reads it.",
+        "00DF6B": "Copy the low X byte.",
+        "00DF70": "Keep only five high position bits.",
+        "00DF75": "Turn zero activity into one. The restricted scan skips such slots.",
+        "00DF7C": "Save a word pointing to the WRAM source marker."
+      }
+    },
+    {
+      "at": "02D832",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Use a program-bank word table for slot selection.",
+      "notes": {
+        "02D832": "Force word A and indexes.",
+        "02D834": "Type two enters with X = 4."
+      }
+    },
+    {
+      "at": "02D88D",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Find the first slot with both activity and mode zero.",
+      "notes": {
+        "02D88F": "Start at $1D18.",
+        "02D895": "A zero first word admits this slot, preserving X.",
+        "02D899": "Advance 16 bytes.",
+        "02D8A0": "Stop at the exclusive limit $1E18.",
+        "02D8A4": "On exhaustion return one with Z clear and byte A."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return the available slot in X.",
+      "notes": {
+        "02D8C1": "Set M and Z together, preserving the 16-bit slot address in X."
+      }
+    },
+    {
+      "at": "02D917",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Optionally clear the source marker.",
+      "notes": {
+        "02D91B": "Read the slot marker offset as a word.",
+        "02D91D": "A null pointer skips the WRAM store.",
+        "02D923": "Temporarily select DB $7E.",
+        "02D924": "Clear the addressed marker byte to allow a future admission.",
+        "02D927": "Restore the previous bank and fall through."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Free the slot independently of the marker.",
+      "notes": {
+        "02D92A": "Clear activity and mode.",
+        "02D92C": "Clear substate and timer.",
+        "02D92E": "Zero the final two bytes. The full 16-byte slot is not erased.",
+        "02D932": "Direct entry uses byte indexes here. Via $02:D917, indexes are words and this tail has no width-dependent index operands."
+      }
+    },
+    {
+      "at": "03C17B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the outer slot mode.",
+      "notes": {
+        "03C17B": "Read the byte at +$01 directly as the table offset.",
+        "03C17D": "Jump through three program-bank words for modes $00, $02 and $04. No range check."
+      }
+    },
+    {
+      "at": "03C186",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Reject another matching slot before installing the initial display state.",
+      "notes": {
+        "03C186": "Scan type 2 slots for the same ID. The helper restores byte widths.",
+        "03C18A": "Use Y as a byte count of other matching word addresses.",
+        "03C18B": "Any duplicate takes the source-rearming exit directly, bypassing display reset and the turbine check.",
+        "03C18F": "Select outer mode $02.",
+        "03C191": "Select waiting substate $00.",
+        "03C195": "Mirror main-screen mask $13 and write $212C.",
+        "03C19D": "Mirror sub-screen mask $04 and write $212D.",
+        "03C1A5": "Select BG3SC $08 in the shadow and hardware register.",
+        "03C1AD": "Require one qualifying activation visit.",
+        "03C1B1": "Clear both 16-bit overlay scroll words.",
+        "03C1B7": "Clear the first palette word.",
+        "03C1BD": "Initialize three channel-packed working words with all components equal to one.",
+        "03C1C6": "Return in byte mode."
+      }
+    },
+    {
+      "at": "03C1C9",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Reset display state and choose whether the source can rearm.",
+      "notes": {
+        "03C1CB": "Restore main-screen mask $13 and write the live register.",
+        "03C1D1": "Disable the sub-screen layers.",
+        "03C1D9": "Restore BG3SC $0A.",
+        "03C1DF": "Clear color-math controls and their shadows.",
+        "03C1ED": "Set the fixed-color command to $E0 in the shadow and register.",
+        "03C1F3": "Clear the shared byte set by the first transfer.",
+        "03C1FB": "A set turbine bit skips the source-clear path. This is a fresh test at cleanup.",
+        "03C1FD": "Rearm by clearing the optional source byte before freeing the slot."
+      }
+    },
+    {
+      "at": "03C201",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retire after turbine shutdown.",
+      "notes": {
+        "03C201": "Go directly to slot reset. The source byte is preserved."
+      }
+    },
+    {
+      "at": "03C205",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Run one snow substate per admitted update.",
+      "notes": {
+        "03C205": "Load the raw even byte offset from +$02.",
+        "03C207": "Call one of nine word entries. Offsets $04 and $06 alias a single handler.",
+        "03C20A": "Return to the long-call veneer after the selected RTS."
+      }
+    },
+    {
+      "at": "03C21D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "While waiting, check turbine state and the outermost camera region.",
+      "notes": {
+        "03C222": "Bit 0 requests cleanup before any rectangle test.",
+        "03C224": "X = $10 selects presence, the third eight-byte bounds record.",
+        "03C226": "Check the camera top-left.",
+        "03C229": "Carry clear means present. Test activation next.",
+        "03C22D": "Outside presence schedules mode $04, so cleanup occurs on a later dispatch."
+      }
+    },
+    {
+      "at": "03C230",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Count only visits inside the activation bounds.",
+      "notes": {
+        "03C230": "X = 0 selects the first rectangle.",
+        "03C232": "Test the smaller activation region.",
+        "03C235": "Outside activation leaves the local counter unchanged. This does not require consecutive qualifying visits.",
+        "03C237": "Count down from one initially or 60 on a later cycle.",
+        "03C239": "Retain the waiting state until zero.",
+        "03C23D": "Schedule substate $02.",
+        "03C241": "Send fixed-color command $E0 to the shadow and register.",
+        "03C249": "Clear $2130 and its shadow.",
+        "03C251": "Install color-math control $BF in both places.",
+        "03C257": "Start the darkening counter at zero.",
+        "03C259": "Return without falling into the turbine branch."
+      }
+    },
+    {
+      "at": "03C25B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Handle a stopped waiting controller.",
+      "notes": {
+        "03C25D": "Select outer cleanup mode $04. No transfer or fade begins.",
+        "03C25F": "Other waiting branches share this return."
+      }
+    },
+    {
+      "at": "03C260",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the first transfer request to be admitted.",
+      "notes": {
+        "03C263": "Any nonzero $0040 holds this substate. No turbine or camera test occurs here.",
+        "03C267": "Initialize the shared selector to one.",
+        "03C26A": "Start the transfer service, which sets bit 2 of $1F5D.",
+        "03C270": "Store $3C at $1F60. This is separate from the slot countdown.",
+        "03C275": "Advance to transfer substate $04."
+      }
+    },
+    {
+      "at": "03C278",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Handle the two subsequent transfer requests.",
+      "notes": {
+        "03C27D": "Stay on the current selector while bit 2 is set.",
+        "03C27F": "Advance the substate by two before issuing the next request.",
+        "03C283": "Advance the shared selector by one.",
+        "03C28B": "Values four or greater skip the call after the substate already advanced.",
+        "03C28D": "Normal entries issue selectors two and three. No further busy check intervenes before the darkening substate."
+      }
+    },
+    {
+      "at": "03C292",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Darken over 64 admitted visits.",
+      "notes": {
+        "03C292": "Preincrement the byte counter.",
+        "03C299": "The three shifts give floor(counter / 8).",
+        "03C29D": "At counter 64, switch display configuration instead of writing eight.",
+        "03C2A1": "Copy the common value 0..7 to $00CB, $00CC and $00CD."
+      }
+    },
+    {
+      "at": "03C2AB",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the rising overlay.",
+      "notes": {
+        "03C2AD": "Select substate $0A.",
+        "03C2B1": "Install $02 in $2130 and its shadow.",
+        "03C2B9": "Set $2131 to $7F and mirror it.",
+        "03C2C1": "Move mask $04 onto the main screen.",
+        "03C2C9": "Use mask $13 on the sub-screen.",
+        "03C2D1": "Start a 30-visit rise."
+      }
+    },
+    {
+      "at": "03C2D4",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Advance scroll and raise the channels on every rising visit.",
+      "notes": {
+        "03C2D4": "Move the overlay first.",
+        "03C2D7": "Step all nine components toward their targets.",
+        "03C2DC": "Stay until 30 visits have completed, regardless of shutdown or camera departure.",
+        "03C2E0": "Enter steady substate $0C."
+      }
+    },
+    {
+      "at": "03C2E3",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "In steady operation, scroll before testing whether to fade.",
+      "notes": {
+        "03C2E3": "One more scroll step occurs even on the exit decision.",
+        "03C2EB": "Turbine bit 0 starts the fade unconditionally.",
+        "03C2ED": "X = eight selects sustain.",
+        "03C2EF": "Check the camera against the middle rectangle.",
+        "03C2F2": "Inside sustain, keep steady state.",
+        "03C2F6": "Both exit paths set a 30-update fade counter.",
+        "03C2FA": "Select substate $0E."
+      }
+    },
+    {
+      "at": "03C2FD",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Complete the 30 descending steps before restoring the screen masks.",
+      "notes": {
+        "03C2FD": "Apply scroll, including the last descending step.",
+        "03C300": "Decrease the nine channels toward one.",
+        "03C305": "Return while more visits remain.",
+        "03C309": "Select brightness restoration substate $10.",
+        "03C30D": "Set all three control bytes to seven.",
+        "03C318": "Clear $2130 and its shadow.",
+        "03C320": "Select $83 for $2131 and its shadow.",
+        "03C328": "Restore main mask $13.",
+        "03C32E": "Disable the sub-screen in both places.",
+        "03C336": "Seed the decrement-before-test counter with 63."
+      }
+    },
+    {
+      "at": "03C339",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Restore brightness until byte underflow.",
+      "notes": {
+        "03C339": "Decrement before sampling.",
+        "03C33B": "The 64th visit changes zero to $FF and exits.",
+        "03C342": "Values 62 down through zero produce steps seven down through zero.",
+        "03C344": "Copy the result to the three adjacent control bytes."
+      }
+    },
+    {
+      "at": "03C34E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Return to waiting before resampling the turbine flag.",
+      "notes": {
+        "03C350": "Set substate zero while retaining outer mode $02.",
+        "03C354": "Require 60 qualifying activation visits for another cycle.",
+        "03C356": "Disable $2131 and clear its shadow. No shutdown test until another waiting visit."
+      }
+    },
+    {
+      "at": "03C35D",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Update both BG3 scroll shadows in modulo-65536 arithmetic.",
+      "notes": {
+        "03C35D": "Select 16-bit accumulator.",
+        "03C363": "Compute current X minus the camera reference X.",
+        "03C366": "Save this difference at absolute scratch $0000.",
+        "03C36D": "Advance horizontal scroll by one.",
+        "03C370": "Clear the carry from that addition before adding the camera difference.",
+        "03C374": "Store old X scroll plus one plus the camera delta.",
+        "03C37B": "Compute the vertical camera delta.",
+        "03C385": "Subtract one from the vertical scroll.",
+        "03C388": "Clear carry before applying the delta.",
+        "03C38C": "Store old Y scroll minus one plus the camera delta.",
+        "03C38F": "Restore byte A."
+      }
+    },
+    {
+      "at": "03C392",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Test an open rectangle using four unsigned word comparisons.",
+      "notes": {
+        "03C392": "Index remains a byte. A becomes a word. The normal data bank is $06.",
+        "03C398": "Subtract the exclusive X maximum from scroll X.",
+        "03C39B": "Reject X greater than or equal to the maximum.",
+        "03C39D": "Load the X minimum from word two.",
+        "03C3A4": "Reject when minimum X is greater than or equal to X.",
+        "03C3AA": "Compare Y against the exclusive maximum.",
+        "03C3AD": "Reject equality or greater.",
+        "03C3AF": "Load the Y minimum from word four.",
+        "03C3B6": "Reject equality or smaller camera Y.",
+        "03C3B8": "SEP changes M without disturbing the final clear carry."
+      }
+    },
+    {
+      "at": "03C3BB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return outside the selected region.",
+      "notes": {
+        "03C3BB": "Each rejection branch arrives with carry set. Preserve it when restoring byte A."
+      }
+    },
+    {
+      "at": "03C3BF",
+      "count": 41,
+      "m": 8,
+      "x": 8,
+      "role": "Increase three components of each of three packed words independently.",
+      "notes": {
+        "03C3C1": "Use byte X for table offsets with word A for packed arithmetic.",
+        "03C3C8": "Mask one component using $06:DF9A + X.",
+        "03C3CB": "Compare to the aligned component target at $06:DF88 + X.",
+        "03C3CE": "Equality skips the addition. The code does not perform a greater-than clamp.",
+        "03C3D4": "Add the aligned one-unit step at $06:DFAC + X to the full word.",
+        "03C3D7": "Store the updated first word.",
+        "03C3DE": "Repeat for offsets 0, 2 and 4.",
+        "03C3E9": "Skip the update for a matching second-word component.",
+        "03C3F2": "Store the second word.",
+        "03C3F9": "Use offsets 6, 8 and 10.",
+        "03C404": "Skip a matching third-word component.",
+        "03C40D": "Store the third word.",
+        "03C414": "Use offsets 12, 14 and 16. Stop when X reaches 18 bytes.",
+        "03C416": "Return with byte A."
+      }
+    },
+    {
+      "at": "03C419",
+      "count": 41,
+      "m": 8,
+      "x": 8,
+      "role": "Decrease the same component fields toward a value of one.",
+      "notes": {
+        "03C41B": "Byte X indexes three groups of three little-endian words.",
+        "03C422": "Use the same component mask as the rise.",
+        "03C425": "Compare with the step itself, which represents component value one.",
+        "03C428": "Equality preserves that component.",
+        "03C42E": "Subtract exactly one aligned unit with carry set.",
+        "03C431": "Store the first packed word.",
+        "03C438": "Advance by two through offsets 0, 2 and 4.",
+        "03C443": "Preserve each matching component of the second word.",
+        "03C44C": "Store the second word after subtraction.",
+        "03C453": "Repeat with offsets 6, 8 and 10.",
+        "03C45E": "Preserve each matching component of the third word.",
+        "03C467": "Store the third word after subtraction.",
+        "03C46E": "Stop after offset 16 when the index reaches 18.",
+        "03C470": "Return in byte mode."
+      }
+    },
+    {
+      "at": "04D3E8",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Count other matching records in the type 2 pool.",
+      "notes": {
+        "04D3E8": "Use word A and indexes for the scan.",
+        "04D3F3": "Only a zero first word skips the ID comparison. This includes mode in the occupancy test.",
+        "04D3F7": "Read the candidate ID as one byte.",
+        "04D3FE": "Skip IDs different from the caller. Position, mode value and parameter do not otherwise distinguish matches.",
+        "04D401": "Write the candidate slot to absolute scratch indexed by Y before testing for self.",
+        "04D405": "Save the caller direct page for comparison.",
+        "04D40B": "Do not advance Y for the caller.",
+        "04D40D": "Advance Y twice for each other match, so the maximum result is 30 bytes.",
+        "04D411": "Walk by $10 bytes.",
+        "04D418": "Continue below $1E18.",
+        "04D41A": "Return byte widths. The snow initializer uses TYA to set Z."
+      }
+    },
+    {
+      "at": "07E26F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Publish shutdown from the turbine death path.",
+      "notes": {
+        "07E271": "Store exactly one to $1F53, replacing the entire byte. Snow tests only bit 0.",
+        "07E276": "Clear bit 0 in $0A14.",
+        "07E279": "Reset the turbine slot itself. The snow controller retires on its own schedule."
+      }
+    },
+    {
+      "at": "80DA23",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the type 2 scheduler on the bank $80 mirror.",
+      "notes": {
+        "80DA26": "With $1F2A clear run the ordinary scan.",
+        "80DA28": "Otherwise use the restricted scan.",
+        "80DA2B": "Do not scan the same slots again."
+      }
+    },
+    {
+      "at": "80DA2D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Take the ordinary route.",
+      "notes": {
+        "80DA2D": "Call the type 2 scan with no high-bit requirement."
+      }
+    },
+    {
+      "at": "80DB5D",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Visit 16 ordinary slots in ascending order.",
+      "notes": {
+        "80DB5F": "Start at $1D18.",
+        "80DB62": "Set D to the slot base.",
+        "80DB63": "Force eight-bit A, X and Y before reading slot data.",
+        "80DB67": "Skip a zero activity byte.",
+        "80DB69": "Read the event ID.",
+        "80DB6B": "Double it for a word pointer.",
+        "80DB6D": "ID $03 uses word $80:F6D5. The table shares the program bank, shown on the inventory mirror.",
+        "80DB70": "Select word A and clear carry for the stride.",
+        "80DB79": "Continue below the exclusive end $1E18.",
+        "80DB7B": "Return in byte mode."
+      }
+    },
+    {
+      "at": "80DB7E",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Restrict dispatch to slots whose activity has bit 7 set.",
+      "notes": {
+        "80DB83": "Use the same 16-byte direct pages.",
+        "80DB84": "Force byte widths before dispatch.",
+        "80DB88": "Skip both zero and positive activity bytes, including a fresh $01 snow slot.",
+        "80DB8E": "Use the identical ID-indexed directory.",
+        "80DB9A": "Advance through $1E08 inclusive."
+      }
+    },
+    {
+      "at": "80F724",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the snow handler through the type 2 veneer.",
+      "notes": {
+        "80F724": "Long call to bank $03.",
+        "80F728": "Return to the scanning loop with the local return address."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 slot at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity is initially one. The ordinary scan checks any nonzero byte. The restricted scan requires bit 7. The allocator and duplicate scan instead check the first word, which also includes mode.",
+      "refs": [
+        "00DF75",
+        "80DB65",
+        "80DB88",
+        "02D892",
+        "04D3F0",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer mode is the byte offset 0, 2 or 4 into the three-word table. Mode four performs cleanup on the next admitted visit.",
+      "refs": [
+        "03C17B",
+        "03C18F",
+        "03C22D",
+        "03C25D"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even substate byte offset $00..$10 into nine entries. Two adjacent transfer entries share code.",
+      "refs": [
+        "03C191",
+        "03C205",
+        "03C23D",
+        "03C275",
+        "03C27F",
+        "03C2AD",
+        "03C2E0",
+        "03C2FA",
+        "03C309",
+        "03C350"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Multipurpose byte timer. Activation counts down one or 60 qualifying visits. Darkening counts up to 64. Rise and fade count down from 30. Restoration decrements 63 through underflow.",
+      "refs": [
+        "03C1AD",
+        "03C237",
+        "03C292",
+        "03C2D1",
+        "03C2DA",
+        "03C2F6",
+        "03C303",
+        "03C336",
+        "03C339",
+        "03C354"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X from the marker. The upper source byte is masked to five position bits. Camera rectangles are absolute and independent of this coordinate.",
+      "refs": [
+        "00DF6B",
+        "00DF70",
+        "00DF72"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Little-endian marker Y, in pixels. It does not supply the vertical scroll.",
+      "refs": [
+        "00DF53",
+        "00DF59"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Event ID $03 determines the veneer and duplicate group. The duplicate helper does not compare coordinates.",
+      "refs": [
+        "00DF5F",
+        "80DB69",
+        "04D3F7",
+        "04D3FA"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter byte copied by the loader. All three source records have zero. None of the reviewed snow modes consults it.",
+      "refs": [
+        "00DF65"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Offset of the marker byte in bank $7E. Direct retirement preserves it while the rearming path clears the pointed-to byte.",
+      "refs": [
+        "00DF7C",
+        "02D91B",
+        "02D924",
+        "03C201"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "Bit 0 is the turbine shutdown signal. Only the waiting, steady and outer cleanup tests read it in this controller.",
+      "refs": [
+        "07E271",
+        "03C21D",
+        "03C2E6",
+        "03C1F6"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0040",
+      "size": 1,
+      "meaning": "A nonzero byte defers the first transfer. Later transfer waits test a different location.",
+      "refs": [
+        "03C260",
+        "03C263"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F19",
+      "size": 1,
+      "meaning": "Shared transfer selector. Normally progresses through one, two and three. It is not private slot storage.",
+      "refs": [
+        "03C267",
+        "03C283",
+        "03C286"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F5D",
+      "size": 1,
+      "meaning": "Bit 2 is set by task registration. Substates four and six wait for it to clear.",
+      "refs": [
+        "00B5B1",
+        "03C278",
+        "03C27D"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F60",
+      "size": 1,
+      "meaning": "Shared byte set to $3C after requesting the first transfer and zeroed at cleanup. Its downstream meaning is unresolved.",
+      "refs": [
+        "03C270",
+        "03C1F3"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Current camera X in integer pixels. Both bounds and overlay motion use this coordinate.",
+      "refs": [
+        "03C35F",
+        "03C394",
+        "03C3A1"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Current camera Y in integer pixels. Both bounds and overlay motion use this coordinate.",
+      "refs": [
+        "03C377",
+        "03C3A6",
+        "03C3B3"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1E7A",
+      "size": 4,
+      "meaning": "Reference camera X and Y words, subtracted from the current coordinates before adding scroll drift.",
+      "refs": [
+        "03C363",
+        "03C37B"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$00BD",
+      "size": 4,
+      "meaning": "Two word scroll shadows for the overlay. For each rising, steady and fading visit add the camera delta and drift by +1 horizontally and -1 vertically, wrapping modulo 65536.",
+      "refs": [
+        "03C1B1",
+        "03C1B4",
+        "03C374",
+        "03C38C"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$030A",
+      "size": 6,
+      "meaning": "Three consecutive channel-packed words. Each begins at $0421. Each component increments to its aligned target and then decrements toward one on exit.",
+      "refs": [
+        "03C1BD",
+        "03C1C0",
+        "03C1C3",
+        "03C3D7",
+        "03C3F2",
+        "03C40D",
+        "03C431",
+        "03C44C",
+        "03C467"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$00C9",
+      "size": 2,
+      "meaning": "Shadows for $2130 and $2131. The controller updates them and the corresponding hardware controls on phase changes.",
+      "refs": [
+        "03C249",
+        "03C251",
+        "03C2B1",
+        "03C2B9",
+        "03C318",
+        "03C320",
+        "03C356"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$00CB",
+      "size": 3,
+      "meaning": "The phase transitions write the fixed-color command or replicate a three-bit level across these adjacent bytes during the ramps.",
+      "refs": [
+        "03C241",
+        "03C2A1",
+        "03C2A4",
+        "03C2A7",
+        "03C30D",
+        "03C344"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$DF70",
+      "size": 24,
+      "meaning": "Three rectangles of four little-endian words in maximum X, minimum X, maximum Y, minimum Y order. Strict tests give activation [3841,5088) by [513,769), sustain [3825,5104) by [497,785), presence [3521,5152) by [193,833). Units are camera top-left pixels.",
+      "refs": [
+        "03C224",
+        "03C230",
+        "03C2ED",
+        "03C398",
+        "03C39D",
+        "03C3AA",
+        "03C3AF"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$DF88",
+      "size": 18,
+      "meaning": "Nine prealigned component targets. One group of three words per working word. All targets represent component values from 1 through 31, reachable in at most 30 increments from one.",
+      "refs": [
+        "03C3CB",
+        "03C3E6",
+        "03C401"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$DF9A",
+      "size": 18,
+      "meaning": "Nine word masks in three groups covering bits 0..4, 5..9 and 10..14 respectively. X selects byte offsets zero through 16 in steps of two.",
+      "refs": [
+        "03C3C8",
+        "03C3E3",
+        "03C3FE",
+        "03C422",
+        "03C43D",
+        "03C458"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$DFAC",
+      "size": 18,
+      "meaning": "Corresponding aligned units 1, $20 and $400 for each group. Also serve as fade stopping values.",
+      "refs": [
+        "03C3D4",
+        "03C3EF",
+        "03C40A",
+        "03C425",
+        "03C42E",
+        "03C449",
+        "03C464"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$A089",
+      "size": 2,
+      "meaning": "Stage two directory word at base $A085 + 4 points by relative offset $002A to the selector list. Selectors one through three resolve via +$2C, +$2E and +$30 to +$5C, +$67 and +$72 respectively. No bounds guard appears here.",
+      "refs": [
+        "00B5E3",
+        "00B5E7",
+        "00B5EA",
+        "00B5EE"
+      ]
+    },
+    {
+      "base": "Stage 02 transfer descriptor",
+      "offset": "+$00",
+      "size": 9,
+      "meaning": "Word byte count, word destination in words, word source in bytes, bank byte, then a follow-up argument word. Zero length ends the list. The three selectors contain one, one and two records, requiring one, four and three packets respectively when uninterrupted.",
+      "refs": [
+        "00B5EE",
+        "00B62E",
+        "00B634",
+        "00B647",
+        "00B65E",
+        "00B669"
+      ]
+    },
+    {
+      "base": "Transfer task, D = 0",
+      "offset": "+$58",
+      "size": 4,
+      "meaning": "Word remaining byte count and word byte cursor. A final partial packet deliberately leaves a negative subtraction result that exits the inner loop.",
+      "refs": [
+        "00B5F3",
+        "00B5F5",
+        "00B628",
+        "00B643",
+        "00B65C"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0500 + Y",
+      "size": 8,
+      "meaning": "Queue record with control at zero, destination word at one, byte count at three, source word at five and source bank at seven. The low cursor byte advances by eight after filling the record.",
+      "refs": [
+        "00B60C",
+        "00B61B",
+        "00B623",
+        "00B631",
+        "00B63A",
+        "00B64A",
+        "00B651"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F6D5",
+      "width": 2,
+      "bank": "80",
+      "target": "80F724",
+      "use": "80DB6D",
+      "meaning": "Directory word at $F6CF + 2 * $03. The restricted scan also uses this word."
+    },
+    {
+      "at": "80F725",
+      "width": 3,
+      "bank": "03",
+      "target": "03C17B",
+      "use": "80F724",
+      "meaning": "Long operand of the type 2 ID $03 veneer."
+    },
+    {
+      "at": "03C180",
+      "width": 2,
+      "bank": "03",
+      "target": "03C186",
+      "use": "03C17D",
+      "meaning": "Initialize and reject duplicates."
+    },
+    {
+      "at": "03C182",
+      "width": 2,
+      "bank": "03",
+      "target": "03C205",
+      "use": "03C17D",
+      "meaning": "Run the inner state machine."
+    },
+    {
+      "at": "03C184",
+      "width": 2,
+      "bank": "03",
+      "target": "03C1C9",
+      "use": "03C17D",
+      "meaning": "Reset display settings and retire."
+    },
+    {
+      "at": "03C20B",
+      "width": 2,
+      "bank": "03",
+      "target": "03C21D",
+      "use": "03C207",
+      "meaning": "Substate $00 checks presence and activation."
+    },
+    {
+      "at": "03C20D",
+      "width": 2,
+      "bank": "03",
+      "target": "03C260",
+      "use": "03C207",
+      "meaning": "Substate $02 waits to start selector one."
+    },
+    {
+      "at": "03C20F",
+      "width": 2,
+      "bank": "03",
+      "target": "03C278",
+      "use": "03C207",
+      "meaning": "Substate $04 waits to request selector two."
+    },
+    {
+      "at": "03C211",
+      "width": 2,
+      "bank": "03",
+      "target": "03C278",
+      "use": "03C207",
+      "meaning": "Substate $06 waits to request selector three."
+    },
+    {
+      "at": "03C213",
+      "width": 2,
+      "bank": "03",
+      "target": "03C292",
+      "use": "03C207",
+      "meaning": "Substate $08 darkens the scene."
+    },
+    {
+      "at": "03C215",
+      "width": 2,
+      "bank": "03",
+      "target": "03C2D4",
+      "use": "03C207",
+      "meaning": "Substate $0A raises the three working words."
+    },
+    {
+      "at": "03C217",
+      "width": 2,
+      "bank": "03",
+      "target": "03C2E3",
+      "use": "03C207",
+      "meaning": "Substate $0C maintains the overlay."
+    },
+    {
+      "at": "03C219",
+      "width": 2,
+      "bank": "03",
+      "target": "03C2FD",
+      "use": "03C207",
+      "meaning": "Substate $0E lowers the three working words."
+    },
+    {
+      "at": "03C21B",
+      "width": 2,
+      "bank": "03",
+      "target": "03C339",
+      "use": "03C207",
+      "meaning": "Substate $10 restores brightness."
+    },
+    {
+      "at": "02D83B",
+      "width": 2,
+      "bank": "02",
+      "target": "02D88D",
+      "use": "02D834",
+      "meaning": "Type two allocation, vector at $D837 + 4."
+    },
+    {
+      "at": "03C187",
+      "width": 3,
+      "bank": "04",
+      "target": "04D3E8",
+      "use": "03C186",
+      "meaning": "Long call to compare the active slot with the other records."
+    },
+    {
+      "at": "03C1FE",
+      "width": 3,
+      "bank": "02",
+      "target": "02D917",
+      "use": "03C1FD",
+      "meaning": "Tail transfer through source rearming for duplicates or normal retirement."
+    },
+    {
+      "at": "03C202",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "03C201",
+      "meaning": "Tail transfer skipping the marker clear when the turbine bit is set."
+    },
+    {
+      "at": "03C227",
+      "width": 2,
+      "bank": "03",
+      "target": "03C392",
+      "use": "03C226",
+      "meaning": "Local call with the presence record offset $10."
+    },
+    {
+      "at": "03C233",
+      "width": 2,
+      "bank": "03",
+      "target": "03C392",
+      "use": "03C232",
+      "meaning": "Local call with the activation offset $00."
+    },
+    {
+      "at": "03C2F0",
+      "width": 2,
+      "bank": "03",
+      "target": "03C392",
+      "use": "03C2EF",
+      "meaning": "Local call with the sustain offset $08."
+    },
+    {
+      "at": "03C2D5",
+      "width": 2,
+      "bank": "03",
+      "target": "03C35D",
+      "use": "03C2D4",
+      "meaning": "Scroll helper during rise. Steady and falling states also call it."
+    },
+    {
+      "at": "03C2D8",
+      "width": 2,
+      "bank": "03",
+      "target": "03C3BF",
+      "use": "03C2D7",
+      "meaning": "Channel increment helper during the 30-update rise."
+    },
+    {
+      "at": "03C301",
+      "width": 2,
+      "bank": "03",
+      "target": "03C419",
+      "use": "03C300",
+      "meaning": "Channel decrement helper during the 30-update fade."
+    },
+    {
+      "at": "03C26B",
+      "width": 3,
+      "bank": "00",
+      "target": "00B5A5",
+      "use": "03C26A",
+      "meaning": "First selector enters the transfer wrapper."
+    },
+    {
+      "at": "03C28E",
+      "width": 3,
+      "bank": "00",
+      "target": "00B5A5",
+      "use": "03C28D",
+      "meaning": "Both later selector states call the same wrapper."
+    },
+    {
+      "at": "00B5C5",
+      "width": 2,
+      "bank": "00",
+      "target": "0081A3",
+      "use": "00B5C4",
+      "meaning": "Local call registering the transfer entry."
+    },
+    {
+      "at": "00B5BD",
+      "width": 2,
+      "bank": "00",
+      "target": "00B5CC",
+      "use": "00B5BC",
+      "meaning": "Word immediate registered at $0052 for the bank $00 task dispatcher."
+    },
+    {
+      "at": "00B678",
+      "width": 2,
+      "bank": "00",
+      "target": "00815A",
+      "use": "00B677",
+      "meaning": "Local task completion path after clearing the shared busy flag."
+    },
+    {
+      "at": "00B656",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00B655",
+      "meaning": "Yield after adding each queued transfer packet."
+    }
+  ],
+  "gaps": [
+    "Static review and package validation only. Exact camera-band entry frames, task contention, visible color values, register timing and complete scene parity were not tested. The acquisition code shown starts after a camera-band hit.",
+    "All 14 primary package event lists and the compact events array in X3/11.xlevel events/vile-alive.json matched the inventory hashes. Stage 02 contains three buffalo_snow overlays and an immediate turbine OnKilled to StopSnowfall connection. The native shutdown flag is shared. XSharp groups snow by target name.",
+    "ScrollingOverlay.AdvanceSnow uses a three-update preloaded transfer phase. Native $0040 and $1F5D gates can stall and selector three can still be pending on entry to darkening. Queue packet counts do not prove a frame duration. The downstream use of $1F60 was not determined.",
+    "In waiting, XSharp calls Kill or RetireForProximity on the failing visit. The native code sets outer mode four and reaches its cleanup on a subsequent eligible dispatch. The visible effect of this distinction depends on scheduler and removal order."
+  ]
+}

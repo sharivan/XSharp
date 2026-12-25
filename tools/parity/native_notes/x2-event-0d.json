@@ -1,0 +1,1101 @@
+{
+  "id": "x2-event-0d",
+  "game": "X2",
+  "title": "Unplaced BG2 controller with two rising pages",
+  "summary": "X2 USA, headerless SHA-1 637079014421563283CDED6AEAA0604597B2E33C. Only type 2 ID $0D in the 35-word directory reaches $2A:FA49. Within unsigned player X [$0B00,$0C20), player Y below $0300 selects mode $02 half-speed tracking. Y at or above $0300 starts two hidden BG2 rises at (0,$0400) and ($0100,$0400), then enables BG2 on the main screen and holds the second page. The local band transition rewrites the action before dispatch on the same update. A stable band reaches an idle RTS after its action. The left exit clears linked placement status, while the right exit leaves it unchanged. This root reads neither the source parameter nor the marker position. All 13 X2 native event streams matched the inventory hashes and contained 529 type 2 placements, none for $0D. The entry is verified statically without evidence of normal stage activation.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/native-event-handlers.md",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/native-spatial-triggers.md",
+    "docs/levels/x2-open-event-audit.md",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-camera-scroll.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/Entities/Logical/BackgroundTransition.cs",
+    "XSharp/Engine/Entities/Logical/BackgroundFollow.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80F8BB",
+      "m": 8,
+      "x": 8,
+      "role": "Enter the controller from the type 2 directory.",
+      "notes": {
+        "80F8BB": "Call $2A:FA49 with D still pointing at the small event record. The inventory uses the $80 mirror of bank $00.",
+        "80F8BF": "Return to the indexed JSR in the slot loop, including after an RTL from a retirement tail."
+      },
+      "count": 2
+    },
+    {
+      "at": "2AFA49",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize once, then test the exclusive right edge first.",
+      "notes": {
+        "2AFA49": "Index width is eight bits from the slot loop. Read only the initialization byte.",
+        "2AFA4B": "A nonzero latch skips both initial values.",
+        "2AFA4D": "Mark the first visit.",
+        "2AFA51": "Seed action offset four, the idle entry.",
+        "2AFA55": "Seed band four, distinct from either possible classification.",
+        "2AFA57": "Widen A while retaining a byte X.",
+        "2AFA59": "Read the integer player X coordinate, independent of the marker.",
+        "2AFA5C": "Compare against 3104 pixels.",
+        "2AFA5F": "Unsigned values below this limit still need the left-edge test.",
+        "2AFA61": "X at or beyond the right edge frees the slot without clearing linked status."
+      },
+      "count": 12
+    },
+    {
+      "at": "2AFA65",
+      "m": 16,
+      "x": 8,
+      "role": "Apply the inclusive left edge.",
+      "notes": {
+        "2AFA65": "Reuse the same X word and compare against 2816 pixels.",
+        "2AFA68": "X equal to $0B00 is inside the active interval.",
+        "2AFA6A": "A smaller coordinate takes the linked-status reset tail."
+      },
+      "count": 3
+    },
+    {
+      "at": "2AFA6E",
+      "m": 16,
+      "x": 8,
+      "role": "Classify and dispatch within the same update.",
+      "notes": {
+        "2AFA6E": "Incoming A is a word from the X comparisons. SEP restores byte A.",
+        "2AFA70": "Load the previously remembered band.",
+        "2AFA72": "Save it over the original low byte of marker X.",
+        "2AFA74": "Recompute the band from player Y and reset the action on a change.",
+        "2AFA77": "Read the resulting byte offset after classification.",
+        "2AFA79": "Call one of three program-bank words at $FA7D. No local bounds check is present.",
+        "2AFA7C": "Return to the veneer after the action's RTS."
+      },
+      "count": 7
+    },
+    {
+      "at": "2AFA83",
+      "m": 8,
+      "x": 8,
+      "role": "Action zero selects half-speed camera following.",
+      "notes": {
+        "2AFA85": "Store mode $02 in the secondary camera.",
+        "2AFA88": "Clear the byte that blocks copying the previous BG2 position.",
+        "2AFA8B": "Increment the secondary update byte. This is an increment, so repeated transitions can accumulate.",
+        "2AFA90": "Return the local action to idle. No write to $00C1 or $1F3A occurs in this action."
+      },
+      "count": 7
+    },
+    {
+      "at": "2AFA93",
+      "m": 8,
+      "x": 8,
+      "role": "Action two dispatches its own phase.",
+      "notes": {
+        "2AFA93": "Read the phase as an even byte offset.",
+        "2AFA95": "Tail-dispatch via three bank-$2A words. Each phase returns to $FA7C."
+      },
+      "count": 2
+    },
+    {
+      "at": "2AFA9E",
+      "m": 8,
+      "x": 8,
+      "role": "Start the first hidden rise and share the terminating RTS with idle.",
+      "notes": {
+        "2AFAA0": "Save phase two before issuing the request.",
+        "2AFAA2": "Widen only A for both coordinate stores.",
+        "2AFAA7": "Write the first BG2 page X as zero.",
+        "2AFAAD": "Write the target Y as $0400, or 1024 pixels.",
+        "2AFAB0": "Restore byte A.",
+        "2AFAB4": "Clear bit 1 of the main-screen mask mirror, excluding BG2 there.",
+        "2AFAB7": "Request mode $06 through the shared rise initializer.",
+        "2AFABB": "Action offset four targets this RTS directly, bypassing all phase work."
+      },
+      "count": 12
+    },
+    {
+      "at": "2AFABC",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the first rise and select the second page.",
+      "notes": {
+        "2AFABC": "Read the shared busy byte.",
+        "2AFABF": "Any nonzero value defers the second request.",
+        "2AFAC3": "Set phase four.",
+        "2AFAC7": "Clear the low X byte.",
+        "2AFACC": "Set the high X byte to one. The full X word is now $0100, while Y is left at its current value.",
+        "2AFACF": "Start another rise from the current BG2 Y."
+      },
+      "count": 10
+    },
+    {
+      "at": "2AFAD4",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the second rise and hold the result.",
+      "notes": {
+        "2AFAD4": "Test shared completion again.",
+        "2AFAD7": "Stay in phase four until the shared byte is zero.",
+        "2AFADB": "Make the main action idle.",
+        "2AFADF": "Set bit 1 of the main-screen mask mirror, leaving other bits unchanged.",
+        "2AFAE2": "Call the BG2 hold initializer. It resets the update gate and selects $0C."
+      },
+      "count": 8
+    },
+    {
+      "at": "2AFAE7",
+      "m": 8,
+      "x": 8,
+      "role": "Classify player Y and restart the action on band changes.",
+      "notes": {
+        "2AFAE7": "Use word A with byte indexes.",
+        "2AFAE9": "X starts at zero. The indexed comparison therefore reads a single word.",
+        "2AFAEB": "Load integer player Y, increasing downward.",
+        "2AFAEE": "Under normal DBR=$06, $06:F174 contains $0300. The following word is not indexed by this routine.",
+        "2AFAF1": "Unsigned Y below 768 pixels retains offset zero.",
+        "2AFAF3": "At or below that line on screen select offset two.",
+        "2AFAF5": "Restore byte A.",
+        "2AFAF7": "Remember the current band.",
+        "2AFAF9": "Compare with the previous band saved in +$05.",
+        "2AFAFB": "No change preserves the running phase or idle state.",
+        "2AFAFD": "On a change use the band directly as the new action offset.",
+        "2AFAFF": "Restart the nested action at phase zero."
+      },
+      "count": 13
+    },
+    {
+      "at": "00DD72",
+      "m": 8,
+      "x": 16,
+      "role": "Populate a streamed slot after the allocator succeeds.",
+      "notes": {
+        "00DD72": "The stream reader has advanced past the two Y bytes. Bank $29 contains the source.",
+        "00DD75": "Copy the event ID to +$0A.",
+        "00DD7B": "Copy the parameter to +$0B. This controller never reads it.",
+        "00DD81": "Copy the low X byte, later reused for the previous band.",
+        "00DD86": "Keep five upper X bits.",
+        "00DD88": "Complete the marker X coordinate.",
+        "00DD8B": "Activate an empty record by incrementing its first byte.",
+        "00DD8E": "Widen A for the status link.",
+        "00DD92": "Save the offset used by the left-edge reset in bank $7E."
+      },
+      "count": 16
+    },
+    {
+      "at": "00CF21",
+      "m": 8,
+      "x": 8,
+      "role": "Establish the order of camera processing and later event calls.",
+      "notes": {
+        "00CF24": "A nonzero camera gate bypasses all three calls.",
+        "00CF26": "Run foreground camera logic first.",
+        "00CF29": "Apply any pending coordinate handoff. Its return restores byte registers.",
+        "00CF2C": "Execute the secondary camera before this update's type 2 pass.",
+        "00CF32": "Choose the preceding type 1 pass.",
+        "00CF34": "Run its restricted form.",
+        "00CF37": "Continue to the type 2 gate."
+      },
+      "count": 9
+    },
+    {
+      "at": "00CF39",
+      "m": 8,
+      "x": 8,
+      "role": "Select the restricted type 2 loop.",
+      "notes": {
+        "00CF39": "Finish the ordinary type 1 pass when applicable.",
+        "00CF3C": "Read the type 2 restriction gate.",
+        "00CF3F": "A clear gate runs the ordinary loop.",
+        "00CF41": "Otherwise call the loop requiring bit 7.",
+        "00CF44": "Skip the ordinary loop."
+      },
+      "count": 5
+    },
+    {
+      "at": "00CF46",
+      "m": 8,
+      "x": 8,
+      "role": "Select ordinary type 2 dispatch.",
+      "notes": {
+        "00CF46": "Call $00:D05E, shown below in the same $80 mirror as the directory."
+      },
+      "count": 1
+    },
+    {
+      "at": "80D05E",
+      "m": 8,
+      "x": 8,
+      "role": "Scan all nonempty type 2 slots in ascending order.",
+      "notes": {
+        "80D05E": "Widen A for the initial direct page.",
+        "80D060": "Start at $1D18.",
+        "80D063": "Use this slot as D.",
+        "80D064": "Restore byte A and indexes before inspecting the record.",
+        "80D068": "Skip free slots.",
+        "80D06A": "Read the event ID, independent of its parameter.",
+        "80D06C": "Double the ID for a two-byte word entry.",
+        "80D06E": "Index the program-bank directory at $F838. ID $0D uses byte offset $1A.",
+        "80D071": "Widen A and clear carry regardless of which exit the handler used.",
+        "80D074": "Advance one sixteen-byte record.",
+        "80D077": "Use exclusive end $1E18.",
+        "80D07A": "Loop while below that end.",
+        "80D07C": "Normalize both widths before returning."
+      },
+      "count": 17
+    },
+    {
+      "at": "80D07F",
+      "m": 8,
+      "x": 8,
+      "role": "The restricted loop dispatches only records with bit 7 set.",
+      "notes": {
+        "80D081": "Begin at the same first slot.",
+        "80D084": "Set D to the slot base.",
+        "80D085": "Force byte A and indexes for dispatch.",
+        "80D089": "Skip entries with bit 7 clear, including newly streamed status $01.",
+        "80D08B": "Read the selector.",
+        "80D08D": "Convert it to a byte offset.",
+        "80D08F": "Use the same $F838 directory.",
+        "80D092": "Restore word A and clear carry for the address update.",
+        "80D095": "Advance by $10.",
+        "80D098": "Use the same exclusive end.",
+        "80D09B": "Continue the scan.",
+        "80D09D": "Return with byte registers."
+      },
+      "count": 17
+    },
+    {
+      "at": "00DB4B",
+      "m": 16,
+      "x": 8,
+      "role": "Left-edge exit can rearm a linked event.",
+      "notes": {
+        "00DB4B": "Use byte A for bank selection and status clearing.",
+        "00DB4D": "Widen indexes for the WRAM link.",
+        "00DB4F": "Load the full offset at +$0C.",
+        "00DB51": "A zero link skips the external status write.",
+        "00DB53": "Preserve the caller's data bank.",
+        "00DB57": "Select bank $7E.",
+        "00DB58": "Clear exactly one linked status byte.",
+        "00DB5B": "Restore the data bank before falling through."
+      },
+      "count": 10
+    },
+    {
+      "at": "00DB5C",
+      "m": 16,
+      "x": 8,
+      "role": "Common record retirement, shown with direct right-exit widths.",
+      "notes": {
+        "00DB5C": "Force word A. The left exit can instead arrive with byte A and word X, which is unused here.",
+        "00DB5E": "Clear the leading status and initialization latch.",
+        "00DB60": "Clear action and phase.",
+        "00DB62": "Clear the final word at +$0E. The cached bands and link are untouched.",
+        "00DB64": "Restore byte A. The slot loop will normalize index width.",
+        "00DB66": "Return to the veneer using the existing long return address."
+      },
+      "count": 6
+    },
+    {
+      "at": "00E009",
+      "m": 8,
+      "x": 8,
+      "role": "Hold the selected BG2 page.",
+      "notes": {
+        "00E009": "Preserve the incoming processor status.",
+        "00E00A": "Force byte stores.",
+        "00E00E": "Set the secondary camera selector to $0C.",
+        "00E011": "Also store $0C in the previous-position gate.",
+        "00E014": "Disable the optional background update call.",
+        "00E017": "Restore the incoming status."
+      },
+      "count": 7
+    },
+    {
+      "at": "00E018",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the final phase.",
+      "notes": {
+        "00E018": "The phase caller used byte registers."
+      },
+      "count": 1
+    },
+    {
+      "at": "00E019",
+      "m": 8,
+      "x": 8,
+      "role": "Forward both rise requests to the short initializer.",
+      "notes": {
+        "00E019": "Initialize the shared rise state in bank zero.",
+        "00E01C": "Return to the current phase."
+      },
+      "count": 2
+    },
+    {
+      "at": "00E01D",
+      "m": 8,
+      "x": 8,
+      "role": "Arm mode six and save an earlier mode for completion.",
+      "notes": {
+        "00E01E": "Use byte registers for selector and latch changes.",
+        "00E020": "Read the current BG2 selector.",
+        "00E025": "An existing mode six does not replace its saved return mode.",
+        "00E027": "Preserve the old selector at camera +$03.",
+        "00E02C": "Request mode six.",
+        "00E02F": "Clear its nested phase.",
+        "00E032": "Set the busy byte to $06. The event polls this byte for zero, without counting it down.",
+        "00E035": "Restore status."
+      },
+      "count": 11
+    },
+    {
+      "at": "00E036",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the long-call wrapper.",
+      "notes": {
+        "00E036": "The wrapper returns control to the event."
+      },
+      "count": 1
+    },
+    {
+      "at": "00DEDC",
+      "m": 8,
+      "x": 8,
+      "role": "Run the BG2 controller with a separate direct page.",
+      "notes": {
+        "00DEDC": "Save processor status and the incoming direct page.",
+        "00DEDE": "Use word A with byte indexes. The preceding $D228 helper returns byte registers.",
+        "00DEE3": "Set D to $1E98. No event-local fields are addressed in this routine.",
+        "00DEE4": "Read camera +$12, the byte at $1EAA.",
+        "00DEE6": "A nonzero value prevents the previous-position snapshots.",
+        "00DEEA": "Cache the previous horizontal coordinate.",
+        "00DEEE": "Cache the previous vertical coordinate.",
+        "00DEF0": "Read the secondary mode byte.",
+        "00DEF2": "Index the bank-zero word table with this unscaled offset.",
+        "00DEF5": "Test the update gate after the mode routine returns.",
+        "00DEF7": "Zero skips the extra update.",
+        "00DEF9": "Call the additional background service when enabled.",
+        "00DEFE": "Write the resulting BG2 X word to its output mirror.",
+        "00DF03": "Write the resulting BG2 Y word to its output mirror.",
+        "00DF06": "Restore the prior direct page.",
+        "00DF07": "Restore caller status."
+      },
+      "count": 22
+    },
+    {
+      "at": "00DF08",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the update loop.",
+      "notes": {
+        "00DF08": "The reviewed caller had byte registers."
+      },
+      "count": 1
+    },
+    {
+      "at": "00DF23",
+      "m": 16,
+      "x": 8,
+      "role": "Mode $0C holds the selected background position.",
+      "notes": {
+        "00DF23": "This mode points directly to RTS, bypassing target calculation and rise motion."
+      },
+      "count": 1
+    },
+    {
+      "at": "00DF24",
+      "m": 16,
+      "x": 8,
+      "role": "Mode two computes half-camera targets and checks horizontal movement.",
+      "notes": {
+        "00DF24": "Compute half the foreground Y word plus the vertical offset.",
+        "00DF27": "Compute half the foreground X word plus the horizontal offset.",
+        "00DF2A": "Start horizontal correction with a fresh subtraction.",
+        "00DF2D": "Subtract the previous X word from the target.",
+        "00DF2F": "Negative differences go to magnitude conversion.",
+        "00DF34": "For ordinary distances below $10, keep the target.",
+        "00DF39": "Below $0108, move at most $10 from the previous position.",
+        "00DF3E": "For larger positive differences, subtract one $0100 page from the target.",
+        "00DF41": "Write the corrected X.",
+        "00DF43": "Continue with Y."
+      },
+      "count": 15
+    },
+    {
+      "at": "00DF45",
+      "m": 16,
+      "x": 8,
+      "role": "Limit a positive X step.",
+      "notes": {
+        "00DF48": "Add sixteen to the previous X.",
+        "00DF4B": "Write the limited result.",
+        "00DF4D": "Continue with Y."
+      },
+      "count": 5
+    },
+    {
+      "at": "00DF4F",
+      "m": 16,
+      "x": 8,
+      "role": "Handle negative X differences.",
+      "notes": {
+        "00DF4F": "Complement and increment to form the magnitude.",
+        "00DF56": "Below sixteen, retain the target.",
+        "00DF5B": "Below $0108, apply the negative step limit.",
+        "00DF60": "Otherwise add one page to the target.",
+        "00DF63": "Store the page-adjusted X.",
+        "00DF65": "Continue with Y."
+      },
+      "count": 11
+    },
+    {
+      "at": "00DF67",
+      "m": 16,
+      "x": 8,
+      "role": "Finish the negative X step and check Y.",
+      "notes": {
+        "00DF6A": "Subtract sixteen from the previous X.",
+        "00DF6D": "Store the limited X.",
+        "00DF6F": "Begin the common Y check.",
+        "00DF72": "Subtract the previous Y word.",
+        "00DF74": "Negative differences use the other magnitude path.",
+        "00DF79": "A difference below sixteen leaves the Y target unchanged.",
+        "00DF7E": "Below $0108, apply the positive limit.",
+        "00DF83": "Otherwise subtract one page from the target.",
+        "00DF86": "Store Y.",
+        "00DF88": "Return through the common RTS."
+      },
+      "count": 17
+    },
+    {
+      "at": "00DF8A",
+      "m": 16,
+      "x": 8,
+      "role": "Limit a positive Y step.",
+      "notes": {
+        "00DF8D": "Add sixteen to the previous Y.",
+        "00DF90": "Commit the new position.",
+        "00DF92": "Return through $DFB4."
+      },
+      "count": 5
+    },
+    {
+      "at": "00DF94",
+      "m": 16,
+      "x": 8,
+      "role": "Handle negative Y differences.",
+      "notes": {
+        "00DF94": "Complement and increment to form the magnitude.",
+        "00DF9B": "Below sixteen, keep the target.",
+        "00DFA0": "Below $0108, limit the negative step.",
+        "00DFA5": "For a larger negative difference add one page to the target.",
+        "00DFA8": "Store Y.",
+        "00DFAA": "Return through $DFB4."
+      },
+      "count": 11
+    },
+    {
+      "at": "00DFAC",
+      "m": 16,
+      "x": 8,
+      "role": "Limit a negative Y step and finish tracking.",
+      "notes": {
+        "00DFAF": "Subtract sixteen from the prior Y.",
+        "00DFB2": "Store the adjusted Y.",
+        "00DFB4": "Return to the camera driver."
+      },
+      "count": 5
+    },
+    {
+      "at": "00E07B",
+      "m": 16,
+      "x": 8,
+      "role": "Compute the mode-two X target.",
+      "notes": {
+        "00E07B": "Read the foreground camera X.",
+        "00E07E": "Logical right shift halves the unsigned value, discarding bit zero.",
+        "00E080": "Add the secondary horizontal offset.",
+        "00E082": "Store the target for correction."
+      },
+      "count": 6
+    },
+    {
+      "at": "00E085",
+      "m": 16,
+      "x": 8,
+      "role": "Compute the mode-two Y target.",
+      "notes": {
+        "00E085": "Read the foreground camera Y.",
+        "00E088": "Halve the unsigned coordinate.",
+        "00E08A": "Add the secondary vertical offset.",
+        "00E08C": "Store the target for correction."
+      },
+      "count": 6
+    },
+    {
+      "at": "00DFDB",
+      "m": 16,
+      "x": 8,
+      "role": "Mode six dispatches its own two-phase rise.",
+      "notes": {
+        "00DFDB": "Load the phase byte in the camera record.",
+        "00DFDD": "Select initialization or stepping through two bank-zero words."
+      },
+      "count": 2
+    },
+    {
+      "at": "00DFE4",
+      "m": 16,
+      "x": 8,
+      "role": "Begin one rise with a one-page displacement.",
+      "notes": {
+        "00DFE4": "Read BG2 Y at the time this camera handler runs.",
+        "00DFE6": "Remember that Y as the endpoint.",
+        "00DFE9": "Add $0100 pixels.",
+        "00DFEC": "Store the displaced Y.",
+        "00DFF0": "Set the phase byte to two, leaving the saved return mode intact.",
+        "00DFF2": "Do not subtract a step on the initialization call."
+      },
+      "count": 8
+    },
+    {
+      "at": "00DFF3",
+      "m": 16,
+      "x": 8,
+      "role": "Subtract sixteen per camera update and acknowledge arrival.",
+      "notes": {
+        "00DFF6": "Subtract sixteen from BG2 Y with word arithmetic.",
+        "00DFF9": "Commit the new position.",
+        "00DFFB": "Compare with the original Y endpoint.",
+        "00DFFD": "Return while unequal. Without other writers, sixteen stepping calls follow the initialization call.",
+        "00DFFF": "Read the saved return mode before the following word clear.",
+        "00E001": "Restore the one-byte selector through byte X.",
+        "00E003": "A is still a word. Clear both the phase and saved selector.",
+        "00E005": "Clear the complete word at $1F3A, including $1F3B. The event observes its low byte.",
+        "00E008": "Return to the caller, which later runs eligible type 2 updates."
+      },
+      "count": 11
+    },
+    {
+      "at": "08849E",
+      "m": 8,
+      "x": 8,
+      "role": "The interrupt path publishes the main-screen mask.",
+      "notes": {
+        "08849E": "This ROM source executes from the relocated WRAM copy at $7E:249E.",
+        "0884A1": "Write the byte to $212C, including the BG2 enable bit changed by the event."
+      },
+      "count": 2
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 slot, D=$1D18+$10*i for i=0 through 15",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Ordinary dispatch accepts any nonzero status. Restricted dispatch requires bit 7. The usual stream path turns the leading zero byte into one.",
+      "refs": [
+        "00DD8B",
+        "80D066",
+        "80D087",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Type 2 slot, D=$1D18+$10*i for i=0 through 15",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialization latch. First entry increments zero, and retirement clears it as part of the leading word.",
+      "refs": [
+        "2AFA49",
+        "2AFA4D",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Type 2 slot, D=$1D18+$10*i for i=0 through 15",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even action offset. Values $00, $02 and $04 select follow, rise phases and idle respectively.",
+      "refs": [
+        "2AFA51",
+        "2AFA77",
+        "2AFA90",
+        "2AFADB",
+        "2AFAFD",
+        "00DB60"
+      ]
+    },
+    {
+      "base": "Type 2 slot, D=$1D18+$10*i for i=0 through 15",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Nested phase offset. Zero starts the first rise, two waits to start the second and four waits to reveal the page.",
+      "refs": [
+        "2AFA93",
+        "2AFAA0",
+        "2AFAC3",
+        "2AFAFF"
+      ]
+    },
+    {
+      "base": "Type 2 slot, D=$1D18+$10*i for i=0 through 15",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "Current Y band. Initial sentinel four guarantees the first in-range classification differs from zero or two.",
+      "refs": [
+        "2AFA55",
+        "2AFA70",
+        "2AFAF7"
+      ]
+    },
+    {
+      "base": "Type 2 slot, D=$1D18+$10*i for i=0 through 15",
+      "offset": "+$05",
+      "size": 1,
+      "meaning": "Streamed marker X low byte repurposed as the previous band. The original coordinate is overwritten before the band comparison.",
+      "refs": [
+        "00DD81",
+        "2AFA72",
+        "2AFAF9"
+      ]
+    },
+    {
+      "base": "Type 2 slot, D=$1D18+$10*i for i=0 through 15",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Stream ID. Selector $0D becomes byte offset $1A after doubling.",
+      "refs": [
+        "00DD75",
+        "80D06A",
+        "80D08B"
+      ]
+    },
+    {
+      "base": "Type 2 slot, D=$1D18+$10*i for i=0 through 15",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter copied verbatim from the stream. No access to this offset occurs in the reviewed event handler or its classifier.",
+      "refs": [
+        "00DD7B"
+      ]
+    },
+    {
+      "base": "Type 2 slot, D=$1D18+$10*i for i=0 through 15",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional bank-$7E link to the source status. The left exit clears one byte there if the link is nonzero.",
+      "refs": [
+        "00DD92",
+        "00DB4F",
+        "00DB58"
+      ]
+    },
+    {
+      "base": "Type 2 slot, D=$1D18+$10*i for i=0 through 15",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "Last word cleared by either retirement route.",
+      "refs": [
+        "00DB62"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X in pixels, tested unsigned against the right edge first and then the left edge.",
+      "refs": [
+        "2AFA59",
+        "2AFA5C",
+        "2AFA65"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player integer Y in pixels, tested unsigned. Increasing values move downward.",
+      "refs": [
+        "2AFAEB",
+        "2AFAEE"
+      ]
+    },
+    {
+      "base": "ROM $06:F174",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Little-endian threshold $0300 under normal DBR=$06. This comparison uses X=0 and no alternative threshold.",
+      "refs": [
+        "2AFAE9",
+        "2AFAEE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C1",
+      "size": 1,
+      "meaning": "Main-screen mask mirror. Bit $02 controls BG2 on the main screen. This does not determine visibility through every other display path.",
+      "refs": [
+        "2AFAB4",
+        "2AFADF",
+        "08849E",
+        "0884A1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2A",
+      "size": 1,
+      "meaning": "Zero selects the ordinary type 2 pass and nonzero selects the restricted pass.",
+      "refs": [
+        "00CF3C",
+        "00CF3F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3A",
+      "size": 2,
+      "meaning": "The low byte is a busy flag set to six by a rise request and polled for zero. Completion clears two bytes with M=16. The adjacent high byte is not polled by this controller.",
+      "refs": [
+        "00E032",
+        "2AFABC",
+        "2AFAD4",
+        "00E005"
+      ]
+    },
+    {
+      "base": "Secondary camera, D=$1E98",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Update gate at $1E98. The follow action increments it, while hold clears it.",
+      "refs": [
+        "2AFA8B",
+        "00E014",
+        "00DEF5"
+      ]
+    },
+    {
+      "base": "Secondary camera, D=$1E98",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Selector at $1E99. Byte offsets $02, $06 and $0C request tracking, rising and holding.",
+      "refs": [
+        "2AFA85",
+        "00E00E",
+        "00E02C",
+        "00DEF0",
+        "00E001"
+      ]
+    },
+    {
+      "base": "Secondary camera, D=$1E98",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Rise substate at $1E9A. Zero initializes and two steps toward the saved endpoint.",
+      "refs": [
+        "00E02F",
+        "00DFDB",
+        "00DFF0",
+        "00E003"
+      ]
+    },
+    {
+      "base": "Secondary camera, D=$1E98",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Previous mode at $1E9B. Restored through X before the combined phase and saved-mode word is cleared.",
+      "refs": [
+        "00E027",
+        "00DFFF",
+        "00E003"
+      ]
+    },
+    {
+      "base": "Secondary camera, D=$1E98",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer BG2 X at $1E9D. First page X is zero and the second is $0100, assembled in two byte writes.",
+      "refs": [
+        "2AFAA7",
+        "2AFAC7",
+        "2AFACC",
+        "00E082",
+        "00DEFC"
+      ]
+    },
+    {
+      "base": "Secondary camera, D=$1E98",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer BG2 Y at $1EA0. The first rise is requested at $0400. The second request preserves the current Y.",
+      "refs": [
+        "2AFAAD",
+        "00E08C",
+        "00DFE4",
+        "00DFEC",
+        "00DFF9",
+        "00DF01"
+      ]
+    },
+    {
+      "base": "Secondary camera, D=$1E98",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Horizontal offset added to half the foreground X coordinate. The event does not reset it.",
+      "refs": [
+        "00E080"
+      ]
+    },
+    {
+      "base": "Secondary camera, D=$1E98",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Vertical offset added to half the foreground Y coordinate.",
+      "refs": [
+        "00E08A"
+      ]
+    },
+    {
+      "base": "Secondary camera, D=$1E98",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Gate at $1EAA. Zero permits snapshots of both current coordinates before dispatch.",
+      "refs": [
+        "2AFA88",
+        "00E011",
+        "00DEE4"
+      ]
+    },
+    {
+      "base": "Secondary camera, D=$1E98",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Saved integer Y used to end one rise.",
+      "refs": [
+        "00DFE6",
+        "00DFFB"
+      ]
+    },
+    {
+      "base": "Secondary camera, D=$1E98",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Previous X word used for page and movement corrections.",
+      "refs": [
+        "00DEEA",
+        "00DF2D"
+      ]
+    },
+    {
+      "base": "Secondary camera, D=$1E98",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Previous Y word used for the corresponding vertical checks.",
+      "refs": [
+        "00DEEE",
+        "00DF72"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F852",
+      "width": 2,
+      "bank": "80",
+      "target": "80F8BB",
+      "use": "80D06E",
+      "meaning": "Only ID $0D among the 35 program-bank words at $80:F838 reaches this veneer. The restricted loop at $80:D08F uses the same table. Bank $00 is its LoROM mirror."
+    },
+    {
+      "at": "80F8BC",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AFA49",
+      "use": "80F8BB",
+      "meaning": "Long destination for the sole matching JSL followed by RTS."
+    },
+    {
+      "at": "2AFA62",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "2AFA61",
+      "meaning": "Right edge uses direct retirement, preserving linked status."
+    },
+    {
+      "at": "2AFA6B",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "2AFA6A",
+      "meaning": "Left edge retires and rearms a nonzero source link."
+    },
+    {
+      "at": "2AFA75",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AFAE7",
+      "use": "2AFA74",
+      "meaning": "Compute the Y classification before reading the action offset."
+    },
+    {
+      "at": "2AFA7D",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AFA83",
+      "use": "2AFA79",
+      "meaning": "Action offset zero selects half-speed tracking."
+    },
+    {
+      "at": "2AFA7F",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AFA93",
+      "use": "2AFA79",
+      "meaning": "Action offset two selects the nested rise dispatcher."
+    },
+    {
+      "at": "2AFA81",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AFABB",
+      "use": "2AFA79",
+      "meaning": "Action offset four targets a shared RTS, without invoking the first rise."
+    },
+    {
+      "at": "2AFA98",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AFA9E",
+      "use": "2AFA95",
+      "meaning": "Phase zero starts the first hidden rise."
+    },
+    {
+      "at": "2AFA9A",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AFABC",
+      "use": "2AFA95",
+      "meaning": "Phase two waits for the first completion and starts the second rise."
+    },
+    {
+      "at": "2AFA9C",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AFAD4",
+      "use": "2AFA95",
+      "meaning": "Phase four waits for the second completion and enables BG2."
+    },
+    {
+      "at": "2AFAB8",
+      "width": 3,
+      "bank": "00",
+      "target": "00E019",
+      "use": "2AFAB7",
+      "meaning": "Long request for the first vertical rise."
+    },
+    {
+      "at": "2AFAD0",
+      "width": 3,
+      "bank": "00",
+      "target": "00E019",
+      "use": "2AFACF",
+      "meaning": "Long request for the second vertical rise."
+    },
+    {
+      "at": "2AFAE3",
+      "width": 3,
+      "bank": "00",
+      "target": "00E009",
+      "use": "2AFAE2",
+      "meaning": "Install the hold mode after restoring the display bit."
+    },
+    {
+      "at": "00E01A",
+      "width": 2,
+      "bank": "00",
+      "target": "00E01D",
+      "use": "00E019",
+      "meaning": "Shared short initializer for both requests."
+    },
+    {
+      "at": "00CF2D",
+      "width": 2,
+      "bank": "00",
+      "target": "00DEDC",
+      "use": "00CF2C",
+      "meaning": "The camera step precedes the type 2 pass when $1F2B is clear."
+    },
+    {
+      "at": "00DF0B",
+      "width": 2,
+      "bank": "00",
+      "target": "00DF24",
+      "use": "00DEF2",
+      "meaning": "Secondary selector $02 reaches the half-camera tracking code."
+    },
+    {
+      "at": "00DF0F",
+      "width": 2,
+      "bank": "00",
+      "target": "00DFDB",
+      "use": "00DEF2",
+      "meaning": "Secondary selector $06 dispatches rise phases."
+    },
+    {
+      "at": "00DF15",
+      "width": 2,
+      "bank": "00",
+      "target": "00DF23",
+      "use": "00DEF2",
+      "meaning": "Secondary selector $0C holds the page through a direct RTS."
+    },
+    {
+      "at": "00DF25",
+      "width": 2,
+      "bank": "00",
+      "target": "00E085",
+      "use": "00DF24",
+      "meaning": "Calculate the vertical half-speed target."
+    },
+    {
+      "at": "00DF28",
+      "width": 2,
+      "bank": "00",
+      "target": "00E07B",
+      "use": "00DF27",
+      "meaning": "Calculate the horizontal half-speed target."
+    },
+    {
+      "at": "00DFE0",
+      "width": 2,
+      "bank": "00",
+      "target": "00DFE4",
+      "use": "00DFDD",
+      "meaning": "Rise offset zero snapshots Y and adds one page."
+    },
+    {
+      "at": "00DFE2",
+      "width": 2,
+      "bank": "00",
+      "target": "00DFF3",
+      "use": "00DFDD",
+      "meaning": "Rise offset two moves upward and acknowledges completion."
+    }
+  ],
+  "gaps": [
+    "No source marker was found in any X2 package. The three direct JSL $00:DACB allocation sites at $01:FB0E, $01:FE32 and $04:DC3A write IDs $03, $1B and $06 respectively. The nearby $2A:F1AE write of ID $0D follows a different pool allocation through $00:DA7D. This does not exclude an indirect writer or a scripted activation elsewhere.",
+    "MMXCoreLoader.cs handles type 2 ID $0D under Type == 2 and Level == 0 for X3. The X2 branch for $0C binds the separate Wire Sponge controller. BackgroundTransition.OnThink uses X bands, a Y gate and a hidden wait for its tracking branch. No direct X2 $0D binding was identified. A reusable rise effect alone does not establish parity.",
+    "Leaving the lower band during a rise does not explicitly restore the screen mask or clear $1F3A in this root. Returning to the upper band requests tracking immediately, so an interrupted rise can cease receiving mode-$06 updates. Neither retirement tail cleans up BG2. Other controllers can still write these globals. No on-screen consequence or live reachability has been measured.",
+    "The $0300 cutoff assumes the ordinary DBR=$06 set at initialization. Neither the dispatcher nor this handler selects a private data bank for $F174. Alternate bank contexts, interrupts and competing camera writers have not been traced dynamically.",
+    "The camera correction code uses the N flag on word differences and comparisons. The described step and page ranges assume ordinary level coordinates. Crossing the signed overflow boundary was not evaluated."
+  ]
+}

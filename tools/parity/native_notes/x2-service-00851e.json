@@ -1,0 +1,211 @@
+{
+  "id": "x2-service-00851e",
+  "game": "X2",
+  "title": "Spatial request entry and signed horizontal displacement",
+  "summary": "The X2 USA call at $08DAF9 enters $00851E with an 8-bit accumulator and 16-bit indexes. The alternate $018E77 caller has byte indexes. The routine saves both indexes at their incoming widths before forcing 16-bit A and 8-bit indexes. In binary mode take the signed 16-bit result of source X minus player X, halve with rounding toward negative infinity and clamp to -127 through +127. Y holds the signed result as a byte. A regains its original word at $008546. Entry to the common writer at $008550 is M16/X8 on this route, independent of the initial index size. The writer narrows A, uses the two low bytes and restores P before pulling the saved indexes.",
+  "sources": [
+    "docs/bosses/review/magna-centipede/Timing.md",
+    "docs/parity/x2-crystal-hunter/contact-source.json",
+    "docs/parity/x2-crystal-hunter/source.json",
+    "XSharp/Engine/NativeSounds.cs"
+  ],
+  "blocks": [
+    {
+      "at": "08DAEC",
+      "m": 8,
+      "x": 16,
+      "count": 7,
+      "role": "First contact call with wide indexes, after the byte accumulator selection at $08DAC1.",
+      "notes": {
+        "08DAEC": "Test the contact classification byte. The caller has retained wide indexes.",
+        "08DAF1": "The first accepted value branches straight to the request.",
+        "08DAF5": "Skip this request if neither comparison matched.",
+        "08DAF9": "The long call passes the command in low A. X and Y must survive as full words."
+      }
+    },
+    {
+      "at": "08DAFD",
+      "m": 8,
+      "x": 16,
+      "count": 12,
+      "role": "Follow the optional request to the positive-remainder path.",
+      "notes": {
+        "08DAFD": "Read the current status and amount byte.",
+        "08DAFF": "Retain only the low seven bits.",
+        "08DB02": "Subtract the byte indexed by the preserved Y.",
+        "08DB05": "A negative difference skips the second request.",
+        "08DB07": "A zero difference also bypasses it.",
+        "08DB09": "Commit the positive remainder before calling.",
+        "08DB0D": "Use the same spatial entry for this separate request.",
+        "08DB13": "Use the restored 16-bit X as the destination slot base.",
+        "08DB16": "Clear the following step byte."
+      }
+    },
+    {
+      "at": "018E6A",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Contrast the formation caller with byte indexes.",
+      "notes": {
+        "018E6C": "Without bit 7 of the marker, skip this whole transition.",
+        "018E70": "Change step before issuing the request.",
+        "018E72": "Decrement the shared counter first.",
+        "018E77": "The same entry accepts 8-bit X and Y. Its stack frame is two bytes smaller than on the contact path."
+      }
+    },
+    {
+      "at": "00851E",
+      "m": 8,
+      "x": 16,
+      "count": 16,
+      "role": "Use the contact caller widths for the saved registers and compute the negative half.",
+      "notes": {
+        "00851E": "Save X at the caller width, two bytes for $08DAF9 or one byte for $018E77.",
+        "00851F": "Save Y at the same width.",
+        "008520": "Preserve the caller flags, including M and X, for the common exit.",
+        "008521": "Widen A without changing the incoming index width.",
+        "008523": "Narrow indexes before assigning the signed byte to Y. Both caller paths now have identical widths.",
+        "008525": "Keep the entire accumulator word, including the low request byte.",
+        "008526": "Load integer X from the actor selected by D.",
+        "008528": "Set carry to subtract without a borrow.",
+        "008529": "Subtract the player X word. The next test uses bit 15 of the wrapped result, with no overflow correction.",
+        "00852C": "Zero and positive results branch to the unsigned half.",
+        "00852E": "Shift the negative word right once.",
+        "00852F": "Reinsert bit 15. This arithmetic shift gives -1 for a delta of -1 and -2 for -3.",
+        "008532": "Compare the signed half to -127. The shifted negative domain is -16384 through -1.",
+        "008535": "A nonnegative comparison result retains an in-range half, including -127.",
+        "008537": "Replace smaller values with -127, so the low byte never equals $80.",
+        "00853A": "Join the positive path at the byte transfer."
+      }
+    },
+    {
+      "at": "00853C",
+      "m": 16,
+      "x": 8,
+      "count": 4,
+      "role": "Handle zero and positive horizontal offsets.",
+      "notes": {
+        "00853C": "Logical shift divides a nonnegative word by two, dropping the low bit.",
+        "00853D": "Compare the half against +127.",
+        "008540": "Keep a strictly smaller value.",
+        "008542": "Use +127 on equality or excess."
+      }
+    },
+    {
+      "at": "008545",
+      "m": 16,
+      "x": 8,
+      "count": 3,
+      "role": "Pack the displacement in Y and restore the original request word.",
+      "notes": {
+        "008545": "TAY takes the low byte because the index registers are narrow.",
+        "008546": "Pull the full word saved at $008525. Only its low byte is retained by the common writer.",
+        "008547": "Branch over the separate centered prologue to $008550. SEP there normalizes the two paths. PLP at $008564 later restores the incoming widths for PLY and PLX."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Contact actor direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "The contact path masks to seven bits, subtracts a byte and issues the second request only for a positive signed result.",
+      "refs": [
+        "08DAFD",
+        "08DAFF",
+        "08DB09"
+      ]
+    },
+    {
+      "base": "Formation actor direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "The sign bit gates the example request on the byte-index path.",
+      "refs": [
+        "018E6A",
+        "018E6C"
+      ]
+    },
+    {
+      "base": "Requesting actor direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Little-endian horizontal position in whole pixels. The fractional byte does not participate.",
+      "refs": [
+        "008526"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player horizontal position in whole pixels, subtracted before halving. No vertical coordinate or explicit camera subtraction appears.",
+      "refs": [
+        "008529"
+      ]
+    },
+    {
+      "base": "Stack after the push at $008525",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Accumulator word with command in its low byte. Restored before the common writer.",
+      "refs": [
+        "008525",
+        "008546"
+      ]
+    },
+    {
+      "base": "Stack after the push at $008525",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Saved processor status. It precedes saved Y and X at increasing addresses. Each index occupies either one or two bytes according to the incoming X flag.",
+      "refs": [
+        "00851E",
+        "00851F",
+        "008520"
+      ]
+    },
+    {
+      "base": "CPU register Y",
+      "offset": "low byte",
+      "size": 1,
+      "meaning": "Signed displacement in units of two pixels, rounded down and clamped. Values range from $81 through $FF for negative results and $00 through $7F otherwise.",
+      "refs": [
+        "008545",
+        "008547"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08DAFA",
+      "width": 3,
+      "bank": "00",
+      "target": "00851E",
+      "use": "08DAF9",
+      "meaning": "Optional contact request, M8/X16."
+    },
+    {
+      "at": "08DB0E",
+      "width": 3,
+      "bank": "00",
+      "target": "00851E",
+      "use": "08DB0D",
+      "meaning": "Positive-remainder request, M8/X16."
+    },
+    {
+      "at": "018E78",
+      "width": 3,
+      "bank": "00",
+      "target": "00851E",
+      "use": "018E77",
+      "meaning": "Formation marker request, M8/X8."
+    }
+  ],
+  "gaps": [
+    "The common writer and centered entry are covered separately. This review stops at the branch into the writer and concerns only CPU argument preparation and register widths.",
+    "The sign test uses N and assumes binary subtraction. Whether opposite ends of the 16-bit coordinate range occur together in play is unverified.",
+    "XSharp/Engine/NativeSounds.cs exposes the managed request path. This static review does not establish its handling of negative odd offsets, saturation or coordinate wrap. No runtime comparison was performed."
+  ]
+}

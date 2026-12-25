@@ -1,0 +1,805 @@
+{
+  "id": "x2-service-08b957",
+  "game": "X2",
+  "title": "Shot-pose expiry, animation phase and ladder movement",
+  "summary": "The player dispatch runs these helpers in ROM bank $08 with D=$09D8 and byte A and indexes. Both test +$50 as a signed byte, skip decrement for negative values and expire only on $00 to $FF. A timer armed to $10 therefore expires on the seventeenth invocation, counting the arming update only if the helper runs on it. At $B957 expiry installs the caller's selector and returns with its fresh duration. At $B930 expiry adds the old flag nibble to the caller's base selector, saves and restores the old countdown around selection, then advances once. Both restore +$6F to $49. Ordinary ladder control reaches $B957 even at rest when the timer is active, bypassing vertical displacement until the next eligible update. The verified X2 animation event fixture at frame 566 records selector 82, restore to 3, then advance to 2. At frame 633 selector 77, restore to 1, then advance crosses a record boundary to 4. These examples corroborate the command ordering, without identifying the caller from the fixture alone.",
+  "sources": [
+    "XSharp.Gameplay.X2/X2PlayerAnimationControl.cs",
+    "XSharp.Gameplay.X2/X2PlayerAnimationClock.cs",
+    "XSharp.Tests/X2PlayerAnimationControlTests.cs",
+    "XSharp.Tests/X2PlayerAnimationClockTests.cs",
+    "XSharp.Tests/Fixtures/X2/x2-player-animation-source.json",
+    "XSharp.Tests/Fixtures/X2/player-animation-graphics-events-gap.csv",
+    "XSharp.Tests/Fixtures/X2/x2-player-animation-control-source.json",
+    "docs/parity/x2-wall-kick-input-source.json",
+    "docs/parity/native-code/x2/x2-player-states.md",
+    "docs/parity/native-code/x2/x2-weapon-slots.md"
+  ],
+  "blocks": [
+    {
+      "at": "08B930",
+      "m": 8,
+      "x": 8,
+      "role": "Restore the normal animation while preserving the moving phase.",
+      "notes": {
+        "08B930": "Save the incoming selector base in absolute scratch. This instruction precedes even an inactive return.",
+        "08B933": "Load the signed timer as a byte.",
+        "08B935": "A negative timer skips all state changes and reaches the advance veneer.",
+        "08B937": "Decrement once only when the timer was nonnegative.",
+        "08B939": "A result of zero is still active. Only underflow from zero reaches the selector switch.",
+        "08B93B": "Load the normal selector offset.",
+        "08B93D": "Restore the offset before the new animation is selected.",
+        "08B93F": "Read the remaining duration from the current record.",
+        "08B941": "Save it in the adjacent scratch byte.",
+        "08B944": "Read the old record flags before the selector call changes them.",
+        "08B946": "Use just the low four phase bits.",
+        "08B948": "Clear carry independently of preceding tests.",
+        "08B949": "Add the caller's base, in byte arithmetic. There is no selector bounds check here.",
+        "08B94C": "Install the new script record through $C65A. Its underlying service preserves processor status.",
+        "08B94F": "Reload the saved duration, independent of the newly loaded record's own duration.",
+        "08B952": "Replace only the remaining duration, retaining the new script pointer and flags.",
+        "08B954": "Tail-call $C65F on every path. A restored count of one can advance to another record immediately."
+      },
+      "count": 17
+    },
+    {
+      "at": "08B957",
+      "m": 8,
+      "x": 8,
+      "role": "Restore an exact selector with its full initial duration.",
+      "notes": {
+        "08B957": "Use byte X for the timer, preserving the caller's selector in A.",
+        "08B959": "Negative timer values go directly to the ordinary advance.",
+        "08B95B": "Decrement memory without changing the selector in A.",
+        "08B95D": "Nonnegative results, including zero, still advance the existing script.",
+        "08B95F": "Only $00 to $FF selects the caller's exact value. No flag nibble is added.",
+        "08B962": "Load the normal selector offset after the selector call.",
+        "08B964": "Restore +$6F after the new record is installed.",
+        "08B966": "Return without restoring the old duration and without an advance on this expiry update."
+      },
+      "count": 8
+    },
+    {
+      "at": "08B967",
+      "m": 8,
+      "x": 8,
+      "role": "Handle an inactive or still-running timer.",
+      "notes": {
+        "08B967": "Share the ordinary advance veneer with $B954."
+      },
+      "count": 1
+    },
+    {
+      "at": "08B769",
+      "m": 8,
+      "x": 16,
+      "role": "Arm the moving-shot timer after the allocation and pose checks.",
+      "notes": {
+        "08B769": "The allocation path leaves A byte-sized and the slot index word-sized. Load sixteen.",
+        "08B76B": "Start or refresh +$50 before the movement handler reaches its animation tail.",
+        "08B76D": "Clear the normal selector offset while the shot pose is active."
+      },
+      "count": 3
+    },
+    {
+      "at": "089742",
+      "m": 8,
+      "x": 8,
+      "role": "Neutral control supplies a variant-dependent exact selector.",
+      "notes": {
+        "089742": "Start at the normal idle selector.",
+        "089744": "Clear carry for the byte addition.",
+        "089745": "Include the current variant, even if +$6F was cleared for a shot.",
+        "089747": "Exit through direct replacement on expiry."
+      },
+      "count": 4
+    },
+    {
+      "at": "0897AC",
+      "m": 8,
+      "x": 8,
+      "role": "Walk startup uses exact replacement after moving.",
+      "notes": {
+        "0897AC": "The entry animation uses base $1D plus the normal offset $49, giving $66.",
+        "0897AE": "This caller selects $B957, without a phase restoration on expiry."
+      },
+      "count": 2
+    },
+    {
+      "at": "089815",
+      "m": 8,
+      "x": 8,
+      "role": "Sustained walk can bypass both the timer and animation advance.",
+      "notes": {
+        "089817": "Test bit 3 after horizontal movement.",
+        "089819": "With the bit clear, call the helper unconditionally.",
+        "08981B": "Read the update counter.",
+        "08981E": "Move bit 0 to carry.",
+        "08981F": "Even values bypass the helper if bit 3 was set.",
+        "089821": "Use $52 as the normal selector base for walking.",
+        "089823": "Expiry adds the old low flag nibble before selecting and advancing."
+      },
+      "count": 8
+    },
+    {
+      "at": "089826",
+      "m": 8,
+      "x": 8,
+      "role": "Return from the walk bypass.",
+      "notes": {
+        "089826": "This update spends no timer count."
+      },
+      "count": 1
+    },
+    {
+      "at": "089ACC",
+      "m": 8,
+      "x": 8,
+      "role": "Wall-kick preparation uses the exact selector route.",
+      "notes": {
+        "089ACC": "The phase timer is separate from the shot-pose timer.",
+        "089ACE": "Leave preparation on underflow before invoking this helper.",
+        "089AD2": "A pending request enters the firing path.",
+        "089AD6": "Test fresh Shot.",
+        "089AD8": "With no request, skip directly to the exact selector.",
+        "089ADA": "Pass the shooting pose base to the admission code.",
+        "089ADC": "The request helper returns to byte indexes before the selector tail.",
+        "089ADF": "Load normal selector $64.",
+        "089AE1": "Expiry installs $64 without an immediate advance."
+      },
+      "count": 11
+    },
+    {
+      "at": "089B91",
+      "m": 8,
+      "x": 8,
+      "role": "Moving wall kick uses phase restoration with the same base.",
+      "notes": {
+        "089B91": "Use $64 again for this phase.",
+        "089B93": "The branch target differs from $9AE1. Expiry restores the old duration and advances."
+      },
+      "count": 2
+    },
+    {
+      "at": "089BE8",
+      "m": 8,
+      "x": 8,
+      "role": "A wall handler consumes the updated flags after a non-tail call.",
+      "notes": {
+        "089BE8": "Load selector base $61.",
+        "089BEA": "JSR permits post-advance work in the caller. The veneer returns here via RTS.",
+        "089BED": "Read flags after the service finishes.",
+        "089BEF": "Isolate bit 6.",
+        "089BF1": "Reuse absolute scratch only after the helper returns.",
+        "089BF4": "Load the saved orientation byte.",
+        "089BF6": "Toggle its bit 6 according to the new flags.",
+        "089BF9": "Store the resulting facing request."
+      },
+      "count": 8
+    },
+    {
+      "at": "08B245",
+      "m": 8,
+      "x": 8,
+      "role": "State $24 aligns the player for ladder entry and sets up direct expiry.",
+      "notes": {
+        "08B245": "Use substate as a one-time initialization flag.",
+        "08B247": "Subsequent calls go directly to the animation flag test.",
+        "08B249": "Mark entry complete.",
+        "08B24B": "Widen A and clear carry.",
+        "08B24F": "Isolate the alignment byte.",
+        "08B252": "Inspect its sign bit.",
+        "08B255": "Nonnegative offsets need no sign extension.",
+        "08B257": "Set the high byte for a negative alignment offset.",
+        "08B25A": "Add the signed offset to integer X.",
+        "08B25C": "Save the adjusted coordinate.",
+        "08B260": "Align X to a sixteen-pixel column.",
+        "08B264": "Select its center.",
+        "08B267": "Store integer X, leaving the fractional byte untouched.",
+        "08B269": "Clear the word at +$79.",
+        "08B26B": "Restore byte A.",
+        "08B26D": "Make the next eligible timer call take the expiry path.",
+        "08B26F": "Select the mount animation.",
+        "08B271": "Install the script before reading its flags.",
+        "08B274": "Read the active record flags.",
+        "08B276": "A clear sign bit leads to the direct timer service.",
+        "08B278": "A set bit uses the continuation state stored in +$4E.",
+        "08B27A": "Exit through the state setter without spending a timer count."
+      },
+      "count": 25
+    },
+    {
+      "at": "08B27D",
+      "m": 8,
+      "x": 8,
+      "role": "Mount control supplies its initial selector again.",
+      "notes": {
+        "08B27D": "Select $68 for direct expiry.",
+        "08B27F": "With the freshly cleared timer this reinstalls $68 and returns at full duration."
+      },
+      "count": 2
+    },
+    {
+      "at": "08B282",
+      "m": 8,
+      "x": 8,
+      "role": "State $26 delays the timer service while moving upward.",
+      "notes": {
+        "08B282": "Read the substate.",
+        "08B284": "Repeated calls resume with the movement counter.",
+        "08B286": "Mark initialization complete.",
+        "08B288": "Widen A and clear carry.",
+        "08B28C": "Mask integer Y to a sixteen-pixel boundary.",
+        "08B28F": "Add signed minus seven to the aligned value.",
+        "08B292": "Replace integer Y only.",
+        "08B294": "Load $0200, two pixels upward per vertical update.",
+        "08B297": "Store the vertical velocity word.",
+        "08B299": "Restore byte A before writing counters.",
+        "08B29B": "Arm immediate expiry for the next time the timer helper actually runs.",
+        "08B29F": "Store four vertical updates.",
+        "08B2A1": "Choose the top-climb animation.",
+        "08B2A3": "Install its first record before moving.",
+        "08B2A6": "Check the remaining vertical updates.",
+        "08B2A8": "While nonzero, bypass both shot countdown and animation advancement.",
+        "08B2AA": "Clear the low speed byte.",
+        "08B2AC": "Clear the high speed byte.",
+        "08B2AE": "Test the current record flags.",
+        "08B2B0": "A clear sign bit enters the direct timer path.",
+        "08B2B2": "Clear the ladder marker on completion.",
+        "08B2B4": "Transfer to neutral without another selector call."
+      },
+      "count": 24
+    },
+    {
+      "at": "08B2B7",
+      "m": 8,
+      "x": 8,
+      "role": "Top climb reaches the selector only after motion ends.",
+      "notes": {
+        "08B2B7": "Load normal selector $69.",
+        "08B2B9": "The deferred zero timer now selects it without immediate advancement."
+      },
+      "count": 2
+    },
+    {
+      "at": "08B2BC",
+      "m": 8,
+      "x": 8,
+      "role": "Spend one top-climb movement tick.",
+      "notes": {
+        "08B2BC": "Decrement +$4E, keeping +$50 unchanged even on the last motion update.",
+        "08B2BE": "Apply the vertical displacement and return through the wrapper."
+      },
+      "count": 2
+    },
+    {
+      "at": "08B2C1",
+      "m": 8,
+      "x": 8,
+      "role": "State $28 initializes a descent and transfers to the ordinary ladder controller.",
+      "notes": {
+        "08B2C3": "On repeat, inspect the current record directly.",
+        "08B2C5": "Mark initialization complete.",
+        "08B2C7": "Use a word accumulator with cleared carry.",
+        "08B2CB": "Align integer X to a sixteen-pixel boundary.",
+        "08B2CE": "Add eight pixels.",
+        "08B2D1": "Keep the fractional coordinate untouched.",
+        "08B2D3": "Restore byte A.",
+        "08B2D5": "Set +$50 to zero for direct expiry.",
+        "08B2D7": "Select the descent sequence.",
+        "08B2D9": "Install it before checking flags.",
+        "08B2DC": "Read the current record flags.",
+        "08B2DE": "A clear sign bit reaches the timer service.",
+        "08B2E0": "Widen A and clear carry for coordinate arithmetic.",
+        "08B2E4": "Add 24 pixels to integer Y.",
+        "08B2E7": "Store the adjusted height.",
+        "08B2E9": "Restore byte A.",
+        "08B2EB": "Set state $2A and clear its substate.",
+        "08B2EE": "Enter that controller on this same update."
+      },
+      "count": 21
+    },
+    {
+      "at": "08B2F1",
+      "m": 8,
+      "x": 8,
+      "role": "Top descent calls the exact selector service.",
+      "notes": {
+        "08B2F1": "Supply the descent selector $6A.",
+        "08B2F3": "Use the direct timer path."
+      },
+      "count": 2
+    },
+    {
+      "at": "08B2F6",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary ladder control checks requests and prepares movement before the timer gate.",
+      "notes": {
+        "08B2F8": "Subsequent calls bypass the initial animation request.",
+        "08B2FA": "Mark initialization complete.",
+        "08B2FC": "Increment the ladder marker.",
+        "08B2FE": "Clear the combined contact byte.",
+        "08B300": "Clear the first source contact byte.",
+        "08B302": "Clear the second source contact byte.",
+        "08B304": "Load the movement record for this state.",
+        "08B307": "Restore the separate speed word.",
+        "08B30A": "Start at the ladder animation base.",
+        "08B30D": "Add +$6F, yielding $6B when the normal offset is $49.",
+        "08B30F": "Install the selected script.",
+        "08B314": "A pending action enters the request path.",
+        "08B318": "Otherwise test fresh Shot.",
+        "08B31A": "Without an edge, skip the request.",
+        "08B31C": "Resolve held facing before firing.",
+        "08B31F": "Supply ladder shot base $22.",
+        "08B321": "Attempt the firing request. The subsequent code runs with byte indexes.",
+        "08B324": "Clear the low velocity byte.",
+        "08B326": "Clear the high velocity byte.",
+        "08B32A": "Test Up.",
+        "08B32C": "When clear, proceed directly to directional velocity selection.",
+        "08B32E": "Center the horizontal probe.",
+        "08B332": "Use vertical offset minus 22.",
+        "08B334": "Read the material code.",
+        "08B339": "Results at least $33 bypass velocity selection, retaining zero.",
+        "08B33B": "Widen indexes only.",
+        "08B33D": "Prepare downward velocity, signed minus $0178.",
+        "08B342": "Test either vertical direction.",
+        "08B344": "With neither direction, skip writing the speed.",
+        "08B346": "Test Down before Up.",
+        "08B348": "Down retains the negative speed.",
+        "08B34A": "Otherwise use positive $0178 for Up.",
+        "08B34D": "Commit the selected vertical speed word.",
+        "08B34F": "Restore byte indexes.",
+        "08B351": "Widen A only.",
+        "08B356": "Isolate mask $000A in the word at $1FD0.",
+        "08B35C": "Only an exact masked match doubles the speed.",
+        "08B35E": "Double the signed vertical speed.",
+        "08B360": "Restore byte A.",
+        "08B362": "Reset the vertical probe offset.",
+        "08B364": "Query the material at this offset.",
+        "08B369": "A zero result exits through the fall path before the animation helper.",
+        "08B36D": "A result other than $13 goes to Jump handling.",
+        "08B371": "Check held Up on material $13.",
+        "08B373": "Without Up, process Jump.",
+        "08B375": "Transfer to the top-climb request without calling the animation timer."
+      },
+      "count": 59
+    },
+    {
+      "at": "08B378",
+      "m": 8,
+      "x": 8,
+      "role": "Jump or loss of support exits before the timer helper.",
+      "notes": {
+        "08B37A": "Test fresh Jump.",
+        "08B37C": "With no Jump edge, continue the ladder checks.",
+        "08B37E": "Clear the ladder marker on either exit.",
+        "08B380": "Request the fall state."
+      },
+      "count": 5
+    },
+    {
+      "at": "08B383",
+      "m": 8,
+      "x": 8,
+      "role": "A lower probe can exit to neutral before timer processing.",
+      "notes": {
+        "08B385": "Probe sixteen pixels below.",
+        "08B387": "Read the material code.",
+        "08B38C": "All results except $3B proceed to the timer gate.",
+        "08B38E": "Clear the ladder marker.",
+        "08B390": "Return to neutral without consuming a timer count."
+      },
+      "count": 7
+    },
+    {
+      "at": "08B393",
+      "m": 8,
+      "x": 8,
+      "role": "Active shot time takes precedence over ordinary vertical integration.",
+      "notes": {
+        "08B393": "Load the signed shooting timer.",
+        "08B395": "Nonnegative values reach the selector unconditionally, skipping the velocity test and displacement.",
+        "08B397": "With a negative timer, inspect the high speed byte only.",
+        "08B399": "A zero high byte returns without advancing the animation.",
+        "08B39B": "Otherwise integrate vertical movement before the ordinary advance.",
+        "08B39E": "Supply exact selector $6B, even when vertical input is absent on an active timer.",
+        "08B3A0": "Underflow restores the normal ladder animation. Other serviced updates advance the current script."
+      },
+      "count": 7
+    },
+    {
+      "at": "08B3A3",
+      "m": 8,
+      "x": 8,
+      "role": "Stationary ladder return when the shot timer is inactive.",
+      "notes": {
+        "08B3A3": "No selector or advance runs here."
+      },
+      "count": 1
+    },
+    {
+      "at": "08962F",
+      "m": 8,
+      "x": 8,
+      "role": "Identify the four adjacent ladder handlers in the main player table.",
+      "notes": {
+        "08962F": "Read the main state as a byte offset into a table of little-endian words.",
+        "089631": "Program bank $08 supplies the high byte. Even offsets $24 through $2A select the four reviewed ladder callers."
+      },
+      "count": 2
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Ladder substate. Each of the four controllers distinguishes zero on first entry from nonzero on repeat.",
+      "refs": [
+        "08B245",
+        "08B249",
+        "08B282",
+        "08B286",
+        "08B2C1",
+        "08B2C5",
+        "08B2F6",
+        "08B2FA"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels. Alignment masks to a 16-pixel column and selects its center.",
+      "refs": [
+        "08B25A",
+        "08B25C",
+        "08B267",
+        "08B2D1"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels. The two upper-ladder transitions adjust this word separately from ordinary velocity.",
+      "refs": [
+        "08B292",
+        "08B2E7"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Current script record flags. Bits 0 through 3 contribute a selector offset on phase-preserving expiry. Bit 7 tests ladder sequence completion and bit 6 contributes to wall orientation.",
+      "refs": [
+        "08B944",
+        "08B274",
+        "08B2AE",
+        "08B2DC",
+        "089BED"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Remaining script duration counted in calls to advance. The moving path reinstates the previous duration before advancing once.",
+      "refs": [
+        "08B93F",
+        "08B952"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical speed in 1/256 pixel units. Positive values move upward. Ladder integration tests the high byte only and skips movement on an active shot timer.",
+      "refs": [
+        "08B297",
+        "08B2AA",
+        "08B2AC",
+        "08B324",
+        "08B326",
+        "08B34D",
+        "08B35E",
+        "08B397"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Held input high byte. Masks $08 and $04 select Up and Down.",
+      "refs": [
+        "08B328",
+        "08B340",
+        "08B36F"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Fresh input high byte. Mask $40 requests Shot and $80 requests Jump.",
+      "refs": [
+        "089AD4",
+        "08B316",
+        "08B378"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$4E",
+      "size": 1,
+      "meaning": "State-local byte. It counts wall preparation, holds an orientation in the wall handler, selects a mount continuation, or counts four top-climb movement calls.",
+      "refs": [
+        "089ACC",
+        "089BF4",
+        "08B278",
+        "08B29F",
+        "08B2A6",
+        "08B2BC"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$50",
+      "size": 1,
+      "meaning": "Signed shot-pose timer. Negative values do not decrement. Zero remains active until the next serviced decrement yields $FF. Ladder entries explicitly store zero.",
+      "refs": [
+        "08B76B",
+        "08B933",
+        "08B937",
+        "08B957",
+        "08B95B",
+        "08B26D",
+        "08B29B",
+        "08B2D5",
+        "08B393"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$6F",
+      "size": 1,
+      "meaning": "Animation base offset. The moving-shot producer clears it and each expiry restores $49. Ladder entry adds it to $22.",
+      "refs": [
+        "08B76D",
+        "08B93D",
+        "08B964",
+        "08B30D"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$73",
+      "size": 1,
+      "meaning": "Additional byte offset on the direct idle selector route.",
+      "refs": [
+        "089745"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$7E",
+      "size": 1,
+      "meaning": "Bit 3 enables an alternating update gate for the sustained walking timer.",
+      "refs": [
+        "089815"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$86",
+      "size": 1,
+      "meaning": "Low byte used as a sign-extended horizontal correction before ladder alignment.",
+      "refs": [
+        "08B24D",
+        "08B24F",
+        "08B252"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror $0000",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Absolute scratch holding the caller's selector base. Reused for bit 6 in the wall caller after return.",
+      "refs": [
+        "08B930",
+        "08B949",
+        "089BF1",
+        "089BF6"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror $0000",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Scratch holding the prior record duration across the selector call. Distinct from player direct-page offset +$01.",
+      "refs": [
+        "08B941",
+        "08B94F"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Main state byte. The ladder controllers occupy four successive word offsets $24, $26, $28 and $2A.",
+      "refs": [
+        "08962F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08B94D",
+      "width": 2,
+      "bank": "08",
+      "target": "08C65A",
+      "use": "08B94C",
+      "meaning": "Install the base-plus-phase selector before restoring the countdown."
+    },
+    {
+      "at": "08B955",
+      "width": 2,
+      "bank": "08",
+      "target": "08C65F",
+      "use": "08B954",
+      "meaning": "Tail-call ordinary advancement even after phase-preserving expiry."
+    },
+    {
+      "at": "08B960",
+      "width": 2,
+      "bank": "08",
+      "target": "08C65A",
+      "use": "08B95F",
+      "meaning": "Install the exact selector before returning at full duration."
+    },
+    {
+      "at": "08B968",
+      "width": 2,
+      "bank": "08",
+      "target": "08C65F",
+      "use": "08B967",
+      "meaning": "Inactive and still-active direct calls reach ordinary advancement."
+    },
+    {
+      "at": "089748",
+      "width": 2,
+      "bank": "08",
+      "target": "08B957",
+      "use": "089747",
+      "meaning": "Idle tail uses the variant-adjusted selector."
+    },
+    {
+      "at": "0897AF",
+      "width": 2,
+      "bank": "08",
+      "target": "08B957",
+      "use": "0897AE",
+      "meaning": "Walk-start tail uses $66."
+    },
+    {
+      "at": "089824",
+      "width": 2,
+      "bank": "08",
+      "target": "08B930",
+      "use": "089823",
+      "meaning": "Walking tail uses $52 plus the old phase on expiry."
+    },
+    {
+      "at": "089AE2",
+      "width": 2,
+      "bank": "08",
+      "target": "08B957",
+      "use": "089AE1",
+      "meaning": "Wall preparation uses $64 directly."
+    },
+    {
+      "at": "089B94",
+      "width": 2,
+      "bank": "08",
+      "target": "08B930",
+      "use": "089B93",
+      "meaning": "Moving wall kick uses $64 with phase preservation."
+    },
+    {
+      "at": "089BEB",
+      "width": 2,
+      "bank": "08",
+      "target": "08B930",
+      "use": "089BEA",
+      "meaning": "A non-tail wall call consumes the post-service flags at $9BED."
+    },
+    {
+      "at": "08B280",
+      "width": 2,
+      "bank": "08",
+      "target": "08B957",
+      "use": "08B27F",
+      "meaning": "Mount control reinstalls $68 on timer underflow."
+    },
+    {
+      "at": "08B2BA",
+      "width": 2,
+      "bank": "08",
+      "target": "08B957",
+      "use": "08B2B9",
+      "meaning": "Top-climb control reinstalls $69 after the four movement calls."
+    },
+    {
+      "at": "08B2F4",
+      "width": 2,
+      "bank": "08",
+      "target": "08B957",
+      "use": "08B2F3",
+      "meaning": "Top-descent control reinstalls $6A on timer underflow."
+    },
+    {
+      "at": "08B2EF",
+      "width": 2,
+      "bank": "08",
+      "target": "08B2F6",
+      "use": "08B2EE",
+      "meaning": "A completed descent enters ordinary ladder control in the current update."
+    },
+    {
+      "at": "08B39C",
+      "width": 2,
+      "bank": "08",
+      "target": "08C615",
+      "use": "08B39B",
+      "meaning": "The vertical integration call is bypassed while the timer is active."
+    },
+    {
+      "at": "08B3A1",
+      "width": 2,
+      "bank": "08",
+      "target": "08B957",
+      "use": "08B3A0",
+      "meaning": "Ordinary ladder control restores $6B without advance on expiry."
+    },
+    {
+      "at": "089658",
+      "width": 2,
+      "bank": "08",
+      "target": "08B245",
+      "use": "089631",
+      "meaning": "State $24 mounts and aligns before timer handling."
+    },
+    {
+      "at": "08965A",
+      "width": 2,
+      "bank": "08",
+      "target": "08B282",
+      "use": "089631",
+      "meaning": "State $26 performs the four top-climb movement calls."
+    },
+    {
+      "at": "08965C",
+      "width": 2,
+      "bank": "08",
+      "target": "08B2C1",
+      "use": "089631",
+      "meaning": "State $28 starts descent."
+    },
+    {
+      "at": "08965E",
+      "width": 2,
+      "bank": "08",
+      "target": "08B2F6",
+      "use": "089631",
+      "meaning": "State $2A handles ordinary ladder movement and shots."
+    }
+  ],
+  "gaps": [
+    "X2PlayerAnimationControl.Step suppresses advancement when Mode.Ladder has LadderMoving false, before its shooting decrement. The ROM instead takes $B395 to $B39E whenever +$50 is nonnegative, even with +$1D zero. Check how the host supplies LadderMoving for stationary shots and whether horizontal or vertical input changes that mapping. This is a static branch difference, not an observed playback failure.",
+    "Step's expiry switch sends Mode.Turn and Mode.WallKick through phase restoration and advancement. The startup caller at $97AE and wall-kick preparation at $9AE1 use direct replacement. Active wall kick at $9B93 uses phase restoration. Compare zero-timer inputs during each phase before changing the host. Reachability in ordinary play is unverified.",
+    "Step resets shooting to -1 and bias to 73 when entering Mount, TopUp and TopDown. The ROM explicitly stores zero first. In particular, TopUp performs four vertical updates before the direct selector can expire. This difference in intermediate state can converge at the first eligible call. The cited fixture does not cover every entry condition.",
+    "This is a static ROM review and a read of retained fixture events. No new emulator run or host execution was performed. The effect of other sprite sets, exceptional state exits and all combinations of shot allocation and ladder material remains unverified."
+  ]
+}

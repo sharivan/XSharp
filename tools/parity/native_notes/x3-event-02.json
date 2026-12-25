@@ -1,0 +1,523 @@
+{
+  "id": "x3-event-02",
+  "game": "X3",
+  "title": "Unplaced three-cell gate and checkpoint changes",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The type 2 directory at $80:F6CF uses the word at $80:F6D3 for ID $02, selecting $80:F71F and the ROM handler at $32:F1E0. None of the 673 type 2 placements across 15 stage streams use this ID. The 14 primary packages and the alternate stage 14 list in X3/11.xlevel matched the ROM type 2 IDs, subtypes and coordinates in order and the inventory hashes. If invoked, the initial state compares the checkpoint selector with an unsigned threshold. At or above it, the controller requests a left camera limit and rearms the event. Below it, all 15 primary enemy slots must be clear before the countdown starts. The next three states replace a vertical column of metatiles after 60, 10 and 10 visits. The last write requests a right camera limit and may set a checkpoint. This path retires without rearming. The slot reuses its own source-link word for a table cursor.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/native-event-handlers.md",
+    "docs/levels/entity-proximity-activation.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-checkpoint-loader.md",
+    "docs/parity/native-code/x3/x3-camera-scroll.md",
+    "docs/parity/native-code/x3/x3-proximity.md",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80F71F",
+      "m": 8,
+      "x": 8,
+      "role": "Enter the bank-$32 gate handler and return to the slot loop.",
+      "notes": {
+        "80F71F": "ID $02 gives byte offset four. The program-bank word at $80:F6D3 is $F71F. The type 2 loop sets byte widths before each occupied slot dispatch and places the 16-byte slot base in D.",
+        "80F723": "RTS returns from the outer indexed JSR. The busy return from state zero can retain word widths. The caller widens A for slot advance and resets both widths before the next slot test."
+      },
+      "count": 2
+    },
+    {
+      "at": "32F1E0",
+      "m": 8,
+      "x": 8,
+      "role": "Select a state by its byte offset.",
+      "notes": {
+        "32F1E0": "Load the state from slot +1 as an eight-bit index.",
+        "32F1E2": "Read a little-endian word in program bank $32. The four paths use offsets 0, 2, 4 and 6. There is no local bounds check."
+      },
+      "count": 2
+    },
+    {
+      "at": "32F1ED",
+      "m": 8,
+      "x": 8,
+      "role": "Handle a checkpoint already at or beyond the gate threshold.",
+      "notes": {
+        "32F1ED": "Use all eight subtype bits as the index.",
+        "32F1EF": "Load the current checkpoint selector as a byte.",
+        "32F1F2": "Compare without sign extension to the threshold byte in the inherited data bank.",
+        "32F1F5": "If the current selector is below the threshold, try the empty-pool wait. A threshold of $FF takes that path for every selector below $FF.",
+        "32F1F7": "Select a word accumulator for the position calculation.",
+        "32F1F9": "Read the integer X position.",
+        "32F1FC": "Add 16 pixels with word wraparound.",
+        "32F1FF": "Clear the low nibble. Aligned X advances a full cell instead of remaining unchanged.",
+        "32F202": "Request the next 16-pixel boundary as the left camera limit.",
+        "32F205": "Tail-call the rearming service while +$0C still points at the WRAM row. A null source suppresses its marker write."
+      },
+      "count": 11
+    },
+    {
+      "at": "32F209",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the entire enemy pool to clear, then repurpose the source link.",
+      "notes": {
+        "32F209": "Use word A and word indices before scanning the low WRAM mirror.",
+        "32F20B": "Begin at the first of fifteen 64-byte slots.",
+        "32F20E": "Test the complete first word, including the byte following the occupancy flag.",
+        "32F211": "Any nonzero word returns directly through $F239. State, timer and source link are unchanged. This path bypasses SEP and returns with A16 and X16.",
+        "32F215": "Add the $40-byte stride.",
+        "32F219": "After slot $1098 the next address is the exclusive limit $10D8.",
+        "32F21C": "Keep checking while the address is below the limit.",
+        "32F220": "Retain only the unsigned subtype byte. The overlapping high byte belongs to the old source link.",
+        "32F224": "Store twice the subtype in +$0C. This destroys the original WRAM row offset.",
+        "32F226": "Double again. Since the original subtype fits in a byte, this word shift necessarily clears carry.",
+        "32F227": "Add the saved double to obtain six times the subtype, with no carry-in.",
+        "32F22A": "Add the base of the three-word record table.",
+        "32F22D": "Replace the temporary product with the data-bank offset of the first map word.",
+        "32F22F": "Return to byte A and indices before changing individual slot fields.",
+        "32F233": "Seed the first countdown with decimal 60.",
+        "32F237": "Select state 2. No cell changes in this visit.",
+        "32F239": "Return after either the first occupied slot or successful initialization."
+      },
+      "count": 25
+    },
+    {
+      "at": "32F23A",
+      "m": 8,
+      "x": 8,
+      "role": "Replace the top cell on countdown expiry.",
+      "notes": {
+        "32F23A": "Decrement the byte before testing it. Entering with zero would wrap to $FF.",
+        "32F23C": "Any nonzero remainder returns through $F271 without updating the map.",
+        "32F23E": "The helper saves P, attempts a secondary slot at the current event position and restores P. A full secondary pool does not cancel the following map write.",
+        "32F242": "Use word A while staging the map and coordinates.",
+        "32F244": "Dereference the top word via slot +$0C in the inherited data bank.",
+        "32F246": "Stage the map word at absolute $0008, distinct from direct-page +$08.",
+        "32F24B": "Stage the original event X at absolute $0000.",
+        "32F250": "Stage the current Y at absolute $0002 before advancing the slot.",
+        "32F257": "Move the persistent Y coordinate down 16 pixels for the next visit.",
+        "32F25D": "Advance the data-bank map cursor by two bytes.",
+        "32F25F": "Return A to byte width before the two long calls.",
+        "32F261": "Commit the staged map word to the WRAM foreground using the saved coordinates. The helper restores P and D.",
+        "32F265": "Request a viewport refresh. Off-camera rejection here does not undo the WRAM write.",
+        "32F26B": "Set the next countdown to decimal ten.",
+        "32F26F": "Set the even state offset to 4.",
+        "32F271": "End this handler visit."
+      },
+      "count": 25
+    },
+    {
+      "at": "32F272",
+      "m": 8,
+      "x": 8,
+      "role": "Replace the middle cell on countdown expiry.",
+      "notes": {
+        "32F272": "Decrement the byte before testing it. Entering with zero would wrap to $FF.",
+        "32F274": "Any nonzero remainder returns through $F2A9 without updating the map.",
+        "32F276": "The helper saves P, attempts a secondary slot at the current event position and restores P. A full secondary pool does not cancel the following map write.",
+        "32F27A": "Use word A while staging the map and coordinates.",
+        "32F27C": "Dereference the middle word via slot +$0C in the inherited data bank.",
+        "32F27E": "Stage the map word at absolute $0008, distinct from direct-page +$08.",
+        "32F283": "Stage the original event X at absolute $0000.",
+        "32F288": "Stage the current Y at absolute $0002 before advancing the slot.",
+        "32F28F": "Move the persistent Y coordinate down 16 pixels for the next visit.",
+        "32F295": "Advance the data-bank map cursor by two bytes.",
+        "32F297": "Return A to byte width before the two long calls.",
+        "32F299": "Commit the staged map word to the WRAM foreground using the saved coordinates. The helper restores P and D.",
+        "32F29D": "Request a viewport refresh. Off-camera rejection here does not undo the WRAM write.",
+        "32F2A3": "Set the next countdown to decimal ten.",
+        "32F2A7": "Set the even state offset to 6.",
+        "32F2A9": "End this handler visit."
+      },
+      "count": 25
+    },
+    {
+      "at": "32F2AA",
+      "m": 8,
+      "x": 8,
+      "role": "Replace the bottom cell, request the right limit and optionally update the checkpoint.",
+      "notes": {
+        "32F2AA": "Decrement the final ten-visit timer.",
+        "32F2AC": "A nonzero remainder returns without changing the slot beyond the decrement.",
+        "32F2AE": "Attempt the same secondary allocation at the bottom cell. Its status is not tested.",
+        "32F2B2": "Use A16 and X16 to read the right bound.",
+        "32F2B6": "Discard the low map-pointer byte that overlapped the word load.",
+        "32F2B9": "Double the subtype for a two-byte table stride.",
+        "32F2BB": "Read the requested camera right bound from the table following the seven six-byte rows.",
+        "32F2BE": "Publish the right limit before the final map write.",
+        "32F2C1": "Read the third map word through the cursor, now four bytes past the record base.",
+        "32F2C3": "Stage the bottom map at absolute $0008.",
+        "32F2C8": "Stage the unmodified event X at $0000.",
+        "32F2CD": "Stage the event Y, now 32 pixels below the original position.",
+        "32F2D0": "Restore both byte widths for the calls and threshold test.",
+        "32F2D2": "Write the last map word. There is no further Y or cursor advance.",
+        "32F2D6": "Request the last conditional display refresh. P, D and DBR are restored by the helper.",
+        "32F2DA": "Use the original subtype byte again.",
+        "32F2DC": "Reload the same byte used for the unsigned initial comparison.",
+        "32F2DF": "The sign bit now skips the checkpoint write. In the seven reviewed entries this applies only to subtype 1.",
+        "32F2E1": "Write the nonnegative threshold directly to the checkpoint selector. No second comparison with the current checkpoint occurs.",
+        "32F2E4": "Retire through slot-only cleanup. The source row is not rearmed and the map cursor is not interpreted as a source pointer."
+      },
+      "count": 24
+    },
+    {
+      "at": "32F2E8",
+      "m": 8,
+      "x": 8,
+      "role": "Return during the last countdown.",
+      "notes": {
+        "32F2E8": "The controller remains active in state 6 with the decremented timer."
+      },
+      "count": 1
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 direct page, $1D18 + $10 times slot index",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even state byte used directly as a table offset. Initial 0 waits for the checkpoint or pool condition. Values 2, 4 and 6 select the three timed writes.",
+      "refs": [
+        "32F1E0",
+        "32F237",
+        "32F26F",
+        "32F2A7"
+      ]
+    },
+    {
+      "base": "Type 2 direct page, $1D18 + $10 times slot index",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Eight-bit predecrement counter. Durations are 60, 10 and 10 handler visits after initialization. The three writes occur on visits 60, 70 and 80 counted from the next visit.",
+      "refs": [
+        "32F233",
+        "32F23A",
+        "32F26B",
+        "32F272",
+        "32F2A3",
+        "32F2AA"
+      ]
+    },
+    {
+      "base": "Type 2 direct page, $1D18 + $10 times slot index",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels. It determines the left limit on the early path and stays unchanged through all three map writes.",
+      "refs": [
+        "32F1F9",
+        "32F249",
+        "32F281",
+        "32F2C6"
+      ]
+    },
+    {
+      "base": "Type 2 direct page, $1D18 + $10 times slot index",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels. Advanced by 16 after staging each of the first two writes, giving a total displacement of 32.",
+      "refs": [
+        "32F24E",
+        "32F257",
+        "32F286",
+        "32F28F",
+        "32F2CB"
+      ]
+    },
+    {
+      "base": "Type 2 direct page, $1D18 + $10 times slot index",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Unsigned subtype. The same index selects a six-byte map row, a word right limit and a byte checkpoint threshold. No subtype mask narrows it below eight bits.",
+      "refs": [
+        "32F1ED",
+        "32F21E",
+        "32F2B4",
+        "32F2DA"
+      ]
+    },
+    {
+      "base": "Type 2 direct page, $1D18 + $10 times slot index",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Initially the WRAM event marker link for a streamed event. After the room clears it becomes a bank-relative map cursor, advancing one word per intermediate write. The terminal path avoids the marker-clearing service.",
+      "refs": [
+        "32F205",
+        "32F224",
+        "32F22D",
+        "32F244",
+        "32F25D",
+        "32F27C",
+        "32F295",
+        "32F2C1",
+        "32F2E4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB5",
+      "size": 1,
+      "meaning": "Checkpoint selector. Initially compared as unsigned. On final expiry an update is suppressed only by the sign bit of the table byte.",
+      "refs": [
+        "32F1EF",
+        "32F1F2",
+        "32F2DF",
+        "32F2E1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E6E",
+      "size": 2,
+      "meaning": "Requested left camera bound in pixels, calculated as (event X + 16) AND $FFF0 with sixteen-bit addition.",
+      "refs": [
+        "32F1FC",
+        "32F1FF",
+        "32F202"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E70",
+      "size": 2,
+      "meaning": "Requested right camera bound in pixels. Copied from the word table, without adding the viewport width here.",
+      "refs": [
+        "32F2BB",
+        "32F2BE"
+      ]
+    },
+    {
+      "base": "Primary enemy pool at $0D18 + $40 times index",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Each of the fifteen slot header words must be zero on one qualifying visit. The code checks neither distance nor health. No search of the secondary pool occurs in this gate.",
+      "refs": [
+        "32F20B",
+        "32F20E",
+        "32F211",
+        "32F215",
+        "32F219"
+      ]
+    },
+    {
+      "base": "Program bank $32",
+      "offset": "$F1E5",
+      "size": 8,
+      "meaning": "Four little-endian code offsets in order for states 0, 2, 4 and 6. An odd or larger state has no local guard.",
+      "refs": [
+        "32F1E0",
+        "32F1E2"
+      ]
+    },
+    {
+      "base": "Inherited data bank, reviewed as $06",
+      "offset": "$DF31",
+      "size": 42,
+      "meaning": "Seven adjacent six-byte rows, each containing three little-endian foreground map IDs in top, middle, bottom order. The cursor is $DF31 + 6 times subtype. Seven rows end exactly at the right-limit table. Subtypes 2 and 4 share their three map IDs but differ in right bound and checkpoint.",
+      "refs": [
+        "32F227",
+        "32F22A",
+        "32F22D",
+        "32F244",
+        "32F27C",
+        "32F2C1"
+      ]
+    },
+    {
+      "base": "Inherited data bank, reviewed as $06",
+      "offset": "$DF5B",
+      "size": 14,
+      "meaning": "Seven little-endian right limits for subtypes 0 through 6 in order, in integer pixels. The words are $0D00, $1400, $0200, $0400, $0600, $0A00 and $1000.",
+      "refs": [
+        "32F2B9",
+        "32F2BB",
+        "32F2BE"
+      ]
+    },
+    {
+      "base": "Inherited data bank, reviewed as $06",
+      "offset": "$DF69",
+      "size": 7,
+      "meaning": "Thresholds for subtypes 0 through 6 are 1, $FF, 1, 2, 3, 4 and 5. The $FF byte acts as a large unsigned threshold first, then as a negative value preventing the final checkpoint assignment.",
+      "refs": [
+        "32F1F2",
+        "32F1F5",
+        "32F2DC",
+        "32F2DF"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM scratch",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Map X coordinate shared by the WRAM writer and the subsequent display update.",
+      "refs": [
+        "32F24B",
+        "32F283",
+        "32F2C8"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM scratch",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Map Y coordinate staged before incrementing the slot position.",
+      "refs": [
+        "32F250",
+        "32F288",
+        "32F2CD"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM scratch",
+      "offset": "$0008",
+      "size": 2,
+      "meaning": "Foreground map ID passed to $04:BEC0. The derived WRAM location is relative to $7E:2800, using the layout index at $7E:E800 and the cell within a 256-pixel region.",
+      "refs": [
+        "32F246",
+        "32F27E",
+        "32F2C3",
+        "32F261",
+        "32F299",
+        "32F2D2"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F720",
+      "width": 3,
+      "bank": "32",
+      "target": "32F1E0",
+      "use": "80F71F",
+      "meaning": "ID $02 long-call operand. The veneer returns via $80:F723 after the handler or a tail-called retirement service returns."
+    },
+    {
+      "at": "32F1E5",
+      "width": 2,
+      "bank": "32",
+      "target": "32F1ED",
+      "use": "32F1E2",
+      "meaning": "State 0 selects checkpoint and empty-pool checks through a two-byte program-bank word."
+    },
+    {
+      "at": "32F1E7",
+      "width": 2,
+      "bank": "32",
+      "target": "32F23A",
+      "use": "32F1E2",
+      "meaning": "State 2 selects top write through a two-byte program-bank word."
+    },
+    {
+      "at": "32F1E9",
+      "width": 2,
+      "bank": "32",
+      "target": "32F272",
+      "use": "32F1E2",
+      "meaning": "State 4 selects middle write through a two-byte program-bank word."
+    },
+    {
+      "at": "32F1EB",
+      "width": 2,
+      "bank": "32",
+      "target": "32F2AA",
+      "use": "32F1E2",
+      "meaning": "State 6 selects bottom write and retirement through a two-byte program-bank word."
+    },
+    {
+      "at": "32F206",
+      "width": 3,
+      "bank": "02",
+      "target": "02D917",
+      "use": "32F205",
+      "meaning": "Tail jump to clear the linked marker if present, then retire the slot."
+    },
+    {
+      "at": "32F23F",
+      "width": 3,
+      "bank": "04",
+      "target": "04D6E0",
+      "use": "32F23E",
+      "meaning": "Attempt a secondary slot at the top cell before the map change. The service restores caller status even if allocation fails."
+    },
+    {
+      "at": "32F277",
+      "width": 3,
+      "bank": "04",
+      "target": "04D6E0",
+      "use": "32F276",
+      "meaning": "Attempt a secondary slot at the middle cell before the map change. The service restores caller status even if allocation fails."
+    },
+    {
+      "at": "32F2AF",
+      "width": 3,
+      "bank": "04",
+      "target": "04D6E0",
+      "use": "32F2AE",
+      "meaning": "Attempt a secondary slot at the bottom cell before the map change. The service restores caller status even if allocation fails."
+    },
+    {
+      "at": "32F262",
+      "width": 3,
+      "bank": "04",
+      "target": "04BEC0",
+      "use": "32F261",
+      "meaning": "Write the top foreground cell to WRAM via the staged coordinates and map word."
+    },
+    {
+      "at": "32F266",
+      "width": 3,
+      "bank": "00",
+      "target": "00BB6C",
+      "use": "32F265",
+      "meaning": "For the top cell, the refresh helper queues two rows only if the wrapped camera deltas plus 16 fall below 288 horizontally and 256 vertically."
+    },
+    {
+      "at": "32F29A",
+      "width": 3,
+      "bank": "04",
+      "target": "04BEC0",
+      "use": "32F299",
+      "meaning": "Write the middle foreground cell to WRAM via the staged coordinates and map word."
+    },
+    {
+      "at": "32F29E",
+      "width": 3,
+      "bank": "00",
+      "target": "00BB6C",
+      "use": "32F29D",
+      "meaning": "For the middle cell, the refresh helper queues two rows only if the wrapped camera deltas plus 16 fall below 288 horizontally and 256 vertically."
+    },
+    {
+      "at": "32F2D3",
+      "width": 3,
+      "bank": "04",
+      "target": "04BEC0",
+      "use": "32F2D2",
+      "meaning": "Write the bottom foreground cell to WRAM via the staged coordinates and map word."
+    },
+    {
+      "at": "32F2D7",
+      "width": 3,
+      "bank": "00",
+      "target": "00BB6C",
+      "use": "32F2D6",
+      "meaning": "For the bottom cell, the refresh helper queues two rows only if the wrapped camera deltas plus 16 fall below 288 horizontally and 256 vertically."
+    },
+    {
+      "at": "32F2E5",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "32F2E4",
+      "meaning": "Slot-only retirement. This entry never dereferences the repurposed link."
+    }
+  ],
+  "gaps": [
+    "No type 2 ID $02 placement was found for stage indices 0..14, including the alternate stage 14 event array. The veneer exists, but no stage activation, dynamic construction, visible result or frame timing is established. This is a static review without emulation.",
+    "The data addresses below assume inherited DBR $06, consistent with initialization at $00:803B. Absolute reads in this handler never change DBR. Seven coherent rows fit the adjacent tables, but the native code does not validate the subtype or state. Values beyond those rows are not interpreted.",
+    "MMXCoreLoader.cs restricts its explicit logic_clear_gate export to X1 subtypes below seven. The later generic ID $02 branch would emit trigger_checkpoint with the low nibble for an X3 record. LevelEntityLoader.cs populates its legacy gate set only for X1. The distinction is hypothetical for the current X3 packages because they contain no such marker.",
+    "The waits count handler visits. The two intermediate visits do not retest the enemy pool or checkpoint, so pausing dispatch or spawning more actors can differ from a continuous empty-room assumption. Transfer queue consumption and the timing of camera convergence are outside the handler."
+  ]
+}

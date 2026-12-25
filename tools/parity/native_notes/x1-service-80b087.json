@@ -1,0 +1,918 @@
+{
+  "id": "x1-service-80b087",
+  "game": "X1",
+  "title": "Object group staging and queued transfers",
+  "summary": "X1 USA 1.0. The splitter calls a scheduler wrapper with the group in $1F08. The group task processes six-byte records serially. A worker records the starting offset in bank $7F and stages one resource before the main task parses its transfer list. An empty list can still advance the staging cursor and update palette and placement metadata. The declared staging length and the sum of requested transfer lengths can differ. Treat them as separate quantities. The stage 0 and 9 directory spans give 23 group lists and 79 records across 38 distinct IDs. Fourteen records have a zero first transfer byte. Five records with nonempty lists have totals different from the declared sizes, across IDs $00, $3A, $67 and $68.",
+  "sources": [
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "MegaEDXCore/MegaEDX/CompressionCore.cs",
+    "docs/levels/x1-event-review.md",
+    "docs/levels/native-spatial-triggers.md"
+  ],
+  "blocks": [
+    {
+      "at": "83FE0C",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Forward splitter request and shared call site.",
+      "notes": {
+        "83FE0C": "Forward action starts with word A and byte indexes. Force byte operands for the group call.",
+        "83FE10": "Select the low nibble of event parameter +$0B. The reverse path joins at the next store with the high nibble.",
+        "83FE12": "Store the unsigned object group number.",
+        "83FE15": "Request a task independently of whether the group byte changed."
+      }
+    },
+    {
+      "at": "80B087",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long entry to the scheduler wrapper.",
+      "notes": {
+        "80B087": "Local setup saves the incoming registers and status before changing the direct page. Return to the event without waiting for the transfer."
+      }
+    },
+    {
+      "at": "80B08B",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Register the group task with direct page zero.",
+      "notes": {
+        "80B08B": "Push the caller indexes before saving P and D. Their original widths will be restored before pulling them.",
+        "80B096": "Install direct page zero so the task header is in low WRAM.",
+        "80B097": "Supply a bank $80 entry word in A.",
+        "80B09C": "Write $10 into the state byte of the task at $40. The following registration replaces it with $01.",
+        "80B09F": "Slot offset $10 selects $40. The scheduler stores A at $32+X and $0101 at $30+X, preserving caller flags.",
+        "80B0A3": "After restoring D, recover M8/X8 for this splitter caller."
+      }
+    },
+    {
+      "at": "80B0A4",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the long-entry veneer.",
+      "notes": {
+        "80B0A4": "Pull Y and X using the widths restored by PLP."
+      }
+    },
+    {
+      "at": "80B0A7",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the group and initialize the staging cursor.",
+      "notes": {
+        "80B0A7": "New-task dispatch at $80:80E6 uses byte A and indexes. Both become words here.",
+        "80B0AD": "Start the group with staging offset zero.",
+        "80B0B1": "The overlapping word clears at $48 and $49 initialize $48 through $4A in this task slot.",
+        "80B0B3": "Mask off the adjacent selector and scale the object group byte by two.",
+        "80B0BA": "Save the byte offset into the selected stage list.",
+        "80B0BC": "Mask the stage number and double it for the first directory lookup.",
+        "80B0C4": "Read an offset relative to $86:ACEE. Stage 9 stores $00EE at $86:AD00, so its group directory starts at $86:ADDC.",
+        "80B0C8": "Add twice the group number, still relative to $ACEE.",
+        "80B0CB": "Read the second relative word. Stage 9 group 10 uses $86:ADF0 = $025C, reaching $86:AF4A. Both levels share the same base."
+      }
+    },
+    {
+      "at": "80B0CF",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "Serialize the worker and queue steps for one resource.",
+      "notes": {
+        "80B0D1": "Read a resource ID with byte A and 16-bit X. The loop jumps directly here after the first pass.",
+        "80B0D6": "ID $FF ends the whole group. Otherwise consume a six-byte record.",
+        "80B0D8": "Publish the ID to the worker through shared direct-page scratch.",
+        "80B0DA": "Start the worker in the last scheduler slot, then mark it pending.",
+        "80B0DD": "Suspend even before the first test of $F4. On resumption the scheduler restores P, Y and X.",
+        "80B0E2": "Repeat the suspension while the worker remains pending.",
+        "80B0E7": "Copy record byte 1 as destination low.",
+        "80B0EC": "Copy byte 2 as destination high before applying the transfer-list adjustment.",
+        "80B0EE": "Prepare transfers and placement metadata. The helper preserves the record cursor."
+      }
+    },
+    {
+      "at": "80B0F1",
+      "count": 28,
+      "m": 8,
+      "x": 16,
+      "role": "Process the palette request and publish placement flags.",
+      "notes": {
+        "80B0F1": "Load the high byte of the palette directory offset first. XBA retains it while A receives the low byte.",
+        "80B0F8": "TAY copies the full assembled word because Y is 16-bit.",
+        "80B0FD": "X takes the destination byte plus a stale upper byte. The service clears its saved upper byte at $82:8009.",
+        "80B101": "OR the destination byte shifted right three into the placement high bits.",
+        "80B103": "Call the palette service with the directory offset in Y. It saves and restores status and D.",
+        "80B109": "Zero the hidden high byte before transferring the ID to word X.",
+        "80B111": "Publish the combined byte with bit 5 set for this resource.",
+        "80B115": "Restore the record offset and advance by six.",
+        "80B11C": "Suspend between resources, including before reading a final terminator.",
+        "80B11F": "Read the next ID with byte A and word X."
+      }
+    },
+    {
+      "at": "80B121",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Finish the group on the ID sentinel.",
+      "notes": {
+        "80B123": "Overwrite the fixed metadata entry for ID $0A with $04 at group completion.",
+        "80B127": "Explicitly clear the main task state.",
+        "80B12A": "Tail-jump to the scheduler stop path, which clears the current slot and advances."
+      }
+    },
+    {
+      "at": "80B171",
+      "count": 24,
+      "m": 8,
+      "x": 16,
+      "role": "Select the source base and first transfer instruction.",
+      "notes": {
+        "80B171": "This caller has 16-bit indexes. Save the group cursor and direct page.",
+        "80B181": "Read the word staging offset indexed by twice the masked resource ID.",
+        "80B185": "Retain the staging base separately from the rolling transfer offset.",
+        "80B187": "Directory words at $86:F1B7 are relative to that same base. ID $3A reads $022D at $86:F22B, resolving to $86:F3E4.",
+        "80B18B": "Form the transfer-list address in DB.",
+        "80B18F": "Zero-extend the byte queue cursor into X.",
+        "80B195": "Start with zero transferred bytes.",
+        "80B199": "A leading zero means no transfer queue entries. Metadata is still published.",
+        "80B19C": "Nonzero starts the queue budget check.",
+        "80B19E": "Skip straight to metadata publication."
+      }
+    },
+    {
+      "at": "80B1A1",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Wait for queue budget before each pair.",
+      "notes": {
+        "80B1A6": "Permit the next pair when the current unsigned budget is below $20. This is a pre-check, so the resulting total can reach or exceed $20.",
+        "80B1A8": "Suspend rather than appending to an over-budget batch.",
+        "80B1AD": "Clear the hidden high byte before widening the reloaded cursor into X.",
+        "80B1B1": "Recheck the budget after every suspension."
+      }
+    },
+    {
+      "at": "80B1B3",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Handle an explicit wait marker.",
+      "notes": {
+        "80B1B8": "A length byte other than $FF proceeds directly to queue construction.",
+        "80B1BA": "At $FF suspend at least once, even if budget was available.",
+        "80B1C2": "Repeat while the budget is still at least $20.",
+        "80B1C9": "Refresh the queue offset because the previous batch may have drained.",
+        "80B1CA": "Skip the single wait marker and read the length following it."
+      }
+    },
+    {
+      "at": "80B1CB",
+      "count": 31,
+      "m": 8,
+      "x": 16,
+      "role": "Construct an eight-byte transfer entry and advance its source.",
+      "notes": {
+        "80B1CD": "Write $80 to the control byte later sent to $2115 at $80:8345.",
+        "80B1D3": "Halve the length byte with floor rounding for budget accounting.",
+        "80B1D8": "Add the cost to the shared byte budget.",
+        "80B1E7": "Queue the original length multiplied by 16 bytes, later copied to $4305.",
+        "80B1EA": "Reuse direct-page scratch to advance the cumulative source offset.",
+        "80B1F1": "Queue the low word of staging base plus previously requested bytes.",
+        "80B1F9": "Increment the rolling offset by this request length. The loop never compares that total with the declared size.",
+        "80B1FF": "Set the source bank to $7F.",
+        "80B204": "Copy destination low unchanged.",
+        "80B207": "Byte 1 of each pair holds an end flag in bit 7 and a high-byte adjustment in bits 6 through 0.",
+        "80B20A": "A set end bit selects the final-entry path."
+      }
+    },
+    {
+      "at": "80B20C",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Continue with the next length and destination pair.",
+      "notes": {
+        "80B211": "Store the adjusted high byte of the VRAM word address.",
+        "80B214": "Clear carry explicitly and widen A. Advance Y by two and the queue cursor by eight.",
+        "80B21F": "Publish the low byte of the next entry offset.",
+        "80B221": "Check budget again before consuming another pair."
+      }
+    },
+    {
+      "at": "80B224",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Finish the final entry.",
+      "notes": {
+        "80B226": "Strip bit 7 before adding the destination high byte.",
+        "80B22B": "Store the adjusted high byte of the last word address.",
+        "80B22F": "TXA preserves carry from the previous high-byte addition. The usual increment is 8, with one extra if that addition overflowed.",
+        "80B231": "Publish the updated queue cursor and continue into metadata."
+      }
+    },
+    {
+      "at": "80B233",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Publish the placement base with or without queued transfers.",
+      "notes": {
+        "80B23A": "Index metadata by the unsigned ID, no longer by twice the ID.",
+        "80B23B": "Read the original destination base as a word and shift right by four.",
+        "80B243": "Save the low byte of the shifted base at $7F:8200 plus ID.",
+        "80B248": "After XBA save the upper bits for combination with the palette destination in the caller.",
+        "80B24A": "Restore the direct page and 16-bit indexes. A remains in byte mode."
+      }
+    },
+    {
+      "at": "80B252",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Register a worker, then set the pending byte.",
+      "notes": {
+        "80B254": "Save status before narrowing the caller indexes.",
+        "80B25D": "Use direct page zero for the task table.",
+        "80B25E": "Pass the bank $80 worker address as a word.",
+        "80B263": "Slot displacement $60 resolves to header $90. The entry word is written at $92.",
+        "80B26A": "Set the worker pending byte to 1 before returning to the group task.",
+        "80B26D": "Restore M8/X16 for the group task."
+      }
+    },
+    {
+      "at": "80B26E",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Restore the group task indexes.",
+      "notes": {
+        "80B26E": "PLP restored word indexes before these two pulls."
+      }
+    },
+    {
+      "at": "80B271",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare one staging job from the five-byte directory.",
+      "notes": {
+        "80B271": "The fresh worker enters from the scheduler in byte mode. Select words for the initial calculations.",
+        "80B27C": "Retain the unsigned resource ID.",
+        "80B27F": "X is twice the ID for the bank $7F offset table.",
+        "80B284": "Y is five times the ID for the bank $86 resource directory. The 8-bit ID makes carry zero after this calculation.",
+        "80B287": "Publish the current staging cursor before producing bytes.",
+        "80B28B": "Read a word size from $86:F6F7 plus five times the ID.",
+        "80B28E": "Add seven using the known clear carry from ID multiplication, then divide by eight for the block count.",
+        "80B294": "Store the 16-bit number of eight-byte output units.",
+        "80B296": "Clear both low bytes of the indirect base.",
+        "80B29D": "Set its bank from directory byte 4.",
+        "80B29F": "Read the source offset from directory bytes 2 and 3 into word X. TXY makes it the source index.",
+        "80B2A3": "Reload the independent bank $7F output cursor."
+      }
+    },
+    {
+      "at": "80B2A5",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Read the per-unit mask and fallback byte.",
+      "notes": {
+        "80B2A5": "Fetch the mask through the source bank and 16-bit Y.",
+        "80B2AA": "A nonzero Y after increment stays in the same bank.",
+        "80B2AF": "On wrap resume at $8000 of the next bank.",
+        "80B2B3": "Save the fallback byte for clear mask bits.",
+        "80B2B6": "Apply the same bank-wrap rule after the second header byte.",
+        "80B2BF": "Set the output countdown to eight.",
+        "80B2C1": "Shift the next mask bit into carry, most significant bit first.",
+        "80B2C3": "A set bit consumes another input byte.",
+        "80B2C7": "The fallback path advances only the output cursor."
+      }
+    },
+    {
+      "at": "80B2C9",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Fetch the literal path with LoROM bank rollover.",
+      "notes": {
+        "80B2C9": "Fetch a source byte only for a set bit.",
+        "80B2CC": "Proceed directly to output unless Y wrapped.",
+        "80B2D1": "Continue at the next bank with Y reset to $8000."
+      }
+    },
+    {
+      "at": "80B2D3",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Write one staging byte and check for a scheduling opportunity.",
+      "notes": {
+        "80B2D3": "Write into the staging bank and advance X independently of Y.",
+        "80B2DA": "Loop until all eight positions in this unit have been written.",
+        "80B2DE": "Test the low five bits of the remaining count before decrementing it.",
+        "80B2E0": "Only multiples of 32 reach the optional yielding service.",
+        "80B2E6": "The service returns immediately when bit 7 of $0B9D is clear. Otherwise it saves a continuation and restarts the scheduler. Both paths preserve the byte A and word index mode here."
+      }
+    },
+    {
+      "at": "80B2E9",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Restore the saved data bank and flags.",
+      "notes": {
+        "80B2EA": "Recover the byte accumulator and word index mode saved at $80:B2E4."
+      }
+    },
+    {
+      "at": "80B2EB",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Resume with the worker cursors.",
+      "notes": {
+        "80B2EB": "Restore Y and X as words before the common unit countdown."
+      }
+    },
+    {
+      "at": "80B2ED",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Finish staging and release the group task wait.",
+      "notes": {
+        "80B2EF": "Decrement the full unit count even though the prior cadence test read only its low byte.",
+        "80B2F3": "SEP changes A width without changing Z from the word decrement. Repeat while units remain.",
+        "80B2F5": "Check the completed 16-bit output offset against $8000.",
+        "80B2F8": "The carry-set branch targets itself. It does not clamp the cursor or publish a successful job.",
+        "80B2FA": "Publish the next free staging offset for the following record.",
+        "80B2FC": "Clear pending only after the new staging cursor has been stored.",
+        "80B2FE": "Leave through the scheduler stop path."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM, D=$0000 in both tasks",
+      "offset": "$1F08",
+      "size": 1,
+      "meaning": "Unsigned object group. A splitter contributes one nibble. Stage 9 group 10 is also requested by the fortress controller.",
+      "refs": [
+        "83FE12",
+        "80B0B3"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000 in both tasks",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Unsigned stage ordinal. Only the low byte of the fetched word is used.",
+      "refs": [
+        "80B0BC",
+        "80B0BF"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000 in both tasks",
+      "offset": "$0040",
+      "size": 1,
+      "meaning": "Main task status at scheduler base $30 plus $10. Registration sets it to 1 and completion clears it.",
+      "refs": [
+        "80B09C",
+        "80B09F",
+        "80B127"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000 in both tasks",
+      "offset": "$0042",
+      "size": 2,
+      "meaning": "Main entry word $B0A7 registered by the slot helper. The scheduler uses program bank $80.",
+      "refs": [
+        "80B097",
+        "80B09F"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000 in both tasks",
+      "offset": "$0092",
+      "size": 2,
+      "meaning": "Worker entry word $B271 at scheduler base $30 plus displacement $60 and entry offset 2.",
+      "refs": [
+        "80B25E",
+        "80B263"
+      ]
+    },
+    {
+      "base": "Bank $86 object directory at $ACEE",
+      "offset": "+ 2 * stage",
+      "size": 2,
+      "meaning": "Offset to a group directory relative to $ACEE. Stage 0 spans $AD36 to $AD4D and stage 9 spans $ADDC to $ADF1 by adjacent directory words.",
+      "refs": [
+        "80B0C4"
+      ]
+    },
+    {
+      "base": "Bank $86 object directory at $ACEE",
+      "offset": "+ stage offset + 2 * group",
+      "size": 2,
+      "meaning": "Offset relative to $ACEE again. Stage 0 group 0 reads $0959 at $AD36, starting at $B647. Stage 9 group 10 has four records followed by $FF at $AF62.",
+      "refs": [
+        "80B0C8",
+        "80B0CB",
+        "80B0D1"
+      ]
+    },
+    {
+      "base": "Six-byte object group record",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Resource ID. A single $FF at the next record boundary ends the group before any following bytes are read.",
+      "refs": [
+        "80B0D1",
+        "80B0D6"
+      ]
+    },
+    {
+      "base": "Six-byte object group record",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Base VRAM word address, little-endian. Each transfer augments only the high byte.",
+      "refs": [
+        "80B0E4",
+        "80B0E9",
+        "80B0EE"
+      ]
+    },
+    {
+      "base": "Six-byte object group record",
+      "offset": "+$03",
+      "size": 2,
+      "meaning": "Little-endian byte offset into the palette directory read at $82:8021 from $8133,Y in DB.",
+      "refs": [
+        "80B0F1",
+        "80B0F5",
+        "80B0F8",
+        "80B103"
+      ]
+    },
+    {
+      "base": "Six-byte object group record",
+      "offset": "+$05",
+      "size": 1,
+      "meaning": "Palette destination index. The upper five bits also contribute to placement flags after three shifts.",
+      "refs": [
+        "80B0FA",
+        "80B101",
+        "80B103"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000 in both tasks",
+      "offset": "$0098",
+      "size": 1,
+      "meaning": "Current resource ID shared between the main task and its worker.",
+      "refs": [
+        "80B0D8",
+        "80B17A",
+        "80B277"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000 in both tasks",
+      "offset": "$00F4",
+      "size": 1,
+      "meaning": "Worker pending flag. One after registration and zero upon successful staging.",
+      "refs": [
+        "80B26A",
+        "80B0E0",
+        "80B2FC"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000 in both tasks",
+      "offset": "$00F5",
+      "size": 3,
+      "meaning": "Long indirect input base with zero low word. Y holds the in-bank offset. When Y wraps, it resumes at $8000 with the bank incremented.",
+      "refs": [
+        "80B296",
+        "80B29D",
+        "80B2A5",
+        "80B2AF",
+        "80B2BB",
+        "80B2D1"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000 in both tasks",
+      "offset": "$00F8",
+      "size": 2,
+      "meaning": "Next free byte offset within bank $7F. Reset per group. For stage 9 group 10, the first three jobs consume $0200, $0520 and $2100 bytes even though their transfer lists start with zero.",
+      "refs": [
+        "80B0AD",
+        "80B285",
+        "80B2A3",
+        "80B2FA"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000 in both tasks",
+      "offset": "$00FA",
+      "size": 2,
+      "meaning": "Remaining count of eight-byte units after rounding the declared size upward. A zero initial count has no early exit here.",
+      "refs": [
+        "80B294",
+        "80B2DC",
+        "80B2EF"
+      ]
+    },
+    {
+      "base": "Bank $86 resource descriptor at $F6F7 + 5 * ID",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Declared output length in bytes. The worker writes complete units of eight bytes. Size calculations are 16-bit.",
+      "refs": [
+        "80B28B",
+        "80B28E",
+        "80B294"
+      ]
+    },
+    {
+      "base": "Bank $86 resource descriptor at $F6F7 + 5 * ID",
+      "offset": "+$02",
+      "size": 3,
+      "meaning": "Input address as a low word followed by a bank byte. The worker reads them separately.",
+      "refs": [
+        "80B29A",
+        "80B29F",
+        "80B2A5"
+      ]
+    },
+    {
+      "base": "Bank $7F resource metadata",
+      "offset": "$8000 + 2 * ID",
+      "size": 2,
+      "meaning": "Staging start in bytes. Stage 9 group 10 ID $9B starts at $2820 after three jobs that queue no transfer.",
+      "refs": [
+        "80B287",
+        "80B181"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000 in both tasks",
+      "offset": "$00ED",
+      "size": 2,
+      "meaning": "Base source offset for this transfer list, copied from the shared bank $7F table.",
+      "refs": [
+        "80B185",
+        "80B1EC"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000 in both tasks",
+      "offset": "$00EF",
+      "size": 2,
+      "meaning": "Sum of preceding queued byte lengths in this list. It is preserved across a wait marker.",
+      "refs": [
+        "80B195",
+        "80B1EF",
+        "80B1F9"
+      ]
+    },
+    {
+      "base": "Bank $86 transfer directory",
+      "offset": "$F1B7 + 2 * ID",
+      "size": 2,
+      "meaning": "Relative offset from $F1B7 to a stream of byte pairs. Zero in the first byte of that stream skips the queue. $FF before a pair requests a suspension.",
+      "refs": [
+        "80B187",
+        "80B18B",
+        "80B199",
+        "80B1B6"
+      ]
+    },
+    {
+      "base": "Bank $86 transfer-list pair",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Transfer length in 16-byte units. The consumer receives bytes while the budget uses floor(length / 2).",
+      "refs": [
+        "80B1D0",
+        "80B1D3",
+        "80B1DB",
+        "80B1E7"
+      ]
+    },
+    {
+      "base": "Bank $86 transfer-list pair",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Low seven bits add to the high destination byte. Bit 7 marks the last pair.",
+      "refs": [
+        "80B207",
+        "80B20A",
+        "80B226"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000 in both tasks",
+      "offset": "$1F25",
+      "size": 1,
+      "meaning": "Current batch cost. The writer waits at or above $20. The consumer clears the byte at $80:8375.",
+      "refs": [
+        "80B1A1",
+        "80B1BD",
+        "80B1D8"
+      ]
+    },
+    {
+      "base": "Low WRAM, D=$0000 in both tasks",
+      "offset": "$00A3",
+      "size": 1,
+      "meaning": "Queue byte cursor, normally advanced by eight per record. The consumer compares its offset at $80:836F and clears this byte at $80:8373.",
+      "refs": [
+        "80B18F",
+        "80B1AE",
+        "80B1C7",
+        "80B21F",
+        "80B231"
+      ]
+    },
+    {
+      "base": "Low WRAM $0500 + queue byte offset",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "VRAM control byte, fixed at $80 for this producer.",
+      "refs": [
+        "80B1CD"
+      ]
+    },
+    {
+      "base": "Low WRAM $0500 + queue byte offset",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Adjusted destination word address read by the consumer at $80:834A.",
+      "refs": [
+        "80B204",
+        "80B211",
+        "80B22B"
+      ]
+    },
+    {
+      "base": "Low WRAM $0500 + queue byte offset",
+      "offset": "+$03",
+      "size": 2,
+      "meaning": "Transfer byte count, read at $80:8350.",
+      "refs": [
+        "80B1E7"
+      ]
+    },
+    {
+      "base": "Low WRAM $0500 + queue byte offset",
+      "offset": "+$05",
+      "size": 3,
+      "meaning": "Source low word and bank $7F read separately at $80:8356 and $80:835E.",
+      "refs": [
+        "80B1F1",
+        "80B1FF"
+      ]
+    },
+    {
+      "base": "Bank $7F resource metadata",
+      "offset": "$8200 + ID",
+      "size": 1,
+      "meaning": "Low byte of the unadjusted destination word shifted right four.",
+      "refs": [
+        "80B23B",
+        "80B243"
+      ]
+    },
+    {
+      "base": "Bank $7F resource metadata",
+      "offset": "$8300 + ID",
+      "size": 1,
+      "meaning": "Shifted destination high bits OR palette index shifted right three OR $20. The group epilogue writes $04 at index $0A.",
+      "refs": [
+        "80B248",
+        "80B101",
+        "80B111",
+        "80B123"
+      ]
+    },
+    {
+      "base": "Direct page during the worker",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Current mask byte, shifted left once per output position. This reuses the earlier directory-index scratch.",
+      "refs": [
+        "80B2A7",
+        "80B2C1"
+      ]
+    },
+    {
+      "base": "Direct page during the worker",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Fallback byte reused at positions with mask bit clear.",
+      "refs": [
+        "80B2B3",
+        "80B2C5"
+      ]
+    },
+    {
+      "base": "Direct page during the worker",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Per-unit byte countdown, reset to eight before processing the mask.",
+      "refs": [
+        "80B2BF",
+        "80B2D8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0048",
+      "size": 2,
+      "meaning": "Unadjusted VRAM destination for the current resource. It survives transfer-list budget suspensions.",
+      "refs": [
+        "80B0E7",
+        "80B0EC",
+        "80B202",
+        "80B20F",
+        "80B23B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$004A",
+      "size": 1,
+      "meaning": "Intermediate placement flags. TSB merges the shifted palette destination before the final store.",
+      "refs": [
+        "80B248",
+        "80B101",
+        "80B10D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "83FE16",
+      "width": 3,
+      "bank": "80",
+      "target": "80B087",
+      "use": "83FE15",
+      "meaning": "Long entry for an object group request from a splitter."
+    },
+    {
+      "at": "80B088",
+      "width": 2,
+      "bank": "80",
+      "target": "80B08B",
+      "use": "80B087",
+      "meaning": "Queue the object group task in the current program bank."
+    },
+    {
+      "at": "80B098",
+      "width": 2,
+      "bank": "80",
+      "target": "80B0A7",
+      "use": "80B097",
+      "meaning": "Code word loaded by $80:B097, registered at $0042 and executed through $80:80E6 in program bank $80."
+    },
+    {
+      "at": "80B0A0",
+      "width": 2,
+      "bank": "80",
+      "target": "80813B",
+      "use": "80B09F",
+      "meaning": "Register the main object task at table displacement $10."
+    },
+    {
+      "at": "80B0DB",
+      "width": 2,
+      "bank": "80",
+      "target": "80B252",
+      "use": "80B0DA",
+      "meaning": "Schedule one resource staging worker."
+    },
+    {
+      "at": "80B0DE",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80B0DD",
+      "meaning": "Suspend the current task with saved stack and register state while waiting for the worker."
+    },
+    {
+      "at": "80B0EF",
+      "width": 2,
+      "bank": "80",
+      "target": "80B171",
+      "use": "80B0EE",
+      "meaning": "Parse the per-ID transfer list and publish the placement base."
+    },
+    {
+      "at": "80B104",
+      "width": 3,
+      "bank": "82",
+      "target": "828000",
+      "use": "80B103",
+      "meaning": "Process the palette request using the offset and the low destination byte."
+    },
+    {
+      "at": "80B11D",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80B11C",
+      "meaning": "Suspend after publishing one record."
+    },
+    {
+      "at": "80B12B",
+      "width": 2,
+      "bank": "80",
+      "target": "8080F8",
+      "use": "80B12A",
+      "meaning": "Finish the main task without a local RTS."
+    },
+    {
+      "at": "80B19F",
+      "width": 2,
+      "bank": "80",
+      "target": "80B233",
+      "use": "80B19E",
+      "meaning": "Transfer-list leading zero bypasses the queue writer."
+    },
+    {
+      "at": "80B1A9",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80B1A8",
+      "meaning": "Yield while the batch budget is exhausted."
+    },
+    {
+      "at": "80B1BB",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80B1BA",
+      "meaning": "Explicit transfer-list barrier."
+    },
+    {
+      "at": "80B222",
+      "width": 2,
+      "bank": "80",
+      "target": "80B1A1",
+      "use": "80B221",
+      "meaning": "Loop to the next transfer-list pair."
+    },
+    {
+      "at": "80B25F",
+      "width": 2,
+      "bank": "80",
+      "target": "80B271",
+      "use": "80B25E",
+      "meaning": "Worker entry word registered by $80:B263 at $0092 and dispatched via $80:80E6."
+    },
+    {
+      "at": "80B264",
+      "width": 2,
+      "bank": "80",
+      "target": "80813B",
+      "use": "80B263",
+      "meaning": "Register the staging worker at scheduler displacement $60."
+    },
+    {
+      "at": "80B2E7",
+      "width": 2,
+      "bank": "80",
+      "target": "808121",
+      "use": "80B2E6",
+      "meaning": "Check whether the worker should suspend at this unit boundary."
+    },
+    {
+      "at": "80B2FF",
+      "width": 2,
+      "bank": "80",
+      "target": "8080F8",
+      "use": "80B2FE",
+      "meaning": "Deactivate the staging worker and return to scheduler traversal."
+    }
+  ],
+  "gaps": [
+    "Static LoROM analysis of SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Assumes normal DB=$86 and native CPU mode. No emulator, runtime order capture, visual or whole-level comparison.",
+    "XSharp directory and compression routines are evidence for file layout. Exact scheduling, overloaded queue behavior and placement effects in the running engine were not compared.",
+    "Stage and group ordinals are unchecked here. Example ranges are inferred from adjacent directory offsets. Other callers, repeated requests for an occupied task, malformed streams and all stage variations were not exhaustively audited.",
+    "Stage 0 group 0 ID $3A declares 2048 staging bytes but requests transfers of 2048, 160 and 160 bytes. Activation, contents beyond that declared size and their runtime visibility cannot be inferred from these counters alone.",
+    "MegaEDXCore/MegaEDX/CompressionCore.cs GFXRLE for type 0 uses size >> 3. The CPU worker adds seven first. All 79 checked stage 0 and 9 records have positive sizes divisible by eight, so this difference does not affect the checked records. Other groups were not surveyed.",
+    "The final queue entry can theoretically advance the byte cursor by nine after a high-byte carry. No high-byte carry was found in any transfer of the 23 group lists examined."
+  ]
+}

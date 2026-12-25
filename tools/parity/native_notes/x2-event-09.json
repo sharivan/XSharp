@@ -1,0 +1,663 @@
+{
+  "id": "x2-event-09",
+  "game": "X2",
+  "title": "Checkpoint-zero burst and child attachment checks",
+  "summary": "Static X2 USA review, SHA-1 637079014421563283CDED6AEAA0604597B2E33C. Type 2 selector $09 has no direct placement among the 529 type 2 rows in the 13 packaged X2 streams, stages 0 through 12. If dispatched with +$01 zero, it checks the checkpoint once, aborting on any nonzero value. Accepted initialization immediately runs the first of ten updates. Each update attempts at most three pool allocations, consuming four random draws per success and none on failure. The last update issues a command and retires even when no allocation succeeds. Coordinates are generated without reading an event position. The spawned scene selector $03 subsequently validates a pointer at +$1E that this producer never sets. Its normal handler may retire the child or replace both generated coordinates. This is a conditional native path, with no established visible effect or stage activation. The $80 directory and scheduler addresses below use the ROM mirror of bank $00. The dispatch SEP instructions establish byte A and indices. The allocator changes the index width, and the RNG saves and restores the caller's status.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/native-event-handlers.md",
+    "docs/levels/type2-runtime-coverage.md",
+    "tools/parity/extract_native_event_handlers.py",
+    "docs/parity/native-code/x2/x2-checkpoint-loader.md",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/00.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/12.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80D05E",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary processing visits the sixteen type 2 slots.",
+      "notes": {
+        "80D060": "First direct-page base is $1D18.",
+        "80D063": "Install the current slot as D.",
+        "80D064": "Force byte A and byte indices before reading the header.",
+        "80D068": "Skip an empty slot. Any nonzero low header byte runs here.",
+        "80D06C": "Double selector +$0A for a two-byte table entry.",
+        "80D06E": "JSR through the bank-local table. Selector $09 reads $80:F84A.",
+        "80D071": "Widen A and clear carry after the veneer returns.",
+        "80D074": "Advance D by $10 bytes.",
+        "80D07A": "Continue below the exclusive $1E18 limit.",
+        "80D07C": "Restore byte widths."
+      }
+    },
+    {
+      "at": "80D07F",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted processing uses the same directory with a sign-bit gate.",
+      "notes": {
+        "80D081": "Start at the same $1D18 base.",
+        "80D084": "Install the slot base.",
+        "80D085": "Use byte A and indices.",
+        "80D089": "Skip every slot whose status bit 7 is clear. This differs from the ordinary pass.",
+        "80D08D": "Double the selector.",
+        "80D08F": "Use the same $F838 word table as the ordinary pass.",
+        "80D095": "Move to the next $10-byte record.",
+        "80D09B": "Repeat below $1E18.",
+        "80D09D": "Restore byte widths."
+      }
+    },
+    {
+      "at": "80F8A7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge from the indexed short call to the long event handler.",
+      "notes": {
+        "80F8A7": "Call the selector $09 root in bank $01. D still points to the $10-byte type 2 slot.",
+        "80F8AB": "Return to the slot iterator after the handler's RTL."
+      }
+    },
+    {
+      "at": "01FB4B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Test the checkpoint only on initial entry.",
+      "notes": {
+        "01FB4D": "A nonzero latch resumes the emission loop without another checkpoint test.",
+        "01FB4F": "Set the zero latch to one.",
+        "01FB51": "Read the current checkpoint as a byte.",
+        "01FB54": "Only checkpoint zero reaches initialization.",
+        "01FB56": "Otherwise tail-call retirement immediately. No allocation or final command occurs."
+      }
+    },
+    {
+      "at": "01FB5A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the run and fall through to the first update.",
+      "notes": {
+        "01FB5C": "Replace the incoming parameter with a ten-update countdown.",
+        "01FB5E": "Set the low-coordinate bias to zero.",
+        "01FB60": "Y starts at three on every update, including resumed ones."
+      }
+    },
+    {
+      "at": "01FB62",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Start an allocation attempt.",
+      "notes": {
+        "01FB62": "First entry has byte A and Y. The loop back edge has 16-bit A and Y. This SEP normalizes A and the allocator immediately widens both registers.",
+        "01FB64": "Request the first free $20-byte scene slot. Both returns have 8-bit A and 16-bit indices. The allocator leaves Y alone."
+      }
+    },
+    {
+      "at": "01FB68",
+      "count": 36,
+      "m": 8,
+      "x": 16,
+      "role": "Populate one child, using four RNG draws in a fixed order.",
+      "notes": {
+        "01FB68": "Z clear means no free slot. Drop the rest of this update's attempts and tick the timer.",
+        "01FB6A": "Claim the zero header by incrementing just its low byte.",
+        "01FB6F": "Install scene selector $03 in the new slot.",
+        "01FB72": "Draw 1 supplies the low six bits before adding 16.",
+        "01FB7B": "Child +$0B receives a byte in $10..$4F.",
+        "01FB7E": "Draw 2 supplies seven bits.",
+        "01FB84": "Write the second result to child +$1C.",
+        "01FB87": "Zero-extend to a word. This is not the link field at +$1E.",
+        "01FB8A": "Draw 3 supplies the signed Y perturbation.",
+        "01FB90": "Magnitude is bits 1..4. Bit 0 becomes carry.",
+        "01FB91": "Even low bits keep the positive magnitude. Odd values negate it in eight bits.",
+        "01FB97": "Add the current bias modulo 256.",
+        "01FB99": "Store only the resulting low Y byte.",
+        "01FB9E": "Force high Y to $02 independently. A negative low offset wraps within $0200..$02FF.",
+        "01FBA1": "Widen A for the X calculation.",
+        "01FBA3": "Draw 4 preserves 16-bit A and indices on return.",
+        "01FBAA": "The magnitude uses bits 1..5, and bit 0 selects the sign.",
+        "01FBAB": "Carry clear skips the word negation.",
+        "01FBB2": "Center the signed magnitude at 128 with carry cleared.",
+        "01FBB5": "Write the $0061..$009F X word. No camera or parent coordinates are added.",
+        "01FBB8": "Consume one of the three attempts after a successful fill.",
+        "01FBB9": "Repeat only if attempts remain. Failure jumped directly to the timer."
+      }
+    },
+    {
+      "at": "01FBBB",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Always tick the parent counter, including after an allocation failure.",
+      "notes": {
+        "01FBBB": "A is word-sized after the last success or byte-sized after failure. SEP normalizes both A and indices.",
+        "01FBBD": "Predecrement the timer once per handler invocation.",
+        "01FBBF": "A nonzero remainder continues the bias update.",
+        "01FBC3": "On expiry send one CPU-side command request via the shared service.",
+        "01FBC7": "Retire the parent without waiting for any children."
+      }
+    },
+    {
+      "at": "01FBCB",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the bias only after odd post-decrement counts.",
+      "notes": {
+        "01FBCD": "Carry receives the remaining timer's low bit.",
+        "01FBCE": "Even remaining counts return immediately.",
+        "01FBD3": "Odd remainders 9, 7, 5, 3 and 1 add six after all attempts.",
+        "01FBD5": "Bias values used over the ten updates are 0, 6, 6, 12, 12, 18, 18, 24, 24 and 30."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Search forty scene slots for the first zero header word.",
+      "notes": {
+        "00DA97": "REP widens both registers on entry and on every repeated attempt. Y retains the remaining count.",
+        "00DA99": "Scan from $1818.",
+        "00DA9C": "Read both the status and state bytes together.",
+        "00DA9F": "A zero word takes the shared success return.",
+        "00DAA3": "Step by $20 bytes.",
+        "00DAA7": "Exclusive end $1D18 immediately precedes the type 2 pool.",
+        "00DAAA": "Continue while X is below that boundary.",
+        "00DAAC": "Narrow only A.",
+        "00DAAE": "Return nonzero A with Z clear on failure."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Signal success while retaining the slot address in X.",
+      "notes": {
+        "00DAFF": "Set Z and byte A. X and Y stay 16-bit. No record bytes are cleared here.",
+        "00DB01": "The requesting parent must initialize the slot."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Clear three words in the current direct page.",
+      "notes": {
+        "00DB5C": "Make the following writes 16 bits wide.",
+        "00DB5E": "Clear status and state together.",
+        "00DB60": "Clear +$02 and +$03, including the parent bias.",
+        "00DB62": "Clear +$0E and +$0F. No store clears the parameter or a child link.",
+        "00DB64": "Narrow A before the long return."
+      }
+    },
+    {
+      "at": "08CB42",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Advance the shared seed while preserving the caller's status.",
+      "notes": {
+        "08CB42": "Save flags, including the requested A width. Draws 1..3 enter in byte A and draw 4 in word A.",
+        "08CB45": "Read the previous seed as a word.",
+        "08CB4A": "Compute three times the seed modulo 65536, discarding the carry from the shift.",
+        "08CB4D": "Exchange the bytes so the product's high byte is available to the byte stores.",
+        "08CB50": "Replace the high seed byte with the high byte of that wrapped product.",
+        "08CB54": "Add the original low seed byte in 8-bit arithmetic.",
+        "08CB57": "Update the low seed byte. Every mask in this producer uses only bits from that byte.",
+        "08CB5A": "Restore the caller's M and X flags before RTL. Neither index register is modified."
+      }
+    },
+    {
+      "at": "08CB5B",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return the RNG result at the restored width.",
+      "notes": {
+        "08CB5B": "The first three calls return in byte A, the fourth in word A. X and Y remain word-sized."
+      }
+    },
+    {
+      "at": "80D008",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Locate the child through the separate ordinary scene scheduler.",
+      "notes": {
+        "80D00A": "Use the same $1818 base as the allocator.",
+        "80D00D": "Install a scene slot as D, separate from the parent direct page.",
+        "80D00E": "Reset both widths to eight bits.",
+        "80D012": "Skip a zero status byte.",
+        "80D016": "Clear the display marker's high bit before dispatch.",
+        "80D01A": "Double scene id $03 to get offset six.",
+        "80D01C": "Use $F653, not the type 2 table at $F838.",
+        "80D022": "Step to the next $20-byte scene record.",
+        "80D028": "Stop at $1D18, outside the scene pool.",
+        "80D02A": "Restore byte widths."
+      }
+    },
+    {
+      "at": "80F6EA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the spawned scene handler for id $03.",
+      "notes": {
+        "80F6EA": "Call the attachment validator with child D.",
+        "80F6EE": "Return to the scene iterator."
+      }
+    },
+    {
+      "at": "01E6BE",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Process the child and refresh attributes from its link even after a failed validation.",
+      "notes": {
+        "01E6C3": "Skip the preliminary clear unless $1F5E equals two.",
+        "01E6C5": "Call the clear helper. There is no early return here before dispatch.",
+        "01E6C8": "Load the current state. A newly claimed zero-header slot starts at zero.",
+        "01E6CA": "Use the two bank-$01 word entries at offsets zero and two.",
+        "01E6CD": "Widen the link index.",
+        "01E6CF": "Reload child +$1E regardless of whether the state handler cleared the header.",
+        "01E6D1": "Read linked attributes at offset $11.",
+        "01E6D4": "Copy them to this child.",
+        "01E6D6": "Restore byte indices.",
+        "01E6DA": "A cleared status skips presentation.",
+        "01E6DC": "Otherwise tail-call the narrow camera gate."
+      }
+    },
+    {
+      "at": "01E6E0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return with no presentation for a cleared child.",
+      "notes": {
+        "01E6E0": "A failed link test can reach this return on the very first child update."
+      }
+    },
+    {
+      "at": "01E6E5",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize scene selector $03 and continue directly into validation.",
+      "notes": {
+        "01E6E7": "Set queue selector $04.",
+        "01E6EB": "Set assembly selector $02.",
+        "01E6EF": "Request animation zero. The service saves and restores P.",
+        "01E6F5": "Select state two and fall through. No store supplies a link."
+      }
+    },
+    {
+      "at": "01E6F7",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Require an active linked id $04 with nonzero low seven bits at +$27.",
+      "notes": {
+        "01E6F7": "Use 16-bit X for the absolute linked-record offset.",
+        "01E6F9": "Read the link at +$1E, distinct from the producer's +$1C word.",
+        "01E6FE": "A zero linked status clears this child.",
+        "01E705": "A linked id other than $04 also clears it.",
+        "01E70C": "A zero low-seven-bit field at link +$27 also fails.",
+        "01E70E": "On success switch to word A for coordinate copies.",
+        "01E713": "Replace generated X with the linked record's integer X.",
+        "01E718": "Replace generated Y with the linked record's integer Y.",
+        "01E71A": "Restore byte widths.",
+        "01E71C": "Advance the animation after both copies."
+      }
+    },
+    {
+      "at": "01E721",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Clear this child on a rejected link or preliminary mode check.",
+      "notes": {
+        "01E721": "The failed-link branches arrive with 16-bit indices. The preliminary call arrives with 8-bit indices. SEP handles both.",
+        "01E723": "Clear this record's three header words via the shared helper.",
+        "01E727": "Return to the caller's continuation."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 direct page, $1D18 + $10*i for i=0..15",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status. Nonzero admits the ordinary pass. The restricted pass requires bit 7. The clear helper zeros this byte and +$01 as a word.",
+      "refs": [
+        "80D066",
+        "80D087",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Type 2 direct page, $1D18 + $10*i for i=0..15",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Started latch. A zero value checks the checkpoint and initializes the burst. A nonzero value skips that gate.",
+      "refs": [
+        "01FB4B",
+        "01FB4F",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Type 2 direct page, $1D18 + $10*i for i=0..15",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Low Y bias. Starts at zero, rises by six after each odd remaining count and is added without propagating carry into the fixed high byte.",
+      "refs": [
+        "01FB5E",
+        "01FB97",
+        "01FBD0",
+        "01FBD5"
+      ]
+    },
+    {
+      "base": "Type 2 direct page, $1D18 + $10*i for i=0..15",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Byte selector doubled for the type 2 directory. Index $09 selects the reviewed veneer.",
+      "refs": [
+        "80D06A",
+        "80D08B"
+      ]
+    },
+    {
+      "base": "Type 2 direct page, $1D18 + $10*i for i=0..15",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Countdown in scheduled handler updates. Any incoming parameter is overwritten with ten upon accepted initialization. A full pool still costs one update.",
+      "refs": [
+        "01FB5C",
+        "01FBBD",
+        "01FBCB"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1FB4",
+      "size": 1,
+      "meaning": "Current checkpoint index. The parent tests for equality with zero only when its started latch is clear.",
+      "refs": [
+        "01FB51",
+        "01FB54"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$09D6",
+      "size": 2,
+      "meaning": "Shared PRNG seed. The low byte of the updated seed supplies all the masked values used by this event.",
+      "refs": [
+        "08CB45",
+        "08CB4A",
+        "08CB50",
+        "08CB54",
+        "08CB57"
+      ]
+    },
+    {
+      "base": "Scene slot, $1818 + $20*j for j=0..39",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "A zero status/state word is required for allocation. The parent increments only status, leaving initial state zero.",
+      "refs": [
+        "00DA9C",
+        "01FB6A",
+        "80D010",
+        "01E6C8"
+      ]
+    },
+    {
+      "base": "Scene slot, $1818 + $20*j for j=0..39",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Generated integer X = 128 plus or minus a five-bit magnitude. A valid link subsequently replaces it.",
+      "refs": [
+        "01FBB5",
+        "01E713"
+      ]
+    },
+    {
+      "base": "Scene slot, $1818 + $20*j for j=0..39",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Generated integer Y = $0200 OR ((bias plus or minus a four-bit magnitude) AND $FF). The high byte is written independently. A valid link subsequently replaces both bytes.",
+      "refs": [
+        "01FB99",
+        "01FB9E",
+        "01E718"
+      ]
+    },
+    {
+      "base": "Scene slot, $1818 + $20*j for j=0..39",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Scene selector $03 indexes the $F653 table, distinct from type 2 selector $03.",
+      "refs": [
+        "01FB6F",
+        "80D018"
+      ]
+    },
+    {
+      "base": "Scene slot, $1818 + $20*j for j=0..39",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "First random parameter, 16 through 79. No direct read of this parameter appears in the reviewed child body.",
+      "refs": [
+        "01FB7B"
+      ]
+    },
+    {
+      "base": "Scene slot, $1818 + $20*j for j=0..39",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Second random parameter, zero-extended from seven bits. It does not initialize the following link word.",
+      "refs": [
+        "01FB84",
+        "01FB87"
+      ]
+    },
+    {
+      "base": "Scene slot, $1818 + $20*j for j=0..39",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Existing link word used as a low-memory absolute index. Neither the header-only allocator nor the ten-update producer writes it.",
+      "refs": [
+        "01E6CF",
+        "01E6F9"
+      ]
+    },
+    {
+      "base": "Record selected by scene +$1E",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Linked status must be nonzero.",
+      "refs": [
+        "01E6FB",
+        "01E6FE"
+      ]
+    },
+    {
+      "base": "Record selected by scene +$1E",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Linked id must equal $04.",
+      "refs": [
+        "01E700",
+        "01E703",
+        "01E705"
+      ]
+    },
+    {
+      "base": "Record selected by scene +$1E",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Only the low seven bits participate in the third nonzero test.",
+      "refs": [
+        "01E707",
+        "01E70A",
+        "01E70C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F84A",
+      "width": 2,
+      "bank": "80",
+      "target": "80F8A7",
+      "use": "80D06E",
+      "meaning": "Entry $09 of 35, at $F838 + 2*$09. The restricted dispatch at $80:D08F uses this same table."
+    },
+    {
+      "at": "80F8A8",
+      "width": 3,
+      "bank": "01",
+      "target": "01FB4B",
+      "use": "80F8A7",
+      "meaning": "Long operand of the verified selector $09 veneer."
+    },
+    {
+      "at": "01FB57",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "01FB56",
+      "meaning": "Retire on a nonzero initial checkpoint."
+    },
+    {
+      "at": "01FB65",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "01FB64",
+      "meaning": "Direct call to the scene pool allocator."
+    },
+    {
+      "at": "01FBC4",
+      "width": 3,
+      "bank": "00",
+      "target": "008549",
+      "use": "01FBC3",
+      "meaning": "Shared command request entry used only on normal expiry."
+    },
+    {
+      "at": "01FBC8",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "01FBC7",
+      "meaning": "Normal completion tail-calls the header clearing helper."
+    },
+    {
+      "at": "01FB73",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "01FB72",
+      "meaning": "Shared RNG call for the child record."
+    },
+    {
+      "at": "01FB7F",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "01FB7E",
+      "meaning": "Shared RNG call for the child record."
+    },
+    {
+      "at": "01FB8B",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "01FB8A",
+      "meaning": "Shared RNG call for the child record."
+    },
+    {
+      "at": "01FBA4",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "01FBA3",
+      "meaning": "Shared RNG call for the child record."
+    },
+    {
+      "at": "80F659",
+      "width": 2,
+      "bank": "80",
+      "target": "80F6EA",
+      "use": "80D01C",
+      "meaning": "Scene id $03 uses the word at $F653 + 2*3, selected after the scene scan installs the child direct page."
+    },
+    {
+      "at": "80F6EB",
+      "width": 3,
+      "bank": "01",
+      "target": "01E6BE",
+      "use": "80F6EA",
+      "meaning": "Scene handler reached by the child's selector $03."
+    },
+    {
+      "at": "01E6E1",
+      "width": 2,
+      "bank": "01",
+      "target": "01E6E5",
+      "use": "01E6CA",
+      "meaning": "State zero initializes then immediately validates the link."
+    },
+    {
+      "at": "01E6E3",
+      "width": 2,
+      "bank": "01",
+      "target": "01E6F7",
+      "use": "01E6CA",
+      "meaning": "State two rechecks the same link each update."
+    },
+    {
+      "at": "01E724",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "01E723",
+      "meaning": "Clear the current child rather than the parent because D has changed."
+    },
+    {
+      "at": "01E6C6",
+      "width": 2,
+      "bank": "01",
+      "target": "01E721",
+      "use": "01E6C5",
+      "meaning": "Early local clear call when $1F5E equals two."
+    },
+    {
+      "at": "01E6DD",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "01E6DC",
+      "meaning": "Tail jump to the narrow admission gate only if the child is still active."
+    }
+  ],
+  "gaps": [
+    "The packaged streams and inventory agree that no stage places selector $09 in the type 2 pool. A dynamic creation route has not been established. The $09 write at $04:DB7F follows allocator $00:DA7D for the separate $1518 pool, so it does not establish such a route.",
+    "The type 2 switch in ROMExporter/MegaEDX/MMXCoreLoader.cs has no $09 case. Its X2 Scriver mapping belongs to type 3. A native routine and a preserved event inventory do not establish an enabled XSharp controller.",
+    "No live trace of the scene pool, link values, dispatcher order or final output. Neither the allocator nor the producer initializes child +$1E. The normal child routine reads that word, so the generated coordinates and random fields cannot by themselves prove presentation. No meaning is assigned to the final command beyond its CPU-side request."
+  ]
+}

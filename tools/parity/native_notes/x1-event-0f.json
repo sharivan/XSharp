@@ -1,0 +1,1217 @@
+{
+  "id": "x1-event-0f",
+  "game": "X1",
+  "title": "Sea Attacker groups and the rising preparation effect",
+  "summary": "X1 USA 1.0, header revision $00, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Type 2 selector $0F reaches $82FB6D. The five stage 01 Launch Octopus records at $858610, $858618, $858620, $858628 and $858630 match package indices 13 through 17 at (1775,677), (1907,664), (2143,704), (2272,704) and (2384,680). The middle parameter is zero for three bodies. The other four are one for two bodies. An admitted group requests a type 1 effect through pool $1928, ID $17, spends 36 dispatches in preparation and attempts its bodies on the following dispatch. The effect reaches $82EE62 through $80F3FD and rises while checking terrain. This differs from the palette boundary in the host and the type 2 interpretation in the older source receipt. Both body and effect passes precede the event pass in the reviewed scheduler.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/native-event-handlers.md",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/enemies/native/sea-attacker-source.json",
+    "docs/enemies/native/review/X1-SeaAttacker.md",
+    "XSharp.LevelSandbox/Assets/Levels/X1/01.xlevel",
+    "XSharpShared/Engine/Enemies/X1/X1SeaAttackerControl.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/SeaAttackerSpawner.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/SeaAttacker.cs",
+    "XSharp.Tests/X1SeaAttackerControlTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D271",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "The normal enemy pass precedes effect and event selection.",
+      "notes": {
+        "80D271": "Visit enemy slots on the normal path.",
+        "80D276": "Set the temporary pass flag.",
+        "80D27C": "A nonzero selector bypasses the player helper.",
+        "80D27E": "Call the intermediate player helper.",
+        "80D282": "Clear the flag.",
+        "80D288": "A nonzero selector skips the three subsequent helpers.",
+        "80D28A": "Run the first intervening helper.",
+        "80D28D": "Run the second helper.",
+        "80D290": "Finish before selecting the effect pass."
+      }
+    },
+    {
+      "at": "80D293",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the effect scan first.",
+      "notes": {
+        "80D296": "Zero selects the regular effect scan.",
+        "80D298": "Call the alternate scan.",
+        "80D29B": "Both paths continue with type 2 selection."
+      }
+    },
+    {
+      "at": "80D29D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the event pass after effects.",
+      "notes": {
+        "80D29D": "Run the regular scan before the emitter can allocate new children.",
+        "80D2A3": "A zero at $1F18 selects the ordinary event pass.",
+        "80D2A5": "Otherwise scan sign-marked events.",
+        "80D2A8": "Skip the ordinary pass."
+      }
+    },
+    {
+      "at": "80D2AA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Call the ordinary event scanner.",
+      "notes": {
+        "80D2AA": "Run type 2 with $1F18 clear."
+      }
+    },
+    {
+      "at": "80D3B1",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch sixteen event slots at a sixteen-byte stride.",
+      "notes": {
+        "80D3B3": "Start with the first event direct page at $1D08.",
+        "80D3B6": "Install this slot as direct page.",
+        "80D3B7": "Force byte widths before reading the event.",
+        "80D3BB": "Skip activity zero.",
+        "80D3BF": "Double +$0A to index a word directory.",
+        "80D3C1": "Selector $0F uses offset $1E at $80F5CE. A retired event may return with long indexes.",
+        "80D3C4": "Widen A and clear carry independently of the callback.",
+        "80D3C7": "Next direct page is $10 bytes later.",
+        "80D3CD": "Continue below $1E08.",
+        "80D3CF": "Restore byte widths."
+      }
+    },
+    {
+      "at": "80D3D2",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the alternate sign filter to the same event directory.",
+      "notes": {
+        "80D3D7": "Select the same type 2 layout.",
+        "80D3D8": "Restore short A and indexes.",
+        "80D3DC": "Skip every nonnegative activity byte.",
+        "80D3E2": "Use the same selector times two lookup.",
+        "80D3E8": "Advance by 16 bytes.",
+        "80D3EE": "Stop at $1E08."
+      }
+    },
+    {
+      "at": "80F641",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the emitter from the type 2 directory.",
+      "notes": {
+        "80F641": "Call the bank $82 handler with the event as direct page.",
+        "80F645": "RTS returns to the slot loop regardless of index width after retirement."
+      }
+    },
+    {
+      "at": "82FB6D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch one phase and always check retirement.",
+      "notes": {
+        "82FB6D": "Read an already doubled byte offset without a range check.",
+        "82FB6F": "Four word entries use offsets zero, two, four and six.",
+        "82FB72": "Reset X to threshold-table index zero.",
+        "82FB74": "Zero Y disables the vertical test.",
+        "82FB76": "Repeat proximity testing even after initialization or allocation. The subsequent transfer ignores this result.",
+        "82FB7A": "Always test camera bounds after the phase."
+      }
+    },
+    {
+      "at": "82FB85",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize waiting and choose the group size.",
+      "notes": {
+        "82FB87": "Select phase two for next dispatch.",
+        "82FB8B": "Load one eligible update.",
+        "82FB8F": "Zero parameter selects three bodies.",
+        "82FB93": "Nonzero starts with four, twice the two-body count.",
+        "82FB95": "Join roll setup."
+      }
+    },
+    {
+      "at": "82FB97",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the larger group and common roll budget.",
+      "notes": {
+        "82FB99": "Start the three-body group at six.",
+        "82FB9D": "Start with a single low roll for either variant."
+      }
+    },
+    {
+      "at": "82FBA0",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Gate waiting on X proximity.",
+      "notes": {
+        "82FBA4": "Zero X and Y select the first threshold and X-only comparison.",
+        "82FBA8": "Within 128 pixels continue.",
+        "82FBAA": "At or beyond the limit leave timer and RNG alone."
+      }
+    },
+    {
+      "at": "82FBAD",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Check the amount pending for a nonzero parameter.",
+      "notes": {
+        "82FBAF": "Zero leaves the state untouched.",
+        "82FBB3": "A zero source parameter selects the other comparison.",
+        "82FBB9": "Any nonzero amount other than four goes straight to admission.",
+        "82FBBB": "The full amount takes the timer path."
+      }
+    },
+    {
+      "at": "82FBBD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Check the zero-parameter count.",
+      "notes": {
+        "82FBC1": "Any nonzero count other than six bypasses the timer and random draw."
+      }
+    },
+    {
+      "at": "82FBC3",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Spend an eligible update and sample the low random nibble.",
+      "notes": {
+        "82FBC3": "Age the cooldown on this normal waiting path.",
+        "82FBC5": "Return while the byte is nonzero.",
+        "82FBC9": "Set 128 eligible updates until the next opportunity if postponed.",
+        "82FBCB": "Consume one random byte.",
+        "82FBD3": "For the masked range 0 through 15, BPL after comparison admits 13 through 15 without touching +$0F.",
+        "82FBD5": "Values 0 through 12 consume one roll.",
+        "82FBD7": "A remaining roll leaves the delay at 128.",
+        "82FBDB": "Reload three rolls and admit upon exhaustion. The first eligible draw always admits because the initial budget is one."
+      }
+    },
+    {
+      "at": "82FBDD",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Admit independently of effect allocation success.",
+      "notes": {
+        "82FBDF": "Select preparation phase four.",
+        "82FBE1": "Attempt one type 1 effect in a separate pool.",
+        "82FBE6": "Load 36 regardless of the allocation result.",
+        "82FBE8": "Branch straight to RTS, skipping the bytes at $82FBEA."
+      }
+    },
+    {
+      "at": "82FBEC",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Shared waiting exit.",
+      "notes": {
+        "82FBEC": "Return to the common emitter tail."
+      }
+    },
+    {
+      "at": "82FBED",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare without a player-distance gate.",
+      "notes": {
+        "82FBED": "Count down from 36. The outer tail still checks the camera.",
+        "82FBEF": "Wait for zero.",
+        "82FBF3": "Select phase six. Emission starts on the next dispatch."
+      }
+    },
+    {
+      "at": "82FBF6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request each enemy slot.",
+      "notes": {
+        "82FBF6": "First entry uses short indexes. Loop entry has long indexes. The allocator forces both widths to 16 and returns M8 X16 in either case."
+      }
+    },
+    {
+      "at": "82FBFA",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Publish bodies in descending band order.",
+      "notes": {
+        "82FBFA": "Failure abandons remaining bodies but still rearms.",
+        "82FBFC": "Subtract two for this successful slot.",
+        "82FC02": "Write offsets 4, 2, 0 or 2, 0 to the child in that order.",
+        "82FC05": "Use word copies while indexes remain long.",
+        "82FC08": "TDC supplies the emitter slot address for body +$0C.",
+        "82FC0D": "Copy integer X without the fraction.",
+        "82FC12": "Copy integer Y likewise.",
+        "82FC15": "Use byte A for metadata.",
+        "82FC19": "Set enemy ID $1C.",
+        "82FC1C": "Activate the slot.",
+        "82FC21": "Propagate the complete event parameter.",
+        "82FC26": "When more remain, retry on the same dispatch."
+      }
+    },
+    {
+      "at": "82FC28",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Rearm even after partial or failed emission.",
+      "notes": {
+        "82FC28": "Restore short indexes.",
+        "82FC2C": "Load 60 eligible updates.",
+        "82FC30": "Restore the larger group for zero.",
+        "82FC34": "Otherwise restore four.",
+        "82FC36": "Join phase write."
+      }
+    },
+    {
+      "at": "82FC38",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Return to waiting.",
+      "notes": {
+        "82FC3A": "Restore six for the zero parameter.",
+        "82FC3E": "Select phase two and keep the remaining rolls."
+      }
+    },
+    {
+      "at": "82FC41",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Measure absolute horizontal distance.",
+      "notes": {
+        "82FC41": "Use word A for integer coordinates.",
+        "82FC49": "Keep a nonnegative difference or negate the word on borrow.",
+        "82FC4F": "With X zero the word at $86E47B is $0080.",
+        "82FC52": "Distance equal to or greater than the threshold rejects.",
+        "82FC56": "Both calls pass Y zero, skipping vertical testing."
+      }
+    },
+    {
+      "at": "82FC58",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Optional Y test for other arguments.",
+      "notes": {
+        "82FC5E": "Keep the magnitude when subtraction does not borrow.",
+        "82FC64": "Use the same indexed threshold.",
+        "82FC67": "Equal or greater rejects. Both emitter calls bypass this path."
+      }
+    },
+    {
+      "at": "82FC69",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Return near.",
+      "notes": {
+        "82FC6B": "Zero sets Z."
+      }
+    },
+    {
+      "at": "82FC6E",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Return far.",
+      "notes": {
+        "82FC70": "A nonzero byte clears Z."
+      }
+    },
+    {
+      "at": "82FC73",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Retire by camera position after every phase.",
+      "notes": {
+        "82FC73": "Compute viewport bounds separately from player proximity.",
+        "82FC77": "Carry clear keeps the event.",
+        "82FC79": "Carry set clears linkage and activity via a long tail transfer."
+      }
+    },
+    {
+      "at": "82FC7D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return active.",
+      "notes": {
+        "82FC7D": "Return to the event veneer with byte widths."
+      }
+    },
+    {
+      "at": "82806E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Apply 64-pixel viewport margins.",
+      "notes": {
+        "828077": "Shift the camera-relative X word by 64.",
+        "828086": "Shift relative Y by 64.",
+        "828089": "Reject shifted Y at least 352. The ordinary accepted range is -64 through 287.",
+        "82807D": "Reject shifted X at least 384. The ordinary accepted range is -64 through 319.",
+        "82808C": "Restore byte A without disturbing carry."
+      }
+    },
+    {
+      "at": "828387",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Clear a linked byte and release the event.",
+      "notes": {
+        "828393": "Select DBR $7E.",
+        "828394": "Clear one byte in bank $7E at the linked offset.",
+        "828397": "Restore the caller bank.",
+        "82838B": "Read the word at +$0C with long indexes.",
+        "82838D": "Skip the linked WRAM write for zero.",
+        "82839A": "Clear activity and phase.",
+        "82839C": "Clear pending amount and timer.",
+        "82839E": "Clear the last two bytes including the roll budget.",
+        "8283A0": "Return with byte A and long indexes. The scanner resets widths."
+      }
+    },
+    {
+      "at": "82FC7E",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt a type 1 effect at the emitter origin.",
+      "notes": {
+        "82FC7E": "Use long indexes.",
+        "82FC80": "This allocator searches $1928 through $1CE8 in steps of $20.",
+        "82FC84": "If no slot is free skip effect writes.",
+        "82FC86": "Activate the effect.",
+        "82FC8B": "Write effect selector $17 into this 32-byte slot.",
+        "82FC90": "Subtype one selects the rising branch.",
+        "82FC93": "The read lies beyond the emitter. For slots 0 through 14 it addresses the next phase byte. For slot 15 it reads $1E09.",
+        "82FC97": "Copy only bit $40 to the effect flags. No independent emitter-facing field is established.",
+        "82FC9A": "Copy integer positions with word A.",
+        "82FC9E": "Use the emitter X coordinate.",
+        "82FCA3": "Use emitter Y.",
+        "82FCA6": "Restore byte widths on both paths."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Search the 31-entry effect pool.",
+      "notes": {
+        "8282D3": "Force word A and indexes.",
+        "8282DB": "A zero leading word grants the slot.",
+        "8282DF": "Advance by 32.",
+        "8282E6": "Search below $1D08, the first type 2 address.",
+        "8282EA": "Return nonzero with long indexes if full."
+      }
+    },
+    {
+      "at": "828321",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Search the fifteen enemy slots.",
+      "notes": {
+        "828321": "Initial and repeated body attempts force word widths.",
+        "828329": "Accept only a zero leading word.",
+        "828334": "Stop below $1228. Last eligible address is $11E8.",
+        "828338": "Failure returns a nonzero byte.",
+        "82832D": "Advance by 64 bytes."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return pool success.",
+      "notes": {
+        "82833B": "Set byte A and Z explicitly. X remains the 16-bit slot address."
+      }
+    },
+    {
+      "at": "80D35B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the effect selector in the 32-byte pool.",
+      "notes": {
+        "80D35D": "First effect slot matches the allocator base $1928.",
+        "80D360": "Set the effect direct page.",
+        "80D365": "Skip inactive slots.",
+        "80D369": "Clear bit $80 in effect +$0E.",
+        "80D36D": "Double the ID.",
+        "80D36F": "ID $17 uses offset $2E in the $F3CF directory. The word at $80F3FD leads to $80F4C2.",
+        "80D375": "Use the same 32-byte stride as allocation.",
+        "80D37B": "Stop at the first event address, $1D08."
+      }
+    },
+    {
+      "at": "80F4C2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Run effect $17.",
+      "notes": {
+        "80F4C2": "Call the actual controller for the allocated effect."
+      }
+    },
+    {
+      "at": "82EE62",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the effect phase.",
+      "notes": {
+        "82EE62": "Read the phase as a byte offset.",
+        "82EE64": "Offsets zero and four select initialization and rising motion for subtype one."
+      }
+    },
+    {
+      "at": "82EE6D",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize effect flags and branch by subtype.",
+      "notes": {
+        "82EE6F": "Set the default phase.",
+        "82EE73": "Set a presentation selector.",
+        "82EE79": "Copy a runtime presentation byte.",
+        "82EE7D": "Merge flag bits with the copied bit.",
+        "82EE81": "Initialize the sequence using the subtype.",
+        "82EE87": "The emitted subtype one takes the branch to $82EE91.",
+        "82EE8B": "Subtype zero retains phase two.",
+        "82EE8D": "Transfer to visibility handling."
+      }
+    },
+    {
+      "at": "82EE91",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Select rising motion for the emitted variant.",
+      "notes": {
+        "82EE93": "Change to phase four.",
+        "82EE9A": "Set upward speed $0100 in signed 8.8 units.",
+        "82EE9E": "Update visibility without integrating on this initialization call."
+      }
+    },
+    {
+      "at": "82EEB9",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Move up while material and visibility allow it.",
+      "notes": {
+        "82EEB9": "Subtract the velocity from Y, one pixel for $0100.",
+        "82EEBD": "Read the material at integer X and Y minus 18 after motion.",
+        "82EEC2": "Material $0E permits continuation.",
+        "82EEC6": "Any other result except $0D selects retirement.",
+        "82EEC8": "Advance presentation.",
+        "82EECC": "Update the visibility byte.",
+        "82EED2": "Retire if +$0E is zero."
+      }
+    },
+    {
+      "at": "82EED5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release only the effect.",
+      "notes": {
+        "82EED5": "Enter the slot-clear tail directly, bypassing linked-address handling."
+      }
+    },
+    {
+      "at": "82EED9",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Read the material for the rising effect.",
+      "notes": {
+        "82EEDD": "Write integer X into scratch.",
+        "82EEE6": "Store Y minus 18.",
+        "82EEED": "Switch to direct page zero.",
+        "82EEEE": "Resolve the location to an even foreground byte offset.",
+        "82EEF2": "Use the placed map word as the material index.",
+        "82EEFA": "Copy the material pointer low word.",
+        "82EF02": "Use the low byte of $0B94 as pointer bank.",
+        "82EF04": "Read the indexed material.",
+        "82EF06": "Keep the low byte.",
+        "82EF09": "Restore byte widths.",
+        "82EF0B": "Restore the effect direct page."
+      }
+    },
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the enemy slot pool.",
+      "notes": {
+        "80D502": "The enemy pass uses the allocator base $0E68.",
+        "80D505": "Select this enemy direct page.",
+        "80D50A": "Skip inactive bodies.",
+        "80D50C": "Dispatch active bodies through the position wrapper.",
+        "80D512": "Advance by 64 bytes.",
+        "80D518": "Stop below the exclusive limit $1228."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Select the enemy controller.",
+      "notes": {
+        "80D54A": "Save current X.",
+        "80D54E": "Save current Y.",
+        "80D554": "Clear the high view flag.",
+        "80D558": "Double ID $1C to $38.",
+        "80D55A": "The word at $80F92B selects $80FA53 from the $F8F3 directory."
+      }
+    },
+    {
+      "at": "80FA53",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Reach the Sea Attacker body.",
+      "notes": {
+        "80FA53": "Call the body controller for enemy ID $1C."
+      }
+    },
+    {
+      "at": "82A189",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the child phase table.",
+      "notes": {
+        "82A18B": "The phase-two word at $82A1CF selects rise handling. Other phases and damage are outside this review."
+      }
+    },
+    {
+      "at": "82A206",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the initial rise subphase.",
+      "notes": {
+        "82A208": "Subphase zero calls the target-height lookup through the first word at $82A20C."
+      }
+    },
+    {
+      "at": "82A210",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Select extended target heights.",
+      "notes": {
+        "82A212": "Set the body field before selecting the rise row.",
+        "82A214": "The emitted +$33 is a byte offset in steps of two.",
+        "82A218": "Zero parameter uses the three-entry table.",
+        "82A21C": "Offsets 0 and 2 at $86CB16 hold signed offsets -32 and -88.",
+        "82A21F": "Both paths add the displacement to integer Y."
+      }
+    },
+    {
+      "at": "82A221",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Read the ordinary heights and store target Y.",
+      "notes": {
+        "82A223": "Offsets 0, 2 and 4 at $86CB10 hold -16, -48 and -112 pixels.",
+        "82A229": "Save the absolute target Y at +$38.",
+        "82A22F": "Select rise subphase two."
+      }
+    },
+    {
+      "at": "82A30B",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Select extended rise speeds using the same band.",
+      "notes": {
+        "82A30B": "Both incoming paths have word A and short X. Read the emitted byte offset.",
+        "82A311": "Zero parameter uses the ordinary speeds.",
+        "82A315": "Extended words at $86CB20 are $0400 and $0B00 in 8.8 units.",
+        "82A318": "Join the common velocity store."
+      }
+    },
+    {
+      "at": "82A31A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Select ordinary rise speeds and store vertical velocity.",
+      "notes": {
+        "82A31C": "Ordinary words at $86CB1A are $0200, $0600 and $0E00.",
+        "82A31F": "Each displacement magnitude equals eight times the corresponding whole-pixel speed."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 emitter, $1D08 + 16 times slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "The normal scan runs any nonzero activity byte. The alternate scan requires bit $80.",
+      "refs": [
+        "80D3B9",
+        "80D3BB",
+        "80D3DA",
+        "80D3DC",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Type 2 emitter, $1D08 + 16 times slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase byte offset. Zero initializes, two waits near X, four prepares and six emits.",
+      "refs": [
+        "82FB6D",
+        "82FB87",
+        "82FBDF",
+        "82FBF3",
+        "82FC3E"
+      ]
+    },
+    {
+      "base": "Type 2 emitter, $1D08 + 16 times slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Twice the remaining group size. Decremented twice before each publication and restored even after failure.",
+      "refs": [
+        "82FB93",
+        "82FB99",
+        "82FBAD",
+        "82FBFC",
+        "82FBFE",
+        "82FC02",
+        "82FC34",
+        "82FC3A"
+      ]
+    },
+    {
+      "base": "Type 2 emitter, $1D08 + 16 times slot",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Dispatch countdown. Start at one, wait 128 after a postponed roll, prepare for 36 and wait 60 after a group attempt.",
+      "refs": [
+        "82FB8B",
+        "82FBC3",
+        "82FBC9",
+        "82FBE6",
+        "82FBED",
+        "82FC2C"
+      ]
+    },
+    {
+      "base": "Type 2 emitter, $1D08 + 16 times slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels, compared to player and camera and copied to children.",
+      "refs": [
+        "82FC43",
+        "828071",
+        "82FC0B",
+        "82FC9C"
+      ]
+    },
+    {
+      "base": "Type 2 emitter, $1D08 + 16 times slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels, used by retirement and both child copies. Both proximity calls bypass the Y test.",
+      "refs": [
+        "82FC58",
+        "828080",
+        "82FC10",
+        "82FCA1"
+      ]
+    },
+    {
+      "base": "Type 2 emitter, $1D08 + 16 times slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $0F. Doubled before directory lookup.",
+      "refs": [
+        "80D3BD",
+        "80D3BF",
+        "80D3C1"
+      ]
+    },
+    {
+      "base": "Type 2 emitter, $1D08 + 16 times slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero selects three ordinary bands. Nonzero selects two extended bands. Placements use zero or one.",
+      "refs": [
+        "82FB8D",
+        "82FBB1",
+        "82FC1F",
+        "82FC2E"
+      ]
+    },
+    {
+      "base": "Type 2 emitter, $1D08 + 16 times slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional linked WRAM address. If nonzero, one byte there in bank $7E is cleared upon retirement.",
+      "refs": [
+        "82838B",
+        "82838D",
+        "828394"
+      ]
+    },
+    {
+      "base": "Type 2 emitter, $1D08 + 16 times slot",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Remaining low rolls. Starts at one. Resets to three after reaching zero. High rolls preserve it.",
+      "refs": [
+        "82FB9D",
+        "82FBD5",
+        "82FBD7",
+        "82FBDB",
+        "82839E"
+      ]
+    },
+    {
+      "base": "Outside the 16-byte emitter slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Source bit $40 for the effect. This aliases the next slot at +$01 or $1E09 for the last slot.",
+      "refs": [
+        "82FC93",
+        "82FC95",
+        "80D3C7",
+        "80D3CA"
+      ]
+    },
+    {
+      "base": "Sea Attacker body, $0E68 + 64 times slot",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "A free leading word must be zero. Publication increments only the low byte.",
+      "refs": [
+        "828326",
+        "828329",
+        "82FC1C"
+      ]
+    },
+    {
+      "base": "Sea Attacker body, $0E68 + 64 times slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Enemy selector $1C uses the $80F8F3 directory.",
+      "refs": [
+        "82FC19",
+        "80D556",
+        "80D55A"
+      ]
+    },
+    {
+      "base": "Sea Attacker body, $0E68 + 64 times slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Copied subtype selects displacement and speed tables.",
+      "refs": [
+        "82FC21",
+        "82A216",
+        "82A30F"
+      ]
+    },
+    {
+      "base": "Sea Attacker body, $0E68 + 64 times slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Emitter direct-page address stored in the body. No write back to the emitter is inferred.",
+      "refs": [
+        "82FC07",
+        "82FC08"
+      ]
+    },
+    {
+      "base": "Sea Attacker body, $0E68 + 64 times slot",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Even rise-band offset. Zero through four for ordinary groups, zero or two for extended groups.",
+      "refs": [
+        "82FC02",
+        "82A214",
+        "82A30B"
+      ]
+    },
+    {
+      "base": "Sea Attacker body, $0E68 + 64 times slot",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Target Y from the signed table word plus initial integer position.",
+      "refs": [
+        "82A227",
+        "82A229"
+      ]
+    },
+    {
+      "base": "Sea Attacker body, $0E68 + 64 times slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Positive upward speed in 8.8 fixed point.",
+      "refs": [
+        "82A315",
+        "82A31C",
+        "82A31F"
+      ]
+    },
+    {
+      "base": "Type 1 effect, $1928 + 32 times slot",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Free test reads both bytes. Creation increments the low activity byte. The high byte selects the effect phase.",
+      "refs": [
+        "8282D8",
+        "8282DB",
+        "82FC86",
+        "82EE62"
+      ]
+    },
+    {
+      "base": "Type 1 effect, $1928 + 32 times slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Effect selector $17 uses directory $80F3CF.",
+      "refs": [
+        "82FC8B",
+        "80D36B",
+        "80D36F"
+      ]
+    },
+    {
+      "base": "Type 1 effect, $1928 + 32 times slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype one selects phase four on initialization.",
+      "refs": [
+        "82FC90",
+        "82EE85",
+        "82EE87",
+        "82EE93"
+      ]
+    },
+    {
+      "base": "Type 1 effect, $1928 + 32 times slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit $40 copied from beyond the emitter followed by a separate flag merge.",
+      "refs": [
+        "82FC97",
+        "82EE7D"
+      ]
+    },
+    {
+      "base": "Type 1 effect, $1928 + 32 times slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward speed $0100, one pixel per integration before the terrain sample.",
+      "refs": [
+        "82EE9A",
+        "82EEB9"
+      ]
+    },
+    {
+      "base": "ROM with DBR $86",
+      "offset": "$86E47B",
+      "size": 2,
+      "meaning": "Threshold word 128, strict comparison.",
+      "refs": [
+        "82FC4F",
+        "82FC52"
+      ]
+    },
+    {
+      "base": "ROM with DBR $86",
+      "offset": "$86CB10",
+      "size": 20,
+      "meaning": "Ten words. Ordinary deltas occupy six bytes, extended deltas four, ordinary speeds six and extended speeds four.",
+      "refs": [
+        "82A21C",
+        "82A223",
+        "82A315",
+        "82A31C"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Integer camera X used for retirement.",
+      "refs": [
+        "828073"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E50",
+      "size": 2,
+      "meaning": "Integer camera Y used for retirement.",
+      "refs": [
+        "828082"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player integer X used for admission.",
+      "refs": [
+        "82FC46"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F5CE",
+      "width": 2,
+      "bank": "80",
+      "target": "80F641",
+      "use": "80D3C1",
+      "meaning": "Normal event table $80F5B0 plus twice $0F. The alternate dispatch reads the same word."
+    },
+    {
+      "at": "80F642",
+      "width": 3,
+      "bank": "82",
+      "target": "82FB6D",
+      "use": "80F641",
+      "meaning": "Long call operand for the X1 event $0F veneer."
+    },
+    {
+      "at": "82FB7D",
+      "width": 2,
+      "bank": "82",
+      "target": "82FB85",
+      "use": "82FB6F",
+      "meaning": "Phase zero initializes."
+    },
+    {
+      "at": "82FB7F",
+      "width": 2,
+      "bank": "82",
+      "target": "82FBA0",
+      "use": "82FB6F",
+      "meaning": "Phase two tests admission."
+    },
+    {
+      "at": "82FB81",
+      "width": 2,
+      "bank": "82",
+      "target": "82FBED",
+      "use": "82FB6F",
+      "meaning": "Phase four counts down."
+    },
+    {
+      "at": "82FB83",
+      "width": 2,
+      "bank": "82",
+      "target": "82FBF6",
+      "use": "82FB6F",
+      "meaning": "Phase six allocates the group."
+    },
+    {
+      "at": "82FB7B",
+      "width": 2,
+      "bank": "82",
+      "target": "82FC73",
+      "use": "82FB7A",
+      "meaning": "Common retirement transfer."
+    },
+    {
+      "at": "82FBE2",
+      "width": 2,
+      "bank": "82",
+      "target": "82FC7E",
+      "use": "82FBE1",
+      "meaning": "Request the preparation effect."
+    },
+    {
+      "at": "80F3FD",
+      "width": 2,
+      "bank": "80",
+      "target": "80F4C2",
+      "use": "80D36F",
+      "meaning": "Effect table $80F3CF plus twice ID $17. The child belongs to this pool."
+    },
+    {
+      "at": "82EE67",
+      "width": 2,
+      "bank": "82",
+      "target": "82EE6D",
+      "use": "82EE64",
+      "meaning": "Effect initialization at zero."
+    },
+    {
+      "at": "82EE6B",
+      "width": 2,
+      "bank": "82",
+      "target": "82EEB9",
+      "use": "82EE64",
+      "meaning": "Effect phase four for subtype one."
+    },
+    {
+      "at": "82EEBE",
+      "width": 2,
+      "bank": "82",
+      "target": "82EED9",
+      "use": "82EEBD",
+      "meaning": "Material query after motion."
+    },
+    {
+      "at": "80F92B",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA53",
+      "use": "80D55A",
+      "meaning": "Enemy table $80F8F3 plus twice ID $1C."
+    },
+    {
+      "at": "82A1CF",
+      "width": 2,
+      "bank": "82",
+      "target": "82A206",
+      "use": "82A18B",
+      "meaning": "Body phase two dispatches the rise subphase."
+    },
+    {
+      "at": "82A20C",
+      "width": 2,
+      "bank": "82",
+      "target": "82A210",
+      "use": "82A208",
+      "meaning": "Initial rise subphase uses the signed displacement table."
+    },
+    {
+      "at": "82FB77",
+      "width": 3,
+      "bank": "82",
+      "target": "82FC41",
+      "use": "82FB76",
+      "meaning": "Post-phase range call."
+    },
+    {
+      "at": "82FBA5",
+      "width": 3,
+      "bank": "82",
+      "target": "82FC41",
+      "use": "82FBA4",
+      "meaning": "Waiting proximity call."
+    },
+    {
+      "at": "82FBCC",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "82FBCB",
+      "meaning": "Random draw on expiry."
+    },
+    {
+      "at": "82FBF7",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "82FBF6",
+      "meaning": "Enemy allocator."
+    },
+    {
+      "at": "82FC74",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "82FC73",
+      "meaning": "Viewport check."
+    },
+    {
+      "at": "82FC7A",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "82FC79",
+      "meaning": "Event release with link clearing."
+    },
+    {
+      "at": "82FC81",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "82FC80",
+      "meaning": "Request a 32-byte effect slot."
+    },
+    {
+      "at": "80F4C3",
+      "width": 3,
+      "bank": "82",
+      "target": "82EE62",
+      "use": "80F4C2",
+      "meaning": "Controller of effect $17."
+    },
+    {
+      "at": "82EEBA",
+      "width": 3,
+      "bank": "82",
+      "target": "82825D",
+      "use": "82EEB9",
+      "meaning": "Integrate upward velocity."
+    },
+    {
+      "at": "82EED6",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "82EED5",
+      "meaning": "Release the effect directly."
+    },
+    {
+      "at": "80FA54",
+      "width": 3,
+      "bank": "82",
+      "target": "82A189",
+      "use": "80FA53",
+      "meaning": "Body controller long call."
+    }
+  ],
+  "gaps": [
+    "Static review only. The five package rows match ROM records. Streaming, actual activation order, simultaneous pool occupancy, alternate scheduling and the byte sampled beyond each event slot require live traces. Tables use reset DBR $86 and its $06 LoROM mirror. No runtime register trace was taken.",
+    "XSharp routes the emitter. X1SeaAttackerSpawnerControl represents ordinary group counts, distance, rolls and delays. SeaAttackerSpawner.CreatePaletteBoundary adds a vertical palette trigger. The older sea-attacker-source.json also labels the child type 2. The allocation range and dispatch instructions here select a type 1 effect. No equivalent rising effect is created by that callback. Type 2 $17 would instead use slot $80F5DE, veneer $80F669 and $83FD7B.",
+    "The host uses the body-slot pool only when UseOriginalObjectSlots is enabled. Its fixed group loop omits the native phase-$02 zero and noncanonical remaining-count branches. Normal initialization and rearming both restore the full count. No independent change to this count between those phases has been demonstrated. The subtype-zero effect branch is outside the emitter path. No emulator or test project was run."
+  ]
+}

@@ -1,0 +1,1199 @@
+{
+  "id": "x2-service-00d25a",
+  "game": "X2",
+  "title": "Ordered sprite packing, C4 submission and conditional OAM staging",
+  "summary": "On the USA X2 revision, $00:D25A builds display data. Its calls reserve HUD entries, consume six queues of actor addresses, and insert three fixed slots and the player between the first and last three queues. The packer emits a 16-byte record per submission and resolves a two-level long-pointer chain. The caller runs C4 code copied from $00:CCF2 to $7E:2680, then can stage the complete 544-byte OAM buffer at $7F:C040. A pause close selects HUD offsets $04 and enters with direct page zero. This call alone does not demonstrate a gameplay update or a new controller sample. The status saved before the C4 calls restores byte A and word indexes, so the staging decision reads just the low byte of $1F6A.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-pause-return.md",
+    "XSharp/Engine/NativePauseMenu.cs",
+    "XSharpShared/Engine/Menus/X2PauseMenuController.cs",
+    "XSharp/Engine/HUDLayouts.cs",
+    "XSharp/Engine/NativeObjectBank.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00C373",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Pause close selects both HUD clearing handlers and temporarily uses direct page zero.",
+      "notes": {
+        "00C373": "Return to byte A after restoring the saved camera words. Menu indexes are already bytes.",
+        "00C377": "Select byte offset $04 for the player HUD.",
+        "00C37A": "Select the same offset for the second HUD.",
+        "00C37D": "Save the menu direct page.",
+        "00C381": "Use D=$0000 while reading global queue counts and resolving actor offsets.",
+        "00C382": "Prepare and submit display records before the menu publishes its exit marker.",
+        "00C385": "Restore the menu direct page after the shared pass.",
+        "00C386": "Return the first selector to zero.",
+        "00C389": "Return the second selector to zero."
+      }
+    },
+    {
+      "at": "00D25A",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "Build the C4 header and actor list in the order established by the four traversal calls.",
+      "notes": {
+        "00D25A": "Preserve the caller's flags. This block follows the byte-register pause caller.",
+        "00D25B": "Use byte A for selectors and control fields.",
+        "00D25D": "Use word indexes for count-independent slot addresses and camera copies.",
+        "00D25F": "Process the player HUD selector at $1F22.",
+        "00D262": "Process the second HUD selector at $1F23.",
+        "00D265": "Check the word at $1F1F before extending the reserved OAM region.",
+        "00D26B": "Store the $1E5D camera X word at header +1.",
+        "00D271": "Store the $1E60 camera Y word at header +3.",
+        "00D276": "Copy the low byte of the reserved entry count.",
+        "00D27B": "Copy the distinct byte $E7. It is not a sum computed by this pass.",
+        "00D27E": "Widen A for the byte-offset calculation.",
+        "00D284": "Store four times the reserved count as a 16-bit OAM byte offset.",
+        "00D287": "Restore byte A before copying the high-table offset.",
+        "00D28B": "Copy $E6 to header +9.",
+        "00D28E": "Reset the packed-record count before any traversal.",
+        "00D291": "Consume queues with counts $E8, $E9 and $EA.",
+        "00D294": "Append eligible fixed slots $0B08, $0B28 and $0AE8 in that order.",
+        "00D297": "Append the player if its +$0E field is nonzero.",
+        "00D29A": "Consume queues with counts $EB, $EC and $ED.",
+        "00D29D": "Save M8/X16 for restoration after both calls.",
+        "00D29E": "Both calls receive byte-sized registers.",
+        "00D2A6": "Call the first copied C4 entry with A=0, X=1, Y=0. Its original branch is at $00:CCF2.",
+        "00D2AA": "Enter the separate additional-work path. Its first test is $1F69 and its zero case returns immediately.",
+        "00D2AE": "Restore M8/X16. The next LDA reads one byte despite the word used by the NMI transfer selector."
+      }
+    },
+    {
+      "at": "00D2AF",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Conditional copy of 512 OAM low-table bytes plus 32 high-table bytes.",
+      "notes": {
+        "00D2AF": "Read $1F6A alone. The NMI transfer selector at ROM $08:8061, relocated to $7E:2061, instead reads $1F6A as a word with X16.",
+        "00D2B2": "Skip to $D2C6 with indexes still wide if this byte is zero.",
+        "00D2B4": "Save the current data bank before MVN changes it.",
+        "00D2B5": "A, X and Y must all be words for the block move.",
+        "00D2B7": "Source offset $6000.",
+        "00D2BA": "Destination offset $C040.",
+        "00D2BD": "The accumulator holds byte count minus one, $021F.",
+        "00D2C0": "MVN operands encode destination bank $7F then source bank $00. Copy $00:6000..621F into $7F:C040..C25F.",
+        "00D2C3": "Only the copy path explicitly narrows both indexes here.",
+        "00D2C5": "Restore the original data bank."
+      }
+    },
+    {
+      "at": "00D2C6",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Optional second command as reached after the staging copy, with byte indexes.",
+      "notes": {
+        "00D2C6": "Read the extra request. A zero request also works with wide indexes on direct entry from $D2B2.",
+        "00D2C9": "Skip directly to the width reset and cleanup if no request is pending.",
+        "00D2CB": "Consume the request before writing arguments.",
+        "00D2D1": "Write the low byte from $1F6D.",
+        "00D2D4": "Zero the middle byte of the first argument.",
+        "00D2D7": "Zero its high byte.",
+        "00D2DD": "Write the low byte from $1F6E.",
+        "00D2E0": "Zero the middle byte of the second argument.",
+        "00D2E3": "Zero its high byte.",
+        "00D2E8": "The immediate indexes here require X8. One paired request producer appears at $05:8729.",
+        "00D2EC": "Submit A=$0C, X=1, Y=0 to the same WRAM entry.",
+        "00D2F2": "Call $00:8707 with Y=$A0. Its queue helper exits via SEP #$30 at $00:8771."
+      }
+    },
+    {
+      "at": "00D2F6",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Save the reservation and clear per-pass counters with overlapping word stores.",
+      "notes": {
+        "00D2F6": "Normalize both widths to 16. The no-copy path can also arrive with indexes already wide.",
+        "00D2FA": "Save the just-used reservation word in $E2:$E3.",
+        "00D2FC": "Clear $E4:$E5. $E6 is not touched by this cleanup.",
+        "00D2FE": "Clear $E7 and first queue count $E8.",
+        "00D300": "Clear counts $E9 and $EA.",
+        "00D302": "Clear counts $EB and $EC.",
+        "00D304": "Clear $EC again and clear $ED. Combined, all six queue counts are zero.",
+        "00D308": "Restore the original caller status."
+      }
+    },
+    {
+      "at": "00D309",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return in the mode restored by PLP.",
+      "notes": {
+        "00D309": "On the illustrated menu path both register widths are eight bits."
+      }
+    },
+    {
+      "at": "058729",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "One producer enables staging before requesting the additional command.",
+      "notes": {
+        "05872B": "Set the low staging byte to one.",
+        "05872E": "Increment the optional work request while staging is enabled."
+      }
+    },
+    {
+      "at": "00D36D",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Consume queue 1 of six at $0700 in insertion order.",
+      "notes": {
+        "00D36D": "Start the byte cursor at zero for this queue.",
+        "00D371": "Put a zero in the hidden high byte of A so TAY can form an unsigned word offset.",
+        "00D376": "Stop when the unsigned cursor is at least $E8. Continue with the next queue.",
+        "00D378": "Double the cursor to address a two-byte slot entry.",
+        "00D37A": "Load an actor base word from $0700+2*cursor.",
+        "00D37D": "Append one record. The queue reader does not repeat the actor visibility check.",
+        "00D380": "Advance the cursor after packing.",
+        "00D382": "Retest the count and rebuild the index."
+      }
+    },
+    {
+      "at": "00D384",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Consume queue 2 of six at $0740 in insertion order.",
+      "notes": {
+        "00D384": "Start the byte cursor at zero for this queue.",
+        "00D388": "Put a zero in the hidden high byte of A so TAY can form an unsigned word offset.",
+        "00D38D": "Stop when the unsigned cursor is at least $E9. Continue with the next queue.",
+        "00D38F": "Double the cursor to address a two-byte slot entry.",
+        "00D391": "Load an actor base word from $0740+2*cursor.",
+        "00D394": "Append one record. The queue reader does not repeat the actor visibility check.",
+        "00D397": "Advance the cursor after packing.",
+        "00D399": "Retest the count and rebuild the index."
+      }
+    },
+    {
+      "at": "00D39B",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Consume queue 3 of six at $0780 in insertion order.",
+      "notes": {
+        "00D39B": "Start the byte cursor at zero for this queue.",
+        "00D39F": "Put a zero in the hidden high byte of A so TAY can form an unsigned word offset.",
+        "00D3A4": "Stop when the unsigned cursor is at least $EA. Return to the main pass.",
+        "00D3A6": "Double the cursor to address a two-byte slot entry.",
+        "00D3A8": "Load an actor base word from $0780+2*cursor.",
+        "00D3AB": "Append one record. The queue reader does not repeat the actor visibility check.",
+        "00D3AE": "Advance the cursor after packing.",
+        "00D3B0": "Retest the count and rebuild the index."
+      }
+    },
+    {
+      "at": "00D3B2",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "End of queue group 1.",
+      "notes": {
+        "00D3B2": "Return with byte A and word indexes."
+      }
+    },
+    {
+      "at": "00D3B3",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Consume queue 4 of six at $07C0 in insertion order.",
+      "notes": {
+        "00D3B3": "Start the byte cursor at zero for this queue.",
+        "00D3B7": "Put a zero in the hidden high byte of A so TAY can form an unsigned word offset.",
+        "00D3BC": "Stop when the unsigned cursor is at least $EB. Continue with the next queue.",
+        "00D3BE": "Double the cursor to address a two-byte slot entry.",
+        "00D3C0": "Load an actor base word from $07C0+2*cursor.",
+        "00D3C3": "Append one record. The queue reader does not repeat the actor visibility check.",
+        "00D3C6": "Advance the cursor after packing.",
+        "00D3C8": "Retest the count and rebuild the index."
+      }
+    },
+    {
+      "at": "00D3CA",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Consume queue 5 of six at $0800 in insertion order.",
+      "notes": {
+        "00D3CA": "Start the byte cursor at zero for this queue.",
+        "00D3CE": "Put a zero in the hidden high byte of A so TAY can form an unsigned word offset.",
+        "00D3D3": "Stop when the unsigned cursor is at least $EC. Continue with the next queue.",
+        "00D3D5": "Double the cursor to address a two-byte slot entry.",
+        "00D3D7": "Load an actor base word from $0800+2*cursor.",
+        "00D3DA": "Append one record. The queue reader does not repeat the actor visibility check.",
+        "00D3DD": "Advance the cursor after packing.",
+        "00D3DF": "Retest the count and rebuild the index."
+      }
+    },
+    {
+      "at": "00D3E1",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Consume queue 6 of six at $0840 in insertion order.",
+      "notes": {
+        "00D3E1": "Start the byte cursor at zero for this queue.",
+        "00D3E5": "Put a zero in the hidden high byte of A so TAY can form an unsigned word offset.",
+        "00D3EA": "Stop when the unsigned cursor is at least $ED. Return to the main pass.",
+        "00D3EC": "Double the cursor to address a two-byte slot entry.",
+        "00D3EE": "Load an actor base word from $0840+2*cursor.",
+        "00D3F1": "Append one record. The queue reader does not repeat the actor visibility check.",
+        "00D3F4": "Advance the cursor after packing.",
+        "00D3F6": "Retest the count and rebuild the index."
+      }
+    },
+    {
+      "at": "00D3F8",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "End of queue group 2.",
+      "notes": {
+        "00D3F8": "Return with byte A and word indexes."
+      }
+    },
+    {
+      "at": "00D42A",
+      "count": 58,
+      "m": 8,
+      "x": 16,
+      "role": "Allocate a 16-byte C4 record, split the attribute byte and construct a long frame pointer from two packed tables.",
+      "notes": {
+        "00D42D": "Read the pre-increment record count as the next index.",
+        "00D430": "Increment the byte count without checking the end of the record area here.",
+        "00D433": "Widen A before multiplying.",
+        "00D435": "Keep only the original count byte.",
+        "00D43C": "Y receives count times 16 after the four shifts.",
+        "00D43D": "Switch to bytes for attributes.",
+        "00D443": "Place actor +$11 bits 7 and 6 in record +6, in place.",
+        "00D44A": "Place the other six bits of the same byte in record +4.",
+        "00D44F": "Copy actor +$18 to record +5.",
+        "00D452": "Switch to words for coordinates and pointer arithmetic.",
+        "00D456": "Write the actor +$05 coordinate to record +0. No camera subtraction occurs here.",
+        "00D45B": "Write the actor +$08 coordinate to record +2.",
+        "00D45E": "Protect the actor base while X indexes the first table.",
+        "00D461": "Keep the byte at actor +$16, discarding +$17.",
+        "00D464": "Save the first index in scratch.",
+        "00D468": "Add the original index to twice itself. Entries are packed at three-byte intervals.",
+        "00D46B": "Read the low word at $0D:8000+3*group. Example group $5D selects $0D:8117, whose three bytes resolve to $0D:9E36.",
+        "00D46F": "Place its low word at D+$1C.",
+        "00D471": "Read the bank and one extra byte from the following entry.",
+        "00D475": "Write both bytes. Only D+$1C..$1E participate in the next long-indirect access.",
+        "00D477": "Recover the actor base.",
+        "00D478": "Save the output record offset.",
+        "00D47B": "Use the low seven bits of actor +$17 for the second index.",
+        "00D47E": "Keep the zero-extended value for multiplication.",
+        "00D482": "Compute the second table displacement as three times the masked byte.",
+        "00D485": "Read the low word of the frame pointer via the long address at D+$1C. With group $5D and frame zero, the pair of reads resolves $10:A645.",
+        "00D487": "Store the low word at D+$18.",
+        "00D489": "Advance by one byte to overlap the previous word.",
+        "00D48A": "Read the middle byte and bank of the same pointer.",
+        "00D48C": "Finish the three-byte value at D+$18..$1A.",
+        "00D48E": "Restore the record byte offset.",
+        "00D491": "Copy the low word to record +7.",
+        "00D496": "Copy the overlapping word to record +8. The final pointer spans record +7 through +9.",
+        "00D499": "Restore byte A without narrowing X or Y."
+      }
+    },
+    {
+      "at": "00D49C",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Player insertion between the fixed slots and the final three queues.",
+      "notes": {
+        "00D49C": "Load the player base in word X.",
+        "00D49F": "Check its +$0E byte.",
+        "00D4A1": "Zero suppresses this record.",
+        "00D4A3": "Use the common packer for the player."
+      }
+    },
+    {
+      "at": "00D4A7",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Dispatch the first HUD action using a byte offset into a bank-local word table.",
+      "notes": {
+        "00D4A9": "Clear the hidden high byte of A before the byte load and word transfer.",
+        "00D4AA": "Read the first action selector.",
+        "00D4AE": "Index the five consecutive pointer words by byte offset. The close handler uses $04."
+      }
+    },
+    {
+      "at": "00D5B3",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Hide the first eight OAM entries and reserve the standard HUD region.",
+      "notes": {
+        "00D5B3": "Start at byte offset $1C for the eighth four-byte entry.",
+        "00D5B8": "Write $E0 to the entry Y byte.",
+        "00D5BF": "Repeat in reverse steps of four through offset zero.",
+        "00D5C3": "Keep the first selector at $04.",
+        "00D5C8": "Start the 16-entry reservation.",
+        "00D5CA": "Clear its high byte.",
+        "00D5CE": "Four high-table bytes cover 16 entries."
+      }
+    },
+    {
+      "at": "00D5D1",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Dispatch the second HUD action.",
+      "notes": {
+        "00D5D3": "Zero the hidden high byte before TAX.",
+        "00D5D4": "Read the second action selector.",
+        "00D5D8": "Index four consecutive bank-local words. The close handler uses offset $04."
+      }
+    },
+    {
+      "at": "00D6D1",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Hide the next eight OAM entries. The shared RTS also services the empty third-HUD case.",
+      "notes": {
+        "00D6D1": "Start at offset $1C within the second 32-byte area.",
+        "00D6D6": "Write $E0 to the Y byte of the next entry to hide.",
+        "00D6DD": "Continue by four-byte steps through offset zero.",
+        "00D6E1": "Keep the second selector at $04.",
+        "00D6E4": "Return. The branch from $D6E8 can use this same instruction."
+      }
+    },
+    {
+      "at": "00D6E5",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Optional HUD reservation and dispatch.",
+      "notes": {
+        "00D6E5": "Read a word at $1F1F.",
+        "00D6E8": "Null returns immediately through $D6E4 with no extra reservation.",
+        "00D6EC": "Otherwise reserve 24 entries.",
+        "00D6EE": "Clear the count high byte.",
+        "00D6F2": "Six high-table bytes cover 24 entries.",
+        "00D6F6": "Zero the hidden accumulator byte before loading the selector.",
+        "00D6F7": "Read the optional action selector.",
+        "00D6FB": "Use its value as a byte offset into five bank-local pointer words."
+      }
+    },
+    {
+      "at": "00D7E7",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Hide seven entries and remove the optional HUD reference.",
+      "notes": {
+        "00D7E7": "Seven entries span offsets zero through $18 in four-byte steps.",
+        "00D7EC": "Write $E0 to the Y byte.",
+        "00D7F3": "Repeat until the index underflows.",
+        "00D7F5": "Reset the optional action selector.",
+        "00D7F8": "Clear the reference low byte.",
+        "00D7FB": "Clear the high byte. The next pass skips this HUD."
+      }
+    },
+    {
+      "at": "00D7FF",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Hide the same seven entries while keeping the optional reference.",
+      "notes": {
+        "00D7FF": "Start at offset $18, not the $1C used by the two preceding HUD loops.",
+        "00D804": "Hide the current entry by its Y byte.",
+        "00D80B": "Continue in reverse four-byte steps.",
+        "00D80F": "Select the immediate return entry at byte offset $08 for subsequent passes."
+      }
+    },
+    {
+      "at": "008016",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Startup installs the C4 command routine before changing the data bank.",
+      "notes": {
+        "008016": "Reset initialized byte widths. The preceding $00:80BE helper uses byte A and does not change M or X."
+      }
+    },
+    {
+      "at": "00CE41",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Install the C4 code in WRAM, descending one byte at a time.",
+      "notes": {
+        "00CE41": "Widen indexes only. Byte A transfers one byte per iteration.",
+        "00CE43": "Begin with the inclusive final offset $014E.",
+        "00CE46": "Load from $00:CCF2 through $00:CE40.",
+        "00CE4A": "Store at the corresponding location in $7E:2680 through $7E:27CE.",
+        "00CE4F": "Repeat through offset zero for $014F bytes in total.",
+        "00CE51": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "00CCF2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Source address of the first relative branch in the copied code.",
+      "notes": {
+        "00CCF2": "BRL displacement $0012 reaches $00:CD07 at the ROM source and $7E:2695 when executed from $7E:2680."
+      }
+    },
+    {
+      "at": "00CD07",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "C4 command submission at source $00:CD07, running at $7E:2695.",
+      "notes": {
+        "00CD07": "Keep the caller's byte A until the first register write.",
+        "00CD0E": "Wait for bit 6 of $00:7F5E to clear.",
+        "00CD14": "Retain bit zero only from the saved interrupt-control value.",
+        "00CD16": "Temporarily write the masked value to $00:4200.",
+        "00CD1B": "Send the preserved A to $00:7F4D.",
+        "00CD21": "Clear $00:7F4E.",
+        "00CD26": "Send X to $00:7F48.",
+        "00CD30": "Wait again for bit 6 to clear.",
+        "00CD33": "Send Y to $00:7F4F.",
+        "00CD3D": "Poll bit 6 once more before returning.",
+        "00CD3F": "Reload the full saved control byte.",
+        "00CD43": "Restore $4200 through the current data bank, assumed to map the register window.",
+        "00CD46": "Return to the bank that called WRAM. The routine did not change register widths."
+      }
+    },
+    {
+      "at": "00D6D0",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return entry selected by the second HUD action at offset $06.",
+      "notes": {
+        "00D6D0": "Return to the display pass without changing the reservation."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Direct page zero",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Temporary byte cursor, reset independently for each queue. It is distinct from the +$0E field read relative to an actor base.",
+      "refs": [
+        "00D36D",
+        "00D372",
+        "00D380",
+        "00D3B3",
+        "00D3F4"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Zero-extended group or frame index. The encoder adds it to twice its value to form a byte offset into consecutive three-byte pointers.",
+      "refs": [
+        "00D464",
+        "00D468",
+        "00D47E",
+        "00D482"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "+$18",
+      "size": 3,
+      "meaning": "Resolved little-endian frame address. Overlapping word writes fill the three bytes.",
+      "refs": [
+        "00D487",
+        "00D48C",
+        "00D48F",
+        "00D494"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "+$1C",
+      "size": 4,
+      "meaning": "Group table pointer occupies the first three bytes. A word load from group entry +2 also writes one unused adjacent byte to +$1F.",
+      "refs": [
+        "00D46F",
+        "00D475",
+        "00D485",
+        "00D48A"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "+$E2",
+      "size": 2,
+      "meaning": "Reservation count saved at the end of this pass before clearing $E4:$E5.",
+      "refs": [
+        "00D2FA"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "+$E4",
+      "size": 2,
+      "meaning": "Reserved four-byte OAM entries. The first clearing action sets 16. A nonzero optional HUD reference replaces this with 24.",
+      "refs": [
+        "00D5C8",
+        "00D5CA",
+        "00D6EC",
+        "00D6EE",
+        "00D280",
+        "00D2FC"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "+$E6",
+      "size": 1,
+      "meaning": "Offset into the high table in bytes. Four for 16 reserved entries or six for 24.",
+      "refs": [
+        "00D5CE",
+        "00D6F2",
+        "00D289"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "+$E7",
+      "size": 1,
+      "meaning": "Copied verbatim to $6625, then cleared with the first queue count. Its producer is outside this block.",
+      "refs": [
+        "00D279",
+        "00D27B",
+        "00D2FE"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "+$E8",
+      "size": 6,
+      "meaning": "Unsigned counts in $E8..$ED. Each corresponds to one of the six queues in base address order. Stores at the end clear all six, with a repeated write to $EC.",
+      "refs": [
+        "00D374",
+        "00D38B",
+        "00D3A2",
+        "00D3BA",
+        "00D3D1",
+        "00D3E8",
+        "00D2FE",
+        "00D300",
+        "00D302",
+        "00D304"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0700",
+      "size": 384,
+      "meaning": "Six queues with bases $0700, $0740, $0780, $07C0, $0800, $0840. Each occupies $40 bytes for 32 little-endian actor bases. The producers at $00:D89B through $00:D918 check for count below $20 and store D. Consumers trust the counts.",
+      "refs": [
+        "00D37A",
+        "00D391",
+        "00D3A8",
+        "00D3C0",
+        "00D3D7",
+        "00D3EE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera X word copied without modification.",
+      "refs": [
+        "00D268",
+        "00D26B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera Y word copied without modification.",
+      "refs": [
+        "00D26E",
+        "00D271"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1F",
+      "size": 2,
+      "meaning": "A zero object reference skips the optional HUD dispatch. Clearing both bytes disables it for the next pass.",
+      "refs": [
+        "00D6E5",
+        "00D6E8",
+        "00D7F8",
+        "00D7FB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F21",
+      "size": 1,
+      "meaning": "Optional HUD byte offset into five pointers starting at $00:D6FE. No local bound check. Offset $06 transitions to $08.",
+      "refs": [
+        "00D6F7",
+        "00D6FB",
+        "00D7F5",
+        "00D80F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F22",
+      "size": 1,
+      "meaning": "Byte offset into the first five-word HUD table at $00:D4B1. Offset $04 clears the first eight Y bytes.",
+      "refs": [
+        "00C377",
+        "00D4AA",
+        "00D4AE",
+        "00D5C3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F23",
+      "size": 1,
+      "meaning": "Byte offset into the second four-word HUD table at $00:D5DB. Offset $04 clears the next eight Y bytes.",
+      "refs": [
+        "00C37A",
+        "00D5D4",
+        "00D5D8",
+        "00D6E1"
+      ]
+    },
+    {
+      "base": "Actor at D+X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "X coordinate word forwarded directly without arithmetic.",
+      "refs": [
+        "00D454",
+        "00D456"
+      ]
+    },
+    {
+      "base": "Actor at D+X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Y coordinate word forwarded directly without arithmetic.",
+      "refs": [
+        "00D459",
+        "00D45B"
+      ]
+    },
+    {
+      "base": "Actor at D+X",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "For the player, zero suppresses submission. Other queued entries are consumed without this test here.",
+      "refs": [
+        "00D49F",
+        "00D4A1"
+      ]
+    },
+    {
+      "base": "Actor at D+X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute byte split with masks $C0 and $3F. The bits remain in their original positions.",
+      "refs": [
+        "00D43F",
+        "00D441",
+        "00D446",
+        "00D448"
+      ]
+    },
+    {
+      "base": "Actor at D+X",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group ID. Unsigned byte multiplied by three, giving a possible displacement of zero through $02FD into the table at $0D:8000.",
+      "refs": [
+        "00D45F",
+        "00D461",
+        "00D468",
+        "00D46B"
+      ]
+    },
+    {
+      "base": "Actor at D+X",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Only the seven low bits select the second pointer. The possible displacement is zero through $017D in steps of three.",
+      "refs": [
+        "00D479",
+        "00D47B",
+        "00D482",
+        "00D485"
+      ]
+    },
+    {
+      "base": "Actor at D+X",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Byte copied directly to record +5.",
+      "refs": [
+        "00D44D",
+        "00D44F"
+      ]
+    },
+    {
+      "base": "C4 work RAM",
+      "offset": "$6220",
+      "size": 1024,
+      "meaning": "Space before $6620 permits 64 records at stride $10. Record bytes 0..3 hold X and Y. Bytes 4..6 hold split attributes and the raw +$18 value. Bytes 7..9 hold the resolved 24-bit pointer. This routine does not write bytes 10..15.",
+      "refs": [
+        "00D43C",
+        "00D443",
+        "00D44A",
+        "00D44F",
+        "00D456",
+        "00D45B",
+        "00D491",
+        "00D496"
+      ]
+    },
+    {
+      "base": "C4 work RAM",
+      "offset": "$6620",
+      "size": 10,
+      "meaning": "Header with byte count at +0, camera words at +1 and +3, raw $E7 at +5, reserved count low byte at +6, reserved low-table byte displacement at +7 and high-table displacement at +9.",
+      "refs": [
+        "00D26B",
+        "00D271",
+        "00D276",
+        "00D27B",
+        "00D284",
+        "00D28B",
+        "00D28E",
+        "00D42D",
+        "00D430"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F6A",
+      "size": 1,
+      "meaning": "Only the low byte gates copying in this CPU path. NMI separately reads a word starting at the same address.",
+      "refs": [
+        "00D2AF",
+        "00D2B2",
+        "05872B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F6C",
+      "size": 1,
+      "meaning": "Nonzero schedules an extra submission after the staging decision. The consumer clears the byte before issuing the request.",
+      "refs": [
+        "05872E",
+        "00D2C6",
+        "00D2CB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F6D",
+      "size": 2,
+      "meaning": "Two independent unsigned bytes, zero extended to three bytes each at $7F80..$7F85.",
+      "refs": [
+        "00D2CE",
+        "00D2D1",
+        "00D2DA",
+        "00D2DD"
+      ]
+    },
+    {
+      "base": "Bank $00",
+      "offset": "$6000",
+      "size": 544,
+      "meaning": "OAM source consists of 128 four-byte entries plus 32 high-table bytes. The optional MVN copies this whole range to $7F:C040.",
+      "refs": [
+        "00D5B8",
+        "00D6D6",
+        "00D7EC",
+        "00D2B7",
+        "00D2BD",
+        "00D2C0"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$C040",
+      "size": 544,
+      "meaning": "Staging copy through $C25F inclusive for the alternate NMI transfer source.",
+      "refs": [
+        "00D2BA",
+        "00D2C0"
+      ]
+    },
+    {
+      "base": "Bank $00",
+      "offset": "$00C3",
+      "size": 1,
+      "meaning": "Saved control byte. The copied routine temporarily retains only bit 0 when writing to $4200, then restores the full value.",
+      "refs": [
+        "00CD10",
+        "00CD16",
+        "00CD3F",
+        "00CD43"
+      ]
+    },
+    {
+      "base": "Bank $00",
+      "offset": "$7F5E",
+      "size": 1,
+      "meaning": "Bit 6 is polled before the first command parameter, after the X write and after the Y write.",
+      "refs": [
+        "00CD08",
+        "00CD0E",
+        "00CD2A",
+        "00CD30",
+        "00CD37",
+        "00CD3D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00C383",
+      "width": 2,
+      "bank": "00",
+      "target": "00D25A",
+      "use": "00C382",
+      "meaning": "Bank $00 call from the pause close path after selecting the clear actions."
+    },
+    {
+      "at": "00D260",
+      "width": 2,
+      "bank": "00",
+      "target": "00D4A7",
+      "use": "00D25F",
+      "meaning": "First HUD action dispatch."
+    },
+    {
+      "at": "00D263",
+      "width": 2,
+      "bank": "00",
+      "target": "00D5D1",
+      "use": "00D262",
+      "meaning": "Second HUD action dispatch."
+    },
+    {
+      "at": "00D266",
+      "width": 2,
+      "bank": "00",
+      "target": "00D6E5",
+      "use": "00D265",
+      "meaning": "Optional third HUD action dispatch."
+    },
+    {
+      "at": "00D292",
+      "width": 2,
+      "bank": "00",
+      "target": "00D36D",
+      "use": "00D291",
+      "meaning": "Consume the first three queues."
+    },
+    {
+      "at": "00D295",
+      "width": 2,
+      "bank": "00",
+      "target": "00D3F9",
+      "use": "00D294",
+      "meaning": "Check three fixed slots."
+    },
+    {
+      "at": "00D298",
+      "width": 2,
+      "bank": "00",
+      "target": "00D49C",
+      "use": "00D297",
+      "meaning": "Check the player slot."
+    },
+    {
+      "at": "00D29B",
+      "width": 2,
+      "bank": "00",
+      "target": "00D3B3",
+      "use": "00D29A",
+      "meaning": "Consume the final three queues."
+    },
+    {
+      "at": "00D2A7",
+      "width": 3,
+      "bank": "7E",
+      "target": "7E2680",
+      "use": "00D2A6",
+      "meaning": "WRAM entry installed by $00:CE41. Source is $00:CCF2."
+    },
+    {
+      "at": "00D2AB",
+      "width": 3,
+      "bank": "08",
+      "target": "08E48E",
+      "use": "00D2AA",
+      "meaning": "Optional follow-up work before considering the OAM staging copy."
+    },
+    {
+      "at": "00D2ED",
+      "width": 3,
+      "bank": "7E",
+      "target": "7E2680",
+      "use": "00D2EC",
+      "meaning": "Repeated call to the copied C4 entry with different arguments."
+    },
+    {
+      "at": "00D2F3",
+      "width": 3,
+      "bank": "00",
+      "target": "008707",
+      "use": "00D2F2",
+      "meaning": "Long call to the work queue wrapper after the extra command."
+    },
+    {
+      "at": "00D37E",
+      "width": 2,
+      "bank": "00",
+      "target": "00D42A",
+      "use": "00D37D",
+      "meaning": "Queue 1 calls the common packer with the actor's low-memory base in X."
+    },
+    {
+      "at": "00D395",
+      "width": 2,
+      "bank": "00",
+      "target": "00D42A",
+      "use": "00D394",
+      "meaning": "Queue 2 calls the common packer with the actor's low-memory base in X."
+    },
+    {
+      "at": "00D3AC",
+      "width": 2,
+      "bank": "00",
+      "target": "00D42A",
+      "use": "00D3AB",
+      "meaning": "Queue 3 calls the common packer with the actor's low-memory base in X."
+    },
+    {
+      "at": "00D3C4",
+      "width": 2,
+      "bank": "00",
+      "target": "00D42A",
+      "use": "00D3C3",
+      "meaning": "Queue 4 calls the common packer with the actor's low-memory base in X."
+    },
+    {
+      "at": "00D3DB",
+      "width": 2,
+      "bank": "00",
+      "target": "00D42A",
+      "use": "00D3DA",
+      "meaning": "Queue 5 calls the common packer with the actor's low-memory base in X."
+    },
+    {
+      "at": "00D3F2",
+      "width": 2,
+      "bank": "00",
+      "target": "00D42A",
+      "use": "00D3F1",
+      "meaning": "Queue 6 calls the common packer with the actor's low-memory base in X."
+    },
+    {
+      "at": "00D46C",
+      "width": 3,
+      "bank": "0D",
+      "target": "0D8000",
+      "use": "00D46B",
+      "meaning": "Long indexed operand points to the first group entry. X is three times the group ID."
+    },
+    {
+      "at": "0D8000",
+      "width": 3,
+      "bank": "0D",
+      "target": "0D8210",
+      "use": "00D46B",
+      "meaning": "Group zero example. The read at $D46B gets the low word and $D471 supplies the bank from the third byte."
+    },
+    {
+      "at": "0D8210",
+      "width": 3,
+      "bank": "0D",
+      "target": "0DB1C8",
+      "use": "00D485",
+      "meaning": "Group zero, frame index zero. The two indexed long-indirect reads at $D485 and $D48A reconstruct this pointer without following its payload."
+    },
+    {
+      "at": "00D4A4",
+      "width": 2,
+      "bank": "00",
+      "target": "00D42A",
+      "use": "00D4A3",
+      "meaning": "Player-specific insertion point for the common encoder."
+    },
+    {
+      "at": "00D4B5",
+      "width": 2,
+      "bank": "00",
+      "target": "00D5B3",
+      "use": "00D4AE",
+      "meaning": "First HUD offset $04 hides entries 0 through 7."
+    },
+    {
+      "at": "00D4B7",
+      "width": 2,
+      "bank": "00",
+      "target": "00D5C6",
+      "use": "00D4AE",
+      "meaning": "First HUD offset $06 reserves space without first clearing the Y bytes."
+    },
+    {
+      "at": "00D4B9",
+      "width": 2,
+      "bank": "00",
+      "target": "00D5D0",
+      "use": "00D4AE",
+      "meaning": "First HUD offset $08 returns immediately."
+    },
+    {
+      "at": "00D5DF",
+      "width": 2,
+      "bank": "00",
+      "target": "00D6D1",
+      "use": "00D5D8",
+      "meaning": "Second HUD offset $04 hides entries 8 through 15."
+    },
+    {
+      "at": "00D5E1",
+      "width": 2,
+      "bank": "00",
+      "target": "00D6D0",
+      "use": "00D5D8",
+      "meaning": "Second HUD offset $06 points to an RTS."
+    },
+    {
+      "at": "00D702",
+      "width": 2,
+      "bank": "00",
+      "target": "00D7E7",
+      "use": "00D6FB",
+      "meaning": "Optional offset $04 hides seven entries and clears the reference."
+    },
+    {
+      "at": "00D704",
+      "width": 2,
+      "bank": "00",
+      "target": "00D7FF",
+      "use": "00D6FB",
+      "meaning": "Optional offset $06 hides seven entries while retaining the reference."
+    },
+    {
+      "at": "00D706",
+      "width": 2,
+      "bank": "00",
+      "target": "00D6E4",
+      "use": "00D6FB",
+      "meaning": "Optional offset $08 returns immediately after reserving space."
+    },
+    {
+      "at": "008017",
+      "width": 3,
+      "bank": "00",
+      "target": "00CE41",
+      "use": "008016",
+      "meaning": "Boot-time call to install the WRAM entry."
+    },
+    {
+      "at": "00CE47",
+      "width": 3,
+      "bank": "00",
+      "target": "00CCF2",
+      "use": "00CE46",
+      "meaning": "ROM source of the bytewise copy, accessed by long indexed LDA."
+    },
+    {
+      "at": "00CE4B",
+      "width": 3,
+      "bank": "7E",
+      "target": "7E2680",
+      "use": "00CE4A",
+      "meaning": "Destination base of the copy, accessed by long indexed STA."
+    },
+    {
+      "at": "0D8117",
+      "width": 3,
+      "bank": "0D",
+      "target": "0D9E36",
+      "use": "00D46B",
+      "meaning": "Example group $5D. The long indexed reads gather its pointer in D+$1C..$1E."
+    },
+    {
+      "at": "0D9E36",
+      "width": 3,
+      "bank": "10",
+      "target": "10A645",
+      "use": "00D485",
+      "meaning": "Example frame zero in group $5D. Index Y is zero for the first word and one for the second."
+    },
+    {
+      "at": "0D811A",
+      "width": 3,
+      "bank": "0D",
+      "target": "0D9F86",
+      "use": "00D46B",
+      "meaning": "Example group $5E. The long indexed reads gather its pointer in D+$1C..$1E."
+    },
+    {
+      "at": "0D9F86",
+      "width": 3,
+      "bank": "10",
+      "target": "10AB02",
+      "use": "00D485",
+      "meaning": "Example frame zero in group $5E. Index Y is zero for the first word and one for the second."
+    },
+    {
+      "at": "0D811D",
+      "width": 3,
+      "bank": "0D",
+      "target": "0DA0D6",
+      "use": "00D46B",
+      "meaning": "Example group $5F. The long indexed reads gather its pointer in D+$1C..$1E."
+    },
+    {
+      "at": "0DA0D6",
+      "width": 3,
+      "bank": "10",
+      "target": "10AF8E",
+      "use": "00D485",
+      "meaning": "Example frame zero in group $5F. Index Y is zero for the first word and one for the second."
+    }
+  ],
+  "gaps": [
+    "XSharp/Engine/NativePauseMenu.cs uses X2PauseMenuRaster and a pause view. The controller snapshot stores a cursor and return weapon. Neither of these two paths establishes equivalence to the ROM's ordered actor records or OAM writes on close. Visual parity on this transition remains untested.",
+    "The disassembly establishes CPU-side preparation only. C4 internals, the work performed by a nonzero $1F69, precise timing relative to NMI, and visible pixel results remain unverified.",
+    "Each upstream queue accepts at most 32 entries, but $D42A itself does not guard against aggregate index 64 reaching the $6620 header. No conclusion about whether gameplay reaches that count or which high group and frame IDs are valid follows from these bit masks.",
+    "With $1F6A low byte zero the branch at $D2B2 retains word indexes. If $1F6C were then nonzero the immediates at $D2E8 would not have the indicated byte widths. $05:8729 and $01:E31D set the staging flag before requesting work. This does not prove an invariant across all updates.",
+    "The NMI transfer selector starting at ROM $08:8043 reads both $1F6A and $1F6B. A nonzero high byte with a zero low byte would select the alternate DMA source without a fresh staging copy here. Reachability of that combination is unknown.",
+    "Queue pointers and camera accesses assume the ordinary low-memory mapping and D=0, proved for the illustrated close path. The other callers and their selector values were not traced exhaustively. The pointer examples are conditional lookups. They do not establish the group and frame selected in a particular update."
+  ]
+}

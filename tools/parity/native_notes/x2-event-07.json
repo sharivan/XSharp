@@ -1,0 +1,755 @@
+{
+  "id": "x2-event-07",
+  "game": "X2",
+  "title": "Opening marker admission and deferred controller allocation",
+  "summary": "X2 USA, headerless SHA-1 637079014421563283CDED6AEAA0604597B2E33C. Type 2 ID $07 is a three-phase constructor for type 2 ID $06. A scan of all 13 stage streams found only two placements, both in stage 00. Native indices 38 and 45 at $29:D516 and $29:D54D match the package at (5552,912) and (6352,912), parameter zero. The first dispatch checks for another $06. The next eligible dispatch either releases the marker after a duplicate or attempts allocation. A full pool leaves the marker in allocation mode without another duplicate check. Success activates one child and schedules the marker's own release on the following eligible dispatch. The parent copies integer coordinates and passes its +$0E to the child's +$0B. The child clears that byte on initialization. The marker itself never compares player coordinates.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/x2-event-review.md",
+    "docs/levels/native-spatial-triggers.md",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/00.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "00CF3C",
+      "role": "Select the event pass from the global mode byte.",
+      "notes": {
+        "00CF3C": "The preceding type 1 loops both end with SEP #$30. X reads exactly one byte at $1F2A.",
+        "00CF3F": "Zero selects the ordinary event pass.",
+        "00CF41": "Nonzero selects the sign-bit-only pass.",
+        "00CF44": "Skip the ordinary pass after the restricted one."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 4
+    },
+    {
+      "at": "00CF46",
+      "role": "Run the ordinary pass.",
+      "notes": {
+        "00CF46": "Visit every slot with a nonzero activity byte."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 1
+    },
+    {
+      "at": "00D05E",
+      "role": "Dispatch occupied type 2 records in ascending order.",
+      "notes": {
+        "00D060": "Initialize the first slot base.",
+        "00D063": "Install the current slot as direct page.",
+        "00D064": "Start each event with byte A, X and Y.",
+        "00D068": "Skip only if activity is zero. This is a byte test, unlike the allocator's word test.",
+        "00D06A": "Read the event ID. A marker admitted at either stage 00 placement supplies $07.",
+        "00D06C": "Double the ID to obtain a byte offset into the 35-word dispatch directory.",
+        "00D06E": "JSR through the word at $00:F846 for ID $07. Its physical ROM bytes also map at $80:F846."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 10
+    },
+    {
+      "at": "00D071",
+      "role": "Step past the current record after return or a skipped dispatch.",
+      "notes": {
+        "00D071": "Clear carry and widen A. This listing uses the ordinary byte-index return. The release path can have word indexes, which are unused until SEP.",
+        "00D073": "Read the parent direct page. A child allocated into a lower hole must wait for a later pass.",
+        "00D074": "The 16-byte stride reaches children allocated into higher holes later in this same pass.",
+        "00D077": "Stop before $1E18.",
+        "00D07A": "Loop back through TCD and byte-mode setup for each record.",
+        "00D07C": "Normalize both widths before returning."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 7
+    },
+    {
+      "at": "00D07F",
+      "role": "Check when a newly admitted marker or child will sit out a restricted pass.",
+      "notes": {
+        "00D081": "Use the identical 16-record pool.",
+        "00D084": "Install the slot base in D.",
+        "00D085": "Force both widths to bytes before the activity test.",
+        "00D089": "Skip every nonnegative activity value. Both the marker and the child start with $01.",
+        "00D08F": "A record with bit 7 set uses the same ID directory.",
+        "00D092": "Use word A to advance. Index width after a handler does not affect the stride.",
+        "00D095": "Advance by one $10-byte record.",
+        "00D09B": "Repeat until reaching $1E18.",
+        "00D09D": "Restore both widths to bytes."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 17
+    },
+    {
+      "at": "80F8A1",
+      "role": "Bridge the type 2 directory entry to the bank-$04 constructor.",
+      "notes": {
+        "80F8A1": "Directory word $80:F846 contains $F8A1. This is the recorded LoROM mirror of the stub selected at $00:F8A1 in program bank zero.",
+        "80F8A5": "Return to the type 2 slot walk after the long handler returns. The release path can leave word indexes, but RTS is width-independent."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "04DC11",
+      "role": "Dispatch the marker's phase using an even byte offset.",
+      "notes": {
+        "04DC11": "X is byte-sized at event dispatch. Read only +$01, independent of the next state byte.",
+        "04DC13": "The three program-bank words at $04:DC16 select offsets $00, $02 and $04. This jump has no bounds check."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "04DC1C",
+      "role": "Check for an existing controller before entering the allocation phase.",
+      "notes": {
+        "04DC1E": "Temporarily identify this record as $06 so the generic same-ID scan looks for the intended child class.",
+        "04DC20": "Scan the entire type 2 pool and count other matches in units of two bytes.",
+        "04DC26": "Restore the marker's own ID $07 before making the decision. It stays a marker on subsequent passes.",
+        "04DC28": "Test Y as a byte, independent of flags from restoring the ID.",
+        "04DC2A": "A nonzero result schedules retirement without attempting allocation.",
+        "04DC2E": "With no other $06, record phase $02 for a later eligible pass.",
+        "04DC30": "The marker has created no child yet."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 10
+    },
+    {
+      "at": "04DC31",
+      "role": "Defer retirement of a duplicate marker.",
+      "notes": {
+        "04DC33": "Set phase $04 while retaining the marker's occupied slot and event link.",
+        "04DC35": "Return before clearing the source row."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 3
+    },
+    {
+      "at": "04DC36",
+      "role": "Attempt one child allocation, preserving the pending state on exhaustion.",
+      "notes": {
+        "04DC36": "Use byte slot fields before widening the indexes.",
+        "04DC38": "X must hold a full low-WRAM address from the allocator.",
+        "04DC3A": "Request the lowest free record in the same pool as the parent. No duplicate scan occurs in phase $02.",
+        "04DC3E": "Z clear means failure. Jump straight to index restoration, leaving parent phase $02 and the source row occupied.",
+        "04DC42": "Set child activity to $01. The ordinary pass can visit it immediately if it lies later in the pool.",
+        "04DC47": "Write child event ID $06.",
+        "04DC4A": "Load the parent's +$0E. The source parameter was copied to +$0B during camera admission.",
+        "04DC4C": "Initialize child +$0B from that separate parent byte. Child entry $04:DB31 subsequently clears +$0B at $04:DB37 before its action dispatch.",
+        "04DC4F": "Select the child's initial phase.",
+        "04DC52": "Clear the child's next state byte.",
+        "04DC55": "Clear one additional child state byte.",
+        "04DC58": "Widen A for integer pixel copies only.",
+        "04DC5C": "Copy the parent X word. The adjacent byte at child +$04 is untouched.",
+        "04DC61": "Copy the parent Y word. The adjacent byte at child +$07 is untouched.",
+        "04DC64": "Restore byte A before updating the parent.",
+        "04DC68": "Schedule retirement in phase $04. The child receives no write to its event-link word at +$0C.",
+        "04DC6A": "Narrow the indexes on both success and failure.",
+        "04DC6C": "Release is a separate dispatch even on success."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 23
+    },
+    {
+      "at": "04DC6D",
+      "role": "Release only the marker on the next eligible call.",
+      "notes": {
+        "04DC6D": "Transfer to the linked-event release routine. Its RTL returns through the original JSL veneer."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 1
+    },
+    {
+      "at": "08DE4A",
+      "role": "Collect matching controller addresses in ascending order, counting only other records.",
+      "notes": {
+        "08DE4A": "Use word indexes and a word initial occupancy test.",
+        "08DE4C": "Y is an output byte count, starting at zero.",
+        "08DE4F": "The first candidate starts at $1D18.",
+        "08DE52": "Read activity and phase as a single little-endian word.",
+        "08DE55": "Skip only an all-zero header. A nonzero phase is enough to pass this test even if the activity byte is zero.",
+        "08DE59": "Read one candidate ID at +$0A.",
+        "08DE5C": "Compare it with the current marker's temporarily substituted ID.",
+        "08DE5E": "Widen A while keeping the comparison's Z flag.",
+        "08DE60": "Ignore other IDs.",
+        "08DE63": "Write the candidate address to absolute scratch before excluding the caller. A later match can overwrite the uncounted self entry.",
+        "08DE67": "Save the caller's direct page base for the exclusion test.",
+        "08DE6D": "If this is the caller, keep Y unchanged. Ignore any scratch data beyond the counted prefix.",
+        "08DE70": "Two INYs count one other match. This caller occupies one of the 16 records, so Y cannot exceed 30.",
+        "08DE73": "Move forward by 16 bytes per candidate.",
+        "08DE77": "The exclusive upper bound $1E18 leaves the last slot at $1E08.",
+        "08DE7A": "Continue below that bound regardless of prior matches.",
+        "08DE7C": "Return both widths to eight bits, preserving the low byte of Y."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 26
+    },
+    {
+      "at": "00DACB",
+      "role": "Find the lowest free type 2 record without reserving it.",
+      "notes": {
+        "00DACB": "Normalize widths to 16 bits. Camera admission also reaches this instruction with A already wide.",
+        "00DACD": "Start at $1D18, independent of the caller's position.",
+        "00DAD0": "Test the first two bytes as a word.",
+        "00DAD3": "Zero selects the shared success return with the slot base in X.",
+        "00DAD7": "Advance by the 16-byte slot size.",
+        "00DADB": "Stop at the exclusive limit $1E18.",
+        "00DADE": "Repeat for each lower candidate address.",
+        "00DAE0": "Return to byte A while X remains wide.",
+        "00DAE2": "Set A to one and Z clear on exhaustion. X now points beyond the pool."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 13
+    },
+    {
+      "at": "00DAFF",
+      "role": "Signal allocation success to the marker.",
+      "notes": {
+        "00DAFF": "SEP sets the accumulator byte flag and Z while retaining 16-bit X. The allocator has made no slot writes."
+      },
+      "m": 16,
+      "x": 16,
+      "count": 2
+    },
+    {
+      "at": "00DB4B",
+      "role": "Clear a linked marker's source status and selected local words.",
+      "notes": {
+        "00DB4D": "Widen indexes for the event link.",
+        "00DB4F": "Read the low word of the five-byte WRAM row address from the current marker.",
+        "00DB51": "A zero link skips the source write but still clears the marker's local state.",
+        "00DB53": "Preserve DBR before accessing full WRAM.",
+        "00DB57": "Select bank $7E for the linked status byte.",
+        "00DB58": "Set only the row status to zero. A later qualifying camera scan can claim it again.",
+        "00DB5B": "Restore the previous data bank.",
+        "00DB5C": "Widen A for the local word clears.",
+        "00DB5E": "Clear both activity and phase so this slot satisfies the allocation test.",
+        "00DB60": "Clear the pair of subordinate state bytes.",
+        "00DB62": "Clear +$0E and +$0F. The earlier link word +$0C is outside these stores.",
+        "00DB64": "Restore byte A. Index width remains 16 bits at this exit.",
+        "00DB66": "Return to the veneer, leaving the newly allocated child untouched."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 16
+    },
+    {
+      "at": "00DB96",
+      "role": "Locate the packed event stream and the initial row base.",
+      "notes": {
+        "00DB96": "The loader selected direct page zero and byte widths immediately before this instruction.",
+        "00DB99": "Set DBR to $29 for both the stage directory and the source stream.",
+        "00DB9A": "Read the zero-based stage index.",
+        "00DB9D": "Multiply by two for a word index.",
+        "00DBA1": "Load the stage pointer. Entry zero at $29:D3D1 contains $D3F1.",
+        "00DBA4": "Initialize the stream cursor.",
+        "00DBA9": "Initialize the WRAM column directory cursor to $F800.",
+        "00DBAE": "The five-byte placement rows begin at $FA02 after the 257-word directory."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 13
+    },
+    {
+      "at": "00DBE3",
+      "role": "Derive the two marker links from the original stream order.",
+      "notes": {
+        "00DBE3": "X retains the address of source byte zero, $D516 or $D54D for these two markers.",
+        "00DBEA": "Save the packed type byte before advancing.",
+        "00DBF0": "Cache the Y coordinate word.",
+        "00DBFC": "Switch DBR to WRAM bank $7E to populate the compact row.",
+        "00DC07": "A previous $87 status survives rebuilding. This is independent of the marker's normal release path.",
+        "00DC0C": "Otherwise clear status and the next byte, which the Y store overwrites.",
+        "00DC12": "Store Y at row offset one.",
+        "00DC19": "Store the source pointer at row offset three.",
+        "00DC1D": "Together the five cursor increments give row $FA02 + 5*i. Indices 38 and 45 resolve to $FAC0 and $FAE3.",
+        "00DC1F": "Resume source reads in bank $29.",
+        "00DC26": "The cursor is now on the packed X high byte.",
+        "00DC28": "Advance past the seven-byte event.",
+        "00DC2A": "The $80 bit ends this column. Both $07 placements are the last records in their columns.",
+        "00DC2D": "Continue in this column only while that bit is clear."
+      },
+      "m": 16,
+      "x": 16,
+      "count": 38
+    },
+    {
+      "at": "00DC2F",
+      "role": "Return to the column decoder.",
+      "notes": {
+        "00DC2F": "Read the next header. A repeated column header terminates the stream."
+      },
+      "m": 16,
+      "x": 16,
+      "count": 1
+    },
+    {
+      "at": "00DD34",
+      "role": "Select the pool for a camera scan hit after testing its source-row status.",
+      "notes": {
+        "00DD34": "The band scan reaches this point with direct page zero, DBR $7E and Y equal to one.",
+        "00DD36": "Select just the row's leading status byte.",
+        "00DD39": "Any claimed or suppressed row bypasses allocation.",
+        "00DD3D": "Two increments select the row's +$03 source word.",
+        "00DD3F": "Store the packed source address for the placement copy.",
+        "00DD47": "Use data bank $29 for the seven-byte source event.",
+        "00DD4C": "Keep its low type nibble. Both source records are type 2.",
+        "00DD4F": "Double the type to select a word at directory byte offset four.",
+        "00DD51": "The slot service returns byte A and 16-bit X. Z set reports a free slot."
+      },
+      "m": 16,
+      "x": 16,
+      "count": 18
+    },
+    {
+      "at": "00DA70",
+      "role": "Select allocation by the packed event type.",
+      "notes": {
+        "00DA70": "Both widths are words at the camera call.",
+        "00DA72": "Type 2 jumps through $00:DA79 to the same allocator used later by the marker."
+      },
+      "m": 16,
+      "x": 16,
+      "count": 2
+    },
+    {
+      "at": "00DD55",
+      "role": "Claim the placement and populate the marker's slot on camera admission.",
+      "notes": {
+        "00DD55": "Failure leaves the source row unclaimed. No marker is present yet to retry in phase two.",
+        "00DD5D": "Use bank $7E for the row status write.",
+        "00DD60": "Set the source-row status to one only after the allocator succeeds.",
+        "00DD62": "Restore bank $29. Low addresses used for the slot still mirror WRAM.",
+        "00DD63": "Start at source byte one after the packed type.",
+        "00DD69": "Write Y low.",
+        "00DD6F": "Write Y high. Both markers use $0390 or 912 pixels.",
+        "00DD75": "Source +$03 supplies ID $07.",
+        "00DD7B": "Source +$04 supplies zero at marker +$0B. The later constructor reads +$0E instead.",
+        "00DD81": "Write X low.",
+        "00DD86": "Drop the upper three bits, including the end-of-column bit set for both markers.",
+        "00DD88": "Finish X as $15B0 or $18D0, in pixels.",
+        "00DD8B": "Increment the free record's activity from zero to one. The phase byte remains zero.",
+        "00DD92": "Store the address of the claimed five-byte WRAM row as a word at +$0C."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 32
+    },
+    {
+      "at": "00DD95",
+      "role": "Close the admission attempt on either outcome.",
+      "notes": {
+        "00DD95": "The failed path arrives with byte A. A successful copy already has word A. REP normalizes both cases.",
+        "00DD97": "Restore the caller's row bank before scanning the next record."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 2
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2A",
+      "size": 1,
+      "meaning": "Zero selects ordinary type 2 dispatch. A nonzero value selects the pass that requires activity bit 7.",
+      "refs": [
+        "00CF3C",
+        "00CF3F"
+      ]
+    },
+    {
+      "base": "Type 2 slot, $1D18 + $10*i for i=0..15",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte. The normal pass requires nonzero, the restricted pass requires bit 7. At birth both constructor and child receive one.",
+      "refs": [
+        "00D066",
+        "00D087",
+        "00DD8B",
+        "04DC42"
+      ]
+    },
+    {
+      "base": "Type 2 slot, $1D18 + $10*i for i=0..15",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "The allocator and duplicate scan test the activity and phase bytes together. Zero marks a free record. Local release clears both at once.",
+      "refs": [
+        "00DAD0",
+        "08DE52",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Current marker direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Byte offset into three bank-$04 words. Zero checks presence, two attempts allocation and four releases. Failure in the second phase leaves two intact.",
+      "refs": [
+        "04DC11",
+        "04DC2E",
+        "04DC33",
+        "04DC68"
+      ]
+    },
+    {
+      "base": "Current marker direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X coordinate. The camera reader retains 13 bits and the constructor copies the full resulting word.",
+      "refs": [
+        "00DD81",
+        "00DD88",
+        "04DC5A",
+        "04DC5C"
+      ]
+    },
+    {
+      "base": "Current marker direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y coordinate in pixels. Both placements use 912. This is passed to the child without testing player position.",
+      "refs": [
+        "00DD69",
+        "00DD6F",
+        "04DC5F",
+        "04DC61"
+      ]
+    },
+    {
+      "base": "Current marker direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $07 except during the same-ID search, which temporarily uses $06 to count other controller records.",
+      "refs": [
+        "00DD75",
+        "04DC1E",
+        "08DE5C",
+        "04DC26"
+      ]
+    },
+    {
+      "base": "Current marker direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Source parameter byte. Both placements supply zero and this handler never reads it.",
+      "refs": [
+        "00DD7B"
+      ]
+    },
+    {
+      "base": "Current marker direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Address of the five-byte placement row in bank $7E. Release clears the linked row's leading byte if the link is nonzero. The pointer remains in this inactive slot.",
+      "refs": [
+        "00DD92",
+        "00DB4F",
+        "00DB51",
+        "00DB58"
+      ]
+    },
+    {
+      "base": "Current marker direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Local byte copied to the child's +$0B. Admission does not fill it from the event parameter. A normal release clears it together with +$0F.",
+      "refs": [
+        "04DC4A",
+        "00DB62"
+      ]
+    },
+    {
+      "base": "New controller at X",
+      "offset": "+$01",
+      "size": 3,
+      "meaning": "Three separate byte stores reset child phase and two local state bytes before its first update.",
+      "refs": [
+        "04DC4F",
+        "04DC52",
+        "04DC55"
+      ]
+    },
+    {
+      "base": "New controller at X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "New ID $06, independent of the marker's restored $07.",
+      "refs": [
+        "04DC47"
+      ]
+    },
+    {
+      "base": "New controller at X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Initial copy of parent +$0E. The child clears this on its own first dispatch at $04:DB37.",
+      "refs": [
+        "04DC4C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000 + Y",
+      "size": 2,
+      "meaning": "One matched slot address per two-byte stride in the search output. Y counts only other records, at most 15. A self address may be written at the uncounted tail.",
+      "refs": [
+        "08DE63",
+        "08DE6D",
+        "08DE6F",
+        "08DE70"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$002C",
+      "size": 2,
+      "meaning": "The marker's D register saved as a word solely for the self-comparison in this search.",
+      "refs": [
+        "08DE66",
+        "08DE67",
+        "08DE6A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0014",
+      "size": 2,
+      "meaning": "During camera admission this points to the row status in bank $7E. The loader uses the same scratch address earlier for the column directory cursor.",
+      "refs": [
+        "00DBA9",
+        "00DD34",
+        "00DD3D",
+        "00DD60",
+        "00DD90"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0018",
+      "size": 2,
+      "meaning": "During row expansion this is a WRAM destination offset. At admission it instead holds the packed source address in bank $29.",
+      "refs": [
+        "00DBAE",
+        "00DC19",
+        "00DD3F",
+        "00DD4A"
+      ]
+    },
+    {
+      "base": "Stage directory, bank $29",
+      "offset": "$D3D1 + 2*stage",
+      "size": 2,
+      "meaning": "Little-endian stream start. The opening-stage stream begins at $29:D3F1. The 13 reviewed stage indices span zero through twelve.",
+      "refs": [
+        "00DB9A",
+        "00DB9D",
+        "00DBA1",
+        "00DBA4"
+      ]
+    },
+    {
+      "base": "Packed stage record in bank $29",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "The low nibble gives pool type 2. Each source row occupies seven bytes, preceded by a column header at the start of a column.",
+      "refs": [
+        "00DBEA",
+        "00DD4A",
+        "00DD4C"
+      ]
+    },
+    {
+      "base": "Packed stage record in bank $29",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Little-endian Y copied through the row index and into the marker.",
+      "refs": [
+        "00DBF0",
+        "00DD66",
+        "00DD6C"
+      ]
+    },
+    {
+      "base": "Packed stage record in bank $29",
+      "offset": "+$03",
+      "size": 2,
+      "meaning": "ID and parameter as two adjacent bytes, $07 and $00. The two records start at $29:D516 and $29:D54D in columns $AD and $C6.",
+      "refs": [
+        "00DD72",
+        "00DD78"
+      ]
+    },
+    {
+      "base": "Packed stage record in bank $29",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Packed X. The low thirteen bits specify pixels and bit 15 ends the column. The two stored words are $95B0 and $98D0.",
+      "refs": [
+        "00DC26",
+        "00DC2A",
+        "00DD7E",
+        "00DD84",
+        "00DD86"
+      ]
+    },
+    {
+      "base": "Placement row in bank $7E",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Claim status. Zero permits admission and one means claimed here. The marker releases its own row on both duplicate and successful paths.",
+      "refs": [
+        "00DC0C",
+        "00DD39",
+        "00DD60",
+        "00DB58"
+      ]
+    },
+    {
+      "base": "Placement row in bank $7E",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Y word used by the camera-band reader. Rows for these two markers start at $7E:FAC0 and $7E:FAE3.",
+      "refs": [
+        "00DC12"
+      ]
+    },
+    {
+      "base": "Placement row in bank $7E",
+      "offset": "+$03",
+      "size": 2,
+      "meaning": "Packed source offset, stored without a bank. The reader supplies bank $29 before dereferencing.",
+      "refs": [
+        "00DC19",
+        "00DD3D",
+        "00DD47"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F8A2",
+      "width": 3,
+      "bank": "04",
+      "target": "04DC11",
+      "use": "80F8A1",
+      "meaning": "Recorded ID $07 veneer operand. The target returns by RTL before the stub's RTS."
+    },
+    {
+      "at": "04DC16",
+      "width": 2,
+      "bank": "04",
+      "target": "04DC1C",
+      "use": "04DC13",
+      "meaning": "Phase zero checks for another controller."
+    },
+    {
+      "at": "04DC18",
+      "width": 2,
+      "bank": "04",
+      "target": "04DC36",
+      "use": "04DC13",
+      "meaning": "Phase two tries one allocation per eligible dispatch."
+    },
+    {
+      "at": "04DC1A",
+      "width": 2,
+      "bank": "04",
+      "target": "04DC6D",
+      "use": "04DC13",
+      "meaning": "Phase four releases the marker and rearms the source."
+    },
+    {
+      "at": "04DC21",
+      "width": 3,
+      "bank": "08",
+      "target": "08DE4A",
+      "use": "04DC20",
+      "meaning": "Count records matching the temporarily substituted ID."
+    },
+    {
+      "at": "04DC3B",
+      "width": 3,
+      "bank": "00",
+      "target": "00DACB",
+      "use": "04DC3A",
+      "meaning": "First free type 2 slot, indicated by Z set and its address in 16-bit X."
+    },
+    {
+      "at": "04DC6E",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "04DC6D",
+      "meaning": "Long tail jump to linked row and slot release."
+    },
+    {
+      "at": "00CF42",
+      "width": 2,
+      "bank": "00",
+      "target": "00D07F",
+      "use": "00CF41",
+      "meaning": "Restricted type 2 pass."
+    },
+    {
+      "at": "00CF47",
+      "width": 2,
+      "bank": "00",
+      "target": "00D05E",
+      "use": "00CF46",
+      "meaning": "Ordinary type 2 pass."
+    },
+    {
+      "at": "00F846",
+      "width": 2,
+      "bank": "00",
+      "target": "00F8A1",
+      "use": "00D06E",
+      "meaning": "The program-bank zero directory and stub correspond to inventory aliases $80:F846 and $80:F8A1 in LoROM. The restricted pass reads the same directory."
+    },
+    {
+      "at": "00DD52",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA70",
+      "use": "00DD51",
+      "meaning": "The camera reader dispatches allocation by type."
+    },
+    {
+      "at": "00DA79",
+      "width": 2,
+      "bank": "00",
+      "target": "00DACB",
+      "use": "00DA72",
+      "meaning": "The third word selects the same type 2 pool the marker will later search."
+    },
+    {
+      "at": "29D3D1",
+      "width": 2,
+      "bank": "29",
+      "target": "29D3F1",
+      "use": "00DBA1",
+      "meaning": "Stage 00 packed event stream in DBR $29. The two marker records occur in different columns."
+    }
+  ],
+  "gaps": [
+    "The source inventory, all thirteen ROM streams and X2/00 events/native.json agree on two ID $07 placements and no direct ID $06 placements. The exporter records native events, but its type 2 switch has no ID $07 case. Its case $07 belongs to type 0. The inspected LevelEntityLoader native loop also skips X2 type 2 ID $07. This agrees with the open runtime route recorded in type2-runtime-coverage.md.",
+    "There is a gap between the duplicate scan and allocation. A controller that appears after the initial scan is not tested again by a waiting marker. Whether the two placements can actually contend in a normal playthrough was not observed. No emulator, live slot history or exact camera arrival time is claimed.",
+    "Camera band selection before the row-status check and the subsequent controller's actor group are separate routines. The parent's copy to child +$0B does not establish its later meaning. The marker does not reset every child byte, so previous contents of omitted fields cannot be inferred from this constructor alone."
+  ]
+}

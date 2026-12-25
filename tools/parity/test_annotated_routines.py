@@ -194,6 +194,50 @@ class CrossReviewTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "targets an operand"):
             review.index()
 
+    def test_documented_interior_call_keeps_the_containing_instruction(self):
+        image = bytes.fromhex("20 04 80 A9 00 60")
+        note = sample()
+        note["blocks"] = [{"at": "008000", "count": 3, "m": 8, "x": 8,
+                           "role": "Test overlap.", "notes": {"008000": "Call into the following literal."}}]
+        note["fields"][0]["refs"] = ["008003"]
+        ptr = note["pointers"][0]
+        ptr.update(at="008001", target="008004", use="008000", interiorOf="008003")
+        review = asm.Review("X1")
+        content, _, _ = asm.render_note(note, image, "test", review)
+        self.assertIn("Inside the item at `00:8003`", content)
+        index = review.index()
+        self.assertIn("Calls into operand or pointer bytes", index)
+        self.assertIn("00:8004", index)
+        self.assertIn("Targets with a listing (0)", index)
+        self.assertIn("Targets without a listing (0)", index)
+        for wrong in ("008000", "008004", "008005"):
+            ptr["interiorOf"] = wrong
+            review = asm.Review("X1")
+            asm.render_note(note, image, "test", review)
+            with self.assertRaisesRegex(ValueError, "Unsubstantiated interior call"):
+                review.index()
+        del ptr["interiorOf"]
+        review = asm.Review("X1")
+        asm.render_note(note, image, "test", review)
+        with self.assertRaisesRegex(ValueError, "targets an operand"):
+            review.index()
+
+    def test_interior_of_a_verified_pointer_has_a_separate_listing(self):
+        note = sample()
+        note["blocks"][0].update(count=1, notes={"008000": "Call into a table pointer."})
+        note["pointers"][0].update(use="008000")
+        note["pointers"].append({"at": "008001", "width": 2, "bank": "00", "target": "008006",
+                                 "use": "008000", "meaning": "High byte of the table.", "interiorOf": "008005"})
+        review = asm.Review("X1")
+        asm.render_note(note, bytes.fromhex("20 06 80 EA EA 07 80 6B"), "test", review)
+        self.assertIn("(table entry)", review.index())
+
+    def test_conditional_branch_cannot_opt_out_of_boundary_checks(self):
+        note = sample()
+        note["pointers"][0]["interiorOf"] = "008000"
+        with self.assertRaisesRegex(ValueError, "Invalid interior call"):
+            asm.render_note(note, bytes.fromhex("A6 04 D0 FD 00 07 80 6B"), "test", asm.Review("X1"))
+
     def test_invalid_file_reference_is_rejected(self):
         with tempfile.TemporaryDirectory() as folder:
             note = sample()

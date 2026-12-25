@@ -1,0 +1,480 @@
+{
+  "id": "x2-service-08cc7f",
+  "game": "X2",
+  "title": "Solid actor push, floor squeeze and platform carry",
+  "summary": "Static X2 USA code in ROM bank $08. With DP at the solid actor, $CC7F tests the player against that actor, not against the terrain map. Inclusive overlap from $D865 supplies the displacements. Vertical depth of at least eight pixels selects a horizontal push, even when the horizontal depth is just one. Shallower contact selects vertical correction, with different rounding above and below. Only the lower-player branch can request floor squeeze damage. $CD2E is a separate caller-controlled addition of the platform integer delta. No velocity or fractional coordinate store is part of either movement calculation. The decoded callers use byte A and indexes. PHP and PLP preserve caller status, with explicit width changes inside both helpers. Arithmetic assumes binary mode and absolute low RAM mirrors.",
+  "sources": [
+    "MegaEDXCore/Research/mmx2-usa-runtime.json",
+    "docs/parity/x2-crystal-hunter/README.md",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailShellControl.cs",
+    "XSharp.Tests/X2CrystalSnailShellTests.cs",
+    "docs/parity/native-code/x2/x2-crystal-hunter.md",
+    "docs/parity/native-code/x2/x2-crystal-snail.md"
+  ],
+  "blocks": [
+    {
+      "at": "08CC7F",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Gate a player-versus-actor overlap test.",
+      "notes": {
+        "08CC7F": "Save the processor flags including widths. The Crystal Hunter call at $01:8F8E and Crystal Snail shell call at $02:DC8B both use byte A and indexes, with +$2C initialized to $80.",
+        "08CC80": "Set byte A before BIT and the player status checks.",
+        "08CC82": "Use word indexes for the player base and signed overlap tests.",
+        "08CC87": "BIT maps bit 6 of $0CD8 to V. Set means exit.",
+        "08CC8C": "A nonzero player +$64 blocks the test.",
+        "08CC93": "An empty low seven-bit HP field also exits. Bit 7 alone is insufficient.",
+        "08CC95": "X addresses the player. DP still addresses the other actor.",
+        "08CC98": "$D865 checks both +$20 pointers and calculates inclusive rectangle depths. Its successful epilogue at $D958 returns M8/X16 and restores DP.",
+        "08CC9C": "Carry set admits correction. A missing rectangle or separation leaves carry clear.",
+        "08CC9E": "Restore caller P on every rejected path."
+      }
+    },
+    {
+      "at": "08CC9F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return on rejection.",
+      "notes": {
+        "08CC9F": "The caller receives its original status, not the overlap carry."
+      }
+    },
+    {
+      "at": "08CCA0",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Use vertical depth to select the axis, then cap horizontal separation.",
+      "notes": {
+        "08CCA0": "Widen A. X and Y are still word-sized.",
+        "08CCA6": "Subtract the previous integer X from the current integer X.",
+        "08CCA9": "Save this pre-correction delta. The axis decision does not read it.",
+        "08CCAC": "Read inclusive vertical overlap in pixels.",
+        "08CCB2": "Depth below eight enters vertical handling. Equality stays on the horizontal path.",
+        "08CCB4": "Start with player contact mask $0002 for a nonnegative signed X depth.",
+        "08CCB7": "Take horizontal magnitude independently of the chosen axis.",
+        "08CCBD": "Values below eight already fit the cap.",
+        "08CCBF": "Saturate the magnitude to seven.",
+        "08CCC2": "Subtract one after saturation. A one-pixel inclusive overlap has zero displacement.",
+        "08CCC3": "Read the signed X overlap word. $D865 makes it negative when the player center is at or left of the actor center.",
+        "08CCC6": "Nonnegative applies the amount toward increasing X.",
+        "08CCC8": "Negative changes the mask to $0001.",
+        "08CCCB": "Complement and increment to negate the capped displacement.",
+        "08CCD0": "Add the signed correction with 16-bit wrap.",
+        "08CCD3": "Store only the integer part, leaving $09DC untouched.",
+        "08CCD7": "OR the mask into the player contact word, even when displacement was zero.",
+        "08CCDA": "Skip all vertical handling and restore status."
+      }
+    },
+    {
+      "at": "08CCDC",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "Handle an inclusive vertical depth from one through seven.",
+      "notes": {
+        "08CCDC": "Default to mask $0008 when the player is below.",
+        "08CCDF": "The signed Y depth is negative when the player center is at or above the actor center.",
+        "08CCE2": "A nonnegative value selects the downward and optional damage path.",
+        "08CCE7": "Set bit 0 in the actor word at +$2C. This records support without altering the upper byte.",
+        "08CCE9": "Use player mask $0004 for the supporting surface.",
+        "08CCEC": "Read raw depth again.",
+        "08CCF2": "Depths one to three pass through unchanged.",
+        "08CCF4": "Clamp larger depths to three.",
+        "08CCF7": "Subtract one before negating. Upward corrections are 0, -1 or -2 pixels.",
+        "08CCFC": "Share the final integer Y addition and contact write."
+      }
+    },
+    {
+      "at": "08CCFE",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Check the actor opt-out and the player's resolved floor bit before pushing down.",
+      "notes": {
+        "08CCFE": "Read actor and player flags as bytes. The mask remains in 16-bit X.",
+        "08CD02": "A negative +$2C suppresses only the damage request. Correction still occurs.",
+        "08CD04": "Read the resolved terrain byte at player +$2B, separate from the accumulated actor masks.",
+        "08CD09": "Without floor bit $04 skip the damage path.",
+        "08CD0D": "Set the requested damage byte to $7F.",
+        "08CD10": "Apply the request. $DBE4 restores M8/X16 here. The live mask $0008 survives narrowing X because its high byte was already zero."
+      }
+    },
+    {
+      "at": "08CD14",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Cap downward movement and publish either vertical correction.",
+      "notes": {
+        "08CD14": "Return to word arithmetic.",
+        "08CD16": "Read the original Y depth. The damage helper uses $0000, leaving $0006 intact.",
+        "08CD1C": "Keep one to three pixels without subtracting one on this path.",
+        "08CD1E": "Limit downward movement to three pixels.",
+        "08CD21": "The negative path joins with a signed value already in A.",
+        "08CD25": "Update only the integer player Y word. Increasing Y points down.",
+        "08CD29": "OR mask $0004 or $0008 into the player contact word.",
+        "08CD2C": "Both axes restore the caller's processor flags."
+      }
+    },
+    {
+      "at": "08CD2D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after an admitted overlap.",
+      "notes": {
+        "08CD2D": "Original caller widths shown for the byte-mode examples."
+      }
+    },
+    {
+      "at": "08CD2E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Apply an actor's integer displacement independently of overlap resolution.",
+      "notes": {
+        "08CD2E": "The caller decides whether to carry. Crystal Hunter at $01:8F99 skips this call when actor +$2C bit 0 is clear.",
+        "08CD2F": "Widen A for coordinate words.",
+        "08CD34": "Compute current actor X minus the saved X at +$22.",
+        "08CD36": "Drop subtraction carry before adding to the player.",
+        "08CD3A": "Write the player's new integer X modulo 65536.",
+        "08CD40": "Compute current actor Y minus the saved Y at +$24.",
+        "08CD42": "Clear carry independently for this axis.",
+        "08CD46": "Apply the integer Y delta without changing fractional Y.",
+        "08CD4B": "Restore caller status. There was no depth cap, velocity write or new test."
+      }
+    },
+    {
+      "at": "08CD4C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from platform carry.",
+      "notes": {
+        "08CD4C": "Return to the calling actor."
+      }
+    },
+    {
+      "at": "08DBE4",
+      "count": 31,
+      "m": 8,
+      "x": 16,
+      "role": "Apply the requested damage with a conditional reduction and a separate zero-HP exit.",
+      "notes": {
+        "08DBE4": "Shown with the $CD10 caller's widths.",
+        "08DBE5": "Force byte A and indexes for this helper.",
+        "08DBE7": "Increment the player's +$30 byte before inspecting damage.",
+        "08DBEC": "Initialize player +$2F to eight.",
+        "08DBF1": "Set the first status value at $0A7B.",
+        "08DBF6": "Clear bit 7 at $0A7D.",
+        "08DBFC": "A zero request from other callers goes to the common status path without subtraction.",
+        "08DBFE": "Reuse the low byte of the overlap scratch after direction was selected.",
+        "08DC06": "Skip reduction unless bit 2 of $1FD0 is set.",
+        "08DC08": "Reduce the nonzero request in scratch. For $7F the result is $7D.",
+        "08DC0E": "Discard status bit 7 before the subtraction.",
+        "08DC11": "Subtract the effective byte from the low seven HP bits.",
+        "08DC14": "Store the raw wrapped result before checking flags.",
+        "08DC17": "Exact zero takes the same path as a negative result.",
+        "08DC19": "A nonzero result with bit 7 clear retains the remaining HP.",
+        "08DC1B": "Clear HP for the zero or negative branch.",
+        "08DC20": "Replace the earlier $8E status with $8C.",
+        "08DC25": "Clear the other status byte's high bit again.",
+        "08DC2A": "Set bit 7, leaving raw HP/status $80 on this branch.",
+        "08DC2D": "Restore the caller widths."
+      }
+    },
+    {
+      "at": "08DC2E",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return from the zero-HP path.",
+      "notes": {
+        "08DC2E": "The caller still performs downward displacement."
+      }
+    },
+    {
+      "at": "08DC2F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Mark a zero request or positive remainder.",
+      "notes": {
+        "08DC31": "Set status bit 7 while preserving the low seven bits.",
+        "08DC36": "Send a system request. Its register save and restore preserve the low X byte used by $CD28.",
+        "08DC3A": "Restore the processor flags saved at $DBE4."
+      }
+    },
+    {
+      "at": "08DC3B",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return to the downward correction.",
+      "notes": {
+        "08DC3B": "The $CD10 caller resumes at $CD14."
+      }
+    },
+    {
+      "at": "08DA15",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Reduce a nonzero damage request in place.",
+      "notes": {
+        "08DA15": "Read the byte copied to scratch by $DBFE.",
+        "08DA18": "Subtract one.",
+        "08DA1B": "The decremented amount must be at least one.",
+        "08DA1D": "Clamp the original input of one to a result of one.",
+        "08DA21": "Skip the second decrement when the intermediate amount is below five.",
+        "08DA23": "Original inputs of six or more lose two in total.",
+        "08DA24": "Replace scratch only. The original request in $09FE remains unchanged."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor DP",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Little-endian collision descriptor address. The overlap helper reads the actor and player words in their respective +$20 fields, rejects null values and uses the active data bank for the descriptor bytes.",
+      "refs": [
+        "08CC98"
+      ]
+    },
+    {
+      "base": "Actor DP",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Bit 7 inhibits the optional floor squeeze damage. Bit 0 records support and can authorize carry. $CCE7 performs a word TSB with mask $0001, preserving all other bits.",
+      "refs": [
+        "08CCE7",
+        "08CD00"
+      ]
+    },
+    {
+      "base": "Actor DP",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Current integer X in pixels. The carry helper excludes the fraction at +$04.",
+      "refs": [
+        "08CD31"
+      ]
+    },
+    {
+      "base": "Actor DP",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Current integer Y in pixels, positive downward. The carry helper excludes +$07.",
+      "refs": [
+        "08CD3D"
+      ]
+    },
+    {
+      "base": "Actor DP",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Saved integer actor X used as the subtrahend in the carry delta.",
+      "refs": [
+        "08CD34"
+      ]
+    },
+    {
+      "base": "Actor DP",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Saved integer actor Y used as the subtrahend in the carry delta.",
+      "refs": [
+        "08CD40"
+      ]
+    },
+    {
+      "base": "WRAM scratch",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Signed inclusive X overlap from $D865. Negative selects decreasing X, including equal centers. The damage helper later reuses only the low byte for the effective request.",
+      "refs": [
+        "08CCC3",
+        "08DBFE",
+        "08DA15",
+        "08DA24",
+        "08DC11"
+      ]
+    },
+    {
+      "base": "WRAM scratch",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Signed inclusive Y overlap. A negative word selects support. Nonnegative selects the downward branch.",
+      "refs": [
+        "08CCDF"
+      ]
+    },
+    {
+      "base": "WRAM scratch",
+      "offset": "$0004",
+      "size": 2,
+      "meaning": "Unsigned horizontal depth in pixels, equal to the sum of X radii minus absolute center separation plus one on a successful test.",
+      "refs": [
+        "08CCB7"
+      ]
+    },
+    {
+      "base": "WRAM scratch",
+      "offset": "$0006",
+      "size": 2,
+      "meaning": "Unsigned vertical depth computed inclusively. Values 1..7 use Y. Values from 8 select X.",
+      "refs": [
+        "08CCAC",
+        "08CCEC",
+        "08CD16"
+      ]
+    },
+    {
+      "base": "WRAM scratch",
+      "offset": "$0008",
+      "size": 2,
+      "meaning": "Current minus previous player integer X modulo 65536, stored before correction.",
+      "refs": [
+        "08CCA9"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0CD8",
+      "size": 1,
+      "meaning": "Bit 6 blocks the displacement helper before rectangle processing.",
+      "refs": [
+        "08CC84"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$64",
+      "size": 1,
+      "meaning": "A nonzero gate byte at $0A3C suppresses correction.",
+      "refs": [
+        "08CC89"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer portion of the 24-bit fixed-point player X at $09DC..$09DE. Stored as a word at $09DD.",
+      "refs": [
+        "08CCA2",
+        "08CCD3",
+        "08CD3A"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer portion of the 24-bit fixed-point player Y at $09DF..$09E1. Stored as a word at $09E0.",
+      "refs": [
+        "08CD22",
+        "08CD25",
+        "08CD46"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Previous integer X at $09FA. Used only to prepare the pre-correction delta here.",
+      "refs": [
+        "08CCA6"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Requested damage at $09FE. This path writes $7F before invoking the shared handler.",
+      "refs": [
+        "08CD0D",
+        "08DBF9"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Raw HP/status at $09FF. Admission checks the low seven bits. Both final damage paths set the high bit.",
+      "refs": [
+        "08CC8E",
+        "08DC0B",
+        "08DC14",
+        "08DC1B",
+        "08DC2A",
+        "08DC31"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Resolved terrain flags at $0A03. Bit $04 means floor support and is required for the squeeze request.",
+      "refs": [
+        "08CD04",
+        "08CD07"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$2C",
+      "size": 2,
+      "meaning": "Actor-contact accumulator at $0A04. A word TSB adds $01 for leftward separation, $02 for rightward, $04 for support or $08 for downward separation. The high byte is preserved.",
+      "refs": [
+        "08CCD7",
+        "08CD29"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1FD0",
+      "size": 1,
+      "meaning": "Bit $04 enables damage reduction for a nonzero request.",
+      "refs": [
+        "08DC01",
+        "08DC04"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08CC99",
+      "width": 3,
+      "bank": "08",
+      "target": "08D865",
+      "use": "08CC98",
+      "meaning": "Long call to the inclusive overlap routine with X=$09D8 and actor DP."
+    },
+    {
+      "at": "08CD11",
+      "width": 3,
+      "bank": "08",
+      "target": "08DBE4",
+      "use": "08CD10",
+      "meaning": "Long call for the optional damage request."
+    },
+    {
+      "at": "08DC09",
+      "width": 2,
+      "bank": "08",
+      "target": "08DA15",
+      "use": "08DC08",
+      "meaning": "Near call in program bank $08. A nonzero scratch amount is the input."
+    }
+  ],
+  "gaps": [
+    "Static analysis only. The existing Crystal Hunter sample at 439 is prior evidence. No emulator replay or managed test was run for this review.",
+    "CrystalSnailShellControl.Displacement implements the same positive-depth thresholds and sign choices for its shell geometry. Its Push result describes translation only. The WRAM admission gates, actor flags, accumulated contacts and optional carry need separate host checks. The shell itself sets +$2C to $80 at $02:DC89, bypassing squeeze damage.",
+    "The $0CD8 and $0A3C admission flags, status bytes touched by damage and downstream consumers of scratch $0008 are not given gameplay identities here. The paired caller clears +$2C at $01:CB15 before the calls at $01:CB20 and $01:CB39, so floor squeeze is not globally masked. Whether these contacts occur in a given scene remains unverified."
+  ]
+}

@@ -1,0 +1,889 @@
+{
+  "id": "x2-service-00d834",
+  "game": "X2",
+  "title": "Camera admission, six slot queues and restored-list displacement",
+  "summary": "Static X2 USA review of $00:D834 and its neighbors. The wide and narrow gates test integer camera-relative positions using unsigned 16-bit comparisons after adding margins. Passing either gate writes $81 at object +$0E before selecting a queue. Each of six lists holds at most 32 direct-page words. A full list drops the append without clearing $81, so this byte is an admission marker, not proof of a rendered sprite. Held item and event passes retest only previously marked positive slots. Separate backup and restore routines preserve all six lists. A conditional cleanup then examines all 32 physical cells in each of the middle four lists, independent of counts, and puts selected records at camera X + 384. Code addresses are ROM entries in banks $00, $01 and $29. The saved list in $7F is data, not relocated code. Actor calls enter with byte A and indices as seen at the held-loop SEP and the existing capsule dispatch. The geometry comparisons widen only A. Queue dispatch explicitly narrows both registers.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-intro-door.md",
+    "docs/parity/native-code/x2/x2-magna-centipede.md",
+    "docs/parity/native-code/x2/x2-capsule.md",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "tools/parity/extract_x2_giga_crush.py",
+    "tools/parity/extract_x2_capsule_world.py",
+    "XSharp.Tests/NativeX2CapsuleOverlayMachine.cs",
+    "XSharp.Tests/X2OverdriveRunnerControlTests.cs",
+    "XSharp/Engine/Players/X2ArmorCapsuleWorldControl.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00CFC3",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Held item pass establishes the slot direct page and separates status classes.",
+      "notes": {
+        "00CFC3": "Use word A to load an initial slot address.",
+        "00CFC8": "TCD installs the current object base. Subsequent iterations reenter here.",
+        "00CFC9": "Both A and indices are explicitly byte-sized.",
+        "00CFCD": "A zero header byte skips the object.",
+        "00CFCF": "Positive status enters the prior-marker test.",
+        "00CFD1": "Negative status calls the type handler instead.",
+        "00CFD4": "Bypass the display-only path."
+      }
+    },
+    {
+      "at": "00CFD6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Retest held items only when prior marker bit 7 is set.",
+      "notes": {
+        "00CFD6": "Read the previous value of slot +$0E.",
+        "00CFD8": "Bit 7 clear bypasses even the camera test.",
+        "00CFDA": "Call the wide admission and enqueue service."
+      }
+    },
+    {
+      "at": "00D1E3",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "The alternate event loop uses a different first slot but the same three status classes.",
+      "notes": {
+        "00D1E8": "Begin with D=$0D18 and install the current slot address on each pass.",
+        "00D1E9": "Force byte A and byte indices.",
+        "00D1ED": "Skip a free slot.",
+        "00D1EF": "Positive status checks +$0E instead of running the type handler.",
+        "00D1F1": "Negative status dispatches the object's own code.",
+        "00D1F4": "Continue without the separate display call."
+      }
+    },
+    {
+      "at": "00D1F6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Retest previously marked positive event slots.",
+      "notes": {
+        "00D1F8": "Skip the service if bit 7 was clear.",
+        "00D1FA": "Call the same wide test used by held items."
+      }
+    },
+    {
+      "at": "2993D0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "An active capsule body uses the wide path directly.",
+      "notes": {
+        "2993D0": "Request graphics after body dispatch.",
+        "2993D4": "Tail-call the wide gate without the held-loop bit test."
+      }
+    },
+    {
+      "at": "01CDAD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $4E chooses the narrower gate.",
+      "notes": {
+        "01CDAD": "Request overlay graphics.",
+        "01CDB1": "Tail-call the narrow admission path."
+      }
+    },
+    {
+      "at": "29938E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish the capsule's earlier carry-only test.",
+      "notes": {
+        "299392": "Carry clear continues normal processing.",
+        "299394": "Carry set takes the alternate object path.",
+        "29938E": "Ask for the separate outside-window result."
+      }
+    },
+    {
+      "at": "00D813",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Return carry set for a point outside the separate horizontal or vertical range.",
+      "notes": {
+        "00D813": "Widen A while retaining the caller's index width.",
+        "00D818": "Compute object X minus camera X in 16-bit arithmetic.",
+        "00D81C": "Add 64 with carry cleared.",
+        "00D822": "Reject if unsigned biased X is at least 384. Accepted signed X deltas are -64 through 319.",
+        "00D827": "Form the corresponding Y delta.",
+        "00D82E": "Biased Y must be below 352 to clear carry. Accepted Y deltas are -64 through 287.",
+        "00D831": "Narrow A without changing carry. This helper does not touch +$0E or a queue."
+      }
+    },
+    {
+      "at": "00D834",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Wide admission requires X in [-96,351] and Y in [-80,303] relative to the camera.",
+      "notes": {
+        "00D834": "Switch to word A for integer positions. The following SEC starts a subtraction without borrow.",
+        "00D839": "Subtract camera X from slot +$05 modulo 65536.",
+        "00D83D": "Bias X by 96 after clearing carry.",
+        "00D843": "Unsigned biased X at least 448 rejects immediately, including equality.",
+        "00D848": "Subtract camera Y from slot +$08.",
+        "00D84C": "Bias Y by 80 after clearing carry.",
+        "00D852": "Unsigned biased Y below 384 enters shared acceptance. Equality fails.",
+        "00D854": "Both failure paths return to byte A.",
+        "00D856": "Clear the complete marker byte without freeing the slot."
+      }
+    },
+    {
+      "at": "00D859",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Narrow admission requires X in [-32,287] and Y in [-16,239] relative to the camera.",
+      "notes": {
+        "00D859": "Use the same 16-bit wrapped arithmetic with smaller margins.",
+        "00D85E": "Subtract camera X.",
+        "00D862": "Bias X by 32.",
+        "00D868": "Reject biased X greater than or equal to 320.",
+        "00D86D": "Subtract camera Y.",
+        "00D871": "Bias Y by 16.",
+        "00D877": "Admit only biased Y below 256.",
+        "00D879": "Narrow A on rejection.",
+        "00D87B": "Clear the marker. No list count is modified."
+      }
+    },
+    {
+      "at": "00D87E",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Mark an accepted slot before dispatching by queue selector.",
+      "notes": {
+        "00D87E": "Both successful gates arrive with 16-bit A and immediately narrow it.",
+        "00D882": "Replace +$0E with $81 even if the chosen queue will be full.",
+        "00D884": "Force byte A and byte indices.",
+        "00D886": "Load +$12 as a byte offset, with no doubling.",
+        "00D888": "Values $00..$7F are used directly. Only even offsets $00..$0A are defined by the six entries.",
+        "00D88A": "Any negative byte ($80..$FF) becomes offset $0A.",
+        "00D88C": "Read the 16-bit handler in program bank $00. The first entry selects the second physical list."
+      }
+    },
+    {
+      "at": "00D89B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Append the slot base to the $0700 list for selector $0A or a negative selector.",
+      "notes": {
+        "00D89B": "Read the unsigned byte count at $00E8.",
+        "00D8A0": "A count of 32 or more returns immediately. The prior $81 marker remains set.",
+        "00D8A2": "Double the old count to a byte offset from 0 through 62.",
+        "00D8A6": "TDC supplies the current 16-bit slot base, without a bank byte.",
+        "00D8A7": "Write that word at $0700 + twice the old count.",
+        "00D8AC": "Increment $00E8 only after the word store, with A back in byte mode."
+      }
+    },
+    {
+      "at": "00D8B0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Append the slot base to the $0740 list for selector $00.",
+      "notes": {
+        "00D8B0": "Read the unsigned byte count at $00E9.",
+        "00D8B5": "A count of 32 or more returns immediately. The prior $81 marker remains set.",
+        "00D8B7": "Double the old count to a byte offset from 0 through 62.",
+        "00D8BB": "TDC supplies the current 16-bit slot base, without a bank byte.",
+        "00D8BC": "Write that word at $0740 + twice the old count.",
+        "00D8C1": "Increment $00E9 only after the word store, with A back in byte mode."
+      }
+    },
+    {
+      "at": "00D8C5",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Append the slot base to the $0780 list for selector $02.",
+      "notes": {
+        "00D8C5": "Read the unsigned byte count at $00EA.",
+        "00D8CA": "A count of 32 or more returns immediately. The prior $81 marker remains set.",
+        "00D8CC": "Double the old count to a byte offset from 0 through 62.",
+        "00D8D0": "TDC supplies the current 16-bit slot base, without a bank byte.",
+        "00D8D1": "Write that word at $0780 + twice the old count.",
+        "00D8D6": "Increment $00EA only after the word store, with A back in byte mode."
+      }
+    },
+    {
+      "at": "00D8DA",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Append the slot base to the $07C0 list for selector $04.",
+      "notes": {
+        "00D8DA": "Read the unsigned byte count at $00EB.",
+        "00D8DF": "A count of 32 or more returns immediately. The prior $81 marker remains set.",
+        "00D8E1": "Double the old count to a byte offset from 0 through 62.",
+        "00D8E5": "TDC supplies the current 16-bit slot base, without a bank byte.",
+        "00D8E6": "Write that word at $07C0 + twice the old count.",
+        "00D8EB": "Increment $00EB only after the word store, with A back in byte mode."
+      }
+    },
+    {
+      "at": "00D8EF",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Append the slot base to the $0800 list for selector $06.",
+      "notes": {
+        "00D8EF": "Read the unsigned byte count at $00EC.",
+        "00D8F4": "A count of 32 or more returns immediately. The prior $81 marker remains set.",
+        "00D8F6": "Double the old count to a byte offset from 0 through 62.",
+        "00D8FA": "TDC supplies the current 16-bit slot base, without a bank byte.",
+        "00D8FB": "Write that word at $0800 + twice the old count.",
+        "00D900": "Increment $00EC only after the word store, with A back in byte mode."
+      }
+    },
+    {
+      "at": "00D904",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Append the slot base to the $0840 list for selector $08.",
+      "notes": {
+        "00D904": "Read the unsigned byte count at $00ED.",
+        "00D909": "A count of 32 or more returns immediately. The prior $81 marker remains set.",
+        "00D90B": "Double the old count to a byte offset from 0 through 62.",
+        "00D90F": "TDC supplies the current 16-bit slot base, without a bank byte.",
+        "00D910": "Write that word at $0840 + twice the old count.",
+        "00D915": "Increment $00ED only after the word store, with A back in byte mode."
+      }
+    },
+    {
+      "at": "009F6A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Capture the list state before another entity pass.",
+      "notes": {
+        "009F6C": "Set $1F37 to one on this entry.",
+        "009F6F": "Clear $1F24.",
+        "009F72": "Back up the count region and six pointer lists.",
+        "009F75": "Enter the shared entity pass after backup."
+      }
+    },
+    {
+      "at": "009F9D",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Save the count region and 384 pointer bytes to bank $7F.",
+      "notes": {
+        "009F9D": "Preserve the data bank because each MVN updates it.",
+        "009F9E": "Select word A, X and Y for both moves.",
+        "009FA6": "MVN uses count minus one, so $000B transfers 12 bytes.",
+        "009FA9": "Operand byte order is destination $7F then source $00. Copy $00:E2..ED, including all six queue counts, to $7F:B400..B40B.",
+        "009FB2": "$017F means 384 bytes, matching six $40-byte lists.",
+        "009FB5": "Copy $00:0700..087F to $7F:B40C..B58B regardless of the counts.",
+        "009FB8": "Return to byte A and indices.",
+        "009FBA": "Restore the caller's data bank."
+      }
+    },
+    {
+      "at": "008FF0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Restore list state and conditionally run the displacement cleanup.",
+      "notes": {
+        "008FF2": "Set $1F71 to one before restoration.",
+        "008FF5": "Call the inverse block moves.",
+        "008FF8": "BIT puts bit 6 of $1F37 into V.",
+        "008FFB": "Skip cleanup when bit 6 is clear.",
+        "008FFD": "Run cleanup when the tested bit is set.",
+        "009000": "Proceed to the entity pass."
+      }
+    },
+    {
+      "at": "009957",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "A second entry performs the same conditional restoration sequence.",
+      "notes": {
+        "009959": "Set $1F71 before the copy.",
+        "00995C": "Restore counts and all pointer cells.",
+        "009962": "If $1F37 bit 6 is clear go directly to the entity pass.",
+        "009964": "Otherwise call the same cleanup.",
+        "009967": "Resume the entity pass."
+      }
+    },
+    {
+      "at": "009FBC",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the entire snapshot, including pointer cells above the active counts.",
+      "notes": {
+        "009FBC": "Preserve DBR across both MVN instructions.",
+        "009FBD": "Use word A and indices.",
+        "009FC8": "Copy 12 bytes from $7F:B400 to $00:00E2. The first encoded bank byte is now destination $00.",
+        "009FD4": "Copy all $180 bytes from $7F:B40C to $00:0700.",
+        "009FD7": "Narrow both A and indices.",
+        "009FD9": "Restore DBR."
+      }
+    },
+    {
+      "at": "00A195",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Both arms of the cleanup converge on a direct jump into the list scan.",
+      "notes": {
+        "00A198": "A nonzero $0A66 bypasses the palette and four local resets, but still reaches the scan.",
+        "00A19A": "Widen A and indices, clear carry.",
+        "00A19F": "Isolate the selected weapon byte.",
+        "00A1A6": "Request the palette indexed by $0100 plus that byte. The service saves P at entry.",
+        "00A1AA": "Restore byte widths locally.",
+        "00A1AC": "Start clearing $0A33, $0A32, $0A66 and $0A67 on this path.",
+        "00A1B8": "Both paths clear $1F45, $1F32, $1F64 and $1F35.",
+        "00A1C6": "Reset bit $04 of $0A7D.",
+        "00A1C9": "Tail-jump into a scan of the four middle lists. Its RTS returns to the restore caller."
+      }
+    },
+    {
+      "at": "00A003",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Create the replacement world X integer in direct-page scratch.",
+      "notes": {
+        "00A003": "REP #$31 selects word A and indices and clears carry.",
+        "00A008": "Add 384 to the camera X word modulo 65536. This is beyond the wide gate's +351 maximum.",
+        "00A00B": "Save that integer in direct-page scratch for all four loops."
+      }
+    },
+    {
+      "at": "00A00D",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Inspect all 32 words of the $0740 list in descending order.",
+      "notes": {
+        "00A00D": "Start at byte offset $003E, the last complete word. No queue count is read.",
+        "00A010": "Read a 16-bit slot base from $0740 + X.",
+        "00A016": "Below $10D8, try the second range.",
+        "00A01B": "At or above $1318, fall through to the second range check.",
+        "00A01D": "A pointer in [$10D8,$1318) goes directly to the write."
+      }
+    },
+    {
+      "at": "00A01F",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Apply the other range test and move eligible records referenced by $0740.",
+      "notes": {
+        "00A022": "Below $0B48, skip this cell.",
+        "00A027": "At or above $0CC8, skip it. The second accepted interval is [$0B48,$0CC8).",
+        "00A029": "Use the qualifying slot word as an absolute Y offset, without checking alignment or current occupancy.",
+        "00A02C": "Replace integer X at slot +$05 with the saved camera X plus 384. Fractional X is untouched.",
+        "00A031": "Step back two bytes while X is nonnegative. Offset zero is processed."
+      }
+    },
+    {
+      "at": "00A033",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Inspect all 32 words of the $0780 list in descending order.",
+      "notes": {
+        "00A033": "Start at byte offset $003E, the last complete word. No queue count is read.",
+        "00A036": "Read a 16-bit slot base from $0780 + X.",
+        "00A03C": "Below $10D8, try the second range.",
+        "00A041": "At or above $1318, fall through to the second range check.",
+        "00A043": "A pointer in [$10D8,$1318) goes directly to the write."
+      }
+    },
+    {
+      "at": "00A045",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Apply the other range test and move eligible records referenced by $0780.",
+      "notes": {
+        "00A048": "Below $0B48, skip this cell.",
+        "00A04D": "At or above $0CC8, skip it. The second accepted interval is [$0B48,$0CC8).",
+        "00A04F": "Use the qualifying slot word as an absolute Y offset, without checking alignment or current occupancy.",
+        "00A052": "Replace integer X at slot +$05 with the saved camera X plus 384. Fractional X is untouched.",
+        "00A057": "Step back two bytes while X is nonnegative. Offset zero is processed."
+      }
+    },
+    {
+      "at": "00A059",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Inspect all 32 words of the $07C0 list in descending order.",
+      "notes": {
+        "00A059": "Start at byte offset $003E, the last complete word. No queue count is read.",
+        "00A05C": "Read a 16-bit slot base from $07C0 + X.",
+        "00A062": "Below $10D8, try the second range.",
+        "00A067": "At or above $1318, fall through to the second range check.",
+        "00A069": "A pointer in [$10D8,$1318) goes directly to the write."
+      }
+    },
+    {
+      "at": "00A06B",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Apply the other range test and move eligible records referenced by $07C0.",
+      "notes": {
+        "00A06E": "Below $0B48, skip this cell.",
+        "00A073": "At or above $0CC8, skip it. The second accepted interval is [$0B48,$0CC8).",
+        "00A075": "Use the qualifying slot word as an absolute Y offset, without checking alignment or current occupancy.",
+        "00A078": "Replace integer X at slot +$05 with the saved camera X plus 384. Fractional X is untouched.",
+        "00A07D": "Step back two bytes while X is nonnegative. Offset zero is processed."
+      }
+    },
+    {
+      "at": "00A07F",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Inspect all 32 words of the $0800 list in descending order.",
+      "notes": {
+        "00A07F": "Start at byte offset $003E, the last complete word. No queue count is read.",
+        "00A082": "Read a 16-bit slot base from $0800 + X.",
+        "00A088": "Below $10D8, try the second range.",
+        "00A08D": "At or above $1318, fall through to the second range check.",
+        "00A08F": "A pointer in [$10D8,$1318) goes directly to the write."
+      }
+    },
+    {
+      "at": "00A091",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Apply the other range test and move eligible records referenced by $0800.",
+      "notes": {
+        "00A094": "Below $0B48, skip this cell.",
+        "00A099": "At or above $0CC8, skip it. The second accepted interval is [$0B48,$0CC8).",
+        "00A09B": "Use the qualifying slot word as an absolute Y offset, without checking alignment or current occupancy.",
+        "00A09E": "Replace integer X at slot +$05 with the saved camera X plus 384. Fractional X is untouched.",
+        "00A0A3": "Step back two bytes while X is nonnegative. Offset zero is processed."
+      }
+    },
+    {
+      "at": "00A0A5",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return from the four-list scan.",
+      "notes": {
+        "00A0A5": "Restore byte A and indices after the last list."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Current object direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Header tested by the held loops. Zero skips the slot, $01..$7F use the previous marker, $80..$FF call the type handler.",
+      "refs": [
+        "00CFCB",
+        "00D1EB"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer object X in pixels. All three tests subtract the camera word before applying their biases.",
+      "refs": [
+        "00D816",
+        "00D837",
+        "00D85C"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer object Y in pixels. No fractional bytes or sprite extents participate in the gates.",
+      "refs": [
+        "00D825",
+        "00D846",
+        "00D86B"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Wide and narrow admission overwrite this byte with $81 or zero. Held loops inspect only bit 7. Capacity is checked after the $81 write.",
+      "refs": [
+        "00CFD6",
+        "00D1F6",
+        "00D856",
+        "00D87B",
+        "00D882"
+      ]
+    },
+    {
+      "base": "Current object direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Byte offset into $00:D88F. Nonnegative offsets are not masked, scaled or bounds-checked. Negative selectors map to offset $0A.",
+      "refs": [
+        "00D886",
+        "00D888",
+        "00D88A"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera X integer in pixels, subtracted for the three predicates and used as the base of the displacement write.",
+      "refs": [
+        "00D818",
+        "00D839",
+        "00D85E",
+        "00A005"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera Y integer in pixels. Each predicate proceeds to Y only after passing X.",
+      "refs": [
+        "00D827",
+        "00D848",
+        "00D86D"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$00E8",
+      "size": 1,
+      "meaning": "Unsigned count for $0700. Counts below 32 permit a single append and increment. Higher values remain unchanged.",
+      "refs": [
+        "00D89B",
+        "00D8AC"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0700",
+      "size": 64,
+      "meaning": "32 little-endian direct-page base words for selector $0A or negative selectors. The stride is two bytes. Excluded from the displacement scan.",
+      "refs": [
+        "00D8A7"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$00E9",
+      "size": 1,
+      "meaning": "Unsigned count for $0740. Counts below 32 permit a single append and increment. Higher values remain unchanged.",
+      "refs": [
+        "00D8B0",
+        "00D8C1"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0740",
+      "size": 64,
+      "meaning": "32 little-endian direct-page base words for selector $00. The stride is two bytes. All 32 cells participate in the displacement scan.",
+      "refs": [
+        "00D8BC",
+        "00A010"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$00EA",
+      "size": 1,
+      "meaning": "Unsigned count for $0780. Counts below 32 permit a single append and increment. Higher values remain unchanged.",
+      "refs": [
+        "00D8C5",
+        "00D8D6"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0780",
+      "size": 64,
+      "meaning": "32 little-endian direct-page base words for selector $02. The stride is two bytes. All 32 cells participate in the displacement scan.",
+      "refs": [
+        "00D8D1",
+        "00A036"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$00EB",
+      "size": 1,
+      "meaning": "Unsigned count for $07C0. Counts below 32 permit a single append and increment. Higher values remain unchanged.",
+      "refs": [
+        "00D8DA",
+        "00D8EB"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$07C0",
+      "size": 64,
+      "meaning": "32 little-endian direct-page base words for selector $04. The stride is two bytes. All 32 cells participate in the displacement scan.",
+      "refs": [
+        "00D8E6",
+        "00A05C"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$00EC",
+      "size": 1,
+      "meaning": "Unsigned count for $0800. Counts below 32 permit a single append and increment. Higher values remain unchanged.",
+      "refs": [
+        "00D8EF",
+        "00D900"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0800",
+      "size": 64,
+      "meaning": "32 little-endian direct-page base words for selector $06. The stride is two bytes. All 32 cells participate in the displacement scan.",
+      "refs": [
+        "00D8FB",
+        "00A082"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$00ED",
+      "size": 1,
+      "meaning": "Unsigned count for $0840. Counts below 32 permit a single append and increment. Higher values remain unchanged.",
+      "refs": [
+        "00D904",
+        "00D915"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0840",
+      "size": 64,
+      "meaning": "32 little-endian direct-page base words for selector $08. The stride is two bytes. Excluded from the displacement scan.",
+      "refs": [
+        "00D910"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$B400",
+      "size": 12,
+      "meaning": "Backup of $00:00E2..00ED. The final six bytes are the per-list counts. Roles of the first six bytes are outside this trace.",
+      "refs": [
+        "009FA9",
+        "009FC8"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$B40C",
+      "size": 384,
+      "meaning": "Contiguous snapshot of $00:0700..087F. The block copy preserves six complete arrays regardless of count.",
+      "refs": [
+        "009FB5",
+        "009FD4"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F37",
+      "size": 1,
+      "meaning": "Bit $40 in this byte enables the additional cleanup after restoration. The backup caller shown here initializes the field to one.",
+      "refs": [
+        "009F6C",
+        "008FF8",
+        "00995F"
+      ]
+    },
+    {
+      "base": "Cleanup direct page",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Replacement integer X, computed once as (camera X + $0180) modulo 65536.",
+      "refs": [
+        "00A00B",
+        "00A02A",
+        "00A050",
+        "00A076",
+        "00A09C"
+      ]
+    },
+    {
+      "base": "Record selected by a saved list word",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X overwritten for addresses in [$10D8,$1318) or [$0B48,$0CC8). No header or queue-count test is made.",
+      "refs": [
+        "00A02C",
+        "00A052",
+        "00A078",
+        "00A09E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00CFDB",
+      "width": 3,
+      "bank": "00",
+      "target": "00D834",
+      "use": "00CFDA",
+      "meaning": "Held item display call."
+    },
+    {
+      "at": "00D1FB",
+      "width": 3,
+      "bank": "00",
+      "target": "00D834",
+      "use": "00D1FA",
+      "meaning": "Alternate event display call."
+    },
+    {
+      "at": "2993D5",
+      "width": 3,
+      "bank": "00",
+      "target": "00D834",
+      "use": "2993D4",
+      "meaning": "Capsule body tail jump."
+    },
+    {
+      "at": "01CDB2",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "01CDB1",
+      "meaning": "Overlay tail jump."
+    },
+    {
+      "at": "29938F",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "29938E",
+      "meaning": "Capsule carry-only gate."
+    },
+    {
+      "at": "00D88F",
+      "width": 2,
+      "bank": "00",
+      "target": "00D8B0",
+      "use": "00D88C",
+      "meaning": "Selector $00 appends at $0740 with count $E9."
+    },
+    {
+      "at": "00D891",
+      "width": 2,
+      "bank": "00",
+      "target": "00D8C5",
+      "use": "00D88C",
+      "meaning": "Selector $02 appends at $0780 with count $EA."
+    },
+    {
+      "at": "00D893",
+      "width": 2,
+      "bank": "00",
+      "target": "00D8DA",
+      "use": "00D88C",
+      "meaning": "Selector $04 appends at $07C0 with count $EB."
+    },
+    {
+      "at": "00D895",
+      "width": 2,
+      "bank": "00",
+      "target": "00D8EF",
+      "use": "00D88C",
+      "meaning": "Selector $06 appends at $0800 with count $EC."
+    },
+    {
+      "at": "00D897",
+      "width": 2,
+      "bank": "00",
+      "target": "00D904",
+      "use": "00D88C",
+      "meaning": "Selector $08 appends at $0840 with count $ED."
+    },
+    {
+      "at": "00D899",
+      "width": 2,
+      "bank": "00",
+      "target": "00D89B",
+      "use": "00D88C",
+      "meaning": "Selector $0A or a negative value appends at $0700 with count $E8."
+    },
+    {
+      "at": "009F73",
+      "width": 2,
+      "bank": "00",
+      "target": "009F9D",
+      "use": "009F72",
+      "meaning": "Bank-local call to save the display list storage."
+    },
+    {
+      "at": "008FF6",
+      "width": 2,
+      "bank": "00",
+      "target": "009FBC",
+      "use": "008FF5",
+      "meaning": "First bank-local list restoration call."
+    },
+    {
+      "at": "00995D",
+      "width": 2,
+      "bank": "00",
+      "target": "009FBC",
+      "use": "00995C",
+      "meaning": "Second bank-local list restoration call."
+    },
+    {
+      "at": "008FFE",
+      "width": 2,
+      "bank": "00",
+      "target": "00A195",
+      "use": "008FFD",
+      "meaning": "Conditional cleanup after the first restoration."
+    },
+    {
+      "at": "009965",
+      "width": 2,
+      "bank": "00",
+      "target": "00A195",
+      "use": "009964",
+      "meaning": "Conditional cleanup after the second restoration."
+    },
+    {
+      "at": "00A1CA",
+      "width": 2,
+      "bank": "00",
+      "target": "00A003",
+      "use": "00A1C9",
+      "meaning": "Same-bank cleanup tail jump after restoring the list snapshot."
+    }
+  ],
+  "gaps": [
+    "XSharp.Tests/NativeX2CapsuleOverlayMachine.cs stops at $00:D859 with Draw=true. That test boundary does not execute the camera gate, slot marker update or capacity checks. X2ArmorCapsuleWorldControl reports a draw request independently of this native queue.",
+    "No live scheduler or display trace. Queue consumption order, clearing between passes, final OAM contents and the visual effects of saturation or repeated pointers were not established.",
+    "The standard low WRAM mirror is assumed for absolute addresses. The displacement path checks numeric ranges only. The identities and liveness of all referenced records, the reason for the cleanup flag and whether unused cells hold stale values remain unverified."
+  ]
+}

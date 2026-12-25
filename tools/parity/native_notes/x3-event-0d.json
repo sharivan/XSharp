@@ -1,0 +1,487 @@
+{
+  "id": "x3-event-0d",
+  "game": "X3",
+  "title": "Intro fixed-color pulse and camera signal",
+  "summary": "X3 USA, SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. All 35 type 2 directory words resolve to exactly one route to $39:BACE, ID $0D. Its sole placement is stage 00 Intro, native row 79 at (6272,640), subtype $00, corresponding to the seven-byte record at $3C:D0BF. The handler needs a camera-admitted 16-byte slot. It checks for another occupied slot with the same ID once and never checks the camera, coordinates or subtype itself. A separate type 0 ID $08 at (6136,679) writes $1F53. Initialization is dispatch 0. With uninterrupted updates the peak level 11 spans dispatches 88 through 103. If the signal stays set from dispatch 160, the pulse retains blue alone at 184 and clears all five shadow bytes at 185. If asserted just after the level rebounded at 160, it misses that descent and moves those last two events to 304 and 305. These are controller dispatch counts, independent of NMI presentation timing.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/x3-event-review.md",
+    "docs/parity/native-code/x3/x3-interrupts.md",
+    "docs/parity/native-code/x3/x3-fortress-boss.md",
+    "docs/parity/native-code/x3/x3-proximity.md",
+    "XSharp.LevelSandbox/Assets/Levels/X3/00.xlevel",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/Entities/Logical/X3IntroPulse.cs",
+    "XSharp/Engine/HighwayLighting.cs",
+    "XSharp.Tests/X3IntroPulseTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DB65",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Locate the regular type 2 call using the bank $80 mirror of $00:DB65.",
+      "notes": {
+        "80DB65": "The pass starts with D=$1D18, strides $10 and stops before $1E18. SEP #$30 at $DB63 selects byte widths on every iteration.",
+        "80DB67": "Skip slots whose active byte is zero.",
+        "80DB69": "Use +$0A as the type 2 ID. The pulse uses $0D.",
+        "80DB6B": "Double the byte to index two-byte words, yielding $1A for this ID.",
+        "80DB6D": "The word at $F6CF+$1A resolves to $F74D in the calling program bank. Bank $80 here is the inventory alias of bank $00."
+      }
+    },
+    {
+      "at": "80F74D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the pulse handler through the unique type 2 veneer.",
+      "notes": {
+        "80F74D": "Pass the slot direct page and byte register widths through the long call.",
+        "80F751": "Return to the type 2 loop after either a normal RTL or the tail-call release."
+      }
+    },
+    {
+      "at": "39BACE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch on the local state as a byte offset into a three-word table.",
+      "notes": {
+        "39BACE": "Read the slot's state without shifting it.",
+        "39BAD0": "Use the bank $39 words at $BAD3, $BAD5 and $BAD7 for offsets $00, $02 and $04. No local range check is present."
+      }
+    },
+    {
+      "at": "39BAD9",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Reject a duplicate before enabling the fixed-color operation.",
+      "notes": {
+        "39BAD9": "Scan sixteen $10-byte slots at $1D18 through $1E08. Each occupied matching +$0A other than the caller adds two to Y. The scanner returns with M8 X8.",
+        "39BADD": "Test the byte length returned in Y, which is zero for no other instance.",
+        "39BADE": "Branch directly to release on a duplicate, preserving the color state of the other controller.",
+        "39BAE2": "Select offset $02 for subsequent updates.",
+        "39BAE6": "Initialize the signed per-step change to +1.",
+        "39BAEA": "Load eight without decrementing on the initialization dispatch.",
+        "39BAEE": "Set the CGWSEL shadow to $01. The NMI copy writes it to $2130 at ROM source $08:8101.",
+        "39BAF3": "Set CGADSUB to $83 for unhalved fixed-color subtraction on BG1 and BG2. Its transfer is at $08:8106.",
+        "39BAF6": "Clear red.",
+        "39BAF9": "Clear green, the working level.",
+        "39BAFC": "Clear blue before the first eight-update interval."
+      }
+    },
+    {
+      "at": "39BB00",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the shared shadows and release the local slot.",
+      "notes": {
+        "39BB00": "State $04 clears the red shadow.",
+        "39BB03": "Clear the working green level.",
+        "39BB06": "Remove the one remaining blue unit.",
+        "39BB09": "Clear the color-math selection shadow.",
+        "39BB0C": "Clear the subtraction and plane mask.",
+        "39BB0F": "The duplicate path enters here too. $02:D917 clears the linked $7E source byte when +$0C is nonzero, then clears slot words +$00, +$02 and +$0E and returns long."
+      }
+    },
+    {
+      "at": "39BB13",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Run the eight-dispatch divider and clamp the rising edge.",
+      "notes": {
+        "39BB13": "Count down once per state-$02 visit.",
+        "39BB15": "Skip all color and signal operations while the remaining byte is nonzero.",
+        "39BB19": "Reload eight before computing the next level.",
+        "39BB1F": "Add signed byte +$0E to the green shadow with carry cleared. $FF subtracts one modulo 256.",
+        "39BB21": "Write the tentative level before testing direction.",
+        "39BB24": "Memory BIT supplies N from bit 7 of the step, leaving the tentative level in A.",
+        "39BB26": "Only the descending path reads the signal.",
+        "39BB2A": "On an increase below 12, publish the level directly.",
+        "39BB2E": "At the upper threshold switch to a step of minus one.",
+        "39BB32": "Clamp 12 back to 11. The peak persists for a second full interval.",
+        "39BB35": "Publish the corrected level rather than the tentative 12."
+      }
+    },
+    {
+      "at": "39BB37",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Sample the independent signal only while decreasing.",
+      "notes": {
+        "39BB37": "Read the whole $1F53 byte without a bit mask.",
+        "39BB3A": "With no signal, take the bouncing path.",
+        "39BB3F": "For a signaled nonzero level, publish the descending color normally.",
+        "39BB43": "On reaching zero select cleanup for the following dispatch.",
+        "39BB45": "Return before blue and red are recomputed. The previous level one left blue at one and red at zero."
+      }
+    },
+    {
+      "at": "39BB46",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Bounce back to five when no signal has arrived.",
+      "notes": {
+        "39BB49": "Compare the new green level against four as an unsigned byte.",
+        "39BB4B": "Keep level four on the descent. Only a lower value reverses direction.",
+        "39BB4F": "Set the next step to +1.",
+        "39BB53": "Replace the tentative three with five on the ordinary unsignaled trajectory."
+      }
+    },
+    {
+      "at": "39BB56",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Update the other two color components and return.",
+      "notes": {
+        "39BB56": "Reload the final working level after any clamp or reversal.",
+        "39BB59": "Copy green to blue.",
+        "39BB5C": "Divide the unsigned level by two, discarding the low bit.",
+        "39BB5D": "Use that half-level for red. ROM sources $08:8118 through $08:812A select the three components for separate $2132 writes.",
+        "39BB60": "Also the direct return for the seven intervening divider visits."
+      }
+    },
+    {
+      "at": "01E439",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the separate type 0 signal actor and perform the post-state check.",
+      "notes": {
+        "01E439": "The stage 00 type 0 row 75 at $3C:D0A1 has ID $08 and uses a separate object record from the pulse. Its $00:F4F0 veneer enters here.",
+        "01E43B": "Call the state word indexed by the byte offset at +$01 in program bank $01.",
+        "01E442": "Terminal offset $0A skips the proximity test and releases without clearing the source marker.",
+        "01E444": "On other returns, including initialization, test unsigned (x - camera left + 64) < 384 and (y - camera top + 64) < 352.",
+        "01E448": "Clear carry retains the object. At (6136,679), integer left must lie in [5817,6201) and top in [392,744).",
+        "01E44A": "An out-of-band actor exits through the source-rearming release."
+      }
+    },
+    {
+      "at": "01E44E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retain the signal actor for another dispatch.",
+      "notes": {
+        "01E44E": "Return to its own type 0 veneer."
+      }
+    },
+    {
+      "at": "01E44F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release a completed signal actor without rearming.",
+      "notes": {
+        "01E44F": "Jump past the source-link clear at $02:D917. The global signal is left set."
+      }
+    },
+    {
+      "at": "01E463",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the stage object without testing the camera threshold yet.",
+      "notes": {
+        "01E465": "Set state offset $0E for the next dispatch. The current dispatch still performs the outer proximity check.",
+        "01E467": "Switch only A to word width for the three setup writes.",
+        "01E46B": "Save the integer placement X in +$1A.",
+        "01E470": "Set object word +$20 to $D7F7. The signal check does not read this word.",
+        "01E475": "Set object word +$1E to $00B4.",
+        "01E477": "Return to byte accumulator mode before the state dispatcher resumes."
+      }
+    },
+    {
+      "at": "01E5BF",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Set the separate signal at an unsigned camera-left threshold.",
+      "notes": {
+        "01E5BF": "Use a 16-bit accumulator to compare the integer scroll position.",
+        "01E5C4": "Threshold $1400 is 5120 pixels. Equality qualifies.",
+        "01E5C7": "Restore byte A without changing comparison carry.",
+        "01E5C9": "Below the threshold return for the post-state proximity test.",
+        "01E5CD": "Write one to the shared signal tested at $39:BB37. This can precede pulse admission.",
+        "01E5D2": "Request the terminal path at $01:E44F, so the proximity check cannot undo the write.",
+        "01E5D4": "Return to the post-state decision in $01:E43E."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 slot (D=$1D18 + $10*n, n=0..15)",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte for the regular type 2 pass. A zero byte skips dispatch. The duplicate helper separately tests the full word at +$00.",
+      "refs": [
+        "80DB65",
+        "80DB67",
+        "39BAD9"
+      ]
+    },
+    {
+      "base": "Type 2 slot (D=$1D18 + $10*n, n=0..15)",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Byte offset in the $39:BAD3 state table. $00 initializes, $02 runs the pulse and $04 clears it.",
+      "refs": [
+        "39BACE",
+        "39BAD0",
+        "39BAE2",
+        "39BB43"
+      ]
+    },
+    {
+      "base": "Type 2 slot (D=$1D18 + $10*n, n=0..15)",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Divider in visits to state $02. Initialized to eight and reloaded on zero before updating the color.",
+      "refs": [
+        "39BAEA",
+        "39BB13",
+        "39BB15",
+        "39BB19"
+      ]
+    },
+    {
+      "base": "Type 2 slot (D=$1D18 + $10*n, n=0..15)",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Native ID $0D. The outer pass doubles it for the word table. The duplicate check compares the undoubled ID across all occupied records.",
+      "refs": [
+        "80DB69",
+        "80DB6B",
+        "39BAD9"
+      ]
+    },
+    {
+      "base": "Type 2 slot (D=$1D18 + $10*n, n=0..15)",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional little-endian source-marker address in bank $7E. The tail release clears the byte there when this word is nonzero.",
+      "refs": [
+        "39BB0F"
+      ]
+    },
+    {
+      "base": "Type 2 slot (D=$1D18 + $10*n, n=0..15)",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Signed change to the working level per divider expiry. $01 rises, $FF falls. Direction is tested with bit 7.",
+      "refs": [
+        "39BAE6",
+        "39BB1F",
+        "39BB24",
+        "39BB2E",
+        "39BB4F"
+      ]
+    },
+    {
+      "base": "Low WRAM ($7E:0000)",
+      "offset": "+$00C9",
+      "size": 1,
+      "meaning": "CGWSEL shadow. Enabled with $01, cleared on normal cleanup and preserved on duplicate rejection.",
+      "refs": [
+        "39BAEE",
+        "39BB09"
+      ]
+    },
+    {
+      "base": "Low WRAM ($7E:0000)",
+      "offset": "+$00CA",
+      "size": 1,
+      "meaning": "CGADSUB shadow. $83 selects subtraction for BG1 and BG2 with the half-result bit clear.",
+      "refs": [
+        "39BAF3",
+        "39BB0C"
+      ]
+    },
+    {
+      "base": "Low WRAM ($7E:0000)",
+      "offset": "+$00CB",
+      "size": 1,
+      "meaning": "Red fixed-color component. The ordinary value is floor(level / 2), ranging from zero to five.",
+      "refs": [
+        "39BAF6",
+        "39BB00",
+        "39BB5D"
+      ]
+    },
+    {
+      "base": "Low WRAM ($7E:0000)",
+      "offset": "+$00CC",
+      "size": 1,
+      "meaning": "Green component and working level. Ordinary published values are zero through eleven. Threshold corrections occur after the tentative byte write.",
+      "refs": [
+        "39BAF9",
+        "39BB03",
+        "39BB21",
+        "39BB32",
+        "39BB53",
+        "39BB56"
+      ]
+    },
+    {
+      "base": "Low WRAM ($7E:0000)",
+      "offset": "+$00CD",
+      "size": 1,
+      "meaning": "Blue component. Matches green on normal samples but stays at one for the last dispatch before cleanup.",
+      "refs": [
+        "39BAFC",
+        "39BB06",
+        "39BB45",
+        "39BB59"
+      ]
+    },
+    {
+      "base": "Low WRAM ($7E:0000)",
+      "offset": "+$1F53",
+      "size": 1,
+      "meaning": "Nonzero allows the descending pulse to reach zero. The Intro type 0 signal actor writes one and the pulse does not clear it.",
+      "refs": [
+        "39BB37",
+        "39BB3A",
+        "01E5CD"
+      ]
+    },
+    {
+      "base": "Low WRAM ($7E:0000)",
+      "offset": "+$1E5D",
+      "size": 2,
+      "meaning": "Integer camera left in pixels, compared as an unsigned word with $1400 by the separate signal actor.",
+      "refs": [
+        "01E5C1",
+        "01E5C4"
+      ]
+    },
+    {
+      "base": "Type 0 signal object (separate direct page)",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "State offset for the type 0 actor. It goes from $00 to $0E, then requests $0A for the post-state exit when the threshold is reached.",
+      "refs": [
+        "01E439",
+        "01E43E",
+        "01E465",
+        "01E5D2"
+      ]
+    },
+    {
+      "base": "Type 0 signal object (separate direct page)",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer stage X in pixels, copied to local +$1A on initialization. Used alongside the Y word at +$08 by the post-state presence helper.",
+      "refs": [
+        "01E469",
+        "01E46B",
+        "01E444"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F6E9",
+      "width": 2,
+      "bank": "80",
+      "target": "80F74D",
+      "use": "80DB6D",
+      "meaning": "Directory index $0D at $80:F6CF + 2*$0D. The $80 alias is used consistently for the directory, dispatch instruction and veneer."
+    },
+    {
+      "at": "80F74E",
+      "width": 3,
+      "target": "39BACE",
+      "use": "80F74D",
+      "meaning": "Unique long-call operand for the Intro pulse. The following RTS returns to the outer loop."
+    },
+    {
+      "at": "39BAD3",
+      "width": 2,
+      "bank": "39",
+      "target": "39BAD9",
+      "use": "39BAD0",
+      "meaning": "State offset $00 selects initialization and the duplicate scan."
+    },
+    {
+      "at": "39BAD5",
+      "width": 2,
+      "bank": "39",
+      "target": "39BB13",
+      "use": "39BAD0",
+      "meaning": "State offset $02 selects the divider and color update."
+    },
+    {
+      "at": "39BAD7",
+      "width": 2,
+      "bank": "39",
+      "target": "39BB00",
+      "use": "39BAD0",
+      "meaning": "State offset $04 clears the shared shadows before retiring."
+    },
+    {
+      "at": "39BADA",
+      "width": 3,
+      "target": "04D3E8",
+      "use": "39BAD9",
+      "meaning": "Count other matching small slots as a byte length in Y."
+    },
+    {
+      "at": "39BB10",
+      "width": 3,
+      "target": "02D917",
+      "use": "39BB0F",
+      "meaning": "Long tail jump that rearms the source and clears the controller record."
+    },
+    {
+      "at": "01E453",
+      "width": 2,
+      "bank": "01",
+      "target": "01E463",
+      "use": "01E43B",
+      "meaning": "Signal object state $00 initializes its own slot."
+    },
+    {
+      "at": "01E461",
+      "width": 2,
+      "bank": "01",
+      "target": "01E5BF",
+      "use": "01E43B",
+      "meaning": "Signal object state $0E compares camera left, beginning on its second dispatch."
+    },
+    {
+      "at": "01E445",
+      "width": 3,
+      "target": "02D58A",
+      "use": "01E444",
+      "meaning": "Presence check on the nonterminal signal object. Carry set means outside the accepted camera band."
+    },
+    {
+      "at": "01E44B",
+      "width": 3,
+      "target": "02D917",
+      "use": "01E44A",
+      "meaning": "Rearm the source marker on an out-of-band signal actor."
+    },
+    {
+      "at": "01E450",
+      "width": 3,
+      "target": "02D928",
+      "use": "01E44F",
+      "meaning": "Terminal signal release skips the source-marker clear."
+    }
+  ],
+  "gaps": [
+    "The package native-event array matches the source inventory hash. MMXCoreLoader exports the pulse and signal separately. X3IntroPulse models the held peak and final blue residue. HighwayLighting applies subtraction to private tile palettes. This static comparison establishes neither the actual admission frame nor the PPU output on a specific frame. No runtime tests or emulator traces were run.",
+    "The ROM rereads a global byte only on downward steps. XSharp uses a per-layout SignalReceived latch that survives OnSpawn. A later external clear of $1F53 or another same-ID slot in a different layout could distinguish these representations. No such occurrence was established in Intro.",
+    "The observed type 0 path uses states $00 and $0E. Other object states, unrelated writers to the color shadows and the exact interleaving of camera admission, signal dispatch, pulse dispatch and NMI transfers remain outside this review."
+  ]
+}

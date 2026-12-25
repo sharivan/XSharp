@@ -1,0 +1,875 @@
+{
+  "id": "x1-service-819e97",
+  "game": "X1",
+  "title": "Helmet ceiling probes, foreground mutation and redraw queue",
+  "summary": "X1 header revision 00, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The headroom check stops at the first masked solid sample and can allow $3C with the helmet. Actual jump contact uses a separate procedure. It probes right then left at Y minus 19, compares the entire returned byte with $3C and completes each successful map change before the next probe. The map word increments even if the subsequent redraw falls outside the camera window. Each visible hit queues two four-byte payloads in 16 bytes of WRAM. Either hit sets a shared result bit and one two-update pause. In the SHA-256-verified controlled fixture for this ROM, helmet steps 8 to 9 change both map IDs from 799 to 800. At steps 9, 10 and 11 the timer reads 2, 1 and 0 while Y stays 386 and VY stays 915. Motion resumes at step 12. This is archived evidence, with no new emulator run.",
+  "sources": [
+    "docs/parity/player-armor-source.json",
+    "docs/parity/x1-breakables-source.json",
+    "XSharp/Engine/Entities/PlayerArmorTerrain.cs",
+    "XSharp/Engine/Players/X1ArmorTerrainControl.cs",
+    "XSharp.Tests/ArmorTerrainTests.cs",
+    "XSharp.Tests/Fixtures/Armor/x1-armor-terrain-capture.json",
+    "XSharp.Tests/Fixtures/Armor/x1-armor-terrain.csv"
+  ],
+  "blocks": [
+    {
+      "at": "818581",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Headroom gate on the falling wall-kick path.",
+      "notes": {
+        "818581": "Call with byte accumulator and indexes before checking the side wall.",
+        "818585": "Carry set bypasses the wall-kick probe.",
+        "818587": "With headroom admitted, test the sides separately.",
+        "81858B": "Carry clear here means the wall test failed."
+      }
+    },
+    {
+      "at": "849958",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Probe center, positive X and negative X for overhead clearance.",
+      "notes": {
+        "849958": "Keep the accumulator short and widen indexes for the record pointer at +$20.",
+        "849966": "Set signed Y offset to record byte 6 minus byte 8 minus two.",
+        "849970": "Only six low material bits participate in this admission test.",
+        "849974": "The first value at least $34 goes straight to the exception test.",
+        "849981": "Sample the positive side.",
+        "849988": "Stop here if this material reaches $34.",
+        "849993": "Try byte 5 minus byte 7.",
+        "849995": "Sample the negative side.",
+        "84996B": "Start at record X offset, byte 5.",
+        "84996D": "Sample the center. The local terrain helper restores its entry widths.",
+        "84997F": "Try byte 5 plus byte 7.",
+        "84999A": "Leave the final threshold result in carry.",
+        "84999C": "Restore short indexes without disturbing carry.",
+        "84999E": "All three below threshold return carry clear."
+      }
+    },
+    {
+      "at": "8499A0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the helmet exception to the first solid sample.",
+      "notes": {
+        "8499A2": "Any encountered solid other than masked $3C blocks.",
+        "8499A9": "The $3C exception requires equipment bit $01.",
+        "8499AB": "Allow clearance immediately without changing a map or probing any remaining side."
+      }
+    },
+    {
+      "at": "8499AD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return a blocked result or use the shared clear exit.",
+      "notes": {
+        "8499AD": "Set carry for a blocking sample. A clear path enters directly at the RTL."
+      }
+    },
+    {
+      "at": "8184BC",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "On prior ceiling contact, test for a successful helmet break.",
+      "notes": {
+        "8184BE": "The saved contact mask uses bit $08 for ceiling.",
+        "8184C0": "Without that bit resume regular air control.",
+        "8184C2": "The active jump controller calls the helmet routine with byte widths.",
+        "8184C5": "Branch on the returned zero flag. The accumulator itself may contain unrelated bits.",
+        "8184C9": "Enter jump substate $04 once, even on a double hit.",
+        "8184CD": "Load two more stationary updates.",
+        "8184D1": "Request camera shake with argument $0F.",
+        "8184D5": "Return before ordinary movement and pose advancement."
+      }
+    },
+    {
+      "at": "8184D6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary ceiling contact selects the fall request.",
+      "notes": {
+        "8184D6": "No helmet success sends control to the state $08 setter."
+      }
+    },
+    {
+      "at": "818514",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Defer motion for both countdown updates.",
+      "notes": {
+        "818514": "Spend one count on each dispatch of jump substate $04.",
+        "818516": "Return immediately if time remains.",
+        "81851A": "At zero restore substate $02. This update still returns without integrating movement."
+      }
+    },
+    {
+      "at": "819E97",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the per-call result and process the right probe.",
+      "notes": {
+        "819E99": "Clear only +$7E bit $04, including when the helmet is missing.",
+        "819EA0": "Equipment bit $01 clear skips both probes and reports failure.",
+        "819EA4": "The signed displacement $ED is minus 19 pixels.",
+        "819EA8": "First horizontal displacement is plus eight.",
+        "819EAA": "Sample material at the player integer coordinates plus these signed bytes.",
+        "819EB0": "Skip this mutation unless the unmasked result equals $3C. The left probe still runs.",
+        "819EB2": "Widen the accumulator and clear carry, keeping indexes short.",
+        "819EB9": "Pass the integer X coordinate plus eight in scratch word $0000.",
+        "819EBC": "Complete the right change and its side effects before testing the left.",
+        "819EBF": "Restore byte operations after the word helper.",
+        "819EC3": "Remember success in bit $04."
+      }
+    },
+    {
+      "at": "819EC5",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Test the left probe independently at the same Y.",
+      "notes": {
+        "819EC7": "Replace only the horizontal offset with minus eight.",
+        "819EC9": "Resample after any right-side map change.",
+        "819ECF": "A miss keeps any earlier success.",
+        "819ED1": "Use word A and clear carry for the signed offset.",
+        "819ED8": "Pass X minus eight in $0000.",
+        "819EDB": "Apply the same complete transaction on this side.",
+        "819EDE": "Switch back to byte A.",
+        "819EE2": "Set the same success bit for a Boolean result across both probes."
+      }
+    },
+    {
+      "at": "819EE4",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Return the combined outcome in Z.",
+      "notes": {
+        "819EE6": "BIT immediate makes Z clear if either side succeeded without masking A itself."
+      }
+    },
+    {
+      "at": "819EE9",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Apply a hit at the supplied X and at player Y minus 19.",
+      "notes": {
+        "819EEC": "The preceding caller already selected 16-bit A. Add signed $FFED.",
+        "819EEF": "Complete the pixel coordinate pair at $0000 and $0002.",
+        "819EF2": "Increment the foreground word first. The service preserves M16 X8 for this caller.",
+        "819EF6": "Offer a camera-clipped refresh of the updated word. The service restores entry widths.",
+        "819EFA": "Select byte A before the event request.",
+        "819EFE": "Submit the CPU-side event after the refresh attempt.",
+        "819F02": "Enter the helmet debris path with byte A and short indexes.",
+        "819F05": "Return with word A, matching both call sites."
+      }
+    },
+    {
+      "at": "849129",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Long-call entry for placed map increment.",
+      "notes": {
+        "849129": "Enter the bank-local mutation helper. Widths shown follow the helmet caller."
+      }
+    },
+    {
+      "at": "84912D",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Increment a 16-bit foreground entry in WRAM.",
+      "notes": {
+        "849134": "Use direct page zero for the supplied pixel words and scratch.",
+        "849135": "Resolve the caller coordinates to X, an even byte offset.",
+        "849138": "Read the current map word from the explicit long WRAM base.",
+        "849141": "Restore the player direct page.",
+        "849142": "Restore entry widths. The boots caller instead enters with both widths at 16.",
+        "84912D": "Save the entry status before changing widths.",
+        "84912F": "Use word accumulator and indexes.",
+        "84913C": "Increment modulo 65536 without consulting a successor table.",
+        "84913D": "Commit immediately, before redraw eligibility is known."
+      }
+    },
+    {
+      "at": "849143",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return to the map mutation veneer.",
+      "notes": {
+        "849143": "RTS returns to the RTL at $84912C."
+      }
+    },
+    {
+      "at": "84916A",
+      "count": 38,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve a 32 by 32 scene layout and a 16 by 16 cell grid per scene.",
+      "notes": {
+        "849172": "The low byte here supplies bank $7E for the indirect long read.",
+        "849184": "Drop the final within-cell X bit. The result is twice the local column.",
+        "849192": "Reuse scratch for the five scene-column bits of X.",
+        "849199": "Three right shifts turn the selected Y bits into the scene-row contribution with stride 32.",
+        "84916D": "Install the foreground layout low word $E800.",
+        "84917A": "The local row contributes (Y & $F0) shifted left once, or 32 bytes per cell row.",
+        "84918A": "Keep the even within-scene byte offset, from $0000 through $01FE.",
+        "84919F": "Y is now a layout byte index from $0000 through $03FF.",
+        "8491A0": "Read through $7EE800 plus Y as a word and retain only the low scene byte.",
+        "8491A5": "Preserve the scene ID in Y.",
+        "8491A7": "Swap then shift to multiply the ID by $0200 in 16-bit arithmetic.",
+        "8491A9": "Add the local offset. The 16-bit result retains only seven scene-ID bits after scaling.",
+        "8491AB": "Return this byte offset in X for use with base $7E2000."
+      }
+    },
+    {
+      "at": "80B8D7",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Long-call entry for one foreground refresh request.",
+      "notes": {
+        "80B8D7": "Call the local producer with the same coordinates as the map change."
+      }
+    },
+    {
+      "at": "80B8DB",
+      "count": 14,
+      "m": 16,
+      "x": 8,
+      "role": "Save caller state and test the left edge of the refresh window.",
+      "notes": {
+        "80B8DB": "Save the data bank before selecting WRAM and stage data.",
+        "80B8DE": "Use 16-bit arithmetic and indexes.",
+        "80B8E3": "Set direct page to zero for scratch and input words.",
+        "80B8E4": "Copy the foreground camera and map base parameters.",
+        "80B8EE": "Form (X minus camera X plus 16) modulo 65536.",
+        "80B8F1": "Only nonnegative results reach the upper bound.",
+        "80B8F3": "Outside the window, restore caller state without touching the queue."
+      }
+    },
+    {
+      "at": "80B8F6",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Bound the shifted horizontal coordinate.",
+      "notes": {
+        "80B8F9": "For a nonnegative input the negative subtraction result admits shifted X below $0120.",
+        "80B8FB": "Reject relative X at or above 272 pixels in the ordinary coordinate range."
+      }
+    },
+    {
+      "at": "80B8FE",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Check the top edge.",
+      "notes": {
+        "80B905": "Compute Y minus camera Y plus 16.",
+        "80B908": "Only nonnegative shifted Y proceeds.",
+        "80B90A": "Reject coordinates above the 16-pixel margin."
+      }
+    },
+    {
+      "at": "80B90D",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Check the bottom edge.",
+      "notes": {
+        "80B910": "Require shifted Y below $0100. Together the tests admit relative X from -16 to 271 and Y from -16 to 239.",
+        "80B912": "Reject relative Y of 240 or higher in the ordinary range."
+      }
+    },
+    {
+      "at": "80B915",
+      "count": 22,
+      "m": 16,
+      "x": 16,
+      "role": "Build two eight-byte queue headers for the visible map.",
+      "notes": {
+        "80B915": "Calculate the destination word and foreground layout address.",
+        "80B918": "Select byte A for the two control fields.",
+        "80B91C": "Use the existing queue length in bytes as the insertion offset.",
+        "80B921": "Write $80 to the first record control byte.",
+        "80B925": "Write the same control byte eight bytes later.",
+        "80B92A": "Use word writes for destinations.",
+        "80B92E": "First destination is the word calculated in $10.",
+        "80B936": "Second destination is 32 words later.",
+        "80B93C": "Return to byte A for the payload sizes.",
+        "80B940": "First payload is four bytes.",
+        "80B944": "Second payload is four bytes.",
+        "80B948": "X now addresses the first payload at insertion offset plus four."
+      }
+    },
+    {
+      "at": "80B94B",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Read the scene ID and locate the updated foreground map word.",
+      "notes": {
+        "80B94E": "Select DBR $7E for indirect reads.",
+        "80B94F": "Fetch one scene byte using the pointer at $14.",
+        "80B951": "Return to 16-bit A and discard stale high bits.",
+        "80B959": "Scale the scene byte by $0200 and add foreground base $2000.",
+        "80B95D": "Keep the low word as the scene base.",
+        "80B96A": "Add the cell column times two.",
+        "80B975": "Add the cell row times 32 to produce a bank-local pointer at $18."
+      }
+    },
+    {
+      "at": "80B977",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Convert the updated map ID to an eight-byte definition offset.",
+      "notes": {
+        "80B97C": "Set DBR to $7E again.",
+        "80B97F": "Read the updated map ID as a word via ($18).",
+        "80B981": "Three shifts multiply the ID by eight in the low word.",
+        "80B985": "Add the stage definition table base supplied through $1FAD.",
+        "80B989": "Keep the bank-local definition offset in $1C."
+      }
+    },
+    {
+      "at": "80B98B",
+      "count": 25,
+      "m": 16,
+      "x": 16,
+      "role": "Fill both payloads and advance the byte cursor.",
+      "notes": {
+        "80B98D": "Select the bank byte copied from $0B97.",
+        "80B992": "Switch DBR to the stage definition bank.",
+        "80B995": "Read word zero with DBR and the low address at $1C.",
+        "80B997": "Each pair of increments advances the low pointer by two without changing the bank.",
+        "80B99B": "First payload, first word at queue offset +4.",
+        "80B99F": "Read definition word one.",
+        "80B9A5": "First payload, second word at +6.",
+        "80B9A9": "Read definition word two.",
+        "80B9AF": "Second payload, first word at +12.",
+        "80B9B3": "Read definition word three.",
+        "80B9B9": "Second payload, second word at +14.",
+        "80B9BD": "Read the cursor through the current bank low-memory mirror.",
+        "80B9C4": "Publish both records by advancing the byte count by $10. No capacity test appears in this producer."
+      }
+    },
+    {
+      "at": "80B9C7",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Join all rejection paths and the successful append.",
+      "notes": {
+        "80B9C7": "Restore the caller status. The helmet caller resumes at M16 X8."
+      }
+    },
+    {
+      "at": "80B9C8",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Return from the producer.",
+      "notes": {
+        "80B9C8": "Restore the saved direct page.",
+        "80B9C9": "Restore the previous data bank."
+      }
+    },
+    {
+      "at": "80B9CB",
+      "count": 35,
+      "m": 16,
+      "x": 16,
+      "role": "Compute tilemap destination and foreground scene address.",
+      "notes": {
+        "80B9CD": "X bit 8 chooses the horizontal screen half.",
+        "80B9D6": "Start with $5000 plus $0400 when that bit is set.",
+        "80B9E0": "Each 16-pixel cell column advances the word address by two.",
+        "80B9E7": "Two shifts of the masked Y byte contribute 64 words per cell row.",
+        "80B9EE": "Save the first destination word at $10.",
+        "80B9F6": "Extract X bits 8 through 12 as the scene column.",
+        "80BA01": "Add the scene column to the scene row times 32.",
+        "80BA03": "Add layout base $E800.",
+        "80BA06": "Save the resulting address $E800 through $EBFF for the subsequent bank $7E byte read."
+      }
+    },
+    {
+      "at": "80BA69",
+      "count": 19,
+      "m": 16,
+      "x": 16,
+      "role": "Load foreground refresh parameters from live stage state.",
+      "notes": {
+        "80BA6C": "The foreground destination starts at word $5000.",
+        "80BA72": "Copy the integer camera X word from $1E4D.",
+        "80BA78": "Copy the integer camera Y word from $1E50.",
+        "80BA7E": "Copy the companion word from $1E6A. This refresh branch does not test it.",
+        "80BA84": "Copy the companion word from $1E6C.",
+        "80BA8A": "The scene layout starts at $E800 in bank $7E.",
+        "80BA90": "Placed map words start at $2000 in bank $7E.",
+        "80BA96": "Copy the low two definition pointer bytes from $0B95.",
+        "80BA9C": "Overlapping word copy completes $1FAD through $1FAF from $0B95 through $0B97."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Jump substate. A successful helmet interaction selects $04 and restores $02 only after the wait.",
+      "refs": [
+        "8184C9",
+        "81851A"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X coordinate in pixels. Recomputed separately for X plus eight and X minus eight.",
+      "refs": [
+        "819EB4",
+        "819ED3"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer player Y coordinate. The mutation helper subtracts 19 pixels.",
+      "refs": [
+        "819EE9",
+        "819EEC"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bank-local pointer to the active probe record for headroom checks. Offsets 5 through 8 supply the sample geometry.",
+      "refs": [
+        "84995A",
+        "849976",
+        "84998A"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Signed horizontal sample displacement in pixels. For a helmet hit the two values are +8 and -8 in that order.",
+      "refs": [
+        "819EA8",
+        "819EC7",
+        "84996B",
+        "84997F",
+        "849993"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$2A",
+      "size": 1,
+      "meaning": "Signed vertical displacement. Helmet break uses -19. The earlier clearance test derives its offset from record bytes.",
+      "refs": [
+        "819EA4",
+        "849966"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Saved contact bits. Mask $08 requests investigation of the ceiling during an active jump.",
+      "refs": [
+        "8184BC",
+        "8184BE"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$7E",
+      "size": 1,
+      "meaning": "Bit $04 accumulates success across probes. The next call clears it before checking equipment. The returned zero flag tests this bit alone.",
+      "refs": [
+        "819E99",
+        "819EC3",
+        "819EE2",
+        "819EE6"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$84",
+      "size": 1,
+      "meaning": "Remaining pause updates. Initialized to two on success and decremented only on dispatch of the pause handler here.",
+      "refs": [
+        "8184CD",
+        "818514"
+      ]
+    },
+    {
+      "base": "Absolute WRAM",
+      "offset": "$1F99",
+      "size": 1,
+      "meaning": "Bit $01 enables both the headroom exception and the independent ceiling break path.",
+      "refs": [
+        "8499A4",
+        "819E9B"
+      ]
+    },
+    {
+      "base": "Probe record via player +$20",
+      "offset": "+$05",
+      "size": 4,
+      "meaning": "Record bytes 5 and 6 give the X and Y origins. Byte 7 is added to or subtracted from X. Byte 8 is subtracted from Y before subtracting two more pixels.",
+      "refs": [
+        "84995C",
+        "849960",
+        "849968",
+        "84997C",
+        "849990"
+      ]
+    },
+    {
+      "base": "WRAM scratch",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "Two little-endian pixel words, X then Y. Each successful side recomputes its position before calling the foreground services.",
+      "refs": [
+        "819EB9",
+        "819ED8",
+        "819EEF",
+        "849174",
+        "84917C",
+        "80B8E7",
+        "80B8FE"
+      ]
+    },
+    {
+      "base": "WRAM scratch during mutation",
+      "offset": "$0010",
+      "size": 3,
+      "meaning": "Long pointer for the layout lookup. The map helper stores $E800 then $007E, so the three address bytes specify $7EE800. The fourth byte is cleared as a side effect.",
+      "refs": [
+        "84916D",
+        "849172",
+        "8491A0"
+      ]
+    },
+    {
+      "base": "WRAM scratch during mutation",
+      "offset": "$0006",
+      "size": 2,
+      "meaning": "Even byte offset within a scene. Each cell covers 16 by 16 pixels and occupies one map word. Rows are 32 bytes.",
+      "refs": [
+        "84918A",
+        "8491A9"
+      ]
+    },
+    {
+      "base": "Foreground WRAM",
+      "offset": "$7EE800",
+      "size": 1024,
+      "meaning": "Addressed layout range. X and Y bits 8 through 12 select a column and row. The mutation reads a word but uses only the low scene byte. The redraw reads one byte.",
+      "refs": [
+        "8491A0",
+        "8491A2",
+        "80BA8A",
+        "80B94F"
+      ]
+    },
+    {
+      "base": "Placed map at $7E2000 plus X",
+      "offset": "+$0000",
+      "size": 2,
+      "meaning": "Map ID at scene offset plus row times 32 plus column times two. The mutation uses long indexed addressing and increments this word with no bounds check.",
+      "refs": [
+        "849138",
+        "84913C",
+        "84913D",
+        "8491AB"
+      ]
+    },
+    {
+      "base": "Absolute WRAM",
+      "offset": "$1FA3",
+      "size": 4,
+      "meaning": "Camera X and Y words from $1E4D and $1E50. Relative pixel coordinates are each shifted by 16 for the visibility test.",
+      "refs": [
+        "80BA72",
+        "80BA78",
+        "80B8EA",
+        "80B901"
+      ]
+    },
+    {
+      "base": "Absolute WRAM",
+      "offset": "$1FAD",
+      "size": 3,
+      "meaning": "Stage definition pointer assembled by overlapping word stores. The low word enters the offset sum. DBR receives the bank byte separately.",
+      "refs": [
+        "80BA96",
+        "80BA9C",
+        "80B985",
+        "80B98D",
+        "80B992"
+      ]
+    },
+    {
+      "base": "WRAM scratch during refresh",
+      "offset": "$0010",
+      "size": 2,
+      "meaning": "First destination in VRAM words. The second row starts 32 words later. This scratch replaces the previous layout pointer.",
+      "refs": [
+        "80B9EE",
+        "80B92C",
+        "80B92E",
+        "80B936"
+      ]
+    },
+    {
+      "base": "WRAM scratch during refresh",
+      "offset": "$0014",
+      "size": 2,
+      "meaning": "Scene pointer low word. The corresponding bank is $7E, selected explicitly before the indirect byte read.",
+      "refs": [
+        "80BA06",
+        "80B94E",
+        "80B94F"
+      ]
+    },
+    {
+      "base": "WRAM scratch during refresh",
+      "offset": "$0018",
+      "size": 2,
+      "meaning": "Bank $7E pointer low word to the post-mutation cell.",
+      "refs": [
+        "80B975",
+        "80B97F"
+      ]
+    },
+    {
+      "base": "WRAM scratch during refresh",
+      "offset": "$001C",
+      "size": 2,
+      "meaning": "Definition pointer low word. The code adds the map ID times eight to the definition base and advances by two after each word.",
+      "refs": [
+        "80B989",
+        "80B995",
+        "80B997",
+        "80B9B3"
+      ]
+    },
+    {
+      "base": "Absolute WRAM via data bank",
+      "offset": "$00A5",
+      "size": 2,
+      "meaning": "Queue length and next insertion position in bytes. A visible mutation advances the cursor by 16. A clipped one exits without publishing a record.",
+      "refs": [
+        "80B91C",
+        "80B9BD",
+        "80B9C4"
+      ]
+    },
+    {
+      "base": "Queue record at $7EF000 plus insertion offset",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Control byte $80, written for each of the two records at an eight-byte stride.",
+      "refs": [
+        "80B921",
+        "80B925"
+      ]
+    },
+    {
+      "base": "Queue record at $7EF000 plus insertion offset",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Destination word in little-endian order. The second record uses the first destination plus $20.",
+      "refs": [
+        "80B92E",
+        "80B936"
+      ]
+    },
+    {
+      "base": "Queue record at $7EF000 plus insertion offset",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Payload size of four bytes for each row.",
+      "refs": [
+        "80B940",
+        "80B944"
+      ]
+    },
+    {
+      "base": "Queue record at $7EF000 plus insertion offset",
+      "offset": "+$04",
+      "size": 4,
+      "meaning": "Two definition words per record. The pair of records holds four consecutive words.",
+      "refs": [
+        "80B99B",
+        "80B9A5",
+        "80B9AF",
+        "80B9B9"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "818582",
+      "width": 3,
+      "bank": "84",
+      "target": "849958",
+      "use": "818581",
+      "meaning": "Long headroom call on the falling path, before side eligibility."
+    },
+    {
+      "at": "84996E",
+      "width": 2,
+      "bank": "84",
+      "target": "8490A4",
+      "use": "84996D",
+      "meaning": "Local terrain sample used for the center point, with the same target for both side probes."
+    },
+    {
+      "at": "8184C3",
+      "width": 2,
+      "bank": "81",
+      "target": "819E97",
+      "use": "8184C2",
+      "meaning": "Jump contact calls the two-sided helmet procedure in program bank $81."
+    },
+    {
+      "at": "8184D2",
+      "width": 3,
+      "bank": "84",
+      "target": "84A333",
+      "use": "8184D1",
+      "meaning": "Single shake request after combining both probe outcomes."
+    },
+    {
+      "at": "819EAB",
+      "width": 3,
+      "bank": "84",
+      "target": "8490A0",
+      "use": "819EAA",
+      "meaning": "Long entry of the terrain sampler for the right point."
+    },
+    {
+      "at": "819ECA",
+      "width": 3,
+      "bank": "84",
+      "target": "8490A0",
+      "use": "819EC9",
+      "meaning": "Long entry of the terrain sampler for the left point."
+    },
+    {
+      "at": "819EBD",
+      "width": 2,
+      "bank": "81",
+      "target": "819EE9",
+      "use": "819EBC",
+      "meaning": "Right point calls the coordinate and mutation helper in bank $81."
+    },
+    {
+      "at": "819EDC",
+      "width": 2,
+      "bank": "81",
+      "target": "819EE9",
+      "use": "819EDB",
+      "meaning": "Left point reuses the helper with a different X word."
+    },
+    {
+      "at": "819EF3",
+      "width": 3,
+      "bank": "84",
+      "target": "849129",
+      "use": "819EF2",
+      "meaning": "Long call commits a foreground word before requesting redraw."
+    },
+    {
+      "at": "819EF7",
+      "width": 3,
+      "bank": "80",
+      "target": "80B8D7",
+      "use": "819EF6",
+      "meaning": "Long call offers the updated location to the refresh producer."
+    },
+    {
+      "at": "819F03",
+      "width": 2,
+      "bank": "81",
+      "target": "819F0E",
+      "use": "819F02",
+      "meaning": "Helmet entry to the debris path in bank $81."
+    },
+    {
+      "at": "84912A",
+      "width": 2,
+      "bank": "84",
+      "target": "84912D",
+      "use": "849129",
+      "meaning": "Bank-local word mutation routine behind the long-call veneer."
+    },
+    {
+      "at": "849136",
+      "width": 2,
+      "bank": "84",
+      "target": "84916A",
+      "use": "849135",
+      "meaning": "Foreground cell resolution from the coordinate pair."
+    },
+    {
+      "at": "80B8D8",
+      "width": 2,
+      "bank": "80",
+      "target": "80B8DB",
+      "use": "80B8D7",
+      "meaning": "Bank-local foreground refresh producer."
+    },
+    {
+      "at": "80B8E5",
+      "width": 2,
+      "bank": "80",
+      "target": "80BA69",
+      "use": "80B8E4",
+      "meaning": "Populate foreground camera and address parameters."
+    },
+    {
+      "at": "80B916",
+      "width": 2,
+      "bank": "80",
+      "target": "80B9CB",
+      "use": "80B915",
+      "meaning": "Calculate the two pointers after passing both camera gates."
+    },
+    {
+      "at": "80B913",
+      "width": 2,
+      "bank": "80",
+      "target": "80B9C7",
+      "use": "80B912",
+      "meaning": "Bottom-edge rejection joins the common status and bank restore path."
+    }
+  ],
+  "gaps": [
+    "The fixture changes inventory and placed maps in a prepared stage. It does not trace queue writes, camera clipping, address wrapping, mixed headroom materials or the frame on which a redraw becomes visible. The DMA consumer at $80BA09, collision lookup, debris creation and shake internals belong to separate routines.",
+    "X1ArmorTerrainControl.HeadProbe and AdvancePause agree with the measured offsets and countdown. PlayerArmorTerrain.UpdateArmorHeadBonk invokes TryBreakMap through BreakArmorMap for each side and applies WORLD_OFFSET. ArmorTerrainTests also covers authored breaksTo overrides. The native routine increments the placed word unconditionally once the probe passes. These host files do not establish native redraw scheduling, queue capacity behavior or equivalence for custom successors.",
+    "Low absolute addresses rely on a WRAM mirror, including the final queue cursor update while DBR still holds the stage definition bank. The code supplies no local scene-ID limit, queue fullness check or definition-bank rollover handling. Arithmetic is described for valid stage data."
+  ]
+}

@@ -1,0 +1,515 @@
+{
+  "id": "x3-service-7e219d",
+  "game": "X3",
+  "title": "NMI channel 0 VRAM fills and three transfer queues",
+  "summary": "The X3 NMI executes the ROM image at $08:819D as $7E:219D. Relative branches keep their displacement, while the short JSR and JMP operands refer to bank $7E. With D = $0000, DBR = $06, decimal mode clear and M/X both 8 after the preceding display helper, it consumes six fixed-source fill flags and three queues in order. $A4 counts bytes of external-source descriptors. $A5 and the word at $A6 count header and payload bytes together in two distinct inline buffers. A faithful transfer trace must use the original byte offsets and compare for equality after each entry. The long queue clears both bytes of its end offset before restoring the status register. The foreground producer at $00:BB70 appends two eight-byte records to $7E:F000, with four payload bytes apiece. Its $0010 increase to the $A6 end offset accounts for both headers and both payloads.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-interrupts.md",
+    "EnemyExtractor/Cpu65816.cs"
+  ],
+  "blocks": [
+    {
+      "at": "088303",
+      "m": 8,
+      "x": 8,
+      "role": "Identify the guarded call in display modes zero and two.",
+      "notes": {
+        "088303": "D = 0 and DBR = $06 were set at $08:800A and $08:8010. NMI cleared decimal mode at $08:8000.",
+        "088309": "Nonzero $09CE OR $09D0 bypasses both calls.",
+        "08830B": "The preceding display helper restores byte widths at $08:8156 and returns at $08:819C.",
+        "08830E": "JSR executes from $7E:230E and calls $7E:219D. Code bytes are stored at $08:819D."
+      },
+      "count": 5
+    },
+    {
+      "at": "08833F",
+      "m": 8,
+      "x": 8,
+      "role": "Identify the alternate display call.",
+      "notes": {
+        "08833F": "Display offset four enters the same setup without testing the two inhibit bytes here.",
+        "088342": "This second caller also reaches the VRAM service with M and X both 8."
+      },
+      "count": 2
+    },
+    {
+      "at": "08819D",
+      "m": 8,
+      "x": 8,
+      "role": "Skip the fill setup entirely when $A3 is zero.",
+      "notes": {
+        "08819D": "Read the full byte before shifting any bits out.",
+        "08819F": "Any nonzero byte enters setup, even if only bits 6 or 7 are set.",
+        "0881A1": "Near jump to $7E:2236, which corresponds to ROM $08:8236."
+      },
+      "count": 3
+    },
+    {
+      "at": "0881A4",
+      "m": 8,
+      "x": 8,
+      "role": "Set fixed-source channel 0 DMA with 16-bit indexes and byte A.",
+      "notes": {
+        "0881A4": "Widen X and Y for paired register stores, leaving A at eight bits.",
+        "0881A8": "VMAIN = $80 advances one VRAM word after the high port.",
+        "0881AB": "The first three requests use $1000 bytes each.",
+        "0881B1": "Write DMAP0 = $09 and BBAD0 = $18 together. The source is fixed while writes alternate between $2118 and $2119.",
+        "0881B7": "The source low word is $2622, copied during reset as the last even offset $0622 of the interrupt image.",
+        "0881BC": "A1B0 = $7E completes the source address $7E:2622. The corresponding ROM byte at $08:8622 is zero."
+      },
+      "count": 10
+    },
+    {
+      "at": "0881BF",
+      "m": 8,
+      "x": 16,
+      "role": "Consume original bit 0 for the fill at VRAM word $5000.",
+      "notes": {
+        "0881BF": "Shift original bit 0 of $A3 into carry.",
+        "0881C1": "Carry clear skips only this transfer.",
+        "0881C6": "Set the VRAM word address to $5000.",
+        "0881C9": "Load the channel count with $1000 bytes.",
+        "0881CE": "Start only channel 0."
+      },
+      "count": 7
+    },
+    {
+      "at": "0881D1",
+      "m": 8,
+      "x": 16,
+      "role": "Consume original bit 1 for the fill at VRAM word $5800.",
+      "notes": {
+        "0881D1": "Shift original bit 1 of $A3 into carry.",
+        "0881D3": "Carry clear skips only this transfer.",
+        "0881D8": "Set the VRAM word address to $5800.",
+        "0881DB": "Load the channel count with $1000 bytes.",
+        "0881E0": "Start only channel 0."
+      },
+      "count": 7
+    },
+    {
+      "at": "0881E3",
+      "m": 8,
+      "x": 16,
+      "role": "Consume original bit 2 for the fill at VRAM word $0800.",
+      "notes": {
+        "0881E3": "Shift original bit 2 of $A3 into carry.",
+        "0881E5": "Carry clear skips only this transfer.",
+        "0881EA": "Set the VRAM word address to $0800.",
+        "0881ED": "Load the channel count with $1000 bytes.",
+        "0881F2": "Start only channel 0."
+      },
+      "count": 7
+    },
+    {
+      "at": "0881F5",
+      "m": 8,
+      "x": 16,
+      "role": "Consume original bit 3 for the fill at VRAM word $6000.",
+      "notes": {
+        "0881F5": "Shift original bit 3 of $A3 into carry.",
+        "0881F7": "Carry clear skips only this transfer.",
+        "0881FC": "Set the VRAM word address to $6000.",
+        "088202": "Load the channel count with $0400 bytes.",
+        "088207": "Start only channel 0."
+      },
+      "count": 8
+    },
+    {
+      "at": "08820A",
+      "m": 8,
+      "x": 16,
+      "role": "Consume original bit 4 for the fill at VRAM word $5A60.",
+      "notes": {
+        "08820A": "Shift original bit 4 of $A3 into carry.",
+        "08820C": "Carry clear skips only this transfer.",
+        "088211": "Set the VRAM word address to $5A60.",
+        "088217": "Load the channel count with $0300 bytes.",
+        "08821C": "Start only channel 0."
+      },
+      "count": 8
+    },
+    {
+      "at": "08821F",
+      "m": 8,
+      "x": 16,
+      "role": "Consume original bit 5 for the fill at VRAM word $5E60.",
+      "notes": {
+        "08821F": "Shift original bit 5 of $A3 into carry. The original bits 6 and 7 survive at positions 0 and 1.",
+        "088221": "Carry clear skips only this transfer.",
+        "088226": "Set the VRAM word address to $5E60.",
+        "08822C": "Load the channel count with $0300 bytes.",
+        "088231": "Start only channel 0."
+      },
+      "count": 8
+    },
+    {
+      "at": "088234",
+      "m": 8,
+      "x": 16,
+      "role": "Exit the fill sequence.",
+      "notes": {
+        "088234": "Restore byte X and Y before joining the zero-mask route."
+      },
+      "count": 1
+    },
+    {
+      "at": "088236",
+      "m": 8,
+      "x": 8,
+      "role": "Select the eight-byte external-source descriptor queue.",
+      "notes": {
+        "088236": "Invoke the short probe at $7E:25D6 even when the fill mask was zero.",
+        "088239": "This load replaces the result and Z flag from the probe.",
+        "08823B": "Zero skips this queue and its completion stores.",
+        "08823F": "Select the low VRAM data port as the first B-bus register.",
+        "088244": "Mode one alternates ports with an incrementing source.",
+        "088247": "X is a byte offset into $0500 and starts at zero."
+      },
+      "count": 8
+    },
+    {
+      "at": "0885D6",
+      "m": 8,
+      "x": 8,
+      "role": "Check the apparent pre-queue gate.",
+      "notes": {
+        "0885D6": "Read the byte at $1F66.",
+        "0885D9": "The displacement is zero. Both outcomes reach the same RTS.",
+        "0885DB": "No work is skipped in the caller as a result of this test."
+      },
+      "count": 3
+    },
+    {
+      "at": "088249",
+      "m": 8,
+      "x": 8,
+      "role": "Drain the external-source descriptors and advance by eight bytes.",
+      "notes": {
+        "08824C": "Copy descriptor byte 0 to VMAIN.",
+        "08824F": "Clear carry and select 16-bit A while X remains eight bits.",
+        "088254": "Bytes 1 and 2 give the VRAM word address.",
+        "08825A": "Bytes 3 and 4 are the transfer length in bytes.",
+        "088260": "Bytes 5 and 6 give the source low word.",
+        "088268": "Byte 7 gives the source bank after narrowing A.",
+        "08826D": "Start channel 0 once for this descriptor.",
+        "088271": "Carry is clear from REP #$21. Advance the byte offset by eight.",
+        "088273": "A carry branches to the same BCS. The branch does not change carry.",
+        "088278": "Continue until X equals the end offset. The next REP #$21 clears carry again.",
+        "08827A": "Clear the end byte only after the equality test succeeds.",
+        "08827C": "Clear the companion byte at $1F38 only when the descriptor queue was nonempty."
+      },
+      "count": 22
+    },
+    {
+      "at": "08827F",
+      "m": 8,
+      "x": 8,
+      "role": "Switch to inline records at $0600.",
+      "notes": {
+        "088281": "A zero byte end offset bypasses this buffer.",
+        "088285": "Select incrementing mode one on channel 0.",
+        "08828A": "Start the alternating writes at VRAM data port $2118.",
+        "08828D": "Clear carry for the first cursor addition.",
+        "08828E": "The first header begins at offset zero."
+      },
+      "count": 8
+    },
+    {
+      "at": "088290",
+      "m": 8,
+      "x": 8,
+      "role": "Drain the small inline queue using a byte cursor.",
+      "notes": {
+        "088293": "Copy header byte 0 to VMAIN.",
+        "088299": "Header byte 1 sets the low VRAM address byte.",
+        "08829F": "Header byte 2 sets the high VRAM address byte.",
+        "0882A5": "Byte 3 is the payload length.",
+        "0882A8": "Clear the high byte of the DMA count.",
+        "0882AB": "Advance X four times to point at the inline payload.",
+        "0882AF": "Use that byte offset as A1T0L.",
+        "0882B4": "A1T0H = $06 selects page $0600.",
+        "0882B7": "A1B0 = $00 selects the low WRAM mirror for the payload.",
+        "0882BC": "Start the transfer before advancing to the next header.",
+        "0882C0": "Read length back at payload offset minus one. The first C is clear. Later additions inherit C from the preceding CPX.",
+        "0882C3": "A carry out of the eight-bit ADC holds execution on this branch. The four INX instructions have no carry check.",
+        "0882C8": "Repeat on inequality. A cursor below the end also leaves C clear for the next record.",
+        "0882CA": "Clear the byte end offset after consuming the last record.",
+        "0882CC": "Tail jump into the large-buffer reader without adding a new return address."
+      },
+      "count": 27
+    },
+    {
+      "at": "08844E",
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the second inline queue at $7E:F000.",
+      "notes": {
+        "08844E": "Save the incoming byte-mode status.",
+        "088451": "Select 16-bit X and Y with A still eight bits.",
+        "088453": "Read the 16-bit end offset at $A6..$A7. The foreground producer at $00:BB70 advances this offset by $0010 for two inline records.",
+        "088455": "A zero word branches directly to PLP.",
+        "088459": "Program channel 0 for alternating ports.",
+        "08845E": "Set the starting B-bus port to $18.",
+        "088462": "Start the 16-bit cursor at zero."
+      },
+      "count": 11
+    },
+    {
+      "at": "088465",
+      "m": 8,
+      "x": 16,
+      "role": "Consume one variable-length record per iteration in bank $7E.",
+      "notes": {
+        "088465": "Force byte A on every pass, including the first.",
+        "08846B": "Set VMAIN from record offset zero.",
+        "088474": "Write the following VRAM destination word.",
+        "088477": "The word read at +3 overlaps the first payload byte.",
+        "08847B": "Mask away that high byte to recover the unsigned byte count.",
+        "08847E": "Store the zero-extended count in DAS0.",
+        "088481": "Keep that word on the stack for the cursor calculation.",
+        "088482": "Advance X over the four-byte header.",
+        "088488": "Compute the source low word as $F000 plus the payload offset. This leaves C clear for an in-range header.",
+        "08848B": "Program the source address low word.",
+        "088492": "Set source bank $7E.",
+        "088497": "Start channel 0. The intervening width changes, loads and stores preserve carry.",
+        "08849D": "Add the saved count to the payload offset using the carry from the source address addition.",
+        "08849F": "Discard the count into X. A still holds the next offset.",
+        "0884A0": "Test the next offset against $0800 after DMA.",
+        "0884A3": "Unsigned offsets at or above $0800 stay on the same BCS.",
+        "0884A8": "Compare the full cursor with the end word. Only equality exits the loop.",
+        "0884AA": "A is still 16-bit after REP #$20 at $08:849A, so STZ clears both $A6 and $A7.",
+        "0884AC": "Restore caller status on both the empty and drained paths."
+      },
+      "count": 34
+    },
+    {
+      "at": "0884AD",
+      "m": 8,
+      "x": 8,
+      "role": "Return with the saved byte widths.",
+      "notes": {
+        "0884AD": "The PHP at $08:844E saved M8 and X8 on the traced NMI route. This RTS uses the return address of the original $219D call."
+      },
+      "count": 1
+    }
+  ],
+  "fields": [
+    {
+      "base": "NMI direct page",
+      "offset": "$A3",
+      "size": 1,
+      "meaning": "Six destructive low-to-high flag tests for fixed-source fills. After one pass the byte equals its entry value shifted right six places. No mask clears the two high bits before shifting.",
+      "refs": [
+        "08819D",
+        "0881BF",
+        "0881D1",
+        "0881E3",
+        "0881F5",
+        "08820A",
+        "08821F"
+      ]
+    },
+    {
+      "base": "Work RAM",
+      "offset": "$7E:2622",
+      "size": 1,
+      "meaning": "Fixed A-bus source byte shared by all six fill commands. Reset initializes this location from the low byte of the final copied word at $08:8622.",
+      "refs": [
+        "0881B1",
+        "0881B7",
+        "0881BC"
+      ]
+    },
+    {
+      "base": "Channel 0 DMA",
+      "offset": "$4300..$4301",
+      "size": 2,
+      "meaning": "DMAP and BBAD. The fill phase stores $1809 in little-endian order. The three queued phases use $01 and $18 separately.",
+      "refs": [
+        "0881B1",
+        "08823F",
+        "088244",
+        "088285",
+        "08828A",
+        "088459",
+        "08845E"
+      ]
+    },
+    {
+      "base": "NMI direct page",
+      "offset": "$A4",
+      "size": 1,
+      "meaning": "Unsigned external descriptor end offset in bytes. Successful nonempty drains end on multiples of eight from $08 to $F8. Zero bypasses both cleanup stores.",
+      "refs": [
+        "088239",
+        "088271",
+        "088273",
+        "088276",
+        "08827A"
+      ]
+    },
+    {
+      "base": "Low WRAM descriptor at $0500 + X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "VMAIN written as a byte for every eight-byte record.",
+      "refs": [
+        "088249",
+        "08824C"
+      ]
+    },
+    {
+      "base": "Low WRAM descriptor at $0500 + X",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Little-endian VRAM word address copied to $2116 and $2117.",
+      "refs": [
+        "088251",
+        "088254"
+      ]
+    },
+    {
+      "base": "Low WRAM descriptor at $0500 + X",
+      "offset": "+$03",
+      "size": 2,
+      "meaning": "Little-endian byte count passed unchanged to DAS0.",
+      "refs": [
+        "088257",
+        "08825A"
+      ]
+    },
+    {
+      "base": "Low WRAM descriptor at $0500 + X",
+      "offset": "+$05",
+      "size": 3,
+      "meaning": "A-bus source pointer assembled from a 16-bit low word and a separately loaded bank byte.",
+      "refs": [
+        "08825D",
+        "088260",
+        "088265",
+        "088268"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F38",
+      "size": 1,
+      "meaning": "Companion byte cleared after successful processing of a nonempty $0500 queue. Its producer-side meaning is outside this consumer.",
+      "refs": [
+        "08823B",
+        "08827C"
+      ]
+    },
+    {
+      "base": "NMI direct page",
+      "offset": "$A5",
+      "size": 1,
+      "meaning": "Unsigned byte end offset for the small inline records at $0600. Zero bypasses the reader.",
+      "refs": [
+        "08827F",
+        "0882C6",
+        "0882CA"
+      ]
+    },
+    {
+      "base": "NMI direct page",
+      "offset": "$A6",
+      "size": 2,
+      "meaning": "Little-endian end offset at $A6..$A7 for the $7E:F000 queue. The consumer compares a 16-bit cursor, requires the next offset below $0800 and clears the entire word on success.",
+      "refs": [
+        "088453",
+        "0884A0",
+        "0884A6",
+        "0884AA"
+      ]
+    },
+    {
+      "base": "Inline record at $0600 + X or $7E:F000 + X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "VMAIN byte. The short reader uses DBR and the long reader specifies bank $7E in its operand.",
+      "refs": [
+        "088290",
+        "088293",
+        "088467",
+        "08846B"
+      ]
+    },
+    {
+      "base": "Inline record at $0600 + X or $7E:F000 + X",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "VRAM word address. Stored as separate bytes in the small queue reader and a word in the large queue reader.",
+      "refs": [
+        "088296",
+        "08829C",
+        "088470",
+        "088474"
+      ]
+    },
+    {
+      "base": "Inline record at $0600 + X or $7E:F000 + X",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Payload byte count. The transfer source starts at header +4, and the next header follows that many payload bytes for a well-formed record. No per-entry zero check is present.",
+      "refs": [
+        "0882A2",
+        "0882A8",
+        "0882C0",
+        "088477",
+        "08847B",
+        "088481",
+        "08849D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08830F",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E219D",
+      "use": "08830E",
+      "meaning": "Program-bank JSR operand at runtime $7E:230F on the guarded path. The operand is a WRAM address, not a ROM offset."
+    },
+    {
+      "at": "088343",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E219D",
+      "use": "088342",
+      "meaning": "Program-bank JSR operand at runtime $7E:2343 on the alternate path."
+    },
+    {
+      "at": "0881A2",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E2236",
+      "use": "0881A1",
+      "meaning": "Skip all fills and reach the same pre-queue call with both registers still in byte mode."
+    },
+    {
+      "at": "088237",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E25D6",
+      "use": "088236",
+      "meaning": "Program-bank call into the probe stored at $08:85D6. Both conditional paths return immediately."
+    },
+    {
+      "at": "0882CD",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E244E",
+      "use": "0882CC",
+      "meaning": "Program-bank jump to the reader stored at $08:844E. Its RTS returns directly to the NMI display caller."
+    }
+  ],
+  "gaps": [
+    "Static analysis of the supplied X3 image. No live NMI, DMA timing, PPU output or XSharp transfer trace was compared. The actual values of the queued data are outside this review.",
+    "The reset copy provides a zero byte at $7E:2622. The service uses its current value. No invariant against later WRAM writes is assumed.",
+    "The consumer checks end offsets only after transfers. The analysis identifies its equality tests and arithmetic branches without assuming all producers maintain the bounds or submit nonzero lengths."
+  ]
+}

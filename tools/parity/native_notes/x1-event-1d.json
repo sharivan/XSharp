@@ -1,0 +1,1335 @@
+{
+  "id": "x1-event-1d",
+  "game": "X1",
+  "title": "RT-55J room and deferred Body capsule",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The sole exported type 2 ID $1D is stage 02 record 23, at (1536,320), parameter zero and flags four. A normal approach reaches admission at player X 1584. After camera X aligns, six successful piece allocations precede RT-55J. The event waits for the actual slot to clear, including the enemy final phase, then requests group nine and waits 96 updates before requesting the capsule. Existing Body ownership both retires the capsule and satisfies the room gate. On the normal exit, foreground commands 6 through 1 occur at visits 180, 200, 220, 240, 260 and 280 after ownership is observed. The final 255-update delay ends on visit 535. The XSharp package instead includes a directly placed Body capsule from the Chameleon hook. This is a static controller review for this revision only.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/x1-chameleon-arena.md",
+    "tools/levels/hooks/chameleon.py",
+    "XSharp.LevelSandbox/Assets/Levels/X1/02.xlevel",
+    "XSharp.Bosses.X1/Module.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp/Engine/Entities/Objects/ArmorCapsule.cs",
+    "XSharp/Engine/Entities/Objects/ArmorCapsule.X1.cs",
+    "docs/parity/x1-capsule-world-source.json"
+  ],
+  "blocks": [
+    {
+      "at": "80D2A0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose between the normal and restricted type 2 sweeps.",
+      "notes": {
+        "80D2A0": "Test the sweep gate in byte index mode after the small-effect pass.",
+        "80D2A3": "Zero selects the normal pass.",
+        "80D2A5": "Otherwise use the sign-bit filter.",
+        "80D2A8": "Skip the normal pass after the restricted return."
+      }
+    },
+    {
+      "at": "80D2AA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Run the normal sweep.",
+      "notes": {
+        "80D2AA": "Dispatch all nonzero records."
+      }
+    },
+    {
+      "at": "80D3B1",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Step through sixteen 16-byte records in low WRAM.",
+      "notes": {
+        "80D3B3": "Load the first record address with word A.",
+        "80D3B6": "Set D to the current record base.",
+        "80D3B7": "Force byte A and byte indices before each handler.",
+        "80D3BB": "Zero occupancy skips this slot.",
+        "80D3BD": "Read the event ID from offset $0A.",
+        "80D3BF": "Double the ID to address a little-endian word.",
+        "80D3C1": "ID $1D reads $80:F5EA. The indexed JSR pushes a short return for the veneer.",
+        "80D3C4": "Normalize A and clear carry after returns with varying A and X widths.",
+        "80D3C7": "Add $10 to D transferred into A.",
+        "80D3CD": "Loop below $1E08. Last record is $1DF8.",
+        "80D3CF": "Restore byte widths."
+      }
+    },
+    {
+      "at": "80D3D2",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "The alternate sweep uses the same records and table.",
+      "notes": {
+        "80D3D7": "Use the same direct-page base as the normal sweep.",
+        "80D3D8": "Restore byte widths even if the previous handler returned with word indices.",
+        "80D3DC": "Only a negative active byte reaches dispatch.",
+        "80D3E2": "The same doubled ID selects the same bank $80 veneer.",
+        "80D3E5": "Normalize the accumulator for pointer arithmetic.",
+        "80D3EE": "Advance by 16 until the same exclusive end."
+      }
+    },
+    {
+      "at": "80F687",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the bank $80 directory to the bank $87 event.",
+      "notes": {
+        "80F687": "The long call uses the event record as D and inherits byte A and X.",
+        "80F68B": "The normal long return reaches this short return to the sweep."
+      }
+    },
+    {
+      "at": "87FB40",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Index the RT-55J room sequence.",
+      "notes": {
+        "87FB40": "Read the even phase offset at +$01. The placement parameter at +$0B does not participate.",
+        "87FB42": "JMP uses program bank $87 and adds no return address. Eight words cover offsets 0 through $0E."
+      }
+    },
+    {
+      "at": "87FB55",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Test player X before any camera-distance retirement.",
+      "notes": {
+        "87FB57": "Read player integer X as a word.",
+        "87FB5B": "Subtract 48 modulo 65536. This is not a signed distance or a clamped subtraction.",
+        "87FB5E": "Compare unsigned against event X, 1536 at the only exported placement.",
+        "87FB62": "Carry admits at normal approach X 1584 and above. X 0..47 also passes by wrap if the slot is live.",
+        "87FB64": "Only a failed X gate checks the event origin against camera coordinates.",
+        "87FB68": "Within range wait at phase zero.",
+        "87FB6A": "Out of range follow the linked cleanup path."
+      }
+    },
+    {
+      "at": "87FB6E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for another pre-entry update.",
+      "notes": {
+        "87FB6E": "Return without changing the phase."
+      }
+    },
+    {
+      "at": "87FB6F",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Request player restriction and pin camera bounds.",
+      "notes": {
+        "87FB71": "Select phase two.",
+        "87FB73": "Increment only the low byte at $1F49.",
+        "87FB76": "Request player state $1E and clear its substate.",
+        "87FB7F": "Write requested Y bound 256.",
+        "87FB82": "Make the other Y bound equal to it.",
+        "87FB88": "Write requested X bound 1536.",
+        "87FB8B": "Make the other X bound equal to it.",
+        "87FB8E": "Restore byte A before returning."
+      }
+    },
+    {
+      "at": "87FB91",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Wait only for horizontal camera convergence.",
+      "notes": {
+        "87FB96": "Compare requested X with current X. There is no equivalent Y comparison here.",
+        "87FB99": "An unequal result leaves the phase unchanged.",
+        "87FB9E": "Word store selects $04 and clears +$02.",
+        "87FBA0": "Word clear affects both $1F49 and $1F4A, unlike the byte increment on admission.",
+        "87FBA6": "Word $0006 sets the count and zeros the low byte of the former X coordinate at +$05.",
+        "87FBAB": "Word $003C sets the countdown and zeros the low byte of the former Y coordinate at +$08.",
+        "87FBAD": "This return leaves A at 16 bits. The sweep normalizes it before the next record."
+      }
+    },
+    {
+      "at": "87FBAE",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Spend a 60-update interval only once per successful piece.",
+      "notes": {
+        "87FBAE": "The next dispatch restores byte mode. Decrement just +$07.",
+        "87FBB0": "A nonzero count returns without an allocation.",
+        "87FBB2": "Try the $30-byte pool. On return A is a byte, X is a word and Z indicates success.",
+        "87FBB6": "Zero takes the initialization path.",
+        "87FBB8": "Restore zero to one on failure, so the next update retries immediately."
+      }
+    },
+    {
+      "at": "87FBBB",
+      "count": 26,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize a falling piece and request RT-55J on the sixth success.",
+      "notes": {
+        "87FBBB": "Activate the returned record using word X and a byte increment.",
+        "87FBC0": "Assign falling-piece type $11.",
+        "87FBC8": "Write X = 1552, independently of the saved event position.",
+        "87FBCE": "Write Y = 256.",
+        "87FBD1": "Restore byte A while retaining word indices.",
+        "87FBD3": "Only successful allocations spend the six-piece counter.",
+        "87FBD5": "More pieces reload a full 60-update delay.",
+        "87FBD7": "Release the player before requesting the miniboss.",
+        "87FBDB": "The regular pool checks the first word of each 64-byte record.",
+        "87FBDF": "Failure skips both boss tracking and capsule setup.",
+        "87FBE1": "Activate the regular slot.",
+        "87FBE6": "Select enemy $09, whose directory entry points through $80:F9F4 to $81:CC03.",
+        "87FBEB": "Enter phase $06 on success.",
+        "87FBF2": "Set enemy X to 1744.",
+        "87FBF8": "Set enemy Y to 224.",
+        "87FBFB": "Save the slot address as a word, not an ordinal or health counter.",
+        "87FBFD": "The veneer accepts this return with both A and indices still wide."
+      }
+    },
+    {
+      "at": "87FBFE",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Handle a failed miniboss reservation.",
+      "notes": {
+        "87FC00": "Only +$01 changes to $0C. Both +$04 and +$07 have just reached zero. This branch does not initialize six exit rows or a two-update delay."
+      }
+    },
+    {
+      "at": "87FC03",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Reload a full piece interval.",
+      "notes": {
+        "87FC05": "Store 60 as a byte. The word X returned by the allocator is still live."
+      }
+    },
+    {
+      "at": "87FC07",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from a piece wait or timer reload.",
+      "notes": {
+        "87FC07": "A countdown-only return has byte indices. The reload path has word indices. RTL consumes no width-dependent operand."
+      }
+    },
+    {
+      "at": "87FC08",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for slot release, then request an object group.",
+      "notes": {
+        "87FC08": "Read just the first byte through the stored 16-bit address in the low WRAM mirror. No type or health check follows.",
+        "87FC0A": "Any nonzero value prolongs the wait, including a reused slot if that occurs.",
+        "87FC0E": "Switch to phase eight.",
+        "87FC12": "Delay capsule allocation by 96 controller updates from this observation.",
+        "87FC16": "Request object group nine.",
+        "87FC19": "Call the group scheduler. Its return is not a readiness check."
+      }
+    },
+    {
+      "at": "87FC1E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Count down to the capsule allocation.",
+      "notes": {
+        "87FC20": "Return immediately while the byte countdown is nonzero.",
+        "87FC22": "Request a regular slot, returning with word indices."
+      }
+    },
+    {
+      "at": "87FC26",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Publish the stage-bound capsule.",
+      "notes": {
+        "87FC26": "Nonzero means no free slot. This failure branches to an unusual short return.",
+        "87FC28": "Activate the returned slot.",
+        "87FC2D": "Assign type $4D. The room does not supply its world coordinates.",
+        "87FC30": "Replace the saved enemy pointer with the capsule address.",
+        "87FC34": "Enter phase $0A. That phase polls ownership instead of the capsule pointer."
+      }
+    },
+    {
+      "at": "87FC36",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the capsule timer or successful spawn.",
+      "notes": {
+        "87FC36": "Both paths use RTL, with word indices only after allocation."
+      }
+    },
+    {
+      "at": "87FC37",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Record the exceptional capsule-allocation branch.",
+      "notes": {
+        "87FC39": "Write phase $0C.",
+        "87FC3D": "Write six as the exit counter without resetting the effect origin.",
+        "87FC41": "Set a two-update countdown.",
+        "87FC43": "This is RTS. The verified veneer uses JSL and the phase dispatcher uses JMP, so a normal return to the veneer cannot be assumed on this path."
+      }
+    },
+    {
+      "at": "87FC44",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the persistent Body ownership bit.",
+      "notes": {
+        "87FC47": "Test bit 2 without comparing the capsule state.",
+        "87FC49": "Remain here while clear. An already owned Body passes on the first test.",
+        "87FC4D": "Select phase $0C.",
+        "87FC51": "Initialize six foreground commands.",
+        "87FC55": "Set the first delay to 180 updates.",
+        "87FC5C": "Rewrite the effect X word with 1552.",
+        "87FC61": "Rewrite effect Y with 272, 16 pixels below the first foreground row origin.",
+        "87FC63": "A can be byte or word at this RTL depending on the ownership branch."
+      }
+    },
+    {
+      "at": "87FC64",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Issue one exit command and its effects before moving the origin.",
+      "notes": {
+        "87FC64": "Predecrement a byte. Entering with zero wraps to 255 and takes 256 visits to reach the first command.",
+        "87FC66": "Do nothing else during the delay.",
+        "87FC68": "Use the current count as the command before decrementing it.",
+        "87FC6A": "Apply the stage foreground command with zero coordinate bias. Normal commands descend from 6 to 1.",
+        "87FC6E": "Request one centered type $02 effect before the local type $2B loop. This routine restores the caller status.",
+        "87FC72": "Attempt up to eight additional small effects using the same pool.",
+        "87FC7D": "Advance effect Y by 32 even when an effect allocation failed.",
+        "87FC83": "Set 20 updates between rows.",
+        "87FC85": "Decrement the byte count after issuing the command. The boss-failure path can reach the first command with count zero.",
+        "87FC87": "Nonzero schedules another row.",
+        "87FC8B": "After command one switch to the release delay.",
+        "87FC8F": "Override the 20 count with 255 on the final row."
+      }
+    },
+    {
+      "at": "87FC92",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Start a batch with Y = 7.",
+      "notes": {
+        "87FC92": "Byte Y is zero extended by the following allocator when it widens indices.",
+        "87FC94": "The first iteration enters with byte X and Y, subsequent iterations with word indices. REP at the allocator entry makes both cases word-sized."
+      }
+    },
+    {
+      "at": "87FC98",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Stop at the first failed effect allocation.",
+      "notes": {
+        "87FC98": "Failure skips RNG and the rest of this row.",
+        "87FC9A": "Activate a slot using a byte write at word X.",
+        "87FC9F": "Assign effect type $2B.",
+        "87FCA2": "Advance the shared random state once per successful allocation. The helper preserves the slot and loop indices.",
+        "87FCA6": "Keep the low two bits.",
+        "87FCAB": "Write subtype $C4 through $C7.",
+        "87FCB2": "Copy integer effect X from the room record.",
+        "87FCB7": "Copy integer effect Y before the caller advances it.",
+        "87FCBA": "Restore byte A.",
+        "87FCBC": "Decrement word Y from seven toward minus one.",
+        "87FCBD": "Loop on nonnegative, for at most eight successes.",
+        "87FCBF": "Restore byte indices on completion and early failure."
+      }
+    },
+    {
+      "at": "87FCC2",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Release the arena and retire.",
+      "notes": {
+        "87FCC4": "Only the zero countdown performs release.",
+        "87FCC8": "Set bit zero of $1F3F without clearing any other bit.",
+        "87FCCD": "Restore requested minimum X to zero.",
+        "87FCD3": "Set maximum X to 7424.",
+        "87FCD9": "Set the lower numerical Y bound to 256.",
+        "87FCDF": "Set the upper numerical Y bound to 543.",
+        "87FCE2": "Enter the common clear directly with word A. This skips the linked-record clear used on early retirement."
+      }
+    },
+    {
+      "at": "87FCE6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Wait in the final phase.",
+      "notes": {
+        "87FCE6": "Return without modifying bounds."
+      }
+    },
+    {
+      "at": "82806E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Derive the pre-entry retirement rectangle.",
+      "notes": {
+        "828073": "Subtract camera X from the event origin, not player X.",
+        "82807A": "Require unsigned (dx + 64) modulo 65536 below 384.",
+        "82807D": "An out-of-range X returns carry set without a Y test.",
+        "828082": "Subtract camera Y from event Y.",
+        "828089": "Require unsigned (dy + 64) modulo 65536 below 352. In local signed coordinates the accepted ranges are X -64..319 and Y -64..287.",
+        "82808C": "Restore byte A and keep comparison carry."
+      }
+    },
+    {
+      "at": "828387",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Early cleanup may clear a linked record.",
+      "notes": {
+        "82838B": "Read +$0C with word X.",
+        "82838D": "Zero skips the linked byte clear.",
+        "828393": "Temporarily use bank $7E.",
+        "828394": "Clear the byte at the nonzero link. No type check is made here.",
+        "828397": "Restore DBR before falling into the shared record clear."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Clear three control words.",
+      "notes": {
+        "828398": "REP normalizes either incoming accumulator width. The normal room exit has byte indices and early cleanup has word indices.",
+        "82839A": "Clear occupancy and phase.",
+        "82839C": "Clear the following two bytes.",
+        "82839E": "Clear the final two bytes of the 16-byte slot. Other payload bytes, including +$0C, are not cleared by this entry.",
+        "8283A0": "Restore byte A."
+      }
+    },
+    {
+      "at": "849FE6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Request the player state used during room entry.",
+      "notes": {
+        "849FE8": "Set $0BAA to $1E.",
+        "849FEB": "Clear the player substate.",
+        "849FEE": "Mirror $1E at $0C16."
+      }
+    },
+    {
+      "at": "849FFE",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Release the player after the final piece request.",
+      "notes": {
+        "849FFE": "Reset player action.",
+        "84A001": "Reset its substate.",
+        "84A004": "Clear the mirrored state. The caller still holds word indices."
+      }
+    },
+    {
+      "at": "8282B9",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Scan the falling-piece pool.",
+      "notes": {
+        "8282B9": "Set word A and indices, normalizing the different widths of the callers.",
+        "8282BB": "Begin at $1628, first of 16 records.",
+        "8282C1": "Only an empty first word returns through the success epilogue.",
+        "8282C5": "Advance by 48 bytes.",
+        "8282CC": "Continue below the exclusive limit $1928.",
+        "8282CE": "Exhaustion restores byte A and leaves word indices.",
+        "8282D0": "Return nonzero for failure."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Scan the small-effect pool.",
+      "notes": {
+        "8282D3": "Set word A and indices, normalizing the different widths of the callers.",
+        "8282D5": "Begin at $1928, first of 31 records.",
+        "8282DB": "Only an empty first word returns through the success epilogue.",
+        "8282DF": "Advance by 32 bytes.",
+        "8282E6": "Continue below the exclusive limit $1D08.",
+        "8282E8": "Exhaustion restores byte A and leaves word indices.",
+        "8282EA": "Return nonzero for failure."
+      }
+    },
+    {
+      "at": "828321",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Scan the regular actor pool.",
+      "notes": {
+        "828321": "Set word A and indices, normalizing the different widths of the callers.",
+        "828323": "Begin at $0E68, first of 15 records.",
+        "828329": "Only an empty first word returns through the success epilogue.",
+        "82832D": "Advance by 64 bytes.",
+        "828334": "Continue below the exclusive limit $1228.",
+        "828336": "Exhaustion restores byte A and leaves word indices.",
+        "828338": "Return nonzero for failure."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Shared allocation success.",
+      "notes": {
+        "82833B": "Set Z and byte A while keeping the slot address in word X."
+      }
+    },
+    {
+      "at": "80D344",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve a type $11 record in the 48-byte pool.",
+      "notes": {
+        "80D348": "Snapshot integer X.",
+        "80D34C": "Snapshot integer Y.",
+        "80D352": "Clear the high flag before dispatch.",
+        "80D354": "Read the piece type.",
+        "80D358": "The doubled type indexes a word table in bank $80."
+      }
+    },
+    {
+      "at": "80F3B1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the independent falling-piece controller.",
+      "notes": {
+        "80F3B1": "This movement runs independently of the room countdown."
+      }
+    },
+    {
+      "at": "87EF19",
+      "count": 43,
+      "m": 8,
+      "x": 8,
+      "role": "Drop the piece and apply foreground program zero when it settles.",
+      "notes": {
+        "87EF1B": "Skip setup after the first update.",
+        "87EF1D": "Mark the record initialized.",
+        "87EF23": "Copy the first loaded parameter.",
+        "87EF29": "Copy the second loaded parameter.",
+        "87EF2D": "Select the group byte.",
+        "87EF31": "Initialize script zero.",
+        "87EF37": "Zero upward speed.",
+        "87EF39": "Zero horizontal speed.",
+        "87EF3E": "Set the collision descriptor offset.",
+        "87EF44": "Set gravity to 64 velocity units per update.",
+        "87EF46": "Apply gravity and integrate motion on the initialization update too.",
+        "87EF4A": "Apply terrain corrections.",
+        "87EF52": "No ground bit means no bounce or foreground edit.",
+        "87EF56": "Request a landing shake.",
+        "87EF5C": "Issue the external landing request.",
+        "87EF67": "Branch on the sign of the word subtraction speed minus $FE00. For ordinary downward speeds this bounces only below -512.",
+        "87EF6F": "Save piece integer X minus eight as the horizontal patch origin.",
+        "87EF78": "Save piece integer Y minus eight as vertical origin.",
+        "87EF7E": "Use the coordinate-preserving entry with program zero.",
+        "87EF82": "Clear the piece record after the patch."
+      }
+    },
+    {
+      "at": "87EF86",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Reduce the rebound speed.",
+      "notes": {
+        "87EF86": "Negate the incoming word with complement and increment.",
+        "87EF8B": "The two logical shifts divide its unsigned magnitude by four.",
+        "87EF8C": "Store the reduced positive upward speed.",
+        "87EF8E": "Common tail also receives byte A on the airborne path."
+      }
+    },
+    {
+      "at": "848000",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Select absolute foreground mode for the six exit rows.",
+      "notes": {
+        "848000": "Save caller status before forcing byte widths.",
+        "848003": "Clear the four coordinate-bias bytes at $002C through $002F.",
+        "84800F": "Skip the relative entry and reuse the stage lookup."
+      }
+    },
+    {
+      "at": "848011",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Keep the piece-relative foreground origin.",
+      "notes": {
+        "848011": "Save the word accumulator status from the piece path.",
+        "848012": "Use byte widths without erasing the coordinate bias."
+      }
+    },
+    {
+      "at": "848014",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Read the bank $84 stage-command pointer.",
+      "notes": {
+        "848018": "Double command zero through six. These commands leave carry clear for the later ADC.",
+        "84801F": "Set DBR to $84.",
+        "848023": "Set D to zero while preserving the calling record on the stack.",
+        "848025": "Read stage index two.",
+        "848028": "Add byte $63 at $84:B8A4 to the doubled command.",
+        "84802C": "Load the low byte at $84:B905 + 2*command.",
+        "84802F": "Store it at scratch $20.",
+        "848031": "Read the high byte at the next address.",
+        "848034": "Complete the two-byte offset in bank $84. The script interpreter lies outside this slice."
+      }
+    },
+    {
+      "at": "80D550",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Resolve regular actors $09 and $4D.",
+      "notes": {
+        "80D550": "Restore byte A after position snapshots in the regular object sweep.",
+        "80D554": "Clear bit 7 of the frame flags.",
+        "80D556": "Read the assigned actor type.",
+        "80D55A": "The doubled type selects a program-bank word at $80:F8F3 + 2*type."
+      }
+    },
+    {
+      "at": "80F9F4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "RT-55J long-call bridge.",
+      "notes": {
+        "80F9F4": "Pass the regular record as direct page."
+      }
+    },
+    {
+      "at": "80FB48",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Body capsule long-call bridge.",
+      "notes": {
+        "80FB48": "Pass the regular record as direct page."
+      }
+    },
+    {
+      "at": "81CC03",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Locate the tracked enemy final phase.",
+      "notes": {
+        "81CC05": "Merge stored flags.",
+        "81CC07": "Read the enemy phase, separate from the event phase.",
+        "81CC09": "The sixth program-bank word selects the retirement handler."
+      }
+    },
+    {
+      "at": "81CC40",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the negative weapon-result transition.",
+      "notes": {
+        "81CC40": "Zero bypasses this path after the weapon check at $81:CC3C.",
+        "81CC42": "A positive result also skips the final phase transition.",
+        "81CC44": "Increment the enemy-local latch.",
+        "81CC48": "Select final phase $0A.",
+        "81CC4A": "Clear its initialization byte. This does not yet clear occupancy."
+      }
+    },
+    {
+      "at": "81CEC6",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the tracked slot after a separate 120-update phase.",
+      "notes": {
+        "81CEC8": "Skip initialization if the latch is nonzero.",
+        "81CECC": "Set 120 on first entry.",
+        "81CECE": "Mark the countdown initialized.",
+        "81CED5": "Prepare two signed bounds and two extents in scratch.",
+        "81CEE7": "Pass the local parameter three.",
+        "81CEEC": "Request the secondary effect.",
+        "81CEF0": "The first final-phase tick also decrements the timer.",
+        "81CEF2": "A nonzero result leaves the slot occupied.",
+        "81CEF4": "Clear the actor record only on expiry. The room observes occupancy later through its saved pointer."
+      }
+    },
+    {
+      "at": "87CA7B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the capsule initializer.",
+      "notes": {
+        "87CA7B": "Index by the capsule phase.",
+        "87CA7D": "Word zero reaches the stage test."
+      }
+    },
+    {
+      "at": "87CA86",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select the ordinary stage branch.",
+      "notes": {
+        "87CA86": "Load stage number in byte X.",
+        "87CA8B": "Stage two skips the special stage-three path."
+      }
+    },
+    {
+      "at": "87CAB9",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Honor existing ownership before positioning the capsule.",
+      "notes": {
+        "87CAB9": "With DBR $86, stage two reads ordinal 2 at $D364.",
+        "87CABC": "Ordinal 2 selects mask $04 at $D3D7.",
+        "87CABF": "Read the same ownership byte tested by the event.",
+        "87CAC2": "Only an unowned part proceeds to initialization.",
+        "87CAC4": "With Body owned the capsule frees itself. Event phase $0A independently accepts this ownership."
+      }
+    },
+    {
+      "at": "87CAC8",
+      "count": 36,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the unowned stage-two capsule from its own table.",
+      "notes": {
+        "87CAC8": "Run shared initialization.",
+        "87CACE": "Clear the contact amount.",
+        "87CAD8": "Set the capsule health byte to one.",
+        "87CAE2": "Set the initial local step to two.",
+        "87CAE9": "Retain the stage byte only.",
+        "87CAED": "Two shifts produce a four-byte row offset.",
+        "87CAEF": "Stage two reads $06D8 at $86:D346.",
+        "87CAF2": "Assign X = 1752.",
+        "87CAF4": "The next word at $86:D348 is $01F0.",
+        "87CAF7": "Assign Y = 496.",
+        "87CAFC": "Install the capsule descriptor.",
+        "87CB01": "Store the second local offset.",
+        "87CB0A": "Stage two enters the extra initialization path.",
+        "87CB0E": "Stage five can also reach it.",
+        "87CB10": "Reset the local step.",
+        "87CB12": "Call the local setup helper."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 event direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy. Normal sweep requires nonzero. The pass selected by a nonzero $1F18 additionally requires bit 7.",
+      "refs": [
+        "80D3B9",
+        "80D3DA",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Type 2 event direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase byte, 0 through $0E. The phase-two transition writes a word, also clearing +$02.",
+      "refs": [
+        "87FB40",
+        "87FB71",
+        "87FB9E",
+        "87FBEB",
+        "87FC00",
+        "87FC0E",
+        "87FC34",
+        "87FC39",
+        "87FC4D",
+        "87FC8B"
+      ]
+    },
+    {
+      "base": "Type 2 event direct page",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "Remaining pieces in phase four and descending program number during exit. Initial word write aliases +$05.",
+      "refs": [
+        "87FBA6",
+        "87FBD3",
+        "87FC3D",
+        "87FC51",
+        "87FC68",
+        "87FC85"
+      ]
+    },
+    {
+      "base": "Type 2 event direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer event X. The initial word counter overwrites its low byte. Normal ownership later sets effect X to 1552.",
+      "refs": [
+        "87FB5E",
+        "87FBA6",
+        "87FC5C",
+        "87FCB0"
+      ]
+    },
+    {
+      "base": "Type 2 event direct page",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Predecrementing timer in controller visits. The initial word write also zeros +$08. The 180, 20 and 255 counts belong to different exit intervals.",
+      "refs": [
+        "87FBAB",
+        "87FBAE",
+        "87FBB8",
+        "87FC05",
+        "87FC12",
+        "87FC1E",
+        "87FC41",
+        "87FC55",
+        "87FC64",
+        "87FC83",
+        "87FC8F",
+        "87FCC2"
+      ]
+    },
+    {
+      "base": "Type 2 event direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer event Y, initially 320 in the package. Normal exit effect centers run from 272 to 432 in steps of 32.",
+      "refs": [
+        "87FBAB",
+        "87FC61",
+        "87FC77",
+        "87FC7D",
+        "87FCB5"
+      ]
+    },
+    {
+      "base": "Type 2 event direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Event ID $1D. The two sweeps double the byte before indexing the directory.",
+      "refs": [
+        "80D3BD",
+        "80D3DE"
+      ]
+    },
+    {
+      "base": "Type 2 event direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Word address of the regular enemy and later capsule slot. Only the enemy is polled. The normal exit does not clear the referenced slot.",
+      "refs": [
+        "87FBFB",
+        "87FC08",
+        "87FC30",
+        "82838B"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F49",
+      "size": 2,
+      "meaning": "The admission increment is byte-sized. On horizontal convergence the word clear also clears the neighboring byte. Its wider engine meaning is unverified.",
+      "refs": [
+        "87FB73",
+        "87FBA0"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1E5E",
+      "size": 4,
+      "meaning": "Requested X endpoints, two little-endian words in pixels. Both become 1536 on admission, then 0 and 7424 on exit.",
+      "refs": [
+        "87FB88",
+        "87FB8B",
+        "87FB93",
+        "87FCCD",
+        "87FCD3"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1E68",
+      "size": 2,
+      "meaning": "Requested Y bound 256 on entry and release.",
+      "refs": [
+        "87FB82",
+        "87FCD9"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1E6E",
+      "size": 2,
+      "meaning": "Opposite requested Y bound 256 on entry, 543 on release.",
+      "refs": [
+        "87FB7F",
+        "87FCDF"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F08",
+      "size": 1,
+      "meaning": "Object group nine requested when actor occupancy first reads zero.",
+      "refs": [
+        "87FC16"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F99",
+      "size": 1,
+      "meaning": "Bit 2 means Body already owned. Capsule admission and event exit both read it.",
+      "refs": [
+        "87FC44",
+        "87CABF"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Only bit 0 is set by the room release. Other bits are preserved.",
+      "refs": [
+        "87FCC8"
+      ]
+    },
+    {
+      "base": "Allocated child record",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "The falling piece is type $11 in a 48-byte record, the miniboss $09 and capsule $4D in 64-byte records, and randomized effects $2B in 32-byte records.",
+      "refs": [
+        "87FBC0",
+        "87FBE6",
+        "87FC2D",
+        "87FC9F"
+      ]
+    },
+    {
+      "base": "Allocated child record",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Local type $2B variant selector. One draw per successful child produces $C4 through $C7.",
+      "refs": [
+        "87FCAB"
+      ]
+    },
+    {
+      "base": "ROM data bank $86",
+      "offset": "$D346",
+      "size": 4,
+      "meaning": "Stage-two row at $D33E + 4*2. Little-endian integer X and Y for the capsule.",
+      "refs": [
+        "87CAEF",
+        "87CAF4"
+      ]
+    },
+    {
+      "base": "ROM data bank $84",
+      "offset": "$B905",
+      "size": 14,
+      "meaning": "Seven pointer words used by stage two, from $B8A2 + $63. Program zero is relative, programs 6 through 1 use absolute row origins.",
+      "refs": [
+        "848028",
+        "84802C",
+        "848031"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D2A6",
+      "width": 2,
+      "bank": "80",
+      "target": "80D3D2",
+      "use": "80D2A5",
+      "meaning": "Restricted pass in program bank $80."
+    },
+    {
+      "at": "80D2AB",
+      "width": 2,
+      "bank": "80",
+      "target": "80D3B1",
+      "use": "80D2AA",
+      "meaning": "Ordinary pass in the same bank."
+    },
+    {
+      "at": "80F5EA",
+      "width": 2,
+      "bank": "80",
+      "target": "80F687",
+      "use": "80D3C1",
+      "meaning": "Type 2 directory $80:F5B0 + 2*$1D. The alternate dispatch at $80:D3E2 reads this same word."
+    },
+    {
+      "at": "80F688",
+      "width": 3,
+      "bank": "87",
+      "target": "87FB40",
+      "use": "80F687",
+      "meaning": "Type 2 ID $1D long-call operand in the only matching veneer."
+    },
+    {
+      "at": "87FB45",
+      "width": 2,
+      "bank": "87",
+      "target": "87FB55",
+      "use": "87FB42",
+      "meaning": "Offset $00. Admission."
+    },
+    {
+      "at": "87FB47",
+      "width": 2,
+      "bank": "87",
+      "target": "87FB91",
+      "use": "87FB42",
+      "meaning": "Offset $02. Camera alignment."
+    },
+    {
+      "at": "87FB49",
+      "width": 2,
+      "bank": "87",
+      "target": "87FBAE",
+      "use": "87FB42",
+      "meaning": "Offset $04. Six falling pieces and miniboss."
+    },
+    {
+      "at": "87FB4B",
+      "width": 2,
+      "bank": "87",
+      "target": "87FC08",
+      "use": "87FB42",
+      "meaning": "Offset $06. Wait for the tracked slot to clear."
+    },
+    {
+      "at": "87FB4D",
+      "width": 2,
+      "bank": "87",
+      "target": "87FC1E",
+      "use": "87FB42",
+      "meaning": "Offset $08. Deferred capsule allocation."
+    },
+    {
+      "at": "87FB4F",
+      "width": 2,
+      "bank": "87",
+      "target": "87FC44",
+      "use": "87FB42",
+      "meaning": "Offset $0A. Wait for Body ownership."
+    },
+    {
+      "at": "87FB51",
+      "width": 2,
+      "bank": "87",
+      "target": "87FC64",
+      "use": "87FB42",
+      "meaning": "Offset $0C. Six exit rows."
+    },
+    {
+      "at": "87FB53",
+      "width": 2,
+      "bank": "87",
+      "target": "87FCC2",
+      "use": "87FB42",
+      "meaning": "Offset $0E. Release camera and retire."
+    },
+    {
+      "at": "87FB65",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "87FB64",
+      "meaning": "Camera range check returns carry set when outside."
+    },
+    {
+      "at": "87FB6B",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "87FB6A",
+      "meaning": "Early retirement can also clear a linked byte."
+    },
+    {
+      "at": "87FB77",
+      "width": 3,
+      "bank": "84",
+      "target": "849FE6",
+      "use": "87FB76",
+      "meaning": "Write player action and mirrored control byte."
+    },
+    {
+      "at": "87FBB3",
+      "width": 3,
+      "bank": "82",
+      "target": "8282B9",
+      "use": "87FBB2",
+      "meaning": "Find an empty 48-byte record."
+    },
+    {
+      "at": "87FBD8",
+      "width": 3,
+      "bank": "84",
+      "target": "849FFE",
+      "use": "87FBD7",
+      "meaning": "Player release resets the state bytes."
+    },
+    {
+      "at": "87FBDC",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "87FBDB",
+      "meaning": "Request a regular object record for enemy $09."
+    },
+    {
+      "at": "87FC1A",
+      "width": 3,
+      "bank": "80",
+      "target": "80B087",
+      "use": "87FC19",
+      "meaning": "Group scheduling wrapper reads the selection through $1F08."
+    },
+    {
+      "at": "87FC23",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "87FC22",
+      "meaning": "The capsule uses the same 15-slot pool as RT-55J."
+    },
+    {
+      "at": "87FC6B",
+      "width": 3,
+      "bank": "84",
+      "target": "848000",
+      "use": "87FC6A",
+      "meaning": "Absolute foreground entry clears coordinate offsets."
+    },
+    {
+      "at": "87FC6F",
+      "width": 3,
+      "bank": "84",
+      "target": "84A4AB",
+      "use": "87FC6E",
+      "meaning": "Centered effect allocation runs before the local effect loop."
+    },
+    {
+      "at": "87FC73",
+      "width": 2,
+      "bank": "87",
+      "target": "87FC92",
+      "use": "87FC72",
+      "meaning": "Bank-local helper uses the room direct page as origin."
+    },
+    {
+      "at": "87FC95",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "87FC94",
+      "meaning": "Request a 32-byte effect slot."
+    },
+    {
+      "at": "87FCA3",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "87FCA2",
+      "meaning": "One shared sample per successful type $2B reservation."
+    },
+    {
+      "at": "87FCE3",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "87FCE2",
+      "meaning": "Clear the event record control words only."
+    },
+    {
+      "at": "80F358",
+      "width": 2,
+      "bank": "80",
+      "target": "80F3B1",
+      "use": "80D358",
+      "meaning": "Falling piece $11 selects $F336 + $22."
+    },
+    {
+      "at": "80F3B2",
+      "width": 3,
+      "bank": "87",
+      "target": "87EF19",
+      "use": "80F3B1",
+      "meaning": "Piece initialization and motion."
+    },
+    {
+      "at": "87EF7F",
+      "width": 3,
+      "bank": "84",
+      "target": "848011",
+      "use": "87EF7E",
+      "meaning": "Relative foreground entry used by the falling piece."
+    },
+    {
+      "at": "84B905",
+      "width": 2,
+      "bank": "84",
+      "target": "84BBCF",
+      "use": "84802C",
+      "meaning": "Command 0. High byte read separately at $84:8031. Origin is relative to the settling piece."
+    },
+    {
+      "at": "84B907",
+      "width": 2,
+      "bank": "84",
+      "target": "84BBDF",
+      "use": "84802C",
+      "meaning": "Command 1. High byte read separately at $84:8031. Absolute origin (1536, 416)."
+    },
+    {
+      "at": "84B909",
+      "width": 2,
+      "bank": "84",
+      "target": "84BBEF",
+      "use": "84802C",
+      "meaning": "Command 2. High byte read separately at $84:8031. Absolute origin (1536, 384)."
+    },
+    {
+      "at": "84B90B",
+      "width": 2,
+      "bank": "84",
+      "target": "84BBFF",
+      "use": "84802C",
+      "meaning": "Command 3. High byte read separately at $84:8031. Absolute origin (1536, 352)."
+    },
+    {
+      "at": "84B90D",
+      "width": 2,
+      "bank": "84",
+      "target": "84BC0F",
+      "use": "84802C",
+      "meaning": "Command 4. High byte read separately at $84:8031. Absolute origin (1536, 320)."
+    },
+    {
+      "at": "84B90F",
+      "width": 2,
+      "bank": "84",
+      "target": "84BC1F",
+      "use": "84802C",
+      "meaning": "Command 5. High byte read separately at $84:8031. Absolute origin (1536, 288)."
+    },
+    {
+      "at": "84B911",
+      "width": 2,
+      "bank": "84",
+      "target": "84BC2F",
+      "use": "84802C",
+      "meaning": "Command 6. High byte read separately at $84:8031. Absolute origin (1536, 256)."
+    },
+    {
+      "at": "80F905",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9F4",
+      "use": "80D55A",
+      "meaning": "RT-55J regular actor directory entry."
+    },
+    {
+      "at": "80F9F5",
+      "width": 3,
+      "bank": "81",
+      "target": "81CC03",
+      "use": "80F9F4",
+      "meaning": "RT-55J handler."
+    },
+    {
+      "at": "80F98D",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB48",
+      "use": "80D55A",
+      "meaning": "Body capsule regular actor directory entry."
+    },
+    {
+      "at": "80FB49",
+      "width": 3,
+      "bank": "87",
+      "target": "87CA7B",
+      "use": "80FB48",
+      "meaning": "Body capsule handler."
+    },
+    {
+      "at": "81CC71",
+      "width": 2,
+      "bank": "81",
+      "target": "81CEC6",
+      "use": "81CC09",
+      "meaning": "Phase $0A in the actor table at $81:CC67."
+    },
+    {
+      "at": "81CEF5",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "81CEF4",
+      "meaning": "Release the tracked regular actor."
+    },
+    {
+      "at": "87CA80",
+      "width": 2,
+      "bank": "87",
+      "target": "87CA86",
+      "use": "87CA7D",
+      "meaning": "Initial capsule phase in bank $87."
+    }
+  ],
+  "gaps": [
+    "The capsule reservation failure ends in RTS at $87:FC43 despite the JSL veneer and JMP phase dispatch. The writes before it are verified, but a clean return or successful exit after that failure is unproven.",
+    "The miniboss reservation failure jumps directly to phase $0C with zero timer and counter. A subsequent ordinary countdown wraps and the first foreground selector is zero. No live pool exhaustion, later command handling or complete fallback sequence was tested.",
+    "The event placement is in events/native.json. The exported entities use a proximity-based func_capsule at (1752,496) and the reviewed X1 module has no RT-55J room factory. No playable encounter or frame timing was validated.",
+    "The exact placement activation window, mapping of placement flags to active status, slot reuse, object-group completion and wider meanings of $1F49 and $1F3F are unresolved. Table reads for the capsule assume the regular actor DBR $86. The foreground interpreter explicitly sets DBR $84."
+  ]
+}

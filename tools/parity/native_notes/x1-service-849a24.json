@@ -1,0 +1,757 @@
+{
+  "id": "x1-service-849a24",
+  "game": "X1",
+  "title": "Wall kick side selection, break flags and effect offsets",
+  "summary": "X1 USA tries the positive side before the negative side. Each side checks a lower, center and upper point in that order, advancing only for six-bit material codes below $34. Code $36 rejects that side immediately. Only $3C at the lower point returns C=1 and V=1. Other accepted codes return C=1 and V=0. Success supplies Y=$00 or $40 according to the side. The airborne callers consume those flags, the dash callers test only carry and the slide caller ignores both flags. Player +$81 is a zero-based probe ordinal, not a success bit. The kick effect uses it to index a signed vertical offset. With descriptor $86:A552, horizontal terrain checks use 15 pixels while the effect itself is placed 14 pixels from the player. The player wrapper sets D=$0BA8. Caller conventions and local byte immediates establish 8-bit A and indexes at the public controller calls. The probe widens only indexes and restores byte indexes on all return paths.",
+  "sources": [
+    "docs/parity/iceless/landing-fix/README.md",
+    "docs/parity/iceless/wall-source.json",
+    "tools/parity/extract_armor_source.py",
+    "docs/parity/player-armor-source.json",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp.Tests/X1DashPresentationEffectsTests.cs",
+    "docs/parity/native-code/x1/x1-wall-contact.md",
+    "docs/parity/native-code/x1/x1-dash-command.md"
+  ],
+  "blocks": [
+    {
+      "at": "849A24",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Probe the positive side first, then the negative side on failure.",
+      "notes": {
+        "849A24": "The first side uses descriptor[5] + descriptor[7] + 8. No held-direction mask is read here.",
+        "849A28": "Carry set selects the first side immediately, including when both sides would qualify.",
+        "849A2A": "Only a rejected first side reaches the subtraction path.",
+        "849A2E": "A second failure goes straight to RTL. No direction is assigned in Y on this branch.",
+        "849A30": "Negative side accepted. Set Y to $40 without disturbing C or V.",
+        "849A32": "A retains the accepted six-bit material code."
+      }
+    },
+    {
+      "at": "849A33",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return the positive-side direction or leave Y unspecified on double failure.",
+      "notes": {
+        "849A33": "Positive side accepted. Y=$00 preserves the carry and overflow results.",
+        "849A35": "Double failure reaches only this RTL with C clear. Neither V nor Y should be interpreted on failure."
+      }
+    },
+    {
+      "at": "849A36",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Calculate the positive displacement component.",
+      "notes": {
+        "849A36": "Use an 8-bit accumulator for descriptor bytes.",
+        "849A38": "Widen X and Y and clear carry before adding eight.",
+        "849A3A": "Use the current 16-bit descriptor address relative to DB.",
+        "849A3F": "Add eight to the descriptor half width.",
+        "849A41": "Continue with the common center offset and vertical tests."
+      }
+    },
+    {
+      "at": "849A43",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Calculate the negative displacement component.",
+      "notes": {
+        "849A43": "Set carry for subtraction and select 8-bit A.",
+        "849A45": "Enable 16-bit indexes without changing carry.",
+        "849A47": "Reload the pointer because the second side is a new attempt.",
+        "849A4C": "Complement and increment to negate the half width. Neither instruction changes carry.",
+        "849A4F": "Subtract eight more pixels, then fall into the common origin addition."
+      }
+    },
+    {
+      "at": "849A51",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Store the side offset, reset the ordinal and test the lower point.",
+      "notes": {
+        "849A51": "Clear carry before adding the horizontal center byte.",
+        "849A55": "Write the signed probe displacement to +$29. With descriptor $A552 this is +15 or -15.",
+        "849A57": "Start each side at ordinal zero. This discards the first side index on retry.",
+        "849A64": "Lower Y displacement is descriptor[6] + descriptor[8] - descriptor[9]. The $A552 record yields +8.",
+        "849A66": "Sample terrain using the player position and the signed offsets. The $90A4 entry preserves M=8 and X=16.",
+        "849A69": "Only the low six bits participate in these tests.",
+        "849A6D": "Equality with $3C already sets C. Only the lower point has this special exit.",
+        "849A71": "An unsigned code of $34 or above goes directly to the $36 rejection check.",
+        "849A73": "Advance to the middle point only for a code below $34."
+      }
+    },
+    {
+      "at": "849A75",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Check the center and advance only on a low code.",
+      "notes": {
+        "849A75": "Reload the descriptor into 16-bit X.",
+        "849A7A": "Use descriptor[6] alone for the middle sample, -1 on $A552.",
+        "849A7C": "Read the material at the same side offset.",
+        "849A83": "Any six-bit code at or above $34 ends sampling of this side. A center $3C follows the ordinary success exit.",
+        "849A85": "An empty or low-code center advances the ordinal from one to two."
+      }
+    },
+    {
+      "at": "849A87",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Try the upper point and decide ordinary success for all three heights.",
+      "notes": {
+        "849A90": "Store descriptor[6] - descriptor[8]. The $A552 record yields -18.",
+        "849A92": "Final material read for this side.",
+        "849A99": "Below $34 at the upper point exhausts this side.",
+        "849A9B": "All non-special candidates meet here. Compare the masked code to $36.",
+        "849A9D": "Reject $36 without trying a higher point on the same side.",
+        "849A9F": "Set carry and restore byte indexes. Accepted values include $34 and $35 despite the preceding comparison.",
+        "849AA1": "Clear V for an ordinary hit. This includes $3C at either of the two upper samples.",
+        "849AA3": "Return with A equal to the masked code, C set, V clear."
+      }
+    },
+    {
+      "at": "849AA4",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Reject this side without clearing the last probe ordinal.",
+      "notes": {
+        "849AA4": "Narrow both indexes. There is no explicit V normalization on failure.",
+        "849AA6": "Clear C for a failed side, including the $36 case."
+      }
+    },
+    {
+      "at": "849AA8",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Report a breakable lower contact.",
+      "notes": {
+        "849AA8": "Set V and restore byte indexes. Carry remains set from the equal comparison with $3C at $84:9A6B.",
+        "849AAA": "Return with A=$3C, C=1, V=1 and +$81 still zero."
+      }
+    },
+    {
+      "at": "849958",
+      "count": 40,
+      "m": 8,
+      "x": 8,
+      "role": "Before the two airborne calls, check head clearance at center, positive edge and negative edge.",
+      "notes": {
+        "849958": "Enter with byte A. Enable 16-bit indexes before loading +$20.",
+        "849966": "Set Y offset to descriptor[6] - descriptor[8] - 2, or -20 on $A552.",
+        "84996B": "Start at the horizontal center.",
+        "84996D": "Read the center material and mask it to six bits.",
+        "849974": "Stop at the first code at or above $34.",
+        "84997F": "Second sample uses center plus half width without the extra side-probe margin.",
+        "849981": "Read the positive edge at the same height.",
+        "849988": "A candidate stops the search before the opposite edge.",
+        "849993": "Final sample uses center minus half width.",
+        "849995": "Read the negative edge and apply the same unsigned threshold.",
+        "84999C": "Restore byte indexes while retaining the comparison carry.",
+        "84999E": "No candidate means C clear for the caller.",
+        "8499A2": "A candidate other than $3C blocks the kick.",
+        "8499A9": "For $3C only, require bit zero of $1F99, the helmet flag.",
+        "8499AB": "The helmet exception clears carry. It does not remove a tile here."
+      }
+    },
+    {
+      "at": "8499AD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return a blocked headroom result or retain a prior clear carry.",
+      "notes": {
+        "8499AD": "Set C for blocked headroom. The no-obstruction branch lands one instruction later.",
+        "8499AE": "Both callers test carry before entering the side helper."
+      }
+    },
+    {
+      "at": "81856D",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Falling controller can use a preexisting contact instead of probing terrain.",
+      "notes": {
+        "81856F": "Test bit 7 of the new input byte.",
+        "818571": "Without the jump edge, continue ordinary falling.",
+        "818575": "A clear sign bit on +$2C requires the normal headroom and wall tests.",
+        "818577": "Otherwise extract direction from contact bit 6 and put it in Y.",
+        "81857A": "Clear and increment sets the center ordinal one without reading a tile.",
+        "81857E": "Jump directly to the kick request."
+      }
+    },
+    {
+      "at": "818581",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Falling path uses C, the material byte and V in that order.",
+      "notes": {
+        "818581": "Headroom test returns byte indexes.",
+        "818585": "Blocked headroom skips the wall check.",
+        "818587": "Call the two-sided terrain query.",
+        "81858B": "No qualifying side continues at the separate +$3C check.",
+        "81858F": "Material $3E has a separate route controlled by +$8A.",
+        "818593": "Material $3F has a second such route.",
+        "818595": "CMP leaves V unchanged. Only the lower $3C result enters the optional action.",
+        "818597": "Preserve the selected side as a one-byte Y value.",
+        "818598": "Call the optional boots helper. The request is not conditional on a successful break.",
+        "81859B": "Restore the original selected side.",
+        "81859C": "Transfer to the kick request."
+      }
+    },
+    {
+      "at": "81859F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Handle $3E when falling.",
+      "notes": {
+        "8185A1": "Nonzero +$8A still requests the kick.",
+        "8185A3": "Zero uses the $0E request instead."
+      }
+    },
+    {
+      "at": "8185A6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Handle $3F when falling.",
+      "notes": {
+        "8185A8": "Nonzero +$8A still requests the kick.",
+        "8185AA": "Zero uses the $0C request instead."
+      }
+    },
+    {
+      "at": "8187BC",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "An active kick can request another kick using a supplied contact.",
+      "notes": {
+        "8187C0": "No fresh jump resumes the current kick countdown.",
+        "8187C4": "A nonnegative +$2C requires terrain tests.",
+        "8187C6": "Otherwise take bit 6 as the side.",
+        "8187CB": "Use ordinal one for this contact path.",
+        "8187CD": "Request the new kick without a wall lookup."
+      }
+    },
+    {
+      "at": "8187D0",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "A repeated kick uses the same positive and negative probes.",
+      "notes": {
+        "8187D0": "Test headroom before the wall.",
+        "8187D4": "Blocked headroom goes to the existing kick countdown.",
+        "8187D6": "Query the two sides with M=8 and X=8.",
+        "8187DA": "A miss resumes the current kick.",
+        "8187DE": "Handle $3E separately.",
+        "8187E2": "Handle $3F separately.",
+        "8187E4": "V clear goes straight to the kick request.",
+        "8187E7": "Save and restore Y around the V-set helper.",
+        "8187EB": "Use the selected side for the new request."
+      }
+    },
+    {
+      "at": "8187EE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Handle $3E during a kick.",
+      "notes": {
+        "8187F0": "Nonzero +$8A allows another kick.",
+        "8187F2": "Zero selects the alternate $0E request."
+      }
+    },
+    {
+      "at": "8187F5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Handle $3F during a kick.",
+      "notes": {
+        "8187F7": "Nonzero +$8A allows another kick.",
+        "8187F9": "Zero selects the alternate $0C request."
+      }
+    },
+    {
+      "at": "8188A6",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Slide jumps retain the probe ordinal but ignore the returned flags and side.",
+      "notes": {
+        "8188A6": "Call even though the slide path already selected its direction. This refreshes +$81 and the offsets.",
+        "8188AE": "With neither low bit of +$2C set, leave the last attempted ordinal intact, even if C was clear.",
+        "8188B2": "Otherwise force the middle ordinal.",
+        "8188B6": "Use saved slide direction XOR $40 instead of the side returned by the helper.",
+        "8188B9": "The shared request flips bit 6 again. Neither C nor V gates this jump."
+      }
+    },
+    {
+      "at": "819748",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "The command dash wall path consumes carry only.",
+      "notes": {
+        "81974A": "A supplied contact with bit 7 set bypasses the terrain query.",
+        "81974C": "Otherwise probe both sides for the eligible command states.",
+        "819750": "A miss continues the other dash checks.",
+        "819754": "A hit writes ten to the wall buffer. This branch never examines V or Y."
+      }
+    },
+    {
+      "at": "8197AD",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "The button dash wall path uses the same carry convention.",
+      "notes": {
+        "8197AF": "Sign bit set also bypasses this query.",
+        "8197B1": "Test for a wall when no supplied contact overrides it.",
+        "8197B5": "Carry clear continues normal dash admission.",
+        "8197B9": "Otherwise write ten to the same buffer."
+      }
+    },
+    {
+      "at": "819687",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Turn the selected side into kick direction and request state $10.",
+      "notes": {
+        "819689": "Clear the two motion latches.",
+        "81968D": "Transfer the caller-supplied side to byte A.",
+        "819690": "Store Y XOR $40. Positive probe success therefore leads to $40 and negative success to zero on the airborne paths.",
+        "819694": "Select main state $10.",
+        "819696": "Request its initializer, preserving +$81."
+      }
+    },
+    {
+      "at": "818729",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "The kick initializer copies the selected direction and asks for an effect.",
+      "notes": {
+        "81872B": "Install the direction saved by the kick request.",
+        "818737": "Keep the lower six existing flags and merge the new orientation.",
+        "818739": "Call the effect allocator with byte A and indexes."
+      }
+    },
+    {
+      "at": "819DBE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request one entry from the shared small-effect pool.",
+      "notes": {
+        "819DBE": "The allocator returns Z set on success, with 8-bit A and 16-bit X on both exits."
+      }
+    },
+    {
+      "at": "819DC2",
+      "count": 26,
+      "m": 8,
+      "x": 16,
+      "role": "Convert the chosen probe ordinal to an effect position.",
+      "notes": {
+        "819DC2": "A full pool skips all effect writes.",
+        "819DC4": "Increment the leading slot byte.",
+        "819DC9": "Store effect type $10.",
+        "819DCE": "Store subtype $0E.",
+        "819DD3": "Copy the player orientation and flags.",
+        "819DD6": "Widen A and clear C for the position addition.",
+        "819DDB": "The 16-bit BIT at +$68 exposes bit 6 of +$69 through V.",
+        "819DDD": "V clear keeps -14. Otherwise load +14.",
+        "819DE4": "Store the integer X coordinate with this displacement. The terrain query used a different distance.",
+        "819DE9": "Discard the neighboring byte before transferring the ordinal to 16-bit Y.",
+        "819DED": "Read a word at DB:$BACF plus the unscaled ordinal. Only the low byte survives.",
+        "819DF3": "Test the sign of the selected byte.",
+        "819DF6": "Skip sign extension for nonnegative offsets.",
+        "819DF8": "Extend $F0 to $FFF0, or -16.",
+        "819DFE": "Write integer player Y plus the selected offset. The three entries are +18, 0 and -16."
+      }
+    },
+    {
+      "at": "819E01",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Restore byte mode after effect allocation.",
+      "notes": {
+        "819E01": "The shown widths are from the success path. Failure arrives with M=8 and X=16. Both exit with M=8 and X=8."
+      }
+    },
+    {
+      "at": "819E04",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "A player descriptor writer supplies a concrete record for the arithmetic.",
+      "notes": {
+        "819E04": "Widen A for the pointer store.",
+        "819E06": "The immediate word selects $A552 in the current data bank.",
+        "819E09": "Store both pointer bytes. With DB=$86 the five relevant bytes at +5 through +9 are 0, -1, 7, 17 and 8.",
+        "819E0B": "Return A to byte mode."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page D=$0BA8",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Current DB-relative collision descriptor pointer. Reloaded as 16-bit X before indexed byte accesses.",
+      "refs": [
+        "819E09",
+        "84995A",
+        "849A3A",
+        "849A47",
+        "849A75",
+        "849A87"
+      ]
+    },
+    {
+      "base": "Player direct page D=$0BA8",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Signed horizontal sample displacement in pixels. Recomputed for the second side only if the first side fails.",
+      "refs": [
+        "84996B",
+        "84997F",
+        "849993",
+        "849A55"
+      ]
+    },
+    {
+      "base": "Player direct page D=$0BA8",
+      "offset": "+$2A",
+      "size": 1,
+      "meaning": "Signed vertical sample displacement in pixels. Lower, middle and upper use +8, -1 and -18 respectively for $A552.",
+      "refs": [
+        "849966",
+        "849A64",
+        "849A7A",
+        "849A90"
+      ]
+    },
+    {
+      "base": "Player direct page D=$0BA8",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "The airborne and dash paths test bit 7. When set, airborne callers take bit 6 for the side. The slide caller instead tests the low two bits for an ordinal override.",
+      "refs": [
+        "818573",
+        "818577",
+        "8187C2",
+        "8188AA",
+        "8188AC",
+        "819748",
+        "8197AD"
+      ]
+    },
+    {
+      "base": "Player direct page D=$0BA8",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Fresh input byte. Bit 7 gates new airborne kick requests.",
+      "refs": [
+        "81856D",
+        "8187BC"
+      ]
+    },
+    {
+      "base": "Player direct page D=$0BA8",
+      "offset": "+$4F",
+      "size": 1,
+      "meaning": "Kick facing, obtained by toggling bit 6 of the selected side in Y.",
+      "refs": [
+        "819690",
+        "818729"
+      ]
+    },
+    {
+      "base": "Player direct page D=$0BA8",
+      "offset": "+$56",
+      "size": 1,
+      "meaning": "Wall buffer set to decimal ten by both eligible dash routes. No decrement takes place here.",
+      "refs": [
+        "819754",
+        "8197B9"
+      ]
+    },
+    {
+      "base": "Player direct page D=$0BA8",
+      "offset": "+$69",
+      "size": 1,
+      "meaning": "Kick direction. Tested as bit 14 of the word starting at +$68 when positioning the effect.",
+      "refs": [
+        "81872B",
+        "819DDB"
+      ]
+    },
+    {
+      "base": "Player direct page D=$0BA8",
+      "offset": "+$81",
+      "size": 1,
+      "meaning": "Zero-based index of the last side sample. Zero is lower, one is center and two is upper. A miss can leave any of these values. Only C indicates success. The code performs no extra bounds check before effect indexing.",
+      "refs": [
+        "849A57",
+        "849A73",
+        "849A85",
+        "81857A",
+        "81857C",
+        "8187CB",
+        "8188B2",
+        "819DE7"
+      ]
+    },
+    {
+      "base": "Player direct page D=$0BA8",
+      "offset": "+$8A",
+      "size": 1,
+      "meaning": "Nonzero bypasses the special state requests for $3E and $3F in favor of a kick.",
+      "refs": [
+        "81859F",
+        "8185A6",
+        "8187EE",
+        "8187F5"
+      ]
+    },
+    {
+      "base": "DB:word at player +$20",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Signed pixel center offsets X then Y. The $A552 example uses zero and -1.",
+      "refs": [
+        "849A52",
+        "849A59",
+        "849A77",
+        "849A89"
+      ]
+    },
+    {
+      "base": "DB:word at player +$20",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Half width, half height and lower inset in bytes. Use all three for the side pattern, but omit the inset when forming the upper point.",
+      "refs": [
+        "849A3C",
+        "849A49",
+        "849A5D",
+        "849A61",
+        "849A8D"
+      ]
+    },
+    {
+      "base": "DB:$BACF with DB=$86",
+      "offset": "+$00",
+      "size": 3,
+      "meaning": "Signed vertical effect offsets indexed by ordinal with one-byte stride. The CPU loads a word and masks it, so ordinal two also fetches the next, unused byte.",
+      "refs": [
+        "819DED",
+        "819DF0",
+        "819DF8"
+      ]
+    },
+    {
+      "base": "Allocated effect slot in X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Effect integer X at player X plus or minus 14 pixels.",
+      "refs": [
+        "819DE4"
+      ]
+    },
+    {
+      "base": "Allocated effect slot in X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Effect integer Y at player Y plus the sign-extended table entry.",
+      "refs": [
+        "819DFE"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "849A25",
+      "width": 3,
+      "bank": "84",
+      "target": "849A36",
+      "use": "849A24",
+      "meaning": "First side, positive displacement."
+    },
+    {
+      "at": "849A2B",
+      "width": 3,
+      "bank": "84",
+      "target": "849A43",
+      "use": "849A2A",
+      "meaning": "Fallback side, negative displacement."
+    },
+    {
+      "at": "849A67",
+      "width": 2,
+      "bank": "84",
+      "target": "8490A4",
+      "use": "849A66",
+      "meaning": "Program-bank relative material lookup for the lower sample. The local entry returns with RTS."
+    },
+    {
+      "at": "849A7D",
+      "width": 2,
+      "bank": "84",
+      "target": "8490A4",
+      "use": "849A7C",
+      "meaning": "Program-bank relative material lookup for the middle sample. The local entry returns with RTS."
+    },
+    {
+      "at": "849A93",
+      "width": 2,
+      "bank": "84",
+      "target": "8490A4",
+      "use": "849A92",
+      "meaning": "Program-bank relative material lookup for the upper sample. The local entry returns with RTS."
+    },
+    {
+      "at": "818588",
+      "width": 3,
+      "bank": "84",
+      "target": "849A24",
+      "use": "818587",
+      "meaning": "Long call from the falling path."
+    },
+    {
+      "at": "8187D7",
+      "width": 3,
+      "bank": "84",
+      "target": "849A24",
+      "use": "8187D6",
+      "meaning": "Long call from the active kick path."
+    },
+    {
+      "at": "8188A7",
+      "width": 3,
+      "bank": "84",
+      "target": "849A24",
+      "use": "8188A6",
+      "meaning": "Long call from the slide path."
+    },
+    {
+      "at": "81974D",
+      "width": 3,
+      "bank": "84",
+      "target": "849A24",
+      "use": "81974C",
+      "meaning": "Long call from the command dash path."
+    },
+    {
+      "at": "8197B2",
+      "width": 3,
+      "bank": "84",
+      "target": "849A24",
+      "use": "8197B1",
+      "meaning": "Long call from the button dash path."
+    },
+    {
+      "at": "818582",
+      "width": 3,
+      "bank": "84",
+      "target": "849958",
+      "use": "818581",
+      "meaning": "Falling head clearance check."
+    },
+    {
+      "at": "8187D1",
+      "width": 3,
+      "bank": "84",
+      "target": "849958",
+      "use": "8187D0",
+      "meaning": "Repeated-kick head clearance check."
+    },
+    {
+      "at": "818599",
+      "width": 2,
+      "bank": "81",
+      "target": "8198F2",
+      "use": "818598",
+      "meaning": "V-set lower breakable action in the falling caller."
+    },
+    {
+      "at": "8187E8",
+      "width": 2,
+      "bank": "81",
+      "target": "8198F2",
+      "use": "8187E7",
+      "meaning": "V-set lower breakable action in the repeated-kick caller."
+    },
+    {
+      "at": "81859D",
+      "width": 2,
+      "bank": "81",
+      "target": "819687",
+      "use": "81859C",
+      "meaning": "Tail transfer with side in Y."
+    },
+    {
+      "at": "8188BA",
+      "width": 2,
+      "bank": "81",
+      "target": "819687",
+      "use": "8188B9",
+      "meaning": "Slide tail transfer with direction derived from +$4E."
+    },
+    {
+      "at": "81873A",
+      "width": 2,
+      "bank": "81",
+      "target": "819DBE",
+      "use": "818739",
+      "meaning": "Kick initialization calls the ordinal consumer."
+    },
+    {
+      "at": "819DBF",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "819DBE",
+      "meaning": "Shared small-effect allocator."
+    },
+    {
+      "at": "819E07",
+      "width": 2,
+      "bank": "86",
+      "target": "86A552",
+      "use": "819E06",
+      "meaning": "Immediate 16-bit descriptor address written to +$20 at $81:9E09. The probe dereferences it through DB-relative indexing. DB=$86 is assumed."
+    },
+    {
+      "at": "819DEE",
+      "width": 2,
+      "bank": "86",
+      "target": "86BACF",
+      "use": "819DED",
+      "meaning": "Base operand of LDA absolute,Y in DB=$86. The three signed entries have stride one and correspond to zero through two."
+    }
+  ],
+  "gaps": [
+    "Static analysis of SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. No live observation, second revision or managed test run. The descriptor and effect table reads assume DB=$86. The helper accepts the active descriptor, so the $A552 example is not universal.",
+    "Player.X1WallProbeOffset uses a single side at 14 pixels and returns zero for a lower breakable tile. The native $A552 probe samples at 15 pixels, and lower $3C leaves ordinal zero at probe return. Ordinal zero would select +18 if retained until emission. The caller can override that byte, and the optional break path may change terrain. No claim of a reproduced gameplay divergence.",
+    "X1WallKickProbesReadNativeCellBoundariesBeforeWorldOffset exercises two vertical boundaries at X=120 on the left. Both 120-14 and 120-15 fall in cell 6. To distinguish the two formulas, compare X=126 where 112 and 111 fall in cells 7 and 6. Also check simultaneous walls, a lower $36 over a valid center, upper versus lower $3C and a slide jump with both sides empty.",
+    "The terrain service and optional boot action are shared routines. This note checks their call interfaces and flag use. It does not establish the active level map, whether a particular tile is replaced, the lifetime of every saved ordinal or the final rendered frame."
+  ]
+}

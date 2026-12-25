@@ -212,6 +212,8 @@ class Review:
         self.covered = {}
         self.pointer_sites = set()
         self.fields = 0
+        self.interior_calls = {}
+        self.tables = {}
 
     def add(self, note, instructions):
         key = note["id"]
@@ -225,6 +227,22 @@ class Review:
                     raise ValueError(f"Instruction at {label(bus)} overlaps {self.owners[earlier]}")
             self.code.setdefault(start, item)
             self.owners.setdefault(start, set()).add(key)
+        for row in note["pointers"]:
+            at = address(row["at"])
+            if at - 1 not in instructions:
+                self.tables.setdefault(offset(at), (row["width"], key))
+            if "interiorOf" not in row:
+                continue
+            # Keep the operand in the ordinary listing. A caller can contain
+            # a literal address within it, even if no such path is live.
+            site = address(row["use"])
+            inst = instructions[site]
+            target = address(row["target"])
+            owner = address(row["interiorOf"])
+            if (inst.mnemonic not in ("JSR", "JSL") or address(row["at"]) != site + 1
+                    or destination(self.game, inst) != target or offset(site) in self.interior_calls):
+                raise ValueError(f"Invalid interior call at {label(site)}")
+            self.interior_calls[offset(site)] = (target, owner, key)
         self.fields += len(note["fields"])
         self.pointer_sites.update(offset(address(row["at"])) for row in note["pointers"])
 
@@ -240,6 +258,14 @@ class Review:
             if target is None:
                 continue
             src = storage(self.game, target)
+            if site in self.interior_calls:
+                expected, owner, key = self.interior_calls[site]
+                start = offset(owner)
+                in_code = start in self.code and self.covered.get(offset(src)) == start
+                in_data = start in self.tables and 0 < offset(src) - start < self.tables[start][0]
+                if target != expected or offset(src) == start or not (in_code or in_data):
+                    raise ValueError(f"Unsubstantiated interior call at {label(item.bus)} in {key}")
+                continue
             if src >> 16 in (0x7e, 0x7f) or not src & 0x8000:
                 pos = None
             else:
@@ -263,6 +289,20 @@ class Review:
                  "a known operand but omitted from this index. See each routine's pointer table for "
                  "reviewed indirect calls. A destination outside this index can still be covered in "
                  "a separate study.", ""]
+        if self.interior_calls:
+            lines += ["## Calls into operand or pointer bytes", "",
+                      "These instructions encode destinations inside other reviewed instructions or table entries. "
+                      "The table keeps the containing item and the literal call site separate. "
+                      "It makes no assumption that the calls can run or return normally.", "",
+                      "| Site | Encoded destination | Containing item |",
+                      "| --- | --- | --- |"]
+            for site, (target, owner, key) in sorted(self.interior_calls.items()):
+                caller = link(key, label(self.code[site].bus))
+                start = offset(owner)
+                carrier = (link(min(self.owners[start]), label(owner)) + " (instruction)" if start in self.code
+                           else link(self.tables[start][1], label(owner)) + " (table entry)")
+                lines.append(f"| {caller} | `{label(target)}` | {carrier} |")
+            lines.append("")
         for covered, heading in [(True, "Targets with a listing"), (False, "Targets without a listing")]:
             group = [(key, entries) for key, entries in calls.items() if (key[1] in self.owners) == covered]
             lines += [f"## {heading} ({len(group)})", "", "| Target | Reviews | Sites |",
@@ -333,8 +373,9 @@ def render_note(note, image, revision, review=None):
     for row in nonempty(note["pointers"]):
         start, raw, dest = pointer(image, row)
         bank = "encoded" if len(raw) == 3 else f"`{dest >> 16:02X}`"
+        inside = f" Inside the item at `{label(address(row['interiorOf']))}`." if "interiorOf" in row else ""
         pointers.append(f"| `{label(start)}` | `{raw.hex(' ').upper()}` | {bank} | `{label(dest)}` "
-                        f"| {ref(row['use'])} | {cell(row['meaning'])} |")
+                        f"| {ref(row['use'])} | {cell(row['meaning'])}{inside} |")
         if start in occupied:
             previous = instructions.get(start - 1)
             if not previous or previous.raw[1:] != raw:
@@ -410,7 +451,8 @@ def compile_notes(paths, images):
     files["ranges.json"] = json.dumps({"entries": evidence}, indent=2) + "\n"
     index = [
         "# Annotated ROM routines", "",
-        "See [checkpoint tables and relative pointers](../native-checkpoints/README.md). "
+        "See [checkpoint tables and relative pointers](../native-checkpoints/README.md) "
+        "and [type 2 event dispatch and placements](../native-events/README.md). "
         "Use each game's call index to find the callers of a routine and the unreviewed destinations.", "",
         "Each review links the control flow to fields and pointers used by that code. "
         "The tables identify the instruction that reads or consumes each pointer and the bank assumed for a short address. "

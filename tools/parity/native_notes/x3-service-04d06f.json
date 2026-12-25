@@ -1,0 +1,980 @@
+{
+  "id": "x3-service-04d06f",
+  "game": "X3",
+  "title": "Wall spike damage and deferred player actions",
+  "summary": "In the X3 USA revision, all six reviewed player paths for material $3E write damage 2 when +$8A is clear. The kick uses a six-bit contact result. The sustained slide samples a single offset and compares the full material byte. Both return before normal movement. $04:D06F requests $8E, increments +$30 and sets +$2F to eight before applying damage. Current HP changes immediately. Depletion replaces the pending request with $8C. The later player dispatcher normally turns these into hurt $0E or death $0C. The separate $04:D065 entry skips the initial reaction, while $04:D06A shares it. These are ROM entry points, with no work RAM relocation on the reviewed calls. The player callers use D=$09D8 and byte registers. The shared routine saves P and forces byte widths for absolute player accesses.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-wall-contact.md",
+    "XSharpShared/Engine/Collision/CollisionData.cs",
+    "XSharp/Engine/Collision/CollisionChecker.cs",
+    "XSharp/Engine/Players/ArmorProfile.cs",
+    "XSharp/Engine/Players/X3BodyBarrierControl.cs",
+    "XSharp.Tests/X3BodyBarrierTests.cs",
+    "XSharp.Tests/NativeCapsuleCollisionMachine.cs",
+    "docs/parity/native-code/x3/x3-player-states.md",
+    "docs/parity/native-code/x3/x3-armor-shield.md",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp/Engine/Entities/PlayerBodyBarrier.cs",
+    "XSharpShared/Engine/Consts.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00E2FD",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "A word-accumulator caller distinguishes the alternate setup entry from the narrower wall sites.",
+      "notes": {
+        "00E300": "Retain current HP bits 0 through 6. The three-byte immediate establishes word A.",
+        "00E303": "Skip the hit if those bits are zero.",
+        "00E305": "Load byte X with the much larger hit amount.",
+        "00E307": "Store a single byte at $09FE without writing the adjacent HP byte.",
+        "00E30A": "Call $04:D06A, which shares the full setup and restores this caller's status."
+      }
+    },
+    {
+      "at": "048002",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Establish the player direct page and build the contact and inhibition bytes used by both wall paths.",
+      "notes": {
+        "048002": "The incoming width before SEP is immaterial. This instruction fixes byte widths for the player update.",
+        "048004": "Push the fixed player base.",
+        "048007": "Set D to $09D8, making +$26 the absolute byte $09FE.",
+        "048008": "Call the update helper before caching the current contacts.",
+        "048010": "Combine the actor contact bytes.",
+        "048012": "Store their union for the later sustained-side test.",
+        "048014": "Start the inhibition mask with global $1F1D.",
+        "048019": "Include both +$30 and +$88. Any set bit can inhibit a wall spike response.",
+        "04800C": "Save its result at +$65.",
+        "04801B": "Cache the result as +$8A, also visible at $0A62."
+      }
+    },
+    {
+      "at": "048227",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary request consumption. On actions $10 and $12 the $04:A6D4 filter allows either wall result when dispatch reaches the pending check.",
+      "notes": {
+        "048229": "Strip the request bit. $8E becomes action $0E, while $8C becomes action $0C.",
+        "048230": "The hit path cleared bit 7 of +$A5, normally skipping a saved-substate override.",
+        "048234": "Otherwise consume the saved-substate flag.",
+        "048238": "Apply the saved substate only on the override branch.",
+        "04822B": "Install the action and reset its substate through $04:B900.",
+        "04823A": "Clear the consumed request."
+      }
+    },
+    {
+      "at": "04823C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the selected action through the program-bank word table.",
+      "notes": {
+        "048241": "The word at $04:8257 selects action $0C. The word at $04:8259 selects action $0E.",
+        "04823C": "Run the common pre-dispatch helper.",
+        "04823F": "Read the current action as an even byte offset."
+      }
+    },
+    {
+      "at": "048537",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "A second airborne probe route distinguishes the same exceptional results before requesting a kick.",
+      "notes": {
+        "048537": "Check headroom first. This route has its own blocked destination.",
+        "048541": "Carry clear skips the exceptional tests.",
+        "048545": "Code $3E selects the two-point route.",
+        "048549": "Code $3F has its own action path.",
+        "04853B": "On carry set, leave the side probe uncalled.",
+        "04853D": "Run the two-direction side probe with byte registers.",
+        "04854B": "The zero displacement rejoins the next instruction regardless of V.",
+        "04854D": "Request an ordinary kick on the remaining path."
+      }
+    },
+    {
+      "at": "048550",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Airborne material $3E uses the same damage and short return as the active kick.",
+      "notes": {
+        "048552": "Inhibition selects the ordinary kick instead of the hit.",
+        "048556": "Write two to +$26.",
+        "048558": "Use the full player hit service.",
+        "04855C": "Return immediately."
+      }
+    },
+    {
+      "at": "048613",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Hurt action substate dispatch for a surviving hit.",
+      "notes": {
+        "048613": "Use the action's substate as another byte offset.",
+        "048615": "With the new substate zero, index the first word at $04:8618."
+      }
+    },
+    {
+      "at": "0488F5",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Active wall kick, following a fresh Jump. The side result is meaningful here only on carry set.",
+      "notes": {
+        "048903": "Material $3E takes the damage branch.",
+        "048907": "Material $3F takes a distinct action branch.",
+        "048909": "The displacement is zero. Both outcomes reach the same jump.",
+        "0488F5": "Ask the headroom gate before testing the wall.",
+        "0488F9": "Carry set returns to the normal kick timer.",
+        "0488FB": "Probe the two sides. The terrain reads inside $04:CA52 are masked to six bits at $04:CA97, $04:CAAD and $04:CAC3. A successful result retains that byte in A.",
+        "0488FF": "Carry clear also returns to the normal timer.",
+        "04890B": "Request an ordinary kick, also used when the exceptional code is inhibited."
+      }
+    },
+    {
+      "at": "04890E",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Active kick hit path. The setup and return establish the input and exit contract of $04:D06F.",
+      "notes": {
+        "048910": "Nonzero inhibition falls back to the ordinary kick request.",
+        "048914": "Write two to player +$26 at $09FE, the exact byte consumed by the long call.",
+        "048916": "Enter the shared damage routine with byte A and byte indexes.",
+        "04891A": "Return without decrementing the kick timer or integrating velocity on this path."
+      }
+    },
+    {
+      "at": "04891B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Keep the adjacent lethal material separate from the HP-based response.",
+      "notes": {
+        "04891D": "Inhibition also falls back to the ordinary kick for code $3F.",
+        "04891F": "Use the direct action request for material $3F, bypassing the $3E arithmetic."
+      }
+    },
+    {
+      "at": "0489E5",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Slide route after fresh Jump and floor checks. Require sustained side contact before sampling the wall.",
+      "notes": {
+        "0489E7": "Isolate the two held horizontal bits.",
+        "0489E9": "Compare the held bits to the cached contact union.",
+        "0489EB": "No overlap leaves the slide.",
+        "0489F1": "Only continue to the spike checks when the contact value differs from $36.",
+        "0489F3": "Exit to the fall request."
+      }
+    },
+    {
+      "at": "0489F6",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Slide hit path. Unlike the kick, this reads a fresh sample from the wall probe.",
+      "notes": {
+        "0489F8": "Any nonzero inhibition goes straight to ordinary movement.",
+        "0489FA": "Sample the biased wall location. The caller compares A itself, ignoring the helper's carry result.",
+        "0489FF": "A material other than $3E is checked separately against $3F.",
+        "048A03": "Store damage two at +$26.",
+        "048A05": "The slide and kick use exactly the same player hit entry.",
+        "048A09": "Return before restoring or integrating the slide velocity."
+      }
+    },
+    {
+      "at": "048A0A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish an ordinary slide from the separate $3F transfer.",
+      "notes": {
+        "048A0C": "If the sample is neither special code, proceed with movement.",
+        "048A0E": "Material $3F requests its own action without a two-point HP deduction here."
+      }
+    },
+    {
+      "at": "04924B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Death action substate dispatch for a lethal hit.",
+      "notes": {
+        "04924B": "Read the substate installed by request consumption.",
+        "04924D": "For zero, the word at $04:9250 routes to $04:9258."
+      }
+    },
+    {
+      "at": "049937",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Additional player path with a cleanup tail. Probe results have the same meanings, but the blocked and missed destinations differ.",
+      "notes": {
+        "049937": "Check headroom before probing the side.",
+        "049941": "Carry clear branches elsewhere in this action.",
+        "049945": "Only $3E enters the damage setup at $9956.",
+        "049949": "Code $3F selects a separate path.",
+        "04993B": "Carry set exits this probe sequence.",
+        "04993D": "Read the side material.",
+        "04994B": "The zero offset lands on $994D, the ordinary route."
+      }
+    },
+    {
+      "at": "049956",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Two-point response with subsequent player flag cleanup.",
+      "notes": {
+        "049958": "The inhibited case goes back to the ordinary route at $994D.",
+        "049962": "Tail-call the helper clearing +$7E bit 0.",
+        "04995C": "Write the two-point input.",
+        "04995E": "Request the same damage and deferred action."
+      }
+    },
+    {
+      "at": "049A8C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Parallel side probe with its own fallback routes.",
+      "notes": {
+        "049A8C": "Run the headroom test.",
+        "049A90": "A blocked result exits to $9AD9.",
+        "049A92": "Check for side eligibility.",
+        "049A96": "A miss leaves the special-material tests.",
+        "049A9A": "Code $3E enters the hit route.",
+        "049A9E": "Code $3F is handled separately.",
+        "049AA0": "The zero displacement lands at $9AA2 on either outcome."
+      }
+    },
+    {
+      "at": "049AAB",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Second response with a common cleanup tail.",
+      "notes": {
+        "049AAD": "Inhibition bypasses the damage setup.",
+        "049AB1": "Write two to the player damage byte.",
+        "049AB3": "Use the shared hit service.",
+        "049AB7": "Clear the same player flag as the call at $995E."
+      }
+    },
+    {
+      "at": "049BB6",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Further airborne route that bypasses the ordinary kick request on its inhibited branch.",
+      "notes": {
+        "049BB6": "Run the initial headroom test.",
+        "049BBA": "A blocked result transfers to $9BEE.",
+        "049BBC": "Probe the side only when clear.",
+        "049BC0": "A failed side test branches to $9BE7.",
+        "049BC4": "Code $3E goes to the two-point branch.",
+        "049BC8": "Code $3F again has its own branch.",
+        "049BCA": "Other materials go directly to $9BEE here."
+      }
+    },
+    {
+      "at": "049BCC",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Inhibited exceptional material.",
+      "notes": {
+        "049BCC": "Join $9BEE, bypassing this damage call and its cleanup tail."
+      }
+    },
+    {
+      "at": "049BCE",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Third two-point response with the common cleanup tail.",
+      "notes": {
+        "049BD0": "Inhibition reaches the short jump at $9BCC.",
+        "049BD4": "Write the two-point input.",
+        "049BD6": "Call the full entry.",
+        "049BDA": "Clear +$7E bit 0 before returning."
+      }
+    },
+    {
+      "at": "049CF7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Common cleanup for the last three $3E hit sites.",
+      "notes": {
+        "049CF9": "Clear bit 0 only. This differs from bit 4, which suppresses slide material sampling."
+      }
+    },
+    {
+      "at": "04B513",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Slide sampler. Player +$20 is a 16-bit descriptor pointer. Bit 6 of +$4F determines the direction of horizontal extension.",
+      "notes": {
+        "04B513": "Select byte A.",
+        "04B515": "Enable 16-bit X and Y and clear carry before the addition.",
+        "04B517": "Read the descriptor address as a word from player +$20. Absolute indexed accesses use the player data bank, conventionally $06.",
+        "04B519": "Read the byte at descriptor +$07.",
+        "04B51C": "Extend the offset by eight pixels modulo 256.",
+        "04B51E": "BIT transfers bit 6 of +$4F to V.",
+        "04B520": "When V is set, use the positive extension. Otherwise negate the byte.",
+        "04B524": "Complete the two's complement negation.",
+        "04B526": "Add descriptor +$05 to the signed extension.",
+        "04B529": "Write the horizontal probe displacement.",
+        "04B52B": "Start the vertical displacement from descriptor +$06.",
+        "04B52F": "Add descriptor +$08.",
+        "04B533": "Subtract descriptor +$09 with no initial borrow.",
+        "04B536": "Write the vertical probe displacement.",
+        "04B538": "Use the conditional sample helper with byte A and word indexes.",
+        "04B53B": "Compare the full material byte with $3C without modifying A. The slide caller then compares it directly against $3E and $3F.",
+        "04B53D": "Return the indexes to byte width for the slide caller."
+      }
+    },
+    {
+      "at": "04B5AD",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Only query terrain when the local suppression bit is clear.",
+      "notes": {
+        "04B5B1": "Bit 4 of player +$7E bypasses the map read.",
+        "04B5B3": "Call the map sampler with signed byte offsets +$29 and +$2A. Its $04:BEB9 mask keeps all eight material bits and PLP restores byte A and word indexes.",
+        "04B5B7": "Return its byte to the slide probe."
+      }
+    },
+    {
+      "at": "04B5B8",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Suppressed sample result.",
+      "notes": {
+        "04B5B8": "Return zero so neither $3E nor $3F matches."
+      }
+    },
+    {
+      "at": "04C046",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "A separate collision route calls the same player service with a different direct page and word indexes.",
+      "notes": {
+        "04C046": "Enter from the nonnegative vertical branch of the word-width contact resolver. Set A to eight bits.",
+        "04C04A": "Skip this path when bit 7 of the resolving object control byte is set.",
+        "04C04C": "Recover the other body address as a word.",
+        "04C054": "Require bit 2 of that body's +$2B before issuing the hit.",
+        "04C058": "Write $7F directly to the player damage byte even though D still identifies the resolving object.",
+        "04C05B": "Use the full setup with input $7F. PHP and PLP preserve index width, but the initial SEP loses old high index bytes."
+      }
+    },
+    {
+      "at": "04D065",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Damage-only entry. This sibling omits the ordinary request and initial timer writes.",
+      "notes": {
+        "04D065": "Save caller status. The example uses byte A and the helper itself accepts either index width.",
+        "04D066": "Normalize both register widths.",
+        "04D068": "Jump straight to the damage-byte test. Only the lethal branch below can install a new action through this entry."
+      }
+    },
+    {
+      "at": "04D06A",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Alternate long-call entry sharing the complete $04:D06F body.",
+      "notes": {
+        "04D06A": "Preserve caller status. The nearby caller at $00:E30A has a word accumulator and byte indexes.",
+        "04D06B": "Select byte register widths.",
+        "04D06D": "Join immediately after the main entry's width setup."
+      }
+    },
+    {
+      "at": "04D06F",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Main wall contact entry. Absolute stores target the player even when another object's direct page is active.",
+      "notes": {
+        "04D06F": "Save status for either long return. The wall callers use byte A and indexes. The collision path at $04:C05B instead uses word indexes.",
+        "04D070": "Force byte A, X and Y. PLP restores caller flags and widths. Narrowing indexes clears any high bytes, which PLP cannot recover.",
+        "04D074": "Queue $8E, the pending marker and action $0E.",
+        "04D079": "Clear only bit 7 of the pending substate control.",
+        "04D07C": "Increment player +$30 modulo 256. A subsequent player update can include this byte in its inhibition mask.",
+        "04D081": "Set player +$2F to eight."
+      }
+    },
+    {
+      "at": "04D084",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Reduce damage and subtract it from the low seven HP bits. The store before the two branches leaves Z and N from SBC intact.",
+      "notes": {
+        "04D084": "Read damage from the absolute player byte used by both wall callers.",
+        "04D087": "Zero bypasses the armor helper and subtraction, proceeding to the common marked-HP exit.",
+        "04D089": "Copy positive wall damage to the byte scratch location.",
+        "04D08C": "Apply the $04:CE3C rule documented in the armor review. Damage two remains two without the body reduction. The halving and minimum-one clamp make it one for all enabled barrier states. A request can be set before lethal HP is determined.",
+        "04D092": "Discard the old HP marker bit. The masks and amount keep wall subtraction in the signed-byte range.",
+        "04D095": "Subtract the adjusted byte with carry set so there is no input borrow.",
+        "04D098": "Temporarily store the result, including any wrapped negative value.",
+        "04D09B": "Exactly zero takes the lethal branch.",
+        "04D09D": "A strictly positive remainder reaches the common marked-HP exit. A negative remainder falls into depletion.",
+        "04D09F": "Erase any wrapped result or exact zero.",
+        "04D0A4": "Replace the request with pending death action $0C, including on entry via $04:D065.",
+        "04D0A9": "Clear pending substate bit 7 even when using the abbreviated entry.",
+        "04D0AE": "Set the marked HP byte to $80, retaining zero current HP.",
+        "04D0B1": "Restore the original flags and widths before the lethal return."
+      }
+    },
+    {
+      "at": "04D0B2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Lethal exit with restored status. Widths shown are those of the two wall callers.",
+      "notes": {
+        "04D0B2": "Return without issuing the surviving-hit command. A wider caller regains its own status through the preceding PLP."
+      }
+    },
+    {
+      "at": "04D0B3",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Surviving or zero-input exit.",
+      "notes": {
+        "04D0B5": "Set the HP marker while preserving the lower seven bits.",
+        "04D0BA": "Submit the shared feedback request only on this exit.",
+        "04D0BE": "Restore the flags and widths saved at the selected entry."
+      }
+    },
+    {
+      "at": "04D0BF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Common marked-HP exit with restored wall caller status.",
+      "notes": {
+        "04D0BF": "Return with the original flags. The displayed widths describe the wall call sites."
+      }
+    },
+    {
+      "at": "05BD27",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Damage-only call with byte A established by $05:BD0A. Index width is shown as eight by actor convention and does not affect any of these instructions.",
+      "notes": {
+        "05BD29": "Provide $7F damage in absolute player memory.",
+        "05BD2C": "Call the damage-only wrapper, omitting the usual $8E request, +$30 increment and +$2F store.",
+        "05BD30": "Return to the calling actor."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Current action, an even byte offset into the word table at $04:824B. The relevant offsets are $0C and $0E.",
+      "refs": [
+        "04823F",
+        "048241"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Action substate. The common action installer clears it, with a possible override from +$A6 when +$A5 bit 7 is set.",
+      "refs": [
+        "048238",
+        "048613",
+        "04924B"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Pointer to the current player descriptor in the data bank. The slide selects it with a word load before accessing byte offsets +$05 through +$09.",
+      "refs": [
+        "04B517"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Absolute $09FE. Unadjusted hit amount, 2 for all six reviewed $3E player branches, $7F for the separate collision and wrapper examples. The shared routine adjusts a copy.",
+      "refs": [
+        "048556",
+        "048914",
+        "048A03",
+        "04995C",
+        "049AB1",
+        "049BD4",
+        "04C058",
+        "00E307",
+        "05BD29",
+        "04D084"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Absolute $09FF. Current HP uses bits 0 through 6. Both exits set bit 7. A depleted result is stored as $80.",
+      "refs": [
+        "00E2FD",
+        "04D08F",
+        "04D098",
+        "04D09F",
+        "04D0AE",
+        "04D0B5"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Horizontal displacement sampled as a signed byte. Take descriptor byte 5 plus or minus the quantity byte 7 plus eight, wrapping to one byte.",
+      "refs": [
+        "04B519",
+        "04B51C",
+        "04B526",
+        "04B529"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$2A",
+      "size": 1,
+      "meaning": "Vertical displacement sampled as a signed byte, descriptor byte 6 plus byte 8 minus byte 9, modulo 256.",
+      "refs": [
+        "04B52B",
+        "04B52F",
+        "04B533",
+        "04B536"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$2D",
+      "size": 1,
+      "meaning": "A cached side material of $36 ends the sustained slide before the fresh wall sample.",
+      "refs": [
+        "0489ED",
+        "0489EF"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Absolute $0A07. Full hit entry writes eight. The abbreviated entry leaves it unchanged here.",
+      "refs": [
+        "04D081"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Absolute $0A08. Full entry increments this inhibition contributor as a byte. The player update combines it with +$88 and $1F1D.",
+      "refs": [
+        "048017",
+        "04D07C"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Held directional bits 0 and 1 must intersect +$5E for the sustained-slide test.",
+      "refs": [
+        "0489E5",
+        "0489E7"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$4F",
+      "size": 1,
+      "meaning": "Bit 6 controls the slide sample direction. Set adds the extension and clear subtracts it.",
+      "refs": [
+        "04B51E",
+        "04B520"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Cached union of +$2B and +$2C. Only the two low bits are tested against held horizontal input in this slide path.",
+      "refs": [
+        "04800E",
+        "048010",
+        "048012",
+        "0489E9"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$7E",
+      "size": 1,
+      "meaning": "Bit 4 suppresses the conditional terrain sample and returns zero. Three additional hit sites clear bit 0 through $04:9CF7, leaving the suppression bit unchanged.",
+      "refs": [
+        "04B5AD",
+        "04B5AF",
+        "049CF9"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$88",
+      "size": 1,
+      "meaning": "Second player-local contribution to the cached inhibition byte.",
+      "refs": [
+        "048019"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$8A",
+      "size": 1,
+      "meaning": "Absolute $0A62. Cached result of $1F1D OR +$30 OR +$88. Any nonzero value skips the reviewed wall-hit calls. The destination differs by action.",
+      "refs": [
+        "04801B",
+        "048550",
+        "04890E",
+        "0489F6",
+        "049956",
+        "049AAB",
+        "049BCE"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$A3",
+      "size": 1,
+      "meaning": "Absolute $0A7B. The high bit marks a pending action and the low seven bits select it. Full entry writes $8E before testing HP. Any entry reaching depletion writes $8C.",
+      "refs": [
+        "04D074",
+        "04D0A4",
+        "048227",
+        "048229",
+        "04823A"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$A5",
+      "size": 1,
+      "meaning": "Absolute $0A7D. Clearing bit 7 prevents an older saved substate from overriding the newly installed substate zero.",
+      "refs": [
+        "04D079",
+        "04D0A9",
+        "04822E",
+        "048234"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$A6",
+      "size": 1,
+      "meaning": "Saved substate used only when the override flag survives until request consumption.",
+      "refs": [
+        "048236"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Adjusted damage scratch. The helper at $04:CE3C operates on this copy and the caller consumes it with an eight-bit subtraction.",
+      "refs": [
+        "04D089",
+        "04D08C",
+        "04D095"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$1F1D",
+      "size": 1,
+      "meaning": "Global contribution to the initial player inhibition byte.",
+      "refs": [
+        "048014"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$0010",
+      "size": 2,
+      "meaning": "Other body address used for the collision example. The word-indexed +$2B flag test is separate from the player movement probes.",
+      "refs": [
+        "04C04C",
+        "04C04F"
+      ]
+    },
+    {
+      "base": "Collision resolver direct page",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "In the separate shared-resolver example bit 7 suppresses the $7F hit. D belongs to the resolving object at this call.",
+      "refs": [
+        "04C048",
+        "04C04A"
+      ]
+    },
+    {
+      "base": "Player descriptor, expected DB $06",
+      "offset": "+$05",
+      "size": 5,
+      "meaning": "Contiguous byte fields in read order by address. The horizontal base, vertical base, horizontal extension component and two vertical adjustment bytes are at +$05 through +$09. No local descriptor bounds check is present.",
+      "refs": [
+        "04B526",
+        "04B52B",
+        "04B519",
+        "04B52F",
+        "04B533"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "048559",
+      "width": 3,
+      "bank": "04",
+      "target": "04D06F",
+      "use": "048558",
+      "meaning": "Airborne caller with two points of raw damage."
+    },
+    {
+      "at": "048917",
+      "width": 3,
+      "bank": "04",
+      "target": "04D06F",
+      "use": "048916",
+      "meaning": "Active wall kick with two points of raw damage."
+    },
+    {
+      "at": "048A06",
+      "width": 3,
+      "bank": "04",
+      "target": "04D06F",
+      "use": "048A05",
+      "meaning": "Sustained slide with two points of raw damage."
+    },
+    {
+      "at": "04995F",
+      "width": 3,
+      "bank": "04",
+      "target": "04D06F",
+      "use": "04995E",
+      "meaning": "First call before $9CF7 with two points of raw damage."
+    },
+    {
+      "at": "049AB4",
+      "width": 3,
+      "bank": "04",
+      "target": "04D06F",
+      "use": "049AB3",
+      "meaning": "Second call before $9CF7 with two points of raw damage."
+    },
+    {
+      "at": "049BD7",
+      "width": 3,
+      "bank": "04",
+      "target": "04D06F",
+      "use": "049BD6",
+      "meaning": "Third call before $9CF7 with two points of raw damage."
+    },
+    {
+      "at": "04C05C",
+      "width": 3,
+      "bank": "04",
+      "target": "04D06F",
+      "use": "04C05B",
+      "meaning": "Full hit service with the separate $7F collision input and word indexes."
+    },
+    {
+      "at": "00E30B",
+      "width": 3,
+      "bank": "04",
+      "target": "04D06A",
+      "use": "00E30A",
+      "meaning": "Alternate full hit service with $7F from byte X and a word accumulator."
+    },
+    {
+      "at": "05BD2D",
+      "width": 3,
+      "bank": "04",
+      "target": "04D065",
+      "use": "05BD2C",
+      "meaning": "Abbreviated damage-only entry with $7F from byte A."
+    },
+    {
+      "at": "04D08D",
+      "width": 2,
+      "bank": "04",
+      "target": "04CE3C",
+      "use": "04D08C",
+      "meaning": "Near call to the body and barrier reduction service, using program bank $04."
+    },
+    {
+      "at": "04D0BB",
+      "width": 3,
+      "bank": "01",
+      "target": "01802B",
+      "use": "04D0BA",
+      "meaning": "Shared CPU command interface reached by the surviving or zero-input exit."
+    },
+    {
+      "at": "0488F6",
+      "width": 3,
+      "bank": "04",
+      "target": "04C988",
+      "use": "0488F5",
+      "meaning": "Active kick headroom gate."
+    },
+    {
+      "at": "0488FC",
+      "width": 3,
+      "bank": "04",
+      "target": "04CA52",
+      "use": "0488FB",
+      "meaning": "Active kick side contact probe. Tests the returned carry before comparing the material."
+    },
+    {
+      "at": "0489FB",
+      "width": 2,
+      "bank": "04",
+      "target": "04B513",
+      "use": "0489FA",
+      "meaning": "Near call to the slide-specific single sample."
+    },
+    {
+      "at": "04B539",
+      "width": 2,
+      "bank": "04",
+      "target": "04B5AD",
+      "use": "04B538",
+      "meaning": "Near call to the conditional material read with word indexes."
+    },
+    {
+      "at": "04B5B4",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE4F",
+      "use": "04B5B3",
+      "meaning": "Map service wrapper returning the full byte with restored caller status."
+    },
+    {
+      "at": "04822C",
+      "width": 2,
+      "bank": "04",
+      "target": "04B900",
+      "use": "04822B",
+      "meaning": "Install the unflagged pending action and clear substate."
+    },
+    {
+      "at": "048920",
+      "width": 2,
+      "bank": "04",
+      "target": "04A85D",
+      "use": "04891F",
+      "meaning": "Direct action request for the distinct $3F material during a kick."
+    },
+    {
+      "at": "048A0F",
+      "width": 2,
+      "bank": "04",
+      "target": "04A85D",
+      "use": "048A0E",
+      "meaning": "Same direct request for $3F during a slide."
+    },
+    {
+      "at": "049963",
+      "width": 2,
+      "bank": "04",
+      "target": "049CF7",
+      "use": "049962",
+      "meaning": "Near tail transfer to clear player +$7E bit 0 after the full hit."
+    },
+    {
+      "at": "049AB8",
+      "width": 2,
+      "bank": "04",
+      "target": "049CF7",
+      "use": "049AB7",
+      "meaning": "Near tail transfer to clear player +$7E bit 0 after the full hit."
+    },
+    {
+      "at": "049BDB",
+      "width": 2,
+      "bank": "04",
+      "target": "049CF7",
+      "use": "049BDA",
+      "meaning": "Near tail transfer to clear player +$7E bit 0 after the full hit."
+    },
+    {
+      "at": "048257",
+      "width": 2,
+      "bank": "04",
+      "target": "04924B",
+      "use": "048241",
+      "meaning": "Action offset $0C for a lethal result. Program-bank word indexed by an even byte offset."
+    },
+    {
+      "at": "048259",
+      "width": 2,
+      "bank": "04",
+      "target": "048613",
+      "use": "048241",
+      "meaning": "Action offset $0E for the ordinary hurt reaction. Program-bank word indexed by an even byte offset."
+    },
+    {
+      "at": "048618",
+      "width": 2,
+      "bank": "04",
+      "target": "04861C",
+      "use": "048615",
+      "meaning": "Hurt substate zero. Program-bank word indexed by an even byte offset."
+    },
+    {
+      "at": "049250",
+      "width": 2,
+      "bank": "04",
+      "target": "049258",
+      "use": "04924D",
+      "meaning": "Death substate zero. Program-bank word indexed by an even byte offset."
+    }
+  ],
+  "gaps": [
+    "Static evidence from the SHA-checked X3 USA revision. No emulator replay or gameplay test was run. The pending-action consumer can be delayed or superseded by other logic before its next dispatch.",
+    "The XSharp wall-kick code in Player.cs calls Hurt with NON_LETHAN_SPIKE_DAMAGE, defined as 4 in Consts.cs, or plays only the hurt animation if the matching direction is released. The reviewed X3 $3E kick route writes 2 after its probe and +$8A checks. There is no further held-direction test between the successful probe and damage here. Verify the equivalent collision and input path before changing the shared constant.",
+    "The mask differences describe the code path. Whether a stage supplies a high-bit variant of material $3E or $3F at a reachable wall was not established.",
+    "With no body reduction, the reviewed two-point hit is lethal at one or two current HP. With the X3 body rule active it costs one even with either complete barrier pair. The generic XSharp OnTakeDamage path also asks for Hyper Charge absorption, while $04:D06F goes straight through the damage reducer. Other sources of energy changes were not excluded.",
+    "The project names material $3E NON_LETHAL_SPIKE. This denotes HP-based damage, which can still be lethal. The exact alignment of the collision probe, animation-only branch and action update in XSharp remains unverified. The probe service and body helper are cross-referenced, without duplicating their complete disassembly.",
+    "Player descriptor reads assume the standard player data bank $06. Low absolute player addresses use the WRAM mirror. The abbreviated $05:BD27 caller establishes byte A and does not require a specific index width. Other branches in the object collision resolver and all collision material table bounds are outside this review."
+  ]
+}

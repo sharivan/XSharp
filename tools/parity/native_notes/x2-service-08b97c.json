@@ -1,0 +1,942 @@
+{
+  "id": "x2-service-08b97c",
+  "game": "X2",
+  "title": "Helmet sheet selection and the three fixed armor slots",
+  "summary": "X2 USA SHA-1 637079014421563283cded6aeaa0604597b2e33c. $08:B97C writes player sheet $00 or $18 from equipment bit zero, then writes base $5D and clears the initialization byte in all three armor slots. It neither activates them nor sets their final sheets. $08:C335 seeds equipped slots, and $00:CF80 dispatches each live slot to $01:82FA to derive $5D, $5E or $5F and follow the player. The local LoROM entry $08:B97C is file offset $04397C. The calls shown here address ROM code. Their fixed slot records live in low WRAM. The two player sheets share the animation directory target $2F:A222 at $2F:A000 and $2F:A048, while the draw directory entries at $0D:8000 and $0D:8048 resolve to different tables, $0D:8210 and $0D:8966. The sheet byte and the animation argument are separate. Retained Stag frames 1258 (floor touch) and 1188 (idle resume) enter $08:B97C with D=$09D8, P=$74 and $34 respectively. Both use 8-bit A and indices, select sheet zero with $1FD0=$40 and load animation base $A222. No new gameplay run.",
+  "sources": [
+    "docs/parity/stag-floor-touch-instructions.csv",
+    "docs/parity/stag-idle-resume-instructions.csv",
+    "docs/parity/x2-capsule-overlay-source.json",
+    "docs/parity/x2-capsule-world.md",
+    "docs/parity/player-armor-poses.md",
+    "docs/parity/armor-poses/x2-native-layers.json",
+    "tools/parity/player_armor_pose_probe.py",
+    "tools/parity/extract_native_armor_pose_layers.py",
+    "tools/parity/extract_player_armor_pose_map.py",
+    "XSharp/Engine/PlayerArmorGraphics.cs",
+    "XSharp/Engine/Players/X2ArmorCapsuleOverlayControl.cs",
+    "XSharp/Engine/PlayerArmor.cs",
+    "MegaEDXCore/Research/mmx2-usa-runtime.json"
+  ],
+  "blocks": [
+    {
+      "at": "08B97C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Reselect the player sheet and invalidate all three part sheets.",
+      "notes": {
+        "08B97C": "Default to index $00. The immediate operand and STX below use eight-bit X.",
+        "08B97E": "Read the equipment byte in low WRAM.",
+        "08B983": "When the helmet bit is clear, leave X at zero. The branch joins before any slot writes.",
+        "08B985": "Select sheet $18 for the helmet.",
+        "08B987": "Write one byte at player +$16 ($09EE). The following +$17 image byte is independent.",
+        "08B989": "Use base $5D for each part. Their ordinals are added later.",
+        "08B98B": "Set arms slot +$10.",
+        "08B98E": "Set body slot +$10.",
+        "08B991": "Set legs slot +$10.",
+        "08B994": "Reset arms +$01, leaving its +$00 activation unchanged.",
+        "08B997": "Reset body +$01 even if the body slot is dormant.",
+        "08B99A": "Reset legs +$01. The next active visit recalculates its sheet.",
+        "08B99D": "Return with A=$5D and X=$00 or $18. Widths and Y are unchanged."
+      }
+    },
+    {
+      "at": "0896C3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Neutral setup after the speed reset.",
+      "notes": {
+        "0896C3": "Rebind the sheet. The following neutral selector at $96C6 is built separately from +$6F and +$73."
+      }
+    },
+    {
+      "at": "089C85",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Ground dash entry separates the sheet from the animation request.",
+      "notes": {
+        "089C85": "The preceding $00:8549 restores P before returning. Rebind sheet and part bases with byte A and indices.",
+        "089C88": "Overwrite the returned $5D with animation base $13.",
+        "089C8A": "Clear carry before adding the animation offset.",
+        "089C8B": "Add player +$6F, independent of the sheet written to +$16.",
+        "089C8D": "Initialize the resulting animation using the selected sheet."
+      }
+    },
+    {
+      "at": "089D16",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Air dash entry separates the sheet from the animation request.",
+      "notes": {
+        "089D16": "The preceding $00:8549 restores P before returning. Rebind sheet and part bases with byte A and indices.",
+        "089D19": "Overwrite the returned $5D with animation base $13.",
+        "089D1B": "Clear carry before adding the animation offset.",
+        "089D1C": "Add player +$6F, independent of the sheet written to +$16.",
+        "089D1E": "Initialize the resulting animation using the selected sheet."
+      }
+    },
+    {
+      "at": "08AC92",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Ground Speed Burner entry separates the sheet from the animation request.",
+      "notes": {
+        "08AC92": "The preceding $00:8549 restores P before returning. Rebind sheet and part bases with byte A and indices.",
+        "08AC95": "Overwrite the returned $5D with animation base $13.",
+        "08AC97": "Clear carry before adding the animation offset.",
+        "08AC98": "Add player +$6F, independent of the sheet written to +$16.",
+        "08AC9A": "Initialize the resulting animation using the selected sheet."
+      }
+    },
+    {
+      "at": "08AD11",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Air Speed Burner entry separates the sheet from the animation request.",
+      "notes": {
+        "08AD11": "The preceding $00:8549 restores P before returning. Rebind sheet and part bases with byte A and indices.",
+        "08AD14": "Overwrite the returned $5D with animation base $13.",
+        "08AD16": "Clear carry before adding the animation offset.",
+        "08AD17": "Add player +$6F, independent of the sheet written to +$16.",
+        "08AD19": "Initialize the resulting animation using the selected sheet."
+      }
+    },
+    {
+      "at": "08B40C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Other player entry with an explicit animation selector.",
+      "notes": {
+        "08B40C": "The byte accumulator setup at $B400 precedes this call.",
+        "08B40F": "Request animation $49 regardless of the chosen sheet.",
+        "08B411": "Tail-call the animation wrapper."
+      }
+    },
+    {
+      "at": "08B12E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Player entry returning immediately after sheet setup.",
+      "notes": {
+        "08B12E": "The preceding SEP #$20 narrows A. The next instruction after the helper is a return.",
+        "08B131": "There is no mandatory following animation request in this caller."
+      }
+    },
+    {
+      "at": "0895C8",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Player setup tail after the local byte-mode reset.",
+      "notes": {
+        "0895C8": "Tail-call the slot initializer. $95B0 restores byte A before the preceding byte writes. The player direct page remains active."
+      }
+    },
+    {
+      "at": "08C335",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Set the player sheet and prepare slot iteration.",
+      "notes": {
+        "08C335": "Widen X and Y only. STZ +$16 remains an eight-bit store.",
+        "08C337": "Start with sheet zero.",
+        "08C339": "Read $1FD0 once.",
+        "08C33C": "Place bit zero in carry and retain the remaining seven bits shifted right.",
+        "08C33D": "Write the shifted byte to absolute scratch $0000 without altering carry.",
+        "08C340": "Carry clear keeps the default sheet.",
+        "08C344": "Helmet present selects $18 as in the later refresh helper.",
+        "08C346": "X starts at the first slot base, $0AE8.",
+        "08C349": "Y is the zero-based ordinal. Both immediate indices are words."
+      }
+    },
+    {
+      "at": "08C34C",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Consume three additional armor bits in fixed slot order.",
+      "notes": {
+        "08C34C": "Shift one further bit out of the scratch byte per iteration. The original masks are $02, $04 and $08.",
+        "08C34F": "An absent part skips every write to this slot, including activation. No absent-slot cleanup occurs here.",
+        "08C351": "Increment the activation byte. No prior zero check or saturation is applied.",
+        "08C354": "Install dispatch class zero.",
+        "08C357": "Clear initialization so the next visit resolves the sheet.",
+        "08C35B": "Store ordinal 0, 1 or 2 in the selected slot.",
+        "08C360": "Store the common $5D base.",
+        "08C363": "Widen A and clear carry so the activation test cannot affect the stride.",
+        "08C366": "Add $20 bytes to the 16-bit base, even on a skipped slot.",
+        "08C36A": "Restore byte A, retaining 16-bit indices.",
+        "08C36C": "Increment ordinal regardless of whether the part was present.",
+        "08C370": "Repeat until Y equals three. Addresses touched are $0AE8, $0B08 and $0B28.",
+        "08C372": "Restore byte accumulator and indices before RTS."
+      }
+    },
+    {
+      "at": "00CF49",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Call the three-slot scheduler after both preceding update paths have restored byte widths.",
+      "notes": {
+        "00CF49": "The alternatives at $D05E and $D07F both end with SEP #$30. Their caller now runs the fixed armor pool.",
+        "00CF4C": "Restore the saved direct page after the scheduler leaves D at the last slot.",
+        "00CF4D": "Restore caller status."
+      }
+    },
+    {
+      "at": "00CF80",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Iterate live slot records using each base as direct page.",
+      "notes": {
+        "00CF80": "Widen A for direct-page addresses.",
+        "00CF82": "Start at the arms slot.",
+        "00CF85": "Set D from the 16-bit cursor. The backward branch lands here.",
+        "00CF86": "Use byte A and X for the class dispatch.",
+        "00CF8A": "A zero activation byte skips the callback.",
+        "00CF8E": "Double class +$0A for bank-local word addressing. The initializer installs class zero.",
+        "00CF90": "Class zero selects the only entry before code resumes at $F833. There is no class bounds test here."
+      }
+    },
+    {
+      "at": "00CF93",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Advance and terminate the bounded slot loop.",
+      "notes": {
+        "00CF93": "The active class-zero path returns with A16 and X8 as shown. The inactive branch arrives with A8 and X8. REP #$21 normalizes both and clears carry.",
+        "00CF95": "Recover the current base from D.",
+        "00CF96": "Advance exactly 32 bytes.",
+        "00CF9C": "Unsigned comparison stops before $0B48. The previous D remains the last valid base.",
+        "00CF9E": "Exit with both widths set to eight bits."
+      }
+    },
+    {
+      "at": "00F833",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Class-zero veneer.",
+      "notes": {
+        "00F833": "The long call enters the slot follower with the slot as direct page, byte A and byte indices."
+      }
+    },
+    {
+      "at": "00F837",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return to the scheduler with A16.",
+      "notes": {
+        "00F837": "The long target returns with A16. This RTS does not restore flags."
+      }
+    },
+    {
+      "at": "0182FA",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Bind a part sheet on demand and copy the current player pose.",
+      "notes": {
+        "0182FA": "Read initialization byte +$01 using an eight-bit index.",
+        "0182FC": "Skip sheet construction for an initialized slot. The player copy still runs.",
+        "0182FE": "Change zero to one on the first live visit after a reset.",
+        "018300": "Clear slot +$18 only on initialization.",
+        "018305": "Add ordinal +$0B to base +$10 with carry clear.",
+        "018307": "Write the derived sheet to +$16. Arms use $5D, body $5E and legs $5F.",
+        "01830C": "Copy player +$0E, the draw gate.",
+        "018311": "Copy +$17 including its high bit. No local frame clock is advanced.",
+        "018316": "Copy player +$11 attributes.",
+        "01831B": "Copy player +$19.",
+        "01831D": "Widen A for two coordinate words. X stays eight bits.",
+        "018322": "Copy the integer part of player X from $09DD. The fractional byte at +$04 is untouched.",
+        "018327": "Copy integer Y from $09E0, leaving slot +$07 untouched.",
+        "018329": "Return without narrowing A. The scheduler accounts for both entry widths at $00:CF93."
+      }
+    },
+    {
+      "at": "00D3F9",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Consider body, legs and arms in submission order.",
+      "notes": {
+        "00D3F9": "$00:D294 reaches this path with A8 and X16. Check the body activation byte.",
+        "00D3FC": "Skip an inactive body.",
+        "00D401": "Also require body +$0E.",
+        "00D406": "Submit $0B08 to the shared 16-byte record builder. It returns with A8 and X16.",
+        "00D40C": "Skip an inactive legs slot.",
+        "00D411": "Require legs +$0E too.",
+        "00D416": "Submit $0B28 second if eligible.",
+        "00D41C": "Inactive arms finish the routine.",
+        "00D421": "Arms +$0E must also be nonzero.",
+        "00D426": "Submit $0AE8 last if eligible. Submission order differs from CPU update order."
+      }
+    },
+    {
+      "at": "01CD45",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Equipment acquisition dispatch for the capsule overlay.",
+      "notes": {
+        "01CD45": "Actor $4E uses byte +$01 as an even dispatch offset. Its direct page is the overlay actor, separate from player and armor slots.",
+        "01CD47": "Phase $02 selects the branch that can install a part during play."
+      }
+    },
+    {
+      "at": "01CD98",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Restore attributes before advancing the overlay.",
+      "notes": {
+        "01CD9A": "Restore saved attributes for this visit before any reward-specific clearing.",
+        "01CD9C": "Call the routine that distinguishes first entry from animation advance."
+      }
+    },
+    {
+      "at": "01CDB5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Only the initialized overlay branch reaches the reward test.",
+      "notes": {
+        "01CDB7": "A nonzero +$02 advances the existing animation. The first-entry path at $CDB9 starts it separately."
+      }
+    },
+    {
+      "at": "01CDCC",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Animated reward updates the inventory before choosing a part-specific effect.",
+      "notes": {
+        "01CDCC": "The animation advance helper saves and restores P. The overlay resumes with byte A and X.",
+        "01CDD2": "Without bit 7, skip the phase change. Both paths still test bit 6.",
+        "01CDD6": "Request phase $04.",
+        "01CDD8": "Memory BIT takes V from the updated animation flag byte, including when A was replaced with $04.",
+        "01CDDA": "Return immediately if reward bit $40 is clear.",
+        "01CDDE": "Clear attribute bits $0E only on a reward visit.",
+        "01CDE0": "Use the unscaled part ordinal as X.",
+        "01CDE2": "Read the byte mask at DB:$D7DF + X. The local $06 table contains $01, $02, $04 and $08.",
+        "01CDE5": "OR the mask into inventory. The zero flag returned by TSB is not used to suppress repeated part handling.",
+        "01CDE8": "Dispatch even when the inventory bit was already set."
+      }
+    },
+    {
+      "at": "01CDEB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Overlay update without reward.",
+      "notes": {
+        "01CDEB": "Return without changing equipment or resetting the armor records."
+      }
+    },
+    {
+      "at": "01CDF0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the part-specific side effect.",
+      "notes": {
+        "01CDF2": "Double the part ordinal for a two-byte table.",
+        "01CDF4": "Four words precede code at $CDFF. Valid part ordinals are zero through three. This routine has no range check."
+      }
+    },
+    {
+      "at": "01CDFF",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Helmet acquisition changes the player sheet directly.",
+      "notes": {
+        "01CE01": "Write $18 to the same player byte as $08:B987 without a separate helmet slot.",
+        "01CE06": "Set $1FCD to $FF. No layer activation increment occurs on this route."
+      }
+    },
+    {
+      "at": "01CE0A",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Special case for ordinal one.",
+      "notes": {
+        "01CE0F": "Ordinary stages reach arms activation. Stage $0B takes a different side effect after the inventory write.",
+        "01CE13": "Set bit 7 of $1FB1 and return without touching the arms slot."
+      }
+    },
+    {
+      "at": "01CE17",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Activate the arms slot outside stage $0B.",
+      "notes": {
+        "01CE17": "Increment the live byte even if its previous value was nonzero.",
+        "01CE1A": "Set class zero.",
+        "01CE1D": "Set ordinal zero.",
+        "01CE20": "Require sheet initialization on the next live visit.",
+        "01CE25": "Write base $5D."
+      }
+    },
+    {
+      "at": "01CE29",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Activate the body slot.",
+      "notes": {
+        "01CE29": "Increment the body activation byte.",
+        "01CE2C": "Set class zero.",
+        "01CE31": "Set ordinal one.",
+        "01CE34": "Reset initialization.",
+        "01CE39": "Write the same $5D base.",
+        "01CE3E": "Set all bits of $1FCB."
+      }
+    },
+    {
+      "at": "01CE42",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Activate the legs slot.",
+      "notes": {
+        "01CE42": "Increment the legs activation byte.",
+        "01CE45": "Set class zero.",
+        "01CE4A": "Set ordinal two.",
+        "01CE4D": "Reset initialization.",
+        "01CE52": "Write base $5D. The follower will add two."
+      }
+    },
+    {
+      "at": "08A632",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "A player state that explicitly deactivates the same records.",
+      "notes": {
+        "08A634": "State $0C uses the local table at $A637. The first two words lead to setup and its countdown."
+      }
+    },
+    {
+      "at": "08A63F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter countdown substate.",
+      "notes": {
+        "08A641": "Select $02, saving the countdown route for later dispatches."
+      }
+    },
+    {
+      "at": "08A66B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Set up the sheets before the countdown.",
+      "notes": {
+        "08A66D": "Seed the countdown with $1E.",
+        "08A66F": "Write the same byte to +$64.",
+        "08A671": "The separate allocation helper exits via SEP #$30 at $C3EC.",
+        "08A674": "Refresh sheet and initialization bytes while the activation bytes remain unchanged.",
+        "08A679": "Set animation $6C.",
+        "08A67C": "The still-counting branch below shares this return."
+      }
+    },
+    {
+      "at": "08A67D",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the active bytes when the countdown expires.",
+      "notes": {
+        "08A681": "Only countdown value two performs the attribute clear.",
+        "08A685": "Clear player attribute bits $0E.",
+        "08A689": "A nonzero decrement returns at $A67C with slots still active.",
+        "08A68D": "Select the following substate.",
+        "08A691": "The common service restores P before its return.",
+        "08A695": "Clear player +$19.",
+        "08A697": "Clear the player draw gate.",
+        "08A699": "Clear arms activation at slot +$00. The initialization byte is at +$01.",
+        "08A69C": "Clear body activation.",
+        "08A69F": "Clear legs activation. Additional state cleanup follows these stores."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD0",
+      "size": 1,
+      "meaning": "Inventory byte. Low bits $01 helmet, $02 arms, $04 body and $08 legs. Only bit zero affects the sheet refresh. The initializer also tests the next three bits.",
+      "refs": [
+        "08B97E",
+        "08C339",
+        "01CDE5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09EE",
+      "size": 1,
+      "meaning": "Player +$16. An unsigned sheet index, $00 without helmet or $18 with helmet on the reviewed path. It is independent of the animation argument passed in A.",
+      "refs": [
+        "08B987",
+        "08C337",
+        "08C344",
+        "01CE01"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Scratch copy of the inventory shifted right once and consumed one further bit per slot.",
+      "refs": [
+        "08C33D",
+        "08C34C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0AE8",
+      "size": 96,
+      "meaning": "Three consecutive records of $20 bytes each. Update order is arms, body, legs. Record submission tests body, legs, arms in that order. The scheduler stops at the exclusive address $0B48.",
+      "refs": [
+        "08C346",
+        "08C366",
+        "00CF82",
+        "00CF96",
+        "00CF99",
+        "00D403",
+        "00D413",
+        "00D423"
+      ]
+    },
+    {
+      "base": "Armor slot D = $0AE8, $0B08 or $0B28",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Unsigned activation byte. Zero skips update and submission. Both seeding and ordinary acquisition increment this byte modulo 256. Explicit retirement clears it.",
+      "refs": [
+        "08C351",
+        "00CF88",
+        "01CE17",
+        "01CE29",
+        "01CE42",
+        "08A699",
+        "08A69C",
+        "08A69F"
+      ]
+    },
+    {
+      "base": "Armor slot D = $0AE8, $0B08 or $0B28",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialization byte. Reset on acquisition and player sheet refresh. When zero during a live visit, the follower increments it to one and computes the part sheet.",
+      "refs": [
+        "08B994",
+        "08B997",
+        "08B99A",
+        "08C357",
+        "0182FA",
+        "0182FE"
+      ]
+    },
+    {
+      "base": "Armor slot D = $0AE8, $0B08 or $0B28",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X word copied from player +$05. This follower does not copy the fraction at +$04.",
+      "refs": [
+        "01831F",
+        "018322"
+      ]
+    },
+    {
+      "base": "Armor slot D = $0AE8, $0B08 or $0B28",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y word copied from player +$08. This follower does not copy the fraction at +$07.",
+      "refs": [
+        "018324",
+        "018327"
+      ]
+    },
+    {
+      "base": "Armor slot D = $0AE8, $0B08 or $0B28",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Slot class. The ordinary initialization and acquisition paths write zero. Dispatch doubles it for a word offset in program bank $00.",
+      "refs": [
+        "08C354",
+        "00CF8C",
+        "01CE1A",
+        "01CE2C",
+        "01CE45"
+      ]
+    },
+    {
+      "base": "Armor slot D = $0AE8, $0B08 or $0B28",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Slot ordinal. Zero arms, one body and two legs. This is one less than the corresponding non-helmet capsule ordinal.",
+      "refs": [
+        "08C35B",
+        "018302",
+        "01CE1D",
+        "01CE31",
+        "01CE4A"
+      ]
+    },
+    {
+      "base": "Armor slot D = $0AE8, $0B08 or $0B28",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Player draw gate copied on each live visit. The submission routine checks both this byte and +$00.",
+      "refs": [
+        "01830C",
+        "00D3FE",
+        "00D40E",
+        "00D41E"
+      ]
+    },
+    {
+      "base": "Armor slot D = $0AE8, $0B08 or $0B28",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Common sheet base $5D. The three absolute writes target $0AF8, $0B18 and $0B38. The follower computes the final sheet later.",
+      "refs": [
+        "08B98B",
+        "08B98E",
+        "08B991",
+        "08C360",
+        "018305"
+      ]
+    },
+    {
+      "base": "Armor slot D = $0AE8, $0B08 or $0B28",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attributes copied from player +$11 every live visit.",
+      "refs": [
+        "018313",
+        "018316"
+      ]
+    },
+    {
+      "base": "Armor slot D = $0AE8, $0B08 or $0B28",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Computed sheet number, equal to +$10 plus +$0B modulo 256 on the first live visit after invalidation.",
+      "refs": [
+        "018305",
+        "018307"
+      ]
+    },
+    {
+      "base": "Armor slot D = $0AE8, $0B08 or $0B28",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Image byte copied verbatim from player +$17 on every live visit.",
+      "refs": [
+        "01830E",
+        "018311"
+      ]
+    },
+    {
+      "base": "Armor slot D = $0AE8, $0B08 or $0B28",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Reset on initialization only, separate from the copied attributes and image.",
+      "refs": [
+        "018300"
+      ]
+    },
+    {
+      "base": "Armor slot D = $0AE8, $0B08 or $0B28",
+      "offset": "+$19",
+      "size": 1,
+      "meaning": "Byte copied from the player field with the same offset. Its broader use was not traced.",
+      "refs": [
+        "018318",
+        "01831B"
+      ]
+    },
+    {
+      "base": "Capsule overlay direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Part ordinal, zero helmet through three legs. It indexes the one-byte bit masks directly and the following handler table after doubling.",
+      "refs": [
+        "01CDE0",
+        "01CDF0",
+        "01CDF2"
+      ]
+    },
+    {
+      "base": "Capsule overlay direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation flags. Bit $80 requests retirement and bit $40 applies the reward. These tests are independent in the advance path.",
+      "refs": [
+        "01CDD0",
+        "01CDD2",
+        "01CDD8",
+        "01CDDA"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$D7DF",
+      "size": 4,
+      "meaning": "Packed byte masks $01, $02, $04 and $08 for ordinals zero through three. The existing capsule world mapping and local ROM data identify bank $06. The load itself uses DB.",
+      "refs": [
+        "01CDE2"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0896C4",
+      "width": 2,
+      "bank": "08",
+      "target": "08B97C",
+      "use": "0896C3",
+      "meaning": "Neutral entry calls the same equipment helper observed in Stag floor touch frame 1258."
+    },
+    {
+      "at": "089C86",
+      "width": 2,
+      "bank": "08",
+      "target": "08B97C",
+      "use": "089C85",
+      "meaning": "Ground dash entry calls the bank-local player sheet helper."
+    },
+    {
+      "at": "089C8E",
+      "width": 2,
+      "bank": "08",
+      "target": "08C65A",
+      "use": "089C8D",
+      "meaning": "Ground dash follows sheet setup with the animation wrapper."
+    },
+    {
+      "at": "089D17",
+      "width": 2,
+      "bank": "08",
+      "target": "08B97C",
+      "use": "089D16",
+      "meaning": "Air dash entry calls the bank-local player sheet helper."
+    },
+    {
+      "at": "089D1F",
+      "width": 2,
+      "bank": "08",
+      "target": "08C65A",
+      "use": "089D1E",
+      "meaning": "Air dash follows sheet setup with the animation wrapper."
+    },
+    {
+      "at": "08AC93",
+      "width": 2,
+      "bank": "08",
+      "target": "08B97C",
+      "use": "08AC92",
+      "meaning": "Ground Speed Burner entry calls the bank-local player sheet helper."
+    },
+    {
+      "at": "08AC9B",
+      "width": 2,
+      "bank": "08",
+      "target": "08C65A",
+      "use": "08AC9A",
+      "meaning": "Ground Speed Burner follows sheet setup with the animation wrapper."
+    },
+    {
+      "at": "08AD12",
+      "width": 2,
+      "bank": "08",
+      "target": "08B97C",
+      "use": "08AD11",
+      "meaning": "Air Speed Burner entry calls the bank-local player sheet helper."
+    },
+    {
+      "at": "08AD1A",
+      "width": 2,
+      "bank": "08",
+      "target": "08C65A",
+      "use": "08AD19",
+      "meaning": "Air Speed Burner follows sheet setup with the animation wrapper."
+    },
+    {
+      "at": "08B40D",
+      "width": 2,
+      "bank": "08",
+      "target": "08B97C",
+      "use": "08B40C",
+      "meaning": "Another entry reuses the equipment reset."
+    },
+    {
+      "at": "08B12F",
+      "width": 2,
+      "bank": "08",
+      "target": "08B97C",
+      "use": "08B12E",
+      "meaning": "This caller returns directly after the reset."
+    },
+    {
+      "at": "0895C9",
+      "width": 2,
+      "bank": "08",
+      "target": "08C335",
+      "use": "0895C8",
+      "meaning": "Player initialization reaches the equipment-dependent activation loop by an absolute jump."
+    },
+    {
+      "at": "00CF4A",
+      "width": 2,
+      "bank": "00",
+      "target": "00CF80",
+      "use": "00CF49",
+      "meaning": "Local call to the three-slot update loop."
+    },
+    {
+      "at": "00F831",
+      "width": 2,
+      "bank": "00",
+      "target": "00F833",
+      "use": "00CF90",
+      "meaning": "Bank-$00 indexed JSR reads the first word at $F831. Class zero is the initialized value."
+    },
+    {
+      "at": "00F834",
+      "width": 3,
+      "target": "0182FA",
+      "use": "00F833",
+      "meaning": "Class-zero slot follows the player in ROM bank $01."
+    },
+    {
+      "at": "00D407",
+      "width": 2,
+      "bank": "00",
+      "target": "00D42A",
+      "use": "00D406",
+      "meaning": "Body slot is passed in X to the shared draw record builder."
+    },
+    {
+      "at": "00D417",
+      "width": 2,
+      "bank": "00",
+      "target": "00D42A",
+      "use": "00D416",
+      "meaning": "Legs slot is passed in X to the shared draw record builder."
+    },
+    {
+      "at": "00D427",
+      "width": 2,
+      "bank": "00",
+      "target": "00D42A",
+      "use": "00D426",
+      "meaning": "Arms slot is passed in X to the shared draw record builder."
+    },
+    {
+      "at": "01CD4C",
+      "width": 2,
+      "bank": "01",
+      "target": "01CD98",
+      "use": "01CD47",
+      "meaning": "Phase $02 indexes $CD4A + 2 in the program bank."
+    },
+    {
+      "at": "01CD9D",
+      "width": 2,
+      "bank": "01",
+      "target": "01CDB5",
+      "use": "01CD9C",
+      "meaning": "Local call into the overlay animation phase check."
+    },
+    {
+      "at": "01CDE9",
+      "width": 2,
+      "bank": "01",
+      "target": "01CDF0",
+      "use": "01CDE8",
+      "meaning": "Tail jump to the part switch after the inventory write."
+    },
+    {
+      "at": "01CDF7",
+      "width": 2,
+      "bank": "01",
+      "target": "01CDFF",
+      "use": "01CDF4",
+      "meaning": "Bank-$01 dispatch word for helmet acquisition."
+    },
+    {
+      "at": "01CDF9",
+      "width": 2,
+      "bank": "01",
+      "target": "01CE0A",
+      "use": "01CDF4",
+      "meaning": "Bank-$01 dispatch word for arms acquisition."
+    },
+    {
+      "at": "01CDFB",
+      "width": 2,
+      "bank": "01",
+      "target": "01CE29",
+      "use": "01CDF4",
+      "meaning": "Bank-$01 dispatch word for body acquisition."
+    },
+    {
+      "at": "01CDFD",
+      "width": 2,
+      "bank": "01",
+      "target": "01CE42",
+      "use": "01CDF4",
+      "meaning": "Bank-$01 dispatch word for legs acquisition."
+    },
+    {
+      "at": "08A637",
+      "width": 2,
+      "bank": "08",
+      "target": "08A63F",
+      "use": "08A634",
+      "meaning": "Initial state $0C substate $00."
+    },
+    {
+      "at": "08A639",
+      "width": 2,
+      "bank": "08",
+      "target": "08A67D",
+      "use": "08A634",
+      "meaning": "Countdown in state $0C substate $02."
+    },
+    {
+      "at": "08A675",
+      "width": 2,
+      "bank": "08",
+      "target": "08B97C",
+      "use": "08A674",
+      "meaning": "State $0C also refreshes armor sheets before it later clears the activation bytes."
+    }
+  ],
+  "gaps": [
+    "The Stag instruction samples both cover the no-helmet case. The retained X2 native-layer report supplies sheet evidence for both equipment variants. No new emulator measurement or full frame comparison was performed. The assumed $06 data bank for the capsule mask is not contained in the Stag register CSVs.",
+    "XSharp PlayerArmorGraphics.TryGetNativePlayerArmorLayers and RenderNativePlayerArmor select precached base and part layers from equipment. This is a different representation from the original three WRAM records and their separate reset, update and submission gates. The CPU submission sequence alone cannot establish a visible layer-order error.",
+    "The capsule world notes report two consecutive inbound reward requests and one configured grant. X2ArmorCapsuleOverlayControl.Advance exposes a reward flag and EquipArmor sets session equipment. In the original, TSB is idempotent for the inventory bit but the subsequent slot INC is unconditional on ordinary part routes. Compare the raw activation bytes separately from equipment ownership. The precise number of live slot visits in those updates was not measured."
+  ]
+}

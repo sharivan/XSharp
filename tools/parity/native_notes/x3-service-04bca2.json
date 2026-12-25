@@ -1,0 +1,658 @@
+{
+  "id": "x3-service-04bca2",
+  "game": "X3",
+  "title": "Pose changes queue VRAM transfers for bosses and claws",
+  "summary": "Static X3 USA review. The common tail at $04:BCA2 consumes a pending pose once and appends eight-byte VRAM jobs to $0500. Both Toxic Seahorse paths and both Crush Crawfish paths tick the script first. That service sets +$17 bit 7 on loading a record at $04:B9AD. The producer selects a relative list in bank $05, expands six-byte records and publishes the byte cursor only on the final record. The alternate $04:BC95 entry adds $1000 to the destination bias. The producer runs at its ROM address. The matching consumer reads the queue at ROM $08:8249, relocated to $7E:2249 within the $08:819D to $7E:219D routine. Static checks of all 42 Toxic Seahorse indices found 25 indices with two jobs adding 32 to $1F38, four indices with shorter pairs adding 30, and 13 empty selections. These counts are per index, with seven distinct list starts including the empty case. A second caller at $03:AD58 combines +$18 = $20 with the alternate bias. Assembly zero selector $7B resolves through $3F:CB64 and $3F:CC5A to $3F:CF1C. The first two pose indices $33 and $34 each request three jobs at VRAM words $7200, $7300 and $7400. Their respective accounting increments are 37 and 34.",
+  "sources": [
+    "docs/bosses/review/toxic-seahorse/Art.md",
+    "docs/bosses/review/crush-crawfish/Art.md",
+    "EnemyExtractor/X3DynamicSpriteTiles.cs",
+    "docs/parity/native-code/x3/x3-toxic-seahorse.md",
+    "docs/parity/native-code/x3/x3-crush-crawfish.md",
+    "docs/parity/native-code/x3/x3-wall-contact.md"
+  ],
+  "blocks": [
+    {
+      "at": "13E56B",
+      "m": 16,
+      "x": 8,
+      "role": "Install a concrete bank-$05 pose table for Toxic Seahorse.",
+      "notes": {
+        "13E56B": "A is a word after REP #$21 at $13:E551. The immediate contains the low word of $05:F34E.",
+        "13E56E": "Save the pointer in the actor, with the data bank supplied by the common tail."
+      },
+      "count": 2
+    },
+    {
+      "at": "13E59E",
+      "m": 8,
+      "x": 8,
+      "role": "Clock the entrance before issuing any pending transfers.",
+      "notes": {
+        "13E59E": "The script clock preserves the caller widths with PHP and PLP.",
+        "13E5A2": "Tail-transfer with byte registers. The producer returns to the original long caller."
+      },
+      "count": 2
+    },
+    {
+      "at": "13E6C0",
+      "m": 8,
+      "x": 8,
+      "role": "Use the same producer after the combat update.",
+      "notes": {
+        "13E6C0": "Advance the selected script after contact and visibility processing.",
+        "13E6C4": "Consume the resulting pose latch through the normal zero-bias entry."
+      },
+      "count": 2
+    },
+    {
+      "at": "03D26F",
+      "m": 8,
+      "x": 8,
+      "role": "Clock the Crush Crawfish body before its tail transfer.",
+      "notes": {
+        "03D26F": "Advance the body script with byte registers.",
+        "03D273": "Use the same producer for the body."
+      },
+      "count": 2
+    },
+    {
+      "at": "08A810",
+      "m": 8,
+      "x": 8,
+      "role": "Clock the independently updated claw before its tail transfer.",
+      "notes": {
+        "08A810": "Advance the claw's own script after its contact checks.",
+        "08A814": "The claw's current direct page supplies the selection and offsets."
+      },
+      "count": 2
+    },
+    {
+      "at": "03AD0F",
+      "m": 8,
+      "x": 8,
+      "role": "Locate the two alternate caller phases in their actor dispatch.",
+      "notes": {
+        "03AD0F": "Use the byte offset in +$02. The two byte increments at $03:AD26 and the explicit SEP #$30 in the setup helper support an 8-bit actor dispatch.",
+        "03AD11": "Index a bank-$03 word table. Only its first two entries are followed here."
+      },
+      "count": 2
+    },
+    {
+      "at": "03AD26",
+      "m": 8,
+      "x": 8,
+      "role": "Install the extra destination offset before the alternate upload.",
+      "notes": {
+        "03AD28": "The second increment advances the selector from zero to two.",
+        "03AD2C": "Store $20 as the tile adjustment. This contributes $0200 in VRAM word units.",
+        "03AD37": "Merge the selected bits into actor attributes.",
+        "03AD39": "Set assembly zero and the transfer table at $CE45. The callee forces both widths to eight bits.",
+        "03AD3C": "Clear four movement bytes through +$1D.",
+        "03AD46": "Store $40 at +$1E and clear its neighbor.",
+        "03AD50": "Finish the separate $B404 descriptor. The transfer list pointer is still +$31."
+      },
+      "count": 21
+    },
+    {
+      "at": "03AD52",
+      "m": 8,
+      "x": 8,
+      "role": "Demonstrate the alternate destination bias at a direct caller.",
+      "notes": {
+        "03AD52": "A one-byte immediate supplies the script selector.",
+        "03AD54": "Initialize the script. The setup restores the saved flags at $04:B9B0.",
+        "03AD58": "Call the $1000-bias producer, which returns here instead of ending the update.",
+        "03AD5C": "Continue through the common visibility routine."
+      },
+      "count": 4
+    },
+    {
+      "at": "03AD60",
+      "m": 8,
+      "x": 8,
+      "role": "Keep the alternate producer active until the script end marker.",
+      "notes": {
+        "03AD62": "A set script bit 7 skips both the clock and the producer.",
+        "03AD64": "Otherwise advance the script, which sets a fresh +$17 latch on a new frame.",
+        "03AD68": "Run the same $1000-bias entry. Frames without a new latch produce no queue traffic.",
+        "03AD6C": "Both branches finish through the shared visibility helper."
+      },
+      "count": 5
+    },
+    {
+      "at": "03BB66",
+      "m": 8,
+      "x": 8,
+      "role": "Select the alternate caller's assembly and table.",
+      "notes": {
+        "03BB66": "Force 8-bit A and indexes before writing separate pointer bytes.",
+        "03BB6A": "Set assembly zero. Its three-byte entry at $3F:8000 points to $3F:CB64.",
+        "03BB6E": "Write table low byte $45.",
+        "03BB72": "Complete the word $CE45, used with bank $05 inside the producer."
+      },
+      "count": 8
+    },
+    {
+      "at": "04BC93",
+      "m": 8,
+      "x": 8,
+      "role": "Return immediately when the pending bit is clear.",
+      "notes": {
+        "04BC93": "Restore the flags saved by either entry. No data-bank constants have been pushed on this branch."
+      },
+      "count": 1
+    },
+    {
+      "at": "04BC94",
+      "m": 8,
+      "x": 8,
+      "role": "Return to a byte-register caller.",
+      "notes": {
+        "04BC94": "RTL follows PLP. The documented callers enter with M and X set."
+      },
+      "count": 1
+    },
+    {
+      "at": "04BC95",
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the alternate destination bias.",
+      "notes": {
+        "04BC95": "Preserve caller flags.",
+        "04BC96": "Force byte A and indexes before two separate scratch writes.",
+        "04BC98": "Clear the low byte of the destination bias.",
+        "04BC9D": "Set its high byte to $10.",
+        "04BCA0": "Join the normal entry at the pending check."
+      },
+      "count": 6
+    },
+    {
+      "at": "04BCA2",
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the normal zero-bias entry.",
+      "notes": {
+        "04BCA2": "Preserve status for the common exits.",
+        "04BCA3": "Force both widths to eight bits before checking a one-byte flag.",
+        "04BCA5": "Clear the low scratch byte.",
+        "04BCA8": "Clear the high byte, selecting a zero bias."
+      },
+      "count": 4
+    },
+    {
+      "at": "04BCAB",
+      "m": 8,
+      "x": 8,
+      "role": "Consume the pending bit and resolve a table-relative transfer list.",
+      "notes": {
+        "04BCAD": "No pending update branches to PLP and RTL without touching DBR or the queue.",
+        "04BCB1": "Clear bit 7 in place before checking for an empty list.",
+        "04BCB3": "Push $06 then $05. The low byte is pulled first and the high byte remains for the exit.",
+        "04BCB6": "Select data bank $05 for the relative table and list reads.",
+        "04BCB7": "Widen both A and the indexes.",
+        "04BCBB": "Keep only the byte at +$10 and double it for the word index.",
+        "04BCC0": "Load the source displacement from $7F:8000 plus twice the index.",
+        "04BCC4": "Save the 16-bit displacement in scratch.",
+        "04BCC9": "Keep the acknowledged pose, now in the range 0 through 127.",
+        "04BCCC": "Double the pose for a word offset.",
+        "04BCCF": "Read the relative word at DBR $05, actor table +$31 plus Y.",
+        "04BCD1": "Add the table base with carry cleared at $04:BCCE. X receives the list offset within bank $05.",
+        "04BCD7": "Zero-extend the queue byte cursor into Y.",
+        "04BCDB": "Narrow A only. X and Y remain 16-bit offsets.",
+        "04BCE0": "A zero first length leaves the cursor and accounting unchanged but consumes the pose latch."
+      },
+      "count": 27
+    },
+    {
+      "at": "04BCE2",
+      "m": 8,
+      "x": 16,
+      "role": "Expand one six-byte list record into an eight-byte queue entry.",
+      "notes": {
+        "04BCE2": "Force A to a byte again on the wide back edge.",
+        "04BCE6": "Each job writes $80 to the byte consumed by $2115.",
+        "04BCEC": "Divide the length byte by two, discarding any odd bit.",
+        "04BCED": "Clear the discarded bit before adding the old accounting byte.",
+        "04BCF1": "Accumulate the per-record increment modulo 256.",
+        "04BCF7": "Copy the source bank unchanged from record byte 3.",
+        "04BCFD": "Widen A and clear carry for length arithmetic.",
+        "04BCFF": "Zero-extend the length before four left shifts.",
+        "04BD06": "Write the byte count as sixteen times the first record byte.",
+        "04BD0D": "Add the source displacement to the low word only.",
+        "04BD10": "Store the resulting 16-bit source address independently of the bank.",
+        "04BD15": "Keep the adjacent +$18 byte from this 16-bit load of +$17.",
+        "04BD1C": "Combine the shifted byte, now +$18 times sixteen, with the entry bias using OR.",
+        "04BD1F": "Save the destination adjustment word.",
+        "04BD22": "Read destination and end flag together.",
+        "04BD25": "Bit 15 selects the final record path."
+      },
+      "count": 32
+    },
+    {
+      "at": "04BD27",
+      "m": 16,
+      "x": 16,
+      "role": "Continue a list without publishing a partial cursor.",
+      "notes": {
+        "04BD28": "Add the destination adjustment to an unflagged word.",
+        "04BD2B": "Write the destination. Its maximum is $7FFF plus $1FF0, leaving carry clear.",
+        "04BD2F": "Advance Y by eight. This ADC inherits the destination carry.",
+        "04BD34": "Advance X by six for the next record, assuming Y did not wrap.",
+        "04BD38": "Repeat at the width reset, bypassing the initial empty-list check."
+      },
+      "count": 10
+    },
+    {
+      "at": "04BD3A",
+      "m": 16,
+      "x": 16,
+      "role": "Finish the final destination and publish the queue end.",
+      "notes": {
+        "04BD3A": "Strip the end marker before computing the address.",
+        "04BD3E": "Add the adjustment. The bounded sum leaves carry clear for the cursor update.",
+        "04BD41": "Store the last VRAM destination word.",
+        "04BD44": "Narrow A, keeping X and Y wide.",
+        "04BD47": "Advance the low byte of Y by the final eight-byte slot.",
+        "04BD49": "Publish the new byte cursor once for the entire list."
+      },
+      "count": 8
+    },
+    {
+      "at": "04BD4C",
+      "m": 8,
+      "x": 16,
+      "role": "Return from an empty or completed pending selection.",
+      "notes": {
+        "04BD4C": "Pull the remaining constant $06 into DBR, including on the empty-list branch.",
+        "04BD4D": "Restore status from the entry PHP."
+      },
+      "count": 2
+    },
+    {
+      "at": "04BD4E",
+      "m": 8,
+      "x": 8,
+      "role": "Resume the long caller.",
+      "notes": {
+        "04BD4E": "The illustrated callers recover byte widths. The pending path has installed DBR $06."
+      },
+      "count": 1
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Alternate caller's phase offset in bytes. Two increments select the second dispatch word.",
+      "refs": [
+        "03AD0F",
+        "03AD26",
+        "03AD28"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script flags. The alternate caller skips both services after bit 7 is already set.",
+      "refs": [
+        "03AD60",
+        "03AD62"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Unsigned index into the source displacement table. The adjacent byte is masked out before doubling.",
+      "refs": [
+        "04BCB9",
+        "04BCBB"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Assembly selector. Value zero resolves through the first three-byte entry of the script table.",
+      "refs": [
+        "03BB6A"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Bit 7 means a transfer check is pending. Bits 0 through 6 are the pose index. Clearing the flag precedes the empty-list test.",
+      "refs": [
+        "04BCAB",
+        "04BCAD",
+        "04BCB1",
+        "04BCC7"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Unsigned destination adjustment in units of sixteen VRAM words. A word read from +$17 picks this up as its high byte.",
+      "refs": [
+        "03AD2C",
+        "04BD13",
+        "04BD15",
+        "04BD1C"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Little-endian base of a bank-$05 table of relative words. Each selected offset is relative to the table base itself, including the zero-pose entry.",
+      "refs": [
+        "13E56E",
+        "03BB6E",
+        "03BB72",
+        "04BCCF",
+        "04BCD1"
+      ]
+    },
+    {
+      "base": "Shared low memory",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Source displacement added modulo 65536 to the record's source low word. The bank byte is copied separately.",
+      "refs": [
+        "04BCC4",
+        "04BD0D"
+      ]
+    },
+    {
+      "base": "Shared low memory",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Destination adjustment in VRAM words. The largest bias is $1FF0, so the destination sum cannot overflow into the next ADC.",
+      "refs": [
+        "04BD1F",
+        "04BD28",
+        "04BD3E"
+      ]
+    },
+    {
+      "base": "Shared low memory",
+      "offset": "$0006",
+      "size": 2,
+      "meaning": "Extra VRAM bias selected by the entry point. Zero at $04:BCA2 and $1000 at $04:BC95.",
+      "refs": [
+        "04BC98",
+        "04BC9D",
+        "04BCA5",
+        "04BCA8",
+        "04BD1C"
+      ]
+    },
+    {
+      "base": "Shared low memory",
+      "offset": "$00A4",
+      "size": 1,
+      "meaning": "Next free byte offset into the queue, zero-extended into Y. Each record occupies eight bytes. Only the final job publishes the new cursor.",
+      "refs": [
+        "04BCD4",
+        "04BCD7",
+        "04BD49"
+      ]
+    },
+    {
+      "base": "Shared low memory",
+      "offset": "$1F38",
+      "size": 1,
+      "meaning": "Unsigned modulo-256 accounting. Each record adds floor(length byte divided by two). For even lengths this equals the number of 32-byte units.",
+      "refs": [
+        "04BCEC",
+        "04BCEE",
+        "04BCF1"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$8000",
+      "size": 2,
+      "meaning": "First word of the source displacement table, indexed by twice the unsigned byte at actor +$10. The largest addressable word starts at $81FE.",
+      "refs": [
+        "04BCBE",
+        "04BCC0"
+      ]
+    },
+    {
+      "base": "Bank $05 pose tables",
+      "offset": "$F34E",
+      "size": 84,
+      "meaning": "The 42 Toxic Seahorse pose entries are relative words. Poses 6 and 17 through 19 decimal select $05:F3C6. That list contains lengths $20 and $1C. The 13 empty indices point to $05:F3EA.",
+      "refs": [
+        "13E56B",
+        "13E56E",
+        "04BCCF",
+        "04BCD1"
+      ]
+    },
+    {
+      "base": "Bank $05 pose tables",
+      "offset": "$CE45",
+      "size": 2,
+      "meaning": "First relative word of the alternate table. For poses $33 and $34 the words at $CEAB and $CEAD resolve to $D14E and $D160. No actor-specific bound is enforced in this helper.",
+      "refs": [
+        "03BB6E",
+        "03BB72",
+        "04BCCF",
+        "04BCD1"
+      ]
+    },
+    {
+      "base": "Bank $05 list record indexed by X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Length in units of sixteen bytes. Only the first record can encode an empty list. Subsequent records are processed until the destination marker.",
+      "refs": [
+        "04BCDD",
+        "04BCE9",
+        "04BCFA",
+        "04BD06"
+      ]
+    },
+    {
+      "base": "Bank $05 list record indexed by X",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Little-endian source offset before applying the displacement.",
+      "refs": [
+        "04BD09",
+        "04BD0D"
+      ]
+    },
+    {
+      "base": "Bank $05 list record indexed by X",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Source bank copied directly, independent of the source low-word addition.",
+      "refs": [
+        "04BCF4",
+        "04BCF7"
+      ]
+    },
+    {
+      "base": "Bank $05 list record indexed by X",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Bits 0 through 14 select a VRAM word address. Bit 15 marks the last six-byte record and is removed before adding the adjustment.",
+      "refs": [
+        "04BD22",
+        "04BD25",
+        "04BD3A"
+      ]
+    },
+    {
+      "base": "VRAM queue entry at $0500 plus Y",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "VRAM control value $80, consumed at ROM $08:8249 and written to $2115.",
+      "refs": [
+        "04BCE6"
+      ]
+    },
+    {
+      "base": "VRAM queue entry at $0500 plus Y",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Adjusted VRAM word address for $2116 and $2117.",
+      "refs": [
+        "04BD2B",
+        "04BD41"
+      ]
+    },
+    {
+      "base": "VRAM queue entry at $0500 plus Y",
+      "offset": "+$03",
+      "size": 2,
+      "meaning": "Transfer size in bytes, loaded into $4305 and $4306.",
+      "refs": [
+        "04BD06"
+      ]
+    },
+    {
+      "base": "VRAM queue entry at $0500 plus Y",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Adjusted source low word for $4302 and $4303.",
+      "refs": [
+        "04BD10"
+      ]
+    },
+    {
+      "base": "VRAM queue entry at $0500 plus Y",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Source bank for $4304. This occupies the eighth and last byte.",
+      "refs": [
+        "04BCF7"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "13E59F",
+      "width": 3,
+      "target": "04B94A",
+      "use": "13E59E",
+      "meaning": "Tick the entrance script immediately before checking the pending bit."
+    },
+    {
+      "at": "13E5A3",
+      "width": 3,
+      "target": "04BCA2",
+      "use": "13E5A2",
+      "meaning": "Tail-transfer from the Toxic Seahorse entrance."
+    },
+    {
+      "at": "13E6C1",
+      "width": 3,
+      "target": "04B94A",
+      "use": "13E6C0",
+      "meaning": "Tick the combat script."
+    },
+    {
+      "at": "13E6C5",
+      "width": 3,
+      "target": "04BCA2",
+      "use": "13E6C4",
+      "meaning": "Tail-transfer from Toxic Seahorse combat."
+    },
+    {
+      "at": "03D270",
+      "width": 3,
+      "target": "04B94A",
+      "use": "03D26F",
+      "meaning": "Tick the Crush Crawfish body script."
+    },
+    {
+      "at": "03D274",
+      "width": 3,
+      "target": "04BCA2",
+      "use": "03D273",
+      "meaning": "Tail-transfer from the Crush Crawfish body."
+    },
+    {
+      "at": "08A811",
+      "width": 3,
+      "target": "04B94A",
+      "use": "08A810",
+      "meaning": "Tick the detached claw script."
+    },
+    {
+      "at": "08A815",
+      "width": 3,
+      "target": "04BCA2",
+      "use": "08A814",
+      "meaning": "Tail-transfer from the detached claw."
+    },
+    {
+      "at": "03AD55",
+      "width": 3,
+      "target": "04B967",
+      "use": "03AD54",
+      "meaning": "Load the initial record of assembly zero selector $7B."
+    },
+    {
+      "at": "03AD59",
+      "width": 3,
+      "target": "04BC95",
+      "use": "03AD58",
+      "meaning": "Queue the initial transfer with the extra $1000 destination bias."
+    },
+    {
+      "at": "03AD65",
+      "width": 3,
+      "target": "04B94A",
+      "use": "03AD64",
+      "meaning": "Tick the alternate caller script while bit 7 is clear."
+    },
+    {
+      "at": "03AD69",
+      "width": 3,
+      "target": "04BC95",
+      "use": "03AD68",
+      "meaning": "Check the pending bit again with the same bias."
+    },
+    {
+      "at": "03AD14",
+      "width": 2,
+      "bank": "03",
+      "target": "03AD26",
+      "use": "03AD11",
+      "meaning": "Program-bank dispatch offset zero initializes the alternate transfer path."
+    },
+    {
+      "at": "03AD16",
+      "width": 2,
+      "bank": "03",
+      "target": "03AD60",
+      "use": "03AD11",
+      "meaning": "Program-bank dispatch offset two handles subsequent script updates."
+    },
+    {
+      "at": "03AD3A",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB66",
+      "use": "03AD39",
+      "meaning": "Install the assembly and transfer table for the alternate entry."
+    }
+  ],
+  "gaps": [
+    "X3DynamicSpriteTiles.ForFrame reconstructs supported direct-ROM poses individually. It does not simulate the pending latch, deferred queue, runtime source displacement, destination bias or global counter. Its explicit 128-record validation cap is an extractor safeguard. The native loop relies on the terminator, with no corresponding local count limit.",
+    "The initial zero-length check occurs only before the loop. No local producer check enforces queue capacity or prevents address wrap. The byte cursor represents normal aligned offsets $00 through $F8. This review does not establish how competing writers or frame scheduling limit aggregate demand.",
+    "The alternate entry and normal callers assume low WRAM mirrors for initial scratch writes. On the pending path the stacked constants select data bank $05 and then $06. The early nonpending path leaves DBR unchanged. No live bank or DMA trace was taken.",
+    "Static descriptor and consumer checks establish memory layout only. They do not establish visible timing, retained graphics, rendering fidelity or complete actor parity.",
+    "The full actor identity and other states reached through $03:AD14 were not inferred from this caller sample. Only offsets zero and two were followed. Script selection and the WRAM queue consumer are cited as external services."
+  ]
+}

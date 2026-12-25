@@ -1,0 +1,1057 @@
+{
+  "id": "x2-service-08dc3c",
+  "game": "X2",
+  "title": "Player release requests and Flame Stag impact ordering",
+  "summary": "In X2 USA, $08:DC3C is a conditional action request writer. With $0A7D bit 4 clear it zeroes $0A08, queues $88 and drops the saved-phase flag. Bit 4 set skips all three writes. Crystal Snail instead uses $08:DC55, which omits both the guard and the $0A08 clear. A Flame Stag slam makes the release call before setting damage to five and calling $08:DBE4. This immediately replaces $88 with $8E, or $8C on lethal damage. A pending value is not a dispatched state. The next eligible player pass filters it, strips bit 7, resets the phase and dispatches through a bank $08 word table. The boss and projectile routes use byte A and indices. The release and hit helpers explicitly select byte widths and restore the saved processor status. The player pass uses direct page $09D8. The player movement table is interpreted with the startup DBR $06 set by $00:8036 through $00:803B. The indexed jumps use the program bank. These are static CPU observations.",
+  "sources": [
+    "docs/bosses/review/flame-stag/Contact.md",
+    "MegaEDXCore/Research/mmx2-flame-stag.json",
+    "MegaEDXCore/Research/mmx2-magna-centipede.json",
+    "MegaEDXCore/Research/mmx2-crystal-snail.json",
+    "docs/parity/player-armor-source.json",
+    "XSharp.Bosses.X2/Controllers/FlameStagControl.cs",
+    "XSharp.Bosses.X2/FlameStag.cs",
+    "XSharp/Engine/Entities/PlayerCaptureDamage.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "docs/parity/x2-wall-kick-input-source.json"
+  ],
+  "blocks": [
+    {
+      "at": "08DC3C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Request release unless player flag $10 is set.",
+      "notes": {
+        "08DC3C": "Save caller status before forcing byte A and index widths.",
+        "08DC3F": "Read the player flags without depending on the caller's direct page.",
+        "08DC44": "Bit 4 set bypasses every player write. There is no HP or owner test here.",
+        "08DC46": "Clear the player byte at +$30.",
+        "08DC4B": "Set request valid and select action $08.",
+        "08DC50": "Clear only bit 7, disabling saved-phase restoration.",
+        "08DC53": "Restore caller flags and widths. Z is not a release result."
+      }
+    },
+    {
+      "at": "08DC54",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from guarded release.",
+      "notes": {
+        "08DC54": "The reviewed callers entered with byte A and indices."
+      }
+    },
+    {
+      "at": "08DC55",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Request release unconditionally for the crystal trap.",
+      "notes": {
+        "08DC56": "Force byte widths after saving status.",
+        "08DC5A": "Queue $88 without the $0A7D bit 4 test or the $0A08 clear.",
+        "08DC5F": "Disable saved-phase restoration.",
+        "08DC62": "Restore caller status."
+      }
+    },
+    {
+      "at": "08DC63",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the trap update.",
+      "notes": {
+        "08DC63": "Return with the saved byte widths."
+      }
+    },
+    {
+      "at": "08DBAC",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Queue the capture state used by Flame Stag.",
+      "notes": {
+        "08DBAD": "Select byte accumulator and index registers.",
+        "08DBB1": "Set player +$2F to eight.",
+        "08DBB4": "Set +$30 to eight as well.",
+        "08DBB7": "Clear player +$88.",
+        "08DBBC": "Queue action $16 with bit 7 set.",
+        "08DBC1": "Discard any saved-phase override.",
+        "08DBC4": "Restore caller status."
+      }
+    },
+    {
+      "at": "08DBC5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the capture writer.",
+      "notes": {
+        "08DBC5": "Return to the boss in byte mode."
+      }
+    },
+    {
+      "at": "08DBC6",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Queue the crystal capture variant.",
+      "notes": {
+        "08DBC7": "Select byte widths.",
+        "08DBCB": "Write +$2F only. This variant leaves +$30 and +$88 unchanged.",
+        "08DBD0": "Queue the same action $16.",
+        "08DBD5": "Drop the saved-phase flag.",
+        "08DBD8": "Restore caller status."
+      }
+    },
+    {
+      "at": "08DBD9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the crystal capture writer.",
+      "notes": {
+        "08DBD9": "Return to the projectile in byte mode."
+      }
+    },
+    {
+      "at": "08DBE4",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Replace any earlier release request, then debit player HP.",
+      "notes": {
+        "08DBE5": "Force byte A and indices.",
+        "08DBE7": "Increment +$30. After an unblocked release, zero becomes one.",
+        "08DBEC": "Set +$2F to eight.",
+        "08DBF1": "Replace the pending byte with hurt request $8E even when the release writer was blocked.",
+        "08DBF6": "Remove the saved-phase override.",
+        "08DBFC": "Zero requested damage bypasses subtraction but keeps the hurt request.",
+        "08DBFE": "Save the requested damage in an absolute scratch byte.",
+        "08DC06": "With armor bit 2 clear use the full amount.",
+        "08DC08": "Armor scales the nonzero amount in scratch. Five becomes four.",
+        "08DC0E": "Discard the old HP marker before subtracting.",
+        "08DC14": "Store the byte result before classifying it.",
+        "08DC17": "Zero goes to defeat.",
+        "08DC19": "Only a nonzero result with N clear reaches the nonlethal exit.",
+        "08DC1B": "Clamp the lethal result to zero.",
+        "08DC20": "Replace $8E with defeat request $8C.",
+        "08DC25": "Clear the saved-phase flag.",
+        "08DC2A": "Mark the new HP byte by setting bit 7. Lethal HP reads as $80.",
+        "08DC2D": "Restore saved status."
+      }
+    },
+    {
+      "at": "08DC2E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the lethal HP path.",
+      "notes": {
+        "08DC2E": "The caller resumes with byte A and indices."
+      }
+    },
+    {
+      "at": "08DC2F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Mark HP on the nonlethal or zero-amount path.",
+      "notes": {
+        "08DC31": "Set bit 7 and preserve the low seven HP bits.",
+        "08DC36": "Submit the common feedback request.",
+        "08DC3A": "Restore caller status."
+      }
+    },
+    {
+      "at": "08DC3B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the nonlethal HP path.",
+      "notes": {
+        "08DC3B": "The earlier $8E action request is still present locally."
+      }
+    },
+    {
+      "at": "08DA15",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Adjust positive byte damage for player armor.",
+      "notes": {
+        "08DA18": "Reduce the incoming positive amount by one.",
+        "08DA1B": "Keep results of one or greater.",
+        "08DA1D": "Floor the zero result at one.",
+        "08DA21": "Skip the second decrement when the first result is below five.",
+        "08DA23": "Original values of at least six lose one more point.",
+        "08DA24": "Return the adjusted byte in scratch."
+      }
+    },
+    {
+      "at": "04C6D3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch Flame Stag carry phases with byte indices.",
+      "notes": {
+        "04C6D3": "Read an even action phase.",
+        "04C6D5": "Select one of eleven bank $04 words. Offsets $06 and $0E reach capture and slam."
+      }
+    },
+    {
+      "at": "04C7B9",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Capture on the animation marker.",
+      "notes": {
+        "04C7BB": "Without marker bit 6, only advance the script.",
+        "04C7BF": "Select phase $08.",
+        "04C7C3": "Seed the wait byte to fifteen.",
+        "04C7C5": "Queue capture before the later slam.",
+        "04C7C9": "Advance the script."
+      }
+    },
+    {
+      "at": "04C848",
+      "count": 44,
+      "m": 8,
+      "x": 8,
+      "role": "Probe below the attached player before checking the boss landing.",
+      "notes": {
+        "04C848": "Apply the movement helper before testing the attachment.",
+        "04C84E": "A negative latch marks an earlier release.",
+        "04C850": "Zero also skips the impact probe.",
+        "04C852": "Probe at horizontal offset zero.",
+        "04C856": "Probe 40 integer pixels below the actor center.",
+        "04C858": "Sample the terrain material.",
+        "04C85E": "A zero material skips release and damage.",
+        "04C866": "Start the first shake.",
+        "04C86C": "Set the local latch to $FF before the player calls.",
+        "04C86E": "Try to queue $88. A later write can replace this even before returning to the player scheduler.",
+        "04C874": "Set the raw player damage request to five.",
+        "04C877": "Queue hurt and debit HP, potentially replacing hurt with defeat.",
+        "04C87D": "Submit impact feedback.",
+        "04C888": "Use the sign of $F400 minus upward speed to select the downward limit.",
+        "04C88A": "Limit the downward component to twelve pixels per visit in the expected speed range.",
+        "04C88E": "Correct the actor position after the contact test.",
+        "04C896": "No floor bit skips the separate landing response.",
+        "04C89A": "Select phase $10.",
+        "04C89E": "Select the landing script.",
+        "04C8A8": "Restart the shake on body landing without a second debit.",
+        "04C8AC": "Check the separate lift countdown, another possible release writer.",
+        "04C8AF": "Re-evaluate attachment. A negative +$3C skips this update.",
+        "04C8B2": "Advance the animation."
+      }
+    },
+    {
+      "at": "04CB39",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Lift a live player while the signed countdown is positive.",
+      "notes": {
+        "04CB3E": "Skip if low seven HP bits are zero.",
+        "04CB42": "Negative counts suppress further lifting and release.",
+        "04CB44": "A count already zero selects release instead of movement.",
+        "04CB46": "Decrement before moving the player.",
+        "04CB51": "Subtract seven from integer player Y in 16-bit arithmetic."
+      }
+    },
+    {
+      "at": "04CB57",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the lift release exactly once.",
+      "notes": {
+        "04CB59": "Zero becomes $FF, inhibiting further attempts until reset.",
+        "04CB5B": "Try guarded release, with no local damage call."
+      }
+    },
+    {
+      "at": "04CB60",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Attach once and update the held player coordinates.",
+      "notes": {
+        "04CB62": "A negative attachment latch suppresses all writes.",
+        "04CB64": "A positive latch skips acquisition and updates the coordinates.",
+        "04CB68": "With zero latch, require prior contact.",
+        "04CB6A": "Latch attachment before queuing the action.",
+        "04CB6C": "Queue capture when attaching for the first time.",
+        "04CB78": "Player integer Y becomes body Y plus 44.",
+        "04CB80": "Bit 6 of +$11 selects -6 when set and +6 when clear.",
+        "04CB88": "Write the offset player X without touching the fractional byte."
+      }
+    },
+    {
+      "at": "04C113",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Flame Stag lethal exit chains two player requests.",
+      "notes": {
+        "04C115": "Set the input lock byte before the calls.",
+        "04C118": "Try the guarded release.",
+        "04C11C": "The closing helper can overwrite $88 with $9E for a living player when flag $10 is clear.",
+        "04C120": "Finish the actor update."
+      }
+    },
+    {
+      "at": "04C1A9",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Flame Stag recoil calls release before its own phase change.",
+      "notes": {
+        "04C1A9": "Try the same guarded release even before loading the recoil status.",
+        "04C1AF": "Publish the body status.",
+        "04C1B3": "Increment the reversal latch.",
+        "04C1B7": "Write the contact damage byte.",
+        "04C1BB": "Commit recoil phase $02."
+      }
+    },
+    {
+      "at": "04B70B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Magna Centipede tail-break cleanup.",
+      "notes": {
+        "04B70D": "Clear bit zero of the owner's +$36 first.",
+        "04B70F": "Call guarded release after local cleanup. Its internal guard cannot undo that clear."
+      }
+    },
+    {
+      "at": "04B28E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch Magna Centipede throw lifetime.",
+      "notes": {
+        "04B290": "Select the active child at byte offset $02."
+      }
+    },
+    {
+      "at": "04B2BB",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "The throw child can release by a long tail jump.",
+      "notes": {
+        "04B2C0": "Any low three player contact bits bypass the countdown.",
+        "04B2C2": "Otherwise decrement the remaining throw visits.",
+        "04B2C4": "A nonzero remainder takes the motion path.",
+        "04B2C8": "Schedule child retirement.",
+        "04B2CC": "Load the 16-bit owner reference from the child.",
+        "04B2D3": "Clear only bit zero of the referenced owner's +$36.",
+        "04B2D6": "Restore byte indices before the long jump.",
+        "04B2D8": "Tail jump to the release writer. Its RTL returns directly to the child caller."
+      }
+    },
+    {
+      "at": "04B2DC",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the throw if no release condition was met.",
+      "notes": {
+        "04B2DC": "Advance child movement.",
+        "04B2E0": "Run the child update helper."
+      }
+    },
+    {
+      "at": "02DA24",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Crystal Snail requests a separate capture variant.",
+      "notes": {
+        "02DA26": "Dispatch the crystal movement first.",
+        "02DA2C": "The room latch suppresses a competing capture.",
+        "02DA2E": "Resolve player contact.",
+        "02DA32": "No contact skips the request.",
+        "02DA36": "Select capture state $08.",
+        "02DA38": "Reset the inner phase.",
+        "02DA3A": "Claim the room latch.",
+        "02DA3D": "Clear the damage row.",
+        "02DA3F": "Clear the projectile health byte.",
+        "02DA41": "This variant queues $96 without writing player +$30.",
+        "02DA47": "A nonzero projectile flag bypasses terrain.",
+        "02DA49": "Resolve terrain.",
+        "02DA4D": "Tail-call the common actor finalizer."
+      }
+    },
+    {
+      "at": "02DB11",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select a crystal capture phase.",
+      "notes": {
+        "02DB13": "The fourth bank $02 word points at the struggle countdown."
+      }
+    },
+    {
+      "at": "02DBB9",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Exit the crystal trap through the unconditional release writer.",
+      "notes": {
+        "02DBBE": "Copy player integer X into the projectile.",
+        "02DBC5": "A zero word at $0A12 bypasses both the offset and countdown.",
+        "02DBC7": "Increment only the low X byte of the crystal.",
+        "02DBCB": "Keep the trap active while the countdown is nonzero.",
+        "02DBCF": "Select the shatter path.",
+        "02DBD1": "Release the room claim before writing the player request.",
+        "02DBD4": "Call $DC55 directly. It neither tests flag $10 nor clears player +$30."
+      }
+    },
+    {
+      "at": "08DCDD",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "A second writer can replace release on Flame Stag defeat.",
+      "notes": {
+        "08DCE2": "Zero low-seven-bit player HP leaves any earlier request in place.",
+        "08DCE9": "When bit 4 is set, defer the transition instead.",
+        "08DCED": "For a living unguarded player, replace $88 with $9E.",
+        "08DCF2": "Clear the saved-phase flag.",
+        "08DCF5": "The still-loaded $80 goes to player +$6E.",
+        "08DCF8": "Clear +$30."
+      }
+    },
+    {
+      "at": "08DCFC",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Defer a closing transition while bit 4 is active.",
+      "notes": {
+        "08DCFE": "Set bit 5 and leave the pending action byte untouched.",
+        "08DD01": "Return also serves the zero-HP case."
+      }
+    },
+    {
+      "at": "089611",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Process a pending action in the player direct page at $09D8.",
+      "notes": {
+        "089613": "With request bit 7 clear, dispatch the current action.",
+        "089615": "Filter the request against the current action.",
+        "089618": "If rejected, branch around the clear too. The request remains pending.",
+        "089623": "The reviewed capture, release and hit writers cleared the saved-phase bit.",
+        "089627": "For other writers, consume that bit once.",
+        "089631": "Jump through the word at program bank $08, $9634 plus the action byte. There is no explicit bounds check here.",
+        "08961C": "Remove bit 7 and keep the even byte offset.",
+        "08961E": "Store the action and reset its phase.",
+        "08962B": "Override the reset phase from +$A6 if requested.",
+        "08962D": "Clear only an accepted request."
+      }
+    },
+    {
+      "at": "08B99E",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Return acceptance through Z, not carry.",
+      "notes": {
+        "08B9A2": "Current action $0C returns with Z set and refuses the request.",
+        "08B9A6": "Other than $0C and $58 the comparison leaves Z clear, accepting the request.",
+        "08B9AC": "Current action $58 admits only pending byte $8C.",
+        "08B9AE": "Set Z for every other request while in $58."
+      }
+    },
+    {
+      "at": "08B9B1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Accept defeat from action $58.",
+      "notes": {
+        "08B9B1": "Return with Z clear."
+      }
+    },
+    {
+      "at": "08C664",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Commit an action without running it yet.",
+      "notes": {
+        "08C664": "Store the unmarked action byte.",
+        "08C666": "Reset the phase to zero."
+      }
+    },
+    {
+      "at": "0899CD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the two phases of hurt action $0E.",
+      "notes": {
+        "0899CF": "A freshly accepted $8E with no phase override enters the first word."
+      }
+    },
+    {
+      "at": "0899D6",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize player hurt on acceptance of the impact request.",
+      "notes": {
+        "0899D8": "Advance to phase $02 before initializing movement.",
+        "0899DD": "Skip the +$8E clear if +$7E bit 0 was clear.",
+        "0899E1": "Clear bit 0 of +$7E.",
+        "0899E6": "Restore +$2F to eight.",
+        "0899E8": "Overwrite the interim +$30 value with eight.",
+        "0899EA": "Clear +$88.",
+        "0899EE": "Clear bit 7 at +$87.",
+        "0899F2": "Clear both bytes at +$79.",
+        "0899F7": "Install descriptor offset $A153.",
+        "0899FB": "Clear +$6E.",
+        "089A01": "Load movement for action $0E from a six-byte row.",
+        "089A0B": "Without armor bit 2 keep upward speed and selector $6C.",
+        "089A0F": "With armor halve the unsigned upward word, $0200 to $0100 for the normal bank $06 row.",
+        "089A13": "Select the armored hurt script instead.",
+        "089A16": "Start the selected script."
+      }
+    },
+    {
+      "at": "08BE74",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Load signed movement for the current player action.",
+      "notes": {
+        "08BE7B": "Three times the even action offset gives a six-byte stride. $0E yields $2A.",
+        "08BE81": "Under DBR $06 the horizontal word at $AE87 is $FF76, signed -138 in units of 1/256 pixel per visit.",
+        "08BE84": "In word mode, V samples bit 6 of +$69.",
+        "08BE86": "Keep the table sign when set, otherwise negate the word.",
+        "08BE8C": "Write horizontal velocity, -138 or +138 in raw 8.8 units.",
+        "08BE91": "Store upward speed $0200 from $AE89 before the optional armor shift.",
+        "08BE98": "Store only the low acceleration byte, $40 from $AE8B."
+      }
+    },
+    {
+      "at": "08B43A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Locate the bit 4 guard in player action $42.",
+      "notes": {
+        "08B43C": "Six bank $08 phase words. Entry sets the guard and the terminal phase releases it."
+      }
+    },
+    {
+      "at": "08B44B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Set the guard that inhibits ordinary release.",
+      "notes": {
+        "08B44D": "Select phase $02.",
+        "08B451": "Set +$A5 bit 4, the same byte tested at $08:DC42.",
+        "08B453": "Copy $10 to +$88.",
+        "08B457": "Start the phase script."
+      }
+    },
+    {
+      "at": "08B4E4",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "At action $42 completion, consume a deferred transition.",
+      "notes": {
+        "08B4E6": "A nonterminal script continues at $B50E.",
+        "08B4E8": "Reset the current action and phase.",
+        "08B4ED": "Clear bit 0 of +$7E.",
+        "08B4EF": "Clear +$88.",
+        "08B4F5": "Call the shared setup service. PLD and PLP at $01:806B restore the player direct page and byte widths.",
+        "08B4FB": "Remove the guard before testing the deferred flag.",
+        "08B501": "No pending bit 5 leaves the reset action intact.",
+        "08B505": "Consume bit 5 once.",
+        "08B509": "Set action $1E directly, without going through +$A3.",
+        "08B50B": "Write $1E to +$6E as well."
+      }
+    },
+    {
+      "at": "08B50E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the incomplete guard phase.",
+      "notes": {
+        "08B50E": "Tail-call the script advance wrapper."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player RAM",
+      "offset": "$0A7B",
+      "size": 1,
+      "meaning": "Pending player action at direct-page +$A3. Bit 7 marks a request and bits 0 through 6 hold an even action offset. Each writer replaces the whole byte.",
+      "refs": [
+        "08DC4B",
+        "08DC5A",
+        "08DBBC",
+        "08DBD0",
+        "08DBF1",
+        "08DC20"
+      ]
+    },
+    {
+      "base": "Player RAM",
+      "offset": "$0A7D",
+      "size": 1,
+      "meaning": "Flags at +$A5. Bit 4 suppresses the guarded release. Bit 7 requests restoration of the saved phase and is cleared by the capture, release and hurt request writers.",
+      "refs": [
+        "08DC3F",
+        "08DC50",
+        "08DC5F",
+        "08DBF6"
+      ]
+    },
+    {
+      "base": "Player RAM",
+      "offset": "$0A07",
+      "size": 1,
+      "meaning": "Player +$2F, set to eight by the two capture paths and hit entry.",
+      "refs": [
+        "08DBB1",
+        "08DBCB",
+        "08DBEC"
+      ]
+    },
+    {
+      "base": "Player RAM",
+      "offset": "$0A08",
+      "size": 1,
+      "meaning": "Player +$30. Full capture writes eight, admitted release clears it and the hit writer increments it modulo 256.",
+      "refs": [
+        "08DBB4",
+        "08DC46",
+        "08DBE7"
+      ]
+    },
+    {
+      "base": "Player RAM",
+      "offset": "$09FE",
+      "size": 1,
+      "meaning": "Requested damage before armor, in integer HP.",
+      "refs": [
+        "08DBF9"
+      ]
+    },
+    {
+      "base": "Player RAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "Player HP in bits 0 through 6. Bit 7 is set on the reviewed hit exits, including zero remaining HP.",
+      "refs": [
+        "08DC0B",
+        "08DC14",
+        "08DC1B",
+        "08DC2A",
+        "08DC31"
+      ]
+    },
+    {
+      "base": "Equipment RAM",
+      "offset": "$1FD0",
+      "size": 1,
+      "meaning": "Bit 2 selects damage reduction and also changes hurt motion setup.",
+      "refs": [
+        "08DC01"
+      ]
+    },
+    {
+      "base": "Absolute scratch",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Byte damage argument before and after the optional adjustment. This access is absolute, independent of actor direct page.",
+      "refs": [
+        "08DBFE",
+        "08DA15",
+        "08DA24",
+        "08DC11"
+      ]
+    },
+    {
+      "base": "Flame Stag body",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Signed lift countdown. Positive means lift, zero triggers a single release, negative suppresses both.",
+      "refs": [
+        "04CB40",
+        "04CB46",
+        "04CB59"
+      ]
+    },
+    {
+      "base": "Flame Stag body",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Signed attachment latch. Zero is unattached, positive enables impact testing and negative suppresses reattachment.",
+      "refs": [
+        "04C84C",
+        "04C86C",
+        "04CB60",
+        "04CB6A"
+      ]
+    },
+    {
+      "base": "Magna Centipede throw child",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Owner slot base used as a 16-bit index in the current data bank.",
+      "refs": [
+        "04B2CC",
+        "04B2CE",
+        "04B2D3"
+      ]
+    },
+    {
+      "base": "Magna Centipede body",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Bit zero records pending cleanup. Both the child and the body clear it before calling the guarded player writer.",
+      "refs": [
+        "04B70D",
+        "04B2D3"
+      ]
+    },
+    {
+      "base": "Crystal trap room RAM",
+      "offset": "$1F55",
+      "size": 1,
+      "meaning": "Capture claim written as $08 and cleared on struggle completion.",
+      "refs": [
+        "02DA29",
+        "02DA3A",
+        "02DBD1"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Current action as an even byte offset. An incoming $88 selects $08, $8E selects $0E and $8C selects $0C if admitted.",
+      "refs": [
+        "08962F",
+        "08B99E",
+        "08C664",
+        "08B509"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Current phase. A normal state request resets it before dispatch.",
+      "refs": [
+        "08C666",
+        "08962B",
+        "0899CD",
+        "0899D8"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$A5",
+      "size": 1,
+      "meaning": "Same $0A7D byte as the release guard. Action $42 sets bit 4 on entry. On terminal exit it clears bit 4 and consumes bit 5, which can be set by the closing helper.",
+      "refs": [
+        "08B451",
+        "08B4FB",
+        "08B4FD",
+        "08B505",
+        "08DCFE"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity in signed units of 1/256 pixel per dispatched visit. Facing controls whether the table value is negated.",
+      "refs": [
+        "08BE8C"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Positive-up 8.8 velocity initialized from the hurt row and shifted right once for armor.",
+      "refs": [
+        "08BE91",
+        "089A0F"
+      ]
+    },
+    {
+      "base": "Movement table under DBR $06",
+      "offset": "$AE5D + 3 * action",
+      "size": 6,
+      "meaning": "Row for an even action offset. Two little-endian speed words followed by an acceleration byte. The sixth byte is not read by this helper. No bound check in the loader.",
+      "refs": [
+        "08BE7B",
+        "08BE81",
+        "08BE8E",
+        "08BE95"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08DC09",
+      "width": 2,
+      "bank": "08",
+      "target": "08DA15",
+      "use": "08DC08",
+      "meaning": "Apply armor to the pending nonzero damage byte."
+    },
+    {
+      "at": "04C6DE",
+      "width": 2,
+      "bank": "04",
+      "target": "04C7B9",
+      "use": "04C6D5",
+      "meaning": "Phase offset $06, capture marker."
+    },
+    {
+      "at": "04C6E6",
+      "width": 2,
+      "bank": "04",
+      "target": "04C848",
+      "use": "04C6D5",
+      "meaning": "Phase offset $0E, slam."
+    },
+    {
+      "at": "04C7C6",
+      "width": 3,
+      "target": "08DBAC",
+      "use": "04C7C5",
+      "meaning": "Queue full capture."
+    },
+    {
+      "at": "04C86F",
+      "width": 3,
+      "target": "08DC3C",
+      "use": "04C86E",
+      "meaning": "Guarded release before slam damage."
+    },
+    {
+      "at": "04C878",
+      "width": 3,
+      "target": "08DBE4",
+      "use": "04C877",
+      "meaning": "Queue and resolve the impact response."
+    },
+    {
+      "at": "04C8AD",
+      "width": 2,
+      "bank": "04",
+      "target": "04CB39",
+      "use": "04C8AC",
+      "meaning": "Run lift logic after the slam."
+    },
+    {
+      "at": "04C8B0",
+      "width": 2,
+      "bank": "04",
+      "target": "04CB60",
+      "use": "04C8AF",
+      "meaning": "Run attachment after lift."
+    },
+    {
+      "at": "04CB5C",
+      "width": 3,
+      "target": "08DC3C",
+      "use": "04CB5B",
+      "meaning": "Release after the lift countdown."
+    },
+    {
+      "at": "04C119",
+      "width": 3,
+      "target": "08DC3C",
+      "use": "04C118",
+      "meaning": "Guarded release on defeat."
+    },
+    {
+      "at": "04C11D",
+      "width": 3,
+      "target": "08DCDD",
+      "use": "04C11C",
+      "meaning": "Conditional lock request after the release."
+    },
+    {
+      "at": "04C1AA",
+      "width": 3,
+      "target": "08DC3C",
+      "use": "04C1A9",
+      "meaning": "Guarded release on recoil."
+    },
+    {
+      "at": "04B710",
+      "width": 3,
+      "target": "08DC3C",
+      "use": "04B70F",
+      "meaning": "Owner-side Magna Centipede release."
+    },
+    {
+      "at": "04B295",
+      "width": 2,
+      "bank": "04",
+      "target": "04B2BB",
+      "use": "04B290",
+      "meaning": "Active throw lifetime offset $02."
+    },
+    {
+      "at": "04B2D9",
+      "width": 3,
+      "target": "08DC3C",
+      "use": "04B2D8",
+      "meaning": "Child-side Magna Centipede release via JML."
+    },
+    {
+      "at": "02DA42",
+      "width": 3,
+      "target": "08DBC6",
+      "use": "02DA41",
+      "meaning": "Crystal capture variant."
+    },
+    {
+      "at": "02DB1C",
+      "width": 2,
+      "bank": "02",
+      "target": "02DBB9",
+      "use": "02DB13",
+      "meaning": "Crystal phase $06, struggle."
+    },
+    {
+      "at": "02DBD5",
+      "width": 3,
+      "target": "08DC55",
+      "use": "02DBD4",
+      "meaning": "Unguarded crystal release."
+    },
+    {
+      "at": "089616",
+      "width": 2,
+      "bank": "08",
+      "target": "08B99E",
+      "use": "089615",
+      "meaning": "Filter pending action."
+    },
+    {
+      "at": "08961F",
+      "width": 2,
+      "bank": "08",
+      "target": "08C664",
+      "use": "08961E",
+      "meaning": "Store the admitted action and reset the phase."
+    },
+    {
+      "at": "08963C",
+      "width": 2,
+      "bank": "08",
+      "target": "0898A2",
+      "use": "089631",
+      "meaning": "Release request $88 selects action $08."
+    },
+    {
+      "at": "089640",
+      "width": 2,
+      "bank": "08",
+      "target": "08A632",
+      "use": "089631",
+      "meaning": "Lethal request $8C selects action $0C."
+    },
+    {
+      "at": "089642",
+      "width": 2,
+      "bank": "08",
+      "target": "0899CD",
+      "use": "089631",
+      "meaning": "Hurt request $8E selects action $0E."
+    },
+    {
+      "at": "08964A",
+      "width": 2,
+      "bank": "08",
+      "target": "08A726",
+      "use": "089631",
+      "meaning": "Capture request $96 selects action $16."
+    },
+    {
+      "at": "089652",
+      "width": 2,
+      "bank": "08",
+      "target": "08A73E",
+      "use": "089631",
+      "meaning": "Closing request $9E selects action $1E."
+    },
+    {
+      "at": "0899D2",
+      "width": 2,
+      "bank": "08",
+      "target": "0899D6",
+      "use": "0899CF",
+      "meaning": "Hurt phase $00, setup."
+    },
+    {
+      "at": "0899D4",
+      "width": 2,
+      "bank": "08",
+      "target": "089A1A",
+      "use": "0899CF",
+      "meaning": "Hurt phase $02, continued motion."
+    },
+    {
+      "at": "089A02",
+      "width": 2,
+      "bank": "08",
+      "target": "08BE74",
+      "use": "089A01",
+      "meaning": "Initialize the selected action's movement."
+    },
+    {
+      "at": "089676",
+      "width": 2,
+      "bank": "08",
+      "target": "08B43A",
+      "use": "089631",
+      "meaning": "Action $42 controls the release guard."
+    },
+    {
+      "at": "08B43F",
+      "width": 2,
+      "bank": "08",
+      "target": "08B44B",
+      "use": "08B43C",
+      "meaning": "Guard phase $00."
+    },
+    {
+      "at": "08B449",
+      "width": 2,
+      "bank": "08",
+      "target": "08B4E4",
+      "use": "08B43C",
+      "meaning": "Guard phase $0A."
+    }
+  ],
+  "gaps": [
+    "The managed FlameStag.ApplyCapture calls DamageCaptured before ReleaseCaptureIntoFall. PlayerCaptureDamage.cs applies owner-checked HP damage without a hurt pose, then Player.cs selects FALL with zero velocity where allowed. The reviewed native slam instead queues hurt or defeat after release. Compare the next accepted player state, phase, HP and velocities before drawing a whole-frame parity conclusion.",
+    "Request acceptance can be deferred and another producer can overwrite the byte. The final live state also depends on later lift or attachment logic and the scheduler. No emulator or movie was run.",
+    "Hurt velocities assume the normal data bank at $08:BE81. The setup record is verified in bank $06, but data-bank continuity was not measured during a live fight."
+  ]
+}

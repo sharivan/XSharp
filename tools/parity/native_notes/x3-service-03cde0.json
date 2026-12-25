@@ -1,0 +1,668 @@
+{
+  "id": "x3-service-03cde0",
+  "game": "X3",
+  "title": "Buffalo movement effects and the small-slot allocator",
+  "summary": "On the reviewed X3 US image, Buffalo requests a trail every fifth movement call. It resets the clock before trying to obtain one of 40 shared $20-byte slots. A full pool consumes the attempt. Entry creates a different attached effect through the same allocator. The trail factory selects an already initialized $10 effect, places it relative to integer body coordinates before terrain correction and supplies signed 8.8 speeds. The normal small-effect pass tests one active byte, whereas allocation requires an entire zero word. All listed executable addresses are ROM bus entries. The $1818..$1D17 pool and low scratch bytes are WRAM accessed through the low-memory mapping. No relocated code entry is needed on this path.",
+  "sources": [
+    "docs/bosses/review/X3-BlizzardBuffalo-details.md",
+    "XSharp.Bosses.X3/Controllers/BlizzardBuffaloControl.cs",
+    "XSharp.Bosses.X3/Controllers/BlizzardMovementControl.cs",
+    "XSharp.Bosses.X3/BlizzardMovementEffect.cs",
+    "XSharp.Tests/X3BlizzardMovementControlTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "03C975",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the attached entry helper once before movement.",
+      "notes": {
+        "03C977": "Set bit 1 of the owner's effect mode.",
+        "03C97B": "Advance the entry substate before attempting allocation.",
+        "03C97D": "Tail jump to the attached effect factory. Failure does not roll back the substate."
+      }
+    },
+    {
+      "at": "03CDB1",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Compete for one small slot for the attached effect.",
+      "notes": {
+        "03CDB1": "The entry caller uses byte A and indexes. Widen indexes for the slot address.",
+        "03CDB3": "The allocator returns M8/X16 and uses Z to report success.",
+        "03CDB7": "A nonzero result skips all slot writes.",
+        "03CDB9": "Reserve the zero header by incrementing its first byte.",
+        "03CDBE": "Set type $1C, distinct from the periodic $10 trail.",
+        "03CDC4": "Use the owner's group plus one.",
+        "03CDC9": "Copy the owner's byte at +$18.",
+        "03CDCE": "Set layer field 4.",
+        "03CDD1": "Select role zero.",
+        "03CDD4": "Widen A for the two word writes.",
+        "03CDD6": "Initialize the cached mode word.",
+        "03CDD9": "Read the owning actor's direct page.",
+        "03CDDA": "Store that WRAM address in the attached effect's +$1A word."
+      }
+    },
+    {
+      "at": "03CDDD",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return to the entry dispatcher with byte registers.",
+      "notes": {
+        "03CDDD": "Success arrives M16/X16 and failure M8/X16. SEP #$30 normalizes both paths.",
+        "03CDDF": "Return through the entry dispatcher's saved address."
+      }
+    },
+    {
+      "at": "03C980",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Count movement before testing the entrance brake threshold.",
+      "notes": {
+        "03C980": "Integrate stored velocity. $02:D78E preserves the caller status with PHP and PLP.",
+        "03C984": "Count this movement before testing camera X plus 192.",
+        "03C987": "REP #$21 widens A and clears carry.",
+        "03C98F": "Compare that threshold with integer X.",
+        "03C993": "A negative difference continues the entrance for the normal room coordinates."
+      }
+    },
+    {
+      "at": "03CB52",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Count charge movement before terrain correction.",
+      "notes": {
+        "03CB52": "Apply the charge speed. The following byte mask confirms the caller uses M8.",
+        "03CB56": "Request the trail at the proposed position if the counter reaches five.",
+        "03CB59": "Only now correct the body against terrain.",
+        "03CB61": "No side bit takes the non-impact path. The trail request has already run."
+      }
+    },
+    {
+      "at": "03CDE0",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Consume one movement call and stage four words every fifth call.",
+      "notes": {
+        "03CDE0": "Increment the byte counter initialized at $03:C904. Entry, charge, grab run, carry and released run share it.",
+        "03CDE4": "Equality with 5 is tested after the increment, not a greater-than threshold.",
+        "03CDE6": "Any other count returns without touching scratch or scanning the pool.",
+        "03CDE8": "Reset before allocation. A failed spawn still consumes the fifth movement.",
+        "03CDEA": "Widen only A for word parameters. The incoming indexes are bytes.",
+        "03CDEF": "Stage the horizontal magnitude 40 pixels.",
+        "03CDF5": "Stage a downward offset of 32 pixels.",
+        "03CDF8": "Set horizontal speed to zero.",
+        "03CDFE": "Stage upward speed $00C0, or 192/256 pixel per update.",
+        "03CE01": "This second REP #$20 leaves A wide.",
+        "03CE03": "The factory enters M16/X8 and returns M8/X8 on both allocation outcomes."
+      }
+    },
+    {
+      "at": "03CE07",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return with byte registers on both paths.",
+      "notes": {
+        "03CE07": "The counter-only branch arrives directly. The factory restores byte widths before RTL."
+      }
+    },
+    {
+      "at": "02DF8A",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Look for the first free slot before consuming the scratch words.",
+      "notes": {
+        "02DF8A": "Widen indexes. The Buffalo caller passed M16/X8.",
+        "02DF8C": "Call with both widths 16. The allocator explicitly narrows A on both exits."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Scan 40 small effect headers for a zero word.",
+      "notes": {
+        "02D859": "Force M16/X16. The attached helper reaches this same entry with byte A.",
+        "02D85B": "Start at slot zero, WRAM $1818.",
+        "02D85E": "Read both active and state bytes. A zero low byte alone does not establish availability.",
+        "02D861": "Zero word selects the shared success return without reserving the slot.",
+        "02D865": "Advance by $20 bytes.",
+        "02D869": "$1D18 is exclusive. Last tested base is $1CF8.",
+        "02D86C": "Unsigned lower continues the ascending first-fit scan.",
+        "02D86E": "Exhaustion restores M8 but retains X16.",
+        "02D870": "A = 1 clears Z so the caller skips all slot writes. X now equals $1D18.",
+        "02D872": "Return failure."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return the free address with Z set.",
+      "notes": {
+        "02D8C1": "SEP #$22 sets M and Z, leaving the free slot address in the 16-bit X register.",
+        "02D8C3": "Return directly to the caller that will claim the header."
+      }
+    },
+    {
+      "at": "02DF90",
+      "count": 24,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize an active trail and mirror its horizontal offset.",
+      "notes": {
+        "02DF90": "Nonzero skips the complete factory, including the direct-page switch.",
+        "02DF92": "Increment the zero active byte to claim this slot.",
+        "02DF97": "Set effect type $10.",
+        "02DF9C": "Start in state 1, bypassing generic setup at $02:F267.",
+        "02DFA1": "Select substate byte offset $10 in the table at $02:F2AC.",
+        "02DFA4": "Clear the secondary step.",
+        "02DFA9": "Install fixed flags $24. The owner's facing is used separately for placement.",
+        "02DFAE": "Group $17 selects the three-byte descriptor at $3F:8045.",
+        "02DFB3": "Set layer field 2.",
+        "02DFB6": "Clear the slot's +$18 byte.",
+        "02DFBB": "Test bit 6 of the owning body's flags.",
+        "02DFBD": "Widen A without changing the test result.",
+        "02DFBF": "Left-facing body uses the positive offset at $02:DFCA.",
+        "02DFC4": "On the right-facing path complement the entire magnitude.",
+        "02DFC7": "Add one to produce -40.",
+        "02DFC8": "Skip the positive reload."
+      }
+    },
+    {
+      "at": "02DFCA",
+      "count": 19,
+      "m": 16,
+      "x": 16,
+      "role": "Write integer anchors and signed speeds, then initialize selector zero.",
+      "notes": {
+        "02DFCA": "Left-facing body loads +40. The opposite branch joins at $02:DFCD with -40.",
+        "02DFCD": "Discard incoming carry before adding integer body X.",
+        "02DFD0": "Write the two integer X bytes only. The fractional byte at +$04 is untouched.",
+        "02DFD9": "Write integer Y plus 32. The fractional byte at +$07 is untouched.",
+        "02DFDF": "Copy the zero horizontal speed.",
+        "02DFE5": "Copy +$00C0. Integration subtracts this word from Y.",
+        "02DFE8": "Save the owner direct page.",
+        "02DFEA": "Install the full slot address as direct page while X is still wide.",
+        "02DFEB": "Narrow both registers after the direct-page switch.",
+        "02DFEF": "Selector zero uses the group $17 base $3F:A97E and relative offset $0010 to reach $3F:A98E. The selector helper preserves caller status.",
+        "02DFF3": "Restore the owning body's direct page before returning."
+      }
+    },
+    {
+      "at": "02DFF4",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Normalize the factory's return widths.",
+      "notes": {
+        "02DFF4": "Failure arrives M8/X16. Success already has M8/X8. Both leave byte indexes.",
+        "02DFF6": "Return to $03:CE07 with byte A and byte indexes."
+      }
+    },
+    {
+      "at": "00DA16",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the ordinary or alternate small-effect pass.",
+      "notes": {
+        "00DA16": "Read the pass selector at $1F29. The next pool uses adjacent $1F2A.",
+        "00DA19": "Zero selects the normal pass at $00:DA20.",
+        "00DA1B": "Nonzero invokes the alternate pass, outside this review.",
+        "00DA1E": "Skip the normal pass."
+      }
+    },
+    {
+      "at": "00DA20",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the normal small-effect pass.",
+      "notes": {
+        "00DA20": "JSR reaches the loop over the same address range as the allocator."
+      }
+    },
+    {
+      "at": "00DB07",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch active small slots in ascending WRAM order.",
+      "notes": {
+        "00DB09": "Start at WRAM $1818.",
+        "00DB0C": "Set direct page to the current slot.",
+        "00DB0D": "Use byte A and indexes for every slot callback.",
+        "00DB0F": "Only the active byte is tested here, unlike the allocator's word test.",
+        "00DB11": "Skip inactive entries.",
+        "00DB15": "Clear bit 7 of +$0E before dispatch.",
+        "00DB19": "Double the type byte. Type $10 becomes byte offset $20.",
+        "00DB1B": "JSR through the bank-zero word at $00:F547 for the Buffalo trail.",
+        "00DB1E": "Widen A and clear carry for direct-page arithmetic.",
+        "00DB21": "Advance by one $20-byte slot.",
+        "00DB24": "Stop at the exclusive address $1D18.",
+        "00DB27": "Continue while below the bound.",
+        "00DB29": "Restore byte registers."
+      }
+    },
+    {
+      "at": "00F5FF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the near dispatcher to the bank-two effect routine.",
+      "notes": {
+        "00F5FF": "Long call to effect type $10 with the active slot as direct page.",
+        "00F603": "Return to the near caller after the long routine returns."
+      }
+    },
+    {
+      "at": "02F263",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch a trail that the owner has already initialized.",
+      "notes": {
+        "02F263": "Read the state written at $02:DF9C.",
+        "02F265": "State 1 bypasses generic first-time initialization and selects the substate dispatcher."
+      }
+    },
+    {
+      "at": "02F2A7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the active behavior from the effect substate.",
+      "notes": {
+        "02F2A7": "Load the raw byte offset $10.",
+        "02F2A9": "Use the program-bank word at $02:F2BC. No additional shift is applied."
+      }
+    },
+    {
+      "at": "02F35B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Retire on an incoming terminal marker.",
+      "notes": {
+        "02F35B": "Read the marker before advancing the clock.",
+        "02F35D": "A clear high bit permits one more advance and movement.",
+        "02F35F": "A set high bit tail-jumps to cleanup without another movement or submission."
+      }
+    },
+    {
+      "at": "02F363",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Advance, move and submit the active trail.",
+      "notes": {
+        "02F363": "Advance the selector clock. A newly produced terminal marker is checked next pass.",
+        "02F367": "Integrate velocity with subtraction on Y. No gravity update occurs here.",
+        "02F36B": "Tail-jump to the common submission service."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Free the small slot by clearing three words.",
+      "notes": {
+        "02D928": "Use word stores.",
+        "02D92A": "Clear active and state together, satisfying the allocator's word test.",
+        "02D92C": "Clear the substate and secondary step.",
+        "02D92E": "Clear +$0E and the marker at +$0F. Neither fractional position byte is cleared here.",
+        "02D930": "Restore byte A for the caller.",
+        "02D932": "Return through the long call at $00:F5FF."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Buffalo direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Shared movement-call counter. Reset before attempting each fifth spawn.",
+      "refs": [
+        "03CDE0",
+        "03CDE2",
+        "03CDE8"
+      ]
+    },
+    {
+      "base": "Buffalo direct page",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Mode flags for the attached helper. Entry sets bit 1.",
+      "refs": [
+        "03C977"
+      ]
+    },
+    {
+      "base": "Buffalo direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing bit 6 controls the horizontal offset sign.",
+      "refs": [
+        "02DFB9"
+      ]
+    },
+    {
+      "base": "Buffalo direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer world X after movement.",
+      "refs": [
+        "02DFCE"
+      ]
+    },
+    {
+      "base": "Buffalo direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer world Y after movement.",
+      "refs": [
+        "02DFD7"
+      ]
+    },
+    {
+      "base": "Low WRAM scratch",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Horizontal offset magnitude of 40 pixels, negated for rightward facing.",
+      "refs": [
+        "03CDEF",
+        "02DFC1",
+        "02DFCA"
+      ]
+    },
+    {
+      "base": "Low WRAM scratch",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Vertical offset of 32 downward pixels.",
+      "refs": [
+        "03CDF5",
+        "02DFD3"
+      ]
+    },
+    {
+      "base": "Low WRAM scratch",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal speed, zero for this trail.",
+      "refs": [
+        "03CDF8",
+        "02DFDC"
+      ]
+    },
+    {
+      "base": "Low WRAM scratch",
+      "offset": "+$06",
+      "size": 2,
+      "meaning": "Signed 8.8 upward speed, +192/256 pixel per update.",
+      "refs": [
+        "03CDFE",
+        "02DFE2"
+      ]
+    },
+    {
+      "base": "Small effect slot at $1818 + $20 * index (0..39)",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "The allocation header must be entirely zero. Dispatch examines only the low active byte. Cleanup clears both.",
+      "refs": [
+        "02D85E",
+        "00DB0F",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Small effect slot at $1818 + $20 * index (0..39)",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte set by the successful claimant, not the scanner.",
+      "refs": [
+        "03CDB9",
+        "02DF92"
+      ]
+    },
+    {
+      "base": "Small effect slot at $1818 + $20 * index (0..39)",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Trail state 1 bypasses generic first-time setup.",
+      "refs": [
+        "02DF9C",
+        "02F263"
+      ]
+    },
+    {
+      "base": "Small effect slot at $1818 + $20 * index (0..39)",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Byte offset $10 into the effect substate word table.",
+      "refs": [
+        "02DFA1",
+        "02F2A7"
+      ]
+    },
+    {
+      "base": "Small effect slot at $1818 + $20 * index (0..39)",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X placed 40 pixels behind the current facing.",
+      "refs": [
+        "02DFD0"
+      ]
+    },
+    {
+      "base": "Small effect slot at $1818 + $20 * index (0..39)",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y placed 32 pixels below the body.",
+      "refs": [
+        "02DFD9"
+      ]
+    },
+    {
+      "base": "Small effect slot at $1818 + $20 * index (0..39)",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type $1C for the attached helper or $10 for the trail. Dispatch doubles this byte.",
+      "refs": [
+        "03CDBE",
+        "02DF97",
+        "00DB17"
+      ]
+    },
+    {
+      "base": "Small effect slot at $1818 + $20 * index (0..39)",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Marker bit 7 triggers retirement before the next movement.",
+      "refs": [
+        "02F35B",
+        "02D92E"
+      ]
+    },
+    {
+      "base": "Small effect slot at $1818 + $20 * index (0..39)",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Layer field 4 for the attached helper and 2 for the trail.",
+      "refs": [
+        "03CDCE",
+        "02DFB3"
+      ]
+    },
+    {
+      "base": "Small effect slot at $1818 + $20 * index (0..39)",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group is owner group plus one for the helper or fixed $17 for the trail.",
+      "refs": [
+        "03CDC4",
+        "02DFAE"
+      ]
+    },
+    {
+      "base": "Small effect slot at $1818 + $20 * index (0..39)",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "The attached helper holds an owner WRAM address here. A trail uses this word as signed 8.8 horizontal speed.",
+      "refs": [
+        "03CDDA",
+        "02DFDF"
+      ]
+    },
+    {
+      "base": "Small effect slot at $1818 + $20 * index (0..39)",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "The attached helper clears its cached mode here. A trail stores signed 8.8 upward speed instead.",
+      "refs": [
+        "03CDD6",
+        "02DFE5"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03C97E",
+      "width": 2,
+      "bank": "03",
+      "target": "03CDB1",
+      "use": "03C97D",
+      "meaning": "Tail jump to the one-time attached effect factory."
+    },
+    {
+      "at": "03CDB4",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "03CDB3",
+      "meaning": "Small-effect slot scan for the attached helper."
+    },
+    {
+      "at": "03C985",
+      "width": 2,
+      "bank": "03",
+      "target": "03CDE0",
+      "use": "03C984",
+      "meaning": "Count entry movement before the brake test."
+    },
+    {
+      "at": "03CB57",
+      "width": 2,
+      "bank": "03",
+      "target": "03CDE0",
+      "use": "03CB56",
+      "meaning": "Count charge movement before collision correction."
+    },
+    {
+      "at": "03CE04",
+      "width": 3,
+      "bank": "02",
+      "target": "02DF8A",
+      "use": "03CE03",
+      "meaning": "Shared factory invoked every fifth movement call."
+    },
+    {
+      "at": "02DF8D",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "02DF8C",
+      "meaning": "Small-effect slot scan for the trail."
+    },
+    {
+      "at": "02DFF0",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "02DFEF",
+      "meaning": "Initialize selector zero with direct page switched to the effect."
+    },
+    {
+      "at": "00DA21",
+      "width": 2,
+      "bank": "00",
+      "target": "00DB07",
+      "use": "00DA20",
+      "meaning": "Enter the normal small-slot loop."
+    },
+    {
+      "at": "00F547",
+      "width": 2,
+      "bank": "00",
+      "target": "00F5FF",
+      "use": "00DB1B",
+      "meaning": "Type $10 selects byte offset $20 in the program-bank word table at $00:F527."
+    },
+    {
+      "at": "00F600",
+      "width": 3,
+      "bank": "02",
+      "target": "02F263",
+      "use": "00F5FF",
+      "meaning": "Near dispatch wrapper enters the bank-two routine."
+    },
+    {
+      "at": "02F2BC",
+      "width": 2,
+      "bank": "02",
+      "target": "02F35B",
+      "use": "02F2A9",
+      "meaning": "Substate $10 selects the ninth word of the table at $02:F2AC in bank $02."
+    },
+    {
+      "at": "02F360",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "02F35F",
+      "meaning": "Tail jump to cleanup on a prior terminal marker."
+    },
+    {
+      "at": "02F364",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "02F363",
+      "meaning": "Advance selector timing before integration."
+    },
+    {
+      "at": "02F368",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "02F367",
+      "meaning": "Integrate signed velocities."
+    },
+    {
+      "at": "02F36C",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "02F36B",
+      "meaning": "Tail jump to submission."
+    }
+  ],
+  "gaps": [
+    "The trail factory writes only the integer parts of the position. Neither the reviewed allocator nor $02:D928 clears the position fractions at +$04 and +$07. BlizzardBuffaloControl.Move emits a floored TrailOrigin. BlizzardMovementControl.InitializeTrail also rounds down at line 44. A previously used native slot might retain nonzero fractions. Whether this occurs during the encounter requires a slot history. No observed position discrepancy is claimed.",
+    "Allocation rejects a zero active byte paired with a nonzero state byte, while ordinary dispatch skips that slot. BlizzardMovementEffect.OccupiedSlots builds a mask for BlizzardMovementEffect and BlizzardFragment. The ROM allocator tests every header regardless of type. Other active effect types could reduce native capacity. Whether the mixed header or additional types occur here remains unverified.",
+    "The alternate effect pass at $00:DB2C and the attached helper's later role dispatch were not followed. No emulator or managed tests ran. Call ordering, field writes and pointer targets are static evidence only."
+  ]
+}

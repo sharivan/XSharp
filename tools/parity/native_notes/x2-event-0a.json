@@ -1,0 +1,379 @@
+{
+  "id": "x2-event-0a",
+  "game": "X2",
+  "title": "Unplaced camera lock with overlapping call targets",
+  "summary": "X2 USA, headerless LoROM SHA-1 637079014421563283CDED6AEAA0604597B2E33C. Type 2 ID $0A has a real veneer and a five-word state table. Player X at least 3840 arms the next visit. It requests a single camera origin at (3840, 1024), changes only the low transition-step byte and increments five scheduling flags. A separate state tests the actual camera for exact equality. The near-call operands resolve inside other bank-$01 instructions and a door dispatch table, so a complete successful transition is unproved. Re-extracting all 13 X2 packages reproduced the inventory exactly. No ID $0A appeared in 529 type 2 records across stages 0 through 12.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/native-spatial-triggers.md",
+    "tools/parity/extract_native_event_handlers.py",
+    "MegaEDXCore/Research/mmx2-usa-runtime.json",
+    "MegaEDXCore/Research/mmx2-intro-hatch.json",
+    "docs/bosses/review/x2-intro-door/Logic.md",
+    "XSharp/Engine/Entities/NativeCameraBoundsControl.cs",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80F8AC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the type 2 handler through the ROM veneer.",
+      "notes": {
+        "80F8AC": "The little-endian word at $80:F838 + 2 * $0A = $80:F84C is $F8AC. The $00 bank mirror has the same bytes. Both slot passes select byte A and indexes before dispatch.",
+        "80F8B0": "The handler returns long to this near return. RTS is independent of accumulator width."
+      }
+    },
+    {
+      "at": "01FBD8",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch on the slot phase as a raw byte offset.",
+      "notes": {
+        "01FBD8": "DP is one of sixteen $10-byte slots at $1D18..$1E08. Read phase +$01 with X8.",
+        "01FBDA": "Five bank-$01 words occupy $FBDE..$FBE7. Offsets $00,$02,$04,$06,$08 are aligned. The instruction does not check bounds.",
+        "01FBDD": "Return to the veneer. A can be wide on a failed camera comparison. RTL consumes no immediate operand."
+      }
+    },
+    {
+      "at": "01FBE8",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for player integer X to reach the fixed threshold.",
+      "notes": {
+        "01FBE8": "Widen the accumulator only.",
+        "01FBEA": "Read the player's integer X word. The marker position and its parameter are not inputs to this comparison.",
+        "01FBED": "Unsigned threshold $0F00 is 3840 pixels.",
+        "01FBF0": "Restore byte A without disturbing comparison carry.",
+        "01FBF2": "Below threshold return without changing phase or status. Equality arms the request.",
+        "01FBF6": "Schedule phase $02 on the next eligible dispatch.",
+        "01FBFA": "Write $FF to the slot status, making it eligible in both the nonzero and sign-bit passes.",
+        "01FBFC": "Return to the outer RTL. No fall-through to the camera writes."
+      }
+    },
+    {
+      "at": "01FBFD",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Request a point camera lock and increment the scheduling flags.",
+      "notes": {
+        "01FBFD": "Use word A for all four requested limits.",
+        "01FC02": "Set requested maximum X to $0F00.",
+        "01FC05": "Set requested minimum X to the same value.",
+        "01FC0B": "Set requested maximum Y to $0400.",
+        "01FC0E": "Set requested minimum Y to the same value.",
+        "01FC11": "Switch to byte stores and increments.",
+        "01FC15": "Only $1E62 receives two. The high byte at $1E63 is preserved.",
+        "01FC1A": "Commit phase $04 before making any near calls.",
+        "01FC1C": "Increment the first scheduler flag in place. All five increments wrap as bytes.",
+        "01FC1F": "Increment the flag tested at $00:CECA.",
+        "01FC22": "Increment the flag tested at $00:CE92.",
+        "01FC25": "Increment the flag tested at $00:CED7.",
+        "01FC28": "Increment the fifth flag, tested at $00:CF2F.",
+        "01FC2B": "Near call uses bank $01. Its target $DC64 is also the low operand byte of STZ $1F2A at $01:DC63."
+      }
+    },
+    {
+      "at": "01FC2E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Second encoded near call, conditional on the first return.",
+      "notes": {
+        "01FC2E": "$01:DDF6 lies inside LDA $1FAD at $01:DDF5 on the hatch restoration path beginning at $01:DDF3."
+      }
+    },
+    {
+      "at": "01FC31",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the third near-call destination without assuming a return.",
+      "notes": {
+        "01FC31": "$01:DEE9 is the low operand byte of the upper-right cell's STA $0000 at $01:DEE8 in the hatch opening code."
+      }
+    },
+    {
+      "at": "01FC34",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Record the remaining conditional tail of phase $02.",
+      "notes": {
+        "01FC34": "$01:DF05 is an instruction boundary within the lower-left cell write. The regular hatch path reaches it with word A and uses +$1A outside this event's $10-byte slot.",
+        "01FC37": "A near return is encoded here. There is no evidence all calls return to it."
+      }
+    },
+    {
+      "at": "01FC38",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Check the actual camera coordinates for exact equality.",
+      "notes": {
+        "01FC38": "Force word A before both comparisons.",
+        "01FC3A": "Read actual integer X.",
+        "01FC40": "Any X other than $0F00 immediately returns at $FC62 with word A.",
+        "01FC42": "Read actual integer Y only when X matches.",
+        "01FC48": "Any Y other than $0400 takes the same word-mode return.",
+        "01FC4A": "Only the exact match restores byte A locally.",
+        "01FC4C": "The near call targets the high byte of the $DCD1 pointer at $01:DC9B in the hatch table. Its return and post-call widths are unknown."
+      }
+    },
+    {
+      "at": "01FC4F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Conditional cleanup bytes assuming a byte-mode return.",
+      "notes": {
+        "01FC4F": "Under M8 these five stores clear the flags outright, without reversing the previous increments arithmetically.",
+        "01FC52": "Clear the second flag.",
+        "01FC55": "Clear the third flag.",
+        "01FC58": "Clear the fourth flag.",
+        "01FC5B": "Clear the fifth flag. No restoration of previous camera requests appears here.",
+        "01FC60": "The encoded next phase is $06. This store does not free the slot."
+      }
+    },
+    {
+      "at": "01FC62",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Shared return shown for the two mismatch branches.",
+      "notes": {
+        "01FC62": "RTS has the same encoding in either width. The slot walkers reestablish word A at $00:D071 and $00:D092 after dispatch."
+      }
+    },
+    {
+      "at": "01FC63",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Shared no-operation phase.",
+      "notes": {
+        "01FC63": "Both $06 and $08 return immediately. There is no local status clear, distance test or retirement call."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 slot DP",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status byte. The standard pass at $00:D05E tests nonzero and the restricted pass at $00:D07F tests bit 7. The threshold writes $FF.",
+      "refs": [
+        "01FBFA"
+      ]
+    },
+    {
+      "base": "Type 2 slot DP",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase stored as an even byte offset into the five-word table. Visible writes are $02, $04 and conditionally $06.",
+      "refs": [
+        "01FBD8",
+        "01FBF6",
+        "01FC1A",
+        "01FC60"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Unsigned integer player X in pixels. The fractional byte at $09DC is ignored.",
+      "refs": [
+        "01FBEA"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E6E",
+      "size": 2,
+      "meaning": "Requested minimum camera X in pixels, set to 3840.",
+      "refs": [
+        "01FC05"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E70",
+      "size": 2,
+      "meaning": "Requested maximum camera X in pixels, set to 3840.",
+      "refs": [
+        "01FC02"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E78",
+      "size": 2,
+      "meaning": "Requested minimum camera Y in pixels, set to 1024.",
+      "refs": [
+        "01FC0E"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E7E",
+      "size": 2,
+      "meaning": "Requested maximum camera Y in pixels, set to 1024.",
+      "refs": [
+        "01FC0B"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E62",
+      "size": 2,
+      "meaning": "Camera boundary transition step word. Only the low byte is written here. The resulting word is two only when the old high byte was zero.",
+      "refs": [
+        "01FC15"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Actual integer camera X. Compared for equality with $0F00.",
+      "refs": [
+        "01FC3A",
+        "01FC3D"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Actual integer camera Y. Compared for equality with $0400.",
+      "refs": [
+        "01FC42",
+        "01FC45"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F25..$1F29",
+      "size": 5,
+      "meaning": "Five independent scheduler flags. Each is incremented as a byte before the calls. The conditional cleanup sequence contains five zero stores in byte mode.",
+      "refs": [
+        "01FC1C",
+        "01FC1F",
+        "01FC22",
+        "01FC25",
+        "01FC28",
+        "01FC4F",
+        "01FC52",
+        "01FC55",
+        "01FC58",
+        "01FC5B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F8AD",
+      "width": 3,
+      "bank": "01",
+      "target": "01FBD8",
+      "use": "80F8AC",
+      "meaning": "ID $0A veneer long-call operand. Its three bytes select program bank $01."
+    },
+    {
+      "at": "01FBDE",
+      "width": 2,
+      "bank": "01",
+      "target": "01FBE8",
+      "use": "01FBDA",
+      "meaning": "Phase $00 checks the player's X threshold."
+    },
+    {
+      "at": "01FBE0",
+      "width": 2,
+      "bank": "01",
+      "target": "01FBFD",
+      "use": "01FBDA",
+      "meaning": "Phase $02 writes requested limits and scheduling flags."
+    },
+    {
+      "at": "01FBE2",
+      "width": 2,
+      "bank": "01",
+      "target": "01FC38",
+      "use": "01FBDA",
+      "meaning": "Phase $04 compares the current camera coordinates."
+    },
+    {
+      "at": "01FBE4",
+      "width": 2,
+      "bank": "01",
+      "target": "01FC63",
+      "use": "01FBDA",
+      "meaning": "Phase $06 goes directly to RTS."
+    },
+    {
+      "at": "01FBE6",
+      "width": 2,
+      "bank": "01",
+      "target": "01FC63",
+      "use": "01FBDA",
+      "meaning": "Phase $08 aliases phase $06. No local transition to $08 is visible."
+    },
+    {
+      "at": "01FC2C",
+      "width": 2,
+      "bank": "01",
+      "target": "01DC64",
+      "use": "01FC2B",
+      "meaning": "Encoded JSR destination in an overlapping instruction stream. The $01:DC54 sequence uses this byte as a store operand.",
+      "interiorOf": "01DC63"
+    },
+    {
+      "at": "01FC2F",
+      "width": 2,
+      "bank": "01",
+      "target": "01DDF6",
+      "use": "01FC2E",
+      "meaning": "Encoded JSR into the operand of the stage load in the hatch restoration routine.",
+      "interiorOf": "01DDF5"
+    },
+    {
+      "at": "01FC32",
+      "width": 2,
+      "bank": "01",
+      "target": "01DEE9",
+      "use": "01FC31",
+      "meaning": "Encoded JSR into a store operand in the hatch opening routine.",
+      "interiorOf": "01DEE8"
+    },
+    {
+      "at": "01FC35",
+      "width": 2,
+      "bank": "01",
+      "target": "01DF05",
+      "use": "01FC34",
+      "meaning": "Encoded JSR into the hatch cell sequence. The normal caller provides a larger direct-page record."
+    },
+    {
+      "at": "01FC4D",
+      "width": 2,
+      "bank": "01",
+      "target": "01DC9C",
+      "use": "01FC4C",
+      "meaning": "Encoded JSR into the high byte of the second hatch dispatch word. No callable entry is established.",
+      "interiorOf": "01DC9B"
+    }
+  ],
+  "gaps": [
+    "No runtime activation, completion or retirement was observed. The package inventory contains no placement. The three direct long calls to allocator $00:DACB at $01:FB0E, $01:FE32 and $04:DC3A initialize IDs $03, $1B and $06 respectively. This does not exclude an indirect or prebuilt slot.",
+    "The state-$02 and state-$04 near calls use program bank $01. Four operands coincide with bytes inside instructions or a pointer table. The fifth enters the middle of an existing hatch update. These are operand findings only. No callable ABI, later call execution, successful cleanup or intended replacement destinations have been inferred.",
+    "The instructions following those calls are decoded conditionally. The clears and phase write after $01:FC4C assume a return with byte A, which cannot be established from the table-byte destination. The mismatch path is independently verifiable and returns with word A.",
+    "NativeCameraBoundsControl tracks requested and effective bounds separately and reads the step word at $1E62. That shared model does not establish a dedicated implementation of this unplaced controller. No XSharp parity or gameplay result is claimed."
+  ]
+}

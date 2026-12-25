@@ -1,0 +1,1525 @@
+{
+  "id": "x3-event-07",
+  "game": "X3",
+  "title": "Camera-clipped windows and the Toxic Seahorse door hold",
+  "summary": "Static X3 USA review, SHA1 B226F7EC59283B05C1E276E2F433893F45027CAC. IDs $07 and $08 share a single $80:F738 veneer. The ROM directory and all fifteen event streams in fourteen X3 packages matched the local inventory. No ID $07 placement was found. The five $08 markers use stage $04 parameter $80 at (1152,1920) and $00 at (2688,640), stage $0A parameter $03 at (5664,1696), and stage $0B parameters $01 at (1664,1920) and $02 at (4256,384). Parameter bit 7 selects a player-X band that edits display mirrors only. The other path loads an eight-byte rectangle record, constructs an indirect window table and checks player and camera bounds. Parameter 3 retires without rearming the source. Parameter 0 can instead start a 255-update release sequence. XSharp assigns that wait to the stage $04 door with ID $11 and parameter $0A. The native trigger also depends on controller state, camera and the stage-specific gate. The scheduler sets M and X to 8-bit mode before each indirect call. Data references use the actor DB $06 convention, mirrored at $86 in this LoROM image.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/x3-event-review.md",
+    "docs/bosses/review/x3-room-doors/Timing.md",
+    "tools/parity/extract_native_event_handlers.py",
+    "MegaEDXCore/MegaEDX/BossDoorMaps.cs",
+    "XSharp/Engine/Entities/Objects/BossDoor.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DB5D",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Normal type-2 update pass in the directory's LoROM mirror.",
+      "notes": {
+        "80DB5F": "Start at the permanent type-2 slot array.",
+        "80DB62": "Install this record as D on every iteration.",
+        "80DB63": "Normalize A and indexes for the handler call.",
+        "80DB67": "Skip inactive records.",
+        "80DB69": "Read the event ID and double it to form a word offset.",
+        "80DB6D": "Both IDs select $F738 through these program-bank words."
+      }
+    },
+    {
+      "at": "80DB70",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Step by sixteen bytes regardless of the handler's return widths.",
+      "notes": {
+        "80DB70": "REP widens A and clears carry. Widths shown for ordinary return. A can already be wide on a suppressed update and X may be wide after rearming.",
+        "80DB73": "Increment the direct-page address by $10, not by a larger actor stride.",
+        "80DB76": "Stop before $1E18, giving sixteen records.",
+        "80DB79": "Continue through TCD and SEP on the next record.",
+        "80DB7B": "Normalize M and X at the end of the pass."
+      }
+    },
+    {
+      "at": "80DB84",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass uses the same type directory.",
+      "notes": {
+        "80DB84": "Force byte registers before testing eligibility.",
+        "80DB88": "Only bit 7 permits a call here. The handler's later bit 6 does not suffice.",
+        "80DB8A": "Read ID at +$0A of the current slot.",
+        "80DB8E": "Dispatch through the same directory as the normal pass."
+      }
+    },
+    {
+      "at": "80F738",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Single shared long-call veneer.",
+      "notes": {
+        "80F738": "Both entries jump through this JSL. Its operand begins at $80:F739.",
+        "80F73C": "Return to the scheduler after the handler's RTL. RTS is independent of register widths."
+      }
+    },
+    {
+      "at": "39B6C4",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the controller family by the parameter sign bit.",
+      "notes": {
+        "39B6C4": "Read the complete source parameter, without testing the event ID.",
+        "39B6C6": "Bit 7 clear selects the rectangular window path.",
+        "39B6C8": "The $80 marker uses the separate player-X band."
+      }
+    },
+    {
+      "at": "39B6CB",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Gate the normal window path before state dispatch.",
+      "notes": {
+        "39B6CB": "The stage check can discard this JSR return and end the entire update.",
+        "39B6CE": "Read an even byte offset for the main state.",
+        "39B6D0": "A running state bypasses the global claim test.",
+        "39B6D2": "Only state zero checks the high bit of $1F3F.",
+        "39B6D5": "An existing claim redirects a new or restarting event according to status bit 6.",
+        "39B6D7": "Three words select setup, active processing and the release sequence."
+      }
+    },
+    {
+      "at": "39B6DA",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Reject an unclaimed duplicate.",
+      "notes": {
+        "39B6DA": "Bit 6 of this slot's status goes to V.",
+        "39B6DC": "With an existing descriptor flag, use the wider cleanup path.",
+        "39B6DE": "Otherwise rearm this source and free the slot."
+      }
+    },
+    {
+      "at": "39B6E2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Handle a claimed slot at the duplicate check.",
+      "notes": {
+        "39B6E2": "Skip the $1F3F clear at $B81C and begin directly with display restoration."
+      }
+    },
+    {
+      "at": "39B6EB",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the regular effect and handle stage-specific exceptions.",
+      "notes": {
+        "39B6EB": "Read the parameter again to distinguish the one-shot row.",
+        "39B6EF": "Parameter 3 skips the out-of-slot clear and the $1F53 bit set.",
+        "39B6F1": "Clear D+$1E. This address is fourteen bytes into the following 16-byte interval.",
+        "39B6F5": "Set low bit of the shared flag for parameters 0 through 2.",
+        "39B6FA": "Set the byte at $00CE to 8.",
+        "39B6FF": "Select main state $02.",
+        "39B701": "Start its inner program at offset zero.",
+        "39B705": "Set bit 7 to claim this shared effect.",
+        "39B70D": "Only stage $0B applies the extra word masks.",
+        "39B70F": "Call the stage-specific bit adjustments."
+      }
+    },
+    {
+      "at": "39B712",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Install window and color-math defaults and clear scroll mirrors.",
+      "notes": {
+        "39B714": "Send $E0 to the fixed-color register.",
+        "39B717": "Store the matching fixed-color mirror.",
+        "39B71C": "Initialize the first window's left edge to 1.",
+        "39B71F": "Set the right edge to 0.",
+        "39B724": "Seed the main-screen mirror with $13.",
+        "39B729": "Seed the sub-screen mirror with $13.",
+        "39B72E": "Set the BG3/BG4 window selection byte to 3.",
+        "39B731": "Record that byte in its mirror.",
+        "39B736": "Write 2 to CGWSEL.",
+        "39B739": "Keep the same value for subsequent updates.",
+        "39B73E": "Write $7F to CGADSUB.",
+        "39B741": "Copy the color-math value to the mirror.",
+        "39B746": "Enable the BG3 main-screen window bit.",
+        "39B749": "Store its mirror at $1FA9.",
+        "39B74E": "Clear the vertical scroll word.",
+        "39B751": "Clear the horizontal scroll word.",
+        "39B756": "Start the descriptor search at byte offset zero."
+      }
+    },
+    {
+      "at": "39B758",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Search the indirect transfer descriptors.",
+      "notes": {
+        "39B758": "Read the record's live byte, starting at $08D1.",
+        "39B75B": "Use the first zero live byte.",
+        "39B75F": "Advance by seven bytes with an 8-bit index.",
+        "39B762": "Loop with no explicit end test against the seven consumed channels."
+      }
+    },
+    {
+      "at": "39B764",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Fill the descriptor before publishing it.",
+      "notes": {
+        "39B764": "Retain the chosen byte offset for teardown.",
+        "39B768": "DMAP $41 selects indirect mode with paired destinations.",
+        "39B76D": "BBAD $26 targets register pair $2126 and $2127.",
+        "39B772": "Table address low byte $02.",
+        "39B777": "Table address high byte $09. The resulting base is $0902, distinct from the list at $0952.",
+        "39B77C": "Set the table bank to zero.",
+        "39B781": "Set the indirect source bank to zero.",
+        "39B784": "Mark the descriptor active after filling the six payload bytes.",
+        "39B789": "Set bit 6 in the event status and fall straight into the active state.",
+        "39B775": "High byte $09 completes the live table address $0902. The NMI copies the producer's $0952 buffer here."
+      }
+    },
+    {
+      "at": "39B78B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the four loading and update phases.",
+      "notes": {
+        "39B78B": "Normalize the accumulator to a byte.",
+        "39B78D": "Load the current inner offset.",
+        "39B78F": "Offsets 2 and 4 share the same pending-request check."
+      }
+    },
+    {
+      "at": "39B79A",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Start the first resource request once the gate opens.",
+      "notes": {
+        "39B79D": "A nonzero absolute $0040 delays the first request.",
+        "39B7A1": "Initialize the request index to 1.",
+        "39B7A4": "The queue helper sets bit 2 of $1F5D and saves and restores P.",
+        "39B7AA": "Set the shared $1F60 byte to $70.",
+        "39B7AF": "Wait at inner offset $02."
+      }
+    },
+    {
+      "at": "39B7B2",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for each resource request and advance twice.",
+      "notes": {
+        "39B7B5": "Test the pending bit.",
+        "39B7B7": "Keep the phase unchanged while pending.",
+        "39B7B9": "Two increments advance the word-table offset.",
+        "39B7BD": "Advance the request index from 1 to 2 and then 3.",
+        "39B7C5": "With normal values the N-clear comparison skips the request at index 3.",
+        "39B7C7": "Queue the second request at index 2. No window rebuild occurs until offset 6 runs."
+      }
+    },
+    {
+      "at": "39B7CC",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Build the normal window and choose its exit policy.",
+      "notes": {
+        "39B7CE": "Enable BG3 in the main-screen mirror.",
+        "39B7D1": "The low parameter indexes records after three left shifts in 8-bit A.",
+        "39B7D9": "Fetch the fourth word from DB:$DFF3 plus eight times the parameter.",
+        "39B7DC": "Set the active upper Y boundary in absolute scratch RAM.",
+        "39B7E1": "Build the clipped run list. X returns as the scaled row index.",
+        "39B7E6": "Only row zero tests the door-side scroll threshold.",
+        "39B7EA": "Rows 1 and 2 use the ordinary retirement tests.",
+        "39B7EC": "Row 3 clears $1F60 immediately after the first full build.",
+        "39B7EF": "Jump directly to slot clearing. Skip source rearm, global-claim release and descriptor cleanup."
+      }
+    },
+    {
+      "at": "39B7F3",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Start the player-release interval for parameter zero.",
+      "notes": {
+        "39B7F5": "Read horizontal scroll rather than player X.",
+        "39B7FB": "Below $1200 use ordinary retirement checks.",
+        "39B800": "Seed the boundary counter with $0500 in the slot itself.",
+        "39B806": "Choose the third main state for later updates.",
+        "39B808": "Do not increment the counter on this setup update."
+      }
+    },
+    {
+      "at": "39B80A",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Combine the player threshold, camera bounds and padded marker test.",
+      "notes": {
+        "39B80A": "Normalize the incoming byte or word accumulator before the call.",
+        "39B80C": "Compare player X with the right limit of the selected row.",
+        "39B80F": "At or beyond the limit, release immediately.",
+        "39B811": "Test the two extended horizontal scroll bounds.",
+        "39B814": "Retain the controller while between them.",
+        "39B816": "Outside them, compare the slot's own X and Y with the camera.",
+        "39B81A": "Retain the controller while still within this padded camera rectangle."
+      }
+    },
+    {
+      "at": "39B81C",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the ordinary display and retire the source.",
+      "notes": {
+        "39B81E": "Clear only the global claim bit. The alternate entry at $B821 bypasses this store.",
+        "39B823": "Restore the main-screen mirror.",
+        "39B826": "Also write $13 directly to TM.",
+        "39B829": "Clear the sub-screen mirror.",
+        "39B82C": "Clear TS.",
+        "39B82F": "Clear the BG3/BG4 window-select byte.",
+        "39B832": "Clear its RAM mirror.",
+        "39B835": "Clear CGWSEL.",
+        "39B838": "Clear its mirror.",
+        "39B83B": "Clear CGADSUB.",
+        "39B83E": "Clear its mirror.",
+        "39B841": "Clear the main-screen window designation.",
+        "39B844": "Clear the window mirror.",
+        "39B847": "Release a claimed descriptor and update the two shared flags.",
+        "39B84A": "Rearm the source marker before clearing the local slot."
+      }
+    },
+    {
+      "at": "39B84E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return without retiring.",
+      "notes": {
+        "39B84E": "Retain this event for a subsequent update."
+      }
+    },
+    {
+      "at": "39B84F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Release the descriptor conditionally and clear shared state.",
+      "notes": {
+        "39B84F": "Test the slot's descriptor flag in bit 6.",
+        "39B851": "Skip the descriptor write when unclaimed.",
+        "39B853": "Restore its saved byte offset.",
+        "39B855": "Clear only the descriptor's live byte.",
+        "39B858": "Reset the shared $1F60 value.",
+        "39B85D": "Remove bit 0 of $1F53, preserving all other bits."
+      }
+    },
+    {
+      "at": "39B861",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the release boundary before comparing it.",
+      "notes": {
+        "39B863": "Increment the 16-bit field that starts at $0500.",
+        "39B867": "Publish its new value as the current upper Y boundary.",
+        "39B86A": "Test the unsigned word against $05FF.",
+        "39B86F": "On update 255, skip rebuilding and proceed to release.",
+        "39B871": "On updates 1 through 254 rebuild using $0501 through $05FE.",
+        "39B874": "Return without repeating any ordinary retirement test."
+      }
+    },
+    {
+      "at": "39B876",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Release the held transition at the terminal count.",
+      "notes": {
+        "39B876": "Request player release. Its helper checks player state $1E before changing the player.",
+        "39B87A": "Clear the first remaining update mask.",
+        "39B87D": "Clear the second mask.",
+        "39B880": "Clear the third mask, independent of the helper's player-state branch.",
+        "39B883": "Finish through claim release, display restoration and marker rearm."
+      }
+    },
+    {
+      "at": "39B885",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Build an empty-window fallback for failed clipping.",
+      "notes": {
+        "39B887": "Zero the source pair for the default span.",
+        "39B88D": "Store a one-line count and a provisional zero byte.",
+        "39B893": "Overwrite its pointer low byte with $12.",
+        "39B899": "Finish source $0912 and a zero terminator using overlapping word stores.",
+        "39B89C": "Return with byte A, leaving X at the scaled row."
+      }
+    },
+    {
+      "at": "39B89F",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Clip both horizontal sides against the 256-pixel viewport.",
+      "notes": {
+        "39B8A1": "Multiply the row by eight in 8-bit A and transfer to X.",
+        "39B8A9": "Read horizontal camera origin.",
+        "39B8AC": "Store it even if the rectangle later falls outside the viewport.",
+        "39B8AF": "Read the right boundary.",
+        "39B8B6": "Use the fallback if right is below scroll X.",
+        "39B8B8": "Equality also falls back.",
+        "39B8BD": "Keep a positive difference below 256.",
+        "39B8BF": "Saturate larger differences at 255.",
+        "39B8C2": "Save the clipped right edge as an absolute scratch word.",
+        "39B8C9": "Start at scroll X plus 256.",
+        "39B8CD": "Subtract the left boundary.",
+        "39B8D0": "A borrowed subtraction lies outside the view.",
+        "39B8D2": "A zero overlap also falls back.",
+        "39B8D7": "A partial overlap requires a nonzero left edge.",
+        "39B8DC": "With at least 256 overlapping pixels use left edge zero."
+      }
+    },
+    {
+      "at": "39B8DE",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Resolve the left edge and clip the upper boundary.",
+      "notes": {
+        "39B8DE": "Stage the overlap width.",
+        "39B8E5": "Compute 256 minus the overlap.",
+        "39B8E8": "Store the left edge. The fully overlapping branch enters here with zero.",
+        "39B8EB": "Read the current upper boundary, including any active release counter.",
+        "39B8F2": "A negative 16-bit subtraction result clamps the top to zero.",
+        "39B8F7": "A top offset of 224 or more uses the fallback.",
+        "39B8F9": "Keep a visible upper edge."
+      }
+    },
+    {
+      "at": "39B8FB",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Reject a lower boundary at or above the camera's top edge.",
+      "notes": {
+        "39B8FB": "Clamp a negative upper offset to zero.",
+        "39B8FE": "Store the top run length.",
+        "39B904": "Compare camera Y against the third word, the lower boundary.",
+        "39B907": "Proceed only if the lower edge is strictly below the top of the viewport.",
+        "39B909": "Otherwise write the one-line fallback."
+      }
+    },
+    {
+      "at": "39B90C",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Distinguish a visible lower edge from a boundary beyond the viewport.",
+      "notes": {
+        "39B90D": "Form the camera bottom using 224 lines.",
+        "39B911": "Subtract the lower edge of the selected row.",
+        "39B914": "No borrow means the lower edge is within the viewport, including its end.",
+        "39B919": "For a lower edge below the viewport use the literal $00F0 in both scratch words.",
+        "39B91C": "This case uses 240 as the second run length without subtracting the upper run.",
+        "39B91F": "Proceed to byte-sized run emission."
+      }
+    },
+    {
+      "at": "39B921",
+      "count": 18,
+      "m": 16,
+      "x": 8,
+      "role": "Compute the inner span and store horizontal endpoints.",
+      "notes": {
+        "39B921": "Keep the overshoot of the screen bottom.",
+        "39B928": "Recover the lower boundary relative to camera Y.",
+        "39B92B": "Store the visible lower offset.",
+        "39B92F": "Subtract the upper count to get the inner run.",
+        "39B932": "Keep the full difference until byte emission.",
+        "39B935": "Zero the staged default endpoint pair.",
+        "39B93D": "Store the left endpoint at $0964.",
+        "39B943": "Store the right endpoint at $0965.",
+        "39B946": "Y is a byte cursor into the staged list of three-byte records.",
+        "39B94B": "An empty top run is omitted entirely.",
+        "39B94D": "Lengths 1 through 127 can be emitted in a single entry."
+      }
+    },
+    {
+      "at": "39B94F",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Emit the optional default run above the window.",
+      "notes": {
+        "39B951": "For a count of 128 or more, start with 127 lines.",
+        "39B956": "Store low byte $12 of the default endpoint pointer.",
+        "39B95B": "Store bank-local high byte $09.",
+        "39B95E": "Advance three bytes.",
+        "39B965": "Reduce the remaining count by 127.",
+        "39B967": "Write the unsplit or residual count.",
+        "39B96C": "Source low byte for the final top run.",
+        "39B971": "Finish source $0912.",
+        "39B974": "Advance to the inner-span entry."
+      }
+    },
+    {
+      "at": "39B977",
+      "count": 42,
+      "m": 8,
+      "x": 8,
+      "role": "Emit the clipped inner span, closing entry and vertical scroll adjustment.",
+      "notes": {
+        "39B977": "Use the low byte of the second run length. Zero is not skipped here.",
+        "39B97A": "Counts below 128 take the single-entry path.",
+        "39B97E": "Larger counts first write 127 lines.",
+        "39B983": "Store the clipped pair's low address byte.",
+        "39B988": "Finish source $0914.",
+        "39B991": "Subtract the emitted 127 lines.",
+        "39B994": "Write the remaining count. A zero byte acts as a list terminator.",
+        "39B999": "Write the clipped endpoint pointer low byte.",
+        "39B99E": "Complete source $0914.",
+        "39B9A1": "Advance by one record.",
+        "39B9A6": "Add one line using the default endpoint pair.",
+        "39B9AB": "Write the closing pointer low byte.",
+        "39B9B0": "Complete source $0912.",
+        "39B9B5": "Terminate the list with zero. Five records plus this byte occupy at most 16 bytes.",
+        "39B9BA": "Compute camera Y minus the active upper boundary with word arithmetic.",
+        "39B9C4": "Keep unsigned values $FF10 through $FFFF, representing minus 240 through minus 1.",
+        "39B9C9": "Keep nonnegative values through 15.",
+        "39B9CB": "Replace all other word values with $FF10.",
+        "39B9CE": "Update the vertical scroll mirror on the successful clipping path.",
+        "39B9D1": "Restore byte A."
+      }
+    },
+    {
+      "at": "39B9D4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the high-bit parameter family.",
+      "notes": {
+        "39B9D4": "Main state is already a byte offset.",
+        "39B9D6": "Use the three local words at $B9D9. This family does not claim a transfer descriptor."
+      }
+    },
+    {
+      "at": "39B9DF",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Activate the horizontal band only for player X inside its limits.",
+      "notes": {
+        "39B9DF": "Test the half-open X range.",
+        "39B9E2": "Outside the band, immediately run the reset path.",
+        "39B9E6": "Set the main-screen mirror to $13.",
+        "39B9EB": "Set the sub-screen mirror to $10.",
+        "39B9F0": "Select color-math control 2.",
+        "39B9F5": "Use $4B for the companion color-math byte.",
+        "39B9FA": "Advance to the sustain check."
+      }
+    },
+    {
+      "at": "39B9FD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Sustain the band without repeating its setup.",
+      "notes": {
+        "39B9FD": "Read player X each update.",
+        "39BA00": "Exit on either side of the band.",
+        "39BA02": "Keep the established mirrors while inside."
+      }
+    },
+    {
+      "at": "39BA03",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Reset the band and rearm the marker.",
+      "notes": {
+        "39BA05": "Restore main-screen selection $13.",
+        "39BA08": "Remove the sub-screen selection.",
+        "39BA0B": "Clear the first color-math mirror.",
+        "39BA0E": "Clear the second color-math mirror.",
+        "39BA11": "Rearm the source and retire the local slot."
+      }
+    },
+    {
+      "at": "39BA15",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Test the expanded camera interval using unsigned word subtraction.",
+      "notes": {
+        "39BA15": "Start with byte widths.",
+        "39BA17": "Recompute the eight-byte row offset.",
+        "39BA23": "Form scroll X minus 64 modulo 65536.",
+        "39BA27": "Subtract the selected right edge with carry explicitly set.",
+        "39BA2A": "Carry set means that adjusted scroll is at or beyond the right boundary.",
+        "39BA2C": "Read the left edge of this row.",
+        "39BA30": "Compute left minus 320 modulo 65536.",
+        "39BA34": "Subtract the camera origin with a fresh SEC.",
+        "39BA37": "Carry set means scroll X is at or below the adjusted left boundary.",
+        "39BA39": "Restore byte widths and return carry clear on the remaining path."
+      }
+    },
+    {
+      "at": "39BA3C",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Report a camera outside the extended range.",
+      "notes": {
+        "39BA3C": "Keep carry set while restoring byte widths."
+      }
+    },
+    {
+      "at": "39BA3F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Check the player before testing marker distance.",
+      "notes": {
+        "39BA41": "Read the integer player X word.",
+        "39BA44": "Unsigned comparison uses X preserved by the window builder, even on fallback.",
+        "39BA47": "Byte accumulator restoration preserves the carry result."
+      }
+    },
+    {
+      "at": "39BA4D",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Apply stage $0B word-mask adjustments.",
+      "notes": {
+        "39BA52": "Set bit 12 of $0312.",
+        "39BA55": "Clear bit 12 of $0314.",
+        "39BA58": "Clear bit 12 of $0316.",
+        "39BA5B": "Clear bit 12 of $031C.",
+        "39BA61": "Set bit 13 of $0314.",
+        "39BA64": "Set bit 13 of $0316.",
+        "39BA67": "Set bit 13 of $031C.",
+        "39BA6A": "Restore byte accumulator width."
+      }
+    },
+    {
+      "at": "39BA6D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Admit $0400 through $07EF inclusive.",
+      "notes": {
+        "39BA6F": "Use player X rather than the camera.",
+        "39BA75": "Below $0400 return carry set.",
+        "39BA7A": "At or above $07F0 return carry set.",
+        "39BA7E": "The inside result clears carry."
+      }
+    },
+    {
+      "at": "39BA80",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Return the band rejection result.",
+      "notes": {
+        "39BA82": "A set carry drives both initialization and sustain into cleanup."
+      }
+    },
+    {
+      "at": "39BA84",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the special stage $04 camera test before every regular update.",
+      "notes": {
+        "39BA89": "Other stages take $BA95 directly to the shared resume test.",
+        "39BA8D": "Read scroll X as a word.",
+        "39BA93": "The branch tests N from CMP $1000. In the normal stage range this continues at scroll X of at least 4096.",
+        "39BA95": "Skip the suppression test. This BRA can also be reached with byte A."
+      }
+    },
+    {
+      "at": "39BA97",
+      "count": 14,
+      "m": 16,
+      "x": 8,
+      "role": "Suspend stage $04 for low player Y and bypass the rest of this update.",
+      "notes": {
+        "39BA97": "Read the player integer Y coordinate.",
+        "39BA9D": "N clear after comparing $02C0 resumes normal processing for ordinary Y of 704 or more.",
+        "39BAA1": "Read D+$1E, outside the current 16-byte slot.",
+        "39BAA3": "Once latched, skip the one-time cleanup but still abort the event update.",
+        "39BAA7": "Release the shared effect claim.",
+        "39BAAA": "Reset the local main state.",
+        "39BAAC": "Increment the out-of-slot byte from zero to one.",
+        "39BAAE": "Release a descriptor when marked and clear the shared flags.",
+        "39BAB1": "Ensure the stack pull consumes two bytes.",
+        "39BAB3": "Discard the return word from JSR at $39:B6CB.",
+        "39BAB4": "Return through the original long call directly to the veneer, with A still wide."
+      }
+    },
+    {
+      "at": "39BAB5",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Resume processing after the stage check.",
+      "notes": {
+        "39BAB5": "Force byte A on both the stage-specific and ordinary entry paths.",
+        "39BAB7": "Read the same D+$1E location.",
+        "39BAB9": "If already zero, return to the normal dispatcher immediately.",
+        "39BABB": "Clear the latch before writing the word pair.",
+        "39BABF": "Write the low byte $40 of the first word.",
+        "39BAC2": "Duplicate that low byte in the second word.",
+        "39BAC7": "Set high byte $18 in $031D.",
+        "39BACA": "Finish two consecutive $1840 words at $031C and $031E.",
+        "39BACD": "RTS resumes at $39:B6CE."
+      }
+    },
+    {
+      "at": "088156",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the descriptor consumer in the ROM image, executed at $7E:2156.",
+      "notes": {
+        "088156": "Use byte operations to assign seven hardware channels.",
+        "088158": "Reset the transfer-enable mask in the current direct page.",
+        "088161": "Only live records supply hardware registers.",
+        "088163": "An unused descriptor contributes a zero bit.",
+        "088164": "Skip the six writes.",
+        "08815A": "Start at descriptor byte zero.",
+        "08815C": "The first descriptor maps to the register block for channel 7."
+      }
+    },
+    {
+      "at": "088166",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Configure active channels and assemble the enable mask.",
+      "notes": {
+        "088169": "Copy DMAP into the current channel control register.",
+        "088175": "Copy table pointer low byte.",
+        "088181": "Copy table bank.",
+        "088187": "Copy indirect data bank.",
+        "088194": "Move Y down one channel block.",
+        "088197": "Stop before channel zero. The seven consumed offsets are 0 through 42 in steps of seven.",
+        "08816F": "Copy the target register selector BBAD.",
+        "08817B": "Copy table pointer high byte.",
+        "08818A": "Contribute a one bit to the enable mask.",
+        "08818B": "Shift in one bit for each descriptor.",
+        "08818F": "Advance X by seven bytes.",
+        "08819A": "Insert zero for channel zero and leave the enable bits in positions 1 through 7."
+      }
+    },
+    {
+      "at": "088314",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Trace the staged list to active memory in the NMI code executed at $7E:2314.",
+      "notes": {
+        "088314": "Read the assembled channel mask.",
+        "088316": "Write HDMAEN. STA preserves the loaded zero flag.",
+        "088319": "If no channel is enabled, skip the data copy.",
+        "088320": "Copy into bank-zero $0902.",
+        "088323": "Block-move count is one less than 80 bytes.",
+        "088326": "This maps $0962 and $0964 to $0912 and $0914, matching the encoded run pointers.",
+        "088329": "Restore both byte widths.",
+        "08831D": "Read from bank-zero $0952."
+      }
+    },
+    {
+      "at": "02D58A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Check the original marker against the padded viewport.",
+      "notes": {
+        "02D58D": "Read the slot X coordinate.",
+        "02D593": "Bias the relative word by 64.",
+        "02D599": "Return carry set for unsigned values at least 384, outside the usual X range of minus 64 through 319.",
+        "02D59C": "Repeat for the slot Y coordinate.",
+        "02D5A2": "Apply the same positive bias.",
+        "02D5A5": "A biased Y below 352 is inside, corresponding to minus 64 through 287.",
+        "02D5A8": "Restore byte A while preserving carry."
+      }
+    },
+    {
+      "at": "02D917",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the optional marker latch before slot retirement.",
+      "notes": {
+        "02D919": "Widen indexes for the source offset.",
+        "02D91B": "Load the word at D+$0C.",
+        "02D91D": "Skip the source write if the pointer is null.",
+        "02D91F": "Save the existing data bank.",
+        "02D923": "Select WRAM bank $7E.",
+        "02D924": "Clear one byte at the saved source address.",
+        "02D927": "Restore the original bank."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the local state with or without source rearm.",
+      "notes": {
+        "02D928": "The direct row-3 entry is shown with 8-bit X. Entry through $02:D917 leaves X wide and uses the same non-indexed operations.",
+        "02D92A": "Zero status and main state.",
+        "02D92C": "Zero phase and saved descriptor offset.",
+        "02D92E": "Zero the last two bytes of the 16-byte slot.",
+        "02D930": "Restore 8-bit A without changing X width."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type-2 slot at $1D18 + $10 times index",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status byte of one of sixteen records. The regular scheduler needs a nonzero value. The restricted pass requires bit 7. Bit 6 marks the saved descriptor for release.",
+      "refs": [
+        "80DB65",
+        "80DB86",
+        "39B6DA",
+        "39B789",
+        "39B84F",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Type-2 direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main state as an even byte offset. Regular 0, 2 and 4 select setup, update and release. The high-bit family uses its own setup, sustain and reset words.",
+      "refs": [
+        "39B6CE",
+        "39B6FF",
+        "39B806",
+        "39B9D4",
+        "39B9FA",
+        "39BAAA"
+      ]
+    },
+    {
+      "base": "Type-2 direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Regular inner byte offset. Zero starts a request, 2 and 4 wait, and 6 runs the steady window.",
+      "refs": [
+        "39B701",
+        "39B78D",
+        "39B7AF",
+        "39B7B9",
+        "39B7BB"
+      ]
+    },
+    {
+      "base": "Type-2 direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Descriptor byte displacement, normally a multiple of seven. It is an offset into the descriptor array, not a channel number.",
+      "refs": [
+        "39B764",
+        "39B853"
+      ]
+    },
+    {
+      "base": "Type-2 direct page",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "The post-close path reuses bytes $04 and $05 as a little-endian word from $0500 through $05FF. This overlaps the usual integer X field, which that phase no longer tests.",
+      "refs": [
+        "39B800",
+        "39B863",
+        "39B865"
+      ]
+    },
+    {
+      "base": "Type-2 direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Marker X in integer pixels for the ordinary padded rectangle test.",
+      "refs": [
+        "02D58D"
+      ]
+    },
+    {
+      "base": "Type-2 direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Marker Y in integer pixels for the ordinary padded rectangle test.",
+      "refs": [
+        "02D59C"
+      ]
+    },
+    {
+      "base": "Type-2 direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $07 or $08, doubled for the 35-entry program-bank directory. They alias the same veneer.",
+      "refs": [
+        "80DB69",
+        "80DB8A"
+      ]
+    },
+    {
+      "base": "Type-2 direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "A set sign bit selects the horizontal player band. Other placed values are the rectangle indices 0 through 3. Multiplication by eight is in byte arithmetic.",
+      "refs": [
+        "39B6C4",
+        "39B6EB",
+        "39B7D1",
+        "39B7E4",
+        "39B8A1",
+        "39BA17"
+      ]
+    },
+    {
+      "base": "Type-2 direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Source marker offset in bank $7E. A zero pointer skips the rearm write. Row 3 bypasses that whole helper.",
+      "refs": [
+        "02D91B",
+        "02D924",
+        "39B7EF"
+      ]
+    },
+    {
+      "base": "Relative to current D, outside its record",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Stage-suppression latch. For slot indices 0 through 14 this aliases byte $0E of the next slot. For index 15 it is $1E26, beyond the pool. The resume check also reads this byte on stages other than $04.",
+      "refs": [
+        "39B6F1",
+        "39BAA1",
+        "39BAAC",
+        "39BAB7",
+        "39BABB"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Bit 7 is the shared claim checked on regular main state zero. Ordinary retirement and first stage suppression release it. Parameter 3 bypasses both clears when it directly retires.",
+      "refs": [
+        "39B6D2",
+        "39B705",
+        "39B81E",
+        "39BAA7",
+        "39B7EF"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "The setup path except row 3 sets bit 0. Descriptor cleanup clears it even if no live descriptor is flagged.",
+      "refs": [
+        "39B6F5",
+        "39B85D"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$1F19",
+      "size": 1,
+      "meaning": "Resource request index. Setup writes 1, then the two completion checks increment to 2 and 3. Only the first two issue requests.",
+      "refs": [
+        "39B7A1",
+        "39B7BD",
+        "39B7C0",
+        "39B7C3"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$1F5D",
+      "size": 1,
+      "meaning": "Bit 2 holds the phase while a request is pending.",
+      "refs": [
+        "39B7B2",
+        "39B7B5",
+        "39B7B7"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$1F60",
+      "size": 1,
+      "meaning": "Set to $70 after the first request. Cleared by the direct row-3 retirement or descriptor release.",
+      "refs": [
+        "39B7AA",
+        "39B7EC",
+        "39B858"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$1F25",
+      "size": 3,
+      "meaning": "Three update masks cleared on reaching the release count after calling the player helper.",
+      "refs": [
+        "39B87A",
+        "39B87D",
+        "39B880"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Current stage ID. $04 selects the camera and player gate. $0B adds stage-specific word masks.",
+      "refs": [
+        "39B708",
+        "39B70B",
+        "39BA84",
+        "39BA87"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera X in integer pixels. Used for clipping, the extended interval and the $1200 threshold.",
+      "refs": [
+        "39B7F5",
+        "39B8A9",
+        "39B8B3",
+        "39B8C5",
+        "39BA1F",
+        "39BA34",
+        "39BA8D"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera Y in integer pixels for upper and lower clipping and the vertical offset.",
+      "refs": [
+        "39B8EF",
+        "39B901",
+        "39B9BA"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Integer player X. The high-bit family admits $0400 through $07EF. The ordinary family compares X to its own row's right boundary.",
+      "refs": [
+        "39BA41",
+        "39BA6F"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Integer player Y used by the stage $04 suspension test after the horizontal guard.",
+      "refs": [
+        "39BA97",
+        "39BA9A"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$DFF3",
+      "size": 32,
+      "meaning": "Four verified eight-byte rows of little-endian pixel words in order right, left, lower Y, initial upper Y. Row 0 is $12FF/$09C0/$05FF/$03C0. Row 1 is $09FF/$0600/$09FF/$0830. Row 2 is $12FF/$1100/$02FF/$0200. Row 3 is $17FF/$1600/$06FF/$06A0. There is no local bounds check.",
+      "refs": [
+        "39B7D9",
+        "39B8AF",
+        "39B8CD",
+        "39B904",
+        "39B911",
+        "39BA27",
+        "39BA2C",
+        "39BA44"
+      ]
+    },
+    {
+      "base": "Absolute low RAM scratch",
+      "offset": "$0000",
+      "size": 10,
+      "meaning": "Five little-endian words at offsets 0, 2, 4, 6 and 8 hold clipped left X, right X, upper count, lower offset and second count. The far lower-edge case stores $F0 in both final words.",
+      "refs": [
+        "39B8C2",
+        "39B8E8",
+        "39B8FE",
+        "39B919",
+        "39B91C",
+        "39B92B",
+        "39B932",
+        "39B93A",
+        "39B940"
+      ]
+    },
+    {
+      "base": "Absolute low RAM scratch",
+      "offset": "$000E",
+      "size": 2,
+      "meaning": "Current upper Y boundary, initially the fourth rectangle word and later the incrementing release word. Absolute addressing keeps this separate from D+$0E.",
+      "refs": [
+        "39B7DC",
+        "39B867",
+        "39B8EB",
+        "39B9BE"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$00BD",
+      "size": 2,
+      "meaning": "Horizontal scroll mirror assigned camera X even before clipping is checked.",
+      "refs": [
+        "39B751",
+        "39B8AC"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$00BF",
+      "size": 2,
+      "meaning": "Vertical offset word. The normal path keeps camera Y minus current upper Y in the signed range minus 240 through 15, replacing any other result with minus 240. Fallback leaves this mirror unchanged.",
+      "refs": [
+        "39B74E",
+        "39B9CE"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$08D1",
+      "size": 49,
+      "meaning": "Seven seven-byte descriptors mapped to channels 7 down through 1. Each holds live byte, mode, B-bus target, two table address bytes, table bank and indirect bank. This event requests indirect mode $41 and target $26.",
+      "refs": [
+        "39B758",
+        "39B768",
+        "39B76D",
+        "39B772",
+        "39B777",
+        "39B77C",
+        "39B781",
+        "39B784",
+        "39B855",
+        "08815E",
+        "08818F"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$0952",
+      "size": 16,
+      "meaning": "Staged list of at most five three-byte records plus a zero terminator. Each record has a line count and a little-endian indirect address. Counts above 127 are split once for the placed rows.",
+      "refs": [
+        "39B88D",
+        "39B893",
+        "39B899",
+        "39B951",
+        "39B967",
+        "39B97E",
+        "39B994",
+        "39B9A6",
+        "39B9B5",
+        "08831D"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$0962",
+      "size": 4,
+      "meaning": "Two adjacent endpoint pairs. The default pair is zeroed. The successful build writes clipped left and right bytes in the second pair. The display copy maps the pairs to $0912 and $0914.",
+      "refs": [
+        "39B887",
+        "39B935",
+        "39B93D",
+        "39B943",
+        "088326"
+      ]
+    },
+    {
+      "base": "Bank-zero display copy",
+      "offset": "$0902",
+      "size": 80,
+      "meaning": "When the transfer mask is nonzero, the display code copies 80 bytes from $0952 into this active table area. This explains why the descriptor and pointers are $50 below the producer's stores.",
+      "refs": [
+        "39B772",
+        "39B777",
+        "088320",
+        "088323",
+        "088326"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$00C1",
+      "size": 2,
+      "meaning": "Main and sub-screen mirrors. The regular path seeds both to $13, then sets main bit 2. The player band sets $13 and $10. Normal cleanup sets $13 and zero.",
+      "refs": [
+        "39B724",
+        "39B729",
+        "39B7CE",
+        "39B823",
+        "39B829",
+        "39B9E6",
+        "39B9EB",
+        "39BA05",
+        "39BA08"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$00C9",
+      "size": 2,
+      "meaning": "Color-math mirrors. Regular initialization selects $02 and $7F. The high-bit band selects $02 and $4B. Their reset paths clear both bytes.",
+      "refs": [
+        "39B739",
+        "39B741",
+        "39B838",
+        "39B83E",
+        "39B9F0",
+        "39B9F5",
+        "39BA0B",
+        "39BA0E"
+      ]
+    },
+    {
+      "base": "Display direct page $0000",
+      "offset": "+$C4",
+      "size": 1,
+      "meaning": "Channel enable mask. The NMI assigns descriptors in increasing address order to channels 7 down to 1. This mask controls the $0952 to $0902 copy. The consumer annotations use ROM addresses in bank $08 for the relocated $7E:2xxx code.",
+      "refs": [
+        "088158",
+        "08818B",
+        "08819A",
+        "088314",
+        "088316",
+        "088319"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$031C",
+      "size": 4,
+      "meaning": "Stage $0B changes bits 12 and 13 of the first word. The resume path after a nonzero suppression latch writes two words of $1840 regardless of stage.",
+      "refs": [
+        "39BA5B",
+        "39BA67",
+        "39BABF",
+        "39BAC2",
+        "39BAC7",
+        "39BACA"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$0040",
+      "size": 1,
+      "meaning": "Nonzero delays inner step zero before any request is submitted. This is an absolute address and not a relative event field.",
+      "refs": [
+        "39B79A",
+        "39B79D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F6DD",
+      "width": 2,
+      "bank": "80",
+      "target": "80F738",
+      "use": "80DB6D",
+      "meaning": "ID $07 at directory base plus $0E. No sampled placement."
+    },
+    {
+      "at": "80F6DF",
+      "width": 2,
+      "bank": "80",
+      "target": "80F738",
+      "use": "80DB6D",
+      "meaning": "ID $08 at base plus $10. This shares the preceding target."
+    },
+    {
+      "at": "80F739",
+      "width": 3,
+      "target": "39B6C4",
+      "use": "80F738",
+      "meaning": "Operand of the single JSL used by both selector words."
+    },
+    {
+      "at": "39B6E5",
+      "width": 2,
+      "bank": "39",
+      "target": "39B6EB",
+      "use": "39B6D7",
+      "meaning": "Regular offset 0 initializes a window."
+    },
+    {
+      "at": "39B6E7",
+      "width": 2,
+      "bank": "39",
+      "target": "39B78B",
+      "use": "39B6D7",
+      "meaning": "Regular offset 2 dispatches the inner phase."
+    },
+    {
+      "at": "39B6E9",
+      "width": 2,
+      "bank": "39",
+      "target": "39B861",
+      "use": "39B6D7",
+      "meaning": "Regular offset 4 advances the release counter."
+    },
+    {
+      "at": "39B792",
+      "width": 2,
+      "bank": "39",
+      "target": "39B79A",
+      "use": "39B78F",
+      "meaning": "Phase 0 starts the first request."
+    },
+    {
+      "at": "39B794",
+      "width": 2,
+      "bank": "39",
+      "target": "39B7B2",
+      "use": "39B78F",
+      "meaning": "Phase 2 waits before the second request."
+    },
+    {
+      "at": "39B796",
+      "width": 2,
+      "bank": "39",
+      "target": "39B7B2",
+      "use": "39B78F",
+      "meaning": "Phase 4 waits on the same helper before steady processing."
+    },
+    {
+      "at": "39B798",
+      "width": 2,
+      "bank": "39",
+      "target": "39B7CC",
+      "use": "39B78F",
+      "meaning": "Phase 6 performs the steady window build."
+    },
+    {
+      "at": "39B9D9",
+      "width": 2,
+      "bank": "39",
+      "target": "39B9DF",
+      "use": "39B9D6",
+      "meaning": "High-bit parameter, offset zero starts the band."
+    },
+    {
+      "at": "39B9DB",
+      "width": 2,
+      "bank": "39",
+      "target": "39B9FD",
+      "use": "39B9D6",
+      "meaning": "Band offset 2 repeats its player check."
+    },
+    {
+      "at": "39B9DD",
+      "width": 2,
+      "bank": "39",
+      "target": "39BA03",
+      "use": "39B9D6",
+      "meaning": "Band offset 4 selects cleanup. The placed flow can branch here directly."
+    },
+    {
+      "at": "39B6C9",
+      "width": 2,
+      "bank": "39",
+      "target": "39B9D4",
+      "use": "39B6C8",
+      "meaning": "Parameter sign bit selects the alternate dispatcher."
+    },
+    {
+      "at": "39B6CC",
+      "width": 2,
+      "bank": "39",
+      "target": "39BA84",
+      "use": "39B6CB",
+      "meaning": "Regular-path stage guard. Its exceptional exit discards this JSR return."
+    },
+    {
+      "at": "39B6DF",
+      "width": 3,
+      "target": "02D917",
+      "use": "39B6DE",
+      "meaning": "Duplicate rejection with source rearm."
+    },
+    {
+      "at": "39B6E3",
+      "width": 2,
+      "bank": "39",
+      "target": "39B821",
+      "use": "39B6E2",
+      "meaning": "Existing descriptor cleanup bypasses the claim clear."
+    },
+    {
+      "at": "39B710",
+      "width": 2,
+      "bank": "39",
+      "target": "39BA4D",
+      "use": "39B70F",
+      "meaning": "Stage $0B bit adjustments."
+    },
+    {
+      "at": "39B7A5",
+      "width": 3,
+      "target": "00B5A5",
+      "use": "39B7A4",
+      "meaning": "Submit resource index 1."
+    },
+    {
+      "at": "39B7C8",
+      "width": 3,
+      "target": "00B5A5",
+      "use": "39B7C7",
+      "meaning": "Submit resource index 2."
+    },
+    {
+      "at": "39B7E2",
+      "width": 2,
+      "bank": "39",
+      "target": "39B89F",
+      "use": "39B7E1",
+      "meaning": "Ordinary clipped-list build."
+    },
+    {
+      "at": "39B7F0",
+      "width": 3,
+      "target": "02D928",
+      "use": "39B7EF",
+      "meaning": "Row 3 retires without clearing the marker address."
+    },
+    {
+      "at": "39B80D",
+      "width": 2,
+      "bank": "39",
+      "target": "39BA3F",
+      "use": "39B80C",
+      "meaning": "Compare player X using the preserved row index."
+    },
+    {
+      "at": "39B812",
+      "width": 2,
+      "bank": "39",
+      "target": "39BA15",
+      "use": "39B811",
+      "meaning": "Extended horizontal camera interval."
+    },
+    {
+      "at": "39B817",
+      "width": 3,
+      "target": "02D58A",
+      "use": "39B816",
+      "meaning": "Padded marker distance helper."
+    },
+    {
+      "at": "39B848",
+      "width": 2,
+      "bank": "39",
+      "target": "39B84F",
+      "use": "39B847",
+      "meaning": "Clear descriptor and shared flags."
+    },
+    {
+      "at": "39B84B",
+      "width": 3,
+      "target": "02D917",
+      "use": "39B84A",
+      "meaning": "Rearm the marker and clear the slot."
+    },
+    {
+      "at": "39B872",
+      "width": 2,
+      "bank": "39",
+      "target": "39B89F",
+      "use": "39B871",
+      "meaning": "Rebuild after incrementing the moving boundary."
+    },
+    {
+      "at": "39B877",
+      "width": 3,
+      "target": "04D1EF",
+      "use": "39B876",
+      "meaning": "Request player release before clearing three update masks."
+    },
+    {
+      "at": "39B90A",
+      "width": 2,
+      "bank": "39",
+      "target": "39B885",
+      "use": "39B909",
+      "meaning": "Use the empty-window list if the camera is at or below the lower edge."
+    },
+    {
+      "at": "39B9E0",
+      "width": 2,
+      "bank": "39",
+      "target": "39BA6D",
+      "use": "39B9DF",
+      "meaning": "Band entry test."
+    },
+    {
+      "at": "39B9FE",
+      "width": 2,
+      "bank": "39",
+      "target": "39BA6D",
+      "use": "39B9FD",
+      "meaning": "Band sustain test."
+    },
+    {
+      "at": "39BA12",
+      "width": 3,
+      "target": "02D917",
+      "use": "39BA11",
+      "meaning": "Rearm the high-bit band marker on exit."
+    },
+    {
+      "at": "39BAAF",
+      "width": 2,
+      "bank": "39",
+      "target": "39B84F",
+      "use": "39BAAE",
+      "meaning": "Release the descriptor on entering stage suppression."
+    }
+  ],
+  "gaps": [
+    "No live stage, display, HDMA timing or frame-order test. Package placement establishes candidate markers. Actual admission, gate timing, concurrent slot contents and the duration of each pending resource request remain unmeasured.",
+    "The table is interpreted with DB $06. Its four placed records and the directory entries were checked against the local ROM. The handler does not establish DB or reject unsupported parameters. No claim is made for other parameter values.",
+    "D+$1E reaches beyond the allocated 16-byte slot. This is an observed addressing effect, with no established ownership or safe aliasing rule. Behavior in the last slot and interaction with other active events remain unverified.",
+    "The descriptor search tests no explicit seven-record limit. The hardware setup pass consumes exactly seven descriptors. Full occupancy, competing producers, parameter 3's retained display state and later cleanup by other controllers have not been observed.",
+    "The XSharp door code supplies a conditional 255-count hold for one door. This review does not establish a matching implementation of all five marker programs or the window and color-math pipeline."
+  ]
+}

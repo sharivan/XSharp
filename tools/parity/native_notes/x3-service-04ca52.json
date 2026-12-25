@@ -1,0 +1,530 @@
+{
+  "id": "x3-service-04ca52",
+  "game": "X3",
+  "title": "Wall probe priority and kick effect height",
+  "summary": "The X3 USA wall check runs in ROM at $04:CA52 (unheadered LoROM offset $024A52). With player D = $09D8 it tests the positive X side before the negative side. Each side samples up to three heights. The first six-bit material at or above $33 stops that side, including $36 which rejects it immediately. A lower sample of $3C sets V on success. Other hits clear V. On success A retains the material, Y names the side and player +$81 retains the height index. The dash-button path uses carry to arm a ten-count buffer. A separate kick entry consumes +$81 to position an allocated effect. With DBR $06 as in normal setup, its signed offsets for indices 0, 1 and 2 are +18, 0 and -16 pixels. The index is mutable between the probe and effect creation.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-vertical-dash.md",
+    "docs/parity/native-code/x3/x3-wall-contact.md",
+    "docs/parity/native-code/x3/x3-proximity.md",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp/Engine/Entities/Effects/WallKickEffect.cs"
+  ],
+  "blocks": [
+    {
+      "at": "04CA52",
+      "m": 8,
+      "x": 8,
+      "role": "Try the positive X side first and report negative X only after a miss.",
+      "notes": {
+        "04CA52": "Player callers use A8 and X8. The first subroutine sets A8, widens indices for the descriptor, then restores byte indices on all exits.",
+        "04CA56": "Carry set selects the positive X result without touching the other side.",
+        "04CA58": "Repeat on the negative X side. Its setup resets the height index.",
+        "04CA5C": "If neither side succeeds, return with C clear. No side value is assigned to Y on that path.",
+        "04CA5E": "Negative X success returns Y = $40. LDY writes N and Z but leaves A, C and V intact."
+      },
+      "count": 6
+    },
+    {
+      "at": "04CA61",
+      "m": 8,
+      "x": 8,
+      "role": "Return the positive X side or share the failure return.",
+      "notes": {
+        "04CA61": "Positive X success sets Y = 0. The caller must use carry to tell a hit from a miss.",
+        "04CA63": "Both the positive hit and the double miss return here."
+      },
+      "count": 2
+    },
+    {
+      "at": "04CA64",
+      "m": 8,
+      "x": 8,
+      "role": "Build the positive horizontal offset.",
+      "notes": {
+        "04CA64": "Set A to eight bits before reading individual descriptor bytes.",
+        "04CA66": "REP clears X and C, selecting sixteen-bit indices and zero carry for ADC.",
+        "04CA68": "Load the bank-relative descriptor offset from the player direct page.",
+        "04CA6A": "Read descriptor +7 under the inherited data bank.",
+        "04CA6D": "Add eight to the horizontal extent in byte arithmetic.",
+        "04CA6F": "Join the common horizontal center adjustment."
+      },
+      "count": 6
+    },
+    {
+      "at": "04CA71",
+      "m": 8,
+      "x": 8,
+      "role": "Build the negative horizontal offset.",
+      "notes": {
+        "04CA71": "Set M and carry together for the later subtraction.",
+        "04CA73": "Widen indices without changing carry.",
+        "04CA75": "Read the same descriptor pointer.",
+        "04CA77": "Fetch the one-byte horizontal extent.",
+        "04CA7A": "Complement and increment to negate the byte. These operations preserve carry.",
+        "04CA7D": "Subtract eight with no incoming borrow. The offset is minus the extent minus eight, modulo 256."
+      },
+      "count": 7
+    },
+    {
+      "at": "04CA7F",
+      "m": 8,
+      "x": 16,
+      "role": "Probe the lowest height and distinguish material $3C.",
+      "notes": {
+        "04CA7F": "Discard carry from either horizontal calculation.",
+        "04CA80": "Add the descriptor center X byte to the signed reach.",
+        "04CA83": "Store the shared signed horizontal offset for the current side.",
+        "04CA85": "Reset +$81 to zero for this side, including when retrying after a rejected positive X sample.",
+        "04CA87": "Start from the descriptor vertical center.",
+        "04CA8B": "Add the vertical extent.",
+        "04CA8F": "Subtract the lower inset without a borrow.",
+        "04CA92": "The low probe offset is center Y + extent - inset, in bytes.",
+        "04CA94": "The sampler at $BE53 saves P, X and D. It sign-extends +$29 and +$2A against the actor pixel words and restores A8, X16 via PLP before returning.",
+        "04CA97": "Keep the low six bits. High material flags cannot affect the following comparisons.",
+        "04CA9B": "An exact masked $3C here returns with V set and C still set by CMP. This exception exists only for the first height.",
+        "04CA9F": "Any remaining value at least $33 goes to the shared $36 test. Only a value below $33 advances to the center."
+      },
+      "count": 16
+    },
+    {
+      "at": "04CAA1",
+      "m": 8,
+      "x": 16,
+      "role": "Probe the vertical center only after the first sample was below $33.",
+      "notes": {
+        "04CAA1": "Set height index 1.",
+        "04CAA3": "Reload the descriptor offset.",
+        "04CAA8": "Use descriptor +6 alone as the signed Y offset.",
+        "04CAAA": "The same sampler restores A8 and X16.",
+        "04CAAD": "Mask the returned material to six bits.",
+        "04CAB1": "A value at least $33 ends sampling on this side, even if the next comparison rejects $36. There is no special $3C branch here."
+      },
+      "count": 8
+    },
+    {
+      "at": "04CAB3",
+      "m": 8,
+      "x": 16,
+      "role": "Probe the highest sample and return ordinary success.",
+      "notes": {
+        "04CAB3": "Set height index 2.",
+        "04CAB5": "Reload the descriptor offset.",
+        "04CABB": "Compute center Y minus vertical extent with SEC supplying no initial borrow.",
+        "04CABE": "Store the final signed Y offset.",
+        "04CAC0": "Sample the same horizontal position, returning with A8 and X16.",
+        "04CAC3": "Keep the six-bit material in A.",
+        "04CAC7": "A final value below $33 misses this side.",
+        "04CAC9": "All three threshold hits converge here except the lower $3C case.",
+        "04CACB": "An exact $36 rejects this side immediately. No lower-priority sample on this side is attempted.",
+        "04CACD": "Set byte indices and carry for a hit.",
+        "04CACF": "Clear overflow for every ordinary hit, including $3C at index 1 or 2.",
+        "04CAD1": "Return the masked material in A and leave the selected index in +$81."
+      },
+      "count": 15
+    },
+    {
+      "at": "04CAD2",
+      "m": 8,
+      "x": 16,
+      "role": "Return a rejected side.",
+      "notes": {
+        "04CAD2": "Restore byte indices.",
+        "04CAD4": "Return C clear without assigning a new V value. The wrapper may now try the negative side."
+      },
+      "count": 3
+    },
+    {
+      "at": "04CAD6",
+      "m": 8,
+      "x": 16,
+      "role": "Return a lower $3C hit.",
+      "notes": {
+        "04CAD6": "Set V and byte indices. Equality at $CA99 already set carry. The returned A remains $3C and the height index is zero."
+      },
+      "count": 2
+    },
+    {
+      "at": "04A994",
+      "m": 8,
+      "x": 8,
+      "role": "Button dash admission uses the same check to arm the wall buffer.",
+      "notes": {
+        "04A994": "Read the global byte gate. The direct player entry at $04:8002 establishes A8 and byte indices.",
+        "04A997": "Nonzero returns through the RTS immediately before this entry.",
+        "04A99B": "Test bit 7 of the fresh input low byte.",
+        "04A99D": "No such edge returns through $A993.",
+        "04A9A3": "Action $02 enters the wall test.",
+        "04A9A7": "Action $08 also enters the wall test.",
+        "04A9AB": "Action $10 also qualifies.",
+        "04A9AF": "Only $12 joins those three. All other actions bypass this buffer write and continue at $A9BF.",
+        "04A9B3": "A latched contact in +$2C bit 7 skips both probes and writes the buffer directly.",
+        "04A9B5": "Otherwise test both sides. The wrapper returns byte A and indices.",
+        "04A9B9": "A miss skips the write. This path does not clear an existing buffer value.",
+        "04A9BD": "Store ten in the wall buffer before the separate ground check. This caller ignores the material and returned side."
+      },
+      "count": 20
+    },
+    {
+      "at": "04B5FB",
+      "m": 8,
+      "x": 8,
+      "role": "Kick entry asks for a free secondary slot.",
+      "notes": {
+        "04B5FB": "Called at $04:8873. The $02:D859 allocator scans 32-byte slots from $1818 to below $1D18. It returns A8 and X16, with Z set for a free slot."
+      },
+      "count": 1
+    },
+    {
+      "at": "04B5FF",
+      "m": 8,
+      "x": 16,
+      "role": "Position the secondary slot from the current side and retained height.",
+      "notes": {
+        "04B5FF": "Z clear skips all slot writes and returns through the width reset.",
+        "04B601": "Increment the low byte of a free slot to publish it.",
+        "04B606": "Set ID $10.",
+        "04B60B": "Set subtype $0E.",
+        "04B610": "Keep bits 7..4 and bit 0 of player +$11.",
+        "04B614": "Store those bits with bit 2 forced on.",
+        "04B617": "Select sixteen-bit A and clear carry before adding a signed pixel displacement.",
+        "04B619": "Default X delta is -14.",
+        "04B61C": "The 16-bit BIT reads bit 14 from +$68, which is bit 6 of +$69. This sets V without modifying carry.",
+        "04B61E": "When that bit is clear retain -14.",
+        "04B620": "Otherwise use +14 pixels.",
+        "04B625": "Store player X plus signed delta as an integer word.",
+        "04B628": "Read +$81 and the adjacent byte, then retain only the unsigned low byte.",
+        "04B62D": "Use the index without doubling it or checking a limit.",
+        "04B62E": "Read a word at DBR:$B3B1 + index. Under DBR $06, the low bytes at indices 0, 1 and 2 encode +18, 0 and -16.",
+        "04B631": "The high byte of the overlapping word read is discarded.",
+        "04B637": "Skip sign extension if bit 7 is clear.",
+        "04B639": "Fill the high byte with $FF for a negative signed Y delta.",
+        "04B63D": "Add the signed offset to the player integer Y word.",
+        "04B63F": "Store the resulting integer Y in the secondary slot.",
+        "04B642": "Restore byte A and indices on both success and exhaustion."
+      },
+      "count": 30
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page at $09D8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "The button path tests action values $02, $08, $10 and $12 before deciding whether to sample.",
+      "refs": [
+        "04A99F",
+        "04A9A1",
+        "04A9A5",
+        "04A9A9",
+        "04A9AD"
+      ]
+    },
+    {
+      "base": "Player direct page at $09D8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X coordinate in pixels. Added to a signed effect displacement with word wraparound.",
+      "refs": [
+        "04B623"
+      ]
+    },
+    {
+      "base": "Player direct page at $09D8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y coordinate in pixels. The effect uses a signed table offset relative to this word.",
+      "refs": [
+        "04B63D"
+      ]
+    },
+    {
+      "base": "Player direct page at $09D8",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Orientation and attribute source. The slot copy preserves mask $F1 and sets bit 2.",
+      "refs": [
+        "04B60E",
+        "04B610",
+        "04B612"
+      ]
+    },
+    {
+      "base": "Player direct page at $09D8",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Little-endian descriptor offset in the inherited data bank. The four offsets selected by $04:B645 and $04:B658 are $B404, $B40E, $B418 and $B422.",
+      "refs": [
+        "04CA68",
+        "04CA75",
+        "04CAA3",
+        "04CAB5"
+      ]
+    },
+    {
+      "base": "Player direct page at $09D8",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Signed X offset in pixels. The same byte applies to all three heights of a side.",
+      "refs": [
+        "04CA83",
+        "04CA94",
+        "04CAAA",
+        "04CAC0"
+      ]
+    },
+    {
+      "base": "Player direct page at $09D8",
+      "offset": "+$2A",
+      "size": 1,
+      "meaning": "Signed Y offset in pixels. Each sample replaces the preceding value.",
+      "refs": [
+        "04CA92",
+        "04CAA8",
+        "04CABE"
+      ]
+    },
+    {
+      "base": "Player direct page at $09D8",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Bit 7 bypasses the wall sampler in the button path. The bypass does not write the height index here.",
+      "refs": [
+        "04A9B1",
+        "04A9B3"
+      ]
+    },
+    {
+      "base": "Player direct page at $09D8",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Fresh input low byte. Bit 7 enables this dash-button routine after the global gate.",
+      "refs": [
+        "04A999",
+        "04A99B"
+      ]
+    },
+    {
+      "base": "Player direct page at $09D8",
+      "offset": "+$56",
+      "size": 1,
+      "meaning": "Wall buffer loaded with decimal ten on a latched or sampled contact in the eligible actions.",
+      "refs": [
+        "04A9BD"
+      ]
+    },
+    {
+      "base": "Player direct page at $09D8",
+      "offset": "+$69",
+      "size": 1,
+      "meaning": "Bit 6 selects the positive fourteen-pixel effect X displacement. Read through a word BIT at +$68.",
+      "refs": [
+        "04B61C",
+        "04B61E",
+        "04B620"
+      ]
+    },
+    {
+      "base": "Player direct page at $09D8",
+      "offset": "+$81",
+      "size": 1,
+      "meaning": "Height index of the last sample on the attempted side. Zero means lower, one center, two upper. A miss can still leave a value here. It is not a boolean hit flag.",
+      "refs": [
+        "04CA85",
+        "04CAA1",
+        "04CAB3",
+        "04B628"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "A nonzero value suppresses this button request before input or wall tests.",
+      "refs": [
+        "04A994",
+        "04A997"
+      ]
+    },
+    {
+      "base": "Ten-byte descriptor at DBR:[player +$20]",
+      "offset": "+$05",
+      "size": 1,
+      "meaning": "Signed horizontal center in pixels. In bank $06 all four reviewed descriptors have zero here.",
+      "refs": [
+        "04CA80"
+      ]
+    },
+    {
+      "base": "Ten-byte descriptor at DBR:[player +$20]",
+      "offset": "+$06",
+      "size": 1,
+      "meaning": "Signed vertical center. Under DBR $06 this is -1 for $B404 and $B418 or +3 for $B40E and $B422.",
+      "refs": [
+        "04CA87",
+        "04CAA5",
+        "04CAB7"
+      ]
+    },
+    {
+      "base": "Ten-byte descriptor at DBR:[player +$20]",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Horizontal extent. Under DBR $06 the four values are 6, yielding horizontal probes at +14 and -14 pixels.",
+      "refs": [
+        "04CA6A",
+        "04CA77"
+      ]
+    },
+    {
+      "base": "Ten-byte descriptor at DBR:[player +$20]",
+      "offset": "+$08",
+      "size": 1,
+      "meaning": "Vertical extent. Under DBR $06 the $B404 and $B418 records use 17 pixels and $B40E and $B422 use 21. Both pairs place the upper probe at -18.",
+      "refs": [
+        "04CA8B",
+        "04CABB"
+      ]
+    },
+    {
+      "base": "Ten-byte descriptor at DBR:[player +$20]",
+      "offset": "+$09",
+      "size": 1,
+      "meaning": "Lower inset applied only to sample zero. Under DBR $06 all four use 8 pixels, yielding lower probes at +8 or +16.",
+      "refs": [
+        "04CA8F"
+      ]
+    },
+    {
+      "base": "Effect vertical offsets under DBR $06",
+      "offset": "$B3B1",
+      "size": 3,
+      "meaning": "Three verified signed one-byte values for the three probe indices, in pixels. The consumer has no range check for values from other writers.",
+      "refs": [
+        "04B62E",
+        "04B631",
+        "04B634",
+        "04B639"
+      ]
+    },
+    {
+      "base": "Secondary slot in low WRAM",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Claim byte incremented only after successful allocation.",
+      "refs": [
+        "04B601"
+      ]
+    },
+    {
+      "base": "Secondary slot in low WRAM",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X placed fourteen pixels to the selected side of the player.",
+      "refs": [
+        "04B625"
+      ]
+    },
+    {
+      "base": "Secondary slot in low WRAM",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y determined by a signed, height-indexed offset independent of the raw probe Y offset.",
+      "refs": [
+        "04B63F"
+      ]
+    },
+    {
+      "base": "Secondary slot in low WRAM",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $10.",
+      "refs": [
+        "04B606"
+      ]
+    },
+    {
+      "base": "Secondary slot in low WRAM",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype $0E.",
+      "refs": [
+        "04B60B"
+      ]
+    },
+    {
+      "base": "Secondary slot in low WRAM",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute copy with mask $F1 and forced bit 2.",
+      "refs": [
+        "04B614"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04CA53",
+      "width": 3,
+      "bank": "04",
+      "target": "04CA64",
+      "use": "04CA52",
+      "meaning": "Positive X side call. A hit suppresses the opposite side."
+    },
+    {
+      "at": "04CA59",
+      "width": 3,
+      "bank": "04",
+      "target": "04CA71",
+      "use": "04CA58",
+      "meaning": "Negative X side call reached only after the first side fails."
+    },
+    {
+      "at": "04CA95",
+      "width": 2,
+      "bank": "04",
+      "target": "04BE53",
+      "use": "04CA94",
+      "meaning": "Program-bank call with lower offsets in +$29 and +$2A."
+    },
+    {
+      "at": "04CAAB",
+      "width": 2,
+      "bank": "04",
+      "target": "04BE53",
+      "use": "04CAAA",
+      "meaning": "Program-bank call with the same X and center Y."
+    },
+    {
+      "at": "04CAC1",
+      "width": 2,
+      "bank": "04",
+      "target": "04BE53",
+      "use": "04CAC0",
+      "meaning": "Program-bank call for the final upper sample."
+    },
+    {
+      "at": "04A9B6",
+      "width": 3,
+      "bank": "04",
+      "target": "04CA52",
+      "use": "04A9B5",
+      "meaning": "Probe both sides if contact is not latched. Carry controls the buffer write."
+    },
+    {
+      "at": "04B5FC",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "04B5FB",
+      "meaning": "Enter the secondary slot allocator directly. It returns a 16-bit index when a slot is available."
+    }
+  ],
+  "gaps": [
+    "Static code and table inspection only. No emulator run, frame timing, rendered position or gameplay parity is claimed. The wall sampler is called directly in bank $04. Its map lookup and global collision semantics are outside this note.",
+    "The descriptor and effect lookup use absolute indexed reads under the inherited data bank. The values here use bank $06 as initialized at $00:803B. These helpers do not themselves establish DBR. Alternate calling contexts would need independent verification.",
+    "Player.cs requests StartWallKickEffect during its wall jump sequence. WallKickEffect.GetOrigin computes from the hitbox corner, direction and a constant vertical offset of 27. That method has no explicit height-index argument. Coordinate origins, dispatch to other effects and active game configuration must be reconciled before inferring an on-screen difference.",
+    "The slide jump path at $04:89C6 can replace the sampled height with index 1 on contact. Other callers can supply an index without invoking this probe. The V flag after failure has no defined wall-contact interpretation here."
+  ]
+}

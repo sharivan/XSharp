@@ -1,0 +1,612 @@
+{
+  "id": "x3-service-02e016",
+  "game": "X3",
+  "title": "Palette convergence and delayed completion in X3 boss polling",
+  "summary": "Static review of X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The direct long calls address ROM $02:E016 (headerless file offset $016016). X is a byte offset and $0008 is a count of words. Each poll compares full 16-bit words before changing any of their three five-bit components. Every different component steps one unit toward its own target. Already equal words alone increment the count. For the 16-color boss calls, carry clears only on a poll starting with the whole row equal. An independent calculation from the two Toxic Seahorse rows at $0C:EF08 and $0C:EF28 gave 13 of 16 words equal entering poll 28 and all 16 leaving it in either direction. With the four-update interval, the last adjustment occurs on update 112 and the first successful check on update 116, counting after timer setup. The same service also handles 112-word and 32-word ranges under a separate gate. The helper saves P, widens only A, relies on callers for wide X/Y and restores P before setting carry explicitly. Binary arithmetic assumes decimal mode clear.",
+  "sources": [
+    "docs/bosses/review/toxic-seahorse/Palette.md",
+    "docs/bosses/review/gravity-beetle/README.md",
+    "docs/bosses/review/tunnel-rhino/Art.md",
+    "XSharp.Bosses.X3/Controllers/ToxicSeahorsePalette.cs",
+    "XSharp.Bosses.X3/Controllers/ToxicSeahorseControl.cs",
+    "XSharp.Bosses.X3/X3RushPalette.cs",
+    "XSharp.Tests/X3ToxicSeahorsePaletteTests.cs",
+    "docs/parity/native-code/x3/x3-toxic-seahorse.md"
+  ],
+  "blocks": [
+    {
+      "at": "13E7C5",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Poll the liquid transition on each fourth body update.",
+      "notes": {
+        "13E7C5": "Decrement the body timer armed at four by the target setup.",
+        "13E7C7": "Return without a poll until the timer reaches zero.",
+        "13E7CB": "Rearm for four updates before invoking the helper.",
+        "13E7CD": "Set 16-bit A and indexes for the count and offset.",
+        "13E7D2": "Write a count of 16 color words.",
+        "13E7D5": "Select byte offset $0180 in both rows.",
+        "13E7D8": "Call the shared convergence routine.",
+        "13E7DC": "Restore byte widths without changing carry.",
+        "13E7DE": "Carry set keeps the body waiting. Clear permits substep 4."
+      }
+    },
+    {
+      "at": "13E876",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Repeat the poll while recovering normal contact.",
+      "notes": {
+        "13E876": "Use the timer armed when the saved row became the target.",
+        "13E878": "The intervening three decrements leave contact settings unchanged.",
+        "13E87C": "Rearm the four-update interval.",
+        "13E87E": "Widen A, X and Y.",
+        "13E883": "Count sixteen words.",
+        "13E886": "Use the same current and target offsets as the forward transition.",
+        "13E889": "Test progress toward the original row.",
+        "13E88D": "Restore M8/X8 and preserve carry.",
+        "13E88F": "Do not restore contact on a poll that made the last correction.",
+        "13E893": "A clean poll restores receiver $15.",
+        "13E895": "Update the backup receiver.",
+        "13E89A": "Restore contact damage to two."
+      }
+    },
+    {
+      "at": "02E016",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Initialize one pass without changing the caller index width.",
+      "notes": {
+        "02E016": "Save status, including incoming M and X, for both exits.",
+        "02E017": "Force 16-bit A only. The caller already selected 16-bit indexes.",
+        "02E019": "Reset the word count of entries already equal.",
+        "02E01C": "Read the word count into Y. The first iteration is unconditional."
+      }
+    },
+    {
+      "at": "02E01F",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Compare a complete target and current word before adjustment.",
+      "notes": {
+        "02E01F": "Clear the partial output word for this entry.",
+        "02E022": "Read the bank $7F target with the current byte index.",
+        "02E026": "Compare the complete current word via the data bank.",
+        "02E029": "On any difference, enter component adjustment without crediting a match.",
+        "02E02B": "Increment the equal count only on an initial full-word match.",
+        "02E02E": "Skip the current-row store for equal entries."
+      }
+    },
+    {
+      "at": "02E031",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Move the low five bits toward the target.",
+      "notes": {
+        "02E031": "Keep the complete target word in scratch.",
+        "02E034": "Isolate red, mask $001F.",
+        "02E037": "Save the masked target for unsigned comparison.",
+        "02E03D": "Keep the old current word intact for all three channels.",
+        "02E043": "Compare the masked current field against the target field.",
+        "02E046": "Equal red stays unchanged.",
+        "02E048": "Unsigned current below target increments red.",
+        "02E04A": "Otherwise decrease red by one.",
+        "02E04B": "Join the red result store."
+      }
+    },
+    {
+      "at": "02E04D",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Increment red only when smaller.",
+      "notes": {
+        "02E04D": "The comparison guarantees this increment cannot carry out of bit 4."
+      }
+    },
+    {
+      "at": "02E04E",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Save red, then adjust the middle five bits.",
+      "notes": {
+        "02E04E": "Start the reconstructed word with red.",
+        "02E054": "Mask target green in place with $03E0.",
+        "02E057": "Replace the previous target field in scratch.",
+        "02E05D": "Mask the original current green field.",
+        "02E063": "Equal green goes straight to combination.",
+        "02E065": "Unsigned current below target takes the addition path.",
+        "02E068": "Subtract $0020, one unit in bits 5 through 9.",
+        "02E06B": "Continue to the shared merge."
+      }
+    },
+    {
+      "at": "02E06D",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Increase green by one channel unit.",
+      "notes": {
+        "02E06D": "Clear incoming carry explicitly.",
+        "02E06E": "Add $0020 without crossing the five-bit boundary."
+      }
+    },
+    {
+      "at": "02E071",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Combine red and green and adjust blue.",
+      "notes": {
+        "02E071": "Merge green with the red result.",
+        "02E074": "Save the low ten bits.",
+        "02E07A": "Mask target blue with $7C00, excluding bit 15.",
+        "02E07D": "Store the masked target blue field.",
+        "02E083": "Read blue from the original current word using the same mask.",
+        "02E089": "Equal blue goes directly to assembly.",
+        "02E08B": "Unsigned current below target takes the addition path.",
+        "02E08E": "Subtract $0400, one blue level.",
+        "02E091": "Join the final merge."
+      }
+    },
+    {
+      "at": "02E093",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Increase blue by one channel unit.",
+      "notes": {
+        "02E093": "Exclude any carry from the comparison.",
+        "02E094": "Add $0400 in the upper five-bit field."
+      }
+    },
+    {
+      "at": "02E097",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Write the adjusted BGR555 word.",
+      "notes": {
+        "02E097": "Merge blue with the low ten bits. No input contributes bit 15.",
+        "02E09A": "Write only changed entries to the current row. Even a newly equal word waits for the next poll to count."
+      }
+    },
+    {
+      "at": "02E09D",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Advance both byte offsets by one color word.",
+      "notes": {
+        "02E09D": "First byte increment.",
+        "02E09E": "Second byte increment, leaving X at $01A0 after the 16-word boss pass.",
+        "02E09F": "Count down by words, independent of the number equal.",
+        "02E0A0": "On zero, finish the pass with Y exhausted.",
+        "02E0A2": "Otherwise restart at the next target word."
+      }
+    },
+    {
+      "at": "02E0A5",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Signal the palette pass and compare the low count bytes.",
+      "notes": {
+        "02E0A5": "Narrow only A. X and Y remain wide.",
+        "02E0A9": "Set $00A1 to one even on a fully matched poll.",
+        "02E0AC": "Load only the low byte of the requested count.",
+        "02E0AF": "Compare only the low byte of the preexisting match count.",
+        "02E0B2": "Equal low bytes choose the clear-carry exit."
+      }
+    },
+    {
+      "at": "02E0B4",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Restore saved flags before reporting pending progress.",
+      "notes": {
+        "02E0B4": "PLP restores caller widths and replaces the comparison flags."
+      }
+    },
+    {
+      "at": "02E0B5",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return pending.",
+      "notes": {
+        "02E0B5": "Explicitly set carry after restoring P.",
+        "02E0B6": "Return long. X and Y were consumed by the loop."
+      }
+    },
+    {
+      "at": "02E0B7",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Restore saved flags before reporting completion.",
+      "notes": {
+        "02E0B7": "PLP restores the caller widths, M16/X16 at the reviewed boss sites."
+      }
+    },
+    {
+      "at": "02E0B8",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return complete.",
+      "notes": {
+        "02E0B8": "Clear carry explicitly.",
+        "02E0B9": "Return long to the caller, which can narrow widths before testing carry."
+      }
+    },
+    {
+      "at": "13F7FC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Expose the row poll through a bank $13 long-call wrapper.",
+      "notes": {
+        "13F7FC": "The Tunnel Rhino path calls the same local word-count setup used by Gravity Beetle.",
+        "13F7FF": "Return to the outer caller without disturbing the carry result."
+      }
+    },
+    {
+      "at": "13F800",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Forward the result of a 16-word poll unchanged.",
+      "notes": {
+        "13F800": "Force both widths to 16 bits.",
+        "13F805": "Store the same 16-word count as the Toxic Seahorse path.",
+        "13F808": "Use byte offset $0180 again.",
+        "13F80B": "Make one poll without a local countdown.",
+        "13F80F": "Reset both widths without changing carry.",
+        "13F811": "Return the completion flag to the local caller."
+      }
+    },
+    {
+      "at": "02E1FD",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Gate two independent ranges by a shared low-bit test.",
+      "notes": {
+        "02E200": "Mask the low three bits of $09CB.",
+        "02E202": "Any set bit skips both polls.",
+        "02E209": "If bit 0 of $1F57 is set, the first range has finished.",
+        "02E20B": "Otherwise process the 112-word range.",
+        "02E20E": "Reload flags after the first poll.",
+        "02E213": "If bit 1 is already set, skip the second range.",
+        "02E215": "The second range can run on the same invocation as the first, even if the first remains pending.",
+        "02E218": "Return after the eligible checks."
+      }
+    },
+    {
+      "at": "02E219",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Update 112 words and latch bit 0 only after a clean poll.",
+      "notes": {
+        "02E219": "Widen A and both indexes.",
+        "02E21E": "Set count $70, equal to 224 bytes.",
+        "02E221": "Current bytes $0320 through $03FF correspond to targets $7F:C960 through $7F:CA3F.",
+        "02E224": "Step this range using the same comparison and adjustment code.",
+        "02E228": "Restore byte widths and preserve carry.",
+        "02E22A": "A pending result leaves bit 0 clear.",
+        "02E22E": "Set only bit 0 upon completion."
+      }
+    },
+    {
+      "at": "02E232",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Update 32 words starting at the same boss row offset.",
+      "notes": {
+        "02E232": "Widen A and both indexes.",
+        "02E237": "Set count $20, twice the Toxic Seahorse row length.",
+        "02E23A": "Use current bytes $0480 through $04BF and target bytes $7F:CAC0 through $7F:CAFF.",
+        "02E23D": "Poll both rows as one range.",
+        "02E241": "Restore byte widths and preserve carry.",
+        "02E243": "A pending result leaves bit 1 clear.",
+        "02E247": "Set only bit 1 upon completion."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Data-bank low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Partial BGR555 output. The low five bits hold the adjusted red level, then bits 5 through 9 hold the adjusted green level.",
+      "refs": [
+        "02E01F",
+        "02E04E",
+        "02E071",
+        "02E074",
+        "02E097"
+      ]
+    },
+    {
+      "base": "Data-bank low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Full target word saved after a mismatch and reread when isolating green and blue.",
+      "refs": [
+        "02E031",
+        "02E051",
+        "02E077"
+      ]
+    },
+    {
+      "base": "Data-bank low WRAM",
+      "offset": "$0004",
+      "size": 2,
+      "meaning": "Current target field in its original bit position, first $001F, then $03E0, then $7C00. Comparisons are unsigned.",
+      "refs": [
+        "02E037",
+        "02E043",
+        "02E057",
+        "02E060",
+        "02E07D",
+        "02E086"
+      ]
+    },
+    {
+      "base": "Data-bank low WRAM",
+      "offset": "$0006",
+      "size": 2,
+      "meaning": "Original current word, retained until both remaining fields are isolated.",
+      "refs": [
+        "02E03D",
+        "02E05A",
+        "02E080"
+      ]
+    },
+    {
+      "base": "Data-bank low WRAM",
+      "offset": "$0008",
+      "size": 2,
+      "meaning": "Requested number of 16-bit words. The loop reads both bytes through wide Y, but the final equality test reads the low byte alone.",
+      "refs": [
+        "13E7D2",
+        "13E883",
+        "02E01C",
+        "02E0AC",
+        "13F805",
+        "02E21E",
+        "02E237"
+      ]
+    },
+    {
+      "base": "Data-bank low WRAM",
+      "offset": "$000A",
+      "size": 2,
+      "meaning": "Number of entries equal before adjustment. The routine increments a word but tests only its low byte for completion.",
+      "refs": [
+        "02E019",
+        "02E02B",
+        "02E0AF"
+      ]
+    },
+    {
+      "base": "Data-bank low WRAM",
+      "offset": "$00A1",
+      "size": 1,
+      "meaning": "Written as 1 after every completed pass, including an all-equal pass with no row writes.",
+      "refs": [
+        "02E0A9"
+      ]
+    },
+    {
+      "base": "Data-bank low WRAM",
+      "offset": "$0300 + X",
+      "size": 2,
+      "meaning": "Little-endian current BGR555 word. The common $0180 starting index maps 16 entries onto byte addresses $0480 through $049F.",
+      "refs": [
+        "02E026",
+        "02E03A",
+        "02E09A"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$C940 + X",
+      "size": 2,
+      "meaning": "Target word read through a long indexed address. At X = $0180 the 16 words span $7F:CAC0 through $7F:CADF.",
+      "refs": [
+        "02E022"
+      ]
+    },
+    {
+      "base": "CPU registers",
+      "offset": "X",
+      "size": 2,
+      "meaning": "Unsigned byte offset shared by both buffers. Advances by two per word and is not restored on return.",
+      "refs": [
+        "13E7D5",
+        "13E886",
+        "02E022",
+        "02E09D",
+        "02E09E"
+      ]
+    },
+    {
+      "base": "CPU registers",
+      "offset": "Y",
+      "size": 2,
+      "meaning": "Remaining word count. Decrement follows each comparison or update and finishes at zero.",
+      "refs": [
+        "02E01C",
+        "02E09F",
+        "02E0A0"
+      ]
+    },
+    {
+      "base": "CPU registers",
+      "offset": "P",
+      "size": 1,
+      "meaning": "PHP and PLP bracket the pass. Outgoing bit 0 is 1 for pending and 0 for equal low count bytes. SEP #$30 in the callers does not alter bit 0.",
+      "refs": [
+        "02E016",
+        "02E0B4",
+        "02E0B5",
+        "02E0B7",
+        "02E0B8",
+        "13E7DC",
+        "13E7DE"
+      ]
+    },
+    {
+      "base": "Toxic Seahorse direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Polling countdown in body updates. Reaches zero every fourth update and reloads before the call.",
+      "refs": [
+        "13E7C5",
+        "13E7CB",
+        "13E876",
+        "13E87C"
+      ]
+    },
+    {
+      "base": "Toxic Seahorse direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver restored to $15 only on completion of the return transition.",
+      "refs": [
+        "13E893"
+      ]
+    },
+    {
+      "base": "Toxic Seahorse direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage restored to two after the receiver update.",
+      "refs": [
+        "13E89A"
+      ]
+    },
+    {
+      "base": "Data-bank low WRAM",
+      "offset": "$09CB",
+      "size": 1,
+      "meaning": "The separate two-range wrapper polls only when bits 0 through 2 are all clear.",
+      "refs": [
+        "02E1FD",
+        "02E200",
+        "02E202"
+      ]
+    },
+    {
+      "base": "Data-bank low WRAM",
+      "offset": "$1F57",
+      "size": 1,
+      "meaning": "Context dependent. The two-range wrapper latches completion in bits 0 and 1. Toxic Seahorse writes its full receiver backup here.",
+      "refs": [
+        "02E204",
+        "02E20E",
+        "02E22E",
+        "02E247",
+        "13E895"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "13E7D9",
+      "width": 3,
+      "bank": "02",
+      "target": "02E016",
+      "use": "13E7D8",
+      "meaning": "Toxic Seahorse liquid target, 16 words at byte offset $0180."
+    },
+    {
+      "at": "13E88A",
+      "width": 3,
+      "bank": "02",
+      "target": "02E016",
+      "use": "13E889",
+      "meaning": "Toxic Seahorse return target at the same offset and count."
+    },
+    {
+      "at": "02E02F",
+      "width": 2,
+      "bank": "02",
+      "target": "02E09D",
+      "use": "02E02E",
+      "meaning": "An equal word bypasses the adjustment and store."
+    },
+    {
+      "at": "02E0A3",
+      "width": 2,
+      "bank": "02",
+      "target": "02E01F",
+      "use": "02E0A2",
+      "meaning": "Reenter after the one-time counter initialization."
+    },
+    {
+      "at": "13F7FD",
+      "width": 2,
+      "bank": "13",
+      "target": "13F800",
+      "use": "13F7FC",
+      "meaning": "The wrapper converts the local return into a long return."
+    },
+    {
+      "at": "13F80C",
+      "width": 3,
+      "bank": "02",
+      "target": "02E016",
+      "use": "13F80B",
+      "meaning": "Shared row poll for rush recovery."
+    },
+    {
+      "at": "02E20C",
+      "width": 2,
+      "bank": "02",
+      "target": "02E219",
+      "use": "02E20B",
+      "meaning": "First range, gated by completion bit 0."
+    },
+    {
+      "at": "02E216",
+      "width": 2,
+      "bank": "02",
+      "target": "02E232",
+      "use": "02E215",
+      "meaning": "Second range, gated by completion bit 1."
+    },
+    {
+      "at": "02E225",
+      "width": 3,
+      "bank": "02",
+      "target": "02E016",
+      "use": "02E224",
+      "meaning": "Range starting at byte offset $0020 with count $70."
+    },
+    {
+      "at": "02E23E",
+      "width": 3,
+      "bank": "02",
+      "target": "02E016",
+      "use": "02E23D",
+      "meaning": "Same base offset $0180, 32 words instead of 16."
+    }
+  ],
+  "gaps": [
+    "The reviewed counts are 16, 32 and 112. With 16-bit indexes, zero would underflow Y on the first decrement and run 65,536 iterations. For larger counts, completion uses only the low bytes, so a multiple of 256 unequal words could still clear carry. No such input is established here.",
+    "Equality includes bit 15, but reconstruction of a differing word strips that bit. A target with bit 15 set cannot be reached through adjustment. ToxicSeahorsePalette.Tick and X3RushPalette.Restore adjust the starting word in place, retaining bit 15. The two Toxic Seahorse source rows have that bit clear in every word, so this static distinction does not change the calculated transition.",
+    "Absolute low-memory operands depend on the caller data bank mapping low WRAM. The helper uses an explicit bank $7F for targets. The consumer of the $00A1 request, transfer timing, data bank setup and scheduling of $09CB are outside these spans. No display, emulation, managed test or live fight was run."
+  ]
+}

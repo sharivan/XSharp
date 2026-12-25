@@ -1,0 +1,995 @@
+{
+  "id": "x1-event-15",
+  "game": "X1",
+  "title": "Dynamic resource line crossings and rearming",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Type 2 IDs $15 through $1A share a two-stage dispatcher. Each clean slot records the player's side on entry. Subsequent changes select the high parameter nibble on a negative coordinate difference or the low nibble on a nonnegative difference, including equality. The crossing writes a resource selector and calls its service before the camera can retire the slot. An ordered comparison across all 13 X1 packages matched 147 native rows to exported dynamic triggers by position, direction, property and both selector nibbles. There are 22 rows with identical nibbles, all ID $15. These still issue a request on every side change. Stage 03 event 115 with subtype $88 is one example.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/native-spatial-triggers.md",
+    "docs/levels/native-spatial-triggers-source.json",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp/Engine/Entities/Triggers/ChangeDynamicPropertyTrigger.cs",
+    "XSharp/Engine/Entities/Triggers/SplitterTrigger.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/X1TransferTiming.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X1/03.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80D3B7",
+      "m": 16,
+      "x": 8,
+      "role": "Ordinary type 2 slot call. The slot base is already in D and SEP establishes byte widths.",
+      "notes": {
+        "80D3B7": "Reduce the accumulator and index registers to eight bits.",
+        "80D3BB": "Skip any slot with zero active byte.",
+        "80D3BD": "Read the event ID, not the subtype.",
+        "80D3BF": "Double it for the two-byte directory stride.",
+        "80D3C1": "Call a word in program bank $80. The six entries below all lead to $83:FD7B."
+      },
+      "count": 7
+    },
+    {
+      "at": "80D3D8",
+      "m": 16,
+      "x": 8,
+      "role": "Restricted type 2 pass uses the same directory with a sign filter.",
+      "notes": {
+        "80D3D8": "Reset both widths for each slot.",
+        "80D3DC": "Skip slots whose active byte lacks bit 7. The ordinary camera allocation starts a fresh slot at one.",
+        "80D3E0": "Use the same scaled ID.",
+        "80D3E2": "If eligible, dispatch through the identical type 2 directory."
+      },
+      "count": 7
+    },
+    {
+      "at": "80F65F",
+      "m": 8,
+      "x": 8,
+      "role": "ID $15 for vertical object tiles. Package census in decimal, 97 rows in stages 00 through 11.",
+      "notes": {
+        "80F65F": "Long call leaves the event direct page and packed subtype available to the common handler.",
+        "80F663": "Near return to the type 2 slot loop."
+      },
+      "count": 2
+    },
+    {
+      "at": "80F664",
+      "m": 8,
+      "x": 8,
+      "role": "ID $16 for vertical background tiles. Package census in decimal, 3 rows in stages 00 and 01.",
+      "notes": {
+        "80F664": "Long call leaves the event direct page and packed subtype available to the common handler.",
+        "80F668": "Near return to the type 2 slot loop."
+      },
+      "count": 2
+    },
+    {
+      "at": "80F669",
+      "m": 8,
+      "x": 8,
+      "role": "ID $17 for vertical palette. Package census in decimal, 25 rows in stages 00, 01, 02, 04, 05, 06, 08, 09, 10 and 11.",
+      "notes": {
+        "80F669": "Long call leaves the event direct page and packed subtype available to the common handler.",
+        "80F66D": "Near return to the type 2 slot loop."
+      },
+      "count": 2
+    },
+    {
+      "at": "80F66E",
+      "m": 8,
+      "x": 8,
+      "role": "ID $18 for horizontal object tiles. Package census in decimal, 16 rows in stages 02, 04, 05, 06, 07, 09 and 12.",
+      "notes": {
+        "80F66E": "Long call leaves the event direct page and packed subtype available to the common handler.",
+        "80F672": "Near return to the type 2 slot loop."
+      },
+      "count": 2
+    },
+    {
+      "at": "80F673",
+      "m": 8,
+      "x": 8,
+      "role": "ID $19 for horizontal background tiles. Package census in decimal, no primary placements in stages 00 through 12.",
+      "notes": {
+        "80F673": "Long call leaves the event direct page and packed subtype available to the common handler.",
+        "80F677": "Near return to the type 2 slot loop."
+      },
+      "count": 2
+    },
+    {
+      "at": "80F678",
+      "m": 8,
+      "x": 8,
+      "role": "ID $1A for horizontal palette. Package census in decimal, 6 rows in stages 03, 04, 07, 08 and 09.",
+      "notes": {
+        "80F678": "Long call leaves the event direct page and packed subtype available to the common handler.",
+        "80F67C": "Near return to the type 2 slot loop."
+      },
+      "count": 2
+    },
+    {
+      "at": "83FD7B",
+      "m": 8,
+      "x": 8,
+      "role": "Set up the common handler after a byte-width call from bank $80.",
+      "notes": {
+        "83FD7B": "Save flags including the caller's register widths.",
+        "83FD7C": "Widen coordinate arithmetic to 16 bits.",
+        "83FD7E": "Keep X and Y byte-wide. This truncates word loads transferred into X.",
+        "83FD80": "Read the primary state as an unscaled byte offset.",
+        "83FD82": "Call initialization at offset zero or the side dispatcher at offset two."
+      },
+      "count": 5
+    },
+    {
+      "at": "83FD85",
+      "m": 16,
+      "x": 8,
+      "role": "Check camera retention after the entire side action.",
+      "notes": {
+        "83FD85": "Unchanged sides return with M16. Resource paths return with M8. The helper begins with REP #$20 and always returns with M8."
+      },
+      "count": 1
+    },
+    {
+      "at": "83FD89",
+      "m": 8,
+      "x": 8,
+      "role": "Retire only after any crossing has submitted its request.",
+      "notes": {
+        "83FD89": "Clear carry retains the slot.",
+        "83FD8B": "Set carry invokes placement rearming and slot clearing. This call returns with X16."
+      },
+      "count": 2
+    },
+    {
+      "at": "83FD8F",
+      "m": 8,
+      "x": 8,
+      "role": "Restore entry status after either camera result.",
+      "notes": {
+        "83FD8F": "The retained path has X8 and the retired path has X16. PLP restores M8/X8 for both."
+      },
+      "count": 1
+    },
+    {
+      "at": "83FD90",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the long-call wrapper.",
+      "notes": {
+        "83FD90": "The wrapper still has its own RTS to execute."
+      },
+      "count": 1
+    },
+    {
+      "at": "83FD95",
+      "m": 16,
+      "x": 8,
+      "role": "Initialize the previous side and fall through to the normal comparison.",
+      "notes": {
+        "83FD97": "Record primary state $02 with a byte store.",
+        "83FD99": "Compute the side from the current integer coordinates.",
+        "83FD9C": "A nonnegative difference uses the existing zero side of a clean slot. There is no explicit zero store on this path.",
+        "83FDA0": "A negative difference stores side $02 as one byte."
+      },
+      "count": 6
+    },
+    {
+      "at": "83FDA2",
+      "m": 16,
+      "x": 8,
+      "role": "Select the handler for the previously recorded side.",
+      "notes": {
+        "83FDA2": "Load +$02 as a byte offset, either zero or two.",
+        "83FDA4": "Tail jump to the side-specific comparison. On initialization the second comparison sees the same coordinates and no change."
+      },
+      "count": 2
+    },
+    {
+      "at": "83FDAB",
+      "m": 16,
+      "x": 8,
+      "role": "From a nonnegative baseline, act only on a new negative difference.",
+      "notes": {
+        "83FDAB": "Compare along the selected axis.",
+        "83FDAE": "A zero or positive result leaves the latch and selector untouched.",
+        "83FDB2": "Remember the negative side before requesting any resource.",
+        "83FDB4": "Read ID and packed subtype together as a word.",
+        "83FDB7": "Subtract the first resource line ID.",
+        "83FDBA": "Multiply by two for the word table.",
+        "83FDBB": "X8 discards the upper result, leaving offsets $00 through $0A for the six IDs.",
+        "83FDBC": "Use the backward table. The selected path takes the upper nibble and returns in M8."
+      },
+      "count": 10
+    },
+    {
+      "at": "83FDBF",
+      "m": 16,
+      "x": 8,
+      "role": "Return from the previous-nonnegative comparison.",
+      "notes": {
+        "83FDBF": "An unchanged side reaches RTS with M16. The crossing path reaches it with M8. Both resume at the camera call."
+      },
+      "count": 1
+    },
+    {
+      "at": "83FDC0",
+      "m": 16,
+      "x": 8,
+      "role": "From a negative baseline, equality already counts as a forward crossing.",
+      "notes": {
+        "83FDC0": "Compare again using the event's axis.",
+        "83FDC3": "Remain on the negative side if the result sign bit is set.",
+        "83FDC5": "M16 clears both +$02 and +$03. The backward transition only writes the low byte.",
+        "83FDC7": "Read ID and subtype as one word.",
+        "83FDCA": "Normalize relative to ID $15.",
+        "83FDCD": "Scale for the forward table.",
+        "83FDCE": "Keep the low eight bits of the doubled result.",
+        "83FDCF": "Select the lower nibble through the second six-word table."
+      },
+      "count": 9
+    },
+    {
+      "at": "83FDD2",
+      "m": 16,
+      "x": 8,
+      "role": "Return from the previous-negative comparison.",
+      "notes": {
+        "83FDD2": "As at $83:FDBF, the unchanged path has M16 and a completed crossing has M8."
+      },
+      "count": 1
+    },
+    {
+      "at": "83FDD3",
+      "m": 16,
+      "x": 8,
+      "role": "Choose the crossing axis and return the comparison flags.",
+      "notes": {
+        "83FDD3": "The low byte is the ID, the high byte the parameter.",
+        "83FDD6": "Subtract $0015 from the word.",
+        "83FDD9": "X8 retains just ID minus $15, now an index from zero through five.",
+        "83FDDA": "M16 reads overlapping words from $86:E4DC. Only one low byte is used per ID.",
+        "83FDDD": "X8 selects offset $05 for IDs $15 to $17, or $08 for $18 to $1A.",
+        "83FDDE": "Read player X at $0BAD or player Y at $0BB0.",
+        "83FDE1": "Compare with the corresponding slot coordinate. BPL and BMI consume N from the wrapped 16-bit difference, with no overflow correction.",
+        "83FDE3": "RTS preserves N for the caller."
+      },
+      "count": 9
+    },
+    {
+      "at": "83FDE4",
+      "m": 8,
+      "x": 8,
+      "role": "Extract a backward selector in byte mode.",
+      "notes": {
+        "83FDE4": "Read the subtype independently of the event ID.",
+        "83FDE6": "Keep its upper four bits.",
+        "83FDEB": "After four logical shifts A holds a selector from zero through fifteen."
+      },
+      "count": 7
+    },
+    {
+      "at": "83FE05",
+      "m": 16,
+      "x": 8,
+      "role": "Select the backward object group.",
+      "notes": {
+        "83FE05": "Switch to byte mode before reading the packed parameter.",
+        "83FE07": "Extract bits 7 through 4.",
+        "83FE0A": "Join the same store and service call as a forward crossing."
+      },
+      "count": 3
+    },
+    {
+      "at": "83FE0C",
+      "m": 16,
+      "x": 8,
+      "role": "Select the forward object group.",
+      "notes": {
+        "83FE0C": "Reduce both widths to eight bits.",
+        "83FE0E": "Read the packed subtype.",
+        "83FE10": "Keep bits 3 through 0."
+      },
+      "count": 3
+    },
+    {
+      "at": "83FE12",
+      "m": 8,
+      "x": 8,
+      "role": "Publish the object group even if its value matches the previous selector.",
+      "notes": {
+        "83FE12": "Write a single byte to $1F08 before invoking the service.",
+        "83FE15": "Schedule the object group task through $80:B087.",
+        "83FE19": "Return to the side-specific indirect caller with M8/X8."
+      },
+      "count": 3
+    },
+    {
+      "at": "83FE1A",
+      "m": 16,
+      "x": 8,
+      "role": "Select the backward background group.",
+      "notes": {
+        "83FE1A": "Switch to byte mode before reading the packed parameter.",
+        "83FE1C": "Extract bits 7 through 4.",
+        "83FE1F": "Join the same store and service call as a forward crossing."
+      },
+      "count": 3
+    },
+    {
+      "at": "83FE21",
+      "m": 16,
+      "x": 8,
+      "role": "Select the forward background group.",
+      "notes": {
+        "83FE21": "Reduce both widths to eight bits.",
+        "83FE23": "Read the packed subtype.",
+        "83FE25": "Keep bits 3 through 0."
+      },
+      "count": 3
+    },
+    {
+      "at": "83FE27",
+      "m": 8,
+      "x": 8,
+      "role": "Publish the background group even if its value matches the previous selector.",
+      "notes": {
+        "83FE27": "Write a single byte to $1F09 before invoking the service.",
+        "83FE2A": "Schedule the background group task through $80:B42C.",
+        "83FE2E": "Return to the side-specific indirect caller with M8/X8."
+      },
+      "count": 3
+    },
+    {
+      "at": "83FE2F",
+      "m": 16,
+      "x": 8,
+      "role": "Select the backward palette group.",
+      "notes": {
+        "83FE2F": "Switch to byte mode before reading the packed parameter.",
+        "83FE31": "Extract bits 7 through 4.",
+        "83FE34": "Join the same store and service call as a forward crossing."
+      },
+      "count": 3
+    },
+    {
+      "at": "83FE36",
+      "m": 16,
+      "x": 8,
+      "role": "Select the forward palette group.",
+      "notes": {
+        "83FE36": "Reduce both widths to eight bits.",
+        "83FE38": "Read the packed subtype.",
+        "83FE3A": "Keep bits 3 through 0."
+      },
+      "count": 3
+    },
+    {
+      "at": "83FE3C",
+      "m": 8,
+      "x": 8,
+      "role": "Publish the palette group even if its value matches the previous selector.",
+      "notes": {
+        "83FE3C": "Write a single byte to $1F0A before invoking the service.",
+        "83FE3F": "Call the stage palette service through $80:B4F3.",
+        "83FE43": "Return to the side-specific indirect caller with M8/X8."
+      },
+      "count": 3
+    },
+    {
+      "at": "82806E",
+      "m": 16,
+      "x": 8,
+      "role": "Test the event position against a padded camera rectangle, using unsigned comparisons after wrapping arithmetic.",
+      "notes": {
+        "828073": "Subtract the integer camera left from the marker X.",
+        "828077": "Bias the result by 64 pixels.",
+        "828082": "Subtract the camera top from marker Y.",
+        "828086": "Bias Y by the same 64 pixels.",
+        "828089": "Y must lie in [-64, 288) for carry clear.",
+        "82806E": "Normalize A to 16 bits, including on a resource call return.",
+        "82807D": "Carry set rejects values outside the half-open X interval [-64, 320) in camera coordinates.",
+        "82808C": "Return A to byte mode without changing carry.",
+        "82808E": "Carry survives the return for the event handler."
+      },
+      "count": 16
+    },
+    {
+      "at": "828387",
+      "m": 8,
+      "x": 8,
+      "role": "Release the placement flag in bank $7E and clear the local state words.",
+      "notes": {
+        "828389": "Widen the index registers for the placement address.",
+        "828393": "Select WRAM bank $7E temporarily.",
+        "828394": "Clear one byte at the placement pointer to permit reentry.",
+        "828397": "Restore the previous data bank.",
+        "82838B": "Read the saved low word at slot +$0C.",
+        "82838D": "If it is zero, skip the placement write and still release the slot.",
+        "82839A": "Clear the active byte and primary state together.",
+        "82839C": "Clear the previous side and its adjacent byte together.",
+        "82839E": "Also clear the final slot word at +$0E.",
+        "8283A0": "Return with M8 and X16. The event handler restores the original index width."
+      },
+      "count": 16
+    },
+    {
+      "at": "80DD3C",
+      "m": 16,
+      "x": 16,
+      "role": "Trace a candidate from the camera column into the type-based allocator.",
+      "notes": {
+        "80DD3C": "Read the placement record in bank $7E after the vertical band test.",
+        "80DD41": "A nonzero placement flag suppresses repeat allocation.",
+        "80DD45": "Y has advanced from one to three, where the source record pointer is stored.",
+        "80DD47": "Save the pointer for reading an event in bank $85.",
+        "80DD4F": "Switch DB to $85 while reading the source record.",
+        "80DD54": "Mask the first byte with $F8 for the admission comparison.",
+        "80DD59": "Equality with $1FFE passes.",
+        "80DD5B": "A strictly greater masked byte skips this event.",
+        "80DD61": "Keep the low nibble for the allocator dispatch.",
+        "80DD64": "Type two selects byte offset four.",
+        "80DD66": "Allocate by type. Both success and failure return with M8/X16."
+      },
+      "count": 24
+    },
+    {
+      "at": "80DD6A",
+      "m": 8,
+      "x": 16,
+      "role": "On success copy coordinates, ID, packed subtype and placement pointer to the small slot.",
+      "notes": {
+        "80DD6A": "A nonzero result skips admission and leaves the placement unclaimed.",
+        "80DD72": "Use bank $7E to mark the placement.",
+        "80DD75": "Set its active flag to one.",
+        "80DD77": "Return to the source event bank.",
+        "80DD78": "Start copying at source byte one.",
+        "80DD7E": "Copy low Y to slot +$08.",
+        "80DD84": "Copy high Y to +$09.",
+        "80DD8A": "Source byte three selects the event ID.",
+        "80DD90": "Source byte four is the packed pair of selectors.",
+        "80DD96": "Copy low X to +$05.",
+        "80DD9B": "Discard the top three bits of the source X high byte.",
+        "80DD9D": "Store the remaining five bits at +$06.",
+        "80DDA0": "Increment the previously zero active byte to one.",
+        "80DDA7": "Save the low word of the placement address at +$0C.",
+        "80DDAA": "Normalize M on both success and rejection.",
+        "80DDAC": "Restore the previous data bank."
+      },
+      "count": 34
+    },
+    {
+      "at": "8282AC",
+      "m": 16,
+      "x": 16,
+      "role": "Type two enters the small controller pool through the allocator directory.",
+      "notes": {
+        "8282AE": "The camera reader supplies X=$0004. Read the third program-bank word at $82:82B5."
+      },
+      "count": 2
+    },
+    {
+      "at": "828307",
+      "m": 16,
+      "x": 16,
+      "role": "Search the sixteen 16-byte slots in ascending order.",
+      "notes": {
+        "828309": "Start at $1D08.",
+        "828313": "Advance by $10 bytes.",
+        "82830C": "Read the complete first word, including primary state.",
+        "82830F": "A zero word selects the slot and branches to the common success return.",
+        "82831A": "Continue while below the exclusive boundary $1E08.",
+        "82831E": "Return a nonzero byte if the pool is exhausted."
+      },
+      "count": 13
+    },
+    {
+      "at": "82833B",
+      "m": 16,
+      "x": 16,
+      "role": "Return an allocated slot address in X.",
+      "notes": {
+        "82833B": "SEP #$22 selects M8 and explicitly sets Z. X remains 16-bit.",
+        "82833D": "The caller uses BNE on this status."
+      },
+      "count": 2
+    }
+  ],
+  "fields": [
+    {
+      "base": "Shared WRAM",
+      "offset": "$1F08",
+      "size": 1,
+      "meaning": "Last requested object group, an unsigned four-bit selector stored in one byte.",
+      "refs": [
+        "83FE12",
+        "83FE15"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1F09",
+      "size": 1,
+      "meaning": "Last requested background group, an unsigned four-bit selector stored in one byte.",
+      "refs": [
+        "83FE27",
+        "83FE2A"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1F0A",
+      "size": 1,
+      "meaning": "Last requested palette group, an unsigned four-bit selector stored in one byte.",
+      "refs": [
+        "83FE3C",
+        "83FE3F"
+      ]
+    },
+    {
+      "base": "Type 2 direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte. Fresh camera admission increments zero to one. Normal dispatch requires nonzero and restricted dispatch additionally requires bit 7.",
+      "refs": [
+        "80DDA0",
+        "80D3B9",
+        "80D3DA",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Type 2 direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "First-level state byte. Initialization stores two, selecting the ongoing side dispatcher. Allocation tests this byte along with +$00.",
+      "refs": [
+        "82830C",
+        "83FD80",
+        "83FD97",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Type 2 direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Saved side. Zero denotes a nonnegative difference and two denotes a negative one. Forward transitions clear both +$02 and +$03 via a word store.",
+      "refs": [
+        "83FDA0",
+        "83FDA2",
+        "83FDB2",
+        "83FDC5",
+        "82839C"
+      ]
+    },
+    {
+      "base": "Type 2 direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels, limited to 13 bits by the camera reader. This is the crossing coordinate for vertical lines and the camera-test X for all lines.",
+      "refs": [
+        "80DD96",
+        "80DD9D",
+        "83FDE1",
+        "828071"
+      ]
+    },
+    {
+      "base": "Type 2 direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Little-endian integer Y in pixels. This is the crossing coordinate for horizontal lines and the camera-test Y for all lines.",
+      "refs": [
+        "80DD7E",
+        "80DD84",
+        "83FDE1",
+        "828080"
+      ]
+    },
+    {
+      "base": "Type 2 direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Event ID from $15 through $1A. The low byte alone determines the axis and both resource-handler word offsets.",
+      "refs": [
+        "80DD8A",
+        "80D3BD",
+        "83FDD3",
+        "83FDB4",
+        "83FDC7"
+      ]
+    },
+    {
+      "base": "Type 2 direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Bits 7 through 4 select the backward group. Bits 3 through 0 select the forward group. This byte remains distinct from the ID even when read as the high half of a word.",
+      "refs": [
+        "80DD90",
+        "83FDE4",
+        "83FE0E",
+        "83FE23",
+        "83FE38"
+      ]
+    },
+    {
+      "base": "Type 2 direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Near pointer to the placement flag in bank $7E. Retirement writes only when this word is nonzero.",
+      "refs": [
+        "80DDA7",
+        "82838B",
+        "828394"
+      ]
+    },
+    {
+      "base": "ROM in bank $86",
+      "offset": "$E4DC",
+      "size": 6,
+      "meaning": "One byte per event ID starting with $15. Three $05 offsets select X, followed by three $08 offsets selecting Y. The last word fetch also reads $E4E2, but X8 discards that extra byte.",
+      "refs": [
+        "83FDDA",
+        "83FDDD"
+      ]
+    },
+    {
+      "base": "Player base $0BA8",
+      "offset": "+$05 or +$08",
+      "size": 2,
+      "meaning": "Current integer X or Y, read as a word and compared to the marker on the same axis. Equality leaves N clear.",
+      "refs": [
+        "83FDDE",
+        "83FDE1"
+      ]
+    },
+    {
+      "base": "Camera WRAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Integer camera left in pixels. A relative X of -64 is retained, while 320 is rejected.",
+      "refs": [
+        "828073",
+        "82807A"
+      ]
+    },
+    {
+      "base": "Camera WRAM",
+      "offset": "$1E50",
+      "size": 2,
+      "meaning": "Integer camera top in pixels. A relative Y of -64 is retained, while 288 is rejected.",
+      "refs": [
+        "828082",
+        "828089"
+      ]
+    },
+    {
+      "base": "Bank $7E placement record",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active placement flag. Set only after a successful allocation, then cleared by the retirement path.",
+      "refs": [
+        "80DD3C",
+        "80DD75",
+        "828394"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F5DA",
+      "width": 2,
+      "bank": "80",
+      "target": "80F65F",
+      "use": "80D3C1",
+      "meaning": "Word at $80:F5B0 + 2 * $15. Both slot loops index this program-bank directory."
+    },
+    {
+      "at": "80F660",
+      "width": 3,
+      "bank": "83",
+      "target": "83FD7B",
+      "use": "80F65F",
+      "meaning": "Long operand in the ID $15 wrapper for vertical object tiles."
+    },
+    {
+      "at": "80F5DC",
+      "width": 2,
+      "bank": "80",
+      "target": "80F664",
+      "use": "80D3C1",
+      "meaning": "Word at $80:F5B0 + 2 * $16. Both slot loops index this program-bank directory."
+    },
+    {
+      "at": "80F665",
+      "width": 3,
+      "bank": "83",
+      "target": "83FD7B",
+      "use": "80F664",
+      "meaning": "Long operand in the ID $16 wrapper for vertical background tiles."
+    },
+    {
+      "at": "80F5DE",
+      "width": 2,
+      "bank": "80",
+      "target": "80F669",
+      "use": "80D3C1",
+      "meaning": "Word at $80:F5B0 + 2 * $17. Both slot loops index this program-bank directory."
+    },
+    {
+      "at": "80F66A",
+      "width": 3,
+      "bank": "83",
+      "target": "83FD7B",
+      "use": "80F669",
+      "meaning": "Long operand in the ID $17 wrapper for vertical palette."
+    },
+    {
+      "at": "80F5E0",
+      "width": 2,
+      "bank": "80",
+      "target": "80F66E",
+      "use": "80D3C1",
+      "meaning": "Word at $80:F5B0 + 2 * $18. Both slot loops index this program-bank directory."
+    },
+    {
+      "at": "80F66F",
+      "width": 3,
+      "bank": "83",
+      "target": "83FD7B",
+      "use": "80F66E",
+      "meaning": "Long operand in the ID $18 wrapper for horizontal object tiles."
+    },
+    {
+      "at": "80F5E2",
+      "width": 2,
+      "bank": "80",
+      "target": "80F673",
+      "use": "80D3C1",
+      "meaning": "Word at $80:F5B0 + 2 * $19. Both slot loops index this program-bank directory."
+    },
+    {
+      "at": "80F674",
+      "width": 3,
+      "bank": "83",
+      "target": "83FD7B",
+      "use": "80F673",
+      "meaning": "Long operand in the ID $19 wrapper for horizontal background tiles."
+    },
+    {
+      "at": "80F5E4",
+      "width": 2,
+      "bank": "80",
+      "target": "80F678",
+      "use": "80D3C1",
+      "meaning": "Word at $80:F5B0 + 2 * $1A. Both slot loops index this program-bank directory."
+    },
+    {
+      "at": "80F679",
+      "width": 3,
+      "bank": "83",
+      "target": "83FD7B",
+      "use": "80F678",
+      "meaning": "Long operand in the ID $1A wrapper for horizontal palette."
+    },
+    {
+      "at": "83FE08",
+      "width": 2,
+      "bank": "83",
+      "target": "83FDE4",
+      "use": "83FE07",
+      "meaning": "High-nibble extraction for the object group."
+    },
+    {
+      "at": "83FE16",
+      "width": 3,
+      "bank": "80",
+      "target": "80B087",
+      "use": "83FE15",
+      "meaning": "Long object group service operand shared by both crossing directions."
+    },
+    {
+      "at": "83FE1D",
+      "width": 2,
+      "bank": "83",
+      "target": "83FDE4",
+      "use": "83FE1C",
+      "meaning": "High-nibble extraction for the background group."
+    },
+    {
+      "at": "83FE2B",
+      "width": 3,
+      "bank": "80",
+      "target": "80B42C",
+      "use": "83FE2A",
+      "meaning": "Long background group service operand shared by both crossing directions."
+    },
+    {
+      "at": "83FE32",
+      "width": 2,
+      "bank": "83",
+      "target": "83FDE4",
+      "use": "83FE31",
+      "meaning": "High-nibble extraction for the palette group."
+    },
+    {
+      "at": "83FE40",
+      "width": 3,
+      "bank": "80",
+      "target": "80B4F3",
+      "use": "83FE3F",
+      "meaning": "Long palette group service operand shared by both crossing directions."
+    },
+    {
+      "at": "83FDED",
+      "width": 2,
+      "bank": "83",
+      "target": "83FE05",
+      "use": "83FDBC",
+      "meaning": "Backward vertical object tiles entry at byte offset 0 into six program-bank words."
+    },
+    {
+      "at": "83FDF9",
+      "width": 2,
+      "bank": "83",
+      "target": "83FE0C",
+      "use": "83FDCF",
+      "meaning": "Forward vertical object tiles entry at byte offset 0 into six program-bank words."
+    },
+    {
+      "at": "83FDEF",
+      "width": 2,
+      "bank": "83",
+      "target": "83FE1A",
+      "use": "83FDBC",
+      "meaning": "Backward vertical background tiles entry at byte offset 2 into six program-bank words."
+    },
+    {
+      "at": "83FDFB",
+      "width": 2,
+      "bank": "83",
+      "target": "83FE21",
+      "use": "83FDCF",
+      "meaning": "Forward vertical background tiles entry at byte offset 2 into six program-bank words."
+    },
+    {
+      "at": "83FDF1",
+      "width": 2,
+      "bank": "83",
+      "target": "83FE2F",
+      "use": "83FDBC",
+      "meaning": "Backward vertical palette entry at byte offset 4 into six program-bank words."
+    },
+    {
+      "at": "83FDFD",
+      "width": 2,
+      "bank": "83",
+      "target": "83FE36",
+      "use": "83FDCF",
+      "meaning": "Forward vertical palette entry at byte offset 4 into six program-bank words."
+    },
+    {
+      "at": "83FDF3",
+      "width": 2,
+      "bank": "83",
+      "target": "83FE05",
+      "use": "83FDBC",
+      "meaning": "Backward horizontal object tiles entry at byte offset 6 into six program-bank words."
+    },
+    {
+      "at": "83FDFF",
+      "width": 2,
+      "bank": "83",
+      "target": "83FE0C",
+      "use": "83FDCF",
+      "meaning": "Forward horizontal object tiles entry at byte offset 6 into six program-bank words."
+    },
+    {
+      "at": "83FDF5",
+      "width": 2,
+      "bank": "83",
+      "target": "83FE1A",
+      "use": "83FDBC",
+      "meaning": "Backward horizontal background tiles entry at byte offset 8 into six program-bank words."
+    },
+    {
+      "at": "83FE01",
+      "width": 2,
+      "bank": "83",
+      "target": "83FE21",
+      "use": "83FDCF",
+      "meaning": "Forward horizontal background tiles entry at byte offset 8 into six program-bank words."
+    },
+    {
+      "at": "83FDF7",
+      "width": 2,
+      "bank": "83",
+      "target": "83FE2F",
+      "use": "83FDBC",
+      "meaning": "Backward horizontal palette entry at byte offset 10 into six program-bank words."
+    },
+    {
+      "at": "83FE03",
+      "width": 2,
+      "bank": "83",
+      "target": "83FE36",
+      "use": "83FDCF",
+      "meaning": "Forward horizontal palette entry at byte offset 10 into six program-bank words."
+    },
+    {
+      "at": "83FD91",
+      "width": 2,
+      "bank": "83",
+      "target": "83FD95",
+      "use": "83FD82",
+      "meaning": "Primary offset zero initializes the baseline."
+    },
+    {
+      "at": "83FD93",
+      "width": 2,
+      "bank": "83",
+      "target": "83FDA2",
+      "use": "83FD82",
+      "meaning": "Primary offset two dispatches the saved side."
+    },
+    {
+      "at": "83FDA7",
+      "width": 2,
+      "bank": "83",
+      "target": "83FDAB",
+      "use": "83FDA4",
+      "meaning": "Side offset zero means the most recent comparison was nonnegative."
+    },
+    {
+      "at": "83FDA9",
+      "width": 2,
+      "bank": "83",
+      "target": "83FDC0",
+      "use": "83FDA4",
+      "meaning": "Side offset two means the most recent comparison was negative."
+    },
+    {
+      "at": "83FD86",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "83FD85",
+      "meaning": "Common camera-margin test after all side handling."
+    },
+    {
+      "at": "83FD8C",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "83FD8B",
+      "meaning": "Retirement helper invoked on carry set."
+    },
+    {
+      "at": "80DD67",
+      "width": 3,
+      "bank": "82",
+      "target": "8282AC",
+      "use": "80DD66",
+      "meaning": "Camera allocation by masked record type."
+    },
+    {
+      "at": "8282B5",
+      "width": 2,
+      "bank": "82",
+      "target": "828307",
+      "use": "8282AE",
+      "meaning": "Type two at byte offset four selects the 16-byte controller pool."
+    }
+  ],
+  "gaps": [
+    "Static ROM and packaged-row review only. The stage lists count placements, not observed crossings or complete routes. ID $19 has code for a horizontal background change but no row in the 13 packaged streams. No other activation source was established.",
+    "In XSharp, matched streamed triggers track the last side independently of their finite touch box. SplitterTrigger compares floored coordinates with ordinary less-than. The ROM tests the sign bit of a 16-bit subtraction, so equivalence assumes the coordinate difference fits a signed word. No wraparound was demonstrated in play.",
+    "The original calls the object scheduling wrapper even for repeated group values, with no stage check in this handler. XSharp's streamed receiver calls QueueX1ObjectGraphics, whose timing model requires stage 00, enabled X1 timing, strict player physics and player-before-actor updates. This timing restriction does not imply missing ObjectTile assignments elsewhere.",
+    "No emulator or project tests ran. Camera admission order in a saturated pool, same-update multiple crossings, resource completion and alternate camera dimensions remain unverified in motion. The handler contains no local bounds checks for malformed state bytes."
+  ]
+}

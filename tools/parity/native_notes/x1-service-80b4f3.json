@@ -1,0 +1,552 @@
+{
+  "id": "x1-service-80b4f3",
+  "game": "X1",
+  "title": "Stage palette selection and restoration after capsule dialogue",
+  "summary": "The X1 splitter writes the selected nibble to $1F0A and requests the stage palette service. A second caller restores a stage-indexed list before reapplying the selected group when the capsule window retires. Under DBR $86, $80B4FD reads two successive offsets relative to $86A260. Stage 04 with Shotgun Ice or stage 06 with Storm Tornado adds five word entries. The deciding flag is bit 14 of a word, hence bit 6 of byte $1F96 or $1F90. Every nonterminal three-byte record requests sixteen words copied into the low WRAM palette buffer. The list ends with a $FFFF source offset and the service increments a word at $00A1. This static X1 USA review describes CPU control and list layout only.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-camera-lock.md",
+    "docs/parity/native-code/x1/x1-capsule.md",
+    "docs/parity/native-code/x1/x1-stage-variant.md",
+    "docs/parity/native-code/x1/x1-map-animation.md",
+    "docs/levels/native-level-animation.md",
+    "XSharp/Engine/IO/JsonLevelLoader.cs"
+  ],
+  "blocks": [
+    {
+      "at": "83FE2F",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Select a palette group from the reverse splitter action.",
+      "notes": {
+        "83FE2F": "The action enters with word A and byte indexes. Narrow both before reading the packed selector.",
+        "83FE31": "Extract the high nibble using the same helper as the other splitter actions.",
+        "83FE34": "Join the forward action at the common store."
+      }
+    },
+    {
+      "at": "83FDE4",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Decode the high nibble of the packed splitter argument.",
+      "notes": {
+        "83FDE4": "Read the argument from the current direct page before the service switches to D = 0.",
+        "83FDE6": "Keep the four high bits.",
+        "83FDEB": "The fourth logical shift leaves a group number from 0 through 15."
+      }
+    },
+    {
+      "at": "83FE36",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Select the forward group and run the common request.",
+      "notes": {
+        "83FE36": "Narrow both registers before extracting the low nibble.",
+        "83FE3A": "Keep the low four bits for the forward direction.",
+        "83FE3C": "Write either nibble to the same one-byte selector.",
+        "83FE3F": "Call even if the selector was already set. The long wrapper restores caller widths and D.",
+        "83FE43": "Return to the splitter action dispatcher."
+      }
+    },
+    {
+      "at": "83F5B8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Recover the second caller from the capsule window dispatch.",
+      "notes": {
+        "83F5B8": "The active window uses its +$02 byte as an even offset.",
+        "83F5BA": "The fourth word at offset $06 selects the cleanup routine in the program bank."
+      }
+    },
+    {
+      "at": "83F66A",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Reapply the stage palette after the capsule window closes.",
+      "notes": {
+        "83F66A": "Start from the one-byte stage number.",
+        "83F66F": "In byte arithmetic the first directory offset is $60 + 2 * stage.",
+        "83F672": "Apply a variable-length list, preserving the incoming widths and direct page.",
+        "83F676": "Now use the current group at $1F0A. There is no selector replacement between the calls.",
+        "83F67A": "Tail transfer to the actor cleanup service after both requests."
+      }
+    },
+    {
+      "at": "80B4F3",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the stage service with the caller direct page saved.",
+      "notes": {
+        "80B4F3": "The splitter and window paths both call with M8 and X8.",
+        "80B4F7": "Install D = 0 from the immediate word pushed by PEA.",
+        "80B4F8": "The local routine saves and restores status internally.",
+        "80B4FB": "Restore the original direct page. PLD also sets N and Z."
+      }
+    },
+    {
+      "at": "80B4FD",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Enable the alternate directory on stage 06 when its inventory word has bit 14 set.",
+      "notes": {
+        "80B4FD": "Save status before widening the accumulator and both indexes.",
+        "80B4FE": "All BIT operands and table loads below are words.",
+        "80B500": "Initialize the alternate-set byte offset to zero.",
+        "80B505": "Discard the adjacent byte of the stage word fetch.",
+        "80B50B": "Stage 04 uses a different inventory word.",
+        "80B510": "Every other stage besides 06 keeps the zero offset.",
+        "80B512": "BIT reads the word beginning at $1F8F. V receives bit 6 of its high byte at $1F90.",
+        "80B515": "Skip the alternate set when that Storm Tornado ownership flag is clear.",
+        "80B51A": "Add ten bytes to the selector offset, equivalent to five words.",
+        "80B51C": "Continue at the shared group calculation."
+      }
+    },
+    {
+      "at": "80B51E",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Apply the analogous stage 04 ownership gate.",
+      "notes": {
+        "80B51E": "BIT reads the Shotgun Ice word at $1F95. Its bit 14 resides at $1F96 bit 6.",
+        "80B521": "V clear leaves the initial zero offset. The weapon energy value is immaterial.",
+        "80B526": "Select the second set of five entries with a byte offset of ten."
+      }
+    },
+    {
+      "at": "80B528",
+      "count": 16,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve both byte offsets relative to the same directory base.",
+      "notes": {
+        "80B52B": "Use the full low selector byte here. Only the splitter has already narrowed it to a nibble.",
+        "80B532": "Save 2 * selector + alternateOffset. The selector itself remains unchanged.",
+        "80B53B": "Use twice the stage byte as an index into the first word table.",
+        "80B53C": "Read the stage-relative byte offset at DBR:$A260 + Y. Reset selects DBR $86.",
+        "80B540": "Add the group displacement without scaling the stage offset again.",
+        "80B543": "Read the second relative byte offset from the same base plus the combined index.",
+        "80B546": "Y now locates a record list relative to $86A260. Its address may be odd."
+      }
+    },
+    {
+      "at": "80B547",
+      "count": 30,
+      "m": 16,
+      "x": 16,
+      "role": "Process three-byte stage records and copy sixteen words per nonterminal record.",
+      "notes": {
+        "80B547": "Read the source address word at the current list offset.",
+        "80B54D": "A $FFFF word ends the list immediately. The destination byte is never needed for the terminator.",
+        "80B54F": "Save the source address word for a short indirect indexed load.",
+        "80B554": "Write $0085 in scratch. The later ($10),Y uses DBR as its bank, independent of $12.",
+        "80B556": "Read at record offset two. Only the low byte is a destination index.",
+        "80B55D": "X = twice that byte, the destination byte offset into the WRAM buffer.",
+        "80B55E": "Push $86 then $85. These supply the two PLB operations in reverse order.",
+        "80B561": "Set DBR to $85 for the source and its low-address WRAM mirror for the destination.",
+        "80B562": "Save the cursor while Y becomes a source byte offset.",
+        "80B566": "Reuse the earlier alternate-set scratch as a word counter initialized to 16.",
+        "80B56B": "Read one word at DBR = $85 with a two-byte pointer and Y = 0, 2, ..., 30.",
+        "80B56D": "Store that word at $0300 + X. Two increments advance each byte index by two.",
+        "80B574": "Decrement a word, once per transfer.",
+        "80B576": "Repeat until sixteen words have been copied.",
+        "80B578": "Restore the list cursor. Three increments advance past two address bytes and one destination byte.",
+        "80B57C": "Pop the constant $86 as the next record bank.",
+        "80B57D": "Check the next source word for the terminator."
+      }
+    },
+    {
+      "at": "80B57F",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Signal the stage update once per terminated list.",
+      "notes": {
+        "80B57F": "Increment a 16-bit value at $00A1 even if the very first source word ended the list.",
+        "80B582": "Restore the saved caller status including M and X."
+      }
+    },
+    {
+      "at": "80B583",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the long wrapper.",
+      "notes": {
+        "80B583": "For the two long callers the restored widths are both eight bits."
+      }
+    },
+    {
+      "at": "828011",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the variable-count restoration service used before the stage reload.",
+      "notes": {
+        "828011": "Save status and D from the window caller.",
+        "828015": "With A still a byte, widen only X and Y for the directory access.",
+        "828017": "Clear the two bytes of the additional destination offset separately.",
+        "828020": "Use D = 0 for the following pointer and counter scratch.",
+        "828021": "Fetch the low address byte using the caller-supplied byte index Y.",
+        "828024": "Begin a two-byte pointer to the variable-length list.",
+        "828029": "The high byte completes an absolute address interpreted in DBR $86.",
+        "82802D": "Set the bank byte of the separate, long payload pointer to $85.",
+        "82802F": "Keep the high byte of the copy count zero."
+      }
+    },
+    {
+      "at": "828031",
+      "count": 30,
+      "m": 8,
+      "x": 16,
+      "role": "Read a byte count and process four-byte records until the count is zero.",
+      "notes": {
+        "828031": "Force both widths to eight on every new record. Loop back from the word copy also enters here.",
+        "828035": "Read the byte at the list cursor through a DBR-relative pointer.",
+        "828037": "A zero count ends this list without reading an address.",
+        "828039": "Store the low byte of the positive word count.",
+        "82803C": "Select word A and indexes and clear carry. Y is now one.",
+        "828040": "Complete the long source pointer from the record address word and the previously installed bank.",
+        "828044": "At displacement three only the low byte of the word is retained.",
+        "82804B": "Add the zeroed byte displacement to the doubled destination index.",
+        "828050": "The preceding addition of a doubled byte to zero leaves carry clear. Advance the cursor by four bytes.",
+        "828053": "Save the next record pointer before reusing Y.",
+        "828058": "This helper uses a long indirect load through $14 through $16 with Y as byte offset.",
+        "82805A": "Write a word into the same low WRAM buffer used by the stage service.",
+        "828061": "Count down one word for each two-byte step of X and Y.",
+        "828063": "Repeat with the advanced source and destination indexes.",
+        "828065": "Fetch the next count under byte widths."
+      }
+    },
+    {
+      "at": "828067",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the variable-count request.",
+      "notes": {
+        "828069": "Write one byte equal to one at $A1. The subsequent stage service increments the full word.",
+        "82806B": "Restore the caller direct page.",
+        "82806C": "Restore the saved status including the original byte widths."
+      }
+    },
+    {
+      "at": "82806D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the capsule cleanup.",
+      "notes": {
+        "82806D": "The next instruction on this path is the stage palette request at $83F676."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Stage ordinal. It selects both the capsule restoration entry and the stage group table.",
+      "refs": [
+        "83F66A",
+        "80B502",
+        "80B534"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F0A",
+      "size": 1,
+      "meaning": "Palette group number. Splitter requests are nibble values. The service reads all eight bits then multiplies by two.",
+      "refs": [
+        "83FE3C",
+        "80B528",
+        "80B52B",
+        "80B52E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F8F",
+      "size": 2,
+      "meaning": "Storm Tornado inventory word. Bit 14 is byte $1F90 bit 6 and selects the alternate group set on stage 06.",
+      "refs": [
+        "80B512",
+        "80B515"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F95",
+      "size": 2,
+      "meaning": "Shotgun Ice inventory word. Bit 14 is byte $1F96 bit 6 and selects the alternate group set on stage 04.",
+      "refs": [
+        "80B51E",
+        "80B521"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A1",
+      "size": 2,
+      "meaning": "Pending palette update storage. The variable-count service sets the low byte to one. The stage service increments the whole word.",
+      "refs": [
+        "828069",
+        "80B57F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0300 + X",
+      "size": 2,
+      "meaning": "Destination word at a byte offset of twice the destination index plus twice the word number within the record.",
+      "refs": [
+        "82805A",
+        "80B56D"
+      ]
+    },
+    {
+      "base": "Splitter direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Packed group selector, forward in bits 0 through 3 and reverse in bits 4 through 7.",
+      "refs": [
+        "83FDE4",
+        "83FE38",
+        "83FE3A"
+      ]
+    },
+    {
+      "base": "Capsule window direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even dispatch offset. Value six selects the cleanup routine from the fourth program-bank word.",
+      "refs": [
+        "83F5B8",
+        "83F5BA"
+      ]
+    },
+    {
+      "base": "Stage service with D = 0",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Group displacement in bytes. The extra $0A selects the second five entries without changing the raw selector.",
+      "refs": [
+        "80B532",
+        "80B540"
+      ]
+    },
+    {
+      "base": "Stage service with D = 0",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Initially zero or ten bytes of directory adjustment. Reused for the remaining word count of each record.",
+      "refs": [
+        "80B500",
+        "80B51A",
+        "80B526",
+        "80B530",
+        "80B566",
+        "80B574"
+      ]
+    },
+    {
+      "base": "Stage service with D = 0",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Short pointer to source words. PLB supplies bank $85 for the indirect indexed read.",
+      "refs": [
+        "80B54F",
+        "80B561",
+        "80B56B"
+      ]
+    },
+    {
+      "base": "Stage service with D = 0",
+      "offset": "+$12",
+      "size": 2,
+      "meaning": "Contains $0085 after preparing a record. The short indirect source instruction obtains the bank from DBR.",
+      "refs": [
+        "80B554",
+        "80B56B"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$A260 + 2 * stage",
+      "size": 2,
+      "meaning": "Stage directory of relative byte offsets. At stages 04 and 06 the offsets are $0038 and $0056. Both use the same $A260 base as the following lookup.",
+      "refs": [
+        "80B53A",
+        "80B53C",
+        "80B540",
+        "80B543"
+      ]
+    },
+    {
+      "base": "Stage 04 group table in bank $86",
+      "offset": "$A298",
+      "size": 20,
+      "meaning": "Ten words relative to $A260. Ordinary group 0 and 4 share the list at $A4FF. Their alternate forms use different lists at $A50F and $A531, with five and three records respectively.",
+      "refs": [
+        "80B526",
+        "80B53C",
+        "80B543"
+      ]
+    },
+    {
+      "base": "Stage 06 group table in bank $86",
+      "offset": "$A2B6",
+      "size": 20,
+      "meaning": "Ten words relative to $A260. Ordinary group 0 and 4 share the list at $A38D. Their alternate forms select $A3B0 and $A3BB, each with three records.",
+      "refs": [
+        "80B51A",
+        "80B53C",
+        "80B543"
+      ]
+    },
+    {
+      "base": "Stage list in bank $86",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Source address in bank $85, or $FFFF to end the list. Each accepted record advances by three bytes.",
+      "refs": [
+        "80B547",
+        "80B54A",
+        "80B54F",
+        "80B579",
+        "80B57B"
+      ]
+    },
+    {
+      "base": "Stage list in bank $86",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Destination word index, doubled to obtain X. This field is absent from the two-byte terminator.",
+      "refs": [
+        "80B556",
+        "80B559",
+        "80B55C"
+      ]
+    },
+    {
+      "base": "Capsule restoration with D = 0",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Short list cursor fetched from DBR:$8133 + $60 + 2 * stage. Cursor advances by four after each nonzero count.",
+      "refs": [
+        "83F66F",
+        "828021",
+        "828029",
+        "828035",
+        "828053"
+      ]
+    },
+    {
+      "base": "Capsule restoration with D = 0",
+      "offset": "+$14",
+      "size": 3,
+      "meaning": "Long source pointer with the low word supplied by the record and the bank byte set to $85.",
+      "refs": [
+        "82802D",
+        "828040",
+        "828058"
+      ]
+    },
+    {
+      "base": "Capsule restoration with D = 0",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Count in words. The record provides a byte, with a zero high byte kept in scratch. Zero terminates the list.",
+      "refs": [
+        "82802F",
+        "828035",
+        "828037",
+        "828039",
+        "828061"
+      ]
+    },
+    {
+      "base": "Restoration list in bank $86",
+      "offset": "+$00",
+      "size": 4,
+      "meaning": "A nonzero word count byte, a little-endian address at +1 and a destination word index byte at +3. A single zero count is sufficient to terminate.",
+      "refs": [
+        "828035",
+        "82803E",
+        "828044",
+        "828050"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "83F5C3",
+      "width": 2,
+      "bank": "83",
+      "target": "83F66A",
+      "use": "83F5BA",
+      "meaning": "Program-bank word at offset six in the four-entry capsule window dispatch. Cleanup requests restoration followed by the current stage group."
+    },
+    {
+      "at": "83FE32",
+      "width": 2,
+      "bank": "83",
+      "target": "83FDE4",
+      "use": "83FE31",
+      "meaning": "Extract the reverse group."
+    },
+    {
+      "at": "83FE40",
+      "width": 3,
+      "bank": "80",
+      "target": "80B4F3",
+      "use": "83FE3F",
+      "meaning": "Run the splitter palette request."
+    },
+    {
+      "at": "83F673",
+      "width": 3,
+      "bank": "82",
+      "target": "828011",
+      "use": "83F672",
+      "meaning": "Apply the variable-count restoration list."
+    },
+    {
+      "at": "83F677",
+      "width": 3,
+      "bank": "80",
+      "target": "80B4F3",
+      "use": "83F676",
+      "meaning": "Reapply the current stage group after restoration."
+    },
+    {
+      "at": "83F67B",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "83F67A",
+      "meaning": "Tail transfer after both requests."
+    },
+    {
+      "at": "80B4F9",
+      "width": 2,
+      "bank": "80",
+      "target": "80B4FD",
+      "use": "80B4F8",
+      "meaning": "Enter the local service with D set to zero."
+    }
+  ],
+  "gaps": [
+    "The reset data bank and the fixed $86 left by each nonempty stage record support the $86 directory interpretation. Bank preservation through every caller and interrupt was not measured. A first-record terminator bypasses both PLB instructions.",
+    "The directory supports ten consecutive entries at stages 04 and 06, with five ordinary and five alternate choices. The service accepts an entire selector byte. Validity of larger selectors on all routes, malformed list behavior and alternate ROM revisions were not tested.",
+    "The level loader reads a weapon binding and alternate palette names. Native code updates only the listed spans, including repeated requests for identical selectors. Equivalence across arbitrary changes of selector, dialogue cleanup and resource aliases needs runtime checks.",
+    "The pending word at $00A1 is written with different widths by the two helpers. Its downstream consumption, transfer timing and high-byte use are outside this review. No visual content or emulator output was inspected."
+  ]
+}

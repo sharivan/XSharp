@@ -1,0 +1,1234 @@
+{
+  "id": "x2-service-00da22",
+  "game": "X2",
+  "title": "Type 3 defaults, resource lookup and slot reuse",
+  "summary": "X2 USA $00:DA22 initializes an existing actor in byte mode. It neither allocates its slot nor supplies HP. Actor ID selects a two-byte assembly and graphics record in bank $06. The graphics byte selects two independently populated WRAM bytes for the slot. For stage $04, resource set $05, the two records at $2A:B869 and $2A:B86F resolve to graphics keys $5E and $5D. The latter supplies $00 and $29 to Flame Stag at +$18 and +$11 if the resource values remain intact. The actor immediately replaces the phase, saves the masked attributes and clears HP for its later refill. Local retirement clears only three words. A separate bulk reset clears a much wider region including all fifteen type 3 records. This is static evidence from the matched X2 image.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "EnemyExtractor/PlayerWeaponExtractor.CrystalHunter.cs",
+    "MegaEDXCore/Research/mmx2-flame-stag.json",
+    "docs/bosses/X2.md",
+    "XSharp.Bosses.X2/Controllers/FlameStagControl.cs",
+    "XSharp.Bosses.X2/Controllers/FlameStagContact.cs",
+    "docs/parity/native-code/x2/x2-flame-stag.md",
+    "docs/parity/native-code/x2/x2-fortress-boss.md",
+    "docs/parity/native-code/x2/x2-proximity.md"
+  ],
+  "blocks": [
+    {
+      "at": "008036",
+      "role": "Establish the normal ROM data bank after boot cleanup.",
+      "notes": {
+        "008036": "Force both widths to eight bits before pushing a single bank byte.",
+        "00803B": "Install DBR $06. The actor initializer uses this bank for absolute table reads."
+      },
+      "m": 16,
+      "x": 16,
+      "count": 4
+    },
+    {
+      "at": "00D1C1",
+      "role": "Show how the normal pass selects a direct page and prepares byte-mode actor code.",
+      "notes": {
+        "00D1C3": "Start at the first type 3 record in low WRAM.",
+        "00D1C6": "Use the slot base as D.",
+        "00D1C7": "Force byte accumulator and indexes even on subsequent visits.",
+        "00D1CB": "A zero activity byte skips the actor even if its phase is nonzero.",
+        "00D1CD": "Pass the current D to the actor dispatcher."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 7
+    },
+    {
+      "at": "00D1D0",
+      "role": "Advance by one record in the ordinary slot pass.",
+      "notes": {
+        "00D1D3": "A change in the shared scan flag redirects to the alternate path.",
+        "00D1D8": "Advance D by $40 bytes per slot through the accumulator.",
+        "00D1DB": "The exclusive limit $10D8 allows fifteen records beginning at $0D18.",
+        "00D1DE": "Continue by installing the next direct page.",
+        "00D1E0": "Restore both byte widths before returning."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 9
+    },
+    {
+      "at": "00D211",
+      "role": "Distinguish dispatch indexing by ID from graphics indexing by ID minus one.",
+      "notes": {
+        "00D215": "Preserve the current X pixel word in the slot.",
+        "00D219": "Preserve Y before actor-specific initialization.",
+        "00D21B": "Return A to eight bits. X is already byte-sized from the slot pass.",
+        "00D21F": "Clear bit 7 of the visibility byte.",
+        "00D221": "Use the actor ID directly for dispatch.",
+        "00D225": "The program-bank table is indexed by twice the ID. For $38 the word is at $00:FBFE."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 12
+    },
+    {
+      "at": "00FD72",
+      "role": "Follow the actor $38 dispatch stub.",
+      "notes": {
+        "00FD72": "Call the Flame Stag role dispatcher with the slot direct page and byte registers.",
+        "00FD76": "Return to the normal slot pass."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "04BE8F",
+      "role": "Route Flame Stag role zero to the body.",
+      "notes": {
+        "04BE91": "Mask the role's high bit before indexing words by even offset.",
+        "04BE94": "Role zero selects the body in bank $04.",
+        "04BE97": "Return to the dispatch stub."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 5
+    },
+    {
+      "at": "04BE9E",
+      "role": "Select the actor's own mode.",
+      "notes": {
+        "04BE9E": "Read the phase byte used by the common initializer.",
+        "04BEA0": "Phase zero selects the admission and loading sequence."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "04BEA9",
+      "role": "Identify the waiting step that consumes the defaults.",
+      "notes": {
+        "04BEA9": "Read the step offset independently of the phase.",
+        "04BEAB": "Step $02 selects the busy check. The actor subsequently replaces it with $04."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "04BEE8",
+      "role": "Follow the conditional resource request before Flame Stag initialization.",
+      "notes": {
+        "04BEE8": "Compare the stage with $0C, preserving the byte widths.",
+        "04BEEC": "Stage $0C skips the explicit request. Stage $04 takes the request path.",
+        "04BEF0": "On the request path set the resource selector to $05.",
+        "04BEF3": "Schedule the loader. This does not initialize the actor synchronously.",
+        "04BEF7": "Return to the body dispatcher. The waiting step branches here while busy."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 6
+    },
+    {
+      "at": "08E2DF",
+      "role": "Establish the condition for the explicit stage request.",
+      "notes": {
+        "08E2DF": "Read the stage byte in the global WRAM mirror.",
+        "08E2E2": "The return preserves Z from comparison with $0C."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 3
+    },
+    {
+      "at": "04BEF8",
+      "role": "Wait for resources and override selected common defaults in the same update.",
+      "notes": {
+        "04BEF8": "Read the absolute busy byte. D still addresses the actor.",
+        "04BEFB": "Return if a request is pending.",
+        "04BEFD": "Invoke the common type 3 defaults with byte A and X.",
+        "04BF01": "Replace common phase $02 with $00.",
+        "04BF05": "Choose entrance step $04.",
+        "04BF07": "Clear its substep.",
+        "04BF0D": "Preserve attribute bits 1 through 3. For a loaded $29 this stores $08.",
+        "04BF11": "The caller supplies contact damage two.",
+        "04BF13": "The caller clears HP before its own refill.",
+        "04BF15": "Clear the local flash timer.",
+        "04BF17": "Clear one byte of local state.",
+        "04BF1B": "Set the local byte at +$12 to $06.",
+        "04BF1D": "Enable the receiver, repeating the common clear."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 18
+    },
+    {
+      "at": "00DA22",
+      "role": "Apply the type 3 defaults to the selected live record.",
+      "notes": {
+        "00DA22": "Byte entry is required. The immediate contains a single byte before STA $01.",
+        "00DA24": "Set the phase to $02 without touching activity, the action or its substep.",
+        "00DA28": "Set the initial receiver row to $03. Callers may override it immediately.",
+        "00DA2A": "Read the ID from the current direct page.",
+        "00DA2C": "One-based lookup for this table only.",
+        "00DA2D": "Two bytes per record. The byte arithmetic wraps, with no range check here.",
+        "00DA2F": "Read the assembly selector in DBR $06. For ID $38 the address is $06:A3BB.",
+        "00DA32": "Install the first record byte directly.",
+        "00DA34": "Read its neighbor, a graphics key. For $38 the key is $5D.",
+        "00DA37": "Replace X with the unscaled key, no longer the record offset.",
+        "00DA38": "Read the published low tile index by key.",
+        "00DA3C": "Copy it to the current slot.",
+        "00DA3E": "Read the companion attribute byte at the same index.",
+        "00DA42": "Copy attributes for the actor to refine.",
+        "00DA44": "Clear the receiver disable byte.",
+        "00DA46": "Widen A only. The index width remains eight bits.",
+        "00DA48": "Clear the full X velocity word.",
+        "00DA4A": "Clear the full Y velocity word.",
+        "00DA4C": "Clear the acceleration word. HP, contact damage and the position words are untouched.",
+        "00DA4E": "Return to byte A. X retains the resource key.",
+        "00DA50": "Return without allocating, freeing or zeroing the remainder of the slot."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 23
+    },
+    {
+      "at": "04B82B",
+      "role": "Inspect the overrides in the original roaming Hunter slot.",
+      "notes": {
+        "04B82B": "ID $36 selects pair $43,$49 at $06:A3B7.",
+        "04B82F": "Replace the common phase with zero.",
+        "04B833": "Set the local step to $06.",
+        "04B837": "Set +$12 to two.",
+        "04B839": "Clear the health byte.",
+        "04B83B": "Clear local state.",
+        "04B83F": "Replace receiver row three with seven."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 10
+    },
+    {
+      "at": "299B04",
+      "role": "Check the override in the separate Serges body.",
+      "notes": {
+        "299B04": "ID $56 selects pair $7C,$7E at $06:A3F7.",
+        "299B08": "Replace the default phase with zero.",
+        "299B0C": "Set step two.",
+        "299B10": "Set +$12 to two.",
+        "299B12": "Clear the health byte.",
+        "299B14": "Clear local state.",
+        "299B18": "Replace receiver row three with nine."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 10
+    },
+    {
+      "at": "29A2BE",
+      "role": "Check the Violen body's use of the same service.",
+      "notes": {
+        "29A2BE": "ID $5A selects pair $72,$4E at $06:A3FF.",
+        "29A2C2": "Call a separate setup routine before phase override.",
+        "29A2C6": "Replace phase two with zero.",
+        "29A2CA": "Set local step two.",
+        "29A2CE": "Set +$12 to two.",
+        "29A2D0": "Clear HP. A later receiver choice is not established by this prefix."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 8
+    },
+    {
+      "at": "00AD18",
+      "role": "Bridge the long request to the local loader scheduler.",
+      "notes": {
+        "00AD18": "Schedule deferred resource processing."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "00AD1C",
+      "role": "Publish the callback address with an independent direct page.",
+      "notes": {
+        "00AD1E": "Save byte register widths before changing A and D.",
+        "00AD27": "Use direct page zero for the request record.",
+        "00AD28": "Put the callback address $AD38 in A. The bank-zero task dispatcher supplies the bank.",
+        "00AD2B": "Select task offset $10, so $30,X and $32,X are $0040 and $0042.",
+        "00AD2D": "Write $10 to the status byte before the request helper replaces the status word with $0101.",
+        "00AD30": "Submit the task with 16-bit A and 8-bit indexes.",
+        "00AD33": "Restore the body direct page.",
+        "00AD34": "Restore caller status before pulling the byte indexes."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 14
+    },
+    {
+      "at": "00AD35",
+      "role": "Finish returning from the actor's request.",
+      "notes": {
+        "00AD35": "The saved actor context uses byte indexes.",
+        "00AD37": "Return to the long-call wrapper."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 3
+    },
+    {
+      "at": "0081A0",
+      "role": "Install the task entry and pending status.",
+      "notes": {
+        "0081A0": "Preserve the caller's widths.",
+        "0081A3": "Store the low word of the program-bank callback at $0042 for offset $10.",
+        "0081A8": "Arm its status word at $0040 with $0101. The actor polls the low byte.",
+        "0081AA": "Restore the incoming 16-bit A and 8-bit indexes for this caller."
+      },
+      "m": 16,
+      "x": 8,
+      "count": 6
+    },
+    {
+      "at": "0081AB",
+      "role": "Return after restoring request context.",
+      "notes": {
+        "0081AB": "Resume the scheduling caller."
+      },
+      "m": 16,
+      "x": 8,
+      "count": 1
+    },
+    {
+      "at": "00810A",
+      "role": "Check the task status before the first call.",
+      "notes": {
+        "00810A": "Read the low status byte at $0040 for offset $10.",
+        "00810E": "Status one selects a fresh entry at $00:8139."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 3
+    },
+    {
+      "at": "008139",
+      "role": "Enter a ready task using its stack and program-bank callback.",
+      "notes": {
+        "008139": "Publish the selected task index.",
+        "00813D": "Mark the task running with status three.",
+        "00813F": "Assemble the stack high byte via XBA.",
+        "008142": "Load the stack low byte.",
+        "008144": "Switch to the selected task's stack.",
+        "008145": "At index $10 the indirect operand is the RAM word at $0042, populated with $AD38. The program bank stays $00."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 8
+    },
+    {
+      "at": "00AD38",
+      "role": "Resolve stage and resource selector through two bank-$2A relative directories.",
+      "notes": {
+        "00AD38": "The scheduler enters with byte registers. Force both to 16 bits here.",
+        "00AD3D": "Use direct page zero throughout resource processing.",
+        "00AD3E": "Push $06 and $2A with the low byte at the stack top. The final PLB selects $06.",
+        "00AD41": "Set DBR to $2A for both relative directories and resource records.",
+        "00AD42": "Clear a scratch word.",
+        "00AD44": "Clear the destination word.",
+        "00AD46": "The overlapping word clear also clears $4A.",
+        "00AD48": "Load the low-byte set selector from global memory.",
+        "00AD4F": "Store two times the set selector as a byte offset.",
+        "00AD51": "Load the low-byte stage number.",
+        "00AD59": "Stage $04 uses $2A:B2DC, whose word $0092 points to the directory at $2A:B366 relative to $B2D4.",
+        "00AD5D": "Add the set's byte offset. Selector $05 gives $009C.",
+        "00AD60": "Read the second relative word at $2A:B370 for this case, yielding $0595.",
+        "00AD64": "Narrow A while retaining word indexes for the record offset.",
+        "00AD66": "The first record for that set is at $2A:B869. The next is six bytes later.",
+        "00AD6B": "A leading $FF ends the set. No record-count bound is tested here."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 26
+    },
+    {
+      "at": "00AD6D",
+      "role": "Run the per-key request and publish the attribute byte after preparing the transfer.",
+      "notes": {
+        "00AD6D": "Retain the graphics key. For stage 4 set 5 the keys are $5E and then $5D.",
+        "00AD6F": "Start a separate request for this key. Its helper preserves X, Y and caller flags.",
+        "00AD72": "Yield to the task scheduler through a data-bank wrapper.",
+        "00AD77": "Wait until the subtask's byte at $F5 is clear.",
+        "00AD7C": "Copy record byte 1 into the destination low byte.",
+        "00AD81": "Copy byte 2 into the high byte. The $5D record supplies $1000.",
+        "00AD83": "Build the transfer entries if needed and publish $7F:8200 + key.",
+        "00AD86": "Assemble record bytes 3 and 4 into Y, high byte first via XBA.",
+        "00AD8E": "Protect the current record offset before changing X.",
+        "00AD8F": "Read record byte 5. Its low byte is passed to the helper through X.",
+        "00AD96": "OR that byte shifted right three with the high part of the computed tile index at $4A.",
+        "00AD9C": "Select data bank $06 temporarily.",
+        "00AD9D": "Call the resource helper with a word Y, word X and byte A. Its entry masks X to the low byte.",
+        "00ADA1": "Restore DBR $2A.",
+        "00ADA4": "Arrange a zero high byte before TAX so only the graphics key selects the output.",
+        "00ADAA": "Set bit 5 in addition to the previously combined bits.",
+        "00ADAC": "Store the attribute byte in the second per-key array. For $5D, $01 OR $08 OR $20 gives $29.",
+        "00ADB0": "Recover the record offset.",
+        "00ADB6": "The six increments advance to the next record.",
+        "00ADB7": "Yield after each record.",
+        "00ADBA": "Repeat the leading-key test with A still byte-sized."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 43
+    },
+    {
+      "at": "00ADBC",
+      "role": "Release the waiting actor after publishing all records.",
+      "notes": {
+        "00ADBE": "Force attributes for key $0A to $04 on completion.",
+        "00ADC2": "Clear the status byte the actor checks at $04:BEF8.",
+        "00ADC5": "Pull the remaining $06 byte from the PEA at entry.",
+        "00ADC6": "Transfer to the scheduler's task completion path."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 5
+    },
+    {
+      "at": "00ADC9",
+      "role": "Yield while preserving the resource table's bank.",
+      "notes": {
+        "00ADC9": "Save DBR $2A on the task stack.",
+        "00ADCD": "Use DBR $06 for the shared scheduler.",
+        "00ADCE": "Yield with byte accumulator and word indexes. The resumed task restores its saved status before pulling indexes.",
+        "00ADD1": "Restore the resource bank before returning."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 7
+    },
+    {
+      "at": "00AE17",
+      "role": "Read the resource key and detect a record that needs no transfer entries.",
+      "notes": {
+        "00AE17": "Preserve the 16-bit set record offset.",
+        "00AE19": "Save D before forcing direct page zero.",
+        "00AE22": "Mask the key to a byte before doubling it.",
+        "00AE27": "Load the per-key word at $7F:8000 + 2*key.",
+        "00AE2B": "Keep the source offset for later queue entries.",
+        "00AE2F": "A destination of $8000 skips transfer setup. This is the stage 4 set 5 record for key $5E.",
+        "00AE32": "The next record, key $5D with $1000, takes the ordinary path.",
+        "00AE34": "Still publish the per-key result. This edge reaches REP at $00:AEE4 with word A."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 16
+    },
+    {
+      "at": "00AE37",
+      "role": "Resolve the bank-local transfer description and initialize queue state.",
+      "notes": {
+        "00AE37": "Use DBR $2A with the doubled key. At $2A:FBBC the word for $5D is $0397.",
+        "00AE3B": "Offset is relative to $FB02, giving $2A:FE99 for $5D.",
+        "00AE3E": "Use Y as the 16-bit descriptor cursor.",
+        "00AE44": "Use the low byte of $A4 as the queue byte offset in X.",
+        "00AE45": "Begin with zero bytes consumed.",
+        "00AE49": "Read the first descriptor byte.",
+        "00AE4C": "A nonzero first byte begins the capacity checks.",
+        "00AE4E": "A zero first byte skips queue writes but retains the publication path."
+      },
+      "m": 16,
+      "x": 16,
+      "count": 12
+    },
+    {
+      "at": "00AE51",
+      "role": "Throttle the next transfer entry by the current load counter.",
+      "notes": {
+        "00AE56": "Continue when $1F38 is unsigned below $40. This checks the old value before adding the next entry.",
+        "00AE58": "Yield when at or above the threshold.",
+        "00AE60": "Reload X from the current queue cursor with zero high byte.",
+        "00AE61": "Check the new load before consuming the same descriptor."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 9
+    },
+    {
+      "at": "00AE63",
+      "role": "Honor a forced yield marker within the descriptor stream.",
+      "notes": {
+        "00AE66": "Check the leading byte for $FF.",
+        "00AE68": "A normal entry starts immediately.",
+        "00AE6A": "A marker forces at least one yield even below the counter threshold.",
+        "00AE72": "Keep yielding while the byte counter is at least $40.",
+        "00AE79": "Recover the queue cursor.",
+        "00AE7A": "Skip exactly the one-byte marker before consuming the descriptor."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 12
+    },
+    {
+      "at": "00AE7B",
+      "role": "Build an eight-byte queue entry for each two-byte descriptor.",
+      "notes": {
+        "00AE7D": "Write entry flag $80.",
+        "00AE83": "Shift the descriptor count right once for the load budget.",
+        "00AE88": "Accumulate the contribution in a single byte.",
+        "00AE90": "Zero-extend that same count for the byte length computation.",
+        "00AE97": "Store count times sixteen as the transfer length. The $5D list specifies seven 1024-byte entries and a final 864-byte entry.",
+        "00AE9A": "Retain the length for the next source address.",
+        "00AE9F": "Add the cumulative length to the source offset in 16 bits.",
+        "00AEA1": "Write the source low word.",
+        "00AEA9": "Increment the cumulative byte length.",
+        "00AEAF": "The transfer source bank is always $7F on this path.",
+        "00AEB4": "Write the low destination byte from the parent record.",
+        "00AEB7": "Read descriptor byte 1. Its high bit marks the last entry.",
+        "00AEBA": "Final entries branch to $00:AED4. The $5D description ends with $36,$EE.",
+        "00AEC1": "Store (descriptor[1] & $7F) plus the high destination byte.",
+        "00AEC4": "Clear carry and widen A for cursor arithmetic.",
+        "00AEC7": "Advance Y by two across the two increments.",
+        "00AECC": "Move X by eight, the size of a queue entry.",
+        "00AECF": "Publish the low byte of the updated queue offset.",
+        "00AED1": "Check capacity before another descriptor."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 44
+    },
+    {
+      "at": "00AED4",
+      "role": "Finish the last transfer entry without taking the loop back edge.",
+      "notes": {
+        "00AED6": "Remove the terminal bit from the destination adjustment.",
+        "00AEDB": "Store the adjusted high byte.",
+        "00AEE2": "Publish the final cursor plus eight using byte arithmetic."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 9
+    },
+    {
+      "at": "00AEE4",
+      "role": "Publish the first key array and retain the high tile bits for the second.",
+      "notes": {
+        "00AEE4": "Normalize A to a word. This block shows the usual byte entry. The $8000 branch enters with word A and reaches the same widths.",
+        "00AEE8": "Use the unscaled key this time.",
+        "00AEEC": "Read the original destination word, independent of the descriptor cursor.",
+        "00AEF1": "Four shifts give destination divided by sixteen.",
+        "00AEF4": "Publish its low byte at $7F:8200 + key. Both $1000 and $8000 yield zero in this byte.",
+        "00AEF8": "Swap the high byte into the visible accumulator.",
+        "00AEF9": "Save the high part in $4A, $01 for the $5D key and $08 for the $5E key.",
+        "00AEFB": "Restore D.",
+        "00AEFD": "Recover the original set cursor in X.",
+        "00AEFE": "Return with byte A and word indexes."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 17
+    },
+    {
+      "at": "00DB5C",
+      "role": "Check the three words cleared by local retirement.",
+      "notes": {
+        "00DB5C": "Widen A. The local path leaves X width unchanged.",
+        "00DB5E": "Clear activity and phase together, allowing the zero-word allocation test to succeed.",
+        "00DB60": "Clear the two subordinate state bytes.",
+        "00DB62": "Clear visibility and animation flags. The ID, assembly, HP and motion words are outside all three stores.",
+        "00DB64": "Return to byte A."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 6
+    },
+    {
+      "at": "008BEC",
+      "role": "Observe a reset followed by explicit activation of the first slot.",
+      "notes": {
+        "008BEF": "Test the pair of wait bytes together.",
+        "008BF2": "A nonzero result repeats earlier work before the reset.",
+        "008BF4": "Call the broad memory clear using its long-call veneer.",
+        "008BFA": "Activate the first slot manually after the clear.",
+        "008BFF": "Assign ID $6C at first-slot offset $0A."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 8
+    },
+    {
+      "at": "00DA51",
+      "role": "Bridge a long call to the local bulk clear.",
+      "notes": {
+        "00DA51": "Use a local subroutine so bank-zero callers can also reach it directly."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "00DA55",
+      "role": "Clear the entire region in ascending little-endian words.",
+      "notes": {
+        "00DA55": "Save DBR before changing the bank for absolute indexed stores.",
+        "00DA56": "Preserve the caller's register widths.",
+        "00DA5C": "Switch DBR to zero.",
+        "00DA5D": "Use 16-bit accumulator and indexes for stores, cursor and count.",
+        "00DA5F": "Start at $09D8, below the type 3 pool.",
+        "00DA62": "The loop count is $0ACF words or 5534 bytes.",
+        "00DA65": "Each store clears two bytes. The last starts at $1F74 and includes $1F75.",
+        "00DA69": "Advance X by two using both increments.",
+        "00DA6B": "Stop when the word count becomes zero. The exclusive end is $1F76.",
+        "00DA6D": "Restore caller status before the bank pull. PLB subsequently updates N and Z."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 15
+    },
+    {
+      "at": "00DA6E",
+      "role": "Return with the original data bank and widths.",
+      "notes": {
+        "00DA6E": "For the $00:8BF4 caller the restored indexes are byte-sized. The clear loop does not restore their prior values."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 record at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte. Zero skips normal dispatch. A bulk-reset caller explicitly sets slot $0D18 active, while local retirement clears activity and phase together.",
+      "refs": [
+        "00D1C9",
+        "00DB5E",
+        "008BFA"
+      ]
+    },
+    {
+      "base": "Type 3 record at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase. Common initialization sets two. Each of the four reviewed bosses returns to zero in its own setup.",
+      "refs": [
+        "00DA24",
+        "04BF01",
+        "04B82F",
+        "299B08",
+        "29A2C6",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Type 3 record at D",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Action and substep bytes. Common initialization leaves both alone, local retirement clears them together and Flame Stag supplies $04,$00.",
+      "refs": [
+        "04BF05",
+        "04BF07",
+        "00DB60"
+      ]
+    },
+    {
+      "base": "Type 3 record at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Actor ID. The dispatcher uses 2*ID while common defaults use 2*(ID-1), both with byte arithmetic.",
+      "refs": [
+        "00D221",
+        "00DA2A",
+        "008BFF"
+      ]
+    },
+    {
+      "base": "Type 3 record at D",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "Visibility and animation bytes. Normal dispatch clears visibility bit 7, while retirement clears the pair.",
+      "refs": [
+        "00D21F",
+        "00DB62"
+      ]
+    },
+    {
+      "base": "Type 3 record at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Copied attributes from $7F:8300 + graphics key. Flame Stag immediately saves only bits 1 through 3 at +$36.",
+      "refs": [
+        "00DA42",
+        "04BF09",
+        "04BF0D"
+      ]
+    },
+    {
+      "base": "Type 3 record at D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Assembly selector from the first byte of the actor table pair.",
+      "refs": [
+        "00DA32"
+      ]
+    },
+    {
+      "base": "Type 3 record at D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Low tile index copied from $7F:8200 + graphics key.",
+      "refs": [
+        "00DA3C"
+      ]
+    },
+    {
+      "base": "Type 3 record at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity, in subpixels per update. The common setup resets the full word.",
+      "refs": [
+        "00DA48"
+      ]
+    },
+    {
+      "base": "Type 3 record at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical velocity, in subpixels per update. The common setup resets the full word.",
+      "refs": [
+        "00DA4A"
+      ]
+    },
+    {
+      "base": "Type 3 record at D",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Acceleration word cleared together with both velocities.",
+      "refs": [
+        "00DA4C"
+      ]
+    },
+    {
+      "base": "Type 3 record at D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage. Flame Stag explicitly supplies two after the helper.",
+      "refs": [
+        "04BF11"
+      ]
+    },
+    {
+      "base": "Type 3 record at D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP byte. All four callers clear it explicitly. Neither common setup nor the local retirement stores initialize it.",
+      "refs": [
+        "04BF13",
+        "04B839",
+        "299B12",
+        "29A2D0"
+      ]
+    },
+    {
+      "base": "Type 3 record at D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Default receiver row three. Agile and Serges override it with seven and nine during setup.",
+      "refs": [
+        "00DA28",
+        "04B83F",
+        "299B18"
+      ]
+    },
+    {
+      "base": "Type 3 record at D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Receiver disable byte cleared by common setup and explicitly by Flame Stag.",
+      "refs": [
+        "00DA44",
+        "04BF1D"
+      ]
+    },
+    {
+      "base": "Bank $06 actor pair table",
+      "offset": "$A34D + 2*(ID-1)",
+      "size": 2,
+      "meaning": "Assembly selector and graphics key, each one byte. No pointer indirection here. IDs $36, $38, $56 and $5A use offsets $6A, $6E, $AA and $B2.",
+      "refs": [
+        "00DA2F",
+        "00DA34"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$8000 + 2*key",
+      "size": 2,
+      "meaning": "Source address word used when creating entries. The transfer source bank is supplied separately as $7F.",
+      "refs": [
+        "00AE27",
+        "00AEA1",
+        "00AEAF"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$8200 + key",
+      "size": 1,
+      "meaning": "First 256-byte lookup array, indexed by an unscaled graphics key. The loader writes the low byte of the destination word shifted right four bits.",
+      "refs": [
+        "00AEF4",
+        "00DA38"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$8300 + key",
+      "size": 1,
+      "meaning": "Second 256-byte lookup array. The loader combines the upper four destination bits, final resource byte shifted right three and $20. Key $0A gets a separate final override.",
+      "refs": [
+        "00AD96",
+        "00ADAC",
+        "00ADBE",
+        "00DA3E"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Stage number used as a word-directory index. Stage $0C skips this explicit Flame Stag request.",
+      "refs": [
+        "08E2DF",
+        "00AD51"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$1F18",
+      "size": 1,
+      "meaning": "Resource set number within the stage. Flame Stag requests five when the stage is not $0C.",
+      "refs": [
+        "04BEF0",
+        "00AD48"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$0040",
+      "size": 2,
+      "meaning": "Task status at offset $10. The request first stores byte $10 and then word $0101. The actor waits on the low byte. The resource task clears that byte on completion.",
+      "refs": [
+        "04BEF8",
+        "00AD2D",
+        "0081A8",
+        "00810A",
+        "00813D",
+        "00ADC2"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$0042",
+      "size": 2,
+      "meaning": "Entry address for task offset $10. The scheduler's indirect jump uses program bank zero and the word stored here.",
+      "refs": [
+        "00AD28",
+        "0081A3",
+        "008145"
+      ]
+    },
+    {
+      "base": "Bank $2A stage directory",
+      "offset": "$B2D4 + 2*stage",
+      "size": 2,
+      "meaning": "Relative byte offset of a stage's set directory. Stage 4 uses $0092, selecting $B366. Each set entry is itself a word relative to the same $B2D4 base.",
+      "refs": [
+        "00AD59",
+        "00AD5D",
+        "00AD60"
+      ]
+    },
+    {
+      "base": "Six-byte resource record in bank $2A",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Graphics key copied to $98. A single $FF here terminates the list. The stage 4 set 5 list ends at $2A:B875.",
+      "refs": [
+        "00AD66",
+        "00AD6B",
+        "00AD6D"
+      ]
+    },
+    {
+      "base": "Six-byte resource record in bank $2A",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Little-endian destination. Value $8000 bypasses queue preparation while still computing both lookup bytes.",
+      "refs": [
+        "00AD79",
+        "00AD7E",
+        "00AE2F",
+        "00AEEC"
+      ]
+    },
+    {
+      "base": "Six-byte resource record in bank $2A",
+      "offset": "+$03",
+      "size": 2,
+      "meaning": "Word assembled in Y for $01:8000. The $5D record passes $00FA.",
+      "refs": [
+        "00AD86",
+        "00AD8A",
+        "00AD8D"
+      ]
+    },
+    {
+      "base": "Six-byte resource record in bank $2A",
+      "offset": "+$05",
+      "size": 1,
+      "meaning": "Low-byte argument for $01:8000. Shifting this value right by three also contributes to the copied attributes.",
+      "refs": [
+        "00AD8F",
+        "00AD92",
+        "00AD96"
+      ]
+    },
+    {
+      "base": "Resource direct page $0000",
+      "offset": "+$48",
+      "size": 2,
+      "meaning": "Destination copied from the current record and retained while queue entries are built.",
+      "refs": [
+        "00AD7C",
+        "00AD81",
+        "00AE2D",
+        "00AEEC"
+      ]
+    },
+    {
+      "base": "Resource direct page $0000",
+      "offset": "+$4A",
+      "size": 1,
+      "meaning": "High part of the shifted destination, subsequently ORed with the final record byte shifted right three.",
+      "refs": [
+        "00AEF9",
+        "00AD96",
+        "00ADA8"
+      ]
+    },
+    {
+      "base": "Resource direct page $0000",
+      "offset": "+$98",
+      "size": 1,
+      "meaning": "Graphics key shared by the two publishing paths. The 16-bit reads mask the adjoining byte.",
+      "refs": [
+        "00AD6D",
+        "00AE20",
+        "00AEE6",
+        "00ADA5"
+      ]
+    },
+    {
+      "base": "Resource direct page $0000",
+      "offset": "+$A4",
+      "size": 1,
+      "meaning": "Queue byte cursor, incremented by eight per published record. This path does not test a separate entry-count limit.",
+      "refs": [
+        "00AE3F",
+        "00AE5E",
+        "00AECF",
+        "00AEE2"
+      ]
+    },
+    {
+      "base": "Resource direct page $0000",
+      "offset": "+$F0",
+      "size": 2,
+      "meaning": "Accumulated transfer length in bytes, added to the source address word before each queue write.",
+      "refs": [
+        "00AE45",
+        "00AE9F",
+        "00AEA9"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$1F38",
+      "size": 1,
+      "meaning": "Unsigned load counter. Wait if already at least $40, then add the descriptor count shifted right once.",
+      "refs": [
+        "00AE51",
+        "00AE6D",
+        "00AE85",
+        "00AE88"
+      ]
+    },
+    {
+      "base": "Bank $2A transfer directory",
+      "offset": "$FB02 + 2*key",
+      "size": 2,
+      "meaning": "Byte offset relative to $FB02. The $5D entry is $0397 at $FBBC, selecting $FE99. Two-byte descriptors may have a preceding $FF yield marker. Bit 7 of byte 1 terminates the list.",
+      "refs": [
+        "00AE37",
+        "00AE3B",
+        "00AE63",
+        "00AE7A",
+        "00AEB7",
+        "00AEBA"
+      ]
+    },
+    {
+      "base": "Queue record at $0500 + X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Entry marker set to $80.",
+      "refs": [
+        "00AE7D"
+      ]
+    },
+    {
+      "base": "Queue record at $0500 + X",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Low destination byte from the set record. High byte is the original high byte plus the low seven bits of the descriptor adjustment.",
+      "refs": [
+        "00AEB4",
+        "00AEC1",
+        "00AEDB"
+      ]
+    },
+    {
+      "base": "Queue record at $0500 + X",
+      "offset": "+$03",
+      "size": 2,
+      "meaning": "Transfer length in bytes, sixteen times the descriptor count.",
+      "refs": [
+        "00AE97"
+      ]
+    },
+    {
+      "base": "Queue record at $0500 + X",
+      "offset": "+$05",
+      "size": 3,
+      "meaning": "Source low word plus fixed bank $7F. Earlier entry lengths advance the source word.",
+      "refs": [
+        "00AEA1",
+        "00AEAF"
+      ]
+    },
+    {
+      "base": "Bulk reset range in bank $00",
+      "offset": "$09D8",
+      "size": 5534,
+      "meaning": "$0ACF zero words covering $09D8 through $1F75 inclusive. The type 3 pool at $0D18 through $10D7 lies entirely inside this larger region.",
+      "refs": [
+        "00DA5F",
+        "00DA62",
+        "00DA65",
+        "00DA6B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00D1CE",
+      "width": 2,
+      "bank": "00",
+      "target": "00D211",
+      "use": "00D1CD",
+      "meaning": "Normal active-record dispatch."
+    },
+    {
+      "at": "00FBFE",
+      "width": 2,
+      "bank": "00",
+      "target": "00FD72",
+      "use": "00D225",
+      "meaning": "Event $38 entry at $FB8E plus twice the ID in program bank $00."
+    },
+    {
+      "at": "00FD73",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE8F",
+      "use": "00FD72",
+      "meaning": "Long entry for the role dispatcher."
+    },
+    {
+      "at": "04BE98",
+      "width": 2,
+      "bank": "04",
+      "target": "04BE9E",
+      "use": "04BE94",
+      "meaning": "Role zero selects the body in the program bank."
+    },
+    {
+      "at": "04BEA3",
+      "width": 2,
+      "bank": "04",
+      "target": "04BEA9",
+      "use": "04BEA0",
+      "meaning": "Mode zero leads to the step table."
+    },
+    {
+      "at": "04BEB0",
+      "width": 2,
+      "bank": "04",
+      "target": "04BEF8",
+      "use": "04BEAB",
+      "meaning": "Step $02 selects the wait for resource publication."
+    },
+    {
+      "at": "04BEE9",
+      "width": 3,
+      "bank": "08",
+      "target": "08E2DF",
+      "use": "04BEE8",
+      "meaning": "Stage $0C comparison for the explicit request."
+    },
+    {
+      "at": "04BEF4",
+      "width": 3,
+      "bank": "00",
+      "target": "00AD18",
+      "use": "04BEF3",
+      "meaning": "Schedule the set selected by the body."
+    },
+    {
+      "at": "04BEFE",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA22",
+      "use": "04BEFD",
+      "meaning": "Flame Stag, ID $38. The following instruction immediately resets phase."
+    },
+    {
+      "at": "04B82C",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA22",
+      "use": "04B82B",
+      "meaning": "Agile, ID $36. The caller replaces row three with seven."
+    },
+    {
+      "at": "299B05",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA22",
+      "use": "299B04",
+      "meaning": "Serges, ID $56. The caller replaces row three with nine."
+    },
+    {
+      "at": "29A2BF",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA22",
+      "use": "29A2BE",
+      "meaning": "Violen, ID $5A, uses the same common entry."
+    },
+    {
+      "at": "00AD19",
+      "width": 2,
+      "bank": "00",
+      "target": "00AD1C",
+      "use": "00AD18",
+      "meaning": "Local request bridge in bank zero."
+    },
+    {
+      "at": "00AD29",
+      "width": 2,
+      "bank": "00",
+      "target": "00AD38",
+      "use": "00AD28",
+      "meaning": "Immediate callback address in A. The helper stores it in $0042 and $00:8145 later uses that RAM word in program bank zero."
+    },
+    {
+      "at": "00AD31",
+      "width": 2,
+      "bank": "00",
+      "target": "0081A0",
+      "use": "00AD30",
+      "meaning": "Task registration helper with X equal to $10."
+    },
+    {
+      "at": "00AD70",
+      "width": 2,
+      "bank": "00",
+      "target": "00B23F",
+      "use": "00AD6F",
+      "meaning": "Request processing for the current graphics key."
+    },
+    {
+      "at": "00AD73",
+      "width": 2,
+      "bank": "00",
+      "target": "00ADC9",
+      "use": "00AD72",
+      "meaning": "Yield while the per-key subtask is pending."
+    },
+    {
+      "at": "00AD84",
+      "width": 2,
+      "bank": "00",
+      "target": "00AE17",
+      "use": "00AD83",
+      "meaning": "Build transfer records and publish the low tile byte."
+    },
+    {
+      "at": "00AD9E",
+      "width": 3,
+      "bank": "01",
+      "target": "018000",
+      "use": "00AD9D",
+      "meaning": "Separate resource service with DBR $06 and word indexes."
+    },
+    {
+      "at": "00ADCF",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00ADCE",
+      "meaning": "Scheduler yield with caller context on the task stack."
+    },
+    {
+      "at": "00AE35",
+      "width": 2,
+      "bank": "00",
+      "target": "00AEE4",
+      "use": "00AE34",
+      "meaning": "Bypass transfer generation for $8000 while retaining publication."
+    },
+    {
+      "at": "00AE4F",
+      "width": 2,
+      "bank": "00",
+      "target": "00AEE4",
+      "use": "00AE4E",
+      "meaning": "Bypass transfer generation for a zero initial descriptor."
+    },
+    {
+      "at": "008BF5",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA51",
+      "use": "008BF4",
+      "meaning": "Long call to the bulk reset before manually activating a slot."
+    },
+    {
+      "at": "00DA52",
+      "width": 2,
+      "bank": "00",
+      "target": "00DA55",
+      "use": "00DA51",
+      "meaning": "Local entry for the broad memory clear."
+    }
+  ],
+  "gaps": [
+    "The reviewed initializer does not guard ID zero or IDs that would wrap the byte multiplication. Only the named IDs were checked. The normal actor path assumes DBR $06, consistent with the boot setup, loader completion and local ROM profile.",
+    "The $29 attribute and $00 low index are static results for stage 4 set 5 under the documented publication order. No live scheduling, competing WRAM users, graphics transfer completion or rendered appearance was measured. The $0C stage bypasses this request. The per-key subtask and downstream consumer are outside this trace.",
+    "FlameStagControl.cs models the loading wait and contact damage. Its combat path uses FlameStagContact.Receiver for rows 14 and 5. Those combat choices do not establish a mismatch with the common transient row three. The effective values during loading and the effects of slot reuse were not compared in a running game.",
+    "Local retirement here describes $00:DB5C only. Other wrappers can also release the event link or clear further words. The proximity review covers allocation and event-link handling."
+  ]
+}

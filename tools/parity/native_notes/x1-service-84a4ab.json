@@ -1,0 +1,699 @@
+{
+  "id": "x1-service-84a4ab",
+  "game": "X1",
+  "title": "Small effect 02 from allocation through retirement",
+  "summary": "X1 USA SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The centered wrapper stages the current actor coordinates and the packed assembly/subtype word before branching past the second status save. The separate scattered variant gates on the global tick and consumes three random draws before trying the same allocation. The allocator reads a full word at each of 31 slots. Successful allocation sets only the active byte, type, subtype, assembly, a zero byte and two integer position words. A newly activated type $02 starts in phase zero because the selected word was zero. The normal small-object pass reaches the controller through the word at $80:F3D3. First presentation can fail without retiring the record. Later presentation failure bypasses animation and releases it. Blocks use native mode and the low WRAM mirror. M and X are shown in bits for the selected caller. REP and SEP, indexed byte dispatch and immediate lengths establish the changes.",
+  "sources": [
+    "docs/enemies/native/x1-small-explosion-slots.md",
+    "docs/enemies/native/sky-claw-controller-source.json",
+    "docs/enemies/native/review/X1-MoleBorer.md",
+    "docs/parity/x1-intro/explosion-import.md",
+    "XSharp/Engine/Entities/Effects/X1SmallExplosionEffect.cs",
+    "docs/parity/native-code/x1/x1-proximity.md",
+    "docs/parity/native-code/x1/x1-chill-penguin.md",
+    "docs/parity/native-code/x1/x1-rolling-shield.md",
+    "docs/parity/native-code/x1/x1-bosspider.md"
+  ],
+  "blocks": [
+    {
+      "at": "83941C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Rolling Shield retirement provides a byte-mode caller.",
+      "notes": {
+        "83941C": "Request the centered effect first, while the caller still owns its position.",
+        "839420": "A separate exit can enter here and bypass emission. The caller does not branch on the effect allocation result.",
+        "839422": "Decrement the shared count.",
+        "839425": "Release the original weapon slot."
+      }
+    },
+    {
+      "at": "84A4AB",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Stage a centered burst at the actor coordinates.",
+      "notes": {
+        "84A4AB": "Save P once. The immediate load at the next instruction requires byte A. The illustrated caller uses byte indexes.",
+        "84A4AE": "Issue the CPU command before the allocator can reject the visual. This wrapper makes no random draws.",
+        "84A4B2": "Use word loads for integer coordinates and the packed pair.",
+        "84A4B4": "Read the actor X word from its direct page.",
+        "84A4B6": "Store X at absolute scratch offset zero.",
+        "84A4B9": "Read the actor Y word.",
+        "84A4BB": "Store Y at scratch offset two.",
+        "84A4BE": "Little-endian $0508 supplies assembly $08 and subtype $05.",
+        "84A4C1": "Stage the pair as adjacent bytes.",
+        "84A4C4": "Branch to $84:A463 after the other entry point saves P. This path must not push another status byte."
+      }
+    },
+    {
+      "at": "84A462",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Entry point for callers supplying prepared absolute scratch words.",
+      "notes": {
+        "84A462": "Save the caller status for the separate long-call API. $84:A514 enters with 16-bit A and 8-bit indexes."
+      }
+    },
+    {
+      "at": "84A463",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Shared allocation path. A successful search has Z set and the slot address in X.",
+      "notes": {
+        "84A463": "Normalize X and Y to 16 bits regardless of the incoming index width.",
+        "84A465": "Normalize A to eight bits.",
+        "84A467": "Request a free 32-byte record. The allocator returns with 8-bit A and 16-bit X.",
+        "84A46B": "On failure jump directly to PLP. None of the record writes or counter changes follows.",
+        "84A46D": "Store the successful search result byte at the absolute long address.",
+        "84A471": "Compare the byte read back with A.",
+        "84A475": "Equality takes the increment path.",
+        "84A477": "Other readings decrement the shared byte.",
+        "84A47A": "A result with bit 7 clear rejoins activation.",
+        "84A47C": "Clear the byte if the decremented result had bit 7 set.",
+        "84A47F": "Both cases activate the record."
+      }
+    },
+    {
+      "at": "84A481",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "The readback-equal branch joins activation after updating the counter.",
+      "notes": {
+        "84A481": "Increment the global byte, then fall through. The branch does not select a different record."
+      }
+    },
+    {
+      "at": "84A484",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Materialize only the fields needed by small effect $02.",
+      "notes": {
+        "84A484": "Increment the low byte of the vacant word from zero to one. Phase at +$01 remains zero.",
+        "84A489": "Store the small-object type used for the dispatch index.",
+        "84A48C": "Read the low staged byte.",
+        "84A48F": "Write the assembly selector to +$16.",
+        "84A492": "Read the high staged byte.",
+        "84A495": "Store the animation subtype at +$0B.",
+        "84A498": "Clear one byte at +$18.",
+        "84A49B": "Widen A for coordinates.",
+        "84A4A0": "Copy the X word to +$05. The fraction at +$04 is untouched.",
+        "84A4A6": "Copy the Y word to +$08. The fraction at +$07 is untouched."
+      }
+    },
+    {
+      "at": "84A4A9",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Shared saved-status exit for both allocation outcomes.",
+      "notes": {
+        "84A4A9": "PLP restores the original flags, including Z and widths. Success reaches this instruction with 16-bit A and failure with 8-bit A. The caller cannot use the allocator Z flag here."
+      }
+    },
+    {
+      "at": "84A4AA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Long return after either status save.",
+      "notes": {
+        "84A4AA": "Widths shown for the centered Rolling Shield call. A direct call from $84:A514 instead restores 16-bit A. The return opcode is identical."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "First-free search reached from the common effect constructor.",
+      "notes": {
+        "8282D3": "The effect caller entered with byte A and word indexes. Make both widths 16 bits.",
+        "8282D5": "Start at the first small-effect record.",
+        "8282D8": "Read activation and phase together. A zero active byte alone does not guarantee vacancy.",
+        "8282DB": "Zero selects the current record without marking it active.",
+        "8282DF": "Advance by the 32-byte record size using cleared carry.",
+        "8282E3": "Compare against the exclusive upper bound.",
+        "8282E6": "Continue while unsigned X is below $1D08. Last candidate is $1CE8.",
+        "8282E8": "Restore byte A but retain 16-bit X.",
+        "8282EA": "A value of one clears Z to signal exhaustion."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Allocator success returns the selected address without writing the slot.",
+      "notes": {
+        "82833B": "SEP sets M and Z together. X still points to the vacant record and A contains the low byte of the zero occupancy word."
+      }
+    },
+    {
+      "at": "83C0A4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Mole Borer breakup sets explicit timing and signed offsets for the scattered emitter.",
+      "notes": {
+        "83C0A4": "Decrement the local breakup countdown.",
+        "83C0A6": "Zero skips the emission site and reaches removal.",
+        "83C0AB": "On an even remaining count skip the optional actor service, then continue to the same setup.",
+        "83C0AD": "Odd counts invoke the separate service before effect setup.",
+        "83C0B1": "Widen A to prepare five absolute scratch words.",
+        "83C0B6": "X base offset is signed -32.",
+        "83C0B9": "Use the same offset for Y.",
+        "83C0BF": "Mask the X draw to six low bits.",
+        "83C0C2": "Likewise for Y. Each final offset lies from -32 through +31 pixels.",
+        "83C0C8": "Mask three restricts draws to global ticks with both low bits clear. The helper reads only the low byte.",
+        "83C0CB": "Long call with 16-bit A and byte indexes. The routine saves these flags before forcing byte operations.",
+        "83C0CF": "Restore the local byte convention after the helper returns."
+      }
+    },
+    {
+      "at": "84A4C6",
+      "count": 32,
+      "m": 16,
+      "x": 8,
+      "role": "Gate scattered bursts, compute both coordinates and then request the same common record.",
+      "notes": {
+        "84A4C6": "Save caller P. This entry also accepts other incoming widths.",
+        "84A4C7": "Force both widths to eight bits.",
+        "84A4C9": "Read the low byte of the global clock.",
+        "84A4CC": "Mask this byte with the caller timing mask.",
+        "84A4CF": "Any selected set bit skips all draws, command handling and allocation.",
+        "84A4D1": "Draw one contributes only two low bits to the CPU command selector.",
+        "84A4DA": "Dispatch the CPU request before position draws or pool access.",
+        "84A4DE": "Use 16-bit arithmetic for both axes.",
+        "84A4E0": "Draw two. The RNG restores the caller width. The example caller masks away the high accumulator byte.",
+        "84A4E4": "Apply the staged X mask.",
+        "84A4E7": "Replace that mask with the masked random displacement.",
+        "84A4EA": "Begin with the actor integer X coordinate.",
+        "84A4ED": "Add the signed base offset modulo 65536.",
+        "84A4F1": "Add the masked X displacement using fresh carry.",
+        "84A4F4": "Overwrite the X offset with the final X coordinate.",
+        "84A4F7": "Draw three independently for Y. All three draws precede the allocation trial.",
+        "84A4FB": "Apply the staged Y mask.",
+        "84A4FE": "Replace that mask with the Y displacement.",
+        "84A501": "Begin with the actor integer Y coordinate.",
+        "84A504": "Add the Y base offset.",
+        "84A508": "Add the masked Y displacement with carry cleared again.",
+        "84A50B": "Overwrite the Y offset with the final Y coordinate.",
+        "84A511": "Repurpose the X displacement word as assembly $08 and subtype $05.",
+        "84A514": "Call the prepared-coordinate entry. A failed allocation does not reverse the three draws."
+      }
+    },
+    {
+      "at": "84A518",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Restore the scattered emitter caller status.",
+      "notes": {
+        "84A518": "On the taken gate branch M is 8. After the allocation call M is 16. Both paths restore the same outer P."
+      }
+    },
+    {
+      "at": "84A519",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return to the breakup controller.",
+      "notes": {
+        "84A519": "Widths correspond to $83:C0CB after the outer PLP."
+      }
+    },
+    {
+      "at": "80D35B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Normal small-effect pass scans direct pages in ascending order.",
+      "notes": {
+        "80D35B": "Widen A for a record base address. The loop sets both widths explicitly before dispatch.",
+        "80D35D": "First record is at $1928.",
+        "80D360": "Set D to the current slot address.",
+        "80D361": "Normalize both widths to bytes.",
+        "80D365": "Ignore an inactive record. Here only the low byte is tested, unlike the allocation probe.",
+        "80D369": "Clear the old submission bit in +$0E before calling the record controller.",
+        "80D36B": "Read the small-effect type.",
+        "80D36D": "Multiply the type by two to index bank-local words. Type $02 gives offset four.",
+        "80D36F": "JSR via bank $80. The selected word at $80:F3D3 points to $80:F461. No type range test here.",
+        "80D372": "Widen A and clear carry after the controller returns.",
+        "80D374": "Recover the current base from D.",
+        "80D375": "Advance 32 bytes.",
+        "80D378": "Stop before $1D08.",
+        "80D37B": "Use the next address as D while still in range.",
+        "80D37D": "Restore byte widths."
+      }
+    },
+    {
+      "at": "80F461",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bank-local dispatch veneer for type $02.",
+      "notes": {
+        "80F461": "Call the shared controller in program bank $81 with D identifying the current record.",
+        "80F465": "Return to the scanner in bank $80."
+      }
+    },
+    {
+      "at": "81EE87",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "First effect update initializes the script and tail-calls presentation.",
+      "notes": {
+        "81EE87": "Phase zero follows directly from the allocator requiring a free word.",
+        "81EE89": "An initialized effect branches to the later-update path.",
+        "81EE8B": "Increment the phase once.",
+        "81EE8D": "Read a shared attribute byte.",
+        "81EE90": "Retain only bits four and five.",
+        "81EE94": "Store the selected bits with bit two set.",
+        "81EE96": "Clear the draw selector byte. $81:EE97 is this instruction operand.",
+        "81EE98": "Load the subtype previously staged at scratch +5.",
+        "81EE9A": "Initialize the animation using the subtype and the previously assigned assembly.",
+        "81EE9E": "Present the newly initialized effect by a tail jump. This pass does not test the returned visibility or advance the animation."
+      }
+    },
+    {
+      "at": "81EEA2",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Later updates resolve visibility before animation.",
+      "notes": {
+        "81EEA2": "Call the presentation service for the current camera position.",
+        "81EEA6": "Read the resulting submission byte.",
+        "81EEA8": "Zero reaches release immediately without advancing the script.",
+        "81EEAA": "Advance the animation only after the visibility check succeeds.",
+        "81EEAE": "Read the current animation flags.",
+        "81EEB0": "If bit seven is set, release the slot.",
+        "81EEB2": "Otherwise return with the slot still active. This is a return instruction, not the camera check."
+      }
+    },
+    {
+      "at": "81EEB3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Unify terminal-marker and hidden retirement.",
+      "notes": {
+        "81EEB3": "Tail-jump to the common slot release routine with D still identifying the small effect."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the word tested by the allocator on reuse.",
+      "notes": {
+        "828398": "Use 16-bit stores.",
+        "82839A": "Clear both activation and phase so the full-word vacancy test can pass.",
+        "82839C": "Clear two more control bytes.",
+        "82839E": "Clear the submission and animation flag pair. Other bytes, including both position fractions, are outside these stores.",
+        "8283A0": "Restore byte A."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Emitter direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X coordinate in pixels. The centered wrapper copies it directly. The gated wrapper adds both the signed base offset and the masked draw.",
+      "refs": [
+        "84A4B4",
+        "84A4EA"
+      ]
+    },
+    {
+      "base": "Emitter direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y coordinate in pixels, combined with the Y offset and draw only in the scattered path.",
+      "refs": [
+        "84A4B9",
+        "84A501"
+      ]
+    },
+    {
+      "base": "Mole Borer direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Remaining breakup updates. The zero result of the decrement bypasses the emitter. This local parity test is distinct from the global emission gate.",
+      "refs": [
+        "83C0A4",
+        "83C0A6",
+        "83C0A8",
+        "83C0AB"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Absolute scratch X word. For scattered emission it starts as a signed pixel offset and becomes the final coordinate. Absolute addressing keeps this separate from the emitter direct page.",
+      "refs": [
+        "84A4B6",
+        "83C0B6",
+        "84A4ED",
+        "84A4F4",
+        "84A49D"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Absolute scratch Y word with the same offset-to-coordinate transition.",
+      "refs": [
+        "84A4BB",
+        "83C0B9",
+        "84A504",
+        "84A50B",
+        "84A4A3"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0004",
+      "size": 2,
+      "meaning": "Packed little-endian pair at allocation. The low byte is assembly, the high byte subtype. The scattered helper first consumes the word as an X mask and then as a displacement.",
+      "refs": [
+        "84A4C1",
+        "83C0BF",
+        "84A4E4",
+        "84A4E7",
+        "84A511",
+        "84A48C",
+        "84A492"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0006",
+      "size": 2,
+      "meaning": "Scattered Y mask, replaced with the masked draw. In the reviewed breakup both axis masks are $003F.",
+      "refs": [
+        "83C0C2",
+        "84A4FB",
+        "84A4FE",
+        "84A508"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0008",
+      "size": 1,
+      "meaning": "Bit mask on the low global tick byte. The breakup caller stages a word here but only the low byte participates in this gate.",
+      "refs": [
+        "83C0C8",
+        "84A4CC"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Global low tick byte. With mask three the emitter proceeds only on multiples of four.",
+      "refs": [
+        "84A4C9",
+        "84A4CC",
+        "84A4CF"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F9D",
+      "size": 1,
+      "meaning": "A shared byte updated after a successful search and before activation. Equality on the preceding comparison increments it, otherwise the decremented result is cleared if its high bit is set.",
+      "refs": [
+        "84A475",
+        "84A477",
+        "84A47A",
+        "84A47C",
+        "84A481"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1928",
+      "size": 992,
+      "meaning": "31 consecutive 32-byte records with final base $1CE8 and exclusive limit $1D08. Allocation scans the first word, whereas the normal update pass checks the first byte.",
+      "refs": [
+        "8282D5",
+        "8282D8",
+        "8282DF",
+        "8282E3",
+        "80D35D",
+        "80D363",
+        "80D375",
+        "80D378"
+      ]
+    },
+    {
+      "base": "Small-effect record at $1928 + n * $20",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte. Allocation increments the zero low byte only. The release routine clears it and the phase together.",
+      "refs": [
+        "84A484",
+        "80D363",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Small-effect record at $1928 + n * $20",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Controller phase. The allocator only selects records whose first two bytes are zero. First dispatch increments phase before presentation, even if the result is hidden.",
+      "refs": [
+        "8282D8",
+        "81EE87",
+        "81EE89",
+        "81EE8B",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Small-effect record at $1928 + n * $20",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X word. The constructor leaves the preceding fraction byte untouched.",
+      "refs": [
+        "84A4A0"
+      ]
+    },
+    {
+      "base": "Small-effect record at $1928 + n * $20",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y word. The constructor leaves the preceding fraction byte untouched.",
+      "refs": [
+        "84A4A6"
+      ]
+    },
+    {
+      "base": "Small-effect record at $1928 + n * $20",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Small-object type $02. The byte dispatcher doubles it to select a two-byte program-bank table entry.",
+      "refs": [
+        "84A489",
+        "80D36B",
+        "80D36D",
+        "80D36F"
+      ]
+    },
+    {
+      "base": "Small-effect record at $1928 + n * $20",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype $05 for these wrappers. The controller passes it to the animation initializer.",
+      "refs": [
+        "84A495",
+        "81EE98",
+        "81EE9A"
+      ]
+    },
+    {
+      "base": "Small-effect record at $1928 + n * $20",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Presentation status. Normal dispatch clears bit seven. The later controller tests the entire result byte for zero before advancing animation.",
+      "refs": [
+        "80D369",
+        "81EEA6",
+        "81EEA8",
+        "82839E"
+      ]
+    },
+    {
+      "base": "Small-effect record at $1928 + n * $20",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation flags. A set high bit after the animation update reaches retirement.",
+      "refs": [
+        "81EEAE",
+        "81EEB0",
+        "82839E"
+      ]
+    },
+    {
+      "base": "Small-effect record at $1928 + n * $20",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "First-update attributes contain ($0BB9 AND $30) OR $04.",
+      "refs": [
+        "81EE8D",
+        "81EE90",
+        "81EE92",
+        "81EE94"
+      ]
+    },
+    {
+      "base": "Small-effect record at $1928 + n * $20",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Draw selector cleared on initial dispatch.",
+      "refs": [
+        "81EE96"
+      ]
+    },
+    {
+      "base": "Small-effect record at $1928 + n * $20",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Assembly selector drawn from the low byte of the staged pair. Both wrappers supply $08.",
+      "refs": [
+        "84A48C",
+        "84A48F",
+        "81EE9A"
+      ]
+    },
+    {
+      "base": "Small-effect record at $1928 + n * $20",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "One cleared byte in the constructor. Its later purpose is outside this review.",
+      "refs": [
+        "84A498"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F3D3",
+      "width": 2,
+      "target": "80F461",
+      "use": "80D36F",
+      "meaning": "Small-object table in program bank $80. The type $02 index is $04 from base $F3CF. The selected veneer makes a long call to $81:EE87.",
+      "bank": "80"
+    },
+    {
+      "at": "83941D",
+      "width": 3,
+      "target": "84A4AB",
+      "use": "83941C",
+      "meaning": "Centered helper requested before weapon retirement."
+    },
+    {
+      "at": "84A468",
+      "width": 3,
+      "target": "8282D3",
+      "use": "84A467",
+      "meaning": "First-free search returning Z and a 16-bit slot address."
+    },
+    {
+      "at": "83C0CC",
+      "width": 3,
+      "target": "84A4C6",
+      "use": "83C0CB",
+      "meaning": "Scattered helper with signed offsets and six-bit masks."
+    },
+    {
+      "at": "84A4D2",
+      "width": 3,
+      "target": "849086",
+      "use": "84A4D1",
+      "meaning": "First draw is made only after the tick gate passes."
+    },
+    {
+      "at": "84A4E1",
+      "width": 3,
+      "target": "849086",
+      "use": "84A4E0",
+      "meaning": "Second draw contributes to X."
+    },
+    {
+      "at": "84A4F8",
+      "width": 3,
+      "target": "849086",
+      "use": "84A4F7",
+      "meaning": "Third draw contributes to Y."
+    },
+    {
+      "at": "84A515",
+      "width": 3,
+      "target": "84A462",
+      "use": "84A514",
+      "meaning": "Direct long-call entry with precomputed coordinates."
+    },
+    {
+      "at": "80F462",
+      "width": 3,
+      "target": "81EE87",
+      "use": "80F461",
+      "meaning": "Small $02 update controller."
+    },
+    {
+      "at": "81EE9B",
+      "width": 3,
+      "target": "848F07",
+      "use": "81EE9A",
+      "meaning": "Initialize the selected script."
+    },
+    {
+      "at": "81EE9F",
+      "width": 3,
+      "target": "8280B4",
+      "use": "81EE9E",
+      "meaning": "Initial presentation tail call."
+    },
+    {
+      "at": "81EEA3",
+      "width": 3,
+      "target": "8280B4",
+      "use": "81EEA2",
+      "meaning": "Later presentation with an explicit result check."
+    },
+    {
+      "at": "81EEAB",
+      "width": 3,
+      "target": "848EEA",
+      "use": "81EEAA",
+      "meaning": "Advance the active script."
+    },
+    {
+      "at": "81EEB4",
+      "width": 3,
+      "target": "828398",
+      "use": "81EEB3",
+      "meaning": "Release the slot through the common clearing routine."
+    }
+  ],
+  "gaps": [
+    "The current X1SmallExplosionEffect.cs comments and docs/parity/x1-intro/explosion-import.md label the two viewport checks $81:EE97 and $81:EEB2. On this revision $81:EE97 is the operand of STZ at $81:EE96 and $81:EEB2 is RTL. The calls are at $81:EE9E and $81:EEA2. The documented split between initial visibility and later retirement still agrees with the control flow.",
+    "The native 31-record limit is unqualified in this allocator. The XSharp slot notes document a configurable original-slot mode and incomplete coverage of all pool users. Which prior contents survive in the untouched bytes under real slot pressure needs a trace.",
+    "The conditional update of $1F9D was decoded only for local control flow. Its later significance and the runtime readback value are unresolved. The code here cannot establish whether a submitted object produces visible pixels.",
+    "Static review only. No live movie, rendering, timing or slot-contention test was performed. The alternate small-object pass and downstream presentation and command services are outside this review."
+  ]
+}

@@ -1,0 +1,444 @@
+{
+  "id": "x1-service-83f67e",
+  "game": "X1",
+  "title": "Capsule window scanline tables and HDMA channel setup",
+  "summary": "The X1 USA capsule window writes two adjacent count and boundary tables for WH0 and WH1. Each starts with the upper outside band, then the window, then the lower outside band. With center (128,80) and half extents (88,48), the horizontal bounds are 40 through 216 inclusive over rows 32 through 127. The right table starts at $00:0ADB for half heights 0 through 16 and $00:0AD9 for 17 through 48 because the bottom run stops requiring a split. At height zero the middle count itself is zero, ending the table early. Closing rebuilds on the last decrement and can wait for resources only on a later visit. Two seven-byte descriptors connect the tables to channels 7 and 6. The scheduled copy from $0B22 to $0AD2 explains why the computed right pointer addresses a different base from the stores.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-capsule.md",
+    "docs/parity/x1-capsule-acquisition.md",
+    "XSharp/Engine/Players/X1CapsuleDialogueWindowControl.cs",
+    "XSharp/Engine/Players/X1CapsuleDialogueCanvas.cs"
+  ],
+  "blocks": [
+    {
+      "at": "83F5FB",
+      "count": 43,
+      "m": 8,
+      "x": 8,
+      "role": "Closing phase at $83:F5FB, reached through secondary byte offset four at $83:F5BA. The small-pool dispatch enters with both widths at eight bits.",
+      "notes": {
+        "83F5FB": "Reuse absolute address zero as a count of axes that shrink during this visit.",
+        "83F600": "Skip the width decrement when already zero.",
+        "83F602": "Count one changed axis.",
+        "83F605": "Subtract one horizontal pixel from the half extent.",
+        "83F609": "Test height independently. A zero height never wraps.",
+        "83F60B": "Count this change, even if width also changed.",
+        "83F60E": "Subtract one scanline from the vertical half extent.",
+        "83F610": "Sample how many extents changed before the builder can overwrite this scratch byte.",
+        "83F613": "Either change calls the builder, including the change from one to zero. No resource wait applies to this branch.",
+        "83F615": "Check the resource queue only after a visit with both extents initially zero.",
+        "83F618": "Busy leaves the descriptors and closing state intact. Return without another build.",
+        "83F61C": "An idle queue allows secondary offset six for cleanup on a later visit.",
+        "83F620": "Set bit 2 to request another BG3 tilemap clear.",
+        "83F625": "Clear bit 7 of the printing flag without altering other bits.",
+        "83F62A": "Write $09 to the display mode register.",
+        "83F632": "A selector of four bypasses the following window and color resets. This selector is distinct from the stage byte.",
+        "83F634": "Clear the window selection register.",
+        "83F637": "Clear its mirror.",
+        "83F63A": "Clear the first color-control shadow byte.",
+        "83F63D": "Clear the second color-control shadow byte.",
+        "83F642": "Reset the fixed color components together with $E0.",
+        "83F647": "Prepare the first component shadow with $20.",
+        "83F64C": "Prepare the second component shadow with $40.",
+        "83F651": "Prepare the third component shadow with $80.",
+        "83F657": "Stage zero keeps $1F3B and $1F31. Both HDMA descriptors are still disabled.",
+        "83F659": "Release the byte previously set to the window actor ID.",
+        "83F65C": "Clear the companion scene byte on nonzero stages.",
+        "83F65F": "Mark the first channel descriptor inactive.",
+        "83F662": "Mark the second descriptor inactive. Table contents need not be erased."
+      }
+    },
+    {
+      "at": "83F666",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Closing redraw and shared long return.",
+      "notes": {
+        "83F666": "Regenerate both boundary tables after shrinking. The builder returns with byte widths.",
+        "83F669": "Return directly on a busy queue, or after the redraw."
+      }
+    },
+    {
+      "at": "83F67E",
+      "count": 50,
+      "m": 8,
+      "x": 8,
+      "role": "Write the left boundary table and publish the right table address. All three callers use byte widths, including $83:F5B4 after SEP and $83:F5ED during opening.",
+      "notes": {
+        "83F67E": "X counts bytes in the staging buffer. Each ordinary entry consumes two.",
+        "83F680": "Fetch the window center Y from the current record.",
+        "83F683": "Top count is center Y minus current half height, in byte arithmetic.",
+        "83F687": "For fewer than 128 lines omit the prefix entry. The capsule top count is 32 through 80.",
+        "83F68B": "For an oversized top count use the outside left edge as the prefix value.",
+        "83F68E": "Emit 127 lines and resume with the remaining count in A.",
+        "83F691": "Append the upper outside count.",
+        "83F696": "Left edge $FF paired with right edge zero gives the outside band.",
+        "83F69D": "Double the half height to form the interior count.",
+        "83F6A0": "Capsule heights give 0 through 96, bypassing this split.",
+        "83F6A4": "The generic long middle path uses $FF, not the computed interior edge, for the prefix.",
+        "83F6A7": "Write one outside prefix and reduce A by 127.",
+        "83F6AA": "A zero count here terminates the table for HDMA. The CPU still writes the remaining entries.",
+        "83F6B0": "Subtract the half width from center X.",
+        "83F6B2": "The interior left boundary reaches 40 at full width.",
+        "83F6B7": "Start with the 224-line display height.",
+        "83F6BA": "Subtract center Y.",
+        "83F6BD": "Subtract half height. The capsule bottom count is 144 minus half height.",
+        "83F6C1": "For half heights of at least 17 the bottom count is 127 or less and fits in one entry.",
+        "83F6C5": "Set the split fill to the outside left edge.",
+        "83F6C8": "For half heights 0 through 16 output a 127-line prefix before the remaining 17 through 1 lines.",
+        "83F6CB": "Write the remaining bottom count.",
+        "83F6D0": "Set the lower outside left edge.",
+        "83F6D5": "Terminate the left table with one zero byte.",
+        "83F6D8": "X now equals the number of bytes emitted, seven or nine for the capsule.",
+        "83F6D9": "REP clears both M and carry. The index remains eight bits.",
+        "83F6DB": "Transfer the zero-extended byte cursor to word A.",
+        "83F6DC": "Add the destination buffer base, not the staging base.",
+        "83F6DF": "Update the address word of descriptor two to $0AD9 or $0ADB. Its bank remains zero.",
+        "83F6E2": "Resume byte output at the same X offset."
+      }
+    },
+    {
+      "at": "83F6E4",
+      "count": 41,
+      "m": 8,
+      "x": 8,
+      "role": "Append the right boundary table using exactly the same vertical counts.",
+      "notes": {
+        "83F6E7": "Compute the top band again from center Y and half height.",
+        "83F6EB": "Only a count of 128 or more needs the extra entry.",
+        "83F6ED": "A right-edge prefix uses zero.",
+        "83F6F0": "Emit the right top prefix if required.",
+        "83F6F3": "Append the upper outside count.",
+        "83F6F8": "Store zero as the upper outside right edge.",
+        "83F6FF": "The interior spans twice the half height.",
+        "83F702": "The standard capsule never takes the long middle case.",
+        "83F704": "Zero is also the prefix fill for the generic middle overflow path.",
+        "83F707": "Emit the optional 127-line prefix.",
+        "83F70A": "Write the middle count, including zero for a flat window.",
+        "83F710": "Add the half width to center X.",
+        "83F712": "The full interior right edge is 216. Both horizontal endpoints are included.",
+        "83F71A": "Subtract center Y from 224.",
+        "83F71D": "Subtract the current half height again for the bottom band.",
+        "83F721": "Only a lower band of at least 128 lines gets a prefix.",
+        "83F723": "Prepare a zero right edge for the extra bottom entry.",
+        "83F726": "Emit the optional prefix, advancing X by two.",
+        "83F729": "Append the final bottom count.",
+        "83F72E": "Store zero for the outside right edge.",
+        "83F733": "Terminate the second table. Both tables together occupy 14 or 18 bytes for this caller.",
+        "83F736": "The return leaves both register widths at eight bits."
+      }
+    },
+    {
+      "at": "83F737",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Emit a single 127-line entry, preserving the count for subtraction and advancing the live byte cursor.",
+      "notes": {
+        "83F737": "Save the unsigned count before writing the prefix.",
+        "83F73A": "Write the largest count below bit 7.",
+        "83F73D": "Read the absolute scratch byte, separate from actor direct page +$00.",
+        "83F740": "Write the caller-selected boundary after the count.",
+        "83F744": "Two increments advance X to the next pair.",
+        "83F745": "Restore the original byte count.",
+        "83F747": "Subtract 127 once. There is no loop for a second prefix.",
+        "83F749": "Return to the caller with the residual count in A."
+      }
+    },
+    {
+      "at": "808281",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Read seven HDMA descriptors after the shadow register writes in $80:81E3. Its REP #$10 widened only the indexes before this SEP.",
+      "notes": {
+        "808281": "Use byte A and byte indexes for the descriptor and port cursors.",
+        "808283": "Start a fresh channel-enable mask.",
+        "808285": "The first seven-byte record starts at $0AA1.",
+        "808287": "Start at $4370, the register block for channel 7.",
+        "808289": "Each leading flag controls whether this record is active.",
+        "80828C": "Any nonzero flag takes the register programming path.",
+        "80828E": "An inactive record contributes a zero bit.",
+        "80828F": "Skip the register writes but still advance both cursors."
+      }
+    },
+    {
+      "at": "808291",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Program active channels and form the enable byte in descending channel order.",
+      "notes": {
+        "808291": "Descriptor byte 1 specifies the transfer mode.",
+        "808294": "Both capsule descriptors select direct mode zero.",
+        "808297": "Read the destination register offset.",
+        "80829A": "The first two records select $26 and $27 for WH0 and WH1.",
+        "80829D": "Read the low byte of the live table pointer.",
+        "8082A0": "Set the low byte of the channel table address.",
+        "8082A3": "Read the high pointer byte.",
+        "8082A6": "Set the high byte of the channel table address.",
+        "8082A9": "Read the table bank. The capsule template uses bank zero.",
+        "8082AC": "Set the table bank.",
+        "8082AF": "Read the last field of the seven-byte descriptor.",
+        "8082B2": "Write the indirect bank register, unused by the two direct capsule tables.",
+        "8082B5": "An active record contributes a one bit.",
+        "8082B6": "Shift this channel into the enable mask from carry.",
+        "8082BA": "Advance the descriptor cursor by seven bytes.",
+        "8082BF": "Move one $10-byte hardware register block toward channel zero.",
+        "8082C2": "Process offsets $70 through $10. Channel zero is excluded.",
+        "8082C4": "Supply a zero bit for the excluded channel.",
+        "8082C5": "Move the first two flags into bits 7 and 6. If only the capsule records are active the mask is $C0.",
+        "8082C7": "Return to the display-update caller in byte mode."
+      }
+    },
+    {
+      "at": "80840A",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the mask and transfer the whole staging buffer on the NMI path following the calls at $80:8404 and $80:8407. Their normal returns have byte widths.",
+      "notes": {
+        "80840A": "Read the collected mask after the resource transfer service.",
+        "80840C": "Write HDMAEN. The flags still reflect the preceding load.",
+        "80840F": "No enabled channel skips the block move. Earlier gates at $80:83FC through $80:8402 can bypass this entire path.",
+        "808411": "Select word widths for the block move.",
+        "808413": "Read from the staging area at $00:0B22.",
+        "808416": "Copy into the area referenced by the descriptor addresses at $00:0AD2.",
+        "808419": "A holds byte count minus one, so $004F gives 80 bytes.",
+        "80841C": "Move bank zero to bank zero. This transfers both tables at their original relative offsets.",
+        "80841F": "Return to byte widths for the remaining display updates."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Window actor direct page",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Two unsigned center bytes, X then Y. The capsule arguments are 128 and 80 pixels.",
+      "refs": [
+        "83F680",
+        "83F6AD",
+        "83F6BA",
+        "83F6E4",
+        "83F70D",
+        "83F71A"
+      ]
+    },
+    {
+      "base": "Window actor direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Byte half width and byte half height. These range from zero to 88 pixels and zero to 48 scanlines on the capsule path. The arithmetic is modulo 256.",
+      "refs": [
+        "83F605",
+        "83F60E",
+        "83F683",
+        "83F69B",
+        "83F6B0",
+        "83F710"
+      ]
+    },
+    {
+      "base": "Window actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even secondary dispatch offset. Closing at four writes six once neither axis changed and the resource queue is idle.",
+      "refs": [
+        "83F613",
+        "83F618",
+        "83F61C"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Absolute scratch. Counts zero to two changed extents before redraw. The split helper then reuses it for an outside boundary byte, $FF on the left or zero on the right.",
+      "refs": [
+        "83F5FB",
+        "83F602",
+        "83F60B",
+        "83F610",
+        "83F6C5",
+        "83F723",
+        "83F73D"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$1F25",
+      "size": 1,
+      "meaning": "Nonzero defers closing teardown only when both extents were already zero at entry.",
+      "refs": [
+        "83F615",
+        "83F618"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$1F7B",
+      "size": 1,
+      "meaning": "Color reset selector. Four skips the window and fixed-color resets without skipping the descriptor clears.",
+      "refs": [
+        "83F62D",
+        "83F632",
+        "83F65F",
+        "83F662"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Stage byte. Zero bypasses the two shared scene-byte resets.",
+      "refs": [
+        "83F654",
+        "83F657",
+        "83F659",
+        "83F65C"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$0AA1",
+      "size": 49,
+      "meaning": "Seven records of seven bytes, mapped to channels 7 down to 1. Each holds active flag, transfer mode, destination register offset, table pointer low and high, table bank and indirect bank. $83:F5AE installs the first two records from $86:E017. Closing clears their flags only.",
+      "refs": [
+        "83F65F",
+        "83F662",
+        "808289",
+        "808291",
+        "808297",
+        "80829D",
+        "8082A3",
+        "8082A9",
+        "8082AF",
+        "8082BA",
+        "8082BF"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$0AAB",
+      "size": 2,
+      "meaning": "Address word at offset three of the second record, immediately followed by bank zero. The template starts with $0AD9. Each build replaces it with $0AD2 plus the encoded left-table length, including its terminator.",
+      "refs": [
+        "83F6D5",
+        "83F6D8",
+        "83F6DC",
+        "83F6DF",
+        "80829D",
+        "8082A3"
+      ]
+    },
+    {
+      "base": "Bank $00 low WRAM",
+      "offset": "$0B22",
+      "size": 80,
+      "meaning": "Staging area for the whole block move. The capsule uses only the leading 14 or 18 bytes, two tables of count and boundary pairs followed by one zero each. A zero middle count can stop the HDMA read before the physically appended terminator.",
+      "refs": [
+        "83F691",
+        "83F6AA",
+        "83F6B2",
+        "83F6D5",
+        "83F6F3",
+        "83F712",
+        "83F733",
+        "808413",
+        "808419",
+        "80841C"
+      ]
+    },
+    {
+      "base": "Bank $00 low WRAM",
+      "offset": "$0AD2",
+      "size": 80,
+      "meaning": "Live block copied from the staging area. Channel 7 reads the left table at its base. Channel 6 reads the right table at offset seven or nine for this capsule.",
+      "refs": [
+        "83F6DC",
+        "83F6DF",
+        "808416",
+        "808419",
+        "80841C"
+      ]
+    },
+    {
+      "base": "Display-update direct page",
+      "offset": "+$C3",
+      "size": 1,
+      "meaning": "HDMA enable byte. Seven shifts insert descriptor flags in order. A final shift inserts zero for channel zero. Bits 7 and 6 represent the first two records.",
+      "refs": [
+        "808283",
+        "8082B6",
+        "8082C5",
+        "80840A",
+        "80840C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "83F68F",
+      "width": 2,
+      "bank": "83",
+      "target": "83F737",
+      "use": "83F68E",
+      "meaning": "Bank $83 prefix writer for the left top band if the unsigned count reaches 128."
+    },
+    {
+      "at": "83F6A8",
+      "width": 2,
+      "bank": "83",
+      "target": "83F737",
+      "use": "83F6A7",
+      "meaning": "Bank $83 prefix writer for the left middle band if the unsigned count reaches 128."
+    },
+    {
+      "at": "83F6C9",
+      "width": 2,
+      "bank": "83",
+      "target": "83F737",
+      "use": "83F6C8",
+      "meaning": "Bank $83 prefix writer for the left bottom band if the unsigned count reaches 128."
+    },
+    {
+      "at": "83F6F1",
+      "width": 2,
+      "bank": "83",
+      "target": "83F737",
+      "use": "83F6F0",
+      "meaning": "Bank $83 prefix writer for the right top band if the unsigned count reaches 128."
+    },
+    {
+      "at": "83F708",
+      "width": 2,
+      "bank": "83",
+      "target": "83F737",
+      "use": "83F707",
+      "meaning": "Bank $83 prefix writer for the right middle band if the unsigned count reaches 128."
+    },
+    {
+      "at": "83F727",
+      "width": 2,
+      "bank": "83",
+      "target": "83F737",
+      "use": "83F726",
+      "meaning": "Bank $83 prefix writer for the right bottom band if the unsigned count reaches 128."
+    },
+    {
+      "at": "83F667",
+      "width": 2,
+      "bank": "83",
+      "target": "83F67E",
+      "use": "83F666",
+      "meaning": "Closing redraw calls the same scanline builder as initialization and opening. The word resolves in program bank $83."
+    }
+  ],
+  "gaps": [
+    "This is a static analysis of the capsule caller with byte arguments from $88:A84A and the template copied at $83:F5AE. It does not establish the first visible scanline or frame, register priority, NMI timing or the effects of other active HDMA channels.",
+    "X1CapsuleDialogueWindowControl passes geometry instead of serializing descriptors. X1CapsuleDialogueCanvas uses the same inclusive X and half-open Y bounds for the capsule. It does not simulate early termination by a zero count, descriptor timing, or the transfer itself. The generic closing signal also abstracts the native stage-zero exception to two shared byte clears.",
+    "The one-step split is safe for the observed capsule heights. The middle overflow branches use the outside fill for the first 127 lines. No claim is made that arbitrary centers or wrapped extents describe a valid rectangle."
+  ]
+}

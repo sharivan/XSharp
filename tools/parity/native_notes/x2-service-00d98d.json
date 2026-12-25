@@ -1,0 +1,702 @@
+{
+  "id": "x2-service-00d98d",
+  "game": "X2",
+  "title": "Six acceleration variants share signed two-axis displacement",
+  "summary": "Static X2 USA bank 00 ROM routines, with no WRAM relocation required at these call sites. The $00D98D entry subtracts unsigned +$1E from upward velocity and leaves horizontal velocity unchanged. Five adjacent entries vary the signs and axes of acceleration. All six branch past the PHP at the velocity-only $00D9AF entry, carrying one saved status to a single PLP. Under binary arithmetic each velocity update wraps at 16 bits, then the shared tail adds signed X velocity and subtracts signed upward velocity at 24-bit position precision. Limits, collision probes and phase changes belong to individual callers after motion. The shown callers use byte A and indexes outside explicit width changes. Wrapper PHP and REP force word arithmetic independent of incoming M, X is untouched, and PLP restores caller flags including widths. The instruction after PLP is decoded for the byte callers shown.",
+  "sources": [
+    "MegaEDXCore/Research/mmx2-flame-stag.json",
+    "MegaEDXCore/Research/mmx2-wire-sponge.json",
+    "docs/parity/x2-arm-buster-source.json",
+    "docs/parity/x2-giga-crush-source.json",
+    "docs/bosses/review/X2-FlameStag.md",
+    "docs/bosses/review/X2-OverdriveOstrich.md",
+    "XSharp.Bosses.X2/Controllers/FlameStagControl.cs",
+    "XSharp.Bosses.X2/Controllers/OverdriveOstrichControl.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00D919",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Subtract both acceleration magnitudes.",
+      "notes": {
+        "00D919": "Save one caller status before switching to word arithmetic.",
+        "00D91F": "Keep only the unsigned acceleration at +$1E.",
+        "00D922": "SEC makes the intermediate word acceleration minus upward velocity.",
+        "00D924": "Complement and increment to reverse the subtraction modulo 65536.",
+        "00D928": "Store upward velocity minus vertical acceleration.",
+        "00D92A": "Reset carry independently for the second axis.",
+        "00D92D": "Discard +$20 from the word loaded at +$1F.",
+        "00D930": "Subtract horizontal velocity from the X magnitude, then negate.",
+        "00D936": "Store horizontal velocity minus horizontal acceleration.",
+        "00D938": "Enter the common tail after its standalone PHP."
+      }
+    },
+    {
+      "at": "00D93A",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Subtract vertical acceleration and add horizontal acceleration.",
+      "notes": {
+        "00D93A": "Save caller status for the shared return.",
+        "00D940": "Isolate unsigned +$1E.",
+        "00D943": "Build the reversed difference with no initial borrow.",
+        "00D949": "Store its negation as the new upward velocity.",
+        "00D94B": "Prevent the vertical subtraction from contributing carry.",
+        "00D94E": "Isolate unsigned +$1F.",
+        "00D953": "Store horizontal velocity plus its magnitude.",
+        "00D955": "Integrate both updated rates now."
+      }
+    },
+    {
+      "at": "00D957",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Add vertical acceleration and subtract horizontal acceleration.",
+      "notes": {
+        "00D957": "Push status once for the common return.",
+        "00D95A": "Begin addition without an incoming carry.",
+        "00D95D": "Use zero-extended +$1E, even when its high bit is set.",
+        "00D962": "Store increased upward velocity.",
+        "00D964": "Remove any borrow input for horizontal subtraction.",
+        "00D967": "Discard the adjacent byte at +$20.",
+        "00D96A": "Compute acceleration minus velocity, then take the two-byte negation.",
+        "00D970": "Store decreased horizontal velocity.",
+        "00D972": "Branch to common displacement with word A."
+      }
+    },
+    {
+      "at": "00D974",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Add both acceleration magnitudes.",
+      "notes": {
+        "00D974": "Save incoming flags before REP.",
+        "00D97A": "Zero-extend vertical acceleration.",
+        "00D97F": "Store upward velocity plus +$1E.",
+        "00D981": "Reset carry between axes.",
+        "00D984": "Zero-extend horizontal acceleration.",
+        "00D989": "Store horizontal velocity plus +$1F.",
+        "00D98B": "Displace using both new rates."
+      }
+    },
+    {
+      "at": "00D98D",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Apply gravity only, then integrate both axes.",
+      "notes": {
+        "00D98D": "Save status for the final PLP in the shared tail.",
+        "00D98E": "Force a word accumulator. No index register is used.",
+        "00D990": "Start with no borrow.",
+        "00D993": "Mask out horizontal acceleration. Gravity is an unsigned byte.",
+        "00D996": "First calculate gravity minus upward velocity.",
+        "00D998": "Complement then increment to obtain upward velocity minus gravity.",
+        "00D99C": "Store the wrapped 16-bit rate before moving. There is no terminal speed here.",
+        "00D99E": "Skip the second PHP and use the current horizontal velocity unchanged."
+      }
+    },
+    {
+      "at": "00D9A0",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Apply upward acceleration only.",
+      "notes": {
+        "00D9A0": "Save status and use word A.",
+        "00D9A3": "Ignore the incoming carry.",
+        "00D9A6": "Mask out +$1F.",
+        "00D9AB": "Store upward velocity plus unsigned +$1E.",
+        "00D9AD": "Skip one byte, the standalone status push."
+      }
+    },
+    {
+      "at": "00D9AF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Constant-velocity entry.",
+      "notes": {
+        "00D9AF": "Callers entering here need their own status push. All six acceleration paths already performed it."
+      }
+    },
+    {
+      "at": "00D9B0",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Integrate X and Y, shown with the word-A entry from the acceleration paths.",
+      "notes": {
+        "00D9B0": "Clear carry and select word A. The standalone byte-A path converges here as well.",
+        "00D9B4": "Add horizontal velocity to the X fraction and low pixel byte.",
+        "00D9B6": "Store the low 16 position bits. The carry is needed by the high byte.",
+        "00D9BC": "Read the sign bit of the X rate without changing carry.",
+        "00D9BE": "Nonnegative velocity keeps extension $00.",
+        "00D9C0": "Negative velocity uses $FF. DEC preserves carry.",
+        "00D9C1": "Add the extension and low-word carry to the high X byte.",
+        "00D9C3": "Complete the 24-bit X update.",
+        "00D9C7": "Set carry independently so Y subtraction begins without borrow.",
+        "00D9CA": "Subtract upward velocity from the Y fraction and low pixel byte.",
+        "00D9CC": "Store the low word and retain its borrow.",
+        "00D9D0": "Absolute scratch $0000 receives the default sign extension. This is outside actor DP.",
+        "00D9D5": "Nonnegative upward velocity uses extension $00.",
+        "00D9D7": "Negative velocity changes scratch to $FF. DEC leaves carry unchanged.",
+        "00D9DC": "Subtract the extension and the low-word borrow from high Y.",
+        "00D9DF": "Finish the 24-bit Y update.",
+        "00D9E1": "Restore the status saved by the selected entry. Callers must explicitly test the new rate."
+      }
+    },
+    {
+      "at": "00D9E2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Common long return.",
+      "notes": {
+        "00D9E2": "Return with caller widths and flags. No index register was changed."
+      }
+    },
+    {
+      "at": "04C1F3",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Flame Stag recoil applies a limit after displacement and before the terrain test.",
+      "notes": {
+        "04C1F5": "Set vertical acceleration to $40, a quarter pixel per update squared.",
+        "04C1F7": "Update the upward rate and integrate both coordinates before the cap.",
+        "04C200": "Compare $F800 against the stored word rate.",
+        "04C202": "Skip the store when bit 15 of $F800 minus the rate is set.",
+        "04C204": "Otherwise store minus eight pixels per update. The displacement already occurred.",
+        "04C208": "Invoke terrain processing after returning A to byte width.",
+        "04C210": "A clear bit 2 takes the non-floor path outside this excerpt.",
+        "04C212": "Clear both velocity bytes on floor contact.",
+        "04C218": "Advance to recoil landing step 4.",
+        "04C21C": "Select the landing script.",
+        "04C220": "Skip the other surface response."
+      }
+    },
+    {
+      "at": "04CD6E",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "One caller selects constant velocity or either sign of vertical acceleration.",
+      "notes": {
+        "04CD70": "Set +$1E to $10, one sixteenth pixel per update squared.",
+        "04CD74": "Set mode 2 before evaluating the selector.",
+        "04CD7A": "Original selector 1 takes the upward acceleration path.",
+        "04CD7D": "Original selector 2 takes the gravity path.",
+        "04CD7F": "All other values integrate without modifying either rate.",
+        "04CD83": "Converge at the script update."
+      }
+    },
+    {
+      "at": "04CD85",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Selector 1.",
+      "notes": {
+        "04CD85": "Add +$1E to the upward rate, then displace.",
+        "04CD89": "Rejoin after both alternatives."
+      }
+    },
+    {
+      "at": "04CD8B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Selector 2.",
+      "notes": {
+        "04CD8B": "Subtract +$1E from upward velocity, then displace.",
+        "04CD8F": "A zero-distance branch also reaches the common continuation."
+      }
+    },
+    {
+      "at": "04CD91",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Common continuation.",
+      "notes": {
+        "04CD91": "All three paths advance the script after motion."
+      }
+    },
+    {
+      "at": "08EE39",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Overdrive Ostrich single-shot ascent.",
+      "notes": {
+        "08EE39": "Apply gravity before evaluating the release threshold.",
+        "08EE41": "Subtract $0300 for the comparison, three pixels per update.",
+        "08EE46": "SEP retained N. Keep the current step when the difference has bit 15 clear.",
+        "08EE4A": "Otherwise select release step 8.",
+        "08EE4E": "Select script 9.",
+        "08EE52": "Continue with the shared local update on both paths."
+      }
+    },
+    {
+      "at": "08EE56",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Overdrive Ostrich single-shot release.",
+      "notes": {
+        "08EE56": "Gravity and displacement still occur in this step, before the marker test.",
+        "08EE5C": "Bit 6 clear bypasses the emission call."
+      }
+    },
+    {
+      "at": "08EF51",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Overdrive Ostrich volley ascent.",
+      "notes": {
+        "08EF51": "The same gravity entry precedes a different threshold.",
+        "08EF57": "Read the sign of the updated word rate.",
+        "08EF5B": "SEP leaves N intact. Zero and positive upward velocity defer this transition.",
+        "08EF5D": "Clear the timer on the first negative result.",
+        "08EF61": "Enter step 8.",
+        "08EF65": "Select script $10.",
+        "08EF69": "Run the common local update."
+      }
+    },
+    {
+      "at": "0185B6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Directional caller mode table.",
+      "notes": {
+        "0185B6": "Read byte mode from +$01.",
+        "0185B8": "Call the local word at $85BC plus the even mode offset."
+      }
+    },
+    {
+      "at": "0185C6",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize direction-dependent X velocity and acceleration.",
+      "notes": {
+        "0185C6": "The setup helper selects mode 2 and writes the direction attribute.",
+        "0185CE": "Word BIT at +$10 reads V from bit 6 of +$11.",
+        "0185D0": "Set bit keeps +$0400. Otherwise load -$0400.",
+        "0185D5": "Write the horizontal rate of four pixels per update in the chosen direction.",
+        "0185D7": "Start at zero upward rate.",
+        "0185DC": "Write the descriptor word. Its low byte will be masked out when reading +$1F.",
+        "0185DE": "Use byte stores for separate acceleration magnitudes.",
+        "0185E0": "Clear the local flag byte.",
+        "0185E4": "Set horizontal acceleration to 64 subpixels per update squared.",
+        "0185E6": "Clear gravity. The subtract-vertical wrappers now leave upward velocity unchanged.",
+        "0185E8": "Update visibility.",
+        "0185EE": "Select assembly index 8.",
+        "0185F2": "Select script 4."
+      }
+    },
+    {
+      "at": "0185F7",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Mode 2 with direction bit clear.",
+      "notes": {
+        "0185F9": "Set direction bit branches to the positive-X alternative.",
+        "0185FB": "Subtract both magnitudes and integrate first.",
+        "018606": "Test N of minus six pixels per update minus the new X rate.",
+        "018608": "Replace the rate with $FA00 on a nonnegative result. Position is already advanced.",
+        "01860C": "Rejoin at the visibility update."
+      }
+    },
+    {
+      "at": "01860E",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Mode 2 with direction bit set.",
+      "notes": {
+        "01860E": "Add the X magnitude and subtract the vertical magnitude before movement.",
+        "018619": "Skip the limit when $0600 minus X velocity has bit 15 clear.",
+        "01861B": "Otherwise store the six-pixel positive limit after integration.",
+        "01861F": "Both direction paths reach the visibility update."
+      }
+    },
+    {
+      "at": "019314",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Upward-acceleration example step dispatch.",
+      "notes": {
+        "019314": "Use the byte at +$03 as a local word-table offset.",
+        "019316": "Offsets 0 and 2 select initialization and active motion. Offset 4 exits this phase."
+      }
+    },
+    {
+      "at": "01931F",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize both acceleration magnitudes with a single word.",
+      "notes": {
+        "019321": "Select the step-2 handler.",
+        "019325": "Initialize the countdown to 20.",
+        "01932E": "Word BIT reads bit 6 of +$11. Keep positive X when set.",
+        "019333": "Store the initial X rate of plus or minus five pixels per update.",
+        "019335": "Start upward velocity at zero.",
+        "01933A": "Little-endian $4020 installs +$1E = $20 and +$1F = $40.",
+        "01933C": "Resume byte A before return."
+      }
+    },
+    {
+      "at": "01933F",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Contact and countdown gate the acceleration update.",
+      "notes": {
+        "019341": "Nonzero +$2B ends the phase without decrementing the timer.",
+        "019345": "A remaining nonzero count permits another acceleration and movement update.",
+        "019349": "Otherwise switch to step 4 before any displacement here.",
+        "01934D": "Zero the horizontal velocity.",
+        "019352": "Set upward velocity to one pixel per update.",
+        "019356": "Clear only the horizontal acceleration."
+      }
+    },
+    {
+      "at": "019359",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Accelerate upward and reduce X velocity.",
+      "notes": {
+        "01935B": "Direction bit clear selects the opposite X acceleration.",
+        "01935D": "Bit set starts with positive X and subtracts the X magnitude each visit.",
+        "019361": "Rejoin after the other direction call."
+      }
+    },
+    {
+      "at": "019363",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Accelerate upward and increase X velocity.",
+      "notes": {
+        "019363": "Bit clear starts with negative X and adds the X magnitude each visit.",
+        "019369": "Both paths compare only the high byte of the updated upward rate against three.",
+        "01936B": "Skip the write if the byte subtraction result is nonnegative.",
+        "01936D": "Replace only the high byte. Fractional velocity survives this limit.",
+        "01936F": "Continue through the bank 01 common tail."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Horizontal position, little-endian 16.8 fixed point. Fraction at +$04, integer bytes at +$05 and +$06. X increases with positive horizontal velocity.",
+      "refs": [
+        "00D9B2",
+        "00D9B6",
+        "00D9C1",
+        "00D9C3"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Vertical position, little-endian 16.8 fixed point. Fraction at +$07, integer bytes at +$08 and +$09. Y decreases with positive upward velocity.",
+      "refs": [
+        "00D9C8",
+        "00D9CC",
+        "00D9DA",
+        "00D9DF"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal velocity in pixels per update. Four wrappers modify it, two vertical-only wrappers and the plain entry leave it unchanged.",
+      "refs": [
+        "00D936",
+        "00D953",
+        "00D970",
+        "00D989",
+        "00D9B4",
+        "00D9BC",
+        "0185D5",
+        "019333"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 upward velocity in pixels per update. The six acceleration entries write before integrating. The high byte alone at +$1D carries its sign.",
+      "refs": [
+        "00D928",
+        "00D949",
+        "00D962",
+        "00D97F",
+        "00D99C",
+        "00D9AB",
+        "00D9CA",
+        "00D9D3",
+        "01936D",
+        "04C204",
+        "08EE3F",
+        "08EF57"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned vertical acceleration magnitude from 0 through 255 subpixels per update squared. The operation chosen by the caller controls its sign.",
+      "refs": [
+        "00D91D",
+        "00D93E",
+        "00D95B",
+        "00D978",
+        "00D991",
+        "00D9A4",
+        "04C1F5",
+        "04CD70",
+        "0185E6",
+        "01933A"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Unsigned horizontal acceleration magnitude with the same units. The word read includes +$20, but AND #$00FF discards that byte.",
+      "refs": [
+        "00D92B",
+        "00D94C",
+        "00D965",
+        "00D982",
+        "0185E4",
+        "01933A",
+        "019356"
+      ]
+    },
+    {
+      "base": "Data bank absolute scratch",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "The common integrator writes $00 or $FF as the sign extension of upward velocity. The caller must permit this scratch write. The address uses DBR, independent of DP.",
+      "refs": [
+        "00D9D0",
+        "00D9D7",
+        "00D9DC"
+      ]
+    },
+    {
+      "base": "Bank 01 directional callers",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 chooses the initial X sign and one of the two acceleration paths. Word BIT at +$10 and byte BIT at +$11 test this same V bit.",
+      "refs": [
+        "0185CE",
+        "0185F7",
+        "01932C",
+        "019359"
+      ]
+    },
+    {
+      "base": "Bank 01 upward-acceleration caller",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even step byte. The reviewed table uses 0, 2 and 4 for initialization, gated motion and the next phase.",
+      "refs": [
+        "019314",
+        "019321",
+        "019349"
+      ]
+    },
+    {
+      "base": "Bank 01 upward-acceleration caller",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Countdown initialized to 20. Without early contact, the first 19 decrements allow motion and the twentieth takes the step-4 exit.",
+      "refs": [
+        "019325",
+        "019343"
+      ]
+    },
+    {
+      "base": "Bank 01 upward-acceleration caller",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Any nonzero value short-circuits the countdown and ends this phase before movement.",
+      "refs": [
+        "01933F"
+      ]
+    },
+    {
+      "base": "Data bank absolute",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "One bank 04 caller selects upward acceleration for value 1, gravity for 2 and constant velocity otherwise.",
+      "refs": [
+        "04CD76"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04C1F8",
+      "width": 3,
+      "bank": "00",
+      "target": "00D98D",
+      "use": "04C1F7",
+      "meaning": "Flame Stag recoil integrates before the stored-rate limit and terrain service."
+    },
+    {
+      "at": "04CD80",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "04CD7F",
+      "meaning": "Default selector path calls the entry with its own PHP."
+    },
+    {
+      "at": "04CD86",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9A0",
+      "use": "04CD85",
+      "meaning": "Selector 1 adds vertical acceleration only."
+    },
+    {
+      "at": "04CD8C",
+      "width": 3,
+      "bank": "00",
+      "target": "00D98D",
+      "use": "04CD8B",
+      "meaning": "Selector 2 subtracts vertical acceleration only."
+    },
+    {
+      "at": "08EE3A",
+      "width": 3,
+      "bank": "00",
+      "target": "00D98D",
+      "use": "08EE39",
+      "meaning": "Single-shot ascent, before the three-pixel threshold."
+    },
+    {
+      "at": "08EE57",
+      "width": 3,
+      "bank": "00",
+      "target": "00D98D",
+      "use": "08EE56",
+      "meaning": "Single-shot release still advances both coordinates."
+    },
+    {
+      "at": "08EF52",
+      "width": 3,
+      "bank": "00",
+      "target": "00D98D",
+      "use": "08EF51",
+      "meaning": "Volley ascent, before the sign test."
+    },
+    {
+      "at": "0185BC",
+      "width": 2,
+      "bank": "01",
+      "target": "0185C6",
+      "use": "0185B8",
+      "meaning": "First bank 01 word for mode zero, setting initial direction and acceleration."
+    },
+    {
+      "at": "0185BE",
+      "width": 2,
+      "bank": "01",
+      "target": "0185F7",
+      "use": "0185B8",
+      "meaning": "Second local word for mode 2. Indexed by an even byte offset, without a local range check."
+    },
+    {
+      "at": "0185C7",
+      "width": 2,
+      "bank": "01",
+      "target": "0188CD",
+      "use": "0185C6",
+      "meaning": "Local setup helper writes mode 2 and initializes the direction attribute."
+    },
+    {
+      "at": "0185FC",
+      "width": 3,
+      "bank": "00",
+      "target": "00D919",
+      "use": "0185FB",
+      "meaning": "Direction bit clear, subtract both accelerations."
+    },
+    {
+      "at": "01860F",
+      "width": 3,
+      "bank": "00",
+      "target": "00D93A",
+      "use": "01860E",
+      "meaning": "Direction bit set, add the horizontal magnitude and subtract the vertical one."
+    },
+    {
+      "at": "019319",
+      "width": 2,
+      "bank": "01",
+      "target": "01931F",
+      "use": "019316",
+      "meaning": "Bank 01 local table, step 0 initializes both magnitudes."
+    },
+    {
+      "at": "01931B",
+      "width": 2,
+      "bank": "01",
+      "target": "01933F",
+      "use": "019316",
+      "meaning": "Second word, step 2 checks contact and the countdown."
+    },
+    {
+      "at": "01931D",
+      "width": 2,
+      "bank": "01",
+      "target": "019372",
+      "use": "019316",
+      "meaning": "Third word, step 4 continues outside this motion phase. No local bounds check."
+    },
+    {
+      "at": "01935E",
+      "width": 3,
+      "bank": "00",
+      "target": "00D957",
+      "use": "01935D",
+      "meaning": "Add the vertical magnitude and subtract the horizontal one."
+    },
+    {
+      "at": "019364",
+      "width": 3,
+      "bank": "00",
+      "target": "00D974",
+      "use": "019363",
+      "meaning": "Add both magnitudes."
+    }
+  ],
+  "gaps": [
+    "Static comparison only. FlameStagControl.Integrate and OverdriveOstrichControl.Move use signed short rate updates and int position accumulators. These methods alone do not impose native 24-bit coordinate wrap. Whether any tested actor crosses such a boundary is unresolved.",
+    "OverdriveOstrichControl.Move subtracts a fixed 64. The shared ROM entry reads +$1E on every call. This review does not establish the acceleration byte on all attack paths or a mismatch in observed play.",
+    "The native rate caps use the subtraction sign without overflow correction. Signed comparisons in the managed controllers agree within the ordinary motion range. Extreme input equivalence and live terrain outcomes remain untested. The meaning of the selector at $1F53 is not inferred from its arithmetic."
+  ]
+}

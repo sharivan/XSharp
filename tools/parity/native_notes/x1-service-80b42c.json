@@ -1,0 +1,711 @@
+{
+  "id": "x1-service-80b42c",
+  "game": "X1",
+  "title": "Background tile requests run in scheduler slot $20",
+  "summary": "Static X1 USA 1.0 review, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The splitter calls $80:B42C after storing its group byte. The wrapper schedules a new entry in the fixed task record at $0050, then returns. The worker reads the current stage and group at dispatch time. It emits one eight-byte transfer request for at most $0400 bytes, suspends after each request including the last, and calls $82:8011 once per completed nine-byte descriptor. A pending request can be replaced at the scheduling site, which has no busy check. With DB = $86, $A1D5 resolves to the file offset $321D5 used by MMXCore.LoadTiles. The Intro type-2 ID $16 event at $85:851C, index 73 at (4800,384), has parameter $01. Forward group 1 selects two descriptors for ten transfer requests. Reverse group 0 selects one descriptor for fourteen. These are static counts of successful queue appends, independent of extra waits or runtime interruption.",
+  "sources": [
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "XSharp.Tests/StreamedSplitterTests.cs",
+    "docs/parity/native-code/x1/x1-camera-lock.md"
+  ],
+  "blocks": [
+    {
+      "at": "83FE1A",
+      "m": 16,
+      "x": 8,
+      "role": "Reverse background crossing extracts the upper selector nibble.",
+      "notes": {
+        "83FE1A": "Enter the action with a word accumulator and select byte-sized registers.",
+        "83FE1C": "The helper returns the upper four bits of slot +$0B shifted down.",
+        "83FE1F": "Use the common selector write and task request."
+      },
+      "count": 3
+    },
+    {
+      "at": "83FE21",
+      "m": 16,
+      "x": 8,
+      "role": "Forward background crossing and shared request site.",
+      "notes": {
+        "83FE21": "Force byte A and indexes for this action.",
+        "83FE25": "Keep bits 0 through 3 of the event parameter.",
+        "83FE27": "Either direction sets $1F09, without testing its old value.",
+        "83FE2A": "Schedule the transfer job. The wrapper restores the caller's register widths."
+      },
+      "count": 6
+    },
+    {
+      "at": "80B42C",
+      "m": 8,
+      "x": 8,
+      "role": "Long-call entry for the same-bank scheduling routine.",
+      "notes": {
+        "80B42C": "Call the local wrapper. The worker does not execute inline."
+      },
+      "count": 2
+    },
+    {
+      "at": "80B430",
+      "m": 8,
+      "x": 8,
+      "role": "Install the worker at the fixed task record starting at $0050.",
+      "notes": {
+        "80B430": "Save X and Y using the requester's widths.",
+        "80B432": "Save flags before changing widths.",
+        "80B433": "Protect the caller's direct page, which can point at a live event.",
+        "80B436": "The worker address uses word A. The scheduler offset uses byte X.",
+        "80B43B": "Set D to zero.",
+        "80B43C": "Set the new program-bank entry to $B44C.",
+        "80B43F": "Choose slot offset $20 relative to $0030.",
+        "80B441": "This temporary byte store targets the same state overwritten by $813B. It does not test for a pending job.",
+        "80B444": "Install the address at $0052 and the initial status at $0050.",
+        "80B447": "Restore the requester's D.",
+        "80B448": "Restore status before pulling the saved indexes."
+      },
+      "count": 14
+    },
+    {
+      "at": "80B449",
+      "m": 8,
+      "x": 8,
+      "role": "Return from the scheduling routine in the splitter caller's byte mode.",
+      "notes": {
+        "80B449": "Pull the original byte Y and X. No transfer result is awaited."
+      },
+      "count": 3
+    },
+    {
+      "at": "80813B",
+      "m": 16,
+      "x": 8,
+      "role": "Register the supplied entry and mark the task ready.",
+      "notes": {
+        "808143": "Write status 1 and secondary byte 1 together. No existing state is checked.",
+        "808145": "Restore the entry flags.",
+        "80813B": "Save the caller's width flags.",
+        "80813E": "Store the word supplied in A at slot +2."
+      },
+      "count": 6
+    },
+    {
+      "at": "808146",
+      "m": 16,
+      "x": 8,
+      "role": "Registration return for the $B444 call.",
+      "notes": {
+        "808146": "Return with the supplied stack and restored widths."
+      },
+      "count": 1
+    },
+    {
+      "at": "80801B",
+      "m": 8,
+      "x": 8,
+      "role": "Startup establishes the normal data bank before the task setup.",
+      "notes": {
+        "80801B": "Load data bank $86 in byte mode.",
+        "80801E": "Use $86 for ordinary absolute data reads. The tile worker inherits DB."
+      },
+      "count": 3
+    },
+    {
+      "at": "808052",
+      "m": 8,
+      "x": 16,
+      "role": "Initialize scheduler stack tops from the bank-$86 word table.",
+      "notes": {
+        "808052": "Widen both register classes before clearing low memory.",
+        "808057": "Clear words while X steps down by two.",
+        "808060": "Set the main stack pointer to $02FF.",
+        "808061": "Keep word A and reduce X and Y to byte indexes.",
+        "808066": "Read the next word beginning at $86:8067. At slot offset $20 the table word is $01BF.",
+        "808069": "Set the initial stack pointer at task +6.",
+        "808075": "Initialize seven records at offsets $00 through $60.",
+        "80805B": "Stop after X becomes negative.",
+        "80806F": "Advance the task offset by $10 while the table offset advances by two."
+      },
+      "count": 21
+    },
+    {
+      "at": "808099",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the scheduler flag and scan the ordinary task slots.",
+      "notes": {
+        "80809E": "Reset the scheduler stack independently of any saved job stack.",
+        "80809F": "Use byte-sized status, offset and delay counters.",
+        "8080A4": "Wait for nonzero $0B9D.",
+        "8080A6": "Increment the scheduler pass counter.",
+        "8080A9": "Visit slots in ascending order.",
+        "8080AF": "State 1 starts a job from its registered address.",
+        "8080B3": "States other than 1 or 2 skip ordinary dispatch.",
+        "8080B5": "Decrement the remaining wait count for state 2.",
+        "8080B7": "Resume if the count has reached zero.",
+        "8080BB": "Advance one 16-byte record.",
+        "8080C0": "The final offset $60 is handled separately.",
+        "8080C4": "Continue through the remaining records.",
+        "8080C6": "Clear the scheduler flag at the scan end.",
+        "8080C9": "Return to the wait loop."
+      },
+      "count": 25
+    },
+    {
+      "at": "8080CC",
+      "m": 8,
+      "x": 8,
+      "role": "Special final slot, distinct from this task's ordinary $20 offset.",
+      "notes": {
+        "8080CC": "Clear the pass flag before the special dispatch.",
+        "8080D3": "Start state 1 normally.",
+        "8080D5": "Values greater than 1 resume directly without decrementing the delay counter.",
+        "8080D7": "A zero state restarts the main loop."
+      },
+      "count": 6
+    },
+    {
+      "at": "8080DA",
+      "m": 8,
+      "x": 8,
+      "role": "Start a task on its own stack and jump to its stored entry.",
+      "notes": {
+        "8080DA": "Publish the active task offset for yield and completion.",
+        "8080DE": "Set its state to 3.",
+        "8080E2": "Move the high stack byte to the hidden high accumulator half.",
+        "8080E5": "TCS installs the complete stack pointer even in byte mode.",
+        "8080E6": "Read a little-endian entry from $80:0032 + X in the low WRAM mirror and jump in bank $80. X = $20 selects $B44C."
+      },
+      "count": 8
+    },
+    {
+      "at": "80B44C",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the selected list and initialize one descriptor.",
+      "notes": {
+        "80B44C": "The scheduler launches this entry in byte mode. Use word A, X and Y for list access.",
+        "80B451": "Set D to zero for worker scratch and task records.",
+        "80B455": "Keep the current group byte, read at dispatch rather than registration.",
+        "80B459": "Store twice the selector as a byte offset.",
+        "80B45E": "Use the stage byte from $1F7A.",
+        "80B463": "Read an unsigned offset at $86:A1D5 + 2*stage. Stage zero gives $001A.",
+        "80B467": "Add the group byte offset to the stage directory offset.",
+        "80B46A": "Read a second relative word. Stage zero group 1 reads $0056 at $86:A1F1, yielding $86:A22B.",
+        "80B46E": "X remains relative to $A1D5. This first word is a length in bytes.",
+        "80B471": "A zero length exits the task without a transfer or a post-step.",
+        "80B473": "Save the remaining length.",
+        "80B475": "Reset the source byte offset for this descriptor."
+      },
+      "count": 21
+    },
+    {
+      "at": "80B477",
+      "m": 16,
+      "x": 16,
+      "role": "Delay appending while the shared budget byte is at least $20.",
+      "notes": {
+        "80B47A": "Test only $1F25, ignoring the adjacent high byte.",
+        "80B480": "An unsigned value below 32 admits one transfer request.",
+        "80B482": "Otherwise suspend for a scheduling pass with both index registers preserved.",
+        "80B485": "On resumption recheck the budget. This branch never publishes a partial request."
+      },
+      "count": 6
+    },
+    {
+      "at": "80B487",
+      "m": 16,
+      "x": 16,
+      "role": "Build the queue header and handle the last short chunk.",
+      "notes": {
+        "80B487": "Read both $A3 and $A4 into Y. With $A4 zero this is the byte cursor in the $0500 queue.",
+        "80B48C": "Store $0080. Only the low byte remains as the increment mode after the overlapping destination write.",
+        "80B492": "Compute remaining minus $0400 modulo 65536.",
+        "80B495": "Keep that subtraction even if it borrowed.",
+        "80B497": "No borrow selects a full 1024-byte transfer, including exact equality.",
+        "80B49B": "On borrow write the old remaining count, strictly below 1024, as this transfer's size.",
+        "80B49E": "Rejoin the normal header construction."
+      },
+      "count": 11
+    },
+    {
+      "at": "80B4A0",
+      "m": 16,
+      "x": 16,
+      "role": "Append one eight-byte transfer and yield even on the final chunk.",
+      "notes": {
+        "80B4A3": "Write the full chunk size at queue offset +3.",
+        "80B4A8": "Set remaining to the raw word difference from the subtraction.",
+        "80B4AC": "Convert the current byte offset into a VRAM word offset.",
+        "80B4AE": "Add the descriptor's VRAM base in words.",
+        "80B4B1": "Publish the destination at +1, overwriting the temporary high byte of the mode store.",
+        "80B4B4": "Read the low 16 source address bits at descriptor +4.",
+        "80B4B8": "Add the byte offset to this word without carrying into the bank.",
+        "80B4BA": "Write the source word at queue +5.",
+        "80B4C3": "Advance the descriptor offset by $0400 even for a short final transfer.",
+        "80B4C5": "Change only the accumulator width.",
+        "80B4CA": "Copy the original bank from descriptor +6 to queue +7.",
+        "80B4CF": "Use byte arithmetic for the next queue offset.",
+        "80B4D1": "Update only $A3 after completing the request.",
+        "80B4D3": "Return to word A before the yield.",
+        "80B4D5": "Suspend the current task. Completion is checked only on resumption."
+      },
+      "count": 26
+    },
+    {
+      "at": "80B4D8",
+      "m": 16,
+      "x": 16,
+      "role": "Finish or continue the current descriptor after resumption.",
+      "notes": {
+        "80B4DA": "Exactly zero finishes a full final chunk.",
+        "80B4DC": "Only a positive signed remainder attempts another chunk. A negative remainder represents the final short transfer in these lists.",
+        "80B4DE": "Read the word at descriptor +7 as the next service's Y argument.",
+        "80B4E1": "Preserve the descriptor offset across the service.",
+        "80B4E2": "Call the post-transfer service once per descriptor. Its PHP and PLP restore the caller's word widths.",
+        "80B4E6": "Recover the descriptor offset.",
+        "80B4E9": "Advance exactly nine bytes.",
+        "80B4ED": "Read the next length, including the zero terminator."
+      },
+      "count": 12
+    },
+    {
+      "at": "80B4F0",
+      "m": 16,
+      "x": 16,
+      "role": "Finish the entire list.",
+      "notes": {
+        "80B4F0": "Tail jump to clear the active task record."
+      },
+      "count": 1
+    },
+    {
+      "at": "808100",
+      "m": 16,
+      "x": 16,
+      "role": "Save the word-sized indexes and flags on the worker's task stack.",
+      "notes": {
+        "808100": "Push X and Y at their current widths.",
+        "808102": "Save the original status for the task's resume path.",
+        "808105": "Reduce the scheduler's index width to eight bits.",
+        "808107": "Encode state 2 in the low byte and delay 1 in the high byte.",
+        "80810A": "Use the common scheduler suspension code."
+      },
+      "count": 7
+    },
+    {
+      "at": "808116",
+      "m": 16,
+      "x": 8,
+      "role": "Publish the delayed state and saved stack pointer.",
+      "notes": {
+        "808116": "Recover the current slot offset from $A0.",
+        "808118": "Set state 2 with a countdown of 1 for these callers.",
+        "80811A": "Read the stack pointer after X, Y and P have been pushed.",
+        "80811B": "Save it at task +4.",
+        "80811F": "Continue scanning the following task instead of returning immediately."
+      },
+      "count": 6
+    },
+    {
+      "at": "8080E9",
+      "m": 8,
+      "x": 8,
+      "role": "Resume a delayed task when its ordinary countdown reaches zero.",
+      "notes": {
+        "8080E9": "Restore the active slot index.",
+        "8080ED": "Set state 3 for running.",
+        "8080F1": "Read the saved task stack pointer.",
+        "8080F3": "Switch to the suspended stack.",
+        "8080F4": "Recover the flags saved by $80:8102. Both worker yields restore M = X = 16."
+      },
+      "count": 7
+    },
+    {
+      "at": "8080F5",
+      "m": 16,
+      "x": 16,
+      "role": "Worker-specific resume after restoring word indexes.",
+      "notes": {
+        "8080F5": "Pull the saved Y then X using their original widths.",
+        "8080F7": "The saved return resumes at $80:B485 or $80:B4D8 depending on the yield site."
+      },
+      "count": 3
+    },
+    {
+      "at": "8080F8",
+      "m": 16,
+      "x": 16,
+      "role": "Release the active scheduler slot.",
+      "notes": {
+        "8080F8": "Switch to byte mode independent of the exiting worker's widths.",
+        "8080FC": "Clear the state only. The saved entry and stack fields can remain.",
+        "8080FE": "Continue with the following task."
+      },
+      "count": 4
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1F09",
+      "size": 1,
+      "meaning": "Current background group. The crossing stores a nibble and the delayed task reads the current byte, doubled for a word table.",
+      "refs": [
+        "83FE27",
+        "80B452",
+        "80B455",
+        "80B458"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Stage index used as a zero-extended byte. Directory lookup uses two-byte entries.",
+      "refs": [
+        "80B45B",
+        "80B45E",
+        "80B461"
+      ]
+    },
+    {
+      "base": "$86:A1D5",
+      "offset": "2 * stage",
+      "size": 2,
+      "meaning": "Little-endian offset relative to the table base. The first offset $001A equals the 13 stage words in the X1 table. Stages $09 through $0C share directory $0032. No runtime upper-bound test appears in this code.",
+      "refs": [
+        "80B463"
+      ]
+    },
+    {
+      "base": "$86:A1D5 + stage directory offset",
+      "offset": "2 * group",
+      "size": 2,
+      "meaning": "Relative offset to a zero-terminated descriptor list, also based at $86:A1D5. The Intro words $004B and $0056 select $A220 and $A22B. They are offsets, not absolute ROM addresses.",
+      "refs": [
+        "80B467",
+        "80B46A"
+      ]
+    },
+    {
+      "base": "Descriptor at $86:A1D5 + X",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Unsigned byte length. Zero terminates the list. At $86:A22B the first length is $1600, followed at $86:A234 by $1000 and at $86:A23D by zero.",
+      "refs": [
+        "80B46E",
+        "80B471",
+        "80B473"
+      ]
+    },
+    {
+      "base": "Descriptor at $86:A1D5 + X",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Destination in VRAM words. The two Intro group 1 bases are $3500 and $4000. A full chunk advances by $0200 words.",
+      "refs": [
+        "80B4AC",
+        "80B4AE"
+      ]
+    },
+    {
+      "base": "Descriptor at $86:A1D5 + X",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Source pointer. The low word advances by the byte offset. The bank is copied separately without carry propagation.",
+      "refs": [
+        "80B4B4",
+        "80B4B8",
+        "80B4C7"
+      ]
+    },
+    {
+      "base": "Descriptor at $86:A1D5 + X",
+      "offset": "+$07",
+      "size": 2,
+      "meaning": "Argument in Y to $82:8011 after all chunks in this descriptor. The two Intro group 1 descriptors both use $000C.",
+      "refs": [
+        "80B4DE",
+        "80B4E2"
+      ]
+    },
+    {
+      "base": "Task at $0030 + slot offset",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "State byte. 0 is vacant, 1 starts from the registered entry, 2 waits and 3 marks a running job. This request always targets slot offset $20 at $0050.",
+      "refs": [
+        "80B441",
+        "808143",
+        "8080AB",
+        "8080DE",
+        "808118",
+        "8080ED",
+        "8080FC"
+      ]
+    },
+    {
+      "base": "Task at $0030 + slot offset",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Ordinary state-2 countdown. The worker yields with 1 and resumes on the next visit that decrements it to zero.",
+      "refs": [
+        "808107",
+        "808118",
+        "8080B5",
+        "8080B7"
+      ]
+    },
+    {
+      "base": "Task at $0030 + slot offset",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Program-bank $80 entry address. The scheduler dispatches the background worker via low WRAM $0052.",
+      "refs": [
+        "80B43C",
+        "80813E",
+        "8080E6"
+      ]
+    },
+    {
+      "base": "Task at $0030 + slot offset",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Suspended stack pointer kept separately from the initial stack. Its stacked flags determine how many bytes are popped for Y and X.",
+      "refs": [
+        "80811B",
+        "8080F1",
+        "8080F4"
+      ]
+    },
+    {
+      "base": "Task at $0030 + slot offset",
+      "offset": "+$06",
+      "size": 2,
+      "meaning": "Initial stack pointer from one of seven words at $86:8067. The third entry at $86:806B gives $01BF for this job.",
+      "refs": [
+        "808066",
+        "808069",
+        "8080E0",
+        "8080E3",
+        "8080E5"
+      ]
+    },
+    {
+      "base": "Task at $0030 + slot offset",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Worker-local $58, initialized to descriptor byte length. After each subtraction the signed positive remainder continues and zero or a negative word finishes.",
+      "refs": [
+        "80B473",
+        "80B48F",
+        "80B4A8",
+        "80B4D8"
+      ]
+    },
+    {
+      "base": "Task at $0030 + slot offset",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Worker-local $5A, a byte offset starting at zero and incremented by $0400 each time. It survives task suspension.",
+      "refs": [
+        "80B475",
+        "80B4AA",
+        "80B4B8",
+        "80B4C3"
+      ]
+    },
+    {
+      "base": "Direct page D = 0",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Scratch reused for twice the selector, then for the raw subtraction result. Task-local $58 and $5A retain the ongoing values across yields.",
+      "refs": [
+        "80B459",
+        "80B467",
+        "80B495",
+        "80B4A6"
+      ]
+    },
+    {
+      "base": "Direct page D = 0",
+      "offset": "+$A0",
+      "size": 1,
+      "meaning": "Current task offset, in multiples of $10. Start and resume set this before the worker can suspend or exit.",
+      "refs": [
+        "8080DA",
+        "8080E9",
+        "808116",
+        "8080FA"
+      ]
+    },
+    {
+      "base": "Direct page D = 0",
+      "offset": "+$A3",
+      "size": 1,
+      "meaning": "Transfer queue byte cursor, incremented by eight. The LDY at $B487 reads adjacent $A4 as its high byte. The NMI loop compares its byte index to $A3 at $80:836F and clears $A3 at $80:8373.",
+      "refs": [
+        "80B487",
+        "80B4CD",
+        "80B4CF",
+        "80B4D1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F25",
+      "size": 1,
+      "meaning": "Shared guard. At $20 or above the worker yields and checks again. This producer never increments it. The NMI queue consumer clears it at $80:8375.",
+      "refs": [
+        "80B477",
+        "80B47A",
+        "80B47D",
+        "80B480"
+      ]
+    },
+    {
+      "base": "Transfer request at $0500 + Y",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Mode byte $80 for $2115. Written with word A before the destination replaces the overlapping high byte.",
+      "refs": [
+        "80B489",
+        "80B48C",
+        "80B4B1"
+      ]
+    },
+    {
+      "base": "Transfer request at $0500 + Y",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "VRAM word destination, descriptor base plus half the current byte offset. The $80:834A reader forwards this to $2116.",
+      "refs": [
+        "80B4AE",
+        "80B4B1"
+      ]
+    },
+    {
+      "base": "Transfer request at $0500 + Y",
+      "offset": "+$03",
+      "size": 2,
+      "meaning": "Transfer size in bytes, the smaller of remaining and $0400. The $80:8350 reader forwards it to $4305.",
+      "refs": [
+        "80B49B",
+        "80B4A3"
+      ]
+    },
+    {
+      "base": "Transfer request at $0500 + Y",
+      "offset": "+$05",
+      "size": 3,
+      "meaning": "Low address word followed by the bank byte. The reader at $80:8356 and $80:835E uses these for $4302 and $4304.",
+      "refs": [
+        "80B4BA",
+        "80B4CA"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "83FE1D",
+      "width": 2,
+      "bank": "83",
+      "target": "83FDE4",
+      "use": "83FE1C",
+      "meaning": "High-nibble helper for reverse crossings."
+    },
+    {
+      "at": "83FE2B",
+      "width": 3,
+      "bank": "80",
+      "target": "80B42C",
+      "use": "83FE2A",
+      "meaning": "Long request from the background splitter."
+    },
+    {
+      "at": "80B42D",
+      "width": 2,
+      "bank": "80",
+      "target": "80B430",
+      "use": "80B42C",
+      "meaning": "Scheduling wrapper in program bank $80."
+    },
+    {
+      "at": "80B43D",
+      "width": 2,
+      "bank": "80",
+      "target": "80B44C",
+      "use": "80B43C",
+      "meaning": "Immediate entry word installed at $0052 by $80:813E and eventually read by the indirect jump at $80:80E6."
+    },
+    {
+      "at": "80B445",
+      "width": 2,
+      "bank": "80",
+      "target": "80813B",
+      "use": "80B444",
+      "meaning": "Install the supplied entry in the selected scheduler slot."
+    },
+    {
+      "at": "80B483",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80B482",
+      "meaning": "Suspend while the shared transfer budget is occupied."
+    },
+    {
+      "at": "80B4D6",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80B4D5",
+      "meaning": "Unconditional yield after each published request."
+    },
+    {
+      "at": "80B4E3",
+      "width": 3,
+      "bank": "82",
+      "target": "828011",
+      "use": "80B4E2",
+      "meaning": "Run the descriptor's post-transfer service with its final word in Y."
+    },
+    {
+      "at": "80B4EE",
+      "width": 2,
+      "bank": "80",
+      "target": "80B46E",
+      "use": "80B4ED",
+      "meaning": "Continue at the next descriptor, keeping the updated X."
+    },
+    {
+      "at": "80B4F1",
+      "width": 2,
+      "bank": "80",
+      "target": "8080F8",
+      "use": "80B4F0",
+      "meaning": "Release the current task on a zero length."
+    },
+    {
+      "at": "86A22F",
+      "width": 3,
+      "bank": "AC",
+      "target": "ACB5A0",
+      "use": "80B4B4",
+      "meaning": "First source pointer of stage $00 group 1 at descriptor +4. The worker reads its word at $B4B4 and the bank at $B4C7."
+    },
+    {
+      "at": "86A238",
+      "width": 3,
+      "bank": "AC",
+      "target": "ACEC18",
+      "use": "80B4B4",
+      "meaning": "Second source pointer of stage $00 group 1, nine bytes after the first. The bank is copied independently."
+    }
+  ],
+  "gaps": [
+    "MMXCore.LoadTiles reconstructs a snapshot with earlier banks still resident. The worker follows only the selected list and defers work between chunks. StreamedSplitterTests covers the Intro crossing and retirement, not the scheduler delay, overlapping requests or NMI consumption.",
+    "The worker reads $A3 as a word but publishes only the low byte. $A4 is a separate cursor in the NMI handler at $80:8378. An ordinary $0500 queue address therefore requires a zero high byte here. No proof of mutual exclusion with the $0600 queue or capacity under concurrent producers is claimed.",
+    "A task yield saves the stack pointer, flags and indexes. It does not preserve A, DB or D here. The standard DB = $86, D = 0 context is assumed at dispatch. Replacing a suspended job and exact latency relative to NMI require runtime evidence.",
+    "No graphics, palette payloads or presentation were examined. The post-transfer call and NMI consumer are separate services. The $1F25 guard is distinct from a check of free queue entries."
+  ]
+}

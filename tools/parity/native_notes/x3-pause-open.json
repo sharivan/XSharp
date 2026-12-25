@@ -1,0 +1,1375 @@
+{
+  "id": "x3-pause-open",
+  "game": "X3",
+  "title": "Pause equipment opening, cursor and page dispatch",
+  "summary": "X3 USA SHA-1 b226f7ec59283b05c1e276e2f433893f45027cac. The bank $00 pause dispatcher installs direct page $1ED8. Lifecycle, page and reserve actions use separate byte offsets into little-endian word tables in the program bank. The cursor also uses even offsets. The controller reads the mapped pressed bytes at $0A12 and $0A13. A native page request can preempt the Start test. On the equipment page, Start otherwise precedes movement. Reset clears $1FCE, which supplies bit 6 for the normally unavailable tenth weapon. XSharp excludes that cursor explicitly and intentionally keeps character switching disabled. The retained base and full traces show opening step 2 at relative sample 36 and active weapon navigation at 45. Recomputing the decoded decisions matched 270 recorded cursor rows and 330 stage-exit cases. The transfer rules also matched health, four reserves, cursor, nested phase, counters, full flag and lock on 3456 recorded rows across 54 sequences. These are offline comparisons with existing input and inventory fixtures.",
+  "sources": [
+    "docs/native-pause-menus.md",
+    "docs/parity/pause-menus/source.json",
+    "docs/parity/pause-menus/x3-navigation.csv",
+    "docs/parity/pause-menus/x3-base-timing.csv",
+    "docs/parity/pause-menus/x3-full-timing.csv",
+    "XSharpShared/Engine/Menus/X3PauseMenuController.cs",
+    "XSharp.Tests/X3PauseMenuTests.cs",
+    "docs/parity/pause-menus/x3-reserve-transfer.csv",
+    "docs/parity/pause-menus/x3-exit-eligibility.csv",
+    "tools/parity/capture_pause_menu.py"
+  ],
+  "blocks": [
+    {
+      "at": "008DDE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the common pause dispatcher.",
+      "notes": {
+        "008DDE": "Jump to the pause loop. The target saves status and forces byte widths."
+      }
+    },
+    {
+      "at": "009CDB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the same dispatcher from a second caller.",
+      "notes": {
+        "009CDB": "Both caller paths converge on the menu direct-page wrapper."
+      }
+    },
+    {
+      "at": "00A36C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Reach the pause reset from its outer caller.",
+      "notes": {
+        "00A36C": "The caller tail-jumps to the reset routine. Its first SEP normalizes widths."
+      }
+    },
+    {
+      "at": "00C5BC",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Reset the menu state and two other bytes before dispatch.",
+      "notes": {
+        "00C5BC": "Normalize A, X and Y to eight bits.",
+        "00C5BE": "Clear lifecycle offset at $1ED9.",
+        "00C5C1": "Clear page offset at $1EDA.",
+        "00C5C4": "Clear nested phase at $1EDB.",
+        "00C5C7": "Clear $1FCD.",
+        "00C5CA": "Clear $1FCE. This is the exact byte tested for the normally unavailable cursor 10 at offset $14."
+      }
+    },
+    {
+      "at": "00C5CE",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Install the menu direct page for the current dispatch.",
+      "notes": {
+        "00C5CE": "Save the incoming status.",
+        "00C5CF": "Preserve the caller direct page.",
+        "00C5D0": "Force 8-bit A and indexes for state tables.",
+        "00C5D5": "Install direct page $1ED8. The next three bytes hold lifecycle, page and nested phase.",
+        "00C5D6": "Read the lifecycle byte without scaling.",
+        "00C5D8": "Call one of the three bank-local handlers at offsets 0, 2 or 4.",
+        "00C5DB": "Restore the previous direct page.",
+        "00C5DC": "Restore the caller status before the common tail jump."
+      }
+    },
+    {
+      "at": "00C5DD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Leave the pause direct-page wrapper.",
+      "notes": {
+        "00C5DD": "Tail-jump after restoring caller status. The absolute jump has the same length for all M and X widths."
+      }
+    },
+    {
+      "at": "00C5E6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the two opening substeps.",
+      "notes": {
+        "00C5E6": "During lifecycle 0, +$02 is an opening step.",
+        "00C5E8": "Offsets zero and two select preparation and activation respectively."
+      }
+    },
+    {
+      "at": "00C5EF",
+      "count": 73,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the equipment menu and capture the selected weapon.",
+      "notes": {
+        "00C5EF": "Widen A and both indexes for block copies and paired fields.",
+        "00C5F1": "Preserve DBR across the block move.",
+        "00C5FB": "MVN copies $0200 bytes from $00:0300 to $7F:BC00. The length register counts bytes minus one.",
+        "00C5FE": "Restore the original data bank.",
+        "00C5FF": "Clear both the stage exit byte and the remembered weapon byte in one word store.",
+        "00C604": "Save the word from $1E5D.",
+        "00C609": "Save the word from $1E60.",
+        "00C60B": "Clear the original first word.",
+        "00C60E": "Clear the original second word.",
+        "00C614": "Save $00BF at +$30.",
+        "00C619": "Save $00BD at +$32.",
+        "00C61B": "Clear the scroll word later used for the page slide.",
+        "00C61E": "Clear the next display word at $00B9.",
+        "00C621": "Clear $00B7.",
+        "00C624": "Clear $00BB.",
+        "00C627": "Resume byte fields.",
+        "00C62C": "Preserve $00C1.",
+        "00C631": "Preserve $00CE.",
+        "00C633": "First menu setup helper.",
+        "00C636": "Second menu setup helper.",
+        "00C63C": "Remember the original byte at $1F22.",
+        "00C640": "Set $1F22 to four.",
+        "00C643": "Set $1F23 to four.",
+        "00C648": "Set $1F21 to six.",
+        "00C64B": "Invoke the next setup routine before reading the equipped weapon.",
+        "00C64E": "Read the selected weapon byte at $0A0B.",
+        "00C651": "Use it directly as the even cursor offset.",
+        "00C653": "Keep a second copy of the opening selection.",
+        "00C655": "Clear the flag that normally inhibits Start.",
+        "00C657": "Clear the second byte of the saved page pair.",
+        "00C659": "Reset +$2E.",
+        "00C65B": "Run the opening update helper.",
+        "00C65E": "Run the common cursor update before entering the next opening step.",
+        "00C661": "Re-enable word widths for two further block moves.",
+        "00C66D": "Copy seven bytes from $06:9F74 to $00:08D1.",
+        "00C679": "Copy $E0 bytes from $00:1818 to $7F:C840.",
+        "00C67C": "Restore DBR before the indexed read.",
+        "00C67D": "Set byte widths.",
+        "00C682": "Divide the value at $0A8E by two to index the next byte lookup.",
+        "00C684": "Index DB:$9F8F and pass the result in Y.",
+        "00C688": "Submit the selected setup value.",
+        "00C68C": "Clear the first of seven bytes separated by $20.",
+        "00C68F": "Clear $1839.",
+        "00C692": "Clear $1859.",
+        "00C695": "Clear $1879.",
+        "00C698": "Clear $1899.",
+        "00C69B": "Clear $18B9.",
+        "00C69E": "Clear the last byte, $18D9.",
+        "00C6A3": "Opening step 2 comes next. The outer lifecycle is still zero.",
+        "00C6A5": "Tail-call the common update."
+      }
+    },
+    {
+      "at": "00C6A8",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Activate the ordinary equipment page.",
+      "notes": {
+        "00C6A8": "Preserve D = $1ED8.",
+        "00C6AC": "Set D to zero for the setup helper.",
+        "00C6B1": "Call with X = 1 and Y = 2.",
+        "00C6B4": "Restore the menu direct page.",
+        "00C6B7": "Change lifecycle to 2, the active loop.",
+        "00C6B9": "Reset nested phase.",
+        "00C6BB": "Read bit 6 of $1F5D through the overflow flag.",
+        "00C6BE": "A set bit selects an alternate opening state.",
+        "00C6C0": "Default to weapon navigation at page offset zero.",
+        "00C6C2": "Finish through the common update."
+      }
+    },
+    {
+      "at": "00C6C5",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the alternate opening state.",
+      "notes": {
+        "00C6C7": "Select page offset $10 for the next active dispatch.",
+        "00C6C9": "Raise the flag that bypasses the normal Start check.",
+        "00C6CD": "Initialize +$38 to two.",
+        "00C6D1": "Initialize +$3D to $3C.",
+        "00C6D3": "Join the common update."
+      }
+    },
+    {
+      "at": "00C6D6",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Check page-selection input before Start and the active cursor.",
+      "notes": {
+        "00C6D6": "Run the common menu update. Its prologue saves status and D.",
+        "00C6D9": "Process native page keys first. This helper can change +$02 and set +$34 on this call.",
+        "00C6DE": "Any nonzero page flag bypasses the Start test.",
+        "00C6E0": "Use the high byte of the mapped pressed word.",
+        "00C6E5": "Without Start ($1000), dispatch the active menu state.",
+        "00C6EB": "The BPL excludes valid offsets 6 and above from equipment-page Start handling.",
+        "00C6F1": "Start on weapons or tanks takes the close path directly. Only page offset 4 checks stage exit.",
+        "00C6F3": "Read the stage-specific exit permission.",
+        "00C6F6": "A denied request returns here without running the cursor handler.",
+        "00C6F8": "Increment the exit request byte for an allowed exit.",
+        "00C6FC": "Issue the CPU-side command for the accepted request.",
+        "00C700": "Keep the menu direct page on the stack.",
+        "00C704": "Temporarily switch D to zero.",
+        "00C707": "Invoke the common routine with A = $3C.",
+        "00C70A": "Restore the menu direct page.",
+        "00C70D": "Set lifecycle offset 4 for the closing routine.",
+        "00C70F": "Return to the lifecycle dispatcher."
+      }
+    },
+    {
+      "at": "00C710",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the current page using an even byte offset.",
+      "notes": {
+        "00C710": "Use +$02 as an unscaled offset from 0 through $14 for the eleven listed entries.",
+        "00C712": "Indirect jump through the bank $00 table at $C715. No bounds guard is present here."
+      }
+    },
+    {
+      "at": "00C72B",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Request the forward page transition.",
+      "notes": {
+        "00C72F": "For states 6 and above, test the reverse transition instead.",
+        "00C731": "Read the low byte of the pressed word.",
+        "00C736": "On a clear $10 bit, the test at $C74A receives this input byte in A.",
+        "00C73A": "Save the current equipment state.",
+        "00C73E": "Save its nested state.",
+        "00C740": "Make the page flag nonzero before the Start branch runs.",
+        "00C744": "Select forward transition state 6.",
+        "00C746": "Reset its nested state.",
+        "00C748": "Return to the active loop."
+      }
+    },
+    {
+      "at": "00C74A",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Check the return page request.",
+      "notes": {
+        "00C74A": "For secondary states, compare the state with 8. The other incoming edge carries the low input byte, so an equality there cannot also have bit $20 set.",
+        "00C74C": "Only equality permits the reverse key check.",
+        "00C753": "Without pressed bit $20, leave the page untouched.",
+        "00C755": "Increment the page flag.",
+        "00C759": "Select reverse transition state $0E.",
+        "00C75B": "Clear the nested state.",
+        "00C75D": "The active loop re-reads the resulting state on this same update."
+      }
+    },
+    {
+      "at": "00C75E",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Begin the weapon column search, checking Down first.",
+      "notes": {
+        "00C75E": "X is an even cursor offset.",
+        "00C760": "Remember the former cursor for the highlight update.",
+        "00C762": "Read the high input byte.",
+        "00C767": "If Down is clear, test Up.",
+        "00C769": "Advance twice to the next even candidate.",
+        "00C76D": "An offset equal to $16 is outside the weapon column.",
+        "00C76F": "Wrap to the starting weapon at offset zero.",
+        "00C773": "Continue testing until the scan comes back to the original cursor.",
+        "00C775": "No alternative was found. Skip all change writes and feedback."
+      }
+    },
+    {
+      "at": "00C778",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Accept the base weapon or an available candidate.",
+      "notes": {
+        "00C77A": "Zero bypasses the ownership test. At X = 0 the same base address $1FBA belongs to tank 3.",
+        "00C77C": "BIT reads V from bit 6 of the candidate byte at $1FBA + X.",
+        "00C77F": "A set bit accepts the candidate even if its energy is zero.",
+        "00C781": "A locked entry restarts the forward scan."
+      }
+    },
+    {
+      "at": "00C783",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Search upward, wrapping zero to $14.",
+      "notes": {
+        "00C785": "Without Up, continue to the horizontal checks.",
+        "00C787": "Subtract two for the preceding weapon slot.",
+        "00C789": "A nonnegative result needs no wrap.",
+        "00C78B": "Wrap to candidate $14. Its bit 6 at $1FCE was cleared by the reset at $00:C5CA.",
+        "00C78F": "If the scan is back at the old cursor, do not redraw.",
+        "00C791": "Use the unchanged-cursor exit."
+      }
+    },
+    {
+      "at": "00C794",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Commit an accepted weapon and update both highlights.",
+      "notes": {
+        "00C796": "The base weapon bypasses ownership in this direction too.",
+        "00C798": "Test availability in bit 6 of the candidate byte.",
+        "00C79B": "Reject missing candidates.",
+        "00C79D": "Store the accepted even offset.",
+        "00C7A0": "Pass the new offset in A for the weapon preview.",
+        "00C7A4": "Reassert M8/X8 before the highlight routines.",
+        "00C7A6": "Use +$36 for the former selection.",
+        "00C7A9": "Use +$0A for the new selection.",
+        "00C7AC": "Join the change feedback path."
+      }
+    },
+    {
+      "at": "00C7AE",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Move from a weapon to the reserve group or exit.",
+      "notes": {
+        "00C7B0": "Check Right before Left.",
+        "00C7B2": "Read the first reserve slot.",
+        "00C7B5": "Bit 7 clear routes to exit instead, even when a later tank might exist.",
+        "00C7B7": "Keep the selected weapon offset for a later return.",
+        "00C7BB": "Update the reserve panel.",
+        "00C7C0": "Place the cursor at $16, the first tank.",
+        "00C7C2": "Refresh the selected reserve entry.",
+        "00C7C7": "Commit page state 2 through the shared exit."
+      }
+    },
+    {
+      "at": "00C7C9",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Move to exit, commit a new panel, or finish an unchanged weapon call.",
+      "notes": {
+        "00C7CB": "When Left is clear, skip change feedback.",
+        "00C7CD": "Remember the weapon before leaving the weapon column.",
+        "00C7D1": "Exit has cursor $1E.",
+        "00C7D3": "Update its highlight.",
+        "00C7D6": "Exit uses state offset 4.",
+        "00C7D8": "Commit the chosen panel.",
+        "00C7DA": "Clear its nested state.",
+        "00C7DC": "Redraw the former weapon selection.",
+        "00C7E1": "Notify the CPU command handler of a selection change.",
+        "00C7E5": "Finish with the shared update, including the no-change path."
+      }
+    },
+    {
+      "at": "00C830",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch reserve navigation or its transfer phase.",
+      "notes": {
+        "00C830": "Use +$03 as an already scaled offset.",
+        "00C832": "Call the local word at $C838 or $C83A.",
+        "00C835": "Both reserve routines rejoin the common update."
+      }
+    },
+    {
+      "at": "00C83C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Convert the reserve cursor to a slot and handle vertical movement.",
+      "notes": {
+        "00C83E": "Preserve the old even cursor offset.",
+        "00C841": "Subtract $16 then halve, mapping offsets $16, $18, $1A, $1C to slots 0 through 3.",
+        "00C84A": "Any vertical direction takes priority over both horizontal edges.",
+        "00C84D": "Toggle the row bit of the slot index without changing its column.",
+        "00C850": "Verify ownership before accepting the target."
+      }
+    },
+    {
+      "at": "00C852",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Check Left before Right in the reserve group.",
+      "notes": {
+        "00C854": "Without Left, test Right.",
+        "00C856": "Compute the preceding slot in byte arithmetic.",
+        "00C859": "If the result is even, test the other slot on this row.",
+        "00C85D": "Leaving the left column restores the remembered weapon.",
+        "00C85F": "Refresh its selection.",
+        "00C864": "Commit state zero."
+      }
+    },
+    {
+      "at": "00C866",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Handle Right and departures from the reserve group.",
+      "notes": {
+        "00C868": "Only a call without direction input reaches the use-reserve test.",
+        "00C86A": "Try the next slot.",
+        "00C86D": "An odd result is a same-row candidate. An even result leaves the right column.",
+        "00C871": "Select exit, also used when a candidate is missing.",
+        "00C873": "Refresh the exit highlight.",
+        "00C878": "Commit weapon state zero or exit state four.",
+        "00C87A": "Reset the nested state.",
+        "00C87C": "Refresh the former tank.",
+        "00C881": "Redraw the inactive reserve panel.",
+        "00C884": "Join the change feedback path."
+      }
+    },
+    {
+      "at": "00C886",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Check the candidate tank and store the new cursor.",
+      "notes": {
+        "00C886": "Read one of four consecutive reserve bytes.",
+        "00C889": "A clear ownership bit falls back to exit, even for a vertical move.",
+        "00C88E": "Convert the slot back to an even cursor with 2 * slot + $16.",
+        "00C890": "Commit the new cursor.",
+        "00C892": "Refresh the former slot.",
+        "00C895": "Refresh the new slot.",
+        "00C89A": "Issue change feedback.",
+        "00C89E": "Return to the reserve dispatcher."
+      }
+    },
+    {
+      "at": "00C89F",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Start a reserve transfer only on a use edge with an eligible player and charge.",
+      "notes": {
+        "00C8A1": "Require the high input byte mask $40, corresponding to word $4000.",
+        "00C8A6": "A nonzero player selector blocks transfer.",
+        "00C8AB": "Mask the high bit only for the admission comparison.",
+        "00C8B0": "Reject equality with the health cap. The branch is an equality test.",
+        "00C8B2": "Assume a partial tank initially.",
+        "00C8B7": "Use the low five energy bits of the selected byte.",
+        "00C8B9": "Zero energy ends the request before setting a lock.",
+        "00C8BB": "Remember the zero-based slot.",
+        "00C8BF": "Only an initial value of 14 doubles the transfer budget.",
+        "00C8C1": "Set the full-tank flag.",
+        "00C8C4": "Store 28 for a full tank or the original count for a partial tank.",
+        "00C8C8": "Initialize the two-call cadence.",
+        "00C8CA": "Set the Start lock to two.",
+        "00C8CE": "Select the transfer routine on the next reserve dispatch."
+      }
+    },
+    {
+      "at": "00C901",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the selected reserve with a two-call cadence.",
+      "notes": {
+        "00C901": "Count down once per transfer call.",
+        "00C903": "A nonzero count skips the health and energy changes.",
+        "00C907": "Restore two calls until the next change.",
+        "00C90B": "Issue the CPU-side step command.",
+        "00C912": "This time compare the unmasked health byte against the cap.",
+        "00C915": "At the cap skip only the health increment. The budget continues to drain.",
+        "00C918": "Write one additional health point.",
+        "00C91B": "Decrement the remaining step budget.",
+        "00C91F": "A partial tank spends one energy unit per step.",
+        "00C924": "For a full tank, skip expenditure on even remaining counts.",
+        "00C928": "Decrement the selected reserve byte.",
+        "00C92D": "Only the last step triggers repacking.",
+        "00C92F": "Repack charge across the owned prefix.",
+        "00C932": "Release the Start lock.",
+        "00C934": "Return to reserve navigation with the current cursor.",
+        "00C938": "Refresh the health display.",
+        "00C93B": "Refresh the reserves before returning."
+      }
+    },
+    {
+      "at": "00C93F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "From exit, Right returns to the remembered weapon first.",
+      "notes": {
+        "00C942": "Test Right before Left on this panel.",
+        "00C944": "Only an absent Right edge permits the Left test.",
+        "00C948": "Restore the remembered weapon offset.",
+        "00C94A": "Highlight the restored weapon.",
+        "00C94F": "Commit state zero."
+      }
+    },
+    {
+      "at": "00C951",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "From exit, Left enters the first tank if present.",
+      "notes": {
+        "00C953": "Without Left, leave the panel unchanged.",
+        "00C958": "A missing first tank restores the remembered weapon.",
+        "00C95C": "Choose cursor $16, the first tank.",
+        "00C95E": "Update its selection.",
+        "00C963": "Refresh the reserve panel.",
+        "00C968": "Publish state zero or two.",
+        "00C96A": "Reset the nested phase.",
+        "00C96C": "Restore the inactive exit highlight.",
+        "00C971": "Send change feedback.",
+        "00C975": "Tail-call the common update."
+      }
+    },
+    {
+      "at": "00C996",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the forward page slide three units per update.",
+      "notes": {
+        "00C998": "Run setup only when the nested state is zero.",
+        "00C99A": "Mark setup complete.",
+        "00C99C": "Initialize the slide.",
+        "00C99F": "Use a word for the horizontal offset.",
+        "00C9A5": "Subtract three each visit.",
+        "00C9AB": "While the result is at least -115 in this range, store it without changing page.",
+        "00C9AD": "The first overshoot commits the new state using byte stores.",
+        "00C9B1": "Set the remembered nested byte to 2.",
+        "00C9B5": "Enter page state 8.",
+        "00C9B7": "Reset the current nested phase.",
+        "00C9B9": "Clear the transition flag.",
+        "00C9BD": "Clamp to -115. Starting at zero, completion takes 39 calls.",
+        "00C9C0": "Store the new horizontal word.",
+        "00C9C3": "Continue in the common update."
+      }
+    },
+    {
+      "at": "00C9C6",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the saved equipment state.",
+      "notes": {
+        "00C9C8": "Skip setup after the first update.",
+        "00C9CA": "Advance the nested state once.",
+        "00C9CC": "Clear the upper byte of the pair that will restore the page and nested state.",
+        "00C9CE": "Operate on the signed scroll word.",
+        "00C9D4": "Move three units toward zero.",
+        "00C9D7": "Continue while the new offset remains negative.",
+        "00C9D9": "Read the saved page and the cleared nested byte together.",
+        "00C9DB": "Restore both +$02 and +$03 in one word store.",
+        "00C9DF": "Refresh the equipment page.",
+        "00C9E2": "Re-enable normal Start handling.",
+        "00C9E6": "Clamp to zero after 39 calls from -115.",
+        "00C9E9": "Publish the horizontal offset.",
+        "00C9EC": "Rejoin the shared update."
+      }
+    },
+    {
+      "at": "00C9EF",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the action gate on the secondary page.",
+      "notes": {
+        "00C9F4": "No Start edge goes straight to the final update.",
+        "00C9FA": "The value 4 at +$39 also bypasses the action.",
+        "00C9FE": "Issue the CPU-side feedback command.",
+        "00CA04": "Set bit 6 at $1F5E.",
+        "00CA0E": "Pass the halved selector plus $2D to the next service.",
+        "00CA12": "Increment twice for the next even state. The alternate path at $CA3D also enters here.",
+        "00CA16": "Clear the two current input bytes.",
+        "00CA19": "Clear the high byte.",
+        "00CA20": "Use D = $1898 for the following request.",
+        "00CA26": "Pass that slot byte +$0B plus two to the helper.",
+        "00CA2A": "Restore the menu direct page.",
+        "00CA2B": "Join the common tail."
+      }
+    },
+    {
+      "at": "00CA2E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Count down the alternate opening.",
+      "notes": {
+        "00CA2E": "The branch from $C6C5 seeds this counter with $3C.",
+        "00CA30": "While nonzero, finish the menu update without advancing.",
+        "00CA34": "Set bit 6 of $1F5E.",
+        "00CA39": "Submit the alternate selector.",
+        "00CA3D": "Advance by two through the shared state transition."
+      }
+    },
+    {
+      "at": "00CA3F",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the shared secondary transition.",
+      "notes": {
+        "00CA3F": "Clear the current input word one byte at a time.",
+        "00CA42": "Clear its high byte.",
+        "00CA48": "A nonzero $0060 stalls advancement.",
+        "00CA4C": "Set the final wait to $3C calls.",
+        "00CA52": "Use D = $1898 while reading that slot.",
+        "00CA55": "Submit its +$0B selector.",
+        "00CA59": "Restore menu D.",
+        "00CA5A": "Add two to the page state using successive byte increments.",
+        "00CA5E": "Finish the update."
+      }
+    },
+    {
+      "at": "00CA61",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Finish secondary selection by requesting close.",
+      "notes": {
+        "00CA63": "Defer until +$3D expires.",
+        "00CA68": "Toggle bit 1 of $1FFF.",
+        "00CA6A": "Save the changed byte.",
+        "00CA6D": "Select base weapon offset zero.",
+        "00CA71": "Set the byte at $09DA to $76.",
+        "00CA74": "Clear its following byte.",
+        "00CA77": "Clear $0A7B.",
+        "00CA7C": "Request lifecycle 4 for close.",
+        "00CA7E": "Finish the current call."
+      }
+    },
+    {
+      "at": "00CAD1",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the exit or regular closing branch.",
+      "notes": {
+        "00CAD5": "Enter the common close helper.",
+        "00CADB": "A clear exit request takes the normal close path.",
+        "00CAE1": "Temporarily switch D to zero.",
+        "00CAE2": "Invoke the exit-specific routine.",
+        "00CAE5": "Restore the menu direct page.",
+        "00CAE6": "Join the shared restoration path."
+      }
+    },
+    {
+      "at": "00CAE8",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare a regular close.",
+      "notes": {
+        "00CAEC": "Use zero direct page temporarily.",
+        "00CAF1": "Call the normal close routine with X = 1 and Y = 2.",
+        "00CAF4": "Restore menu D before reading saved fields."
+      }
+    },
+    {
+      "at": "00CB35",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Reset the menu state and apply the chosen equipment on close.",
+      "notes": {
+        "00CB39": "Publish $80 OR the stage exit byte to $1F37.",
+        "00CB3C": "Reset lifecycle.",
+        "00CB3E": "Clear the active page.",
+        "00CB40": "Clear the nested phase.",
+        "00CB42": "First restoration helper.",
+        "00CB45": "Second restoration helper.",
+        "00CB49": "Widen A and both indexes.",
+        "00CB54": "Reverse the opening copy from $7F:C840 to $00:1818 for $E0 bytes.",
+        "00CB57": "Restore DBR.",
+        "00CB5A": "Restore $00BF.",
+        "00CB5F": "Restore $00BD.",
+        "00CB62": "Restore byte A and indexes for equipment selection.",
+        "00CB64": "Commit an eligible weapon cursor after the close updates.",
+        "00CB69": "Set bit 0 of $00A1.",
+        "00CB6E": "Clear the alternate opening bit at $1F5D.",
+        "00CB75": "Switch D to zero for the final helper.",
+        "00CB76": "Run the final common routine.",
+        "00CB79": "Restore menu D."
+      }
+    },
+    {
+      "at": "00CEAC",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Sum the owned reserve prefix and rebuild energy values from slot zero.",
+      "notes": {
+        "00CEAC": "Initialize a byte total.",
+        "00CEB4": "The first missing slot ends accumulation, even if later slots are owned.",
+        "00CEB6": "Add only the low five energy bits.",
+        "00CEBC": "Keep the new total in scratch.",
+        "00CEC2": "Stop after four consecutive owned slots at most.",
+        "00CEC4": "Restart at the first slot for a separate four-slot pass.",
+        "00CEC8": "Keep only ownership bit 7.",
+        "00CECB": "Clear charge for this slot, including any slot past a gap.",
+        "00CED1": "Always clear all four slots.",
+        "00CED3": "Start filling at slot zero.",
+        "00CED8": "Stop when there is no charge left.",
+        "00CEDC": "At least 14 points fills a complete slot.",
+        "00CEE0": "Store the last partial value with ownership set.",
+        "00CEE3": "Return after the partial fill."
+      }
+    },
+    {
+      "at": "00CEE5",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Emit a full reserve and continue filling.",
+      "notes": {
+        "00CEE6": "Subtract the 14 points consumed by this slot.",
+        "00CEE8": "Save the remaining total.",
+        "00CEED": "Write $8E for a full owned reserve.",
+        "00CEF0": "Advance the slot index. Normal totals are bounded by four slots times 14.",
+        "00CEF1": "Recheck the remaining total."
+      }
+    },
+    {
+      "at": "00CEF3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Finish repacking.",
+      "notes": {
+        "00CEF3": "Return to the caller that unlocks the reserve cursor."
+      }
+    },
+    {
+      "at": "00CEF4",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Test whether the current stage permits exit.",
+      "notes": {
+        "00CEF4": "Read the stage ID as a byte.",
+        "00CEF7": "Reject stage zero.",
+        "00CEFB": "Reject all IDs 9 and above.",
+        "00CEFF": "Only ID 5 needs the variant test.",
+        "00CF06": "Deny stage 5 variant 4.",
+        "00CF08": "Map IDs 1 through 8 to an even progress offset using DB:$BCBA.",
+        "00CF0C": "Read the corresponding byte at $1FBC + X.",
+        "00CF0F": "Mask bit 6.",
+        "00CF11": "A clear bit denies exit.",
+        "00CF13": "Return the nonzero permission mask with Z clear."
+      }
+    },
+    {
+      "at": "00CF14",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Deny exit without selecting the closing routine.",
+      "notes": {
+        "00CF16": "Issue feedback for a denied exit.",
+        "00CF1A": "Force zero so the caller returns before changing +$01.",
+        "00CF1C": "Return with Z set."
+      }
+    },
+    {
+      "at": "00D632",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Check whether the closing cursor should change the equipped weapon.",
+      "notes": {
+        "00D635": "Use bit 1 of $1FFF.",
+        "00D637": "Combine it with the player selector.",
+        "00D63A": "A clear result preserves the selected cursor.",
+        "00D63C": "Otherwise force the base weapon offset zero.",
+        "00D643": "An unchanged equipped byte bypasses the selection write.",
+        "00D649": "Valid offsets below $16 may change equipment. Tanks and exit keep the existing weapon.",
+        "00D64B": "Call the unchanged-selection routine.",
+        "00D64F": "Skip the changed-weapon path."
+      }
+    },
+    {
+      "at": "00D651",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Commit a changed weapon cursor.",
+      "notes": {
+        "00D655": "An unsigned guard again rejects values at or above $16.",
+        "00D657": "Call the weapon change helper before publishing the new offset.",
+        "00D65D": "Commit the even cursor to $0A0B. Movement alone has only changed the preview.",
+        "00D662": "A nonzero weapon takes the special-weapon path.",
+        "00D664": "Update the base-weapon case.",
+        "00D668": "Join the shared initialization."
+      }
+    },
+    {
+      "at": "00D66A",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Begin initialization after equipping a weapon.",
+      "notes": {
+        "00D66A": "Update the nonzero weapon case.",
+        "00D674": "Add $40 to the equipped offset.",
+        "00D677": "Submit this selector with X = $30.",
+        "00D67B": "Continue to weapon-specific setup. Its internal effects are outside this review."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Menu direct page, D = $1ED8",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifecycle byte at $1ED9. Byte offsets 0, 2 and 4 dispatch opening, active and closing.",
+      "refs": [
+        "00C5BE",
+        "00C5D6",
+        "00C6B7",
+        "00C70D",
+        "00CA7C",
+        "00CB3C"
+      ]
+    },
+    {
+      "base": "Menu direct page, D = $1ED8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "State byte at $1EDA. During opening 0 prepares and 2 activates. During active use, 0 selects weapons, 2 reserves, 4 exit. The remaining even entries through $14 route page and secondary transitions.",
+      "refs": [
+        "00C5C1",
+        "00C5E6",
+        "00C6A3",
+        "00C6C0",
+        "00C6C7",
+        "00C710",
+        "00C744",
+        "00C759",
+        "00C7D8",
+        "00C878",
+        "00C968",
+        "00C9DB"
+      ]
+    },
+    {
+      "base": "Menu direct page, D = $1ED8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Nested phase at $1EDB. Reserve offset 0 handles cursor input, 2 transfers energy. The slide handlers instead use zero or nonzero as an initialization flag.",
+      "refs": [
+        "00C6B9",
+        "00C830",
+        "00C8CE",
+        "00C934",
+        "00C99A",
+        "00C9CA"
+      ]
+    },
+    {
+      "base": "Menu direct page, D = $1ED8",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Even cursor at $1EE2. Divide by two to obtain XSharp cursor IDs. Offsets 0 through $14 are weapon candidates, $16 through $1C are four tanks, $1E is exit.",
+      "refs": [
+        "00C651",
+        "00C75E",
+        "00C79D",
+        "00C7C0",
+        "00C7D1",
+        "00C890",
+        "00C948",
+        "00D65B"
+      ]
+    },
+    {
+      "base": "Menu direct page, D = $1ED8",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Exit request at $1EFF. Initially cleared together with +$28. Incremented only on accepted stage exit. Close combines the byte with $80 at $1F37.",
+      "refs": [
+        "00C5FF",
+        "00C6F8",
+        "00CAD9",
+        "00CB35",
+        "00CB39"
+      ]
+    },
+    {
+      "base": "Menu direct page, D = $1ED8",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Remembered even weapon offset at $1F00. Written when entering the reserve or exit panel directly from weapons.",
+      "refs": [
+        "00C7B7",
+        "00C7CD",
+        "00C85B",
+        "00C946"
+      ]
+    },
+    {
+      "base": "Menu direct page, D = $1ED8",
+      "offset": "+$2A",
+      "size": 1,
+      "meaning": "Reserve cadence in active transfer calls. Starts at two, reloads two every step.",
+      "refs": [
+        "00C8C8",
+        "00C901",
+        "00C907"
+      ]
+    },
+    {
+      "base": "Menu direct page, D = $1ED8",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Remaining health-step budget. Initially the low five charge bits, doubled only for exactly 14 units. Continues to drain after reaching the health cap.",
+      "refs": [
+        "00C8C4",
+        "00C91B",
+        "00C921",
+        "00C92B"
+      ]
+    },
+    {
+      "base": "Menu direct page, D = $1ED8",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Selected reserve index from zero through three. The transfer uses this index even when other reserve bytes change.",
+      "refs": [
+        "00C8BB",
+        "00C926"
+      ]
+    },
+    {
+      "base": "Menu direct page, D = $1ED8",
+      "offset": "+$2D",
+      "size": 1,
+      "meaning": "Full-tank flag. A nonzero value skips a tank decrement when the remaining budget is even.",
+      "refs": [
+        "00C8B2",
+        "00C8C1",
+        "00C91D",
+        "00C924"
+      ]
+    },
+    {
+      "base": "Menu direct page, D = $1ED8",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Start bypass flag. Nonzero during transitions or a reserve transfer. Page keys are processed before this test.",
+      "refs": [
+        "00C655",
+        "00C6DC",
+        "00C740",
+        "00C755",
+        "00C8CA",
+        "00C932",
+        "00C9B9",
+        "00C9E2"
+      ]
+    },
+    {
+      "base": "Menu direct page, D = $1ED8",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Opening copy of the selected weapon. Distinct from the return cursor at +$28.",
+      "refs": [
+        "00C653"
+      ]
+    },
+    {
+      "base": "Menu direct page, D = $1ED8",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Previous cursor used when redrawing the old weapon or tank.",
+      "refs": [
+        "00C760",
+        "00C83E"
+      ]
+    },
+    {
+      "base": "Menu direct page, D = $1ED8",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Saved page and nested state as adjacent bytes. Return clears the high byte before restoring the pair with a single word store to +$02.",
+      "refs": [
+        "00C73A",
+        "00C73E",
+        "00C9CC",
+        "00C9D9",
+        "00C9DB"
+      ]
+    },
+    {
+      "base": "Menu direct page, D = $1ED8",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Value 4 blocks the secondary page Start action. The producer of this byte was not traced here.",
+      "refs": [
+        "00C9F6",
+        "00C9FA"
+      ]
+    },
+    {
+      "base": "Menu direct page, D = $1ED8",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Secondary transition countdown. Initial $3C means 60 calls to the decrement path.",
+      "refs": [
+        "00C6D1",
+        "00CA2E",
+        "00CA4C",
+        "00CA61"
+      ]
+    },
+    {
+      "base": "Low RAM via DBR",
+      "offset": "$00B5",
+      "size": 2,
+      "meaning": "Signed page displacement. Forward motion subtracts three until clamped at -115. Return adds three until clamped at zero.",
+      "refs": [
+        "00C61B",
+        "00C9A1",
+        "00C9C0",
+        "00C9D0",
+        "00C9E9"
+      ]
+    },
+    {
+      "base": "Low RAM via DBR",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "Current health. Admission uses bits 0 through 6, while transfer compares and increments the entire byte.",
+      "refs": [
+        "00C8A8",
+        "00C8AB",
+        "00C90F",
+        "00C918"
+      ]
+    },
+    {
+      "base": "Low RAM via DBR",
+      "offset": "$0A0B",
+      "size": 1,
+      "meaning": "Equipped weapon offset. Opening copies it to the menu. The closing routine writes a changed weapon only after filtering the cursor.",
+      "refs": [
+        "00C64E",
+        "00D63E",
+        "00D65D"
+      ]
+    },
+    {
+      "base": "Low RAM via DBR",
+      "offset": "$0A12",
+      "size": 2,
+      "meaning": "Little-endian mapped pressed word. Low byte bits $10 and $20 request page changes. High byte masks $01, $02, $04, $08, $10 and $40 mean Right, Left, Down, Up, Start and reserve use.",
+      "refs": [
+        "00C731",
+        "00C74E",
+        "00C6E0",
+        "00C762",
+        "00C845",
+        "00C89F",
+        "00C93F"
+      ]
+    },
+    {
+      "base": "Low RAM via DBR",
+      "offset": "$0A8E",
+      "size": 1,
+      "meaning": "Player selector. A nonzero byte blocks reserve activation and can force the base weapon at close.",
+      "refs": [
+        "00C67F",
+        "00C8A3",
+        "00D637"
+      ]
+    },
+    {
+      "base": "Low RAM via DBR",
+      "offset": "$1F5D",
+      "size": 1,
+      "meaning": "Bit 6 selects the alternative opening route. Close clears this bit.",
+      "refs": [
+        "00C6BB",
+        "00C6BE",
+        "00CB6E"
+      ]
+    },
+    {
+      "base": "Low RAM via DBR",
+      "offset": "$1FAE",
+      "size": 2,
+      "meaning": "Stage at $1FAE and variant at $1FAF. Eligibility admits stages 1 through 8 except stage 5 variant 4, then checks progress.",
+      "refs": [
+        "00CEF4",
+        "00CEFB",
+        "00CF01",
+        "00CF06"
+      ]
+    },
+    {
+      "base": "Low RAM via DBR",
+      "offset": "$1FB7 + slot",
+      "size": 1,
+      "meaning": "Four consecutive tank bytes. Bit 7 marks ownership even with zero charge. Bits 0 through 4 hold the transfer amount. Normal full value is $8E.",
+      "refs": [
+        "00C7B2",
+        "00C886",
+        "00C8B4",
+        "00C928",
+        "00C955",
+        "00CEB1",
+        "00CECB",
+        "00CEED"
+      ]
+    },
+    {
+      "base": "Low RAM via DBR",
+      "offset": "$1FBC + 2 * slot",
+      "size": 1,
+      "meaning": "Weapon inventory flags. For nonzero cursor X, the same address is $1FBA + X. BIT reads bit 6 as V. The tenth candidate at $1FCE is cleared by the menu reset before the ordinary scan.",
+      "refs": [
+        "00C5CA",
+        "00C77C",
+        "00C798",
+        "00CF0C",
+        "00CF0F"
+      ]
+    },
+    {
+      "base": "Low RAM via DBR",
+      "offset": "$1FD2",
+      "size": 1,
+      "meaning": "Health capacity for admission and transfer. Equality suppresses healing but does not cancel an already active transfer.",
+      "refs": [
+        "00C8AD",
+        "00C912"
+      ]
+    },
+    {
+      "base": "Exit index table, DBR $06",
+      "offset": "$BCBA + stage",
+      "size": 1,
+      "meaning": "For stages 1 through 8 the encoded offsets into $1FBC are $02, $0C, $0A, $00, $04, $06, $0E and $08. Each is already scaled to an even byte offset.",
+      "refs": [
+        "00CF08",
+        "00CF0B",
+        "00CF0C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00C5E0",
+      "width": 2,
+      "bank": "00",
+      "target": "00C5E6",
+      "use": "00C5D8",
+      "meaning": "Byte offset $00 in the bank $00 word table. Opening dispatcher."
+    },
+    {
+      "at": "00C5E2",
+      "width": 2,
+      "bank": "00",
+      "target": "00C6D6",
+      "use": "00C5D8",
+      "meaning": "Byte offset $02 in the bank $00 word table. Active menu."
+    },
+    {
+      "at": "00C5E4",
+      "width": 2,
+      "bank": "00",
+      "target": "00CAD1",
+      "use": "00C5D8",
+      "meaning": "Byte offset $04 in the bank $00 word table. Close and restore."
+    },
+    {
+      "at": "00C5EB",
+      "width": 2,
+      "bank": "00",
+      "target": "00C5EF",
+      "use": "00C5E8",
+      "meaning": "Byte offset $00 in the bank $00 word table. Prepare the menu and cursor."
+    },
+    {
+      "at": "00C5ED",
+      "width": 2,
+      "bank": "00",
+      "target": "00C6A8",
+      "use": "00C5E8",
+      "meaning": "Byte offset $02 in the bank $00 word table. Activate the chosen page."
+    },
+    {
+      "at": "00C715",
+      "width": 2,
+      "bank": "00",
+      "target": "00C75E",
+      "use": "00C712",
+      "meaning": "Byte offset $00 in the bank $00 word table. Weapon navigation."
+    },
+    {
+      "at": "00C717",
+      "width": 2,
+      "bank": "00",
+      "target": "00C830",
+      "use": "00C712",
+      "meaning": "Byte offset $02 in the bank $00 word table. Reserve actions."
+    },
+    {
+      "at": "00C719",
+      "width": 2,
+      "bank": "00",
+      "target": "00C93F",
+      "use": "00C712",
+      "meaning": "Byte offset $04 in the bank $00 word table. Exit navigation."
+    },
+    {
+      "at": "00C71B",
+      "width": 2,
+      "bank": "00",
+      "target": "00C996",
+      "use": "00C712",
+      "meaning": "Byte offset $06 in the bank $00 word table. Slide forward."
+    },
+    {
+      "at": "00C71D",
+      "width": 2,
+      "bank": "00",
+      "target": "00C9EF",
+      "use": "00C712",
+      "meaning": "Byte offset $08 in the bank $00 word table. Secondary-page input."
+    },
+    {
+      "at": "00C71F",
+      "width": 2,
+      "bank": "00",
+      "target": "00CA3F",
+      "use": "00C712",
+      "meaning": "Byte offset $0A in the bank $00 word table. Wait for secondary action."
+    },
+    {
+      "at": "00C721",
+      "width": 2,
+      "bank": "00",
+      "target": "00CA61",
+      "use": "00C712",
+      "meaning": "Byte offset $0C in the bank $00 word table. Complete secondary action."
+    },
+    {
+      "at": "00C723",
+      "width": 2,
+      "bank": "00",
+      "target": "00C9C6",
+      "use": "00C712",
+      "meaning": "Byte offset $0E in the bank $00 word table. Slide back."
+    },
+    {
+      "at": "00C725",
+      "width": 2,
+      "bank": "00",
+      "target": "00CA2E",
+      "use": "00C712",
+      "meaning": "Byte offset $10 in the bank $00 word table. Alternate opening countdown."
+    },
+    {
+      "at": "00C727",
+      "width": 2,
+      "bank": "00",
+      "target": "00CA3F",
+      "use": "00C712",
+      "meaning": "Byte offset $12 in the bank $00 word table. Reuse the waiting routine."
+    },
+    {
+      "at": "00C729",
+      "width": 2,
+      "bank": "00",
+      "target": "00CA61",
+      "use": "00C712",
+      "meaning": "Byte offset $14 in the bank $00 word table. Reuse the completion routine."
+    },
+    {
+      "at": "00C838",
+      "width": 2,
+      "bank": "00",
+      "target": "00C83C",
+      "use": "00C832",
+      "meaning": "Byte offset $00 in the bank $00 word table. Tank navigation and admission."
+    },
+    {
+      "at": "00C83A",
+      "width": 2,
+      "bank": "00",
+      "target": "00C901",
+      "use": "00C832",
+      "meaning": "Byte offset $02 in the bank $00 word table. Active transfer."
+    },
+    {
+      "at": "00A36D",
+      "width": 2,
+      "bank": "00",
+      "target": "00C5BC",
+      "use": "00A36C",
+      "meaning": "Reset state before further menu dispatch."
+    },
+    {
+      "at": "008DDF",
+      "width": 2,
+      "bank": "00",
+      "target": "00C5CE",
+      "use": "008DDE",
+      "meaning": "Call the common pause dispatcher through a tail jump."
+    },
+    {
+      "at": "009CDC",
+      "width": 2,
+      "bank": "00",
+      "target": "00C5CE",
+      "use": "009CDB",
+      "meaning": "Second branch into the same pause dispatcher."
+    },
+    {
+      "at": "00C6DA",
+      "width": 2,
+      "bank": "00",
+      "target": "00C72B",
+      "use": "00C6D9",
+      "meaning": "Evaluate page transitions before Start."
+    },
+    {
+      "at": "00C6F4",
+      "width": 2,
+      "bank": "00",
+      "target": "00CEF4",
+      "use": "00C6F3",
+      "meaning": "Determine stage-exit eligibility."
+    },
+    {
+      "at": "00C7A1",
+      "width": 3,
+      "bank": "04",
+      "target": "04B6C3",
+      "use": "00C7A0",
+      "meaning": "Preview the selected weapon using the even cursor offset."
+    },
+    {
+      "at": "00C930",
+      "width": 2,
+      "bank": "00",
+      "target": "00CEAC",
+      "use": "00C92F",
+      "meaning": "Repack reserves after the final health step."
+    },
+    {
+      "at": "00CB65",
+      "width": 2,
+      "bank": "00",
+      "target": "00D632",
+      "use": "00CB64",
+      "meaning": "Apply the filtered cursor on close."
+    }
+  ],
+  "gaps": [
+    "The navigation fixture initializes the return weapon to zero, skips cursor 10 and sets only the nine normal ownership records. The native scan still tests bit 6 for cursor 10, but the reset clears its byte and no subsequent enabling write was established. The controls reviewed here do not establish a playable extra weapon or character switch.",
+    "The opposing-direction requests in the navigation fixture normalize to Up or Left. Down before Up, Right before Left on weapons and exit, and Left before Right on reserves are therefore static branch priorities only.",
+    "Reserve comparisons use the recorded first-sample energy bytes and inputs with a capacity of 32. The traces do not establish arbitrary malformed charge values, other player selectors, or all simultaneous page inputs. Exit tests use controlled inventory and stage bytes. No fresh emulator session, compiled XSharp test or whole-scene comparison was run.",
+    "The table at $06:BCBA assumes DBR $06, consistent with the local menu source and verified eligibility matrix. Setup, display helpers, post-selection weapon internals, character availability producers and later stage transition execution were not traced in full. The absolute jumps before PHP or after PLP are width independent. For entries before SEP and after PLP, the displayed byte widths are representative. The menu wrapper itself establishes M8/X8 at $00:C5D0."
+  ]
+}

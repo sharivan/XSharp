@@ -1,0 +1,447 @@
+{
+  "id": "x1-event-01",
+  "game": "X1",
+  "title": "Unplaced camera window event and its six-byte descriptor",
+  "summary": "X1 USA 1.0, SHA-1 449a00631208fbcc8d58209e66d0d488674b7fb1. The type 2 selector $01 uses the word at $80:F5B2 and the JSL veneer at $80:F5FB. Its first visit either retires on any nonzero $1F2C or claims that byte and marks the slot $FF. Every admitted update computes two horizontal bounds from foreground X, builds a scanline list from the low byte of $0160 minus foreground Y and appends six bytes starting at $0AA1 plus the old $0AA0. The payload resembles an indirect HDMA window configuration, but the ordinary $80:8289 reader expects an active byte followed by six parameters at a seven-byte stride. That mismatch prevents assuming a visible window. No placements occur in the thirteen X1 streams surveyed by the repository.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "docs/parity/native-code/x1/x1-camera-lock.md",
+    "docs/parity/native-code/x1/x1-camera-scroll.md",
+    "docs/parity/native-code/x1/x1-sting-chameleon.md",
+    "docs/parity/native-code/x1/x1-boss-door.md"
+  ],
+  "blocks": [
+    {
+      "at": "80F5FB",
+      "m": 8,
+      "x": 8,
+      "role": "The $01 directory veneer follows the two-byte dispatch entry at $80:F5B2. Both slot walkers set byte widths before the indexed call.",
+      "notes": {
+        "80F5FB": "Long call with D pointing to a 16-byte type 2 event slot. The normal path returns M8/X8.",
+        "80F5FF": "Return to the bank $80 slot walker. The retirement path leaves X16, which does not affect RTS."
+      },
+      "count": 2
+    },
+    {
+      "at": "81F762",
+      "m": 8,
+      "x": 8,
+      "role": "First update tests the entire shared gate byte.",
+      "notes": {
+        "81F762": "Load the slot phase. The handler never reads the subtype at +$0B.",
+        "81F764": "Any nonzero phase bypasses acquisition and goes straight to the camera calculation.",
+        "81F766": "Advance from phase 0 to 1 before testing the gate.",
+        "81F768": "Read all eight bits of $1F2C. Other code can also use this byte.",
+        "81F76B": "Only a completely clear gate allows admission.",
+        "81F76D": "Tail jump to the common event release. No list or descriptor is written on this path."
+      },
+      "count": 6
+    },
+    {
+      "at": "81F771",
+      "m": 8,
+      "x": 8,
+      "role": "Admit once, then derive the left edge when the camera is left of $0900.",
+      "notes": {
+        "81F771": "The observed zero becomes one. No matching decrement occurs here.",
+        "81F776": "Write $FF to the event status. This passes both the nonzero and sign-bit slot filters.",
+        "81F778": "Use a 16-bit accumulator for foreground scroll arithmetic.",
+        "81F77A": "Load the foreground left edge in world pixels.",
+        "81F781": "For X at least $0900, take the right-edge path with M16.",
+        "81F786": "Negate the negative difference to get $0900 minus X.",
+        "81F78A": "A gap of at least 256 falls outside the horizontal interval, including X = $0800.",
+        "81F78E": "For X = $0801 through $08FF, store the positive gap as the first byte.",
+        "81F793": "Set the second byte to $FF.",
+        "81F796": "Bypass the other horizontal cases."
+      },
+      "count": 17
+    },
+    {
+      "at": "81F798",
+      "m": 16,
+      "x": 8,
+      "role": "Right edge for camera X at least $0900.",
+      "notes": {
+        "81F798": "Zero both bytes at absolute $0000 with one word write. Only the low byte feeds the pair.",
+        "81F79F": "Compute $0B60 minus foreground X.",
+        "81F7A2": "A negative difference uses the outside pair.",
+        "81F7A4": "Equality is also outside.",
+        "81F7A9": "Switch to byte stores while preserving the comparison sign.",
+        "81F7AB": "A gap of at least 256 saturates the second byte at $FF.",
+        "81F7AD": "A smaller positive difference is stored directly.",
+        "81F7B0": "Join the accepted interval path."
+      },
+      "count": 11
+    },
+    {
+      "at": "81F7B2",
+      "m": 8,
+      "x": 8,
+      "role": "Saturate the upper bound and join the in-range cases.",
+      "notes": {
+        "81F7B4": "Set the second byte to $FF.",
+        "81F7B7": "Keep both scratch bytes and build the list."
+      },
+      "count": 3
+    },
+    {
+      "at": "81F7B9",
+      "m": 16,
+      "x": 8,
+      "role": "Outside the horizontal interval.",
+      "notes": {
+        "81F7B9": "Outside branches arrive in M16. Restore byte operations.",
+        "81F7BD": "First byte $FF.",
+        "81F7C0": "Second byte zero. The inverted pair does not retire the event."
+      },
+      "count": 4
+    },
+    {
+      "at": "81F7C3",
+      "m": 8,
+      "x": 8,
+      "role": "Common admitted update.",
+      "notes": {
+        "81F7C3": "Build the list for either horizontal result, including the inverted pair.",
+        "81F7C6": "Return to the veneer. Phase and status remain set."
+      },
+      "count": 2
+    },
+    {
+      "at": "81F7C7",
+      "m": 8,
+      "x": 8,
+      "role": "Use r = ($0160 - foreground Y) & $FF. For r from 128 to 255, split the prefix across two entries.",
+      "notes": {
+        "81F7CD": "Subtract the full 16-bit camera top from 352 pixels.",
+        "81F7D0": "Only the low byte of that difference participates in subsequent counts.",
+        "81F7D4": "A low byte below 128 jumps to the short-prefix calculation in M8.",
+        "81F7D9": "Second count is r - 128. It is zero at r = 128.",
+        "81F7E2": "Third count is 96 minus the second, modulo 256. Values r above 224 underflow.",
+        "81F7E7": "First count is fixed at 127.",
+        "81F7EA": "Write a zero after the third record.",
+        "81F7F2": "First pointer selects the zero pair in the copied list.",
+        "81F7F5": "Second pointer selects the same zero pair.",
+        "81F7FB": "Third pointer selects the horizontal bounds.",
+        "81F7FE": "Join the pair stores with 16-bit accumulator."
+      },
+      "count": 24
+    },
+    {
+      "at": "81F800",
+      "m": 8,
+      "x": 8,
+      "role": "For r below 128, let u = (r - 1) & $FF. Distinguish carry from the subsequent unsigned comparison.",
+      "notes": {
+        "81F800": "This decrement wraps r = 0 to $FF. A value of 1 becomes zero.",
+        "81F801": "First count is u.",
+        "81F807": "Carry from u + 127 selects the short tail for r = 0.",
+        "81F80B": "Also use the short tail when u + 127 is at least 224, covering r = 98 through 127.",
+        "81F80F": "For r from 1 to 97, write 127 as the second count.",
+        "81F818": "Third count is 96 - u, reaching zero at r = 97.",
+        "81F81B": "Place the terminator after record three.",
+        "81F81E": "Use the common short-prefix pointers."
+      },
+      "count": 15
+    },
+    {
+      "at": "81F820",
+      "m": 8,
+      "x": 8,
+      "role": "Two-count tail for r = 0 or 98 through 127.",
+      "notes": {
+        "81F826": "Write (224 - u) & $FF to the second count. At r = 0 the result is $E1.",
+        "81F829": "Terminate at the third count byte. This path does not rewrite the following fourth count."
+      },
+      "count": 5
+    },
+    {
+      "at": "81F82C",
+      "m": 8,
+      "x": 8,
+      "role": "Pointer words for r below 128.",
+      "notes": {
+        "81F831": "First entry points to $0ADE, the zero pair in the copied list.",
+        "81F837": "Second entry points to $0AE0, the horizontal pair.",
+        "81F83A": "Third entry also points to $0AE0, even if its count is zero."
+      },
+      "count": 6
+    },
+    {
+      "at": "81F83D",
+      "m": 16,
+      "x": 8,
+      "role": "Finish both pairs in the working list and append an unguarded six-byte descriptor.",
+      "notes": {
+        "81F83D": "Clear both bytes of the first pair at $0B2E. Its copied address is $0ADE.",
+        "81F840": "Restore byte mode for pair data and descriptor writes.",
+        "81F845": "Copy the first horizontal byte into the pair at $0B30.",
+        "81F84B": "Copy the second horizontal byte. The pair relocates to $0AE0.",
+        "81F84E": "Read a byte offset, with no free-slot scan or capacity test.",
+        "81F853": "Store $41 at offset zero of this six-byte sequence. Ordinary channel setup instead expects an active flag here when X = 0.",
+        "81F858": "Second byte $26 would select the window port if decoded as the destination field.",
+        "81F85D": "Start the apparent table address with $D2.",
+        "81F862": "Complete the low word $0AD2, matching the destination of the $80:841C list copy.",
+        "81F867": "First zero byte follows the address word.",
+        "81F86A": "Second zero byte ends this six-byte sequence.",
+        "81F86F": "Advance by six with byte arithmetic. The ordinary $80:82BA channel scan advances by seven.",
+        "81F871": "Publish the new cursor. Repeated updates append again without a local reset.",
+        "81F874": "Return to $81:F7C6 with byte widths."
+      },
+      "count": 23
+    }
+  ],
+  "fields": [
+    {
+      "base": "Event slot at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status byte of a 16-byte type 2 slot. On admission $FF satisfies both $80:D3BB's nonzero test and $80:D3DC's sign-bit test. The walkers step from $1D08 to $1DF8 inclusive.",
+      "refs": [
+        "81F776"
+      ]
+    },
+    {
+      "base": "Event slot at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase. Zero attempts admission, any nonzero value skips the gate on later calls.",
+      "refs": [
+        "81F762",
+        "81F764",
+        "81F766"
+      ]
+    },
+    {
+      "base": "Event slot at D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional bank $7E marker address used only by the common release target. A nonzero pointer causes one byte there to be cleared before the slot words at +$00, +$02 and +$0E are zeroed.",
+      "refs": [
+        "81F76D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2C",
+      "size": 1,
+      "meaning": "Shared gate tested as a complete byte. Zero is incremented to one, any other initial value causes immediate retirement.",
+      "refs": [
+        "81F768",
+        "81F76B",
+        "81F771"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Foreground X in whole pixels. For ordinary stage positions X <= $0800 or X >= $0B60 produces ($FF,0). Inside that range the bytes are max(0,$0900-X) and min(255,$0B60-X).",
+      "refs": [
+        "81F77A",
+        "81F79F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E50",
+      "size": 2,
+      "meaning": "Foreground Y in whole pixels. Only the low byte of 352 minus this word survives the width change.",
+      "refs": [
+        "81F7CD",
+        "81F7D0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "First horizontal byte. The zero write at $81:F798 also clears $0001.",
+      "refs": [
+        "81F78E",
+        "81F798",
+        "81F7BD",
+        "81F842"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 1,
+      "meaning": "Second horizontal byte, either a clipped right edge or zero for the inverted pair.",
+      "refs": [
+        "81F793",
+        "81F7AD",
+        "81F7B4",
+        "81F7C0",
+        "81F848"
+      ]
+    },
+    {
+      "base": "Working list $0B22",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "First count. Three-byte entries comprise a count followed by a two-byte pointer. Zero counts can occur before the final terminator.",
+      "refs": [
+        "81F7E7",
+        "81F801"
+      ]
+    },
+    {
+      "base": "Working list $0B22",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "First pointer is $0ADE in either branch, selecting the zero pair after the conditional list copy.",
+      "refs": [
+        "81F7F2",
+        "81F831"
+      ]
+    },
+    {
+      "base": "Working list $0B22",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Second count, either r - 128, 127 or the low byte of 224 - u.",
+      "refs": [
+        "81F7D9",
+        "81F80F",
+        "81F826"
+      ]
+    },
+    {
+      "base": "Working list $0B22",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Second pointer selects $0ADE for r >= 128, otherwise $0AE0.",
+      "refs": [
+        "81F7F5",
+        "81F837"
+      ]
+    },
+    {
+      "base": "Working list $0B22",
+      "offset": "+$06",
+      "size": 1,
+      "meaning": "Third count. A zero here ends the two-count form.",
+      "refs": [
+        "81F7E2",
+        "81F818",
+        "81F829"
+      ]
+    },
+    {
+      "base": "Working list $0B22",
+      "offset": "+$07",
+      "size": 2,
+      "meaning": "Third pointer is always $0AE0, independent of its count.",
+      "refs": [
+        "81F7FB",
+        "81F83A"
+      ]
+    },
+    {
+      "base": "Working list $0B22",
+      "offset": "+$09",
+      "size": 1,
+      "meaning": "Trailing zero in the three-record construction. The shorter branch already stored zero at +$06.",
+      "refs": [
+        "81F7EA",
+        "81F81B"
+      ]
+    },
+    {
+      "base": "Working list $0B22",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Pair of zero bytes. After the $50-byte copy from $0B22 to $0AD2 this pair occupies $0ADE.",
+      "refs": [
+        "81F83D"
+      ]
+    },
+    {
+      "base": "Working list $0B22",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "Calculated horizontal bytes, first then second. Copied location is $0AE0.",
+      "refs": [
+        "81F845",
+        "81F84B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0AA0",
+      "size": 1,
+      "meaning": "Unsigned byte cursor, advanced by six modulo 256. This handler does not check the end of the descriptor area.",
+      "refs": [
+        "81F84E",
+        "81F86F",
+        "81F871"
+      ]
+    },
+    {
+      "base": "$0AA1 plus cursor",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Literal bytes $41 and $26. An indirect mode and window destination interpretation depends on how this sequence is aligned to a consumer.",
+      "refs": [
+        "81F853",
+        "81F858"
+      ]
+    },
+    {
+      "base": "$0AA1 plus cursor",
+      "offset": "+$02",
+      "size": 3,
+      "meaning": "Three separate byte stores form $00:0AD2. This is a runtime WRAM address, not a ROM pointer operand.",
+      "refs": [
+        "81F85D",
+        "81F862",
+        "81F867"
+      ]
+    },
+    {
+      "base": "$0AA1 plus cursor",
+      "offset": "+$05",
+      "size": 1,
+      "meaning": "Final zero. It would select indirect bank zero if the six bytes were consumed as a contiguous channel payload.",
+      "refs": [
+        "81F86A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F5FC",
+      "width": 3,
+      "bank": "81",
+      "target": "81F762",
+      "use": "80F5FB",
+      "meaning": "The two-byte entry for selector $01 resolves to this long-call veneer followed by RTS."
+    },
+    {
+      "at": "81F76E",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "81F76D",
+      "meaning": "Long tail transfer to the shared slot cleanup on a nonzero initial gate. Its RTL returns directly to the veneer."
+    },
+    {
+      "at": "81F7C4",
+      "width": 2,
+      "bank": "81",
+      "target": "81F7C7",
+      "use": "81F7C3",
+      "meaning": "Program-bank call from the horizontal clipping code to the list and descriptor producer."
+    }
+  ],
+  "gaps": [
+    "The exporter switch for type 2 events in MMXCoreLoader.cs has no dedicated X1 $01 case. The surveyed streams contain no placements. No dynamic creator or playable trigger was established, so absence from these streams alone does not prove the entry unreachable.",
+    "At $80:8289 the ordinary channel loop starts with an active byte at $0AA1,X and reads six more bytes at offsets 1 through 6. For an initial $0AA0 of zero, this producer instead places $41 at the active byte and $26 at the mode byte. It advances by six and never writes a distinct active byte. A separate adapter or alternate cursor initialization was not established.",
+    "When enabled, $80:8413..841C copies 80 bytes from $0B22 to $0AD2. The table and pair offsets line up after this copy. Whether the list is consumed, the actual channel settings and on-screen behavior remain unverified. Neither the local cursor nor the global $1F2C latch is reset by this handler.",
+    "All arithmetic here is static. Horizontal inequalities assume ordinary stage scroll values without signed overflow. The vertical computation deliberately records byte wrap and zero counts, including out-of-range camera positions, without asserting that any such position occurs in gameplay. Addresses apply to USA 1.0 only."
+  ]
+}

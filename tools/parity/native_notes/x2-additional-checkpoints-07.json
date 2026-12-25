@@ -1,0 +1,1574 @@
+{
+  "id": "x2-additional-checkpoints-07",
+  "game": "X2",
+  "title": "Overdrive Ostrich and the two extra stage 07 checkpoint selectors",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. Stage $07 has five physical records, while the default 07.xlevel has IDs 0, 1 and 2. Its two type 2 ID $0B placements 5 and 92 supply parameters 1 and 2. Overdrive Ostrich placement 99 can set checkpoint 3 after its introduction gates. A separate $D1=6, $D2=4 sequence explicitly pairs stage 7 with checkpoint 4 and calls the initializer. The level initializer tests for exactly these two IDs in stage 07. It temporarily adds 256 pixels to background X for a second row pass. Both records select the same scroll-control program. A live restart at either stored spawn position remains unverified.",
+  "sources": [
+    "docs/parity/native-checkpoints/README.md",
+    "docs/parity/native-code/x2/x2-checkpoint-loader.md",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/bosses/X2.md",
+    "docs/bosses/review/X2-OverdriveOstrich.md",
+    "XSharp.Bosses.X2/Controllers/OverdriveOstrichControl.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/07.xlevel",
+    "XSharp.Tests/X2CheckpointTeleportTests.cs",
+    "tools/parity/native_checkpoints.py",
+    "XSharp.Bosses.X2/OverdriveOstrich.cs"
+  ],
+  "blocks": [
+    {
+      "at": "009639",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the current sequence once per return through the shared helper.",
+      "notes": {
+        "009639": "Use the direct-page mode byte as a table index.",
+        "00963B": "Offset two enters the second-level dispatch used by the stage 07 sequence.",
+        "00963E": "Synchronize after the selected handler returns.",
+        "009641": "Re-read the mode for the next dispatch."
+      }
+    },
+    {
+      "at": "0096AE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the active branch of the mode using $D1.",
+      "notes": {
+        "0096AE": "Read the next byte offset.",
+        "0096B0": "Offset $06 leads through the jump at $00:9D16 to the $D2 sequence."
+      }
+    },
+    {
+      "at": "00976C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish a second generic index-three write from the boss-specific store.",
+      "notes": {
+        "00976C": "Clear the checkpoint first.",
+        "00976F": "Read the sequence flag without testing the stage here.",
+        "009772": "When zero leave checkpoint zero.",
+        "009776": "Otherwise set checkpoint three. This alone does not establish stage 07 on this route.",
+        "009779": "Invoke the shared setup routine.",
+        "00977E": "Select the next dispatch level.",
+        "009780": "Clear $D2.",
+        "009782": "Clear $D3."
+      }
+    },
+    {
+      "at": "009785",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Within the $D1=4 branch, select the current $D2 handler.",
+      "notes": {
+        "009785": "Use $D2 as the word-table displacement.",
+        "009787": "Offset $0A selects the branch containing the $1FAE test."
+      }
+    },
+    {
+      "at": "009A0D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the countdown step in this branch.",
+      "notes": {
+        "009A0D": "Read the $D3 displacement.",
+        "009A0F": "The first word sets a countdown and the next word handles its expiry."
+      }
+    },
+    {
+      "at": "009A36",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the 60-step wait before choosing the sequence.",
+      "notes": {
+        "009A36": "Clear the setup flag.",
+        "009A3B": "Set the next step to offset two.",
+        "009A3F": "Invoke the helper with Y=2.",
+        "009A44": "Write 60 to the byte timer."
+      }
+    },
+    {
+      "at": "009A47",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "A specific $1FAE value selects the sequence after the timer expires.",
+      "notes": {
+        "009A47": "Predecrement the timer.",
+        "009A49": "Nonzero returns via $9A46.",
+        "009A4D": "Install step four before the setup calls.",
+        "009A51": "Reload the timer with 60.",
+        "009A53": "Call the shared setup helper.",
+        "009A56": "Clear the shared byte.",
+        "009A59": "Run initialization before the optional call.",
+        "009A5F": "Skip the optional helper when $1FD4 is nonzero.",
+        "009A61": "Conditional setup call.",
+        "009A64": "Run shared initialization again.",
+        "009A67": "Read $1FAE after those calls.",
+        "009A6C": "Values other than five bypass this transition.",
+        "009A6E": "For five, select the branch that sets $D1 to six and $1FB2 to one."
+      }
+    },
+    {
+      "at": "009B20",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the sequence by switching $D1 and resetting its nested bytes.",
+      "notes": {
+        "009B22": "Set $D1 to 6, selecting the jump to $A250 on the next dispatch.",
+        "009B24": "Begin at outer offset zero. The later stage 07 branch requires offset four.",
+        "009B26": "Clear the nested step.",
+        "009B28": "Clear the next step.",
+        "009B2A": "Clear the innermost step.",
+        "009B2E": "Set $1FB2 to one. Later level setup tests the current value separately."
+      }
+    },
+    {
+      "at": "009CC1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "One verified caller for the player field loader.",
+      "notes": {
+        "009CC1": "Preserve direct page.",
+        "009CC2": "Push the player slot address as an immediate word.",
+        "009CC5": "Make $09D8 the active direct page.",
+        "009CC6": "Load the record's player data using this slot. This call is independent of the camera setup.",
+        "009CCA": "Restore direct page."
+      }
+    },
+    {
+      "at": "009D16",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the three-way bank $00 sequence dispatcher.",
+      "notes": {
+        "009D16": "Transfer to the $D2 selector without changing the existing direct page."
+      }
+    },
+    {
+      "at": "009D67",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the level initializer retaining the current checkpoint.",
+      "notes": {
+        "009D67": "Select 16-bit index registers while leaving A byte-sized.",
+        "009D6B": "Set the player health byte to $A0.",
+        "009D72": "Store $09 to the display mode mirror.",
+        "009D75": "Clear $09D1 before the resolver call."
+      }
+    },
+    {
+      "at": "009D78",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Read the first four bytes of the chosen record.",
+      "notes": {
+        "009D78": "Resolve relative offsets with a word-sized index.",
+        "009D7B": "Address the physical record from $06:A4C5 plus X.",
+        "009D7E": "Object selector is $00 for checkpoint 3 or $0D for checkpoint 4.",
+        "009D84": "Both background tile selectors are zero.",
+        "009D8A": "Palette selector is $02 for checkpoint 3 or zero for checkpoint 4.",
+        "009D90": "Store the fourth selector, zero in both records.",
+        "009D93": "Return the index registers to byte width."
+      }
+    },
+    {
+      "at": "009E20",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "A separate stage 07 resource gate depends on $1FB2, independently of the checkpoint ID.",
+      "notes": {
+        "009E25": "Other stages skip these calls.",
+        "009E2A": "A nonzero $1FB2 skips this group even in stage 07.",
+        "009E2E": "Set the main-screen mirror to $13 on the ungated path.",
+        "009E32": "Submit the first group with Y=$76.",
+        "009E35": "Call the synchronization helper.",
+        "009E3A": "Submit the second group with Y=$74.",
+        "009E3D": "Synchronize before returning to the remaining stage checks."
+      }
+    },
+    {
+      "at": "009E82",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Install the camera state before testing for a stage-specific second pass.",
+      "notes": {
+        "009E82": "Read camera geometry and scroll-control program using the selected checkpoint.",
+        "009E85": "Call the first setup path.",
+        "009E88": "Run the initial $B350 pass at the background X loaded from the record.",
+        "009E8B": "Synchronize after this pass.",
+        "009E91": "Stage 07 is nonzero and bypasses the stage-zero special case."
+      }
+    },
+    {
+      "at": "009EBC",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Only stage 07 IDs 3 and 4 run a second pass with background X displaced by 256 pixels.",
+      "notes": {
+        "009EC1": "Other stages skip this checkpoint-sensitive block.",
+        "009EC3": "Read the current checkpoint as a byte.",
+        "009EC8": "Value four enters the extra pass directly.",
+        "009ECC": "After rejecting four, only value three also enters.",
+        "009ECE": "Widen A and clear carry for 16-bit wrapped addition.",
+        "009ED6": "Add $0100 to $1E9D. Both records store background X zero.",
+        "009ED9": "Restore byte A for the calls.",
+        "009EDB": "Repeat the same $B350 operation used in the initial pass.",
+        "009EDE": "Synchronize again while the displaced background X is in effect.",
+        "009EE1": "Clear carry and widen A again.",
+        "009EE6": "Adding $FF00 subtracts $0100 modulo 65536.",
+        "009EE9": "Write the adjusted background X. With an unchanged intermediate value the original is restored.",
+        "009EEC": "Narrow A before rejoining the ordinary path at $9EEE."
+      }
+    },
+    {
+      "at": "00A250",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The separate sequence indexes a three-word table by $D2.",
+      "notes": {
+        "00A250": "Load the outer byte displacement.",
+        "00A252": "Offset $02 selects the preceding sequence and $04 selects the stage 07 sequence."
+      }
+    },
+    {
+      "at": "00A25B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "First branch of the separate sequence.",
+      "notes": {
+        "00A25B": "Use $D3 to select a step of the $D2=0 branch.",
+        "00A25D": "Step four selects the next outer phase."
+      }
+    },
+    {
+      "at": "00A34D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Move from the initial branch to outer phase two.",
+      "notes": {
+        "00A34F": "Write two to $D2.",
+        "00A351": "Reset $D3 for entry to the dispatch at $A356.",
+        "00A353": "Reset $D4."
+      }
+    },
+    {
+      "at": "00A356",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the step that hands control to the stage 07 sequence.",
+      "notes": {
+        "00A356": "The preceding outer branch uses $D3 as a byte displacement.",
+        "00A358": "When $D3 is four, dispatch to the handoff at $00:A548."
+      }
+    },
+    {
+      "at": "00A3BD",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "The $D2=2, $D3=2 branch invokes the current $D4 step before updating the scene.",
+      "notes": {
+        "00A3BD": "Load the nested step.",
+        "00A3BF": "Offset $06 selects the last nested dispatch at $A4EE.",
+        "00A3C2": "Run the scene update after the nested step returns.",
+        "00A3C5": "Transfer to the remaining update group."
+      }
+    },
+    {
+      "at": "00A4B6",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Delay the vertical transition in the preceding branch.",
+      "notes": {
+        "00A4B8": "A nonzero local phase enters the vertical update.",
+        "00A4BC": "Wait until the byte timer reaches zero.",
+        "00A4BE": "Set the local phase to one for the next update."
+      }
+    },
+    {
+      "at": "00A4C1",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Advance on odd ticks to camera Y $02E8, then arm the final transition steps.",
+      "notes": {
+        "00A4C5": "Skip movement on even values of $09CC.",
+        "00A4C7": "Use word A for coordinates.",
+        "00A4C9": "Advance the player's integer Y by one pixel.",
+        "00A4CF": "Keep the previous camera Y.",
+        "00A4D3": "Advance camera Y by one pixel.",
+        "00A4D6": "Set the effective minimum to this Y.",
+        "00A4D9": "Set the effective maximum to this Y.",
+        "00A4DC": "Test equality with $02E8.",
+        "00A4DF": "Return A to byte width without altering the comparison result.",
+        "00A4E1": "Keep the present phase until equality.",
+        "00A4E5": "Seed the following wait with 120.",
+        "00A4E9": "Select $D4=6 for the last nested branch.",
+        "00A4EB": "Reset $D5 to the initial wait step."
+      }
+    },
+    {
+      "at": "00A4EE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the final nested step of the preceding branch.",
+      "notes": {
+        "00A4EE": "Read the byte at $D5.",
+        "00A4F0": "Offset six selects the transition gate."
+      }
+    },
+    {
+      "at": "00A4FB",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Wait on the $E0 countdown before advancing the nested sequence.",
+      "notes": {
+        "00A4FD": "Return while the timer is nonzero.",
+        "00A4FF": "Call the player helper when the timer expires.",
+        "00A505": "Select step $02."
+      }
+    },
+    {
+      "at": "00A508",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for player ground contact before the final timer.",
+      "notes": {
+        "00A50B": "Test player contact bit 2.",
+        "00A50D": "Without contact preserve the current step.",
+        "00A511": "Seed a 60-update timer on contact.",
+        "00A513": "Invoke the transition helper.",
+        "00A519": "Set step $04."
+      }
+    },
+    {
+      "at": "00A51C",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Commit step six after the final timed wait.",
+      "notes": {
+        "00A51E": "Return while the second countdown is positive.",
+        "00A522": "Invoke the shared request helper.",
+        "00A528": "Write one to the first transition byte.",
+        "00A52B": "Write one to the second transition byte.",
+        "00A530": "Select $D5=6. The next step checks $0060."
+      }
+    },
+    {
+      "at": "00A533",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the preceding branch once $0060 is clear.",
+      "notes": {
+        "00A536": "A nonzero byte returns through $00:A532 and leaves $D3 unchanged.",
+        "00A53A": "Set $D3 to four. At $D2=2 this selects the handoff at $A548.",
+        "00A53C": "Clear $D4.",
+        "00A53E": "Clear $D5.",
+        "00A542": "Call the shared helper with Y=2.",
+        "00A545": "Transfer to the common exit helper."
+      }
+    },
+    {
+      "at": "00A548",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Set the exact entry conditions for the stage 07 initializer.",
+      "notes": {
+        "00A54A": "Publish $FF to the shared sequence byte.",
+        "00A54F": "Set $D2 to four, selecting the word at $00:A259.",
+        "00A551": "Clear $D3, selecting the word at $00:A55B.",
+        "00A553": "Clear $D4 so the new phase executes its selector writes."
+      }
+    },
+    {
+      "at": "00A556",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Separate bank $00 sequence with local step $D3.",
+      "notes": {
+        "00A556": "Use the current step as a byte index.",
+        "00A558": "The first of three words reaches the stage and checkpoint setup path."
+      }
+    },
+    {
+      "at": "00A561",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "On the first substep, write the stage and checkpoint explicitly.",
+      "notes": {
+        "00A561": "Read the nested step.",
+        "00A563": "A nonzero step bypasses both writes.",
+        "00A565": "Call common setup before overwriting the selectors.",
+        "00A56A": "Write stage $07 unconditionally on this branch.",
+        "00A56F": "Set checkpoint 4. This is independent of the two stage checkpoint-trigger parameters.",
+        "00A574": "Call shared setup with Y=$12.",
+        "00A577": "Wait at the common synchronization helper.",
+        "00A57A": "Call the next setup routine with the new selection.",
+        "00A57D": "Clear $1FAE after the call.",
+        "00A580": "Clear $1F54.",
+        "00A585": "Call the shared operation with Y=$0E.",
+        "00A589": "Advance the nested step so the selector pair is not written again on the next pass.",
+        "00A58B": "Tail-call the same synchronization helper."
+      }
+    },
+    {
+      "at": "00A6B5",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Use the ordinary level initializer from the bank $00 sequence.",
+      "notes": {
+        "00A6B5": "Run the preceding shared initialization routine.",
+        "00A6B8": "Enter the initialization routine that resolves and reads the four selectors.",
+        "00A6BD": "Write $04 to $1F23 after it returns.",
+        "00A6C0": "Copy the same byte to $1F22.",
+        "00A6C3": "Tail-call the common helper."
+      }
+    },
+    {
+      "at": "00B350",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare a background pass and process two row offsets per pair.",
+      "notes": {
+        "00B350": "Preserve the data bank and status for this pass.",
+        "00B352": "Use word registers while staging the coordinates.",
+        "00B354": "Copy the current background coordinates into scratch, including the displaced X on the extra pass.",
+        "00B357": "Start the row offset at 240 pixels.",
+        "00B35A": "Process one row and subtract 16 from the offset.",
+        "00B35D": "Stop if the resulting offset has bit 15 set.",
+        "00B35F": "Process a second row.",
+        "00B362": "Stop at the negative sentinel without making the intervening call.",
+        "00B364": "Save the next offset around the helper.",
+        "00B365": "Invoke the common synchronization routine between pairs.",
+        "00B369": "Repeat at the first row call."
+      }
+    },
+    {
+      "at": "00B36B",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Restore the status saved by the background pass.",
+      "notes": {
+        "00B36B": "Both stage 07 callers entered with byte A and indices."
+      }
+    },
+    {
+      "at": "00B36C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the background pass.",
+      "notes": {
+        "00B36C": "Restore the saved data bank."
+      }
+    },
+    {
+      "at": "00B36E",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Build one row coordinate from the saved origin.",
+      "notes": {
+        "00B36E": "Save the current row offset.",
+        "00B370": "Add the staged background Y.",
+        "00B373": "Use the result as the row Y word.",
+        "00B375": "Load the staged X from the setup routine.",
+        "00B378": "Use this pass's X at direct offset zero.",
+        "00B37A": "Pass the prepared coordinate pair to the row helper.",
+        "00B37D": "Restore the row offset.",
+        "00B37F": "Subtract 16. The caller checks the result's sign."
+      }
+    },
+    {
+      "at": "00B803",
+      "count": 19,
+      "m": 16,
+      "x": 16,
+      "role": "Read the active origin, separately from its undisplaced companion copy.",
+      "notes": {
+        "00B806": "Write the background pass constant $5800.",
+        "00B809": "Read the primary X word adjusted by the checkpoint-specific branch.",
+        "00B80C": "Stage this pass's X at $1FE0.",
+        "00B812": "Stage its Y at $1FE2.",
+        "00B818": "Stage the second X separately at $1FE4.",
+        "00B81E": "Stage the second Y at $1FE6.",
+        "00B824": "Set the pass parameter to $EC00.",
+        "00B82A": "Set the next parameter to $A600.",
+        "00B830": "Copy the first two bytes starting at $09C8.",
+        "00B836": "Copy the overlapping word starting at $09C9."
+      }
+    },
+    {
+      "at": "00D21B",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Look up the event ID in the normal slot dispatcher.",
+      "notes": {
+        "00D21B": "On the ordinary slot path A was widened for position snapshots. Restore byte A.",
+        "00D21F": "Clear the slot's bit 7 in +$0E.",
+        "00D221": "Read ID $35 for Overdrive Ostrich.",
+        "00D223": "Double the event ID, yielding $6A.",
+        "00D225": "Jump through the word at $00:FBF8 for this event."
+      }
+    },
+    {
+      "at": "00DB74",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Clear a separate WRAM region without overwriting either selector.",
+      "notes": {
+        "00DB74": "Save the caller's data bank.",
+        "00DB75": "Preserve direct page.",
+        "00DB79": "Use data bank $7E.",
+        "00DB7A": "Clear words using a 16-bit index.",
+        "00DB7F": "Store zero from $7E:FE00 down through $7E:FA02 in steps of two.",
+        "00DB84": "Loop through index zero inclusive for 512 words.",
+        "00DB86": "Restore byte widths.",
+        "00DB89": "Restore the caller's data bank."
+      }
+    },
+    {
+      "at": "00E5E2",
+      "count": 43,
+      "m": 8,
+      "x": 8,
+      "role": "Copy the selected camera bounds, background origin and optional scroll-control program.",
+      "notes": {
+        "00E5E2": "Preserve entry flags and widths.",
+        "00E5E5": "Use a 16-bit record displacement.",
+        "00E5E9": "Set control $02 before applying the selected program.",
+        "00E5EC": "Resolve the same stage and checkpoint for the geometry copy.",
+        "00E5EF": "Copy integer fields as 16-bit words.",
+        "00E5F4": "Primary camera X is $17A8 for index 3 or $1E00 for index 4.",
+        "00E5F7": "Copy X to the second camera coordinate.",
+        "00E5FA": "Publish horizontal scroll.",
+        "00E600": "Camera Y is $0318 or $0410 respectively.",
+        "00E603": "Copy Y to the second camera coordinate.",
+        "00E606": "Publish vertical scroll.",
+        "00E609": "Seed the effective minimum Y with camera Y.",
+        "00E60C": "Seed the requested minimum Y with that same word.",
+        "00E612": "Both stage 07 extra records initially set background X to zero.",
+        "00E615": "Copy the second background X word.",
+        "00E618": "Update the background X mirror.",
+        "00E61E": "Set background Y to $0100 in both records.",
+        "00E621": "Copy the second background Y word.",
+        "00E624": "Update the background Y mirror.",
+        "00E62A": "Effective left is $17A8 or $0000.",
+        "00E62D": "Store requested left.",
+        "00E633": "Effective right is $1E00 or $1F00.",
+        "00E636": "Store requested right.",
+        "00E63C": "Effective bottom equals the initial camera Y for these two records.",
+        "00E63F": "Store requested bottom.",
+        "00E645": "Store the first zero parameter.",
+        "00E64B": "Store the second zero parameter.",
+        "00E651": "Keep only the selector at record +$1C.",
+        "00E654": "Both records use byte offset $10 in the write-list table.",
+        "00E655": "Execute the write-list interpreter. The selected program changes $1E99 to $0C.",
+        "00E659": "Restore the caller's processor flags."
+      }
+    },
+    {
+      "at": "00E65A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the camera copy after PLP.",
+      "notes": {
+        "00E65A": "At the $00:9E82 call site, A and both indices are back to byte width."
+      }
+    },
+    {
+      "at": "00E65B",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Read the spawn and teleport bytes when the player initializer requests this record.",
+      "notes": {
+        "00E65C": "Read byte values with a word index.",
+        "00E660": "Resolve the active stage and checkpoint independently of the earlier selector copy.",
+        "00E666": "Both records write eight to player +$64.",
+        "00E66B": "Player +$69 receives $40 for index 3 and zero for index 4.",
+        "00E66D": "Widen A for the integer spawn coordinates.",
+        "00E672": "Store X=$17E8 or $1F10.",
+        "00E677": "Store Y=$0318 or $0496.",
+        "00E679": "Restore the caller's status before returning."
+      }
+    },
+    {
+      "at": "00E67A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the separate player copy after PLP.",
+      "notes": {
+        "00E67A": "Return with the caller's widths."
+      }
+    },
+    {
+      "at": "00E690",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve the two relative word offsets against the same directory base.",
+      "notes": {
+        "00E690": "Widen A while the caller already has word indices.",
+        "00E692": "Read the checkpoint byte and its neighbor as a word.",
+        "00E695": "Discard the neighboring byte.",
+        "00E699": "Store twice the ID in absolute scratch. This is 6 or 8 here.",
+        "00E69C": "Read the stage selector word.",
+        "00E69F": "Only stage byte $07 survives here.",
+        "00E6A3": "Use byte offset $0E for the stage directory.",
+        "00E6A4": "The stage word at $06:A4D3 is $0062. Its list begins at $06:A527.",
+        "00E6A8": "Add the doubled selector to $0062, producing $0068 or $006A.",
+        "00E6AC": "Read $0551 at $06:A52D or $0570 at $06:A52F. Both are offsets relative to $06:A4C5.",
+        "00E6AF": "Return the record offset in X, resolving to $06:AA16 or $06:AA35 when indexed from the base.",
+        "00E6B0": "Narrow A for the selector byte reads."
+      }
+    },
+    {
+      "at": "00FD63",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 event $35 invokes the shared Overdrive Ostrich handler.",
+      "notes": {
+        "00FD63": "The word at $00:FB8E plus twice $35 reaches this long-call stub.",
+        "00FD67": "Return to the event scan after the handler returns."
+      }
+    },
+    {
+      "at": "01820B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Enter the scroll-control write-list interpreter with the selector in word Y.",
+      "notes": {
+        "01820B": "Call the local parser using the low byte of Y."
+      }
+    },
+    {
+      "at": "01820F",
+      "count": 18,
+      "m": 16,
+      "x": 16,
+      "role": "Read the bank-relative program pointer and its first count and width.",
+      "notes": {
+        "01820F": "Save the caller's direct page.",
+        "018210": "Save status for the return.",
+        "018216": "Use direct page zero for interpreter scratch.",
+        "018217": "Narrow both A and index registers.",
+        "018219": "At Y=$10 read the low program byte at $06:A433.",
+        "01821C": "Store the low pointer byte.",
+        "01821E": "Read its high byte at $06:A434.",
+        "018221": "Complete the pointer $A4BF in DBR $06.",
+        "018225": "The first count is one. The later zero count ends the list.",
+        "018227": "Stop on the zero terminator.",
+        "01822A": "Store the number of destinations.",
+        "01822F": "Store the width, one byte for this group."
+      }
+    },
+    {
+      "at": "018231",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Read destination $1E99 and write one byte from the selected list.",
+      "notes": {
+        "018234": "Save the low destination byte.",
+        "018239": "Save the high destination byte.",
+        "01823B": "Load the payload width.",
+        "01823D": "Read the byte $0C.",
+        "018240": "Write the byte through the destination pointer.",
+        "018243": "One byte exhausts this destination, skipping the address increment."
+      }
+    },
+    {
+      "at": "01824D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the single destination.",
+      "notes": {
+        "01824D": "The only group decreases from one to zero.",
+        "01824F": "A remaining count would read another destination.",
+        "018251": "Read the next count at the terminator."
+      }
+    },
+    {
+      "at": "018253",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the caller's word widths.",
+      "notes": {
+        "018253": "Restore status saved before narrowing both registers."
+      }
+    },
+    {
+      "at": "018254",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Finish the list interpreter.",
+      "notes": {
+        "018254": "Restore the previous direct page."
+      }
+    },
+    {
+      "at": "08E2DF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Return the rematch comparison in Z.",
+      "notes": {
+        "08E2DF": "Load the stage byte.",
+        "08E2E2": "Only stage $0C sets Z."
+      }
+    },
+    {
+      "at": "08E6F9",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Decode the actor role using an existing byte displacement.",
+      "notes": {
+        "08E6F9": "Read the event subtype from the actor slot.",
+        "08E6FB": "Ignore bit 7, leaving the role table byte offset.",
+        "08E6FE": "Subtype zero at stage 07 placement 99 calls the body role.",
+        "08E701": "Return to the event stub."
+      }
+    },
+    {
+      "at": "08E708",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the body lifetime.",
+      "notes": {
+        "08E708": "Read lifetime +$01.",
+        "08E70A": "Offset zero enters the initial body state dispatch."
+      }
+    },
+    {
+      "at": "08E715",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the introduction step by byte offset.",
+      "notes": {
+        "08E715": "Read the introduction phase from +$02.",
+        "08E717": "The first two offsets lead to the initial gate and the stage-specific checkpoint decision."
+      }
+    },
+    {
+      "at": "08E722",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Gate the body introduction on player contact bit 2.",
+      "notes": {
+        "08E722": "Read $0A03, corresponding to the player slot at $09D8 plus $2B.",
+        "08E725": "Keep only the ground-contact bit.",
+        "08E727": "Advance to the stage gate only when that bit is set.",
+        "08E729": "Otherwise return without touching the checkpoint."
+      }
+    },
+    {
+      "at": "08E72A",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the waiting phase, bypassing the player-state gate specifically in stage 07.",
+      "notes": {
+        "08E72F": "Stage $07 jumps directly to the player lock.",
+        "08E734": "Other stages wait for player +$02 to become zero.",
+        "08E736": "Request player control lock.",
+        "08E73A": "Test for the stage $0C rematch.",
+        "08E73E": "A rematch bypasses the resource change.",
+        "08E742": "Ordinary entry sets the object selector to zero.",
+        "08E745": "Invoke the object-load helper before setting the next phase.",
+        "08E74B": "Store phase $02 for a later dispatch.",
+        "08E74D": "Return to the role dispatcher."
+      }
+    },
+    {
+      "at": "08E74E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the shared gate and exclude a previously cleared ordinary fight.",
+      "notes": {
+        "08E74E": "Test the absolute byte at $0040.",
+        "08E751": "If nonzero, return through $08:E74D.",
+        "08E753": "Compare the stage against $0C in the shared helper.",
+        "08E757": "Skip the completion flag on a rematch.",
+        "08E759": "Load V from bit 6 of $1FC3.",
+        "08E75C": "A clear completion bit continues toward the stage comparison.",
+        "08E75E": "When the bit is set outside a rematch, branch away before writing checkpoint 3."
+      }
+    },
+    {
+      "at": "08E761",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the second gate and keep the rematch path out of the stage 07 store.",
+      "notes": {
+        "08E764": "Return if $1F38 remains nonzero.",
+        "08E766": "Reload stage after the two readiness checks.",
+        "08E76B": "Stage $07 alone reaches the checkpoint-three store.",
+        "08E76D": "On other stages widen both index registers.",
+        "08E775": "Call a separate transfer helper with Y=$0182 and X=$0050.",
+        "08E779": "Restore byte indices.",
+        "08E77B": "Rejoin at the phase change after skipping the checkpoint write."
+      }
+    },
+    {
+      "at": "08E77D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Write selector 3 on the stage 07 branch and join common setup.",
+      "notes": {
+        "08E77D": "Use the literal checkpoint ID 3.",
+        "08E77F": "Store the selector as one byte. No geometry is copied by this instruction.",
+        "08E784": "Advance the actor's local phase to $04 on the common path.",
+        "08E788": "Write $04 to the shared setup byte."
+      }
+    },
+    {
+      "at": "08F095",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Exit taken when the ordinary completion bit is already set.",
+      "notes": {
+        "08F095": "Recheck the rematch stage for this shared exit.",
+        "08F099": "A rematch takes a different completion branch.",
+        "08F09D": "Store $FF in the ordinary completion byte.",
+        "08F0A0": "Advance the shared completion counter.",
+        "08F0A3": "Retire the body without selecting checkpoint 3."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Overdrive Ostrich body direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Role selector. Masking out bit 7 leaves the byte offset into the three-word event table. Placement 99 in stage 07 has subtype zero.",
+      "refs": [
+        "08E6F9",
+        "08E6FB",
+        "08E6FE"
+      ]
+    },
+    {
+      "base": "Overdrive Ostrich body direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifetime offset. Zero enters the introduction phase table.",
+      "refs": [
+        "08E708",
+        "08E70A"
+      ]
+    },
+    {
+      "base": "Overdrive Ostrich body direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Introduction phase offset. Phase two selects the checkpoint-decision code. The common continuation writes four.",
+      "refs": [
+        "08E715",
+        "08E717",
+        "08E784",
+        "08E74B"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$0A03",
+      "size": 1,
+      "meaning": "Player contact flags. Bit 2 admits the introduction from phase zero.",
+      "refs": [
+        "08E722",
+        "08E725",
+        "08E727"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$1FC3",
+      "size": 1,
+      "meaning": "The stage completion test reads bit 6 via BIT. A set bit under stage 07 diverts the actor before the selector write.",
+      "refs": [
+        "08E759",
+        "08E75C",
+        "08E75E"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Current stage. The separate bank $00 setup writes 7 before writing checkpoint 4. The resolver takes only the low byte of the word loaded here.",
+      "refs": [
+        "00A56A",
+        "00E69C",
+        "00E69F",
+        "08E2DF"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$1FB4",
+      "size": 1,
+      "meaning": "Stage-relative checkpoint ID. The stage 07 body path writes 3. The separate initializer writes 4. The resolver masks the byte and doubles it for word indexing.",
+      "refs": [
+        "08E77F",
+        "00A56F",
+        "00E692",
+        "00E695",
+        "00E699",
+        "009EC3",
+        "009EC8",
+        "009ECC"
+      ]
+    },
+    {
+      "base": "LoROM data bank $06",
+      "offset": "$A4D3",
+      "size": 2,
+      "meaning": "Stage 07 slot at directory base plus twice 7. Its value $0062 is a relative list offset, yielding $06:A527.",
+      "refs": [
+        "00E6A3",
+        "00E6A4"
+      ]
+    },
+    {
+      "base": "LoROM data bank $06",
+      "offset": "$A527",
+      "size": 10,
+      "meaning": "Five little-endian 16-bit displacements relative to $A4C5. The next list starts at $A531. Entry 3 at $A52D stores $0551. Entry 4 at $A52F stores $0570. The resolver itself does not check the list length.",
+      "refs": [
+        "00E699",
+        "00E6A4",
+        "00E6A8",
+        "00E6AC"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$1F18",
+      "size": 4,
+      "meaning": "Consecutive one-byte object, tile, palette and fourth selectors. Record 3 supplies $00, $00, $02, $00. Record 4 supplies $0D, $00, $00, $00.",
+      "refs": [
+        "009D7E",
+        "009D84",
+        "009D8A",
+        "009D90"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$0040",
+      "size": 1,
+      "meaning": "First phase-two readiness gate. A nonzero byte causes an immediate return.",
+      "refs": [
+        "08E74E",
+        "08E751"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$1F38",
+      "size": 1,
+      "meaning": "Second phase-two readiness gate, tested after prior completion and before stage-specific handling.",
+      "refs": [
+        "08E761",
+        "08E764"
+      ]
+    },
+    {
+      "base": "Bank $00 sequence direct page",
+      "offset": "$D2",
+      "size": 1,
+      "meaning": "Outer sequence byte displacement. The preceding branch changes it from $02 to $04 and clears two nested steps.",
+      "refs": [
+        "00A250",
+        "00A252",
+        "00A54F"
+      ]
+    },
+    {
+      "base": "Bank $00 sequence direct page",
+      "offset": "$D3",
+      "size": 1,
+      "meaning": "Second-level byte displacement. Offset $04 during the preceding branch hands off to offset $00 in the stage 07 branch.",
+      "refs": [
+        "00A356",
+        "00A358",
+        "00A551",
+        "00A556"
+      ]
+    },
+    {
+      "base": "Bank $00 sequence direct page",
+      "offset": "$D4",
+      "size": 1,
+      "meaning": "Nested setup guard. Zero takes the paired stage and checkpoint stores. Incrementing the byte bypasses them next time.",
+      "refs": [
+        "00A553",
+        "00A561",
+        "00A563",
+        "00A589"
+      ]
+    },
+    {
+      "base": "LoROM data bank $06",
+      "offset": "$AA16",
+      "size": 31,
+      "meaning": "Stage 07 ID 3. Player (6120,792), camera (6056,792), background (0,256). Horizontal camera range 6056 to 7680 pixels. Initial and deferred top and bottom all equal 792. Both parameter words are zero. Selector $10, delay 8 and player +$69 value $40.",
+      "refs": [
+        "00E6AC",
+        "009D7B",
+        "00E5F1",
+        "00E5FD",
+        "00E627",
+        "00E630",
+        "00E639",
+        "00E64E",
+        "00E663",
+        "00E668",
+        "00E66F",
+        "00E674"
+      ]
+    },
+    {
+      "base": "LoROM data bank $06",
+      "offset": "$AA35",
+      "size": 31,
+      "meaning": "Stage 07 ID 4. Player (7952,1174), camera (7680,1040), background (0,256). Horizontal camera range 0 to 7936 pixels. Initial and deferred top and bottom all equal 1040. Both parameter words are zero. Selector $10, delay 8 and player +$69 value zero.",
+      "refs": [
+        "00E6AC",
+        "009D7B",
+        "00E5F1",
+        "00E5FD",
+        "00E627",
+        "00E630",
+        "00E639",
+        "00E64E",
+        "00E663",
+        "00E668",
+        "00E66F",
+        "00E674"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$1E9D",
+      "size": 2,
+      "meaning": "Background X in pixels, initialized to zero by both extra records. A separate guard for stage 07 and ID 3 or 4 adds $0100 around a second call to $B350 and then subtracts $0100.",
+      "refs": [
+        "00E612",
+        "009ED0",
+        "009ED6",
+        "009EDB",
+        "009EE3",
+        "009EE9"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$1FB2",
+      "size": 1,
+      "meaning": "Sequence flag set to one on entry into branch $D1=6. If still nonzero at stage load, it skips the stage 07 resource pair. The later additional background pass checks stage and checkpoint independently.",
+      "refs": [
+        "009B2E",
+        "009E27",
+        "009E2A",
+        "009EC3"
+      ]
+    },
+    {
+      "base": "Bank $00 sequence direct page",
+      "offset": "$D1",
+      "size": 1,
+      "meaning": "Main sequence byte. The value six reaches the $D2 dispatcher via the word at $00:96B9.",
+      "refs": [
+        "009B22",
+        "0096AE",
+        "0096B0",
+        "009D16"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "At $D1=4, $D2=$0A and $D3=2, value five takes a branch to the initializer that sets $D1=6. The stage 07 setup later clears this byte after its loader returns.",
+      "refs": [
+        "009A67",
+        "009A6A",
+        "009A6C",
+        "00A57D"
+      ]
+    },
+    {
+      "base": "Bank $00 sequence direct page",
+      "offset": "$D5",
+      "size": 1,
+      "meaning": "Inner phase offset within the $D2=2 branch. The final steps progress through countdown, contact, countdown and a $0060 gate before $D3 becomes four.",
+      "refs": [
+        "00A4EE",
+        "00A4F0",
+        "00A505",
+        "00A519",
+        "00A530",
+        "00A53E"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$1FE0",
+      "size": 4,
+      "meaning": "Two 16-bit pixel coordinates used by the background pass. At the record origin the two reviewed passes start with X=0 and X=256 if the intervening calls preserve the coordinates. Both Y values start at 256, with row offsets 240 down to zero in steps of 16.",
+      "refs": [
+        "00B809",
+        "00B80C",
+        "00B812",
+        "00B370",
+        "00B375",
+        "00B378",
+        "00B37F"
+      ]
+    },
+    {
+      "base": "LoROM data bank $06",
+      "offset": "$A4BF",
+      "size": 6,
+      "meaning": "The shared program has a count of one, a width of one, little-endian destination $1E99, value $0C and a zero terminator. Both extra records replace the default control $02 with $0C.",
+      "refs": [
+        "00E5E9",
+        "00E651",
+        "018219",
+        "01821E",
+        "018225",
+        "01822F",
+        "018234",
+        "018239",
+        "01823D",
+        "018240"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "009645",
+      "width": 2,
+      "bank": "00",
+      "target": "0096AE",
+      "use": "00963B",
+      "meaning": "Mode byte offset $02 selects the nested sequence."
+    },
+    {
+      "at": "0096B7",
+      "width": 2,
+      "bank": "00",
+      "target": "009785",
+      "use": "0096B0",
+      "meaning": "Offset $04 in the $D1 table selects the $978A dispatch."
+    },
+    {
+      "at": "0096B9",
+      "width": 2,
+      "bank": "00",
+      "target": "009D16",
+      "use": "0096B0",
+      "meaning": "Offset $06 of the table at $96B3 selects the jump to $A250."
+    },
+    {
+      "at": "009794",
+      "width": 2,
+      "bank": "00",
+      "target": "009A0D",
+      "use": "009787",
+      "meaning": "Offset $0A in the $D2 table reaches the $9A12 dispatch."
+    },
+    {
+      "at": "009A12",
+      "width": 2,
+      "bank": "00",
+      "target": "009A36",
+      "use": "009A0F",
+      "meaning": "Offset zero starts the countdown."
+    },
+    {
+      "at": "009A14",
+      "width": 2,
+      "bank": "00",
+      "target": "009A47",
+      "use": "009A0F",
+      "meaning": "Offset two waits on the countdown before testing $1FAE."
+    },
+    {
+      "at": "009A6F",
+      "width": 2,
+      "bank": "00",
+      "target": "009B20",
+      "use": "009A6E",
+      "meaning": "Branch taken when $1FAE equals five."
+    },
+    {
+      "at": "009CC7",
+      "width": 3,
+      "bank": "00",
+      "target": "00E65B",
+      "use": "009CC6",
+      "meaning": "This example establishes the player loader's slot and incoming byte widths."
+    },
+    {
+      "at": "009D17",
+      "width": 2,
+      "bank": "00",
+      "target": "00A250",
+      "use": "009D16",
+      "meaning": "Direct dispatcher link for the higher-level phase."
+    },
+    {
+      "at": "009D79",
+      "width": 2,
+      "bank": "00",
+      "target": "00E690",
+      "use": "009D78",
+      "meaning": "Resolve the record offset before reading the selector bytes."
+    },
+    {
+      "at": "009E83",
+      "width": 2,
+      "bank": "00",
+      "target": "00E5E2",
+      "use": "009E82",
+      "meaning": "Call the checkpoint camera copy before the initial pass."
+    },
+    {
+      "at": "009E89",
+      "width": 2,
+      "bank": "00",
+      "target": "00B350",
+      "use": "009E88",
+      "meaning": "The ordinary first pass is independent of the extra stage 07 checks."
+    },
+    {
+      "at": "009EDC",
+      "width": 2,
+      "bank": "00",
+      "target": "00B350",
+      "use": "009EDB",
+      "meaning": "The second call occurs only after the stage and both candidate IDs have been tested."
+    },
+    {
+      "at": "00A255",
+      "width": 2,
+      "bank": "00",
+      "target": "00A25B",
+      "use": "00A252",
+      "meaning": "Outer byte offset zero selects the first branch."
+    },
+    {
+      "at": "00A257",
+      "width": 2,
+      "bank": "00",
+      "target": "00A356",
+      "use": "00A252",
+      "meaning": "Outer byte offset $02 contains the preceding sequence."
+    },
+    {
+      "at": "00A259",
+      "width": 2,
+      "bank": "00",
+      "target": "00A556",
+      "use": "00A252",
+      "meaning": "Outer byte offset $04 contains the stage 07 sequence."
+    },
+    {
+      "at": "00A264",
+      "width": 2,
+      "bank": "00",
+      "target": "00A34D",
+      "use": "00A25D",
+      "meaning": "The first branch's step four selects the handoff to outer offset two."
+    },
+    {
+      "at": "00A35D",
+      "width": 2,
+      "bank": "00",
+      "target": "00A3BD",
+      "use": "00A358",
+      "meaning": "Step $02 selects the nested sequence."
+    },
+    {
+      "at": "00A35F",
+      "width": 2,
+      "bank": "00",
+      "target": "00A548",
+      "use": "00A358",
+      "meaning": "Step $04 selects the handoff to the stage 07 sequence."
+    },
+    {
+      "at": "00A3CC",
+      "width": 2,
+      "bank": "00",
+      "target": "00A4B6",
+      "use": "00A3BF",
+      "meaning": "Offset $04 controls the vertical transition leading into offset $06."
+    },
+    {
+      "at": "00A3CE",
+      "width": 2,
+      "bank": "00",
+      "target": "00A4EE",
+      "use": "00A3BF",
+      "meaning": "Nested offset $06 uses the $D5 step table."
+    },
+    {
+      "at": "00A4F3",
+      "width": 2,
+      "bank": "00",
+      "target": "00A4FB",
+      "use": "00A4F0",
+      "meaning": "Nested offset zero waits on $E0."
+    },
+    {
+      "at": "00A4F5",
+      "width": 2,
+      "bank": "00",
+      "target": "00A508",
+      "use": "00A4F0",
+      "meaning": "Nested offset two checks contact."
+    },
+    {
+      "at": "00A4F7",
+      "width": 2,
+      "bank": "00",
+      "target": "00A51C",
+      "use": "00A4F0",
+      "meaning": "Nested offset four runs the final countdown."
+    },
+    {
+      "at": "00A4F9",
+      "width": 2,
+      "bank": "00",
+      "target": "00A533",
+      "use": "00A4F0",
+      "meaning": "The last of four words leads to the $0060 wait."
+    },
+    {
+      "at": "00A55B",
+      "width": 2,
+      "bank": "00",
+      "target": "00A561",
+      "use": "00A558",
+      "meaning": "The sequence's offset-zero handler tests a second phase byte."
+    },
+    {
+      "at": "00A57B",
+      "width": 2,
+      "bank": "00",
+      "target": "00A6B5",
+      "use": "00A57A",
+      "meaning": "Call the setup routine after both selector bytes have been assigned."
+    },
+    {
+      "at": "00A6B6",
+      "width": 2,
+      "bank": "00",
+      "target": "00DB74",
+      "use": "00A6B5",
+      "meaning": "The first call clears a high WRAM range, leaving $1FAD and $1FB4 intact."
+    },
+    {
+      "at": "00A6B9",
+      "width": 2,
+      "bank": "00",
+      "target": "009D67",
+      "use": "00A6B8",
+      "meaning": "Initialize the selected stage and record with the common routine."
+    },
+    {
+      "at": "00B355",
+      "width": 2,
+      "bank": "00",
+      "target": "00B803",
+      "use": "00B354",
+      "meaning": "Copy the current background X and Y before the row loop."
+    },
+    {
+      "at": "00B35B",
+      "width": 2,
+      "bank": "00",
+      "target": "00B36E",
+      "use": "00B35A",
+      "meaning": "Process the first row of each pair."
+    },
+    {
+      "at": "00B360",
+      "width": 2,
+      "bank": "00",
+      "target": "00B36E",
+      "use": "00B35F",
+      "meaning": "Process the second row of each pair."
+    },
+    {
+      "at": "00E5ED",
+      "width": 2,
+      "bank": "00",
+      "target": "00E690",
+      "use": "00E5EC",
+      "meaning": "Resolve the checkpoint a second time for the camera copy."
+    },
+    {
+      "at": "00E656",
+      "width": 3,
+      "bank": "01",
+      "target": "01820B",
+      "use": "00E655",
+      "meaning": "The write-list interpreter receives $0010 in Y for either of these records."
+    },
+    {
+      "at": "00E661",
+      "width": 2,
+      "bank": "00",
+      "target": "00E690",
+      "use": "00E660",
+      "meaning": "Read the record anew before copying the player fields."
+    },
+    {
+      "at": "00FBF8",
+      "width": 2,
+      "bank": "00",
+      "target": "00FD63",
+      "use": "00D225",
+      "meaning": "Type 3 ID $35 has its entry at $FB8E plus $6A in the event scheduler bank."
+    },
+    {
+      "at": "00FD64",
+      "width": 3,
+      "bank": "08",
+      "target": "08E6F9",
+      "use": "00FD63",
+      "meaning": "Handler for the packaged type 3 placement 99 at (6184,908)."
+    },
+    {
+      "at": "01820C",
+      "width": 2,
+      "bank": "01",
+      "target": "01820F",
+      "use": "01820B",
+      "meaning": "The short parser call runs in program bank $01."
+    },
+    {
+      "at": "06A433",
+      "width": 2,
+      "bank": "06",
+      "target": "06A4BF",
+      "use": "018219",
+      "meaning": "Record selector $10 indexes the data-bank word table at $06:A423. The split reads at $01:8219 and $01:821E reconstruct this pointer."
+    },
+    {
+      "at": "08E702",
+      "width": 2,
+      "bank": "08",
+      "target": "08E708",
+      "use": "08E6FE",
+      "meaning": "Role offset $00 selects the body in program bank $08."
+    },
+    {
+      "at": "08E70D",
+      "width": 2,
+      "bank": "08",
+      "target": "08E715",
+      "use": "08E70A",
+      "meaning": "The first lifetime table word leads to the introduction selector."
+    },
+    {
+      "at": "08E71A",
+      "width": 2,
+      "bank": "08",
+      "target": "08E722",
+      "use": "08E717",
+      "meaning": "Introduction phase $00."
+    },
+    {
+      "at": "08E71C",
+      "width": 2,
+      "bank": "08",
+      "target": "08E74E",
+      "use": "08E717",
+      "meaning": "Introduction phase $02 includes the branch that selects checkpoint 3."
+    },
+    {
+      "at": "08E73B",
+      "width": 3,
+      "bank": "08",
+      "target": "08E2DF",
+      "use": "08E73A",
+      "meaning": "Check the rematch stage during phase zero."
+    },
+    {
+      "at": "08E754",
+      "width": 3,
+      "bank": "08",
+      "target": "08E2DF",
+      "use": "08E753",
+      "meaning": "Read the stage before checking the completion flag."
+    },
+    {
+      "at": "08E75F",
+      "width": 2,
+      "bank": "08",
+      "target": "08F095",
+      "use": "08E75E",
+      "meaning": "Ordinary completion diverts directly to retirement."
+    }
+  ],
+  "gaps": [
+    "This is static evidence from the local ROM and level package. It does not establish a player route, input sequence, death timing or restart behavior in a live fight.",
+    "OverdriveOstrichControl.Open emits Request.LoadIntro after its readiness checks. The host switch in OverdriveOstrich.cs has no matching case that assigns checkpoint 3. This comparison is limited to those classes and the default stage package. Other runtime mechanisms were not exercised.",
+    "The seven nested resource snapshots in the inspected 07.xlevel contain no checkpoints/checkpoints.json entry. They are not independent lists of the physical stage records.",
+    "The $D1=6 sequence contains additional intermediate actions outside this listing. The code proves the local handoffs and selector assignment when those steps run. It does not identify a manual route through every preceding action. The separate store at $00:9776 is not stage-specific.",
+    "The bank $00 stage 07 initializer calls the selector and camera readers. The player fields are described for a separate player-load call. There is no assumption that the stage 07 sequence actually spawns the player at the stored location. The relative loads assume the normal DBR $06."
+  ]
+}

@@ -1,0 +1,688 @@
+{
+  "id": "x3-service-04b871",
+  "game": "X3",
+  "title": "Wall slide hold and shared 24-bit velocity integration",
+  "summary": "X3 USA static review. The action $12 row under DB=$06 initializes VX to one pixel in the selected direction and native VY to minus two pixels. Eight ordinary slide visits suppress only VY. The $04:B871 wrapper enters $02:D78E directly, preserving both speeds while adding VX to X and subtracting VY from Y modulo 2^24. Accelerating entries save status separately, modify velocity first and branch to $02:D78F. The entry address determines whether acceleration bytes are signed. A separate player caller at $04:9E8C checks the displaced integer position against camera-relative windows [-64,320) and [-64,288).",
+  "sources": [
+    "docs/parity/native-code/x3/x3-wall-contact.md",
+    "docs/parity/native-code/x3/x3-checkpoint-loader.md",
+    "docs/parity/native-code/x3/x3-buster-hit.md",
+    "docs/parity/native-code/x3/x3-frost-shield.md",
+    "docs/parity/x3-player-wait.md",
+    "docs/parity/x3-player-wait-source.json",
+    "MegaEDXCore/Research/mmx3-neon-tiger.json",
+    "XSharp/Engine/Entities/Player.cs",
+    "docs/parity/x3-spinning-blade/README.md"
+  ],
+  "blocks": [
+    {
+      "at": "048002",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Player register setup. SEP sets the widths independently of the incoming state.",
+      "notes": {
+        "048002": "Use byte A, X and Y in the controller.",
+        "048004": "Push the player record address.",
+        "048007": "Set direct page to $09D8."
+      }
+    },
+    {
+      "at": "04823F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action dispatch uses the byte itself as an even displacement.",
+      "notes": {
+        "04823F": "Take the current action byte as X.",
+        "048241": "Read a program-bank pointer at $824B + X. Action $12 selects the slide."
+      }
+    },
+    {
+      "at": "048958",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Wall-slide substate dispatch.",
+      "notes": {
+        "048958": "The independent byte at +$03 chooses entry or continuation.",
+        "04895A": "Jump through a bank-$04 word pair indexed by $00 or $02."
+      }
+    },
+    {
+      "at": "04896F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the wall-slide motion record and retain the signed vertical component.",
+      "notes": {
+        "04896F": "Initialize both velocity words and one acceleration byte from the action row.",
+        "048974": "Set eight ordinary motion visits of vertical hold.",
+        "048978": "Preserve the orientation byte separately from the velocity.",
+        "04897A": "Call the local timer initializer.",
+        "04897D": "Use word loads and stores for the saved velocity.",
+        "048981": "Cache the whole positive-up velocity at +$61.",
+        "048983": "Clear the separate word at +$79.",
+        "048985": "Resume byte mode."
+      }
+    },
+    {
+      "at": "04AF67",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Compute a six-byte row stride from the even action offset, then apply horizontal orientation.",
+      "notes": {
+        "04AF67": "Read the even selector as a byte.",
+        "04AF69": "Temporarily save it outside the player direct page.",
+        "04AF6C": "Double the selector in eight bits.",
+        "04AF6E": "Add the original value with carry cleared. For action $12 the offset is $36.",
+        "04AF71": "Transfer the resulting byte to X. There is no local bounds check.",
+        "04AF72": "Widen A only. X remains a byte.",
+        "04AF74": "Fetch the raw horizontal word from DB:$B272 + X. Under DB=$06 the slide row has $0100.",
+        "04AF77": "A word BIT reads bit 6 of +$69 into V.",
+        "04AF79": "Keep the raw word if V is set.",
+        "04AF7B": "Otherwise form its two's complement with EOR and INC.",
+        "04AF7F": "Store +$0100 or -$0100 for wall slide.",
+        "04AF81": "Read the adjacent positive-up Y word. Slide uses $FE00.",
+        "04AF84": "Set the live Y velocity.",
+        "04AF88": "Fetch only the fifth byte of the six-byte stride.",
+        "04AF8B": "Write +$1E. This initializer leaves +$1F alone."
+      }
+    },
+    {
+      "at": "048A11",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Only the ordinary continuation reaches this hold and move sequence.",
+      "notes": {
+        "048A13": "Restore the low byte of cached Y velocity.",
+        "048A17": "Restore its sign and high byte.",
+        "048A1B": "If the hold is already zero, leave Y restored.",
+        "048A1D": "Consume one visit. An entry value of one still suppresses Y.",
+        "048A1F": "Clear Y low without touching X.",
+        "048A21": "Clear Y high. The saved copy remains available next time.",
+        "048A23": "Integrate the stored pair even during the hold. X still contributes.",
+        "048A26": "The subsequent effect path sees the integrated position."
+      }
+    },
+    {
+      "at": "04921C",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "A second player path chooses the same movement helper only while floor bit 2 is clear.",
+      "notes": {
+        "04921E": "Test bit 2 of the combined contact byte.",
+        "049220": "The clear branch targets the tail jump to $B871.",
+        "049224": "A set bit advances the substate to four instead.",
+        "049226": "Cancel the local delay.",
+        "04922A": "Transfer to the pose helper without this movement."
+      }
+    },
+    {
+      "at": "04922D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Checkpoint action tail jump.",
+      "notes": {
+        "04922D": "Reuse the caller's return address by jumping to the short wrapper."
+      }
+    },
+    {
+      "at": "04B871",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Player wrapper for displacement with unchanged speed.",
+      "notes": {
+        "04B871": "JSL enters at PHP, one byte before the common arithmetic body.",
+        "04B875": "Return within bank $04 after the long return."
+      }
+    },
+    {
+      "at": "02D78E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Direct entry saves the caller status exactly once.",
+      "notes": {
+        "02D78E": "Save P. The acceleration branches have their own PHP and skip this instruction."
+      }
+    },
+    {
+      "at": "02D78F",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Common movement body. Direct entry has byte A here. The accelerating branches enter with word A, which the first REP also selects.",
+      "notes": {
+        "02D78F": "Clear carry and widen A while keeping the caller's index size.",
+        "02D791": "Load X fraction and low pixel byte together.",
+        "02D793": "Add signed VX modulo 65536.",
+        "02D795": "Store the low word with carry intact.",
+        "02D79B": "Read the sign from the high byte of VX without consuming carry.",
+        "02D79D": "Use a zero extension for nonnegative VX.",
+        "02D79F": "Negative VX needs $FF. DEC preserves the word carry.",
+        "02D7A0": "Complete the 24-bit sum with the sign byte and carry.",
+        "02D7A2": "Commit the high pixel byte.",
+        "02D7A6": "Start Y subtraction without borrow, independently of X overflow.",
+        "02D7A9": "Positive native VY moves toward smaller screen Y.",
+        "02D7AB": "Write the Y fraction and low pixel byte.",
+        "02D7AF": "Prepare a zero sign extension in absolute scratch. Carry still holds the low-word no-borrow flag.",
+        "02D7B2": "Inspect the VY sign byte.",
+        "02D7B4": "For a nonnegative word leave scratch at zero.",
+        "02D7B6": "For a negative word store $FF without changing carry.",
+        "02D7BB": "Subtract that sign extension with any low-word borrow.",
+        "02D7BE": "Store the high Y byte. Neither velocity word was changed in this body.",
+        "02D7C0": "Restore the original flags and register widths before RTL."
+      }
+    },
+    {
+      "at": "02D7C1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the reviewed byte-mode callers after PLP.",
+      "notes": {
+        "02D7C1": "The long return belongs to the original JSL, including branches into $D78F."
+      }
+    },
+    {
+      "at": "04B86C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Adjacent player wrapper used by the airborne wait path.",
+      "notes": {
+        "04B86C": "Use the unsigned two-component subtraction entry before displacement.",
+        "04B870": "Return to the player controller after the shared RTL."
+      }
+    },
+    {
+      "at": "02D6F8",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Unsigned acceleration variant. Treat both bytes as magnitudes to subtract.",
+      "notes": {
+        "02D6F8": "Save P for the common PLP.",
+        "02D6FE": "Take the unsigned low byte only.",
+        "02D701": "With carry set, compute the Y magnitude minus VY.",
+        "02D703": "EOR and INC negate the difference in 16 bits.",
+        "02D707": "Commit VY minus unsigned +$1E.",
+        "02D709": "Reset no-borrow for the independent X update.",
+        "02D70C": "Ignore the adjacent byte at +$20.",
+        "02D70F": "Subtract VX, then negate with EOR and INC.",
+        "02D715": "Commit VX minus unsigned +$1F.",
+        "02D717": "Jump to the movement body after the direct entry's PHP."
+      }
+    },
+    {
+      "at": "018913",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "A directional caller demonstrates the difference between the two unsigned X signs.",
+      "notes": {
+        "018913": "Read bit 6 of +$11 in byte mode.",
+        "018915": "Select the adding X variant when V is set.",
+        "018917": "Otherwise subtract both unsigned components and integrate.",
+        "01891B": "The helper restores caller status. Widen A to compare the result.",
+        "018922": "Skip the store when the wrapped difference $FA00 - VX has its sign set.",
+        "018924": "Replace VX after movement. The position is already committed.",
+        "018928": "Rejoin the caller at $01:893B."
+      }
+    },
+    {
+      "at": "01892A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Opposite direction uses the same Y subtraction and an X addition.",
+      "notes": {
+        "01892A": "Select the unsigned +X entry.",
+        "018935": "Leave VX when the wrapped difference $0600 - VX has its sign clear.",
+        "018937": "Store $0600 after movement.",
+        "018939": "Restore byte mode."
+      }
+    },
+    {
+      "at": "02D719",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Subtract the unsigned Y byte and add the unsigned X byte.",
+      "notes": {
+        "02D719": "Save P for the shared return.",
+        "02D71F": "Keep only the unsigned Y magnitude.",
+        "02D722": "Compute magnitude minus velocity and negate the result.",
+        "02D728": "Commit VY minus unsigned +$1E.",
+        "02D72A": "Clear carry before the independent X addition.",
+        "02D72D": "Keep only the unsigned X magnitude.",
+        "02D730": "Add the current VX.",
+        "02D732": "Store the updated X velocity before displacement.",
+        "02D734": "Reuse the common movement and return sequence."
+      }
+    },
+    {
+      "at": "018843",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "A separate caller explicitly sets both byte widths for the signed entry.",
+      "notes": {
+        "018843": "Force byte A and indexes.",
+        "018845": "Use the signed acceleration variant."
+      }
+    },
+    {
+      "at": "02D7C2",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Signed acceleration variant. The two bytes are independently sign-extended before subtraction.",
+      "notes": {
+        "02D7C2": "Save the caller status.",
+        "02D7C8": "Isolate +$1E.",
+        "02D7CB": "Test its bit 7 using immediate BIT.",
+        "02D7CE": "Skip the extension when clear.",
+        "02D7D0": "Extend negative values to $FF80 through $FFFF.",
+        "02D7D3": "Subtract current VY and negate using EOR and INC.",
+        "02D7D9": "Store VY minus signed +$1E.",
+        "02D7DB": "Reset carry for the X subtraction.",
+        "02D7DE": "Isolate +$1F.",
+        "02D7E1": "Test the X byte's bit 7.",
+        "02D7E4": "Use the word unchanged for unsigned values below $80.",
+        "02D7E6": "Extend a negative byte to a negative word.",
+        "02D7E9": "Subtract the current VX before negating.",
+        "02D7EF": "Store VX minus signed +$1F.",
+        "02D7F1": "Share the same 24-bit movement and status restore."
+      }
+    },
+    {
+      "at": "049CFD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Another player substate table leads to a movement followed by an integer camera check.",
+      "notes": {
+        "049CFD": "Load the substate byte as a table displacement.",
+        "049CFF": "Eight consecutive bank-local pointers occupy $9D02 through $9D11. No bounds check here."
+      }
+    },
+    {
+      "at": "049E68",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Substate $0C selects the next phase on a negative pose byte.",
+      "notes": {
+        "049E6A": "A clear high bit skips the velocity initialization.",
+        "049E6E": "Select substate $0E for the next dispatch.",
+        "049E70": "Increment the local counter."
+      }
+    },
+    {
+      "at": "049E78",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare an upward displacement and return before the first movement.",
+      "notes": {
+        "049E78": "Select a word accumulator.",
+        "049E7A": "Zero both bytes of VX.",
+        "049E7F": "Assign +$0AA6 subpixels of native vertical speed.",
+        "049E85": "Set the pose with byte A.",
+        "049E88": "Advance the pose. The clear high-bit branch also enters here.",
+        "049E8B": "Return without a movement call."
+      }
+    },
+    {
+      "at": "049E8C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Substate $0E tests the updated position.",
+      "notes": {
+        "049E8C": "Integrate without changing either speed.",
+        "049E8F": "Compare the resulting integer coordinates with the camera window.",
+        "049E93": "Carry clear returns through $9E8B. Both coordinates are inside.",
+        "049E97": "If outside, write $FF to the global byte.",
+        "049E9A": "Continue through the bank-local exit."
+      }
+    },
+    {
+      "at": "02D58A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Half-open camera-relative limits use unsigned 16-bit comparisons after adding 64.",
+      "notes": {
+        "02D58F": "Subtract horizontal reference from integer X.",
+        "02D593": "Bias by 64 pixels with wrap.",
+        "02D596": "Require the biased result below 384.",
+        "02D599": "Carry set exits early on horizontal rejection.",
+        "02D59E": "Subtract the vertical reference from integer Y.",
+        "02D5A2": "Use the same 64-pixel bias.",
+        "02D5A5": "Require the biased result below 352.",
+        "02D5A8": "Narrow A without changing carry.",
+        "02D5AA": "Return carry set for either rejection."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page D=$09D8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even action offset. The initializer multiplies it by three in eight bits.",
+      "refs": [
+        "04823F",
+        "04AF67"
+      ]
+    },
+    {
+      "base": "Player direct page D=$09D8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Substate displacement into a bank-local word table. The active action chooses the table.",
+      "refs": [
+        "048958",
+        "049CFD",
+        "049E6E"
+      ]
+    },
+    {
+      "base": "Player direct page D=$09D8",
+      "offset": "+$61",
+      "size": 2,
+      "meaning": "Saved slide VY, restored one byte at a time before each ordinary movement decision.",
+      "refs": [
+        "048981",
+        "048A11",
+        "048A15"
+      ]
+    },
+    {
+      "base": "Player direct page D=$09D8",
+      "offset": "+$69",
+      "size": 1,
+      "meaning": "Bit 6 selects the horizontal sign in the initializer's word BIT at +$68.",
+      "refs": [
+        "048976",
+        "04AF77"
+      ]
+    },
+    {
+      "base": "Player direct page D=$09D8",
+      "offset": "+$77",
+      "size": 1,
+      "meaning": "Eight-visit hold. Nonzero on entry clears live Y after decrementing.",
+      "refs": [
+        "048974",
+        "048A19",
+        "048A1D"
+      ]
+    },
+    {
+      "base": "Player direct page D=$09D8",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Floor bit 2 blocks the checkpoint movement tail jump.",
+      "refs": [
+        "04921C"
+      ]
+    },
+    {
+      "base": "Motion table under DB=$06",
+      "offset": "$B272 + 3 * action",
+      "size": 6,
+      "meaning": "Even action values give six-byte spacing. At $06:B2A8, +0 and +2 are raw velocity words $0100 and $FE00, +4 supplies $00 to +$1E. Byte +5 is unread here.",
+      "refs": [
+        "04AF74",
+        "04AF81",
+        "04AF88"
+      ]
+    },
+    {
+      "base": "Current direct-page actor",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Little-endian fixed-point X. Fraction at +$04, integer word at +$05. One pixel equals 256 subpixels.",
+      "refs": [
+        "02D791",
+        "02D795",
+        "02D7A2",
+        "02D58D"
+      ]
+    },
+    {
+      "base": "Current direct-page actor",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Little-endian screen Y. Fraction at +$07, integer word at +$08. Subtract positive-up velocity.",
+      "refs": [
+        "02D7A7",
+        "02D7AB",
+        "02D7BE",
+        "02D59C"
+      ]
+    },
+    {
+      "base": "Current direct-page actor",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed X velocity in subpixels per update. Its high byte provides the sign for the third coordinate byte.",
+      "refs": [
+        "04AF7F",
+        "02D793",
+        "02D79B",
+        "02D715",
+        "02D732",
+        "02D7EF"
+      ]
+    },
+    {
+      "base": "Current direct-page actor",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed positive-up Y velocity in subpixels per update. Zero suppresses vertical displacement only.",
+      "refs": [
+        "04AF84",
+        "048A1F",
+        "048A21",
+        "02D7A9",
+        "02D7B2",
+        "02D7D9"
+      ]
+    },
+    {
+      "base": "Current direct-page actor",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Vertical change per update. Subtracted unsigned at $D6F8 and $D719 or signed at $D7C2. Ignored by $D78E.",
+      "refs": [
+        "04AF8B",
+        "02D6FC",
+        "02D71D",
+        "02D7C6"
+      ]
+    },
+    {
+      "base": "Current direct-page actor",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Horizontal change per update. Subtracted unsigned at $D6F8, added unsigned at $D719 or subtracted signed at $D7C2.",
+      "refs": [
+        "02D70A",
+        "02D72B",
+        "02D7DC"
+      ]
+    },
+    {
+      "base": "Absolute memory through DB",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Temporary action index in initialization. The mover reuses it for Y sign extension, $00 or $FF.",
+      "refs": [
+        "04AF69",
+        "04AF6E",
+        "02D7AF",
+        "02D7B6",
+        "02D7BB"
+      ]
+    },
+    {
+      "base": "Absolute memory through DB",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Horizontal camera reference in integer pixels. Accept modular X minus reference plus 64 below $0180.",
+      "refs": [
+        "02D58F"
+      ]
+    },
+    {
+      "base": "Absolute memory through DB",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Vertical camera reference in integer pixels. Accept modular Y minus reference plus 64 below $0160.",
+      "refs": [
+        "02D59E"
+      ]
+    },
+    {
+      "base": "Absolute memory through DB",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "Set to $FF by this caller on either failed post-motion bounds check. Its consumer is unresolved here.",
+      "refs": [
+        "049E97"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04825D",
+      "width": 2,
+      "target": "048958",
+      "use": "048241",
+      "meaning": "Slide action $12 in the word table based at $824B.",
+      "bank": "04"
+    },
+    {
+      "at": "04895D",
+      "width": 2,
+      "target": "048961",
+      "use": "04895A",
+      "meaning": "Substate zero initializes wall motion.",
+      "bank": "04"
+    },
+    {
+      "at": "04895F",
+      "width": 2,
+      "target": "048992",
+      "use": "04895A",
+      "meaning": "Substate two continues the slide.",
+      "bank": "04"
+    },
+    {
+      "at": "049D0E",
+      "width": 2,
+      "target": "049E68",
+      "use": "049CFF",
+      "meaning": "Substate $0C at byte offset twelve.",
+      "bank": "04"
+    },
+    {
+      "at": "049D10",
+      "width": 2,
+      "target": "049E8C",
+      "use": "049CFF",
+      "meaning": "Substate $0E at byte offset fourteen.",
+      "bank": "04"
+    },
+    {
+      "at": "048970",
+      "width": 2,
+      "target": "04AF67",
+      "use": "04896F",
+      "meaning": "Load the action motion row.",
+      "bank": "04"
+    },
+    {
+      "at": "048A24",
+      "width": 2,
+      "target": "04B871",
+      "use": "048A23",
+      "meaning": "Wall slide enters the local movement wrapper.",
+      "bank": "04"
+    },
+    {
+      "at": "04922E",
+      "width": 2,
+      "target": "04B871",
+      "use": "04922D",
+      "meaning": "Checkpoint action uses a tail jump.",
+      "bank": "04"
+    },
+    {
+      "at": "04B872",
+      "width": 3,
+      "target": "02D78E",
+      "use": "04B871",
+      "meaning": "Long call to the direct velocity entry."
+    },
+    {
+      "at": "04B86D",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "04B86C",
+      "meaning": "Long call to unsigned subtraction."
+    },
+    {
+      "at": "018918",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "018917",
+      "meaning": "Directional unsigned subtraction."
+    },
+    {
+      "at": "01892B",
+      "width": 3,
+      "target": "02D719",
+      "use": "01892A",
+      "meaning": "Directional unsigned X addition."
+    },
+    {
+      "at": "018846",
+      "width": 3,
+      "target": "02D7C2",
+      "use": "018845",
+      "meaning": "Signed acceleration entry."
+    },
+    {
+      "at": "049E8D",
+      "width": 2,
+      "target": "04B871",
+      "use": "049E8C",
+      "meaning": "Movement before the outside test.",
+      "bank": "04"
+    },
+    {
+      "at": "049E90",
+      "width": 3,
+      "target": "02D58A",
+      "use": "049E8F",
+      "meaning": "Test the displaced integer coordinates."
+    }
+  ],
+  "gaps": [
+    "The action row assumes the normal DB=$06 setup used by the local X3 research. No local bound guards the eight-bit row calculation. The final byte of its stride is not read in this initializer.",
+    "All movement arithmetic assumes binary mode. The verified entries use direct ROM calls in banks $04, $01 and $02. No work RAM relocation is inferred. The actor's direct page and caller widths are preserved across these movement services.",
+    "Player.UpdateOriginalWallSlide also counts eight held visits, then chooses its speed by profile and water state. The native sequence shown here restores the cached word. Changes outside this sequence, underwater effects, intervening action transitions and final wall collision correction require separate evidence.",
+    "The local movement and acceleration hashes agree with the Neon Tiger receipt. This static comparison does not establish emulated timing or whole-player parity. The meaning of $1F36 after the outside test remains open."
+  ]
+}

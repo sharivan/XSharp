@@ -1,0 +1,334 @@
+{
+  "id": "x3-service-01802b",
+  "game": "X3",
+  "title": "Two-byte command ring and interrupt handshake",
+  "summary": "X3 USA $01:802B queues the low byte of A with a zero parameter. It writes both bytes before publishing the new producer cursor. There is no full test. The matching NMI consumer at ROM $08:8409 runs at $7E:2409 and takes at most one pair per eligible call, after both scheduler gates, a nonempty check and a port comparison. It advances the read cursor only after the command store. For a CPU-side XSharp model, distinguish a submitted request from one delivered to the hardware ports. All addresses in the copied routine use the ROM source in the blocks. Subtract $6000 from its word address and use bank $7E for execution. The NMI establishes DBR $06 for the low WRAM and I/O mirrors. Other callers must supply a bank mapping the same low WRAM.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-interrupts.md",
+    "docs/parity/x3-triad-thunder/native/arc.asm",
+    "docs/parity/x3-tornado-fang/charged.asm"
+  ],
+  "blocks": [
+    {
+      "at": "019D4C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Observe a byte-mode caller continuing after submission.",
+      "notes": {
+        "019D4C": "The caller sets both registers to byte width at $01:9D48 before loading A. This long call does not return a queue admission flag.",
+        "019D50": "The caller immediately replaces A, discarding the returned cursor.",
+        "019D52": "Continue the caller state update without testing delivery."
+      }
+    },
+    {
+      "at": "01BE9E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Confirm the same entry from the charged projectile path.",
+      "notes": {
+        "01BE9E": "The charged path also uses the byte-width long call.",
+        "01BEA2": "Replace A without checking a result flag.",
+        "01BEA4": "The actor continues initializing local state independently of the interrupt consumer."
+      }
+    },
+    {
+      "at": "01802B",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Save the caller indices and append a zero-parameter pair.",
+      "notes": {
+        "01802B": "Push X and Y at their original widths. Both sampled callers have byte indices.",
+        "01802D": "Save status before narrowing the index registers.",
+        "01802E": "Set the index-width flag before loading Y. This instruction does not change the accumulator width.",
+        "018030": "Default parameter for this entry is zero.",
+        "018032": "Force byte A and indices and set carry. INX does not consume carry. The shared tail uses the current Y value.",
+        "018034": "Load the existing write displacement without comparing the read cursor. It must already be in range.",
+        "018037": "Store the low byte of A at the first byte of this slot.",
+        "01803B": "Store the parameter in the following byte, before making the pair visible through the write cursor.",
+        "01803E": "Two increments skip one complete pair.",
+        "018041": "Keep bits 1 through 4. The last valid offset $1E wraps to zero.",
+        "018043": "Publish the next write displacement. The low accumulator byte still holds it.",
+        "018046": "Restore caller status including carry and original register widths before pulling Y and X."
+      }
+    },
+    {
+      "at": "018047",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Complete the long return in the sampled byte-width context.",
+      "notes": {
+        "018047": "Pull Y, then X using the restored index width.",
+        "018048": "PLX sets N and Z from the restored X, overriding the N and Z loaded by PLP. These flags do not describe queue occupancy.",
+        "018049": "Return with the original indices. A was not saved."
+      }
+    },
+    {
+      "at": "00856D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "The bank-zero long wrapper forwards an explicit low Y parameter.",
+      "notes": {
+        "00856D": "Save both indices using the incoming width. Byte mode is shown, and none of the pushes uses a width-dependent immediate.",
+        "00856F": "Save incoming widths and arithmetic flags.",
+        "008570": "Force byte A and indices, retaining the low parameter byte in Y.",
+        "008572": "Bypass the default-parameter load at $00:857B and enter the equivalent producer in this bank.",
+        "008575": "Restore the caller widths before pulling the saved indices."
+      }
+    },
+    {
+      "at": "008576",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the explicit-parameter wrapper.",
+      "notes": {
+        "008576": "Restore Y and X in reverse push order. As at $01:8048, the final PLX supplies N and Z.",
+        "008578": "Long return to the caller."
+      }
+    },
+    {
+      "at": "008579",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Compare the bank-zero short entry and shared append code.",
+      "notes": {
+        "008579": "Normalize both register widths. No carry flag is required by this version.",
+        "00857B": "The short entry supplies a zero parameter. The explicit-parameter wrapper skips this load.",
+        "00857D": "Read the same write cursor used at $01:8034.",
+        "008580": "Store the request byte.",
+        "008584": "Store the parameter with a one-byte displacement.",
+        "00858A": "Mask the incremented displacement to the same sixteen even choices.",
+        "00858C": "Publish without a full check, leaving X incremented and A masked."
+      }
+    },
+    {
+      "at": "0083FD",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Clear the entire ring and both cursors on one initialization branch.",
+      "notes": {
+        "0083FD": "Load $001F in a word index. The earlier SEP at $00:83EF narrows only A.",
+        "008400": "Clear one byte at a time, starting at $09C1 and ending at $09A2.",
+        "008404": "Continue through index zero. DEX from zero makes the 16-bit index negative.",
+        "008406": "Reset producer to zero.",
+        "008409": "Reset consumer to zero. The ring now compares empty.",
+        "00840C": "Sample the expected handshake byte once.",
+        "008413": "This initialization branch waits by rereading the port. The interrupt consumer instead returns on a mismatch."
+      }
+    },
+    {
+      "at": "088027",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Gate the consumer in the relocated NMI routine.",
+      "notes": {
+        "088027": "The interrupt setup selected DBR $06 and byte registers. Read the task request byte.",
+        "08802A": "Combine it with the other transfer inhibit byte.",
+        "08802D": "If either byte is nonzero, skip the consumer for this pass.",
+        "08802F": "The short call executes at $7E:202F. Its word operand targets $7E:2409, copied from $08:8409.",
+        "088034": "Both the skipped and serviced paths post $FF to the task byte.",
+        "088037": "Clear the second inhibit byte after the gate."
+      }
+    },
+    {
+      "at": "088409",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Reject an empty queue or a pending handshake, then select the extra port writes.",
+      "notes": {
+        "088409": "Execution starts at $7E:2409. Use byte A, X and Y for the queue and hardware registers.",
+        "08840B": "Take the next read displacement, an even byte offset.",
+        "088411": "Equal cursors return immediately to the common RTS without touching any port.",
+        "088413": "Read the handshake port only for a pending pair.",
+        "088416": "Compare the port byte to the expected value at the explicit long WRAM address.",
+        "08841A": "A mismatch returns without consuming, incrementing the expected value or writing the ports.",
+        "08841C": "Increment the matched value modulo 256.",
+        "08841D": "Publish the next expected byte before any parameter or command write.",
+        "088421": "Load the second slot byte as the parameter.",
+        "088424": "Write the parameter first for every accepted request.",
+        "088427": "Load the first slot byte for unsigned control comparisons.",
+        "08842C": "Below $F0, omit the additional two writes and go to the final store.",
+        "088430": "For $F0 through $FD, clear $2142 and forward the queued parameter to $2143.",
+        "088432": "For $FE and $FF, clear $2142 first.",
+        "088437": "Those two values force $02 at $2143. The earlier $2141 write still used the actual parameter.",
+        "08843A": "Skip the parameter-forwarding branch without changing the command in A."
+      }
+    },
+    {
+      "at": "08843C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Commit the command and advance the read displacement once.",
+      "notes": {
+        "08843C": "The middle range clears $2142.",
+        "08843F": "Forward the original Y parameter to $2143.",
+        "088442": "All accepted requests converge here. Write the command last.",
+        "088445": "Step to the next two-byte pair only after the port store.",
+        "088448": "Wrap the read displacement with the same $1E mask as the producer.",
+        "08844A": "Publish the consumed pair by changing the read cursor. The prior slot bytes remain in memory.",
+        "08844D": "Return to NMI on success, an empty ring or a mismatched handshake. There is no inner draining loop."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "+$09A2",
+      "size": 32,
+      "meaning": "Sixteen two-byte records with even byte offsets from $00 to $1E. The first byte is the request and the second is its parameter. The last pair occupies $09C0 and $09C1.",
+      "refs": [
+        "018037",
+        "01803B",
+        "008400",
+        "008580",
+        "008584",
+        "088421",
+        "088427"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$09D3",
+      "size": 1,
+      "meaning": "Producer byte displacement. Normal append stores (old + 2) & $1E after both payload writes. There is no pre-index mask or consumer comparison on either append path.",
+      "refs": [
+        "018034",
+        "018043",
+        "00857D",
+        "00858C",
+        "008406",
+        "08840E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$09D4",
+      "size": 1,
+      "meaning": "Consumer byte displacement, advanced by two modulo 32 only after delivery. Equality with $09D3 suppresses reads.",
+      "refs": [
+        "008409",
+        "08840B",
+        "08844A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$09CE",
+      "size": 1,
+      "meaning": "Nonzero task request suppresses this NMI consumer call. This control path subsequently posts $FF.",
+      "refs": [
+        "088027",
+        "088034"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$09D0",
+      "size": 1,
+      "meaning": "Second NMI gate, ORed with the task byte before the call and cleared after the decision.",
+      "refs": [
+        "08802A",
+        "088037"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "+$FFFE",
+      "size": 1,
+      "meaning": "Expected unsigned handshake byte. It must equal the input read at $2142. A successful comparison advances it by one modulo 256 before the pair is sent.",
+      "refs": [
+        "00840C",
+        "088416",
+        "08841D"
+      ]
+    },
+    {
+      "base": "CPU I/O mirror",
+      "offset": "+$2140",
+      "size": 1,
+      "meaning": "Final output store for accepted requests. The consumer increments its read cursor after this write.",
+      "refs": [
+        "088442"
+      ]
+    },
+    {
+      "base": "CPU I/O mirror",
+      "offset": "+$2141",
+      "size": 1,
+      "meaning": "Parameter output byte written first on all accepted requests.",
+      "refs": [
+        "088424"
+      ]
+    },
+    {
+      "base": "CPU I/O mirror",
+      "offset": "+$2142",
+      "size": 1,
+      "meaning": "Input is compared to $7E:FFFE. The CPU also writes zero to this port for the upper two command ranges. Input and output behavior of the attached device is not inferred.",
+      "refs": [
+        "008410",
+        "088413",
+        "088432",
+        "08843C"
+      ]
+    },
+    {
+      "base": "CPU I/O mirror",
+      "offset": "+$2143",
+      "size": 1,
+      "meaning": "Extra parameter output for values at least $F0. The uppermost two command values select fixed output $02 instead.",
+      "refs": [
+        "088437",
+        "08843F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "019D4D",
+      "width": 3,
+      "target": "01802B",
+      "use": "019D4C",
+      "meaning": "Long operand at the outgoing arc caller. The callee supplies parameter zero."
+    },
+    {
+      "at": "01BE9F",
+      "width": 3,
+      "target": "01802B",
+      "use": "01BE9E",
+      "meaning": "Long operand in the charged projectile initialization path."
+    },
+    {
+      "at": "008573",
+      "width": 2,
+      "target": "00857D",
+      "use": "008572",
+      "meaning": "Bank-zero short call bypassing the default parameter load.",
+      "bank": "00"
+    },
+    {
+      "at": "088030",
+      "width": 2,
+      "target": "7E2409",
+      "use": "08802F",
+      "meaning": "The operand is in the ROM copy source. The short call uses execution program bank $7E and reaches the copied consumer.",
+      "bank": "7E"
+    }
+  ],
+  "gaps": [
+    "Static CPU control flow only. No port response, peripheral operation, timing, payload contents or output was examined. The meaning of the command values is outside this review.",
+    "Equal cursors are treated as empty. Sixteen uninterrupted writes from equal cursors can return to equality without an explicit overflow indication. Whether normal gameplay reaches that state was not measured.",
+    "The clear loop documents one reset path, not every initialization path. The bank-zero wrapper is shown in byte mode as one possible entry. Its stack operations also work for word indices when the incoming status is restored before the pulls."
+  ]
+}

@@ -1,0 +1,518 @@
+{
+  "id": "x1-service-828011",
+  "game": "X1",
+  "title": "Palette program loader, destination displacement and status restoration",
+  "summary": "X1 USA static review identifies $82:8011 as the ordinary palette loader. It borrows direct page zero, clears a two-byte displacement and writes a WRAM palette buffer. The alternate entry at $82:8000 adds a displacement based on the low seven bits of X. Both follow four-byte rows through an inherited data-bank pointer and read color words using an explicit bank $85. The capsule caller demonstrates byte and wide Y selectors. Status restoration also preserves the incoming carry, which is relevant to the second end-beam selector. Startup sets DBR $86 and the sampled program pointers match the X1 extractor profile.",
+  "sources": [
+    "EnemyExtractor/RomImage.cs",
+    "EnemyExtractor/X1CapsulePaletteExporter.cs",
+    "docs/parity/x1-capsule-acquisition.md",
+    "XSharp/Engine/Players/X1CapsulePalettes.cs",
+    "docs/parity/x1-charge-admission.md"
+  ],
+  "blocks": [
+    {
+      "at": "80801B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Establish the initial data bank in the startup code.",
+      "notes": {
+        "80801B": "Load a single bank byte in the startup byte mode.",
+        "80801D": "Push it for the data bank register.",
+        "80801E": "Set DBR to $86. The palette loader inherits DBR and never writes it."
+      }
+    },
+    {
+      "at": "828000",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate entry with an X-supplied destination displacement.",
+      "notes": {
+        "828000": "Save the caller status. The illustrated caller at $87:CD03 enters with byte registers.",
+        "828001": "Save the current direct page before borrowing shared scratch.",
+        "828002": "Force byte memory operations.",
+        "828004": "Make both index registers 16-bit.",
+        "828006": "Store X as a word using an absolute operand, independent of the original direct page.",
+        "828009": "Discard the high byte of X.",
+        "82800C": "Double only the low byte. The effective byte displacement is twice (X AND $7F), including for wide callers.",
+        "82800F": "Join the ordinary loader after its two displacement clears."
+      }
+    },
+    {
+      "at": "828011",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Normal entry with an unshifted destination.",
+      "notes": {
+        "828011": "Preserve status, including carry and the caller widths. Shown with the wide call from $87:CD81.",
+        "828012": "Preserve the previous direct page, which may point at an actor.",
+        "828013": "Make A eight bits regardless of entry width.",
+        "828015": "Retain a wide selector or widen an existing byte index before the lookup.",
+        "828017": "Clear the low displacement byte using absolute addressing.",
+        "82801A": "Clear the high displacement byte. No actor slot is reset."
+      }
+    },
+    {
+      "at": "82801D",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Borrow direct page zero and resolve a palette program.",
+      "notes": {
+        "82801D": "Push zero as a word.",
+        "828020": "Set D to zero. The saved caller D remains on the stack.",
+        "828021": "Read the low pointer byte at DBR:$8133 plus Y. Y is already a byte offset.",
+        "828024": "Save the low program address.",
+        "828026": "Read the adjacent high byte. With DBR $86 these are words from $86:8133.",
+        "828029": "Complete the 16-bit indirect pointer. Its data reads also use DBR.",
+        "82802D": "Set the separate long source pointer bank to $85.",
+        "82802F": "Zero the high count byte once. Each successful row counts down to zero."
+      }
+    },
+    {
+      "at": "828031",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Read the next row count or terminate.",
+      "notes": {
+        "828031": "Reset A and both index registers to byte mode on every row.",
+        "828033": "Use offset zero into the current descriptor.",
+        "828035": "Read a count of 16-bit color words through the program pointer.",
+        "828037": "A zero byte is a complete terminator. No source or destination is consumed on this path."
+      }
+    },
+    {
+      "at": "828039",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve source and destination, then advance the descriptor pointer.",
+      "notes": {
+        "828039": "Save the count with a zero high byte.",
+        "82803B": "Advance to offset 1, the source address.",
+        "82803C": "Widen A, X and Y and clear carry.",
+        "82803E": "Read the little-endian source word at offsets 1 and 2.",
+        "828040": "Set the low word of the long pointer, retaining the constant bank at $16.",
+        "828044": "Read a word starting at offset 3. Its upper byte belongs to the next row or terminator.",
+        "828046": "Keep only the destination color index.",
+        "828049": "Convert a color index to a byte offset.",
+        "82804B": "Add the optional byte displacement. At most $01FE plus $00FE, so carry into the next ADC is clear.",
+        "82804D": "Hold the destination byte offset in X.",
+        "828050": "Advance the current program by exactly four bytes in 16-bit binary arithmetic.",
+        "828053": "Save the next row pointer before copying.",
+        "828055": "Reset Y for byte indexing of this row source."
+      }
+    },
+    {
+      "at": "828058",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Copy complete words into the WRAM palette buffer.",
+      "notes": {
+        "828058": "Read a 16-bit word through the full $85:xxxx source plus byte offset Y.",
+        "82805A": "Write the word at $0300 plus X. This is a memory buffer write, with no hardware palette port access.",
+        "82805D": "Advance Y twice for the next source word.",
+        "82805F": "Advance X twice for the next destination word.",
+        "828061": "Decrement the word-sized counter.",
+        "828063": "Repeat until the exact nonzero count has been copied.",
+        "828065": "Return to the byte-sized count check with the next descriptor already selected."
+      }
+    },
+    {
+      "at": "828067",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Flag completion and restore direct page and status.",
+      "notes": {
+        "828069": "Write 1 to low RAM $00A1 even for an initially empty program.",
+        "82806B": "Restore the original direct page. Scratch contents in low RAM are not rolled back.",
+        "82806C": "Restore the incoming processor status, including carry. No A, X or Y register snapshot was taken."
+      }
+    },
+    {
+      "at": "82806D",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Return to the long-call site.",
+      "notes": {
+        "82806D": "RTL is independent of M and X. Shown with the wide widths restored for $87:CD85."
+      }
+    },
+    {
+      "at": "83F536",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Byte-index example from the capsule opening.",
+      "notes": {
+        "83F536": "Read the current stage.",
+        "83F53B": "Stage 5 skips this load.",
+        "83F53D": "Pass byte offset $12.",
+        "83F53F": "On the other path load 32 words beginning at buffer address $0300."
+      }
+    },
+    {
+      "at": "87CCFF",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Compare displaced and ordinary entries in consecutive capsule calls.",
+      "notes": {
+        "87CCFF": "Use $30 color slots of displacement, encoded internally as $60 bytes.",
+        "87CD01": "Select byte offset $40, whose descriptor specifies destination color $80.",
+        "87CD03": "The displaced entry writes 16 words beginning at $0460, color index $B0.",
+        "87CD07": "After the restored byte-mode call widen the index registers for a selector above $FF.",
+        "87CD09": "Select the player program at byte offset $0100.",
+        "87CD0C": "The ordinary entry clears the displacement, so destination color $90 starts at $0420.",
+        "87CD10": "Restore byte indices."
+      }
+    },
+    {
+      "at": "819A48",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the same pair of entries with a weapon-dependent selector.",
+      "notes": {
+        "819A48": "Apply a $30-color shift only to the first request.",
+        "819A4C": "Clear carry before adding to the byte selector.",
+        "819A4D": "Build the first selector modulo 256.",
+        "819A50": "Load via the displaced entry in byte mode.",
+        "819A54": "Force wide A and index registers and clear carry for the ordinary request.",
+        "819A58": "Zero-extend the weapon byte.",
+        "819A5B": "Add $0100 with a known clear carry.",
+        "819A5F": "Call the zero-displacement entry with both widths 16.",
+        "819A63": "Return to byte mode."
+      }
+    },
+    {
+      "at": "87CD6B",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Trace the incoming carry at the capsule beam restoration requests.",
+      "notes": {
+        "87CD6D": "The preceding helper returns flags that may matter to the later ADC.",
+        "87CD70": "Decrement the phase timer. DEC leaves carry unchanged.",
+        "87CD72": "Only timer expiration reaches the restoration sequence.",
+        "87CD76": "Set the next capsule phase.",
+        "87CD7A": "Set its 30-update timer.",
+        "87CD7C": "REP #$30 widens registers without clearing carry.",
+        "87CD7E": "Select the two-row program for the beam and player.",
+        "87CD81": "The first request writes colors beginning at $C0 and $90. Its PLP restores the incoming carry.",
+        "87CD85": "Read the current weapon and the adjacent byte.",
+        "87CD88": "Discard the adjacent byte. AND preserves carry.",
+        "87CD8B": "In binary mode the exact result is $0100 plus the weapon byte plus C. This path has no explicit CLC.",
+        "87CD8F": "The second request uses that result directly as a byte offset. A clear carry and weapon zero select $0100.",
+        "87CD93": "Restore byte-mode A, X and Y."
+      }
+    },
+    {
+      "at": "87CE53",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Identify one carry-preserving return from the preceding helper.",
+      "notes": {
+        "87CE53": "Store its argument in absolute scratch, leaving carry unchanged.",
+        "87CE56": "Decrement the local interval counter, again preserving carry.",
+        "87CE58": "A nonzero result returns immediately. The expired path continues through code outside this slice."
+      }
+    },
+    {
+      "at": "87CEB2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Short return to the capsule caller.",
+      "notes": {
+        "87CEB2": "RTS returns the carry unchanged on the interval-not-expired path."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Remaining word count. The loader writes the low count byte and holds the high byte at zero for a 16-bit decrement.",
+      "refs": [
+        "82802F",
+        "828039",
+        "828061"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Destination displacement in bytes. Always zero for the standard entry. The alternate entry uses twice the low seven bits of X.",
+      "refs": [
+        "828006",
+        "828009",
+        "82800C",
+        "828017",
+        "82801A",
+        "82804B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0010",
+      "size": 2,
+      "meaning": "Current descriptor address in DBR. A nonempty row advances the low word by 4 before the copy.",
+      "refs": [
+        "828024",
+        "828029",
+        "828035",
+        "82803E",
+        "828044",
+        "828053"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0014",
+      "size": 3,
+      "meaning": "Little-endian long source pointer. The bank byte at $16 is $85, independent of the program data bank.",
+      "refs": [
+        "82802D",
+        "828040",
+        "828058"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A1",
+      "size": 1,
+      "meaning": "Set to 1 on reading a zero terminator. The consuming service is outside this review.",
+      "refs": [
+        "828069"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0300",
+      "size": 512,
+      "meaning": "Palette shadow with 256 word positions in the documented layout. The native loop itself does not check the destination range.",
+      "refs": [
+        "82804B",
+        "82805A",
+        "82805F"
+      ]
+    },
+    {
+      "base": "Program table in DBR $86",
+      "offset": "$8133 + Y",
+      "size": 2,
+      "meaning": "Little-endian descriptor pointer accessed by a byte offset, normally even. The loader neither scales nor bounds Y.",
+      "refs": [
+        "828021",
+        "828026"
+      ]
+    },
+    {
+      "base": "Program row in DBR $86",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Unsigned number of 16-bit color words. A single zero byte ends the list. A nonzero row occupies four bytes.",
+      "refs": [
+        "828035",
+        "828037",
+        "828050"
+      ]
+    },
+    {
+      "base": "Program row in DBR $86",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Source word address within bank $85, little endian.",
+      "refs": [
+        "82803E",
+        "828040"
+      ]
+    },
+    {
+      "base": "Program row in DBR $86",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Unsigned destination color index before displacement. The CPU reads a word and masks off its upper byte.",
+      "refs": [
+        "828044",
+        "828046",
+        "828049"
+      ]
+    },
+    {
+      "base": "Capsule direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Interval counter in the helper called before restoration. The nonzero path returns without changing carry.",
+      "refs": [
+        "87CE56",
+        "87CE58"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BDB",
+      "size": 1,
+      "meaning": "Current weapon byte. The capsule caller masks a 16-bit load and uses an addition with the incoming carry.",
+      "refs": [
+        "87CD85",
+        "87CD88",
+        "87CD8B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "83F540",
+      "width": 3,
+      "bank": "82",
+      "target": "828011",
+      "use": "83F53F",
+      "meaning": "Byte selector from the capsule opening."
+    },
+    {
+      "at": "87CD04",
+      "width": 3,
+      "bank": "82",
+      "target": "828000",
+      "use": "87CD03",
+      "meaning": "Displaced entry with X equal to $30."
+    },
+    {
+      "at": "87CD0D",
+      "width": 3,
+      "bank": "82",
+      "target": "828011",
+      "use": "87CD0C",
+      "meaning": "Ordinary entry with a wide selector and byte accumulator."
+    },
+    {
+      "at": "819A51",
+      "width": 3,
+      "bank": "82",
+      "target": "828000",
+      "use": "819A50",
+      "meaning": "Weapon-dependent displacement call."
+    },
+    {
+      "at": "819A60",
+      "width": 3,
+      "bank": "82",
+      "target": "828011",
+      "use": "819A5F",
+      "meaning": "Weapon-dependent ordinary call after explicitly clearing carry."
+    },
+    {
+      "at": "87CD82",
+      "width": 3,
+      "bank": "82",
+      "target": "828011",
+      "use": "87CD81",
+      "meaning": "First end-beam request."
+    },
+    {
+      "at": "87CD90",
+      "width": 3,
+      "bank": "82",
+      "target": "828011",
+      "use": "87CD8F",
+      "meaning": "Second end-beam request."
+    },
+    {
+      "at": "87CD6E",
+      "width": 2,
+      "bank": "87",
+      "target": "87CE53",
+      "use": "87CD6D",
+      "meaning": "Near call before the restoration timer test."
+    },
+    {
+      "at": "868145",
+      "width": 2,
+      "bank": "86",
+      "target": "86836A",
+      "use": "828021",
+      "meaning": "Table word for byte offset $0012, read in two byte loads through DBR $86."
+    },
+    {
+      "at": "86836B",
+      "width": 2,
+      "bank": "85",
+      "target": "85D140",
+      "use": "82803E",
+      "meaning": "Row 1 of program $0012. The read at $82:803E provides the low word and $82:802D supplies bank $85. Copy 32 words at nominal index $00."
+    },
+    {
+      "at": "868173",
+      "width": 2,
+      "bank": "86",
+      "target": "8683D8",
+      "use": "828021",
+      "meaning": "Table word for byte offset $0040, read in two byte loads through DBR $86."
+    },
+    {
+      "at": "8683D9",
+      "width": 2,
+      "bank": "85",
+      "target": "85B860",
+      "use": "82803E",
+      "meaning": "Row 1 of program $0040. The read at $82:803E provides the low word and $82:802D supplies bank $85. Copy 16 words at nominal index $80."
+    },
+    {
+      "at": "868233",
+      "width": 2,
+      "bank": "86",
+      "target": "8685BB",
+      "use": "828021",
+      "meaning": "Table word for byte offset $0100, read in two byte loads through DBR $86."
+    },
+    {
+      "at": "8685BC",
+      "width": 2,
+      "bank": "85",
+      "target": "85B700",
+      "use": "82803E",
+      "meaning": "Row 1 of program $0100. The read at $82:803E provides the low word and $82:802D supplies bank $85. Copy 16 words at nominal index $90."
+    },
+    {
+      "at": "868293",
+      "width": 2,
+      "bank": "86",
+      "target": "8686B3",
+      "use": "828021",
+      "meaning": "Table word for byte offset $0160, read in two byte loads through DBR $86."
+    },
+    {
+      "at": "8686B4",
+      "width": 2,
+      "bank": "85",
+      "target": "85B880",
+      "use": "82803E",
+      "meaning": "Row 1 of program $0160. The read at $82:803E provides the low word and $82:802D supplies bank $85. Copy 16 words at nominal index $C0."
+    },
+    {
+      "at": "8686B8",
+      "width": 2,
+      "bank": "85",
+      "target": "85B700",
+      "use": "82803E",
+      "meaning": "Row 2 of program $0160. The read at $82:803E provides the low word and $82:802D supplies bank $85. Copy 16 words at nominal index $90."
+    }
+  ],
+  "gaps": [
+    "The original loop has no explicit row count, selector alignment or destination bounds checks. The capsule exporter limits selectors to even offsets through $01FE, checks spans and caps its loop at 64 iterations. These are extractor safeguards, not proven native limits.",
+    "The capsule documentation and RestorePlayerPalette describe a return to the current weapon profile. At $87:CD8B the effective selector also depends on carry. The reviewed short path preserves incoming C and does not establish whether C can actually be set at expiration. Other paths and incoming caller flags require a further trace before inferring a discrepancy.",
+    "The selected pointers use DBR $86 as supported by startup, the local profile and the descriptor layouts. This review does not prove DBR preservation on every intervening call path. No emulator trace, palette-port upload timing or rendered output was checked."
+  ]
+}

@@ -1,0 +1,892 @@
+{
+  "id": "x3-service-018ca4",
+  "game": "X3",
+  "title": "Direction bits and signed word transforms for X3 weapons",
+  "summary": "Two bank-$01 long-call helpers conditionally negate the full accumulator. They test a word starting at direct-page +$10, so horizontal uses bit 6 of +$11 and vertical uses bit 7. Both restore the caller's processor status, including the accumulator width and the pre-call flags. For a byte caller the visible low result is negated modulo 256 regardless of the old hidden high byte, but the hidden byte can change. The transform itself has no axis units. Triad Thunder node crossings use the vertical test for both velocity components, while detached effects transform each component and each position offset independently. All claims are static for the SHA1-checked X3 USA revision.",
+  "sources": [
+    "docs/parity/x3-triad-thunder/README.md",
+    "EnemyExtractor/PlayerWeaponExtractor.TriadThunder.cs",
+    "XSharp/Engine/Players/X3TriadNode.cs",
+    "XSharp/Engine/Players/X3TriadArc.cs",
+    "docs/parity/x3-tornado-fang/README.md",
+    "XSharp/Engine/Players/X3TornadoFangControl.cs",
+    "docs/parity/x3-spinning-blade/README.md",
+    "docs/parity/x3-triad-thunder/native/ordinary.asm",
+    "docs/parity/x3-triad-thunder/native/arc.asm"
+  ],
+  "blocks": [
+    {
+      "at": "018CA4",
+      "m": 16,
+      "x": 16,
+      "role": "Horizontal transform shown with the M16/X16 effect call. PHP and REP also accept byte callers.",
+      "notes": {
+        "018CA4": "Save the caller's flags, including carry, accumulator width and index width.",
+        "018CA5": "Force word arithmetic without altering the index-width bit.",
+        "018CA7": "Memory BIT copies bit 14 of the word at D+$10 into V. The zero flag is irrelevant to this test.",
+        "018CA9": "V clear returns the incoming accumulator unchanged.",
+        "018CAB": "Complement the full word, including the hidden high byte when the caller used M8.",
+        "018CAE": "Increment modulo 65536 to form the two's-complement negative. Zero and $8000 are fixed points.",
+        "018CAF": "Restore P, so the caller cannot use the returned flags to determine the result's sign or zero status."
+      },
+      "count": 7
+    },
+    {
+      "at": "018CB0",
+      "m": 16,
+      "x": 16,
+      "role": "Return after horizontal negation.",
+      "notes": {
+        "018CB0": "The illustrative word caller resumes with M16/X16. A byte caller resumes with its original width."
+      },
+      "count": 1
+    },
+    {
+      "at": "018CB1",
+      "m": 16,
+      "x": 16,
+      "role": "Horizontal identity exit.",
+      "notes": {
+        "018CB1": "Undo the status changes from REP and BIT without writing the accumulator."
+      },
+      "count": 1
+    },
+    {
+      "at": "018CB2",
+      "m": 16,
+      "x": 16,
+      "role": "Return the unchanged horizontal component.",
+      "notes": {
+        "018CB2": "Return in the saved caller mode, shown for a word caller."
+      },
+      "count": 1
+    },
+    {
+      "at": "018CB3",
+      "m": 16,
+      "x": 16,
+      "role": "Vertical transform shown with the M16/X16 effect call.",
+      "notes": {
+        "018CB3": "Save the incoming status.",
+        "018CB4": "Select the full 16-bit accumulator even for byte arguments.",
+        "018CB6": "Memory BIT copies the high bit of D+$11 into N, independently of the incoming accumulator.",
+        "018CB8": "N clear selects the identity exit.",
+        "018CBA": "Complement the entire word.",
+        "018CBD": "Complete the modular negation without using carry.",
+        "018CBE": "Restore all caller flags and widths."
+      },
+      "count": 7
+    },
+    {
+      "at": "018CBF",
+      "m": 16,
+      "x": 16,
+      "role": "Return after vertical negation.",
+      "notes": {
+        "018CBF": "Return with the prior status, shown for the effect caller."
+      },
+      "count": 1
+    },
+    {
+      "at": "018CC0",
+      "m": 16,
+      "x": 16,
+      "role": "Vertical identity exit.",
+      "notes": {
+        "018CC0": "Restore P with the accumulator unchanged."
+      },
+      "count": 1
+    },
+    {
+      "at": "018CC1",
+      "m": 16,
+      "x": 16,
+      "role": "Return the unchanged vertical component.",
+      "notes": {
+        "018CC1": "The following bytes belong to a separate actor dispatcher."
+      },
+      "count": 1
+    },
+    {
+      "at": "018C7C",
+      "m": 8,
+      "x": 8,
+      "role": "Offset the player's integer X by two pixels using the current object's horizontal flag.",
+      "notes": {
+        "018C7C": "Force M16 while leaving the index width alone.",
+        "018C81": "Pass +2. Bit 6 of the current object's +$11 changes this to -2.",
+        "018C85": "Clear carry explicitly after the flag-preserving transform.",
+        "018C86": "Add the player's integer X.",
+        "018C89": "Write only the integer word, leaving the fraction at +$04 unchanged.",
+        "018C8E": "Test bit 1 with immediate BIT, which here supplies Z for the branch.",
+        "018C91": "A set bit selects the higher placement.",
+        "018C93": "Select -36 pixels.",
+        "018C96": "Skip the alternate -44 offset."
+      },
+      "count": 11
+    },
+    {
+      "at": "018C98",
+      "m": 16,
+      "x": 8,
+      "role": "Finish player-relative Y without applying the vertical transform.",
+      "notes": {
+        "018C98": "Select -44 pixels.",
+        "018C9C": "Add the player's integer Y.",
+        "018C9F": "Write only the integer Y word.",
+        "018CA1": "This caller explicitly exits with M8, unlike the direction helpers that restore the incoming width."
+      },
+      "count": 6
+    },
+    {
+      "at": "01BFCC",
+      "m": 8,
+      "x": 8,
+      "role": "Byte-sized grounded probe in the charged Tornado Fang path.",
+      "notes": {
+        "01BFCC": "Load a horizontal offset of +8 in the visible low byte.",
+        "01BFCE": "The word transform restores M8. With bit 6 set the low byte becomes $F8, independent of the prior hidden high byte.",
+        "01BFD2": "Store a single signed byte, +8 or -8.",
+        "01BFD6": "Store the fixed -16 vertical offset separately."
+      },
+      "count": 5
+    },
+    {
+      "at": "01B7DA",
+      "m": 8,
+      "x": 8,
+      "role": "Prepare object attributes for player-relative placement.",
+      "notes": {
+        "01B7DA": "Fetch the player's +$11 attributes.",
+        "01B7DD": "Retain bits 4 through 6 and discard vertical flip.",
+        "01B7E1": "Install the masked bits plus $06 into the current record.",
+        "01B7E3": "Use this object's horizontal bit for the two-pixel offset."
+      },
+      "count": 5
+    },
+    {
+      "at": "019B70",
+      "m": 8,
+      "x": 8,
+      "role": "A nonleader node follows the leader's substate.",
+      "notes": {
+        "019B70": "Read +$02 of the leader slot at $10D8.",
+        "019B75": "Nonzero bypasses the restart.",
+        "019B77": "Substate zero calls the common crossing setup in byte mode."
+      },
+      "count": 4
+    },
+    {
+      "at": "019C53",
+      "m": 8,
+      "x": 8,
+      "role": "Invert the node's flip bit and transform both crossing velocities with that same bit.",
+      "notes": {
+        "019C53": "Save the byte caller status. The leader can also branch to $01:9C56 with its own status already stacked.",
+        "019C58": "Toggle vertical bit 7, leaving horizontal bit 6 alone.",
+        "019C5A": "Write the new orientation before either velocity transform.",
+        "019C5C": "Increment the contact gate.",
+        "019C60": "Restart at node substate zero.",
+        "019C64": "Set the crossing timer to 16 updates.",
+        "019C68": "Select animation zero.",
+        "019C6C": "Force word data and indexes for the pair reads.",
+        "019C70": "Ignore the adjacent byte and retain the node number.",
+        "019C74": "Two shifts form the four-byte offset to the velocity pair.",
+        "019C76": "The three X inputs at $06:B9A4 are 0, -1024 and +1024 native subpixels per update, assuming DBR $06.",
+        "019C79": "Use the vertical helper for X. Both axes share the newly toggled flag.",
+        "019C7D": "Write native X velocity.",
+        "019C7F": "The Y inputs are +1280, -768 and -768.",
+        "019C82": "Apply the same sign rule to Y.",
+        "019C86": "Write native Y velocity before any screen-space Y conversion.",
+        "019C88": "Restore the caller's original status."
+      },
+      "count": 25
+    },
+    {
+      "at": "019C89",
+      "m": 8,
+      "x": 8,
+      "role": "Finish the node restart.",
+      "notes": {
+        "019C89": "Override the restored carry to indicate success."
+      },
+      "count": 2
+    },
+    {
+      "at": "019ED1",
+      "m": 8,
+      "x": 8,
+      "role": "Select and iterate a Triad Thunder fragment list.",
+      "notes": {
+        "019ED5": "Change the parent to main routine $0A.",
+        "019ED7": "Use word data and indexes for the list loop.",
+        "019EDB": "Keep only the seven-bit image number.",
+        "019EDF": "Subtract 10. There is no range guard here.",
+        "019EE3": "Index the 30 one-byte start offsets at $01:9FA0 with the normalized image.",
+        "019EE7": "Mask out the neighboring byte read by the word load.",
+        "019EEA": "Keep the byte offset as a zero-extended word at +$3B.",
+        "019EEC": "Reload this cursor after the previous effect allocation reused the registers.",
+        "019EEE": "Read the direction byte at the beginning of a triple.",
+        "019EF8": "Stop on $FF, including the empty list at offset $1E.",
+        "019EFA": "Try to allocate and transform one effect. This caller does not test success.",
+        "019EFD": "Increment the word cursor once per record byte.",
+        "019F01": "The third increment completes the stride of three, including after failed allocation.",
+        "019F03": "Recheck the next direction or terminator."
+      },
+      "count": 22
+    },
+    {
+      "at": "019F05",
+      "m": 16,
+      "x": 16,
+      "role": "Exit the list loop.",
+      "notes": {
+        "019F05": "Return in byte accumulator mode with word indexes still selected."
+      },
+      "count": 2
+    },
+    {
+      "at": "019F08",
+      "m": 16,
+      "x": 16,
+      "role": "Reserve an effect slot before applying either transform.",
+      "notes": {
+        "019F08": "Preserve the M16/X16 list-loop status.",
+        "019F09": "Select byte writes while retaining word indexes.",
+        "019F0D": "The pool scans $1818 through $1CF8 by $20. The success path at $02:D8C1 returns Z set with M8/X16.",
+        "019F11": "Branch to initialization on success. Failure returns without retrying this triple.",
+        "019F13": "Restore the list loop's word mode."
+      },
+      "count": 6
+    },
+    {
+      "at": "019F14",
+      "m": 16,
+      "x": 16,
+      "role": "Return from failed allocation.",
+      "notes": {
+        "019F14": "The outer loop still advances by three."
+      },
+      "count": 1
+    },
+    {
+      "at": "019F15",
+      "m": 8,
+      "x": 16,
+      "role": "Scale and sign the new effect's velocity and its parent-relative pixel offset.",
+      "notes": {
+        "019F15": "Preserve the allocated record in Y. Direct page continues to select the parent.",
+        "019F16": "Load the current triple index into X.",
+        "019F1A": "Mark the allocated record with status $48.",
+        "019F1F": "Set effect ID $10.",
+        "019F24": "Set subtype $11.",
+        "019F29": "Copy the parent's attribute byte to the effect.",
+        "019F2E": "Copy the parent's +$18 byte.",
+        "019F33": "Clear the main state.",
+        "019F38": "Select movement type $1C.",
+        "019F3B": "Use full word arithmetic from this point through the coordinate stores.",
+        "019F3D": "Read the direction index in the triple's first byte.",
+        "019F45": "Scale the direction index by four for a pair of signed words.",
+        "019F47": "Read the native X component using an explicit bank-$06 long address.",
+        "019F4C": "Two left shifts multiply the component by four.",
+        "019F4D": "Negate X only if the parent's horizontal bit is set.",
+        "019F51": "Write the transformed X speed to the effect in Y.",
+        "019F54": "Read the Y component two bytes after X.",
+        "019F59": "Multiply the Y component by four.",
+        "019F5A": "Apply the independent vertical bit from the parent.",
+        "019F5E": "Write the native Y speed to the effect.",
+        "019F61": "Discard the pair index and reload the original triple cursor.",
+        "019F63": "Load the second byte, the signed X offset in pixels.",
+        "019F6D": "A clear byte sign bit leaves the high byte zero.",
+        "019F6F": "Fill the high byte when the offset is negative.",
+        "019F72": "Transform after sign extension, before adding the parent's position.",
+        "019F76": "The helper restores carry, so the caller clears it explicitly before addition.",
+        "019F79": "Write only integer X to the effect. The fraction is not copied.",
+        "019F7C": "Read the third byte, the signed Y offset.",
+        "019F86": "Skip sign extension when bit 7 is clear.",
+        "019F88": "Extend the negative offset to 16 bits.",
+        "019F8B": "Apply the vertical transform.",
+        "019F8F": "Clear carry before adding the parent integer Y.",
+        "019F92": "Store only integer Y.",
+        "019F95": "Restore the caller's M16/X16 flags."
+      },
+      "count": 52
+    },
+    {
+      "at": "019F96",
+      "m": 16,
+      "x": 16,
+      "role": "Return to the fragment loop.",
+      "notes": {
+        "019F96": "The next instruction in the caller advances its cursor."
+      },
+      "count": 1
+    },
+    {
+      "at": "01A035",
+      "m": 8,
+      "x": 8,
+      "role": "Spinning Blade main dispatch in byte mode.",
+      "notes": {
+        "01A035": "Use the main state as a byte offset.",
+        "01A037": "The first word in the six-entry program-bank directory leads to pair initialization."
+      },
+      "count": 2
+    },
+    {
+      "at": "01A046",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the Spinning Blade pair and byte-sized acceleration terms.",
+      "notes": {
+        "01A048": "Set the active main state.",
+        "01A04C": "Set the low byte of the word later tested by BIT. Its value does not select either transform.",
+        "01A04E": "Initialize +$27 to $FF.",
+        "01A050": "Clear +$18.",
+        "01A052": "Clear +$12.",
+        "01A054": "Clear the contact gate.",
+        "01A058": "A nonzero subtype skips the player-flag copy and sibling creation, retaining the preloaded orientation.",
+        "01A05D": "Clear the player's vertical flip while keeping horizontal direction.",
+        "01A061": "Set the first blade's orientation, including bits 1 and 2.",
+        "01A063": "Request the initial firing position.",
+        "01A069": "Save the actor ID for the child.",
+        "01A06E": "Create subtype one if a slot is available. The parent continues on either result.",
+        "01A073": "Both variants use assembly $0C.",
+        "01A077": "Select animation zero.",
+        "01A07D": "Seed +$38 with 30.",
+        "01A081": "Use the horizontal transform on byte $E0. The low result is -32 or +32.",
+        "01A085": "Store only the horizontal acceleration byte.",
+        "01A089": "Use the vertical transform on byte $10, producing +16 or -16.",
+        "01A08D": "Store the signed vertical byte separately."
+      },
+      "count": 31
+    },
+    {
+      "at": "01A095",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize word velocities with the same two transforms.",
+      "notes": {
+        "01A095": "Explicitly select 16-bit arithmetic after the intervening command call.",
+        "01A09A": "The $FC00 input becomes +1024 when bit 6 is set or remains -1024 when clear.",
+        "01A09E": "Write the initial horizontal velocity as a word.",
+        "01A0A3": "Zero remains zero regardless of the vertical bit.",
+        "01A0A7": "Both blades start with zero vertical velocity. Their vertical acceleration bytes differ."
+      },
+      "count": 7
+    },
+    {
+      "at": "01A0C2",
+      "m": 8,
+      "x": 8,
+      "role": "Set the sibling's vertical flag before that slot reaches its own dispatch.",
+      "notes": {
+        "01A0C2": "Save the M8/X8 caller state.",
+        "01A0C5": "Use a word index for the allocated weapon address.",
+        "01A0C7": "Preserve the requested subtype in scratch memory.",
+        "01A0CA": "Request a free weapon record.",
+        "01A0CE": "No slot skips all sibling writes.",
+        "01A0D0": "Count only a successful allocation.",
+        "01A0D5": "Activate the new weapon.",
+        "01A0DB": "Copy the saved ID.",
+        "01A0E0": "Set vertical flip while keeping the parent's horizontal bit.",
+        "01A0E2": "Store the flipped attributes in the sibling.",
+        "01A0E8": "Set the saved nonzero subtype so the initialization branch keeps the supplied flags.",
+        "01A0EB": "Start at state zero.",
+        "01A0F2": "Copy integer X only.",
+        "01A0F7": "Copy integer Y only.",
+        "01A0FA": "Restore the caller's byte widths before returning success."
+      },
+      "count": 23
+    },
+    {
+      "at": "01A0FB",
+      "m": 8,
+      "x": 8,
+      "role": "Successful sibling creation.",
+      "notes": {
+        "01A0FB": "Return carry clear."
+      },
+      "count": 2
+    },
+    {
+      "at": "01A0FD",
+      "m": 8,
+      "x": 16,
+      "role": "Allocation failed with M8/X16.",
+      "notes": {
+        "01A0FD": "Restore the initial byte widths."
+      },
+      "count": 1
+    },
+    {
+      "at": "01A0FE",
+      "m": 8,
+      "x": 8,
+      "role": "Failed sibling creation.",
+      "notes": {
+        "01A0FE": "Return carry set."
+      },
+      "count": 2
+    }
+  ],
+  "fields": [
+    {
+      "base": "Current object in D",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Word tested by both helpers. Its high byte is the object's +$11. Neither branch depends on the low byte or on BIT's zero result.",
+      "refs": [
+        "018CA7",
+        "018CB6"
+      ]
+    },
+    {
+      "base": "Current object in D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute bits $40 and $80 request horizontal and vertical negation respectively. They may be set independently.",
+      "refs": [
+        "018CA9",
+        "018CB8",
+        "019C5A",
+        "019F27",
+        "01A061",
+        "01A0E2"
+      ]
+    },
+    {
+      "base": "Current object in D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels. Positioning writes this word after adding a signed horizontal offset to player X.",
+      "refs": [
+        "018C86",
+        "018C89"
+      ]
+    },
+    {
+      "base": "Current object in D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels. The placement routine adds -36 or -44 to player Y without applying the vertical helper.",
+      "refs": [
+        "018C93",
+        "018C98",
+        "018C9C",
+        "018C9F"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1FD1",
+      "size": 2,
+      "meaning": "Only bit 1 of the loaded word selects the alternative player-relative Y displacement.",
+      "refs": [
+        "018C8B",
+        "018C8E",
+        "018C91"
+      ]
+    },
+    {
+      "base": "Charged Tornado Fang record",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Two adjacent signed offsets in pixels. X is +8 or -8 and Y is -16. Both stores are one byte wide.",
+      "refs": [
+        "01BFCE",
+        "01BFD2",
+        "01BFD6"
+      ]
+    },
+    {
+      "base": "Triad Thunder node in D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Node ID 0 through 2 in the reviewed pattern. The byte index is multiplied by four to address a pair of little-endian words.",
+      "refs": [
+        "019C6E",
+        "019C70",
+        "019C74"
+      ]
+    },
+    {
+      "base": "Triad Thunder node in D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed X velocity in native subpixels per update. During a restart the vertical flag signs this component too.",
+      "refs": [
+        "019C79",
+        "019C7D"
+      ]
+    },
+    {
+      "base": "Triad Thunder node in D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Native signed Y velocity in subpixels per update. The screen-space host negates this convention.",
+      "refs": [
+        "019C82",
+        "019C86"
+      ]
+    },
+    {
+      "base": "Triad Thunder node in D",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Crossing countdown initialized to 16 by the restart path.",
+      "refs": [
+        "019C64"
+      ]
+    },
+    {
+      "base": "Node crossing table with DBR $06",
+      "offset": "$B9A4",
+      "size": 12,
+      "meaning": "Three four-byte records with signed word pairs (0,1280), (-1024,-768) and (1024,-768) before the shared flip.",
+      "refs": [
+        "019C76",
+        "019C7F"
+      ]
+    },
+    {
+      "base": "Triad Thunder arc in D",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Low seven bits supply the image number. The routine subtracts ten before indexing the start-offset directory.",
+      "refs": [
+        "019ED9",
+        "019EDB",
+        "019EDF"
+      ]
+    },
+    {
+      "base": "Triad Thunder arc in D",
+      "offset": "+$3B",
+      "size": 2,
+      "meaning": "Unsigned byte offset stored in a word relative to $01:9FA0. Advances by three even when no child slot is available.",
+      "refs": [
+        "019EEA",
+        "019EEC",
+        "019EFD",
+        "019EFF",
+        "019F01",
+        "019F61"
+      ]
+    },
+    {
+      "base": "Bank $01 fragment lists",
+      "offset": "$9FA0",
+      "size": 149,
+      "meaning": "Thirty one-byte directory entries precede shared runs of direction, signed X and signed Y. The offsets span $1E through $88 and the last terminator is at +$94. $FF is tested only in the direction position.",
+      "refs": [
+        "019EE3",
+        "019EEE",
+        "019EF8",
+        "019F3D",
+        "019F63",
+        "019F7C"
+      ]
+    },
+    {
+      "base": "Bank $06 component table",
+      "offset": "$E18E",
+      "size": 4,
+      "meaning": "One direction record holds signed native X and Y words. Observed direction indexes are 0, 4, 8, 16, 20, 24 and 28. Each record starts at the table base plus four times the index. The code scales each component by four before applying the relevant flag.",
+      "refs": [
+        "019F45",
+        "019F47",
+        "019F4C",
+        "019F54",
+        "019F59"
+      ]
+    },
+    {
+      "base": "Allocated effect in Y",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Child attributes copied from the parent. The transforms still read the parent in D, while Y selects the destination.",
+      "refs": [
+        "019F27",
+        "019F29",
+        "019F4D",
+        "019F5A"
+      ]
+    },
+    {
+      "base": "Allocated effect in Y",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in native subpixels per update. For the first record of image 12, direction 24 gives -2048 before any horizontal negation.",
+      "refs": [
+        "019F47",
+        "019F4D",
+        "019F51"
+      ]
+    },
+    {
+      "base": "Allocated effect in Y",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical speed after the independent vertical transform.",
+      "refs": [
+        "019F54",
+        "019F5A",
+        "019F5E"
+      ]
+    },
+    {
+      "base": "Allocated effect in Y",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X after sign-extending the signed byte offset, applying the horizontal transform and adding the parent X.",
+      "refs": [
+        "019F6F",
+        "019F72",
+        "019F77",
+        "019F79"
+      ]
+    },
+    {
+      "base": "Allocated effect in Y",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y after the corresponding vertical transform. Image 12 starts with offsets -8 and -16 before orientation.",
+      "refs": [
+        "019F88",
+        "019F8B",
+        "019F90",
+        "019F92"
+      ]
+    },
+    {
+      "base": "Spinning Blade record",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero denotes the first blade. Subtype one bypasses the initial player orientation copy and sibling allocation.",
+      "refs": [
+        "01A056",
+        "01A058",
+        "01A0E8"
+      ]
+    },
+    {
+      "base": "Spinning Blade record",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "The first blade clears bit 7. Its sibling retains horizontal bit 6 and receives bit 7 set.",
+      "refs": [
+        "01A05D",
+        "01A061",
+        "01A0E0",
+        "01A0E2"
+      ]
+    },
+    {
+      "base": "Spinning Blade record",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Vertical acceleration term in native subpixels per update squared. The initial pair receives +16 and -16.",
+      "refs": [
+        "01A089",
+        "01A08D"
+      ]
+    },
+    {
+      "base": "Spinning Blade record",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Horizontal acceleration term signed by bit 6. The input byte $E0 yields -32 when clear and +32 when set.",
+      "refs": [
+        "01A081",
+        "01A085"
+      ]
+    },
+    {
+      "base": "Spinning Blade record",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity starts at -1024 or +1024 native subpixels per update.",
+      "refs": [
+        "01A09A",
+        "01A09E"
+      ]
+    },
+    {
+      "base": "Spinning Blade record",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Initial vertical velocity remains zero for both orientations.",
+      "refs": [
+        "01A0A3",
+        "01A0A7"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01B7E4",
+      "width": 3,
+      "target": "018C7C",
+      "use": "01B7E3",
+      "meaning": "Player-relative placement reads the current object's orientation."
+    },
+    {
+      "at": "018C82",
+      "width": 3,
+      "target": "018CA4",
+      "use": "018C81",
+      "meaning": "Transform the two-pixel X offset with M16/X8."
+    },
+    {
+      "at": "01BFCF",
+      "width": 3,
+      "target": "018CA4",
+      "use": "01BFCE",
+      "meaning": "Sign a byte-sized probe, returning to M8/X8."
+    },
+    {
+      "at": "019C7A",
+      "width": 3,
+      "target": "018CB3",
+      "use": "019C79",
+      "meaning": "Apply the vertical bit to the crossing X velocity."
+    },
+    {
+      "at": "019C83",
+      "width": 3,
+      "target": "018CB3",
+      "use": "019C82",
+      "meaning": "Apply the same vertical bit to crossing Y."
+    },
+    {
+      "at": "019F0E",
+      "width": 3,
+      "target": "02D859",
+      "use": "019F0D",
+      "meaning": "Reserve an effect before evaluating the orientation."
+    },
+    {
+      "at": "019F4E",
+      "width": 3,
+      "target": "018CA4",
+      "use": "019F4D",
+      "meaning": "Transform the scaled effect X velocity."
+    },
+    {
+      "at": "019F5B",
+      "width": 3,
+      "target": "018CB3",
+      "use": "019F5A",
+      "meaning": "Transform the scaled effect Y velocity."
+    },
+    {
+      "at": "019F73",
+      "width": 3,
+      "target": "018CA4",
+      "use": "019F72",
+      "meaning": "Transform the signed pixel offset for X."
+    },
+    {
+      "at": "019F8C",
+      "width": 3,
+      "target": "018CB3",
+      "use": "019F8B",
+      "meaning": "Transform the signed pixel offset for Y."
+    },
+    {
+      "at": "01A082",
+      "width": 3,
+      "target": "018CA4",
+      "use": "01A081",
+      "meaning": "Spinning Blade horizontal acceleration, byte caller."
+    },
+    {
+      "at": "01A08A",
+      "width": 3,
+      "target": "018CB3",
+      "use": "01A089",
+      "meaning": "Spinning Blade vertical acceleration, byte caller."
+    },
+    {
+      "at": "01A09B",
+      "width": 3,
+      "target": "018CA4",
+      "use": "01A09A",
+      "meaning": "Spinning Blade initial X velocity, word caller."
+    },
+    {
+      "at": "01A0A4",
+      "width": 3,
+      "target": "018CB3",
+      "use": "01A0A3",
+      "meaning": "Spinning Blade initial Y velocity, word caller."
+    },
+    {
+      "at": "019B78",
+      "width": 2,
+      "bank": "01",
+      "target": "019C53",
+      "use": "019B77",
+      "meaning": "Program-bank call from the nonleader crossing path."
+    },
+    {
+      "at": "019EFB",
+      "width": 2,
+      "bank": "01",
+      "target": "019F08",
+      "use": "019EFA",
+      "meaning": "Program-bank call for one triple in the fragment run."
+    },
+    {
+      "at": "01A03A",
+      "width": 2,
+      "bank": "01",
+      "target": "01A046",
+      "use": "01A037",
+      "meaning": "First word of the six-entry Spinning Blade routine directory. The state byte is already a byte offset."
+    },
+    {
+      "at": "01A06F",
+      "width": 2,
+      "bank": "01",
+      "target": "01A0C2",
+      "use": "01A06E",
+      "meaning": "Program-bank request to initialize the opposite orientation."
+    },
+    {
+      "at": "019EE4",
+      "width": 3,
+      "target": "019FA0",
+      "use": "019EE3",
+      "meaning": "Explicit long base of the one-byte directory. X is the masked image minus ten."
+    },
+    {
+      "at": "019EEF",
+      "width": 3,
+      "target": "019FA0",
+      "use": "019EEE",
+      "meaning": "The same long address supplies direction bytes for run offsets loaded from the directory."
+    },
+    {
+      "at": "019F48",
+      "width": 3,
+      "target": "06E18E",
+      "use": "019F47",
+      "meaning": "Explicit long X component table base indexed by four times the direction."
+    },
+    {
+      "at": "019F55",
+      "width": 3,
+      "target": "06E190",
+      "use": "019F54",
+      "meaning": "Explicit long Y component base, two bytes into each pair."
+    }
+  ],
+  "gaps": [
+    "The helpers use direct long calls to ROM $01:8CA4 and $01:8CB3, at headerless LoROM file offsets $008CA4 and $008CB3. No WRAM relocation is required by these call sites. Modes in the shared helper blocks show the effect caller. The same opcodes also run with byte callers because REP selects a word accumulator before BIT and PLP restores both widths.",
+    "For images 10 through 39 the 30 offsets resolve to 14 distinct starts in the $95-byte fragment region, with zero to four triples per run. The native path lacks an explicit image bound before indexing. X3TriadArc.ScatterStart instead selects the empty run for out-of-range images. Reachability of those inputs is unverified.",
+    "X3TriadNode uses one sign for the crossing pair and X3TriadArc.Fragment uses separate signs for the two axes, reversing the native Y convention for screen velocity. The static comparison does not validate update order, allocator pressure, actor motion or gameplay rendering.",
+    "The direction helpers restore P, not the old accumulator high byte. The selected M8 consumers store only a byte. No inference is made about unrelated callers that later expose the hidden high byte."
+  ]
+}

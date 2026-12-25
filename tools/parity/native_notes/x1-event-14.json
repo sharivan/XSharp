@@ -1,0 +1,1803 @@
+{
+  "id": "x1-event-14",
+  "game": "X1",
+  "title": "Two-stage activation of the segmented enemy and its camera bounds",
+  "summary": "The X1 USA 1.0 image with SHA-1 449a00631208fbcc8d58209e66d0d488674b7fb1 places type 2 ID $14 twice in stage 1. Source record 46 at $85:8713 uses parameter $01 at (6032,1168). Record 52 at $85:8743 uses $00 at (6400,608). Both headers are $02 with match bits zero. Their packed X words include the last-record flag for columns 188 and 200. The first eligible controller update clears selected words in all 15 enemy records. The next eligible update creates enemy $23 and retires the controller without releasing its placement claim. The two sweeps are separate and the enemy pass precedes the type 2 pass. Actor $23 saves the requested camera bounds, removes the first matching small effect, allocates six $24 segments and one $25 end piece, then seeds a position history. The parameter $01 actor begins at (6176,1184). Parameter $00 replaces the table X with the player's integer X and sets Y to 736. Requested bounds are restored during defeat only when the global search finds no other active enemy $25. The XSharp X1/01 package retains both native placement records. The reviewed export switch and level loader have no dedicated X1 type 2 $14 route.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/entity-proximity-activation.md",
+    "docs/parity/native-code/x1/x1-proximity.md",
+    "docs/parity/native-code/x1/x1-camera-scroll.md",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X1/01.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80D267",
+      "m": 8,
+      "x": 8,
+      "role": "Run one enemy pass before selecting the controller pass.",
+      "notes": {
+        "80D26A": "Zero selects the ordinary sweep.",
+        "80D26C": "Otherwise use the high-bit enemy sweep.",
+        "80D26F": "Rejoin before the camera and event passes."
+      },
+      "count": 4
+    },
+    {
+      "at": "80D271",
+      "m": 8,
+      "x": 8,
+      "role": "Continue through camera and small-effect scheduling.",
+      "notes": {
+        "80D271": "The full enemy sweep occurs before event $14.",
+        "80D276": "Set the temporary processing flag.",
+        "80D27C": "Skip the intermediate call for a nonzero selector.",
+        "80D27E": "Call the intermediate service.",
+        "80D282": "Clear the temporary flag.",
+        "80D288": "Skip the camera group when $1F19 is nonzero.",
+        "80D28A": "Update the foreground camera.",
+        "80D28D": "Run the next scheduled service.",
+        "80D290": "Finish the camera group.",
+        "80D296": "Zero selects the ordinary small-effect pass.",
+        "80D298": "Use the restricted small-effect pass.",
+        "80D29B": "Both paths reach $1F18 next."
+      },
+      "count": 16
+    },
+    {
+      "at": "80D29D",
+      "m": 8,
+      "x": 8,
+      "role": "Sample the independent controller selector.",
+      "notes": {
+        "80D29D": "Call the ordinary small-effect pass.",
+        "80D2A0": "Read $1F18 after the prior passes.",
+        "80D2A3": "Zero selects the ordinary controller sweep.",
+        "80D2A5": "A nonzero selector calls the high-bit sweep.",
+        "80D2A8": "Skip the ordinary call."
+      },
+      "count": 5
+    },
+    {
+      "at": "80D2AA",
+      "m": 8,
+      "x": 8,
+      "role": "Schedule the ordinary type 2 sweep.",
+      "notes": {
+        "80D2AA": "Controller records with positive active byte one can run here."
+      },
+      "count": 1
+    },
+    {
+      "at": "80D3B1",
+      "m": 8,
+      "x": 8,
+      "role": "Visit all sixteen type 2 records in address order.",
+      "notes": {
+        "80D3B3": "First direct page is $1D08.",
+        "80D3B7": "Set A and indices to eight for the controller.",
+        "80D3BB": "Only a zero active byte skips dispatch.",
+        "80D3BF": "Double +$0A for the program-bank word table.",
+        "80D3C1": "The $14 byte selects the word at $80:F5D8.",
+        "80D3C7": "Step the direct page by $10.",
+        "80D3CD": "Stop before $1E08.",
+        "80D3CF": "Restore byte widths."
+      },
+      "count": 17
+    },
+    {
+      "at": "80D3D2",
+      "m": 8,
+      "x": 8,
+      "role": "Visit only high-bit controller records on the restricted pass.",
+      "notes": {
+        "80D3D4": "Use the same pool base.",
+        "80D3D8": "Use byte A and indices.",
+        "80D3DC": "A new $14 record with active byte one waits on this pass.",
+        "80D3E2": "Negative active bytes use the identical word table.",
+        "80D3E8": "Use a $10-byte stride.",
+        "80D3EE": "The same exclusive bound applies.",
+        "80D3F0": "Restore byte widths."
+      },
+      "count": 17
+    },
+    {
+      "at": "80D546",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the head and follower IDs on an ordinary enemy update.",
+      "notes": {
+        "80D54A": "Snapshot the previous X before movement.",
+        "80D54E": "Snapshot the previous Y.",
+        "80D550": "The restricted call enters here, skipping both snapshots.",
+        "80D554": "Clear status bit 7.",
+        "80D558": "Double the byte ID for bank-$80 dispatch.",
+        "80D55A": "IDs $23, $24 and $25 select consecutive words beginning at $80:F939."
+      },
+      "count": 12
+    },
+    {
+      "at": "80DB87",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Locate the two stage 1 records before camera scanning.",
+      "notes": {
+        "80DB89": "Save the caller status before using both widths.",
+        "80DB8F": "Set the direct page to zero for the stream cursors.",
+        "80DB95": "Use bank $85 for the directory and record stream.",
+        "80DB99": "Double the stage byte to select a little-endian word.",
+        "80DB9D": "Stage one selects the word at $85:82C4, pointing to $85:85AA.",
+        "80DBA0": "Initialize the seven-byte source stream cursor.",
+        "80DBA5": "Set the WRAM column table cursor to $F800.",
+        "80DBAA": "Set the five-byte placement cursor to $FA02.",
+        "80DBAE": "Make the previous column $FFFF before the first group."
+      }
+    },
+    {
+      "at": "80DD3C",
+      "m": 16,
+      "x": 16,
+      "role": "Admit an unclaimed record after the 32-pixel column and vertical strip tests.",
+      "notes": {
+        "80DD3E": "The low byte of the WRAM entry is the claim state.",
+        "80DD41": "Skip an occupied record.",
+        "80DD45": "At Y = 3, fetch the short address of the seven-byte ROM entry.",
+        "80DD47": "Cache the ROM pointer in direct page zero.",
+        "80DD4F": "Select bank $85 to read the stage stream.",
+        "80DD54": "Mask the header for the match threshold. Both $14 records yield zero.",
+        "80DD59": "A match equal to the threshold passes.",
+        "80DD5B": "Only a larger value is rejected.",
+        "80DD61": "The two headers select pool 2.",
+        "80DD64": "Double the pool number for the bank-$82 dispatch.",
+        "80DD66": "The allocator returns with byte A, word X and Z set on success."
+      },
+      "count": 24
+    },
+    {
+      "at": "80DD6A",
+      "m": 8,
+      "x": 16,
+      "role": "Claim and initialize the small controller slot.",
+      "notes": {
+        "80DD6A": "Failure leaves the WRAM placement available.",
+        "80DD72": "Select WRAM bank $7E for the claim write.",
+        "80DD75": "Set the record state to one.",
+        "80DD77": "Restore the stage bank.",
+        "80DD7E": "Copy Y low byte.",
+        "80DD84": "Copy Y high byte.",
+        "80DD8A": "Store ID $14 from source byte three.",
+        "80DD90": "Store the parameter from byte four.",
+        "80DD96": "Copy X low byte.",
+        "80DD9B": "Remove the three packed flags.",
+        "80DD9D": "Keep only the upper five coordinate bits.",
+        "80DDA0": "Increment the low byte of a vacant word. The first phase remains zero.",
+        "80DDA7": "Save the placement word address for a possible rearm."
+      },
+      "count": 32
+    },
+    {
+      "at": "80F65A",
+      "m": 8,
+      "x": 8,
+      "role": "Bridge ID $14 to its bank-$82 controller.",
+      "notes": {
+        "80F65A": "Both sweeps call this stub. The long operand names $82:FE49.",
+        "80F65E": "Return to the selected sweep after the long-call return."
+      },
+      "count": 2
+    },
+    {
+      "at": "80FA76",
+      "m": 8,
+      "x": 8,
+      "role": "Call the actor created by the event.",
+      "notes": {
+        "80FA76": "Long-call the head. Enemy ID $23 belongs to a different directory from type 2 ID $14."
+      },
+      "count": 2
+    },
+    {
+      "at": "80FA7B",
+      "m": 8,
+      "x": 8,
+      "role": "Call a body follower.",
+      "notes": {
+        "80FA7B": "Six records share this type $24 wrapper."
+      },
+      "count": 2
+    },
+    {
+      "at": "80FA80",
+      "m": 8,
+      "x": 8,
+      "role": "Call the terminal follower.",
+      "notes": {
+        "80FA80": "One linked record uses this type $25 wrapper."
+      },
+      "count": 2
+    },
+    {
+      "at": "82827D",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize shared enemy fields before the head specializes them.",
+      "notes": {
+        "828283": "Install the shared default response.",
+        "828288": "Use twice the decremented enemy ID. Type $23 indexes $44.",
+        "828297": "Copy the indexed resource byte.",
+        "82827F": "Set active phase $02.",
+        "82828A": "Read $30 from $86:A628 under the normal data bank.",
+        "82828D": "Set the assembly byte.",
+        "82828F": "The following byte supplies runtime-resource index $2E.",
+        "82829D": "Copy indexed flags.",
+        "82829F": "Clear contact suppression.",
+        "8282A3": "Clear horizontal velocity.",
+        "8282A5": "Clear vertical velocity.",
+        "8282A7": "Clear the two increment bytes.",
+        "8282A9": "Return to byte A."
+      },
+      "count": 23
+    },
+    {
+      "at": "8282AC",
+      "m": 16,
+      "x": 16,
+      "role": "Dispatch allocation by the low type nibble.",
+      "notes": {
+        "8282AC": "Force both widths to sixteen.",
+        "8282AE": "Offset four selects the type 2 allocator through $82:82B5."
+      },
+      "count": 2
+    },
+    {
+      "at": "828307",
+      "m": 16,
+      "x": 16,
+      "role": "Find a zero leading word in the small record pool.",
+      "notes": {
+        "828309": "The first controller starts at $1D08.",
+        "828313": "Advance by 16 bytes.",
+        "82830F": "A zero word reaches the shared success exit.",
+        "82831A": "The exclusive end is $1E08, after sixteen records.",
+        "82831E": "Return one with Z clear if no slot was free."
+      },
+      "count": 13
+    },
+    {
+      "at": "828321",
+      "m": 8,
+      "x": 8,
+      "role": "Search the fifteen ordinary enemy slots.",
+      "notes": {
+        "828321": "Force both widths to sixteen. The event calls with byte X. Follower setup enters with word X and preserves Y.",
+        "828323": "Begin at $0E68.",
+        "828329": "An empty leading word ends the search.",
+        "828334": "Search below $1228.",
+        "828338": "Exhaustion returns A = 1 and X = $1228. Neither the root nor the follower loop checks Z.",
+        "82832D": "Add the $40-byte stride."
+      },
+      "count": 13
+    },
+    {
+      "at": "82833B",
+      "m": 16,
+      "x": 16,
+      "role": "Return success for both allocation pools.",
+      "notes": {
+        "82833B": "Set M and Z. X remains a word pointing to the matching record."
+      },
+      "count": 2
+    },
+    {
+      "at": "828398",
+      "m": 8,
+      "x": 8,
+      "role": "Retire the current direct-page record.",
+      "notes": {
+        "828398": "Force word stores. Event retirement enters with byte A. Camera restoration enters with word A.",
+        "82839A": "Clear activity and phase.",
+        "82839C": "Clear the adjacent two state bytes.",
+        "82839E": "Clear the final two bytes of a small record. No write dereferences +$0C.",
+        "8283A0": "Return with byte A."
+      },
+      "count": 6
+    },
+    {
+      "at": "82BD64",
+      "m": 8,
+      "x": 8,
+      "role": "Choose initialization, movement or defeat.",
+      "notes": {
+        "82BD64": "Read the enemy phase as a byte displacement.",
+        "82BD66": "Offsets $00, $02 and $04 select the three words at $82:BD69."
+      },
+      "count": 2
+    },
+    {
+      "at": "82BD6F",
+      "m": 8,
+      "x": 8,
+      "role": "Save bounds and distinguish the two stage 1 parameters.",
+      "notes": {
+        "82BD6F": "Initialize common enemy fields while +$0A is still $23.",
+        "82BD75": "Temporarily use $18 as the small-effect search key.",
+        "82BD77": "Collect matching small-effect slot addresses in low WRAM.",
+        "82BD7C": "No matches means no destructive write to this pool.",
+        "82BD80": "Take only the first address, even if the result list is longer.",
+        "82BD83": "Clear its leading word.",
+        "82BD86": "Clear the next word too.",
+        "82BD8D": "Restore ID $23 after the effect lookup.",
+        "82BD91": "Set 72 HP.",
+        "82BD95": "Set contact damage to four.",
+        "82BD99": "Set the local byte at +$12 to four.",
+        "82BD9D": "Use response row six.",
+        "82BD9F": "Clear the history flag contribution.",
+        "82BDA1": "Clear the terrain-suppression flag.",
+        "82BDA3": "Clear the shared hit indicator.",
+        "82BDA5": "Reset +$3E.",
+        "82BDA9": "Reset the history cursor as a word.",
+        "82BDAE": "Back up requested minimum camera X.",
+        "82BDB5": "Back up requested maximum camera X origin.",
+        "82BDBC": "Back up requested minimum Y.",
+        "82BDC3": "Back up requested maximum Y origin.",
+        "82BDC9": "Discard adjacent +$0C and retain the parameter.",
+        "82BDCC": "Twice the parameter becomes the X index. There is no local bounds check.",
+        "82BDCE": "Read initial X from $86:CCA2. Entries are 6688 and 6176.",
+        "82BDD1": "Install table X before the zero-parameter override.",
+        "82BDD6": "Request minimum X of 6144 or 5600.",
+        "82BDDC": "Request maximum X origin of 6400 or 5872.",
+        "82BDE2": "Request minimum Y of 256 or 800.",
+        "82BDE8": "Request maximum Y origin of 536 or 1048.",
+        "82BDEE": "Install collision descriptor $CC30.",
+        "82BDF5": "Nonzero keeps the table X, the event-provided Y and the cleared action.",
+        "82BDFA": "Zero parameter writes action $06 and clears its high byte.",
+        "82BDFC": "A word zero clears +$03 and +$04, including the X fraction.",
+        "82BE01": "Override the nominal X with current player integer X.",
+        "82BE06": "Set integer Y to $02E0, or 736.",
+        "82BE08": "Word INC also spans +$3A. The follower allocator subsequently replaces the pointer there.",
+        "82BE0C": "Create six segments and the terminal follower.",
+        "82BE0F": "Seed the history after writing the starting coordinates.",
+        "82BD8B": "The no-match path arrives with byte registers from the list helper. The match path restores them at $82:BD89."
+      },
+      "count": 66
+    },
+    {
+      "at": "82BE13",
+      "m": 8,
+      "x": 8,
+      "role": "Run the current action before testing terrain.",
+      "notes": {
+        "82BE15": "Action $00 or $06 is selected by the two initialization paths.",
+        "82BE1A": "A set +$39 skips the floor probe.",
+        "82BE1C": "Refresh terrain contacts.",
+        "82BE24": "No floor bit means no vertical reversal here.",
+        "82BE28": "A nonzero parameter goes directly to reversal on support.",
+        "82BE2E": "Parameter zero at 36 HP or above takes a different action.",
+        "82BE38": "Store the two's complement of vertical speed.",
+        "82BE3C": "Rejoin before recording movement."
+      },
+      "count": 20
+    },
+    {
+      "at": "82BE3E",
+      "m": 8,
+      "x": 8,
+      "role": "Publish movement and propagate a hit to the terminal record.",
+      "notes": {
+        "82BE3E": "Mark the terrain bypass.",
+        "82BE42": "Select action $06.",
+        "82BE44": "Clear its substate.",
+        "82BE46": "Record changed coordinates before the next velocity test.",
+        "82BE4D": "Only material $0E takes the next velocity reversal.",
+        "82BE57": "Negate the vertical word.",
+        "82BE5F": "Restore the current flag template.",
+        "82BE61": "Run the shared weapon scan.",
+        "82BE65": "No result skips the linked hit writes.",
+        "82BE67": "Increment the head marker.",
+        "82BE6B": "Read the terminal slot pointer.",
+        "82BE6D": "Copy the hit result to the terminal byte.",
+        "82BE72": "Mirror the HP byte into the terminal record.",
+        "82BE7B": "Nonzero low-seven-bit HP keeps the actor active.",
+        "82BE7F": "Select defeat on zero.",
+        "82BE81": "Reset the action.",
+        "82BE83": "Reset the substate.",
+        "82BE85": "Skip body contact on this lethal branch."
+      },
+      "count": 33
+    },
+    {
+      "at": "82BE87",
+      "m": 8,
+      "x": 8,
+      "role": "Complete a surviving actor update.",
+      "notes": {
+        "82BE89": "A clear marker skips the flag change.",
+        "82BE8D": "Clear bits 1 through 3 on a marked update.",
+        "82BE8F": "Test player body contact.",
+        "82BE99": "Keep the low six flag bits and merge the local mask.",
+        "82BE9B": "Tail-call the shared actor update."
+      },
+      "count": 10
+    },
+    {
+      "at": "82BEA9",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the zero placement's initial vertical action.",
+      "notes": {
+        "82BEAB": "Offset zero selects the vertical velocity setup."
+      },
+      "count": 2
+    },
+    {
+      "at": "82BEB4",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize downward movement for parameter zero.",
+      "notes": {
+        "82BEB6": "Advance to substate two.",
+        "82BEBA": "Clear horizontal speed.",
+        "82BEBF": "Set upward-positive vertical speed to -$0180.",
+        "82BEC4": "Stage a positive 16-pixel Y displacement.",
+        "82BEC9": "Try to create another type 2 event at this displacement.",
+        "82BECE": "Select script six."
+      },
+      "count": 13
+    },
+    {
+      "at": "82BFCB",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the nonzero placement's initial horizontal action.",
+      "notes": {
+        "82BFCD": "Offset zero selects the horizontal velocity setup."
+      },
+      "count": 2
+    },
+    {
+      "at": "82BFD6",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize leftward movement for parameter one.",
+      "notes": {
+        "82BFD8": "Advance to substate two.",
+        "82BFDF": "Set horizontal speed to -$0180 in 8.8 units.",
+        "82BFE1": "Clear vertical speed.",
+        "82BFE7": "Select script zero."
+      },
+      "count": 10
+    },
+    {
+      "at": "82C1DE",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the owner defeat steps.",
+      "notes": {
+        "82C1E0": "Offsets zero, two and four select setup, delay and the final ownership test."
+      },
+      "count": 2
+    },
+    {
+      "at": "82C1E9",
+      "m": 8,
+      "x": 8,
+      "role": "Arm a 120-update death delay.",
+      "notes": {
+        "82C1EB": "Set the next step to two.",
+        "82C1ED": "Call the local small-effect producer.",
+        "82C1F0": "Call the common effect producer.",
+        "82C1F4": "Clear horizontal probe offset.",
+        "82C1F8": "Use a vertical probe offset of minus sixteen.",
+        "82C1FC": "Load 120 into the countdown."
+      },
+      "count": 10
+    },
+    {
+      "at": "82C1FF",
+      "m": 8,
+      "x": 8,
+      "role": "Keep writing movement history during the delay.",
+      "notes": {
+        "82C1FF": "Sample terrain.",
+        "82C205": "Only material $0E reverses vertical speed.",
+        "82C20F": "Store the negated word.",
+        "82C213": "Apply movement.",
+        "82C217": "Refresh the changed-position history.",
+        "82C21A": "Decrement the timer.",
+        "82C21C": "Wait until the timer expires.",
+        "82C220": "Choose step four for a subsequent update."
+      },
+      "count": 16
+    },
+    {
+      "at": "82C223",
+      "m": 8,
+      "x": 8,
+      "role": "Restore the old camera requests only after no other terminal piece remains.",
+      "notes": {
+        "82C225": "Temporarily change the head ID to $25.",
+        "82C227": "Search the ordinary enemy pool for that ID.",
+        "82C22D": "Restore the real ID before checking the result.",
+        "82C230": "Any nonzero list length leaves the owner active and the bounds installed.",
+        "82C238": "Restore requested minimum X.",
+        "82C23F": "Restore requested maximum X origin.",
+        "82C246": "Restore requested minimum Y.",
+        "82C24D": "Restore requested maximum Y origin.",
+        "82C250": "Clear the owner only after all restores. The helper narrows A."
+      },
+      "count": 17
+    },
+    {
+      "at": "82C254",
+      "role": "Return after waiting or retirement.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "82C254": "The wait branch arrives in byte mode. The retirement helper also restores byte A."
+      },
+      "count": 1
+    },
+    {
+      "at": "82C27D",
+      "m": 8,
+      "x": 8,
+      "role": "Append a history sample only on integer motion.",
+      "notes": {
+        "82C283": "An X change is sufficient to append.",
+        "82C289": "If both integer coordinates match their snapshots, keep the cursor.",
+        "82C28B": "Read the next byte offset.",
+        "82C28F": "Store integer X.",
+        "82C295": "Store integer Y.",
+        "82C2A1": "Store the low seven marker bits ORed with the local mask.",
+        "82C2A8": "Five increments advance one sample.",
+        "82C2AD": "Mask the next byte address modulo 1024. The separate coordinate stores do not wrap individually.",
+        "82C2B1": "Publish the next write offset.",
+        "82C2B3": "Restore byte A and indices."
+      },
+      "count": 29
+    },
+    {
+      "at": "82C2B6",
+      "m": 8,
+      "x": 8,
+      "role": "Allocate six linked records and one terminal record.",
+      "notes": {
+        "82C2B6": "Widen the loop index. The allocator preserves Y.",
+        "82C2BB": "Find an ordinary enemy record. This call enters with word X and Y. The allocator preserves Y.",
+        "82C2BF": "Claim immediately, without testing allocation failure.",
+        "82C2C4": "Set ID $24.",
+        "82C2C9": "Write even subtype offsets $00 through $0A.",
+        "82C2CF": "Store the head direct page as an owner pointer.",
+        "82C2D4": "Copy integer X.",
+        "82C2D9": "Copy integer Y.",
+        "82C2E2": "Repeat until Y reaches six.",
+        "82C2E4": "Make the seventh allocation.",
+        "82C2E8": "Again no failure branch intervenes.",
+        "82C2ED": "Install ID $25.",
+        "82C2F0": "Save the word address of the terminal record in the head.",
+        "82C2F5": "Write its owner pointer back to the head.",
+        "82C2FA": "Copy integer X.",
+        "82C2FF": "Copy integer Y.",
+        "82C302": "Restore byte widths before returning."
+      },
+      "count": 34
+    },
+    {
+      "at": "82C305",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize five-byte history records backwards.",
+      "notes": {
+        "82C307": "Push $86 followed by $7F for two separate PLB instructions.",
+        "82C30A": "Select bank $7F for the absolute indexed stores.",
+        "82C30B": "Start at byte offset $0400.",
+        "82C310": "Write the initial X word.",
+        "82C315": "Write the initial Y word.",
+        "82C31A": "Clear the fifth byte.",
+        "82C31F": "Five decrements step backwards by one record.",
+        "82C324": "Offsets 1024, 1019 down through 4 produce 205 records. The first four bytes at $7F:D200 remain untouched.",
+        "82C326": "Pop the constant $86 as DBR. The prior DBR was not saved.",
+        "82C327": "Return in byte mode."
+      },
+      "count": 20
+    },
+    {
+      "at": "82C35C",
+      "m": 8,
+      "x": 8,
+      "role": "Create a secondary type 2 event without a stage placement.",
+      "notes": {
+        "82C35C": "Use the same sixteen-record pool.",
+        "82C360": "A full pool skips all creation writes.",
+        "82C362": "Claim the record.",
+        "82C367": "Set controller ID $12. This path does not write a subtype.",
+        "82C36E": "Add the staged signed offset to head Y.",
+        "82C371": "Write integer Y.",
+        "82C376": "Copy head integer X.",
+        "82C37B": "Restore byte indices on both exits."
+      },
+      "count": 14
+    },
+    {
+      "at": "82C38C",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch a type $24 follower.",
+      "notes": {
+        "82C38E": "Three word entries select setup, active motion and the shared follower defeat routine."
+      },
+      "count": 2
+    },
+    {
+      "at": "82C397",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a normal follower.",
+      "notes": {
+        "82C399": "Select phase two.",
+        "82C39D": "Set the local field at +$12 to four.",
+        "82C3A1": "Initialize HP to 24.",
+        "82C3A3": "Copy that value to +$2F.",
+        "82C3A9": "Install the matching runtime resource byte.",
+        "82C3AB": "Use response row zero.",
+        "82C3AF": "Use assembly $30.",
+        "82C3B3": "Select script six and return through the script helper."
+      },
+      "count": 14
+    },
+    {
+      "at": "82C3B7",
+      "m": 8,
+      "x": 8,
+      "role": "Read the head HP through a word owner index.",
+      "notes": {
+        "82C3B7": "Clear the local per-update marker.",
+        "82C3BD": "Restore the common flag template.",
+        "82C3C1": "Read the saved parent slot address.",
+        "82C3C8": "A surviving owner reaches ordinary follower processing.",
+        "82C3CC": "Otherwise select phase four. This branch returns with word indices."
+      },
+      "count": 11
+    },
+    {
+      "at": "82C3CF",
+      "m": 8,
+      "x": 16,
+      "role": "Probe the previous follower position, then sample history.",
+      "notes": {
+        "82C3D2": "The taken and untaken paths both reach the next instruction.",
+        "82C3D7": "Set the initial collision descriptor.",
+        "82C3DC": "Probe against the player before moving to the delayed sample.",
+        "82C3E2": "Skip the local contact call on a miss.",
+        "82C3E4": "Handle the previous position overlap.",
+        "82C3E7": "Read the head history for this subtype.",
+        "82C3EC": "A clear local flag skips the secondary position helper.",
+        "82C3EE": "Process the local contact displacement.",
+        "82C3F4": "The two byte stores set descriptor $CCC2.",
+        "82C3FA": "Test weapons against the updated follower.",
+        "82C3FE": "Return through the shared update."
+      },
+      "count": 19
+    },
+    {
+      "at": "82C402",
+      "m": 8,
+      "x": 8,
+      "role": "Run the shared follower defeat dispatch.",
+      "notes": {
+        "82C404": "Both follower types choose a subroutine by +$02.",
+        "82C40B": "Even clock values take the secondary counter path.",
+        "82C40F": "So does an inactive record.",
+        "82C411": "Otherwise use the shared presentation exit."
+      },
+      "count": 8
+    },
+    {
+      "at": "82C4A7",
+      "m": 8,
+      "x": 8,
+      "role": "Retire a falling follower on floor contact or below the vertical threshold.",
+      "notes": {
+        "82C4A7": "Integrate the falling motion.",
+        "82C4B2": "Use the sign of the word comparison to skip the velocity replacement.",
+        "82C4B4": "Otherwise store $FE00.",
+        "82C4C1": "Skip the floor probe when integer Y exceeds $1E5C plus 320.",
+        "82C4C3": "Refresh contact flags.",
+        "82C4CB": "Return without retirement if bit 2 is clear.",
+        "82C4CD": "Place the common effect.",
+        "82C4D3": "Request the secondary impact effect.",
+        "82C4DB": "Only the terminal type runs the next local routine.",
+        "82C4DD": "Run the final type $25 effect path.",
+        "82C4E0": "Clear the follower slot so it no longer counts in the owner search."
+      },
+      "count": 25
+    },
+    {
+      "at": "82C6B9",
+      "m": 8,
+      "x": 8,
+      "role": "Read the delayed five-byte sample for either follower kind.",
+      "notes": {
+        "82C6BD": "Mask the subtype to a byte before using it as an even offset.",
+        "82C6C3": "Read the next head write position through the owner pointer.",
+        "82C6C7": "Subtract one of 80, 160, 240, 320, 400, 480 and 560 bytes from $86:CCF0.",
+        "82C6CA": "Wrap the starting address modulo 1024.",
+        "82C6D2": "Copy the sampled integer X.",
+        "82C6D8": "Copy the sampled integer Y.",
+        "82C6E2": "Save bit 6 of the sample flag byte.",
+        "82C6EC": "Replace the upper bits of the follower flags with that bit.",
+        "82C6F5": "Subtype $0C keeps the terminal script base $12.",
+        "82C6FA": "Save the chosen base. Normal followers use nine and the terminal piece uses $12.",
+        "82C704": "Add the low six history bits.",
+        "82C707": "Apply the computed script.",
+        "82C70B": "Restore byte indices."
+      },
+      "count": 35
+    },
+    {
+      "at": "82C72D",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the type $25 end piece.",
+      "notes": {
+        "82C72F": "Phase four selects the same follower defeat handler as type $24."
+      },
+      "count": 2
+    },
+    {
+      "at": "82C738",
+      "m": 8,
+      "x": 8,
+      "role": "Install the terminal history index.",
+      "notes": {
+        "82C73A": "Select active phase two.",
+        "82C73E": "Set +$12 to four.",
+        "82C742": "Initialize 72 HP.",
+        "82C746": "Use contact amount four.",
+        "82C74A": "Use response row six.",
+        "82C74E": "Set the terminal subtype offset to $0C.",
+        "82C750": "Mirror $0C in +$2F.",
+        "82C752": "Clear the local hit indicator.",
+        "82C758": "Install the shared resource byte.",
+        "82C75C": "Use assembly $30.",
+        "82C760": "Select script $0C."
+      },
+      "count": 20
+    },
+    {
+      "at": "82C764",
+      "m": 8,
+      "x": 8,
+      "role": "Select terminal defeat when the owner has depleted HP.",
+      "notes": {
+        "82C768": "Restore the flag template.",
+        "82C76C": "Read the owner pointer as a word.",
+        "82C773": "Nonzero low-seven-bit HP takes normal processing.",
+        "82C777": "Choose phase four.",
+        "82C779": "Clear action.",
+        "82C77B": "Clear substate. This exit also leaves word indices."
+      },
+      "count": 12
+    },
+    {
+      "at": "82C77E",
+      "m": 8,
+      "x": 16,
+      "role": "Keep terminal motion aligned with the head.",
+      "notes": {
+        "82C781": "If the owner indicator is clear, leave the flags alone.",
+        "82C783": "Consume the owner hit indicator.",
+        "82C788": "Clear flag bits 1 through 3.",
+        "82C78E": "Call the terminal action by even byte offset.",
+        "82C791": "Read the most delayed history entry.",
+        "82C79E": "Install a descriptor at $CD09 plus the low marker nibble.",
+        "82C7A2": "Run the weapon scan.",
+        "82C7A6": "A miss goes straight to body processing.",
+        "82C7AC": "A nonlethal result propagates HP to the head.",
+        "82C7B0": "A lethal result selects terminal action two.",
+        "82C7B2": "Defer owner synchronization to the terminal action."
+      },
+      "count": 23
+    },
+    {
+      "at": "82C7B4",
+      "m": 8,
+      "x": 8,
+      "role": "Propagate a nonlethal terminal hit back to the owner.",
+      "notes": {
+        "82C7B6": "Load the head address.",
+        "82C7BA": "Copy the HP byte to the head.",
+        "82C7BD": "Copy that same byte to the head indicator.",
+        "82C7C2": "Test body contact.",
+        "82C7C6": "Return through the shared actor update."
+      },
+      "count": 8
+    },
+    {
+      "at": "82FE49",
+      "m": 8,
+      "x": 8,
+      "role": "First eligible update clears enemy records and returns.",
+      "notes": {
+        "82FE49": "The phase is the high byte of the originally vacant word.",
+        "82FE4B": "Any nonzero phase selects the creation branch.",
+        "82FE4D": "Advance the controller itself before touching another pool.",
+        "82FE4F": "Tail-call the enemy clearing routine. It returns to $80:F65E, so creation must wait."
+      },
+      "count": 4
+    },
+    {
+      "at": "82FE53",
+      "m": 8,
+      "x": 8,
+      "role": "Reserve an ordinary enemy on the second eligible update.",
+      "notes": {
+        "82FE53": "Any nonzero phase calls the ordinary enemy allocator. It returns byte A and word X."
+      },
+      "count": 1
+    },
+    {
+      "at": "82FE57",
+      "m": 8,
+      "x": 16,
+      "role": "Use the returned word index and retire the event slot.",
+      "notes": {
+        "82FE57": "No BNE checks the result. This increment is byte-wide at the returned X.",
+        "82FE5C": "Install enemy ID $23.",
+        "82FE5F": "Read the original event parameter, not the placement coordinates.",
+        "82FE61": "Pass it unchanged to the enemy record.",
+        "82FE64": "The preceding LDA set Z. Parameter zero leaves enemy Y untouched until initialization.",
+        "82FE6B": "For any nonzero parameter set integer Y to $04A0, or 1184.",
+        "82FE6E": "The zero path enters with byte A, the other with word A. SEP restores byte A and byte indices for both.",
+        "82FE70": "Tail-call retirement without clearing the underlying placement claim."
+      },
+      "count": 11
+    },
+    {
+      "at": "84A187",
+      "m": 8,
+      "x": 8,
+      "role": "Clear selected words of every ordinary enemy slot.",
+      "notes": {
+        "84A187": "A and X are words. Each STZ below clears two bytes.",
+        "84A189": "Start at the first enemy slot.",
+        "84A18C": "Clear active and phase.",
+        "84A18F": "Clear action and substate.",
+        "84A192": "Clear HP and the adjacent response byte.",
+        "84A195": "Clear status and the adjacent marker. Position, ID and subtype remain untouched.",
+        "84A19A": "Advance one $40-byte enemy record.",
+        "84A1A1": "Stop before $1228. The final cleared base is $11E8.",
+        "84A1A3": "Restore byte widths and return directly through the event stub."
+      },
+      "count": 14
+    },
+    {
+      "at": "84A1D0",
+      "m": 8,
+      "x": 8,
+      "role": "Count same-ID enemies while excluding the caller.",
+      "notes": {
+        "84A1D2": "Y is a byte length, initially zero.",
+        "84A1D5": "Start at $0E68.",
+        "84A1DB": "A zero leading word skips the record.",
+        "84A1E2": "Match only the byte ID. No owner comparison is performed.",
+        "84A1E6": "Ignore other IDs.",
+        "84A1E9": "Stage the matching address before testing for self.",
+        "84A1ED": "Cache caller D in scratch.",
+        "84A1F3": "If this is the caller, do not advance Y.",
+        "84A1F5": "Two increments reserve one word for a different actor.",
+        "84A1F9": "Step over $40 bytes.",
+        "84A200": "Stop before $1228.",
+        "84A202": "Return with byte indices."
+      },
+      "count": 26
+    },
+    {
+      "at": "84A23A",
+      "m": 8,
+      "x": 8,
+      "role": "Collect matching small-effect addresses.",
+      "notes": {
+        "84A23A": "Set word widths for slot addresses.",
+        "84A23C": "Y counts bytes in the result list.",
+        "84A23F": "Start at $1928.",
+        "84A245": "Reject a zero leading word.",
+        "84A24C": "The comparison uses a byte ID even though the activity test uses a word.",
+        "84A250": "A different ID skips the candidate.",
+        "84A253": "Write the matching slot base at $0000 plus Y.",
+        "84A257": "Remember the caller direct page.",
+        "84A25D": "Self does not contribute to the count. The head is in the disjoint enemy pool.",
+        "84A25F": "Two increments advance by one word.",
+        "84A263": "Each small-effect record occupies $20 bytes.",
+        "84A26A": "Stop below $1D08 after 31 candidates.",
+        "84A26C": "Return byte indices. A maximum list length of 62 bytes fits."
+      },
+      "count": 26
+    }
+  ],
+  "fields": [
+    {
+      "base": "Stage 1 event stream $85:85AA",
+      "offset": "$85:8713",
+      "size": 7,
+      "meaning": "Zero-based record 46, last in column 188. Header $02, Y 1168, ID $14, parameter one and packed X $9790. It becomes the claim record at $7E:FAE8.",
+      "refs": [
+        "80DD45",
+        "80DD52",
+        "80DD8A",
+        "80DD90",
+        "80DD9B"
+      ]
+    },
+    {
+      "base": "Stage 1 event stream $85:85AA",
+      "offset": "$85:8743",
+      "size": 7,
+      "meaning": "Zero-based record 52, last in column 200. Header $02, Y 608, ID $14, parameter zero and packed X $9900. Its claim record starts at $7E:FB06.",
+      "refs": [
+        "80DD45",
+        "80DD52",
+        "80DD8A",
+        "80DD90",
+        "80DD9B"
+      ]
+    },
+    {
+      "base": "Expanded event array at $7E:FA02",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Claim state in each five-byte record. Zero means eligible. After successful allocation it becomes one. The $14 retirement routine does not dereference this pointer.",
+      "refs": [
+        "80DD3C",
+        "80DD41",
+        "80DD75",
+        "80DDA7"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F15",
+      "size": 1,
+      "meaning": "Zero requests the ordinary enemy sweep. Sampled earlier than the separate type 2 gate.",
+      "refs": [
+        "80D267"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F18",
+      "size": 1,
+      "meaning": "Zero selects ordinary controller dispatch. A nonzero value requires each active slot to have bit 7 set.",
+      "refs": [
+        "80D2A0",
+        "80D2A3"
+      ]
+    },
+    {
+      "base": "Type 2 records at $1D08, stride $10",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity. Incrementing the leading low byte of a zero word yields one. The restricted sweep skips that value.",
+      "refs": [
+        "80DDA0",
+        "80D3B9",
+        "80D3DA",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Type 2 records at $1D08, stride $10",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase. Zero enters the clearing pass and is incremented before returning. Every nonzero value goes directly to creation.",
+      "refs": [
+        "82FE49",
+        "82FE4D",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Type 2 records at $1D08, stride $10",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Placement X without the high three flags. The root never reads this word when choosing the head position.",
+      "refs": [
+        "80DD96",
+        "80DD9D"
+      ]
+    },
+    {
+      "base": "Type 2 records at $1D08, stride $10",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Original placement Y. The head uses its own Y rules after activation.",
+      "refs": [
+        "80DD7E",
+        "80DD84"
+      ]
+    },
+    {
+      "base": "Type 2 records at $1D08, stride $10",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $14. ASL converts it to word-table byte displacement $28.",
+      "refs": [
+        "80DD8A",
+        "80D3BD",
+        "80D3DE"
+      ]
+    },
+    {
+      "base": "Type 2 records at $1D08, stride $10",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Source parameter. The root passes it unchanged to enemy +$0B. A nonzero value also supplies the fixed launch height.",
+      "refs": [
+        "80DD90",
+        "82FE5F",
+        "82FE61",
+        "82FE64"
+      ]
+    },
+    {
+      "base": "Type 2 records at $1D08, stride $10",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Short pointer into bank $7E for the activation record. Retirement clears +$00, +$02 and +$0E as words, leaving this pointer untouched.",
+      "refs": [
+        "80DDA5",
+        "80DDA7",
+        "82839A",
+        "82839C",
+        "82839E"
+      ]
+    },
+    {
+      "base": "Enemy pool at $0E68, stride $40",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Combined active and phase bytes. Clearing the word makes a record allocatable. The event then increments only the active byte.",
+      "refs": [
+        "84A18C",
+        "828326",
+        "82FE57",
+        "82C2BF",
+        "82C2E8"
+      ]
+    },
+    {
+      "base": "Enemy pool at $0E68, stride $40",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Combined action and substate reset on the clearing pass.",
+      "refs": [
+        "84A18F"
+      ]
+    },
+    {
+      "base": "Enemy pool at $0E68, stride $40",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "The event writes $23, then its actor requests six $24 records and one $25 record. Each ID indexes the enemy directory.",
+      "refs": [
+        "82FE5C",
+        "82C2C4",
+        "82C2ED",
+        "80D556"
+      ]
+    },
+    {
+      "base": "Enemy pool at $0E68, stride $40",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "Status and marker bytes reset on the clearing pass.",
+      "refs": [
+        "84A195"
+      ]
+    },
+    {
+      "base": "Enemy pool at $0E68, stride $40",
+      "offset": "+$27",
+      "size": 2,
+      "meaning": "The unaligned word store clears the HP and response bytes together.",
+      "refs": [
+        "84A192"
+      ]
+    },
+    {
+      "base": "Enemy $23 direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase offset. Setup selects $02 and a lethal hit selects $04.",
+      "refs": [
+        "82BD64",
+        "82827F",
+        "82BE7F"
+      ]
+    },
+    {
+      "base": "Enemy $23 direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offset. Parameter one starts at the cleared $00. Parameter zero overrides it to $06. During defeat the same field takes $00, $02 and $04.",
+      "refs": [
+        "82BDFA",
+        "82BE13",
+        "82BE42",
+        "82C1DE",
+        "82C1EB",
+        "82C220"
+      ]
+    },
+    {
+      "base": "Enemy $23 direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. Parameter zero takes the live player X, parameter one the second table entry.",
+      "refs": [
+        "82BDD1",
+        "82BE01",
+        "82C2D2",
+        "82C2F8",
+        "82C28D"
+      ]
+    },
+    {
+      "base": "Enemy $23 direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y, either $02E0 for zero or $04A0 for nonzero. Follower creation copies the integer word only.",
+      "refs": [
+        "82FE6B",
+        "82BE06",
+        "82C2D7",
+        "82C2FD"
+      ]
+    },
+    {
+      "base": "Enemy $23 direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Copied parameter. The word load includes +$0C, then AND removes that byte before scaling by two.",
+      "refs": [
+        "82FE61",
+        "82BDC7",
+        "82BDC9",
+        "82BDCC",
+        "82BDF0"
+      ]
+    },
+    {
+      "base": "Enemy $23 direct page",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Integer X snapshot before ordinary dispatch. A change causes history to advance even when Y is unchanged.",
+      "refs": [
+        "80D54A",
+        "82C281"
+      ]
+    },
+    {
+      "base": "Enemy $23 direct page",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Integer Y snapshot tested if X is unchanged.",
+      "refs": [
+        "80D54E",
+        "82C287"
+      ]
+    },
+    {
+      "base": "Enemy $23 direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initial 72 HP. A surviving terminal hit can write this byte through the owner pointer.",
+      "refs": [
+        "82BD91",
+        "82BE70",
+        "82BE77",
+        "82C7BA"
+      ]
+    },
+    {
+      "base": "Enemy $23 direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Local mask merged with the low seven animation marker bits in each new history sample.",
+      "refs": [
+        "82BD9F",
+        "82C29F"
+      ]
+    },
+    {
+      "base": "Enemy $23 direct page",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Next byte offset in the movement history. A changed integer position advances it by five modulo 1024.",
+      "refs": [
+        "82BDA9",
+        "82C28B",
+        "82C2AD",
+        "82C2B1",
+        "82C6C3"
+      ]
+    },
+    {
+      "base": "Enemy $23 direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Defeat countdown. The initial value is 120 eligible delay updates. The restoration check runs in the following substate.",
+      "refs": [
+        "82C1FC",
+        "82C21A",
+        "82C220"
+      ]
+    },
+    {
+      "base": "Enemy $23 direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "A nonzero value bypasses the floor test. Parameter zero increments this field during setup.",
+      "refs": [
+        "82BDA1",
+        "82BE08",
+        "82BE18",
+        "82BE3E"
+      ]
+    },
+    {
+      "base": "Enemy $23 direct page",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Low WRAM pointer to the terminal slot, used to propagate hit state.",
+      "refs": [
+        "82C2F0",
+        "82BE6B",
+        "82BE6D",
+        "82BE72"
+      ]
+    },
+    {
+      "base": "Enemy $23 direct page",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Hit indicator. A marked head is acknowledged by the terminal record. A surviving hit there writes HP back to this field as well.",
+      "refs": [
+        "82BDA3",
+        "82BE67",
+        "82C77E",
+        "82C783",
+        "82C7BD"
+      ]
+    },
+    {
+      "base": "Linked enemy $24 or $25",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Byte offset into the delay table. Six body entries use 0,2,4,6,8,10. The terminal initializer supplies 12.",
+      "refs": [
+        "82C2C9",
+        "82C74E",
+        "82C6BB",
+        "82C6C7"
+      ]
+    },
+    {
+      "base": "Linked enemy $24 or $25",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Owner direct-page address. The follower reads the owner HP and its next history offset through this pointer.",
+      "refs": [
+        "82C2CF",
+        "82C2F5",
+        "82C3C1",
+        "82C76C",
+        "82C6C1"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1E5E",
+      "size": 2,
+      "meaning": "Requested minimum camera X in pixels, saved and restored as a word.",
+      "refs": [
+        "82BDAB",
+        "82BDD6",
+        "82C238"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Requested maximum camera X origin, before adding screen width for edge-based formats.",
+      "refs": [
+        "82BDB2",
+        "82BDDC",
+        "82C23F"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1E68",
+      "size": 2,
+      "meaning": "Requested minimum camera Y in pixels.",
+      "refs": [
+        "82BDB9",
+        "82BDE2",
+        "82C246"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1E6E",
+      "size": 2,
+      "meaning": "Requested maximum camera Y origin.",
+      "refs": [
+        "82BDC0",
+        "82BDE8",
+        "82C24D"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$D700",
+      "size": 8,
+      "meaning": "Four shared little-endian backup words in minimum X, maximum X origin, minimum Y, maximum Y origin order. There is no per-owner index.",
+      "refs": [
+        "82BDAE",
+        "82BDB5",
+        "82BDBC",
+        "82BDC3",
+        "82C234",
+        "82C23B",
+        "82C242",
+        "82C249"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$D200",
+      "size": 1029,
+      "meaning": "History storage touched by setup. Records have X word, Y word and a flag byte. Descending seeding starts at +$0400 and ends at +$0004, so the last touched byte is $D604. Ordinary addressing masks the starting offset to ten bits.",
+      "refs": [
+        "82C310",
+        "82C315",
+        "82C31A",
+        "82C28F",
+        "82C295",
+        "82C2A1",
+        "82C6CE",
+        "82C6D4",
+        "82C6DC"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$CCA2",
+      "size": 20,
+      "meaning": "Five parallel tables, each containing two little-endian words. Initial head X, minimum camera X, maximum X origin, minimum Y and maximum Y origin. Only parameters zero and one are placed.",
+      "refs": [
+        "82BDCE",
+        "82BDD3",
+        "82BDD9",
+        "82BDDF",
+        "82BDE5"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$CCF0",
+      "size": 14,
+      "meaning": "Seven word distances from 80 to 560 in steps of 80. Subtracting them from the next write cursor selects the 16th through the 112th most recent samples in steps of 16. No history samples accrue while integer coordinates remain unchanged.",
+      "refs": [
+        "82C6C7",
+        "82C6CA"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8582C4",
+      "width": 2,
+      "bank": "85",
+      "target": "8585AA",
+      "use": "80DB9D",
+      "meaning": "Stage 1 source stream. Its 67 seven-byte records are grouped by column and end at the repeated column before $85:87BB."
+    },
+    {
+      "at": "80DD67",
+      "width": 3,
+      "bank": "82",
+      "target": "8282AC",
+      "use": "80DD66",
+      "meaning": "Dispatch by the source header."
+    },
+    {
+      "at": "8282B5",
+      "width": 2,
+      "bank": "82",
+      "target": "828307",
+      "use": "8282AE",
+      "meaning": "Pool 2 selects a $10-byte record."
+    },
+    {
+      "at": "80D2A6",
+      "width": 2,
+      "bank": "80",
+      "target": "80D3D2",
+      "use": "80D2A5",
+      "meaning": "Restricted controller sweep."
+    },
+    {
+      "at": "80D2AB",
+      "width": 2,
+      "bank": "80",
+      "target": "80D3B1",
+      "use": "80D2AA",
+      "meaning": "Ordinary controller sweep."
+    },
+    {
+      "at": "80F5D8",
+      "width": 2,
+      "bank": "80",
+      "target": "80F65A",
+      "use": "80D3C1",
+      "meaning": "ID $14 at byte offset $28 of the ordinary directory."
+    },
+    {
+      "at": "80F5D8",
+      "width": 2,
+      "bank": "80",
+      "target": "80F65A",
+      "use": "80D3E2",
+      "meaning": "Restricted sweep uses the same program-bank word for ID $14."
+    },
+    {
+      "at": "80F65B",
+      "width": 3,
+      "bank": "82",
+      "target": "82FE49",
+      "use": "80F65A",
+      "meaning": "Type 2 ID $14 long-call operand at $80:F65B."
+    },
+    {
+      "at": "82FE50",
+      "width": 3,
+      "bank": "84",
+      "target": "84A187",
+      "use": "82FE4F",
+      "meaning": "First eligible pass clears selected enemy fields."
+    },
+    {
+      "at": "82FE54",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "82FE53",
+      "meaning": "Second eligible pass requests a regular enemy."
+    },
+    {
+      "at": "82FE71",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "82FE70",
+      "meaning": "Retire the small controller without rearming it."
+    },
+    {
+      "at": "80F939",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA76",
+      "use": "80D55A",
+      "meaning": "Enemy ID $23 leads to the head wrapper."
+    },
+    {
+      "at": "80FA77",
+      "width": 3,
+      "bank": "82",
+      "target": "82BD64",
+      "use": "80FA76",
+      "meaning": "Long-call the head controller."
+    },
+    {
+      "at": "80F93B",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA7B",
+      "use": "80D55A",
+      "meaning": "Enemy ID $24 leads to the body wrapper."
+    },
+    {
+      "at": "80FA7C",
+      "width": 3,
+      "bank": "82",
+      "target": "82C38C",
+      "use": "80FA7B",
+      "meaning": "Long-call the body controller."
+    },
+    {
+      "at": "80F93D",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA80",
+      "use": "80D55A",
+      "meaning": "Enemy ID $25 leads to the terminal wrapper."
+    },
+    {
+      "at": "80FA81",
+      "width": 3,
+      "bank": "82",
+      "target": "82C72D",
+      "use": "80FA80",
+      "meaning": "Long-call the terminal controller."
+    },
+    {
+      "at": "82BD69",
+      "width": 2,
+      "bank": "82",
+      "target": "82BD6F",
+      "use": "82BD66",
+      "meaning": "Initialize after the allocator found a zero first word."
+    },
+    {
+      "at": "82BD6B",
+      "width": 2,
+      "bank": "82",
+      "target": "82BE13",
+      "use": "82BD66",
+      "meaning": "Active head."
+    },
+    {
+      "at": "82BD6D",
+      "width": 2,
+      "bank": "82",
+      "target": "82C1DE",
+      "use": "82BD66",
+      "meaning": "Defeated head."
+    },
+    {
+      "at": "82BE9F",
+      "width": 2,
+      "bank": "82",
+      "target": "82BFCB",
+      "use": "82BE15",
+      "meaning": "Action zero for the nonzero event parameter."
+    },
+    {
+      "at": "82BEA5",
+      "width": 2,
+      "bank": "82",
+      "target": "82BEA9",
+      "use": "82BE15",
+      "meaning": "Action six for parameter zero."
+    },
+    {
+      "at": "82BFD0",
+      "width": 2,
+      "bank": "82",
+      "target": "82BFD6",
+      "use": "82BFCD",
+      "meaning": "Initialize horizontal motion."
+    },
+    {
+      "at": "82BEAE",
+      "width": 2,
+      "bank": "82",
+      "target": "82BEB4",
+      "use": "82BEAB",
+      "meaning": "Initialize vertical motion."
+    },
+    {
+      "at": "82C391",
+      "width": 2,
+      "bank": "82",
+      "target": "82C397",
+      "use": "82C38E",
+      "meaning": "Body setup."
+    },
+    {
+      "at": "82C393",
+      "width": 2,
+      "bank": "82",
+      "target": "82C3B7",
+      "use": "82C38E",
+      "meaning": "Active body."
+    },
+    {
+      "at": "82C395",
+      "width": 2,
+      "bank": "82",
+      "target": "82C402",
+      "use": "82C38E",
+      "meaning": "Body defeat path."
+    },
+    {
+      "at": "82C732",
+      "width": 2,
+      "bank": "82",
+      "target": "82C738",
+      "use": "82C72F",
+      "meaning": "Terminal setup."
+    },
+    {
+      "at": "82C734",
+      "width": 2,
+      "bank": "82",
+      "target": "82C764",
+      "use": "82C72F",
+      "meaning": "Active terminal."
+    },
+    {
+      "at": "82C736",
+      "width": 2,
+      "bank": "82",
+      "target": "82C402",
+      "use": "82C72F",
+      "meaning": "Terminal defeat shares the body defeat path."
+    },
+    {
+      "at": "82C42F",
+      "width": 2,
+      "bank": "82",
+      "target": "82C4A7",
+      "use": "82C404",
+      "meaning": "Final fall at offset six."
+    },
+    {
+      "at": "82C1E3",
+      "width": 2,
+      "bank": "82",
+      "target": "82C1E9",
+      "use": "82C1E0",
+      "meaning": "Defeat setup."
+    },
+    {
+      "at": "82C1E5",
+      "width": 2,
+      "bank": "82",
+      "target": "82C1FF",
+      "use": "82C1E0",
+      "meaning": "Run the owner delay."
+    },
+    {
+      "at": "82C1E7",
+      "width": 2,
+      "bank": "82",
+      "target": "82C223",
+      "use": "82C1E0",
+      "meaning": "Attempt camera restoration."
+    },
+    {
+      "at": "82BD70",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "82BD6F",
+      "meaning": "Common enemy initialization."
+    },
+    {
+      "at": "82BD78",
+      "width": 3,
+      "bank": "84",
+      "target": "84A23A",
+      "use": "82BD77",
+      "meaning": "List effects matching ID $18."
+    },
+    {
+      "at": "82C2BC",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "82C2BB",
+      "meaning": "Six calls for the ordinary followers."
+    },
+    {
+      "at": "82C2E5",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "82C2E4",
+      "meaning": "One call for the terminal record."
+    },
+    {
+      "at": "82C35D",
+      "width": 3,
+      "bank": "82",
+      "target": "828307",
+      "use": "82C35C",
+      "meaning": "Optional controller allocation for ID $12."
+    },
+    {
+      "at": "82C228",
+      "width": 3,
+      "bank": "84",
+      "target": "84A1D0",
+      "use": "82C227",
+      "meaning": "Count other enemies matching ID $25."
+    },
+    {
+      "at": "82C251",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "82C250",
+      "meaning": "Retire the head after camera restoration."
+    },
+    {
+      "at": "82C4E1",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "82C4E0",
+      "meaning": "Remove a defeated follower."
+    },
+    {
+      "at": "82BE0D",
+      "width": 2,
+      "bank": "82",
+      "target": "82C2B6",
+      "use": "82BE0C",
+      "meaning": "Allocate and link followers."
+    },
+    {
+      "at": "82BE10",
+      "width": 2,
+      "bank": "82",
+      "target": "82C305",
+      "use": "82BE0F",
+      "meaning": "Seed the position history."
+    },
+    {
+      "at": "82BE47",
+      "width": 2,
+      "bank": "82",
+      "target": "82C27D",
+      "use": "82BE46",
+      "meaning": "Append during ordinary movement."
+    },
+    {
+      "at": "82C218",
+      "width": 2,
+      "bank": "82",
+      "target": "82C27D",
+      "use": "82C217",
+      "meaning": "Append during the defeat delay."
+    },
+    {
+      "at": "82BECA",
+      "width": 2,
+      "bank": "82",
+      "target": "82C35C",
+      "use": "82BEC9",
+      "meaning": "Create an optional ID $12 record."
+    },
+    {
+      "at": "82C3E8",
+      "width": 2,
+      "bank": "82",
+      "target": "82C6B9",
+      "use": "82C3E7",
+      "meaning": "Ordinary follower history lookup."
+    },
+    {
+      "at": "82C792",
+      "width": 2,
+      "bank": "82",
+      "target": "82C6B9",
+      "use": "82C791",
+      "meaning": "Terminal history lookup."
+    }
+  ],
+  "gaps": [
+    "Static review. Neither room entry, slot occupancy between the two passes, nor live camera motion was replayed. The numeric actor IDs are used because the reviewed runtime routes do not resolve a placement-specific class name.",
+    "The word-table reads assume DBR $86 for the actor path. Low WRAM addresses use the usual mirrors. No continuous trace of DBR lifetime was made. The camera words are requests for screen origins. Actual clipping and smoothing belong to the camera service.",
+    "The root and its direct handoff are covered. Only attack entry, follower sampling and the route to camera restoration are traced for the spawned actors. Other attacks, terrain probes, secondary effects, damage details and graphical output require separate review.",
+    "The root and follower allocations lack a local failure branch. Their normal path follows the clearing pass. The static exhaustion result alone does not establish that a live stage ever fills these records before the requests."
+  ]
+}

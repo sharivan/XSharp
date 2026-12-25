@@ -1,0 +1,892 @@
+{
+  "id": "x3-service-04a89d",
+  "game": "X3",
+  "title": "Ladder entry, signed climbing motion and the lethal-contact action",
+  "summary": "USA X3 bank $04 maps the two requests to different actions. The Up path stores $2A in +$4E before selecting $24. The mount marker uses $2A as the next action. The four-call top-climb counter uses +$4E separately. Top descent enters $2A immediately after a 24-pixel Y adjustment. The top climb uses four fixed two-pixel steps. Normal climbing instead subtracts a signed 8.8 speed from 16.8 Y and doubles it with armor mask $0A. The wall material $3F path writes $80 to the health byte and selects $0C, whose four substates initialize, wait, schedule effects and stop. This is a static review of the pinned LoROM code in banks $04 and $02.",
+  "sources": [
+    "docs/parity/x3-presentation-checks.md",
+    "docs/parity/player-armor-source.json",
+    "docs/development/player-armors.md",
+    "XSharp/Engine/Entities/Player.cs",
+    "docs/parity/native-code/x3/x3-player-states.md",
+    "docs/parity/native-code/x3/x3-wall-contact.md",
+    "docs/parity/native-code/x3/x3-air-dash.md",
+    "docs/parity/native-code/x3/x3-vertical-dash.md"
+  ],
+  "blocks": [
+    {
+      "at": "048002",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Establish byte accumulator and indexes and install the player direct page.",
+      "notes": {
+        "048002": "SEP fixes the operand widths before player processing.",
+        "048004": "Push the player base as a word.",
+        "048007": "D now points to $09D8."
+      }
+    },
+    {
+      "at": "04823F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch a player action by its even byte offset.",
+      "notes": {
+        "04823F": "Load the action after pending transitions, using an eight-bit index.",
+        "048241": "Read a word in program bank $04. The dispatch itself has no bounds check."
+      }
+    },
+    {
+      "at": "0484BF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Commit the successful Up probe on the airborne path.",
+      "notes": {
+        "0484BF": "Use the action offset $2A for ordinary climbing.",
+        "0484C1": "The mount reads this as a continuation at $04:9ED3. The separate top climb later uses the same byte as a counter.",
+        "0484C3": "Transfer to the action $24 request."
+      }
+    },
+    {
+      "at": "04A89D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Clear two words and select the mount action.",
+      "notes": {
+        "04A89D": "Normalize to byte operations.",
+        "04A89F": "Clear both bytes at +$A7 and +$A8.",
+        "04A8A3": "Clear both bytes at +$B4 and +$B5.",
+        "04A8A9": "Pass action $24 to the common state setter."
+      }
+    },
+    {
+      "at": "04A8AC",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Request the top climb.",
+      "notes": {
+        "04A8B0": "Enter action $26 with a fresh substate."
+      }
+    },
+    {
+      "at": "04A8B3",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Request a descent from the top.",
+      "notes": {
+        "04A8B7": "Enter action $28 with a fresh substate."
+      }
+    },
+    {
+      "at": "04A8BA",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Request regular climbing.",
+      "notes": {
+        "04A8BE": "Select action $2A and reset the substate."
+      }
+    },
+    {
+      "at": "04B900",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Store the requested action without invoking its handler.",
+      "notes": {
+        "04B900": "Use the supplied byte as the action table offset.",
+        "04B902": "Clear the substate even when the requested action equals the old one."
+      }
+    },
+    {
+      "at": "049EDD",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Action $26 aligns Y and runs a four-update climb before waiting for the marker.",
+      "notes": {
+        "049EDF": "A nonzero latch skips the initial alignment.",
+        "049EE1": "Mark setup complete.",
+        "049EE3": "Use word A and clear carry.",
+        "049EE7": "Round integer Y down to the cell edge.",
+        "049EEA": "Add signed -7.",
+        "049EED": "Only the integer portion of Y changes here.",
+        "049EF2": "Write positive $0200, which the vertical integrator subtracts from Y.",
+        "049EF6": "Clear the shot pose timer.",
+        "049EFA": "Reuse +$4E as a four-call movement counter.",
+        "049EFE": "Initialize selector $77.",
+        "049F03": "Any nonzero pre-decrement count still runs the movement path.",
+        "049F05": "Zero both velocity bytes after the fourth movement call.",
+        "049F0B": "Keep animating until the high marker bit is set.",
+        "049F0D": "Release the ladder latch.",
+        "049F0F": "Return through the idle setter."
+      }
+    },
+    {
+      "at": "049F12",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the top-climb marker.",
+      "notes": {
+        "049F14": "Use the pose timer for selector $77."
+      }
+    },
+    {
+      "at": "049F17",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Move before the top-climb wait.",
+      "notes": {
+        "049F17": "Decrement even on the first call, including a transition from one to zero.",
+        "049F19": "Subtract $0200 from Y on this path. Four calls move up eight pixels."
+      }
+    },
+    {
+      "at": "049F1C",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Action $28 re-centers X and enters regular climbing on the terminal marker.",
+      "notes": {
+        "049F1E": "Skip alignment after initialization.",
+        "049F20": "Latch the substate.",
+        "049F22": "Clear carry before word arithmetic.",
+        "049F2C": "Write the 16-pixel cell center without changing fractional X.",
+        "049F30": "Clear the shot pose timer.",
+        "049F34": "Initialize selector $78.",
+        "049F39": "A clear marker continues this selector.",
+        "049F3B": "Clear carry and widen A.",
+        "049F42": "Move integer Y down by $18, retaining fractional Y.",
+        "049F46": "Install action $2A and reset +$03.",
+        "049F49": "Continue directly into the new handler in this same call."
+      }
+    },
+    {
+      "at": "049F4C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the top descent.",
+      "notes": {
+        "049F4E": "Continue selector $78 through the common pose timer."
+      }
+    },
+    {
+      "at": "049F51",
+      "count": 54,
+      "m": 8,
+      "x": 8,
+      "role": "Action $2A initializes, tests for a shot, then computes signed ladder velocity.",
+      "notes": {
+        "049F53": "Only a zero substate runs entry setup.",
+        "049F55": "Set the local latch to one.",
+        "049F57": "Increment the ladder flag.",
+        "049F59": "Clear the combined contact byte and both component bytes.",
+        "049F5F": "Load the movement record for this action.",
+        "049F62": "Reset the stored horizontal speed to $0178.",
+        "049F6A": "Start the selector formed by $29 plus the pose offset.",
+        "049F6F": "A queued request enters the firing path immediately.",
+        "049F75": "With no request and no new Shot press, skip firing.",
+        "049F77": "Resolve horizontal facing before firing.",
+        "049F7C": "Use the launch routine with ladder selector $29. Its exits restore byte indexes.",
+        "049F7F": "Clear both bytes of vertical speed before any input tests.",
+        "049F87": "Without Up bypass the upper probe.",
+        "049F89": "Center the probe horizontally.",
+        "049F8D": "Use signed vertical offset -22.",
+        "049F8F": "Sample the material above the player.",
+        "049F94": "An unsigned result of $33 or greater leaves speed zero and skips direction selection.",
+        "049F96": "Only X and Y widen for loading a signed speed.",
+        "049F98": "Default to -$0178, which moves downward under subtraction.",
+        "049F9F": "No vertical input keeps the cleared word.",
+        "049FA3": "Down prevails over Up when both reach this check.",
+        "049FA5": "Up alone selects +$0178.",
+        "049FA8": "Write the selected 16-bit speed.",
+        "049FAA": "Restore byte indexes on all paths through the direction test.",
+        "049FAC": "Widen only the accumulator to test armor and double the word.",
+        "049FB7": "Missing either arms or boots skips the multiplier.",
+        "049FB9": "Double the signed 8.8 speed to magnitude $02F0.",
+        "049FBB": "Return to byte A.",
+        "049FBF": "A zero character byte selects vertical offset zero.",
+        "049FC3": "The other character uses +4.",
+        "049FC5": "Join the terrain check."
+      }
+    },
+    {
+      "at": "049FC7",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Check for loss of support and an upward exit at the ladder top.",
+      "notes": {
+        "049FC7": "Zero the vertical offset for the first character.",
+        "049FC9": "Read the material with the current probe offsets.",
+        "049FCE": "A zero result drops the player regardless of Jump.",
+        "049FD2": "A non-top material still permits a jump release.",
+        "049FD8": "A top without Up also goes to the jump test.",
+        "049FDA": "Top material $13 with Up requests the climb before testing Jump."
+      }
+    },
+    {
+      "at": "049FDD",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Check a fresh Jump or a lost ladder.",
+      "notes": {
+        "049FE1": "No jump edge proceeds to the lower probe.",
+        "049FE3": "Release the ladder flag.",
+        "049FE5": "Request falling action $08."
+      }
+    },
+    {
+      "at": "049FE8",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Check the lower material.",
+      "notes": {
+        "049FEA": "Set the vertical offset to +16 pixels.",
+        "049FEC": "Sample below the current position.",
+        "049FF1": "Other materials keep ladder control.",
+        "049FF3": "Material $3B clears the ladder flag.",
+        "049FF5": "Switch to idle."
+      }
+    },
+    {
+      "at": "049FF8",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Gate motion separately from stored speed.",
+      "notes": {
+        "049FFA": "A nonnegative pose timer skips integration but still reaches the animation helper.",
+        "049FFE": "When the timer is negative, a zero velocity high byte returns immediately.",
+        "04A000": "Integrate only on the moving path.",
+        "04A005": "Pass selector $79 to the pose timer."
+      }
+    },
+    {
+      "at": "04A008",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return without advancing the ladder pose.",
+      "notes": {
+        "04A008": "This exit leaves both the position and animation clock unchanged in this handler."
+      }
+    },
+    {
+      "at": "04A617",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the firing timer shared by all four ladder selectors.",
+      "notes": {
+        "04A619": "An already negative timer advances the current selector.",
+        "04A61B": "Decrement only a nonnegative timer.",
+        "04A61D": "A remaining nonnegative value still advances the current animation.",
+        "04A61F": "The transition from zero to $FF instead starts the supplied selector.",
+        "04A624": "Reset the selector offset to $50."
+      }
+    },
+    {
+      "at": "04A627",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the current animation.",
+      "notes": {
+        "04A627": "Tail-call the advance wrapper."
+      }
+    },
+    {
+      "at": "04B867",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the signed vertical integrator.",
+      "notes": {
+        "04B867": "Both ladder calls enter with M8 and X8. The vertical dash call at $04:8C58 enters with M16 and X8. PHP and PLP in $02:D812 restore the calling path's own widths."
+      }
+    },
+    {
+      "at": "02D812",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Subtract 8.8 velocity from the low word of the 16.8 vertical position, then propagate the borrow.",
+      "notes": {
+        "02D812": "Save caller status including operand widths.",
+        "02D813": "Select a 16-bit accumulator.",
+        "02D818": "Subtract speed from the fraction and low integer byte together.",
+        "02D81A": "Write the low 16 bits of position Y.",
+        "02D81C": "Select byte A while retaining the borrow flag.",
+        "02D81E": "Read the velocity sign without changing carry.",
+        "02D820": "A negative speed needs a sign-extension byte of $FF.",
+        "02D824": "Subtract a zero extension plus any borrow from the high coordinate byte.",
+        "02D826": "Store the resulting high byte.",
+        "02D828": "Restore the byte-width caller status."
+      }
+    },
+    {
+      "at": "02D829",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Nonnegative speed return.",
+      "notes": {
+        "02D829": "Return to $04:B86B with caller widths restored."
+      }
+    },
+    {
+      "at": "02D82A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Complete the high byte for negative velocity.",
+      "notes": {
+        "02D82C": "Subtract the signed extension and outstanding borrow.",
+        "02D82E": "Update the high integer byte.",
+        "02D830": "Restore caller status."
+      }
+    },
+    {
+      "at": "02D831",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Negative speed return.",
+      "notes": {
+        "02D831": "Return to the same bank $04 wrapper."
+      }
+    },
+    {
+      "at": "048905",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "One wall-contact route identifies material $3F.",
+      "notes": {
+        "048907": "A match reaches the extra player gate at $891B."
+      }
+    },
+    {
+      "at": "04891B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Test the wall-contact gate.",
+      "notes": {
+        "04891D": "A nonzero player +$8A routes to the ordinary kick instead.",
+        "04891F": "Otherwise select the lethal-contact request."
+      }
+    },
+    {
+      "at": "048A0A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "A separate wall path uses the same material comparison.",
+      "notes": {
+        "048A0C": "Continue normal movement for a different material.",
+        "048A0E": "The $3F match also reaches the lethal request."
+      }
+    },
+    {
+      "at": "04A85D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Force the zero-health action.",
+      "notes": {
+        "04A85D": "Normalize accumulator and indexes to byte width.",
+        "04A861": "Set the health byte to $80, leaving the low seven HP bits at zero.",
+        "04A863": "Also write $80 to +$30.",
+        "04A865": "Clear +$6C.",
+        "04A869": "Select action $0C via the same state setter used by ladders."
+      }
+    },
+    {
+      "at": "04924B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action $0C uses a nested four-entry dispatch.",
+      "notes": {
+        "04924B": "Load the substate as the byte index.",
+        "04924D": "Offsets 0, 2, 4 and 6 index bank $04 words. The dispatch has no bounds check."
+      }
+    },
+    {
+      "at": "049258",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Substate zero initializes a 30-call wait.",
+      "notes": {
+        "04925A": "Select the first timed substate.",
+        "04925C": "Write $02 to the display byte before the later $1E store.",
+        "04925E": "Increment the player control gate.",
+        "049260": "Use three word writes to set six consecutive bytes to one.",
+        "049265": "Begin the global flag span at $1F25.",
+        "04926E": "Narrow A to write the seventh byte without touching $1F2C.",
+        "049270": "Complete the span at $1F2B.",
+        "049273": "Refresh the player palette. The shared exit at $04:B71A selects byte A and indexes.",
+        "049276": "Clear the two player counters at +$6B and +$58.",
+        "04927C": "Seed +$8B with $1E and copy the same value to +$64 and +$0E.",
+        "049284": "A nonzero character selects the alternate pose path.",
+        "049286": "Select standard pose data.",
+        "04928B": "Start selector $7A.",
+        "04928E": "Return without decrementing +$8B."
+      }
+    },
+    {
+      "at": "049290",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the alternate character pose.",
+      "notes": {
+        "049290": "Use the alternate pose service.",
+        "049295": "Start selector $1D.",
+        "049298": "Shared return for setup and the first countdown."
+      }
+    },
+    {
+      "at": "049299",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Substate two expires into the longer effect schedule.",
+      "notes": {
+        "04929D": "Only a pre-decrement count of two changes the attribute mask.",
+        "0492A1": "Clear bits $0E of +$11.",
+        "0492A3": "Decrement the first countdown.",
+        "0492A5": "Wait until zero.",
+        "0492A9": "Advance to substate four.",
+        "0492AD": "Skip the first character's cleanup for the alternate character.",
+        "0492B1": "Submit a CPU-side transfer request. The shared exit at $00:8799 restores both byte widths.",
+        "0492B5": "Clear the local display bytes.",
+        "0492B9": "Clear the three $20-spaced records at $0AE8, $0B08 and $0B28.",
+        "0492C4": "Call the shared command producer, which preserves status.",
+        "0492C8": "Clear the seven flags set in substate zero.",
+        "0492DF": "Set the first palette-step delay to 60 calls.",
+        "0492E3": "Set the second countdown to 160 calls.",
+        "0492E5": "Select burst index base zero and fall through to the allocator."
+      }
+    },
+    {
+      "at": "0492E8",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate at most eight effect records per burst, reusing the same code for subsequent groups.",
+      "notes": {
+        "0492E8": "Keep A byte-sized and widen indexes for the slot address and loop count.",
+        "0492EC": "Only character zero attempts allocations.",
+        "0492EE": "Count from seven down through zero.",
+        "0492F1": "Find an empty $20-byte slot. The helper returns M8 and X16 on both paths.",
+        "0492F5": "Abort this burst immediately on exhaustion.",
+        "0492F7": "Mark the slot active.",
+        "0492FC": "Assign actor type $0E.",
+        "049301": "Add the current burst base to the descending index.",
+        "049304": "Store the subtype. The first group ranges from seven to zero and later groups from fifteen to eight.",
+        "049307": "Widen A for integer coordinate copies.",
+        "04930B": "Copy the player's integer X only.",
+        "049310": "Copy the player's integer Y only.",
+        "049313": "Return to byte A before the next allocation.",
+        "049316": "Continue until the signed index becomes negative.",
+        "049318": "Restore byte indexes before returning."
+      }
+    },
+    {
+      "at": "04931B",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Substate four schedules palette steps and repeated bursts. Substate six shares the final return.",
+      "notes": {
+        "04931D": "A nonzero palette delay skips this step.",
+        "049321": "The first delay of 60 becomes a repeating delay of three.",
+        "049323": "Increment the bounded palette components. The service restores byte widths at $04:B508.",
+        "04932A": "A zero countdown never schedules a burst.",
+        "04932C": "Mask the pre-decrement counter modulo 32.",
+        "04932E": "Only positive multiples of 32 qualify, including the initial $A0.",
+        "049332": "Use index base eight for all repeated groups.",
+        "049335": "Try the same allocation loop at $A0, $80, $60, $40 and $20.",
+        "049338": "Decrement after checking for a group.",
+        "04933A": "Return early while time remains.",
+        "04933E": "Advance to the terminal offset six.",
+        "049342": "Increment the global completion byte.",
+        "049347": "Only the alternate character sets its high bit explicitly.",
+        "049349": "OR in bit 7.",
+        "04934C": "Clear the two trailing global bytes at $1F1F and $1F20.",
+        "049352": "Substate six enters this RTS directly."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Scan the effect pool in $20-byte steps with word indexes.",
+      "notes": {
+        "02D859": "Widen both A and indexes for the search.",
+        "02D85B": "Start at $1818.",
+        "02D861": "A zero header word selects the free return at $02:D8C1.",
+        "02D865": "Advance one record.",
+        "02D869": "The exclusive end is $1D18, for 40 candidate records.",
+        "02D86C": "Continue below that unsigned address.",
+        "02D86E": "Keep the slot index wide and return a byte result.",
+        "02D870": "A nonzero result signals exhaustion."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return the selected effect slot in X.",
+      "notes": {
+        "02D8C1": "Set M and Z, retaining the 16-bit slot index."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even action offset into $04:824B. The setter also clears the adjacent substate.",
+      "refs": [
+        "04823F",
+        "04B900"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Ladder actions latch one on setup. Action $0C instead advances through even offsets 0, 2, 4 and 6.",
+      "refs": [
+        "04B902",
+        "049F55",
+        "04924B",
+        "04925A",
+        "0492A9",
+        "04933E"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$4E",
+      "size": 1,
+      "meaning": "Mount continuation action $2A in state $24, then an independent count of four moving updates in state $26.",
+      "refs": [
+        "0484C1",
+        "049EFA",
+        "049F03",
+        "049F17"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X position with one low fractional byte and a two-byte integer coordinate. Alignment writes the integer word alone.",
+      "refs": [
+        "049F24",
+        "049F2C"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y position in 16.8 format, little-endian. Top alignment and descent write the integer word only. Integration includes the fractional byte.",
+      "refs": [
+        "049EED",
+        "049F42",
+        "02D815",
+        "02D81A",
+        "02D826",
+        "02D82E"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 velocity subtracted from Y. Positive means upward. Armor doubles the selected normal climb speed only.",
+      "refs": [
+        "049EF2",
+        "049FA8",
+        "049FB9",
+        "02D818"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$50",
+      "size": 1,
+      "meaning": "Signed pose countdown. Negative permits normal ladder movement. Zero decrements to $FF and starts the supplied selector.",
+      "refs": [
+        "049FF8",
+        "049FFA",
+        "04A617",
+        "04A61B",
+        "04A61F"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health at $09FF. The special contact writes $80, clearing all seven amount bits.",
+      "refs": [
+        "04A861"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$8B",
+      "size": 1,
+      "meaning": "Action $0C timer, initially 30 then 160 handler calls. Repeated burst requests use the low five bits before decrement.",
+      "refs": [
+        "04927C",
+        "0492A3",
+        "0492E3",
+        "049326",
+        "04932C",
+        "049338"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$4F",
+      "size": 1,
+      "meaning": "First palette-step delay 60 calls, then three calls between steps.",
+      "refs": [
+        "0492DF",
+        "04931B",
+        "049321"
+      ]
+    },
+    {
+      "base": "Global work RAM",
+      "offset": "$1F25",
+      "size": 7,
+      "meaning": "Seven consecutive flags set to one during setup and cleared on transition to substate four.",
+      "refs": [
+        "049265",
+        "049268",
+        "04926B",
+        "049270",
+        "0492C8",
+        "0492DA"
+      ]
+    },
+    {
+      "base": "Effect pool $1818",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Type and subtype bytes in each $20-byte record. Type $0E uses the loop index plus a scratch base of zero or eight.",
+      "refs": [
+        "0492FC",
+        "049304",
+        "049332",
+        "02D865"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "048271",
+      "width": 2,
+      "bank": "04",
+      "target": "049EDD",
+      "use": "048241",
+      "meaning": "Action $26 climbs over the ladder top."
+    },
+    {
+      "at": "048273",
+      "width": 2,
+      "bank": "04",
+      "target": "049F1C",
+      "use": "048241",
+      "meaning": "Action $28 descends from the top."
+    },
+    {
+      "at": "048275",
+      "width": 2,
+      "bank": "04",
+      "target": "049F51",
+      "use": "048241",
+      "meaning": "Action $2A performs ordinary ladder control."
+    },
+    {
+      "at": "0484C4",
+      "width": 2,
+      "bank": "04",
+      "target": "04A89D",
+      "use": "0484C3",
+      "meaning": "A successful Up probe tails into the mount request."
+    },
+    {
+      "at": "04A8AA",
+      "width": 2,
+      "bank": "04",
+      "target": "04B900",
+      "use": "04A8A9",
+      "meaning": "The mount request uses the shared action setter."
+    },
+    {
+      "at": "049F47",
+      "width": 2,
+      "bank": "04",
+      "target": "04A8BA",
+      "use": "049F46",
+      "meaning": "Top descent requests ordinary climbing."
+    },
+    {
+      "at": "049F4A",
+      "width": 2,
+      "bank": "04",
+      "target": "049F51",
+      "use": "049F49",
+      "meaning": "Immediate entry after top descent, distinct from the return after mounting."
+    },
+    {
+      "at": "049FDB",
+      "width": 2,
+      "bank": "04",
+      "target": "04A8AC",
+      "use": "049FDA",
+      "meaning": "Up at a ladder top selects the $26 request."
+    },
+    {
+      "at": "049F1A",
+      "width": 2,
+      "bank": "04",
+      "target": "04B867",
+      "use": "049F19",
+      "meaning": "Top climbing integrates signed vertical speed."
+    },
+    {
+      "at": "04A001",
+      "width": 2,
+      "bank": "04",
+      "target": "04B867",
+      "use": "04A000",
+      "meaning": "Ordinary climbing reaches the same integrator conditionally."
+    },
+    {
+      "at": "04A006",
+      "width": 2,
+      "bank": "04",
+      "target": "04A617",
+      "use": "04A005",
+      "meaning": "Shared timer receives the normal ladder selector."
+    },
+    {
+      "at": "04B868",
+      "width": 3,
+      "bank": "02",
+      "target": "02D812",
+      "use": "04B867",
+      "meaning": "Long address of the vertical subtraction helper."
+    },
+    {
+      "at": "048920",
+      "width": 2,
+      "bank": "04",
+      "target": "04A85D",
+      "use": "04891F",
+      "meaning": "Wall-contact request after the player gate."
+    },
+    {
+      "at": "048A0F",
+      "width": 2,
+      "bank": "04",
+      "target": "04A85D",
+      "use": "048A0E",
+      "meaning": "Second wall-contact request."
+    },
+    {
+      "at": "04A86A",
+      "width": 2,
+      "bank": "04",
+      "target": "04B900",
+      "use": "04A869",
+      "meaning": "Commit action $0C and clear its substate."
+    },
+    {
+      "at": "048257",
+      "width": 2,
+      "bank": "04",
+      "target": "04924B",
+      "use": "048241",
+      "meaning": "Action $0C reaches the nested dispatch."
+    },
+    {
+      "at": "049250",
+      "width": 2,
+      "bank": "04",
+      "target": "049258",
+      "use": "04924D",
+      "meaning": "Substate $00 sets the initial timer."
+    },
+    {
+      "at": "049252",
+      "width": 2,
+      "bank": "04",
+      "target": "049299",
+      "use": "04924D",
+      "meaning": "Substate $02 waits and starts the first burst."
+    },
+    {
+      "at": "049254",
+      "width": 2,
+      "bank": "04",
+      "target": "04931B",
+      "use": "04924D",
+      "meaning": "Substate $04 schedules the later groups."
+    },
+    {
+      "at": "049256",
+      "width": 2,
+      "bank": "04",
+      "target": "049352",
+      "use": "04924D",
+      "meaning": "Substate $06 is the terminal RTS."
+    },
+    {
+      "at": "049336",
+      "width": 2,
+      "bank": "04",
+      "target": "0492E8",
+      "use": "049335",
+      "meaning": "Repeated groups enter the same routine as the initial fall-through."
+    },
+    {
+      "at": "0492F2",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "0492F1",
+      "meaning": "Long call to search the $20-byte effect pool."
+    }
+  ],
+  "gaps": [
+    "The analysis counts calls to the selected state. It does not identify a one-to-one mapping to video frames, actual allocation success or the external consumer that leaves action $0C.",
+    "Player.cs models the mount timer and the four top-climb steps separately. Its original-timing comments cite X2. No X3 playback comparison was run for fractional positions, simultaneous Up and Down, shot locks or marker timing.",
+    "The normal wall-contact callers gate the lethal action. This note does not claim every $3F material contact kills the player. The actor type $0E behavior and the meaning of each global latch remain outside this review."
+  ]
+}

@@ -1,0 +1,585 @@
+{
+  "id": "x2-service-08d865",
+  "game": "X2",
+  "title": "Inclusive receiver and candidate hitbox overlap",
+  "summary": "Static X2 USA review of the long call at $08:D865. D addresses the receiver, X the candidate. Byte A and sixteen-bit indexes follow the caller at $08:D79A and $08:D7AF. Each nonzero +$20 word selects four bytes in the caller data bank. Signed center offsets are applied to integer coordinates, with independent horizontal mirroring via each +$11 bit $40. For each axis define delta as the receiver center minus the candidate center, wrapped to a signed word. The extent sum wraps to a byte before comparison. Carry is set for inclusive contact on both axes. On success the depth equals the sum minus the absolute delta plus one, and the signed result is positive for a negative delta and negative otherwise. A horizontal miss skips the vertical calculation. D, X and Y are restored and A returns in byte mode.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-bubble-splash-orbit.md",
+    "XSharpShared/Engine/Players/X2/X2BusterControl.cs",
+    "XSharpShared/Engine/Players/X2/X2CrystalHunterCollision.cs",
+    "docs/parity/x2-crystal-hunter/README.md",
+    "docs/parity/x2-crystal-hunter/ordinary.asm",
+    "XSharp/Engine/Entities/Weapons/X2CrystalHunterWeapon.cs",
+    "XSharpShared/Math/Fixed/FixedSingle.cs"
+  ],
+  "blocks": [
+    {
+      "at": "018ED2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "One Crystal Hunter caller distinguishes the temporary contact check from the common continuation.",
+      "notes": {
+        "018ED2": "Call the temporary descriptor test with eight-bit registers.",
+        "018ED5": "Resume the common path after the ordinary descriptor is restored."
+      }
+    },
+    {
+      "at": "018FB1",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Crystal Hunter temporarily swaps the receiver descriptor while testing player contact.",
+      "notes": {
+        "018FB1": "Word indexes let the helper use both descriptor addresses and the player slot. The reviewed JSR callers use byte A and indexes.",
+        "018FB3": "With DBR $06, select offset (0, +6) and radii (16, 15).",
+        "018FB6": "Replace the receiver descriptor for this test.",
+        "018FB8": "Use the player at $09D8 as candidate.",
+        "018FBB": "Check the temporary rectangle with the shared overlap routine.",
+        "018FBF": "On a miss restore the ordinary descriptor without changing the receiver state.",
+        "018FC1": "Read the signed high byte at player +$1B. The low fractional byte is not used.",
+        "018FC4": "Nonnegative high bytes skip negation.",
+        "018FC6": "Complement and increment in byte mode to obtain the magnitude of the high byte.",
+        "018FCB": "Values below three skip the state change after CMP #$03.",
+        "018FCF": "Set the receiver state to $0A only on the accepted path.",
+        "018FD1": "Clear the receiver substate.",
+        "018FD3": "All paths restore offset (0, 0) and radii (16, 21) from the adjacent descriptor.",
+        "018FD6": "Write the ordinary descriptor pointer back to the receiver.",
+        "018FD8": "Restore eight-bit indexes.",
+        "018FDA": "Return to the caller with byte A and indexes."
+      }
+    },
+    {
+      "at": "08D79A",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Receiver caller establishes the register widths used for the weapon scan.",
+      "notes": {
+        "08D79A": "Clear the index-width flag and V. A remains eight bits.",
+        "08D7A0": "Update the receiver value after clearing bit seven.",
+        "08D7A2": "Skip empty receivers.",
+        "08D7A6": "A nonzero collision gate prevents the scan.",
+        "08D7AA": "A zero receiver byte at +$0E also prevents the scan.",
+        "08D7AC": "Load the first weapon record as a word address."
+      }
+    },
+    {
+      "at": "08D7AF",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "One iteration of the weapon scan calls the overlap service.",
+      "notes": {
+        "08D7AF": "Explicitly select eight-bit A for record tests.",
+        "08D7B4": "Skip an empty slot.",
+        "08D7B9": "Skip candidates whose collision gate is set.",
+        "08D7BB": "Pass receiver in D and candidate slot in X. The call preserves both.",
+        "08D7BF": "A clear carry rejects the pair and advances the slot scan.",
+        "08D7C1": "Only a set carry reaches the contact handler."
+      }
+    },
+    {
+      "at": "08D865",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Preserve the caller index and require a receiver descriptor.",
+      "notes": {
+        "08D865": "Push sixteen-bit Y.",
+        "08D866": "Read the receiver descriptor pointer as a word relative to the original D.",
+        "08D868": "Only a nonzero pointer permits the second check.",
+        "08D86B": "Null receiver descriptor returns C clear without preparing contact scratch."
+      }
+    },
+    {
+      "at": "08D86D",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Check the candidate descriptor before touching the coordinate scratch.",
+      "notes": {
+        "08D86D": "Read a word from candidate +$20 using the data bank.",
+        "08D870": "Begin coordinate setup only if both pointers are nonzero.",
+        "08D873": "A missing candidate pointer also returns C clear."
+      }
+    },
+    {
+      "at": "08D875",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Snapshot integer positions and orientation before repurposing the registers.",
+      "notes": {
+        "08D875": "Widen A. X and Y remain sixteen bits.",
+        "08D877": "Save the original candidate slot address.",
+        "08D87B": "Copy the candidate integer X. Fractional byte +$04 is excluded.",
+        "08D881": "Copy the candidate integer Y. Fractional byte +$07 is excluded.",
+        "08D886": "Save the receiver integer X.",
+        "08D88B": "Save the receiver integer Y.",
+        "08D88E": "Use byte A for both orientation reads.",
+        "08D893": "Place candidate flags in scratch $08.",
+        "08D898": "Place receiver flags in scratch $09.",
+        "08D89B": "Y becomes the candidate descriptor address.",
+        "08D89E": "X becomes the receiver descriptor address. The slot address is on the stack.",
+        "08D8A0": "Save the original direct page.",
+        "08D8A4": "Install D zero from the pushed word. Indexed descriptor reads still use DBR."
+      }
+    },
+    {
+      "at": "08D8A5",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Add the two half extents at byte width before zero extension.",
+      "notes": {
+        "08D8A5": "Receiver horizontal radius is descriptor byte two.",
+        "08D8A9": "Add the candidate horizontal radius in byte mode.",
+        "08D8AC": "Store only the low eight bits of the sum.",
+        "08D8AE": "Force its high byte to zero.",
+        "08D8B0": "Repeat for the vertical radius at descriptor byte three.",
+        "08D8B4": "A fresh CLC excludes any overflow of the horizontal sum.",
+        "08D8B7": "Store the low byte of the vertical sum.",
+        "08D8B9": "Zero the high byte independently of carry.",
+        "08D8BB": "REP clears M and C. The carry stays clear through the offset setup until ADC at $D8ED."
+      }
+    },
+    {
+      "at": "08D8BD",
+      "count": 20,
+      "m": 16,
+      "x": 16,
+      "role": "Sign-extend and mirror horizontal offsets independently.",
+      "notes": {
+        "08D8BD": "Load the candidate offset pair. Mask off the upper byte before testing bit seven.",
+        "08D8C6": "A nonnegative offset needs no extension.",
+        "08D8C8": "Sign-extend the candidate horizontal offset to a word.",
+        "08D8CB": "Word BIT at $07 reads V from bit six of $08, the candidate flags.",
+        "08D8CD": "A clear mirror flag retains the signed offset.",
+        "08D8CF": "Complement then increment to negate the candidate offset.",
+        "08D8D3": "Retain the oriented candidate offset.",
+        "08D8D5": "Initialize the word sign marker to zero.",
+        "08D8D7": "Repeat extraction for the receiver descriptor.",
+        "08D8E0": "Skip extension if the receiver offset is nonnegative.",
+        "08D8E5": "Word BIT at $08 now tests bit six of $09, the receiver flags.",
+        "08D8E7": "Skip negation if the receiver mirror flag is clear."
+      }
+    },
+    {
+      "at": "08D8ED",
+      "count": 21,
+      "m": 16,
+      "x": 16,
+      "role": "Compute the signed horizontal result and reject separation before processing Y.",
+      "notes": {
+        "08D8ED": "Add the receiver X using the clear carry established at $D8BB.",
+        "08D8F0": "Subtract candidate X.",
+        "08D8F3": "Subtract its oriented offset with a fresh SEC. The sign is taken from this wrapped word.",
+        "08D8F5": "Nonnegative deltas keep the sign marker at zero.",
+        "08D8F7": "A negative delta sets the marker to $FFFF before taking its magnitude.",
+        "08D8FD": "Replace candidate X with the absolute center difference.",
+        "08D902": "Unsigned subtraction sets carry exactly when the horizontal radii cover the distance.",
+        "08D904": "Increment the depth for inclusive edges without changing carry.",
+        "08D905": "Save the depth word before applying direction.",
+        "08D907": "Word BIT at $0F reads N from the high bit of scratch byte $10.",
+        "08D909": "Retain positive depth for a negative receiver-minus-candidate delta.",
+        "08D90B": "Otherwise negate the depth, including the exact-center tie.",
+        "08D90F": "Store signed horizontal depth, replacing the radius sum.",
+        "08D911": "Use the original subtraction carry. On a miss, the remaining vertical scratch still holds input values."
+      }
+    },
+    {
+      "at": "08D913",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Sign-extend vertical offsets without testing the horizontal mirror flag.",
+      "notes": {
+        "08D913": "Read the candidate offset at byte one. Discard the neighboring radius byte.",
+        "08D91C": "Skip the high-byte fill if bit seven is clear.",
+        "08D91E": "Sign-extend the candidate vertical offset.",
+        "08D921": "Replace the previous horizontal adjustment.",
+        "08D923": "Reset the sign marker for the second axis.",
+        "08D925": "Read the receiver vertical offset.",
+        "08D92E": "Skip sign extension for nonnegative offsets.",
+        "08D930": "Fill the high byte on a negative offset."
+      }
+    },
+    {
+      "at": "08D933",
+      "count": 21,
+      "m": 16,
+      "x": 16,
+      "role": "Compute the vertical result and preserve the final overlap carry.",
+      "notes": {
+        "08D933": "Start the vertical center calculation with carry clear.",
+        "08D934": "Add the receiver integer Y.",
+        "08D937": "Subtract candidate integer Y.",
+        "08D93A": "Subtract the signed candidate offset separately.",
+        "08D93C": "The wrapped word determines which side to report.",
+        "08D93E": "Set the negative-delta marker and take the magnitude.",
+        "08D944": "Replace candidate Y with the absolute distance.",
+        "08D949": "Carry is set for an inclusive vertical hit. The horizontal test has already succeeded.",
+        "08D94B": "Add one to the depth without modifying carry.",
+        "08D94C": "Save the depth before applying its direction.",
+        "08D94E": "Test the sign marker through the high byte of a word starting at $0F.",
+        "08D950": "Keep positive depth only if the delta was negative.",
+        "08D952": "Negate for nonnegative deltas, including ties.",
+        "08D956": "Store the signed vertical result. Both hit and miss fall through to the common exit."
+      }
+    },
+    {
+      "at": "08D958",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Restore the caller environment without changing the result carry.",
+      "notes": {
+        "08D958": "Select eight-bit A. Carry remains the result of the failed horizontal or final vertical subtraction.",
+        "08D95A": "Restore the receiver direct page.",
+        "08D95B": "Restore the original candidate record in X.",
+        "08D95C": "Restore the caller Y. PLY changes N and Z, so carry is the overlap result.",
+        "08D95D": "Long return with word indexes and byte A."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Receiver record at original D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels, excluding the fraction at +$04.",
+      "refs": [
+        "08D884"
+      ]
+    },
+    {
+      "base": "Receiver record at original D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels, excluding the fraction at +$07.",
+      "refs": [
+        "08D889"
+      ]
+    },
+    {
+      "base": "Receiver record at original D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit $40 negates the signed horizontal offset, independently of the candidate.",
+      "refs": [
+        "08D896",
+        "08D898",
+        "08D8E5"
+      ]
+    },
+    {
+      "base": "Receiver record at original D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Nonzero word offset into the caller data bank. Loaded into X after candidate positions are saved.",
+      "refs": [
+        "08D866",
+        "08D89E"
+      ]
+    },
+    {
+      "base": "Candidate record at original X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels before descriptor adjustment.",
+      "refs": [
+        "08D878"
+      ]
+    },
+    {
+      "base": "Candidate record at original X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels before descriptor adjustment.",
+      "refs": [
+        "08D87E"
+      ]
+    },
+    {
+      "base": "Candidate record at original X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit $40 negates the signed candidate horizontal offset.",
+      "refs": [
+        "08D890",
+        "08D893",
+        "08D8CB"
+      ]
+    },
+    {
+      "base": "Candidate record at original X",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Nonzero word descriptor offset. Loaded into Y for indexed reads.",
+      "refs": [
+        "08D86D",
+        "08D89B"
+      ]
+    },
+    {
+      "base": "Descriptor selected by either +$20 word in DBR",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Signed horizontal center offset in pixels. Each object applies its own bit $40 mirror after sign extension.",
+      "refs": [
+        "08D8BD",
+        "08D8D7"
+      ]
+    },
+    {
+      "base": "Descriptor selected by either +$20 word in DBR",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Signed vertical center offset in pixels. No mirroring is applied to this byte.",
+      "refs": [
+        "08D913",
+        "08D925"
+      ]
+    },
+    {
+      "base": "Descriptor selected by either +$20 word in DBR",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Unsigned horizontal half extent in pixels. The two bytes are added modulo 256.",
+      "refs": [
+        "08D8A5",
+        "08D8A9"
+      ]
+    },
+    {
+      "base": "Descriptor selected by either +$20 word in DBR",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Unsigned vertical half extent in pixels. The two bytes are added modulo 256.",
+      "refs": [
+        "08D8B0",
+        "08D8B4"
+      ]
+    },
+    {
+      "base": "Low memory scratch with D zero",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Zero-extended sum of horizontal half extents, then signed horizontal depth. On contact the value is negative for a receiver on or to the right of the candidate center.",
+      "refs": [
+        "08D8AC",
+        "08D8AE",
+        "08D8FF",
+        "08D90F"
+      ]
+    },
+    {
+      "base": "Low memory scratch with D zero",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Zero-extended sum of vertical half extents, then signed vertical depth. A horizontal miss leaves the sum in place.",
+      "refs": [
+        "08D8B7",
+        "08D8B9",
+        "08D946",
+        "08D956"
+      ]
+    },
+    {
+      "base": "Low memory scratch with D zero",
+      "offset": "$0004",
+      "size": 2,
+      "meaning": "Candidate integer X, then absolute horizontal difference, then inclusive depth. Interpret depth as a successful overlap only when the relevant carry is set.",
+      "refs": [
+        "08D87B",
+        "08D8F0",
+        "08D8FD",
+        "08D902",
+        "08D905"
+      ]
+    },
+    {
+      "base": "Low memory scratch with D zero",
+      "offset": "$0006",
+      "size": 2,
+      "meaning": "Candidate integer Y, then absolute vertical difference, then inclusive depth. A horizontal miss leaves the candidate Y unchanged.",
+      "refs": [
+        "08D881",
+        "08D937",
+        "08D944",
+        "08D949",
+        "08D94C"
+      ]
+    },
+    {
+      "base": "Low memory scratch with D zero",
+      "offset": "$0008",
+      "size": 1,
+      "meaning": "Candidate orientation flags. The word read at $07 places bit six of this byte in V.",
+      "refs": [
+        "08D893",
+        "08D8CB"
+      ]
+    },
+    {
+      "base": "Low memory scratch with D zero",
+      "offset": "$0009",
+      "size": 1,
+      "meaning": "Receiver orientation flags. The word read at $08 places bit six of this byte in V.",
+      "refs": [
+        "08D898",
+        "08D8E5"
+      ]
+    },
+    {
+      "base": "Low memory scratch with D zero",
+      "offset": "$000A",
+      "size": 2,
+      "meaning": "Candidate signed offset, initially for X and then for Y.",
+      "refs": [
+        "08D8D3",
+        "08D8F3",
+        "08D921",
+        "08D93A"
+      ]
+    },
+    {
+      "base": "Low memory scratch with D zero",
+      "offset": "$000C",
+      "size": 2,
+      "meaning": "Receiver integer X before adding the oriented offset.",
+      "refs": [
+        "08D886",
+        "08D8ED"
+      ]
+    },
+    {
+      "base": "Low memory scratch with D zero",
+      "offset": "$000E",
+      "size": 2,
+      "meaning": "Receiver integer Y before adding the vertical offset.",
+      "refs": [
+        "08D88B",
+        "08D934"
+      ]
+    },
+    {
+      "base": "Low memory scratch with D zero",
+      "offset": "$0010",
+      "size": 2,
+      "meaning": "Per-axis sign marker, $FFFF for a negative wrapped delta and zero otherwise. The word BIT at $0F places byte $10 bit seven in N.",
+      "refs": [
+        "08D8D5",
+        "08D8F7",
+        "08D907",
+        "08D923",
+        "08D93E",
+        "08D94E"
+      ]
+    },
+    {
+      "base": "Crystal Hunter direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Temporary descriptor $B698 during the player test, then ordinary descriptor $B69C. The two consecutive four-byte entries leave the bottom at +21 but move the top from -21 to -9 pixels for the test.",
+      "refs": [
+        "018FB6",
+        "018FD6"
+      ]
+    },
+    {
+      "base": "Player record at $09D8",
+      "offset": "+$1B",
+      "size": 1,
+      "meaning": "Signed high byte of horizontal velocity. The contact branch compares the magnitude of this high byte, so a negative nonintegral velocity can classify differently from its positive counterpart.",
+      "refs": [
+        "018FC1",
+        "018FC6",
+        "018FC9"
+      ]
+    },
+    {
+      "base": "Crystal Hunter direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Main state set to $0A when the temporary rectangle intersects the player and the signed high-byte magnitude reaches three.",
+      "refs": [
+        "018FCF"
+      ]
+    },
+    {
+      "base": "Crystal Hunter direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Substate cleared when entering state $0A.",
+      "refs": [
+        "018FD1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "018ED3",
+      "width": 2,
+      "bank": "01",
+      "target": "018FB1",
+      "use": "018ED2",
+      "meaning": "Program-bank address of the temporary contact test."
+    },
+    {
+      "at": "018ED6",
+      "width": 2,
+      "bank": "01",
+      "target": "018F77",
+      "use": "018ED5",
+      "meaning": "Common continuation after the descriptor test."
+    },
+    {
+      "at": "018FB4",
+      "width": 2,
+      "bank": "06",
+      "target": "06B698",
+      "use": "018FB3",
+      "meaning": "The immediate word loaded into X and stored at receiver +$20 selects the temporary rectangle with DBR $06."
+    },
+    {
+      "at": "018FBC",
+      "width": 3,
+      "bank": "08",
+      "target": "08D865",
+      "use": "018FBB",
+      "meaning": "Long call to the overlap helper with player X address $09D8."
+    },
+    {
+      "at": "018FD4",
+      "width": 2,
+      "bank": "06",
+      "target": "06B69C",
+      "use": "018FD3",
+      "meaning": "Immediate address of the ordinary four-byte descriptor restored after the contact test. Bank $06 comes from the surrounding weapon context."
+    },
+    {
+      "at": "08D7BC",
+      "width": 3,
+      "bank": "08",
+      "target": "08D865",
+      "use": "08D7BB",
+      "meaning": "Long call from the weapon scan to the shared overlap helper."
+    },
+    {
+      "at": "08D7C2",
+      "width": 2,
+      "bank": "08",
+      "target": "08DA9B",
+      "use": "08D7C1",
+      "meaning": "Same-bank transfer to the accepted-contact handler."
+    }
+  ],
+  "gaps": [
+    "Crystal Hunter speed gate. X2CrystalHunterWeapon.OnThink uses the same temporary rectangle but compares speed.Abs >= 3 on a FixedSingle derived from requested displacement or velocity. The ROM first takes the signed high byte at $09F3 and then its magnitude. Assuming identical signed 8.8 inputs, the ROM accepts -2.5 ($FD80) and rejects +2.5 ($0280), while a full magnitude check rejects both. An arithmetic enumeration of all 65,536 input words isolates 255 differences, from -767 through -513 subpixels per update inclusive. This is a static predicate comparison. It does not demonstrate that these inputs occur at impact or that both systems sample the same movement.",
+    "X2BusterControl.Intersects rounds origins down and uses inclusive edge comparisons, consistent for ordinary integer boxes. It works with managed box edges and does not explicitly reproduce byte-truncated radius sums or signed-word center subtraction. An artificial combined radius of $100 becomes zero in the native routine. Reachability with actual stage descriptors and gameplay impact have not been established.",
+    "X2CrystalHunterCollision.PlayerContact uses gaps without the native plus one. Compare its gap threshold seven with a native depth of eight before interpreting a difference. The caller owns push policy. This review establishes the incoming depth and sign only.",
+    "The descriptor bank comes from the caller. $06 follows the retained Crystal Hunter context for $B698 and $B69C. The helper leaves DBR unchanged and assumes the absolute scratch area aliases the low memory reached with D zero. There is no descriptor bounds or type check. No emulator or managed test execution was performed."
+  ]
+}

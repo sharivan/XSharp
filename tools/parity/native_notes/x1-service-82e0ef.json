@@ -1,0 +1,1085 @@
+{
+  "id": "x1-service-82e0ef",
+  "game": "X1",
+  "title": "Bosspider route probes, bridge rows and turn decisions",
+  "summary": "The X1 USA boss moves on one axis, advances its script, then samples a material 16 pixels above its new integer position. The sample trails horizontal motion by eight pixels. Fresh $14 and $16 select right and left from descent. Either fresh endpoint during traversal resumes descent. The previous material is replaced on every sample. The launch check follows this decision, so it can preserve a turn made on that update. A separate route generator seeded with 8 tests the row sign before decrementing. It makes nine random draws and nine effect allocation attempts in a completed loop, including one with row $FF. A successful final allocation reads Y=$0855 outside the eight ordinary row words. The ordinary enemy pass and prior Bosspider review establish A8/X8 for combat dispatch. Absolute ROM data reads assume the usual DBR $86. The two movement helpers preserve status, and the sample wrapper restores P before returning the low material byte.",
+  "sources": [
+    "XSharp.Bosses.X1/Bosspider/Bosspider.cs",
+    "XSharp.Tests/BosspiderRomTests.cs",
+    "XSharp.Tests/BosspiderTests.cs",
+    "XSharp.Tests/BosspiderParity.md",
+    "docs/parity/native-code/x1/x1-bosspider.md"
+  ],
+  "blocks": [
+    {
+      "at": "82DBCB",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Initialize the movement and material history.",
+      "notes": {
+        "82DBCB": "Zero 16-bit horizontal speed in the boss setup.",
+        "82DBCD": "Narrow A before writing one-byte state fields.",
+        "82DBD3": "Select the first battle step for the upcoming cycle.",
+        "82DBD5": "Initialize the last material to zero.",
+        "82DBD7": "Initialize the speed offset to zero."
+      }
+    },
+    {
+      "at": "82DC63",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select a battle handler by even byte offset.",
+      "notes": {
+        "82DC63": "Read the current battle step with 8-bit indexes.",
+        "82DC65": "The program-bank word table starts at $82:DCD8. The selected routine returns to $82:DC68."
+      }
+    },
+    {
+      "at": "82DCEA",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Latch the travel speed band.",
+      "notes": {
+        "82DCEC": "Ignore the health high bit. The remaining range 0 through 127 makes both sign tests unambiguous.",
+        "82DCF0": "At least 16 HP takes offset zero.",
+        "82DCF4": "8 through 15 HP takes offset two.",
+        "82DCF8": "Below 8 HP use offset four.",
+        "82DCFA": "Join the common lane selection."
+      }
+    },
+    {
+      "at": "82DCFD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Use the slowest speed.",
+      "notes": {
+        "82DCFD": "Store byte offset 0, selecting four pixels per update.",
+        "82DCFF": "All bands share the same random lane choice."
+      }
+    },
+    {
+      "at": "82DD02",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Use the middle speed.",
+      "notes": {
+        "82DD04": "Store byte offset 2, selecting five pixels per update."
+      }
+    },
+    {
+      "at": "82DD06",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Seed the lane, downward motion and preparation state.",
+      "notes": {
+        "82DD06": "Request a random value after latching the speed band.",
+        "82DD0A": "Low two bits select one of four lanes, doubled for word indexing.",
+        "82DD10": "The lane words in bank $86 run right to left.",
+        "82DD13": "Write the integer world X.",
+        "82DD15": "Read the latched offset with 8-bit X even though A is wide.",
+        "82DD17": "Read a positive speed in 8.8 units.",
+        "82DD1E": "Negation produces downward motion because vertical integration subtracts velocity.",
+        "82DD24": "Initialize the countdown to 48.",
+        "82DD28": "Initialize the adjacent counter to 32.",
+        "82DD2C": "Enter step $08 before generating any bridge row.",
+        "82DD2E": "Clear the one-shot travel flag."
+      }
+    },
+    {
+      "at": "82DE6D",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Seed bridge generation when the preparation timer expires.",
+      "notes": {
+        "82DE6F": "Load selector zero. The sequence helper restores the incoming status.",
+        "82DE75": "Schedule the route builder at step $02.",
+        "82DE77": "Clear the preparation flag.",
+        "82DE7B": "The initial candidate is negative.",
+        "82DE7D": "The previous bridge is also the negative sentinel $80.",
+        "82DE81": "Start the signed row counter at 8.",
+        "82DE83": "Return without drawing a row in this handler."
+      }
+    },
+    {
+      "at": "82DE8C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after preparing the generator.",
+      "notes": {
+        "82DE8C": "The next battle dispatch reads step $02."
+      }
+    },
+    {
+      "at": "82DD31",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Check the row sign before decrement.",
+      "notes": {
+        "82DD31": "Read the current counter at each loop head.",
+        "82DD33": "BPL includes zero. The body executes for incoming 8 through 0.",
+        "82DD35": "The first negative value exits to the preview delay."
+      }
+    },
+    {
+      "at": "82DD38",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Decrement the row and choose the first mask.",
+      "notes": {
+        "82DD38": "The row used for this pass is now 7 through 0 or $FF.",
+        "82DD3C": "A nonnegative prior candidate uses the one-bit mask.",
+        "82DD40": "Use two bits only for the initial draw.",
+        "82DD43": "Continue at the single draw for this iteration."
+      }
+    },
+    {
+      "at": "82DD46",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Draw a candidate and recognize the first bridge.",
+      "notes": {
+        "82DD48": "Store mask 1 for all remaining draws.",
+        "82DD4B": "One random call per iteration, including the final row $FF.",
+        "82DD4F": "Apply the chosen mask.",
+        "82DD54": "Keep 0 through 2. The two-bit outcome 3 folds to 0.",
+        "82DD58": "Save the candidate.",
+        "82DD5C": "A nonnegative previous bridge needs a no-repeat adjustment.",
+        "82DD60": "The first candidate is accepted directly.",
+        "82DD62": "Attempt to create the corresponding effect."
+      }
+    },
+    {
+      "at": "82DD65",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Map choices following bridge zero.",
+      "notes": {
+        "82DD67": "Only previous zero uses this case.",
+        "82DD6B": "Candidate zero maps to bridge 1.",
+        "82DD6F": "The other candidate maps to bridge 2.",
+        "82DD71": "Remember the actual bridge choice.",
+        "82DD73": "Join the allocation attempt."
+      }
+    },
+    {
+      "at": "82DD76",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose bridge one after zero.",
+      "notes": {
+        "82DD78": "Replace the candidate with 1.",
+        "82DD7A": "Record 1 as the previous bridge.",
+        "82DD7C": "Try the effect slot."
+      }
+    },
+    {
+      "at": "82DD7F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Map choices following bridge one.",
+      "notes": {
+        "82DD81": "Previous bridge 2 may take either binary candidate unchanged.",
+        "82DD85": "Candidate zero after bridge 1 maps to 2.",
+        "82DD87": "Otherwise select bridge zero.",
+        "82DD89": "Remember zero.",
+        "82DD8B": "Join the allocation attempt."
+      }
+    },
+    {
+      "at": "82DD8E",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose bridge two after one.",
+      "notes": {
+        "82DD90": "Set the selected index to 2.",
+        "82DD92": "Remember 2.",
+        "82DD94": "Try the effect slot."
+      }
+    },
+    {
+      "at": "82DD97",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate each bridge independently.",
+      "notes": {
+        "82DD99": "Following bridge 2, record the selected binary candidate directly.",
+        "82DD9B": "Every path attempts one type $3C effect.",
+        "82DD9E": "The unconditional loop does not stop on allocation failure."
+      }
+    },
+    {
+      "at": "82DDA1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Start the route preview.",
+      "notes": {
+        "82DDA3": "Choose preview step $0E.",
+        "82DDA7": "Set the remaining delay to 60."
+      }
+    },
+    {
+      "at": "82DDAA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Test the preview clock before decrement.",
+      "notes": {
+        "82DDAC": "Only a call that begins at zero sets the descent step.",
+        "82DDAE": "Decrement once per nonzero call.",
+        "82DDB0": "Return even if the decrement produced zero."
+      }
+    },
+    {
+      "at": "82DDB3",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Arm descent.",
+      "notes": {
+        "82DDB5": "Select step $04. Motion starts when that step is dispatched."
+      }
+    },
+    {
+      "at": "82DDB8",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Move vertically and branch at the bottom threshold.",
+      "notes": {
+        "82DDBA": "A pending delay skips the periodic request.",
+        "82DDBE": "Issue the periodic movement request.",
+        "82DDC4": "Reload the shared countdown with 4.",
+        "82DDC6": "Both travel directions decrement the same byte.",
+        "82DDC8": "Integrate only vertical motion.",
+        "82DDCC": "Advance the sequence before probing.",
+        "82DDD4": "Compare integer world Y with 432.",
+        "82DDD7": "A negative subtraction in room range takes the material probe.",
+        "82DDDD": "At the bottom set step $10. This path does not snap Y.",
+        "82DDE1": "Load selector 9.",
+        "82DDE7": "Set countdown 24.",
+        "82DDEE": "Set positive upward velocity $0300 for subsequent motion.",
+        "82DDF2": "Bypass the probe but retain the proximity call."
+      }
+    },
+    {
+      "at": "82DDF5",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Probe during descent before the launch check.",
+      "notes": {
+        "82DDF5": "The threshold branch arrives with 16-bit A. Narrow it before probing.",
+        "82DDF7": "Read the material and possibly change the travel state.",
+        "82DDFA": "The launch helper can save the newly selected state at $82:E0E0."
+      }
+    },
+    {
+      "at": "82DDFE",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Move horizontally before the same two decisions.",
+      "notes": {
+        "82DE00": "Nonzero delay skips the periodic request.",
+        "82DE04": "Issue the same movement request.",
+        "82DE0A": "Reload the common delay.",
+        "82DE0C": "Decrement before horizontal integration.",
+        "82DE0E": "Apply X velocity only. Stored vertical speed does not move the body on this path.",
+        "82DE12": "Advance the sequence.",
+        "82DE16": "Probe after the move.",
+        "82DE19": "A subsequent pause can preserve the new descent state."
+      }
+    },
+    {
+      "at": "82E0EF",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Select a trailing horizontal sample from signed speed.",
+      "notes": {
+        "82E0EF": "Widen A alone for the full signed X velocity.",
+        "82E0F3": "Negative velocity samples eight pixels to the right.",
+        "82E0F5": "Zero velocity samples the current integer X.",
+        "82E0FB": "Positive velocity stores $F8, the signed byte -8.",
+        "82E0FD": "Use the common Y offset."
+      }
+    },
+    {
+      "at": "82E100",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Probe behind a leftward move.",
+      "notes": {
+        "82E104": "Store +8 in the signed probe byte.",
+        "82E106": "Join the common Y setup."
+      }
+    },
+    {
+      "at": "82E109",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Center the descent probe.",
+      "notes": {
+        "82E10B": "Clear the horizontal offset."
+      }
+    },
+    {
+      "at": "82E10D",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "React only to fresh endpoint materials.",
+      "notes": {
+        "82E10F": "Set the signed Y offset to -16 pixels.",
+        "82E111": "The actor-relative map helper sign-extends both offset bytes and returns the material in 8-bit A.",
+        "82E117": "Material $15 always takes the record-only path.",
+        "82E11B": "The previous sample suppresses a repeat, including repeated endpoint values.",
+        "82E11F": "A fresh $14 takes the positive-X branch.",
+        "82E123": "A fresh $16 takes the negative-X branch.",
+        "82E125": "Every other value also replaces the last sample."
+      }
+    },
+    {
+      "at": "82E128",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Start rightward travel or leave traversal.",
+      "notes": {
+        "82E128": "Cache $14 before inspecting the battle step.",
+        "82E12E": "Any step other than descent takes the shared downward turn.",
+        "82E132": "Change descent to horizontal step $06.",
+        "82E136": "Use the latched speed offset.",
+        "82E138": "Read the positive word directly.",
+        "82E13B": "Set positive X velocity without clearing Y velocity or snapping position.",
+        "82E13D": "Return through the common width restoration."
+      }
+    },
+    {
+      "at": "82E140",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Start leftward travel or leave traversal.",
+      "notes": {
+        "82E142": "Cache $16.",
+        "82E148": "Any step other than descent uses the same exit to downward motion.",
+        "82E14C": "Change descent to step $06.",
+        "82E152": "Read the same positive speed magnitude.",
+        "82E155": "Complement and increment to produce a negative signed word.",
+        "82E159": "Only X velocity is replaced.",
+        "82E15B": "Restore the caller width."
+      }
+    },
+    {
+      "at": "82E15E",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Resume descent at either new endpoint.",
+      "notes": {
+        "82E162": "Set battle step $04.",
+        "82E166": "Stop horizontal motion with a word store.",
+        "82E16A": "Reload the latched magnitude without checking health again.",
+        "82E171": "A negative 8.8 Y speed moves down under the vertical integrator.",
+        "82E173": "No position or fraction is adjusted on this turn."
+      }
+    },
+    {
+      "at": "82E176",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Remember nonturning samples too.",
+      "notes": {
+        "82E178": "Store the current material. For example $14, $15, $14 permits the second $14 to turn again."
+      }
+    },
+    {
+      "at": "82E17A",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Normalize the probe result width.",
+      "notes": {
+        "82E17A": "The turn paths arrive with A16. The record-only path already has A8. X stayed eight bits throughout.",
+        "82E17C": "Return to the proximity check in the travel caller."
+      }
+    },
+    {
+      "at": "82E1B2",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate and position a route effect.",
+      "notes": {
+        "82E1B2": "Use 16-bit indexes for the slot address and doubled row offset.",
+        "82E1B4": "The allocator scans 31 slots at $1928 with stride $20 and returns A8/X16.",
+        "82E1B8": "Failure skips initialization but still returns to the next row test.",
+        "82E1BA": "Claim the free slot.",
+        "82E1BF": "Assign effect $3C.",
+        "82E1C6": "Zero-extend the selected bridge index before doubling.",
+        "82E1CB": "Three word coordinates are centered between neighboring lanes.",
+        "82E1CE": "Write integer X.",
+        "82E1D3": "Zero-extend the row. An underflowed $FF becomes $00FF, then $01FE after ASL.",
+        "82E1D8": "The eight normal words occupy $86:D692-D6A1. Offset $01FE instead reads $86:D890, value $0855.",
+        "82E1DB": "Write the loaded Y without clamping.",
+        "82E1DF": "TDC supplies the owner slot address.",
+        "82E1E6": "Copy the parent sequence set.",
+        "82E1EF": "Combine live flags, saved flags and mask $0A.",
+        "82E1F4": "Copy the parent byte at +$18.",
+        "82E1F9": "Set the effect field at +$12 to 6.",
+        "82E1FC": "Restore eight-bit indexes on success and failure."
+      }
+    },
+    {
+      "at": "80D35B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the regular effect slot dispatch.",
+      "notes": {
+        "80D35D": "Load the first effect address.",
+        "80D360": "Set D to the current slot.",
+        "80D361": "Set both widths to eight for dispatch.",
+        "80D365": "Skip inactive slots.",
+        "80D369": "Clear bit 7 at +$0E before invoking the effect.",
+        "80D36D": "Double the type byte to index word pointers.",
+        "80D36F": "Type $3C uses $80:F3CF plus $78.",
+        "80D372": "Widen A and clear carry.",
+        "80D375": "Advance one 32-byte slot.",
+        "80D37B": "Loop below the exclusive end $1D08.",
+        "80D37D": "Return with both widths at eight."
+      }
+    },
+    {
+      "at": "80F577",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Follow effect type $3C to its controller.",
+      "notes": {
+        "80F577": "Keep the effect direct page and enter bank $82."
+      }
+    },
+    {
+      "at": "82E28B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the bridge effect and check its owner afterward.",
+      "notes": {
+        "82E28D": "Effect +$01 selects one of four program-bank words.",
+        "82E292": "Load the 16-bit owner slot with wide X.",
+        "82E297": "Test the owner primary state, separate from its battle step.",
+        "82E299": "Only owner state 6 takes this forced cleanup.",
+        "82E29D": "Clear the effect slot.",
+        "82E2A1": "Restore eight-bit indexes after the owner check."
+      }
+    },
+    {
+      "at": "82E2AC",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the route effect.",
+      "notes": {
+        "82E2AE": "Select sequence 7.",
+        "82E2B4": "Move to the marker wait.",
+        "82E2B6": "Update the shared visibility flag."
+      }
+    },
+    {
+      "at": "82E2BB",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Test the current marker before advancement.",
+      "notes": {
+        "82E2BD": "A negative marker starts the first stage command.",
+        "82E2BF": "Otherwise advance once.",
+        "82E2C3": "Continue to visibility handling."
+      }
+    },
+    {
+      "at": "82E2C6",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Request a stage update at the bridge anchor.",
+      "notes": {
+        "82E2C8": "Enter the owner wait.",
+        "82E2CF": "Subtract 32 pixels from the effect center X.",
+        "82E2D2": "Publish the X argument in low WRAM.",
+        "82E2D5": "Save the same argument in the effect slot for reversal.",
+        "82E2D9": "Publish integer Y unchanged.",
+        "82E2DC": "Retain Y in the slot.",
+        "82E2E2": "Store command index zero.",
+        "82E2E4": "Call the stage processor with A=0 and the two coordinate arguments.",
+        "82E2E8": "Skip ordinary visibility handling on this transition."
+      }
+    },
+    {
+      "at": "82E2EB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Complete the first marker wait.",
+      "notes": {
+        "82E2EB": "Update visibility on the ordinary waiting path.",
+        "82E2EF": "Return to the owner primary-state check."
+      }
+    },
+    {
+      "at": "82E2F0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the owner battle step.",
+      "notes": {
+        "82E2F2": "Read the owner address with 16-bit X.",
+        "82E2F4": "Inspect battle step +$02 rather than primary state +$01.",
+        "82E2F9": "Step $0C initiates the second stage command.",
+        "82E2FB": "Otherwise return through the index-width restoration."
+      }
+    },
+    {
+      "at": "82E2FE",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Send a second command at the saved coordinates.",
+      "notes": {
+        "82E2FE": "The owner comparison used X16. Return to X8 for the animation call.",
+        "82E302": "Select sequence 8.",
+        "82E308": "Set the final effect step to 6.",
+        "82E30E": "Restore the saved anchor X.",
+        "82E313": "Restore the saved anchor Y.",
+        "82E31A": "Store command index 1.",
+        "82E31C": "The same coordinate-based stage entry receives A=1.",
+        "82E320": "Update visibility.",
+        "82E324": "The waiting branch also enters here with X16."
+      }
+    },
+    {
+      "at": "82E327",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the final marker.",
+      "notes": {
+        "82E329": "A negative marker clears the effect.",
+        "82E32B": "Otherwise advance once.",
+        "82E32F": "Update visibility.",
+        "82E333": "Skip the release call while the marker is nonnegative."
+      }
+    },
+    {
+      "at": "82E336",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Release the route effect.",
+      "notes": {
+        "82E336": "Clear slot words at offsets 0, 2 and $0E.",
+        "82E33A": "Return to the common post-dispatch owner check."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Bosspider direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Battle step in bytes. $04 descends, $06 traverses and $10 bypasses the endpoint sample at the bottom. The effect checks step $0C separately.",
+      "refs": [
+        "82DC63",
+        "82DDB5",
+        "82DDDD",
+        "82E12A",
+        "82E132",
+        "82E14C",
+        "82E162",
+        "82E2F4"
+      ]
+    },
+    {
+      "base": "Bosspider direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in world pixels. A new cycle sets a lane coordinate. The probe reads relative to this word through the actor sampler.",
+      "refs": [
+        "82DD13",
+        "82E111"
+      ]
+    },
+    {
+      "base": "Bosspider direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer world Y in pixels. Compare after downward integration.",
+      "refs": [
+        "82DDD2",
+        "82DDD4"
+      ]
+    },
+    {
+      "base": "Bosspider direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal 8.8 velocity. The sign sets the direction of the eight-pixel probe displacement. A turn back to descent clears both bytes.",
+      "refs": [
+        "82DBCB",
+        "82E0F1",
+        "82E13B",
+        "82E159",
+        "82E166"
+      ]
+    },
+    {
+      "base": "Bosspider direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward 8.8 speed. The downward value is retained while the horizontal-only integrator is selected.",
+      "refs": [
+        "82DD1E",
+        "82DDEE",
+        "82E171"
+      ]
+    },
+    {
+      "base": "Bosspider direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health. The low seven bits select a speed band on route setup.",
+      "refs": [
+        "82DCEA",
+        "82DCEC"
+      ]
+    },
+    {
+      "base": "Bosspider direct page",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Signed horizontal probe offset in pixels. Rightward motion samples -8, leftward +8 and stationary X uses zero.",
+      "refs": [
+        "82E0FB",
+        "82E104",
+        "82E10B"
+      ]
+    },
+    {
+      "base": "Bosspider direct page",
+      "offset": "+$2A",
+      "size": 1,
+      "meaning": "Signed vertical offset $F0 means 16 pixels above the integer origin.",
+      "refs": [
+        "82E10F"
+      ]
+    },
+    {
+      "base": "Bosspider direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Shared travel countdown reloaded to four before the decrement.",
+      "refs": [
+        "82DDC4",
+        "82DDC6",
+        "82DE0A",
+        "82DE0C"
+      ]
+    },
+    {
+      "base": "Bosspider direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Countdown reused across preparation, preview and bottom phase. Preview tests zero before decrementing.",
+      "refs": [
+        "82DD24",
+        "82DDA7",
+        "82DDAA",
+        "82DDAE",
+        "82DDE7"
+      ]
+    },
+    {
+      "base": "Bosspider direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Current bridge candidate and selected index 0 through 2. Initial $80 selects a two-bit draw. Later choices use one bit.",
+      "refs": [
+        "82DE7B",
+        "82DD3A",
+        "82DD58",
+        "82DD6F",
+        "82DD78",
+        "82DD87",
+        "82DD90",
+        "82E1C4"
+      ]
+    },
+    {
+      "base": "Bosspider direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Row counter initialized to 8. Test sign first, decrement next, then zero-extend for the Y lookup. Final index is 255.",
+      "refs": [
+        "82DE81",
+        "82DD31",
+        "82DD38",
+        "82E1D1",
+        "82E1D3"
+      ]
+    },
+    {
+      "base": "Bosspider direct page",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Previous chosen bridge, initially $80. Stores the remapped index before requesting a slot.",
+      "refs": [
+        "82DE7D",
+        "82DD5A",
+        "82DD60",
+        "82DD71",
+        "82DD7A",
+        "82DD89",
+        "82DD92",
+        "82DD99"
+      ]
+    },
+    {
+      "base": "Bosspider direct page",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Most recently sampled material, including ignored and repeated values. Only a changed endpoint can turn the boss.",
+      "refs": [
+        "82DBD5",
+        "82E119",
+        "82E128",
+        "82E142",
+        "82E178"
+      ]
+    },
+    {
+      "base": "Bosspider direct page",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Latched byte offset 0, 2 or 4 into three speed words. Turn handlers reuse the same offset.",
+      "refs": [
+        "82DBD7",
+        "82DCF8",
+        "82DCFD",
+        "82DD04",
+        "82E136",
+        "82E150",
+        "82E168"
+      ]
+    },
+    {
+      "base": "ROM data bank $86",
+      "offset": "$D65C",
+      "size": 8,
+      "meaning": "Four little-endian world X words. From right to left the coordinates are $16C8, $1698, $1668, $1638.",
+      "refs": [
+        "82DD10"
+      ]
+    },
+    {
+      "base": "ROM data bank $86",
+      "offset": "$D68C",
+      "size": 6,
+      "meaning": "Bridge center X words $1650, $1680, $16B0, indexed by twice the selected bridge number.",
+      "refs": [
+        "82E1CB"
+      ]
+    },
+    {
+      "base": "ROM data bank $86",
+      "offset": "$D692",
+      "size": 16,
+      "meaning": "Eight ordinary row Y words from 299 through 411 at 16-pixel intervals. The final $FF index goes beyond these entries.",
+      "refs": [
+        "82E1D8"
+      ]
+    },
+    {
+      "base": "ROM data bank $86",
+      "offset": "$D890",
+      "size": 2,
+      "meaning": "Word $0855 fetched by the same indexed load when the row underflows and allocation succeeds. Its independent purpose at this address is unknown.",
+      "refs": [
+        "82E1D8"
+      ]
+    },
+    {
+      "base": "ROM data bank $86",
+      "offset": "$D6A2",
+      "size": 6,
+      "meaning": "Three unsigned speed magnitudes $0400, $0500, $0600 in 8.8 units for HP 16 or higher, 8 through 15, and below 8.",
+      "refs": [
+        "82DD17",
+        "82E138",
+        "82E152",
+        "82E16A"
+      ]
+    },
+    {
+      "base": "Bridge effect slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset 0, 2, 4 or 6 into the effect dispatch table.",
+      "refs": [
+        "82E28B",
+        "82E2B4",
+        "82E2C8",
+        "82E308"
+      ]
+    },
+    {
+      "base": "Bridge effect slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Low WRAM address of the boss slot. Read the owner step at +$02 for the stage request and primary state at +$01 for cleanup.",
+      "refs": [
+        "82E1DF",
+        "82E292",
+        "82E2F2"
+      ]
+    },
+    {
+      "base": "Bridge effect slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Saved integer anchor X, equal to center X minus 32 pixels.",
+      "refs": [
+        "82E2D5",
+        "82E30C"
+      ]
+    },
+    {
+      "base": "Bridge effect slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Saved integer anchor Y, equal to row Y.",
+      "refs": [
+        "82E2DC",
+        "82E311"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$002C",
+      "size": 4,
+      "meaning": "Two consecutive X and Y coordinate words passed to the stage command entry. The second request reuses the first anchor.",
+      "refs": [
+        "82E2D2",
+        "82E2D9",
+        "82E30E",
+        "82E313"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "82DCD8",
+      "width": 2,
+      "bank": "82",
+      "target": "82DCEA",
+      "use": "82DC65",
+      "meaning": "Step 0 latches the speed and starting lane."
+    },
+    {
+      "at": "82DCDA",
+      "width": 2,
+      "bank": "82",
+      "target": "82DD31",
+      "use": "82DC65",
+      "meaning": "Step 2 constructs bridge rows."
+    },
+    {
+      "at": "82DCDC",
+      "width": 2,
+      "bank": "82",
+      "target": "82DDB8",
+      "use": "82DC65",
+      "meaning": "Step 4 integrates vertical motion."
+    },
+    {
+      "at": "82DCDE",
+      "width": 2,
+      "bank": "82",
+      "target": "82DDFE",
+      "use": "82DC65",
+      "meaning": "Step 6 integrates horizontal motion."
+    },
+    {
+      "at": "82DCE0",
+      "width": 2,
+      "bank": "82",
+      "target": "82DE1D",
+      "use": "82DC65",
+      "meaning": "Step 8 handles preparation and eventually seeds row selection."
+    },
+    {
+      "at": "82DCE6",
+      "width": 2,
+      "bank": "82",
+      "target": "82DDAA",
+      "use": "82DC65",
+      "meaning": "Step $0E counts down to the first descent."
+    },
+    {
+      "at": "80F447",
+      "width": 2,
+      "bank": "80",
+      "target": "80F577",
+      "use": "80D36F",
+      "meaning": "Effect type $3C selects the word at $F3CF plus twice the ID."
+    },
+    {
+      "at": "82E2A4",
+      "width": 2,
+      "bank": "82",
+      "target": "82E2AC",
+      "use": "82E28D",
+      "meaning": "Effect step 0 initializes the sequence."
+    },
+    {
+      "at": "82E2A6",
+      "width": 2,
+      "bank": "82",
+      "target": "82E2BB",
+      "use": "82E28D",
+      "meaning": "Step 2 waits before the first stage command."
+    },
+    {
+      "at": "82E2A8",
+      "width": 2,
+      "bank": "82",
+      "target": "82E2F0",
+      "use": "82E28D",
+      "meaning": "Step 4 monitors owner step $0C."
+    },
+    {
+      "at": "82E2AA",
+      "width": 2,
+      "bank": "82",
+      "target": "82E327",
+      "use": "82E28D",
+      "meaning": "Step 6 waits for release."
+    },
+    {
+      "at": "82DDF8",
+      "width": 2,
+      "bank": "82",
+      "target": "82E0EF",
+      "use": "82DDF7",
+      "meaning": "Sample after vertical movement below the bottom threshold."
+    },
+    {
+      "at": "82DE17",
+      "width": 2,
+      "bank": "82",
+      "target": "82E0EF",
+      "use": "82DE16",
+      "meaning": "Sample after horizontal movement."
+    },
+    {
+      "at": "82E112",
+      "width": 3,
+      "bank": "84",
+      "target": "8490A0",
+      "use": "82E111",
+      "meaning": "Actor-relative material query."
+    },
+    {
+      "at": "82DDC9",
+      "width": 3,
+      "bank": "82",
+      "target": "82825D",
+      "use": "82DDC8",
+      "meaning": "Apply vertical integration only."
+    },
+    {
+      "at": "82DE0F",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "use": "82DE0E",
+      "meaning": "Apply horizontal integration only."
+    },
+    {
+      "at": "82DD4C",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "82DD4B",
+      "meaning": "Draw once per loop body before allocation."
+    },
+    {
+      "at": "82DD9C",
+      "width": 2,
+      "bank": "82",
+      "target": "82E1B2",
+      "use": "82DD9B",
+      "meaning": "Try to allocate the current bridge."
+    },
+    {
+      "at": "82E1B5",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "82E1B4",
+      "meaning": "Find a free small effect slot."
+    },
+    {
+      "at": "80F578",
+      "width": 3,
+      "bank": "82",
+      "target": "82E28B",
+      "use": "80F577",
+      "meaning": "Enter the route effect controller."
+    },
+    {
+      "at": "82E2E5",
+      "width": 3,
+      "bank": "84",
+      "target": "848011",
+      "use": "82E2E4",
+      "meaning": "Request stage command zero at the stored anchor."
+    },
+    {
+      "at": "82E31D",
+      "width": 3,
+      "bank": "84",
+      "target": "848011",
+      "use": "82E31C",
+      "meaning": "Request stage command one at the same anchor."
+    }
+  ],
+  "gaps": [
+    "Static review of X1 USA. No live trace measured terrain edits, slot availability, the scheduling of the extra effect or its visible consequences. The $FF iteration follows from the signed loop test. It does not imply a ninth playable bridge.",
+    "Bosspider.OnWaiting generates eight planned bridges. The extra native random draw can change later random choices even if the last effect cannot allocate. The stage command processor and actual room map contents are separate from this review.",
+    "OnDescending and OnTraversing in XSharp test spawning before their geometric turn logic and snap to planned coordinates. The native turn helper uses sampled materials, preserves integer and fractional position, and runs before the launch check. A simultaneous turn and pause is a useful comparison case.",
+    "BosspiderRomTests checks eight ordinary rows and three speed words. EveryStartLaneAndHealthBandFollowsThePlannedConnections exercises planned geometry. Neither test establishes material transitions or original update order. Dynamic DBR and material data for each stage update were not captured."
+  ]
+}

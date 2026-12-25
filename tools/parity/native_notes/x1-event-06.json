@@ -1,0 +1,903 @@
+{
+  "id": "x1-event-06",
+  "game": "X1",
+  "title": "Unplaced proximity spawner for Launch Octopus",
+  "summary": "In X1 USA 1.0, type 2 selector $06 has no placement in the 13 inventoried X1 streams, but the handler is executable. It attempts to allocate an enemy on the first dispatch with both player distances below 128 pixels, then after each 120 further eligible dispatches. Pool exhaustion reloads the timer without advancing the generator. Success publishes enemy $07 at the event Y and a randomized 16-pixel column center near player X. The enemy directory resolves $07 to Launch Octopus, independently of type 2 selector $07. A new child still faces its own stage-clear gate. The parent checks camera lifetime after every outcome. It reads no event parameter at +$0B.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/native-event-handlers.md",
+    "docs/parity/native-code/x1/x1-camera-lock.md",
+    "docs/parity/native-code/x1/x1-proximity.md",
+    "docs/parity/native-code/x1/x1-boss-door.md",
+    "docs/parity/native-code/x1/x1-launch-octopus.md",
+    "MegaEDXCore/Research/mmx1-launch-octopus.json",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp.Bosses.X1/Controllers/LaunchOctopusControl.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D3B1",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary type 2 scan. Incoming widths before REP are illustrative. SEP establishes the handler widths.",
+      "notes": {
+        "80D3B3": "Begin at event slot $1D08.",
+        "80D3B6": "Set D to the event base.",
+        "80D3B7": "Force byte A and indices.",
+        "80D3BB": "Skip only inactive status zero.",
+        "80D3BD": "Load the selector.",
+        "80D3BF": "Double the ID for a two-byte word directory.",
+        "80D3C1": "For ID $06 read the word at $80:F5BC.",
+        "80D3C4": "Widen A and clear carry. A cleanup may return X16. The stride calculation does not use X.",
+        "80D3C7": "Advance by the event stride of $10 bytes.",
+        "80D3CD": "Continue below $1E08 for sixteen slots through $1DF8.",
+        "80D3CF": "Restore byte widths."
+      }
+    },
+    {
+      "at": "80D3D2",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "The alternate scan calls the same directory with a different status filter.",
+      "notes": {
+        "80D3D4": "Start at the same event pool.",
+        "80D3D7": "Install the current slot as direct page.",
+        "80D3D8": "Use byte widths for the status and selector.",
+        "80D3DC": "Skip status values with bit 7 clear.",
+        "80D3E0": "Double the ID to a byte offset.",
+        "80D3E2": "Read the same directory as the ordinary scan.",
+        "80D3E5": "Widen A and clear carry independently of the handler. X width is immaterial in the stride path.",
+        "80D3E8": "Advance one $10-byte slot.",
+        "80D3EE": "Continue below $1E08.",
+        "80D3F0": "Restore byte widths."
+      }
+    },
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "An ordinary enemy pass accepts the published status one.",
+      "notes": {
+        "80D502": "Start at the same regular enemy pool as the allocator.",
+        "80D505": "Make the enemy the direct page.",
+        "80D506": "Normalize both widths to eight bits.",
+        "80D50A": "Skip inactive status zero.",
+        "80D50C": "Dispatch an active enemy.",
+        "80D50F": "Widen A and clear carry for the stride.",
+        "80D512": "Advance $40 bytes.",
+        "80D518": "Iterate below the allocator limit $1228."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "The enemy ID indexes a separate directory from the parent selector.",
+      "notes": {
+        "80D54A": "Snapshot enemy X.",
+        "80D54E": "Snapshot enemy Y.",
+        "80D550": "Use byte A for flags and selector.",
+        "80D554": "Clear bit 7 at +$0E.",
+        "80D556": "Read the selector written by the parent.",
+        "80D558": "Double $07 to the byte offset $0E.",
+        "80D55A": "Read the code word at $80:F901 for the spawned child."
+      }
+    },
+    {
+      "at": "80F614",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 2 event $06 veneer.",
+      "notes": {
+        "80F614": "Enter the spawner with D selecting the parent and both widths at eight bits.",
+        "80F618": "Return through the outer short call frame."
+      }
+    },
+    {
+      "at": "80F9EA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Launch Octopus veneer on the regular enemy pass.",
+      "notes": {
+        "80F9EA": "Enter the actor phase dispatcher in bank $81.",
+        "80F9EE": "Return to the actor loop."
+      }
+    },
+    {
+      "at": "81C429",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Read the phase of the child.",
+      "notes": {
+        "81C429": "The allocator matched a zero leading word. Publication changed only its low byte, leaving phase zero.",
+        "81C42B": "Phase zero selects $81:C436 if unchanged before dispatch."
+      }
+    },
+    {
+      "at": "81C436",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Launch Octopus phase zero tests its own initialization byte.",
+      "notes": {
+        "81C436": "Read child +$02, outside the word tested by the allocator.",
+        "81C438": "A nonzero byte bypasses initial admission and resumes the child timer.",
+        "81C43A": "Test the current stage and clear bit.",
+        "81C43E": "Z set allows initialization.",
+        "81C440": "Z clear discards this child through the three-word cleanup, bypassing the linked-byte clear."
+      }
+    },
+    {
+      "at": "81C444",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Successful admission starts a separate sixty-dispatch delay, including this first update.",
+      "notes": {
+        "81C446": "Write $3C to the child timer.",
+        "81C448": "Mark the child phase initialized.",
+        "81C44A": "Request player state $1E from the child.",
+        "81C451": "A zero control byte bypasses the optional command.",
+        "81C455": "Call the command service only on the nonzero path. Its internals are outside this trace.",
+        "81C459": "Decrement the timer immediately on admission.",
+        "81C45B": "At zero proceed to the child phase change.",
+        "81C45D": "Otherwise remain in phase zero."
+      }
+    },
+    {
+      "at": "81C45E",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the child admission delay and prepare the entrance.",
+      "notes": {
+        "81C45E": "Invoke common actor setup, which writes phase $02.",
+        "81C466": "Save bits 1 through 3 of the actor attribute at +$11.",
+        "81C46A": "Set +$12 to four.",
+        "81C46C": "Clear the child initialization byte for the new phase.",
+        "81C46E": "Clear +$36.",
+        "81C472": "Set +$2F to $FF.",
+        "81C474": "Begin clearing the child fields at +$39, +$3A and +$3C.",
+        "81C47C": "Set +$0C to three.",
+        "81C47E": "Clear +$3B.",
+        "81C482": "Write four to +$26.",
+        "81C484": "Widen A for the parameter word.",
+        "81C489": "Set +$20 to $C607.",
+        "81C48B": "Restore byte A before returning."
+      }
+    },
+    {
+      "at": "81FCDD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Test the initialization byte.",
+      "notes": {
+        "81FCDD": "Read the parent phase.",
+        "81FCDF": "Zero enters initialization.",
+        "81FCE1": "Every nonzero phase bypasses initialization and tests proximity."
+      }
+    },
+    {
+      "at": "81FCE3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Exit stub reached from $81:FD30.",
+      "notes": {
+        "81FCE3": "Forward the current parent slot to its camera lifetime test."
+      }
+    },
+    {
+      "at": "81FCE6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Prime the first eligible dispatch.",
+      "notes": {
+        "81FCE6": "Advance phase zero to one.",
+        "81FCEA": "Set the timer to one and fall through immediately."
+      }
+    },
+    {
+      "at": "81FCEC",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Only an eligible update decrements the timer. The allocator returns with wider indices.",
+      "notes": {
+        "81FCEC": "Call the two-axis predicate.",
+        "81FCEF": "Nonzero skips the decrement but still reaches the lifetime check.",
+        "81FCF1": "Count one eligible dispatch.",
+        "81FCF3": "Time remaining skips allocation.",
+        "81FCF5": "Search the regular enemy pool. The helper returns A8 and X16."
+      }
+    },
+    {
+      "at": "81FCF9",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Both allocator exits leave the index registers at 16 bits.",
+      "notes": {
+        "81FCF9": "Z clear indicates exhaustion. Skip randomness and reload the timer."
+      }
+    },
+    {
+      "at": "81FCFB",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "On success compute the randomized column and initialize the enemy before publishing its status.",
+      "notes": {
+        "81FCFB": "Widen A for pixel arithmetic. X holds the word-sized slot address.",
+        "81FCFD": "Advance the generator once. It preserves the child index and restores both widths.",
+        "81FD01": "Keep n in the range 0 through 127.",
+        "81FD07": "An odd n stays positive. An even n takes the negation path.",
+        "81FD09": "Complement then increment, producing 0, -2 through -126 for even n.",
+        "81FD0D": "Clear carry for the displacement.",
+        "81FD0E": "Add player X modulo 65536.",
+        "81FD11": "Round the sum down to a multiple of sixteen.",
+        "81FD15": "Add eight to select the column center.",
+        "81FD18": "Store the child integer X coordinate.",
+        "81FD1B": "Read the parent Y coordinate.",
+        "81FD1D": "Copy it to child Y.",
+        "81FD20": "Return to byte A while retaining word X.",
+        "81FD24": "Set the regular enemy ID to $07.",
+        "81FD27": "Increment the zero status byte to one after the position and selector writes."
+      }
+    },
+    {
+      "at": "81FD2A",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Pool exhaustion and successful allocation converge here.",
+      "notes": {
+        "81FD2A": "Restore byte indices on both paths.",
+        "81FD2E": "Reload $78 for another attempt after 120 eligible dispatches if the event stays resident."
+      }
+    },
+    {
+      "at": "81FD30",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "All update outcomes reach the same exit.",
+      "notes": {
+        "81FD30": "Jump back to the bounds-check stub after a spawn, a failed attempt or a skipped update."
+      }
+    },
+    {
+      "at": "81FD33",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Take absolute differences of unsigned integer pixel coordinates, testing X before Y.",
+      "notes": {
+        "81FD33": "Widen A to a word.",
+        "81FD35": "Read parent X.",
+        "81FD38": "Subtract player X with carry set.",
+        "81FD3B": "Skip negation when there was no borrow.",
+        "81FD40": "Finish the magnitude when parent X was smaller.",
+        "81FD44": "Reject horizontal distance of $0080 or more before testing Y.",
+        "81FD46": "Read parent Y.",
+        "81FD49": "Subtract player Y.",
+        "81FD4C": "Skip negation if there was no borrow.",
+        "81FD51": "Finish the magnitude when parent Y was smaller.",
+        "81FD55": "Reject vertical distance of $0080 or more.",
+        "81FD57": "Restore byte A.",
+        "81FD59": "Zero means both absolute differences lie in 0 through 127 inclusive."
+      }
+    },
+    {
+      "at": "81FD5C",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Either axis can reject this dispatch.",
+      "notes": {
+        "81FD5C": "Restore byte A.",
+        "81FD5E": "Return one with Z clear, leaving the timer unchanged."
+      }
+    },
+    {
+      "at": "81FD61",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Test the parent against the active camera region.",
+      "notes": {
+        "81FD61": "The parent remains in D, independent of any enemy allocation.",
+        "81FD65": "Carry clear retains the event.",
+        "81FD67": "Carry set transfers directly to common cleanup."
+      }
+    },
+    {
+      "at": "81FD6B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retained parent exit.",
+      "notes": {
+        "81FD6B": "Return to the short return at $80:F618."
+      }
+    },
+    {
+      "at": "82806E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Camera lifetime is independent of player proximity.",
+      "notes": {
+        "828073": "Subtract camera left from event X.",
+        "828077": "Bias the horizontal displacement by 64.",
+        "828082": "Subtract camera top from event Y.",
+        "828086": "Bias by 64 again.",
+        "828089": "The vertical interval is -64 through 287 inclusive.",
+        "82806E": "Select word A for modular pixel differences.",
+        "82807D": "Reject an unsigned biased result at least $0180. Relative X from -64 through 319 survives.",
+        "82808C": "Return to byte A without changing carry."
+      }
+    },
+    {
+      "at": "82827D",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize phase two and actor state. The indexed pair uses the current data bank.",
+      "notes": {
+        "828283": "Set +$28 to three.",
+        "828285": "Start with enemy ID $07.",
+        "828288": "Double the decremented ID for pair offset $0C.",
+        "828293": "Use it to select an entry in the first WRAM array.",
+        "828297": "Write the corresponding byte to +$18.",
+        "828299": "Use the same index in the second array.",
+        "82827F": "Write phase $02 to the actor.",
+        "82828A": "Read the first byte at DB:$A5F0 for this actor.",
+        "82828D": "Store the first byte at +$16.",
+        "82828F": "Read the paired index from DB:$A5F1.",
+        "82829D": "Write the attribute byte to +$11.",
+        "82829F": "Clear +$30.",
+        "8282A1": "Widen A to clear the three words at +$1A, +$1C and +$1E.",
+        "8282A9": "Restore byte width."
+      }
+    },
+    {
+      "at": "828321",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Search fifteen $40-byte slots for a free enemy.",
+      "notes": {
+        "828321": "Force word A and indices.",
+        "828323": "First candidate is $0E68.",
+        "828326": "Test the leading two bytes together.",
+        "828329": "A zero word selects the slot without initializing any remaining fields.",
+        "828331": "Exclusive bound $1228 gives a final candidate at $11E8.",
+        "828334": "Continue while the next candidate is below the bound.",
+        "828336": "Narrow A only.",
+        "828338": "Exhaustion returns one with Z clear.",
+        "82832D": "Advance by $40."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return a matched slot in X.",
+      "notes": {
+        "82833B": "Set M and Z in a single instruction, leaving X at 16 bits.",
+        "82833D": "Return without claiming the slot."
+      }
+    },
+    {
+      "at": "828387",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Parent retirement clears a linked byte when present. A rejected child can enter at $82:8398 with byte X. The word clears are independent of index width.",
+      "notes": {
+        "828389": "Use word X to read the parent link.",
+        "828393": "Temporarily select bank $7E.",
+        "828394": "Clear one byte at the linked address.",
+        "828397": "Restore the prior bank.",
+        "828398": "Widen A for the three direct-page word clears.",
+        "82838B": "Load the offset into bank $7E.",
+        "82838D": "A null link bypasses the linked clear.",
+        "82839A": "Clear status and phase.",
+        "82839C": "Clear the next two bytes, including the parent timer when D selects the event.",
+        "82839E": "Clear bytes $0E and $0F.",
+        "8283A2": "Parent cleanup returns with word X. Direct entry at $82:8398 keeps its incoming index width."
+      }
+    },
+    {
+      "at": "849086",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Generator used after a slot is available.",
+      "notes": {
+        "849086": "Save the caller status.",
+        "849089": "Read the current state word.",
+        "849091": "Move the product high byte to the low half of A.",
+        "849092": "Use byte A for state writes.",
+        "849094": "Replace the high state byte.",
+        "849097": "Clear carry for the independent byte addition.",
+        "849098": "Add the old low byte modulo 256.",
+        "84908D": "Discard carry from doubling.",
+        "84908E": "Compute three times the old state modulo 65536.",
+        "84909B": "Store the new low byte, also leaving it in A.",
+        "84909E": "Restore caller status without touching X."
+      }
+    },
+    {
+      "at": "84909F",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Return with the original word widths.",
+      "notes": {
+        "84909F": "Resume at $81:FD01 for the seven-bit mask."
+      }
+    },
+    {
+      "at": "849FE6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "The child requests the player hold.",
+      "notes": {
+        "849FE8": "Set player state $1E.",
+        "849FEB": "Clear player substate.",
+        "849FEE": "Mirror the main state in $0C16."
+      }
+    },
+    {
+      "at": "84AAD3",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Test the current stage before consulting its clear bit.",
+      "notes": {
+        "84AAD3": "Read the current stage byte.",
+        "84AAD8": "Stages at least nine bypass the table.",
+        "84AADA": "Double the index for a two-byte stride.",
+        "84AADC": "Read the low byte at $1F86 + 2 * stage.",
+        "84AADF": "Isolate bit 6.",
+        "84AAE1": "A clear bit admits this child.",
+        "84AAE3": "A set bit increments $1F23 before rejection.",
+        "84AAE6": "Return one with Z clear."
+      }
+    },
+    {
+      "at": "84AAE9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Admitted child return.",
+      "notes": {
+        "84AAE9": "Return zero for a stage above eight or a clear flag."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 event direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Ordinary scan requires a nonzero byte. The alternate scan requires bit 7. Camera retirement clears the status.",
+      "refs": [
+        "80D3B9",
+        "80D3BB",
+        "80D3DA",
+        "80D3DC",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Type 2 event direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialization flag. Only zero primes the countdown.",
+      "refs": [
+        "81FCDD",
+        "81FCE6",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Type 2 event direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Countdown in eligible dispatches. Starts at one and reloads $78 after every attempt. Rejected proximity leaves it unchanged unless the slot retires.",
+      "refs": [
+        "81FCEA",
+        "81FCF1",
+        "81FCF3",
+        "81FD2E",
+        "82839C"
+      ]
+    },
+    {
+      "base": "Type 2 event direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer event X in pixels, used for proximity and camera lifetime. The child horizontal base is the player coordinate.",
+      "refs": [
+        "81FD35",
+        "828071"
+      ]
+    },
+    {
+      "base": "Type 2 event direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer event Y in pixels. Both predicates test it and the parent copies it directly to the child.",
+      "refs": [
+        "81FD1B",
+        "81FD46",
+        "828080"
+      ]
+    },
+    {
+      "base": "Type 2 event direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 2 selector doubled to index a bank-local word. Selector $06 leads to this spawner.",
+      "refs": [
+        "80D3BD",
+        "80D3C1",
+        "80D3DE",
+        "80D3E2"
+      ]
+    },
+    {
+      "base": "Type 2 event direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional offset to a linked byte in bank $7E. A nonzero offset enables a byte clear during parent retirement.",
+      "refs": [
+        "82838B",
+        "82838D",
+        "828394"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Integer player X. Supplies both the center of the proximity square and the base for randomized placement.",
+      "refs": [
+        "81FD0E",
+        "81FD38"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Integer player Y used by the vertical proximity gate.",
+      "refs": [
+        "81FD49"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BA6",
+      "size": 2,
+      "meaning": "Generator state. For old word s, h is the high byte of (3*s) modulo 65536. The new high byte is h and the new low byte is (s+h) modulo 256.",
+      "refs": [
+        "849089",
+        "84908E",
+        "849094",
+        "849098",
+        "84909B",
+        "81FD01"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Camera left in whole pixels.",
+      "refs": [
+        "828073"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E50",
+      "size": 2,
+      "meaning": "Camera top in whole pixels.",
+      "refs": [
+        "828082"
+      ]
+    },
+    {
+      "base": "Regular enemy slot",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "A free slot requires both bytes zero. The parent increments only the low status byte, leaving the high phase byte zero at publication.",
+      "refs": [
+        "828326",
+        "828329",
+        "81FD27",
+        "81C429"
+      ]
+    },
+    {
+      "base": "Regular enemy slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Child integer X. Add n for odd n and subtract n for even n from player X. Wrap at 16 bits, mask with $FFF0 and add eight.",
+      "refs": [
+        "81FD01",
+        "81FD04",
+        "81FD0E",
+        "81FD11",
+        "81FD15",
+        "81FD18"
+      ]
+    },
+    {
+      "base": "Regular enemy slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Child integer Y copied from the event. The parent does not write the neighboring fractional byte.",
+      "refs": [
+        "81FD1B",
+        "81FD1D"
+      ]
+    },
+    {
+      "base": "Regular enemy slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Enemy selector $07, resolved through the enemy dispatcher. The parent does not set the adjacent subtype byte.",
+      "refs": [
+        "81FD22",
+        "81FD24",
+        "80D556",
+        "80D55A"
+      ]
+    },
+    {
+      "base": "Launch Octopus direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Enemy phase. Zero selects admission. After the delay the common initializer writes $02.",
+      "refs": [
+        "81C429",
+        "81C42B",
+        "82827F"
+      ]
+    },
+    {
+      "base": "Launch Octopus direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Initialization byte of the child. It is outside the leading word tested by the allocator. The child sets it on admission and clears it on the next phase.",
+      "refs": [
+        "81C436",
+        "81C438",
+        "81C448",
+        "81C46C"
+      ]
+    },
+    {
+      "base": "Launch Octopus direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Independent timer initialized to 60 on admission. The same dispatch consumes the first count.",
+      "refs": [
+        "81C446",
+        "81C459",
+        "81C45B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Stage index. Values below nine select a record for the child admission check.",
+      "refs": [
+        "84AAD3",
+        "84AAD6",
+        "84AAD8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F86 + 2 * stage",
+      "size": 1,
+      "meaning": "Bit 6 suppresses fresh child admission for indices zero through eight. Only the low byte of each pair is read.",
+      "refs": [
+        "84AADA",
+        "84AADC",
+        "84AADF",
+        "84AAE1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F23",
+      "size": 1,
+      "meaning": "Incremented on the rejected child path before cleanup.",
+      "refs": [
+        "84AAE3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAA",
+      "size": 2,
+      "meaning": "The admitted child requests player state $1E and clears the adjacent substate.",
+      "refs": [
+        "849FE8",
+        "849FEB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C16",
+      "size": 1,
+      "meaning": "Companion byte set to $1E by the player hold request.",
+      "refs": [
+        "849FEE"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D50D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Call the ordinary enemy dispatcher."
+    },
+    {
+      "at": "80F5BC",
+      "width": 2,
+      "bank": "80",
+      "target": "80F614",
+      "use": "80D3C1",
+      "meaning": "Event $06 selects $80:F5B0 + 2 * 6. The alternate scan at $80:D3E2 uses the same word."
+    },
+    {
+      "at": "80F615",
+      "width": 3,
+      "bank": "81",
+      "target": "81FCDD",
+      "use": "80F614",
+      "meaning": "Long call through the type 2 event $06 veneer."
+    },
+    {
+      "at": "80F901",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9EA",
+      "use": "80D55A",
+      "meaning": "Enemy $07 selects $80:F8F3 + $0E. This is the regular actor directory."
+    },
+    {
+      "at": "80F9EB",
+      "width": 3,
+      "bank": "81",
+      "target": "81C429",
+      "use": "80F9EA",
+      "meaning": "The regular enemy $07 veneer calls the Launch Octopus controller."
+    },
+    {
+      "at": "81C42E",
+      "width": 2,
+      "bank": "81",
+      "target": "81C436",
+      "use": "81C42B",
+      "meaning": "First phase in the Launch Octopus word directory in bank $81."
+    },
+    {
+      "at": "81C43B",
+      "width": 3,
+      "bank": "84",
+      "target": "84AAD3",
+      "use": "81C43A",
+      "meaning": "Child admission predicate for phase zero with +$02 clear."
+    },
+    {
+      "at": "81C441",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "81C440",
+      "meaning": "Direct entry to the slot word clears on failed child admission."
+    },
+    {
+      "at": "81C44B",
+      "width": 3,
+      "bank": "84",
+      "target": "849FE6",
+      "use": "81C44A",
+      "meaning": "Player state request made by the admitted child."
+    },
+    {
+      "at": "81C45F",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "81C45E",
+      "meaning": "Common actor setup on the first child phase change."
+    },
+    {
+      "at": "81FCE4",
+      "width": 2,
+      "bank": "81",
+      "target": "81FD61",
+      "use": "81FCE3",
+      "meaning": "Shared jump to the parent camera test."
+    },
+    {
+      "at": "81FCED",
+      "width": 2,
+      "bank": "81",
+      "target": "81FD33",
+      "use": "81FCEC",
+      "meaning": "Local predicate returns zero when both distances are below the limit."
+    },
+    {
+      "at": "81FCF6",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "81FCF5",
+      "meaning": "Scan regular enemy slots for a zero leading word. Z set returns the address in X."
+    },
+    {
+      "at": "81FCFE",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "81FCFD",
+      "meaning": "Generator called with both widths at 16. The caller consumes only the low seven bits."
+    },
+    {
+      "at": "81FD31",
+      "width": 2,
+      "bank": "81",
+      "target": "81FCE3",
+      "use": "81FD30",
+      "meaning": "Jump to the common exit with byte widths restored."
+    },
+    {
+      "at": "81FD62",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "81FD61",
+      "meaning": "Post-update camera predicate. Carry set means outside the active region."
+    },
+    {
+      "at": "81FD68",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "81FD67",
+      "meaning": "Clean up the parent, returning directly to the veneer."
+    }
+  ],
+  "gaps": [
+    "The 417 type 2 records in the X1 inventory contain no $06 row. A dynamic creator, live stage reachability and intended use are unconfirmed. Neither the presence of a dispatcher nor the existence of Launch Octopus encounters proves this spawner runs.",
+    "The XSharp type 2 export switch has no dedicated X1 $06 branch. Its $05 Sine Faller route is separate. LaunchOctopusControl models admission with AlreadyCleared and Rematch supplied by its host. That child implementation alone does not provide the recurring parent.",
+    "This static trace follows the parent through retirement and the child through its first phase change. It does not establish the child scheduling delay, a zero +$02 for every possible reused slot, resource availability or original-game playback parity. Later boss behavior is outside this event review."
+  ]
+}

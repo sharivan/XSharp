@@ -1,0 +1,333 @@
+{
+  "id": "x3-service-018000",
+  "game": "X3",
+  "title": "Signed actor offset and request admission at weapon contact",
+  "summary": "The CPU producer at $01:8000 always reaches $01:8032. It takes integer actor X from D+$05, subtracts player X at $09DD with word wrap, and tests bit 15 of the difference. In binary mode the companion byte is clamp(floor(signed16(actorX - playerX) / 2), -127, 127). Differences of -1 and +1 produce -1 and 0. Saturation begins at -253 and +254, and the result never uses -128. The caller controls admission. In the $80 contact handler, column $12 omits the request and lock increment but still sets the same result bytes. The linked-object branch never calls this producer. X and Y are stacked at caller width before the producer switches to byte indices. No request payloads or playback data are included.",
+  "sources": [
+    "docs/bosses/review/X3-BlizzardBuffalo-details.md",
+    "docs/parity/native-code/x3/x3-buster-hit.md",
+    "docs/parity/native-code/x3/x3-toxic-seahorse.md",
+    "docs/parity/native-code/x3/x3-camera-scroll.md",
+    "XSharp/Engine/NativeSounds.cs",
+    "XSharp.Bosses.X3/BlizzardBuffalo.cs"
+  ],
+  "blocks": [
+    {
+      "at": "018000",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve caller state and handle a negative wrapped horizontal difference.",
+      "notes": {
+        "018000": "The shown caller has byte indices. A contact caller instead pushes both bytes of X and Y before the width change.",
+        "018001": "Save Y with the same incoming index width as X.",
+        "018002": "Save incoming status before changing either width.",
+        "018003": "Select word A. The previously hidden high byte participates in the stack save.",
+        "018005": "Use byte indices for the companion byte and common writer.",
+        "018007": "Retain the original accumulator word while calculating the displacement.",
+        "018008": "Read the integer X word at the caller direct page. This is the receiver for the weapon-contact path.",
+        "01800A": "Subtract without an incoming borrow.",
+        "01800B": "Subtract player integer X as a 16-bit word. This routine does not adjust the sign using overflow.",
+        "01800E": "Use the nonnegative path whenever the wrapped difference has bit 15 clear.",
+        "018010": "Discard bit 0. For a negative odd difference the result rounds down after restoring the sign bit.",
+        "018011": "Reinsert bit 15 to implement an arithmetic right shift by one on the negative path.",
+        "018014": "Compare the signed half-distance to -127. The difference from this threshold fits a signed word.",
+        "018017": "Keep the computed value when it is at least -127.",
+        "018019": "Clamp more negative results to -127.",
+        "01801C": "Join the common transfer into byte Y."
+      }
+    },
+    {
+      "at": "01801E",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Limit nonnegative differences and pass a signed byte to the shared writer.",
+      "notes": {
+        "01801E": "Logical shift of 0 through 32767 yields 0 through 16383.",
+        "01801F": "Compare with the positive limit of 127.",
+        "018022": "A negative compare result means the shifted value is below 127.",
+        "018024": "Use 127 from a positive difference of 254 onward.",
+        "018027": "TAY keeps the low byte because X and Y are byte-sized. Both negative paths also join here.",
+        "018028": "Recover the input accumulator word before the common writer selects its low byte.",
+        "018029": "Always join $01:8032 with word A and byte Y. No occupancy or distance-based rejection occurs here."
+      }
+    },
+    {
+      "at": "13E816",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Toxic Seahorse commits its new low X byte before making a position-dependent request.",
+      "notes": {
+        "13E816": "Decrement the action timer as a byte.",
+        "13E818": "A nonzero result returns without the transition or request.",
+        "13E81A": "The transition obtains a new selector from the shared generator.",
+        "13E81E": "Restrict the selector to 0 through 7.",
+        "13E821": "Read one byte from the eight positions indexed by X in the current data bank.",
+        "13E824": "Only the low integer X byte changes here. The helper subsequently reads both bytes at +$05.",
+        "13E828": "Set the substate before the request. Its operand preparation is outside this block."
+      }
+    },
+    {
+      "at": "13E82C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Use the new horizontal position at the byte-index call site.",
+      "notes": {
+        "13E82C": "The incoming M and X are byte-sized on this boss action path. The saved direct page remains the actor.",
+        "13E830": "The following decrement occurs after the position sample and uses byte A width.",
+        "13E834": "Run the pose change and then return."
+      }
+    },
+    {
+      "at": "04CF0B",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Select the request-producing special handler by a zero-extended response offset.",
+      "notes": {
+        "04CF0B": "Prepare zero for the high accumulator byte.",
+        "04CF0D": "XBA puts zero in the hidden high byte so that a later TAX into word X zero-extends the selector.",
+        "04CF0E": "The weapon scan supplies a word Y offset into the row data. The response itself is one byte.",
+        "04CF11": "Nonnegative responses take the ordinary path instead of using the local handler table.",
+        "04CF13": "Save the word weapon-slot address before reusing X as a handler offset.",
+        "04CF16": "Strip bit 7. The remaining value is already a byte offset and is not doubled.",
+        "04CF19": "Read a program-bank word from $04:CFE4 plus the offset. Only offset zero leads to the conditional request among the four reviewed words.",
+        "04CF1C": "Restore the weapon address from scratch after either handler returns.",
+        "04CF1F": "Join the result path without taking the ordinary HP subtraction."
+      }
+    },
+    {
+      "at": "04CFEC",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Decide whether the reflection handler submits a request.",
+      "notes": {
+        "04CFEC": "Recover the weapon address in word X. D remains the receiver, so the helper measures receiver X rather than weapon X.",
+        "04CFF1": "Set weapon routine 4 for both outcomes.",
+        "04CFF4": "Clear the next weapon state before the eligibility test.",
+        "04CFF7": "Read the weapon column byte.",
+        "04CFFC": "Column $12 bypasses both the +$30 increment and the request. It still reaches the result writes.",
+        "04CFFE": "Increment the weapon lock byte once for other columns. The subsequent payload load is omitted."
+      }
+    },
+    {
+      "at": "04D003",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Submit the eligible request and return the same reflection status on both paths.",
+      "notes": {
+        "04D003": "Call with byte A and word indices. PHX and PHY in the producer therefore each save two bytes.",
+        "04D007": "Set the primary result to zero even when the request was skipped.",
+        "04D00A": "Increment the secondary result. The return path at $04:CFDD uses this byte to decide whether to set V.",
+        "04D00D": "Return to the special handler dispatcher in bank $04."
+      }
+    },
+    {
+      "at": "04D00E",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "The other three verified table entries link two objects without invoking this request producer.",
+      "notes": {
+        "04D00E": "Preserve the handler byte offset in word Y before recovering the slot.",
+        "04D00F": "Read the word weapon-slot address saved by the dispatcher.",
+        "04D014": "Set weapon routine 6.",
+        "04D019": "Write $FF into the weapon state byte.",
+        "04D01D": "Store the low byte of the original handler offset in weapon +$03.",
+        "04D022": "Set the receiver routine to $0A.",
+        "04D026": "The temporary word store is immediately overwritten by STX.",
+        "04D028": "Save the weapon-slot address in the receiver at +$33.",
+        "04D02A": "Transfer the receiver direct-page base into word A.",
+        "04D02B": "Save the reciprocal receiver address in weapon +$38.",
+        "04D02E": "Restore byte A without narrowing the index registers.",
+        "04D030": "Clear the primary result without making a position request."
+      }
+    },
+    {
+      "at": "04CF34",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Verify that the ordinary contact path still uses the wide row index after a request.",
+      "notes": {
+        "04CF34": "The caller enters with word indices. The common writer restores status at $01:8046 before PLY and PLX, so the original word Y is recovered.",
+        "04CF38": "Reload HP instead of relying on a preserved accumulator. The final PLX also recomputes N and Z.",
+        "04CF3C": "Set carry explicitly for the subtraction.",
+        "04CF3D": "Read the original selected damage byte using the restored word Y."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Calling actor direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer horizontal coordinate in pixels, read as a word. The reviewed boss transition replaces its low byte immediately before the call.",
+      "refs": [
+        "018008",
+        "13E824"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X in pixels, subtracted before the signed half-distance calculation.",
+      "refs": [
+        "01800B"
+      ]
+    },
+    {
+      "base": "Toxic Seahorse direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Countdown byte. The transition that submits the request runs only on reaching zero.",
+      "refs": [
+        "13E816"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Weapon-slot address saved while X carries the special handler selector.",
+      "refs": [
+        "04CF13",
+        "04CF1C",
+        "04CFEC",
+        "04D00F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0004",
+      "size": 1,
+      "meaning": "Primary contact result. Both special handlers clear it independently of request admission.",
+      "refs": [
+        "04D007",
+        "04D030"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0005",
+      "size": 1,
+      "meaning": "Secondary result incremented by the reflection handler even when the request was skipped. This is distinct from D+$05.",
+      "refs": [
+        "04D00A"
+      ]
+    },
+    {
+      "base": "Weapon slot indexed by X",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Routine byte. Reflection selects 4 while the linked-object handlers select 6.",
+      "refs": [
+        "04CFF1",
+        "04D014"
+      ]
+    },
+    {
+      "base": "Weapon slot indexed by X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Weapon column. Value $12 suppresses the reflection request.",
+      "refs": [
+        "04CFF7"
+      ]
+    },
+    {
+      "base": "Weapon slot indexed by X",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Lock byte incremented on the same path as the reflection request.",
+      "refs": [
+        "04CFFE"
+      ]
+    },
+    {
+      "base": "Receiver direct page",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Weapon address stored by the linked-object path.",
+      "refs": [
+        "04D028"
+      ]
+    },
+    {
+      "base": "Weapon slot indexed by X",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Receiver direct-page address saved as the reciprocal link.",
+      "refs": [
+        "04D02B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "13E82D",
+      "width": 3,
+      "target": "018000",
+      "use": "13E82C",
+      "meaning": "Long call after the actor rewrites the low byte of its X coordinate."
+    },
+    {
+      "at": "04D004",
+      "width": 3,
+      "target": "018000",
+      "use": "04D003",
+      "meaning": "Long call taken by the reflection handler except for column $12."
+    },
+    {
+      "at": "04CF35",
+      "width": 3,
+      "target": "018000",
+      "use": "04CF34",
+      "meaning": "Ordinary contact caller that relies on word Y surviving the request."
+    },
+    {
+      "at": "04CFE4",
+      "width": 2,
+      "target": "04CFEC",
+      "use": "04CF19",
+      "meaning": "Response $80 selects byte offset 0 in the program-bank table.",
+      "bank": "04"
+    },
+    {
+      "at": "04CFE6",
+      "width": 2,
+      "target": "04D00E",
+      "use": "04CF19",
+      "meaning": "Response $82 selects offset 2 and the linked-object handler.",
+      "bank": "04"
+    },
+    {
+      "at": "04CFE8",
+      "width": 2,
+      "target": "04D00E",
+      "use": "04CF19",
+      "meaning": "Response $84 selects offset 4 with the same code and a distinct saved selector.",
+      "bank": "04"
+    },
+    {
+      "at": "04CFEA",
+      "width": 2,
+      "target": "04D00E",
+      "use": "04CF19",
+      "meaning": "Response $86 selects offset 6 with the same code and a distinct saved selector.",
+      "bank": "04"
+    }
+  ],
+  "gaps": [
+    "The arithmetic assumes binary mode and the low WRAM mapping used by the reviewed callers. The routine does not clear decimal mode or select a new data bank. A large coordinate difference wraps modulo 65536 before the sign test.",
+    "This covers CPU-side admission and the join into the common writer. Payload loads are omitted. Consumer timing, queue contention, hardware behavior and playback were not tested.",
+    "BaseEngine.PlayNativeSound in XSharp/Engine/NativeSounds.cs has no actor-to-player offset parameter. The Blizzard Buffalo adapter supplies a context and optional channel, so these call sites alone cannot establish equivalent position handling.",
+    "Only the verified indexed handler offsets 0, 2, 4 and 6 are described. The dispatch masks bit 7 but does not check alignment or bounds. No other response codes are inferred."
+  ]
+}

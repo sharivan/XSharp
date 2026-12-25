@@ -1,0 +1,1818 @@
+{
+  "id": "x2-additional-checkpoints-00",
+  "game": "X2",
+  "title": "Opening sequence checkpoint selection and event handoff",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. The physical stage-zero list has six entries. The default X2/00 package exports 0 through 2 and its two type 2 markers select 1 and 2. The opening sequence has separate direct writers for stage zero points 3, 4, stage five point 6 and finally stage zero point 5. Their phase offsets are $00, $08, $10 and $18. Each reaches $00:A1F0 for loading and a 256-pixel camera preload. Points 3 and 4 request type 1 actor $2A with different parameters. Player setup enters state $62 for point 3 but returns through state $18 for points 4 and 5. Distinct actors can signal completion through $1F36 bit 7. These paths establish scripted use independently of the normal respawn list.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-checkpoint-loader.md",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-checkpoints/README.md",
+    "docs/levels/native-spatial-triggers.md",
+    "XSharp.LevelSandbox/Assets/Levels/X2/00.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "008348",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Opening task entry.",
+      "notes": {
+        "00834A": "Set the transition byte to $80.",
+        "00834C": "Yield to the scheduler.",
+        "008359": "Clear stage before entering the sequence.",
+        "00835C": "Jump to the opening dispatcher with A and indexes in byte mode."
+      }
+    },
+    {
+      "at": "008815",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the nested dispatcher.",
+      "notes": {
+        "008815": "Clear the outer phase and nested offsets.",
+        "00881F": "Phase zero calls $8874 through $8827.",
+        "008822": "Yield after the selected handler returns.",
+        "008825": "Recheck the outer phase."
+      }
+    },
+    {
+      "at": "008874",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Subphase selection and interruption.",
+      "notes": {
+        "008876": "Offset zero initializes and two runs the scene list.",
+        "00887B": "Subphase zero bypasses the input test.",
+        "008881": "Without the $10 input bit, return without forcing a phase change.",
+        "008885": "Submit the transition request.",
+        "00888A": "Select outer phase two and reset nested state.",
+        "00888E": "Clear the scene offset."
+      }
+    },
+    {
+      "at": "00889D",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize scene sequencing.",
+      "notes": {
+        "00889F": "Set subphase two.",
+        "0088A1": "Select scene offset zero.",
+        "0088B0": "First of two setup passes.",
+        "0088BB": "Clear player and actor work slots.",
+        "0088C1": "Tail-call the remaining setup."
+      }
+    },
+    {
+      "at": "0088C4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch seventeen near pointers.",
+      "notes": {
+        "0088C4": "X already holds an even byte offset.",
+        "0088C6": "Four groups of four entries precede the exit at offset $20."
+      }
+    },
+    {
+      "at": "0088EB",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Select stage zero point 3.",
+      "notes": {
+        "0088EB": "Run the transition helper.",
+        "0088F0": "Next visit uses approach offset two.",
+        "0088F2": "Reset the scene.",
+        "0088F5": "Explicitly select stage zero.",
+        "0088FD": "Load group four.",
+        "008902": "Store checkpoint 3.",
+        "008905": "Yield before the actor request.",
+        "00890A": "Request type 1 actor $2A with argument zero.",
+        "008910": "Send a separate request.",
+        "008913": "Tail-call the common preload."
+      }
+    },
+    {
+      "at": "0089A2",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Select stage zero point 4.",
+      "notes": {
+        "0089A4": "Set approach offset $0A.",
+        "0089A6": "Reset the scene.",
+        "0089A9": "Stage zero again.",
+        "0089AE": "Load group four.",
+        "0089B3": "Store checkpoint 4.",
+        "0089BB": "Request the same actor with argument one.",
+        "0089BF": "Load the stage and preload camera Y.",
+        "0089C4": "Set the control shadow to $13.",
+        "0089C8": "Write camera mode four."
+      }
+    },
+    {
+      "at": "0089CC",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Change stage between points 4 and 5.",
+      "notes": {
+        "0089CE": "Select approach offset $12.",
+        "0089D5": "The third group switches to stage five.",
+        "0089DF": "Six belongs to stage five, outside the stage-zero row.",
+        "0089E7": "Pass $0F to the actor request.",
+        "0089EB": "Use the same preload.",
+        "0089F4": "Select camera mode four."
+      }
+    },
+    {
+      "at": "0089F8",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "Select stage zero point 5.",
+      "notes": {
+        "0089FA": "Select approach offset $1A.",
+        "0089FE": "Begin the two setup passes inline.",
+        "008A09": "Clear work slots.",
+        "008A14": "Request setup group $12.",
+        "008A1A": "Request group $20.",
+        "008A20": "Return to stage zero.",
+        "008A25": "Load group four.",
+        "008A2A": "Store checkpoint 5.",
+        "008A30": "Start three separate preparation calls. This path omits the direct $2A:F4CE request.",
+        "008A33": "Invoke the long-call setup routine.",
+        "008A37": "Configure the scene.",
+        "008A3A": "Run the common preload.",
+        "008A3F": "Select camera mode four.",
+        "008A44": "Call the post-load service.",
+        "008A50": "Clear the shadow and two staging bytes.",
+        "008A59": "Increment the pending update byte."
+      }
+    },
+    {
+      "at": "00A1CC",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Common reset before the first three groups.",
+      "notes": {
+        "00A1CE": "First setup pass.",
+        "00A1D3": "Second setup pass.",
+        "00A1D9": "Clear work slots.",
+        "00A1E4": "Select setup group $12.",
+        "00A1EA": "Select group $20.",
+        "00A1ED": "Return through the scheduler."
+      }
+    },
+    {
+      "at": "00A1F0",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Common load and scripted camera preload.",
+      "notes": {
+        "00A1F0": "Clear the event row area.",
+        "00A1F3": "Enter the loader with the stage and checkpoint already selected.",
+        "00A1F8": "Write four to both update bytes.",
+        "00A1FE": "Yield before recording the camera.",
+        "00A206": "Save camera Y as the scene target.",
+        "00A209": "Subtract 256 with carry set.",
+        "00A20C": "Start $1E60 at target minus 256.",
+        "00A210": "Subtract another 32.",
+        "00A213": "Start $1E7C at target minus 288.",
+        "00A216": "Restore byte A."
+      }
+    },
+    {
+      "at": "008916",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Approach by 32 pixels.",
+      "notes": {
+        "008916": "Widen A and clear carry.",
+        "00891E": "Increase camera Y by 32.",
+        "008923": "Equality still uses the streaming path.",
+        "008925": "A positive nonzero difference branches to the clamp for these coordinates.",
+        "008929": "Scan for streamed events. Eight uninterrupted additions reach equality and the ninth takes the clamp."
+      }
+    },
+    {
+      "at": "00892C",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Clamp and perform three type 1 passes.",
+      "notes": {
+        "00892E": "Copy target to camera Y.",
+        "008931": "Synchronize previous Y.",
+        "008938": "Camera update preserves status.",
+        "00893B": "First type 1 pool visit.",
+        "00893E": "Second visit.",
+        "008941": "Third visit in the same invocation.",
+        "008945": "Restore saved byte widths."
+      }
+    },
+    {
+      "at": "008946",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the active phase.",
+      "notes": {
+        "008948": "Clear two words and set their partners to 224.",
+        "008960": "Only offset two takes the next three stores.",
+        "008964": "Set the high byte of requested minimum X to $1F.",
+        "008969": "Set $1E64 to three.",
+        "00896C": "Set $1E62 to three.",
+        "00896F": "Two increments advance to the wait phase.",
+        "008975": "Set the two control bytes to one.",
+        "00897B": "Post the transition task."
+      }
+    },
+    {
+      "at": "00897E",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the completion signal.",
+      "notes": {
+        "00897E": "Run the actor scheduler.",
+        "008981": "Scan the camera strips.",
+        "008984": "Run the shared display service.",
+        "00898A": "Stay in this phase while $1F36 bit 7 is clear.",
+        "00898C": "Otherwise post the transition.",
+        "00898F": "Add two to the phase offset."
+      }
+    },
+    {
+      "at": "008994",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the transition byte to clear.",
+      "notes": {
+        "008996": "Nonzero $B4 delays advancement.",
+        "008998": "Two increments select the next group or the exit.",
+        "00899C": "Still update actors on the advancing visit.",
+        "00899F": "Return through the display service."
+      }
+    },
+    {
+      "at": "008B36",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Exit the four groups.",
+      "notes": {
+        "008B38": "Select subphase four.",
+        "008B3A": "Clear the scene offset.",
+        "008B44": "Reset both scene control bytes.",
+        "008B4A": "Tail-call the common reset."
+      }
+    },
+    {
+      "at": "009D67",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Copy resource selectors.",
+      "notes": {
+        "009D67": "Widen indexes for a word displacement.",
+        "009D78": "Resolve the two levels of offsets.",
+        "009D7E": "Points 3, 4 and 5 select $00, $05 and $0C.",
+        "009D84": "Only point 4 uses tile selector two here.",
+        "009D8A": "Only point 4 uses palette selector three here.",
+        "009D90": "Fourth selector is always zero in this group.",
+        "009D93": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "00E690",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve records relative to $06:A4C5.",
+      "notes": {
+        "00E692": "Read checkpoint and mask off its neighbor.",
+        "00E699": "Save twice the point number.",
+        "00E69C": "Read stage and isolate its low byte.",
+        "00E6A4": "For stage zero the first word is $001A.",
+        "00E6A8": "Obtain directory displacements $0020, $0022 or $0024.",
+        "00E6AC": "Read $00F5, $0114 or $0133 relative to the same base. These are not absolute pointers.",
+        "00E6AF": "Return full displacement in X.",
+        "00E6B0": "Narrow only A."
+      }
+    },
+    {
+      "at": "009E82",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Point 3 alone takes an extra background update among these points.",
+      "notes": {
+        "009E82": "Resolve camera fields separately.",
+        "009E91": "Skip these adjustments for other stages.",
+        "009E95": "Write the control shadow.",
+        "009E9A": "Nonzero selector at points 4 and 5 bypasses the temporary displacement.",
+        "009EA4": "Add 256 to background X.",
+        "009EA9": "Update at this displaced origin.",
+        "009EB7": "Subtract 256 modulo 65536."
+      }
+    },
+    {
+      "at": "00E5E2",
+      "count": 43,
+      "m": 8,
+      "x": 8,
+      "role": "Seed the camera before the scripted preload.",
+      "notes": {
+        "00E5E9": "Default scroll control to two.",
+        "00E5EC": "Resolve with X16.",
+        "00E5F4": "All three camera X values are 4096.",
+        "00E600": "Camera Y is 1536, 1024 or 2048 respectively.",
+        "00E609": "Minimum Y initially uses camera Y instead of the stored word at +$14.",
+        "00E60C": "Second minimum copy.",
+        "00E612": "Background X is 0, 928 or 0.",
+        "00E61E": "Background Y is 1280, 0 or 0.",
+        "00E62A": "Set the minimum X.",
+        "00E62D": "Set its requested counterpart.",
+        "00E633": "Set maximum X.",
+        "00E63C": "Set maximum Y.",
+        "00E645": "First signed parameter is -2432, -1120 or zero.",
+        "00E64B": "The second parameter is zero.",
+        "00E651": "Isolate the +$1C selector, $10 for these points.",
+        "00E655": "The word at $06:A433 selects $06:A4BF, writing $0C to $1E99.",
+        "00E659": "Restore incoming byte widths."
+      }
+    },
+    {
+      "at": "00E65A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Camera return.",
+      "notes": {
+        "00E65A": "Return to the stage load path."
+      }
+    },
+    {
+      "at": "009F2A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Rebuild the event index during stage setup.",
+      "notes": {
+        "009F33": "Read the event stream independently of checkpoint lookup.",
+        "009F3B": "Return through the scheduler."
+      }
+    },
+    {
+      "at": "00DB8B",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Read the stage event directory.",
+      "notes": {
+        "00DB93": "Use direct page zero for the builder.",
+        "00DB99": "Set DBR to $29.",
+        "00DB9D": "Double the stage number.",
+        "00DBA1": "Stage zero reads the word at $29:D3D1, pointing at $29:D3F1.",
+        "00DBA4": "Store the cursor for the column decoder."
+      }
+    },
+    {
+      "at": "2AF4CE",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the actor request at points 3 and 4.",
+      "notes": {
+        "2AF4CE": "Save the zero or one argument in scratch $0008.",
+        "2AF4D3": "Set four parameters at even scratch offsets.",
+        "2AF4E5": "Tail-call the allocation path."
+      }
+    },
+    {
+      "at": "02E7CB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request a type 1 slot.",
+      "notes": {
+        "02E7CB": "The allocator returns byte A and word X, with Z set on success."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Inspect forty slot headers.",
+      "notes": {
+        "00DA99": "First slot at $1818.",
+        "00DA9F": "Select success when the first word is zero.",
+        "00DAA3": "Advance by $20.",
+        "00DAAA": "Repeat below $1D18 exclusive.",
+        "00DAAE": "Return one with Z clear on exhaustion."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Slot lookup success.",
+      "notes": {
+        "00DAFF": "Set Z and narrow A, leaving X16."
+      }
+    },
+    {
+      "at": "02E7CF",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Install the actor and set the shared wait flag.",
+      "notes": {
+        "02E7CF": "Failure skips slot writes and setting bit 7.",
+        "02E7D1": "Activate the slot.",
+        "02E7D6": "Set ID $2A.",
+        "02E7D9": "Publish the ID.",
+        "02E7DF": "Save the control shadow.",
+        "02E7E5": "Clear bit 2.",
+        "02E7EA": "Set $1F3F bit 7.",
+        "02E7F0": "Copy fixed inputs to slot offsets four, five, seven and eight.",
+        "02E808": "Slot +$06 receives the scene argument.",
+        "02E80B": "Restore byte indexes on either path.",
+        "02E80F": "Clear $1F3F bit zero."
+      }
+    },
+    {
+      "at": "00D008",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Process the type 1 pool.",
+      "notes": {
+        "00D00A": "Begin at $1818.",
+        "00D00E": "Use byte widths for dispatch.",
+        "00D012": "Ignore inactive slots.",
+        "00D016": "Clear flag seven at +$0E.",
+        "00D01A": "Double ID for a word displacement.",
+        "00D01C": "Dispatch through the $F653 table.",
+        "00D022": "Advance by $20.",
+        "00D028": "Repeat below $1D18."
+      }
+    },
+    {
+      "at": "00F7A9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 1 ID $2A stub.",
+      "notes": {
+        "00F7A9": "Call the actor explicitly requested by the first two groups."
+      }
+    },
+    {
+      "at": "02E50F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Check actor setup.",
+      "notes": {
+        "02E511": "Zero selects initialization.",
+        "02E513": "A nonzero phase enters the active subdispatcher."
+      }
+    },
+    {
+      "at": "02E5FF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch active phases.",
+      "notes": {
+        "02E601": "Offsets zero, two and four select expansion, wait and release."
+      }
+    },
+    {
+      "at": "02E60C",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Pass the scene argument to a task.",
+      "notes": {
+        "02E613": "Increment the first byte until equal to its limit.",
+        "02E61E": "Do the same for the second.",
+        "02E628": "Defer submission if either changed.",
+        "02E62A": "Read the scene parameter.",
+        "02E62C": "Submit the task.",
+        "02E632": "Select the task wait.",
+        "02E634": "Refresh actor state."
+      }
+    },
+    {
+      "at": "02E638",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the task.",
+      "notes": {
+        "02E63B": "Nonzero low byte at $0060 keeps this phase.",
+        "02E63F": "Select phase four once clear."
+      }
+    },
+    {
+      "at": "02E642",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Release the shared wait bit.",
+      "notes": {
+        "02E642": "Test stage and point.",
+        "02E645": "Stage zero skips both decrements.",
+        "02E64C": "Zero first counter skips its decrement.",
+        "02E655": "Zero second counter skips its decrement.",
+        "02E661": "Only a count of one reaches this gate from the decrement path.",
+        "02E666": "Nonzero $1F38 delays release.",
+        "02E66A": "Select phase six.",
+        "02E66E": "Clear bit 7 of $1F3F for player and event completion checks."
+      }
+    },
+    {
+      "at": "02E813",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Recognize stage zero and stage five point six.",
+      "notes": {
+        "02E816": "Return with Z set for stage zero.",
+        "02E81A": "Other stages except five return with Z clear.",
+        "02E81F": "For stage five only point six sets Z."
+      }
+    },
+    {
+      "at": "08953B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Early exit for points 4 and 5.",
+      "notes": {
+        "08953B": "Tail-call state $18 setup. Its return bypasses the later player coordinate load."
+      }
+    },
+    {
+      "at": "08954C",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Choose player state at stage zero.",
+      "notes": {
+        "08954F": "Combine stage and checkpoint.",
+        "089552": "All three points bypass the zero-pair path.",
+        "08955E": "Only stage zero checks these points here.",
+        "089565": "Point 4 leaves through $953B.",
+        "089569": "Point 5 takes the same exit.",
+        "08956D": "Other values skip the point 3 write.",
+        "089571": "Point 3 sets state $62 and continues.",
+        "08958F": "Widen A for the long call."
+      }
+    },
+    {
+      "at": "089591",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "The point 3 path loads the player coordinates.",
+      "notes": {
+        "089591": "The helper restores incoming status. Points 4 and 5 bypass this site.",
+        "089599": "Snapshot X.",
+        "08959D": "Snapshot Y."
+      }
+    },
+    {
+      "at": "00E65B",
+      "count": 14,
+      "m": 16,
+      "x": 8,
+      "role": "Resolve the point 3 player fields.",
+      "notes": {
+        "00E65C": "Select A8 and X16 for resolution.",
+        "00E660": "Resolve the record.",
+        "00E666": "Store guard $0E.",
+        "00E66B": "Store $40 at +$69.",
+        "00E672": "Point 3 X is 4096.",
+        "00E677": "Point 3 Y is 1408.",
+        "00E679": "Restore A16 and X8 for this caller."
+      }
+    },
+    {
+      "at": "00E67A",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Player field return.",
+      "notes": {
+        "00E67A": "Return to $08:9595 on this path."
+      }
+    },
+    {
+      "at": "08BA86",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Passive player setup.",
+      "notes": {
+        "08BA86": "Select byte widths.",
+        "08BA8A": "Set state $18 and clear substate.",
+        "08BA8D": "Return directly from initialization."
+      }
+    },
+    {
+      "at": "08C664",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Set player state.",
+      "notes": {
+        "08C664": "Store A in +$02.",
+        "08C666": "Reset +$03."
+      }
+    },
+    {
+      "at": "08962F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch active player state.",
+      "notes": {
+        "08962F": "Index by byte displacement.",
+        "089631": "State $18 selects a bare return and $62 a separate handler."
+      }
+    },
+    {
+      "at": "08A734",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "State $18.",
+      "notes": {
+        "08A734": "Return immediately. Other player services can still run."
+      }
+    },
+    {
+      "at": "08ABEB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "State $62 phase dispatch.",
+      "notes": {
+        "08ABED": "Four near pointers indexed by offsets zero, two, four and six."
+      }
+    },
+    {
+      "at": "08ABF8",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Start the point 3 movement sequence.",
+      "notes": {
+        "08ABFA": "Select phase two.",
+        "08ABFE": "Prepare child parameter four.",
+        "08AC03": "Prepare parameter five.",
+        "08AC06": "Attempt child requests and reposition the player.",
+        "08AC0B": "Write velocity low byte.",
+        "08AC0F": "Complete the word $04C0.",
+        "08AC13": "Tail-call the animation helper."
+      }
+    },
+    {
+      "at": "08AA63",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "First child request.",
+      "notes": {
+        "08AA63": "The allocator returns X16 on both paths."
+      }
+    },
+    {
+      "at": "08AA67",
+      "count": 30,
+      "m": 8,
+      "x": 16,
+      "role": "Position the player regardless of child allocation.",
+      "notes": {
+        "08AA67": "Failure skips both children.",
+        "08AA6E": "First child ID $14.",
+        "08AA74": "Parameter four.",
+        "08AA77": "Attempt another allocation with X16.",
+        "08AA7B": "Failure preserves the first allocation.",
+        "08AA82": "Second child ID $14.",
+        "08AA88": "Parameter five.",
+        "08AA95": "Replace player X with camera X minus 32.",
+        "08AA9E": "Replace player Y with camera Y plus 147.",
+        "08AAA3": "Seed velocity.",
+        "08AAA8": "Initialize the adjacent word.",
+        "08AAAE": "Seed the movement counter."
+      }
+    },
+    {
+      "at": "08AC16",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Cross the first threshold.",
+      "notes": {
+        "08AC22": "Wait while X is at most camera X plus 128.",
+        "08AC26": "Select phase four when strictly farther right.",
+        "08AC2C": "Update motion.",
+        "08AC2F": "Continue through the shared tail."
+      }
+    },
+    {
+      "at": "08AC32",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Player signal during phase four.",
+      "notes": {
+        "08AC35": "Skip the signal while actor bit 7 remains set.",
+        "08AC39": "Otherwise store $80 at $1F36.",
+        "08AC48": "Wait while player X exceeds camera X plus 64.",
+        "08AC4C": "Otherwise select phase six.",
+        "08AC52": "Continue motion."
+      }
+    },
+    {
+      "at": "08AC58",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Player signal during phase six.",
+      "notes": {
+        "08AC5B": "Skip the signal while bit 7 remains set.",
+        "08AC5F": "Store $80 at $1F36 when released.",
+        "08AC6E": "Wait until player X exceeds camera X plus 192.",
+        "08AC72": "Return to phase four.",
+        "08AC78": "Continue motion."
+      }
+    },
+    {
+      "at": "00F735",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 1 ID $12 stub.",
+      "notes": {
+        "00F735": "The stage-zero stream contains two placements at different heights."
+      }
+    },
+    {
+      "at": "04D70D",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Point 3 also changes actor $12.",
+      "notes": {
+        "04D70F": "Skip initialization on later visits.",
+        "04D71A": "Only point 3 selects three instead of zero.",
+        "04D71E": "Store the flag byte.",
+        "04D725": "Read the word and retain the checkpoint byte.",
+        "04D72E": "Use $0298 except at point 3.",
+        "04D733": "Point 3 stores $0698.",
+        "04D73F": "Copy seven setup bytes and restore DBR.",
+        "04D743": "Restore byte widths.",
+        "04D745": "Run the local update.",
+        "04D752": "Player X below $10C0 bypasses the ordinary transition.",
+        "04D759": "Point 3 bypasses it even when X reaches the threshold."
+      }
+    },
+    {
+      "at": "00D001",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Type zero dispatch.",
+      "notes": {
+        "00D003": "Double the ID.",
+        "00D005": "Jump through the program-bank word table."
+      }
+    },
+    {
+      "at": "00F64E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type zero ID $1A stub.",
+      "notes": {
+        "00F64E": "Matches the placement at (4224,1152)."
+      }
+    },
+    {
+      "at": "2AF3EB",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Point 4 completion candidate.",
+      "notes": {
+        "2AF3EE": "Skip the completion write while $1F3F bit 7 is set.",
+        "2AF3F2": "Write $80 to the opening wait byte.",
+        "2AF3FA": "Only zero low two tick bits permit the pan.",
+        "2AF401": "Save previous X.",
+        "2AF407": "Advance camera X by one pixel."
+      }
+    },
+    {
+      "at": "00F826",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 1 ID $43 stub.",
+      "notes": {
+        "00F826": "Matches the placement at (4224,2176)."
+      }
+    },
+    {
+      "at": "2AF298",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 1 actor $43.",
+      "notes": {
+        "2AF29A": "Select active entry through offset two."
+      }
+    },
+    {
+      "at": "2AF2A3",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Activate actor $43.",
+      "notes": {
+        "2AF2A5": "Set the next visit to offset two.",
+        "2AF2AD": "Read subtype zero for this placement.",
+        "2AF2B7": "Hand off to script setup."
+      }
+    },
+    {
+      "at": "2AF2BB",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the subtype route.",
+      "notes": {
+        "2AF2BF": "Subtype zero calls $F2D7.",
+        "2AF2C2": "Advance the script.",
+        "2AF2C8": "Nonzero +$1F bypasses the final service.",
+        "2AF2CA": "Tail-call the normal service."
+      }
+    },
+    {
+      "at": "2AF2D7",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype zero action dispatch.",
+      "notes": {
+        "2AF2D9": "Six offsets from $00 to $0A. Phase eight checks completion.",
+        "2AF2DC": "Call the movement helper."
+      }
+    },
+    {
+      "at": "2AF2ED",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the phase.",
+      "notes": {
+        "2AF2EF": "Select phase two.",
+        "2AF2F1": "Set the local gate.",
+        "2AF2F7": "Clear both vertical velocity bytes."
+      }
+    },
+    {
+      "at": "2AF2FC",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the low five bits at $00CB.",
+      "notes": {
+        "2AF303": "Wait until all five bits are set.",
+        "2AF307": "Select phase four.",
+        "2AF30D": "Seed a 240-count timer.",
+        "2AF31A": "Set velocity $0040."
+      }
+    },
+    {
+      "at": "2AF31F",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Count three global bytes down.",
+      "notes": {
+        "2AF31F": "Decrement $00CB through $00CD.",
+        "2AF32D": "Wait for zero low five bits of $00CD.",
+        "2AF331": "Select phase six."
+      }
+    },
+    {
+      "at": "2AF334",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Count down before the final transition.",
+      "notes": {
+        "2AF338": "Only a pre-decrement value of 64 makes the extra request.",
+        "2AF33D": "Decrement timer.",
+        "2AF33F": "Skip transition while nonzero.",
+        "2AF343": "Select phase eight.",
+        "2AF358": "The periodic request uses the low two tick bits.",
+        "2AF35A": "Call the periodic helper."
+      }
+    },
+    {
+      "at": "2AF35E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Point 5 completion candidate.",
+      "notes": {
+        "2AF35E": "Increment three global bytes.",
+        "2AF36E": "Wait until $00CD low five bits reach 31.",
+        "2AF372": "Enter terminal phase.",
+        "2AF376": "Store $80 at $1F36 for the opening wait."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Opening task direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Outer phase. Zero enters the nested sequence. A skip sets two.",
+      "refs": [
+        "008815",
+        "00881D",
+        "00888A"
+      ]
+    },
+    {
+      "base": "Opening task direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Nested phase. Zero initializes, two processes the list, four leaves it.",
+      "refs": [
+        "008874",
+        "00889F",
+        "008B38"
+      ]
+    },
+    {
+      "base": "Opening task direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Scene table byte offset from zero through $20 in steps of two.",
+      "refs": [
+        "0088C4",
+        "0088F0",
+        "0089A4",
+        "0089CE",
+        "0089FA",
+        "00896F",
+        "00898F",
+        "008998"
+      ]
+    },
+    {
+      "base": "Opening task direct page",
+      "offset": "+$D6",
+      "size": 2,
+      "meaning": "Saved camera Y target in pixels. Preload subtracts 256 from current Y and 288 from previous Y.",
+      "refs": [
+        "00A206",
+        "008921",
+        "00892C"
+      ]
+    },
+    {
+      "base": "Opening task direct page",
+      "offset": "+$B4",
+      "size": 1,
+      "meaning": "Transition byte. Zero allows advancement.",
+      "refs": [
+        "00834A",
+        "008994"
+      ]
+    },
+    {
+      "base": "Low memory",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Stage byte, explicitly zero for the three requested groups and five for the intervening group.",
+      "refs": [
+        "0088F5",
+        "0089A9",
+        "0089D5",
+        "008A20",
+        "00E69C"
+      ]
+    },
+    {
+      "base": "Low memory",
+      "offset": "$1FB4",
+      "size": 1,
+      "meaning": "Checkpoint within the selected stage. The scripted sequence writes 3, 4, 6, 5.",
+      "refs": [
+        "008902",
+        "0089B3",
+        "0089DF",
+        "008A2A",
+        "00E692",
+        "089560",
+        "04D715"
+      ]
+    },
+    {
+      "base": "Low memory",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "The active scene wait tests the sign bit. Player state $62, type zero $1A and type one $43 can each write $80.",
+      "refs": [
+        "008987",
+        "08AC39",
+        "08AC5F",
+        "2AF3F2",
+        "2AF376"
+      ]
+    },
+    {
+      "base": "Low memory",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Bit 7 set on successful actor $2A allocation and cleared by its release phase.",
+      "refs": [
+        "02E7EA",
+        "02E66E",
+        "08AC32",
+        "2AF3EB"
+      ]
+    },
+    {
+      "base": "Low memory",
+      "offset": "$1F18",
+      "size": 4,
+      "meaning": "Object, tile, palette and fourth selector in that order.",
+      "refs": [
+        "009D7E",
+        "009D84",
+        "009D8A",
+        "009D90"
+      ]
+    },
+    {
+      "base": "Low memory",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Integer camera Y in pixels, preloaded after stage setup and clamped on overshoot.",
+      "refs": [
+        "00E600",
+        "00A203",
+        "00A20C",
+        "00891E",
+        "00892E"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$A4DF",
+      "size": 12,
+      "meaning": "Six relative words, first $0098 and last $0133. The stage-zero list begins $001A bytes after $A4C5. Its last three words are at $A4E5, $A4E7 and $A4E9.",
+      "refs": [
+        "00E6A4",
+        "00E6AC"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$A5BA",
+      "size": 31,
+      "meaning": "Point 3. Player 4096,1408. Camera 4096,1536. Limits 0 to 7424 horizontally and 1536 vertically. Coordinates are pixels. The final bytes are $10, $0E, $40.",
+      "refs": [
+        "00E6AC",
+        "00E5F1",
+        "00E5FD",
+        "00E609",
+        "00E639",
+        "00E64E"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$A5D9",
+      "size": 31,
+      "meaning": "Point 4. Stored player 4224,896. Camera 4096,1024. Stored bounds both X 4096 and both Y 2048. Initial minimum Y is 1024. Coordinates are pixels. The final bytes are $10, $0E, $40.",
+      "refs": [
+        "00E6AC",
+        "00E5F1",
+        "00E5FD",
+        "00E609",
+        "00E639",
+        "00E64E"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$A5F8",
+      "size": 31,
+      "meaning": "Point 5. Stored player 4224,1920. Camera 4096,2048. Bounds both X 4096 and both Y 2048. Coordinates are pixels. The final bytes are $10, $0E, $40.",
+      "refs": [
+        "00E6AC",
+        "00E5F1",
+        "00E5FD",
+        "00E609",
+        "00E639",
+        "00E64E"
+      ]
+    },
+    {
+      "base": "Player slot $09D8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "State $62 for point 3 and $18 for points 4 and 5 on the reviewed initialization branch.",
+      "refs": [
+        "089571",
+        "08C664",
+        "08962F"
+      ]
+    },
+    {
+      "base": "Type 1 actor $2A",
+      "offset": "+$06",
+      "size": 1,
+      "meaning": "Argument zero for point 3 and one for point 4, passed to the task after expansion.",
+      "refs": [
+        "02E808",
+        "02E62A"
+      ]
+    },
+    {
+      "base": "Type 1 actor $12",
+      "offset": "+$13",
+      "size": 2,
+      "meaning": "Word seed $0698 when checkpoint equals three and $0298 otherwise.",
+      "refs": [
+        "04D725",
+        "04D733"
+      ]
+    },
+    {
+      "base": "ROM bank $29",
+      "offset": "$D42A",
+      "size": 28,
+      "meaning": "Four consecutive seven-byte events at X 4224. Types and IDs in order are 0/$1A at Y 1152, 1/$12 at 1664, 3/$6D at 2112 and 1/$43 at 2176. All have subtype zero.",
+      "refs": [
+        "00DBA1",
+        "00D005",
+        "00D01C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "008827",
+      "target": "008874",
+      "use": "00881F",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Opening handler."
+    },
+    {
+      "at": "008895",
+      "target": "00889D",
+      "use": "008876",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Initialize."
+    },
+    {
+      "at": "008897",
+      "target": "0088C4",
+      "use": "008876",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Run the scene list."
+    },
+    {
+      "at": "29D3D1",
+      "target": "29D3F1",
+      "use": "00DBA1",
+      "bank": "29",
+      "width": 2,
+      "meaning": "Stage-zero stream in data bank $29."
+    },
+    {
+      "at": "00F6A7",
+      "target": "00F7A9",
+      "use": "00D01C",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Actor $2A."
+    },
+    {
+      "at": "00F677",
+      "target": "00F735",
+      "use": "00D01C",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Actor $12."
+    },
+    {
+      "at": "00F6D9",
+      "target": "00F826",
+      "use": "00D01C",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Actor $43."
+    },
+    {
+      "at": "00F5CE",
+      "target": "00F64E",
+      "use": "00D005",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Type zero $1A."
+    },
+    {
+      "at": "08964C",
+      "target": "08A734",
+      "use": "089631",
+      "bank": "08",
+      "width": 2,
+      "meaning": "Player state $18."
+    },
+    {
+      "at": "089696",
+      "target": "08ABEB",
+      "use": "089631",
+      "bank": "08",
+      "width": 2,
+      "meaning": "Player state $62."
+    },
+    {
+      "at": "2AF29D",
+      "target": "2AF2A3",
+      "use": "2AF29A",
+      "bank": "2A",
+      "width": 2,
+      "meaning": "Actor initialization."
+    },
+    {
+      "at": "2AF29F",
+      "target": "2AF2BB",
+      "use": "2AF29A",
+      "bank": "2A",
+      "width": 2,
+      "meaning": "Active actor."
+    },
+    {
+      "at": "2AF2CF",
+      "target": "2AF2D7",
+      "use": "2AF2BF",
+      "bank": "2A",
+      "width": 2,
+      "meaning": "Subtype zero."
+    },
+    {
+      "at": "0088C9",
+      "target": "0088EB",
+      "use": "0088C6",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Offset $00. Select stage zero point 3."
+    },
+    {
+      "at": "0088CB",
+      "target": "008916",
+      "use": "0088C6",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Offset $02. Approach by 32 pixels."
+    },
+    {
+      "at": "0088CD",
+      "target": "00897E",
+      "use": "0088C6",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Offset $04. Wait for the completion signal."
+    },
+    {
+      "at": "0088CF",
+      "target": "008994",
+      "use": "0088C6",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Offset $06. Wait for the transition byte to clear."
+    },
+    {
+      "at": "0088D1",
+      "target": "0089A2",
+      "use": "0088C6",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Offset $08. Select stage zero point 4."
+    },
+    {
+      "at": "0088D3",
+      "target": "008916",
+      "use": "0088C6",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Offset $0A. Approach by 32 pixels."
+    },
+    {
+      "at": "0088D5",
+      "target": "00897E",
+      "use": "0088C6",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Offset $0C. Wait for the completion signal."
+    },
+    {
+      "at": "0088D7",
+      "target": "008994",
+      "use": "0088C6",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Offset $0E. Wait for the transition byte to clear."
+    },
+    {
+      "at": "0088D9",
+      "target": "0089CC",
+      "use": "0088C6",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Offset $10. Change stage between points 4 and 5."
+    },
+    {
+      "at": "0088DB",
+      "target": "008916",
+      "use": "0088C6",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Offset $12. Approach by 32 pixels."
+    },
+    {
+      "at": "0088DD",
+      "target": "00897E",
+      "use": "0088C6",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Offset $14. Wait for the completion signal."
+    },
+    {
+      "at": "0088DF",
+      "target": "008994",
+      "use": "0088C6",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Offset $16. Wait for the transition byte to clear."
+    },
+    {
+      "at": "0088E1",
+      "target": "0089F8",
+      "use": "0088C6",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Offset $18. Select stage zero point 5."
+    },
+    {
+      "at": "0088E3",
+      "target": "008916",
+      "use": "0088C6",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Offset $1A. Approach by 32 pixels."
+    },
+    {
+      "at": "0088E5",
+      "target": "00897E",
+      "use": "0088C6",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Offset $1C. Wait for the completion signal."
+    },
+    {
+      "at": "0088E7",
+      "target": "008994",
+      "use": "0088C6",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Offset $1E. Wait for the transition byte to clear."
+    },
+    {
+      "at": "0088E9",
+      "target": "008B36",
+      "use": "0088C6",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Offset $20. Exit the four groups."
+    },
+    {
+      "at": "08ABF0",
+      "target": "08ABF8",
+      "use": "08ABED",
+      "bank": "08",
+      "width": 2,
+      "meaning": "Offset $00. Start the point 3 movement sequence."
+    },
+    {
+      "at": "08ABF2",
+      "target": "08AC16",
+      "use": "08ABED",
+      "bank": "08",
+      "width": 2,
+      "meaning": "Offset $02. Cross the first threshold."
+    },
+    {
+      "at": "08ABF4",
+      "target": "08AC32",
+      "use": "08ABED",
+      "bank": "08",
+      "width": 2,
+      "meaning": "Offset $04. Player signal during phase four."
+    },
+    {
+      "at": "08ABF6",
+      "target": "08AC58",
+      "use": "08ABED",
+      "bank": "08",
+      "width": 2,
+      "meaning": "Offset $06. Player signal during phase six."
+    },
+    {
+      "at": "02E604",
+      "target": "02E60C",
+      "use": "02E601",
+      "bank": "02",
+      "width": 2,
+      "meaning": "Offset $00. Pass the scene argument to a task."
+    },
+    {
+      "at": "02E606",
+      "target": "02E638",
+      "use": "02E601",
+      "bank": "02",
+      "width": 2,
+      "meaning": "Offset $02. Wait for the task."
+    },
+    {
+      "at": "02E608",
+      "target": "02E642",
+      "use": "02E601",
+      "bank": "02",
+      "width": 2,
+      "meaning": "Offset $04. Release the shared wait bit."
+    },
+    {
+      "at": "2AF2E1",
+      "target": "2AF2ED",
+      "use": "2AF2D9",
+      "bank": "2A",
+      "width": 2,
+      "meaning": "Offset $00. Initialize the phase."
+    },
+    {
+      "at": "2AF2E3",
+      "target": "2AF2FC",
+      "use": "2AF2D9",
+      "bank": "2A",
+      "width": 2,
+      "meaning": "Offset $02. Wait for the low five bits at $00CB."
+    },
+    {
+      "at": "2AF2E5",
+      "target": "2AF31F",
+      "use": "2AF2D9",
+      "bank": "2A",
+      "width": 2,
+      "meaning": "Offset $04. Count three global bytes down."
+    },
+    {
+      "at": "2AF2E7",
+      "target": "2AF334",
+      "use": "2AF2D9",
+      "bank": "2A",
+      "width": 2,
+      "meaning": "Offset $06. Count down before the final transition."
+    },
+    {
+      "at": "2AF2E9",
+      "target": "2AF35E",
+      "use": "2AF2D9",
+      "bank": "2A",
+      "width": 2,
+      "meaning": "Offset $08. Point 5 completion candidate."
+    },
+    {
+      "at": "2AF2EB",
+      "target": "2AF379",
+      "use": "2AF2D9",
+      "bank": "2A",
+      "width": 2,
+      "meaning": "Offset $0A. Return immediately."
+    },
+    {
+      "at": "00835D",
+      "target": "008815",
+      "use": "00835C",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Initialize the nested dispatcher."
+    },
+    {
+      "at": "0088F3",
+      "target": "00A1CC",
+      "use": "0088F2",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Common reset before the first three groups."
+    },
+    {
+      "at": "00890B",
+      "target": "2AF4CE",
+      "use": "00890A",
+      "bank": "2A",
+      "width": 3,
+      "meaning": "Prepare the actor request at points 3 and 4."
+    },
+    {
+      "at": "008914",
+      "target": "00A1F0",
+      "use": "008913",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Common load and scripted camera preload."
+    },
+    {
+      "at": "0089A7",
+      "target": "00A1CC",
+      "use": "0089A6",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Common reset before the first three groups."
+    },
+    {
+      "at": "0089BC",
+      "target": "2AF4CE",
+      "use": "0089BB",
+      "bank": "2A",
+      "width": 3,
+      "meaning": "Prepare the actor request at points 3 and 4."
+    },
+    {
+      "at": "0089C0",
+      "target": "00A1F0",
+      "use": "0089BF",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Common load and scripted camera preload."
+    },
+    {
+      "at": "0089D1",
+      "target": "00A1CC",
+      "use": "0089D0",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Common reset before the first three groups."
+    },
+    {
+      "at": "0089E8",
+      "target": "2AF4CE",
+      "use": "0089E7",
+      "bank": "2A",
+      "width": 3,
+      "meaning": "Prepare the actor request at points 3 and 4."
+    },
+    {
+      "at": "0089EC",
+      "target": "00A1F0",
+      "use": "0089EB",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Common load and scripted camera preload."
+    },
+    {
+      "at": "008A3B",
+      "target": "00A1F0",
+      "use": "008A3A",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Common load and scripted camera preload."
+    },
+    {
+      "at": "00A1F4",
+      "target": "009D67",
+      "use": "00A1F3",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Copy resource selectors."
+    },
+    {
+      "at": "00893C",
+      "target": "00D008",
+      "use": "00893B",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Process the type 1 pool."
+    },
+    {
+      "at": "00893F",
+      "target": "00D008",
+      "use": "00893E",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Process the type 1 pool."
+    },
+    {
+      "at": "008942",
+      "target": "00D008",
+      "use": "008941",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Process the type 1 pool."
+    },
+    {
+      "at": "008B4B",
+      "target": "00A1CC",
+      "use": "008B4A",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Common reset before the first three groups."
+    },
+    {
+      "at": "009D79",
+      "target": "00E690",
+      "use": "009D78",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Resolve records relative to $06:A4C5."
+    },
+    {
+      "at": "009E83",
+      "target": "00E5E2",
+      "use": "009E82",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Seed the camera before the scripted preload."
+    },
+    {
+      "at": "00E5ED",
+      "target": "00E690",
+      "use": "00E5EC",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Resolve records relative to $06:A4C5."
+    },
+    {
+      "at": "009F34",
+      "target": "00DB8B",
+      "use": "009F33",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Read the stage event directory."
+    },
+    {
+      "at": "2AF4E6",
+      "target": "02E7CB",
+      "use": "2AF4E5",
+      "bank": "02",
+      "width": 3,
+      "meaning": "Request a type 1 slot."
+    },
+    {
+      "at": "02E7CC",
+      "target": "00DA97",
+      "use": "02E7CB",
+      "bank": "00",
+      "width": 3,
+      "meaning": "Inspect forty slot headers."
+    },
+    {
+      "at": "00F7AA",
+      "target": "02E50F",
+      "use": "00F7A9",
+      "bank": "02",
+      "width": 3,
+      "meaning": "Check actor setup."
+    },
+    {
+      "at": "02E514",
+      "target": "02E5FF",
+      "use": "02E513",
+      "bank": "02",
+      "width": 2,
+      "meaning": "Dispatch active phases."
+    },
+    {
+      "at": "02E643",
+      "target": "02E813",
+      "use": "02E642",
+      "bank": "02",
+      "width": 2,
+      "meaning": "Recognize stage zero and stage five point six."
+    },
+    {
+      "at": "08953C",
+      "target": "08BA86",
+      "use": "08953B",
+      "bank": "08",
+      "width": 2,
+      "meaning": "Passive player setup."
+    },
+    {
+      "at": "089592",
+      "target": "00E65B",
+      "use": "089591",
+      "bank": "00",
+      "width": 3,
+      "meaning": "Resolve the point 3 player fields."
+    },
+    {
+      "at": "00E661",
+      "target": "00E690",
+      "use": "00E660",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Resolve records relative to $06:A4C5."
+    },
+    {
+      "at": "08BA8B",
+      "target": "08C664",
+      "use": "08BA8A",
+      "bank": "08",
+      "width": 2,
+      "meaning": "Set player state."
+    },
+    {
+      "at": "08AC07",
+      "target": "08AA63",
+      "use": "08AC06",
+      "bank": "08",
+      "width": 2,
+      "meaning": "First child request."
+    },
+    {
+      "at": "08AA64",
+      "target": "00DA97",
+      "use": "08AA63",
+      "bank": "00",
+      "width": 3,
+      "meaning": "Inspect forty slot headers."
+    },
+    {
+      "at": "08AA78",
+      "target": "00DA97",
+      "use": "08AA77",
+      "bank": "00",
+      "width": 3,
+      "meaning": "Inspect forty slot headers."
+    },
+    {
+      "at": "00F736",
+      "target": "04D70D",
+      "use": "00F735",
+      "bank": "04",
+      "width": 3,
+      "meaning": "Point 3 also changes actor $12."
+    },
+    {
+      "at": "00F64F",
+      "target": "2AF3EB",
+      "use": "00F64E",
+      "bank": "2A",
+      "width": 3,
+      "meaning": "Point 4 completion candidate."
+    },
+    {
+      "at": "00F827",
+      "target": "2AF298",
+      "use": "00F826",
+      "bank": "2A",
+      "width": 3,
+      "meaning": "Type 1 actor $43."
+    }
+  ],
+  "gaps": [
+    "Static code and package checks only. Input can leave the sequence early. Task latency, camera admission, actor order and the precise writer that releases each scene require a trace. Flag writers are candidates, not exclusive ownership.",
+    "Point 4 stores minimum Y 2048 but starts at 1024. The early player exit for points 4 and 5 bypasses the coordinate loader at this call site. The ordinary teleport handoff must not be presumed for these paths. Other coordinate writers and the intervening stage-five script remain outside the review.",
+    "No separate alternative X2/00 package was found under the default X2 level directory. The placed actors remain in its 74-record native event list. This does not establish host execution or scene parity."
+  ]
+}

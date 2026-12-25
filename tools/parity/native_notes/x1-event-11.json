@@ -1,0 +1,783 @@
+{
+  "id": "x1-event-11",
+  "game": "X1",
+  "title": "Intro highway lighting and the death fade",
+  "summary": "X1 USA 1.0 (SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1). None of the 417 type 2 placements across the 13 packaged X1 streams has ID $11. The Intro creates this controller dynamically. Three type 1 markers with ID $19 at (128,368), (3688,352) and (6768,368) route through the stage-zero branch and check for an existing logical $11 before allocating. With player health nonzero, the controller measures the camera's horizontal distance to the nearest light anchor. It subtracts 64 pixels, floors the nonnegative result divided by 12 and caps the intensity at 7. A change updates fixed-color channels to (n,n,n >> 1). The first zero-health call still scans. Subsequent calls count down 60 visits, then fade on stage-clock multiples of four. XSharp exports one env_highway_light from these markers. X1HighwayColor.Advance follows the same normal-range arithmetic and scratch-word behavior. Rev 1 documentation uses different code addresses.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/parity/x1-intro/highway-lifetime.md",
+    "docs/parity/x1-intro/camera-locks.md",
+    "XSharp.LevelSandbox/Assets/Levels/X1/00.xlevel",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/Entities/Logical/HighwayLight.cs",
+    "XSharpShared/Engine/Timing/X1HighwayColor.cs",
+    "XSharp/Engine/HighwayLighting.cs",
+    "XSharp.Tests/HighwayLightExportTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D293",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Choose the small-effect pass before the logical event pass.",
+      "notes": {
+        "80D293": "Read the small-effect scheduler gate.",
+        "80D296": "Zero selects ordinary dispatch.",
+        "80D298": "A nonzero gate selects the alternate pass.",
+        "80D29B": "Continue to the logical event gate."
+      }
+    },
+    {
+      "at": "80D29D",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Run the normal marker pass.",
+      "notes": {
+        "80D29D": "A marker can reserve a logical controller before the event pass of this same scheduler call."
+      }
+    },
+    {
+      "at": "80D2A0",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Select the logical event pass.",
+      "notes": {
+        "80D2A0": "Test the logical bank independently of the small-effect gate.",
+        "80D2A3": "Zero requests ordinary dispatch.",
+        "80D2A5": "The other pass requires the sign bit in the activity byte.",
+        "80D2A8": "Skip the ordinary call."
+      }
+    },
+    {
+      "at": "80D2AA",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Run the ordinary logical event pass.",
+      "notes": {
+        "80D2AA": "Active low byte $01 qualifies for this pass."
+      }
+    },
+    {
+      "at": "80D35B",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Reach the type 1 marker through the small-effect directory.",
+      "notes": {
+        "80D35D": "First of 31 small records, $20 bytes apart.",
+        "80D360": "Set direct page to the current small-effect record.",
+        "80D361": "Use byte A and indexes for dispatch.",
+        "80D365": "Skip an inactive record.",
+        "80D369": "Clear bit 7 of its display flags.",
+        "80D36D": "Double the identity for a program-bank word table.",
+        "80D36F": "Identity $19 indexes $80:F401."
+      }
+    },
+    {
+      "at": "80F4CC",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Enter the marker handler.",
+      "notes": {
+        "80F4CC": "Call $82:F033 with direct page pointing at the small record."
+      }
+    },
+    {
+      "at": "80F4D0",
+      "m": 8,
+      "x": 16,
+      "count": 1,
+      "role": "Return from the marker veneer.",
+      "notes": {
+        "80F4D0": "Shown after allocation with X wide. The duplicate path returns with byte X. RTS is width-independent."
+      }
+    },
+    {
+      "at": "80D372",
+      "m": 8,
+      "x": 16,
+      "count": 7,
+      "role": "Complete the small-effect scan.",
+      "notes": {
+        "80D372": "The allocation path can leave X wide. No further indexed operation occurs before normalization.",
+        "80D375": "Advance the current direct page by $20 bytes.",
+        "80D37B": "Repeat for 31 records, excluding $1D08.",
+        "80D37D": "Set byte widths on exit."
+      }
+    },
+    {
+      "at": "82F033",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Choose the Intro route by stage.",
+      "notes": {
+        "82F033": "Read the current stage byte.",
+        "82F036": "Nonzero stages take the separate $10 controller path.",
+        "82F038": "Stage zero jumps to the $11 producer."
+      }
+    },
+    {
+      "at": "82F0D2",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Check for an existing controller before changing color state.",
+      "notes": {
+        "82F0D4": "Temporarily give the small marker ID $11 so the lookup compares against that identity.",
+        "82F0D6": "Search the logical event bank, not the marker's own pool.",
+        "82F0DA": "Y returns a byte count of matching word addresses.",
+        "82F0DC": "A nonzero result retires this marker without another allocation.",
+        "82F0DE": "Clear the fixed-color selection control shadow.",
+        "82F0E1": "Clear all three fixed-color components before inserting the controller.",
+        "82F0EC": "Write $13 directly to main-screen designation.",
+        "82F0EF": "Keep the corresponding shadow in sync.",
+        "82F0F4": "Set the color-math shadow to $BD.",
+        "82F0F7": "The allocator returns byte A and wide X. This caller does not branch on its success flag."
+      }
+    },
+    {
+      "at": "84A205",
+      "m": 8,
+      "x": 8,
+      "count": 26,
+      "role": "Count matching logical records and collect their addresses.",
+      "notes": {
+        "84A205": "Read 16-bit headers and maintain word-sized indexes.",
+        "84A207": "Y starts at zero and counts output bytes.",
+        "84A20A": "Start at logical slot $1D08.",
+        "84A210": "Only a completely zero header is vacant for this lookup.",
+        "84A214": "Read the slot identity as a byte.",
+        "84A217": "Match it against direct-page +$0A of the requesting marker.",
+        "84A21B": "Skip records with another ID.",
+        "84A21E": "Store the matching slot address at absolute scratch base zero plus Y.",
+        "84A222": "Save the caller's direct page for a self-comparison.",
+        "84A228": "Do not count the caller itself. Here the marker lives in another pool.",
+        "84A22A": "Advance Y by two per counted address.",
+        "84A22E": "Advance by one 16-byte logical record.",
+        "84A235": "Stop before $1E08.",
+        "84A237": "Return with byte widths. At most 16 matches produce Y=$20."
+      }
+    },
+    {
+      "at": "828307",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Find the first vacancy in the logical event pool.",
+      "notes": {
+        "828307": "Widen A and indexes.",
+        "828309": "Begin at $1D08.",
+        "828313": "Step forward by $10 bytes.",
+        "828317": "Exclusive end is $1E08. The last valid slot is $1DF8.",
+        "82830C": "Examine both activity and state as a single word.",
+        "82830F": "A zero word branches to the common success exit with X at the slot.",
+        "82831A": "Repeat while below the bound.",
+        "82831C": "On exhaustion, narrow A only.",
+        "82831E": "Return A=1 and Z clear. No free record was returned."
+      }
+    },
+    {
+      "at": "82833B",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Return a free logical record.",
+      "notes": {
+        "82833B": "Set M and Z together. X remains 16-bit and points at the candidate."
+      }
+    },
+    {
+      "at": "82F0FB",
+      "m": 8,
+      "x": 16,
+      "count": 6,
+      "role": "Populate the logical record on the successful allocation path.",
+      "notes": {
+        "82F0FB": "Increment the low activity byte. A zero header yields activity 1 and phase 0.",
+        "82F100": "Write logical identity $11.",
+        "82F105": "Seed the working parameter at 4. This does not set the initial color intensity.",
+        "82F108": "Clear the committed level. Other scratch bytes are not initialized here."
+      }
+    },
+    {
+      "at": "82F10B",
+      "m": 8,
+      "x": 16,
+      "count": 1,
+      "role": "Retire the marker after either creation or a duplicate.",
+      "notes": {
+        "82F10B": "Tail-call the record clear routine with direct page still pointing at the small marker. Duplicate entry has byte indexes, allocation entry has wide indexes."
+      }
+    },
+    {
+      "at": "828398",
+      "m": 8,
+      "x": 16,
+      "count": 6,
+      "role": "Clear the marker header while preserving its old identity.",
+      "notes": {
+        "82839A": "Clear activity and phase.",
+        "82839C": "Clear the next two bytes.",
+        "82839E": "Clear the two display bytes. The ID at +$0A remains in inactive storage.",
+        "8283A0": "Restore byte A without changing index width."
+      }
+    },
+    {
+      "at": "80D3B1",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Run all active logical records in ascending address order.",
+      "notes": {
+        "80D3B3": "Use the logical pool starting at $1D08.",
+        "80D3B6": "Install each slot as direct page.",
+        "80D3B7": "Each handler starts with A, X and Y byte-sized.",
+        "80D3BB": "Skip a zero activity byte.",
+        "80D3BD": "Read the logical ID from +$0A.",
+        "80D3BF": "Double ID $11 to byte offset $22.",
+        "80D3C1": "Table $80:F5B0 plus $22 yields the veneer word at $80:F5D2.",
+        "80D3C4": "Widen A and clear carry for traversal.",
+        "80D3C7": "Advance direct page by one logical slot.",
+        "80D3CD": "Repeat for exactly 16 slots.",
+        "80D3CF": "Return in byte mode."
+      }
+    },
+    {
+      "at": "80D3D2",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Restrict dispatch to records with bit 7 set.",
+      "notes": {
+        "80D3D4": "Use the same pool and stride as the ordinary pass.",
+        "80D3D7": "Install the slot base.",
+        "80D3D8": "Set byte widths before the activity test.",
+        "80D3DC": "Nonnegative activity skips dispatch, including the newly created $01.",
+        "80D3E2": "The alternate pass shares the same directory.",
+        "80D3E8": "The stride remains $10.",
+        "80D3EE": "Stop at the same exclusive end."
+      }
+    },
+    {
+      "at": "80F64B",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Bridge logical ID $11 to the full controller.",
+      "notes": {
+        "80F64B": "The three-byte operand names $82:FD03 on USA 1.0.",
+        "80F64F": "After the handler's RTL, return from the scheduler's near call."
+      }
+    },
+    {
+      "at": "82FD03",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Scan while alive and once more on the first zero-health visit.",
+      "notes": {
+        "82FD03": "Read the event phase.",
+        "82FD05": "Any nonzero phase bypasses both the health check and anchor scan.",
+        "82FD07": "Read player health at $0BA8 plus $27.",
+        "82FD0A": "Ignore health bit 7.",
+        "82FD0C": "Nonzero health goes straight to the scan.",
+        "82FD0E": "Latch phase 1. This controller never resets it.",
+        "82FD12": "Seed 60 visits of delay.",
+        "82FD14": "Scan on this same visit even when death was just latched.",
+        "82FD17": "Join the level-change check."
+      }
+    },
+    {
+      "at": "82FD19",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Count down visits after death.",
+      "notes": {
+        "82FD1B": "Only a wait already equal to zero permits fade processing.",
+        "82FD1D": "Decrement once per selected event visit.",
+        "82FD1F": "A transition from 1 to 0 still skips this visit's fade."
+      }
+    },
+    {
+      "at": "82FD21",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Fade the working level and commit only changed color components.",
+      "notes": {
+        "82FD24": "Use the low two bits of the global stage clock.",
+        "82FD26": "Only values congruent to zero modulo four decrement the level.",
+        "82FD28": "Decrement the working byte.",
+        "82FD2A": "For the valid range 0 through 7, only underflow sets the sign bit.",
+        "82FD2C": "Restore zero after underflow.",
+        "82FD30": "Compare working and committed levels.",
+        "82FD32": "If equal, preserve all three color shadows and the current left scratch word.",
+        "82FD34": "On a change clear both bytes of the left anchor scratch.",
+        "82FD3A": "Set the red component to the new level.",
+        "82FD3D": "Set green to the same level.",
+        "82FD42": "Unsigned divide by two, dropping the low bit.",
+        "82FD43": "Blue receives half the level.",
+        "82FD48": "Commit +$0B to +$04 even when the comparison matched.",
+        "82FD4A": "Return without releasing this logical slot."
+      }
+    },
+    {
+      "at": "82FD4B",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Find the first anchor greater than or equal to camera left.",
+      "notes": {
+        "82FD4B": "Select 16-bit A and keep X byte-sized.",
+        "82FD4D": "Use zero as the implicit left boundary before the first physical anchor.",
+        "82FD4F": "Start with byte index zero.",
+        "82FD51": "Read a little-endian word at data bank $86, $E4BC plus X.",
+        "82FD54": "Compare unsigned anchor X to the current foreground scroll in pixels.",
+        "82FD57": "An exact match sends intensity zero without rewriting +$07.",
+        "82FD59": "Only an anchor strictly above camera left reaches the distance calculation.",
+        "82FD5B": "Retain the last strictly smaller anchor as the left boundary.",
+        "82FD5D": "Advance X twice for the next word.",
+        "82FD5F": "The 32-byte table contains 16 entries.",
+        "82FD61": "Exhaustion falls through to the same zero-level case as equality.",
+        "82FD65": "Clear only the working byte via 8-bit X. Keep the previous gap word.",
+        "82FD67": "Skip the hardware division."
+      }
+    },
+    {
+      "at": "82FD69",
+      "m": 16,
+      "x": 8,
+      "count": 17,
+      "role": "Compute the nearer of the left and right distances.",
+      "notes": {
+        "82FD69": "Stage the right anchor before subtracting the camera coordinate.",
+        "82FD6C": "Compute right minus camera.",
+        "82FD6F": "The strict upper-bound comparison normally guarantees no borrow.",
+        "82FD75": "Store the right gap, even if the left gap will win.",
+        "82FD7A": "Compute left minus camera.",
+        "82FD7D": "No borrow gives the nonnegative magnitude directly.",
+        "82FD7F": "Complement and increment a negative difference to obtain its magnitude.",
+        "82FD83": "Compare absolute left distance with right gap.",
+        "82FD85": "Use the left value only if it is smaller.",
+        "82FD87": "Otherwise choose right, including ties.",
+        "82FD89": "Both paths converge at $82:FD98. No fallthrough to $82:FD8B."
+      }
+    },
+    {
+      "at": "82FD98",
+      "m": 16,
+      "x": 8,
+      "count": 4,
+      "role": "Suppress the inner 64 pixels.",
+      "notes": {
+        "82FD98": "Compare the nearest distance to 64 pixels.",
+        "82FD9B": "Distances at least 64 reach subtraction.",
+        "82FD9D": "Smaller distances use a zero dividend.",
+        "82FDA0": "Continue at the divider input."
+      }
+    },
+    {
+      "at": "82FDA2",
+      "m": 16,
+      "x": 8,
+      "count": 19,
+      "role": "Quantize the excess distance into seven steps.",
+      "notes": {
+        "82FDA3": "Subtract 64 pixels from the nonnegative distance.",
+        "82FDA6": "Write the unsigned dividend as a word to $4204 and $4205.",
+        "82FDA9": "Use byte A for the divisor and the quotient low byte.",
+        "82FDAD": "Writing 12 to $4206 starts division.",
+        "82FDB0": "Eight NOPs separate the trigger from the result read.",
+        "82FDB8": "Only the low quotient byte is used. The physical table bounds the quotient to 32.",
+        "82FDBB": "Compare to the maximum intensity 7.",
+        "82FDBD": "Retain results 0 through 6.",
+        "82FDBF": "Cap every larger result at 7.",
+        "82FDC1": "Write the working level. Nonzero begins at distance 76 and saturation at 148."
+      }
+    },
+    {
+      "at": "82FDC3",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Normalize widths and return from the scan.",
+      "notes": {
+        "82FDC3": "Byte A on the division path and wide A on the zero shortcut converge here. Neither path needs a wide index.",
+        "82FDC5": "Return to $82:FD17 in byte mode."
+      }
+    },
+    {
+      "at": "808262",
+      "m": 8,
+      "x": 16,
+      "count": 13,
+      "role": "Transfer color-math shadows through the CPU register update path.",
+      "notes": {
+        "808262": "Read the fixed-color selection control with direct page zero.",
+        "808264": "Write the control to $2130.",
+        "808269": "Commit the color-math selection to $2131.",
+        "808270": "Send the red component through COLDATA.",
+        "808275": "Select green with $40.",
+        "808277": "Write green to the same port.",
+        "80826E": "Tag the low five red bits with $20.",
+        "80827C": "Select blue with $80.",
+        "80827E": "Write the final component. The logical controller itself only changed shadows."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1F17",
+      "size": 1,
+      "meaning": "Small-effect scheduling gate. Zero selects the ordinary marker scan.",
+      "refs": [
+        "80D293"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F18",
+      "size": 1,
+      "meaning": "Logical scheduling gate. A nonzero value selects the pass restricted to activity bit 7.",
+      "refs": [
+        "80D2A0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Stage index. Zero selects Intro fixed color, while nonzero selects another controller.",
+      "refs": [
+        "82F033"
+      ]
+    },
+    {
+      "base": "Small marker $1928 + $20 * j",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "The map's type 1 ID $19 becomes search key $11 before the producer checks the separate logical bank.",
+      "refs": [
+        "80D36B",
+        "82F0D4",
+        "84A217"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000 + Y",
+      "size": 2,
+      "meaning": "Temporary list of matching 16-bit slot addresses. Y counts bytes in two-byte steps. A self-match does not advance the count.",
+      "refs": [
+        "84A21E",
+        "84A228",
+        "84A22A"
+      ]
+    },
+    {
+      "base": "Logical record $1D08 + $10 * i",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte. The vacancy search treats bytes 0 and 1 together as a header word. The ordinary pass tests byte 0 alone. The alternate pass requires bit 7.",
+      "refs": [
+        "82830C",
+        "82F0FB",
+        "80D3B9",
+        "80D3DA"
+      ]
+    },
+    {
+      "base": "Logical record $1D08 + $10 * i",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase. A newly activated zero header starts in phase zero. The first observation of zero player health latches phase 1.",
+      "refs": [
+        "82FD03",
+        "82FD0E"
+      ]
+    },
+    {
+      "base": "Logical record $1D08 + $10 * i",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "Last committed intensity in the range 0 through 7. Starts at zero. A mismatch with the working parameter triggers the color writes.",
+      "refs": [
+        "82F108",
+        "82FD30",
+        "82FD48"
+      ]
+    },
+    {
+      "base": "Logical record $1D08 + $10 * i",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Left anchor in foreground pixels. Initialized to zero each scan, replaced by each strictly smaller anchor and cleared again on an intensity change.",
+      "refs": [
+        "82FD4D",
+        "82FD5B",
+        "82FD77",
+        "82FD34",
+        "82FD36"
+      ]
+    },
+    {
+      "base": "Logical record $1D08 + $10 * i",
+      "offset": "+$07",
+      "size": 2,
+      "meaning": "Right gap in pixels. Remains the distance to the first strictly larger anchor even when the left distance wins. Equality and exhaustion preserve the previous word.",
+      "refs": [
+        "82FD69",
+        "82FD75",
+        "82FD83"
+      ]
+    },
+    {
+      "base": "Logical record $1D08 + $10 * i",
+      "offset": "+$09",
+      "size": 1,
+      "meaning": "Delay in selected logical visits. Starts at 60 on the first zero-health call. The visit decrementing 1 to 0 cannot perform the fade step.",
+      "refs": [
+        "82FD12",
+        "82FD19",
+        "82FD1D"
+      ]
+    },
+    {
+      "base": "Logical record $1D08 + $10 * i",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Logical identity $11, distinct from the small marker that created it. The scheduler doubles this index to fetch a two-byte entry.",
+      "refs": [
+        "82F100",
+        "80D3BD",
+        "80D3DE"
+      ]
+    },
+    {
+      "base": "Logical record $1D08 + $10 * i",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Initial parameter 4 becomes the computed level on the first scan. During the death phase it is a saturating byte countdown.",
+      "refs": [
+        "82F105",
+        "82FD65",
+        "82FDC1",
+        "82FD28",
+        "82FD2C"
+      ]
+    },
+    {
+      "base": "Player $0BA8",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health byte at $0BCF. Only the low seven bits participate in the zero test.",
+      "refs": [
+        "82FD07",
+        "82FD0A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Stage clock. The delayed fade takes a step only on a logical visit whose low two clock bits are zero.",
+      "refs": [
+        "82FD21",
+        "82FD24"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Unsigned horizontal foreground camera left edge in pixels. The player coordinate is not used in the anchor comparison.",
+      "refs": [
+        "82FD54",
+        "82FD6C",
+        "82FD7A"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$E4BC",
+      "size": 32,
+      "meaning": "Sixteen ordered little-endian pixel anchors at stride 2, from 367 to 5999. Byte offsets $00 through $1E. With the implicit zero edge the widest gap is 896, so nearest distance is at most 448 before the final-anchor shortcut.",
+      "refs": [
+        "82FD51",
+        "82FD5F",
+        "82FD61"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C0",
+      "size": 1,
+      "meaning": "Main-screen designation shadow. The stage-zero producer writes $13 here and directly to $212C.",
+      "refs": [
+        "82F0EC",
+        "82F0EF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C9",
+      "size": 2,
+      "meaning": "Adjacent color-math control shadows. Producer writes $00 and $BD. Register update copies the pair to $2130 and $2131.",
+      "refs": [
+        "82F0DE",
+        "82F0F4",
+        "808262",
+        "808267"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CB",
+      "size": 3,
+      "meaning": "Fixed-color red, green and blue bytes. After an intensity change red and green equal the level and blue is its unsigned half. The transfer adds channel selectors before writing $2132.",
+      "refs": [
+        "82F0E1",
+        "82FD3A",
+        "82FD3D",
+        "82FD43",
+        "80826C",
+        "808273",
+        "80827A"
+      ]
+    },
+    {
+      "base": "CPU I/O",
+      "offset": "$4204",
+      "size": 2,
+      "meaning": "Unsigned dividend. Equals max(0, nearest distance minus 64). The byte write of 12 to $4206 starts the divider.",
+      "refs": [
+        "82FDA6",
+        "82FDAD"
+      ]
+    },
+    {
+      "base": "CPU I/O",
+      "offset": "$4214",
+      "size": 1,
+      "meaning": "Only the low quotient byte is consumed before clamping to 7.",
+      "refs": [
+        "82FDB8",
+        "82FDBB"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D29E",
+      "width": 2,
+      "bank": "80",
+      "target": "80D35B",
+      "use": "80D29D",
+      "meaning": "Near call to the ordinary small-effect scan."
+    },
+    {
+      "at": "80D2A6",
+      "width": 2,
+      "bank": "80",
+      "target": "80D3D2",
+      "use": "80D2A5",
+      "meaning": "Near call to the sign-restricted logical pass."
+    },
+    {
+      "at": "80D2AB",
+      "width": 2,
+      "bank": "80",
+      "target": "80D3B1",
+      "use": "80D2AA",
+      "meaning": "Near call to the ordinary logical scan."
+    },
+    {
+      "at": "80F401",
+      "width": 2,
+      "bank": "80",
+      "target": "80F4CC",
+      "use": "80D36F",
+      "meaning": "Small ID $19 uses word offset $32 at $F3CF."
+    },
+    {
+      "at": "80F4CD",
+      "width": 3,
+      "bank": "82",
+      "target": "82F033",
+      "use": "80F4CC",
+      "meaning": "Long call into the stage-selecting marker handler."
+    },
+    {
+      "at": "82F039",
+      "width": 2,
+      "bank": "82",
+      "target": "82F0D2",
+      "use": "82F038",
+      "meaning": "Stage-zero jump to the fixed-color producer."
+    },
+    {
+      "at": "82F0D7",
+      "width": 3,
+      "bank": "84",
+      "target": "84A205",
+      "use": "82F0D6",
+      "meaning": "Find existing logical controllers by identity."
+    },
+    {
+      "at": "82F0F8",
+      "width": 3,
+      "bank": "82",
+      "target": "828307",
+      "use": "82F0F7",
+      "meaning": "Find a vacant logical record."
+    },
+    {
+      "at": "82F10C",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "82F10B",
+      "meaning": "Retire the small marker, preserving the separate logical controller."
+    },
+    {
+      "at": "80F5D2",
+      "width": 2,
+      "bank": "80",
+      "target": "80F64B",
+      "use": "80D3C1",
+      "meaning": "Program-bank entry $80:F5B0 plus twice $11. Both scheduling modes share this word."
+    },
+    {
+      "at": "80F64C",
+      "width": 3,
+      "bank": "82",
+      "target": "82FD03",
+      "use": "80F64B",
+      "meaning": "JSL operand in the USA 1.0 logical $11 wrapper."
+    },
+    {
+      "at": "82FD15",
+      "width": 2,
+      "bank": "82",
+      "target": "82FD4B",
+      "use": "82FD14",
+      "meaning": "Near call to the anchor scan, retaining program bank $82."
+    }
+  ],
+  "gaps": [
+    "Static analysis of USA 1.0 only. The Rev 1 capture notes use $82:F03A and $82:FD0A for the marker and logical handler. Their sample numbers and wall-clock timing were not transferred to this revision.",
+    "The three packaged marker rows establish a route to the controller. No live checkpoint activation or full first-frame schedule was measured. The stage-zero branch depends on the marker reaching the ordinary small-effect pass and on the logical scheduler gate.",
+    "The duplicate check happens before allocation. The producer lacks an explicit full-pool branch after $82:F0F7. Normal creation assumes a vacancy. The XSharp reservation helper guards failure. Full-pool behavior was not exercised.",
+    "Both distance selection branches skip $82:FD8B through $82:FD97. These bytes are excluded from the reachable handler. No independent entry was established. The $86 data bank is supported by the local table, ROM exporter and reset setup, without tracing every intervening bank change.",
+    "The controller does not free itself when its fade reaches zero. Scene-level cleanup, external color overrides, video timing, visibility and rendered layer parity were not validated. No emulator or managed test run was performed."
+  ]
+}

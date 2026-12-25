@@ -1,0 +1,2243 @@
+{
+  "id": "x3-event-04",
+  "game": "X3",
+  "title": "Player crossings change the background offsets after the follow pass",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Type 2 ID $04 records a side, checks it on each active pass and calls a direction-specific setter on a change. Equality belongs to the forward side. The ordinary background pass precedes type 2, so a crossing cannot alter that earlier sample. It can still write on the update that retires the marker. Parsing the ROM event streams at $3C:CE4B independently reproduced all 39 source placements in stages 0 through 12 and 14, with 23 X tests and 16 Y tests. Stage 14 supplies the alternate route for stage 11. Both use selector $2B at (1664,1920). Selector $2C at (4288,384) occurs only on the alternate route. Across the 39 records, 24 backward actions and 20 forward actions keep the prior mode. The other actions write a new mode.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/native-spatial-triggers.md",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/Entities/Triggers/PlayerCrossingTrigger.cs",
+    "XSharp/Engine/Entities/Triggers/SplitterTrigger.cs",
+    "XSharp/Engine/Entities/Triggers/BackgroundScrollTrigger.cs",
+    "docs/parity/native-code/x3/x3-proximity.md"
+  ],
+  "blocks": [
+    {
+      "at": "80DA08",
+      "m": 8,
+      "x": 8,
+      "role": "Identify the background pass that can run before controller dispatch.",
+      "notes": {
+        "80DA08": "Read the gate for the camera and background calls.",
+        "80DA0B": "When nonzero skip the three calls and continue with small effects.",
+        "80DA0D": "Run the first camera-related call.",
+        "80DA10": "Run the next scheduled helper.",
+        "80DA13": "Dispatch the current background mode before the later type 2 pass."
+      },
+      "count": 5
+    },
+    {
+      "at": "80DA23",
+      "m": 8,
+      "x": 8,
+      "role": "Choose a type 2 pass after the intervening small effects.",
+      "notes": {
+        "80DA23": "Test the type 2 restriction byte.",
+        "80DA26": "Zero selects the ordinary pass.",
+        "80DA28": "Restricted dispatch requires activity bit 7.",
+        "80DA2B": "Skip the ordinary pass after the restricted one."
+      },
+      "count": 4
+    },
+    {
+      "at": "80DA2D",
+      "m": 8,
+      "x": 8,
+      "role": "Use ordinary controller dispatch.",
+      "notes": {
+        "80DA2D": "Visit every type 2 slot with a nonzero activity byte."
+      },
+      "count": 1
+    },
+    {
+      "at": "80DB5D",
+      "m": 8,
+      "x": 8,
+      "role": "Select a type 2 item by ID and restore eight-bit widths at the end of the slot pass.",
+      "notes": {
+        "80DB5F": "The first of 16 slots starts at $1D18.",
+        "80DB62": "Move the slot base into D.",
+        "80DB63": "Force 8-bit A and indexes before each handler.",
+        "80DB67": "Skip an inactive slot.",
+        "80DB69": "Read the ID byte, then double it for a near pointer.",
+        "80DB6D": "ID $04 selects the word at $80:F6D7.",
+        "80DB70": "Widen A and clear carry before stepping.",
+        "80DB73": "Advance by 16 bytes.",
+        "80DB79": "Repeat while the next base is below $1E18."
+      },
+      "count": 17
+    },
+    {
+      "at": "80DB7E",
+      "m": 8,
+      "x": 8,
+      "role": "The restricted pass uses the same slot range and dispatch table.",
+      "notes": {
+        "80DB80": "Start at the same controller pool.",
+        "80DB84": "Set eight-bit widths before sampling activity.",
+        "80DB88": "Skip any activity value with bit 7 clear, including $01.",
+        "80DB8E": "Dispatch through the same program-bank table.",
+        "80DB94": "Add the 16-byte stride.",
+        "80DB9A": "Loop below the same exclusive limit."
+      },
+      "count": 17
+    },
+    {
+      "at": "80F729",
+      "m": 8,
+      "x": 8,
+      "role": "Enter the crossing handler through the program-bank veneer.",
+      "notes": {
+        "80F729": "The long call inherits D at this slot and M=X=8 from either pass.",
+        "80F72D": "Return to the slot scan after the handler restores its status."
+      },
+      "count": 2
+    },
+    {
+      "at": "03C473",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch one controller phase with word comparisons and byte indexes.",
+      "notes": {
+        "03C473": "Save the caller's status across all paths, including cleanup.",
+        "03C474": "Select 16-bit A for comparing integer coordinates.",
+        "03C476": "Force X and Y to eight bits for state and selector indexing.",
+        "03C478": "Use the phase byte directly as a two-byte table displacement.",
+        "03C47A": "Call initialization or the side monitor. Some setters return with 8-bit A."
+      },
+      "count": 5
+    },
+    {
+      "at": "03C47D",
+      "m": 16,
+      "x": 8,
+      "role": "Test retirement after the selected action. M=16 is the no-change path. A mode write can instead leave M=8 and the callee immediately widens it.",
+      "notes": {
+        "03C47D": "Use the event location on both axes regardless of which player coordinate triggered the action.",
+        "03C481": "Carry clear keeps this slot active without any further write.",
+        "03C483": "Outside the two-axis window, release the source marker and clear the local state."
+      },
+      "count": 3
+    },
+    {
+      "at": "03C487",
+      "m": 8,
+      "x": 8,
+      "role": "Rejoin with eight-bit A. Retirement can leave X at 16 bits, which PLP also restores.",
+      "notes": {
+        "03C487": "Recover the saved status on both exits."
+      },
+      "count": 1
+    },
+    {
+      "at": "03C488",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the ID veneer.",
+      "notes": {
+        "03C488": "The caller resumes in 8-bit A and index mode."
+      },
+      "count": 1
+    },
+    {
+      "at": "03C48D",
+      "m": 16,
+      "x": 8,
+      "role": "Set the phase to monitoring and seed the previous side.",
+      "notes": {
+        "03C48F": "Store phase 2 as a single byte.",
+        "03C491": "Sample the selected axis before falling through to the monitor.",
+        "03C494": "A clear N flag leaves the side byte alone. It is zero in a cleared slot.",
+        "03C498": "A negative difference sets the prior side to 2 using byte-sized STX."
+      },
+      "count": 6
+    },
+    {
+      "at": "03C49A",
+      "m": 16,
+      "x": 8,
+      "role": "Dispatch the last observed side, including on the first update.",
+      "notes": {
+        "03C49A": "Read the previous side as an even displacement.",
+        "03C49C": "Tail-jump to the opposite-side detector. Its RTS returns to the main phase caller."
+      },
+      "count": 2
+    },
+    {
+      "at": "03C4A3",
+      "m": 16,
+      "x": 8,
+      "role": "A previously forward player must move to the negative side for a backward crossing.",
+      "notes": {
+        "03C4A3": "Repeat the coordinate test. A freshly seeded slot sees the same coordinate twice.",
+        "03C4A6": "A nonnegative result, including zero, preserves the previous state.",
+        "03C4AA": "Commit side 2 before running any action. This STX changes one byte.",
+        "03C4AC": "Load the selector and the adjacent byte as a word.",
+        "03C4AF": "After doubling, eight-bit X discards the contribution of +$0C.",
+        "03C4B0": "Call the backward word table in the program bank, indexed by twice the selector."
+      },
+      "count": 8
+    },
+    {
+      "at": "03C4B3",
+      "m": 16,
+      "x": 8,
+      "role": "Return from the backward detector.",
+      "notes": {
+        "03C4B3": "RTS is independent of the M flag. Setters that changed mode return here with M=8."
+      },
+      "count": 1
+    },
+    {
+      "at": "03C4B4",
+      "m": 16,
+      "x": 8,
+      "role": "A previously backward player crosses forward on equality or a positive difference.",
+      "notes": {
+        "03C4B4": "Compare the current player coordinate against the same marker.",
+        "03C4B7": "Remain on side 2 while N is set.",
+        "03C4B9": "Word-sized STZ resets both side +$02 and adjacent +$03.",
+        "03C4BB": "Load the parameter together with the adjacent marker byte.",
+        "03C4BE": "Transfer only the low byte of the doubled value to X.",
+        "03C4BF": "Call the forward action from the second program-bank table."
+      },
+      "count": 7
+    },
+    {
+      "at": "03C4C2",
+      "m": 16,
+      "x": 8,
+      "role": "Return from the forward detector.",
+      "notes": {
+        "03C4C2": "A mode-changing action can return with M=8. The next long call normalizes it."
+      },
+      "count": 1
+    },
+    {
+      "at": "03C4C3",
+      "m": 16,
+      "x": 8,
+      "role": "Compare the selected integer coordinate, with the normal gameplay data bank assumed to be $06.",
+      "notes": {
+        "03C4C3": "Read the raw selector byte.",
+        "03C4C5": "Fetch a word beginning at $06:DFBE plus the selector. Entries have a one-byte stride.",
+        "03C4C8": "Keep only its low byte, $05 for X or $08 for Y.",
+        "03C4C9": "Read the player integer at $09DD or $09E0.",
+        "03C4CC": "Compare against the same offset in the slot. Callers test the sign bit of the 16-bit subtraction, not carry.",
+        "03C4CE": "Return with comparison flags intact."
+      },
+      "count": 6
+    },
+    {
+      "at": "02D58A",
+      "m": 16,
+      "x": 8,
+      "role": "Test the slot relative to the camera. REP makes the result independent of the incoming accumulator width.",
+      "notes": {
+        "02D58A": "Widen A even if a setter just used SEP to write the mode byte.",
+        "02D58F": "Subtract horizontal camera position from the event X.",
+        "02D593": "Bias the wrapped result by 64 pixels.",
+        "02D599": "Unsigned biased X at least 384 rejects the event immediately. The ordinary interval is [-64,320).",
+        "02D59E": "Subtract vertical camera position from the event Y.",
+        "02D5A2": "Use the same 64-pixel bias.",
+        "02D5A5": "Carry clear accepts biased Y below 352. This corresponds to [-64,288).",
+        "02D5A8": "Narrow A without disturbing the rejection carry."
+      },
+      "count": 16
+    },
+    {
+      "at": "02D917",
+      "m": 8,
+      "x": 8,
+      "role": "Release a distant controller without restoring the previous background settings.",
+      "notes": {
+        "02D919": "Use a word index for the event marker address.",
+        "02D91B": "Read the optional source row pointer.",
+        "02D91D": "Skip the marker write for a null offset.",
+        "02D923": "Switch DB to WRAM bank $7E.",
+        "02D924": "Write a zero byte to the source marker, permitting another claim.",
+        "02D927": "Restore the previous DB.",
+        "02D92A": "Clear the activity and phase bytes.",
+        "02D92C": "Clear the side and its adjacent byte.",
+        "02D92E": "Clear the final word of the 16-byte record.",
+        "02D932": "The main routine restores the index width with PLP."
+      },
+      "count": 16
+    },
+    {
+      "at": "80DF4D",
+      "m": 8,
+      "x": 16,
+      "role": "On a successful camera claim, copy the source event into the chosen slot. DB is $3C here.",
+      "notes": {
+        "80DF4D": "Y starts at source byte 1 after the event header.",
+        "80DF53": "Copy the Y low byte to +$08.",
+        "80DF59": "Copy its high byte to +$09.",
+        "80DF5F": "Store event ID $04 for these placements.",
+        "80DF65": "Copy the parameter byte unchanged to +$0B.",
+        "80DF6B": "Store integer X low.",
+        "80DF70": "Keep only five high X bits after removing the source flags.",
+        "80DF72": "Store the integer X high byte.",
+        "80DF75": "A free first word becomes activity 1 and phase 0. This path does not set the side byte.",
+        "80DF7C": "Retain the two-byte WRAM event marker offset for later rearming."
+      },
+      "count": 23
+    },
+    {
+      "at": "80E0C6",
+      "m": 8,
+      "x": 8,
+      "role": "Identify the background mode consumer before type 2 processing.",
+      "notes": {
+        "80E0C8": "Prepare word-sized background coordinate accesses.",
+        "80E0CD": "Use $1E98 as the background direct page.",
+        "80E0D0": "Skip the coordinate backup when +$12 is nonzero.",
+        "80E0D4": "Save current background X.",
+        "80E0D8": "Save current background Y.",
+        "80E0DA": "Load $1E99 as a byte offset using the eight-bit index.",
+        "80E0DC": "Call the mode through the program-bank word table at $80:E0F3."
+      },
+      "count": 13
+    },
+    {
+      "at": "03F5C0",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $00 backward.",
+      "notes": {
+        "03F5C3": "Set the X offset to 128 pixels.",
+        "03F5C9": "Set the Y offset to 384 pixels.",
+        "03F5D0": "Set mode $02 (Half) and return with M=8."
+      }
+    },
+    {
+      "at": "03F5D4",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $00 forward and $01 forward.",
+      "notes": {
+        "03F5D7": "Set the X offset to 512 pixels.",
+        "03F5DD": "Set the Y offset to -256 pixels.",
+        "03F5E4": "Set mode $0E (HalfX) and return with M=8."
+      }
+    },
+    {
+      "at": "03F5E8",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $01 backward and $02 backward.",
+      "notes": {
+        "03F5EB": "Set the X offset to -512 pixels.",
+        "03F5F1": "Set the Y offset to 1280 pixels.",
+        "03F5F8": "Set mode $0E (HalfX) and return with M=8."
+      }
+    },
+    {
+      "at": "03F5FC",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $02 forward.",
+      "notes": {
+        "03F5FF": "Set the X offset to 256 pixels.",
+        "03F605": "Set the Y offset to -256 pixels.",
+        "03F60C": "Set mode $02 (Half) and return with M=8."
+      }
+    },
+    {
+      "at": "03F610",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $03 backward.",
+      "notes": {
+        "03F613": "Set the X offset to 768 pixels.",
+        "03F619": "Set the Y offset to 0 pixels.",
+        "03F61C": "Keep the previous mode and return with M=16."
+      }
+    },
+    {
+      "at": "03F61D",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $03 forward and $04 backward.",
+      "notes": {
+        "03F620": "Set the X offset to 384 pixels.",
+        "03F626": "Set the Y offset to 128 pixels.",
+        "03F629": "Keep the previous mode and return with M=16."
+      }
+    },
+    {
+      "at": "03F62A",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $04 forward and $05 forward.",
+      "notes": {
+        "03F62D": "Set the X offset to -1024 pixels.",
+        "03F633": "Set the Y offset to 384 pixels.",
+        "03F636": "Keep the previous mode and return with M=16."
+      }
+    },
+    {
+      "at": "03F637",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $05 backward and $06 backward.",
+      "notes": {
+        "03F63A": "Set the X offset to 128 pixels.",
+        "03F640": "Set the Y offset to 896 pixels.",
+        "03F643": "Keep the previous mode and return with M=16."
+      }
+    },
+    {
+      "at": "03F644",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $06 forward.",
+      "notes": {
+        "03F647": "Set the X offset to -2688 pixels.",
+        "03F64D": "Set the Y offset to 1408 pixels.",
+        "03F650": "Keep the previous mode and return with M=16."
+      }
+    },
+    {
+      "at": "03F651",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $07 backward.",
+      "notes": {
+        "03F654": "Set the X offset to -512 pixels.",
+        "03F65A": "Set the Y offset to 0 pixels.",
+        "03F65D": "Keep the previous mode and return with M=16."
+      }
+    },
+    {
+      "at": "03F65E",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $07 forward and $08 backward.",
+      "notes": {
+        "03F661": "Set the X offset to -256 pixels.",
+        "03F667": "Set the Y offset to -768 pixels.",
+        "03F66A": "Keep the previous mode and return with M=16."
+      }
+    },
+    {
+      "at": "03F66B",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $08 forward and $09 forward.",
+      "notes": {
+        "03F66E": "Set the X offset to -512 pixels.",
+        "03F674": "Set the Y offset to -512 pixels.",
+        "03F67B": "Set mode $0E (HalfX) and return with M=8."
+      }
+    },
+    {
+      "at": "03F67F",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $09 backward and $0A backward.",
+      "notes": {
+        "03F682": "Set the X offset to -128 pixels.",
+        "03F688": "Set the Y offset to 384 pixels.",
+        "03F68F": "Set mode $02 (Half) and return with M=8."
+      }
+    },
+    {
+      "at": "03F693",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $0A forward.",
+      "notes": {
+        "03F696": "Set the X offset to 128 pixels.",
+        "03F69C": "Set the Y offset to 384 pixels.",
+        "03F69F": "Keep the previous mode and return with M=16."
+      }
+    },
+    {
+      "at": "03F6A0",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $0B backward.",
+      "notes": {
+        "03F6A3": "Set the X offset to -640 pixels.",
+        "03F6A9": "Set the Y offset to 0 pixels.",
+        "03F6AC": "Keep the previous mode and return with M=16."
+      }
+    },
+    {
+      "at": "03F6AD",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $0B forward and $0C backward.",
+      "notes": {
+        "03F6B0": "Set the X offset to -512 pixels.",
+        "03F6B6": "Set the Y offset to -32 pixels.",
+        "03F6B9": "Keep the previous mode and return with M=16."
+      }
+    },
+    {
+      "at": "03F6BA",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $0C forward and $0D backward.",
+      "notes": {
+        "03F6BD": "Set the X offset to -2944 pixels.",
+        "03F6C3": "Set the Y offset to -384 pixels.",
+        "03F6C6": "Keep the previous mode and return with M=16."
+      }
+    },
+    {
+      "at": "03F6C7",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $0D forward.",
+      "notes": {
+        "03F6CA": "Set the X offset to -3584 pixels.",
+        "03F6D0": "Set the Y offset to -608 pixels.",
+        "03F6D3": "Keep the previous mode and return with M=16."
+      }
+    },
+    {
+      "at": "03F6D4",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $0E backward.",
+      "notes": {
+        "03F6D7": "Set the X offset to 128 pixels.",
+        "03F6DD": "Set the Y offset to -1152 pixels.",
+        "03F6E0": "Keep the previous mode and return with M=16."
+      }
+    },
+    {
+      "at": "03F6E1",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $0E forward and $0F backward.",
+      "notes": {
+        "03F6E4": "Set the X offset to 256 pixels.",
+        "03F6EA": "Set the Y offset to -1152 pixels.",
+        "03F6F1": "Set mode $02 (Half) and return with M=8."
+      }
+    },
+    {
+      "at": "03F6F5",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Change mode without touching either offset for $0F forward.",
+      "notes": {
+        "03F6F5": "Select byte-sized A immediately. This path is absent from the 39 source records.",
+        "03F6F9": "Set mode $0C (Hold) and return with M=8."
+      }
+    },
+    {
+      "at": "03F6FD",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $10 backward.",
+      "notes": {
+        "03F700": "Set the X offset to -128 pixels.",
+        "03F706": "Set the Y offset to -1024 pixels.",
+        "03F709": "Keep the previous mode and return with M=16."
+      }
+    },
+    {
+      "at": "03F70A",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $10 forward and $11 backward.",
+      "notes": {
+        "03F70D": "Set the X offset to 640 pixels.",
+        "03F713": "Set the Y offset to -768 pixels.",
+        "03F71A": "Set mode $0E (HalfX) and return with M=8."
+      }
+    },
+    {
+      "at": "03F71E",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $11 forward and $12 backward.",
+      "notes": {
+        "03F721": "Set the X offset to 1152 pixels.",
+        "03F727": "Set the Y offset to 0 pixels.",
+        "03F72E": "Set mode $02 (Half) and return with M=8."
+      }
+    },
+    {
+      "at": "03F732",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $12 forward and $13 backward.",
+      "notes": {
+        "03F735": "Set the X offset to 1664 pixels.",
+        "03F73B": "Set the Y offset to -2560 pixels.",
+        "03F742": "Set mode $0E (HalfX) and return with M=8."
+      }
+    },
+    {
+      "at": "03F746",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $13 forward.",
+      "notes": {
+        "03F749": "Set the X offset to 1664 pixels.",
+        "03F74F": "Set the Y offset to -1792 pixels.",
+        "03F756": "Set mode $0E (HalfX) and return with M=8."
+      }
+    },
+    {
+      "at": "03F75A",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $14 backward.",
+      "notes": {
+        "03F75D": "Set the X offset to 128 pixels.",
+        "03F763": "Set the Y offset to 0 pixels.",
+        "03F766": "Keep the previous mode and return with M=16."
+      }
+    },
+    {
+      "at": "03F767",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $14 forward and $15 backward.",
+      "notes": {
+        "03F76A": "Set the X offset to 640 pixels.",
+        "03F770": "Set the Y offset to -768 pixels.",
+        "03F773": "Keep the previous mode and return with M=16."
+      }
+    },
+    {
+      "at": "03F774",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $15 forward and $16 backward.",
+      "notes": {
+        "03F777": "Set the X offset to 128 pixels.",
+        "03F77D": "Set the Y offset to 0 pixels.",
+        "03F780": "Keep the previous mode and return with M=16."
+      }
+    },
+    {
+      "at": "03F781",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $16 forward.",
+      "notes": {
+        "03F784": "Set the X offset to -2560 pixels.",
+        "03F78A": "Set the Y offset to 512 pixels.",
+        "03F78D": "Keep the previous mode and return with M=16."
+      }
+    },
+    {
+      "at": "03F78E",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $17 backward.",
+      "notes": {
+        "03F791": "Set the X offset to 128 pixels.",
+        "03F797": "Set the Y offset to 384 pixels.",
+        "03F79A": "Keep the previous mode and return with M=16."
+      }
+    },
+    {
+      "at": "03F79B",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $17 forward and $18 backward.",
+      "notes": {
+        "03F79E": "Set the X offset to 256 pixels.",
+        "03F7A4": "Set the Y offset to 256 pixels.",
+        "03F7A7": "Keep the previous mode and return with M=16."
+      }
+    },
+    {
+      "at": "03F7A8",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $18 forward and $19 backward.",
+      "notes": {
+        "03F7AB": "Set the X offset to -768 pixels.",
+        "03F7B1": "Set the Y offset to 768 pixels.",
+        "03F7B4": "Keep the previous mode and return with M=16."
+      }
+    },
+    {
+      "at": "03F7B5",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $19 forward and $1A backward.",
+      "notes": {
+        "03F7B8": "Set the X offset to -896 pixels.",
+        "03F7BE": "Set the Y offset to 640 pixels.",
+        "03F7C1": "Keep the previous mode and return with M=16."
+      }
+    },
+    {
+      "at": "03F7C2",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $1A forward.",
+      "notes": {
+        "03F7C5": "Set the X offset to -640 pixels.",
+        "03F7CB": "Set the Y offset to -1024 pixels.",
+        "03F7CE": "Keep the previous mode and return with M=16."
+      }
+    },
+    {
+      "at": "03F7CF",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $1B backward.",
+      "notes": {
+        "03F7D2": "Set the X offset to 384 pixels.",
+        "03F7D8": "Set the Y offset to -1536 pixels.",
+        "03F7DF": "Set mode $0E (HalfX) and return with M=8."
+      }
+    },
+    {
+      "at": "03F7E3",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $1B forward and $2A backward.",
+      "notes": {
+        "03F7E6": "Set the X offset to 640 pixels.",
+        "03F7EC": "Set the Y offset to -768 pixels.",
+        "03F7EF": "Keep the previous mode and return with M=16."
+      }
+    },
+    {
+      "at": "03F7F0",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $1C forward and $2A forward.",
+      "notes": {
+        "03F7F3": "Set the X offset to 128 pixels.",
+        "03F7F9": "Set the Y offset to -1024 pixels.",
+        "03F800": "Set mode $0E (HalfX) and return with M=8."
+      }
+    },
+    {
+      "at": "03F804",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $1C backward and $29 backward.",
+      "notes": {
+        "03F807": "Set the X offset to 640 pixels.",
+        "03F80D": "Set the Y offset to 0 pixels.",
+        "03F814": "Set mode $02 (Half) and return with M=8."
+      }
+    },
+    {
+      "at": "03F818",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $1D backward and $29 forward.",
+      "notes": {
+        "03F81B": "Set the X offset to -1536 pixels.",
+        "03F821": "Set the Y offset to -128 pixels.",
+        "03F828": "Set mode $10 (HalfY) and return with M=8."
+      }
+    },
+    {
+      "at": "03F82C",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $1D forward and $1E backward.",
+      "notes": {
+        "03F82F": "Set the X offset to 384 pixels.",
+        "03F835": "Set the Y offset to 0 pixels.",
+        "03F83C": "Set mode $0E (HalfX) and return with M=8."
+      }
+    },
+    {
+      "at": "03F840",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $1E forward.",
+      "notes": {
+        "03F843": "Set the X offset to -3328 pixels.",
+        "03F849": "Set the Y offset to 0 pixels.",
+        "03F850": "Set mode $04 (Full) and return with M=8."
+      }
+    },
+    {
+      "at": "03F854",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $1F backward.",
+      "notes": {
+        "03F857": "Set the X offset to 128 pixels.",
+        "03F85D": "Set the Y offset to 896 pixels.",
+        "03F864": "Set mode $02 (Half) and return with M=8."
+      }
+    },
+    {
+      "at": "03F868",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $1F forward and $20 backward.",
+      "notes": {
+        "03F86B": "Set the X offset to -768 pixels.",
+        "03F871": "Set the Y offset to 256 pixels.",
+        "03F878": "Set mode $10 (HalfY) and return with M=8."
+      }
+    },
+    {
+      "at": "03F87C",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $20 forward and $21 backward.",
+      "notes": {
+        "03F87F": "Set the X offset to -128 pixels.",
+        "03F885": "Set the Y offset to 0 pixels.",
+        "03F88C": "Set mode $02 (Half) and return with M=8."
+      }
+    },
+    {
+      "at": "03F890",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $21 forward and $22 backward.",
+      "notes": {
+        "03F893": "Set the X offset to 256 pixels.",
+        "03F899": "Set the Y offset to 0 pixels.",
+        "03F8A0": "Set mode $02 (Half) and return with M=8."
+      }
+    },
+    {
+      "at": "03F8A4",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $22 forward and $28 backward.",
+      "notes": {
+        "03F8A7": "Set the X offset to -768 pixels.",
+        "03F8AD": "Set the Y offset to 512 pixels.",
+        "03F8B4": "Set mode $10 (HalfY) and return with M=8."
+      }
+    },
+    {
+      "at": "03F8B8",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $28 forward.",
+      "notes": {
+        "03F8BB": "Set the X offset to 1152 pixels.",
+        "03F8C1": "Set the Y offset to 512 pixels.",
+        "03F8C8": "Set mode $02 (Half) and return with M=8."
+      }
+    },
+    {
+      "at": "03F8CC",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $23 backward.",
+      "notes": {
+        "03F8CF": "Set the X offset to 128 pixels.",
+        "03F8D5": "Set the Y offset to 1024 pixels.",
+        "03F8D8": "Keep the previous mode and return with M=16."
+      }
+    },
+    {
+      "at": "03F8D9",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $23 forward and $24 backward.",
+      "notes": {
+        "03F8DC": "Set the X offset to 384 pixels.",
+        "03F8E2": "Set the Y offset to 768 pixels.",
+        "03F8E5": "Keep the previous mode and return with M=16."
+      }
+    },
+    {
+      "at": "03F8E6",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $24 forward and $25 backward and $26 backward.",
+      "notes": {
+        "03F8E9": "Set the X offset to 384 pixels.",
+        "03F8EF": "Set the Y offset to 896 pixels.",
+        "03F8F2": "Keep the previous mode and return with M=16."
+      }
+    },
+    {
+      "at": "03F8F3",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $25 forward.",
+      "notes": {
+        "03F8F6": "Set the X offset to -1792 pixels.",
+        "03F8FC": "Set the Y offset to 896 pixels.",
+        "03F903": "Set mode $10 (HalfY) and return with M=8."
+      }
+    },
+    {
+      "at": "03F907",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $26 forward.",
+      "notes": {
+        "03F90A": "Set the X offset to -1792 pixels.",
+        "03F910": "Set the Y offset to 512 pixels.",
+        "03F917": "Set mode $10 (HalfY) and return with M=8."
+      }
+    },
+    {
+      "at": "03F91B",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $27 backward.",
+      "notes": {
+        "03F91E": "Set the X offset to 128 pixels.",
+        "03F924": "Set the Y offset to -256 pixels.",
+        "03F927": "Keep the previous mode and return with M=16."
+      }
+    },
+    {
+      "at": "03F928",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $27 forward.",
+      "notes": {
+        "03F92B": "Set the X offset to 384 pixels.",
+        "03F931": "Set the Y offset to -128 pixels.",
+        "03F934": "Keep the previous mode and return with M=16."
+      }
+    },
+    {
+      "at": "03F935",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $2B backward.",
+      "notes": {
+        "03F938": "Set the X offset to 384 pixels.",
+        "03F93E": "Set the Y offset to -256 pixels.",
+        "03F941": "Keep the previous mode and return with M=16."
+      }
+    },
+    {
+      "at": "03F942",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $2B forward and $2C backward.",
+      "notes": {
+        "03F945": "Set the X offset to 384 pixels.",
+        "03F94B": "Set the Y offset to 0 pixels.",
+        "03F94E": "Keep the previous mode and return with M=16."
+      }
+    },
+    {
+      "at": "03F94F",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Set background offsets for $2C forward.",
+      "notes": {
+        "03F952": "Set the X offset to 128 pixels.",
+        "03F958": "Set the Y offset to 0 pixels.",
+        "03F95B": "Keep the previous mode and return with M=16."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 controller at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte in a 16-byte slot. Ordinary dispatch accepts any nonzero value. Restricted dispatch requires bit 7.",
+      "refs": [
+        "80DF75",
+        "80DB65",
+        "80DB86",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Type 2 controller at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase displacement. Zero seeds the side, 2 monitors it.",
+      "refs": [
+        "03C478",
+        "03C48F",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Type 2 controller at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Prior side. Zero denotes forward or equality, 2 denotes backward. Initialization can fall through without writing zero.",
+      "refs": [
+        "03C498",
+        "03C49A",
+        "03C4AA",
+        "03C4B9"
+      ]
+    },
+    {
+      "base": "Type 2 controller at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Adjacent byte cleared by word-sized STZ on forward crossings and cleanup. The reverse STX only changes +$02.",
+      "refs": [
+        "03C4B9",
+        "02D92C"
+      ]
+    },
+    {
+      "base": "Type 2 controller at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer event X in pixels, loaded from the low 13 bits of the source coordinate. Also used for camera clipping.",
+      "refs": [
+        "80DF6B",
+        "80DF70",
+        "80DF72",
+        "03C4CC",
+        "02D58D"
+      ]
+    },
+    {
+      "base": "Type 2 controller at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer event Y in pixels, also used for camera clipping.",
+      "refs": [
+        "80DF53",
+        "80DF59",
+        "03C4CC",
+        "02D59C"
+      ]
+    },
+    {
+      "base": "Type 2 controller at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Controller ID $04 selects the veneer through twice this value.",
+      "refs": [
+        "80DF5F",
+        "80DB69",
+        "80DB8A"
+      ]
+    },
+    {
+      "base": "Type 2 controller at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Selector $00 through $2C in the reviewed tables. It indexes the axis by byte and the action tables by word.",
+      "refs": [
+        "80DF65",
+        "03C4C3",
+        "03C4AC",
+        "03C4BB"
+      ]
+    },
+    {
+      "base": "Type 2 controller at D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "WRAM bank $7E offset of the source marker. The high byte fetched with the selector at +$0B does not influence the byte-sized action index.",
+      "refs": [
+        "80DF7C",
+        "02D91B",
+        "02D924",
+        "03C4AF",
+        "03C4BE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X selected by offset $05 from $09D8.",
+      "refs": [
+        "03C4C8",
+        "03C4C9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player integer Y selected by offset $08 from $09D8.",
+      "refs": [
+        "03C4C8",
+        "03C4C9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Horizontal camera sample in pixels used for retirement.",
+      "refs": [
+        "02D58F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Vertical camera sample in pixels used for retirement.",
+      "refs": [
+        "02D59E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2A",
+      "size": 1,
+      "meaning": "Nonzero selects the pass that requires activity bit 7.",
+      "refs": [
+        "80DA23",
+        "80DA26"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2B",
+      "size": 1,
+      "meaning": "Nonzero skips the background call on the scheduler path shown here.",
+      "refs": [
+        "80DA08",
+        "80DA0B"
+      ]
+    },
+    {
+      "base": "$06:DFBE",
+      "offset": "+selector",
+      "size": 1,
+      "meaning": "Axis bytes for 45 rows. $05 compares X against a vertical line and $08 compares Y against a horizontal line.",
+      "refs": [
+        "03C4C5",
+        "03C4C8"
+      ]
+    },
+    {
+      "base": "$03:F50C",
+      "offset": "+2 * selector",
+      "size": 2,
+      "meaning": "Backward program-bank word. Exactly 45 entries precede the forward directory.",
+      "refs": [
+        "03C4AF",
+        "03C4B0"
+      ]
+    },
+    {
+      "base": "$03:F566",
+      "offset": "+2 * selector",
+      "size": 2,
+      "meaning": "Forward program-bank word. The last row starts at $03:F5BE and the first setter starts at $03:F5C0.",
+      "refs": [
+        "03C4BE",
+        "03C4BF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E99",
+      "size": 1,
+      "meaning": "Mode byte indexing the background dispatch table by even offset. A setter without this store leaves it unchanged.",
+      "refs": [
+        "80E0DA",
+        "03F5D0",
+        "03F5E4",
+        "03F5F8",
+        "03F60C",
+        "03F67B",
+        "03F68F",
+        "03F6F1",
+        "03F6F9",
+        "03F71A",
+        "03F72E",
+        "03F742",
+        "03F756",
+        "03F7DF",
+        "03F800",
+        "03F814",
+        "03F828",
+        "03F83C",
+        "03F850",
+        "03F864",
+        "03F878",
+        "03F88C",
+        "03F8A0",
+        "03F8B4",
+        "03F8C8",
+        "03F903",
+        "03F917"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1EA2",
+      "size": 2,
+      "meaning": "Signed horizontal pixel offset shared by the background controller. A later setter overwrites the previous value.",
+      "refs": [
+        "03F5C3",
+        "03F5D7",
+        "03F5EB",
+        "03F5FF",
+        "03F613",
+        "03F620",
+        "03F62D",
+        "03F63A",
+        "03F647",
+        "03F654",
+        "03F661",
+        "03F66E",
+        "03F682",
+        "03F696",
+        "03F6A3",
+        "03F6B0",
+        "03F6BD",
+        "03F6CA",
+        "03F6D7",
+        "03F6E4",
+        "03F700",
+        "03F70D",
+        "03F721",
+        "03F735",
+        "03F749",
+        "03F75D",
+        "03F76A",
+        "03F777",
+        "03F784",
+        "03F791",
+        "03F79E",
+        "03F7AB",
+        "03F7B8",
+        "03F7C5",
+        "03F7D2",
+        "03F7E6",
+        "03F7F3",
+        "03F807",
+        "03F81B",
+        "03F82F",
+        "03F843",
+        "03F857",
+        "03F86B",
+        "03F87F",
+        "03F893",
+        "03F8A7",
+        "03F8BB",
+        "03F8CF",
+        "03F8DC",
+        "03F8E9",
+        "03F8F6",
+        "03F90A",
+        "03F91E",
+        "03F92B",
+        "03F938",
+        "03F945",
+        "03F952"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1EA4",
+      "size": 2,
+      "meaning": "Signed vertical pixel offset. All placed actions set both offsets, even when the mode stays unchanged.",
+      "refs": [
+        "03F5C9",
+        "03F5DD",
+        "03F5F1",
+        "03F605",
+        "03F619",
+        "03F626",
+        "03F633",
+        "03F640",
+        "03F64D",
+        "03F65A",
+        "03F667",
+        "03F674",
+        "03F688",
+        "03F69C",
+        "03F6A9",
+        "03F6B6",
+        "03F6C3",
+        "03F6D0",
+        "03F6DD",
+        "03F6EA",
+        "03F706",
+        "03F713",
+        "03F727",
+        "03F73B",
+        "03F74F",
+        "03F763",
+        "03F770",
+        "03F77D",
+        "03F78A",
+        "03F797",
+        "03F7A4",
+        "03F7B1",
+        "03F7BE",
+        "03F7CB",
+        "03F7D8",
+        "03F7EC",
+        "03F7F9",
+        "03F80D",
+        "03F821",
+        "03F835",
+        "03F849",
+        "03F85D",
+        "03F871",
+        "03F885",
+        "03F899",
+        "03F8AD",
+        "03F8C1",
+        "03F8D5",
+        "03F8E2",
+        "03F8EF",
+        "03F8FC",
+        "03F910",
+        "03F924",
+        "03F931",
+        "03F93E",
+        "03F94B",
+        "03F958"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80DA14",
+      "width": 2,
+      "bank": "80",
+      "target": "80E0C6",
+      "use": "80DA13",
+      "meaning": "Current background calculation precedes the controller pass."
+    },
+    {
+      "at": "80DA29",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB7E",
+      "use": "80DA28",
+      "meaning": "Restricted type 2 dispatch."
+    },
+    {
+      "at": "80DA2E",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB5D",
+      "use": "80DA2D",
+      "meaning": "Ordinary type 2 dispatch."
+    },
+    {
+      "at": "80F6D7",
+      "width": 2,
+      "bank": "80",
+      "target": "80F729",
+      "use": "80DB6D",
+      "meaning": "ID $04 at byte offset $08 into $80:F6CF. The restricted pass reads the same word."
+    },
+    {
+      "at": "80F72A",
+      "width": 3,
+      "bank": "03",
+      "target": "03C473",
+      "use": "80F729",
+      "meaning": "Type 2 ID $04 enters the player crossing controller."
+    },
+    {
+      "at": "03C489",
+      "width": 2,
+      "bank": "03",
+      "target": "03C48D",
+      "use": "03C47A",
+      "meaning": "Phase 0 sets up the side observation."
+    },
+    {
+      "at": "03C48B",
+      "width": 2,
+      "bank": "03",
+      "target": "03C49A",
+      "use": "03C47A",
+      "meaning": "Phase 2 tests transitions directly."
+    },
+    {
+      "at": "03C49F",
+      "width": 2,
+      "bank": "03",
+      "target": "03C4A3",
+      "use": "03C49C",
+      "meaning": "Side 0 waits for a negative difference."
+    },
+    {
+      "at": "03C4A1",
+      "width": 2,
+      "bank": "03",
+      "target": "03C4B4",
+      "use": "03C49C",
+      "meaning": "Side 2 waits for equality or a positive difference."
+    },
+    {
+      "at": "03C492",
+      "width": 2,
+      "bank": "03",
+      "target": "03C4C3",
+      "use": "03C491",
+      "meaning": "Sample the initial side."
+    },
+    {
+      "at": "03C4A4",
+      "width": 2,
+      "bank": "03",
+      "target": "03C4C3",
+      "use": "03C4A3",
+      "meaning": "Test for backward motion across the line."
+    },
+    {
+      "at": "03C4B5",
+      "width": 2,
+      "bank": "03",
+      "target": "03C4C3",
+      "use": "03C4B4",
+      "meaning": "Test for forward motion across the line."
+    },
+    {
+      "at": "03C47E",
+      "width": 3,
+      "bank": "02",
+      "target": "02D58A",
+      "use": "03C47D",
+      "meaning": "Evaluate the camera-relative window only after the action."
+    },
+    {
+      "at": "03C484",
+      "width": 3,
+      "bank": "02",
+      "target": "02D917",
+      "use": "03C483",
+      "meaning": "Rearm and retire when the gate sets carry."
+    },
+    {
+      "at": "03F50C",
+      "width": 2,
+      "bank": "03",
+      "target": "03F5C0",
+      "use": "03C4B0",
+      "meaning": "Selector $00 on X, backward crossing. Source stage 4."
+    },
+    {
+      "at": "03F566",
+      "width": 2,
+      "bank": "03",
+      "target": "03F5D4",
+      "use": "03C4BF",
+      "meaning": "Selector $00 on X, forward crossing. Source stage 4."
+    },
+    {
+      "at": "03F50E",
+      "width": 2,
+      "bank": "03",
+      "target": "03F5E8",
+      "use": "03C4B0",
+      "meaning": "Selector $01 on Y, backward crossing. Source stage 4."
+    },
+    {
+      "at": "03F568",
+      "width": 2,
+      "bank": "03",
+      "target": "03F5D4",
+      "use": "03C4BF",
+      "meaning": "Selector $01 on Y, forward crossing. Source stage 4."
+    },
+    {
+      "at": "03F510",
+      "width": 2,
+      "bank": "03",
+      "target": "03F5E8",
+      "use": "03C4B0",
+      "meaning": "Selector $02 on Y, backward crossing. Source stage 4."
+    },
+    {
+      "at": "03F56A",
+      "width": 2,
+      "bank": "03",
+      "target": "03F5FC",
+      "use": "03C4BF",
+      "meaning": "Selector $02 on Y, forward crossing. Source stage 4."
+    },
+    {
+      "at": "03F512",
+      "width": 2,
+      "bank": "03",
+      "target": "03F610",
+      "use": "03C4B0",
+      "meaning": "Selector $03 on Y, backward crossing. No source placement found."
+    },
+    {
+      "at": "03F56C",
+      "width": 2,
+      "bank": "03",
+      "target": "03F61D",
+      "use": "03C4BF",
+      "meaning": "Selector $03 on Y, forward crossing. No source placement found."
+    },
+    {
+      "at": "03F514",
+      "width": 2,
+      "bank": "03",
+      "target": "03F61D",
+      "use": "03C4B0",
+      "meaning": "Selector $04 on Y, backward crossing. Source stage 2."
+    },
+    {
+      "at": "03F56E",
+      "width": 2,
+      "bank": "03",
+      "target": "03F62A",
+      "use": "03C4BF",
+      "meaning": "Selector $04 on Y, forward crossing. Source stage 2."
+    },
+    {
+      "at": "03F516",
+      "width": 2,
+      "bank": "03",
+      "target": "03F637",
+      "use": "03C4B0",
+      "meaning": "Selector $05 on Y, backward crossing. Source stage 2."
+    },
+    {
+      "at": "03F570",
+      "width": 2,
+      "bank": "03",
+      "target": "03F62A",
+      "use": "03C4BF",
+      "meaning": "Selector $05 on Y, forward crossing. Source stage 2."
+    },
+    {
+      "at": "03F518",
+      "width": 2,
+      "bank": "03",
+      "target": "03F637",
+      "use": "03C4B0",
+      "meaning": "Selector $06 on X, backward crossing. Source stage 2."
+    },
+    {
+      "at": "03F572",
+      "width": 2,
+      "bank": "03",
+      "target": "03F644",
+      "use": "03C4BF",
+      "meaning": "Selector $06 on X, forward crossing. Source stage 2."
+    },
+    {
+      "at": "03F51A",
+      "width": 2,
+      "bank": "03",
+      "target": "03F651",
+      "use": "03C4B0",
+      "meaning": "Selector $07 on Y, backward crossing. Source stage 0."
+    },
+    {
+      "at": "03F574",
+      "width": 2,
+      "bank": "03",
+      "target": "03F65E",
+      "use": "03C4BF",
+      "meaning": "Selector $07 on Y, forward crossing. Source stage 0."
+    },
+    {
+      "at": "03F51C",
+      "width": 2,
+      "bank": "03",
+      "target": "03F65E",
+      "use": "03C4B0",
+      "meaning": "Selector $08 on Y, backward crossing. Source stage 0."
+    },
+    {
+      "at": "03F576",
+      "width": 2,
+      "bank": "03",
+      "target": "03F66B",
+      "use": "03C4BF",
+      "meaning": "Selector $08 on Y, forward crossing. Source stage 0."
+    },
+    {
+      "at": "03F51E",
+      "width": 2,
+      "bank": "03",
+      "target": "03F67F",
+      "use": "03C4B0",
+      "meaning": "Selector $09 on Y, backward crossing. Source stage 0."
+    },
+    {
+      "at": "03F578",
+      "width": 2,
+      "bank": "03",
+      "target": "03F66B",
+      "use": "03C4BF",
+      "meaning": "Selector $09 on Y, forward crossing. Source stage 0."
+    },
+    {
+      "at": "03F520",
+      "width": 2,
+      "bank": "03",
+      "target": "03F67F",
+      "use": "03C4B0",
+      "meaning": "Selector $0A on X, backward crossing. Source stage 0."
+    },
+    {
+      "at": "03F57A",
+      "width": 2,
+      "bank": "03",
+      "target": "03F693",
+      "use": "03C4BF",
+      "meaning": "Selector $0A on X, forward crossing. Source stage 0."
+    },
+    {
+      "at": "03F522",
+      "width": 2,
+      "bank": "03",
+      "target": "03F6A0",
+      "use": "03C4B0",
+      "meaning": "Selector $0B on X, backward crossing. Source stage 1."
+    },
+    {
+      "at": "03F57C",
+      "width": 2,
+      "bank": "03",
+      "target": "03F6AD",
+      "use": "03C4BF",
+      "meaning": "Selector $0B on X, forward crossing. Source stage 1."
+    },
+    {
+      "at": "03F524",
+      "width": 2,
+      "bank": "03",
+      "target": "03F6AD",
+      "use": "03C4B0",
+      "meaning": "Selector $0C on X, backward crossing. Source stage 1."
+    },
+    {
+      "at": "03F57E",
+      "width": 2,
+      "bank": "03",
+      "target": "03F6BA",
+      "use": "03C4BF",
+      "meaning": "Selector $0C on X, forward crossing. Source stage 1."
+    },
+    {
+      "at": "03F526",
+      "width": 2,
+      "bank": "03",
+      "target": "03F6BA",
+      "use": "03C4B0",
+      "meaning": "Selector $0D on X, backward crossing. Source stage 1."
+    },
+    {
+      "at": "03F580",
+      "width": 2,
+      "bank": "03",
+      "target": "03F6C7",
+      "use": "03C4BF",
+      "meaning": "Selector $0D on X, forward crossing. Source stage 1."
+    },
+    {
+      "at": "03F528",
+      "width": 2,
+      "bank": "03",
+      "target": "03F6D4",
+      "use": "03C4B0",
+      "meaning": "Selector $0E on X, backward crossing. Source stage 3."
+    },
+    {
+      "at": "03F582",
+      "width": 2,
+      "bank": "03",
+      "target": "03F6E1",
+      "use": "03C4BF",
+      "meaning": "Selector $0E on X, forward crossing. Source stage 3."
+    },
+    {
+      "at": "03F52A",
+      "width": 2,
+      "bank": "03",
+      "target": "03F6E1",
+      "use": "03C4B0",
+      "meaning": "Selector $0F on X, backward crossing. No source placement found."
+    },
+    {
+      "at": "03F584",
+      "width": 2,
+      "bank": "03",
+      "target": "03F6F5",
+      "use": "03C4BF",
+      "meaning": "Selector $0F on X, forward crossing. No source placement found."
+    },
+    {
+      "at": "03F52C",
+      "width": 2,
+      "bank": "03",
+      "target": "03F6FD",
+      "use": "03C4B0",
+      "meaning": "Selector $10 on X, backward crossing. Source stage 5."
+    },
+    {
+      "at": "03F586",
+      "width": 2,
+      "bank": "03",
+      "target": "03F70A",
+      "use": "03C4BF",
+      "meaning": "Selector $10 on X, forward crossing. Source stage 5."
+    },
+    {
+      "at": "03F52E",
+      "width": 2,
+      "bank": "03",
+      "target": "03F70A",
+      "use": "03C4B0",
+      "meaning": "Selector $11 on X, backward crossing. Source stage 5."
+    },
+    {
+      "at": "03F588",
+      "width": 2,
+      "bank": "03",
+      "target": "03F71E",
+      "use": "03C4BF",
+      "meaning": "Selector $11 on X, forward crossing. Source stage 5."
+    },
+    {
+      "at": "03F530",
+      "width": 2,
+      "bank": "03",
+      "target": "03F71E",
+      "use": "03C4B0",
+      "meaning": "Selector $12 on X, backward crossing. No source placement found."
+    },
+    {
+      "at": "03F58A",
+      "width": 2,
+      "bank": "03",
+      "target": "03F732",
+      "use": "03C4BF",
+      "meaning": "Selector $12 on X, forward crossing. No source placement found."
+    },
+    {
+      "at": "03F532",
+      "width": 2,
+      "bank": "03",
+      "target": "03F732",
+      "use": "03C4B0",
+      "meaning": "Selector $13 on X, backward crossing. No source placement found."
+    },
+    {
+      "at": "03F58C",
+      "width": 2,
+      "bank": "03",
+      "target": "03F746",
+      "use": "03C4BF",
+      "meaning": "Selector $13 on X, forward crossing. No source placement found."
+    },
+    {
+      "at": "03F534",
+      "width": 2,
+      "bank": "03",
+      "target": "03F75A",
+      "use": "03C4B0",
+      "meaning": "Selector $14 on Y, backward crossing. Source stage 6."
+    },
+    {
+      "at": "03F58E",
+      "width": 2,
+      "bank": "03",
+      "target": "03F767",
+      "use": "03C4BF",
+      "meaning": "Selector $14 on Y, forward crossing. Source stage 6."
+    },
+    {
+      "at": "03F536",
+      "width": 2,
+      "bank": "03",
+      "target": "03F767",
+      "use": "03C4B0",
+      "meaning": "Selector $15 on Y, backward crossing. Source stage 6."
+    },
+    {
+      "at": "03F590",
+      "width": 2,
+      "bank": "03",
+      "target": "03F774",
+      "use": "03C4BF",
+      "meaning": "Selector $15 on Y, forward crossing. Source stage 6."
+    },
+    {
+      "at": "03F538",
+      "width": 2,
+      "bank": "03",
+      "target": "03F774",
+      "use": "03C4B0",
+      "meaning": "Selector $16 on X, backward crossing. Source stage 6."
+    },
+    {
+      "at": "03F592",
+      "width": 2,
+      "bank": "03",
+      "target": "03F781",
+      "use": "03C4BF",
+      "meaning": "Selector $16 on X, forward crossing. Source stage 6."
+    },
+    {
+      "at": "03F53A",
+      "width": 2,
+      "bank": "03",
+      "target": "03F78E",
+      "use": "03C4B0",
+      "meaning": "Selector $17 on X, backward crossing. Source stage 8."
+    },
+    {
+      "at": "03F594",
+      "width": 2,
+      "bank": "03",
+      "target": "03F79B",
+      "use": "03C4BF",
+      "meaning": "Selector $17 on X, forward crossing. Source stage 8."
+    },
+    {
+      "at": "03F53C",
+      "width": 2,
+      "bank": "03",
+      "target": "03F79B",
+      "use": "03C4B0",
+      "meaning": "Selector $18 on Y, backward crossing. Source stage 8."
+    },
+    {
+      "at": "03F596",
+      "width": 2,
+      "bank": "03",
+      "target": "03F7A8",
+      "use": "03C4BF",
+      "meaning": "Selector $18 on Y, forward crossing. Source stage 8."
+    },
+    {
+      "at": "03F53E",
+      "width": 2,
+      "bank": "03",
+      "target": "03F7A8",
+      "use": "03C4B0",
+      "meaning": "Selector $19 on X, backward crossing. No source placement found."
+    },
+    {
+      "at": "03F598",
+      "width": 2,
+      "bank": "03",
+      "target": "03F7B5",
+      "use": "03C4BF",
+      "meaning": "Selector $19 on X, forward crossing. No source placement found."
+    },
+    {
+      "at": "03F540",
+      "width": 2,
+      "bank": "03",
+      "target": "03F7B5",
+      "use": "03C4B0",
+      "meaning": "Selector $1A on X, backward crossing. No source placement found."
+    },
+    {
+      "at": "03F59A",
+      "width": 2,
+      "bank": "03",
+      "target": "03F7C2",
+      "use": "03C4BF",
+      "meaning": "Selector $1A on X, forward crossing. No source placement found."
+    },
+    {
+      "at": "03F542",
+      "width": 2,
+      "bank": "03",
+      "target": "03F7CF",
+      "use": "03C4B0",
+      "meaning": "Selector $1B on X, backward crossing. Source stage 7."
+    },
+    {
+      "at": "03F59C",
+      "width": 2,
+      "bank": "03",
+      "target": "03F7E3",
+      "use": "03C4BF",
+      "meaning": "Selector $1B on X, forward crossing. Source stage 7."
+    },
+    {
+      "at": "03F544",
+      "width": 2,
+      "bank": "03",
+      "target": "03F804",
+      "use": "03C4B0",
+      "meaning": "Selector $1C on Y, backward crossing. Source stage 7."
+    },
+    {
+      "at": "03F59E",
+      "width": 2,
+      "bank": "03",
+      "target": "03F7F0",
+      "use": "03C4BF",
+      "meaning": "Selector $1C on Y, forward crossing. Source stage 7."
+    },
+    {
+      "at": "03F546",
+      "width": 2,
+      "bank": "03",
+      "target": "03F818",
+      "use": "03C4B0",
+      "meaning": "Selector $1D on X, backward crossing. Source stage 7."
+    },
+    {
+      "at": "03F5A0",
+      "width": 2,
+      "bank": "03",
+      "target": "03F82C",
+      "use": "03C4BF",
+      "meaning": "Selector $1D on X, forward crossing. Source stage 7."
+    },
+    {
+      "at": "03F548",
+      "width": 2,
+      "bank": "03",
+      "target": "03F82C",
+      "use": "03C4B0",
+      "meaning": "Selector $1E on X, backward crossing. No source placement found."
+    },
+    {
+      "at": "03F5A2",
+      "width": 2,
+      "bank": "03",
+      "target": "03F840",
+      "use": "03C4BF",
+      "meaning": "Selector $1E on X, forward crossing. No source placement found."
+    },
+    {
+      "at": "03F54A",
+      "width": 2,
+      "bank": "03",
+      "target": "03F854",
+      "use": "03C4B0",
+      "meaning": "Selector $1F on Y, backward crossing. Source stage 9."
+    },
+    {
+      "at": "03F5A4",
+      "width": 2,
+      "bank": "03",
+      "target": "03F868",
+      "use": "03C4BF",
+      "meaning": "Selector $1F on Y, forward crossing. Source stage 9."
+    },
+    {
+      "at": "03F54C",
+      "width": 2,
+      "bank": "03",
+      "target": "03F868",
+      "use": "03C4B0",
+      "meaning": "Selector $20 on X, backward crossing. Source stage 9."
+    },
+    {
+      "at": "03F5A6",
+      "width": 2,
+      "bank": "03",
+      "target": "03F87C",
+      "use": "03C4BF",
+      "meaning": "Selector $20 on X, forward crossing. Source stage 9."
+    },
+    {
+      "at": "03F54E",
+      "width": 2,
+      "bank": "03",
+      "target": "03F87C",
+      "use": "03C4B0",
+      "meaning": "Selector $21 on X, backward crossing. Source stage 9."
+    },
+    {
+      "at": "03F5A8",
+      "width": 2,
+      "bank": "03",
+      "target": "03F890",
+      "use": "03C4BF",
+      "meaning": "Selector $21 on X, forward crossing. Source stage 9."
+    },
+    {
+      "at": "03F550",
+      "width": 2,
+      "bank": "03",
+      "target": "03F890",
+      "use": "03C4B0",
+      "meaning": "Selector $22 on X, backward crossing. Source stage 9."
+    },
+    {
+      "at": "03F5AA",
+      "width": 2,
+      "bank": "03",
+      "target": "03F8A4",
+      "use": "03C4BF",
+      "meaning": "Selector $22 on X, forward crossing. Source stage 9."
+    },
+    {
+      "at": "03F552",
+      "width": 2,
+      "bank": "03",
+      "target": "03F8CC",
+      "use": "03C4B0",
+      "meaning": "Selector $23 on X, backward crossing. Source stage 10."
+    },
+    {
+      "at": "03F5AC",
+      "width": 2,
+      "bank": "03",
+      "target": "03F8D9",
+      "use": "03C4BF",
+      "meaning": "Selector $23 on X, forward crossing. Source stage 10."
+    },
+    {
+      "at": "03F554",
+      "width": 2,
+      "bank": "03",
+      "target": "03F8D9",
+      "use": "03C4B0",
+      "meaning": "Selector $24 on X, backward crossing. Source stage 10."
+    },
+    {
+      "at": "03F5AE",
+      "width": 2,
+      "bank": "03",
+      "target": "03F8E6",
+      "use": "03C4BF",
+      "meaning": "Selector $24 on X, forward crossing. Source stage 10."
+    },
+    {
+      "at": "03F556",
+      "width": 2,
+      "bank": "03",
+      "target": "03F8E6",
+      "use": "03C4B0",
+      "meaning": "Selector $25 on X, backward crossing. Source stage 10."
+    },
+    {
+      "at": "03F5B0",
+      "width": 2,
+      "bank": "03",
+      "target": "03F8F3",
+      "use": "03C4BF",
+      "meaning": "Selector $25 on X, forward crossing. Source stage 10."
+    },
+    {
+      "at": "03F558",
+      "width": 2,
+      "bank": "03",
+      "target": "03F8E6",
+      "use": "03C4B0",
+      "meaning": "Selector $26 on X, backward crossing. Source stage 10."
+    },
+    {
+      "at": "03F5B2",
+      "width": 2,
+      "bank": "03",
+      "target": "03F907",
+      "use": "03C4BF",
+      "meaning": "Selector $26 on X, forward crossing. Source stage 10."
+    },
+    {
+      "at": "03F55A",
+      "width": 2,
+      "bank": "03",
+      "target": "03F91B",
+      "use": "03C4B0",
+      "meaning": "Selector $27 on Y, backward crossing. Source stage 12."
+    },
+    {
+      "at": "03F5B4",
+      "width": 2,
+      "bank": "03",
+      "target": "03F928",
+      "use": "03C4BF",
+      "meaning": "Selector $27 on Y, forward crossing. Source stage 12."
+    },
+    {
+      "at": "03F55C",
+      "width": 2,
+      "bank": "03",
+      "target": "03F8A4",
+      "use": "03C4B0",
+      "meaning": "Selector $28 on X, backward crossing. Source stage 9."
+    },
+    {
+      "at": "03F5B6",
+      "width": 2,
+      "bank": "03",
+      "target": "03F8B8",
+      "use": "03C4BF",
+      "meaning": "Selector $28 on X, forward crossing. Source stage 9."
+    },
+    {
+      "at": "03F55E",
+      "width": 2,
+      "bank": "03",
+      "target": "03F804",
+      "use": "03C4B0",
+      "meaning": "Selector $29 on X, backward crossing. Source stage 7."
+    },
+    {
+      "at": "03F5B8",
+      "width": 2,
+      "bank": "03",
+      "target": "03F818",
+      "use": "03C4BF",
+      "meaning": "Selector $29 on X, forward crossing. Source stage 7."
+    },
+    {
+      "at": "03F560",
+      "width": 2,
+      "bank": "03",
+      "target": "03F7E3",
+      "use": "03C4B0",
+      "meaning": "Selector $2A on Y, backward crossing. Source stage 7."
+    },
+    {
+      "at": "03F5BA",
+      "width": 2,
+      "bank": "03",
+      "target": "03F7F0",
+      "use": "03C4BF",
+      "meaning": "Selector $2A on Y, forward crossing. Source stage 7."
+    },
+    {
+      "at": "03F562",
+      "width": 2,
+      "bank": "03",
+      "target": "03F935",
+      "use": "03C4B0",
+      "meaning": "Selector $2B on Y, backward crossing. Source stages 11, 14."
+    },
+    {
+      "at": "03F5BC",
+      "width": 2,
+      "bank": "03",
+      "target": "03F942",
+      "use": "03C4BF",
+      "meaning": "Selector $2B on Y, forward crossing. Source stages 11, 14."
+    },
+    {
+      "at": "03F564",
+      "width": 2,
+      "bank": "03",
+      "target": "03F942",
+      "use": "03C4B0",
+      "meaning": "Selector $2C on X, backward crossing. Source stage 14."
+    },
+    {
+      "at": "03F5BE",
+      "width": 2,
+      "bank": "03",
+      "target": "03F94F",
+      "use": "03C4BF",
+      "meaning": "Selector $2C on X, forward crossing. Source stage 14."
+    },
+    {
+      "at": "80E0F5",
+      "width": 2,
+      "bank": "80",
+      "target": "80E112",
+      "use": "80E0DC",
+      "meaning": "Mode $02 selects Half in the earlier background pass."
+    },
+    {
+      "at": "80E0F7",
+      "width": 2,
+      "bank": "80",
+      "target": "80E1A3",
+      "use": "80E0DC",
+      "meaning": "Mode $04 selects Full in the earlier background pass."
+    },
+    {
+      "at": "80E0FF",
+      "width": 2,
+      "bank": "80",
+      "target": "80E111",
+      "use": "80E0DC",
+      "meaning": "Mode $0C selects Hold in the earlier background pass."
+    },
+    {
+      "at": "80E101",
+      "width": 2,
+      "bank": "80",
+      "target": "80E1B6",
+      "use": "80E0DC",
+      "meaning": "Mode $0E selects HalfX in the earlier background pass."
+    },
+    {
+      "at": "80E103",
+      "width": 2,
+      "bank": "80",
+      "target": "80E1BB",
+      "use": "80E0DC",
+      "meaning": "Mode $10 selects HalfY in the earlier background pass."
+    }
+  ],
+  "gaps": [
+    "Static CPU analysis and raw placement comparison only. Live slot contention, repeated column admission, camera timing, other background writers and the first visible change were not measured.",
+    "The ordinary axis lookup assumes DB=$06, consistent with the exporter's $86 mirror. The indexed program calls use bank $03 regardless of DB. Neither table index has a local range check.",
+    "The initialization path stores side 2 only for a negative comparison. A nonnegative first sample relies on an existing zero side byte. Normal retirement clears that byte, but an independently prefilled slot could behave differently. No such anomalous spawn was established.",
+    "The 45 rows include seven selectors without source placements, $03, $0F, $12, $13, $19, $1A and $1E. The forward action for $0F writes only mode $0C. ReadBackgroundCrossing requires a pair of offset stores and would reject that form. This is not an observed defect for any placed row.",
+    "XSharp uses a tracked side per activator, strict less-than on the floored point, and updates matching BackgroundFollow entities. The ROM uses the N flag after a 16-bit subtraction and writes shared RAM. No discrepancy on the reviewed levels is inferred from these implementation differences."
+  ]
+}

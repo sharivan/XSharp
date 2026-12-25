@@ -1,0 +1,759 @@
+{
+  "id": "x3-service-04b6d6",
+  "game": "X3",
+  "title": "Player palette selection, blink timing and descriptor writes",
+  "summary": "On the pinned X3 ROM, the selector loads the Zero program alone or loads the X program indexed by the raw weapon selection. Buster and Hyper Charge can then receive a second, overwriting program if all four chip bits are present. The ordinary and highlighted charge phases write to the same 16-word WRAM range via different offsets and different accumulator widths. The highlighted path clears $00A2 as part of a word store, then increments that word starting at $00A2, leaving its low byte at one. The ordinary path increments the preexisting byte. This is a CPU-side review only. $04:B6D6 and $01:804A/$01:805B execute from ROM. $00:8038..803B sets DBR to $06 at initialization. The directory and blink table use that bank under the normal player calling convention. $86 is its LoROM mirror. The descriptor source bank $0C is set explicitly by the loader.",
+  "sources": [
+    "docs/parity/player-armor-source.json",
+    "docs/parity/armor-capsules.md",
+    "EnemyExtractor/X3CapsulePaletteExporter.cs",
+    "EnemyExtractor/PlayerWeaponExtractor.X3Palettes.cs",
+    "XSharp.Tests/X3PlayerWeaponPaletteTests.cs",
+    "XSharp/Engine/Entities/PlayerX3HyperCharge.cs",
+    "XSharp/Engine/Players/SnesBusterChargeControl.cs"
+  ],
+  "blocks": [
+    {
+      "at": "04AA85",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Hyper Charge cleanup resets all three blink fields before transferring control.",
+      "notes": {
+        "04AA85": "Clear the blink level.",
+        "04AA87": "Clear the countdown.",
+        "04AA89": "Clear the phase table offset as well.",
+        "04AA8B": "Tail jump to the selector. Its RTS returns to the caller of this phase."
+      }
+    },
+    {
+      "at": "04AD9C",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Consumption callback shown for the byte-index caller. The saved status also permits a wide-index caller.",
+      "notes": {
+        "04AD9C": "Push X at its incoming width before saving the status.",
+        "04ADA0": "Player +$AC bit 7 skips the two clears and the selection call.",
+        "04ADA2": "Clear the blink level.",
+        "04ADA4": "Clear the timer but leave +$82 unchanged.",
+        "04ADA6": "Call the normal selector, which forces byte indexes on return.",
+        "04ADA9": "Restore the original width before PLX and RTS at $04:ADAA..ADAB."
+      }
+    },
+    {
+      "at": "04B6D6",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Common restore entry. M8/X8 is the cleanup case. A blink restore can enter M16/X16.",
+      "notes": {
+        "04B6D6": "Normalize A to one byte regardless of incoming width.",
+        "04B6D8": "Use word indexes for the program offset in Y.",
+        "04B6DA": "Use the absolute current selection rather than assuming the caller has the player direct page.",
+        "04B6DD": "Save only the low byte to scratch.",
+        "04B6E3": "The zero character selector enters the X branch.",
+        "04B6E5": "The other character selects byte offset $00D0.",
+        "04B6E8": "Load the character resource without a destination adjustment. The service restores M8/X16.",
+        "04B6EC": "Skip X-specific selection and chip tests."
+      }
+    },
+    {
+      "at": "04B6EE",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "X selection uses a raw byte offset and can apply a second program.",
+      "notes": {
+        "04B6F0": "Read the scratch word, including a possibly stale upper byte.",
+        "04B6F3": "Discard that upper byte before adding the base.",
+        "04B6F7": "Add $0100 directly. There is no doubling, parity test or range clamp here.",
+        "04B6FB": "Apply the indexed program before testing for a chip override. The loader restores M16/X16.",
+        "04B704": "The Buster selection $00 allows the override test.",
+        "04B708": "Any other selection except $12 skips the override.",
+        "04B70D": "Ignore the lower nibble.",
+        "04B711": "Require all four upper bits, not just a single chip.",
+        "04B713": "Choose resource $01B8 only after the base load.",
+        "04B716": "A second unbiased load targets the same 16-word destination. The caller has M8/X16 here."
+      }
+    },
+    {
+      "at": "04B71A",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "The common exit uses byte writes regardless of the caller.",
+      "notes": {
+        "04B71A": "Leave A, X and Y in byte mode.",
+        "04B71C": "Clear only $00A1, replacing the value set by the descriptor service.",
+        "04B71F": "Increment $00A2 modulo 256. The neighboring byte at $00A3 is untouched."
+      }
+    },
+    {
+      "at": "04AB67",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Player charge update calls the blink clock.",
+      "notes": {
+        "04AB67": "This call precedes the +$7D check at $04:AB6A. Timing below is measured in calls reaching the clock."
+      }
+    },
+    {
+      "at": "04AF13",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the blink timer and select the highlighted path for nonzero table words.",
+      "notes": {
+        "04AF15": "Level zero bypasses the clock.",
+        "04AF17": "Decrement before testing. An incoming zero wraps to $FF.",
+        "04AF19": "Skip the program change unless the decrement reached zero.",
+        "04AF1D": "Reload two on each change, independent of the initial countdown.",
+        "04AF1F": "Read the byte offset into X before widening it.",
+        "04AF21": "Use word A and indexes for the resource lookup and offset loader.",
+        "04AF23": "Read one word from DBR:$B3B4 + X. The four observed pairs begin at offsets $00, $04, $08 and $0C.",
+        "04AF26": "A zero program is a restore instruction for this clock. It does not load directory entry zero.",
+        "04AF28": "Pass a destination adjustment of 16 words.",
+        "04AF2B": "The loader restores M16/X16 before returning.",
+        "04AF2F": "A word store clears both $00A1 and $00A2.",
+        "04AF32": "The overlapping increment of $00A2..A3 forces $00A2 to one without carrying into $00A3.",
+        "04AF35": "Continue to the same offset toggle as the restore path."
+      }
+    },
+    {
+      "at": "04AF37",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Zero companion word restores the current player program.",
+      "notes": {
+        "04AF37": "Call with M16/X16. The selector returns M8/X8 and has already updated $00A1 and $00A2."
+      }
+    },
+    {
+      "at": "04AF3A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the phase after either program operation.",
+      "notes": {
+        "04AF3A": "M8/X8 is shown for the restore branch. The highlighted branch reaches this SEP with M16/X16.",
+        "04AF3E": "Toggle bit 1, alternating the two adjacent words without changing the pair base.",
+        "04AF40": "Save the resulting byte offset. Execution continues into the separate checks at $04:AF42."
+      }
+    },
+    {
+      "at": "01804A",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Biased loader entry used by the highlighted phase.",
+      "notes": {
+        "01804A": "Save caller flags and widths before touching the direct page.",
+        "01804B": "Save the caller direct page.",
+        "018050": "Store X as a word.",
+        "018053": "Byte STZ explicitly discards its high byte.",
+        "018056": "Byte ASL doubles only the low byte. The bias is (2 * X) modulo 256 bytes, $20 on the reviewed blink path.",
+        "018059": "Join the common loader with the bias already set."
+      }
+    },
+    {
+      "at": "01805B",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Unbiased loader used by the ordinary player selector.",
+      "notes": {
+        "01805B": "Save status for callers using either accumulator width.",
+        "01805C": "Save the caller direct page.",
+        "01805D": "Select byte A for the individual scratch writes.",
+        "01805F": "Ensure word indexes for addressing the directory by Y.",
+        "018061": "Clear the destination bias low byte.",
+        "018064": "Clear its high byte as well."
+      }
+    },
+    {
+      "at": "018067",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve the two-byte directory entry in the current data bank.",
+      "notes": {
+        "01806A": "Install direct page zero. DBR remains unchanged.",
+        "01806B": "Read the low pointer byte from DBR:$8180 + Y, with Y already a byte offset.",
+        "01806E": "Install the low byte at direct-page $10.",
+        "018070": "Read the high byte from the following address.",
+        "018073": "Complete the in-bank descriptor pointer.",
+        "018077": "Set bank $0C for the independent long source pointer.",
+        "018079": "Clear the high byte of the remaining word count."
+      }
+    },
+    {
+      "at": "01807B",
+      "count": 30,
+      "m": 8,
+      "x": 16,
+      "role": "A list consists of four-byte records followed by a zero count.",
+      "notes": {
+        "01807B": "Enter byte mode for a fresh count. Later records arrive here with M16/X16.",
+        "01807F": "Read record byte 0 through the direct-page pointer using DBR.",
+        "018081": "A zero count terminates before reading the other fields.",
+        "018083": "Save a nonzero count in words.",
+        "018086": "Widen A and indexes, and clear carry.",
+        "018088": "Read record bytes 1 and 2 as the source address within bank $0C.",
+        "01808A": "Install the low word of the long source pointer.",
+        "01808E": "The word at record offset 3 includes one byte of the following record.",
+        "018090": "Use only the current destination index.",
+        "018093": "Scale the destination from words to bytes.",
+        "018095": "Add the byte bias. At most $01FE + $00FE, so the following ADC has no carry in.",
+        "01809D": "Store the descriptor pointer advanced by four, independent of the count.",
+        "01809F": "Restart the source index at zero for this record.",
+        "0180A2": "Read one word through the separate long pointer.",
+        "0180A4": "Write to the WRAM mirror at $0300 + X. The player paths begin at $0420.",
+        "0180A7": "Advance Y by two source bytes.",
+        "0180A9": "Advance X by two destination bytes.",
+        "0180AB": "Decrement the word count.",
+        "0180AD": "Copy until zero. The upper count byte is therefore still zero at the next record.",
+        "0180AF": "Fetch the next count from the advanced pointer."
+      }
+    },
+    {
+      "at": "0180B1",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Descriptor terminator restores the caller context.",
+      "notes": {
+        "0180B3": "Write one to $00A1 before the player callers replace it.",
+        "0180B5": "Restore the caller direct page.",
+        "0180B6": "Restore the saved widths before RTL at $01:80B7. The loader does not preserve the original index values."
+      }
+    },
+    {
+      "at": "04B0C5",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Selection changes can replace the pair without resetting its timer.",
+      "notes": {
+        "04B0C7": "Buster takes the charge-dependent path.",
+        "04B0CB": "Selection $12 clears all common blink fields.",
+        "04B0CD": "Other nonzero selections clear saber stock.",
+        "04B0D1": "Select the fourth pair without changing the timer.",
+        "04B0D3": "Return."
+      }
+    },
+    {
+      "at": "04B0D5",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Buster selection with a high charge counter can choose a second or third pair.",
+      "notes": {
+        "04B0D9": "Below $C9 leave the existing pair untouched.",
+        "04B0DD": "Clamp the counter to $C9.",
+        "04B0E2": "Bit 7 of $1FB2 selects the saber pair.",
+        "04B0E9": "With no arm bit $02 return without changing the pair.",
+        "04B0ED": "Arm upgrade chooses offset $04.",
+        "04B0EF": "Return."
+      }
+    },
+    {
+      "at": "04B0F1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Saber-enabled selection.",
+      "notes": {
+        "04B0F3": "Choose the pair at offset $08.",
+        "04B0F7": "Write saber stock $02.",
+        "04B0F9": "Return."
+      }
+    },
+    {
+      "at": "04B0FB",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Entering Hyper Charge clears the common palette clock.",
+      "notes": {
+        "04B0FB": "Clear charge phase.",
+        "04B0FD": "Clear blink level.",
+        "04B0FF": "Clear countdown.",
+        "04B101": "Reset pair and alternation bit together."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Selected weapon byte, also read as absolute $0A0B. $00 selects Buster, $12 selects Hyper Charge. Ordinary special weapon byte offsets are $02 through $10 in steps of two.",
+      "refs": [
+        "04B0C5",
+        "04B6DA"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$B6",
+      "size": 1,
+      "meaning": "Character selector, also absolute $0A8E. A nonzero value takes the separate Zero program.",
+      "refs": [
+        "04B6E0"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$57",
+      "size": 1,
+      "meaning": "Unsigned charge counter. The Buster selection path checks and clamps it at $C9 before choosing a blink pair.",
+      "refs": [
+        "04B0D5",
+        "04B0DD"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$58",
+      "size": 1,
+      "meaning": "Charge phase. Selecting Hyper Charge clears it with the common blink fields.",
+      "refs": [
+        "04B0FB"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$5A",
+      "size": 1,
+      "meaning": "Countdown in enabled blink-clock calls. Charge entry paths at $04:ABF5, $04:AC3F and $04:ACA9 seed 4, 2 and 1 respectively. Each applied program reloads 2.",
+      "refs": [
+        "04AA87",
+        "04ADA4",
+        "04AF17",
+        "04AF1D",
+        "04B0FF"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$5B",
+      "size": 1,
+      "meaning": "Blink level. Any nonzero value runs the countdown. Zero bypasses the clock.",
+      "refs": [
+        "04AA85",
+        "04ADA2",
+        "04AF13",
+        "04B0FD"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$82",
+      "size": 1,
+      "meaning": "Byte offset of the next program word in $06:B3B4. The pair base is $00, $04, $08 or $0C. Bit 1 distinguishes the nonzero word from the zero companion.",
+      "refs": [
+        "04AA89",
+        "04AF1F",
+        "04AF3C",
+        "04AF40",
+        "04B0D1",
+        "04B0ED",
+        "04B0F3",
+        "04B101"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$AC",
+      "size": 1,
+      "meaning": "Bit 7 inhibits the reviewed consumption reset.",
+      "refs": [
+        "04AD9E"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$B7",
+      "size": 1,
+      "meaning": "Saber stock. Selection logic can clear this byte or write $02 when choosing the third pair.",
+      "refs": [
+        "04B0CD",
+        "04B0F7"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$1FD7",
+      "size": 1,
+      "meaning": "All high-nibble chip bits must be set for the second resource load on selections $00 and $12.",
+      "refs": [
+        "04B70A"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$1FD1",
+      "size": 1,
+      "meaning": "Bit 1 selects the arm-upgrade pair in the reviewed charge reconciliation.",
+      "refs": [
+        "04B0E4"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$1FB2",
+      "size": 1,
+      "meaning": "Bit 7 takes priority over the arm-upgrade test when choosing the saber pair.",
+      "refs": [
+        "04B0DF"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$0004",
+      "size": 1,
+      "meaning": "Saved selection across the base load. The selector masks the word read to retain only this byte.",
+      "refs": [
+        "04B6DD",
+        "04B6F0",
+        "04B701"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Destination byte bias. Either zero, or low eight bits of twice the incoming X index with the high byte cleared.",
+      "refs": [
+        "018050",
+        "018053",
+        "018056",
+        "018061",
+        "018064",
+        "018095"
+      ]
+    },
+    {
+      "base": "Loader direct page ($0000)",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Remaining words in the current record. The loader initializes the upper byte once and processes a count of 1 through 255. Zero terminates the list.",
+      "refs": [
+        "018079",
+        "018083",
+        "0180AB"
+      ]
+    },
+    {
+      "base": "Loader direct page ($0000)",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "In-bank pointer loaded from DBR:$8180 + Y. Advances by four bytes per nonzero record.",
+      "refs": [
+        "01806E",
+        "018073",
+        "01807F",
+        "018088",
+        "01808E",
+        "01809D"
+      ]
+    },
+    {
+      "base": "Loader direct page ($0000)",
+      "offset": "+$14",
+      "size": 3,
+      "meaning": "Long source pointer. Bytes +$14 and +$15 hold a little-endian record address and +$16 is fixed at bank $0C. Y is the byte offset within the source.",
+      "refs": [
+        "018077",
+        "01808A",
+        "0180A2"
+      ]
+    },
+    {
+      "base": "DBR $06",
+      "offset": "$B3B4",
+      "size": 16,
+      "meaning": "Four pairs of little-endian resource offsets. The first words are $0136, $0144, $013A and $0138. Each second word is zero. X addresses bytes, not words.",
+      "refs": [
+        "04AF23"
+      ]
+    },
+    {
+      "base": "DBR $06",
+      "offset": "$8180 + Y",
+      "size": 2,
+      "meaning": "Little-endian address of a descriptor list in the same data bank. Valid reviewed resources already use even byte offsets.",
+      "refs": [
+        "01806B",
+        "018070"
+      ]
+    },
+    {
+      "base": "Descriptor pointed to by $10",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Count of source words. If zero, only this terminator byte is consumed.",
+      "refs": [
+        "01807F",
+        "018081"
+      ]
+    },
+    {
+      "base": "Descriptor pointed to by $10",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Low and high bytes of the source address in bank $0C.",
+      "refs": [
+        "018088",
+        "01808A"
+      ]
+    },
+    {
+      "base": "Descriptor pointed to by $10",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Unsigned destination word index. It is doubled and then the optional byte bias is added.",
+      "refs": [
+        "01808E",
+        "018090",
+        "018093",
+        "018095"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$0420",
+      "size": 32,
+      "meaning": "Player staging area for these programs. Relative to $0300, ordinary index $90 and highlighted index $80 plus 16 words both resolve to byte offset $0120. Each reviewed program has a single 16-word record.",
+      "refs": [
+        "018095",
+        "0180A4"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$00A1",
+      "size": 1,
+      "meaning": "Written as one at each loader terminator. Both reviewed player paths subsequently clear it.",
+      "refs": [
+        "0180B3",
+        "04B71C",
+        "04AF2F"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$00A2",
+      "size": 1,
+      "meaning": "Updated by byte INC on ordinary restore. Highlighted update clears it as the high byte of the preceding STZ then increments the word starting here.",
+      "refs": [
+        "04B71F",
+        "04AF2F",
+        "04AF32"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04AA8C",
+      "width": 2,
+      "bank": "04",
+      "target": "04B6D6",
+      "use": "04AA8B",
+      "meaning": "Hyper cleanup tail jump with byte registers."
+    },
+    {
+      "at": "04ADA7",
+      "width": 2,
+      "bank": "04",
+      "target": "04B6D6",
+      "use": "04ADA6",
+      "meaning": "Consumption callback ordinary restore."
+    },
+    {
+      "at": "04AB68",
+      "width": 2,
+      "bank": "04",
+      "target": "04AF13",
+      "use": "04AB67",
+      "meaning": "Common player blink clock entry."
+    },
+    {
+      "at": "04AF38",
+      "width": 2,
+      "bank": "04",
+      "target": "04B6D6",
+      "use": "04AF37",
+      "meaning": "A zero companion reaches the selector with M16/X16."
+    },
+    {
+      "at": "04AF2C",
+      "width": 3,
+      "bank": "01",
+      "target": "01804A",
+      "use": "04AF2B",
+      "meaning": "Highlighted phase uses the biased loader."
+    },
+    {
+      "at": "04B6E9",
+      "width": 3,
+      "bank": "01",
+      "target": "01805B",
+      "use": "04B6E8",
+      "meaning": "Zero character program, M8/X16."
+    },
+    {
+      "at": "04B6FC",
+      "width": 3,
+      "bank": "01",
+      "target": "01805B",
+      "use": "04B6FB",
+      "meaning": "X indexed selection program, M16/X16."
+    },
+    {
+      "at": "04B717",
+      "width": 3,
+      "bank": "01",
+      "target": "01805B",
+      "use": "04B716",
+      "meaning": "Second load for the all-chip override, M8/X16."
+    },
+    {
+      "at": "068250",
+      "width": 2,
+      "bank": "06",
+      "target": "068551",
+      "use": "01806B",
+      "meaning": "Zero character. DBR:$8180 + $00D0 is read in two parts at $01:806B and $01:8070. One record of 16 words starts at index $90, followed by a zero count."
+    },
+    {
+      "at": "068280",
+      "width": 2,
+      "bank": "06",
+      "target": "0685AF",
+      "use": "01806B",
+      "meaning": "Buster. DBR:$8180 + $0100 is read in two parts at $01:806B and $01:8070. One record of 16 words starts at index $90, followed by a zero count."
+    },
+    {
+      "at": "068282",
+      "width": 2,
+      "bank": "06",
+      "target": "0685B4",
+      "use": "01806B",
+      "meaning": "Weapon selection $02. DBR:$8180 + $0102 is read in two parts at $01:806B and $01:8070. One record of 16 words starts at index $90, followed by a zero count."
+    },
+    {
+      "at": "068284",
+      "width": 2,
+      "bank": "06",
+      "target": "0685B9",
+      "use": "01806B",
+      "meaning": "Weapon selection $04. DBR:$8180 + $0104 is read in two parts at $01:806B and $01:8070. One record of 16 words starts at index $90, followed by a zero count."
+    },
+    {
+      "at": "068286",
+      "width": 2,
+      "bank": "06",
+      "target": "0685BE",
+      "use": "01806B",
+      "meaning": "Weapon selection $06. DBR:$8180 + $0106 is read in two parts at $01:806B and $01:8070. One record of 16 words starts at index $90, followed by a zero count."
+    },
+    {
+      "at": "068288",
+      "width": 2,
+      "bank": "06",
+      "target": "0685C3",
+      "use": "01806B",
+      "meaning": "Weapon selection $08. DBR:$8180 + $0108 is read in two parts at $01:806B and $01:8070. One record of 16 words starts at index $90, followed by a zero count."
+    },
+    {
+      "at": "06828A",
+      "width": 2,
+      "bank": "06",
+      "target": "0685C8",
+      "use": "01806B",
+      "meaning": "Weapon selection $0A. DBR:$8180 + $010A is read in two parts at $01:806B and $01:8070. One record of 16 words starts at index $90, followed by a zero count."
+    },
+    {
+      "at": "06828C",
+      "width": 2,
+      "bank": "06",
+      "target": "0685CD",
+      "use": "01806B",
+      "meaning": "Weapon selection $0C. DBR:$8180 + $010C is read in two parts at $01:806B and $01:8070. One record of 16 words starts at index $90, followed by a zero count."
+    },
+    {
+      "at": "06828E",
+      "width": 2,
+      "bank": "06",
+      "target": "0685D2",
+      "use": "01806B",
+      "meaning": "Weapon selection $0E. DBR:$8180 + $010E is read in two parts at $01:806B and $01:8070. One record of 16 words starts at index $90, followed by a zero count."
+    },
+    {
+      "at": "068290",
+      "width": 2,
+      "bank": "06",
+      "target": "0685D7",
+      "use": "01806B",
+      "meaning": "Weapon selection $10. DBR:$8180 + $0110 is read in two parts at $01:806B and $01:8070. One record of 16 words starts at index $90, followed by a zero count."
+    },
+    {
+      "at": "068292",
+      "width": 2,
+      "bank": "06",
+      "target": "0685DC",
+      "use": "01806B",
+      "meaning": "Hyper Charge. DBR:$8180 + $0112 is read in two parts at $01:806B and $01:8070. One record of 16 words starts at index $90, followed by a zero count."
+    },
+    {
+      "at": "068338",
+      "width": 2,
+      "bank": "06",
+      "target": "068750",
+      "use": "01806B",
+      "meaning": "All-chip override. DBR:$8180 + $01B8 is read in two parts at $01:806B and $01:8070. One record of 16 words starts at index $90, followed by a zero count."
+    },
+    {
+      "at": "0682B6",
+      "width": 2,
+      "bank": "06",
+      "target": "068631",
+      "use": "01806B",
+      "meaning": "Blink pair $00. DBR:$8180 + $0136 is read in two parts at $01:806B and $01:8070. One record of 16 words starts at index $80 before the 16-word bias, followed by a zero count."
+    },
+    {
+      "at": "0682C4",
+      "width": 2,
+      "bank": "06",
+      "target": "068654",
+      "use": "01806B",
+      "meaning": "Blink pair $04. DBR:$8180 + $0144 is read in two parts at $01:806B and $01:8070. One record of 16 words starts at index $80 before the 16-word bias, followed by a zero count."
+    },
+    {
+      "at": "0682BA",
+      "width": 2,
+      "bank": "06",
+      "target": "06863B",
+      "use": "01806B",
+      "meaning": "Blink pair $08. DBR:$8180 + $013A is read in two parts at $01:806B and $01:8070. One record of 16 words starts at index $80 before the 16-word bias, followed by a zero count."
+    },
+    {
+      "at": "0682B8",
+      "width": 2,
+      "bank": "06",
+      "target": "068636",
+      "use": "01806B",
+      "meaning": "Blink pair $0C. DBR:$8180 + $0138 is read in two parts at $01:806B and $01:8070. One record of 16 words starts at index $80 before the 16-word bias, followed by a zero count."
+    }
+  ],
+  "gaps": [
+    "The ROM applies the program selected by the old +$82 before toggling it. For example a countdown of one and offset $04 writes resource $0144, then stores $06. SnesBusterChargeControl.Step also toggles the offset, but HighlightPalette evaluates bit 1 of the current snapshot. With the post-step value $06 it reports false. PlayerX3HyperCharge uses that property for the effect. This is a static phase discrepancy to check against update order and a frame-aligned capture, not a verified visual mismatch.",
+    "The selection branch at $04:B0F7 can write saber stock $02. SnesBusterChargeControl.Restore accepts only $00, $01 and $80 for SaberStored. Which selection or menu transitions expose this value to the host remains unverified.",
+    "X3CapsulePaletteExporter.Read limits the program to even offsets through $01FE, limits the bias to 127 words, caps descriptor count and checks destination bounds. The reviewed CPU loop relies on valid inputs. The literal low-byte shift at $01:8056 discards overflow. The ordinary selection and blink offsets reviewed here all satisfy the exporter bounds.",
+    "The DBR assumption follows initialization, descriptor matches and local source receipts. No exhaustive proof of DBR on every external caller was attempted. The review ends at WRAM writes and the blink clock. The later hardware upload, on-screen phase and other consumers of $00A1..A3 were not traced or emulated."
+  ]
+}

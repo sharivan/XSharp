@@ -1,0 +1,1016 @@
+{
+  "id": "x1-service-8196dc",
+  "game": "X1",
+  "title": "Victory exit request, centering and departure timing",
+  "summary": "On X1 USA v1.0 a positive signed $1F23, nonzero player health byte and an action other than $1A request the exit without dispatching it on that call. The next eligible dispatch uses $81:8BA7. An airborne start has its own landing loop. Grounded initialization selects a speed of 376 subpixels toward the screen center. The walk tests integer screen X before moving and accepts 127 through 129. Centering loads a 32- or 360-count word. The next call advances from substate 6 to 8 without decrementing it. The optional path requires nonzero $1F26 and a nonzero stage, plus either stage ID at least 9 or zero $1FA0. It is tested independently at timer setup, at substate 6 and at expiry. The final marker installs an upward velocity of 2726 subpixels. Movement begins on the next dispatch, then both viewport axes are checked. Widths follow the player wrapper and the local REP and SEP instructions. The airborne call enters $81:992A with A16, unlike the ordinary jump call.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-player-states.md",
+    "docs/parity/native-code/x1/x1-buster-charge.md",
+    "docs/parity/native-code/x1/x1-ride-armor.md",
+    "docs/parity/native-code/x1/x1-dash-command.md",
+    "docs/parity/x1-intro/README.md",
+    "docs/parity/native-code/x1/x1-airborne-movement.md",
+    "docs/parity/native-code/x1/x1-stage-variant.md",
+    "docs/parity/native-code/x1/x1-shotgun-ice.md",
+    "XSharp/Engine/Entities/PlayerX1Victory.cs",
+    "XSharp.Tests/BossVictoryTests.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp/Engine/BaseEngine.cs"
+  ],
+  "blocks": [
+    {
+      "at": "818258",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Decide whether to bypass ordinary controller preparation for this call.",
+      "notes": {
+        "818263": "An existing action $1A must retain its current substate.",
+        "818267": "Test the full health byte for zero. This gate does not mask off bit 7.",
+        "818269": "Tail jump. The RTS in the request helper cannot resume at $81:826C.",
+        "81825B": "Zero keeps ordinary action processing.",
+        "81825D": "A negative byte also bypasses the request. Only $01 through $7F qualify."
+      }
+    },
+    {
+      "at": "8196DC",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the new action and reset its inner selector without executing the controller.",
+      "notes": {
+        "8196DC": "Force both register widths to eight bits.",
+        "8196E0": "Set player +$02 to action $1A.",
+        "8196E2": "Clear the substate byte independently.",
+        "8196E4": "Return immediately with the request pending."
+      }
+    },
+    {
+      "at": "81828D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "On the ordinary path, run the five preliminary services before reading the action.",
+      "notes": {
+        "818290": "Charge processing precedes the action dispatch.",
+        "818293": "Check directional dash input.",
+        "818296": "Then check dash button input.",
+        "818299": "The final pre-dispatch helper can still affect action selection.",
+        "81828D": "The preceding gate bypasses this entire group on the update that requests the exit.",
+        "81829C": "Read the current byte offset only after these calls.",
+        "81829E": "The word at $82A1 plus $1A points to the departure controller in program bank $81."
+      }
+    },
+    {
+      "at": "818BA7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the pending action through a separate eight-word substate table.",
+      "notes": {
+        "818BA7": "Read +$03 directly. The observed selectors are even byte offsets $00 through $0E.",
+        "818BA9": "Read a word from the program bank. There is no local mask or bounds check."
+      }
+    },
+    {
+      "at": "818BBC",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Substate 0 initializes shared words and checks existing floor contact.",
+      "notes": {
+        "818BC1": "Write -32 to the first and third boundary words.",
+        "818BCA": "Write +288 to the second and fourth words.",
+        "818BD2": "Increment +$30 each time substate 0 runs, including after an airborne landing.",
+        "818BD4": "Restore the selected player palette through the shared helper.",
+        "818BD7": "Clear the charge release level. The other charge-state fields are separate.",
+        "818BDD": "The retained floor bit takes the grounded branch immediately.",
+        "818BE1": "Otherwise select airborne substate 2 for the next dispatch.",
+        "818BE5": "The motion setup receives A16 and X8 but returns with A8."
+      }
+    },
+    {
+      "at": "818BE8",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "The motion setup has already restored A8 before this local SEP.",
+      "notes": {
+        "818BE8": "Reassert A8 before the selector operand.",
+        "818BEC": "Select animation $28 and return without a movement call."
+      }
+    },
+    {
+      "at": "818BF1",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "On the floor, choose a fixed horizontal speed toward screen X = 128.",
+      "notes": {
+        "818BF3": "Select centering substate 4.",
+        "818BF7": "X remains eight bits under REP #$20. Default the direction byte to zero.",
+        "818BFC": "Subtract camera integer X from player integer X.",
+        "818C02": "For in-view coordinates, a position at or right of 128 keeps the zero direction.",
+        "818C04": "Left of 128 use bit 6.",
+        "818C06": "Store only one byte.",
+        "818C0B": "BIT reads the word at +$68. V observes bit 6 of +$69.",
+        "818C0D": "Bit 6 selects +$0178. Otherwise use -$0178.",
+        "818C12": "Commit a signed 8.8 velocity of magnitude 376 subpixels per update.",
+        "818C17": "Store $A597 before the setup service. The word consumer is outside this branch.",
+        "818C1B": "Call the common pose helper.",
+        "818C20": "Select animation $2B. Movement begins on a subsequent dispatch."
+      }
+    },
+    {
+      "at": "818C25",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Substate 2 checks for a landing before integrating motion.",
+      "notes": {
+        "818C29": "With no floor bit, take the separate motion path.",
+        "818C2B": "On floor contact reset the substate instead of falling through to centering.",
+        "818C2D": "Clear +$2F and return. Substate 0 can run again next time."
+      }
+    },
+    {
+      "at": "818C30",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Move in air once and return.",
+      "notes": {
+        "818C30": "The shared integrator subtracts unsigned acceleration magnitudes from native velocity before moving."
+      }
+    },
+    {
+      "at": "818C35",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Substate 4 tests the old integer position against a three-pixel acceptance window.",
+      "notes": {
+        "818C3A": "Subtract the current camera X each call.",
+        "818C3E": "Subtract 128 before taking the magnitude.",
+        "818C41": "Keep nonnegative differences. Negate the others.",
+        "818C47": "Compare the magnitude against two before updating position.",
+        "818C4A": "SEP changes M but leaves the sign flag from CMP intact.",
+        "818C4C": "A magnitude of two or more within the screen range requires one additional horizontal step.",
+        "818C50": "Screen X values 127, 128 and 129 instead select substate 6. No coordinate snap.",
+        "818C52": "Copy the same 6 into +$64.",
+        "818C58": "Zero at $00:1F26 forces the short delay.",
+        "818C5F": "A stage byte at least 9 selects the long delay regardless of $1FA0.",
+        "818C64": "For lower stages a nonzero $1FA0 forces the short path.",
+        "818C69": "A remaining nonzero stage byte selects the long path."
+      }
+    },
+    {
+      "at": "818C6B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Load a 32-count delay.",
+      "notes": {
+        "818C6D": "Store $20 as the low byte.",
+        "818C6F": "Clear the high byte, preventing reuse of a previous long delay.",
+        "818C71": "Join the shared pose selection."
+      }
+    },
+    {
+      "at": "818C73",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Load a 360-count delay.",
+      "notes": {
+        "818C75": "Write low byte $68.",
+        "818C79": "High byte $01 makes the little-endian delay $0168."
+      }
+    },
+    {
+      "at": "818C7B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Finish delay setup without decrementing the counter.",
+      "notes": {
+        "818C7D": "Both delays select the same animation $22 before returning."
+      }
+    },
+    {
+      "at": "818C82",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Continue centering only while outside the acceptance window.",
+      "notes": {
+        "818C82": "Move horizontally with the existing velocity. Direction is not recomputed in this substate.",
+        "818C86": "Advance animation after movement."
+      }
+    },
+    {
+      "at": "818C8B",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Substate 6 advances the selector and independently tests the optional command gate.",
+      "notes": {
+        "818C8D": "Install substate 8 before any gate. This call never decrements the word counter.",
+        "818C93": "Skip the command if the long-address gate byte is zero.",
+        "818C98": "Stage zero also bypasses the command.",
+        "818C9C": "A stage byte of 9 or more takes the command path without consulting $1FA0.",
+        "818CA1": "For stages 1 through 8 only, a nonzero $1FA0 suppresses it.",
+        "818CA5": "Call the CPU command interface. The downstream process is outside this review."
+      }
+    },
+    {
+      "at": "818CAA",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Substate 8 decrements in word mode and repeats the optional gate only at zero.",
+      "notes": {
+        "818CAC": "Count down the full word. For example, $0100 becomes $00FF.",
+        "818CB0": "SEP preserves the Z flag of DEC. Any nonzero remainder returns immediately.",
+        "818CB6": "A zero long-address gate branches directly to the shared substate-12 setup.",
+        "818CBB": "Stage zero also skips the optional phase.",
+        "818CBF": "Stages 9 and up need no further condition.",
+        "818CC4": "Otherwise nonzero $1FA0 skips the optional phase.",
+        "818CC8": "Publish substate $0A only when the newly sampled gate allows it.",
+        "818CCC": "Start the optional animation and return. The marker is checked on a later call."
+      }
+    },
+    {
+      "at": "818CD1",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Check the optional animation marker and provide the shared transition to substate $0C.",
+      "notes": {
+        "818CD3": "Bit 7 clear goes to the lower-bit check. If bit 7 is set it has priority over bit 0.",
+        "818CD7": "The counter-expiry bypass and the optional animation completion both select $0C.",
+        "818CDB": "Select animation $49, then return without advancing the animation."
+      }
+    },
+    {
+      "at": "818CE0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "While the optional animation is incomplete, use bit 0 to qualify a side effect.",
+      "notes": {
+        "818CE0": "Move the original flag bit 0 into carry.",
+        "818CE1": "Clear bypasses both requests.",
+        "818CE5": "Issue a CPU-side command.",
+        "818CE9": "Attempt a secondary object request through the local helper.",
+        "818CEC": "Advance the animation regardless of that request."
+      }
+    },
+    {
+      "at": "818CF1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Substate $0C waits for bit 7 before installing the rising motion.",
+      "notes": {
+        "818CF3": "With bit 7 clear, advance animation without changing velocity or substate.",
+        "818CF7": "Set the final substate $0E.",
+        "818CF9": "Increment the separate progress byte.",
+        "818CFD": "Issue the CPU-side transition request.",
+        "818D03": "Clear both bytes of horizontal velocity.",
+        "818D08": "Set native upward speed to 2726 subpixels per update. No position is changed on this call.",
+        "818D0E": "Select animation $47.",
+        "818D12": "Both paths advance animation. The transition therefore advances the newly selected animation immediately."
+      }
+    },
+    {
+      "at": "818D17",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Substate $0E moves before checking the departure boundary.",
+      "notes": {
+        "818D17": "Integrate the signed velocity words into the player position.",
+        "818D1B": "Test the resulting integer position against the extended viewport.",
+        "818D1F": "Carry clear returns via the RTS of the preceding block.",
+        "818D23": "Write $FF to the lock byte. This negative value bypasses the positive request gate.",
+        "818D26": "Tail jump to request action $18 and clear +$03."
+      }
+    },
+    {
+      "at": "8196C2",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Switch to action $18 after the player clears the extended viewport.",
+      "notes": {
+        "8196C2": "Force byte registers.",
+        "8196C6": "Install action $18 independently of the old substate.",
+        "8196C8": "Clear +$03 and return to the outer caller."
+      }
+    },
+    {
+      "at": "818B43",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Action $18 is an empty handler at this layer.",
+      "notes": {
+        "818B43": "If the action survives earlier preparation on the next dispatch it immediately returns."
+      }
+    },
+    {
+      "at": "82806E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Measure both integer axes against a viewport expanded by 64 pixels.",
+      "notes": {
+        "828073": "Subtract camera X from the new integer player X.",
+        "828082": "Otherwise subtract camera Y.",
+        "828089": "Compare biased Y against 352. Valid screen Y runs from -64 through 287 inclusive.",
+        "82807A": "The unsigned interval after adding 64 is [0,384).",
+        "82807D": "Carry set exits immediately on horizontal failure and survives SEP.",
+        "82808C": "Return A8 with carry unchanged from the relevant comparison."
+      }
+    },
+    {
+      "at": "81992A",
+      "count": 18,
+      "m": 16,
+      "x": 8,
+      "role": "Resolve airborne motion for the $1A action with the caller already in word accumulator mode.",
+      "notes": {
+        "819931": "Compute three times that word using the scratch copy.",
+        "819934": "X8 retains $4E. The high substate byte has no effect on this table index.",
+        "819937": "At DBR $86, the six-byte record starts at $86:B9FF. The horizontal magnitude is zero.",
+        "819942": "Write horizontal velocity.",
+        "819944": "The vertical word in the same record is also zero.",
+        "819947": "Write vertical velocity.",
+        "81992A": "A16 reads both action and substate, here $021A.",
+        "81993C": "Bit 6 of +$69 controls the optional sign change. Zero remains zero.",
+        "81994B": "Read the fifth byte of the record with A8.",
+        "81994E": "Install gravity $40. This excerpt ends before the common return path, which retains A8."
+      }
+    },
+    {
+      "at": "819A89",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "The optional marker path requests a resource before searching the auxiliary slot pool.",
+      "notes": {
+        "819A89": "Select the resource through an 8-bit Y argument.",
+        "819A8B": "Run the resource request even if no free object will be found.",
+        "819A8F": "The slot service changes the index width. Its return flag controls the next branch."
+      }
+    },
+    {
+      "at": "819A93",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "On a successful allocation initialize one record and two WRAM control bytes.",
+      "notes": {
+        "819A93": "Nonzero skips all writes and rejoins the common width reset.",
+        "819A95": "Activate the record with a byte increment after a word vacancy test.",
+        "819A9A": "Write type $10.",
+        "819A9F": "Write subtype $2D.",
+        "819AA4": "Copy the player flags.",
+        "819AA9": "Set $7F:839B to $30 only after allocation succeeds.",
+        "819AAF": "Set $7F:829B to $08 on the same path.",
+        "819AB7": "Copy integer player X. The fractional byte is not written here.",
+        "819ABC": "Copy integer player Y only.",
+        "819ABF": "Return to byte widths from either failure or success."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Search 31 records in ascending order with a 32-byte stride.",
+      "notes": {
+        "8282D3": "Use word widths for the vacancy test regardless of incoming status.",
+        "8282D5": "First record is $1928.",
+        "8282DB": "The first zero word transfers directly to the success return.",
+        "8282DF": "Advance by $20 bytes.",
+        "8282E6": "Continue strictly below the exclusive bound $1D08. Last candidate is $1CE8.",
+        "8282EA": "Failure returns A8 = 1, Z clear and X16 at the exclusive end."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return a free auxiliary slot in X.",
+      "notes": {
+        "82833B": "SEP #$22 sets M and Z together, leaving X16 at the first vacant record.",
+        "82833D": "The caller branches on Z and writes only on success."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even action-table offset. A positive request selects $1A. Crossing the extended viewport selects $18.",
+      "refs": [
+        "81825F",
+        "8196E0",
+        "81829C",
+        "8196C6"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Independent even selector into the eight-word table at $81:8BAC. A request resets it to zero. Landing from substate 2 also restarts it.",
+      "refs": [
+        "8196E2",
+        "818BA7",
+        "818BE1",
+        "818BF3",
+        "818C2B",
+        "818C50",
+        "818C8D",
+        "818CC8",
+        "818CD7",
+        "818CF7",
+        "8196C8"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels. The controller computes the signed difference from camera X and 128 before moving. The fractional byte at +$04 does not enter the gate.",
+      "refs": [
+        "818BF9",
+        "818C37",
+        "828071",
+        "819AB5"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels. The bounds test uses this word after velocity integration.",
+      "refs": [
+        "828080",
+        "819ABA"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation flags. Bit 7 advances the phase. In substate $0A bit 0 is tested only while bit 7 is clear.",
+      "refs": [
+        "818CD1",
+        "818CD3",
+        "818CE0",
+        "818CF1",
+        "818CF3"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal velocity. The walk writes +376 or -376 subpixels per update. The final rise explicitly clears the word.",
+      "refs": [
+        "819942",
+        "818C12",
+        "818D03"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 native vertical velocity. Initial air setup writes zero. Departure writes +2726, which the common integrator subtracts from screen Y.",
+      "refs": [
+        "819947",
+        "818D08"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned vertical acceleration in subpixels per update squared. The bank $86 motion row for action $1A sets this to 64.",
+      "refs": [
+        "81994B",
+        "81994E"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Player health byte. Entry requires a nonzero byte without masking, so even $80 satisfies this specific test.",
+      "refs": [
+        "818265",
+        "818267"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Retained contact flags. Floor bit 2 selects grounded setup or ends the airborne waiting state.",
+      "refs": [
+        "818BD9",
+        "818BDB",
+        "818C25",
+        "818C27"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Cleared on landing in substate 2 together with +$03. Other consumers are outside this path.",
+      "refs": [
+        "818C2D"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Incremented each time initialization executes. Its wider interpretation is not established by this slice.",
+      "refs": [
+        "818BD2"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Word set to $A597 on grounded initialization before the pose helper. Its consumer is not traced here.",
+      "refs": [
+        "818C17"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$5B",
+      "size": 1,
+      "meaning": "Charge release level reset on substate 0 entry.",
+      "refs": [
+        "818BD7"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$64",
+      "size": 1,
+      "meaning": "Progress byte written with 6 on centering and incremented on the departure marker.",
+      "refs": [
+        "818C52",
+        "818CF9"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$69",
+      "size": 1,
+      "meaning": "Facing byte. Bit 6 is V for a 16-bit BIT starting at +$68. Grounded setup writes $40 left of center and zero otherwise.",
+      "refs": [
+        "818C06",
+        "818C0B",
+        "81993A"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$8B",
+      "size": 2,
+      "meaning": "Little-endian delay word at $0C33. The only seeds here are $0020 and $0168. Substate 6 leaves the seed intact. Substate 8 decrements the entire word before checking zero.",
+      "refs": [
+        "818C6D",
+        "818C6F",
+        "818C75",
+        "818C79",
+        "818CAC",
+        "818CB0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Current camera integer X used at direction selection, every centering check and departure bounds.",
+      "refs": [
+        "818BFC",
+        "818C3A",
+        "828073"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E50",
+      "size": 2,
+      "meaning": "Current camera integer Y used to bias the vertical boundary check.",
+      "refs": [
+        "828082"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E70",
+      "size": 8,
+      "meaning": "Four consecutive words initialized to -32, 288, -32 and 288. Their readers are not resolved by this code.",
+      "refs": [
+        "818BC1",
+        "818BCA",
+        "818BC4",
+        "818BCD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F23",
+      "size": 1,
+      "meaning": "Only positive signed byte values initiate the request. The final bounds failure stores $FF, which fails the entry sign check.",
+      "refs": [
+        "818258",
+        "81825D",
+        "818D23"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "Long-address read from bank 00. Nonzero is necessary for each of the three optional decisions. Each check reloads it.",
+      "refs": [
+        "818C54",
+        "818C8F",
+        "818CB2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Stage ID. Zero gives the short path. Values 1 through 8 also require $1FA0 clear for the optional path. Values at least 9 skip that additional test.",
+      "refs": [
+        "818C5A",
+        "818C66",
+        "818C95",
+        "818CB8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FA0",
+      "size": 1,
+      "meaning": "Additional suppression byte relevant only to nonzero stage IDs below 9. Its producer is not identified here.",
+      "refs": [
+        "818C61",
+        "818C9E",
+        "818CC1"
+      ]
+    },
+    {
+      "base": "Motion rows in DBR $86",
+      "offset": "$B9B1 + 3 * action",
+      "size": 6,
+      "meaning": "Action offsets advance by two, so rows advance by six bytes. Action $1A chooses $B9FF. Two velocity words and one acceleration byte are consumed. This path does not load the last byte.",
+      "refs": [
+        "819934",
+        "819937",
+        "819944",
+        "81994B"
+      ]
+    },
+    {
+      "base": "Auxiliary slot in X",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "A free record has both leading bytes zero. Success activates the record by incrementing only the first byte after returning to A8.",
+      "refs": [
+        "8282D8",
+        "8282DB",
+        "819A95"
+      ]
+    },
+    {
+      "base": "Auxiliary slot in X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Two adjacent selector bytes set independently to $10 and $2D.",
+      "refs": [
+        "819A9A",
+        "819A9F"
+      ]
+    },
+    {
+      "base": "Auxiliary slot in X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied from the player after the allocation succeeds.",
+      "refs": [
+        "819AB7"
+      ]
+    },
+    {
+      "base": "Auxiliary slot in X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied from the player after the allocation succeeds.",
+      "refs": [
+        "819ABC"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$839B",
+      "size": 1,
+      "meaning": "The successful optional object request writes $30. Allocation failure bypasses the write.",
+      "refs": [
+        "819AA9"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$829B",
+      "size": 1,
+      "meaning": "The same successful request writes $08 here.",
+      "refs": [
+        "819AAF"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "81826A",
+      "width": 2,
+      "bank": "81",
+      "target": "8196DC",
+      "use": "818269",
+      "meaning": "Positive gate, nonzero health and action different from $1A lead to this request."
+    },
+    {
+      "at": "8182B9",
+      "width": 2,
+      "bank": "81",
+      "target": "818B43",
+      "use": "81829E",
+      "meaning": "Word at $82A1 + $18 for the action selected when the player leaves the viewport."
+    },
+    {
+      "at": "8182BB",
+      "width": 2,
+      "bank": "81",
+      "target": "818BA7",
+      "use": "81829E",
+      "meaning": "Bank $81 action word at $82A1 + $1A. The selector is already a byte offset."
+    },
+    {
+      "at": "818BAC",
+      "width": 2,
+      "bank": "81",
+      "target": "818BBC",
+      "use": "818BA9",
+      "meaning": "Substate 0. Initialize and check floor contact."
+    },
+    {
+      "at": "818BAE",
+      "width": 2,
+      "bank": "81",
+      "target": "818C25",
+      "use": "818BA9",
+      "meaning": "Substate 2. Wait for a landing or move in air."
+    },
+    {
+      "at": "818BB0",
+      "width": 2,
+      "bank": "81",
+      "target": "818C35",
+      "use": "818BA9",
+      "meaning": "Substate 4. Test screen center before moving."
+    },
+    {
+      "at": "818BB2",
+      "width": 2,
+      "bank": "81",
+      "target": "818C8B",
+      "use": "818BA9",
+      "meaning": "Substate 6. Advance to the delay and test the optional command gate."
+    },
+    {
+      "at": "818BB4",
+      "width": 2,
+      "bank": "81",
+      "target": "818CAA",
+      "use": "818BA9",
+      "meaning": "Substate 8. Decrement the word counter before testing the next branch."
+    },
+    {
+      "at": "818BB6",
+      "width": 2,
+      "bank": "81",
+      "target": "818CD1",
+      "use": "818BA9",
+      "meaning": "Substate 10. Poll the optional animation marker."
+    },
+    {
+      "at": "818BB8",
+      "width": 2,
+      "bank": "81",
+      "target": "818CF1",
+      "use": "818BA9",
+      "meaning": "Substate 12. Poll the departure marker."
+    },
+    {
+      "at": "818BBA",
+      "width": 2,
+      "bank": "81",
+      "target": "818D17",
+      "use": "818BA9",
+      "meaning": "Substate 14. Run the final movement state."
+    },
+    {
+      "at": "818BD5",
+      "width": 2,
+      "bank": "81",
+      "target": "819E85",
+      "use": "818BD4",
+      "meaning": "Prepare player state before the first floor test."
+    },
+    {
+      "at": "818BE6",
+      "width": 2,
+      "bank": "81",
+      "target": "81992A",
+      "use": "818BE5",
+      "meaning": "Airborne setup entered with A16 and X8."
+    },
+    {
+      "at": "818BED",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "818BEC",
+      "meaning": "Initialize the airborne animation on entry without floor support."
+    },
+    {
+      "at": "818C1C",
+      "width": 2,
+      "bank": "81",
+      "target": "819588",
+      "use": "818C1B",
+      "meaning": "Common pose helper reached only on the grounded branch here."
+    },
+    {
+      "at": "818C21",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "818C20",
+      "meaning": "Initialize the centering animation on entry with support."
+    },
+    {
+      "at": "818C31",
+      "width": 3,
+      "bank": "82",
+      "target": "828174",
+      "use": "818C30",
+      "meaning": "Shared acceleration and position helper for the airborne path."
+    },
+    {
+      "at": "818C7E",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "818C7D",
+      "meaning": "Common animation selector for both delay lengths."
+    },
+    {
+      "at": "818C83",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "use": "818C82",
+      "meaning": "Horizontal integration during centering."
+    },
+    {
+      "at": "818C87",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "818C86",
+      "meaning": "Advance animation after the horizontal update."
+    },
+    {
+      "at": "818CA6",
+      "width": 3,
+      "bank": "80",
+      "target": "8087A2",
+      "use": "818CA5",
+      "meaning": "Optional CPU-side request at the transition from substate 6 to 8."
+    },
+    {
+      "at": "818CCD",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "818CCC",
+      "meaning": "Optional marker-driven phase when the gate still holds at expiry."
+    },
+    {
+      "at": "818CDC",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "818CDB",
+      "meaning": "Shared animation selection after the optional phase or its bypass."
+    },
+    {
+      "at": "818CEA",
+      "width": 2,
+      "bank": "81",
+      "target": "819A89",
+      "use": "818CE9",
+      "meaning": "Auxiliary object request conditioned by the old animation flags."
+    },
+    {
+      "at": "818CED",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "818CEC",
+      "meaning": "Advance the optional phase animation."
+    },
+    {
+      "at": "818D0F",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "818D0E",
+      "meaning": "Select the upward departure animation."
+    },
+    {
+      "at": "818D13",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "818D12",
+      "meaning": "Advance even on the call that selects the new animation."
+    },
+    {
+      "at": "818D18",
+      "width": 3,
+      "bank": "82",
+      "target": "82820A",
+      "use": "818D17",
+      "meaning": "Velocity integration precedes the boundary test."
+    },
+    {
+      "at": "818D1C",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "818D1B",
+      "meaning": "Return the bounds result in carry."
+    },
+    {
+      "at": "818D27",
+      "width": 2,
+      "bank": "81",
+      "target": "8196C2",
+      "use": "818D26",
+      "meaning": "Request the final action and return without another displacement."
+    },
+    {
+      "at": "819A8C",
+      "width": 3,
+      "bank": "80",
+      "target": "808A7B",
+      "use": "819A8B",
+      "meaning": "Resource request before the slot search."
+    },
+    {
+      "at": "819A90",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "819A8F",
+      "meaning": "Shared ascending slot allocator for the optional effect."
+    }
+  ],
+  "gaps": [
+    "This is static analysis of USA v1.0. The X1 Intro README and PlayerX1Victory.cs cite USA Rev 1 addresses and timing. The pinned build has the substate table at $81:8BAC and the decrement at $81:8CAC. Do not transplant addresses between the revisions.",
+    "PlayerX1Victory.AdvanceX1Victory keeps a separate Centered step for the Intro. The normal boss route enters Wait with 377 updates, including a 16-update allowance beyond the dispatch and 360 decrements. The native word itself is 360 on the long path. Any extra time from scheduling, command processing or a different revision needs a trace. The marker-driven pose and ascent cannot be timed from this controller alone.",
+    "The native walk recomputes the camera-relative difference. The host Intro snapshots the center. During rise XSharp compares only against the top edge, while $82:806E checks both axes. A moving camera or a horizontal boundary crossing would distinguish these cases. Their reachability in a normal exit is unverified.",
+    "The airborne branch assumes the usual data bank $86 for the velocity row. The display boundary consumers, external writes to the three optional-gate bytes, animation data and command processing are outside this review. No emulator, replay or project tests were run."
+  ]
+}

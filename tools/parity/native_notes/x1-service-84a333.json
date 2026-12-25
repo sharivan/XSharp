@@ -1,0 +1,604 @@
+{
+  "id": "x1-service-84a333",
+  "game": "X1",
+  "title": "Independent camera shake channels and pulse timing",
+  "summary": "Static X1 analysis traces both axes from command entry to camera publication. The default vertical entry $84:A333 takes the low A byte as duration and sets amplitude 3 and period 1. A new request overwrites that axis, restarts its phase and leaves the other axis enabled if it was already active. The camera consumes horizontal then vertical after its primary state handler. It decrements lifetime first, toggles phase on countdown expiry and adds a zero-extended pixel amplitude only on the clear phase. The 15-visit ceiling request therefore adds three pixels on visits 2, 4, 6, 8, 10, 12 and 14, then clears its enable bit on visit 15. These are additions inside the routine, not measured screen positions.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-airborne-movement.md",
+    "docs/parity/native-code/x1/x1-flame-mammoth.md",
+    "tools/parity/extract_x1_terrain.py",
+    "tools/parity/extract_x1_missile_source.py",
+    "XSharpShared/Engine/Players/X1/X1HeadImpactShakeControl.cs",
+    "XSharpShared/Engine/Enemies/X1/X1MissileControl.cs",
+    "XSharpShared/Engine/Levels/SteppedShakeControl.cs",
+    "XSharp/Engine/NativeX1Terrain.cs",
+    "XSharp.Bosses.X1/Mammoth.cs"
+  ],
+  "blocks": [
+    {
+      "at": "8184C7",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Qualifying player ceiling interaction. The byte-mode air-control path records a two-step substate counter separately from the camera duration.",
+      "notes": {
+        "8184C9": "Select jump substate four.",
+        "8184CD": "Set the short player counter to two.",
+        "8184CF": "Load 15 camera visits into the low accumulator byte.",
+        "8184D1": "Use the standard vertical amplitude and period."
+      }
+    },
+    {
+      "at": "879437",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Flame Mammoth landing. The reviewed caller uses byte operands for both independent counters.",
+      "notes": {
+        "879439": "Store the 30-update boss counter in the actor direct page.",
+        "87943B": "Request a separate duration of 75 camera visits.",
+        "87943D": "Use the same vertical channel as the ceiling impact."
+      }
+    },
+    {
+      "at": "82D6D5",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "A parameterized vertical request with one-byte immediate loads for X, Y and A.",
+      "notes": {
+        "82D6D5": "Select an unsigned amplitude of five pixels.",
+        "82D6D7": "Request a phase change every two surviving visits.",
+        "82D6D9": "Request a lifetime of 120.",
+        "82D6DB": "Bypass the default X and Y loads."
+      }
+    },
+    {
+      "at": "87BCE5",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Missile terrain event with byte-sized amplitude, period and duration.",
+      "notes": {
+        "87BCE5": "Set amplitude to five pixels.",
+        "87BCE7": "Choose a two-visit period.",
+        "87BCE9": "Request six visits.",
+        "87BCEB": "Initialize the parameterized horizontal channel."
+      }
+    },
+    {
+      "at": "81AF2F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Another byte-mode caller selects fixed horizontal defaults.",
+      "notes": {
+        "81AF2F": "Request 16 visits.",
+        "81AF31": "Use the default horizontal entry."
+      }
+    },
+    {
+      "at": "84A333",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Default vertical request. The caller supplies the duration in A.",
+      "notes": {
+        "84A333": "Save status before changing widths.",
+        "84A334": "Select 8-bit A and indexes for the request.",
+        "84A336": "Choose three pixels.",
+        "84A338": "Choose a one-visit phase period.",
+        "84A33A": "Join the common writer without saving status twice."
+      }
+    },
+    {
+      "at": "84A33C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Explicit vertical request. The reviewed caller already supplies byte arguments.",
+      "notes": {
+        "84A33C": "Save caller status.",
+        "84A33D": "Use low bytes of A, X and Y. The later PLP restores widths, not discarded high index bytes."
+      }
+    },
+    {
+      "at": "84A33F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Overwrite the shared vertical request even if the same channel is already active.",
+      "notes": {
+        "84A33F": "Write the supplied duration byte without a zero guard.",
+        "84A342": "Store unsigned pixel strength from X.",
+        "84A345": "Keep the reload period from Y.",
+        "84A348": "Start the live countdown at the same period.",
+        "84A34B": "Reset phase to zero before the first consumer visit.",
+        "84A350": "Set bit mask $02 without clearing the other axis or any unrelated bits.",
+        "84A353": "Restore caller status. The next block describes the byte-mode callers shown here."
+      }
+    },
+    {
+      "at": "84A354",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the reviewed vertical callers.",
+      "notes": {
+        "84A354": "Return long. A contains the bit mask on the byte-mode path."
+      }
+    },
+    {
+      "at": "84A311",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Default horizontal request. The caller supplies the duration in A.",
+      "notes": {
+        "84A311": "Save status before changing widths.",
+        "84A312": "Select 8-bit A and indexes for the request.",
+        "84A314": "Choose three pixels.",
+        "84A316": "Choose a one-visit phase period.",
+        "84A318": "Join the common writer without saving status twice."
+      }
+    },
+    {
+      "at": "84A31A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Explicit horizontal request. The reviewed caller already supplies byte arguments.",
+      "notes": {
+        "84A31A": "Save caller status.",
+        "84A31B": "Use low bytes of A, X and Y. The later PLP restores widths, not discarded high index bytes."
+      }
+    },
+    {
+      "at": "84A31D",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Overwrite the shared horizontal request even if the same channel is already active.",
+      "notes": {
+        "84A31D": "Write the supplied duration byte without a zero guard.",
+        "84A320": "Store unsigned pixel strength from X.",
+        "84A323": "Keep the reload period from Y.",
+        "84A326": "Start the live countdown at the same period.",
+        "84A329": "Reset phase to zero before the first consumer visit.",
+        "84A32E": "Set bit mask $01 without clearing the other axis or any unrelated bits.",
+        "84A331": "Restore caller status. The next block describes the byte-mode callers shown here."
+      }
+    },
+    {
+      "at": "84A332",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the reviewed horizontal callers.",
+      "notes": {
+        "84A332": "Return long. A contains the bit mask on the byte-mode path."
+      }
+    },
+    {
+      "at": "80D285",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "One scheduler path into the camera routine. Byte-mode caller, with the index width also visible in the camera initialization path.",
+      "notes": {
+        "80D285": "Read the update gate before the camera and subsequent calls.",
+        "80D288": "Nonzero bypasses this camera pass and continues at $80:D293.",
+        "80D28A": "Enter the local camera routine when the gate is clear."
+      }
+    },
+    {
+      "at": "80DDF1",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Camera dispatch, effect consumption and publication. REP #$20 selects word A, retaining byte indexes.",
+      "notes": {
+        "80DDF1": "Preserve caller status before widening A.",
+        "80DDF2": "Save the prior direct page.",
+        "80DDF8": "Set D = $1E48 so +$30 is the shared flag byte at $1E78.",
+        "80DDFB": "Run the indexed camera state first. The three reviewed table words use offsets $00, $02 and $04.",
+        "80DDFE": "Read a word containing flags and the adjacent horizontal lifetime. Only bit zero is tested here.",
+        "80DE03": "Skip the horizontal consumer if bit zero is clear.",
+        "80DE05": "Consume the horizontal request. Every exit returns with word A.",
+        "80DE08": "Reload the same word after any horizontal expiry.",
+        "80DE0A": "Mask only the vertical enable bit. The high byte cannot affect this test.",
+        "80DE0D": "Skip the vertical consumer if bit one is clear.",
+        "80DE0F": "Consume the vertical request independently of horizontal activity.",
+        "80DE12": "Run the subsequent camera service before publishing the final coordinates.",
+        "80DE17": "A zero byte at D+$00 skips the next service.",
+        "80DE19": "Run the conditional service with the camera direct page.",
+        "80DE1E": "Copy the resulting horizontal camera word to $00B4.",
+        "80DE23": "Copy the resulting vertical camera word to $00B6.",
+        "80DE26": "Restore the original direct page.",
+        "80DE27": "Recover the caller status saved on entry."
+      }
+    },
+    {
+      "at": "80DE28",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the selected byte-mode caller.",
+      "notes": {
+        "80DE28": "Return to the scheduler after publication."
+      }
+    },
+    {
+      "at": "80E169",
+      "count": 20,
+      "m": 16,
+      "x": 8,
+      "role": "Consume the horizontal request. Camera dispatch enters with 16-bit A and 8-bit indexes.",
+      "notes": {
+        "80E169": "Narrow A and memory operations to one byte.",
+        "80E16B": "Predecrement the lifetime modulo 256. An active zero wraps to 255.",
+        "80E16D": "Expiry bypasses both the countdown and coordinate addition.",
+        "80E16F": "Predecrement the live countdown modulo 256.",
+        "80E171": "A positive or wrapped nonzero countdown preserves the current phase.",
+        "80E175": "Invert only bit 7 on a countdown expiry.",
+        "80E177": "Commit the phase before deciding whether to apply the effect.",
+        "80E17B": "Reload the live countdown from its saved period.",
+        "80E17F": "Phase bit 7 set skips the coordinate write. The alternate phase adds no negative displacement.",
+        "80E183": "Copy the low strength byte to absolute scratch, outside the camera direct page.",
+        "80E186": "Zero the high scratch byte, making the amplitude unsigned.",
+        "80E189": "Select 16-bit A and clear carry for the word addition.",
+        "80E18D": "Add the zero-extended amplitude to the current camera word.",
+        "80E190": "Write the result back to the live camera coordinate."
+      }
+    },
+    {
+      "at": "80E193",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Expire the horizontal channel or return from the suppressed phase.",
+      "notes": {
+        "80E195": "Clear only this channel enable bit. The other axis remains eligible.",
+        "80E197": "Suppressed phases join here without clearing the enable bit. Widen A for the caller."
+      }
+    },
+    {
+      "at": "80E19A",
+      "count": 20,
+      "m": 16,
+      "x": 8,
+      "role": "Consume the vertical request. Camera dispatch enters with 16-bit A and 8-bit indexes.",
+      "notes": {
+        "80E19A": "Narrow A and memory operations to one byte.",
+        "80E19C": "Predecrement the lifetime modulo 256. An active zero wraps to 255.",
+        "80E19E": "Expiry bypasses both the countdown and coordinate addition.",
+        "80E1A0": "Predecrement the live countdown modulo 256.",
+        "80E1A2": "A positive or wrapped nonzero countdown preserves the current phase.",
+        "80E1A6": "Invert only bit 7 on a countdown expiry.",
+        "80E1A8": "Commit the phase before deciding whether to apply the effect.",
+        "80E1AC": "Reload the live countdown from its saved period.",
+        "80E1B0": "Phase bit 7 set skips the coordinate write. The alternate phase adds no negative displacement.",
+        "80E1B4": "Copy the low strength byte to absolute scratch, outside the camera direct page.",
+        "80E1B7": "Zero the high scratch byte, making the amplitude unsigned.",
+        "80E1BA": "Select 16-bit A and clear carry for the word addition.",
+        "80E1BE": "Add the zero-extended amplitude to the current camera word.",
+        "80E1C1": "Write the result back to the live camera coordinate."
+      }
+    },
+    {
+      "at": "80E1C4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Expire the vertical channel or return from the suppressed phase.",
+      "notes": {
+        "80E1C6": "Clear only this channel enable bit. The other axis remains eligible.",
+        "80E1C8": "Suppressed phases join here without clearing the enable bit. Widen A for the caller."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1F19",
+      "size": 1,
+      "meaning": "Nonzero skips the camera call at $80:D28A on this scheduler path. Other callers can enter separately.",
+      "refs": [
+        "80D285",
+        "80D288"
+      ]
+    },
+    {
+      "base": "Camera direct page D = $1E48",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Byte offset into the word table at $80:DE29. The three entries precede the first handler and the dispatch has no local bounds check.",
+      "refs": [
+        "80DDF9",
+        "80DDFB"
+      ]
+    },
+    {
+      "base": "Camera direct page D = $1E48",
+      "offset": "+$30 ($1E78)",
+      "size": 1,
+      "meaning": "Bit 0 enables horizontal and bit 1 enables vertical. Initializers use byte TSB, consumers clear their own bit with byte TRB. The dispatch reads 16 bits but tests only the low byte.",
+      "refs": [
+        "84A32E",
+        "84A350",
+        "80DDFE",
+        "80DE00",
+        "80DE08",
+        "80DE0A",
+        "80E195",
+        "80E1C6"
+      ]
+    },
+    {
+      "base": "Camera direct page D = $1E48",
+      "offset": "+$05 ($1E4D)",
+      "size": 2,
+      "meaning": "Horizontal camera word in pixels. The horizontal pulse adds unsigned amplitude with 16-bit wrap before subsequent camera services.",
+      "refs": [
+        "80E18B",
+        "80E190",
+        "80DE1C"
+      ]
+    },
+    {
+      "base": "Camera direct page D = $1E48",
+      "offset": "+$08 ($1E50)",
+      "size": 2,
+      "meaning": "Vertical camera word in pixels. The vertical pulse adds unsigned amplitude with 16-bit wrap before subsequent camera services.",
+      "refs": [
+        "80E1BC",
+        "80E1C1",
+        "80DE21"
+      ]
+    },
+    {
+      "base": "Camera direct page D = $1E48",
+      "offset": "+$31 ($1E79)",
+      "size": 1,
+      "meaning": "Horizontal lifetime. Remaining visits, predecremented before the phase. An enabled zero wraps on the first visit.",
+      "refs": [
+        "84A31D",
+        "80E16B"
+      ]
+    },
+    {
+      "base": "Camera direct page D = $1E48",
+      "offset": "+$32 ($1E7A)",
+      "size": 1,
+      "meaning": "Vertical lifetime. Remaining visits, predecremented before the phase. An enabled zero wraps on the first visit.",
+      "refs": [
+        "84A33F",
+        "80E19C"
+      ]
+    },
+    {
+      "base": "Camera direct page D = $1E48",
+      "offset": "+$36 ($1E7E)",
+      "size": 1,
+      "meaning": "Horizontal period. Reload count in surviving visits per phase change. The writer copies Y here and to the live countdown.",
+      "refs": [
+        "84A323",
+        "80E179"
+      ]
+    },
+    {
+      "base": "Camera direct page D = $1E48",
+      "offset": "+$37 ($1E7F)",
+      "size": 1,
+      "meaning": "Vertical period. Reload count in surviving visits per phase change. The writer copies Y here and to the live countdown.",
+      "refs": [
+        "84A345",
+        "80E1AA"
+      ]
+    },
+    {
+      "base": "Camera direct page D = $1E48",
+      "offset": "+$38 ($1E80)",
+      "size": 1,
+      "meaning": "Horizontal countdown. Live count. Zero after decrement toggles bit 7 and reloads the period.",
+      "refs": [
+        "84A326",
+        "80E16F",
+        "80E17B"
+      ]
+    },
+    {
+      "base": "Camera direct page D = $1E48",
+      "offset": "+$39 ($1E81)",
+      "size": 1,
+      "meaning": "Vertical countdown. Live count. Zero after decrement toggles bit 7 and reloads the period.",
+      "refs": [
+        "84A348",
+        "80E1A0",
+        "80E1AC"
+      ]
+    },
+    {
+      "base": "Camera direct page D = $1E48",
+      "offset": "+$3A ($1E82)",
+      "size": 1,
+      "meaning": "Horizontal strength. Unsigned amplitude from X, in pixels. Zero extension occurs in absolute scratch.",
+      "refs": [
+        "84A320",
+        "80E181"
+      ]
+    },
+    {
+      "base": "Camera direct page D = $1E48",
+      "offset": "+$3B ($1E83)",
+      "size": 1,
+      "meaning": "Vertical strength. Unsigned amplitude from X, in pixels. Zero extension occurs in absolute scratch.",
+      "refs": [
+        "84A342",
+        "80E1B2"
+      ]
+    },
+    {
+      "base": "Camera direct page D = $1E48",
+      "offset": "+$3C ($1E84)",
+      "size": 1,
+      "meaning": "Horizontal phase. Cleared on every request. Bit 7 clear permits the positive pulse, bit 7 set skips it.",
+      "refs": [
+        "84A329",
+        "80E173",
+        "80E177",
+        "80E17D"
+      ]
+    },
+    {
+      "base": "Camera direct page D = $1E48",
+      "offset": "+$3D ($1E85)",
+      "size": 1,
+      "meaning": "Vertical phase. Cleared on every request. Bit 7 clear permits the positive pulse, bit 7 set skips it.",
+      "refs": [
+        "84A34B",
+        "80E1A4",
+        "80E1A8",
+        "80E1AE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Absolute two-byte scratch holding zero-extended strength, reused between the axes.",
+      "refs": [
+        "80E183",
+        "80E186",
+        "80E18D",
+        "80E1B4",
+        "80E1B7",
+        "80E1BE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B4",
+      "size": 2,
+      "meaning": "Published horizontal camera coordinate in pixels after the effect and later services.",
+      "refs": [
+        "80DE1E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B6",
+      "size": 2,
+      "meaning": "Published vertical camera coordinate in pixels after the effect and later services.",
+      "refs": [
+        "80DE23"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8184D2",
+      "width": 3,
+      "target": "84A333",
+      "use": "8184D1",
+      "meaning": "Player ceiling interaction, 15 visits."
+    },
+    {
+      "at": "87943E",
+      "width": 3,
+      "target": "84A333",
+      "use": "87943D",
+      "meaning": "Flame Mammoth landing, 75 visits."
+    },
+    {
+      "at": "82D6DC",
+      "width": 3,
+      "target": "84A33C",
+      "use": "82D6DB",
+      "meaning": "Explicit vertical request with duration 120, amplitude 5 and period 2."
+    },
+    {
+      "at": "87BCEC",
+      "width": 3,
+      "target": "84A31A",
+      "use": "87BCEB",
+      "meaning": "Explicit horizontal request with duration 6, amplitude 5 and period 2."
+    },
+    {
+      "at": "81AF32",
+      "width": 3,
+      "target": "84A311",
+      "use": "81AF31",
+      "meaning": "Default horizontal request with duration 16."
+    },
+    {
+      "at": "80D28B",
+      "width": 2,
+      "target": "80DDF1",
+      "use": "80D28A",
+      "meaning": "Camera pass under the scheduler gate.",
+      "bank": "80"
+    },
+    {
+      "at": "80DE06",
+      "width": 2,
+      "target": "80E169",
+      "use": "80DE05",
+      "meaning": "Apply or expire the horizontal effect.",
+      "bank": "80"
+    },
+    {
+      "at": "80DE10",
+      "width": 2,
+      "target": "80E19A",
+      "use": "80DE0F",
+      "meaning": "Apply or expire the vertical effect.",
+      "bank": "80"
+    },
+    {
+      "at": "80DE13",
+      "width": 2,
+      "target": "80E1CB",
+      "use": "80DE12",
+      "meaning": "Downstream camera service before publication.",
+      "bank": "80"
+    },
+    {
+      "at": "80DE1A",
+      "width": 2,
+      "target": "80B5E6",
+      "use": "80DE19",
+      "meaning": "Conditional service before publication.",
+      "bank": "80"
+    },
+    {
+      "at": "80DE29",
+      "width": 2,
+      "target": "80DE2F",
+      "use": "80DDFB",
+      "meaning": "Program-bank camera state word at byte offset $00. The effects run after the selected handler returns.",
+      "bank": "80"
+    },
+    {
+      "at": "80DE2B",
+      "width": 2,
+      "target": "80DE56",
+      "use": "80DDFB",
+      "meaning": "Program-bank camera state word at byte offset $02. The effects run after the selected handler returns.",
+      "bank": "80"
+    },
+    {
+      "at": "80DE2D",
+      "width": 2,
+      "target": "80DE55",
+      "use": "80DDFB",
+      "meaning": "Program-bank camera state word at byte offset $04. The effects run after the selected handler returns.",
+      "bank": "80"
+    }
+  ],
+  "gaps": [
+    "The ROM has one writable request per axis. NativeX1Terrain.cs adds head-impact and entity offsets, and Mammoth.cs owns an independent clock. Concurrent same-axis requests are a candidate difference. Their overlap in actual gameplay has not been demonstrated.",
+    "SteppedShakeControl and X1HorizontalShakeControl reject a zero period and treat a zero duration as inactive. The ROM writers accept both. A live zero duration wraps to 255 on first use and a zero period wraps the countdown. No reviewed caller here requests those values.",
+    "The low-WRAM interpretation assumes the normal mirrored data bank. Counts refer to visits to the enabled consumer, not guaranteed video frames. The scheduler gate, other camera callers and downstream camera services can affect observable timing and position. No playback or rendering was tested."
+  ]
+}

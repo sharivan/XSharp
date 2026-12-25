@@ -1,0 +1,1057 @@
+{
+  "id": "x1-event-12",
+  "game": "X1",
+  "title": "Actor $23 creates a timed type 2 emitter",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. No direct type 2 $12 placement appears among 417 records in the 13 X1 streams. Stage 01 has type 2 $14 at (6032,1168) with parameter 1 and (6400,608) with parameter 0. Its continuation writes actor family $23. That actor can dynamically allocate $12 at integer (X,Y+16) or (X,Y-24). The event initializes a 120-count timer and returns. Subsequent active visits decrement first, retire on zero and otherwise try one family $20 effect only when ($0B9C & 7) is zero. There are 119 eligible countdown visits, hence 14 or 15 attempts if the global counter advances once per visit. A successful attempt copies event Y and adds an unsigned random 0 through 31 to X. The small-effect pass precedes the event pass, so the new effect cannot update in that earlier pass. Its own 120-step timer is independent of the event.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "XSharp.LevelSandbox/Assets/Levels/X1/01.xlevel",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "docs/parity/native-code/x1/x1-boot-scheduler.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D3B7",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Normal type 2 slot dispatch with D already set to the current record.",
+      "notes": {
+        "80D3B7": "Use byte registers. The surrounding loop advances D by $10 from $1D08 to below $1E08.",
+        "80D3BB": "An active low byte of one is sufficient on the normal path.",
+        "80D3BD": "Read the type 2 selector.",
+        "80D3BF": "Double selector $12 to offset $24.",
+        "80D3C1": "Read the $F5D4 word from bank $80. The directory has 35 inventoried words and no range check at this call."
+      }
+    },
+    {
+      "at": "80D3D8",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Restricted type 2 dispatch.",
+      "notes": {
+        "80D3D8": "Force byte widths before reading activity.",
+        "80D3DC": "Skip all nonnegative activity values, including a fresh $01. Its timer does not advance on that visit.",
+        "80D3E2": "Dispatch negative activity values through the same program-bank words."
+      }
+    },
+    {
+      "at": "80F650",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 2 $12 call veneer.",
+      "notes": {
+        "80F650": "Call the long target with D addressing the event slot.",
+        "80F654": "Return to the type 2 loop after the handler's long return."
+      }
+    },
+    {
+      "at": "82FDC6",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize without testing the global clock.",
+      "notes": {
+        "82FDC6": "LDX reads only the initialization byte at +$01.",
+        "82FDC8": "Any nonzero state proceeds directly to the countdown.",
+        "82FDCA": "Change a fresh record from state zero to one.",
+        "82FDCE": "Seed +$0E with 120.",
+        "82FDD0": "No decrement, allocation or random draw on initialization."
+      }
+    },
+    {
+      "at": "82FDD1",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Decrement precedes any phase check.",
+      "notes": {
+        "82FDD1": "Decrement the byte timer only on dispatched updates.",
+        "82FDD3": "Only a nonzero remainder can reach the emission gate.",
+        "82FDD5": "Tail transfer to slot release, including on phase zero."
+      }
+    },
+    {
+      "at": "82FDD9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "One request on eligible global phases.",
+      "notes": {
+        "82FDD9": "Read the global logic counter, independent of +$0E.",
+        "82FDDE": "Skip the request when any of the low three bits is set.",
+        "82FDE0": "Search the small-effect bank. Both returns leave a byte accumulator and word indexes."
+      }
+    },
+    {
+      "at": "82FDE4",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Allocate family $20 and write only integer positions.",
+      "notes": {
+        "82FDE4": "A full pool skips the whole spawn, including the random draw. The timer was already decremented.",
+        "82FDE6": "Claim the free record. X is the record address, D is still the event.",
+        "82FDEB": "Set effect family $20. This request does not copy an event subtype or an owner pointer.",
+        "82FDEE": "Use word coordinate stores with carry clear.",
+        "82FDF2": "Copy integer Y, preserving the child slot's fractional byte.",
+        "82FDF5": "Advance the random state once after allocation. PHP and PLP in the helper preserve the word widths.",
+        "82FDF9": "Keep five low bits, yielding 0 through 31.",
+        "82FDFC": "Discard any carry before the unsigned offset addition.",
+        "82FDFF": "Store event X plus offset modulo 65536 without changing the child X fraction.",
+        "82FE02": "Restore the byte accumulator."
+      }
+    },
+    {
+      "at": "82FE04",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Common exit from allocation success and failure.",
+      "notes": {
+        "82FE04": "Both allocator paths restore 8-bit indexes.",
+        "82FE06": "Off-phase visits jump here directly with byte indexes."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release called with D pointing to the retiring event or effect.",
+      "notes": {
+        "828398": "Select word stores.",
+        "82839A": "Clear activity and initialization, making the leading word free again.",
+        "82839C": "Clear the next two state bytes.",
+        "82839E": "Clear the final two bytes of the event, including its timer. Position and family bytes are not cleared.",
+        "8283A0": "Return with a byte accumulator."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Small-effect allocation scans 31 records.",
+      "notes": {
+        "8282D3": "Force word accumulator and indexes.",
+        "8282D5": "First candidate is $1928.",
+        "8282DB": "Require a zero leading word, not merely a zero low byte.",
+        "8282DF": "Advance by 32 bytes.",
+        "8282E6": "Stop at the exclusive end $1D08.",
+        "8282E8": "Preserve the word index width.",
+        "8282EA": "Return A=1 and Z clear when exhausted."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Shared allocation success.",
+      "notes": {
+        "82833B": "Set M and Z, retaining 16-bit X. The caller must claim the record."
+      }
+    },
+    {
+      "at": "849086",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Random helper shown at the emitter's widths.",
+      "notes": {
+        "849086": "Save caller status. Family $20 later calls this with 8-bit indexes.",
+        "849094": "After XBA, store the product's high byte as the new state high byte.",
+        "84908E": "Compute three times the old 16-bit state modulo 65536.",
+        "84909B": "Store the old low byte plus the new high byte modulo 256. The emitter masks this result.",
+        "84909E": "Restore the incoming widths and flags."
+      }
+    },
+    {
+      "at": "84909F",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Return with the emitter's M16 and X16.",
+      "notes": {
+        "84909F": "The effect initialization calls return with M16 and X8 instead."
+      }
+    },
+    {
+      "at": "82FE5A",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Upstream link from type 2 $14, after its actor allocation.",
+      "notes": {
+        "82FE5C": "Write actor family $23. This path comes from the separate $82:FE49 event, not an authored $12 row.",
+        "82FE61": "Copy the type 2 event parameter to the actor variant.",
+        "82FE64": "A zero parameter skips the nonzero variant's Y override. The enclosing routine does not test the allocator's Z result."
+      }
+    },
+    {
+      "at": "80D550",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Actor family dispatch from a 64-byte record.",
+      "notes": {
+        "80D550": "Return to byte accumulator and keep byte indexes.",
+        "80D554": "Clear bit 7 of the actor's +$0E.",
+        "80D556": "Select the actor family.",
+        "80D55A": "Read the family $23 word at $F8F3 + $46."
+      }
+    },
+    {
+      "at": "80FA76",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor family $23 veneer.",
+      "notes": {
+        "80FA76": "Dispatch the actor that produces type 2 $12."
+      }
+    },
+    {
+      "at": "82BD64",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor lifecycle directory.",
+      "notes": {
+        "82BD64": "Use the byte at +$01 as an offset into the word table.",
+        "82BD66": "Offsets zero and two select initialization and active processing."
+      }
+    },
+    {
+      "at": "82BD6F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Actor initialization begins with the shared setup.",
+      "notes": {
+        "82BD6F": "Common initialization sets +$01 to two at $82:827F."
+      }
+    },
+    {
+      "at": "82BDF0",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Variant zero has a direct route into the first producing action.",
+      "notes": {
+        "82BDF2": "Mask off the byte following the variant.",
+        "82BDF5": "A nonzero variant skips this direct action selection.",
+        "82BDFA": "A word store sets action six and clears the substate.",
+        "82BDFC": "Clear the word starting at +$03.",
+        "82BE01": "Start with the player's integer X.",
+        "82BE06": "Use initial integer Y $02E0.",
+        "82BE08": "Increment the word at +$39 under M16.",
+        "82BE0A": "Restore byte accumulator for subsequent actor initialization."
+      }
+    },
+    {
+      "at": "82BE13",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by action and test another path to action six.",
+      "notes": {
+        "82BE15": "Use the even offset in +$02. Actions six and eight have producer substates.",
+        "82BE1A": "An existing +$39 bypasses this contact transition.",
+        "82BE1C": "Refresh collision before testing the floor bit.",
+        "82BE24": "No floor contact bypasses the transition.",
+        "82BE28": "Nonzero +$0B takes the velocity reversal path.",
+        "82BE2E": "For variant zero a +$27 byte at least $24 selects action six."
+      }
+    },
+    {
+      "at": "82BE3E",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Contact-triggered selection.",
+      "notes": {
+        "82BE3E": "Set the contact latch from zero.",
+        "82BE42": "Select action six.",
+        "82BE44": "Reset the substate to issue the first request on that action."
+      }
+    },
+    {
+      "at": "82BEA9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action six substate table.",
+      "notes": {
+        "82BEAB": "Use the even substate byte in the bank $82 directory."
+      }
+    },
+    {
+      "at": "82BEB4",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "First producer call at actor Y plus 16.",
+      "notes": {
+        "82BEB6": "Advance the substate before trying to allocate.",
+        "82BEBA": "Clear horizontal velocity.",
+        "82BEBF": "Set upward-positive vertical velocity to -384.",
+        "82BEC4": "Write signed offset +16 to the scratch word.",
+        "82BEC7": "Return to byte accumulator for the producer.",
+        "82BEC9": "Request type 2 $12. No retry loop on pool exhaustion.",
+        "82BECE": "Start the actor's next sequence."
+      }
+    },
+    {
+      "at": "82BED3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Select the wait leading to the second producing action.",
+      "notes": {
+        "82BED7": "Keep the low variant byte.",
+        "82BEDB": "Use twice the variant as a byte index.",
+        "82BEDE": "Compare integer Y with a DBR-relative word. Under DBR $86 the first two thresholds are $0300 and $0520.",
+        "82BEE3": "Below the threshold skip the wait setup.",
+        "82BEE7": "Seed a 200-count wait.",
+        "82BEEB": "Select substate four."
+      }
+    },
+    {
+      "at": "82BEF8",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Transition to action eight.",
+      "notes": {
+        "82BEFA": "Stay in this substate while the byte countdown remains nonzero.",
+        "82BEFE": "Select action eight on expiry.",
+        "82BF00": "Start action eight from substate zero."
+      }
+    },
+    {
+      "at": "82BF1F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action eight substate table.",
+      "notes": {
+        "82BF21": "Substate zero prepares the probe. Substate two tests it."
+      }
+    },
+    {
+      "at": "82BF2C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule the probe before the actor motion setup.",
+      "notes": {
+        "82BF2E": "Select substate two for the next visit.",
+        "82BF30": "The intermediate motion setup switches both registers to word widths."
+      }
+    },
+    {
+      "at": "82BF76",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Prepare a point 32 pixels above the actor.",
+      "notes": {
+        "82BF76": "Restore byte indexes before setting the offsets.",
+        "82BF78": "Zero X offset.",
+        "82BF7C": "The signed Y offset $E0 is -32.",
+        "82BF80": "Start the sequence before returning."
+      }
+    },
+    {
+      "at": "82BF85",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Second producer call is conditional on raw material $0D.",
+      "notes": {
+        "82BF85": "Sample the actor-relative point prepared by the previous substate.",
+        "82BF8B": "Any other material skips the request.",
+        "82BF8F": "Advance to substate four before allocation.",
+        "82BF93": "Set a 60-count wait.",
+        "82BF97": "Low byte of the displacement word.",
+        "82BF9C": "High byte completes $FFE8, or -24 pixels.",
+        "82BF9F": "Create type 2 $12 at actor Y minus 24. This differs from the probe offset.",
+        "82BFA2": "Vertical movement occurs after the possible request."
+      }
+    },
+    {
+      "at": "82C35C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Shared actor-side type 2 allocation.",
+      "notes": {
+        "82C35C": "Search the 16-byte event pool. Return X16 with Z set if a slot is free."
+      }
+    },
+    {
+      "at": "82C360",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the dynamic event from the actor.",
+      "notes": {
+        "82C360": "Failure jumps straight to index-width restoration. Neither caller rolls back its substate.",
+        "82C362": "Claim the record by incrementing its low activity byte.",
+        "82C367": "Write selector $12. This path does not set +$0B.",
+        "82C36A": "Use word arithmetic with carry clear.",
+        "82C36E": "Add the supplied signed displacement to actor Y modulo 65536.",
+        "82C371": "Write integer event Y.",
+        "82C376": "Copy integer actor X.",
+        "82C379": "Restore byte accumulator on success.",
+        "82C37B": "Restore byte indexes on both paths."
+      }
+    },
+    {
+      "at": "828307",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Scan the 16 type 2 records.",
+      "notes": {
+        "828307": "Set M16 and X16.",
+        "828309": "First candidate $1D08.",
+        "828313": "Advance by 16 bytes.",
+        "82830F": "Zero leading word selects the shared success return.",
+        "82831A": "End $1E08 is exclusive.",
+        "82831C": "Switch to byte accumulator on failure.",
+        "82831E": "Return one with Z clear."
+      }
+    },
+    {
+      "at": "80D293",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "The effect loop precedes the event loop on the frame path.",
+      "notes": {
+        "80D296": "Use the normal small-effect walk if $1F17 is zero.",
+        "80D298": "Otherwise run the restricted small-effect walk.",
+        "80D29B": "Both paths converge at the type 2 selector."
+      }
+    },
+    {
+      "at": "80D29D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Select normal versus restricted type 2 visits.",
+      "notes": {
+        "80D29D": "Normal effect walk completes before the event walk starts.",
+        "80D2A3": "When $1F18 is zero use the normal type 2 loop.",
+        "80D2A5": "Nonzero selects the restricted loop.",
+        "80D2A8": "Bypass the normal loop on this path."
+      }
+    },
+    {
+      "at": "80D2AA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Normal event loop call.",
+      "notes": {
+        "80D2AA": "Process all active low bytes including a newly created value of one."
+      }
+    },
+    {
+      "at": "80D36B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Normal small-effect family dispatch.",
+      "notes": {
+        "80D36B": "Read the newly written family once the slot is visited.",
+        "80D36D": "Double $20 to the word offset $40.",
+        "80D36F": "The bank $80 directory starts at $F3CF."
+      }
+    },
+    {
+      "at": "80F4EB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Small-effect $20 veneer.",
+      "notes": {
+        "80F4EB": "Long call with D pointing to the effect, no longer the event."
+      }
+    },
+    {
+      "at": "82F4E0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Effect state is an even byte offset.",
+      "notes": {
+        "82F4E2": "Three words at $F4E5 select birth, continued motion and release."
+      }
+    },
+    {
+      "at": "82F4EB",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Effect birth falls through into its first movement step.",
+      "notes": {
+        "82F4ED": "Select state two.",
+        "82F4EF": "Clear +$12.",
+        "82F4F5": "Copy the resource field from $7F8238.",
+        "82F4FB": "Copy flags from $7F8338.",
+        "82F4FD": "Use a word accumulator and keep byte indexes.",
+        "82F4FF": "First effect-local random draw, separate from event placement.",
+        "82F503": "Use the even byte offsets 0, 2, 4 or 6.",
+        "82F507": "With DBR $86 the signed horizontal words are +96, -64, +128, -128 at $86:DE8B.",
+        "82F50A": "Store the horizontal velocity in 1/256 pixel units.",
+        "82F50C": "Make another draw for the vertical word.",
+        "82F514": "With DBR $86 the four initial upward velocities are +128, +80, +160, +192 at $86:DE93.",
+        "82F517": "Store signed upward speed.",
+        "82F519": "Restore byte accumulator.",
+        "82F51D": "Set downward acceleration to four.",
+        "82F51F": "Clear horizontal acceleration independently.",
+        "82F523": "Initialize the effect's own 120-step timer.",
+        "82F527": "Set the effect's sequence family.",
+        "82F52B": "Initialize the sequence and immediately fall through.",
+        "82F52F": "Count down on birth as well as on subsequent active visits.",
+        "82F531": "A nonzero remainder keeps state two.",
+        "82F535": "At zero select state four without skipping this last movement.",
+        "82F537": "Integrate acceleration and position.",
+        "82F53F": "Skip the position helper on even logic ticks.",
+        "82F541": "Run the position helper on odd ticks.",
+        "82F545": "Advance the sequence and return to the veneer."
+      }
+    },
+    {
+      "at": "82F549",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Effect release on the visit following timer expiry.",
+      "notes": {
+        "82F549": "Clear the effect record through the same release helper used by the event."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 event, 16 bytes",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Set to one when claimed. Normal dispatch accepts nonzero. Restricted dispatch requires bit 7.",
+      "refs": [
+        "82C362",
+        "80D3DC",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Type 2 event, 16 bytes",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "A zero leading word at allocation guarantees a fresh state of zero. The initialization visit sets one.",
+      "refs": [
+        "82830C",
+        "82FDC6",
+        "82FDCA"
+      ]
+    },
+    {
+      "base": "Type 2 event, 16 bytes",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Unsigned integer X copied from the actor. Random displacement is added only to the child's X.",
+      "refs": [
+        "82C376",
+        "82FDFD"
+      ]
+    },
+    {
+      "base": "Type 2 event, 16 bytes",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer actor Y plus the selected signed offset. Children copy this word.",
+      "refs": [
+        "82C371",
+        "82FDF0"
+      ]
+    },
+    {
+      "base": "Type 2 event, 16 bytes",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Selector $12 set by the actor and doubled for the type 2 dispatch table.",
+      "refs": [
+        "82C367",
+        "80D3BD"
+      ]
+    },
+    {
+      "base": "Type 2 event, 16 bytes",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Unsigned timer initialized to 120. The transition to zero retires before another phase test.",
+      "refs": [
+        "82FDCE",
+        "82FDD1",
+        "82839E"
+      ]
+    },
+    {
+      "base": "Actor $23, 64 bytes",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action byte used as a directory offset. Six and eight select distinct producing paths.",
+      "refs": [
+        "82BE15",
+        "82BE42",
+        "82BEFE"
+      ]
+    },
+    {
+      "base": "Actor $23, 64 bytes",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Action substate. Both call sites advance it before checking event slot availability.",
+      "refs": [
+        "82BEA9",
+        "82BEB6",
+        "82BF1F",
+        "82BF8F"
+      ]
+    },
+    {
+      "base": "Actor $23, 64 bytes",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter transferred from the upstream $14 event. Zero enables direct action-six initialization.",
+      "refs": [
+        "82FE61",
+        "82BDF0",
+        "82BE26"
+      ]
+    },
+    {
+      "base": "Actor $23, 64 bytes",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Two signed probe offsets, X zero followed by Y -32. The observed material test requires $0D.",
+      "refs": [
+        "82BF78",
+        "82BF7C",
+        "82BF85"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Signed Y offset supplied as $0010 or $FFE8 and consumed by the shared producer.",
+      "refs": [
+        "82BEC4",
+        "82BF97",
+        "82BF9C",
+        "82C36E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Global tick sampled for the event's low-three-bit phase and the effect's low-bit gate.",
+      "refs": [
+        "82FDD9",
+        "82F53B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BA6",
+      "size": 2,
+      "meaning": "Random state. The event advances this only after allocation. The child makes two further draws on initialization.",
+      "refs": [
+        "849089",
+        "849094",
+        "84909B"
+      ]
+    },
+    {
+      "base": "Small effect, 32 bytes",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Claimed only on successful allocation. The free scan tests the entire leading word.",
+      "refs": [
+        "8282D8",
+        "82FDE6"
+      ]
+    },
+    {
+      "base": "Small effect, 32 bytes",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even lifecycle index. Zero initializes, two advances, four releases.",
+      "refs": [
+        "82F4E0",
+        "82F4ED",
+        "82F535"
+      ]
+    },
+    {
+      "base": "Small effect, 32 bytes",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X set from event X plus 0 through 31. The producer leaves the preceding fraction intact.",
+      "refs": [
+        "82FDFF"
+      ]
+    },
+    {
+      "base": "Small effect, 32 bytes",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied without replacing the slot's prior fractional byte.",
+      "refs": [
+        "82FDF2"
+      ]
+    },
+    {
+      "base": "Small effect, 32 bytes",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Family $20, dispatched through the separate small-effect word table.",
+      "refs": [
+        "82FDEB",
+        "80D36B"
+      ]
+    },
+    {
+      "base": "Small effect, 32 bytes",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Independent 120-step timer decremented immediately on the first effect visit.",
+      "refs": [
+        "82F523",
+        "82F52F"
+      ]
+    },
+    {
+      "base": "Small effect, 32 bytes",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in 1/256 pixel units from the four-word table.",
+      "refs": [
+        "82F507",
+        "82F50A"
+      ]
+    },
+    {
+      "base": "Small effect, 32 bytes",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed in 1/256 pixel units from a separate four-word table.",
+      "refs": [
+        "82F514",
+        "82F517"
+      ]
+    },
+    {
+      "base": "Small effect, 32 bytes",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned downward acceleration of four per update.",
+      "refs": [
+        "82F51D"
+      ]
+    },
+    {
+      "base": "Small effect, 32 bytes",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Horizontal acceleration is zero.",
+      "refs": [
+        "82F51F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F5D4",
+      "width": 2,
+      "bank": "80",
+      "target": "80F650",
+      "use": "80D3C1",
+      "meaning": "Type 2 directory word at $F5B0 + 2*$12. The restricted loop at $80:D3E2 consults the same table."
+    },
+    {
+      "at": "80F651",
+      "width": 3,
+      "target": "82FDC6",
+      "use": "80F650",
+      "meaning": "Exact type 2 $12 entry on this image."
+    },
+    {
+      "at": "82FDD6",
+      "width": 3,
+      "target": "828398",
+      "use": "82FDD5",
+      "meaning": "Free this event without retaining a child reference."
+    },
+    {
+      "at": "82FDE1",
+      "width": 3,
+      "target": "8282D3",
+      "use": "82FDE0",
+      "meaning": "Separate small-effect pool, starting at $1928 with stride $20."
+    },
+    {
+      "at": "82FDF6",
+      "width": 3,
+      "target": "849086",
+      "use": "82FDF5",
+      "meaning": "Random update for horizontal displacement."
+    },
+    {
+      "at": "80F939",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA76",
+      "use": "80D55A",
+      "meaning": "Family $23 in the actor table, distinct from the event and effect tables."
+    },
+    {
+      "at": "80FA77",
+      "width": 3,
+      "target": "82BD64",
+      "use": "80FA76",
+      "meaning": "Family $23 state entry."
+    },
+    {
+      "at": "82BD69",
+      "width": 2,
+      "bank": "82",
+      "target": "82BD6F",
+      "use": "82BD66",
+      "meaning": "Actor initialization."
+    },
+    {
+      "at": "82BD6B",
+      "width": 2,
+      "bank": "82",
+      "target": "82BE13",
+      "use": "82BD66",
+      "meaning": "Active actor control."
+    },
+    {
+      "at": "82BD70",
+      "width": 3,
+      "target": "82827D",
+      "use": "82BD6F",
+      "meaning": "Set active state before variant-specific setup."
+    },
+    {
+      "at": "82BEA5",
+      "width": 2,
+      "bank": "82",
+      "target": "82BEA9",
+      "use": "82BE15",
+      "meaning": "Action six selects the positive-offset event creation path."
+    },
+    {
+      "at": "82BEA7",
+      "width": 2,
+      "bank": "82",
+      "target": "82BF1F",
+      "use": "82BE15",
+      "meaning": "Action eight can create the negative-offset event."
+    },
+    {
+      "at": "82BEAE",
+      "width": 2,
+      "bank": "82",
+      "target": "82BEB4",
+      "use": "82BEAB",
+      "meaning": "Initial substate requests an event at Y+16."
+    },
+    {
+      "at": "82BEB0",
+      "width": 2,
+      "bank": "82",
+      "target": "82BED3",
+      "use": "82BEAB",
+      "meaning": "Next substate selects a wait using an actor-specific threshold."
+    },
+    {
+      "at": "82BEB2",
+      "width": 2,
+      "bank": "82",
+      "target": "82BEF8",
+      "use": "82BEAB",
+      "meaning": "Wait substate can transition to action eight."
+    },
+    {
+      "at": "82BECA",
+      "width": 2,
+      "bank": "82",
+      "target": "82C35C",
+      "use": "82BEC9",
+      "meaning": "Create the positive-offset event."
+    },
+    {
+      "at": "82BF24",
+      "width": 2,
+      "bank": "82",
+      "target": "82BF2C",
+      "use": "82BF21",
+      "meaning": "Probe setup substate."
+    },
+    {
+      "at": "82BF26",
+      "width": 2,
+      "bank": "82",
+      "target": "82BF85",
+      "use": "82BF21",
+      "meaning": "Material-gated event producer."
+    },
+    {
+      "at": "82BF86",
+      "width": 3,
+      "target": "8490A0",
+      "use": "82BF85",
+      "meaning": "Read the actor-relative material with byte widths."
+    },
+    {
+      "at": "82BFA0",
+      "width": 2,
+      "bank": "82",
+      "target": "82C35C",
+      "use": "82BF9F",
+      "meaning": "Create the negative-offset event."
+    },
+    {
+      "at": "82C35D",
+      "width": 3,
+      "target": "828307",
+      "use": "82C35C",
+      "meaning": "Find a vacant type 2 slot."
+    },
+    {
+      "at": "80D29E",
+      "width": 2,
+      "bank": "80",
+      "target": "80D35B",
+      "use": "80D29D",
+      "meaning": "Normal small-effect traversal."
+    },
+    {
+      "at": "80D2A6",
+      "width": 2,
+      "bank": "80",
+      "target": "80D3D2",
+      "use": "80D2A5",
+      "meaning": "Restricted event traversal."
+    },
+    {
+      "at": "80D2AB",
+      "width": 2,
+      "bank": "80",
+      "target": "80D3B1",
+      "use": "80D2AA",
+      "meaning": "Normal type 2 traversal."
+    },
+    {
+      "at": "80F40F",
+      "width": 2,
+      "bank": "80",
+      "target": "80F4EB",
+      "use": "80D36F",
+      "meaning": "Small-effect family $20 entry at $F3CF + $40."
+    },
+    {
+      "at": "80F4EC",
+      "width": 3,
+      "target": "82F4E0",
+      "use": "80F4EB",
+      "meaning": "Family $20 lifecycle."
+    },
+    {
+      "at": "82F4E5",
+      "width": 2,
+      "bank": "82",
+      "target": "82F4EB",
+      "use": "82F4E2",
+      "meaning": "State zero initializes the effect."
+    },
+    {
+      "at": "82F4E7",
+      "width": 2,
+      "bank": "82",
+      "target": "82F52F",
+      "use": "82F4E2",
+      "meaning": "State two continues the countdown."
+    },
+    {
+      "at": "82F4E9",
+      "width": 2,
+      "bank": "82",
+      "target": "82F549",
+      "use": "82F4E2",
+      "meaning": "State four releases next visit."
+    },
+    {
+      "at": "82F500",
+      "width": 3,
+      "target": "849086",
+      "use": "82F4FF",
+      "meaning": "Random index for signed horizontal velocity."
+    },
+    {
+      "at": "82F50D",
+      "width": 3,
+      "target": "849086",
+      "use": "82F50C",
+      "meaning": "Random index for signed upward velocity."
+    },
+    {
+      "at": "82F538",
+      "width": 3,
+      "target": "828174",
+      "use": "82F537",
+      "meaning": "Apply downward acceleration before movement."
+    },
+    {
+      "at": "82F542",
+      "width": 3,
+      "target": "8280B4",
+      "use": "82F541",
+      "meaning": "Position service on odd global ticks."
+    },
+    {
+      "at": "82F546",
+      "width": 3,
+      "target": "848EEA",
+      "use": "82F545",
+      "meaning": "Advance the child sequence."
+    },
+    {
+      "at": "82F54A",
+      "width": 3,
+      "target": "828398",
+      "use": "82F549",
+      "meaning": "Long tail transfer to effect release."
+    }
+  ],
+  "gaps": [
+    "Static analysis of USA 1.0 only. No live activation, encounter timing, random sequence, rendering or other ROM revision was tested. Placements of $14 and a path through actor $23 establish a conditional producer, not a guaranteed count of $12 events per visit.",
+    "The X1 runtime coverage inventory marks $14 open and $12 unplaced. No corresponding factory route was established in the inspected exporter, loader or engine. The $12 intro case for game index 2 in MMXCoreLoader.cs is unrelated. The absence of direct X1 rows does not imply that the ROM handler is unreachable.",
+    "The actor's full encounter, alternate producers and screen acceptance of effects are outside this review. Velocity table values assume the normal $86 data bank set at $80:801E. Frame skips, restricted dispatch, slot pressure and earlier retirement can invalidate the uninterrupted-update count."
+  ]
+}

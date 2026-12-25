@@ -1,0 +1,615 @@
+{
+  "id": "x1-event-0a",
+  "game": "X1",
+  "title": "Unplaced camera lock and interrupted setup",
+  "summary": "In X1 USA 1.0 (SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1), type 2 selector $0A has a valid directory entry but no placements in the 13 reviewed streams. Phase zero tests player X against 3840 pixels. The next phase requests camera limits of X = 3840 and Y = 1024, changes five scheduling bytes and calls $81:9F85. In this revision that address is the high byte of another routine's immediate operand. Entering it as an opcode gives BRK. The native vector reaches the default self-branch. The later camera-equality and release code can be read statically, but this setup path cannot be treated as a functioning camera transition. No enabled XSharp route or normal producer for this selector was established.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/native-spatial-triggers.md",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "docs/parity/native-code/x1/x1-camera-scroll.md",
+    "docs/parity/native-code/x1/x1-camera-lock.md",
+    "docs/parity/native-code/x1/x1-boot-scheduler.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D2A0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the type 2 pass after the small-effect update.",
+      "notes": {
+        "80D2A0": "Read the independent type 2 selector. The five increments in the event stop one byte before this address.",
+        "80D2A3": "Zero selects ordinary processing.",
+        "80D2A5": "Nonzero selects the pass admitting only negative status bytes.",
+        "80D2A8": "Both paths rejoin at $80:D2AD."
+      }
+    },
+    {
+      "at": "80D2AA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Call the ordinary event pass.",
+      "notes": {
+        "80D2AA": "Visit all sixteen records in ascending order."
+      }
+    },
+    {
+      "at": "80D3B1",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Process any record with a nonzero status.",
+      "notes": {
+        "80D3B1": "Widen A to load the first slot address.",
+        "80D3B6": "Set the direct page to the current 16-byte record.",
+        "80D3B7": "The event call starts with 8-bit A, X and Y.",
+        "80D3BB": "Skip the slot only when the activity byte is zero.",
+        "80D3BD": "Read the event ID from +$0A.",
+        "80D3BF": "Double the byte without a local range test. Selector $0A becomes offset $14.",
+        "80D3C1": "Use the program bank and little-endian table. Offset $14 selects the word at $80:F5C4.",
+        "80D3C4": "Widen A and clear carry even if a phase returned with M already clear.",
+        "80D3C7": "Add the 16-byte stride to D.",
+        "80D3CD": "Continue below the exclusive end $1E08.",
+        "80D3CF": "Restore byte widths before returning."
+      }
+    },
+    {
+      "at": "80D3D2",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Process only records marked with bit 7.",
+      "notes": {
+        "80D3D2": "Widen A to load the first slot address.",
+        "80D3D7": "Set the direct page to the current 16-byte record.",
+        "80D3D8": "The event call starts with 8-bit A, X and Y.",
+        "80D3DC": "A status of $00 through $7F skips dispatch. The $FF written by phase zero passes this test.",
+        "80D3DE": "Read the event ID from +$0A.",
+        "80D3E0": "Double the byte without a local range test. Selector $0A becomes offset $14.",
+        "80D3E2": "Use the program bank and little-endian table. Offset $14 selects the word at $80:F5C4.",
+        "80D3E5": "Widen A and clear carry even if a phase returned with M already clear.",
+        "80D3E8": "Add the 16-byte stride to D.",
+        "80D3EE": "Continue below the exclusive end $1E08.",
+        "80D3F0": "Restore byte widths before returning."
+      }
+    },
+    {
+      "at": "80F628",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the bank-$80 word table to the bank-$81 handler.",
+      "notes": {
+        "80F628": "The long call saves the bank and return address for the event's RTL.",
+        "80F62C": "Return to the selected pool loop after the long call returns."
+      }
+    },
+    {
+      "at": "81FE86",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch a phase through five inline words.",
+      "notes": {
+        "81FE86": "Read +$01 directly as a byte offset, not an ordinal.",
+        "81FE88": "Offsets $00, $02, $04, $06 and $08 have entries before the code at $81:FE96. The last two share an RTS.",
+        "81FE8B": "Return to $80:F62C after a phase returns. The instruction length is independent of M."
+      }
+    },
+    {
+      "at": "81FE96",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Phase zero waits for an unsigned horizontal threshold.",
+      "notes": {
+        "81FE96": "Widen only the accumulator.",
+        "81FE98": "Read the integer X word from player $0BA8 + $05.",
+        "81FE9B": "Compare with $0F00 (3840 pixels).",
+        "81FE9E": "Restore byte A while preserving the comparison carry.",
+        "81FEA0": "Below threshold, leave both status and phase unchanged. Equality qualifies.",
+        "81FEA4": "Select phase $02 for the next dispatch. No slot coordinate or parameter enters the test.",
+        "81FEA8": "Store $FF, making this slot eligible for either scheduling pass.",
+        "81FEAA": "No fall-through into the limit writes."
+      }
+    },
+    {
+      "at": "81FEAB",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Phase two fixes both requested camera ranges, then reaches a non-returning call.",
+      "notes": {
+        "81FEAB": "Widen A to set whole-pixel bounds.",
+        "81FEB0": "Set the requested maximum X to $0F00.",
+        "81FEB3": "Set the matching minimum X. These stores do not change the live origin directly.",
+        "81FEB9": "Set the requested maximum Y to $0400.",
+        "81FEBC": "Set the matching minimum Y.",
+        "81FEBF": "Restore byte A before writing the camera step.",
+        "81FEC3": "Set only the low byte of the camera step to two. The existing high byte survives.",
+        "81FEC8": "Write phase $04 before the calls. A stored state does not prove another scheduler pass occurs.",
+        "81FECA": "Increment the first of five independent scheduling selectors, with byte wrap.",
+        "81FECD": "Increment the $1428 pool selector.",
+        "81FED0": "Increment the selector shared by the vehicle and enemy passes.",
+        "81FED3": "Increment the item selector.",
+        "81FED6": "Increment the small-effect selector. The type 2 selector $1F18 is untouched.",
+        "81FED9": "The operand resolves to $81:9F85. A separate decode from that byte gives BRK with signature $9D. The native vector at $00:FFE6 holds $FFAC, which leads to the default loop."
+      }
+    },
+    {
+      "at": "81FEDC",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Encoded continuation after the interrupted call, with no established execution.",
+      "notes": {
+        "81FEDC": "This call would enter $81:A187 after the index setup of a different routine. The recorded byte widths are illustrative for these fixed-length opcodes.",
+        "81FEDF": "The encoded destination $81:A26F is also a branch displacement. It is not verified as an event helper.",
+        "81FEE2": "$81:A28B reads +$0E of the active direct page. Nothing here establishes the expected context.",
+        "81FEE5": "The preceding BRK prevents a normal return to this continuation on the path shown."
+      }
+    },
+    {
+      "at": "81FEE6",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Phase four compares both live camera coordinates for exact equality.",
+      "notes": {
+        "81FEE6": "Analyze this independently dispatched phase with the usual byte-width entry.",
+        "81FEE8": "Read the live horizontal scroll word.",
+        "81FEEE": "A mismatch goes directly to RTS with A still 16-bit. Neither greater-than nor less-than qualifies.",
+        "81FEF0": "Only an exact X match reaches the live vertical scroll read.",
+        "81FEF6": "A Y mismatch also returns with 16-bit A.",
+        "81FEF8": "An exact pair restores byte A.",
+        "81FEFA": "This JSR targets the high operand byte of the JMP at $81:9FAB. A compatible returning helper is not established."
+      }
+    },
+    {
+      "at": "81FEFD",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Conditional cleanup encoding after the unresolved phase-four call.",
+      "notes": {
+        "81FEFD": "If the call returned with byte A, these five stores would clear the same selectors incremented in setup.",
+        "81FF09": "Last such store. Clearing would discard any earlier values instead of reversing each increment.",
+        "81FF0C": "The immediate is shown under the byte-width return assumption. This is not a proved execution path.",
+        "81FF0E": "The encoded next phase is $06. This does not clear the active byte."
+      }
+    },
+    {
+      "at": "81FF10",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return after a failed camera comparison.",
+      "notes": {
+        "81FF10": "Both failed comparisons arrive with M16. The caller's RTL and veneer RTS have fixed widths and the pool loop immediately applies REP #$21."
+      }
+    },
+    {
+      "at": "81FF11",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Shared phase-six and phase-eight return.",
+      "notes": {
+        "81FF11": "Both entries return without changing the slot. Neither entry retires it."
+      }
+    },
+    {
+      "at": "819F83",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Check the ordinary instruction spanning the phase-two target.",
+      "notes": {
+        "819F83": "In the existing debris routine the accumulator is 16-bit. The word literal $0030 spans $81:9F84..9F85. Its high byte is the $00 reached by the event call.",
+        "819F86": "The following word store starts with $9D, also the signature byte when decoded from $81:9F85."
+      }
+    },
+    {
+      "at": "819FAB",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Check the instruction containing the phase-four call target.",
+      "notes": {
+        "819FAB": "This normal jump back to $81:9F17 ends at $81:9FAD. The last operand byte is exactly the address encoded by the phase-four JSR."
+      }
+    },
+    {
+      "at": "81A17D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Check the setup skipped by the first encoded continuation target.",
+      "notes": {
+        "81A17D": "The separate routine widens the indexes before reading its fields.",
+        "81A181": "Place zero in the hidden accumulator byte before loading an index.",
+        "81A185": "Read the 16-bit X address at +$0C.",
+        "81A187": "The unexecuted event continuation would begin here without this index setup."
+      }
+    },
+    {
+      "at": "81A25F",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Locate the branch operand at the next encoded destination.",
+      "notes": {
+        "81A261": "An alternate direction skips this path.",
+        "81A263": "The movement call restores byte A before REP widens it for the signed-speed comparison.",
+        "81A26E": "The relative displacement byte at $81:A26F is $02. It cannot be assumed to be an ordinary subroutine entry.",
+        "81A274": "This separate motion path continues at $81:A287."
+      }
+    },
+    {
+      "at": "81A28B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the final continuation target by its direct-page dependency.",
+      "notes": {
+        "81A28B": "Read the current record's +$0E, not a camera coordinate.",
+        "81A28D": "If clear, branch toward a different object's cleanup at $81:A2C0.",
+        "81A28F": "Otherwise advance its script. The inactive event continuation provides no established script context."
+      }
+    },
+    {
+      "at": "00FFAC",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the native BRK vector trampoline.",
+      "notes": {
+        "00FFAC": "Bank zero native BRK vector $FFE6 contains $FFAC. The long jump enters the same default path used by other unhandled vectors."
+      }
+    },
+    {
+      "at": "808097",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Check the default branch target.",
+      "notes": {
+        "808097": "This fixed-length branch returns to itself. It contains no RTI or RTS to resume the interrupted event."
+      }
+    },
+    {
+      "at": "828307",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the type 2 allocation pool independently of the dispatcher.",
+      "notes": {
+        "828307": "A and indexes become 16-bit for the slot search.",
+        "828309": "The first candidate is $1D08.",
+        "828313": "Advance exactly 16 bytes per occupied record.",
+        "82830C": "Load status and phase together. A zero activity byte alone does not guarantee that the allocator accepts the slot.",
+        "82830F": "A zero word selects the shared success return, preserving the candidate address in X.",
+        "82831A": "Continue only below $1E08, allowing sixteen candidates.",
+        "82831E": "Failure returns one and leaves Z clear. No selector is installed by this allocator."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return the free type 2 slot.",
+      "notes": {
+        "82833B": "Set byte A and the zero flag while retaining 16-bit X. The producer must initialize the record."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 slot at $1D08 + $10 * i, i = 0..15",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte. The ordinary pass accepts any nonzero value. The restricted pass checks bit 7. The allocator checks both this byte and phase as one word. Phase zero writes $FF when the threshold passes.",
+      "refs": [
+        "80D3B9",
+        "80D3DA",
+        "81FEA8",
+        "82830C"
+      ]
+    },
+    {
+      "base": "Type 2 slot at $1D08 + $10 * i, i = 0..15",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Raw byte offset into $81:FE8C. Values $00, $02 and $04 select the threshold, setup and camera comparison. Offsets $06 and $08 share a return. There is no local range or alignment check.",
+      "refs": [
+        "81FE86",
+        "81FE88",
+        "81FEA4",
+        "81FEC8",
+        "81FF0E",
+        "81FF11"
+      ]
+    },
+    {
+      "base": "Type 2 slot at $1D08 + $10 * i, i = 0..15",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Event ID shifted left once for the bank-$80 table. $0A selects byte offset $14 in both passes. No source parameter or marker coordinate is used on the verified threshold or setup prefix.",
+      "refs": [
+        "80D3BD",
+        "80D3BF",
+        "80D3DE",
+        "80D3E0"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels. The comparison is unsigned and inclusive at $0F00. Neither a Y interval nor a direction-of-travel test is part of this branch.",
+      "refs": [
+        "81FE98",
+        "81FE9B",
+        "81FEA0"
+      ]
+    },
+    {
+      "base": "Foreground camera at $1E48",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Live integer X at $1E4D. The phase-four code tests $0F00 for equality before considering Y.",
+      "refs": [
+        "81FEE8",
+        "81FEEB",
+        "81FEEE"
+      ]
+    },
+    {
+      "base": "Foreground camera at $1E48",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Live integer Y at $1E50. The release comparison requires exactly $0400 pixels.",
+      "refs": [
+        "81FEF0",
+        "81FEF3",
+        "81FEF6"
+      ]
+    },
+    {
+      "base": "Foreground camera at $1E48",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Camera limit adjustment step at $1E52. The event writes only its low byte. An effective word of two requires an existing zero high byte.",
+      "refs": [
+        "81FEBF",
+        "81FEC3"
+      ]
+    },
+    {
+      "base": "Foreground camera at $1E48",
+      "offset": "+$16",
+      "size": 2,
+      "meaning": "Requested minimum X at $1E5E. The setup stores $0F00 pixels.",
+      "refs": [
+        "81FEB3"
+      ]
+    },
+    {
+      "base": "Foreground camera at $1E48",
+      "offset": "+$18",
+      "size": 2,
+      "meaning": "Requested maximum X at $1E60. The setup stores $0F00 pixels.",
+      "refs": [
+        "81FEB0"
+      ]
+    },
+    {
+      "base": "Foreground camera at $1E48",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Requested minimum Y at $1E68. The setup stores $0400 pixels.",
+      "refs": [
+        "81FEBC"
+      ]
+    },
+    {
+      "base": "Foreground camera at $1E48",
+      "offset": "+$26",
+      "size": 2,
+      "meaning": "Requested maximum Y at $1E6E. The setup stores $0400 pixels.",
+      "refs": [
+        "81FEB9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F13",
+      "size": 5,
+      "meaning": "Five one-byte scheduling selectors for weapon and charge effects, the $1428 pool, vehicle and enemies, items, and small effects respectively. Incremented separately modulo 256. The conditional cleanup encodes clears, not decrements.",
+      "refs": [
+        "81FECA",
+        "81FECD",
+        "81FED0",
+        "81FED3",
+        "81FED6",
+        "81FEFD",
+        "81FF00",
+        "81FF03",
+        "81FF06",
+        "81FF09"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F18",
+      "size": 1,
+      "meaning": "Zero selects the ordinary event pass and any nonzero value the restricted pass. The setup and conditional cleanup cover only $1F13 through $1F17.",
+      "refs": [
+        "80D2A0",
+        "80D2A3",
+        "80D2A5",
+        "80D2AA"
+      ]
+    },
+    {
+      "base": "Program bank $80",
+      "offset": "$F5B0",
+      "size": 70,
+      "meaning": "Directory of 35 words in the reviewed image. The event's raw ID is doubled without a local bounds check. The $0A word at $F5C4 points to the JSL followed by RTS at $80:F628.",
+      "refs": [
+        "80D3C1",
+        "80D3E2",
+        "80F628",
+        "80F62C"
+      ]
+    },
+    {
+      "base": "Program bank $81",
+      "offset": "$FE8C",
+      "size": 10,
+      "meaning": "Five adjacent little-endian handler offsets. The two final words point at the same single-instruction return immediately before event $0B.",
+      "refs": [
+        "81FE88",
+        "81FE96",
+        "81FEAB",
+        "81FEE6",
+        "81FF11"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D2A6",
+      "width": 2,
+      "bank": "80",
+      "target": "80D3D2",
+      "use": "80D2A5",
+      "meaning": "Nonzero scheduler selector chooses the restricted type 2 pass."
+    },
+    {
+      "at": "80D2AB",
+      "width": 2,
+      "bank": "80",
+      "target": "80D3B1",
+      "use": "80D2AA",
+      "meaning": "Zero scheduler selector chooses the ordinary type 2 pass."
+    },
+    {
+      "at": "80F5C4",
+      "width": 2,
+      "bank": "80",
+      "target": "80F628",
+      "use": "80D3C1",
+      "meaning": "Selector $0A occupies byte offset $14. The restricted pass at $80:D3E2 shares this exact entry."
+    },
+    {
+      "at": "80F629",
+      "width": 3,
+      "bank": "81",
+      "target": "81FE86",
+      "use": "80F628",
+      "meaning": "The five-byte veneer performs a long call to the event and returns to the bank-$80 slot loop."
+    },
+    {
+      "at": "81FE8C",
+      "width": 2,
+      "bank": "81",
+      "target": "81FE96",
+      "use": "81FE88",
+      "meaning": "Phase $00. Unsigned horizontal threshold."
+    },
+    {
+      "at": "81FE8E",
+      "width": 2,
+      "bank": "81",
+      "target": "81FEAB",
+      "use": "81FE88",
+      "meaning": "Phase $02. Camera requests, phase write and scheduling changes before the non-returning call."
+    },
+    {
+      "at": "81FE90",
+      "width": 2,
+      "bank": "81",
+      "target": "81FEE6",
+      "use": "81FE88",
+      "meaning": "Phase $04. Exact comparison of both camera coordinates. Its normal reachability is unproved."
+    },
+    {
+      "at": "81FE92",
+      "width": 2,
+      "bank": "81",
+      "target": "81FF11",
+      "use": "81FE88",
+      "meaning": "Phase $06. Return without retirement."
+    },
+    {
+      "at": "81FE94",
+      "width": 2,
+      "bank": "81",
+      "target": "81FF11",
+      "use": "81FE88",
+      "meaning": "Phase $08. Same return. No writer of this offset appears here."
+    },
+    {
+      "at": "81FEDA",
+      "width": 2,
+      "bank": "81",
+      "target": "819F85",
+      "use": "81FED9",
+      "meaning": "First setup call. The destination byte is $00, which vectors through native BRK. It is also the last immediate byte at $81:9F83.",
+      "interiorOf": "819F83"
+    },
+    {
+      "at": "81FEDD",
+      "width": 2,
+      "bank": "81",
+      "target": "81A187",
+      "use": "81FEDC",
+      "meaning": "Encoded only. The normal surrounding code prepares X and Y before this instruction."
+    },
+    {
+      "at": "81FEE0",
+      "width": 2,
+      "bank": "81",
+      "target": "81A26F",
+      "use": "81FEDF",
+      "meaning": "Encoded only. The target overlaps the branch displacement at $81:A26E.",
+      "interiorOf": "81A26E"
+    },
+    {
+      "at": "81FEE3",
+      "width": 2,
+      "bank": "81",
+      "target": "81A28B",
+      "use": "81FEE2",
+      "meaning": "Encoded only. The destination inspects a local visibility byte."
+    },
+    {
+      "at": "81FEFB",
+      "width": 2,
+      "bank": "81",
+      "target": "819FAD",
+      "use": "81FEFA",
+      "meaning": "Encoded after the equal-coordinate tests. The target overlaps the final operand byte of $81:9FAB. No valid event-service return was established.",
+      "interiorOf": "819FAB"
+    },
+    {
+      "at": "00FFAD",
+      "width": 3,
+      "bank": "80",
+      "target": "808097",
+      "use": "00FFAC",
+      "meaning": "The native BRK vector word at $00:FFE6 selects this trampoline, whose operand leads to a self-branch."
+    }
+  ],
+  "gaps": [
+    "The pinned 13-stream inventory has no type 2 placement of $0A. The inspected exporter switch has no dedicated case for it. That absence alone would not rule out a child event. The four direct JSL references found to $82:8307 are $82:C35C, $82:F0B6, $82:F0F7 and $83:FE75. Their selector writes are $12, $10, $11 and $1B respectively. Indirect creation and other initialization routes were not exhaustively ruled out.",
+    "The $81:9F85 entry is reported as an overlapping call target, not as a second instruction start inside the established word load. The BRK vector and default branch were verified directly. No emulator execution, alternative revision or successful transition to phase four was observed.",
+    "The cleanup after $81:FEFA is conditional on an unproved return with byte A. On the independent mismatch path the compare returns with 16-bit A and both outer loops handle that width. No claim is made that the event restores the camera, retires its own record or performs a usable scene transition.",
+    "Camera words and scheduling bytes are interpreted through the low WRAM mirror and the separately reviewed foreground controller. The event only requests limits. Effective position, camera convergence, simultaneous event writes and actual gameplay eligibility remain unmeasured."
+  ]
+}

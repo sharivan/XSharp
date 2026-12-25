@@ -1,0 +1,403 @@
+{
+  "id": "x1-service-8088cd",
+  "game": "X1",
+  "title": "Boss gauge updates and the interrupt-driven command queue",
+  "summary": "X1 USA v1.0. The gauge paths call $80:88CD to append a two-byte record, then increment their own HP. The helper never reads the HP field or waits for acknowledgement. It advances the write cursor only after both bytes are stored. The native NMI path conditionally calls $80:8822, which can consume at most one record per invocation. It requires unequal cursors and a matching handshake byte. Each cursor is an even offset modulo 32, with no full-queue check in this producer. From equal cursors, 16 uninterrupted appends would make them equal again, which the reader treats as empty. The mask implies this behavior. Actual overflow was not measured.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-flame-mammoth.md",
+    "docs/parity/native-code/x1/x1-spark-mandrill.md",
+    "docs/bosses/review/X1-FlameMammoth.md",
+    "docs/bosses/review/X1-SparkMandrill.md",
+    "XSharp.Bosses.X1/Controllers/FlameMammothControl.cs",
+    "XSharp.Bosses.X1/Controllers/SparkMandrillControl.cs"
+  ],
+  "blocks": [
+    {
+      "at": "8792A8",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Flame Mammoth advances a local counter to gate the fill.",
+      "notes": {
+        "8792A8": "Increment the local counter before testing parity.",
+        "8792AC": "Shift bit 0 into carry.",
+        "8792AD": "Even values skip both the enqueue and HP increment. The intervening argument load is omitted."
+      }
+    },
+    {
+      "at": "8792B1",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Flame Mammoth owns the gauge increment after the call.",
+      "notes": {
+        "8792B1": "Enqueue through the long-call wrapper with byte accumulator and indices.",
+        "8792B5": "Discard the returned queue cursor and read the actor HP byte.",
+        "8792B7": "Strip bit 7 before incrementing.",
+        "8792BA": "Write HP in the caller independently of the consumer.",
+        "8792BE": "An unsigned value below 32 takes the wait path."
+      }
+    },
+    {
+      "at": "889D15",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Spark Mandrill gates the same operation on a shared byte.",
+      "notes": {
+        "889D15": "Read the shared timing byte instead of incrementing a local counter.",
+        "889D18": "Test parity through carry.",
+        "889D19": "Even updates bypass the operation. The intervening argument load is omitted."
+      }
+    },
+    {
+      "at": "889D1D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Spark Mandrill also updates HP locally after enqueue.",
+      "notes": {
+        "889D1D": "The same byte-mode wrapper is called.",
+        "889D21": "Reload local HP without testing the returned cursor.",
+        "889D23": "Retain the low seven bits before adding one.",
+        "889D26": "Store the new gauge value.",
+        "889D2A": "Remain on the fill path while the unsigned value is below 32."
+      }
+    },
+    {
+      "at": "8088CD",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Publish one record with a zero second byte.",
+      "notes": {
+        "8088CD": "Save X using the incoming index width.",
+        "8088CE": "Save Y before replacing its low byte.",
+        "8088CF": "Save the status before forcing byte widths.",
+        "8088D0": "Set the index width to eight bits before the immediate LDY.",
+        "8088D2": "Supply zero for the record second byte.",
+        "8088D4": "Set M and X to byte widths and set carry. No carry input is needed to step the cursor.",
+        "8088D6": "Fetch the write offset. This entry does not compare against the read offset.",
+        "8088D9": "Store the low input byte in the first byte of this slot.",
+        "8088DD": "Store zero in the second byte.",
+        "8088E0": "Two increments advance one record.",
+        "8088E3": "Keep only bits 1 through 4, wrapping $1E to zero after the two increments.",
+        "8088E5": "Publish the new write offset after both data stores.",
+        "8088E8": "Restore status and the original index width before popping the registers."
+      }
+    },
+    {
+      "at": "8088E9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the two byte-width boss callers.",
+      "notes": {
+        "8088E9": "Restore Y. The pulls update N and Z after PLP.",
+        "8088EA": "Restore X. Its value determines final N and Z.",
+        "8088EB": "The new write offset remains in the low accumulator byte."
+      }
+    },
+    {
+      "at": "00FFA4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Native NMI vector trampoline.",
+      "notes": {
+        "00FFA4": "The little-endian native vector word at $00:FFEA is $FFA4. This long jump selects program bank $80."
+      }
+    },
+    {
+      "at": "808168",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Normalize the interrupted context before the queue service gate.",
+      "notes": {
+        "808168": "The interrupted widths may vary. Clear decimal mode and set both register widths to 16 bits before saving registers.",
+        "808172": "Install direct page zero.",
+        "808173": "Push program bank $80.",
+        "808174": "Install it as the data bank for low WRAM and hardware access.",
+        "808175": "Switch to byte registers before processing interrupt state.",
+        "80816A": "Save the full accumulator.",
+        "80816D": "Preserve the interrupted direct page.",
+        "80816E": "Preserve the interrupted data bank."
+      }
+    },
+    {
+      "at": "808177",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Interrupt bookkeeping precedes the consumer gate.",
+      "notes": {
+        "808177": "Clear the byte at $1E08.",
+        "808182": "Write $80 to $2100.",
+        "808185": "The preceding interrupt service selects among the normal $83EB table entries. The reviewed return paths use byte registers.",
+        "80817A": "Increment the byte at $0B9E.",
+        "80817D": "Read the NMI status register."
+      }
+    },
+    {
+      "at": "808188",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Invoke the queue reader only when both interrupt gate bytes are zero.",
+      "notes": {
+        "808188": "Read the first gate after the preceding service.",
+        "808190": "Call the consumer once. No loop retries a blocked record here.",
+        "808193": "Both paths load $FF regardless of whether a record was consumed.",
+        "808195": "Set the first gate.",
+        "808198": "Set the second gate.",
+        "80818B": "Combine both gates with a byte OR.",
+        "80818E": "Any set bit skips the queue service."
+      }
+    },
+    {
+      "at": "808822",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Check the cursors and handshake before publishing a record to the ports.",
+      "notes": {
+        "808822": "Force byte accumulator and indices.",
+        "808824": "Load the read cursor as a byte offset.",
+        "808827": "Compare it with the writer.",
+        "808833": "A mismatch returns without consuming this record.",
+        "808835": "Advance the matching token modulo 256.",
+        "808836": "Save the next expected token before the port writes.",
+        "808840": "Read the first byte for the remaining decisions.",
+        "808845": "Below $F0 skip the two additional control writes.",
+        "808849": "Values $F0 through $FD take the branch that keeps Y as the second byte.",
+        "808850": "Write two to port 3.",
+        "808853": "Join the common port 0 write with A still holding the first byte.",
+        "80882A": "Equal cursors return without touching ports or advancing the reader.",
+        "80882C": "Sample the CPU-facing handshake port.",
+        "80882F": "Compare against the explicit long WRAM address.",
+        "80883A": "Fetch the second byte of the current record first.",
+        "80883D": "Publish this byte on port 1.",
+        "80884B": "For $FE or $FF clear port 2.",
+        "80884E": "Override Y for this control path only."
+      }
+    },
+    {
+      "at": "808855",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Middle control range preserves the auxiliary byte.",
+      "notes": {
+        "808855": "Clear port 2.",
+        "808858": "Mirror the second byte from Y to port 3."
+      }
+    },
+    {
+      "at": "80885B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Commit the first byte before advancing the consumer.",
+      "notes": {
+        "808861": "Use the same even offset mask as the producer.",
+        "808863": "Publish the next read offset once.",
+        "80885B": "All accepted paths write port 0 last.",
+        "80885E": "Two increments advance by two bytes."
+      }
+    },
+    {
+      "at": "808866",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return on empty, busy or successful service.",
+      "notes": {
+        "808866": "An early return leaves both cursors unchanged. The successful path has already advanced the reader."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Boss actor direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Boss HP during fill. Both callers store (old HP AND $7F) + 1, then compare the unsigned result with 32.",
+      "refs": [
+        "8792B5",
+        "8792BA",
+        "889D21",
+        "889D26"
+      ]
+    },
+    {
+      "base": "Boss actor direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Flame Mammoth local counter. A newly odd value admits one fill operation.",
+      "refs": [
+        "8792A8",
+        "8792AA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Spark Mandrill reads bit 0 to decide whether to advance the gauge.",
+      "refs": [
+        "889D15",
+        "889D18"
+      ]
+    },
+    {
+      "base": "Queue in low WRAM",
+      "offset": "$0B72",
+      "size": 32,
+      "meaning": "Sixteen records of two bytes each through $0B91. Even offsets hold the first byte. Odd offsets hold the auxiliary byte, zero for this producer. The consumer writes the auxiliary byte first.",
+      "refs": [
+        "8088D9",
+        "8088DD",
+        "80883A",
+        "808840"
+      ]
+    },
+    {
+      "base": "Queue in low WRAM",
+      "offset": "$0BA3",
+      "size": 1,
+      "meaning": "Write offset. From an aligned starting offset the next is (old + 2) AND $1E. The unit is a byte relative to $0B72.",
+      "refs": [
+        "8088D6",
+        "8088E5",
+        "808827"
+      ]
+    },
+    {
+      "base": "Queue in low WRAM",
+      "offset": "$0BA4",
+      "size": 1,
+      "meaning": "Read offset in bytes. Only a completed port transaction advances it, using the same two-byte stride and mask.",
+      "refs": [
+        "808824",
+        "808863"
+      ]
+    },
+    {
+      "base": "Interrupt gate in low WRAM",
+      "offset": "$0B9D",
+      "size": 1,
+      "meaning": "First gate. OR with $0BA0 must be zero to attempt a read. Set to $FF after the decision.",
+      "refs": [
+        "808188",
+        "808195"
+      ]
+    },
+    {
+      "base": "Interrupt gate in low WRAM",
+      "offset": "$0BA0",
+      "size": 1,
+      "meaning": "Second gate. Any set bit prevents the consumer call. Set to $FF after the decision.",
+      "refs": [
+        "80818B",
+        "808198"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$FFFE",
+      "size": 1,
+      "meaning": "Expected handshake byte at $7E:FFFE. Incremented on a match when a record is pending.",
+      "refs": [
+        "80882F",
+        "808836"
+      ]
+    },
+    {
+      "base": "CPU hardware registers",
+      "offset": "$2140",
+      "size": 1,
+      "meaning": "Last port write of an accepted record. Receives byte zero before the read offset advances.",
+      "refs": [
+        "80885B"
+      ]
+    },
+    {
+      "base": "CPU hardware registers",
+      "offset": "$2141",
+      "size": 1,
+      "meaning": "First port write of an accepted record. Receives byte one.",
+      "refs": [
+        "80883D"
+      ]
+    },
+    {
+      "base": "CPU hardware registers",
+      "offset": "$2142",
+      "size": 1,
+      "meaning": "Read to compare the handshake. Some accepted control paths also write zero. Reads and writes need not represent the same latch.",
+      "refs": [
+        "80882C",
+        "80884B",
+        "808855"
+      ]
+    },
+    {
+      "base": "CPU hardware registers",
+      "offset": "$2143",
+      "size": 1,
+      "meaning": "Extra control write for the two upper intervals. The middle interval uses the auxiliary byte and the highest interval uses two.",
+      "refs": [
+        "808850",
+        "808858"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8792B2",
+      "width": 3,
+      "bank": "80",
+      "target": "8088CD",
+      "use": "8792B1",
+      "meaning": "Flame Mammoth fill uses a direct long call."
+    },
+    {
+      "at": "889D1E",
+      "width": 3,
+      "bank": "80",
+      "target": "8088CD",
+      "use": "889D1D",
+      "meaning": "Spark Mandrill fill uses the same long call."
+    },
+    {
+      "at": "00FFA5",
+      "width": 3,
+      "bank": "80",
+      "target": "808168",
+      "use": "00FFA4",
+      "meaning": "Native interrupt trampoline selects the bank $80 handler."
+    },
+    {
+      "at": "808186",
+      "width": 2,
+      "bank": "80",
+      "target": "8083D9",
+      "use": "808185",
+      "meaning": "Interrupt service dispatched immediately before the gate."
+    },
+    {
+      "at": "808191",
+      "width": 2,
+      "bank": "80",
+      "target": "808822",
+      "use": "808190",
+      "meaning": "The gated same-bank call services at most one pending record."
+    }
+  ],
+  "gaps": [
+    "Static CPU control only. The hardware peer, payload meanings, latency, maximum observed backlog and all producers of the two interrupt gate bytes were not traced. The queue layout alone does not establish a per-frame service rate.",
+    "The two XSharp controllers advance HP on their respective odd updates and compare for equality with 32. Neither shown fill branch explicitly masks bit 7 or checks queue state. The source compares unsigned after masking and incrementing. Verify any divergence using reachable HP states before changing the controllers.",
+    "The interrupt can arrive with different register widths. The listing uses an interrupted 8-bit case through the initial REP. The interrupt code then sets its own widths. The producer examples assume the usual low WRAM mirror in the data bank. No live register capture was made."
+  ]
+}

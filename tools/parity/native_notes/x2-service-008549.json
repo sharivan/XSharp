@@ -1,0 +1,452 @@
+{
+  "id": "x2-service-008549",
+  "game": "X2",
+  "title": "Two-byte command ring and NMI acknowledgement gate",
+  "summary": "The X2 US long entry at $00:8549 supplies zero as the second byte. The alternate entry at $00:84FB preserves a caller-supplied second byte for the same ring layout. Both publish the write cursor only after writing both bytes. The 16 even offsets $00 through $1E address a 32-byte ring. The producer has no read-cursor or full check. The relocated NMI reader compares the two cursors, tests an acknowledgement byte, and advances at most one record per eligible invocation. The long wrappers restore X, Y and the original register widths, but the final PLX sets N and Z from the restored X. Absolute low-memory references assume the caller DB maps low WRAM. For the NMI path DB $06 or $00 maps the same WRAM and hardware ports. All conclusions are static CPU control-flow observations.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "docs/parity/native-code/x2/x2-crystal-snail.md",
+    "docs/bosses/review/crystal-snail/Timing.md",
+    "EnemyExtractor/Cpu65816.cs"
+  ],
+  "blocks": [
+    {
+      "at": "07BB3E",
+      "m": 8,
+      "x": 8,
+      "role": "Confirm the ordinary byte-width caller.",
+      "notes": {
+        "07BB3E": "The SEP at $07:BB3A selected 8-bit A. This path enters with 8-bit indexes and calls the long zero-parameter wrapper."
+      },
+      "count": 1
+    },
+    {
+      "at": "07BF34",
+      "m": 16,
+      "x": 8,
+      "role": "Confirm a word-accumulator caller and its post-call width.",
+      "notes": {
+        "07BF34": "The REP at $07:BF26 selected 16-bit A. X and Y remain 8-bit. Only the low accumulator byte is queued.",
+        "07BF38": "The return restores 16-bit A before this word decrement. DEC sets fresh N and Z.",
+        "07BF3A": "The caller explicitly returns to 8-bit A after decrementing."
+      },
+      "count": 3
+    },
+    {
+      "at": "01DD3E",
+      "m": 8,
+      "x": 8,
+      "role": "Check the first parameterized long call in a byte-width sequence.",
+      "notes": {
+        "01DD3E": "The preceding two-byte LDY and LDA instructions at $01:DD3A and $01:DD3C establish the byte-width calling context."
+      },
+      "count": 1
+    },
+    {
+      "at": "01DD44",
+      "m": 8,
+      "x": 8,
+      "role": "Check reuse of the restored Y parameter.",
+      "notes": {
+        "01DD44": "Only A was loaded after the prior return. The wrapper restored Y for this second call."
+      },
+      "count": 1
+    },
+    {
+      "at": "01DD4A",
+      "m": 8,
+      "x": 8,
+      "role": "Contrast the final call in the same caller sequence.",
+      "notes": {
+        "01DD4A": "This call selects the zero-parameter entry without changing caller Y.",
+        "01DD4E": "Return locally after the long wrapper restores the saved index registers."
+      },
+      "count": 2
+    },
+    {
+      "at": "008488",
+      "m": 8,
+      "x": 8,
+      "role": "Confirm the local zero-parameter entry.",
+      "notes": {
+        "008488": "The path from $00:8465 selects byte widths and tail-jumps into the local writer, retaining the caller's short return address."
+      },
+      "count": 1
+    },
+    {
+      "at": "0084FB",
+      "m": 8,
+      "x": 8,
+      "role": "Preserve indexes and status around the local pair writer.",
+      "notes": {
+        "008500": "Call the local writer after the instruction that would otherwise clear Y.",
+        "008503": "Restore the saved status, including index width, before pulling registers.",
+        "0084FB": "Push X at the caller's original index width. This listing uses the $01:DD3E call context.",
+        "0084FC": "Preserve Y before narrowing indexes.",
+        "0084FD": "Save status above the two saved indexes.",
+        "0084FE": "Select 8-bit A, X and Y without changing carry."
+      },
+      "count": 6
+    },
+    {
+      "at": "008504",
+      "m": 8,
+      "x": 8,
+      "role": "Restore the parameterized caller's indexes.",
+      "notes": {
+        "008504": "PLY sets N and Z from the restored Y.",
+        "008505": "PLX replaces N and Z with those of the saved X. The low accumulator byte remains the next write cursor.",
+        "008506": "Use a long return for the external caller."
+      },
+      "count": 3
+    },
+    {
+      "at": "008507",
+      "m": 8,
+      "x": 8,
+      "role": "Supply an explicit zero for a short-call or tail-jump path.",
+      "notes": {
+        "008507": "Force byte widths before reading a one-byte index immediate.",
+        "008509": "Clear Y only on this path. Callers of $00:850B retain their own byte."
+      },
+      "count": 2
+    },
+    {
+      "at": "00850B",
+      "m": 8,
+      "x": 8,
+      "role": "Append a pair and publish the local writer cursor.",
+      "notes": {
+        "008512": "Write the supplied or cleared Y byte one address higher.",
+        "008515": "Two increments advance by a two-byte record.",
+        "008518": "Keep bits 1 through 4 so offset $1E wraps to zero.",
+        "00850B": "Read the unmodified byte cursor, normally one of 16 even offsets.",
+        "00850E": "Write the low accumulator byte at the current pair base.",
+        "00851A": "Publish only after both bytes are in place. There is no comparison with the read cursor.",
+        "00851D": "Return locally with A holding the masked next offset. The raw X increment has not been masked."
+      },
+      "count": 10
+    },
+    {
+      "at": "008549",
+      "m": 8,
+      "x": 8,
+      "role": "Save the caller's index widths and prepare a zero second byte.",
+      "notes": {
+        "008549": "Push X before changing any widths. The listing follows the 8-bit caller at $07:BB3E. The same opcodes accept 16-bit A from $07:BF34.",
+        "00854A": "Push Y at its original width.",
+        "00854B": "Save processor status above Y and X.",
+        "00854C": "Set the index-width flag without narrowing A yet.",
+        "00854E": "Set Y to zero. The branch from $00:8547 skips this initialization and lands at $00:8550."
+      },
+      "count": 5
+    },
+    {
+      "at": "008550",
+      "m": 8,
+      "x": 8,
+      "role": "Write the long-entry pair and advance the ring.",
+      "notes": {
+        "008550": "Set M, X and carry. This handles the alternate 16-bit A entry too. The following INX operations do not use carry.",
+        "008552": "Read the same write cursor as $00:850B.",
+        "008555": "Store only A low, even when the caller supplied a word.",
+        "008559": "Store Y low from the chosen entry path.",
+        "008561": "Publish after both stores. No space test or retry occurs.",
+        "008564": "Restore status including carry and widths before decoding the pulls in the caller's index mode.",
+        "00855C": "Advance the byte cursor twice for one pair.",
+        "00855F": "Mask the next offset to the even positions $00 through $1E."
+      },
+      "count": 11
+    },
+    {
+      "at": "008565",
+      "m": 8,
+      "x": 8,
+      "role": "Complete the long return with caller-width pulls.",
+      "notes": {
+        "008565": "The two inspected bank $07 callers both saved 8-bit indexes. With 16-bit A the hidden accumulator high byte survives the byte operations.",
+        "008566": "PLX restores the original X and establishes the final N and Z flags. PLP did not give complete flag preservation across the call.",
+        "008567": "Return with the new masked cursor in the accumulator low byte."
+      },
+      "count": 3
+    },
+    {
+      "at": "088027",
+      "m": 8,
+      "x": 8,
+      "role": "Gate consumption in the relocated NMI path.",
+      "notes": {
+        "088027": "The source at $08:8027 executes at $7E:2027 after the reset copy. The prior display helper returns to the byte-width path.",
+        "088034": "After either path, write $FF to the first gate.",
+        "088037": "Clear the second gate before the next NMI work.",
+        "08802A": "Combine the two gate bytes without writing either.",
+        "08802D": "Skip the reader if either gate is nonzero. The runtime target is $7E:2032.",
+        "08802F": "The short call operand is $23C3. Its runtime program bank is $7E, and its ROM source begins at $08:83C3."
+      },
+      "count": 7
+    },
+    {
+      "at": "0883C3",
+      "m": 8,
+      "x": 8,
+      "role": "Read at most one record after the cursor and acknowledgement tests.",
+      "notes": {
+        "0883C3": "Reset copies $08:8000..85DD to $7E:2000..25DD. This source executes at $7E:23C3 and immediately selects 8-bit A and indexes.",
+        "0883C5": "Load the read offset into X.",
+        "0883C8": "Compare the byte offset against the published write offset.",
+        "0883CB": "Equal cursors return without touching the ports or advancing. The runtime return site is $7E:2407.",
+        "0883CD": "Read the acknowledgement port.",
+        "0883D0": "Compare the port byte against the explicit long-addressed mirror in WRAM.",
+        "0883D4": "Mismatch returns with the record still pending. There is no busy wait in this routine.",
+        "0883D6": "Increment the matching byte modulo 256.",
+        "0883D7": "Publish the updated mirror before the output writes.",
+        "0883DB": "Read the second byte of the selected pair first.",
+        "0883DE": "Write that byte to port $2141.",
+        "0883E1": "Fetch the first byte without consuming the record yet.",
+        "0883E6": "Unsigned values below $F0 bypass both auxiliary port writes.",
+        "0883EA": "Unsigned values $F0 through $FD retain Y for the second auxiliary port.",
+        "0883EC": "For the upper two values clear the first auxiliary output.",
+        "0883EF": "Replace Y with control value 2 only for this upper range.",
+        "0883F1": "Write the replacement value to the second auxiliary port.",
+        "0883F4": "Join the common final store at runtime $7E:23FC."
+      },
+      "count": 20
+    },
+    {
+      "at": "0883F6",
+      "m": 8,
+      "x": 8,
+      "role": "Handle the middle unsigned control range.",
+      "notes": {
+        "0883F6": "Clear the first auxiliary output for the middle range.",
+        "0883F9": "Forward the original Y byte to $2143 and fall through."
+      },
+      "count": 2
+    },
+    {
+      "at": "0883FC",
+      "m": 8,
+      "x": 8,
+      "role": "Complete the port sequence and publish the read cursor.",
+      "notes": {
+        "088402": "Apply the same even-offset wrap mask as both writers.",
+        "088404": "Publish the new read cursor only after the port stores.",
+        "088407": "The shared success and early-return site executes at $7E:2407. There is no loop to drain more records.",
+        "0883FC": "Write the unmodified first byte last. Neither comparison changed A.",
+        "0883FF": "Two increments consume exactly one pair."
+      },
+      "count": 7
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$09A2",
+      "size": 32,
+      "meaning": "Sixteen consecutive pairs at even byte offsets $00 through $1E. The last pair spans $09C0 and $09C1. The conditional reset at $00:83A3..83AF clears this area and both cursors.",
+      "refs": [
+        "00850E",
+        "008512",
+        "008555",
+        "008559",
+        "0883DB",
+        "0883E1"
+      ]
+    },
+    {
+      "base": "Ring record",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Low accumulator byte. The reader compares it unsigned against two control thresholds and writes it last.",
+      "refs": [
+        "00850E",
+        "008555",
+        "0883E1",
+        "0883E4",
+        "0883E8",
+        "0883FC"
+      ]
+    },
+    {
+      "base": "Ring record",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Second byte from Y. The zero-parameter entries explicitly initialize it. The reader transfers it first.",
+      "refs": [
+        "008509",
+        "008512",
+        "00854E",
+        "008559",
+        "0883DB",
+        "0883DE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D3",
+      "size": 1,
+      "meaning": "Write offset in bytes. A successful producer advances it by two modulo 32 after writing both bytes.",
+      "refs": [
+        "00850B",
+        "00851A",
+        "008552",
+        "008561",
+        "0883C8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D4",
+      "size": 1,
+      "meaning": "Read offset with the same stride and mask. Equality with the writer inhibits consumption.",
+      "refs": [
+        "0883C5",
+        "0883C8",
+        "0883CB",
+        "088404"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CE",
+      "size": 1,
+      "meaning": "First NMI gate. It must be zero for reader entry and is set to $FF after either path.",
+      "refs": [
+        "088027",
+        "08802D",
+        "088034"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D0",
+      "size": 1,
+      "meaning": "Second NMI gate. A set bit anywhere inhibits reader entry. The byte is then cleared.",
+      "refs": [
+        "08802A",
+        "08802D",
+        "088037"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7E:FFFE",
+      "size": 1,
+      "meaning": "Expected acknowledgement byte. An equal port value is incremented modulo 256 and stored back before the output sequence.",
+      "refs": [
+        "0883D0",
+        "0883D4",
+        "0883D6",
+        "0883D7"
+      ]
+    },
+    {
+      "base": "CPU port",
+      "offset": "$2140",
+      "size": 1,
+      "meaning": "Final output store in the accepted-record path, before cursor publication.",
+      "refs": [
+        "0883FC"
+      ]
+    },
+    {
+      "base": "CPU port",
+      "offset": "$2141",
+      "size": 1,
+      "meaning": "Receives the second record byte before control-range tests.",
+      "refs": [
+        "0883DE"
+      ]
+    },
+    {
+      "base": "CPU port",
+      "offset": "$2142",
+      "size": 1,
+      "meaning": "Read for the acknowledgement gate. Output writes clear this port in the two upper ranges. Read and write directions are distinct.",
+      "refs": [
+        "0883CD",
+        "0883EC",
+        "0883F6"
+      ]
+    },
+    {
+      "base": "CPU port",
+      "offset": "$2143",
+      "size": 1,
+      "meaning": "Auxiliary output for upper ranges. The middle range retains Y while the highest range substitutes 2.",
+      "refs": [
+        "0883EF",
+        "0883F1",
+        "0883F9"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07BB3F",
+      "width": 3,
+      "target": "008549",
+      "use": "07BB3E",
+      "meaning": "Long zero-parameter call in the byte-width path."
+    },
+    {
+      "at": "07BF35",
+      "width": 3,
+      "target": "008549",
+      "use": "07BF34",
+      "meaning": "Long zero-parameter call with 16-bit A and 8-bit indexes."
+    },
+    {
+      "at": "01DD3F",
+      "width": 3,
+      "target": "0084FB",
+      "use": "01DD3E",
+      "meaning": "First wrapper call in a byte-width sequence."
+    },
+    {
+      "at": "01DD45",
+      "width": 3,
+      "target": "0084FB",
+      "use": "01DD44",
+      "meaning": "Second call reuses the restored Y."
+    },
+    {
+      "at": "01DD4B",
+      "width": 3,
+      "target": "008549",
+      "use": "01DD4A",
+      "meaning": "Final call selects the zero-parameter wrapper."
+    },
+    {
+      "at": "008489",
+      "width": 2,
+      "bank": "00",
+      "target": "008507",
+      "use": "008488",
+      "meaning": "Program-bank tail jump to the short-return zero-parameter entry."
+    },
+    {
+      "at": "008501",
+      "width": 2,
+      "bank": "00",
+      "target": "00850B",
+      "use": "008500",
+      "meaning": "Local JSR skips the Y initialization and writes the incoming pair."
+    },
+    {
+      "at": "088030",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E23C3",
+      "use": "08802F",
+      "meaning": "At runtime the call executes at $7E:202F. The two-byte operand in the ROM copy selects $7E:23C3, sourced from $08:83C3."
+    }
+  ],
+  "gaps": [
+    "No execution or port trace was collected. The CPU-side comparison and port writes establish neither the peer's internal behavior nor a latency bound.",
+    "Sixteen writes starting with equal cursors and no intervening consumption restore equality, which the reader treats as empty. This is a structural limit. Whether any real caller reaches it was not measured.",
+    "No interpretation of individual payloads, external data or peer processing was attempted. The alternate caller at $00:8547 supplies its second byte separately before joining $00:8550.",
+    "The normal ring invariant follows from the observed reset and masked cursor advances. Neither writer masks the initial cursor before indexing, and this review did not enumerate every possible external writer."
+  ]
+}

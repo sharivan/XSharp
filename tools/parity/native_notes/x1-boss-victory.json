@@ -1,0 +1,1099 @@
+{
+  "id": "x1-boss-victory",
+  "game": "X1",
+  "title": "Boss victory flags and stage exit dispatch",
+  "summary": "X1 USA v1.0, SHA1 449A00631208FBCC8D58209E66D0D488674B7FB1. The shared boss handler sets bit 6 in the stage record before testing the low seven player HP bits. On stages 1 through 8 with surviving player HP, it increments $1F23. The active stage phase sees any nonzero latch after higher-priority checks and enters $D3=$08. This waiting phase requires bit 7, set by the departing player, before entering $D3=$0A on the normal branch. Its first subphase seeds a 60-count delay. The next subphase counts down to zero before triggering the fade and assembling all eight stage-clear bits. Only a complete mask can reach the $1F7B and $1F7C tests for the stage-zero or stage-nine setup. The boss and stage code use byte data and indexes except for explicit width changes. Stage dispatch uses the global direct page, while boss and player dispatch use their own records.",
+  "sources": [
+    "docs/bosses/review/X1-LaunchOctopus.md",
+    "docs/parity/native-code/x1/x1-player-states.md",
+    "docs/parity/native-code/x1/x1-stage-variant.md",
+    "XSharp/Engine/Entities/PlayerX1Victory.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp.Tests/BossVictoryTests.cs",
+    "docs/parity/native-code/x1/x1-checkpoint-loader.md",
+    "docs/parity/native-code/x1/x1-interrupts.md",
+    "docs/parity/native-code/x1/x1-flame-mammoth.md"
+  ],
+  "blocks": [
+    {
+      "at": "84A66D",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch a shared boss victory step from the actor's direct page.",
+      "notes": {
+        "84A66D": "Load an even byte offset from the boss record.",
+        "84A66F": "The bank-$84 directory has 13 word entries, from offsets $00 through $18."
+      },
+      "count": 2
+    },
+    {
+      "at": "84A9E5",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the last countdown and split normal stages from the fortress route.",
+      "notes": {
+        "84A9E5": "Read the shared byte timer from bank $7F.",
+        "84A9EA": "Write the decremented byte before testing it.",
+        "84A9EE": "Nonzero returns zero through $84:AA3B. Entering with zero wraps to $FF and does not expire immediately.",
+        "84A9F5": "Only $0BDB equal to four selects the extra helper.",
+        "84A9F7": "Widen both indexes so Y can hold $0104.",
+        "84A9FC": "Invoke the shared service with Y=$0104.",
+        "84AA00": "Restore byte indexes before using the stage ID.",
+        "84AA02": "First of two increments that advance the actor from offset $16 to $18.",
+        "84AA0B": "Unsigned stage IDs $09 and above skip the per-stage clear bit and the ordinary departure increment.",
+        "84AA0D": "Subtract one from the stage ID as a byte.",
+        "84AA0E": "Double it for the two-byte stage record stride.",
+        "84AA12": "Merge bit 6 with the existing record byte, preserving every other bit.",
+        "84AA15": "Write the clear bit before checking whether the player survived.",
+        "84AA1B": "Read only the low seven health bits.",
+        "84AA1D": "If health is zero, return $80 without releasing these two counters or requesting departure.",
+        "84AA1F": "Clear the shared byte at $1F49.",
+        "84AA22": "Decrement the first shared counter.",
+        "84AA25": "Decrement the second shared counter.",
+        "84AA28": "Increment the byte at $1F23. This produces a positive request from zero, with no saturation.",
+        "84AA2D": "Read the integer camera X coordinate as a word.",
+        "84AA30": "Set maximum camera X to the current position.",
+        "84AA33": "Set minimum camera X to that same word.",
+        "84AA38": "Return $80 on completion, even when the low seven health bits were zero."
+      },
+      "count": 36
+    },
+    {
+      "at": "84AA3B",
+      "m": 8,
+      "x": 8,
+      "role": "Shared waiting return.",
+      "notes": {
+        "84AA3B": "Return zero. Offset $18 in the actor directory also selects this return directly."
+      },
+      "count": 2
+    },
+    {
+      "at": "84AA3E",
+      "m": 8,
+      "x": 8,
+      "role": "Stage IDs $09 and up take a separate release path.",
+      "notes": {
+        "84AA43": "ID $0C skips the optional helper.",
+        "84AA45": "Invoke the extra service for other high stage IDs.",
+        "84AA49": "Clear $1F49 as on the ordinary live-player branch.",
+        "84AA4C": "Clear the shared $1F0C byte.",
+        "84AA4F": "Clear $0BD8.",
+        "84AA52": "Release $1F31.",
+        "84AA55": "Release $1F3B.",
+        "84AA58": "Release the additional $1F1A counter.",
+        "84AA5D": "Write $04 to $1F10 instead of incrementing $1F23.",
+        "84AA60": "Report completion to the caller."
+      },
+      "count": 14
+    },
+    {
+      "at": "84AAD3",
+      "m": 8,
+      "x": 8,
+      "role": "Check the already-set stage bit on a separate entrance path.",
+      "notes": {
+        "84AAD8": "Reject IDs $09 and higher.",
+        "84AADA": "Double the stage byte directly. For IDs 1 through 8 the base $1F86 compensates for the earlier writer's one-based indexing.",
+        "84AADC": "Read the same record byte that the victory path updates for these eight IDs.",
+        "84AAE1": "If bit 6 is clear, do not request a departure.",
+        "84AAE3": "Increment the same shared request byte, without writing the clear bit or testing HP here.",
+        "84AAE6": "Report one to the caller."
+      },
+      "count": 11
+    },
+    {
+      "at": "84AAE9",
+      "m": 8,
+      "x": 8,
+      "role": "No prior-clear request.",
+      "notes": {
+        "84AAE9": "Return zero for a missing bit or a stage ID at least nine."
+      },
+      "count": 2
+    },
+    {
+      "at": "879639",
+      "m": 8,
+      "x": 8,
+      "role": "Flame Mammoth checks the common victory return.",
+      "notes": {
+        "879639": "Call the shared phase dispatcher with the boss still selected by D.",
+        "879644": "A negative result with stage ID below nine leads directly to retirement.",
+        "87963D": "A clear sign bit keeps the boss on the waiting branch."
+      },
+      "count": 5
+    },
+    {
+      "at": "879654",
+      "m": 8,
+      "x": 8,
+      "role": "Release the defeated boss.",
+      "notes": {
+        "879654": "Tail-call the common object removal routine."
+      },
+      "count": 1
+    },
+    {
+      "at": "8791BE",
+      "m": 8,
+      "x": 8,
+      "role": "Flame Mammoth checks an already-cleared stage on entry.",
+      "notes": {
+        "8791BE": "Test the stage record before continuing this encounter.",
+        "8791C2": "Zero proceeds with the ordinary setup.",
+        "8791C4": "A prior-clear request retires this boss immediately."
+      },
+      "count": 3
+    },
+    {
+      "at": "84A9CD",
+      "m": 8,
+      "x": 8,
+      "role": "Arm the final delay on the preceding phase's last update.",
+      "notes": {
+        "84A9D2": "Store the decremented preceding timer.",
+        "84A9D6": "Return zero while it remains nonzero.",
+        "84A9D8": "The two increments move to the next word offset.",
+        "84A9DE": "Arm the $7F:E000 timer at 30 without decrementing it on this call.",
+        "84A9E2": "Report that the boss sequence is still waiting."
+      },
+      "count": 10
+    },
+    {
+      "at": "80953F",
+      "m": 8,
+      "x": 8,
+      "role": "Stage-mode dispatch with byte indexes and the global direct page.",
+      "notes": {
+        "809541": "Offset $04 selects $80:9976 from a six-word program-bank table.",
+        "80953F": "Read the even major mode offset."
+      },
+      "count": 2
+    },
+    {
+      "at": "809976",
+      "m": 8,
+      "x": 8,
+      "role": "Select one of seven stage phases.",
+      "notes": {
+        "809976": "The phase byte already encodes a byte offset.",
+        "809978": "The $04, $08 and $0A entries lead to play, departure waiting and post-exit selection."
+      },
+      "count": 2
+    },
+    {
+      "at": "809A91",
+      "m": 8,
+      "x": 8,
+      "role": "Prioritize the diversion and full-byte health test during active play.",
+      "notes": {
+        "809A94": "Nonzero $1F24 diverts before the normal actor update and exit check.",
+        "809A96": "Advance the game RNG on this path.",
+        "809A9A": "Run the common actor update.",
+        "809A9D": "Call the stage update helper.",
+        "809AA0": "Call the shared post-update routine.",
+        "809AA3": "Finish the ordinary update before testing the transition gates.",
+        "809AAB": "Only exact value $80 consumes the pending change here.",
+        "809AAD": "Clear the pending byte.",
+        "809AB2": "Restore the shadow value $0F.",
+        "809AB7": "Zero skips the alternate shadow write.",
+        "809ABB": "Turn another nonzero value into $80 for the next check.",
+        "809AC0": "Set the shadow to $0E.",
+        "809AC2": "The phase selector tests the full health byte, unlike the victory producer that masks it to seven bits.",
+        "809AC5": "Any nonzero value skips the death branch.",
+        "809AC9": "A zero health byte selects phase $06 before testing the departure request.",
+        "809ACD": "Clear the first of three input words.",
+        "809AD0": "Clear the second input word.",
+        "809AD3": "Clear the third input word.",
+        "809ADB": "Update the same long-address word as the departure branch."
+      },
+      "count": 32
+    },
+    {
+      "at": "809AE2",
+      "m": 8,
+      "x": 8,
+      "role": "Check the high-priority alternate route before departure.",
+      "notes": {
+        "809AE5": "A nonnegative $1F7F allows the normal exit request check.",
+        "809AE9": "A negative $1F7F selects $0C instead.",
+        "809AEB": "Clear its subphase."
+      },
+      "count": 6
+    },
+    {
+      "at": "809AEE",
+      "m": 8,
+      "x": 8,
+      "role": "Select departure waiting on any nonzero request.",
+      "notes": {
+        "809AEE": "Read the departure latch after the higher-priority tests.",
+        "809AF1": "Zero leaves the stage phase unchanged. Either a positive or negative byte advances.",
+        "809AF5": "Select phase $08 without clearing $D4 yet.",
+        "809AF9": "Read the word at the explicitly banked address.",
+        "809AFE": "Increment that word once on this transition.",
+        "809B02": "Restore byte data for the stage dispatcher."
+      },
+      "count": 10
+    },
+    {
+      "at": "809B05",
+      "m": 8,
+      "x": 8,
+      "role": "Separate forced route into the post-exit selector.",
+      "notes": {
+        "809B05": "The branch from $80:9A94 preserves the sign of $1F24. A positive value takes a different path.",
+        "809B08": "An even negative value also bypasses this shortcut.",
+        "809B0C": "Only a negative odd value selects $0A here without waiting for the player.",
+        "809B0E": "Start at subphase zero.",
+        "809B10": "Set $1FA0 to the same value, later used to skip a call at $80:9BF0."
+      },
+      "count": 8
+    },
+    {
+      "at": "809B86",
+      "m": 8,
+      "x": 8,
+      "role": "Poll the signed departure latch after two common calls.",
+      "notes": {
+        "809B86": "Continue the common actor update during phase $08.",
+        "809B89": "Run the shared end-of-update helper before sampling the latch.",
+        "809B8F": "Any nonnegative byte, including zero, returns without advancing this phase.",
+        "809B91": "Read the hardware register only after a negative latch.",
+        "809B96": "With bit 4 clear the stage advances normally.",
+        "809B98": "If bit 4 is set, transfer to $80:8016."
+      },
+      "count": 8
+    },
+    {
+      "at": "809B9C",
+      "m": 8,
+      "x": 8,
+      "role": "Start post-exit processing.",
+      "notes": {
+        "809B9E": "Set phase $0A.",
+        "809BA0": "Clear the nested selector to enter its first word.",
+        "809BA2": "The nonnegative waiting branch also returns here without either write."
+      },
+      "count": 4
+    },
+    {
+      "at": "809BA3",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the post-exit subphase.",
+      "notes": {
+        "809BA3": "Read an even byte offset.",
+        "809BA5": "Five words at $80:9BA8 cover offsets $00 through $08."
+      },
+      "count": 2
+    },
+    {
+      "at": "809BB2",
+      "m": 8,
+      "x": 8,
+      "role": "Set the first post-departure countdown.",
+      "notes": {
+        "809BB2": "Clear $1F82.",
+        "809BB7": "Select subphase $02.",
+        "809BBB": "Issue the common command with Y=2.",
+        "809BC0": "Seed the byte countdown with 60 and return. There is no decrement on this dispatch."
+      },
+      "count": 8
+    },
+    {
+      "at": "809BC3",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the countdown, reset scene state and select the return route.",
+      "notes": {
+        "809BC3": "Decrement once per visit to subphase $02.",
+        "809BC5": "A nonzero remainder branches to the previous handler's return.",
+        "809BC9": "Select subphase $04 before further route tests.",
+        "809BCD": "Reload $D7 with 60. The stage-nine preparation can repurpose it as a word later.",
+        "809BCF": "Run the fade helper only after the 60th decrement.",
+        "809BD2": "Clear $0BA1.",
+        "809BD7": "Reset the first indexed group.",
+        "809BDC": "Reset the second group.",
+        "809BDF": "Run the first common reset step.",
+        "809BE2": "Continue the reset sequence.",
+        "809BE5": "Run the third reset helper.",
+        "809BE8": "Complete this reset pass.",
+        "809BEE": "The forced route's nonzero $1FA0 skips the next call.",
+        "809BF0": "Call the optional stage-completion helper only with $1FA0 clear.",
+        "809BF3": "Repeat the common four-call reset sequence.",
+        "809BF6": "Second reset step.",
+        "809BF9": "Third reset step.",
+        "809BFC": "Last reset step before choosing the destination.",
+        "809C04": "Value four bypasses the conditional $EFD4 call.",
+        "809C06": "Run the conditional helper on other values.",
+        "809C09": "Check the stage records before selecting the next major mode.",
+        "809C0C": "Equality with $FF means all eight clear bits were set. Only then test the additional progression bytes.",
+        "809C0E": "Clear the major mode. The bit-6 branch at $80:9C20 also rejoins here.",
+        "809C10": "Clear the stage phase. This short return does not clear $D4."
+      },
+      "count": 32
+    },
+    {
+      "at": "809C13",
+      "m": 8,
+      "x": 8,
+      "role": "Handle the special progression value.",
+      "notes": {
+        "809C18": "All values except four continue to the one-time flag test.",
+        "809C1A": "Value four transfers to the special mode selection at $80:9C8F."
+      },
+      "count": 4
+    },
+    {
+      "at": "809C1D",
+      "m": 8,
+      "x": 8,
+      "role": "Prepare stage $09 only when the progression bit is still clear.",
+      "notes": {
+        "809C20": "Bit 6 already set goes back to the two-byte mode reset.",
+        "809C24": "Store stage ID $09.",
+        "809C29": "Set bit 6 in $1F7C without disturbing other bits.",
+        "809C2C": "Clear $1F08.",
+        "809C31": "Reset indexed group zero.",
+        "809C36": "Reset indexed group one.",
+        "809C3B": "Invoke the common setup service.",
+        "809C41": "Submit the initial setup selector.",
+        "809C44": "Begin another shared reset pass.",
+        "809C47": "Second reset step.",
+        "809C4A": "Third reset step.",
+        "809C4D": "Finish the reset pass.",
+        "809C50": "Call the synchronization service.",
+        "809C58": "Compute twice the stage number plus four.",
+        "809C5B": "Submit the resulting stage selector in Y.",
+        "809C60": "Select checkpoint index three.",
+        "809C63": "Synchronize before the stage setup calls.",
+        "809C66": "Run the first stage setup helper.",
+        "809C69": "Run the second setup helper.",
+        "809C6E": "Set $1F12 to four.",
+        "809C71": "Set $1F11 to the same value.",
+        "809C74": "Synchronize before reading the camera position.",
+        "809C7C": "Save the target camera Y as a word, replacing the byte countdown.",
+        "809C82": "Start $0100 pixels above the saved camera Y.",
+        "809C89": "Position the secondary word a further $20 pixels above that."
+      },
+      "count": 46
+    },
+    {
+      "at": "818D17",
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the out-of-bounds player result to the stage poll.",
+      "notes": {
+        "818D17": "Advance the rising player.",
+        "818D1B": "Test the viewport limits.",
+        "818D1F": "A clear carry returns without replacing the request.",
+        "818D23": "Write $FF directly. The next stage poll tests the sign bit, not an exact comparison with $FF.",
+        "818D26": "Continue through the player cleanup tail."
+      },
+      "count": 6
+    },
+    {
+      "at": "80A001",
+      "m": 8,
+      "x": 8,
+      "role": "Pack the eight stage clear bits into a byte and compare with $FF.",
+      "notes": {
+        "80A001": "Clear the temporary bit mask.",
+        "80A003": "Begin at offset 14, the eighth two-byte record.",
+        "80A005": "Shift earlier decisions toward bit 7.",
+        "80A007": "A byte BIT copies bit 6 of the indexed stage record into V.",
+        "80A00A": "Leave the new low bit clear when this stage has no clear bit.",
+        "80A00E": "Otherwise OR one into the current mask.",
+        "80A011": "The second decrement advances to the preceding record.",
+        "80A012": "Iterate through offsets $0E, $0C, $0A, $08, $06, $04, $02 and $00.",
+        "80A016": "Return Z set only for all eight bits. Mask bit zero corresponds to stage one."
+      },
+      "count": 13
+    },
+    {
+      "at": "809C8F",
+      "m": 8,
+      "x": 8,
+      "role": "Select the stage-zero setup when all clear bits are set and the route byte equals four.",
+      "notes": {
+        "809C8F": "Call the special setup service.",
+        "809C94": "Set the route byte at $1F7F to one.",
+        "809C97": "Select stage zero.",
+        "809C9C": "Change major mode to $02.",
+        "809CA0": "Set its phase to $16."
+      },
+      "count": 9
+    },
+    {
+      "at": "809CD8",
+      "m": 8,
+      "x": 8,
+      "role": "Approach the saved stage-nine camera position.",
+      "notes": {
+        "809CD8": "Select 16-bit addition and clear carry together.",
+        "809CDD": "Move camera Y by 32 pixels.",
+        "809CE0": "Write the new word before checking the saved target.",
+        "809CE5": "Equality follows the update-only path, not the completion path.",
+        "809CE7": "A positive nonzero subtraction reaches the clamp.",
+        "809CEB": "Submit the update on below-target and equal-target passes."
+      },
+      "count": 9
+    },
+    {
+      "at": "809CEE",
+      "m": 16,
+      "x": 8,
+      "role": "Clamp the camera and initialize the next actor with the player direct page.",
+      "notes": {
+        "809CEE": "Read the saved target as a word. This branch bypasses SEP at $80:9CE9.",
+        "809CF0": "Snap the camera to the saved target.",
+        "809CF3": "Copy that same word to the secondary position.",
+        "809CF8": "Save the global direct page.",
+        "809CFC": "Select the player record at $0BA8.",
+        "809CFD": "Load the player placement from the selected checkpoint with D=$0BA8.",
+        "809D01": "Restore the global direct page before selecting the next subphase.",
+        "809D06": "Select nested phase $06.",
+        "809D08": "Write six to $1F31.",
+        "809D0B": "Write six to $1F3B."
+      },
+      "count": 14
+    },
+    {
+      "at": "809D16",
+      "m": 8,
+      "x": 8,
+      "role": "Poll the departure byte again after the stage-nine setup.",
+      "notes": {
+        "809D16": "Advance the stage clock.",
+        "809D1B": "Clear the low byte of the setup word.",
+        "809D20": "The high byte makes the combined value $0500.",
+        "809D23": "Run the stage helper.",
+        "809D26": "Run the common actor update.",
+        "809D29": "Run the shared end-of-update helper.",
+        "809D2F": "A nonnegative request waits in this subphase.",
+        "809D33": "Run the transition command on a negative latch.",
+        "809D36": "Invoke the fade helper.",
+        "809D39": "Clear $0BA1.",
+        "809D3E": "Write stage ID $08 after this branch.",
+        "809D41": "Clear the first shared counter.",
+        "809D44": "Clear the second shared counter.",
+        "809D47": "Return to major mode zero.",
+        "809D49": "Reset the stage phase to zero."
+      },
+      "count": 21
+    },
+    {
+      "at": "808995",
+      "m": 8,
+      "x": 8,
+      "role": "Reduce the display shadow in steps before the route selection.",
+      "notes": {
+        "808995": "Select byte indexes.",
+        "808997": "Supply the wait helper with a two-count interval.",
+        "808999": "Use a decrement of one.",
+        "80899B": "Force byte mode at the loop head.",
+        "8089A1": "Skip the subtraction when the low nibble is already zero.",
+        "8089A3": "Copy the step size to temporary storage.",
+        "8089A8": "Subtract the step from the whole byte.",
+        "8089AA": "A nonnegative result bypasses the zero clamp.",
+        "8089AE": "Publish the reduced shadow byte.",
+        "8089B1": "Run the wait service with the X interval transferred to A.",
+        "8089B4": "Continue until the low nibble is zero."
+      },
+      "count": 17
+    },
+    {
+      "at": "8089B6",
+      "m": 8,
+      "x": 8,
+      "role": "Finish the fade.",
+      "notes": {
+        "8089B8": "Write the forced-blank value $80.",
+        "8089BA": "Tail-call the synchronization service."
+      },
+      "count": 3
+    },
+    {
+      "at": "809A6A",
+      "m": 8,
+      "x": 8,
+      "role": "Enter active stage phase $04.",
+      "notes": {
+        "809A6A": "Advance the stage clock.",
+        "809A70": "Skip the stage helper on a nonzero route byte.",
+        "809A72": "Call the stage helper when this byte is zero.",
+        "809A78": "Skip the conditional input changes unless the sign bit is set.",
+        "809A7F": "The stage clock's upper half is also required.",
+        "809A81": "Advance the RNG for this conditional path.",
+        "809A85": "Set the selected bits in the first input byte.",
+        "809A88": "Apply the same mask to its high byte.",
+        "809A8B": "Apply it to the second input pair.",
+        "809A8E": "Set the remaining high byte before checking the diversion."
+      },
+      "count": 14
+    }
+  ],
+  "fields": [
+    {
+      "base": "Boss record in D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even byte offset into the 13-word victory directory. The previous timer advances it to $16, and the final timer advances it again to $18.",
+      "refs": [
+        "84A66D",
+        "84A9D8",
+        "84A9DA",
+        "84AA02",
+        "84AA04"
+      ]
+    },
+    {
+      "base": "Bank $7F WRAM",
+      "offset": "$E001",
+      "size": 1,
+      "meaning": "Preceding countdown. The update that reaches zero seeds the next timer.",
+      "refs": [
+        "84A9CD",
+        "84A9D2",
+        "84A9D6"
+      ]
+    },
+    {
+      "base": "Bank $7F WRAM",
+      "offset": "$E000",
+      "size": 1,
+      "meaning": "Final delay of 30 boss-handler visits. Decrement precedes the zero test.",
+      "refs": [
+        "84A9DE",
+        "84A9E5",
+        "84A9EA",
+        "84A9EE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Unsigned stage ID. The boss splits at nine. Later branches write zero, nine or eight at different points in the transition.",
+      "refs": [
+        "84AA06",
+        "84AAD3",
+        "809C97",
+        "809C24",
+        "809D3E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F88",
+      "size": 1,
+      "meaning": "First of eight tested record bytes, two-byte stride through $1F96. Bit 6 marks a cleared stage. The writer preserves the other bits. The alternate reader computes the same addresses from $1F86 + 2 times stage ID for IDs one through eight.",
+      "refs": [
+        "84AA12",
+        "84AA15",
+        "84AADC",
+        "84AADF",
+        "80A007"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BCF",
+      "size": 1,
+      "meaning": "Player health byte at $0BA8 + $27. The boss ignores bit 7. The active stage phase tests the full byte for zero.",
+      "refs": [
+        "84AA18",
+        "84AA1B",
+        "809AC2",
+        "809AC5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F23",
+      "size": 1,
+      "meaning": "Shared departure latch. Both the surviving ordinary boss result and the already-cleared entrance path increment it. The active stage phase tests nonzero. The player writes $FF and the two waiting checks use bit 7.",
+      "refs": [
+        "84AA28",
+        "84AAE3",
+        "818D23",
+        "809AEE",
+        "809B8C",
+        "809D2C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F24",
+      "size": 1,
+      "meaning": "Any nonzero byte diverts from the normal frame path. A negative odd value enters post-exit phase $0A through the independent shortcut.",
+      "refs": [
+        "809A91",
+        "809A94",
+        "809B05",
+        "809B07",
+        "809B08"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7F",
+      "size": 1,
+      "meaning": "A sign bit during the live-player check selects phase $0C before the request test. The special stage-zero route writes one.",
+      "refs": [
+        "809AE2",
+        "809AE5",
+        "809C94"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7B",
+      "size": 1,
+      "meaning": "Route selector compared with four. It gates one helper and determines the special stage-zero branch after the eight-bit test succeeds.",
+      "refs": [
+        "809BFF",
+        "809C04",
+        "809C13",
+        "809C18"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7C",
+      "size": 1,
+      "meaning": "Bit 6 gates the reviewed stage-nine preparation and is set when that branch runs.",
+      "refs": [
+        "809C1D",
+        "809C20",
+        "809C29"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FA0",
+      "size": 1,
+      "meaning": "The forced transition writes $0A here. Any nonzero value suppresses the call at $80:9BF0.",
+      "refs": [
+        "809B10",
+        "809BEB",
+        "809BEE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F31",
+      "size": 1,
+      "meaning": "Shared byte decremented on live standard or high-stage completion. The later stage-nine branch sets six and eventually clears it.",
+      "refs": [
+        "84AA22",
+        "84AA52",
+        "809D08",
+        "809D41"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3B",
+      "size": 1,
+      "meaning": "Second counter receiving the same decrement, six and zero on the shown branches.",
+      "refs": [
+        "84AA25",
+        "84AA55",
+        "809D0B",
+        "809D44"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Current integer camera X in pixels, copied to both movement boundaries for the surviving normal boss result.",
+      "refs": [
+        "84AA2D",
+        "84AA30",
+        "84AA33"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5E",
+      "size": 2,
+      "meaning": "Minimum camera X in pixels.",
+      "refs": [
+        "84AA33"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Maximum camera X in pixels.",
+      "refs": [
+        "84AA30"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E50",
+      "size": 2,
+      "meaning": "Camera Y in pixels. Stage-nine preparation subtracts 256 from the saved target. The next subphase adds 32 per visit until the target is passed.",
+      "refs": [
+        "809C79",
+        "809C82",
+        "809CDA",
+        "809CE0",
+        "809CF0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E6C",
+      "size": 2,
+      "meaning": "Companion Y word set 32 pixels further above the starting camera position and later synchronized to the target.",
+      "refs": [
+        "809C89",
+        "809CF3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F81",
+      "size": 1,
+      "meaning": "Checkpoint selector written as three during stage-nine preparation.",
+      "refs": [
+        "809C60"
+      ]
+    },
+    {
+      "base": "Global direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Scratch mask for the clear-bit reduction. Stage one maps to bit 0 and stage eight to bit 7. The fade helper independently reuses this byte as its decrement.",
+      "refs": [
+        "80A001",
+        "80A005",
+        "80A00E",
+        "80A014",
+        "8089A3"
+      ]
+    },
+    {
+      "base": "Global direct page",
+      "offset": "+$B3",
+      "size": 1,
+      "meaning": "Display brightness and blanking shadow. The fade tests only the low nibble before each decrement and finishes at $80.",
+      "refs": [
+        "80899D",
+        "80899F",
+        "8089AE",
+        "8089B8"
+      ]
+    },
+    {
+      "base": "Global direct page",
+      "offset": "+$D2",
+      "size": 1,
+      "meaning": "Even major mode offset. Zero selects $80:9550, two selects $80:9579 and four selects $80:9976.",
+      "refs": [
+        "80953F",
+        "809C0E",
+        "809C9C",
+        "809D47"
+      ]
+    },
+    {
+      "base": "Global direct page",
+      "offset": "+$D3",
+      "size": 1,
+      "meaning": "Stage-phase byte for major mode four. $04 runs active play, $06 handles zero health, $08 waits for the departing player and $0A selects the post-exit subphase.",
+      "refs": [
+        "809976",
+        "809AC9",
+        "809AF5",
+        "809B9E",
+        "809B0C"
+      ]
+    },
+    {
+      "base": "Global direct page",
+      "offset": "+$D4",
+      "size": 1,
+      "meaning": "Even nested phase. Zero starts the wait, two counts it down, four approaches the camera target and six polls the next departure.",
+      "refs": [
+        "809BA0",
+        "809BA3",
+        "809BB7",
+        "809BC9",
+        "809D06"
+      ]
+    },
+    {
+      "base": "Global direct page",
+      "offset": "+$D7",
+      "size": 1,
+      "meaning": "Byte countdown initialized to 60 before any decrements. On expiry it is reloaded before route selection.",
+      "refs": [
+        "809BC0",
+        "809BC3",
+        "809BCD"
+      ]
+    },
+    {
+      "base": "Global direct page",
+      "offset": "+$D7",
+      "size": 2,
+      "meaning": "The stage-nine setup reuses the countdown and adjacent byte for the camera Y target word.",
+      "refs": [
+        "809C7C",
+        "809CE3",
+        "809CEE"
+      ]
+    },
+    {
+      "base": "Bank $70",
+      "offset": "$000D",
+      "size": 2,
+      "meaning": "Word incremented on both zero-health and departure transitions. Its gameplay meaning is not established.",
+      "refs": [
+        "809AD6",
+        "809ADB",
+        "809AF9",
+        "809AFE"
+      ]
+    },
+    {
+      "base": "CPU register space",
+      "offset": "$213F",
+      "size": 1,
+      "meaning": "Bit 4 gates the branch after a negative departure latch. The clear-bit path enters post-exit processing.",
+      "refs": [
+        "809B91",
+        "809B94",
+        "809B96"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "84A688",
+      "width": 2,
+      "bank": "84",
+      "target": "84A9E5",
+      "use": "84A66F",
+      "meaning": "Victory state $16 selects the final countdown in bank $84."
+    },
+    {
+      "at": "84A68A",
+      "width": 2,
+      "bank": "84",
+      "target": "84AA3B",
+      "use": "84A66F",
+      "meaning": "Victory state $18 selects the zero return."
+    },
+    {
+      "at": "809544",
+      "width": 2,
+      "bank": "80",
+      "target": "809550",
+      "use": "809541",
+      "meaning": "Major state zero selects the entry used after clearing both mode bytes."
+    },
+    {
+      "at": "809546",
+      "width": 2,
+      "bank": "80",
+      "target": "809579",
+      "use": "809541",
+      "meaning": "Major offset $02 selects the route used by the special zero-stage branch."
+    },
+    {
+      "at": "809548",
+      "width": 2,
+      "bank": "80",
+      "target": "809976",
+      "use": "809541",
+      "meaning": "Major offset $04 selects the seven-word stage dispatcher."
+    },
+    {
+      "at": "80997F",
+      "width": 2,
+      "bank": "80",
+      "target": "809A6A",
+      "use": "809978",
+      "meaning": "Stage phase $04 checks the departure request after gameplay."
+    },
+    {
+      "at": "809981",
+      "width": 2,
+      "bank": "80",
+      "target": "809B39",
+      "use": "809978",
+      "meaning": "Stage phase $06 is selected on zero health."
+    },
+    {
+      "at": "809983",
+      "width": 2,
+      "bank": "80",
+      "target": "809B86",
+      "use": "809978",
+      "meaning": "Stage phase $08 polls the sign of the departure latch."
+    },
+    {
+      "at": "809985",
+      "width": 2,
+      "bank": "80",
+      "target": "809BA3",
+      "use": "809978",
+      "meaning": "Stage phase $0A selects the five-word transition directory."
+    },
+    {
+      "at": "809987",
+      "width": 2,
+      "bank": "80",
+      "target": "809D4C",
+      "use": "809978",
+      "meaning": "Stage phase $0C takes the alternate route selected by $1F7F."
+    },
+    {
+      "at": "809BA8",
+      "width": 2,
+      "bank": "80",
+      "target": "809BB2",
+      "use": "809BA5",
+      "meaning": "Subphase $00 starts the post-exit wait."
+    },
+    {
+      "at": "809BAA",
+      "width": 2,
+      "bank": "80",
+      "target": "809BC3",
+      "use": "809BA5",
+      "meaning": "Subphase $02 counts down before testing the clear mask."
+    },
+    {
+      "at": "809BAC",
+      "width": 2,
+      "bank": "80",
+      "target": "809CD8",
+      "use": "809BA5",
+      "meaning": "Subphase $04 advances camera Y."
+    },
+    {
+      "at": "809BAE",
+      "width": 2,
+      "bank": "80",
+      "target": "809D16",
+      "use": "809BA5",
+      "meaning": "Subphase $06 polls for a negative latch after setup."
+    },
+    {
+      "at": "809BB0",
+      "width": 2,
+      "bank": "80",
+      "target": "809CCD",
+      "use": "809BA5",
+      "meaning": "Subphase $08 points to another countdown. Its activation is outside the ordinary route shown."
+    },
+    {
+      "at": "809BD0",
+      "width": 2,
+      "bank": "80",
+      "target": "808995",
+      "use": "809BCF",
+      "meaning": "Run the fade after the subphase countdown."
+    },
+    {
+      "at": "8089B2",
+      "width": 2,
+      "bank": "80",
+      "target": "80810C",
+      "use": "8089B1",
+      "meaning": "Schedule each fade step using the interval in A."
+    },
+    {
+      "at": "8089BB",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "8089BA",
+      "meaning": "Schedule the final blanking wait."
+    },
+    {
+      "at": "809C0A",
+      "width": 2,
+      "bank": "80",
+      "target": "80A001",
+      "use": "809C09",
+      "meaning": "Pack stage flags and return the result of comparing them with $FF."
+    },
+    {
+      "at": "809C1B",
+      "width": 2,
+      "bank": "80",
+      "target": "809C8F",
+      "use": "809C1A",
+      "meaning": "Take the special setup after a complete mask and $1F7B equal to four."
+    },
+    {
+      "at": "809C90",
+      "width": 2,
+      "bank": "80",
+      "target": "80A03E",
+      "use": "809C8F",
+      "meaning": "Call the setup helper before setting the special mode."
+    },
+    {
+      "at": "87963A",
+      "width": 3,
+      "target": "84A66D",
+      "use": "879639",
+      "meaning": "Flame Mammoth's live victory call into bank $84."
+    },
+    {
+      "at": "8791BF",
+      "width": 3,
+      "target": "84AAD3",
+      "use": "8791BE",
+      "meaning": "Flame Mammoth's prior-clear test."
+    },
+    {
+      "at": "879655",
+      "width": 3,
+      "target": "828398",
+      "use": "879654",
+      "meaning": "Removal on the ordinary completion branch."
+    },
+    {
+      "at": "8791C5",
+      "width": 3,
+      "target": "828398",
+      "use": "8791C4",
+      "meaning": "Removal after the prior-clear check."
+    },
+    {
+      "at": "818D1C",
+      "width": 3,
+      "target": "82806E",
+      "use": "818D1B",
+      "meaning": "The player uses the bounds result to publish the negative departure latch."
+    },
+    {
+      "at": "809CFE",
+      "width": 3,
+      "target": "80E689",
+      "use": "809CFD",
+      "meaning": "Initialize the player from the selected checkpoint before the next subphase."
+    }
+  ],
+  "gaps": [
+    "This is static evidence for X1 USA v1.0. Address aliases use the program banks of the reviewed call paths. The player exit implementation also contains references to another revision. No cross-revision address equivalence, emulator timing or complete level run was checked.",
+    "The boss record update and prior-clear lookup coincide for stages 1 through 8. The writer decrements the stage byte before doubling and has no explicit zero exclusion. Its arithmetic for stage zero is outside the eight-record interpretation. A normal stage-zero encounter calling this shared handler is unproven.",
+    "PlayerX1Victory.cs hides the player, waits on a 31-count Gone timer and calls BaseEngine.OnPlayerTeleported, which starts a 60-count fade. The native path illustrated here waits on a separate 60-count stage timer before reducing brightness with scheduler waits. These are different phase boundaries. They do not establish a difference in overall elapsed frames without tracing dispatch cadence and rendering.",
+    "The branch through $80:9C09 runs after other setup calls. It uses the stage bits as they exist at that moment. This review does not establish every writer of $1F7B, $1F7C, $1F7F, $1FA0 or $1F23, nor the purpose of the word at $70:000D.",
+    "The later $80:9D2C poll also requires a negative latch. The precise point when the preceding request is reset or replaced during setup remains open. Separate demonstration, event and forced-exit routes are not interchangeable with the ordinary boss path.",
+    "The branch through $80:9131 belongs to a different dispatcher from the reviewed $80:9976 stage phases. It is excluded here. Route selection at $80:9C09 is distinct from the subsequent Stage Select input logic."
+  ]
+}

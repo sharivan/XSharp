@@ -1,0 +1,581 @@
+{
+  "id": "x3-service-04d4c9",
+  "game": "X3",
+  "title": "Selective slot cleanup at doors, Ride Armor stations and capsules",
+  "summary": "Static inspection of the pinned X3 USA ROM. The door calls two extra pool reset routines before the cleanup it shares with the Ride Armor station. The common service resets nine records unconditionally, preserves three type IDs in a second group of twelve and acts only on status $88 among forty more records. For these last matches it writes the object's integer X to scroll X plus 384. The camera is read only. Capsule entry $04:D4BF preserves $1F45 while door and station entry $04:D4C9 clears it. Both entries reload a player limit, clear selected transients and restore the caller's direct page. Both force M and X to 8 bits on return. All calls below go directly to ROM code. Bank $06 is the assumed actor data bank for low RAM mirrors and $B380, with no DB change in this service.",
+  "sources": [
+    "docs/bosses/review/x3-room-doors/Timing.md",
+    "docs/parity/armor-capsules.md",
+    "tools/parity/extract_x3_capsule_world.py",
+    "XSharp/Engine/Entities/Objects/RideArmorStation.cs"
+  ],
+  "blocks": [
+    {
+      "at": "01E125",
+      "m": 8,
+      "x": 8,
+      "role": "Observe the three door cleanup calls and the subsequent body writes.",
+      "notes": {
+        "01E125": "Clear the first group of fifteen records before handling the other groups.",
+        "01E129": "Next clear the eight records starting at $1318.",
+        "01E12D": "Enter the shared service with the normal clear policy. The preceding helper ends in SEP #$30.",
+        "01E133": "The restored direct page lets this write reassert the door's own active status.",
+        "01E137": "Schedule door opening state $04."
+      },
+      "count": 7
+    },
+    {
+      "at": "04D394",
+      "m": 8,
+      "x": 8,
+      "role": "First door call clears fifteen $40-byte records.",
+      "notes": {
+        "04D394": "Select word transfers and word indexes.",
+        "04D396": "First record at $0D18.",
+        "04D399": "Clear status and main state.",
+        "04D39C": "Clear both nested state bytes.",
+        "04D39F": "Also clear bytes $27 and $28, unique to this pass among the three door calls.",
+        "04D3A2": "Clear flags at $0E and $0F.",
+        "04D3A7": "Advance one $40-byte slot.",
+        "04D3AB": "The first excluded offset is $10D8. The last slot begins at $1098.",
+        "04D3AE": "Repeat while the unsigned offset is below the limit.",
+        "04D3B0": "Return both register widths to byte mode."
+      },
+      "count": 14
+    },
+    {
+      "at": "04D4A3",
+      "m": 8,
+      "x": 8,
+      "role": "Second door call clears eight $40-byte records.",
+      "notes": {
+        "04D4A3": "Use 16-bit registers for stores and strides.",
+        "04D4A5": "This group starts exactly at the end of the first shared cleanup group.",
+        "04D4A8": "Zero the slot's first two bytes.",
+        "04D4AB": "Clear offsets $02 and $03.",
+        "04D4AE": "Clear offsets $0E and $0F, leaving $27 and $28 untouched.",
+        "04D4B3": "Advance one record.",
+        "04D4B7": "Exclusive limit $1518 places the last record at $14D8.",
+        "04D4BA": "Use unsigned less-than to continue.",
+        "04D4BC": "Restore byte widths before the door calls the common service."
+      },
+      "count": 13
+    },
+    {
+      "at": "03D799",
+      "m": 8,
+      "x": 8,
+      "role": "Establish station entry widths through a status-preserving call.",
+      "notes": {
+        "03D799": "Only widen A. The station uses byte indexes here.",
+        "03D79B": "Take the station's integer X as a word.",
+        "03D79D": "The centering helper saves P and restores it on both exits.",
+        "03D7A1": "Enter the same cleanup as the door, here with M=16 and X=8."
+      },
+      "count": 4
+    },
+    {
+      "at": "03D7A5",
+      "m": 8,
+      "x": 8,
+      "role": "Confirm byte operations after cleanup.",
+      "notes": {
+        "03D7A5": "The common cleanup already set both width flags. This additional SEP reiterates the byte accumulator.",
+        "03D7A7": "Read the player selector as a single byte."
+      },
+      "count": 2
+    },
+    {
+      "at": "04D24B",
+      "m": 16,
+      "x": 8,
+      "role": "Verify how station centering passes the word target on the player path.",
+      "notes": {
+        "04D24B": "Save the caller's status, including M and X.",
+        "04D24E": "Temporarily hold the integer target at absolute $0000.",
+        "04D251": "Use byte operations for the branch tests and split target writes.",
+        "04D256": "Only bit 4 of $0A7D is tested.",
+        "04D258": "When set, return without writing either target pair.",
+        "04D25A": "BIT copies the mounted flag in $0CD3 bit 6 into V.",
+        "04D25D": "Use the vehicle path when V is set.",
+        "04D261": "Write the player request byte $E6.",
+        "04D266": "Clear bit 7 while retaining the other bits.",
+        "04D269": "Store $80 in the companion player field.",
+        "04D26C": "Clear $0A60.",
+        "04D26F": "Increment the byte at $1F1D.",
+        "04D272": "Reset the player field at $0A08.",
+        "04D275": "Clear $0A62 before assigning the target.",
+        "04D27B": "Store the low target byte at $0A88.",
+        "04D281": "Store the high byte at $0A89.",
+        "04D284": "Increment the shared counter only on an issued request.",
+        "04D287": "Restore M=16 and X=8 for the station caller."
+      },
+      "count": 24
+    },
+    {
+      "at": "04D288",
+      "m": 16,
+      "x": 8,
+      "role": "Return with caller widths after PLP.",
+      "notes": {
+        "04D288": "Station control resumes at $03:D7A1."
+      },
+      "count": 1
+    },
+    {
+      "at": "04D289",
+      "m": 8,
+      "x": 8,
+      "role": "Verify the alternate centering path for a mounted player.",
+      "notes": {
+        "04D289": "Increment the byte in the vehicle record.",
+        "04D28E": "Choose vehicle substate $26.",
+        "04D291": "Clear its next state byte.",
+        "04D297": "Copy the low target byte to $0D04.",
+        "04D29D": "Copy the high byte to $0D05.",
+        "04D2A0": "The same counter increments on the mounted request.",
+        "04D2A3": "Restore caller flags as on the player path."
+      },
+      "count": 10
+    },
+    {
+      "at": "04D2A4",
+      "m": 16,
+      "x": 8,
+      "role": "Return with restored widths on the mounted path.",
+      "notes": {
+        "04D2A4": "Both player and vehicle paths return to the station with a word accumulator."
+      },
+      "count": 1
+    },
+    {
+      "at": "13C1FE",
+      "m": 8,
+      "x": 8,
+      "role": "The capsule uses the preserving entry before creating the hologram.",
+      "notes": {
+        "13C1FE": "Read capsule animation flags.",
+        "13C200": "With bit 7 clear, stay on the animation path.",
+        "13C204": "Select the open phase.",
+        "13C206": "Reset its nested phase.",
+        "13C208": "Enter the same cleanup with a different policy for $1F45.",
+        "13C20C": "Tail-call the hologram allocation path after restoring the capsule direct page."
+      },
+      "count": 7
+    },
+    {
+      "at": "04D4BF",
+      "m": 8,
+      "x": 8,
+      "role": "Preserve $1F45 for the capsule.",
+      "notes": {
+        "04D4BF": "Widen A and the indexes for the shared loops.",
+        "04D4C4": "Store a nonzero word in absolute scratch RAM, independent of the current actor direct page.",
+        "04D4C7": "Skip the clear-policy prologue."
+      },
+      "count": 4
+    },
+    {
+      "at": "04D4C9",
+      "m": 8,
+      "x": 8,
+      "role": "Clear $1F45 for the door and Ride Armor station.",
+      "notes": {
+        "04D4C9": "The door enters with byte registers. The station enters with a word accumulator. REP normalizes both cases.",
+        "04D4CB": "Clear the entire scratch word. The station centering request has already copied its target if applicable."
+      },
+      "count": 2
+    },
+    {
+      "at": "04D4CE",
+      "m": 16,
+      "x": 16,
+      "role": "Unconditionally clear nine records, from $10D8 through $12D8.",
+      "notes": {
+        "04D4CE": "Begin at the exclusive end of the door's first group.",
+        "04D4D1": "Clear the first two bytes even if the record is already inactive.",
+        "04D4D4": "Zero both nested states.",
+        "04D4D7": "Zero the flag pair at $0E and $0F.",
+        "04D4DC": "Each slot occupies $40 bytes.",
+        "04D4E0": "The upper bound $1318 is excluded.",
+        "04D4E3": "Loop while the unsigned next offset is below this bound."
+      },
+      "count": 10
+    },
+    {
+      "at": "04D4E5",
+      "m": 16,
+      "x": 16,
+      "role": "Protect three type IDs in a twelve-record group.",
+      "notes": {
+        "04D4E5": "Start a separate group at $0B48.",
+        "04D4E8": "Read the word spanning the ID and the following byte.",
+        "04D4EB": "Keep just the ID at offset $0A. This loop never requires an active flag.",
+        "04D4F1": "Skip all three clears for ID $01.",
+        "04D4F6": "Also preserve ID $07.",
+        "04D4FB": "ID $04 is the third exception.",
+        "04D4FD": "Clear status and main state for all other IDs.",
+        "04D500": "Clear both substate bytes.",
+        "04D503": "Clear the flag word.",
+        "04D508": "Advance by $20 bytes even for a protected record.",
+        "04D50C": "Stop at $0CC8, the vehicle record itself. The last scanned slot is $0CA8.",
+        "04D50F": "Compare as an unsigned offset."
+      },
+      "count": 18
+    },
+    {
+      "at": "04D511",
+      "m": 16,
+      "x": 16,
+      "role": "Select records by status and park their X coordinate to the right of the camera.",
+      "notes": {
+        "04D511": "Forty slots start at $1818, spaced $20 bytes apart.",
+        "04D514": "Read status and main state together.",
+        "04D517": "Discard the state byte before testing status.",
+        "04D51A": "Compare with exactly $88. A mask test for bits 7 and 3 would admit additional statuses.",
+        "04D51D": "Skip every write for a nonmatching status.",
+        "04D51F": "Deactivate the matched record and zero the main state.",
+        "04D522": "Clear its two nested states.",
+        "04D525": "Clear its two actor flag bytes.",
+        "04D528": "Read the horizontal scroll position without changing it.",
+        "04D52B": "Discard carry from the comparison before addition.",
+        "04D52C": "Add 384 pixels, retaining the low 16 bits.",
+        "04D52F": "Write the integer X word after clearing the header. Fractional X and Y remain untouched.",
+        "04D534": "Advance by one record.",
+        "04D538": "The last base is $1CF8, two bytes of status fit before the $1D18 exclusive limit.",
+        "04D53B": "Continue while the unsigned next offset remains below the limit."
+      },
+      "count": 18
+    },
+    {
+      "at": "04D53D",
+      "m": 16,
+      "x": 16,
+      "role": "Temporarily select the player direct page and reset the limit and several transient fields.",
+      "notes": {
+        "04D53D": "Switch to byte accumulator and byte indexes for all remaining stores.",
+        "04D541": "Set bit 6 of $1F5F while retaining the remaining bits.",
+        "04D544": "Save the calling actor's direct page on the stack.",
+        "04D545": "Push the player base as a literal word.",
+        "04D548": "Use $09D8 as D for the player field operations.",
+        "04D549": "Read the selector at $0A0B.",
+        "04D54B": "Unsigned right shift divides the selector by two, dropping any low bit.",
+        "04D54D": "Read one byte at DB:$B380 plus the halved selector. No bounds check is present.",
+        "04D550": "Reload $0A3F, the limit compared to $0A0D at $04:A414.",
+        "04D552": "Clear $0A3B.",
+        "04D554": "Reset the compared count at $0A0D.",
+        "04D556": "Clear $0A55.",
+        "04D558": "Clear $0A65.",
+        "04D55A": "Clear $0A82.",
+        "04D55C": "Clear $0A61.",
+        "04D55E": "Clear $0A9C."
+      },
+      "count": 18
+    },
+    {
+      "at": "04D560",
+      "m": 8,
+      "x": 8,
+      "role": "Apply the entry policy and restore the caller's direct page.",
+      "notes": {
+        "04D560": "This read is absolute $0000. It still sees the policy word's low byte despite the change to D.",
+        "04D563": "Nonzero selects the capsule entry and skips exactly one byte clear.",
+        "04D565": "Only the zero-policy path clears $1F45.",
+        "04D568": "Both paths clear $1F32.",
+        "04D56B": "Both clear $1F64.",
+        "04D56E": "Both clear $1F35.",
+        "04D573": "Clear just bit 2 of player $0A7D.",
+        "04D575": "Restore the saved direct page. The caller's original M and X flags are not restored.",
+        "04D576": "Return in byte mode for A and both indexes."
+      },
+      "count": 10
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low RAM mirror",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Shared scratch word. Station centering initially stores the integer X target. The cleanup prologue then overwrites it with 0 to clear $1F45 or 1 to retain it. Only the low byte is later tested.",
+      "refs": [
+        "04D24E",
+        "04D278",
+        "04D27E",
+        "04D294",
+        "04D29A",
+        "04D4C4",
+        "04D4CB",
+        "04D560"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$0D18",
+      "size": 960,
+      "meaning": "Door-only first pass in the shown callers. Fifteen $40-byte records end just before $10D8. Word clears at +$00, +$02, +$27 and +$0E.",
+      "refs": [
+        "04D396",
+        "04D399",
+        "04D39C",
+        "04D39F",
+        "04D3A2",
+        "04D3AB"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$1318",
+      "size": 512,
+      "meaning": "Door-only second pass in the shown callers. Eight $40-byte records ending before $1518. Word clears at +$00, +$02 and +$0E.",
+      "refs": [
+        "04D4A5",
+        "04D4A8",
+        "04D4AB",
+        "04D4AE",
+        "04D4B7"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$10D8",
+      "size": 576,
+      "meaning": "Nine $40-byte records ending before $1318. Each loses the words at +$00, +$02 and +$0E regardless of its previous content.",
+      "refs": [
+        "04D4CE",
+        "04D4D1",
+        "04D4D4",
+        "04D4D7",
+        "04D4E0"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$0B48",
+      "size": 384,
+      "meaning": "Twelve $20-byte records ending before $0CC8. Only records with ID 1, 7 or 4 retain all fields.",
+      "refs": [
+        "04D4E5",
+        "04D4FD",
+        "04D500",
+        "04D503",
+        "04D50C"
+      ]
+    },
+    {
+      "base": "Record at $0B48 + $20 times index",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Unsigned ID, read through a word mask. The adjacent parameter byte cannot affect the exception test.",
+      "refs": [
+        "04D4E8",
+        "04D4EB",
+        "04D4EE",
+        "04D4F3",
+        "04D4F8"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$1818",
+      "size": 1280,
+      "meaning": "Forty $20-byte records ending before $1D18. A matching record loses words at +$00, +$02, +$0E and receives an integer X update.",
+      "refs": [
+        "04D511",
+        "04D51F",
+        "04D522",
+        "04D525",
+        "04D52F",
+        "04D538"
+      ]
+    },
+    {
+      "base": "Record at $1818 + $20 times index",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Exact unsigned status byte $88 selects a reset. The high byte of the loaded word is ignored.",
+      "refs": [
+        "04D514",
+        "04D517",
+        "04D51A",
+        "04D51D"
+      ]
+    },
+    {
+      "base": "Record at $1818 + $20 times index",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Little-endian integer X in pixels. For status $88 the new value is horizontal scroll plus $0180 modulo $10000.",
+      "refs": [
+        "04D52C",
+        "04D52F"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Horizontal scroll X in integer pixels. Used only as an input during the last record pass.",
+      "refs": [
+        "04D528"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$1F5F",
+      "size": 1,
+      "meaning": "A byte of shared flags. The cleanup sets bit 6 without changing the remaining bits.",
+      "refs": [
+        "04D541"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$1F45",
+      "size": 1,
+      "meaning": "Entry-specific byte preserved by $04:D4BF and reset by $04:D4C9. This is the only store bypassed by the policy branch.",
+      "refs": [
+        "04D563",
+        "04D565"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Selector at $0A0B. Unsigned division by two gives a byte index for the limit table.",
+      "refs": [
+        "04D549",
+        "04D54B",
+        "03D7A7"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$B380",
+      "size": 10,
+      "meaning": "Ten sampled entries for the even selector range $00 through $12. In ascending selector order their byte values are 3, 2, 1, 1, 1, 1, 1, 2, 3 and 3. This is the reviewed prefix, not a proven upper bound.",
+      "refs": [
+        "04D54D"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$67",
+      "size": 1,
+      "meaning": "Reloaded limit at $0A3F. The comparison at $04:A414 tests the value at +$35 against this byte.",
+      "refs": [
+        "04D550"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Counter at $0A0D cleared immediately after the limit reload and the +$63 reset.",
+      "refs": [
+        "04D554"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$A5",
+      "size": 1,
+      "meaning": "Flags at $0A7D. Centering tests bit 4, the on-foot path clears bit 7, and cleanup independently clears bit 2.",
+      "refs": [
+        "04D253",
+        "04D256",
+        "04D266",
+        "04D573"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$B0",
+      "size": 2,
+      "meaning": "On-foot centering target at $0A88 and $0A89. The helper copies the original X value as consecutive low and high bytes before reusing scratch RAM.",
+      "refs": [
+        "04D27B",
+        "04D281"
+      ]
+    },
+    {
+      "base": "Vehicle record $0CC8",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Flag byte at $0CD3. Bit 6 routes the target to the vehicle instead of the player. This vehicle lies outside the protected-ID scan.",
+      "refs": [
+        "04D25A",
+        "04D25D",
+        "04D50C"
+      ]
+    },
+    {
+      "base": "Vehicle record $0CC8",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Mounted centering target at $0D04 and $0D05, written low byte first.",
+      "refs": [
+        "04D297",
+        "04D29D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01E126",
+      "width": 3,
+      "target": "04D394",
+      "use": "01E125",
+      "meaning": "Door's first long call clears the $0D18 group."
+    },
+    {
+      "at": "01E12A",
+      "width": 3,
+      "target": "04D4A3",
+      "use": "01E129",
+      "meaning": "Door's second long call clears the $1318 group."
+    },
+    {
+      "at": "01E12E",
+      "width": 3,
+      "target": "04D4C9",
+      "use": "01E12D",
+      "meaning": "Door's third call selects the common clear policy."
+    },
+    {
+      "at": "03D79E",
+      "width": 3,
+      "target": "04D24B",
+      "use": "03D79D",
+      "meaning": "Station centers the player or vehicle before reusing its scratch word."
+    },
+    {
+      "at": "03D7A2",
+      "width": 3,
+      "target": "04D4C9",
+      "use": "03D7A1",
+      "meaning": "Station selects the same policy as the door."
+    },
+    {
+      "at": "13C209",
+      "width": 3,
+      "target": "04D4BF",
+      "use": "13C208",
+      "meaning": "Capsule opening enters ten bytes earlier to retain $1F45."
+    },
+    {
+      "at": "13C20D",
+      "width": 2,
+      "bank": "13",
+      "target": "13C591",
+      "use": "13C20C",
+      "meaning": "Tail jump to capsule hologram creation after the common cleanup."
+    }
+  ],
+  "gaps": [
+    "Static paths only. No slot contents, movement timing, camera progression or exact frame of the reset were observed in a running game.",
+    "The body of RideArmorStation.Begin starts a player or vehicle hold and selects the centering phase. It does not explicitly implement these pool scans. Equivalent behavior deeper in the engine and during a door transition remains unverified.",
+    "DB $06 follows the existing X3 actor data convention. The installation of DB, the full valid range of the player selector, the role of each exempt type and the downstream meanings of the cleared flag bytes remain open.",
+    "The low-byte comparison at $04:D51A is exact. Whether other statuses encode equivalent objects in unrelated subsystems is outside this path."
+  ]
+}

@@ -1,0 +1,1047 @@
+{
+  "id": "x1-event-0c",
+  "game": "X1",
+  "title": "Fortress encounter request and right camera limit",
+  "summary": "X1 USA 1.0, header $00, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. One stage $09 placement at $85:9E53 matches native package index 47, type 2 selector $0C, parameter zero, position (2688, 1392). The controller tests the unsigned player X word before the encounter flag on every eligible pass. At X >= 2688 it requests a maximum camera X of 3840 and retires without rearming, including when encounter state two first appears on that pass. At smaller X it stays live. State two with a clear local latch schedules object group ten once. Changing the encounter state away from two and back cannot reset that latch. A separate actor $69 can publish state two before the type 2 pass. Stage nine contains no direct actor $69 placement. The shown allocation paths and task reads establish conditional routes, not a live timeline.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/x1-event-review.md",
+    "docs/parity/event-activation-source.json",
+    "ROMExporter/LevelWriter.cs",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X1/09.xlevel",
+    "tools/levels/hooks/x1_crossings.py"
+  ],
+  "blocks": [
+    {
+      "at": "80F632",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 2 selector $0C enters the fortress controller.",
+      "notes": {
+        "80F632": "The word at $80:F5C8 selects this veneer. The type 2 loop leaves D on the event and A, X and Y at eight bits.",
+        "80F636": "The local RTL or either tail service returns here. RTS then returns to the pool scan."
+      }
+    },
+    {
+      "at": "88EBBA",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Player X at or beyond the boundary always takes priority.",
+      "notes": {
+        "88EBBA": "Widen A only for integer X and the camera request.",
+        "88EBBC": "Read player $0BA8 + $05. This is independent of the event X stored at its own +$05.",
+        "88EBBF": "Unsigned comparison against the constant $0A80 (2688 pixels).",
+        "88EBC2": "Only values strictly below 2688 enter the encounter-state path.",
+        "88EBC4": "Select $0F00 (3840 pixels) as the requested maximum camera X.",
+        "88EBC7": "Write $1E60 as a word even if the local request latch was already set.",
+        "88EBCA": "Retire the slot without touching the placement claim. The object request is skipped even if $1F7D equals two."
+      }
+    },
+    {
+      "at": "88EBCE",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Below the boundary, one encounter state can request a resource group once.",
+      "notes": {
+        "88EBCE": "The branch at $88:EBC2 arrives with 16-bit A and 8-bit indexes. SEP now selects byte A for the state and latch tests.",
+        "88EBD0": "Read the global encounter state.",
+        "88EBD5": "Any value other than two leaves the event resident with its current latch.",
+        "88EBD7": "Read the local byte at D+1, separate from the activity byte at D+0.",
+        "88EBD9": "Any nonzero latch suppresses a duplicate request without retiring the event.",
+        "88EBDB": "Latch the request before entering the scheduler. This is a zero-to-one transition on this path.",
+        "88EBDD": "The object group is fixed at ten. Neither the event parameter nor its Y coordinate selects the group.",
+        "88EBDF": "Store only the low selector byte at $1F08.",
+        "88EBE2": "Tail-call the wrapper. No completion check or latch reset is present in the controller."
+      }
+    },
+    {
+      "at": "88EBE6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve the live slot while waiting.",
+      "notes": {
+        "88EBE6": "Return to $80:F636. The next eligible type 2 scan repeats the player X comparison."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Camera exit clears the local slot without releasing the source record.",
+      "notes": {
+        "828398": "A already holds a word on the branch from $88:EBCA. Force word stores for all callers.",
+        "82839A": "Clear the activity and latch bytes together.",
+        "82839C": "Clear the next two bytes.",
+        "82839E": "Clear bytes +$0E and +$0F. No store here follows the placement pointer at +$0C.",
+        "8283A0": "Restore A to eight bits.",
+        "8283A2": "Return through the veneer. Entering at $82:8398 skipped the rearm logic at $82:8387."
+      }
+    },
+    {
+      "at": "80D271",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "In the ordinary enemy pass, enemy dispatch precedes the camera calls and type 2 scan.",
+      "notes": {
+        "80D271": "Run the full enemy loop. The alternate path at $80:D26C skips directly to $80:D274 after its own enemy loop.",
+        "80D276": "Set the temporary $1F1C flag for the next conditional call.",
+        "80D27C": "A nonzero $1F19 skips that call.",
+        "80D282": "Clear the temporary flag.",
+        "80D288": "If $1F19 is nonzero, skip the three calls ending at $80:D290.",
+        "80D28A": "Foreground camera work precedes the event scan in this sequence.",
+        "80D290": "The subsequent type 1 and type 2 selections still follow this call."
+      }
+    },
+    {
+      "at": "80D2A0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the applicable type 2 activity test.",
+      "notes": {
+        "80D2A0": "Check $1F18 after the preceding type 1 pass.",
+        "80D2A3": "Zero selects the ordinary pool scan at $80:D2AA.",
+        "80D2A5": "Nonzero selects the sign-bit-only pass.",
+        "80D2A8": "Both calls rejoin at $80:D2AD."
+      }
+    },
+    {
+      "at": "80D2AA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary type 2 scan call.",
+      "notes": {
+        "80D2AA": "Call the loop accepting any nonzero activity byte."
+      }
+    },
+    {
+      "at": "80D3B1",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary scan indexes one selector word per live type 2 slot.",
+      "notes": {
+        "80D3B3": "The first slot starts at $1D08.",
+        "80D3B6": "Set D to the slot base.",
+        "80D3B7": "Force eight-bit A and indexes before both the activity test and dispatch.",
+        "80D3BB": "Skip vacant slots.",
+        "80D3BD": "Read the selector byte at +$0A.",
+        "80D3BF": "Double $0C to byte offset $18.",
+        "80D3C1": "Call through $80:F5B0 plus X. The 35-entry directory places $0C at $80:F5C8.",
+        "80D3C4": "Select word A and clear carry for the address calculation.",
+        "80D3C7": "Advance by sixteen bytes.",
+        "80D3CD": "Addresses below $1E08 are eligible, giving sixteen slots through $1DF8.",
+        "80D3CF": "Leave the loop with 8-bit register widths."
+      }
+    },
+    {
+      "at": "80D3D2",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scan uses the same selector directory but requires bit 7.",
+      "notes": {
+        "80D3D7": "D again selects a slot in the same pool.",
+        "80D3D8": "Normalize both widths to eight bits.",
+        "80D3DC": "Skip any activity byte below $80, including the $01 produced by ordinary admission.",
+        "80D3E2": "The same selector table is reachable for sign-marked slots.",
+        "80D3E8": "Advance by one $10-byte slot.",
+        "80D3EE": "Repeat up to the same exclusive boundary."
+      }
+    },
+    {
+      "at": "80DD3C",
+      "count": 24,
+      "m": 16,
+      "x": 16,
+      "role": "After the column and Y checks, claim eligibility depends on state, header and pool space.",
+      "notes": {
+        "80DD3C": "Read the five-byte WRAM record through the scanner pointer in bank $7E.",
+        "80DD41": "A nonzero state byte suppresses a new claim.",
+        "80DD45": "Y has advanced from one to three. Read the bank-local ROM pointer.",
+        "80DD47": "Keep the source address in direct-page scratch.",
+        "80DD4F": "Use bank $85 for the seven-byte ROM event.",
+        "80DD54": "For the placed header $02 this mask yields zero.",
+        "80DD59": "Equality is accepted.",
+        "80DD5B": "Only an unsigned value above $1FFE is rejected. A masked zero always passes.",
+        "80DD61": "Select the low nibble. Header $02 gives pool two.",
+        "80DD64": "Scale by the two-byte allocator dispatch entries.",
+        "80DD66": "Call with 16-bit A and indexes. The result returns with 8-bit A and 16-bit indexes."
+      }
+    },
+    {
+      "at": "80DD6A",
+      "count": 32,
+      "m": 8,
+      "x": 16,
+      "role": "Publish the placement claim only after successful allocation.",
+      "notes": {
+        "80DD6A": "A full pool returns Z clear and skips the claim.",
+        "80DD72": "Switch DBR temporarily to $7E.",
+        "80DD75": "Write one to the placement state.",
+        "80DD77": "Restore the ROM source bank $85.",
+        "80DD7E": "Copy low Y and then high Y to slot +$08..09.",
+        "80DD8A": "Install selector $0C from this record.",
+        "80DD90": "Copy the parameter, zero in this placement.",
+        "80DD96": "Copy integer X low byte.",
+        "80DD9B": "Keep the five high coordinate bits. The source word $8A80 becomes $0A80.",
+        "80DDA0": "Increment the low occupancy byte from zero to one. The allocator required the entire word to be zero, so +$01 starts clear.",
+        "80DDA3": "Use word A for the placement link.",
+        "80DDA7": "Save the bank $7E claim address at +$0C. The camera exit does not dereference this word."
+      }
+    },
+    {
+      "at": "8282AC",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Pool dispatch for a type 2 placement.",
+      "notes": {
+        "8282AC": "Use word A and indexes for the occupancy scan.",
+        "8282AE": "The doubled pool selector $04 reads the program-bank word at $82:82B5."
+      }
+    },
+    {
+      "at": "828307",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Allocation requires an empty activity and latch word.",
+      "notes": {
+        "828309": "Start at $1D08.",
+        "82830C": "Read both +$00 and +$01.",
+        "82830F": "A zero word branches to the common success exit.",
+        "828313": "Advance by $10 bytes.",
+        "82831A": "Search only addresses below $1E08.",
+        "82831E": "Return one with Z clear on exhaustion."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Success returns a free address in 16-bit X.",
+      "notes": {
+        "82833B": "Set M and Z, leaving indexes at 16 bits. No allocation write occurs until the caller claims it."
+      }
+    },
+    {
+      "at": "80B087",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The request tail hands off to the task scheduler.",
+      "notes": {
+        "80B087": "Call the local scheduling wrapper.",
+        "80B08A": "Return to the event veneer, with the event latch already set."
+      }
+    },
+    {
+      "at": "80B08B",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve the event slot and install the group task.",
+      "notes": {
+        "80B08B": "Save X, Y, processor status and the event direct page.",
+        "80B08F": "Use word A for the task entry and a byte index for the task slot.",
+        "80B096": "Use direct page zero inside the scheduling call.",
+        "80B097": "Prepare the bank $80 task entry $B0A7.",
+        "80B09C": "Write the task selector $10 to $0040.",
+        "80B09F": "Pass the entry in A and selector in X to the scheduler.",
+        "80B0A2": "Restore the event direct page.",
+        "80B0A3": "Restore caller status, including byte indexes."
+      }
+    },
+    {
+      "at": "80B0A4",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Return from scheduling with the original index widths.",
+      "notes": {
+        "80B0A4": "Pop Y and X at their saved byte widths on the event path.",
+        "80B0A6": "Return to $80:B08A."
+      }
+    },
+    {
+      "at": "80813B",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Scheduler stores a task entry in low RAM.",
+      "notes": {
+        "80813C": "Write words while retaining X equal to $10.",
+        "80813E": "Store $B0A7 at D+$32+X, here $0042.",
+        "808143": "Mark the task at $0040 with the word $0101.",
+        "808145": "Restore processor status."
+      }
+    },
+    {
+      "at": "808146",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return to the group wrapper.",
+      "notes": {
+        "808146": "Return with word A and byte indexes on this call."
+      }
+    },
+    {
+      "at": "80B0B3",
+      "count": 18,
+      "m": 16,
+      "x": 16,
+      "role": "The scheduled worker reads the current stage and object selector when it executes.",
+      "notes": {
+        "80B0B3": "The worker has set D to zero and selected word A and indexes at $80:B0A7. Read the selector at execution time.",
+        "80B0B6": "Use only the low byte, nominally $0A for this request.",
+        "80B0BA": "Save twice the group index ($14).",
+        "80B0BF": "Use the low byte of $1F7A as the stage.",
+        "80B0C4": "With DBR $86, stage nine reads relative offset $00EE at $86:AD00.",
+        "80B0C8": "Add $14 for group ten, yielding $0102 relative to $86:ACEE.",
+        "80B0CB": "Read $025C at $86:ADF0. Adding it to $86:ACEE selects $86:AF4A.",
+        "80B0CF": "Switch to byte reads with word indexes.",
+        "80B0D6": "A leading $FF terminates the list. Stage nine group ten has four six-byte records before $86:AF62."
+      }
+    },
+    {
+      "at": "80B116",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Worker advances to the next group record.",
+      "notes": {
+        "80B116": "Six index increments advance one record.",
+        "80B11C": "Yield via the scheduler helper.",
+        "80B11F": "Return to the sentinel check at $80:B0D1."
+      }
+    },
+    {
+      "at": "80B121",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "The worker eventually clears its own task marker.",
+      "notes": {
+        "80B123": "Publish a completion-path byte in bank $7F.",
+        "80B127": "Clear $0040. This is separate from event +$01.",
+        "80B12A": "Tail-jump to the scheduler exit."
+      }
+    },
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $69 can publish the encounter byte in the earlier enemy pass.",
+      "notes": {
+        "80D502": "Start the ordinary enemy pass at $0E68.",
+        "80D506": "Choose eight-bit registers for each actor.",
+        "80D50A": "Skip inactive slots.",
+        "80D50C": "Run the actor dispatch with D on the enemy, distinct from the later event D.",
+        "80D512": "Each enemy occupies $40 bytes.",
+        "80D518": "Stop at the exclusive limit $1228."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Select an enemy controller by its own ID.",
+      "notes": {
+        "80D548": "Save integer position in the enemy record before dispatch.",
+        "80D550": "Restore byte A. Index registers are already bytes on the ordinary pass.",
+        "80D554": "Clear bit 7 of the actor flag byte.",
+        "80D556": "Read enemy +$0A.",
+        "80D55A": "The program-bank table at $80:F8F3 is indexed by twice the actor ID."
+      }
+    },
+    {
+      "at": "80FBCA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Placed actor $67 has an encounter-state-dependent initialization path.",
+      "notes": {
+        "80FBCA": "Dispatch the actor present at stage nine native event index 48.",
+        "80FBCE": "Return to the enemy scan."
+      }
+    },
+    {
+      "at": "83E7E1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $67 phase dispatch.",
+      "notes": {
+        "83E7E3": "At phase zero the word at $83:E7E6 selects the encounter-state test."
+      }
+    },
+    {
+      "at": "83E7EC",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "A separate actor can overwrite the requested limits when encounter state is already two.",
+      "notes": {
+        "83E7F1": "State three retires this actor immediately.",
+        "83E7F5": "States other than two or three continue with ordinary setup outside this block.",
+        "83E7F7": "Widen A for both camera words.",
+        "83E7FC": "Request minimum X $0A80.",
+        "83E7FF": "Request maximum X $0A80 as well. This writes the same address used by the type 2 event.",
+        "83E802": "Restore byte A.",
+        "83E804": "Attempt to create actor $66.",
+        "83E807": "Attempt to create actor $69 through a separate allocator call.",
+        "83E80B": "Retire the current actor. This branch already requires state two, so it does not by itself explain the first transition to two."
+      }
+    },
+    {
+      "at": "88D661",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Another actor-side call can allocate $69 after the task marker clears.",
+      "notes": {
+        "88D664": "A nonzero $0040 returns without calling the allocator.",
+        "88D668": "Write substate eight before the allocation attempt.",
+        "88D66A": "Increment $1F42 before calling the spawn helper.",
+        "88D66D": "Call the same helper as $83:E807. The complete route into this caller is not established here."
+      }
+    },
+    {
+      "at": "88D808",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $69 is created dynamically, not read as a stage nine placement.",
+      "notes": {
+        "88D808": "Request an enemy slot. The allocator returns 8-bit A, 16-bit indexes and Z set on success."
+      }
+    },
+    {
+      "at": "88D80C",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the allocated actor at a fixed position.",
+      "notes": {
+        "88D80C": "On allocation failure branch to the width cleanup without writing a slot.",
+        "88D80E": "Activate the selected enemy slot.",
+        "88D813": "Assign the ID $69 at +$0A.",
+        "88D816": "Switch to word A for positions.",
+        "88D81B": "Write integer X $0B30 (2864).",
+        "88D821": "Write integer Y $059B (1435)."
+      }
+    },
+    {
+      "at": "88D824",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Both actor allocation outcomes restore byte widths.",
+      "notes": {
+        "88D824": "The listed 16-bit A and indexes describe the successful allocation fallthrough. Failure from $88:D80C arrives with 8-bit A and 16-bit indexes. SEP sets both widths to eight bits on either path."
+      }
+    },
+    {
+      "at": "80FBD4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $69 veneer.",
+      "notes": {
+        "80FBD4": "Call the encounter actor with its own direct page.",
+        "80FBD8": "Return to the actor scan."
+      }
+    },
+    {
+      "at": "88DAD3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $69 phase selects the state-writing path.",
+      "notes": {
+        "88DAD5": "Phase $02 selects $88:DB30 through the word at $88:DADA."
+      }
+    },
+    {
+      "at": "88DB0C",
+      "count": 14,
+      "m": 16,
+      "x": 8,
+      "role": "Actor initialization distinguishes an existing encounter state of two.",
+      "notes": {
+        "88DB0C": "Restore byte A after the initialization word stores.",
+        "88DB10": "Set checkpoint selector $1F81 to one.",
+        "88DB15": "Select the active phase $02.",
+        "88DB1E": "If encounter state differs from two, start with substate zero.",
+        "88DB22": "When state two is already present, select substate eight directly.",
+        "88DB26": "Set the local counter low byte to $2E.",
+        "88DB28": "Return via $88:DB2F."
+      }
+    },
+    {
+      "at": "88DB2B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Initialization with another encounter state.",
+      "notes": {
+        "88DB2D": "Select substate zero.",
+        "88DB2F": "Return from initialization."
+      }
+    },
+    {
+      "at": "88DB30",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Active actor dispatch uses its own even substate.",
+      "notes": {
+        "88DB32": "Substates $04 and $06 address two successive words at $88:DB3A and $88:DB3C.",
+        "88DB35": "Return after the selected actor routine finishes."
+      }
+    },
+    {
+      "at": "88DBCE",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "The end of actor substate four schedules substate six.",
+      "notes": {
+        "88DBD0": "Store substate six.",
+        "88DBD2": "Decrement the actor-local counter. This field is not the type 2 placement link.",
+        "88DBD4": "Call the common presentation service.",
+        "88DBD8": "Return to $88:DB35."
+      }
+    },
+    {
+      "at": "88DBD9",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "The actor writer sets the exact value tested by the event.",
+      "notes": {
+        "88DBDC": "Bit 7 set at $1F2C skips the transition, leaving the actor in this substate.",
+        "88DBE0": "Otherwise select actor substate eight.",
+        "88DBE4": "Set $1F7D to two. A later eligible type 2 call can observe this value below the X threshold.",
+        "88DBE7": "Clear the actor-local counter byte.",
+        "88DBE9": "Both outcomes call the same presentation helper."
+      }
+    },
+    {
+      "at": "80E20B",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "The camera consumes the requested maximum separately from its effective maximum.",
+      "notes": {
+        "80E20B": "On foreground camera D=$1E48, +$18 is $1E60, the type 2 event destination.",
+        "80E20F": "An already matching effective limit at +$10 skips horizontal work.",
+        "80E213": "If the sign of request minus camera X is clear, test the focus region.",
+        "80E218": "Otherwise subtract the camera step from X.",
+        "80E21C": "If the candidate is still at or above the request in this range, publish it.",
+        "80E21E": "Otherwise select the requested value."
+      }
+    },
+    {
+      "at": "80E220",
+      "count": 21,
+      "m": 16,
+      "x": 8,
+      "role": "A separate camera update decides whether to approach or publish the request.",
+      "notes": {
+        "80E227": "Subtract the right focus threshold from player X minus view X.",
+        "80E229": "The preceding subtraction supplies the incoming carry.",
+        "80E22F": "A result below four after the adjustment selects the requested limit.",
+        "80E235": "Compute a player X delta.",
+        "80E238": "Replace a negative delta with zero.",
+        "80E241": "Include the camera step.",
+        "80E245": "Use the candidate when the difference from the requested right bound has its sign bit set.",
+        "80E247": "Otherwise load the request directly.",
+        "80E249": "Publish the effective maximum at $1E58. The type 2 controller itself writes only $1E60."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 slot, $1D08 + $10*n, n = 0..15",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte. The free-word test includes the latch. A new placed event starts at $01, accepted by the ordinary pass and skipped by the sign-only pass.",
+      "refs": [
+        "82830C",
+        "80DDA0",
+        "80D3B9",
+        "80D3DA",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Type 2 slot, $1D08 + $10*n, n = 0..15",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Per-slot request latch. Zero allows one request when encounter state is two. Incrementing it does not release the placement. Word clearing at +$00 retires the latch together with the activity byte.",
+      "refs": [
+        "88EBD7",
+        "88EBDB",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Type 2 slot, $1D08 + $10*n, n = 0..15",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied from the low thirteen bits of the source word. The event compares the player against a literal matching this placement, without reading this slot coordinate.",
+      "refs": [
+        "80DD96",
+        "80DD9B",
+        "80DD9D"
+      ]
+    },
+    {
+      "base": "Type 2 slot, $1D08 + $10*n, n = 0..15",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y, 1392 in the only placement. Once admitted, the handler has no Y test.",
+      "refs": [
+        "80DD7E",
+        "80DD84"
+      ]
+    },
+    {
+      "base": "Type 2 slot, $1D08 + $10*n, n = 0..15",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Selector $0C, doubled for the type 2 dispatch.",
+      "refs": [
+        "80DD8A",
+        "80D3BD",
+        "80D3DE"
+      ]
+    },
+    {
+      "base": "Type 2 slot, $1D08 + $10*n, n = 0..15",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter zero in the single placement, copied by the scanner and unused by $88:EBBA.",
+      "refs": [
+        "80DD90"
+      ]
+    },
+    {
+      "base": "Type 2 slot, $1D08 + $10*n, n = 0..15",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Address of the claim in bank $7E. The non-rearming retirement leaves this link and its target untouched.",
+      "refs": [
+        "80DDA5",
+        "80DDA7"
+      ]
+    },
+    {
+      "base": "Type 2 slot, $1D08 + $10*n, n = 0..15",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "Final two slot bytes cleared on retirement. The controller does not otherwise interpret them.",
+      "refs": [
+        "82839E"
+      ]
+    },
+    {
+      "base": "Stage nine ROM event at $85:9E53",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Header $02. The low nibble selects the type 2 pool and the $F8 mask contributes zero to the threshold check.",
+      "refs": [
+        "80DD52",
+        "80DD54",
+        "80DD61"
+      ]
+    },
+    {
+      "base": "Stage nine ROM event at $85:9E53",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Packed little-endian X word $8A80. The top bit ends column $54. X is $0A80 after masking.",
+      "refs": [
+        "80DD93",
+        "80DD99",
+        "80DD9B"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player integer X in pixels, compared unsigned. The equality case already retires the event.",
+      "refs": [
+        "88EBBC",
+        "80E220"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Requested maximum foreground X. The event writes 3840. Actor $67 can independently request 2688. The camera sees this word at D+$18 with D equal to $1E48.",
+      "refs": [
+        "88EBC7",
+        "83E7FF",
+        "80E20B",
+        "80E247"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1E58",
+      "size": 2,
+      "meaning": "Effective right camera limit at camera D+$10. It may differ from the most recent request.",
+      "refs": [
+        "80E20D",
+        "80E249"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F7D",
+      "size": 1,
+      "meaning": "Encounter state. Actor $69 can write two and the type 2 controller tests equality with exactly two. Actor $67 also checks for three.",
+      "refs": [
+        "88EBD0",
+        "88DB19",
+        "88DBE4",
+        "83E7EC"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F2C",
+      "size": 1,
+      "meaning": "Bit 7 delays publication of state two on the reviewed actor $69 path.",
+      "refs": [
+        "88DBD9"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F08",
+      "size": 1,
+      "meaning": "Object group selector. The controller writes ten and the task later masks its word read to the low byte.",
+      "refs": [
+        "88EBDF",
+        "80B0B3",
+        "80B0B6"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F18",
+      "size": 1,
+      "meaning": "Selects the ordinary or sign-restricted type 2 pass. No duration or ownership is inferred.",
+      "refs": [
+        "80D2A0"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0040",
+      "size": 1,
+      "meaning": "Task status low byte. The scheduling wrapper writes $10 before the scheduler installs $0101 as a word. The worker zeroes the low byte at its terminal branch.",
+      "refs": [
+        "80B09C",
+        "808143",
+        "80B127",
+        "88D661"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0042",
+      "size": 2,
+      "meaning": "Program-bank task entry stored by D+$32+X with D zero and X equal to $10. Here the offset is $B0A7.",
+      "refs": [
+        "80B097",
+        "80813E"
+      ]
+    },
+    {
+      "base": "Actor $69 direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Active actor substate, independent of any type 2 slot. Substate $06 reaches the conditional state writer and $08 follows a successful write.",
+      "refs": [
+        "88DB22",
+        "88DB2D",
+        "88DB30",
+        "88DBD0",
+        "88DBE0"
+      ]
+    },
+    {
+      "base": "Object group directory relative to $86:ACEE",
+      "offset": "+$0012",
+      "size": 2,
+      "meaning": "Stage nine word at $86:AD00. The relative offset $00EE selects the stage group directory.",
+      "refs": [
+        "80B0C4"
+      ]
+    },
+    {
+      "base": "Object group directory relative to $86:ACEE",
+      "offset": "+$0102",
+      "size": 2,
+      "meaning": "Stage nine group ten word at $86:ADF0 contains $025C. The relative target $86:AF4A has four six-byte entries before the $FF terminator.",
+      "refs": [
+        "80B0C8",
+        "80B0CB",
+        "80B0D1",
+        "80B116"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F633",
+      "width": 3,
+      "bank": "88",
+      "target": "88EBBA",
+      "use": "80F632",
+      "meaning": "Selector $0C long call. The following RTS completes the indexed subroutine."
+    },
+    {
+      "at": "88EBCB",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "88EBCA",
+      "meaning": "Direct non-rearming retirement when player X reaches the fixed boundary."
+    },
+    {
+      "at": "88EBE3",
+      "width": 3,
+      "bank": "80",
+      "target": "80B087",
+      "use": "88EBE2",
+      "meaning": "Tail transfer requesting the object task."
+    },
+    {
+      "at": "80D272",
+      "width": 2,
+      "bank": "80",
+      "target": "80D500",
+      "use": "80D271",
+      "meaning": "Ordinary enemy scan before the event pass."
+    },
+    {
+      "at": "80D28B",
+      "width": 2,
+      "bank": "80",
+      "target": "80DDF1",
+      "use": "80D28A",
+      "meaning": "Conditional foreground camera pass."
+    },
+    {
+      "at": "80D2A6",
+      "width": 2,
+      "bank": "80",
+      "target": "80D3D2",
+      "use": "80D2A5",
+      "meaning": "Restricted type 2 scan."
+    },
+    {
+      "at": "80D2AB",
+      "width": 2,
+      "bank": "80",
+      "target": "80D3B1",
+      "use": "80D2AA",
+      "meaning": "Ordinary type 2 scan."
+    },
+    {
+      "at": "80DD67",
+      "width": 3,
+      "bank": "82",
+      "target": "8282AC",
+      "use": "80DD66",
+      "meaning": "Select the pool from the low header nibble."
+    },
+    {
+      "at": "80B088",
+      "width": 2,
+      "bank": "80",
+      "target": "80B08B",
+      "use": "80B087",
+      "meaning": "Enter the group scheduler wrapper."
+    },
+    {
+      "at": "80B0A0",
+      "width": 2,
+      "bank": "80",
+      "target": "80813B",
+      "use": "80B09F",
+      "meaning": "Write the task entry and marker."
+    },
+    {
+      "at": "80D50D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Dispatch a live enemy."
+    },
+    {
+      "at": "80FBCB",
+      "width": 3,
+      "bank": "83",
+      "target": "83E7E1",
+      "use": "80FBCA",
+      "meaning": "Stage nine actor $67."
+    },
+    {
+      "at": "83E805",
+      "width": 2,
+      "bank": "83",
+      "target": "83EF1F",
+      "use": "83E804",
+      "meaning": "Attempt creation of actor $66 before the actor $69 request."
+    },
+    {
+      "at": "83E808",
+      "width": 3,
+      "bank": "88",
+      "target": "88D808",
+      "use": "83E807",
+      "meaning": "Actor $67 in encounter state two can request $69."
+    },
+    {
+      "at": "83E80C",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "83E80B",
+      "meaning": "Retire actor $67 on the branches shown."
+    },
+    {
+      "at": "88D66E",
+      "width": 3,
+      "bank": "88",
+      "target": "88D808",
+      "use": "88D66D",
+      "meaning": "Second actor-side request after the $0040 test."
+    },
+    {
+      "at": "88D809",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "88D808",
+      "meaning": "Allocate a separate enemy slot."
+    },
+    {
+      "at": "80FBD5",
+      "width": 3,
+      "bank": "88",
+      "target": "88DAD3",
+      "use": "80FBD4",
+      "meaning": "Actor $69 encounter writer."
+    },
+    {
+      "at": "88DBEA",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "88DBE9",
+      "meaning": "Actor presentation follows the conditional encounter update."
+    },
+    {
+      "at": "80F5C8",
+      "width": 2,
+      "bank": "80",
+      "target": "80F632",
+      "use": "80D3C1",
+      "meaning": "For selector $0C, $80:F5B0 + 2 * $0C. The restricted pass at $80:D3E2 uses the same word."
+    },
+    {
+      "at": "8282B5",
+      "width": 2,
+      "bank": "82",
+      "target": "828307",
+      "use": "8282AE",
+      "meaning": "Type two selects the third allocator word."
+    },
+    {
+      "at": "80F9C1",
+      "width": 2,
+      "bank": "80",
+      "target": "80FBCA",
+      "use": "80D55A",
+      "meaning": "Enemy ID $67 multiplied by two into the bank $80 actor directory."
+    },
+    {
+      "at": "80F9C5",
+      "width": 2,
+      "bank": "80",
+      "target": "80FBD4",
+      "use": "80D55A",
+      "meaning": "Enemy ID $69 multiplied by two into the same directory."
+    },
+    {
+      "at": "83E7E6",
+      "width": 2,
+      "bank": "83",
+      "target": "83E7EC",
+      "use": "83E7E3",
+      "meaning": "Initial phase of actor $67."
+    },
+    {
+      "at": "88DAD8",
+      "width": 2,
+      "bank": "88",
+      "target": "88DAE0",
+      "use": "88DAD5",
+      "meaning": "Actor $69 initialization includes the phase and encounter test at $88:DB0C."
+    },
+    {
+      "at": "88DADA",
+      "width": 2,
+      "bank": "88",
+      "target": "88DB30",
+      "use": "88DAD5",
+      "meaning": "Active phase $02 for actor $69."
+    },
+    {
+      "at": "88DB3A",
+      "width": 2,
+      "bank": "88",
+      "target": "88DBA2",
+      "use": "88DB32",
+      "meaning": "Substate four can set substate six at $88:DBD0."
+    },
+    {
+      "at": "88DB3C",
+      "width": 2,
+      "bank": "88",
+      "target": "88DBD9",
+      "use": "88DB32",
+      "meaning": "Substate six can publish encounter state two."
+    }
+  ],
+  "gaps": [
+    "Static review only. The ROM and package agree on all 117 stage nine records for type, ID, parameter and integer position. No proof is supplied that the camera scan admits index 47 before X reaches 2688 in any particular playthrough. The slot still needs a matching scan, an unclaimed placement, free pool space and an eligible update pass.",
+    "The earlier enemy pass permits an actor write before the event checks state, but the initial route into $88:D661, allocation success, competing writes and exact encounter timing remain open. The actor $67 state-two branch is a separate consumer of that state and cannot establish its first cause.",
+    "The worker uses the ordinary DBR $86 directory and reads the global group selector when scheduled. No guarantee is made about later overwrites, actual transfer completion, visible effects or effective camera timing. The controller does not wait for task completion.",
+    "ROMExporter/LevelWriter.cs reserves group ten for this event. The checked package has all six (object 10, background 0, palette 0 through 5) states, with no entity entry containing the placement X of 2688. MMXCoreLoader.cs contains other-game $0C routes and the X1 crossing hook targets $04. The documented X1 $0C runtime route remains open in the inspected evidence. No runtime or revision-one equivalence was tested."
+  ]
+}

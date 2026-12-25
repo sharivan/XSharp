@@ -1,0 +1,999 @@
+{
+  "id": "x1-event-1f",
+  "game": "X1",
+  "title": "Power plant discharge source and delayed arc",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The stage 06 stream at $85:94D4 has 95 records. Nine type 2 records with selector $1F and parameter $12 occupy the Cartesian product of X 498, 818, 1138 and Y 678, 806, 934. The first dispatch sets a one-count timer. Subsequent zero crossings try to create enemy $45. Successful requests reload 64 counts for these placements. A full pool leaves zero and postpones retry for 256 emitter updates. The state handler runs before the power and camera tests. A disabled source clears its slot without rearming the placement. Camera retirement rearms it. The independent child waits 64 updates after setup and then moves left three pixels per motion update. Without earlier contact, its 107th move reaches 321 pixels and clears the slot. These are scheduled calls, not measured display frames.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/x1-power-plant.md",
+    "docs/parity/native-code/x1/x1-proximity.md",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X1/06.xlevel",
+    "XSharp/Engine/Entities/CameraEventSpawner.cs",
+    "XSharp/Engine/Entities/Logical/ElectricDischarge.cs",
+    "XSharp/Engine/Entities/Effects/ElectricArc.cs",
+    "XSharpShared/Engine/Levels/ElectricDischargeControl.cs",
+    "XSharp.Tests/ElectricDischargeTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DB90",
+      "count": 16,
+      "m": 16,
+      "x": 8,
+      "role": "Resolve the stage event stream and WRAM arrays.",
+      "notes": {
+        "80DB90": "Use eight-bit indexes for the stage number. The preceding TCD set the direct page to zero.",
+        "80DB95": "The following absolute pointer lookup uses data bank $85.",
+        "80DB99": "Double the stage number for a table of words.",
+        "80DB9D": "Stage 06 reads the word at $85:82CE.",
+        "80DBA0": "The source cursor starts at $94D4 for this stage.",
+        "80DBA5": "Initialize the bank-$7E column index cursor.",
+        "80DBAA": "Initialize the five-byte placement cursor.",
+        "80DBAE": "Use $FFFF as the prior column before the first record."
+      }
+    },
+    {
+      "at": "80DD3C",
+      "count": 24,
+      "m": 16,
+      "x": 16,
+      "role": "Admit a candidate from the camera scanner.",
+      "notes": {
+        "80DD3E": "Extract the claim byte after the scan strip Y test.",
+        "80DD41": "A claimed entry is skipped.",
+        "80DD45": "Y is now 3. Fetch the original source address from the placement record.",
+        "80DD47": "Keep that address as the indirect source cursor.",
+        "80DD4F": "Set DBR to $85.",
+        "80DD54": "The nine headers are $02, so their threshold operand is zero.",
+        "80DD59": "An equal limit allows the event.",
+        "80DD5B": "Only a greater threshold rejects it.",
+        "80DD61": "The low nibble selects pool 2.",
+        "80DD66": "Call the pool dispatcher with X=4 after doubling. It returns A8/X16."
+      }
+    },
+    {
+      "at": "80DD6A",
+      "count": 34,
+      "m": 8,
+      "x": 16,
+      "role": "Claim the placement and initialize the event slot.",
+      "notes": {
+        "80DD6A": "A full controller pool skips the claim and the slot writes.",
+        "80DD72": "Select bank $7E for the placement record.",
+        "80DD75": "Write claim byte 1.",
+        "80DD77": "Return to source bank $85.",
+        "80DD7E": "Write low integer Y.",
+        "80DD84": "Write high integer Y.",
+        "80DD8A": "Install event ID $1F.",
+        "80DD90": "Copy the complete parameter $12.",
+        "80DD96": "Copy low X.",
+        "80DD9B": "Keep only five upper X bits.",
+        "80DD9D": "Finish integer X without the column flags.",
+        "80DDA0": "Activate the free slot while preserving phase zero.",
+        "80DDA7": "Save the WRAM placement address so a proximity exit can rearm it.",
+        "80DDAA": "Normalize A after success or rejection.",
+        "80DDAC": "Restore the previous data bank."
+      }
+    },
+    {
+      "at": "8282AC",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Dispatch by source pool.",
+      "notes": {
+        "8282AE": "Pool 2 selects word $82:82B5 in the program bank."
+      }
+    },
+    {
+      "at": "828307",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Reserve a 16-byte event controller.",
+      "notes": {
+        "828309": "Start at $1D08.",
+        "82830F": "A zero word at offset zero selects this slot.",
+        "828313": "Advance by 16 bytes.",
+        "82831A": "The exclusive end $1E08 gives 16 candidates.",
+        "82831E": "Exhaustion returns nonzero in the low accumulator."
+      }
+    },
+    {
+      "at": "80D3B1",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Run the regular controller pass.",
+      "notes": {
+        "80D3B3": "Begin with the first 16-byte event slot.",
+        "80D3B6": "Make the slot the direct page.",
+        "80D3B7": "Select A8 and X8 before every handler, including after an allocation failure left X wide.",
+        "80D3BB": "Skip only an inactive byte.",
+        "80D3BF": "Double the event ID to select a word.",
+        "80D3C1": "Index $3E takes the wrapper at $80:F691.",
+        "80D3C4": "Clear carry and select A16 before advancing the direct page.",
+        "80D3CD": "Continue below $1E08.",
+        "80D3CF": "Restore both widths to eight."
+      }
+    },
+    {
+      "at": "80D3D2",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Separate pass for slots with bit 7 set.",
+      "notes": {
+        "80D3D7": "Use the same direct-page layout.",
+        "80D3D8": "Reset widths before reading a slot.",
+        "80D3DC": "Skip nonnegative activity bytes, including a newly claimed value of 1.",
+        "80D3E2": "The alternate pass uses the same word table.",
+        "80D3E7": "Advance from the current direct page.",
+        "80D3EE": "Use the same exclusive slot bound."
+      }
+    },
+    {
+      "at": "80F691",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the power plant emitter.",
+      "notes": {
+        "80F691": "Long-call the $1F handler with the event slot in D and both widths eight.",
+        "80F695": "Return to whichever pass selected this wrapper."
+      }
+    },
+    {
+      "at": "87FCE7",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Run the current state before testing the outage flag.",
+      "notes": {
+        "87FCE7": "Use the event phase as an even byte offset.",
+        "87FCE9": "The table contains setup and timed emission handlers.",
+        "87FCEC": "Read bit 6 of $1F90 into V after the state call. A is eight bits, and X can still be wide after allocation failure.",
+        "87FCEF": "V clear continues to the camera test.",
+        "87FCF1": "V set releases the event without clearing its placement claim."
+      }
+    },
+    {
+      "at": "87FCF5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Proceed to proximity retirement.",
+      "notes": {
+        "87FCF5": "Tail-jump to the shared bounds check in this bank."
+      }
+    },
+    {
+      "at": "87FCFC",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the emitter.",
+      "notes": {
+        "87FCFE": "Choose the timed state for subsequent calls.",
+        "87FD02": "Start at 1. This handler returns without a decrement or spawn."
+      }
+    },
+    {
+      "at": "87FD05",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Count down to an enemy slot request.",
+      "notes": {
+        "87FD05": "The decrement wraps from zero to 255 after allocation failure.",
+        "87FD07": "A nonzero remainder skips allocation.",
+        "87FD09": "Search the enemy pool independently of the event slot pool. Both allocator returns have A8/X16."
+      }
+    },
+    {
+      "at": "87FD0D",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Create an arc and reload the short interval.",
+      "notes": {
+        "87FD0D": "Failure goes straight to RTS with timer zero and X16. No request is made on the next 255 decrements.",
+        "87FD13": "Write only the integer X word to the new slot.",
+        "87FD16": "Also save the integer launch X for retirement.",
+        "87FD1B": "Write only integer Y. The old fractions at +$04 and +$07 survive.",
+        "87FD1E": "Save the integer launch Y.",
+        "87FD25": "Set the enemy type to $45.",
+        "87FD28": "Increment the active byte without changing the phase byte.",
+        "87FD2D": "Forward all eight parameter bits. The slot receives no emitter pointer.",
+        "87FD30": "Narrow the indexes only after the successful writes.",
+        "87FD34": "Test interval bit 4 independently of the direction nibble.",
+        "87FD36": "The stage 06 value $12 selects the long period.",
+        "87FD3A": "Bit 4 clear reloads 32 counts.",
+        "87FD3C": "Skip the long period assignment."
+      }
+    },
+    {
+      "at": "87FD3F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Reload the long interval.",
+      "notes": {
+        "87FD41": "Store 64 counts only after a successful allocation.",
+        "87FD43": "Shared return. Wait and success paths have X8. A failed request reaches this RTS with X16."
+      }
+    },
+    {
+      "at": "87FD44",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Test camera distance after a powered state update.",
+      "notes": {
+        "87FD44": "The bounds helper changes A width internally and does not use the index registers.",
+        "87FD48": "Carry clear keeps the source alive.",
+        "87FD4A": "Carry set clears the placement claim and releases only the emitter."
+      }
+    },
+    {
+      "at": "87FD4E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return within the camera band.",
+      "notes": {
+        "87FD4E": "Return to the wrapper without affecting any active arcs."
+      }
+    },
+    {
+      "at": "828321",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find an enemy slot for one arc.",
+      "notes": {
+        "828321": "Both widths become sixteen.",
+        "828323": "Begin at $0E68.",
+        "828329": "A zero first word is free.",
+        "82832D": "Add the 64-byte enemy stride.",
+        "828334": "Stop at the exclusive end $1228 after at most 15 candidates.",
+        "828338": "Return A=1 and Z clear on exhaustion."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return the free slot in X.",
+      "notes": {
+        "82833B": "Set M and Z without narrowing the index. The caller claims the slot."
+      }
+    },
+    {
+      "at": "82806E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Compute the source retention rectangle.",
+      "notes": {
+        "828073": "Subtract camera left from the source integer X.",
+        "828077": "Add 64 to the difference before the unsigned comparison.",
+        "82807D": "Reject a wrapped result of 384 or more. In room coordinates this keeps relative X from -64 through 319.",
+        "828082": "Subtract camera top from integer Y.",
+        "828089": "The same bias with threshold 352 keeps relative Y from -64 through 287.",
+        "82808C": "Restore A8 without changing the comparison carry."
+      }
+    },
+    {
+      "at": "828387",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Rearm the original placement on a camera exit.",
+      "notes": {
+        "828389": "Ensure X16 even on the failed-allocation path.",
+        "82838B": "Load the stored placement state address.",
+        "82838D": "An unlinked slot skips the WRAM write.",
+        "828393": "Switch DBR to $7E.",
+        "828394": "Zero the placement state so the scanner can claim it again.",
+        "828397": "Restore DBR and fall through to slot release."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release a controller or child slot.",
+      "notes": {
+        "82839A": "Clear the activity and phase bytes together.",
+        "82839C": "Clear both timer bytes.",
+        "82839E": "Clear the final controller word at +$0E. This entry leaves the bank-$7E placement state untouched.",
+        "8283A0": "Only A width is restored here. The index width depends on the caller."
+      }
+    },
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Reach an active arc in the enemy pass.",
+      "notes": {
+        "80D502": "Start the ordinary enemy loop at the same pool base as the allocator.",
+        "80D505": "Install the enemy slot as direct page.",
+        "80D506": "Use 8-bit A and indexes for each occupied slot.",
+        "80D50A": "A zero activity byte skips dispatch.",
+        "80D50C": "Save previous position and select a handler by type.",
+        "80D50F": "Widen A and clear carry for the 64-byte stride.",
+        "80D518": "Loop while below $1228."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch enemy type $45.",
+      "notes": {
+        "80D54A": "Save previous integer X.",
+        "80D54E": "Save previous integer Y.",
+        "80D550": "This path enters with A16. The alternate pass can enter here directly with A8.",
+        "80D554": "Remove only flag bit 7, preserving lower visibility bits.",
+        "80D558": "Type $45 selects byte offset $8A.",
+        "80D55A": "The word at $80:F97D points to the arc wrapper."
+      }
+    },
+    {
+      "at": "80FB20",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the child controller.",
+      "notes": {
+        "80FB20": "Enter the arc with the enemy slot in D. This dispatch is independent of the emitter."
+      }
+    },
+    {
+      "at": "87BBBE",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Run one arc state, check contact and measure horizontal travel.",
+      "notes": {
+        "87BBC0": "Use child step 0, 2 or 4 before handling contact.",
+        "87BBC6": "Save the player health byte as observed before contact.",
+        "87BBC8": "The shared contact helper considers the previous visibility state.",
+        "87BBCF": "Compare the entire health byte with the saved value.",
+        "87BBD1": "Any difference takes the release path before updating visibility or testing distance.",
+        "87BBD3": "Refresh display eligibility for a surviving arc.",
+        "87BBD9": "Bits 2 or 3 select Y travel for the lifetime test.",
+        "87BBDB": "Any set bit takes the vertical calculation.",
+        "87BBE2": "Horizontal travel is relative to the integer X saved at allocation.",
+        "87BBE4": "If no borrow, the difference is already nonnegative.",
+        "87BBEA": "After negation, compare the magnitude with the common limit."
+      }
+    },
+    {
+      "at": "87BBED",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Measure vertical travel and test either distance.",
+      "notes": {
+        "87BBF2": "Subtract the original integer Y.",
+        "87BBF4": "Skip negation if there was no borrow.",
+        "87BBFA": "Compare the selected absolute distance against 320 pixels with 16-bit A.",
+        "87BBFD": "At or beyond 320, retire. At three pixels per step this first occurs at 321.",
+        "87BC01": "Below the threshold keep the slot active."
+      }
+    },
+    {
+      "at": "87BC04",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the arc without touching its emitter.",
+      "notes": {
+        "87BC04": "The contact path arrives with A8 and the distance path with A16. Force A8 before the call.",
+        "87BC06": "Release the enemy slot directly. No placement rearm.",
+        "87BC0A": "The surviving branch also returns through this width restoration."
+      }
+    },
+    {
+      "at": "87BC13",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the child and decode its low parameter nibble.",
+      "notes": {
+        "87BC13": "The common setup sets step 2 and clears both velocity words.",
+        "87BC19": "Assign child health 1.",
+        "87BC1B": "Assign contact damage 1.",
+        "87BC1D": "Set the slot byte at +$30 to 1.",
+        "87BC21": "Store 4 for the display dispatch.",
+        "87BC28": "Install the contact box pointer $D22F in the normal data bank $86.",
+        "87BC2C": "Ignore the high byte of this word load and the high parameter nibble.",
+        "87BC32": "Nibble 1 selects positive X.",
+        "87BC37": "Nibble 2 selects negative X, used by all nine placements.",
+        "87BC3C": "Nibble 4 selects negative upward velocity.",
+        "87BC41": "The remaining inputs write positive upward velocity. Actual motion also depends on the axis mask.",
+        "87BC43": "Join the common delay setup."
+      }
+    },
+    {
+      "at": "87BC46",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Set rightward motion.",
+      "notes": {
+        "87BC49": "Store +768 subpixels per motion update.",
+        "87BC4B": "Continue to delay setup."
+      }
+    },
+    {
+      "at": "87BC4E",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Set leftward motion for the packaged sources.",
+      "notes": {
+        "87BC51": "Store -768 subpixels per motion update.",
+        "87BC53": "Continue to delay setup."
+      }
+    },
+    {
+      "at": "87BC56",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Set downward motion and initialize the delay.",
+      "notes": {
+        "87BC59": "The vertical integrator subtracts $FD00, moving down three pixels.",
+        "87BC5B": "All four setup paths now select A8.",
+        "87BC5F": "Initialize sequence zero without advancing movement.",
+        "87BC65": "Wait 64 state calls after setup."
+      }
+    },
+    {
+      "at": "87BC68",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the delay without moving on the transition.",
+      "notes": {
+        "87BC68": "Decrement the byte once.",
+        "87BC6A": "A nonzero timer skips the state change.",
+        "87BC6E": "Store step 4. The motion handler runs on the following dispatch.",
+        "87BC70": "Advance the sequence during the wait, including the final waiting call."
+      }
+    },
+    {
+      "at": "87BC75",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Choose horizontal or vertical integration.",
+      "notes": {
+        "87BC77": "Movement and distance use the same two-bit axis mask.",
+        "87BC79": "Any set bit selects vertical integration.",
+        "87BC7B": "Add the signed horizontal velocity, retaining the old fraction.",
+        "87BC7F": "Both axes share the sequence advance."
+      }
+    },
+    {
+      "at": "87BC82",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Finish motion before contact.",
+      "notes": {
+        "87BC82": "Subtract signed upward velocity from Y for vertical arcs.",
+        "87BC86": "Advance once and return to the contact check."
+      }
+    },
+    {
+      "at": "82827D",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare common child state used by the arc.",
+      "notes": {
+        "82827F": "Select step 2 before returning to child setup.",
+        "828283": "Set the common response field to 3.",
+        "828288": "Index the two-byte type table using 2 times (type minus 1).",
+        "82828D": "Store the first entry byte as the sequence set.",
+        "828292": "Use the second byte as the shared lookup index.",
+        "828297": "Copy the selected slot attributes.",
+        "82829D": "Copy the selected flags.",
+        "82829F": "The arc later replaces this zero with 1.",
+        "8282A3": "Clear horizontal velocity.",
+        "8282A5": "Clear vertical velocity.",
+        "8282A7": "Clear the adjacent motion word.",
+        "8282A9": "Restore eight-bit A for the child."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "ROM stage 06 record",
+      "offset": "+$00",
+      "size": 7,
+      "meaning": "The first discharge record at $85:94FC has header $02, integer Y 678, type ID $1F, parameter $12 and X 498. Three runs of three records begin at $85:94FC, $85:952A and $85:955F. X bit 15 marks the last item in each column.",
+      "refs": [
+        "80DD52",
+        "80DD7B",
+        "80DD87",
+        "80DD8D",
+        "80DD93",
+        "80DD9B"
+      ]
+    },
+    {
+      "base": "Bank $7E placement",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Zero permits a claim. The nine claim bytes are $FA1B, $FA20, $FA25, $FA39, $FA3E, $FA43, $FA5C, $FA61 and $FA66. Each belongs to a five-byte placement record.",
+      "refs": [
+        "80DD3C",
+        "80DD75",
+        "828394"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte. A new event receives 1 in a slot whose first word was zero. The regular pass admits any nonzero value and the alternate pass requires bit 7.",
+      "refs": [
+        "80DDA0",
+        "80D3B9",
+        "80D3DA"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset. Zero initializes the timer, 2 decrements it.",
+      "refs": [
+        "87FCE7",
+        "87FCFE"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Unsigned call counter. Initially 1, then 32 or 64 on success. A failed allocation leaves zero so the next attempt needs 256 more calls.",
+      "refs": [
+        "87FD02",
+        "87FD05",
+        "87FD0D",
+        "87FD3A",
+        "87FD41"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "World X in whole pixels, low 13 bits of the packed source position. Used for child spawn and the camera rectangle.",
+      "refs": [
+        "80DD96",
+        "80DD9D",
+        "87FD11",
+        "828071"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "World Y in whole pixels, used for child spawn and the camera rectangle.",
+      "refs": [
+        "80DD7E",
+        "80DD84",
+        "87FD19",
+        "828080"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 2 selector $1F, doubled to a byte offset into the dispatch directory.",
+      "refs": [
+        "80DD8A",
+        "80D3BD",
+        "80D3DE"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter. Bit 4 selects the long interval when set. All eight bits go to the arc. Only $12 occurs in these placements.",
+      "refs": [
+        "80DD90",
+        "87FD2B",
+        "87FD32",
+        "87FD34"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Pointer to a placement state byte in bank $7E. Zero bypasses the rearm write. The direct release path clears the slot without dereferencing it.",
+      "refs": [
+        "80DDA7",
+        "82838B",
+        "82838D",
+        "828394"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F90",
+      "size": 1,
+      "meaning": "Power outage gate. BIT copies bit 6 into V. A set bit releases the emitter after its state handler. The stage review associates this flag with Storm Eagle defeat.",
+      "refs": [
+        "87FCEC",
+        "87FCEF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Integer camera left for the horizontal retention test.",
+      "refs": [
+        "828073"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E50",
+      "size": 2,
+      "meaning": "Integer camera top for the vertical retention test.",
+      "refs": [
+        "828082"
+      ]
+    },
+    {
+      "base": "Arc enemy slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Byte offset into the state word table at $87:BC0D. Values 0, 2 and 4 select setup, delay and movement.",
+      "refs": [
+        "87BBBE",
+        "82827F",
+        "87BC6E"
+      ]
+    },
+    {
+      "base": "Arc enemy slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. Initial copy leaves the fractional byte at +$04 intact.",
+      "refs": [
+        "87FD13",
+        "87BBDF"
+      ]
+    },
+    {
+      "base": "Arc enemy slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Initial copy leaves the fractional byte at +$07 intact.",
+      "refs": [
+        "87FD1B",
+        "87BBEF"
+      ]
+    },
+    {
+      "base": "Arc enemy slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "The low nibble selects velocity initialization. Mask $0C independently selects which axis moves and which distance is checked.",
+      "refs": [
+        "87FD2D",
+        "87BC2A",
+        "87BC2C",
+        "87BC77",
+        "87BBD9"
+      ]
+    },
+    {
+      "base": "Arc enemy slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in 8.8 pixels per update. The parameter $12 produces $FD00 or -3 pixels.",
+      "refs": [
+        "8282A3",
+        "87BC49",
+        "87BC51"
+      ]
+    },
+    {
+      "base": "Arc enemy slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed in 8.8 pixels per update. The motion helper subtracts this value from Y.",
+      "refs": [
+        "8282A5",
+        "87BC41",
+        "87BC59"
+      ]
+    },
+    {
+      "base": "Arc enemy slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Data-bank relative contact box pointer. $86:D22F begins with offsets 0,0 and radii 11,12 in pixels.",
+      "refs": [
+        "87BC28"
+      ]
+    },
+    {
+      "base": "Arc enemy slot",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Delay of 64 scheduled calls after setup, independent of the emitter interval.",
+      "refs": [
+        "87BC65",
+        "87BC68"
+      ]
+    },
+    {
+      "base": "Arc enemy slot",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Copy of player health at $0BCF before the contact service. A change after the call triggers retirement.",
+      "refs": [
+        "87BBC6",
+        "87BBCF"
+      ]
+    },
+    {
+      "base": "Arc enemy slot",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Saved integer spawn X used by the horizontal travel limit.",
+      "refs": [
+        "87FD16",
+        "87BBE2"
+      ]
+    },
+    {
+      "base": "Arc enemy slot",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Saved integer spawn Y used by the vertical travel limit.",
+      "refs": [
+        "87FD1E",
+        "87BBF2"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8582CE",
+      "width": 2,
+      "bank": "85",
+      "target": "8594D4",
+      "use": "80DB9D",
+      "meaning": "Stage 06 word at $85:82C2 + 2 times the stage. DBR is explicitly set to $85."
+    },
+    {
+      "at": "8282B5",
+      "width": 2,
+      "bank": "82",
+      "target": "828307",
+      "use": "8282AE",
+      "meaning": "Pool 2 selects the controller allocator by byte offset 4."
+    },
+    {
+      "at": "80F5EE",
+      "width": 2,
+      "bank": "80",
+      "target": "80F691",
+      "use": "80D3C1",
+      "meaning": "The regular controller pass doubles $1F to index $80:F5B0."
+    },
+    {
+      "at": "87FCF8",
+      "width": 2,
+      "bank": "87",
+      "target": "87FCFC",
+      "use": "87FCE9",
+      "meaning": "Emitter phase 0 sets up its first attempt."
+    },
+    {
+      "at": "87FCFA",
+      "width": 2,
+      "bank": "87",
+      "target": "87FD05",
+      "use": "87FCE9",
+      "meaning": "Emitter phase 2 decrements the timer."
+    },
+    {
+      "at": "80F97D",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB20",
+      "use": "80D55A",
+      "meaning": "Enemy ID $45 selects the word at $80:F8F3 plus $8A."
+    },
+    {
+      "at": "87BC0D",
+      "width": 2,
+      "bank": "87",
+      "target": "87BC13",
+      "use": "87BBC0",
+      "meaning": "Arc step zero sets motion and starts its delay."
+    },
+    {
+      "at": "87BC0F",
+      "width": 2,
+      "bank": "87",
+      "target": "87BC68",
+      "use": "87BBC0",
+      "meaning": "Arc step 2 decrements the delay."
+    },
+    {
+      "at": "87BC11",
+      "width": 2,
+      "bank": "87",
+      "target": "87BC75",
+      "use": "87BBC0",
+      "meaning": "Arc step 4 integrates its selected axis."
+    },
+    {
+      "at": "87BC26",
+      "width": 2,
+      "bank": "86",
+      "target": "86D22F",
+      "use": "87BC25",
+      "meaning": "The immediate word is installed at +$20 by $87:BC28 and assumes the normal data bank $86."
+    },
+    {
+      "at": "80DD67",
+      "width": 3,
+      "bank": "82",
+      "target": "8282AC",
+      "use": "80DD66",
+      "meaning": "Call the pool dispatcher with X=4 after doubling. It returns A8/X16."
+    },
+    {
+      "at": "80F692",
+      "width": 3,
+      "bank": "87",
+      "target": "87FCE7",
+      "use": "80F691",
+      "meaning": "Long-call the $1F handler with the event slot in D and both widths eight."
+    },
+    {
+      "at": "87FCF2",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "87FCF1",
+      "meaning": "V set releases the event without clearing its placement claim."
+    },
+    {
+      "at": "87FD0A",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "87FD09",
+      "meaning": "Search the enemy pool independently of the event slot pool. Both allocator returns have A8/X16."
+    },
+    {
+      "at": "87FD45",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "87FD44",
+      "meaning": "The bounds helper changes A width internally and does not use the index registers."
+    },
+    {
+      "at": "87FD4B",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "87FD4A",
+      "meaning": "Carry set clears the placement claim and releases only the emitter."
+    },
+    {
+      "at": "80FB21",
+      "width": 3,
+      "bank": "87",
+      "target": "87BBBE",
+      "use": "80FB20",
+      "meaning": "Enter the arc with the enemy slot in D. This dispatch is independent of the emitter."
+    },
+    {
+      "at": "87BBC9",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "87BBC8",
+      "meaning": "The shared contact helper considers the previous visibility state."
+    },
+    {
+      "at": "87BBD4",
+      "width": 3,
+      "bank": "82",
+      "target": "82808F",
+      "use": "87BBD3",
+      "meaning": "Refresh display eligibility for a surviving arc."
+    },
+    {
+      "at": "87BC07",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "87BC06",
+      "meaning": "Release the enemy slot directly. No placement rearm."
+    },
+    {
+      "at": "87BC14",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "87BC13",
+      "meaning": "The common setup sets step 2 and clears both velocity words."
+    },
+    {
+      "at": "87BC60",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "87BC5F",
+      "meaning": "Initialize sequence zero without advancing movement."
+    },
+    {
+      "at": "87BC71",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "87BC70",
+      "meaning": "Advance the sequence during the wait, including the final waiting call."
+    },
+    {
+      "at": "87BC7C",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "use": "87BC7B",
+      "meaning": "Add the signed horizontal velocity, retaining the old fraction."
+    },
+    {
+      "at": "87BC83",
+      "width": 3,
+      "bank": "82",
+      "target": "82825D",
+      "use": "87BC82",
+      "meaning": "Subtract signed upward velocity from Y for vertical arcs."
+    },
+    {
+      "at": "87BC87",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "87BC86",
+      "meaning": "Advance once and return to the contact check."
+    }
+  ],
+  "gaps": [
+    "This is a static check of the pinned X1 USA image and its stage 06 package. Camera admission time, the pass order relative to a newly created arc, concurrent hits and live power transitions were not measured. No equivalence is asserted for other revisions.",
+    "ElectricDischarge.OnThink checks DisabledByWeapon before advancing its timer. The native routine tests $1F90 bit 6 after the state call. A flag change on a due update could allow one last native request. Whether that change can occur during this stage remains unresolved. With the bit already set on entry, phase zero only sets the timer before removal.",
+    "The exporter accepts direction nibbles 1, 2, 4 and 8. Native setup defaults other values to positive upward velocity, but movement independently selects an axis with mask $0C. For example zero would use the cleared horizontal speed. None of the nine source records uses an unsupported nibble.",
+    "The ROM tests compare the source spans and the managed tests exercise timer rollover, delayed motion and preserved fractions. The optional original slot model and previous visibility contact gate still need paired runtime observation. The shared hit and display routines were not audited in full."
+  ]
+}

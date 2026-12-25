@@ -1,0 +1,1295 @@
+{
+  "id": "x1-event-dispatch",
+  "game": "X1",
+  "title": "Type 2 slot dispatch, retirement and camera admission",
+  "summary": "X1 USA 1.0, headerless SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The gameplay path at $80:9116 runs the controller scheduler before the camera event scan at $80:9119. Both type 2 loops walk sixteen 16-byte slots in ascending address order. Dispatch tests only the activity byte. A nonzero $1F18 limits dispatch to activity bytes with bit 7 set. Both loops call a program-bank word table with byte indexes, even after a handler returns with wide indexes. Allocation instead checks the first word of each slot with 16-bit X and A. The column reader marks a placement only after a successful reservation. Full capacity skips that attempt and leaves the placement available to a future scan. The rearming exit clears a linked WRAM occupancy byte before releasing the record. Direct release skips that clear. All 35 directory words and JSL/RTS veneers matched the pinned inventory, resolving to 30 distinct handlers. Parsing the 13 stage streams independently reproduced all 417 ordered type 2 placements for 26 IDs.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/native-event-handlers.md",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/native-spatial-triggers.md",
+    "docs/parity/native-code/x1/x1-camera-lock.md",
+    "XSharp/Engine/Levels/CameraEventScanner.cs",
+    "XSharp/Engine/Entities/CameraEventSpawner.cs",
+    "XSharp/Engine/Entities/SnesObjectPoolController.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Demos/X1IntroCameraLocks.cs",
+    "XSharp.Tests/X1SharedControllerSlotTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "809112",
+      "m": 8,
+      "x": 8,
+      "role": "Ordering on the gameplay branch that passes the $1F24 check at $80:9110.",
+      "notes": {
+        "809112": "This call preserves status with PHP at $84:9086 and PLP at $84:909E.",
+        "809116": "Enter the actor scheduler, including type 2 dispatch and any handler-directed retirement.",
+        "809119": "Read newly exposed camera bands only after the scheduler returns. Freed records are now available."
+      },
+      "count": 3
+    },
+    {
+      "at": "80D203",
+      "m": 8,
+      "x": 8,
+      "role": "Preserve the scheduler caller's status and direct page before selecting slot records.",
+      "notes": {
+        "80D203": "Save status for $80:D2B1.",
+        "80D204": "Save the caller's direct page. During dispatch, D becomes the base of a slot.",
+        "80D207": "Begin with byte indexes. Further pool-specific loops reset both widths."
+      },
+      "count": 4
+    },
+    {
+      "at": "80D285",
+      "m": 8,
+      "x": 8,
+      "role": "Run the optional camera calls and choose the small-effect pass before type 2 events.",
+      "notes": {
+        "80D288": "When $1F19 is nonzero the camera calls are skipped. Type 2 dispatch still follows the effect pass.",
+        "80D28A": "Run the camera controller under its own saved status.",
+        "80D28D": "The intermediate adjustment routine returns through SEP #$30 at $80:D582.",
+        "80D290": "The next controller preserves caller status with PHP and PLP.",
+        "80D293": "$1F17 selects the preceding effect pool, separately from $1F18.",
+        "80D296": "Zero calls the ordinary effect scan.",
+        "80D298": "The alternate effect scan ends with SEP #$30 at $80:D3AE.",
+        "80D29B": "Join the common type 2 selector."
+      },
+      "count": 9
+    },
+    {
+      "at": "80D29D",
+      "m": 8,
+      "x": 8,
+      "role": "Select exactly one type 2 pass with byte X.",
+      "notes": {
+        "80D29D": "The ordinary effect scan returns through SEP #$30 at $80:D37D.",
+        "80D2A0": "Both effect paths leave X 8-bit. Read only $1F18, excluding the independent byte at $1F19.",
+        "80D2A3": "Zero selects the ordinary activity test.",
+        "80D2A5": "Any nonzero value calls the bit-7-only pass.",
+        "80D2A8": "Do not run the ordinary pass as well."
+      },
+      "count": 5
+    },
+    {
+      "at": "80D2AA",
+      "m": 8,
+      "x": 8,
+      "role": "Run the ordinary pass or join from the restricted one, then restore the scheduler context.",
+      "notes": {
+        "80D2AA": "Call the ordinary loop for all nonzero activity bytes.",
+        "80D2AD": "Both loops return with byte registers. The next scan starts at $0C38 and is separate from type 2.",
+        "80D2B0": "Restore the caller's D after all the selected pools have run.",
+        "80D2B1": "Restore the saved processor status."
+      },
+      "count": 4
+    },
+    {
+      "at": "80D2B2",
+      "m": 8,
+      "x": 8,
+      "role": "Return on the reviewed gameplay path.",
+      "notes": {
+        "80D2B2": "Resume at $80:9119 for the camera scan on this call site."
+      },
+      "count": 1
+    },
+    {
+      "at": "80D3B1",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary scan. D is the cursor and X holds the event table index only during dispatch.",
+      "notes": {
+        "80D3B1": "Widen A to load the record address.",
+        "80D3B3": "Start at the first 16-byte slot.",
+        "80D3B6": "Set D to this slot on every iteration.",
+        "80D3B7": "Force A, X and Y to 8 bits even if a previous handler left X wide.",
+        "80D3B9": "Read just the first byte. A nonzero phase at +$01 does not activate an empty slot.",
+        "80D3BB": "Zero skips the table call.",
+        "80D3BD": "Load the event ID from the slot, independently of its phase.",
+        "80D3BF": "Double the ID in byte A to form the little-endian word offset.",
+        "80D3C0": "X is the doubled offset, not the slot address.",
+        "80D3C1": "Use a word from program bank $80 at $F5B0 + X. The selected veneer executes JSL and then RTS to $D3C4."
+      },
+      "count": 10
+    },
+    {
+      "at": "80D3C4",
+      "m": 8,
+      "x": 8,
+      "role": "Advance the ordinary cursor without relying on the handler's X register.",
+      "notes": {
+        "80D3C4": "Widen A and clear carry. This join also accepts a 16-bit X after a handler returns.",
+        "80D3C6": "Recover the current base from D.",
+        "80D3C7": "Advance by $10, without compacting the pool.",
+        "80D3CA": "The last valid base is $1DF8. The exclusive limit is $1E08.",
+        "80D3CD": "Continue while below the limit. The next TCD and SEP prepare the next slot.",
+        "80D3CF": "Return to the scheduler with both widths narrow."
+      },
+      "count": 7
+    },
+    {
+      "at": "80D3D2",
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scan. The slot geometry and table are unchanged.",
+      "notes": {
+        "80D3D4": "Use the same start address as the ordinary scan.",
+        "80D3D7": "Replace the direct page with the next record address.",
+        "80D3D8": "Reassert byte widths before reading activity and ID.",
+        "80D3DA": "Load the activity byte, setting N from bit 7.",
+        "80D3DC": "Skip $00 through $7F. A newly streamed activity value of one is therefore skipped.",
+        "80D3DE": "Read the ID only for records whose activity byte has bit 7 set.",
+        "80D3E0": "Double the byte for the program-bank pointer table.",
+        "80D3E2": "Dispatch through the same 35 documented words with 8-bit X."
+      },
+      "count": 10
+    },
+    {
+      "at": "80D3E5",
+      "m": 8,
+      "x": 8,
+      "role": "Advance the restricted cursor. No draw fallback or flag update occurs on a skipped record.",
+      "notes": {
+        "80D3E5": "Widen A and clear carry, allowing either returning index width.",
+        "80D3E7": "Use the current direct page, regardless of the handler's final X.",
+        "80D3E8": "Step by the same 16 bytes.",
+        "80D3EB": "Check the exclusive end of the same 256-byte pool.",
+        "80D3EE": "Keep scanning in ascending order.",
+        "80D3F0": "Restore byte widths before RTS."
+      },
+      "count": 7
+    },
+    {
+      "at": "828387",
+      "m": 8,
+      "x": 8,
+      "role": "Rearm the linked placement before clearing the slot. The entry itself forces the required widths.",
+      "notes": {
+        "828387": "Use byte A for the occupancy marker.",
+        "828389": "Use word indexes for the full WRAM offset.",
+        "828393": "Select bank $7E for the linked row.",
+        "828394": "Clear exactly the first byte at $7E:X. The adjacent cached Y word remains intact.",
+        "828397": "Restore the caller's data bank before clearing slot state.",
+        "82838B": "Load the slot's link to its five-byte placement row.",
+        "82838D": "A null link bypasses the memory write and still releases the record.",
+        "82838F": "Save the current data bank."
+      },
+      "count": 10
+    },
+    {
+      "at": "828398",
+      "m": 8,
+      "x": 16,
+      "role": "Common release path. Entering directly here consumes the slot without rearming a linked row.",
+      "notes": {
+        "828398": "Widen A so each clear affects two bytes. X stays wide on the $8387 route.",
+        "82839A": "Clear the first word, making the record eligible for the allocator.",
+        "82839C": "Clear +$02 and +$03.",
+        "82839E": "Clear +$0E and +$0F. This routine does not clear coordinates, ID, parameter or link.",
+        "8283A0": "Narrow only A. The rearming entry returns with 16-bit indexes.",
+        "8283A2": "A tail call to this helper returns to the original long caller."
+      },
+      "count": 6
+    },
+    {
+      "at": "8090B2",
+      "m": 8,
+      "x": 8,
+      "role": "One setup route conditionally clears occupancy storage before loading the stage.",
+      "notes": {
+        "8090B4": "Skip this initialization when the setup latch is already nonzero.",
+        "8090B6": "Advance the latch before acting.",
+        "8090BB": "A nonzero $1F82 bypasses the bulk clear on this route.",
+        "8090BD": "Clear the WRAM row area in 16-bit stores.",
+        "8090C0": "Call stage setup. Its tail at $80:9E7B enters the index builder."
+      },
+      "count": 7
+    },
+    {
+      "at": "80DB70",
+      "m": 8,
+      "x": 8,
+      "role": "Optional bulk clear of the placement workspace.",
+      "notes": {
+        "80DB75": "Use data bank $7E.",
+        "80DB76": "Widen the accumulator and the indexes.",
+        "80DB78": "Start at even displacement $03FE.",
+        "80DB7B": "Clear a word at a time from $7E:FE00 down to $7E:FA02 inclusive.",
+        "80DB80": "Repeat after stepping down by two bytes until X underflows.",
+        "80DB82": "Narrow both widths and restore D and DB."
+      },
+      "count": 15
+    },
+    {
+      "at": "809E7B",
+      "m": 8,
+      "x": 8,
+      "role": "Stage setup tail call.",
+      "notes": {
+        "809E7B": "Jump to the builder in bank $80. Its RTS returns to the caller of setup."
+      },
+      "count": 1
+    },
+    {
+      "at": "80DB87",
+      "m": 8,
+      "x": 8,
+      "role": "Build a WRAM column directory and a five-byte row per seven-byte stage record.",
+      "notes": {
+        "80DB87": "Preserve the caller's bank, direct page and processor status.",
+        "80DB8F": "Set D to zero for temporary pointers.",
+        "80DB90": "Read the stage as one byte.",
+        "80DB95": "Select ROM bank $85 for the stage streams.",
+        "80DB96": "Load the stage number.",
+        "80DB99": "Double it for 16-bit stage pointers.",
+        "80DB9D": "Read the start word from $85:82C2 + 2 * stage.",
+        "80DBA0": "Install the source cursor in zero-page scratch.",
+        "80DBA5": "Set the directory write cursor to $F800.",
+        "80DBAA": "Set the row write cursor to $FA02.",
+        "80DBAE": "Seed the previous column with $FFFF.",
+        "80DBB0": "Use 16-bit X for the original ROM record address.",
+        "80DBB2": "Read the next column byte and discard the neighboring byte.",
+        "80DBB9": "Move past the column byte.",
+        "80DBBD": "A repeated column terminates the stream and starts sentinel filling.",
+        "80DBC4": "Select WRAM for the column directory.",
+        "80DBC9": "Point this column at the current row cursor, repeating for intervening empty columns.",
+        "80DBCF": "Advance the column number after each pointer word.",
+        "80DBD5": "Stop after writing the new column's entry.",
+        "80DBDC": "Restore bank $85 for the next original record.",
+        "80DBDF": "Save the record's original 16-bit source offset in X.",
+        "80DBE6": "Cache the low header byte.",
+        "80DBEC": "Cache the two-byte Y coordinate read at source +1.",
+        "80DBF2": "Preserve the source bank across the WRAM row write.",
+        "80DBF8": "Use bank $7E for row storage.",
+        "80DBFD": "Isolate the existing occupancy marker.",
+        "80DC03": "If the marker is $87, retain it while refreshing the rest of the row.",
+        "80DC08": "Otherwise clear the marker and the next byte. The following word write immediately replaces that next byte.",
+        "80DC0E": "Store cached Y at row +1.",
+        "80DC15": "Store the original record offset at row +3.",
+        "80DC19": "The row cursor has advanced by five bytes in total.",
+        "80DC1B": "Return to bank $85.",
+        "80DC22": "Read the high X byte at source +6.",
+        "80DC24": "Advance to the next record or column byte.",
+        "80DC26": "Bit 7 terminates this column's records.",
+        "80DC29": "A clear bit starts another seven-byte record in the same column.",
+        "80DC2B": "A set bit fetches the next column byte."
+      },
+      "count": 86
+    },
+    {
+      "at": "80DC2D",
+      "m": 16,
+      "x": 16,
+      "role": "Fill trailing directory entries through the extra end pointer.",
+      "notes": {
+        "80DC32": "Select WRAM for the remaining directory words.",
+        "80DC37": "Use the end of the row list as the pointer for every remaining column.",
+        "80DC39": "Store the same terminal row offset at consecutive directory words.",
+        "80DC3F": "Advance the column count.",
+        "80DC43": "Stop once the sentinel at index $100 has been written.",
+        "80DC46": "Continue filling until the final boundary exists.",
+        "80DC48": "Restore the saved caller status."
+      },
+      "count": 15
+    },
+    {
+      "at": "80DC49",
+      "m": 8,
+      "x": 8,
+      "role": "Complete the index builder on the selected setup route.",
+      "notes": {
+        "80DC49": "Restore the caller's direct page and data bank before returning."
+      },
+      "count": 3
+    },
+    {
+      "at": "80DC4C",
+      "m": 8,
+      "x": 8,
+      "role": "Set up the camera scan and identify the entering horizontal column.",
+      "notes": {
+        "80DC4C": "Preserve the caller's data bank, D and status.",
+        "80DC51": "Read the current header-filter selector as a byte.",
+        "80DC58": "Store the selector shifted left four, truncated to one byte.",
+        "80DC5B": "Use 16-bit A and indexes for column coordinates and offsets.",
+        "80DC60": "Set D to zero. This is a new scratch layout, distinct from the stage builder.",
+        "80DC61": "Read the previous camera X.",
+        "80DC67": "A negative 16-bit difference of previous minus current selects the right-edge case.",
+        "80DC69": "Align old and new X to multiples of 32 pixels.",
+        "80DC76": "Unchanged column skips the horizontal scan.",
+        "80DC7B": "In the other direction use the current camera X.",
+        "80DC7D": "Build the full-height entering band."
+      },
+      "count": 25
+    },
+    {
+      "at": "80DC7F",
+      "m": 16,
+      "x": 16,
+      "role": "Check the right edge, scan a changed column, then consider vertical movement.",
+      "notes": {
+        "80DC82": "Keep the aligned previous X.",
+        "80DC8C": "Skip the full-height band if the aligned column did not change.",
+        "80DC92": "Add 256 pixels to current X to reach the right edge.",
+        "80DC95": "The reader will align the resulting X to the 32-pixel grid.",
+        "80DC9B": "Subtract 32 pixels from current camera Y.",
+        "80DC9E": "Store the inclusive top.",
+        "80DCA3": "Set the height to $0120, or 288 pixels.",
+        "80DCA5": "Scan the horizontal entry before any vertical strips.",
+        "80DCA8": "Compare current and previous camera Y.",
+        "80DCAE": "No vertical change ends this scan.",
+        "80DCB0": "A positive difference takes the lower strip.",
+        "80DCB6": "For upward movement scan the 32 pixels above the camera.",
+        "80DCB9": "Set the upper strip's top.",
+        "80DCBE": "Set the strip height to 32 pixels.",
+        "80DCC0": "Join the ten-column loop."
+      },
+      "count": 28
+    },
+    {
+      "at": "80DCC2",
+      "m": 16,
+      "x": 16,
+      "role": "Scan a 32-pixel vertical strip across ten columns.",
+      "notes": {
+        "80DCC6": "The lower strip begins 240 pixels below the camera top.",
+        "80DCC9": "Store its top coordinate.",
+        "80DCCE": "Set height to 32 pixels.",
+        "80DCD4": "Begin 32 pixels left of the current camera X.",
+        "80DCD7": "Write the first horizontal sample coordinate.",
+        "80DCDC": "Set the column count to ten.",
+        "80DCDE": "Run the common reader. Its occupancy check prevents a duplicate after a successful horizontal admission.",
+        "80DCE4": "Advance X by one 32-pixel column.",
+        "80DCE9": "Decrement the word counter.",
+        "80DCEB": "Visit all ten columns in ascending order.",
+        "80DCED": "Restore the caller's processor status."
+      },
+      "count": 20
+    },
+    {
+      "at": "80DCEE",
+      "m": 8,
+      "x": 8,
+      "role": "Leave the camera scanner on the gameplay path.",
+      "notes": {
+        "80DCEE": "Restore D and DB, then return to $80:911C on this path."
+      },
+      "count": 3
+    },
+    {
+      "at": "80DCF1",
+      "m": 16,
+      "x": 16,
+      "role": "Select the WRAM directory and reject out-of-range columns.",
+      "notes": {
+        "80DCF1": "Save the incoming data bank for the final PLB.",
+        "80DCF7": "Use $7E for directory and row reads.",
+        "80DCFC": "Clear the five low pixel bits.",
+        "80DCFF": "Reject any aligned sample with a bit set in mask $E000, including left-edge word wrap.",
+        "80DD02": "In-range values produce one of 256 directory indices.",
+        "80DD04": "Leave through the shared bank restore without touching a row."
+      },
+      "count": 11
+    },
+    {
+      "at": "80DD07",
+      "m": 16,
+      "x": 16,
+      "role": "Load two adjacent directory words for the requested column.",
+      "notes": {
+        "80DD07": "Four shifts of an already aligned pixel X give two times the column number.",
+        "80DD0C": "Add the first directory address.",
+        "80DD0F": "Use scratch $10 as the temporary directory pointer.",
+        "80DD13": "Store the first eligible WRAM row address for this column.",
+        "80DD17": "Advance to the adjacent word.",
+        "80DD1B": "Replace $10 with the exclusive end row offset.",
+        "80DD1D": "Use one as the offset of cached Y within each row.",
+        "80DD24": "Distinct row pointers permit a band check.",
+        "80DD26": "Equal pointers end the scan immediately."
+      },
+      "count": 18
+    },
+    {
+      "at": "80DD29",
+      "m": 16,
+      "x": 16,
+      "role": "Seek the first row in the requested Y interval.",
+      "notes": {
+        "80DD29": "Read cached Y from row +1.",
+        "80DD2C": "Subtract the inclusive top modulo 65536.",
+        "80DD30": "A difference strictly below the band height is in range.",
+        "80DD35": "Otherwise advance by the five-byte row stride.",
+        "80DD38": "Save the next row pointer.",
+        "80DD3A": "Return to the end test before the next comparison."
+      },
+      "count": 10
+    },
+    {
+      "at": "80DD3C",
+      "m": 16,
+      "x": 16,
+      "role": "Check row occupancy and header threshold, then select the pool by source type.",
+      "notes": {
+        "80DD3E": "Only the row's first byte is the occupancy marker.",
+        "80DD41": "Nonzero skips the source read and proceeds to the next row in the band.",
+        "80DD44": "Two increments move Y from row +1 to row +3.",
+        "80DD47": "Retain the 16-bit source record pointer.",
+        "80DD49": "Save WRAM bank $7E before switching to source data.",
+        "80DD4F": "Select bank $85 for the ROM record.",
+        "80DD54": "Mask the source header for the threshold check.",
+        "80DD59": "Equality is accepted.",
+        "80DD5B": "An unsigned value above the threshold bypasses allocation and restores WRAM.",
+        "80DD5D": "Use word A for the dispatch offset.",
+        "80DD61": "Retain only the type nibble. All reviewed type 2 records yield two.",
+        "80DD64": "Double the type to index a table of words.",
+        "80DD65": "Transfer the byte offset to 16-bit X. Type 2 supplies $0004.",
+        "80DD66": "Call the bank $82 pool selector. It returns byte A, wide X and a success indication in Z."
+      },
+      "count": 24
+    },
+    {
+      "at": "8282AC",
+      "m": 16,
+      "x": 16,
+      "role": "Select a pool-specific allocator with a program-bank word.",
+      "notes": {
+        "8282AC": "Force wide A and indexes before indirect dispatch.",
+        "8282AE": "Type 2 indexes $82:82B5. The four consecutive verified pool words begin at $82:82B1."
+      },
+      "count": 2
+    },
+    {
+      "at": "828307",
+      "m": 16,
+      "x": 16,
+      "role": "Find the first empty type 2 record. The allocation probe itself does not reserve it.",
+      "notes": {
+        "828307": "Both A and X are 16-bit throughout the vacancy test.",
+        "828309": "Start at $1D08, the same lower bound as the scheduler.",
+        "828313": "Advance by 16 bytes on an occupied record.",
+        "828317": "Compare X to the exclusive end $1E08.",
+        "82830C": "Load the word spanning activity and the first phase byte.",
+        "82830F": "A zero word branches to the shared success exit with X unchanged.",
+        "82831A": "Continue while another slot remains.",
+        "82831C": "On exhaustion narrow A only, leaving X at the exclusive end.",
+        "82831E": "Return A = 1 with Z clear. X does not identify a usable record."
+      },
+      "count": 13
+    },
+    {
+      "at": "82833B",
+      "m": 16,
+      "x": 16,
+      "role": "Return with the free slot address.",
+      "notes": {
+        "82833B": "SEP #$22 sets Z and selects byte A while retaining 16-bit indexes. X is the free slot base.",
+        "82833D": "Return through the long call made at $80:DD66."
+      },
+      "count": 2
+    },
+    {
+      "at": "80DD6A",
+      "m": 8,
+      "x": 16,
+      "role": "Commit only a successful allocation. Unindexed direct-page operands still use the camera scratch area.",
+      "notes": {
+        "80DD6A": "A nonzero result skips the occupancy write, the slot initialization and the link store.",
+        "80DD6E": "Preserve source bank $85 across the row update.",
+        "80DD72": "Use WRAM bank $7E.",
+        "80DD75": "Mark the row with one only after finding a free slot.",
+        "80DD77": "Return to the source bank. Absolute low slot addresses access the RAM mirror.",
+        "80DD78": "Start copying at byte one of the ROM record.",
+        "80DD7E": "Write integer Y low byte.",
+        "80DD84": "Write integer Y high byte.",
+        "80DD8A": "Copy the event ID to +$0A.",
+        "80DD90": "Copy its parameter to +$0B.",
+        "80DD96": "Write integer X low byte.",
+        "80DD9B": "Use just five high bits for the remaining X coordinate. Column termination is excluded.",
+        "80DD9D": "Finish integer X. Neither fractional byte is initialized here.",
+        "80DDA0": "Increment the zero activity byte to one. Do not change the phase byte.",
+        "80DDA3": "Widen A for the row link.",
+        "80DDA7": "Store the WRAM row offset at slot +$0C, independent of the ROM source offset."
+      },
+      "count": 32
+    },
+    {
+      "at": "80DDAA",
+      "m": 16,
+      "x": 16,
+      "role": "Resume the in-band iteration after a successful admission or a skip.",
+      "notes": {
+        "80DDAA": "Normalize A to 16 bits. The header rejection and full-pool paths arrive with byte A.",
+        "80DDAC": "Pop bank $7E so the next row read comes from WRAM.",
+        "80DDAD": "Occupied rows arrive here directly, with DB already $7E.",
+        "80DDB0": "Advance by the five-byte stride even when the pool was full.",
+        "80DDB3": "Publish the new row cursor.",
+        "80DDB7": "Stop at the column's exclusive end.",
+        "80DDB9": "Return to row offset one.",
+        "80DDBC": "Read the next cached Y.",
+        "80DDC3": "After entering the band, the first out-of-band row ends the scan. All parsed stage columns were ordered by Y.",
+        "80DDC5": "Otherwise process the next row, checking occupancy again."
+      },
+      "count": 15
+    },
+    {
+      "at": "80DDC8",
+      "m": 16,
+      "x": 16,
+      "role": "Return from the shared column reader.",
+      "notes": {
+        "80DDC8": "Restore the original data bank from the first PHB.",
+        "80DDC9": "Both A and indexes remain wide for the camera loop."
+      },
+      "count": 2
+    }
+  ],
+  "fields": [
+    {
+      "base": "Global low RAM",
+      "offset": "$1F18",
+      "size": 1,
+      "meaning": "Independent type 2 pass selector. Zero dispatches nonzero activity bytes. Any other value requires activity bit 7.",
+      "refs": [
+        "80D2A0",
+        "80D2A3",
+        "80D2A5",
+        "80D2AA"
+      ]
+    },
+    {
+      "base": "Slot pool at $00:1D08",
+      "offset": "+$00",
+      "size": 256,
+      "meaning": "Sixteen contiguous 16-byte records, ending at $1E08 exclusive. Allocation uses X as an address. Dispatch keeps the address in D and uses X for the doubled event ID.",
+      "refs": [
+        "80D3B3",
+        "80D3B6",
+        "80D3C7",
+        "80D3CA",
+        "80D3D4",
+        "80D3EB",
+        "828309",
+        "828317"
+      ]
+    },
+    {
+      "base": "Type 2 slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte. The camera reader increments zero to one after copying the payload. The restricted pass tests bit 7.",
+      "refs": [
+        "80DDA0",
+        "80D3B9",
+        "80D3BB",
+        "80D3DA",
+        "80D3DC"
+      ]
+    },
+    {
+      "base": "Type 2 slot",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "First word includes the activity and first local phase bytes. Allocation requires both bytes zero. A zero activity byte with a nonzero phase is neither dispatchable nor free.",
+      "refs": [
+        "82830C",
+        "82830F",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Type 2 slot",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Two further local state bytes reset on either release route.",
+      "refs": [
+        "82839C"
+      ]
+    },
+    {
+      "base": "Type 2 slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Unsigned event ID used directly by both loops. IDs $00 through $22 cover the 35 reviewed directory words.",
+      "refs": [
+        "80DD8A",
+        "80D3BD",
+        "80D3DE"
+      ]
+    },
+    {
+      "base": "Type 2 slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Offset of the occupancy byte in bank $7E. A zero link suppresses the external clear. Release leaves this word unchanged.",
+      "refs": [
+        "80DDA7",
+        "82838B",
+        "82838D",
+        "828394"
+      ]
+    },
+    {
+      "base": "Type 2 slot",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "Trailing word zeroed together with local state on release.",
+      "refs": [
+        "82839E"
+      ]
+    },
+    {
+      "base": "Global low RAM",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Stage number used to select the original event stream through a two-byte ROM offset.",
+      "refs": [
+        "80DB96",
+        "80DB99",
+        "80DB9D"
+      ]
+    },
+    {
+      "base": "Stage stream in bank $85",
+      "offset": "Record +$00",
+      "size": 7,
+      "meaning": "Header byte, little-endian integer Y, event ID, parameter and packed integer X. Bits 0 through 4 of the last byte supply high X. Its bit 7 ends the current column. The original stream has a column byte before each group.",
+      "refs": [
+        "80DBDF",
+        "80DBE1",
+        "80DBEA",
+        "80DC22",
+        "80DC26",
+        "80DD52",
+        "80DD8A",
+        "80DD90",
+        "80DD9B"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$F800",
+      "size": 514,
+      "meaning": "257 little-endian row offsets including the sentinel at $FA00. The pair at indices k and k+1 bounds column k. Identical adjacent values represent an empty column.",
+      "refs": [
+        "80DBA2",
+        "80DBC9",
+        "80DC39",
+        "80DC43",
+        "80DD0C",
+        "80DD11",
+        "80DD19"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$FA02",
+      "size": 1024,
+      "meaning": "Workspace cleared by the conditional setup pass. Rows are five bytes each. The largest of the 13 parsed streams uses 156 rows, or 780 bytes. The clear span alone does not impose an allocator bound.",
+      "refs": [
+        "80DB78",
+        "80DB7B",
+        "80DBA7",
+        "80DC0E",
+        "80DC15"
+      ]
+    },
+    {
+      "base": "WRAM placement row",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy marker. A rebuild retains $87. A nonzero byte prevents admission. Successful camera admission writes one. Rearming clears this byte via the link in the slot.",
+      "refs": [
+        "80DC00",
+        "80DC03",
+        "80DC08",
+        "80DD41",
+        "80DD75",
+        "828394"
+      ]
+    },
+    {
+      "base": "WRAM placement row",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Cached integer Y coordinate used for the unsigned band test before reading the ROM record.",
+      "refs": [
+        "80DC0E",
+        "80DD29",
+        "80DD2C",
+        "80DDBC"
+      ]
+    },
+    {
+      "base": "WRAM placement row",
+      "offset": "+$03",
+      "size": 2,
+      "meaning": "Little-endian source record offset in bank $85. It points to the header byte, not to the column byte.",
+      "refs": [
+        "80DBDF",
+        "80DC15",
+        "80DD45",
+        "80DD47"
+      ]
+    },
+    {
+      "base": "Global low RAM",
+      "offset": "$1F20",
+      "size": 1,
+      "meaning": "Source of the threshold byte. The scan shifts it left four bits before using it.",
+      "refs": [
+        "80DC51",
+        "80DC58"
+      ]
+    },
+    {
+      "base": "Global low RAM",
+      "offset": "$1FFE",
+      "size": 1,
+      "meaning": "Header threshold compared unsigned to source header masked by $F8. All 417 type 2 source headers in the 13 parsed streams were $02, so the masked value is zero.",
+      "refs": [
+        "80DC58",
+        "80DD54",
+        "80DD56",
+        "80DD59",
+        "80DD5B"
+      ]
+    },
+    {
+      "base": "Camera scan scratch, D = 0",
+      "offset": "$00",
+      "size": 2,
+      "meaning": "Horizontal pixel sample. The reader aligns it to a 32-pixel column and rejects aligned values outside 0 through $1FE0.",
+      "refs": [
+        "80DC7B",
+        "80DC95",
+        "80DCD7",
+        "80DCE7",
+        "80DCFA",
+        "80DCFF"
+      ]
+    },
+    {
+      "base": "Camera scan scratch, D = 0",
+      "offset": "$02",
+      "size": 2,
+      "meaning": "Inclusive band top in pixels. Membership uses unsigned word subtraction from the row's cached Y.",
+      "refs": [
+        "80DC9E",
+        "80DCB9",
+        "80DCC9",
+        "80DD2C",
+        "80DDBF"
+      ]
+    },
+    {
+      "base": "Camera scan scratch, D = 0",
+      "offset": "$04",
+      "size": 2,
+      "meaning": "Band height in pixels, 288 for horizontal entry or 32 for a vertical strip. The upper end is excluded.",
+      "refs": [
+        "80DCA3",
+        "80DCBE",
+        "80DCCE",
+        "80DD2E",
+        "80DDC1"
+      ]
+    },
+    {
+      "base": "Camera scan scratch, D = 0",
+      "offset": "$10",
+      "size": 2,
+      "meaning": "Directory pointer during lookup, then exclusive end offset of the WRAM rows for one column.",
+      "refs": [
+        "80DD0F",
+        "80DD1B",
+        "80DD22",
+        "80DDB5"
+      ]
+    },
+    {
+      "base": "Camera scan scratch, D = 0",
+      "offset": "$14",
+      "size": 2,
+      "meaning": "Current row offset in WRAM bank $7E, copied to slot +$0C when admitted.",
+      "refs": [
+        "80DD13",
+        "80DD38",
+        "80DD75",
+        "80DDA5",
+        "80DDA7",
+        "80DDB3"
+      ]
+    },
+    {
+      "base": "Camera scan scratch, D = 0",
+      "offset": "$18",
+      "size": 2,
+      "meaning": "Original ROM record offset, read from the cached row and dereferenced under DB = $85.",
+      "refs": [
+        "80DD47",
+        "80DD52",
+        "80DD5F",
+        "80DD7B",
+        "80DD99"
+      ]
+    },
+    {
+      "base": "Type 2 slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Initial integer X in pixels from the low 13 bits of source bytes five and six. The payload can later be repurposed by a handler.",
+      "refs": [
+        "80DD96",
+        "80DD9B",
+        "80DD9D"
+      ]
+    },
+    {
+      "base": "Type 2 slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Initial integer Y in pixels from source bytes one and two. Slot +$07 is untouched by the row copy.",
+      "refs": [
+        "80DD7E",
+        "80DD84"
+      ]
+    },
+    {
+      "base": "Type 2 slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Initial per-event parameter read from source byte four. Its interpretation depends on the selected handler.",
+      "refs": [
+        "80DD8D",
+        "80DD90"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "809117",
+      "width": 2,
+      "bank": "80",
+      "target": "80D203",
+      "use": "809116",
+      "meaning": "Main scheduler called before camera admission on this path."
+    },
+    {
+      "at": "80911A",
+      "width": 2,
+      "bank": "80",
+      "target": "80DC4C",
+      "use": "809119",
+      "meaning": "Camera admission follows the actor update on the same path."
+    },
+    {
+      "at": "80D299",
+      "width": 2,
+      "bank": "80",
+      "target": "80D380",
+      "use": "80D298",
+      "meaning": "Preceding restricted effect scan, whose exit forces narrow indexes."
+    },
+    {
+      "at": "80D29E",
+      "width": 2,
+      "bank": "80",
+      "target": "80D35B",
+      "use": "80D29D",
+      "meaning": "Preceding ordinary effect scan, whose exit forces narrow indexes."
+    },
+    {
+      "at": "80D2A6",
+      "width": 2,
+      "bank": "80",
+      "target": "80D3D2",
+      "use": "80D2A5",
+      "meaning": "Nonzero $1F18 selects the restricted scan."
+    },
+    {
+      "at": "80D2AB",
+      "width": 2,
+      "bank": "80",
+      "target": "80D3B1",
+      "use": "80D2AA",
+      "meaning": "Zero $1F18 selects the ordinary scan."
+    },
+    {
+      "at": "80D2AE",
+      "width": 2,
+      "bank": "80",
+      "target": "80D2D3",
+      "use": "80D2AD",
+      "meaning": "Separate scan after the type 2 loop."
+    },
+    {
+      "at": "8090BE",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB70",
+      "use": "8090BD",
+      "meaning": "Optional clear of the placement workspace."
+    },
+    {
+      "at": "8090C1",
+      "width": 2,
+      "bank": "80",
+      "target": "809DB4",
+      "use": "8090C0",
+      "meaning": "Stage setup with a tail jump to the row builder."
+    },
+    {
+      "at": "809E7C",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB87",
+      "use": "809E7B",
+      "meaning": "Jump to the stage column and row builder."
+    },
+    {
+      "at": "8582C2",
+      "width": 2,
+      "bank": "85",
+      "target": "8582E2",
+      "use": "80DB9D",
+      "meaning": "Stage 00. The stream reproduced 20 type 2 rows."
+    },
+    {
+      "at": "8582C8",
+      "width": 2,
+      "bank": "85",
+      "target": "858A0B",
+      "use": "80DB9D",
+      "meaning": "Stage 03, byte offset six in the bank $85 table. The stream has 156 original rows including 38 type 2 rows."
+    },
+    {
+      "at": "8582DA",
+      "width": 2,
+      "bank": "85",
+      "target": "85A56D",
+      "use": "80DB9D",
+      "meaning": "Stage 12 decimal, byte offset $18. Five original rows include two type 2 placements."
+    },
+    {
+      "at": "80DCA6",
+      "width": 2,
+      "bank": "80",
+      "target": "80DCF1",
+      "use": "80DCA5",
+      "meaning": "Full-height entering column."
+    },
+    {
+      "at": "80DCDF",
+      "width": 2,
+      "bank": "80",
+      "target": "80DCF1",
+      "use": "80DCDE",
+      "meaning": "One call for each column in the vertical strip."
+    },
+    {
+      "at": "80DD67",
+      "width": 3,
+      "bank": "82",
+      "target": "8282AC",
+      "use": "80DD66",
+      "meaning": "Long call into the pool allocator directory with X equal to twice the low type nibble."
+    },
+    {
+      "at": "8282B5",
+      "width": 2,
+      "bank": "82",
+      "target": "828307",
+      "use": "8282AE",
+      "meaning": "Type 2 allocator word at $82:82B1 + 4. The JMP shares the caller's long return."
+    },
+    {
+      "at": "80F5B0",
+      "width": 2,
+      "bank": "80",
+      "target": "80F5F6",
+      "use": "80D3C1",
+      "meaning": "ID $00. Both scans index this bank $80 word with byte offset $00. Its five-byte target is a JSL followed by RTS."
+    },
+    {
+      "at": "80F5B2",
+      "width": 2,
+      "bank": "80",
+      "target": "80F5FB",
+      "use": "80D3C1",
+      "meaning": "ID $01. Both scans index this bank $80 word with byte offset $02. Its five-byte target is a JSL followed by RTS."
+    },
+    {
+      "at": "80F5B4",
+      "width": 2,
+      "bank": "80",
+      "target": "80F600",
+      "use": "80D3C1",
+      "meaning": "ID $02. Both scans index this bank $80 word with byte offset $04. Its five-byte target is a JSL followed by RTS."
+    },
+    {
+      "at": "80F5B6",
+      "width": 2,
+      "bank": "80",
+      "target": "80F605",
+      "use": "80D3C1",
+      "meaning": "ID $03. Both scans index this bank $80 word with byte offset $06. Its five-byte target is a JSL followed by RTS."
+    },
+    {
+      "at": "80F5B8",
+      "width": 2,
+      "bank": "80",
+      "target": "80F60A",
+      "use": "80D3C1",
+      "meaning": "ID $04. Both scans index this bank $80 word with byte offset $08. Its five-byte target is a JSL followed by RTS."
+    },
+    {
+      "at": "80F5BA",
+      "width": 2,
+      "bank": "80",
+      "target": "80F60F",
+      "use": "80D3C1",
+      "meaning": "ID $05. Both scans index this bank $80 word with byte offset $0A. Its five-byte target is a JSL followed by RTS."
+    },
+    {
+      "at": "80F5BC",
+      "width": 2,
+      "bank": "80",
+      "target": "80F614",
+      "use": "80D3C1",
+      "meaning": "ID $06. Both scans index this bank $80 word with byte offset $0C. Its five-byte target is a JSL followed by RTS."
+    },
+    {
+      "at": "80F5BE",
+      "width": 2,
+      "bank": "80",
+      "target": "80F619",
+      "use": "80D3C1",
+      "meaning": "ID $07. Both scans index this bank $80 word with byte offset $0E. Its five-byte target is a JSL followed by RTS."
+    },
+    {
+      "at": "80F5C0",
+      "width": 2,
+      "bank": "80",
+      "target": "80F61E",
+      "use": "80D3C1",
+      "meaning": "ID $08. Both scans index this bank $80 word with byte offset $10. Its five-byte target is a JSL followed by RTS."
+    },
+    {
+      "at": "80F5C2",
+      "width": 2,
+      "bank": "80",
+      "target": "80F623",
+      "use": "80D3C1",
+      "meaning": "ID $09. Both scans index this bank $80 word with byte offset $12. Its five-byte target is a JSL followed by RTS."
+    },
+    {
+      "at": "80F5C4",
+      "width": 2,
+      "bank": "80",
+      "target": "80F628",
+      "use": "80D3C1",
+      "meaning": "ID $0A. Both scans index this bank $80 word with byte offset $14. Its five-byte target is a JSL followed by RTS."
+    },
+    {
+      "at": "80F5C6",
+      "width": 2,
+      "bank": "80",
+      "target": "80F62D",
+      "use": "80D3C1",
+      "meaning": "ID $0B. Both scans index this bank $80 word with byte offset $16. Its five-byte target is a JSL followed by RTS."
+    },
+    {
+      "at": "80F5C8",
+      "width": 2,
+      "bank": "80",
+      "target": "80F632",
+      "use": "80D3C1",
+      "meaning": "ID $0C. Both scans index this bank $80 word with byte offset $18. Its five-byte target is a JSL followed by RTS."
+    },
+    {
+      "at": "80F5CA",
+      "width": 2,
+      "bank": "80",
+      "target": "80F637",
+      "use": "80D3C1",
+      "meaning": "ID $0D. Both scans index this bank $80 word with byte offset $1A. Its five-byte target is a JSL followed by RTS."
+    },
+    {
+      "at": "80F5CC",
+      "width": 2,
+      "bank": "80",
+      "target": "80F63C",
+      "use": "80D3C1",
+      "meaning": "ID $0E. Both scans index this bank $80 word with byte offset $1C. Its five-byte target is a JSL followed by RTS."
+    },
+    {
+      "at": "80F5CE",
+      "width": 2,
+      "bank": "80",
+      "target": "80F641",
+      "use": "80D3C1",
+      "meaning": "ID $0F. Both scans index this bank $80 word with byte offset $1E. Its five-byte target is a JSL followed by RTS."
+    },
+    {
+      "at": "80F5D0",
+      "width": 2,
+      "bank": "80",
+      "target": "80F646",
+      "use": "80D3C1",
+      "meaning": "ID $10. Both scans index this bank $80 word with byte offset $20. Its five-byte target is a JSL followed by RTS."
+    },
+    {
+      "at": "80F5D2",
+      "width": 2,
+      "bank": "80",
+      "target": "80F64B",
+      "use": "80D3C1",
+      "meaning": "ID $11. Both scans index this bank $80 word with byte offset $22. Its five-byte target is a JSL followed by RTS."
+    },
+    {
+      "at": "80F5D4",
+      "width": 2,
+      "bank": "80",
+      "target": "80F650",
+      "use": "80D3C1",
+      "meaning": "ID $12. Both scans index this bank $80 word with byte offset $24. Its five-byte target is a JSL followed by RTS."
+    },
+    {
+      "at": "80F5D6",
+      "width": 2,
+      "bank": "80",
+      "target": "80F655",
+      "use": "80D3C1",
+      "meaning": "ID $13. Both scans index this bank $80 word with byte offset $26. Its five-byte target is a JSL followed by RTS."
+    },
+    {
+      "at": "80F5D8",
+      "width": 2,
+      "bank": "80",
+      "target": "80F65A",
+      "use": "80D3C1",
+      "meaning": "ID $14. Both scans index this bank $80 word with byte offset $28. Its five-byte target is a JSL followed by RTS."
+    },
+    {
+      "at": "80F5DA",
+      "width": 2,
+      "bank": "80",
+      "target": "80F65F",
+      "use": "80D3C1",
+      "meaning": "ID $15. Both scans index this bank $80 word with byte offset $2A. Its five-byte target is a JSL followed by RTS."
+    },
+    {
+      "at": "80F5DC",
+      "width": 2,
+      "bank": "80",
+      "target": "80F664",
+      "use": "80D3C1",
+      "meaning": "ID $16. Both scans index this bank $80 word with byte offset $2C. Its five-byte target is a JSL followed by RTS."
+    },
+    {
+      "at": "80F5DE",
+      "width": 2,
+      "bank": "80",
+      "target": "80F669",
+      "use": "80D3C1",
+      "meaning": "ID $17. Both scans index this bank $80 word with byte offset $2E. Its five-byte target is a JSL followed by RTS."
+    },
+    {
+      "at": "80F5E0",
+      "width": 2,
+      "bank": "80",
+      "target": "80F66E",
+      "use": "80D3C1",
+      "meaning": "ID $18. Both scans index this bank $80 word with byte offset $30. Its five-byte target is a JSL followed by RTS."
+    },
+    {
+      "at": "80F5E2",
+      "width": 2,
+      "bank": "80",
+      "target": "80F673",
+      "use": "80D3C1",
+      "meaning": "ID $19. Both scans index this bank $80 word with byte offset $32. Its five-byte target is a JSL followed by RTS."
+    },
+    {
+      "at": "80F5E4",
+      "width": 2,
+      "bank": "80",
+      "target": "80F678",
+      "use": "80D3C1",
+      "meaning": "ID $1A. Both scans index this bank $80 word with byte offset $34. Its five-byte target is a JSL followed by RTS."
+    },
+    {
+      "at": "80F5E6",
+      "width": 2,
+      "bank": "80",
+      "target": "80F67D",
+      "use": "80D3C1",
+      "meaning": "ID $1B. Both scans index this bank $80 word with byte offset $36. Its five-byte target is a JSL followed by RTS."
+    },
+    {
+      "at": "80F5E8",
+      "width": 2,
+      "bank": "80",
+      "target": "80F682",
+      "use": "80D3C1",
+      "meaning": "ID $1C. Both scans index this bank $80 word with byte offset $38. Its five-byte target is a JSL followed by RTS."
+    },
+    {
+      "at": "80F5EA",
+      "width": 2,
+      "bank": "80",
+      "target": "80F687",
+      "use": "80D3C1",
+      "meaning": "ID $1D. Both scans index this bank $80 word with byte offset $3A. Its five-byte target is a JSL followed by RTS."
+    },
+    {
+      "at": "80F5EC",
+      "width": 2,
+      "bank": "80",
+      "target": "80F68C",
+      "use": "80D3C1",
+      "meaning": "ID $1E. Both scans index this bank $80 word with byte offset $3C. Its five-byte target is a JSL followed by RTS."
+    },
+    {
+      "at": "80F5EE",
+      "width": 2,
+      "bank": "80",
+      "target": "80F691",
+      "use": "80D3C1",
+      "meaning": "ID $1F. Both scans index this bank $80 word with byte offset $3E. Its five-byte target is a JSL followed by RTS."
+    },
+    {
+      "at": "80F5F0",
+      "width": 2,
+      "bank": "80",
+      "target": "80F696",
+      "use": "80D3C1",
+      "meaning": "ID $20. Both scans index this bank $80 word with byte offset $40. Its five-byte target is a JSL followed by RTS."
+    },
+    {
+      "at": "80F5F2",
+      "width": 2,
+      "bank": "80",
+      "target": "80F69B",
+      "use": "80D3C1",
+      "meaning": "ID $21. Both scans index this bank $80 word with byte offset $42. Its five-byte target is a JSL followed by RTS."
+    },
+    {
+      "at": "80F5F4",
+      "width": 2,
+      "bank": "80",
+      "target": "80F6A0",
+      "use": "80D3E2",
+      "meaning": "ID $22. Both scans index this bank $80 word with byte offset $44. Its five-byte target is a JSL followed by RTS."
+    }
+  ],
+  "gaps": [
+    "Static evidence for USA 1.0 only. No emulator run, dynamic population, or Rev 1 comparison. Individual event handlers decide when to rearm, consume, remain active or allocate children.",
+    "The ordinary caller is shown with byte registers. Each loop begins its slot test with SEP #$30. The loop advance is shown on the skipped-slot path with byte indexes. The same advance is valid with wide indexes after retirement. The camera and stage-load wrappers save and restore incoming status. Other width combinations at mode-independent joins are possible.",
+    "CameraEventSpawner supports optional X1 limits for specific controller types. X1SharedControllerSlotTests covers two stage 03 records competing for the last slot. BaseEngine.RetireX1Splitters removes selected controllers before camera observers run. These paths do not establish universal X1 slot-order, restricted-pass or rearming equivalence.",
+    "The observed camera call follows the actor pass. The camera scan does not rerun that pass immediately. A handler allocating a child during an ongoing scan is a separate case and may populate a later slot before it is inspected.",
+    "The dispatcher does not clamp its doubled ID to the 35 documented words. This review covers known IDs and valid stage streams. The origin of every global selector change and every nonzero occupancy marker remains outside scope."
+  ]
+}

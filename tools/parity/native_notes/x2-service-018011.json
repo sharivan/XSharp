@@ -1,0 +1,1111 @@
+{
+  "id": "x2-service-018011",
+  "game": "X2",
+  "title": "Palette descriptor copying and caller status",
+  "summary": "X2 US $01:8011 takes Y as a byte offset into a word table. The related entry at $01:8000 adds twice the low seven bits of X to the destination byte offset. Both routines copy bank $05 words into the $0300 palette buffer and signal $00A1, then restore the caller direct page and status. Carry survives the whole call. The capsule request with X=$30 and Y=$40 therefore updates palette slots $B0..$BF, followed by an independent $0100 request for slots $90..$9F. Later $0162 loads two ranges before the selected-weapon palette can replace the second. Neither entry allocates an object. With the normal counter initialization and one uninterrupted sequence of 255 charge and 128 recession calls, the last particle step decrements 8 to 7 and bypasses allocation. The bounded descriptor calculation therefore supplies clear carry through to $29:9601. This yields $0100 plus the selected low weapon byte. Computing these counters from the native initialization gives 163 pulse requests during charge and 26 during recession, before the two final restore calls. The 98 particle bursts are scheduling opportunities, with zero to four actors each depending on slot availability.",
+  "sources": [
+    "MegaEDXCore/Research/mmx2-usa-runtime.json",
+    "tools/parity/extract_x2_capsule_world.py",
+    "tools/parity/extract_x2_strike_chain_source.py",
+    "docs/parity/x2-capsule-world.md",
+    "XSharp.Tests/NativeX2CapsuleAcquisitionMachine.cs",
+    "XSharp/Engine/Players/X2ArmorCapsuleAcquisitionControl.cs",
+    "XSharp/Engine/Players/ArmorCapsulePulseClock.cs",
+    "XSharp/Engine/Players/X3ArmorCapsulePulseControl.cs",
+    "docs/parity/native-code/x2/x2-capsule.md",
+    "docs/parity/native-code/x2/x2-buster-storage.md",
+    "docs/parity/native-code/x2/x2-intro-door.md",
+    "docs/parity/native-code/x2/x2-interrupts.md"
+  ],
+  "blocks": [
+    {
+      "at": "008036",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Establish the default data bank after the interrupt code copy.",
+      "notes": {
+        "008036": "REP #$30 at $00:801E held through the copy loop. Select byte registers here.",
+        "008038": "Select bank $06.",
+        "00803B": "Install DBR from the byte pushed by PHA."
+      }
+    },
+    {
+      "at": "018000",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate entry for an additional destination offset.",
+      "notes": {
+        "018000": "Save status. The capsule setup caller at $29:9579 enters with byte registers.",
+        "018001": "Preserve the actor direct page before switching to scratch RAM.",
+        "018004": "Force word indices. The caller supplied an eight-bit X, so its upper byte is zero.",
+        "018006": "Write both bytes of X using absolute low RAM before the direct page is changed.",
+        "018009": "Byte-width STZ discards the stored high byte.",
+        "01800C": "Byte-width ASL doubles only the low byte. Original X bit 7 is shifted out.",
+        "01800F": "Bypass the zero-offset initialization and share the descriptor walker."
+      }
+    },
+    {
+      "at": "018011",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Long call with no extra destination offset.",
+      "notes": {
+        "018011": "Save status before changing widths. Callers use M8/X16 and M16/X16. The buster path supplies M16/X16 here.",
+        "018012": "Save D, which may identify an actor.",
+        "018013": "Use byte accumulator loads for the two halves of the table pointer.",
+        "018015": "Y is a word-sized byte offset. The table reader does not scale it.",
+        "018017": "Clear the low byte of the destination bias.",
+        "01801A": "Clear its high byte."
+      }
+    },
+    {
+      "at": "01801D",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Set direct page to zero and construct two independent pointers.",
+      "notes": {
+        "01801D": "Push word zero.",
+        "018020": "Install zero in D. The previously saved D remains on the stack.",
+        "018021": "Read the low byte at DBR:$817A + Y. With DBR $06 and Y=$0100 this is $06:827A.",
+        "018024": "Set the low byte of the descriptor address.",
+        "018026": "Read the high byte at the next table address.",
+        "018029": "Finish the in-bank pointer at $10.",
+        "01802B": "The source data bank is always $05 on this path.",
+        "01802D": "Set the bank byte of the long data pointer at $14.",
+        "01802F": "Clear the high byte of the word countdown once for the whole list."
+      }
+    },
+    {
+      "at": "018031",
+      "count": 30,
+      "m": 8,
+      "x": 16,
+      "role": "Walk four-byte records and copy words to the staging buffer.",
+      "notes": {
+        "018031": "Normalize both widths after each record. The first pass has word indices, later passes have a word accumulator too.",
+        "018035": "Read the count through the short pointer using DBR.",
+        "018037": "A zero count terminates the list without reading any other field.",
+        "018039": "Write the low count byte. Its high byte is zero after setup or a completed copy.",
+        "01803C": "Widen A, X and Y and clear carry.",
+        "01803E": "Read the unaligned word at record offset 1.",
+        "018040": "Supply the low sixteen bits of the long source pointer.",
+        "018044": "Read a word at offset 3, including the next count byte.",
+        "018046": "Keep just the destination slot byte.",
+        "018049": "Convert the slot to a byte offset.",
+        "01804B": "Add the optional even offset at $0002. The sum is at most $02FC, so carry is clear for the following pointer add.",
+        "01804D": "Use X as the byte offset from $0300.",
+        "018050": "Advance the list address by four. The source copy has not started yet.",
+        "018053": "Store only the low word in the in-bank list pointer.",
+        "018055": "Reset the long-source byte index.",
+        "018058": "Use the explicit $05 bank via direct-page long indirect indexing.",
+        "01805A": "Copy one word to DBR:$0300 + X. Both source and destination advance by two.",
+        "018061": "Decrement the 16-bit word count.",
+        "018063": "Repeat until the full record has been copied.",
+        "018065": "Read the next count from the already advanced list pointer."
+      }
+    },
+    {
+      "at": "018067",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Signal an update and restore D and the original status.",
+      "notes": {
+        "018069": "Set $00A1 even if the first count was zero.",
+        "01806B": "Restore the incoming direct page.",
+        "01806C": "Restore original flags and widths including carry. The routine did not save A, X or Y."
+      }
+    },
+    {
+      "at": "01806D",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Return with the widths of the selected buster call site.",
+      "notes": {
+        "01806D": "RTL has no width-dependent operand. Other callers can return with byte A or byte indices."
+      }
+    },
+    {
+      "at": "01DCF4",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Compare the hatch request with the two masked selectors.",
+      "notes": {
+        "01DCF4": "Widen both registers after a word-sized speed copy.",
+        "01DCF6": "Use the entire word at $0A0B, including its high byte.",
+        "01DCF9": "Clear carry before adding the selector base.",
+        "01DCFE": "Send the resulting Y value without an explicit high-byte mask.",
+        "01DD02": "Restore byte registers."
+      }
+    },
+    {
+      "at": "08C400",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Compare the buster selection path with the capsule caller.",
+      "notes": {
+        "08C400": "REP #$31 explicitly clears carry.",
+        "08C404": "Isolate the weapon byte.",
+        "08C407": "Add $0100 without an extra carry.",
+        "08C40B": "Select the weapon palette directly by byte offset.",
+        "08C40F": "The helper restored both wide registers before this SEP.",
+        "08C411": "Cancel the ordinary $A1 notification immediately after the copy.",
+        "08C414": "Increment the separate $A2 request byte."
+      }
+    },
+    {
+      "at": "29939C",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Derive the carry reaching the capsule body phase dispatcher.",
+      "notes": {
+        "29939C": "Clear carry and widen A before forming the first contact descriptor.",
+        "2993A3": "The masked offset is at most 15, so this addition cannot wrap.",
+        "2993A6": "Write the first descriptor.",
+        "2993A8": "Test the first solid. The outer status save preserves word A.",
+        "2993AC": "Point to the companion descriptor.",
+        "2993AF": "Publish overlap with a status-preserving call.",
+        "2993B8": "Explicitly discard any previous carry.",
+        "2993B9": "Second descriptor lies in $D6CD..$D6DC.",
+        "2993BC": "Write it before the second solid test.",
+        "2993BE": "The solid helper restores status.",
+        "2993C2": "The last descriptor add clears carry and cannot wrap for these values.",
+        "2993C5": "The overlap helper saves flags at $08:D651 and restores them at $08:D671. The caller regains the clear carry and word accumulator.",
+        "2993C9": "The previous call restored a word accumulator. This SEP narrows it without changing C.",
+        "2993CD": "Body phase 8 selects $29:950B. LDX and JSR do not modify carry."
+      }
+    },
+    {
+      "at": "29950B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve carry on the acquisition substate dispatch.",
+      "notes": {
+        "29950B": "Use the even substate byte unchanged.",
+        "29950D": "The fourth entry reaches the receding beam with no carry-changing instruction."
+      }
+    },
+    {
+      "at": "299575",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Issue the two capsule setup requests with different destination rules.",
+      "notes": {
+        "299575": "X=$30 contributes a bias of $60 bytes.",
+        "299577": "Y=$40 selects the word at $06:81BA.",
+        "299579": "The record starts at slot $80. Bias places its sixteen words in $0460..$047F.",
+        "29957D": "The previous PHP and PLP pair restored byte indices. Widen them for the next selector.",
+        "29957F": "Y=$0100 selects $06:859D.",
+        "299582": "Copy sixteen words at $0420..$043F with no bias.",
+        "299586": "Return to byte indices."
+      }
+    },
+    {
+      "at": "29959A",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Seed the beam and particle countdowns after the setup delay.",
+      "notes": {
+        "29959C": "Stay in the delay until the countdown reaches zero.",
+        "2995A0": "Choose charging.",
+        "2995A4": "Set 255 charge calls.",
+        "2995A8": "Initialize the palette timing pair.",
+        "2995AA": "Store 8 in the second timing byte too.",
+        "2995AE": "Set +$3A to 3.",
+        "2995B0": "Clear +$39.",
+        "2995B4": "Set the particle repeat count to 8.",
+        "2995B8": "Set the first particle delay to 8.",
+        "2995BC": "Start at level 1."
+      }
+    },
+    {
+      "at": "2995BF",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Step particles before deciding whether to change phase.",
+      "notes": {
+        "2995C1": "Zero argument selects rising intensity.",
+        "2995C6": "Only nonterminal charge calls reach the palette-clock path.",
+        "2995CA": "Select recession.",
+        "2995CE": "Set 128 calls without resetting the particle counters."
+      }
+    },
+    {
+      "at": "2995D1",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Run the charge palette clock only on nonterminal updates.",
+      "notes": {
+        "2995D5": "At 20 remaining calls also request the incoming overlay.",
+        "2995D9": "Run the separate overlay request.",
+        "2995DC": "Direction zero shortens the pulse interval.",
+        "2995DE": "Tail-call the palette clock."
+      }
+    },
+    {
+      "at": "2995E1",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Restore two palette ranges, then select the weapon palette on beam expiry.",
+      "notes": {
+        "2995E3": "Run the capsule helper before testing the countdown.",
+        "2995E8": "A nonzero delay leaves both restoration calls for a later update.",
+        "2995EC": "Advance the phase on expiry.",
+        "2995F0": "Load the subsequent delay of 30.",
+        "2995F2": "REP widens A and indices without clearing carry.",
+        "2995F4": "Select a two-record list.",
+        "2995F7": "Load slots $C0..$CF followed by $90..$9F. The loader restores its incoming carry.",
+        "2995FE": "Keep only the selected weapon byte. Neither LDA nor AND changes carry.",
+        "299601": "Add $0100 to the weapon byte. There is no local CLC. The ordinary last particle step, phase logic and first palette load all preserve the clear carry from dispatch.",
+        "299605": "A normal even selector updates the second range again.",
+        "299609": "Restore byte registers."
+      }
+    },
+    {
+      "at": "29960C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Run the receding palette clock only on nonterminal updates.",
+      "notes": {
+        "29960C": "Direction one lengthens the interval.",
+        "29960E": "Enter the same clock with the opposite direction."
+      }
+    },
+    {
+      "at": "2996D1",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Check whether the palette caller can inherit carry through the particle gate.",
+      "notes": {
+        "2996D1": "Save the phase argument before updating the particle counters.",
+        "2996D4": "Decrement the delay. DEC leaves carry unchanged.",
+        "2996D6": "With a nonzero result return immediately. For the initialized 255 and 128 call sequence, the last recession call decrements 8 to 7 here.",
+        "2996DB": "On an emission subtract the current level from nine.",
+        "2996DD": "Reload the delay before changing the level.",
+        "2996E1": "Retain the level while the repeat count remains nonzero.",
+        "2996E6": "A nonzero argument selects the level decrease.",
+        "2996E8": "During charge, increase the level and reset the repeat count.",
+        "2996EB": "Join the allocation loop."
+      }
+    },
+    {
+      "at": "2996ED",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Update the falling level and attempt up to four small actors.",
+      "notes": {
+        "2996ED": "Apply the recession step before allocating.",
+        "2996F0": "Widen X and Y.",
+        "2996F2": "Count successful attempts down from 3 through 0.",
+        "2996F5": "The small actor allocator returns byte A, word indices and Z set on success.",
+        "2996F9": "A full pool ends the loop without changing the particle clocks.",
+        "2996FB": "Claim the free slot.",
+        "299700": "Write class $39.",
+        "299705": "Write the current level.",
+        "29970F": "Place the actor 24 pixels above the capsule.",
+        "299712": "Only a successful allocation draws. A is word-sized on return and the following mask uses only its low five bits.",
+        "299719": "Reuse scratch word zero for the draw modulo 32.",
+        "299726": "Store body X plus a displacement in the inclusive range -16..15.",
+        "29972C": "Repeat while the decremented word index remains nonnegative.",
+        "29972E": "Restore byte indices.",
+        "299730": "The non-emission branch reaches this return directly without touching carry."
+      }
+    },
+    {
+      "at": "299731",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Increase the pulse level up to seven.",
+      "notes": {
+        "299735": "At level seven skip the increment.",
+        "299737": "Add one at lower levels.",
+        "29973B": "Reload three emissions per level."
+      }
+    },
+    {
+      "at": "29973E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Decrease the pulse level to one.",
+      "notes": {
+        "299742": "At one skip the decrement.",
+        "299744": "Subtract one at higher levels.",
+        "299748": "Reload one emission per level."
+      }
+    },
+    {
+      "at": "299771",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule pulse palette changes independently of the particle gate.",
+      "notes": {
+        "299771": "Count down until the next palette change.",
+        "299773": "Return without a lookup if time remains.",
+        "299777": "Reload from the old period before adjusting it.",
+        "29977B": "Every third change updates the period.",
+        "29977F": "Start the next set of three.",
+        "299782": "X zero takes the faster charge path.",
+        "299784": "On recession slow the pulse.",
+        "299787": "Join the shared selector update."
+      }
+    },
+    {
+      "at": "299789",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Cycle the four resource selectors.",
+      "notes": {
+        "299789": "On charge shorten the period.",
+        "29978F": "Keep a two-bit phase after incrementing.",
+        "299791": "Store it for the next pulse.",
+        "299793": "Widen both registers and clear carry.",
+        "299798": "Double a value in 0..3. Carry remains clear.",
+        "299799": "Select $0162, $0164, $0166 or $0168. An initial phase of zero first advances to $0164.",
+        "29979D": "The second and fourth selectors share one two-record list.",
+        "2997A1": "Narrow the registers after returning from the loader."
+      }
+    },
+    {
+      "at": "2997A4",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Shorten the charge period down to one.",
+      "notes": {
+        "2997A8": "Hold a period of one.",
+        "2997AA": "Otherwise decrement the byte."
+      }
+    },
+    {
+      "at": "2997AD",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Lengthen the recession period up to eight.",
+      "notes": {
+        "2997B1": "Hold a period of eight.",
+        "2997B3": "Otherwise increment the byte."
+      }
+    },
+    {
+      "at": "2997B6",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Advance a descriptor by a bounded word offset.",
+      "notes": {
+        "2997B8": "Clear carry explicitly.",
+        "2997B9": "The second pass produces $D6DD..$D6EC in binary mode.",
+        "2997BC": "Store the adjusted descriptor and leave the clear output carry intact."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Word copy countdown. The list supplies an unsigned byte count in words. The high byte stays zero on ordinary iterations.",
+      "refs": [
+        "01802F",
+        "018039",
+        "018061"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Extra destination displacement in bytes. Plain entry clears it. Alternate entry computes (X low byte times 2) modulo 256.",
+      "refs": [
+        "018006",
+        "018009",
+        "01800C",
+        "018017",
+        "01801A",
+        "01804B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0010",
+      "size": 2,
+      "meaning": "Little-endian in-bank descriptor pointer. The table supplies it and the walker advances it by four per nonzero record.",
+      "refs": [
+        "018024",
+        "018029",
+        "018035",
+        "018053"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0014",
+      "size": 3,
+      "meaning": "Long source pointer. Each record supplies the word and the walker sets the bank byte to $05 once.",
+      "refs": [
+        "01802D",
+        "018040",
+        "018058"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A1",
+      "size": 1,
+      "meaning": "Ordinary full-buffer request, set by both palette entries. The buster clears it immediately. Regular and alternate interrupt consumers are in the code copied from $08:8079 and $08:84F4 to $7E:2079 and $7E:24F4.",
+      "refs": [
+        "018069",
+        "08C411"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A2",
+      "size": 1,
+      "meaning": "Separate request incremented by the buster path. In the regular interrupt copy, ROM $08:809A..80B9 sends $60 bytes from $0420 to slots $90..$BF when $A2 is set. The alternate $7E:24F4 routine ignores this byte.",
+      "refs": [
+        "08C414"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0300",
+      "size": 512,
+      "meaning": "Palette staging buffer for 256 words. The indexed store does not independently enforce this range.",
+      "refs": [
+        "01805A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A0B",
+      "size": 2,
+      "meaning": "Selected weapon in the low byte. The capsule masks off the adjacent byte, while the hatch uses both bytes.",
+      "refs": [
+        "2995FB",
+        "01DCF6"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$817A + Y",
+      "size": 2,
+      "meaning": "One little-endian word per even selector, relative to the table base in DBR $06. No range or alignment test precedes the loads.",
+      "refs": [
+        "018021",
+        "018026"
+      ]
+    },
+    {
+      "base": "Palette descriptor",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Number of source words. Zero ends the entire list.",
+      "refs": [
+        "018035",
+        "018037"
+      ]
+    },
+    {
+      "base": "Palette descriptor",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Little-endian source offset in bank $05. The code reads the unaligned word at index 1.",
+      "refs": [
+        "01803E",
+        "018040"
+      ]
+    },
+    {
+      "base": "Palette descriptor",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Starting destination word index before bias. The walker masks off the following byte after its word read.",
+      "refs": [
+        "018044",
+        "018046",
+        "018049"
+      ]
+    },
+    {
+      "base": "Capsule direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Remaining phase calls. Charge starts at 255 and recession at 128. Particles update before the countdown test.",
+      "refs": [
+        "2995A4",
+        "2995C4",
+        "2995CE",
+        "2995E6"
+      ]
+    },
+    {
+      "base": "Capsule direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Pulse level. Starts at 1 and ranges through 7. The old level controls the interval and the new one is copied to children.",
+      "refs": [
+        "2995BC",
+        "2996DB",
+        "299703",
+        "299737",
+        "299744"
+      ]
+    },
+    {
+      "base": "Capsule direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Calls until the next particle emission, reloaded as nine minus the previous level.",
+      "refs": [
+        "2995B8",
+        "2996D4",
+        "2996DD"
+      ]
+    },
+    {
+      "base": "Capsule direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Emissions until the next level adjustment. Initially 8, then 3 during charge or 1 during recession.",
+      "refs": [
+        "2995B4",
+        "2996DF",
+        "29973B",
+        "299748"
+      ]
+    },
+    {
+      "base": "Capsule direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Body descriptor offset. The last bounded increment ensures a clear carry immediately before the final status-preserving overlap call.",
+      "refs": [
+        "2993A6",
+        "2993BC",
+        "2997B6",
+        "2997BC"
+      ]
+    },
+    {
+      "base": "Capsule direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Remaining palette calls. Decremented only on nonterminal beam updates and reloaded before the period changes.",
+      "refs": [
+        "2995AA",
+        "299771",
+        "299777"
+      ]
+    },
+    {
+      "base": "Capsule direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Palette period between one and eight updates. Adjusted once per three resource changes.",
+      "refs": [
+        "2995A8",
+        "299775",
+        "2997AA",
+        "2997B3"
+      ]
+    },
+    {
+      "base": "Capsule direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Two-bit resource phase. Increment before scaling and adding $0162.",
+      "refs": [
+        "2995B0",
+        "29978C",
+        "299791"
+      ]
+    },
+    {
+      "base": "Capsule direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Palette change counter, reloaded to three.",
+      "refs": [
+        "2995AE",
+        "299779",
+        "29977F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "29957A",
+      "target": "018000",
+      "use": "299579",
+      "width": 3,
+      "meaning": "Capsule setup with an explicit slot bias."
+    },
+    {
+      "at": "299583",
+      "target": "018011",
+      "use": "299582",
+      "width": 3,
+      "meaning": "Capsule setup with the default player selector."
+    },
+    {
+      "at": "2995F8",
+      "target": "018011",
+      "use": "2995F7",
+      "width": 3,
+      "meaning": "Two-record restore on expiry."
+    },
+    {
+      "at": "299606",
+      "target": "018011",
+      "use": "299605",
+      "width": 3,
+      "meaning": "Weapon-specific overlay on expiry."
+    },
+    {
+      "at": "08C40C",
+      "target": "018011",
+      "use": "08C40B",
+      "width": 3,
+      "meaning": "Buster restore after explicitly clearing carry."
+    },
+    {
+      "at": "01DCFF",
+      "target": "018011",
+      "use": "01DCFE",
+      "width": 3,
+      "meaning": "Hatch restore using the full selector input word."
+    },
+    {
+      "at": "0681BA",
+      "target": "068418",
+      "use": "018021",
+      "width": 2,
+      "meaning": "Selector $0040 supplies a descriptor list in DBR $06. The high byte is read separately at $01:8026.",
+      "bank": "06"
+    },
+    {
+      "at": "068419",
+      "target": "05B160",
+      "use": "01803E",
+      "width": 2,
+      "meaning": "Record 1 supplies the source word. The fixed bank $05 completes the pointer at $14 for 16 words starting at slot $80 before bias.",
+      "bank": "05"
+    },
+    {
+      "at": "06827A",
+      "target": "06859D",
+      "use": "018021",
+      "width": 2,
+      "meaning": "Selector $0100 supplies a descriptor list in DBR $06. The high byte is read separately at $01:8026.",
+      "bank": "06"
+    },
+    {
+      "at": "06859E",
+      "target": "05B100",
+      "use": "01803E",
+      "width": 2,
+      "meaning": "Record 1 supplies the source word. The fixed bank $05 completes the pointer at $14 for 16 words starting at slot $90 before bias.",
+      "bank": "05"
+    },
+    {
+      "at": "06827C",
+      "target": "0685A2",
+      "use": "018021",
+      "width": 2,
+      "meaning": "Selector $0102 supplies a descriptor list in DBR $06. The high byte is read separately at $01:8026.",
+      "bank": "06"
+    },
+    {
+      "at": "0685A3",
+      "target": "05CCA0",
+      "use": "01803E",
+      "width": 2,
+      "meaning": "Record 1 supplies the source word. The fixed bank $05 completes the pointer at $14 for 16 words starting at slot $90 before bias.",
+      "bank": "05"
+    },
+    {
+      "at": "06827E",
+      "target": "0685A7",
+      "use": "018021",
+      "width": 2,
+      "meaning": "Selector $0104 supplies a descriptor list in DBR $06. The high byte is read separately at $01:8026.",
+      "bank": "06"
+    },
+    {
+      "at": "0685A8",
+      "target": "05CC60",
+      "use": "01803E",
+      "width": 2,
+      "meaning": "Record 1 supplies the source word. The fixed bank $05 completes the pointer at $14 for 16 words starting at slot $90 before bias.",
+      "bank": "05"
+    },
+    {
+      "at": "068280",
+      "target": "0685AC",
+      "use": "018021",
+      "width": 2,
+      "meaning": "Selector $0106 supplies a descriptor list in DBR $06. The high byte is read separately at $01:8026.",
+      "bank": "06"
+    },
+    {
+      "at": "0685AD",
+      "target": "05CCC0",
+      "use": "01803E",
+      "width": 2,
+      "meaning": "Record 1 supplies the source word. The fixed bank $05 completes the pointer at $14 for 16 words starting at slot $90 before bias.",
+      "bank": "05"
+    },
+    {
+      "at": "068282",
+      "target": "0685B1",
+      "use": "018021",
+      "width": 2,
+      "meaning": "Selector $0108 supplies a descriptor list in DBR $06. The high byte is read separately at $01:8026.",
+      "bank": "06"
+    },
+    {
+      "at": "0685B2",
+      "target": "05CD00",
+      "use": "01803E",
+      "width": 2,
+      "meaning": "Record 1 supplies the source word. The fixed bank $05 completes the pointer at $14 for 16 words starting at slot $90 before bias.",
+      "bank": "05"
+    },
+    {
+      "at": "068284",
+      "target": "0685B6",
+      "use": "018021",
+      "width": 2,
+      "meaning": "Selector $010A supplies a descriptor list in DBR $06. The high byte is read separately at $01:8026.",
+      "bank": "06"
+    },
+    {
+      "at": "0685B7",
+      "target": "05CC40",
+      "use": "01803E",
+      "width": 2,
+      "meaning": "Record 1 supplies the source word. The fixed bank $05 completes the pointer at $14 for 16 words starting at slot $90 before bias.",
+      "bank": "05"
+    },
+    {
+      "at": "068286",
+      "target": "0685BB",
+      "use": "018021",
+      "width": 2,
+      "meaning": "Selector $010C supplies a descriptor list in DBR $06. The high byte is read separately at $01:8026.",
+      "bank": "06"
+    },
+    {
+      "at": "0685BC",
+      "target": "05CCE0",
+      "use": "01803E",
+      "width": 2,
+      "meaning": "Record 1 supplies the source word. The fixed bank $05 completes the pointer at $14 for 16 words starting at slot $90 before bias.",
+      "bank": "05"
+    },
+    {
+      "at": "068288",
+      "target": "0685C0",
+      "use": "018021",
+      "width": 2,
+      "meaning": "Selector $010E supplies a descriptor list in DBR $06. The high byte is read separately at $01:8026.",
+      "bank": "06"
+    },
+    {
+      "at": "0685C1",
+      "target": "05CC20",
+      "use": "01803E",
+      "width": 2,
+      "meaning": "Record 1 supplies the source word. The fixed bank $05 completes the pointer at $14 for 16 words starting at slot $90 before bias.",
+      "bank": "05"
+    },
+    {
+      "at": "06828A",
+      "target": "0685C5",
+      "use": "018021",
+      "width": 2,
+      "meaning": "Selector $0110 supplies a descriptor list in DBR $06. The high byte is read separately at $01:8026.",
+      "bank": "06"
+    },
+    {
+      "at": "0685C6",
+      "target": "05CC80",
+      "use": "01803E",
+      "width": 2,
+      "meaning": "Record 1 supplies the source word. The fixed bank $05 completes the pointer at $14 for 16 words starting at slot $90 before bias.",
+      "bank": "05"
+    },
+    {
+      "at": "06828C",
+      "target": "0685CA",
+      "use": "018021",
+      "width": 2,
+      "meaning": "Selector $0112 supplies a descriptor list in DBR $06. The high byte is read separately at $01:8026.",
+      "bank": "06"
+    },
+    {
+      "at": "0685CB",
+      "target": "05B100",
+      "use": "01803E",
+      "width": 2,
+      "meaning": "Record 1 supplies the source word. The fixed bank $05 completes the pointer at $14 for 16 words starting at slot $90 before bias.",
+      "bank": "05"
+    },
+    {
+      "at": "06828E",
+      "target": "0685CA",
+      "use": "018021",
+      "width": 2,
+      "meaning": "Selector $0114 supplies a descriptor list in DBR $06. The high byte is read separately at $01:8026.",
+      "bank": "06"
+    },
+    {
+      "at": "0682DC",
+      "target": "06868D",
+      "use": "018021",
+      "width": 2,
+      "meaning": "Selector $0162 supplies a descriptor list in DBR $06. The high byte is read separately at $01:8026.",
+      "bank": "06"
+    },
+    {
+      "at": "06868E",
+      "target": "05BB20",
+      "use": "01803E",
+      "width": 2,
+      "meaning": "Record 1 supplies the source word. The fixed bank $05 completes the pointer at $14 for 16 words starting at slot $C0 before bias.",
+      "bank": "05"
+    },
+    {
+      "at": "068692",
+      "target": "05B100",
+      "use": "01803E",
+      "width": 2,
+      "meaning": "Record 2 supplies the source word. The fixed bank $05 completes the pointer at $14 for 16 words starting at slot $90 before bias.",
+      "bank": "05"
+    },
+    {
+      "at": "2995C2",
+      "target": "2996D1",
+      "use": "2995C1",
+      "width": 2,
+      "meaning": "Charge step with phase argument zero.",
+      "bank": "29"
+    },
+    {
+      "at": "2995E4",
+      "target": "2996D1",
+      "use": "2995E3",
+      "width": 2,
+      "meaning": "Recession step with phase argument one.",
+      "bank": "29"
+    },
+    {
+      "at": "2996E9",
+      "target": "299731",
+      "use": "2996E8",
+      "width": 2,
+      "meaning": "Increase the level after the repeat counter expires.",
+      "bank": "29"
+    },
+    {
+      "at": "2996EE",
+      "target": "29973E",
+      "use": "2996ED",
+      "width": 2,
+      "meaning": "Decrease the level during recession.",
+      "bank": "29"
+    },
+    {
+      "at": "2996F6",
+      "target": "00DA97",
+      "use": "2996F5",
+      "width": 3,
+      "meaning": "Allocate a small actor for a scheduled emission."
+    },
+    {
+      "at": "299713",
+      "target": "08CB42",
+      "use": "299712",
+      "width": 3,
+      "meaning": "Advance the random stream for the horizontal displacement."
+    },
+    {
+      "at": "2993E0",
+      "target": "29950B",
+      "use": "2993CD",
+      "width": 2,
+      "meaning": "Bank $29 body phase 8 dispatches to the acquisition table.",
+      "bank": "29"
+    },
+    {
+      "at": "299510",
+      "target": "299522",
+      "use": "29950D",
+      "width": 2,
+      "meaning": "Acquisition table byte offset 0 selects this stage in the setup, warmup, charge and recession sequence.",
+      "bank": "29"
+    },
+    {
+      "at": "299512",
+      "target": "29959A",
+      "use": "29950D",
+      "width": 2,
+      "meaning": "Acquisition table byte offset 2 selects this stage in the setup, warmup, charge and recession sequence.",
+      "bank": "29"
+    },
+    {
+      "at": "299514",
+      "target": "2995BF",
+      "use": "29950D",
+      "width": 2,
+      "meaning": "Acquisition table byte offset 4 selects this stage in the setup, warmup, charge and recession sequence.",
+      "bank": "29"
+    },
+    {
+      "at": "299516",
+      "target": "2995E1",
+      "use": "29950D",
+      "width": 2,
+      "meaning": "Acquisition table byte offset 6 selects this stage in the setup, warmup, charge and recession sequence.",
+      "bank": "29"
+    },
+    {
+      "at": "2993C3",
+      "target": "2997B6",
+      "use": "2993C2",
+      "width": 2,
+      "meaning": "Final descriptor step immediately before the status-preserving overlap service.",
+      "bank": "29"
+    },
+    {
+      "at": "2993C6",
+      "target": "08D651",
+      "use": "2993C5",
+      "width": 3,
+      "meaning": "Status-preserving overlap check before dispatch."
+    },
+    {
+      "at": "2995DF",
+      "target": "299771",
+      "use": "2995DE",
+      "width": 2,
+      "meaning": "Tail call from the nonterminal charge phase.",
+      "bank": "29"
+    },
+    {
+      "at": "29960F",
+      "target": "299771",
+      "use": "29960E",
+      "width": 2,
+      "meaning": "Tail call from the nonterminal recession phase.",
+      "bank": "29"
+    },
+    {
+      "at": "299785",
+      "target": "2997AD",
+      "use": "299784",
+      "width": 2,
+      "meaning": "Increase the palette period.",
+      "bank": "29"
+    },
+    {
+      "at": "29978A",
+      "target": "2997A4",
+      "use": "299789",
+      "width": 2,
+      "meaning": "Decrease the palette period.",
+      "bank": "29"
+    },
+    {
+      "at": "29979E",
+      "target": "018011",
+      "use": "29979D",
+      "width": 3,
+      "meaning": "Load both palette ranges on a pulse event."
+    },
+    {
+      "at": "0682DE",
+      "target": "068696",
+      "use": "018021",
+      "width": 2,
+      "meaning": "Selector $0164 supplies a descriptor list in DBR $06. The high byte is read separately at $01:8026.",
+      "bank": "06"
+    },
+    {
+      "at": "068697",
+      "target": "05BB40",
+      "use": "01803E",
+      "width": 2,
+      "meaning": "Record 1 supplies the source word. The fixed bank $05 completes the pointer at $14 for 16 words starting at slot $C0 before bias.",
+      "bank": "05"
+    },
+    {
+      "at": "06869B",
+      "target": "05B9E0",
+      "use": "01803E",
+      "width": 2,
+      "meaning": "Record 2 supplies the source word. The fixed bank $05 completes the pointer at $14 for 16 words starting at slot $90 before bias.",
+      "bank": "05"
+    },
+    {
+      "at": "0682E0",
+      "target": "06869F",
+      "use": "018021",
+      "width": 2,
+      "meaning": "Selector $0166 supplies a descriptor list in DBR $06. The high byte is read separately at $01:8026.",
+      "bank": "06"
+    },
+    {
+      "at": "0686A0",
+      "target": "05BB60",
+      "use": "01803E",
+      "width": 2,
+      "meaning": "Record 1 supplies the source word. The fixed bank $05 completes the pointer at $14 for 16 words starting at slot $C0 before bias.",
+      "bank": "05"
+    },
+    {
+      "at": "0686A4",
+      "target": "05B9C0",
+      "use": "01803E",
+      "width": 2,
+      "meaning": "Record 2 supplies the source word. The fixed bank $05 completes the pointer at $14 for 16 words starting at slot $90 before bias.",
+      "bank": "05"
+    },
+    {
+      "at": "0682E2",
+      "target": "068696",
+      "use": "018021",
+      "width": 2,
+      "meaning": "Selector $0168 supplies a descriptor list in DBR $06. The high byte is read separately at $01:8026.",
+      "bank": "06"
+    }
+  ],
+  "gaps": [
+    "The table uses DBR $06 from normal initialization and a zero direct page during the copy. Intervening bank switches were not traced for every caller. The loader performs no local selector or destination validation. Only the specified descriptors were checked.",
+    "The capsule test machine records the $01:8011 selector but omits $01:8000 as a temporary object-graphics request. This misses the palette write at $0460..$047F. No displayed result or full scene parity is established here.",
+    "The counter calculation assumes the initialized capsule sequence without external writes to its clock bytes. Other entry states can change the carry reaching the final ADC. No replay of the acquisition or its interrupt schedule was performed."
+  ]
+}

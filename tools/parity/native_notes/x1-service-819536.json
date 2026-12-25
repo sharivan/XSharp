@@ -1,0 +1,701 @@
+{
+  "id": "x1-service-819536",
+  "game": "X1",
+  "title": "Firing pose expiry and the two player script clocks",
+  "summary": "On X1 USA 1.0 a successful shot can arm +$50 with $10 and clear +$6F, selecting the firing set. With no reload or skipped helper visits, sixteen decrements reach zero and visit seventeen changes the set. Walking, jumping, falling, landing, sliding and dashing use $81:9536. On expiry that helper carries the outgoing entry nibble and duration into the ordinary script and consumes one tick immediately. Pre-walk and dash recovery use $81:9560, which instead loads the supplied selector at full duration on expiry. A transition that never reaches either helper spends no firing tick. XSharp comparisons need the controller path as well as the timer. The Intro documents describe USA Rev 1. Addresses and table contents below were read separately on revision 00.",
+  "sources": [
+    "docs/parity/x1-intro/player-pose.md",
+    "docs/parity/x1-intro/player-air.md",
+    "docs/parity/native-code/x1/x1-buster-charge.md",
+    "docs/parity/native-code/x1/x1-dash-command.md",
+    "docs/parity/native-code/x1/x1-player-states.md"
+  ],
+  "blocks": [
+    {
+      "at": "8183AC",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the pre-walk script.",
+      "notes": {
+        "8183AC": "Start with firing selector $1C.",
+        "8183AF": "The ordinary offset $22 selects $3E instead.",
+        "8183B1": "Load the script selected by the current offset."
+      }
+    },
+    {
+      "at": "8183EF",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Handle pre-walk expiration before pose maintenance.",
+      "notes": {
+        "8183EF": "Decrement the separate pre-walk timer.",
+        "8183F1": "A nonzero remainder takes the movement and pose path.",
+        "8183F5": "Set action $04 for the next walk dispatch.",
+        "8183F9": "Return before either the movement or pose helper. The firing timer retains its prior value."
+      }
+    },
+    {
+      "at": "8183FA",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Continue pre-walk through the fixed-selector helper.",
+      "notes": {
+        "818400": "Tail-call the helper that reloads without an immediate tick on expiry.",
+        "8183FA": "The horizontal integration call restores its incoming byte widths.",
+        "8183FE": "Supply $3E as the ordinary selector."
+      }
+    },
+    {
+      "at": "81841C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize walking with the current script set.",
+      "notes": {
+        "818421": "Load a full initial duration. Later branches determine whether this update also reaches the advance helper.",
+        "81841C": "The walk base is $09.",
+        "81841F": "Adding +$6F gives $09 when firing and $2B otherwise."
+      }
+    },
+    {
+      "at": "81842F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Supply the walking pose base when attempting a shot.",
+      "notes": {
+        "818431": "Attempt a shot before checking jump, contact and continued walking.",
+        "81842F": "Pass the unadjusted firing base."
+      }
+    },
+    {
+      "at": "818468",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Move before deciding whether walking spends a firing and script tick.",
+      "notes": {
+        "818468": "Update horizontal velocity for the continuing walk.",
+        "818471": "Bit 3 of +$7E enables a stage-parity condition.",
+        "818473": "When clear, advance independent of parity.",
+        "818475": "Read the stage counter, not the NMI counter.",
+        "818479": "An even stage count with the gate enabled returns without ticking either countdown.",
+        "81846B": "Apply horizontal motion before checking the pose gate."
+      }
+    },
+    {
+      "at": "81847B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Pass the ordinary walk base to the phase-preserving path.",
+      "notes": {
+        "81847B": "Ordinary walking uses $2B. The outgoing phase nibble is added only on expiry.",
+        "81847D": "Tail-call the shared pose helper."
+      }
+    },
+    {
+      "at": "818480",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Skip the walking pose update.",
+      "notes": {
+        "818480": "Return directly. This branch follows movement."
+      }
+    },
+    {
+      "at": "81850F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the ordinary jump base.",
+      "notes": {
+        "818511": "Tail-call the phase-preserving helper with byte widths.",
+        "81850F": "Supply $23 for the jump path."
+      }
+    },
+    {
+      "at": "8185F1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the ordinary fall base.",
+      "notes": {
+        "8185F1": "Supply $26 for the fall path.",
+        "8185F3": "Tail-call the phase-preserving helper with byte widths."
+      }
+    },
+    {
+      "at": "81864C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the ordinary landing base.",
+      "notes": {
+        "81864C": "Supply $29 for the landing path.",
+        "81864E": "Tail-call the phase-preserving helper with byte widths."
+      }
+    },
+    {
+      "at": "818879",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the ordinary wall slide base.",
+      "notes": {
+        "818879": "Supply $39 for the wall slide path.",
+        "81887B": "Call and return to $81:887E, where the slide can inspect the resulting flags."
+      }
+    },
+    {
+      "at": "81899B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the ordinary dash base.",
+      "notes": {
+        "81899B": "Supply $35 for the dash path.",
+        "81899D": "Tail-call the phase-preserving helper with byte widths."
+      }
+    },
+    {
+      "at": "8189B8",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the recovery script independently of its expiry replacement.",
+      "notes": {
+        "8189B8": "Use selector $16 as the firing base.",
+        "8189BB": "Ordinary initialization with offset $22 selects $38.",
+        "8189BD": "Install the initial recovery script. The later expiry path supplies a different selector."
+      }
+    },
+    {
+      "at": "8189EB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the replacement on continued recovery.",
+      "notes": {
+        "8189EB": "Use $29 on expiry, even though ordinary recovery initialization used $38.",
+        "8189ED": "Tail-call the fixed-selector helper. The initialization tick and the expiry tick need separate rules."
+      }
+    },
+    {
+      "at": "8193A8",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Save the incoming base before checking shot admission.",
+      "notes": {
+        "8193A8": "Save the caller's byte in low WRAM. For the walking caller this is $09."
+      }
+    },
+    {
+      "at": "8193EE",
+      "count": 29,
+      "m": 8,
+      "x": 16,
+      "role": "Set the firing timer and switch script after committing a primary weapon slot.",
+      "notes": {
+        "819400": "Clear the selector offset to use the firing set.",
+        "819404": "Preserve the outgoing duration in low WRAM scratch.",
+        "819407": "Protect the 16-bit weapon address while the selector reuses X.",
+        "819410": "Select the firing script. This load replaces the flags and nominal duration.",
+        "819414": "Recover the primary weapon index after the helper restores the original status.",
+        "819417": "Read the nibble again from the newly selected record.",
+        "819424": "Replace the script's initial duration with the saved remaining ticks.",
+        "819426": "Restore byte index registers on all exits through this point.",
+        "819428": "Consume the pending request.",
+        "8193EE": "The optional secondary allocation returns the primary slot in X. The successful allocator uses 16-bit indexes and leaves A in byte mode.",
+        "8193F1": "Read the previously written actor ID plus one.",
+        "8193F4": "This mask is only eight bits wide. It cannot clear the hidden upper accumulator byte.",
+        "8193F6": "TAY fills the 16-bit index. The marker alone indexes the table when the hidden byte is zero.",
+        "8193F7": "Read the gate byte at DBR:$BB1F + Y. With DBR $86, entries one through four are nonzero.",
+        "8193FA": "A zero entry skips the timer and script writes despite prior slot activation.",
+        "8193FE": "Start the firing countdown at 16.",
+        "81940A": "Take the low nibble from the old record flags.",
+        "81940D": "Add the caller's saved base without carry.",
+        "81941E": "Store twice the sum of the new nibble and caller base at weapon +$3C."
+      }
+    },
+    {
+      "at": "819536",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the ordinary set while retaining entry and remaining duration.",
+      "notes": {
+        "819536": "Keep the ordinary base in absolute scratch $0000. Direct page addresses below refer to the player at $0BA8.",
+        "819543": "Set the ordinary selector offset to $22 before selection.",
+        "819547": "Save the outgoing remaining duration at absolute $0001.",
+        "819552": "Load the resulting script record, including its new flags and nominal duration.",
+        "819559": "Restore only the previous duration. Leave the selected pointer and flags intact.",
+        "81953B": "Bit 7 already set skips the firing countdown. The ordinary script clock still advances.",
+        "81953D": "Decrement a nonnegative byte. Initial zero wraps to $FF.",
+        "81953F": "A result of zero still advances the existing script. Only underflow switches sets.",
+        "81954C": "Use the low nibble as an entry selector, excluding terminal and other flag bits.",
+        "81954F": "Add the ordinary base to that nibble as a byte.",
+        "81955B": "Spend one tick even on the switch. An outgoing duration of one can therefore advance to a second record immediately.",
+        "81955F": "Return to the action caller or its parent after a tail jump."
+      }
+    },
+    {
+      "at": "819560",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Reload the exact caller selector on expiry.",
+      "notes": {
+        "819560": "LDX reads the firing timer while retaining the requested selector in A.",
+        "819562": "A negative timer jumps directly to the ordinary advancement call.",
+        "819564": "Age a nonnegative timer by one.",
+        "819566": "Results $00 through $7E also use the advancement call.",
+        "819568": "On $00 to $FF, load A's exact selector. The outgoing nibble and remaining time are discarded.",
+        "819570": "Return immediately with the newly loaded duration still intact.",
+        "81956E": "Restore the ordinary offset only after the new record is loaded."
+      }
+    },
+    {
+      "at": "819571",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the current script on non-expiry visits.",
+      "notes": {
+        "819571": "Spend exactly one record tick, leaving the firing set unchanged."
+      }
+    },
+    {
+      "at": "848EEA",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the selected record in bank $AF.",
+      "notes": {
+        "848EEA": "Save status and DBR. Byte widths illustrate the player pose callers.",
+        "848EEE": "Decrement remaining ticks with byte wrap. An initial zero becomes $FF and does not advance.",
+        "848EF0": "A nonzero remainder skips every record read.",
+        "848EF5": "Use data bank $AF for the pointer stored at +$14.",
+        "848EF6": "Select a word accumulator and clear carry.",
+        "848EFA": "Move three bytes past the current record.",
+        "848EFD": "Read flags as a byte through Y while preserving the word address in A.",
+        "848EFF": "If flag bit 7 is clear, the address already points to the next record.",
+        "848F01": "Otherwise store the address of the following relative word.",
+        "848F03": "Add the relative word to its own address. The reviewed rows do not wrap when advancing three bytes.",
+        "848F05": "Load the destination record with no additional tick."
+      }
+    },
+    {
+      "at": "848F07",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the player script set and relative selector word.",
+      "notes": {
+        "848F07": "Save caller widths for PLP. The firing setup caller uses 16-bit indexes, while ordinary pose expiry enters with byte indexes.",
+        "848F0B": "Keep the incoming accumulator in scratch. Only its low byte becomes the selector.",
+        "848F10": "Mask the script group at +$16 to one byte.",
+        "848F18": "Compute three times the group ID to index 24-bit table entries.",
+        "848F1C": "Read the low pointer word. Groups $00 and $18 both supply $A210.",
+        "848F20": "Temporarily store the base in the direct-page pointer.",
+        "848F24": "Read the corresponding bank byte, $AF for both tested groups.",
+        "848F29": "Install it as DBR before accessing the relative table.",
+        "848F2F": "Mask the original selector to $00..$FF.",
+        "848F32": "Multiply by two for a word index. The masked input also ensures carry is clear.",
+        "848F34": "Read the relative word through the pointer at +$14 indexed by Y. At selector $2B the word is $018E at $AF:A266.",
+        "848F36": "Add the table base, not the address of the selected word. The example resolves to $AF:A39E."
+      }
+    },
+    {
+      "at": "848F38",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "Commit one three-byte record and restore the calling context.",
+      "notes": {
+        "848F38": "Store a 16-bit record address. Selection arrives with 16-bit indexes and advancement with 8-bit indexes. The next SEP normalizes both paths.",
+        "848F3A": "Select byte loads and indexes for record fields.",
+        "848F3E": "Install byte zero as the full duration. A phase-preserving caller can overwrite it.",
+        "848F44": "Byte one supplies flags and the phase nibble.",
+        "848F49": "Store byte two in +$17.",
+        "848F4D": "Mark bit 7 for a pending update. Actual consumption is outside these paths.",
+        "848F4F": "Restore the incoming data bank on both reload and no-reload exits.",
+        "848F50": "Restore the incoming status, including register widths."
+      }
+    },
+    {
+      "at": "848F51",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from either long-call entry.",
+      "notes": {
+        "848F51": "RTL itself is independent of the restored widths. The expiry helpers return to byte mode."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Selected flags. Bits 0..3 choose the corresponding entry when changing sets. Bit 7 selects a trailing relative word on expiry. The nibble does not uniquely identify a physical record, since dash contains two consecutive entries tagged one.",
+      "refs": [
+        "81940A",
+        "819417",
+        "81954C",
+        "848EFD",
+        "848F44"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Remaining script ticks. The advance helper subtracts one before testing. The phase-preserving path restores the outgoing count before that subtraction.",
+      "refs": [
+        "819402",
+        "819424",
+        "819559",
+        "848EEE",
+        "848F3E"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Current little-endian record address. Selection uses this word first as the group base and then as the chosen record address. Advancing assumes bank $AF.",
+      "refs": [
+        "848EF8",
+        "848F20",
+        "848F34",
+        "848F38"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group index, multiplied by three for the pointer directory. The two player groups $00 and $18 share the same table on this revision.",
+      "refs": [
+        "848F0E",
+        "848F10",
+        "848F18",
+        "848F1C"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Record byte two with bit 7 forced on after a reload. No display timing follows from this flag alone.",
+      "refs": [
+        "848F49",
+        "848F4D"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$4E",
+      "size": 1,
+      "meaning": "Pre-walk countdown. Reaching zero returns after requesting walking and before any decrement of +$50.",
+      "refs": [
+        "8183EF",
+        "8183F1"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$50",
+      "size": 1,
+      "meaning": "Firing age measured in eligible helper visits. Initialized to $10, decremented through zero and left at $FF on the switch. Any negative input bypasses further decrements.",
+      "refs": [
+        "8193FE",
+        "819539",
+        "81953D",
+        "819560",
+        "819564"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$6F",
+      "size": 1,
+      "meaning": "Selector-set offset. Zero chooses the firing set and $22 the ordinary set on the covered initializers. On expiry $81:9560 takes the selector supplied by its caller instead of adding this offset.",
+      "refs": [
+        "8183AF",
+        "81841F",
+        "8189BB",
+        "819400",
+        "819543",
+        "81956E"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$7E",
+      "size": 1,
+      "meaning": "Bit 3 enables a stage-counter parity check during continued walking. When enabled, even $0B9C values return after movement without ticking the two clocks.",
+      "refs": [
+        "81846F",
+        "818471",
+        "818479"
+      ]
+    },
+    {
+      "base": "Absolute WRAM scratch",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Pose base supplied by the action or by the shot request. Expiry replaces the firing base with the ordinary base before adding the old phase nibble.",
+      "refs": [
+        "8193A8",
+        "81940D",
+        "819536",
+        "81954F"
+      ]
+    },
+    {
+      "base": "Absolute WRAM scratch",
+      "offset": "$0001",
+      "size": 1,
+      "meaning": "Saved script ticks. Both firing selection and phase-preserving restoration keep this count over the long call.",
+      "refs": [
+        "819404",
+        "819421",
+        "819547",
+        "819556"
+      ]
+    },
+    {
+      "base": "Primary weapon slot in X",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Twice the sum of firing base and new phase, reduced to one byte. The calculation reads the new flags after selection.",
+      "refs": [
+        "819417",
+        "81941A",
+        "81941D",
+        "81941E"
+      ]
+    },
+    {
+      "base": "Directory at $AF:A000",
+      "offset": "3 * group",
+      "size": 3,
+      "meaning": "Little-endian table address and bank. The shared player target is $AF:A210. There is no local bounds check beyond the eight-bit mask on the group.",
+      "refs": [
+        "848F1C",
+        "848F24",
+        "848F29"
+      ]
+    },
+    {
+      "base": "Player selector table at $AF:A210",
+      "offset": "2 * selector",
+      "size": 2,
+      "meaning": "Little-endian offset relative to the start of the table. Walk selectors $09 and $2B resolve to $AF:A424 and $AF:A39E respectively. Their ten-entry loops last 28 and 26 ticks. The recovery initializer's ordinary $38 points to $AF:A4C9 while expiry's $29 points to $AF:A3DC.",
+      "refs": [
+        "848F32",
+        "848F34",
+        "848F36"
+      ]
+    },
+    {
+      "base": "Selected bank-$AF record",
+      "offset": "+$00",
+      "size": 3,
+      "meaning": "Duration, flags and update value in that order. The next record is three bytes later unless the flags mark a relative branch. Jump and fall each have three four-tick records, then repeat the last one.",
+      "refs": [
+        "848EFA",
+        "848F3C",
+        "848F42",
+        "848F47"
+      ]
+    },
+    {
+      "base": "Terminal bank-$AF record",
+      "offset": "+$03",
+      "size": 2,
+      "meaning": "Little-endian relative word based at its own address. For the ordinary walking loop, $AF:A3BC points back 30 bytes to $AF:A39E.",
+      "refs": [
+        "848EFF",
+        "848F01",
+        "848F03"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "818401",
+      "width": 2,
+      "bank": "81",
+      "target": "819560",
+      "use": "818400",
+      "meaning": "Pre-walk continuation with selector $3E."
+    },
+    {
+      "at": "818432",
+      "width": 2,
+      "bank": "81",
+      "target": "8193A8",
+      "use": "818431",
+      "meaning": "Attempt a walk-origin shot with firing base $09."
+    },
+    {
+      "at": "81847E",
+      "width": 2,
+      "bank": "81",
+      "target": "819536",
+      "use": "81847D",
+      "meaning": "Walk continuation after the stage parity gate."
+    },
+    {
+      "at": "818512",
+      "width": 2,
+      "bank": "81",
+      "target": "819536",
+      "use": "818511",
+      "meaning": "Jump continuation."
+    },
+    {
+      "at": "8185F4",
+      "width": 2,
+      "bank": "81",
+      "target": "819536",
+      "use": "8185F3",
+      "meaning": "Fall continuation."
+    },
+    {
+      "at": "81864F",
+      "width": 2,
+      "bank": "81",
+      "target": "819536",
+      "use": "81864E",
+      "meaning": "Landing continuation."
+    },
+    {
+      "at": "81887C",
+      "width": 2,
+      "bank": "81",
+      "target": "819536",
+      "use": "81887B",
+      "meaning": "Wall slide subroutine call, returning to the flag test."
+    },
+    {
+      "at": "81899E",
+      "width": 2,
+      "bank": "81",
+      "target": "819536",
+      "use": "81899D",
+      "meaning": "Dash continuation."
+    },
+    {
+      "at": "8189EE",
+      "width": 2,
+      "bank": "81",
+      "target": "819560",
+      "use": "8189ED",
+      "meaning": "Recovery continuation with fixed selector $29."
+    },
+    {
+      "at": "8193EF",
+      "width": 2,
+      "bank": "81",
+      "target": "819D3D",
+      "use": "8193EE",
+      "meaning": "Conditional secondary allocation before the pose timer is armed."
+    },
+    {
+      "at": "8183B2",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "8183B1",
+      "meaning": "Pre-walk selection."
+    },
+    {
+      "at": "818422",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "818421",
+      "meaning": "Walking initialization."
+    },
+    {
+      "at": "8189BE",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "8189BD",
+      "meaning": "Recovery initialization."
+    },
+    {
+      "at": "819411",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "819410",
+      "meaning": "Firing selection with preserved duration."
+    },
+    {
+      "at": "819553",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "819552",
+      "meaning": "Ordinary selection with preserved duration."
+    },
+    {
+      "at": "81955C",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "81955B",
+      "meaning": "Unconditional tick after phase-preserving expiry."
+    },
+    {
+      "at": "819569",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "819568",
+      "meaning": "Exact selection without a tick on expiry."
+    },
+    {
+      "at": "819572",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "819571",
+      "meaning": "Tick only for non-expiry visits to the fixed-selector path."
+    },
+    {
+      "at": "AFA000",
+      "width": 3,
+      "bank": "AF",
+      "target": "AFA210",
+      "use": "848F1C",
+      "meaning": "Group $00 directory entry. The low word is read at $84:8F1C and its bank separately at $84:8F24."
+    },
+    {
+      "at": "AFA048",
+      "width": 3,
+      "bank": "AF",
+      "target": "AFA210",
+      "use": "848F1C",
+      "meaning": "Group $18 directory entry. The low word is read at $84:8F1C and its bank separately at $84:8F24."
+    }
+  ],
+  "gaps": [
+    "This review establishes the timer and script paths in the local revision, without executing the game or XSharp. It does not establish displayed timing, frame-perfect agreement or the frequency of either expiry path.",
+    "The gate lookup after weapon admission uses a 16-bit Y. Its high byte follows the hidden accumulator byte. The verified table entries assume a zero upper byte and DBR $86. Other weapons and callers can require separate analysis.",
+    "The script table is verified for the specified selectors and groups. Other group values, malformed selectors and every possible interruption of the countdown were not traced. The two relative pointer forms are described as fields because their stored words are not absolute addresses.",
+    "The advance call uses 8-bit indexes on reaching $84:8F38 while direct selection uses 16-bit indexes, as shown. The word store does not index memory and SEP immediately sets both widths to eight bits."
+  ]
+}

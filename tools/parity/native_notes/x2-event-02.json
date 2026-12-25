@@ -1,0 +1,669 @@
+{
+  "id": "x2-event-02",
+  "game": "X2",
+  "title": "Enemy-clear gate and timed map replacement",
+  "summary": "X2 USA, headerless SHA-1 637079014421563283CDED6AEAA0604597B2E33C. The type 2 ID $02 gate has no placement among the 529 type 2 records in stage streams 0 through 12. On dispatch, a reached checkpoint advances the left camera bound and releases the event. Otherwise the gate waits for all 15 enemy slots to be free, then replaces three vertically adjacent 16-pixel map cells on eligible dispatches 60, 70 and 80 after arming. The last pass sets the requested right camera bound and writes a checkpoint only when the table byte has bit 7 clear. The timer states never rescan enemy occupancy. The final return avoids clearing the event because the slot has reused its link as a map cursor.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "docs/levels/native-spatial-triggers.md",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "XSharp/Engine/Entities/Logical/ClearGate.cs",
+    "docs/levels/entity-proximity-activation.md",
+    "docs/bosses/review/x2-intro-door/Logic.md"
+  ],
+  "blocks": [
+    {
+      "at": "80F888",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the controller through the type 2 directory.",
+      "notes": {
+        "80F888": "The word at $80:F83C selects this veneer for ID $02. Dispatches at $00:D06E and $00:D08F use the doubled ID and byte registers. The ordinary pass accepts nonzero status, the restricted pass requires bit 7."
+      }
+    },
+    {
+      "at": "80F88C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the slot pass.",
+      "notes": {
+        "80F88C": "RTS accepts all return widths. The busy branch can return with both widths at 16. Rearming can leave 16-bit indices. The outer loop normalizes widths before the next slot."
+      }
+    },
+    {
+      "at": "01F5B1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch an even state offset from the current 16-byte slot.",
+      "notes": {
+        "01F5B1": "Read the state as an eight-bit index. The ordinary and restricted dispatchers force both widths to eight before each call.",
+        "01F5B3": "Use the slot byte directly as a program-bank table offset. The four observed states are $00, $02, $04 and $06. No mask or bounds test is present."
+      }
+    },
+    {
+      "at": "01F5BE",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "An already reached checkpoint takes the early retirement route.",
+      "notes": {
+        "01F5BE": "Use the full parameter byte as an index.",
+        "01F5C0": "Read the current checkpoint byte.",
+        "01F5C3": "Compare against $06:F127 + parameter under the initial DB setup at $00:8038..803B. Here $FF is an unsigned threshold of 255.",
+        "01F5C6": "Only a strictly lower checkpoint continues to the enemy scan. Equality takes the short path.",
+        "01F5C8": "Switch to a 16-bit accumulator for coordinate arithmetic.",
+        "01F5CD": "Add 16 pixels to integer X, modulo 65536.",
+        "01F5D0": "Round down after adding. An already aligned X advances one whole cell.",
+        "01F5D3": "Update the requested camera minimum X only.",
+        "01F5D6": "Release the original event link and clear the local slot. This path has not replaced +$0C with a ROM address."
+      }
+    },
+    {
+      "at": "01F5DA",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Require an empty enemy pool before starting the timer.",
+      "notes": {
+        "01F5DA": "The below-threshold branch arrives in byte mode. Use 16-bit A and X for the pool scan.",
+        "01F5DC": "First type 3 slot is $0D18.",
+        "01F5DF": "Test its leading word, including the byte at +$01.",
+        "01F5E2": "Any nonzero word returns immediately in word mode. State zero retries the entire checkpoint and pool test next dispatch.",
+        "01F5E6": "Each enemy slot occupies 64 bytes.",
+        "01F5EA": "The end is exclusive. The last tested slot starts at $1098.",
+        "01F5ED": "Repeat for all fifteen slots, without testing their coordinates."
+      }
+    },
+    {
+      "at": "01F5EF",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "Reuse the event-link word as a pointer and arm the first delay.",
+      "notes": {
+        "01F5EF": "Load a word crossing from the parameter into the previous event link.",
+        "01F5F1": "Discard that adjacent byte.",
+        "01F5F5": "Temporarily replace the link with two times the parameter.",
+        "01F5F8": "The second shift has clear carry for an eight-bit input. Add twice the parameter to four times the parameter.",
+        "01F5FB": "Add the six-byte record offset to $F0EF.",
+        "01F5FE": "Store a data-bank-relative pointer to the first map ID. The prior WRAM link is lost.",
+        "01F600": "Return to byte widths.",
+        "01F604": "Set a countdown of 60 dispatches.",
+        "01F608": "Advance to state $02. No map write occurs on this setup pass."
+      }
+    },
+    {
+      "at": "01F60A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from either setup outcome.",
+      "notes": {
+        "01F60A": "The armed path reaches this RTL with byte widths. A busy enemy slot branches here with word widths. RTL is independent of M and X."
+      }
+    },
+    {
+      "at": "01F60B",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Replace the first cell when the initial countdown expires.",
+      "notes": {
+        "01F60B": "Decrement an eight-bit counter before testing it.",
+        "01F60D": "Skip all work while nonzero.",
+        "01F60F": "Request the effect at the current position before changing the map. Its helper restores the caller's widths.",
+        "01F613": "Use word A for IDs and positions.",
+        "01F615": "Fetch the top ID from the record pointer.",
+        "01F617": "Publish the map ID in global scratch.",
+        "01F61C": "Copy integer X to the global sample.",
+        "01F621": "Copy current Y to scratch before advancing the slot.",
+        "01F625": "Add one 16-pixel row.",
+        "01F628": "Advance only the slot's integer Y.",
+        "01F62E": "Advance the map pointer by two bytes.",
+        "01F630": "Both map services are called with byte A and indices. They preserve these widths via the status saves at $08:CBD1 and $00:B6A0.",
+        "01F632": "Commit the first cell at the original position.",
+        "01F636": "Request the camera-filtered graphics update for that position.",
+        "01F63C": "Reload the countdown with ten.",
+        "01F640": "Select state $04."
+      }
+    },
+    {
+      "at": "01F642",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the first delay or first write.",
+      "notes": {
+        "01F642": "All paths return to the veneer in byte mode."
+      }
+    },
+    {
+      "at": "01F643",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Replace the middle cell ten dispatches later.",
+      "notes": {
+        "01F643": "Decrement before testing.",
+        "01F645": "Continue waiting unless the timer has reached zero.",
+        "01F647": "Run the same effect request at the middle position.",
+        "01F64D": "Read the second word through the live cursor.",
+        "01F64F": "Save the middle ID.",
+        "01F654": "Use the unchanged X.",
+        "01F659": "Publish initial Y plus 16.",
+        "01F660": "Advance the slot to initial Y plus 32.",
+        "01F666": "Advance to the final map word.",
+        "01F66A": "Write the second map cell.",
+        "01F66E": "Request its display update.",
+        "01F674": "Wait another ten dispatches.",
+        "01F678": "Select the final state $06."
+      }
+    },
+    {
+      "at": "01F67A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the second delay or write.",
+      "notes": {
+        "01F67A": "The next eligible update uses the current state byte."
+      }
+    },
+    {
+      "at": "01F67B",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Set the right bound, replace the last cell and conditionally commit the checkpoint.",
+      "notes": {
+        "01F67B": "Decrement the last ten-dispatch countdown.",
+        "01F67D": "If still waiting, return without changing the limits.",
+        "01F67F": "Request the effect at the bottom position.",
+        "01F683": "Use 16-bit accumulator and indices.",
+        "01F687": "Keep just the parameter. The adjacent low byte of the map cursor is discarded.",
+        "01F68A": "Double the parameter for a word-stride table.",
+        "01F68C": "Load the raw camera maximum from the data bank.",
+        "01F68F": "Set the requested camera maximum X before the last map store.",
+        "01F692": "Read the third ID. No further cursor advance occurs.",
+        "01F694": "Publish the ID.",
+        "01F699": "Use the event X.",
+        "01F69E": "Sample the already advanced Y, 32 pixels below its start.",
+        "01F6A1": "Restore byte widths for both services and the byte-indexed checkpoint lookup.",
+        "01F6A3": "Commit the bottom cell.",
+        "01F6A7": "Request its display update.",
+        "01F6AB": "Re-read the parameter after the long calls.",
+        "01F6AD": "Look up the same threshold as in state zero.",
+        "01F6B0": "This test uses bit 7. A negative value suppresses only the checkpoint write.",
+        "01F6B2": "Commit the selected checkpoint without comparing it again to the live value.",
+        "01F6B5": "Retire directly through local teardown. The repurposed +$0C cursor must not be treated as a WRAM event link."
+      }
+    },
+    {
+      "at": "01F6B9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from an unfinished final countdown.",
+      "notes": {
+        "01F6B9": "Only the nonzero countdown branch reaches this RTL."
+      }
+    },
+    {
+      "at": "08E0F0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Request an effect at the current gate position before each replacement.",
+      "notes": {
+        "08E0F0": "Save the gate's byte widths and flags.",
+        "08E0F3": "Issue the positional command before attempting to reserve an effect slot. The command wrapper restores its incoming flags.",
+        "08E0F7": "Use 16-bit positions.",
+        "08E0FB": "Publish the current cell X.",
+        "08E100": "Publish the current cell Y before the gate moves to the next row.",
+        "08E106": "Stage $08 and $05 as two consecutive bytes for the effect slot.",
+        "08E109": "Join the shared allocator after its alternate status-save entry."
+      }
+    },
+    {
+      "at": "08E0BF",
+      "count": 17,
+      "m": 16,
+      "x": 8,
+      "role": "Attempt one transient allocation independently of the gate state.",
+      "notes": {
+        "08E0BF": "Use a word index and byte accumulator for a slot reference.",
+        "08E0C3": "Search the separate $1818 pool of 40 slots with a $20 stride. Success leaves Z set.",
+        "08E0C7": "If full, skip all slot writes and return to the unconditional map step.",
+        "08E0C9": "Activate the selected slot.",
+        "08E0CE": "Assign ID $02 in this separate pool. This does not allocate another type 2 gate.",
+        "08E0D4": "Copy the low staged byte to effect +$16.",
+        "08E0DA": "Copy the high staged byte to effect +$0B.",
+        "08E0DD": "Clear effect +$18.",
+        "08E0E0": "Switch to word stores for the coordinates.",
+        "08E0E5": "Set effect X.",
+        "08E0EB": "Set effect Y."
+      }
+    },
+    {
+      "at": "08E0EE",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Restore the calling gate's status after either allocation result.",
+      "notes": {
+        "08E0EE": "Success reaches PLP with A and indices at 16 bits. Failure reaches it with byte A and word indices. Both restore byte widths for these callers."
+      }
+    },
+    {
+      "at": "08E0EF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Resume the foreground step.",
+      "notes": {
+        "08E0EF": "The gate continues regardless of effect allocation."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 slot direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset into four local program-bank words. Zero waits for admission. States $02, $04 and $06 count down to the top, middle and bottom writes.",
+      "refs": [
+        "01F5B1",
+        "01F608",
+        "01F640",
+        "01F678"
+      ]
+    },
+    {
+      "base": "Type 2 slot direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Decrement-before-test timer in eligible dispatches. Initialized to 60 and then twice to ten. Occupancy is tested only before the first countdown.",
+      "refs": [
+        "01F604",
+        "01F60B",
+        "01F63C",
+        "01F643",
+        "01F674",
+        "01F67B"
+      ]
+    },
+    {
+      "base": "Type 2 slot direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer gate X in pixels. The early exit computes (X + 16) & $FFF0. The three map writes use the unmodified X.",
+      "refs": [
+        "01F5CA",
+        "01F5CD",
+        "01F5D0",
+        "01F61A",
+        "01F652",
+        "01F697"
+      ]
+    },
+    {
+      "base": "Type 2 slot direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels. Each of the first two writes copies it out before adding 16 in place. The bottom write leaves it at original Y plus 32.",
+      "refs": [
+        "01F61F",
+        "01F628",
+        "01F657",
+        "01F660",
+        "01F69C"
+      ]
+    },
+    {
+      "base": "Type 2 slot direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Full unsigned parameter. Index directly for checkpoint bytes, multiply by two for camera words or six for three map IDs. Adjacent pointer bytes are masked off during word loads.",
+      "refs": [
+        "01F5BE",
+        "01F5EF",
+        "01F5F1",
+        "01F685",
+        "01F687",
+        "01F6AB"
+      ]
+    },
+    {
+      "base": "Type 2 slot direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Initially a WRAM event link when camera-allocated. The armed path overwrites it with a bank-relative ROM offset, then advances twice by two bytes. Retirement uses different services before and after this change.",
+      "refs": [
+        "01F5D6",
+        "01F5F5",
+        "01F5FE",
+        "01F615",
+        "01F62E",
+        "01F64D",
+        "01F666",
+        "01F692",
+        "01F6B5"
+      ]
+    },
+    {
+      "base": "Enemy pool",
+      "offset": "$0D18 + 64 * i",
+      "size": 2,
+      "meaning": "The leading word of each of fifteen enemy slots, i from zero through fourteen. Any nonzero bit delays admission. The first excluded address is $10D8.",
+      "refs": [
+        "01F5DC",
+        "01F5DF",
+        "01F5E2",
+        "01F5E6",
+        "01F5EA"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1FB4",
+      "size": 1,
+      "meaning": "Current checkpoint. State zero compares it unsigned against the threshold. The final state stores the threshold only if its sign bit is clear.",
+      "refs": [
+        "01F5C0",
+        "01F5C3",
+        "01F5C6",
+        "01F6B0",
+        "01F6B2"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E6E",
+      "size": 2,
+      "meaning": "Requested minimum camera X in pixels. Only the early branch sets it, to the next 16-pixel boundary.",
+      "refs": [
+        "01F5D0",
+        "01F5D3"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E70",
+      "size": 2,
+      "meaning": "Requested maximum camera X origin in pixels. The final state copies the selected word without adding a viewport width.",
+      "refs": [
+        "01F68C",
+        "01F68F"
+      ]
+    },
+    {
+      "base": "Map table",
+      "offset": "$06:F0EF + 6 * parameter",
+      "size": 6,
+      "meaning": "Three little-endian IDs per candidate record in top, middle, bottom order. Seven records fit before $F119. Parameters 2 and 4 select identical triples but distinct limits and checkpoints.",
+      "refs": [
+        "01F5FB",
+        "01F5FE",
+        "01F615",
+        "01F64D",
+        "01F692"
+      ]
+    },
+    {
+      "base": "Camera table",
+      "offset": "$06:F119 + 2 * parameter",
+      "size": 2,
+      "meaning": "Seven words before $F127. Parameters 0 through 6 yield $0D00, $1400, $0200, $0400, $0600, $0A00 and $1000 respectively.",
+      "refs": [
+        "01F68A",
+        "01F68C",
+        "01F68F"
+      ]
+    },
+    {
+      "base": "Checkpoint table",
+      "offset": "$06:F127 + parameter",
+      "size": 1,
+      "meaning": "For indices 0 through 6 the bytes are $01, $FF, $01, $02, $03, $04 and $05. Index 1 suppresses the final store and passes the initial unsigned test for every current byte below $FF.",
+      "refs": [
+        "01F5BE",
+        "01F5C3",
+        "01F6AB",
+        "01F6AD",
+        "01F6B0"
+      ]
+    },
+    {
+      "base": "Map scratch",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "Integer world X then Y, two little-endian words. The map service uses these saved positions even after the controller has advanced its local Y.",
+      "refs": [
+        "01F61C",
+        "01F621",
+        "01F654",
+        "01F659",
+        "01F699",
+        "01F69E"
+      ]
+    },
+    {
+      "base": "Map scratch",
+      "offset": "$0008",
+      "size": 2,
+      "meaning": "Requested foreground map ID. The world write precedes a separate display request on every step.",
+      "refs": [
+        "01F617",
+        "01F632",
+        "01F636",
+        "01F64F",
+        "01F66A",
+        "01F66E",
+        "01F694",
+        "01F6A3",
+        "01F6A7"
+      ]
+    },
+    {
+      "base": "Effect scratch",
+      "offset": "$0004",
+      "size": 2,
+      "meaning": "Value $0508. A successful request copies the low byte to effect +$16 and the high byte to effect +$0B.",
+      "refs": [
+        "08E106",
+        "08E0D1",
+        "08E0D4",
+        "08E0D7",
+        "08E0DA"
+      ]
+    },
+    {
+      "base": "Transient slot at X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID $02 and parameter $05 for a secondary effect. This slot is in the $1818 pool and is separate from the current gate at direct page.",
+      "refs": [
+        "08E0CE",
+        "08E0DA"
+      ]
+    },
+    {
+      "base": "Transient slot at X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer world X before replacing the cell.",
+      "refs": [
+        "08E0FB",
+        "08E0E5"
+      ]
+    },
+    {
+      "base": "Transient slot at X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y of the current replacement. Three successful requests would occur at Y, Y + 16 and Y + 32.",
+      "refs": [
+        "08E100",
+        "08E0EB"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01F5B6",
+      "width": 2,
+      "bank": "01",
+      "target": "01F5BE",
+      "use": "01F5B3",
+      "meaning": "State $00, program-bank word at byte offset 0. Test the checkpoint and enemy slots."
+    },
+    {
+      "at": "01F5B8",
+      "width": 2,
+      "bank": "01",
+      "target": "01F60B",
+      "use": "01F5B3",
+      "meaning": "State $02, program-bank word at byte offset 2. Wait for the first replacement."
+    },
+    {
+      "at": "01F5BA",
+      "width": 2,
+      "bank": "01",
+      "target": "01F643",
+      "use": "01F5B3",
+      "meaning": "State $04, program-bank word at byte offset 4. Wait for the second replacement."
+    },
+    {
+      "at": "01F5BC",
+      "width": 2,
+      "bank": "01",
+      "target": "01F67B",
+      "use": "01F5B3",
+      "meaning": "State $06, program-bank word at byte offset 6. Set the right camera limit and finish the column."
+    },
+    {
+      "at": "01F5D7",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "01F5D6",
+      "meaning": "Tail transfer for the reached-checkpoint path. A nonzero link clears its WRAM event byte before teardown."
+    },
+    {
+      "at": "01F610",
+      "width": 3,
+      "bank": "08",
+      "target": "08E0F0",
+      "use": "01F60F",
+      "meaning": "Request a transient effect for the first cell."
+    },
+    {
+      "at": "01F633",
+      "width": 3,
+      "bank": "08",
+      "target": "08CBCD",
+      "use": "01F632",
+      "meaning": "Write the first cell into the level map."
+    },
+    {
+      "at": "01F637",
+      "width": 3,
+      "bank": "00",
+      "target": "00B69A",
+      "use": "01F636",
+      "meaning": "Submit the first position to the display update service."
+    },
+    {
+      "at": "01F648",
+      "width": 3,
+      "bank": "08",
+      "target": "08E0F0",
+      "use": "01F647",
+      "meaning": "Request a transient effect for the second cell."
+    },
+    {
+      "at": "01F66B",
+      "width": 3,
+      "bank": "08",
+      "target": "08CBCD",
+      "use": "01F66A",
+      "meaning": "Write the second cell into the level map."
+    },
+    {
+      "at": "01F66F",
+      "width": 3,
+      "bank": "00",
+      "target": "00B69A",
+      "use": "01F66E",
+      "meaning": "Submit the second position to the display update service."
+    },
+    {
+      "at": "01F680",
+      "width": 3,
+      "bank": "08",
+      "target": "08E0F0",
+      "use": "01F67F",
+      "meaning": "Request a transient effect for the last cell."
+    },
+    {
+      "at": "01F6A4",
+      "width": 3,
+      "bank": "08",
+      "target": "08CBCD",
+      "use": "01F6A3",
+      "meaning": "Write the last cell into the level map."
+    },
+    {
+      "at": "01F6A8",
+      "width": 3,
+      "bank": "00",
+      "target": "00B69A",
+      "use": "01F6A7",
+      "meaning": "Submit the last position to the display update service."
+    },
+    {
+      "at": "01F6B6",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "01F6B5",
+      "meaning": "Final tail transfer clears the local slot and leaves the old event row status untouched."
+    },
+    {
+      "at": "08E0C4",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "08E0C3",
+      "meaning": "Long call to the first-free allocator for 32-byte slots, independent of the enemy and gate pools."
+    },
+    {
+      "at": "08E0F4",
+      "width": 3,
+      "bank": "00",
+      "target": "00851E",
+      "use": "08E0F3",
+      "meaning": "Long call to the positional command service. The request precedes effect allocation."
+    },
+    {
+      "at": "80F889",
+      "width": 3,
+      "bank": "01",
+      "target": "01F5B1",
+      "use": "80F888",
+      "meaning": "Long call from the ID $02 veneer to the bank $01 controller."
+    }
+  ],
+  "gaps": [
+    "The stage scan gives no evidence of an active instance. Direct long calls to the type 2 allocator at $01:FB0E, $01:FE32 and $04:DC3A create IDs $03, $1B and $06 respectively. Other indirect construction or alternate state paths have not been ruled out.",
+    "The seven aligned records below are inferred from adjacent table starts under the usual data bank $06. The handler never sets DB itself or bounds-checks the parameter. No observed placement establishes a live parameter or a stage association.",
+    "MMXCoreLoader restricts the logic_clear_gate case to X1. An X2 ID $02 row reaching the type 2 fallback would instead emit trigger_checkpoint with only the low parameter nibble. The scanned X2 stages supply no such row, so this is a conditional importer difference with no demonstrated gameplay regression.",
+    "The existing ClearGate.Occupied checks the X1 pool at $0E68 plus active or spawning enemy entities. This X2 controller checks only the fifteen slot words starting at $0D18. The X2 right-limit store precedes the final map write, while ClearGate changes its camera box after that write.",
+    "Counts refer to calls that reach the controller, not elapsed display frames. The review does not measure slot contention, effect presentation, queued screen updates or camera convergence."
+  ]
+}

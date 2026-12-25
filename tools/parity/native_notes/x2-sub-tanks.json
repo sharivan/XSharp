@@ -1,0 +1,1129 @@
+{
+  "id": "x2-sub-tanks",
+  "game": "X2",
+  "title": "Sub-tank ownership, full-HP drops and pause transfer",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. The persistent pickup mask and the four reserve bytes have distinct roles. Collection claims the first unowned byte. At full HP a small drop adds one unit, a large one adds at most two to that same slot, and excess is lost. Below capacity these drops instead offer two or eight HP. The pause menu consumes one step every second update, even after HP reaches capacity. Exactly 14 units buy 28 steps. The sum for repacking stops at the first ownership gap, then all four values are cleared before repacking. Entry widths follow byte-sized immediate fields, even offsets and the four-slot limit. All five X2 source-span digests and the normalized X2 trace digest match the repository records.",
+  "sources": [
+    "docs/objects/native-sub-tank-source.json",
+    "docs/native-pause-menus.md",
+    "docs/parity/pause-menus/native-reserve-transfers.json",
+    "docs/parity/pause-menus/x2-reserve-transfer.csv",
+    "XSharp/Engine/SubTanks.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/Items/SubTankItem.cs",
+    "tests/XSharp.LevelSmoke/SubTankSmoke.cs"
+  ],
+  "blocks": [
+    {
+      "at": "01DA9E",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Sub-tank item state dispatcher.",
+      "notes": {
+        "01DAA0": "Use the phase as a byte offset into the three bank $01 words.",
+        "01DAA3": "Invoke the common follow-up after the selected phase."
+      }
+    },
+    {
+      "at": "01DAAD",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Retire a tank whose acquisition mask is already set.",
+      "notes": {
+        "01DAB0": "Test this placement mask against the global byte.",
+        "01DAB2": "No intersection admits initialization.",
+        "01DAB4": "Clear the duplicate slot without touching the reserves."
+      }
+    },
+    {
+      "at": "01DAB9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Admit the unclaimed placement.",
+      "notes": {
+        "01DABB": "Enter phase $02. The remaining presentation setup is outside this slice."
+      }
+    },
+    {
+      "at": "01DAEF",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Gate the active sub-tank item.",
+      "notes": {
+        "01DAEF": "Use the shared item check.",
+        "01DAF3": "Carry clear enters the state table.",
+        "01DAF5": "Carry set takes the alternate removal helper."
+      }
+    },
+    {
+      "at": "01DAFA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the active tank state.",
+      "notes": {
+        "01DAFC": "State $06 selects the acquisition table. Movement states are omitted."
+      }
+    },
+    {
+      "at": "01DBD7",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "One contact path into acquisition.",
+      "notes": {
+        "01DBD7": "Test item contact.",
+        "01DBDB": "Zero skips the transition.",
+        "01DBDF": "Set active state $06.",
+        "01DBE1": "Start acquisition at substate zero.",
+        "01DBE3": "Publish six before the common continuation.",
+        "01DBE6": "Both outcomes run the same helper before returning."
+      }
+    },
+    {
+      "at": "01DBEB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch grant, hold and release.",
+      "notes": {
+        "01DBED": "Offsets 0, 2 and 4 address three 16-bit entries in program bank $01."
+      }
+    },
+    {
+      "at": "01DBF6",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "First free slot acquisition.",
+      "notes": {
+        "01DBF9": "Ignore the HP flag in bit 7.",
+        "01DBFB": "Zero HP exits through the phase $04 path.",
+        "01DBFF": "Read slots in ascending order from zero.",
+        "01DC02": "Bit 7 marks an occupied slot even if it is empty.",
+        "01DC06": "Write exactly $80, owned with zero reserve.",
+        "01DC0B": "Set the placement mask from +$0B while preserving unrelated bits.",
+        "01DC0E": "Begin the timed hold only after a successful grant."
+      }
+    },
+    {
+      "at": "01DC10",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Bound the ownership scan.",
+      "notes": {
+        "01DC13": "Try the next byte until four have been checked.",
+        "01DC17": "All occupied or zero HP retires without updating the placement mask."
+      }
+    },
+    {
+      "at": "01DC1A",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Start the acquisition hold.",
+      "notes": {
+        "01DC1C": "Move to substate two.",
+        "01DC20": "Set seven consecutive global gates through $1F2B to one.",
+        "01DC35": "Set the player-side flag to one.",
+        "01DC3A": "Set slot bit 7 while preserving the lower bits.",
+        "01DC3C": "Call the shared setup service.",
+        "01DC42": "Arm the 80-update hold.",
+        "01DC46": "Notify the shared request service after setup."
+      }
+    },
+    {
+      "at": "01DC4B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Count calls to the hold handler.",
+      "notes": {
+        "01DC4B": "Decrement once per call.",
+        "01DC4D": "Nonzero keeps the acquisition in substate two.",
+        "01DC51": "Zero selects release on the next dispatch."
+      }
+    },
+    {
+      "at": "01DC54",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Release acquisition gates.",
+      "notes": {
+        "01DC54": "Clear the seven gates through $1F2B.",
+        "01DC6B": "Select retirement phase four.",
+        "01DC6F": "Clear only bit 7 of the slot byte.",
+        "01DC71": "Run shared release."
+      }
+    },
+    {
+      "at": "01DC76",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the acquired item.",
+      "notes": {
+        "01DC76": "Clear the global set on contact.",
+        "01DC79": "Clear this actor via the shared slot service."
+      }
+    },
+    {
+      "at": "01D42A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch a health drop.",
+      "notes": {
+        "01D42C": "Use the phase to choose a bank $01 word.",
+        "01D42F": "The wrapper calls the local continuation after the phase."
+      }
+    },
+    {
+      "at": "01D476",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Check the active health drop.",
+      "notes": {
+        "01D476": "Invoke the same item check as the tank.",
+        "01D47A": "Carry clear permits the active table.",
+        "01D47E": "On carry set, a clear subtype high bit requests phase four.",
+        "01D480": "Otherwise run the alternate removal helper."
+      }
+    },
+    {
+      "at": "01D485",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Request drop removal.",
+      "notes": {
+        "01D487": "Set the retirement phase."
+      }
+    },
+    {
+      "at": "01D48A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the active drop state.",
+      "notes": {
+        "01D48C": "State $06 resolves to the recovery substate table."
+      }
+    },
+    {
+      "at": "01D57A",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "One health drop contact path.",
+      "notes": {
+        "01D57A": "Check contact.",
+        "01D57E": "Without contact skip the collection path.",
+        "01D582": "Set the active state to six.",
+        "01D584": "Start with substate zero.",
+        "01D586": "Unlike the shown tank contact, dispatch recovery immediately."
+      }
+    },
+    {
+      "at": "01D588",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Continue without contact.",
+      "notes": {
+        "01D588": "Use the common continuation without starting recovery."
+      }
+    },
+    {
+      "at": "01D58D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the health drop recovery substate.",
+      "notes": {
+        "01D58F": "Offsets 0, 2, 4 and 6 select four bank $01 words."
+      }
+    },
+    {
+      "at": "01D59A",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Choose between normal HP recovery and reserve storage.",
+      "notes": {
+        "01D59F": "Compare low seven HP bits with maximum HP.",
+        "01D5A2": "Any unequal value enters normal recovery. Only equality allows storage.",
+        "01D5A8": "Save the low seven subtype bits in absolute scratch. Zero denotes a large pickup.",
+        "01D5AD": "Read an entire slot byte.",
+        "01D5B0": "A clear ownership bit skips that slot, including a hole.",
+        "01D5B4": "Skip bytes at or above $8E.",
+        "01D5B6": "Save the eligible value across the request call.",
+        "01D5B9": "Issue the initial fill request.",
+        "01D5BF": "Commit one reserve unit immediately.",
+        "01D5C4": "If now full, skip the second unit even for a large drop.",
+        "01D5C9": "A nonzero small subtype exits after one unit.",
+        "01D5CC": "Commit the second large-drop unit to the same slot.",
+        "01D5D1": "A full result also bypasses the delayed request.",
+        "01D5D5": "Select substate six only if two units were stored without reaching the cap.",
+        "01D5D9": "Delay the follow-up by four visits. The units are already stored."
+      }
+    },
+    {
+      "at": "01D5DC",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Scan at most four slots or retire.",
+      "notes": {
+        "01D5DF": "Advance across unowned and full slots until X reaches four.",
+        "01D5E3": "Switch to retirement after a single-unit fill or an unsuccessful search."
+      }
+    },
+    {
+      "at": "01D5E6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Signal a newly full tank.",
+      "notes": {
+        "01D5E8": "Notify completion only on reaching $8E.",
+        "01D5EC": "Retire without spilling excess into a later slot."
+      }
+    },
+    {
+      "at": "01D5EE",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Set up normal HP recovery instead of filling a reserve.",
+      "notes": {
+        "01D5F0": "Substate two applies HP.",
+        "01D5F4": "Raise the seven shared gates.",
+        "01D609": "Set the player flag.",
+        "01D60E": "Publish $7F in the shared byte.",
+        "01D613": "Mark the slot by setting bit 7.",
+        "01D617": "Four calls per recovery tick.",
+        "01D61F": "Subtype low seven bits zero keep the eight-unit budget.",
+        "01D623": "Store eight for large or two for small.",
+        "01D625": "Invoke common setup."
+      }
+    },
+    {
+      "at": "01D62A",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Recover field HP one unit at a time.",
+      "notes": {
+        "01D62F": "Zero current HP requests release.",
+        "01D633": "Skip until the countdown expires.",
+        "01D637": "Reload four for the next tick.",
+        "01D642": "Below capacity retain the increment.",
+        "01D646": "Reaching capacity selects release even if budget remains.",
+        "01D64B": "Set bit 7 on the HP result.",
+        "01D64D": "Write the new HP. No unused budget enters reserve storage.",
+        "01D652": "Issue the tick request.",
+        "01D656": "Spend one unit of the drop budget.",
+        "01D658": "Return when budget remains, preserving any already selected release.",
+        "01D65C": "Select release at zero budget."
+      }
+    },
+    {
+      "at": "01D65F",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Release after field healing.",
+      "notes": {
+        "01D65F": "Clear all seven global gates.",
+        "01D674": "Clear the shared field marker.",
+        "01D679": "Select retirement.",
+        "01D67D": "Remove the slot high bit.",
+        "01D67F": "Call the release helper."
+      }
+    },
+    {
+      "at": "01D684",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Delayed notification after a large reserve fill.",
+      "notes": {
+        "01D686": "Return while the count is nonzero.",
+        "01D68A": "At zero issue the second request without another reserve write.",
+        "01D68E": "Clear the actor directly."
+      }
+    },
+    {
+      "at": "01D690",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Leave the delay active.",
+      "notes": {
+        "01D690": "Return to the wrapper."
+      }
+    },
+    {
+      "at": "01D691",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Health drop retirement.",
+      "notes": {
+        "01D691": "Clear the actor slot."
+      }
+    },
+    {
+      "at": "00C1B4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the active menu pane.",
+      "notes": {
+        "00C1B6": "Offset two selects reserves and four selects the adjacent pane."
+      }
+    },
+    {
+      "at": "00C20B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the reserve pane from the first pane.",
+      "notes": {
+        "00C20D": "Without bit zero test the other direction.",
+        "00C212": "Only the first slot ownership bit gates this entry. Otherwise bypass the reserves.",
+        "00C214": "Save the return cursor.",
+        "00C218": "Update the label using selector two.",
+        "00C21B": "Choose the first tank cursor.",
+        "00C21F": "Commit the reserve pane selector."
+      }
+    },
+    {
+      "at": "00C221",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Commit a change of pane.",
+      "notes": {
+        "00C223": "No second direction skips this change.",
+        "00C225": "Save the previous cursor for return.",
+        "00C22B": "Write the chosen cursor value.",
+        "00C22D": "Write pane two for reserves or four for its neighbor.",
+        "00C22F": "Clear the pane substate.",
+        "00C233": "Issue the navigation request.",
+        "00C237": "Tail-call the menu continuation."
+      }
+    },
+    {
+      "at": "00C23A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Route idle or transferring reserves and refresh afterward.",
+      "notes": {
+        "00C23C": "The substate is the byte offset of one of two words in bank $00.",
+        "00C23F": "Refresh the health display after the handler.",
+        "00C242": "Read the reserve display values after the same handler.",
+        "00C245": "Tail-call the shared menu continuation."
+      }
+    },
+    {
+      "at": "00C24C",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Convert cursor to slot before testing navigation.",
+      "notes": {
+        "00C24F": "Subtract the first cursor value $16.",
+        "00C251": "Divide by two to map $16, $18, $1A and $1C to slots zero through three.",
+        "00C253": "Read the input byte once. The subsequent BIT tests preserve it.",
+        "00C258": "If neither vertical bit is set, try horizontal movement.",
+        "00C25B": "Flip slot bit one to change rows.",
+        "00C25E": "Check ownership of the destination."
+      }
+    },
+    {
+      "at": "00C260",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Try the previous column.",
+      "notes": {
+        "00C262": "If bit one is clear try bit zero.",
+        "00C267": "An even decremented index remains inside the pane.",
+        "00C26B": "Otherwise restore the saved cursor.",
+        "00C26F": "Leave for pane zero."
+      }
+    },
+    {
+      "at": "00C271",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Try the next column before activation.",
+      "notes": {
+        "00C273": "No directional bits remain. Test the activation bit using the original input byte.",
+        "00C278": "An odd incremented index stays in the pane.",
+        "00C27C": "The other case selects the adjacent pane cursor.",
+        "00C280": "Commit the destination pane.",
+        "00C282": "Reset the pane substate.",
+        "00C286": "Update the label after leaving reserves.",
+        "00C289": "Join navigation notification."
+      }
+    },
+    {
+      "at": "00C28B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Accept an owned destination or leave the pane.",
+      "notes": {
+        "00C28E": "Unowned destinations go to cursor $1E.",
+        "00C293": "Convert the slot to a cursor by doubling and adding $16.",
+        "00C295": "Commit the new cursor.",
+        "00C299": "Issue a navigation request."
+      }
+    },
+    {
+      "at": "00C29E",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Activate a nonempty selected reserve.",
+      "notes": {
+        "00C2A0": "Require bit $40 after the directional checks.",
+        "00C2AA": "Reject equality between masked HP and capacity.",
+        "00C2AC": "Clear full mode before the amount check.",
+        "00C2B1": "Read five energy bits. This test does not recheck the ownership bit.",
+        "00C2B3": "Zero energy exits without starting a transfer.",
+        "00C2B5": "Remember the original slot across ticks.",
+        "00C2B9": "Only an amount exactly equal to fourteen gets the double budget.",
+        "00C2BB": "Set full mode.",
+        "00C2BD": "Double fourteen to twenty-eight steps.",
+        "00C2BE": "Save the HP step budget.",
+        "00C2C2": "Two updates before the first step.",
+        "00C2C4": "Set the transfer lock to two.",
+        "00C2C8": "Select the drain handler."
+      }
+    },
+    {
+      "at": "00C2CB",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Apply HP and drain a unit on the required parity.",
+      "notes": {
+        "00C2CD": "Return if the countdown is not yet zero.",
+        "00C2D1": "Reload two.",
+        "00C2D5": "Issue a tick request even at maximum HP.",
+        "00C2D9": "Use the raw HP byte here, unlike activation.",
+        "00C2DF": "Equality skips only the increment. It does not end the transfer.",
+        "00C2E2": "Write one more HP.",
+        "00C2E5": "Reduce remaining steps before testing parity.",
+        "00C2E9": "Partial mode always drains one unit per step.",
+        "00C2ED": "Move bit zero of the new remainder to carry.",
+        "00C2EE": "In full mode an even remainder skips the drain. The first step leaves 27 and drains.",
+        "00C2F2": "Decrement the saved slot in place.",
+        "00C2F7": "Any nonzero budget keeps the transfer active.",
+        "00C2F9": "On the last step pool and redistribute immediately.",
+        "00C2FC": "Release the lock.",
+        "00C2FE": "Return to input handling. The countdown and full flag are not cleared here."
+      }
+    },
+    {
+      "at": "00C301",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the adjacent pane.",
+      "notes": {
+        "00C306": "When bit zero is clear, test the route toward reserves.",
+        "00C30A": "Restore the saved cursor on the direct return.",
+        "00C30E": "Commit pane zero."
+      }
+    },
+    {
+      "at": "00C310",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Enter reserves from the adjacent pane.",
+      "notes": {
+        "00C312": "Require direction bit one.",
+        "00C317": "If the first slot is absent, return to pane zero.",
+        "00C31B": "Select the first reserve.",
+        "00C31F": "Refresh the label.",
+        "00C324": "Store the destination pane.",
+        "00C326": "Reset the substate.",
+        "00C32A": "Issue a navigation request.",
+        "00C32E": "Tail-call the menu continuation."
+      }
+    },
+    {
+      "at": "00C5DA",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Sum the contiguous owned prefix, clear every amount and write the last partial slot.",
+      "notes": {
+        "00C5DA": "Start an unsigned byte total. Four valid full tanks sum to 56.",
+        "00C5E2": "Stop adding at the first unowned byte. Empty owned bytes still participate.",
+        "00C5E4": "Extract the same five bits used by activation.",
+        "00C5EA": "Accumulate the units.",
+        "00C5F0": "Bound summation to four slots.",
+        "00C5F6": "Retain only bit seven of each original slot.",
+        "00C5F9": "Clear every amount, including those beyond any ownership gap.",
+        "00C5FF": "The clearing pass always processes four bytes.",
+        "00C606": "Stop when no energy remains.",
+        "00C60A": "At least fourteen units remain, so emit a full slot.",
+        "00C60C": "Mark the last partial byte as owned.",
+        "00C60E": "Store one through thirteen units.",
+        "00C611": "Return directly after the partial byte."
+      }
+    },
+    {
+      "at": "00C613",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Write another full reserve.",
+      "notes": {
+        "00C614": "Remove fourteen from the outstanding total.",
+        "00C616": "Keep the reduced amount in absolute scratch.",
+        "00C61B": "Write the owned full byte $8E.",
+        "00C61F": "Iterate until the sum is exhausted. The bound relies on valid input amounts."
+      }
+    },
+    {
+      "at": "00C621",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Repacking complete.",
+      "notes": {
+        "00C621": "Return to the same transfer update."
+      }
+    },
+    {
+      "at": "00C9F4",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Read the display values separately from the transfer math.",
+      "notes": {
+        "00C9F9": "Stop showing new slots at the first unowned byte.",
+        "00C9FB": "Display uses four value bits rather than the five used in activation.",
+        "00C9FF": "Display values below fifteen pass through.",
+        "00CA01": "Clamp the remaining display case to fourteen.",
+        "00CA04": "Process this value while the slot index is saved.",
+        "00CA0B": "Process at most four slots."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low RAM",
+      "offset": "$1FB6",
+      "size": 4,
+      "meaning": "One byte per tank, stride one. Bit 7 indicates ownership. Valid owned values are $80 to $8E. Acquisition, field storage, transfer and display use different masks.",
+      "refs": [
+        "01DBFF",
+        "01DC06",
+        "01D5AD",
+        "01D5BF",
+        "01D5CC",
+        "00C28B",
+        "00C2AE",
+        "00C2F2",
+        "00C5DF",
+        "00C5F9",
+        "00C60E",
+        "00C61B",
+        "00C9F6"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1FD0",
+      "size": 1,
+      "meaning": "Placement mask tested before spawning and updated only when a reserve slot is granted. TSB preserves unrelated flags.",
+      "refs": [
+        "01DAAD",
+        "01DC0B"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "Current HP. Low seven bits gate pickup and transfer admission. Field recovery sets bit seven. Pause drain uses the raw value.",
+      "refs": [
+        "01DBF6",
+        "01D59A",
+        "01D62A",
+        "01D64D",
+        "00C2A2",
+        "00C2D9",
+        "00C2E2"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1FD1",
+      "size": 1,
+      "meaning": "Current HP capacity in points.",
+      "refs": [
+        "01D59F",
+        "01D63F",
+        "01D648",
+        "00C2A7",
+        "00C2DC"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Absolute scratch for the masked drop subtype or, separately, pooled reserve energy. Distinct from direct-page offset zero.",
+      "refs": [
+        "01D5A8",
+        "01D5C6",
+        "00C5DA",
+        "00C5EA",
+        "00C603",
+        "00C616"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F25",
+      "size": 7,
+      "meaning": "Seven gate bytes raised during acquisition or normal field healing and cleared on release. The full-HP storage path bypasses them.",
+      "refs": [
+        "01DC20",
+        "01DC32",
+        "01DC54",
+        "01DC66",
+        "01D5F4",
+        "01D606",
+        "01D65F",
+        "01D671"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F4F",
+      "size": 1,
+      "meaning": "Set to six on the shown tank contact or $7F in normal field healing. Cleared at the respective exits.",
+      "refs": [
+        "01DBE3",
+        "01DC76",
+        "01D60E",
+        "01D674"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$09E6",
+      "size": 1,
+      "meaning": "Player-side byte set to one by both hold setups. Its reset is outside the shown writes.",
+      "refs": [
+        "01DC35",
+        "01D609"
+      ]
+    },
+    {
+      "base": "Sub-tank item direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Placement bit mask, independent of the first-free slot chosen at collection.",
+      "refs": [
+        "01DAB0",
+        "01DC09"
+      ]
+    },
+    {
+      "base": "Sub-tank item direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase offset into the three-word dispatch, zero for admission, two for active and four for retirement.",
+      "refs": [
+        "01DA9E",
+        "01DABB",
+        "01DC17",
+        "01DC6B"
+      ]
+    },
+    {
+      "base": "Sub-tank item direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Active item state offset. Contact selects six.",
+      "refs": [
+        "01DAFA",
+        "01DBDF"
+      ]
+    },
+    {
+      "base": "Sub-tank item direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Grant, hold and release use offsets zero, two and four.",
+      "refs": [
+        "01DBE1",
+        "01DBEB",
+        "01DC1C",
+        "01DC51"
+      ]
+    },
+    {
+      "base": "Sub-tank item direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Unsigned 80-count hold, decremented once per visit to the hold handler.",
+      "refs": [
+        "01DC42",
+        "01DC4B"
+      ]
+    },
+    {
+      "base": "Health drop direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Low seven bits select large when zero and small otherwise. Bit seven also distinguishes two alternate removal paths.",
+      "refs": [
+        "01D47C",
+        "01D5A4",
+        "01D61B"
+      ]
+    },
+    {
+      "base": "Health drop direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Offsets 0, 2, 4 and 6 route to admission, healing, release or a delayed notification.",
+      "refs": [
+        "01D584",
+        "01D58D",
+        "01D5D5",
+        "01D5F0",
+        "01D646",
+        "01D65C"
+      ]
+    },
+    {
+      "base": "Health drop direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Countdown in handler visits. Starts at four for delayed reserve notification or for each normal healing point.",
+      "refs": [
+        "01D5D9",
+        "01D617",
+        "01D631",
+        "01D637",
+        "01D684"
+      ]
+    },
+    {
+      "base": "Health drop direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Normal field healing budget, eight or two HP.",
+      "refs": [
+        "01D623",
+        "01D656"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0A13",
+      "size": 1,
+      "meaning": "Menu input byte. Directions in bits 0 through 3 take priority over activation in bit 6.",
+      "refs": [
+        "00C253",
+        "00C256",
+        "00C260",
+        "00C271",
+        "00C29E",
+        "00C301"
+      ]
+    },
+    {
+      "base": "Pause menu direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Pane byte offset. Two selects the reserve pane.",
+      "refs": [
+        "00C1B4",
+        "00C22D",
+        "00C280",
+        "00C324"
+      ]
+    },
+    {
+      "base": "Pause menu direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Input handler at zero, drain handler at two.",
+      "refs": [
+        "00C23A",
+        "00C2C8",
+        "00C2FE"
+      ]
+    },
+    {
+      "base": "Pause menu direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Cursor in two-byte steps. Values $16 to $1C select reserve slots zero to three.",
+      "refs": [
+        "00C22B",
+        "00C24C",
+        "00C295",
+        "00C31B"
+      ]
+    },
+    {
+      "base": "Pause menu direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Saved return cursor when leaving the previous pane.",
+      "refs": [
+        "00C214",
+        "00C225",
+        "00C269",
+        "00C308"
+      ]
+    },
+    {
+      "base": "Pause menu direct page",
+      "offset": "+$2A",
+      "size": 1,
+      "meaning": "Countdown in transfer updates, initialized and reloaded to two.",
+      "refs": [
+        "00C2C2",
+        "00C2CB",
+        "00C2D1"
+      ]
+    },
+    {
+      "base": "Pause menu direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Remaining HP steps. Starts at the reserve amount or twenty-eight for a full slot.",
+      "refs": [
+        "00C2BE",
+        "00C2E5",
+        "00C2EB",
+        "00C2F5"
+      ]
+    },
+    {
+      "base": "Pause menu direct page",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Zero-based selected reserve slot, retained across updates.",
+      "refs": [
+        "00C2B5",
+        "00C2F0"
+      ]
+    },
+    {
+      "base": "Pause menu direct page",
+      "offset": "+$2D",
+      "size": 1,
+      "meaning": "Full mode is set only for exactly fourteen units and enables the alternating decrement.",
+      "refs": [
+        "00C2AC",
+        "00C2BB",
+        "00C2E7"
+      ]
+    },
+    {
+      "base": "Pause menu direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Transfer lock set to two while active and cleared after redistribution.",
+      "refs": [
+        "00C2C4",
+        "00C2FC"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01DAA7",
+      "width": 2,
+      "bank": "01",
+      "target": "01DAAD",
+      "use": "01DAA0",
+      "meaning": "Sub-tank duplicate guard."
+    },
+    {
+      "at": "01DAA9",
+      "width": 2,
+      "bank": "01",
+      "target": "01DAEF",
+      "use": "01DAA0",
+      "meaning": "Active sub-tank."
+    },
+    {
+      "at": "01DAAB",
+      "width": 2,
+      "bank": "01",
+      "target": "01DC76",
+      "use": "01DAA0",
+      "meaning": "Sub-tank retirement."
+    },
+    {
+      "at": "01DB05",
+      "width": 2,
+      "bank": "01",
+      "target": "01DBEB",
+      "use": "01DAFC",
+      "meaning": "Acquisition at offset six."
+    },
+    {
+      "at": "01DBF0",
+      "width": 2,
+      "bank": "01",
+      "target": "01DBF6",
+      "use": "01DBED",
+      "meaning": "First free slot grant."
+    },
+    {
+      "at": "01DBF2",
+      "width": 2,
+      "bank": "01",
+      "target": "01DC4B",
+      "use": "01DBED",
+      "meaning": "Timed hold."
+    },
+    {
+      "at": "01DBF4",
+      "width": 2,
+      "bank": "01",
+      "target": "01DC54",
+      "use": "01DBED",
+      "meaning": "Release."
+    },
+    {
+      "at": "01D435",
+      "width": 2,
+      "bank": "01",
+      "target": "01D476",
+      "use": "01D42C",
+      "meaning": "Active drop."
+    },
+    {
+      "at": "01D437",
+      "width": 2,
+      "bank": "01",
+      "target": "01D691",
+      "use": "01D42C",
+      "meaning": "Retirement phase."
+    },
+    {
+      "at": "01D495",
+      "width": 2,
+      "bank": "01",
+      "target": "01D58D",
+      "use": "01D48C",
+      "meaning": "Recovery state at offset six."
+    },
+    {
+      "at": "01D592",
+      "width": 2,
+      "bank": "01",
+      "target": "01D59A",
+      "use": "01D58F",
+      "meaning": "HP test and reserve fill."
+    },
+    {
+      "at": "01D594",
+      "width": 2,
+      "bank": "01",
+      "target": "01D62A",
+      "use": "01D58F",
+      "meaning": "Normal HP ticks."
+    },
+    {
+      "at": "01D596",
+      "width": 2,
+      "bank": "01",
+      "target": "01D65F",
+      "use": "01D58F",
+      "meaning": "Release after HP ticks."
+    },
+    {
+      "at": "01D598",
+      "width": 2,
+      "bank": "01",
+      "target": "01D684",
+      "use": "01D58F",
+      "meaning": "Delayed second notification."
+    },
+    {
+      "at": "00C1BB",
+      "width": 2,
+      "bank": "00",
+      "target": "00C23A",
+      "use": "00C1B6",
+      "meaning": "Reserve pane at offset two."
+    },
+    {
+      "at": "00C1BD",
+      "width": 2,
+      "bank": "00",
+      "target": "00C301",
+      "use": "00C1B6",
+      "meaning": "Adjacent pane with reserve return."
+    },
+    {
+      "at": "00C248",
+      "width": 2,
+      "bank": "00",
+      "target": "00C24C",
+      "use": "00C23C",
+      "meaning": "Idle input at offset zero."
+    },
+    {
+      "at": "00C24A",
+      "width": 2,
+      "bank": "00",
+      "target": "00C2CB",
+      "use": "00C23C",
+      "meaning": "Active transfer at offset two."
+    },
+    {
+      "at": "00C2FA",
+      "width": 2,
+      "bank": "00",
+      "target": "00C5DA",
+      "use": "00C2F9",
+      "meaning": "Near call after the last step."
+    },
+    {
+      "at": "00C243",
+      "width": 2,
+      "bank": "00",
+      "target": "00C9F4",
+      "use": "00C242",
+      "meaning": "Near call to the display value scan."
+    }
+  ],
+  "gaps": [
+    "An offline calculation from initial HP, the four starting bytes and selected index matched HP, all four reserve bytes, substate, countdown, remaining, full and lock in all 3456 retained X2 rows across 54 cases. This compares the transfer arithmetic against existing controlled menu captures. It does not exercise movement, item spawning or a live game.",
+    "The ownership-gap trace is a forced layout. In that trace the owned fourth tank loses its three units when the second slot is absent. CompactSubTanks in XSharp/Engine/SubTanks.cs pools ordered owned IDs. The campaign representation does not establish support for raw unowned holes.",
+    "SubTankItem.OnCollecting reaches StartSubTankAcquiring in BaseEngine.cs, where Freeze receives 84 and the callback is empty. The ROM loads an 80-count hold plus separate setup and release. A total frame difference or missing campaign grant cannot be inferred from those calls alone.",
+    "The raw HP flag lifetime between field and menu is outside this slice. Activation masks bit 7, while the drain step compares the unmasked byte for equality. Acquisition mask assignment, collision internals, movement and auxiliary services remain untraced."
+  ]
+}

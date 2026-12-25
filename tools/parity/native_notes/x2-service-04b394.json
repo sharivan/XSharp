@@ -1,0 +1,654 @@
+{
+  "id": "x2-service-04b394",
+  "game": "X2",
+  "title": "Magna Centipede facing, launch signs and tail animation requests",
+  "summary": "X2 USA event $34. The facing helper compares unsigned integer X positions, faces right even on equality and preserves inversion. It leaves the facing mask in X. The launch helpers read both orientation bits through a word starting at +$32. Jump and flip differ in speed, in which updates advance the body animation and in the condition for entering landing. The linked tail consumes a single pending selector or advances its own clock before visibility checks. The callers use byte M/X as shown by their immediate operands and the event dispatch. REP widens A only for the launch words and the coordinate comparison. The animation routines restore status at $08:C6D9 and the movement routes converge on the status restore at $00:D9E1. These are ROM-bank calls, with no work RAM relocation assumed.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-magna-centipede.md",
+    "docs/bosses/review/X2-MagnaCentipede.md",
+    "docs/bosses/review/magna-centipede/Timing.md",
+    "XSharp.Bosses.X2/Controllers/MagnaCentipedeControl.cs",
+    "XSharp.Bosses.X2/MagnaCentipedeTail.cs",
+    "XSharp.Tests/X2MagnaCentipedeControlTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "04AE12",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Launch a normal jump when the startup animation reaches its terminal marker.",
+      "notes": {
+        "04AE14": "Without bit 7, advance the current body animation through $04:B394 and return.",
+        "04AE18": "Enter flight phase $04 before writing the launch velocities.",
+        "04AE1A": "Keep X byte sized. Both velocity components use 16-bit A.",
+        "04AE1C": "Clear horizontal speed before testing the attack wait.",
+        "04AE20": "Ignore the adjacent byte in this word load.",
+        "04AE26": "Exactly 20 leaves horizontal speed at zero, even when facing right.",
+        "04AE2B": "Word BIT copies bit 6 of +$33 into V.",
+        "04AE2D": "Right retains +4.0 in signed 8.8 units. Left replaces it with -4.0.",
+        "04AE32": "Store the horizontal launch speed.",
+        "04AE37": "Pass +8.0 in 16-bit A for inversion and vertical storage.",
+        "04AE3A": "Restore byte A before selecting the next animation.",
+        "04AE3E": "Tail-call the body selection helper with $02. It also posts a tail request."
+      }
+    },
+    {
+      "at": "04AE41",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Continue jump startup.",
+      "notes": {
+        "04AE41": "Use JMP so the wrapper RTS returns to the original action caller."
+      }
+    },
+    {
+      "at": "04AE44",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Test the signed vertical component after movement.",
+      "notes": {
+        "04AE44": "Apply the orientation-specific movement update.",
+        "04AE49": "A nonnegative high byte returns immediately. No body animation advance is requested on this route.",
+        "04AE4D": "A negative velocity enters action $04 through the helper that resets the phase."
+      }
+    },
+    {
+      "at": "04AE50",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Stay in ordinary flight.",
+      "notes": {
+        "04AE50": "Return without changing the animation or action."
+      }
+    },
+    {
+      "at": "04AE5C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Enter landing independently of the launch type.",
+      "notes": {
+        "04AE5E": "Start the contact wait at phase $02.",
+        "04AE62": "Select animation $03 and post its linked request."
+      }
+    },
+    {
+      "at": "04AE65",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Test landing contacts before requesting further movement.",
+      "notes": {
+        "04AE67": "Mask floor and ceiling together.",
+        "04AE69": "Without either contact, move and advance. The contact path instead changes phase.",
+        "04AE6D": "Set phase $04 for the landing terminal wait before the separate feedback and selector path."
+      }
+    },
+    {
+      "at": "04AE7A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the landing approach.",
+      "notes": {
+        "04AE7A": "Integrate using the current inversion.",
+        "04AE7D": "Tail-call the advance wrapper only after movement."
+      }
+    },
+    {
+      "at": "04AE80",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Reevaluate facing at the end of landing.",
+      "notes": {
+        "04AE82": "A nonterminal marker takes the advance-only path.",
+        "04AE84": "Read the current player coordinate on the terminal turn.",
+        "04AE89": "Enter action zero and reset its phase without another animation advance here."
+      }
+    },
+    {
+      "at": "04AE8C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the landing marker.",
+      "notes": {
+        "04AE8C": "Delegate an ordinary animation tick to the shared local wrapper."
+      }
+    },
+    {
+      "at": "04AE9A",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Launch a flip with half the normal horizontal magnitude.",
+      "notes": {
+        "04AE9C": "Bit 7 clear waits in startup.",
+        "04AEA0": "Move to phase $04.",
+        "04AEA2": "Widen only the accumulator for signed 8.8 speeds.",
+        "04AEA7": "The sign choice uses V from bit 14 of the word at +$32.",
+        "04AEA9": "Facing right keeps +2.0, otherwise use -2.0. There is no attack-wait exception.",
+        "04AEAE": "Write horizontal speed.",
+        "04AEB3": "The same vertical helper receives +8.0.",
+        "04AEB6": "Restore byte mode before loading the selector.",
+        "04AEBA": "Start body selector $05 with a corresponding tail request."
+      }
+    },
+    {
+      "at": "04AEBD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for flip startup.",
+      "notes": {
+        "04AEBD": "The same advance wrapper handles both startup waits."
+      }
+    },
+    {
+      "at": "04AEC0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Change vertical orientation only on the terminal flip turn.",
+      "notes": {
+        "04AEC2": "Without bit 7, move and advance normally.",
+        "04AEC6": "Toggle inversion while keeping facing and all lower bits.",
+        "04AEC8": "Store the new orientation before entering landing.",
+        "04AECC": "Enter action $04 without invoking the motion helper on this branch."
+      }
+    },
+    {
+      "at": "04AECF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Continue a nonterminal flip.",
+      "notes": {
+        "04AECF": "Apply motion under the current orientation.",
+        "04AED2": "Advance the animation after movement."
+      }
+    },
+    {
+      "at": "04B205",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the linked tail and fall through to its first update.",
+      "notes": {
+        "04B207": "Switch the tail lifetime to $02.",
+        "04B20B": "Use assembly $3F for the tail script.",
+        "04B20D": "Reset the local flags before the first visibility test.",
+        "04B211": "Initialize the local byte at +$12 to 2. The pending byte at +$10 survives initialization."
+      }
+    },
+    {
+      "at": "04B213",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Process animation before either visibility gate.",
+      "notes": {
+        "04B213": "Run the tail consumer even on a turn that will skip presentation.",
+        "04B219": "A nonzero shared flag returns immediately after the animation update.",
+        "04B21D": "Tail flag bit 6 also skips presentation.",
+        "04B21F": "Otherwise enter the shared presentation path by long jump."
+      }
+    },
+    {
+      "at": "04B223",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return with presentation suppressed.",
+      "notes": {
+        "04B223": "Both visibility gates return to the long caller."
+      }
+    },
+    {
+      "at": "04B364",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Consume a pending selector at the start of the linked slot turn.",
+      "notes": {
+        "04B364": "Read the single byte written to this slot by the body at $04:B358.",
+        "04B366": "With bit 7 clear, tick the existing tail animation instead.",
+        "04B368": "Mask out the pending bit before computing the tail selector.",
+        "04B36A": "Acknowledge in place and retain the raw body selector in the low seven bits.",
+        "04B36C": "Clear carry explicitly so the offset is independent of caller C.",
+        "04B36D": "Add 28 to obtain the tail selector. No bounds check occurs here.",
+        "04B36F": "Start this selector on the tail direct page. This path does not also tick it."
+      }
+    },
+    {
+      "at": "04B374",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the linked slot independently.",
+      "notes": {
+        "04B374": "No selector is pending. Tick the tail script using the same service as the body."
+      }
+    },
+    {
+      "at": "04B394",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the current body animation.",
+      "notes": {
+        "04B394": "Delegate directly to the current actor's animation service, without writing the linked selector.",
+        "04B398": "The long service has returned. Finish the bank-local call or tail jump with RTS."
+      }
+    },
+    {
+      "at": "04B399",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Face the player by unsigned integer X, preserving inversion.",
+      "notes": {
+        "04B39B": "Clear only facing bit 6. The vertical orientation in bit 7 survives.",
+        "04B39D": "Widen A for the coordinate comparison while X stays 8-bit.",
+        "04B39F": "Prepare a zero mask for the left case.",
+        "04B3A1": "Read player integer X, excluding the fraction.",
+        "04B3A4": "Use carry from the unsigned comparison against the actor's integer X.",
+        "04B3A6": "A strictly smaller player X keeps X zero.",
+        "04B3A8": "Greater or equal selects the right mask, including exact ties.",
+        "04B3AA": "Restore byte A before updating the attribute.",
+        "04B3AD": "Set the selected mask without overwriting the other bits. X remains 0 or $40."
+      }
+    },
+    {
+      "at": "04B3EB",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select movement under normal gravity.",
+      "notes": {
+        "04B3ED": "Bit 7 selects the inverted path regardless of facing.",
+        "04B3EF": "Subtract +$1E from vertical velocity and +$1F from horizontal velocity before integration."
+      }
+    },
+    {
+      "at": "04B3F4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select movement under inverted gravity.",
+      "notes": {
+        "04B3F4": "Add +$1E to vertical velocity and subtract +$1F from horizontal velocity before the common integration."
+      }
+    },
+    {
+      "at": "04B3F9",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Apply the orientation to a word-sized vertical launch speed.",
+      "notes": {
+        "04B3F9": "The callers keep M at 16 bits. Word BIT copies bit 7 of +$33 into N.",
+        "04B3FB": "When upright, store the supplied speed unchanged.",
+        "04B3FD": "Complement and increment to negate modulo 65536.",
+        "04B401": "Write the signed 8.8 speed. Positive speed subtracts from world Y during integration.",
+        "04B403": "Return with A still 16 bits."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Body direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Phase offset in bytes for jump, flip and landing. The dispatch words use offsets 0, 2 and 4.",
+      "refs": [
+        "04AE18",
+        "04AE5E",
+        "04AE6D",
+        "04AEA0"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Unsigned integer horizontal pixel position. The fraction at +$04 does not participate in facing.",
+      "refs": [
+        "04B3A4"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Current body script marker. Bit 7 signals the terminal step for the movement phases reviewed here.",
+      "refs": [
+        "04AE12",
+        "04AE80",
+        "04AE9A",
+        "04AEC0"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal velocity in pixels per update. Zero is the ordinary jump exception at wait 20.",
+      "refs": [
+        "04AE1C",
+        "04AE32",
+        "04AEAE"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 vertical velocity. Positive values move upward. The post-move check uses the high byte at +$1D.",
+      "refs": [
+        "04AE47",
+        "04B401"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain contact flags. Either floor bit $04 or ceiling bit $08 satisfies the landing test.",
+      "refs": [
+        "04AE65",
+        "04AE67"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Attack wait in updates. The jump reads a word and masks off the following byte.",
+      "refs": [
+        "04AE1E",
+        "04AE20",
+        "04AE23"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Bit 6 indicates right facing and bit 7 indicates vertical inversion. Word BIT at +$32 exposes those bits as V and N.",
+      "refs": [
+        "04AE2B",
+        "04AEA7",
+        "04AEC4",
+        "04AEC8",
+        "04B39B",
+        "04B3AD",
+        "04B3EB",
+        "04B3F9"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Unsigned player integer X in pixels. Equal integer coordinates choose right.",
+      "refs": [
+        "04B3A1"
+      ]
+    },
+    {
+      "base": "Tail direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Linked slot phase, set to $02 on first entry and reused for subsequent updates.",
+      "refs": [
+        "04B207"
+      ]
+    },
+    {
+      "base": "Tail direct page",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Single pending request. Bit 7 requests selection, low seven bits identify the body selector. The tail adds $1C only after clearing the pending bit in memory.",
+      "refs": [
+        "04B364",
+        "04B368",
+        "04B36A",
+        "04B36D"
+      ]
+    },
+    {
+      "base": "Tail direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Animation assembly ID. The linked tail initializes it to $3F before processing a request.",
+      "refs": [
+        "04B20B"
+      ]
+    },
+    {
+      "base": "Tail direct page",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Role-specific flags. Bit 6 suppresses presentation after the independent animation tick.",
+      "refs": [
+        "04B20D",
+        "04B21B"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F55",
+      "size": 1,
+      "meaning": "A nonzero byte bypasses the linked presentation call without bypassing the animation handler.",
+      "refs": [
+        "04B216",
+        "04B219"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04AE38",
+      "width": 2,
+      "bank": "04",
+      "target": "04B3F9",
+      "use": "04AE37",
+      "meaning": "Call the local inversion helper with a 16-bit launch speed."
+    },
+    {
+      "at": "04AEB4",
+      "width": 2,
+      "bank": "04",
+      "target": "04B3F9",
+      "use": "04AEB3",
+      "meaning": "Call the local inversion helper with a 16-bit launch speed."
+    },
+    {
+      "at": "04AE3F",
+      "width": 2,
+      "bank": "04",
+      "target": "04B352",
+      "use": "04AE3E",
+      "meaning": "Tail-call the linked animation selection helper with byte A."
+    },
+    {
+      "at": "04AE63",
+      "width": 2,
+      "bank": "04",
+      "target": "04B352",
+      "use": "04AE62",
+      "meaning": "Tail-call the linked animation selection helper with byte A."
+    },
+    {
+      "at": "04AEBB",
+      "width": 2,
+      "bank": "04",
+      "target": "04B352",
+      "use": "04AEBA",
+      "meaning": "Tail-call the linked animation selection helper with byte A."
+    },
+    {
+      "at": "04AE42",
+      "width": 2,
+      "bank": "04",
+      "target": "04B394",
+      "use": "04AE41",
+      "meaning": "Tail-call the local body animation advance wrapper."
+    },
+    {
+      "at": "04AE7E",
+      "width": 2,
+      "bank": "04",
+      "target": "04B394",
+      "use": "04AE7D",
+      "meaning": "Tail-call the local body animation advance wrapper."
+    },
+    {
+      "at": "04AE8D",
+      "width": 2,
+      "bank": "04",
+      "target": "04B394",
+      "use": "04AE8C",
+      "meaning": "Tail-call the local body animation advance wrapper."
+    },
+    {
+      "at": "04AEBE",
+      "width": 2,
+      "bank": "04",
+      "target": "04B394",
+      "use": "04AEBD",
+      "meaning": "Tail-call the local body animation advance wrapper."
+    },
+    {
+      "at": "04AED3",
+      "width": 2,
+      "bank": "04",
+      "target": "04B394",
+      "use": "04AED2",
+      "meaning": "Tail-call the local body animation advance wrapper."
+    },
+    {
+      "at": "04AE45",
+      "width": 2,
+      "bank": "04",
+      "target": "04B3EB",
+      "use": "04AE44",
+      "meaning": "Call the orientation-dependent movement wrapper."
+    },
+    {
+      "at": "04AE7B",
+      "width": 2,
+      "bank": "04",
+      "target": "04B3EB",
+      "use": "04AE7A",
+      "meaning": "Call the orientation-dependent movement wrapper."
+    },
+    {
+      "at": "04AED0",
+      "width": 2,
+      "bank": "04",
+      "target": "04B3EB",
+      "use": "04AECF",
+      "meaning": "Call the orientation-dependent movement wrapper."
+    },
+    {
+      "at": "04AE4E",
+      "width": 2,
+      "bank": "04",
+      "target": "04B38F",
+      "use": "04AE4D",
+      "meaning": "Tail-call the action setter, which also clears phase."
+    },
+    {
+      "at": "04AE8A",
+      "width": 2,
+      "bank": "04",
+      "target": "04B38F",
+      "use": "04AE89",
+      "meaning": "Tail-call the action setter, which also clears phase."
+    },
+    {
+      "at": "04AECD",
+      "width": 2,
+      "bank": "04",
+      "target": "04B38F",
+      "use": "04AECC",
+      "meaning": "Tail-call the action setter, which also clears phase."
+    },
+    {
+      "at": "04AE85",
+      "width": 2,
+      "bank": "04",
+      "target": "04B399",
+      "use": "04AE84",
+      "meaning": "Call the unsigned facing comparison on landing completion."
+    },
+    {
+      "at": "04B214",
+      "width": 2,
+      "bank": "04",
+      "target": "04B364",
+      "use": "04B213",
+      "meaning": "Call the tail selector consumer before testing visibility."
+    },
+    {
+      "at": "04B220",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "04B21F",
+      "meaning": "Long jump to common presentation after both visibility gates."
+    },
+    {
+      "at": "04B370",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "04B36F",
+      "meaning": "Long call to start the requested tail animation."
+    },
+    {
+      "at": "04B375",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "04B374",
+      "meaning": "Long call to advance the script on the current direct page."
+    },
+    {
+      "at": "04B395",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "04B394",
+      "meaning": "Long call to advance the script on the current direct page."
+    },
+    {
+      "at": "04B3F0",
+      "width": 3,
+      "bank": "00",
+      "target": "00D919",
+      "use": "04B3EF",
+      "meaning": "Long call to the upright velocity and displacement service."
+    },
+    {
+      "at": "04B3F5",
+      "width": 3,
+      "bank": "00",
+      "target": "00D957",
+      "use": "04B3F4",
+      "meaning": "Long call to the inverted vertical acceleration variant."
+    }
+  ],
+  "gaps": [
+    "The facing comparison agrees with MagnaCentipedeControl.Face for unsigned 16-bit coordinates. Test exact integer X ties with unequal fractional bytes and positions on opposite sides of $8000 to distinguish carry from a sign test.",
+    "MagnaCentipedeTail.Handle consumes the body step directly. The original uses one pending byte in a separate slot. A second send before consumption can replace the first. A delayed or skipped tail turn and the ordering of a hidden tail update have not been measured.",
+    "The prior event review covers the body selector writer, dispatch tables and action reset helper. This note follows their callers and the linked consumer. It does not determine the valid selector range from the mailbox alone, nor does it establish live animation timing, slot ordering or complete encounter parity."
+  ]
+}

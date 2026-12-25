@@ -1,0 +1,485 @@
+{
+  "id": "x2-event-05",
+  "game": "X2",
+  "title": "Opening-stage controller batch and slot retry",
+  "summary": "Static X2 USA review, SHA-1 637079014421563283CDED6AEAA0604597B2E33C. Two type 2 ID $05 markers appear in stage 00. Native index 20 at $29:D48B has (4560, 640), parameter $00 and packed flags 0. Index 34 at $29:D4F8 has (5472, 832), parameter $00 and packed flags 4, including the end-of-column bit. These were the only matches across 13 packaged X2 native streams. Camera admission supplies a 16-byte parent slot. The first visit snapshots twice the number of other occupied ID $03 slots. The next visit attempts consecutive selectors below six in steps of two, without recounting or checking which selectors already exist. Each success is retained immediately. Allocation failure preserves the cursor for the next visit. Completion selects state $04 and only a later dispatch releases the parent. The constructor itself never compares player coordinates and never reads its source parameter.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/x2-event-review.md",
+    "docs/levels/x2-open-event-audit.md",
+    "docs/levels/native-spatial-triggers.md",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "docs/parity/native-code/x2/x2-dynamic-trigger.md",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/00.xlevel",
+    "tools/parity/test_x2_open_event_audit.py"
+  ],
+  "blocks": [
+    {
+      "at": "00D064",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Ordinary type 2 slot dispatch with the current record in D.",
+      "notes": {
+        "00D064": "Force both widths to eight bits before the handler. The preceding TCD has installed the slot base. Incoming index width can also be 16 on a repeated iteration.",
+        "00D068": "Skip an inactive slot by testing only its leading byte.",
+        "00D06A": "The outer selector is the slot ID, independent of local state.",
+        "00D06C": "Multiply ID $05 by two to obtain byte offset $0A.",
+        "00D06E": "Read a near word in the running program bank at $F838 + X. The bank-$00 and bank-$80 LoROM views alias the same bytes."
+      }
+    },
+    {
+      "at": "00D071",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Return from a normal constructor visit and advance in address order.",
+      "notes": {
+        "00D071": "Clear carry and use 16-bit A. The retirement path can return with wide X, which does not change this arithmetic.",
+        "00D074": "Step the current direct-page base by one 16-byte record.",
+        "00D07A": "Repeat through $00:D063 for every address below the exclusive end $1E18.",
+        "00D07C": "Restore byte registers at the end of the pass."
+      }
+    },
+    {
+      "at": "80F897",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "ID $05 veneer at the recorded ROM mirror.",
+      "notes": {
+        "80F897": "Enter bank $01 with byte A and X/Y and the admitted slot in D.",
+        "80F89B": "Return to the slot scanner. States $00 and $02 return narrow. The release tail leaves 16-bit indexes, which do not affect RTS."
+      }
+    },
+    {
+      "at": "01FAE6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select one of three constructor states.",
+      "notes": {
+        "01FAE6": "Load the state byte directly as a byte offset. The observed writers select 0, 2 or 4.",
+        "01FAE8": "Jump through the bank-$01 word table at $FAEB without a second multiply or bounds check."
+      }
+    },
+    {
+      "at": "01FAF1",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "State $00 counts existing children once and defers allocation.",
+      "notes": {
+        "01FAF3": "Temporarily identify the parent as $03 so the shared counter matches the desired child class.",
+        "01FAF5": "Count other matching slots. The helper excludes the current direct-page address and returns Y in two-byte steps.",
+        "01FAFB": "Restore ID $05 before the next outer dispatch.",
+        "01FAFD": "Store the low byte of Y as the next selector. Three existing matches already yield six.",
+        "01FB01": "Advance to state $02.",
+        "01FB03": "End the initialization visit without allocating."
+      }
+    },
+    {
+      "at": "01FB04",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "State $02 allocates as many remaining children as there are free slots.",
+      "notes": {
+        "01FB04": "Select byte A explicitly.",
+        "01FB06": "Use 16-bit indexes to address full slot bases. Repeated iterations restart at $01:FB08.",
+        "01FB0C": "An unsigned cursor of six or more completes the batch before any free-slot request.",
+        "01FB0E": "Request the first slot whose leading word is zero. The allocator returns byte A and word X/Y.",
+        "01FB12": "Z clear skips the state change. The cursor and previously allocated children survive the failed attempt.",
+        "01FB16": "Publish active byte 1 in the selected record. D still names the parent.",
+        "01FB1B": "Set child event ID $03 for its own later dispatch.",
+        "01FB20": "Copy the current selector, not the source parameter, into child +$0B.",
+        "01FB23": "Start the child at main state zero.",
+        "01FB26": "Clear the first subordinate state byte.",
+        "01FB29": "Clear the second subordinate state byte.",
+        "01FB2C": "Use word loads and stores for both integer coordinates.",
+        "01FB30": "Copy integer marker X to the child, leaving offset +$04 unchanged.",
+        "01FB35": "Copy integer marker Y to the child, leaving +$07 unchanged.",
+        "01FB38": "Narrow A before the cursor updates.",
+        "01FB3A": "Increment only the parent cursor byte.",
+        "01FB3C": "The second increment advances one selector step.",
+        "01FB3E": "Attempt the next child immediately in this same visit."
+      }
+    },
+    {
+      "at": "01FB40",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Mark a completed batch for retirement.",
+      "notes": {
+        "01FB42": "Record state $04. Even if no child was needed, retirement is deferred until a later dispatch."
+      }
+    },
+    {
+      "at": "01FB44",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Shared return after completion or a full pool.",
+      "notes": {
+        "01FB44": "Restore narrow indexes without changing the pending cursor or any child."
+      }
+    },
+    {
+      "at": "01FB47",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "State $04 releases the constructor.",
+      "notes": {
+        "01FB47": "Tail-call the shared linked-event release. Its RTL returns to the original veneer."
+      }
+    },
+    {
+      "at": "08DE4A",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Count other same-ID slots in the shared type 2 pool.",
+      "notes": {
+        "08DE4A": "Force word accumulator and indexes for scanning.",
+        "08DE4C": "Y begins as a byte displacement into a scratch word list.",
+        "08DE4F": "Scan 16 records from $1D18 through $1E08.",
+        "08DE55": "A zero leading word is free. This test includes the state byte as well as the active byte.",
+        "08DE57": "Read and compare the ID as a byte.",
+        "08DE5C": "The current direct-page ID was temporarily set to $03 by the constructor.",
+        "08DE5E": "Restore word A without disturbing the comparison result.",
+        "08DE60": "Ignore another ID.",
+        "08DE63": "Store the matched address into absolute scratch before checking for self. A self entry does not advance Y.",
+        "08DE67": "Save the parent direct-page base in a separate absolute scratch word.",
+        "08DE6D": "Suppress the current slot from the counted prefix even though it matched by ID.",
+        "08DE6F": "Advance the output by two bytes for every other match.",
+        "08DE73": "Move to the next 16-byte slot.",
+        "08DE7A": "Continue while the address is below $1E18.",
+        "08DE7C": "Return with byte registers. At most 15 other entries produce Y = 30."
+      }
+    },
+    {
+      "at": "00DACB",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "First-free search used once per attempted child.",
+      "notes": {
+        "00DACB": "Force word A and indexes on each invocation.",
+        "00DACD": "Always restart at the first record, including retries.",
+        "00DAD3": "Both the active and state bytes must be zero. Return X and Z set on a free word.",
+        "00DAD7": "Skip one occupied record.",
+        "00DADE": "Test all slots below $1E18.",
+        "00DAE0": "Restore byte A while leaving X wide.",
+        "00DAE2": "The nonzero byte clears Z so the constructor branches to its retry return."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Free slot selected.",
+      "notes": {
+        "00DAFF": "SEP sets Z and the byte accumulator flag. X still contains the full candidate address. No reservation or slot clearing takes place here."
+      }
+    },
+    {
+      "at": "00DB4B",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Release a linked parent and clear only three words of slot state.",
+      "notes": {
+        "00DB4D": "Use a word index for the optional row link.",
+        "00DB4F": "Load the bank-$7E offset from the parent.",
+        "00DB51": "A null link bypasses the status clear.",
+        "00DB53": "Preserve the incoming data bank.",
+        "00DB57": "Set DBR to $7E for the single-byte status write.",
+        "00DB58": "Allow the linked row to be considered by a future camera scan.",
+        "00DB5B": "Restore DBR before clearing the direct-page slot.",
+        "00DB5C": "Switch to word stores.",
+        "00DB5E": "Clear active byte and main state together.",
+        "00DB60": "Clear both subordinate state bytes.",
+        "00DB62": "Clear the cursor and adjacent byte. The coordinates, ID, parameter and row link are left in memory.",
+        "00DB64": "Return with byte A and word indexes."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Parent type 2 direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte tested by the ordinary dispatch loop. The allocator and ID counter test this and the state together as a word.",
+      "refs": [
+        "00D066",
+        "00DAD0",
+        "08DE52",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Parent type 2 direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main state expressed as a raw byte offset into a three-word table. Zero snapshots occupancy, two emits children and four releases this parent.",
+      "refs": [
+        "01FAE6",
+        "01FB01",
+        "01FB42",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Parent type 2 direct page",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Subordinate state bytes cleared on release.",
+      "refs": [
+        "00DB60"
+      ]
+    },
+    {
+      "base": "Parent type 2 direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer marker X in pixels. Passed to each child unchanged.",
+      "refs": [
+        "01FB2E",
+        "01FB30"
+      ]
+    },
+    {
+      "base": "Parent type 2 direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer marker Y in pixels. Passed to each child unchanged.",
+      "refs": [
+        "01FB33",
+        "01FB35"
+      ]
+    },
+    {
+      "base": "Parent type 2 direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Outer ID normally $05. Temporarily $03 while the helper compares other records using the caller ID.",
+      "refs": [
+        "00D06A",
+        "01FAF3",
+        "08DE5C",
+        "01FAFB"
+      ]
+    },
+    {
+      "base": "Parent type 2 direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional address of the camera row in WRAM bank $7E. Release clears the referenced status byte when the offset is nonzero.",
+      "refs": [
+        "00DB4F",
+        "00DB51",
+        "00DB58"
+      ]
+    },
+    {
+      "base": "Parent type 2 direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Initially twice the number of other nonempty ID $03 slots. Then the next child selector. Updated only after successful allocation. Reaching six or greater ends the batch.",
+      "refs": [
+        "01FAFD",
+        "01FB08",
+        "01FB0C",
+        "01FB1E",
+        "01FB3A",
+        "01FB3C",
+        "00DB62"
+      ]
+    },
+    {
+      "base": "Allocated type 2 child at X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Written as 1 after the first-free helper returns. The helper itself only locates the slot.",
+      "refs": [
+        "01FB16",
+        "00DAFF"
+      ]
+    },
+    {
+      "base": "Allocated type 2 child at X",
+      "offset": "+$01",
+      "size": 3,
+      "meaning": "Three separate zero stores initialize the dispatch states of the child.",
+      "refs": [
+        "01FB23",
+        "01FB26",
+        "01FB29"
+      ]
+    },
+    {
+      "base": "Allocated type 2 child at X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Child integer X copied from the constructor position, independent of selector.",
+      "refs": [
+        "01FB30"
+      ]
+    },
+    {
+      "base": "Allocated type 2 child at X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Child integer Y copied from the constructor position, independent of selector.",
+      "refs": [
+        "01FB35"
+      ]
+    },
+    {
+      "base": "Allocated type 2 child at X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Event ID $03, routed through its own type 2 handler when scheduled.",
+      "refs": [
+        "01FB1B",
+        "08DE59"
+      ]
+    },
+    {
+      "base": "Allocated type 2 child at X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Child selector $00, $02 or $04. It is determined by the saved cursor, with no scan of existing selectors.",
+      "refs": [
+        "01FB1E",
+        "01FB20"
+      ]
+    },
+    {
+      "base": "Absolute low RAM mirror",
+      "offset": "+$0000",
+      "size": 32,
+      "meaning": "Scratch array for up to sixteen matched addresses, two bytes each. The self address is written at the current Y and excluded by suppressing the increment. Only the Y-byte prefix counts other slots.",
+      "refs": [
+        "08DE4C",
+        "08DE63",
+        "08DE6D",
+        "08DE6F"
+      ]
+    },
+    {
+      "base": "Absolute low RAM mirror",
+      "offset": "+$002C",
+      "size": 2,
+      "meaning": "Scratch copy of the caller direct-page base for comparing X against self.",
+      "refs": [
+        "08DE66",
+        "08DE67",
+        "08DE6A"
+      ]
+    },
+    {
+      "base": "Absolute low RAM mirror",
+      "offset": "+$1D18",
+      "size": 256,
+      "meaning": "Sixteen records of 16 bytes, ending immediately before $1E18. The shared count and free search both examine the leading word.",
+      "refs": [
+        "08DE4F",
+        "08DE73",
+        "08DE77",
+        "00DACD",
+        "00DAD7",
+        "00DADB"
+      ]
+    },
+    {
+      "base": "WRAM $7E plus parent link",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Linked status byte. A zero write permits subsequent admission if the reader visits this marker again and finds a free slot.",
+      "refs": [
+        "00DB51",
+        "00DB58"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F842",
+      "width": 2,
+      "bank": "80",
+      "target": "80F897",
+      "use": "00D06E",
+      "meaning": "ID $05 near word at directory +$0A in the recorded $80 mirror. The ordinary bank-$00 pass uses the identical $00:F842 word and calls $00:F897."
+    },
+    {
+      "at": "80F898",
+      "width": 3,
+      "bank": "01",
+      "target": "01FAE6",
+      "use": "80F897",
+      "meaning": "Long call from the event $05 veneer to the constructor."
+    },
+    {
+      "at": "01FAEB",
+      "width": 2,
+      "bank": "01",
+      "target": "01FAF1",
+      "use": "01FAE8",
+      "meaning": "Local state $00. First of three words selected by the raw even offset in X."
+    },
+    {
+      "at": "01FAED",
+      "width": 2,
+      "bank": "01",
+      "target": "01FB04",
+      "use": "01FAE8",
+      "meaning": "Local state $02. Begin or resume the allocation loop."
+    },
+    {
+      "at": "01FAEF",
+      "width": 2,
+      "bank": "01",
+      "target": "01FB47",
+      "use": "01FAE8",
+      "meaning": "Local state $04. Release the parent through the common teardown."
+    },
+    {
+      "at": "01FAF6",
+      "width": 3,
+      "bank": "08",
+      "target": "08DE4A",
+      "use": "01FAF5",
+      "meaning": "Count the other occupied type 2 slots whose ID matches the temporary ID."
+    },
+    {
+      "at": "01FB0F",
+      "width": 3,
+      "bank": "00",
+      "target": "00DACB",
+      "use": "01FB0E",
+      "meaning": "Select the first empty record on each allocation attempt."
+    },
+    {
+      "at": "01FB48",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "01FB47",
+      "meaning": "Long tail jump to the release path that checks for a linked camera event."
+    }
+  ],
+  "gaps": [
+    "The reviewed exporter handles type 2 ID $05 for Type == 0, which is X1. The X2 package preserves these two native rows, but the reviewed exporter and loader did not establish an X2 constructor route. A similarly numbered enemy or X1 spawner does not verify the X2 allocation sequence.",
+    "The snapshot is not a hard population limit. One surviving child with selector $04 would seed a cursor of $02, which permits another $04. A second admitted constructor or a change in occupancy between visits could also invalidate the initial count. Whether those cases occur during ordinary play has not been measured.",
+    "No child event link is written here. The common free path leaves the old +$0C word intact. The child handler at $01:F6BA must be considered separately before inferring any later use of a residual link or uninitialized fields.",
+    "Static analysis only. Camera admission and the ascending regular slot pass explain potential ordering. A new child at an unvisited higher address can be dispatched later in the same ordinary pass, while a lower address has already been examined. Real camera timing, slot occupancy, child behavior and marker readmission have not been observed in a live session."
+  ]
+}

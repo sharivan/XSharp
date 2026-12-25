@@ -1,0 +1,1111 @@
+{
+  "id": "x3-service-04c988",
+  "game": "X3",
+  "title": "Ordered headroom probes and jump priority across airborne actions",
+  "summary": "The X3 USA headroom test at $04:C988 is called directly in ROM (unheadered LoROM offset $024988). It returns carry clear for admission and set for rejection. It probes the current descriptor at center, right, then left, two pixels above its top. The first masked code at least $33 ends sampling, even if it is then exempted as $3F or as $3C with $1FD1 bit 0. Thus a center $3F followed by a solid right edge passes this test. A center $33 followed by $3F fails. Ordinary fall and airborne charge actions can bypass the map test on a latched contact. Charge actions prioritize landing and accepted Up transitions over fresh Jump. The airborne saber continuation runs the gate after release processing even without a fresh Jump. Direct page is the player at $09D8. The callers enter with byte A and indices. The gate widens indices only, calls the status-preserving sampler and explicitly restores byte indices before returning.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-player-states.md",
+    "docs/parity/native-code/x3/x3-wall-contact.md",
+    "docs/parity/native-code/x3/x3-air-dash.md",
+    "docs/parity/native-code/x3/x3-z-saber.md",
+    "docs/development/player-armors.md",
+    "tools/parity/extract_armor_source.py",
+    "XSharp/Engine/Entities/Player.cs"
+  ],
+  "blocks": [
+    {
+      "at": "048529",
+      "m": 8,
+      "x": 8,
+      "role": "On a fresh fall-state Jump, give latched contact priority over the map.",
+      "notes": {
+        "048529": "Reached after the edge test at $04:8523 in the fall handler.",
+        "048530": "Clear then increment +$81 to one.",
+        "048534": "Request a wall kick without calling $C988 or $CA52.",
+        "04852B": "A clear sign bit requires the normal map headroom check.",
+        "04852D": "Otherwise retain only bit 6 in Y as the input to the kick request."
+      },
+      "count": 7
+    },
+    {
+      "at": "048537",
+      "m": 8,
+      "x": 8,
+      "role": "Use headroom before the ordinary side probe.",
+      "notes": {
+        "048537": "A direct long call enters the ROM gate with byte registers.",
+        "048541": "No admitted side reaches the +$3C test.",
+        "048545": "Handle side result $3E separately from the overhead material.",
+        "048549": "Side result $3F also has a special branch.",
+        "04853B": "Blocked headroom resumes the ordinary wall-slide checks. It bypasses both the side probe and the +$3C fallback.",
+        "04853D": "Probe for side contact only after a clear result.",
+        "04854B": "The relative displacement is zero. Both overflow outcomes reach the same instruction.",
+        "04854D": "Use the side direction in Y to request a kick."
+      },
+      "count": 10
+    },
+    {
+      "at": "048550",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve a $3E side result during ordinary fall.",
+      "notes": {
+        "048552": "Nonzero +$8A routes back to the kick request.",
+        "048556": "Select response two.",
+        "048558": "Call the damage handler, then return from this action."
+      },
+      "count": 6
+    },
+    {
+      "at": "04855D",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve a $3F side result during ordinary fall.",
+      "notes": {
+        "048561": "The other path requests action $0C.",
+        "04855F": "Nonzero +$8A again permits the kick route."
+      },
+      "count": 3
+    },
+    {
+      "at": "048564",
+      "m": 8,
+      "x": 8,
+      "role": "Use the fallback jump only after a failed side probe.",
+      "notes": {
+        "048566": "A zero +$3C leads to two exact material checks.",
+        "048568": "Nonzero +$3C transfers to normal jump setup."
+      },
+      "count": 3
+    },
+    {
+      "at": "04856B",
+      "m": 8,
+      "x": 8,
+      "role": "Allow a separate action when a material sample equals $0E.",
+      "notes": {
+        "048570": "A match selects action $48.",
+        "04856B": "Check Y+16 then Y+0, both at the player X coordinate.",
+        "04856E": "A mismatch continues at the ordinary wall-slide checks."
+      },
+      "count": 3
+    },
+    {
+      "at": "048A60",
+      "m": 8,
+      "x": 8,
+      "role": "In action $14, handle the shot path before fresh Jump.",
+      "notes": {
+        "048A62": "A retained request enters shot handling without needing a fresh Shot edge.",
+        "048A68": "With no retained request, skip the call unless fresh Shot is set.",
+        "048A6C": "Pass dash selector $16 to the shot service.",
+        "048A71": "Test the fresh Jump edge after the shot service returns.",
+        "048A73": "No Jump proceeds to the floor check.",
+        "048A75": "The headroom test runs before restoring the ordinary descriptor. Initialization installed the dash descriptor at $04:8A54.",
+        "048A79": "Rejected headroom proceeds to the same floor check as an absent edge.",
+        "048A7B": "Only on admission, restore the ordinary descriptor first. The selector returns with byte A.",
+        "048A7E": "Transfer to jump setup before reading the floor bit."
+      },
+      "count": 14
+    },
+    {
+      "at": "048A81",
+      "m": 8,
+      "x": 8,
+      "role": "Check floor support only after no admitted dash jump.",
+      "notes": {
+        "048A83": "Combined contact bit 2 denotes the floor.",
+        "048A85": "Supported dashes continue into their forward obstruction checks.",
+        "048A87": "Restore the ordinary descriptor when losing the floor.",
+        "048A8A": "Request action $08 for falling."
+      },
+      "count": 5
+    },
+    {
+      "at": "0498AB",
+      "m": 8,
+      "x": 8,
+      "role": "Locate action $4E continued airborne firing.",
+      "notes": {
+        "0498AB": "Use the even substate byte after the action-specific input prelude.",
+        "0498AD": "Index the bank-$04 word table at $98B0. The active displacement $02 selects $98D5."
+      },
+      "count": 2
+    },
+    {
+      "at": "0498D5",
+      "m": 8,
+      "x": 8,
+      "role": "Action $4E. Land before testing airborne controls.",
+      "notes": {
+        "0498D7": "Test the floor bit first.",
+        "0498D9": "When absent, keep A unchanged for the ceiling test.",
+        "0498DD": "Keep the low three animation marker bits.",
+        "0498DF": "Save this subphase for the grounded transition.",
+        "0498E1": "Clear +$2F before requesting the grounded action.",
+        "0498E3": "Enter grounded charge action $4A without checking fresh Jump."
+      },
+      "count": 8
+    },
+    {
+      "at": "0498E6",
+      "m": 8,
+      "x": 8,
+      "role": "Action $4E. Apply release and test held Up before a fresh Jump.",
+      "notes": {
+        "049901": "On release, clear both vertical velocity bytes.",
+        "049907": "Held Up has priority over the later fresh Jump check.",
+        "049909": "Skip the vertical transition service when Up is absent.",
+        "049910": "Call $9C31 for this charge path before taking the Up exit.",
+        "049913": "Clear bit 0 of +$7E.",
+        "049918": "Write $2A into +$4E for the alternate action.",
+        "0498E6": "A still holds the combined contact bits from the floor test.",
+        "0498E8": "No ceiling bypasses the vertical speed reset.",
+        "0498EA": "Zero both vertical velocity bytes on ceiling contact.",
+        "0498EE": "Reset horizontal velocity and +$1F before reading direction.",
+        "0498F4": "Reapply steering through the status-preserving helper.",
+        "0498F9": "A negative velocity high byte skips the release clamp.",
+        "0498FD": "Test held Jump, separately from the fresh edge below.",
+        "0498FF": "Held Jump keeps the nonnegative vertical velocity.",
+        "04990B": "Test the vertical transition. Its comparison status survives the service return.",
+        "04990E": "A failed match continues to fresh Jump.",
+        "04991A": "Exit via the action $24 request."
+      },
+      "count": 25
+    },
+    {
+      "at": "04991D",
+      "m": 8,
+      "x": 8,
+      "role": "Action $4E. Prefer latched wall contact over map checks.",
+      "notes": {
+        "049921": "An absent edge reaches the slide eligibility test.",
+        "049925": "Without the sign flag in +$2C, test map headroom instead.",
+        "049927": "Use bit 6 of the latched contact as the incoming side in Y.",
+        "049931": "Clear bit 0 of +$7E before leaving.",
+        "049934": "Request a kick without map headroom or side sampling.",
+        "04991F": "Read the fresh Jump bit only after the preceding Up opportunity.",
+        "04992A": "Set +$81 to one via a clear and increment.",
+        "04992E": "Call the action-specific helper $9C31."
+      },
+      "count": 12
+    },
+    {
+      "at": "049937",
+      "m": 8,
+      "x": 8,
+      "role": "Action $4E. Apply the ordered map test before probing a side.",
+      "notes": {
+        "049937": "Test overhead material with byte A and indices on entry.",
+        "049941": "No admitted side reaches the +$3C fallback.",
+        "049945": "Handle side code $3E separately.",
+        "049949": "Handle side code $3F separately.",
+        "049950": "Clear +$7E bit 0.",
+        "049953": "Request a wall kick.",
+        "04993B": "A rejection skips the side probe and every fallback Jump, but still allows the slide check.",
+        "04993D": "Use the side probe after a clear headroom result.",
+        "04994B": "Zero branch displacement makes both overflow outcomes equivalent.",
+        "04994D": "Use $9C31 on the ordinary kick path."
+      },
+      "count": 12
+    },
+    {
+      "at": "049956",
+      "m": 8,
+      "x": 8,
+      "role": "Action $4E. Resolve a $3E side response.",
+      "notes": {
+        "049958": "Nonzero +$8A redirects to the ordinary kick path.",
+        "049962": "Clear the shared bit on return, then leave.",
+        "04995C": "Write response value two.",
+        "04995E": "Call the damage routine."
+      },
+      "count": 6
+    },
+    {
+      "at": "049965",
+      "m": 8,
+      "x": 8,
+      "role": "Action $4E. Resolve a $3F side response.",
+      "notes": {
+        "049967": "Nonzero +$8A again redirects to the kick path.",
+        "049969": "Clear the shared flag before the alternate response.",
+        "04996C": "Request action $0C."
+      },
+      "count": 4
+    },
+    {
+      "at": "04996F",
+      "m": 8,
+      "x": 8,
+      "role": "Action $4E. Allow the no-side jump fallback.",
+      "notes": {
+        "049971": "Zero +$3C moves to a two-point material check.",
+        "049973": "Clear the shared bit when accepting the fallback.",
+        "049976": "Transfer to normal jump setup."
+      },
+      "count": 4
+    },
+    {
+      "at": "049979",
+      "m": 8,
+      "x": 8,
+      "role": "Action $4E. Check for a separate material exit.",
+      "notes": {
+        "049979": "Test for exact material $0E at two vertical offsets.",
+        "049981": "Request action $48.",
+        "04997C": "No match resumes the slide eligibility test.",
+        "04997E": "Clear the shared bit on a match."
+      },
+      "count": 4
+    },
+    {
+      "at": "049984",
+      "m": 8,
+      "x": 8,
+      "role": "Action $4E. Test wall sliding after an absent or rejected jump.",
+      "notes": {
+        "049986": "Isolate held horizontal directions.",
+        "049988": "Check overlap with the combined side contacts.",
+        "049990": "On that exclusion, continue the current charge action.",
+        "049992": "Use $9C31 before a supported slide exit.",
+        "049995": "Clear the shared airborne flag.",
+        "049998": "Request slide action $12.",
+        "04998A": "No overlap continues the existing charge action.",
+        "04998E": "Side code $36 excludes a slide."
+      },
+      "count": 10
+    },
+    {
+      "at": "0499F4",
+      "m": 8,
+      "x": 8,
+      "role": "Locate action $50 continued airborne firing.",
+      "notes": {
+        "0499F4": "Use the corresponding even substate byte for the second airborne path.",
+        "0499F6": "Index the bank-$04 word table at $99F9. The active displacement $02 selects $9A2A."
+      },
+      "count": 2
+    },
+    {
+      "at": "049A2A",
+      "m": 8,
+      "x": 8,
+      "role": "Action $50. Land before testing airborne controls.",
+      "notes": {
+        "049A2C": "Test the floor bit first.",
+        "049A2E": "When absent, keep A unchanged for the ceiling test.",
+        "049A32": "Keep the low three animation marker bits.",
+        "049A34": "Save this subphase for the grounded transition.",
+        "049A36": "Clear +$2F before requesting the grounded action.",
+        "049A38": "Enter grounded charge action $4C without checking fresh Jump."
+      },
+      "count": 8
+    },
+    {
+      "at": "049A3B",
+      "m": 8,
+      "x": 8,
+      "role": "Action $50. Apply release and test held Up before a fresh Jump.",
+      "notes": {
+        "049A56": "On release, clear both vertical velocity bytes.",
+        "049A5C": "Held Up has priority over the later fresh Jump check.",
+        "049A5E": "Skip the vertical transition service when Up is absent.",
+        "049A65": "Call $9C51 for this charge path before taking the Up exit.",
+        "049A68": "Clear bit 0 of +$7E.",
+        "049A6D": "Write $2A into +$4E for the alternate action.",
+        "049A3B": "A still holds the combined contact bits from the floor test.",
+        "049A3D": "No ceiling bypasses the vertical speed reset.",
+        "049A3F": "Zero both vertical velocity bytes on ceiling contact.",
+        "049A43": "Reset horizontal velocity and +$1F before reading direction.",
+        "049A49": "Reapply steering through the status-preserving helper.",
+        "049A4E": "A negative velocity high byte skips the release clamp.",
+        "049A52": "Test held Jump, separately from the fresh edge below.",
+        "049A54": "Held Jump keeps the nonnegative vertical velocity.",
+        "049A60": "Test the vertical transition. Its comparison status survives the service return.",
+        "049A63": "A failed match continues to fresh Jump.",
+        "049A6F": "Exit via the action $24 request."
+      },
+      "count": 25
+    },
+    {
+      "at": "049A72",
+      "m": 8,
+      "x": 8,
+      "role": "Action $50. Prefer latched wall contact over map checks.",
+      "notes": {
+        "049A76": "An absent edge reaches the slide eligibility test.",
+        "049A7A": "Without the sign flag in +$2C, test map headroom instead.",
+        "049A7C": "Use bit 6 of the latched contact as the incoming side in Y.",
+        "049A86": "Clear bit 0 of +$7E before leaving.",
+        "049A89": "Request a kick without map headroom or side sampling.",
+        "049A74": "Read the fresh Jump bit only after the preceding Up opportunity.",
+        "049A7F": "Set +$81 to one via a clear and increment.",
+        "049A83": "Call the action-specific helper $9C51."
+      },
+      "count": 12
+    },
+    {
+      "at": "049A8C",
+      "m": 8,
+      "x": 8,
+      "role": "Action $50. Apply the ordered map test before probing a side.",
+      "notes": {
+        "049A8C": "Test overhead material with byte A and indices on entry.",
+        "049A96": "No admitted side reaches the +$3C fallback.",
+        "049A9A": "Handle side code $3E separately.",
+        "049A9E": "Handle side code $3F separately.",
+        "049AA5": "Clear +$7E bit 0.",
+        "049AA8": "Request a wall kick.",
+        "049A90": "A rejection skips the side probe and every fallback Jump, but still allows the slide check.",
+        "049A92": "Use the side probe after a clear headroom result.",
+        "049AA0": "Zero branch displacement makes both overflow outcomes equivalent.",
+        "049AA2": "Use $9C51 on the ordinary kick path."
+      },
+      "count": 12
+    },
+    {
+      "at": "049AAB",
+      "m": 8,
+      "x": 8,
+      "role": "Action $50. Resolve a $3E side response.",
+      "notes": {
+        "049AAD": "Nonzero +$8A redirects to the ordinary kick path.",
+        "049AB7": "Clear the shared bit on return, then leave.",
+        "049AB1": "Write response value two.",
+        "049AB3": "Call the damage routine."
+      },
+      "count": 6
+    },
+    {
+      "at": "049ABA",
+      "m": 8,
+      "x": 8,
+      "role": "Action $50. Resolve a $3F side response.",
+      "notes": {
+        "049ABC": "Nonzero +$8A again redirects to the kick path.",
+        "049ABE": "Clear the shared flag before the alternate response.",
+        "049AC1": "Request action $0C."
+      },
+      "count": 4
+    },
+    {
+      "at": "049AC4",
+      "m": 8,
+      "x": 8,
+      "role": "Action $50. Allow the no-side jump fallback.",
+      "notes": {
+        "049AC6": "Zero +$3C moves to a two-point material check.",
+        "049AC8": "Clear the shared bit when accepting the fallback.",
+        "049ACB": "Transfer to normal jump setup."
+      },
+      "count": 4
+    },
+    {
+      "at": "049ACE",
+      "m": 8,
+      "x": 8,
+      "role": "Action $50. Check for a separate material exit.",
+      "notes": {
+        "049ACE": "Test for exact material $0E at two vertical offsets.",
+        "049AD6": "Request action $48.",
+        "049AD1": "No match resumes the slide eligibility test.",
+        "049AD3": "Clear the shared bit on a match."
+      },
+      "count": 4
+    },
+    {
+      "at": "049AD9",
+      "m": 8,
+      "x": 8,
+      "role": "Action $50. Test wall sliding after an absent or rejected jump.",
+      "notes": {
+        "049ADB": "Isolate held horizontal directions.",
+        "049ADD": "Check overlap with the combined side contacts.",
+        "049AE5": "On that exclusion, continue the current charge action.",
+        "049AE7": "Use $9C51 before a supported slide exit.",
+        "049AEA": "Clear the shared airborne flag.",
+        "049AED": "Request slide action $12.",
+        "049ADF": "No overlap continues the existing charge action.",
+        "049AE3": "Side code $36 excludes a slide."
+      },
+      "count": 10
+    },
+    {
+      "at": "049B8C",
+      "m": 8,
+      "x": 8,
+      "role": "Continue airborne saber action $5E after the floor test.",
+      "notes": {
+        "049B8C": "The no-floor branch at $9B74 preserves A from +$5E. Test ceiling bit 3 immediately.",
+        "049B8E": "With no ceiling, proceed directly to steering.",
+        "049B90": "Clear both vertical velocity bytes on ceiling contact.",
+        "049B96": "Selection zero still continues after the speed reset.",
+        "049B9A": "Selection $12 also continues.",
+        "049B9C": "Other selections transfer to the fall action."
+      },
+      "count": 9
+    },
+    {
+      "at": "049B9F",
+      "m": 8,
+      "x": 8,
+      "role": "Reapply steering and cancel upward motion on release.",
+      "notes": {
+        "049B9F": "Clear both horizontal velocity bytes and +$1F before steering.",
+        "049BA5": "The steering helper restores the incoming status on return.",
+        "049BAA": "A negative velocity high byte denotes descent, so skip the release clamp.",
+        "049BAE": "Use held Jump here. This continuation does not require a fresh edge before calling the map test.",
+        "049BB0": "Keep a nonnegative velocity when held.",
+        "049BB2": "Otherwise zero the whole upward velocity before probing."
+      },
+      "count": 11
+    },
+    {
+      "at": "049BB6",
+      "m": 8,
+      "x": 8,
+      "role": "Test headroom and exceptional side results without the usual kick path.",
+      "notes": {
+        "049BB6": "Both release outcomes reach this call. There is no intervening test of +$3B or +$2C.",
+        "049BBA": "Blocked headroom goes to the saber continuation at $9BEE.",
+        "049BBC": "Probe the side after headroom succeeds.",
+        "049BC0": "No admitted side checks +$3C.",
+        "049BC4": "Only $3E and $3F select the following exceptional side handlers.",
+        "049BC8": "Route the $3F case separately.",
+        "049BCA": "Other admitted sides continue the saber action without requesting a kick."
+      },
+      "count": 9
+    },
+    {
+      "at": "049BCC",
+      "m": 8,
+      "x": 8,
+      "role": "Bypass exceptional saber contact responses.",
+      "notes": {
+        "049BCC": "Both nonzero +$8A cases branch here to rejoin the continuation at $9BEE."
+      },
+      "count": 1
+    },
+    {
+      "at": "049BCE",
+      "m": 8,
+      "x": 8,
+      "role": "Handle saber contact $3E.",
+      "notes": {
+        "049BD0": "Nonzero +$8A suppresses the response.",
+        "049BD4": "Select response two.",
+        "049BD6": "Invoke the damage handler.",
+        "049BDA": "Tail-call the common +$7E bit reset."
+      },
+      "count": 6
+    },
+    {
+      "at": "049BDD",
+      "m": 8,
+      "x": 8,
+      "role": "Handle saber contact $3F.",
+      "notes": {
+        "049BDF": "Nonzero +$8A suppresses this response too.",
+        "049BE1": "Clear +$7E bit 0.",
+        "049BE4": "Request action $0C."
+      },
+      "count": 4
+    },
+    {
+      "at": "049BE7",
+      "m": 8,
+      "x": 8,
+      "role": "Test the saber no-side fallback.",
+      "notes": {
+        "049BE9": "Zero +$3C returns to the normal continuation without the $0E probes used by fall and charge.",
+        "049BEB": "Nonzero +$3C requests normal jump setup."
+      },
+      "count": 3
+    },
+    {
+      "at": "049CF7",
+      "m": 8,
+      "x": 8,
+      "role": "Clear the shared airborne flag on selected exits.",
+      "notes": {
+        "049CF7": "Load mask one in byte mode.",
+        "049CF9": "Clear bit 0 of +$7E while keeping its other flags."
+      },
+      "count": 3
+    },
+    {
+      "at": "04A30F",
+      "m": 8,
+      "x": 8,
+      "role": "Check the exact material below and then at the player origin.",
+      "notes": {
+        "04A30F": "Use zero horizontal offset rather than a side or descriptor-relative endpoint.",
+        "04A313": "Set vertical offset to positive 16 pixels.",
+        "04A315": "Use the long-call wrapper of the same sampler that supplied the headroom test.",
+        "04A319": "Compare the entire returned byte against $0E. No six-bit mask is applied here.",
+        "04A31B": "A first match returns immediately with Z set.",
+        "04A31D": "Prepare a second sample with both offsets zero.",
+        "04A323": "Sample at the player position.",
+        "04A327": "Return the comparison flags from this second sample."
+      },
+      "count": 12
+    },
+    {
+      "at": "04A8C1",
+      "m": 8,
+      "x": 8,
+      "role": "Request the separate material-dependent action.",
+      "notes": {
+        "04A8C1": "Normalize both widths to eight bits.",
+        "04A8C3": "Select action $48.",
+        "04A8C5": "Tail-call the common action writer which clears the substate."
+      },
+      "count": 3
+    },
+    {
+      "at": "04C988",
+      "m": 8,
+      "x": 8,
+      "role": "Build the first sample and test the center column.",
+      "notes": {
+        "04C988": "The caller has M=8. Widen X and Y to index the full descriptor pointer.",
+        "04C98A": "Read the player descriptor word. Absolute indexed loads use DB, with $06 for the reviewed records.",
+        "04C98C": "Load the descriptor Y center displacement as a byte.",
+        "04C990": "Subtract the vertical extent, keeping the low byte.",
+        "04C993": "Set carry again so the second subtraction is exactly two even if the first borrowed.",
+        "04C996": "Store centerY minus extentY minus two. The sampler sign-extends this byte relative to player Y.",
+        "04C99B": "Use the descriptor center displacement for the first X sample.",
+        "04C99D": "The near sampler preserves status, X and D. Its path at $BE69 sign-extends +$29 and +$2A and adds them to the player integer coordinates.",
+        "04C9A0": "Discard the two upper bits of the returned map code.",
+        "04C9A4": "The first unsigned code at least $33 ends sampling before any exception test."
+      },
+      "count": 14
+    },
+    {
+      "at": "04C9A6",
+      "m": 8,
+      "x": 16,
+      "role": "Probe the right endpoint only if the center was below threshold.",
+      "notes": {
+        "04C9A6": "Reload the same descriptor. Y remains at the first probe height.",
+        "04C9AC": "Add the horizontal extent to the descriptor X center.",
+        "04C9AF": "Store the byte offset for the right endpoint.",
+        "04C9B1": "Sample with byte A and 16-bit indices as above.",
+        "04C9B8": "A masked code at least $33 skips the left endpoint, including a later-exempted code."
+      },
+      "count": 9
+    },
+    {
+      "at": "04C9BA",
+      "m": 8,
+      "x": 16,
+      "role": "Probe the left endpoint last.",
+      "notes": {
+        "04C9BA": "Use the same descriptor word a third time.",
+        "04C9C0": "Subtract horizontal extent from center X with no incoming borrow.",
+        "04C9C3": "Replace the horizontal sample offset only.",
+        "04C9C5": "Sample that point. The final comparison supplies carry even on the clear path.",
+        "04C9CA": "Unsigned threshold on the low six bits. No additional samples remain."
+      },
+      "count": 8
+    },
+    {
+      "at": "04C9CC",
+      "m": 8,
+      "x": 16,
+      "role": "Return the decision for the first candidate or the final low code.",
+      "notes": {
+        "04C9CC": "Restore byte indices while preserving the comparison carry. A stayed byte-sized throughout.",
+        "04C9CE": "A final result below $33 reaches the RTL at $C9E2 with carry already clear.",
+        "04C9D2": "Masked $3F always takes the explicit clear-carry exit.",
+        "04C9D6": "Reject every other candidate except $3C.",
+        "04C9D8": "For $3C alone, replace A with the armor byte. Callers use carry for the decision.",
+        "04C9DB": "Test the X3 helmet flag in bit 0, independent of the other equipment bits.",
+        "04C9DD": "Without the flag, reject. With it, fall through to success.",
+        "04C9DF": "Clear carry without sampling any skipped endpoint."
+      },
+      "count": 11
+    },
+    {
+      "at": "04C9E1",
+      "m": 8,
+      "x": 8,
+      "role": "Reject disallowed material or return the earlier clear comparison.",
+      "notes": {
+        "04C9E1": "This explicit set-carry instruction runs only for a blocked candidate.",
+        "04C9E2": "Also entered directly on a below-threshold final sample, bypassing SEC."
+      },
+      "count": 2
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even charge substate byte. Index $02 selects the active path in either of the two three-word dispatch tables.",
+      "refs": [
+        "0498AB",
+        "0499F4"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation flags. Each airborne charge landing preserves the low three bits for the new action.",
+      "refs": [
+        "0498DB",
+        "049A30"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed Q8 horizontal velocity. Both bytes are cleared before reapplying steering.",
+      "refs": [
+        "0498EE",
+        "0498F0",
+        "049A43",
+        "049A45",
+        "049B9F",
+        "049BA1"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed Q8 vertical velocity, positive upward. With Jump released the nonnegative branch clears the entire word. A negative high byte retains descent.",
+      "refs": [
+        "0498EA",
+        "0498EC",
+        "0498F7",
+        "049901",
+        "049903",
+        "049A4C",
+        "049BA8",
+        "049BB2",
+        "049BB4"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Horizontal deceleration byte cleared before the three steering calls.",
+      "refs": [
+        "0498F2",
+        "049A47",
+        "049BA3"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Little-endian pointer read into X for absolute indexing in DB. The four reviewed ten-byte records are spaced by $0A in bank $06. The ordinary and dash pairs $B404/$B418 and $B40E/$B422 have matching head samples. This gate checks no pointer bounds.",
+      "refs": [
+        "04C98A",
+        "04C9A6",
+        "04C9BA"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Response parameter set to two on the enabled $3E side-contact path.",
+      "refs": [
+        "048556",
+        "04995C",
+        "049AB1",
+        "049BD4"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Signed horizontal sample displacement in pixels. The center or center plus or minus extent is computed modulo 256, then sign-extended by the sampler. The exact-$0E fallback uses zero.",
+      "refs": [
+        "04C99B",
+        "04C9AF",
+        "04C9C3",
+        "04A30F",
+        "04A31D"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$2A",
+      "size": 1,
+      "meaning": "Signed vertical displacement in pixels shared across all three overhead samples. This is a separate byte from +$29.",
+      "refs": [
+        "04C996",
+        "04A313",
+        "04A321"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "A negative byte in the falling and charge handlers takes the contact-assisted kick path before map headroom. Bit 6 supplies direction.",
+      "refs": [
+        "048529",
+        "04852D",
+        "049923",
+        "049927",
+        "049A78",
+        "049A7C"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$2D",
+      "size": 1,
+      "meaning": "Side code $36 suppresses charge-to-slide transfer even with a matching side bit.",
+      "refs": [
+        "04998C",
+        "049AE1"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Cleared on each charge landing before the corresponding grounded request.",
+      "refs": [
+        "0498E1",
+        "049A36"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Selection byte. On saber ceiling contact, values zero and $12 continue after clearing vertical speed, while other values exit to fall.",
+      "refs": [
+        "049B94",
+        "049B98"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Held input. Bits 0 and 1 select horizontal directions, bit 3 Up and bit 7 Jump.",
+      "refs": [
+        "0498FB",
+        "049905",
+        "049984",
+        "049A50",
+        "049A5A",
+        "049AD9",
+        "049BAC"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Fresh input, with bit 6 for Shot and bit 7 for Jump. The dash checks the shot route before Jump.",
+      "refs": [
+        "048A64",
+        "048A6F",
+        "04991D",
+        "049A72"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "A nonzero value after a failed side probe enables ordinary jump setup. The airborne saber path reaches it without checking fresh Jump here.",
+      "refs": [
+        "048564",
+        "04996F",
+        "049AC4",
+        "049BE7"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$4E",
+      "size": 1,
+      "meaning": "Set to $2A before an accepted alternate Up transition from either airborne charge action.",
+      "refs": [
+        "049918",
+        "049A6D"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$59",
+      "size": 1,
+      "meaning": "A nonzero retained request enables the shot service before a fresh dash Jump.",
+      "refs": [
+        "048A60"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Combined contact flags. Low two bits are side contacts, bit 2 floor and bit 3 ceiling.",
+      "refs": [
+        "048A81",
+        "0498D5",
+        "049988",
+        "049A2A",
+        "049ADD",
+        "049B8C"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$7E",
+      "size": 1,
+      "meaning": "The shared exit hook clears bit 0 without disturbing other bits.",
+      "refs": [
+        "049CF9"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$81",
+      "size": 1,
+      "meaning": "The direct contact shortcut sets this byte to one before a wall kick.",
+      "refs": [
+        "048530",
+        "048532",
+        "04992A",
+        "04992C",
+        "049A7F",
+        "049A81"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$8A",
+      "size": 1,
+      "meaning": "Nonzero suppresses exceptional $3E and $3F side responses. Charge and fall then allow a kick, while the saber path continues its current action.",
+      "refs": [
+        "048550",
+        "04855D",
+        "049956",
+        "049965",
+        "049AAB",
+        "049ABA",
+        "049BCE",
+        "049BDD"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$90",
+      "size": 1,
+      "meaning": "Three-bit animation phase carried from airborne charge to the corresponding grounded action.",
+      "refs": [
+        "0498DF",
+        "049A34"
+      ]
+    },
+    {
+      "base": "Collision descriptor at DB:(player +$20)",
+      "offset": "+$05",
+      "size": 1,
+      "meaning": "Horizontal center offset in pixels. All four reviewed descriptors use zero.",
+      "refs": [
+        "04C998",
+        "04C9A8",
+        "04C9BC"
+      ]
+    },
+    {
+      "base": "Collision descriptor at DB:(player +$20)",
+      "offset": "+$06",
+      "size": 1,
+      "meaning": "Vertical center byte. The $B404/$B418 pair encodes -1 and $B40E/$B422 encodes +3.",
+      "refs": [
+        "04C98C"
+      ]
+    },
+    {
+      "base": "Collision descriptor at DB:(player +$20)",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Horizontal probe extent, six pixels in each of the four records. The order for these records is 0, +6, -6.",
+      "refs": [
+        "04C9AC",
+        "04C9C0"
+      ]
+    },
+    {
+      "base": "Collision descriptor at DB:(player +$20)",
+      "offset": "+$08",
+      "size": 1,
+      "meaning": "Vertical probe extent, 17 pixels for the first pair or 21 for the second. Subtracting it and two from the corresponding center yields -20 pixels in all four records.",
+      "refs": [
+        "04C990"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1FD1",
+      "size": 1,
+      "meaning": "Armor inventory. Only bit 0, the helmet flag, is consulted, and only when the first overhead candidate is $3C.",
+      "refs": [
+        "04C9D8",
+        "04C9DB"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0498B2",
+      "width": 2,
+      "bank": "04",
+      "target": "0498D5",
+      "use": "0498AD",
+      "meaning": "Substate $02 of action $4E. Two-byte little-endian entries at $98B0 with observed displacements $00, $02 and $04."
+    },
+    {
+      "at": "0499FB",
+      "width": 2,
+      "bank": "04",
+      "target": "049A2A",
+      "use": "0499F6",
+      "meaning": "Substate $02 of action $50. The analogous three-entry table begins at $99F9."
+    },
+    {
+      "at": "04C99E",
+      "width": 2,
+      "bank": "04",
+      "target": "04BE53",
+      "use": "04C99D",
+      "meaning": "Center sample in the current program bank. The sampler preserves the calling widths."
+    },
+    {
+      "at": "04C9B2",
+      "width": 2,
+      "bank": "04",
+      "target": "04BE53",
+      "use": "04C9B1",
+      "meaning": "Second sample, conditional on a low center code."
+    },
+    {
+      "at": "04C9C6",
+      "width": 2,
+      "bank": "04",
+      "target": "04BE53",
+      "use": "04C9C5",
+      "meaning": "Final sample, conditional on two earlier low codes."
+    },
+    {
+      "at": "04856C",
+      "width": 2,
+      "bank": "04",
+      "target": "04A30F",
+      "use": "04856B",
+      "meaning": "Ordinary fall material fallback."
+    },
+    {
+      "at": "049911",
+      "width": 2,
+      "bank": "04",
+      "target": "049C31",
+      "use": "049910",
+      "meaning": "Action $4E exit service before an admitted Up transition."
+    },
+    {
+      "at": "049A66",
+      "width": 2,
+      "bank": "04",
+      "target": "049C51",
+      "use": "049A65",
+      "meaning": "Action $50 uses its own exit service on the same transition."
+    },
+    {
+      "at": "049BDB",
+      "width": 2,
+      "bank": "04",
+      "target": "049CF7",
+      "use": "049BDA",
+      "meaning": "Shared flag clear reached by the special saber contact response."
+    },
+    {
+      "at": "04A8C6",
+      "width": 2,
+      "bank": "04",
+      "target": "04B900",
+      "use": "04A8C5",
+      "meaning": "Action $48 request through the common action and substate writer."
+    },
+    {
+      "at": "048538",
+      "width": 3,
+      "bank": "04",
+      "target": "04C988",
+      "use": "048537",
+      "meaning": "Fall path after ruling out latched wall contact."
+    },
+    {
+      "at": "048A76",
+      "width": 3,
+      "bank": "04",
+      "target": "04C988",
+      "use": "048A75",
+      "meaning": "Action $14 jump test before the floor check."
+    },
+    {
+      "at": "049938",
+      "width": 3,
+      "bank": "04",
+      "target": "04C988",
+      "use": "049937",
+      "meaning": "Action $4E headroom check after a fresh Jump."
+    },
+    {
+      "at": "049A8D",
+      "width": 3,
+      "bank": "04",
+      "target": "04C988",
+      "use": "049A8C",
+      "meaning": "Action $50 headroom check after a fresh Jump."
+    },
+    {
+      "at": "049BB7",
+      "width": 3,
+      "bank": "04",
+      "target": "04C988",
+      "use": "049BB6",
+      "meaning": "Airborne saber path after steering and the release clamp."
+    },
+    {
+      "at": "04A316",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE4F",
+      "use": "04A315",
+      "meaning": "Long-call sampler wrapper for the first exact-$0E test."
+    },
+    {
+      "at": "04A324",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE4F",
+      "use": "04A323",
+      "meaning": "Same wrapper at the player origin if the first test misses."
+    }
+  ],
+  "gaps": [
+    "Static control flow only. The repository documents prior hooks at $04:C988 and $04:A6FE. No new emulator capture, runtime test or evidence of a reachable mixed-material corner is supplied here.",
+    "Player.HasWallJumpHeadroom in XSharp/Engine/Entities/Player.cs recognizes the solid-object bypass. It explicitly exempts breakable headroom for the X1 helmet and combines three per-point checks. X3 tests $1FD1 bit 0 on code $3C and stops at the first code at least $33, even when that code admits the jump. Exercise $3F then $33 and helmet-enabled $3C then $33 as separate ordered cases. The frequency and gameplay effect of either difference remain unmeasured.",
+    "The descriptor examples assume the player data bank $06. The other routines supply descriptor selection, map addressing, side-contact classification and shot state cleanup. This note does not resolve all producers of +$3C, +$8A or the precise meaning of action $48.",
+    "The three earlier grounded callers at $04:8319, $04:83AD and $04:8416 and the active kick caller at $04:88F5 are in the related player and wall notes. Idle and walk startup transfer to jump setup on clear carry. Sustained walk calls setup and enters the jump handler immediately. Active kick instead proceeds to a side probe."
+  ]
+}

@@ -1,5 +1,40 @@
 # Reverse engineering coverage
 
+## Event dispatch, shared routines and camera records, December 25
+
+The [301 annotated reviews](parity/native-code/README.md) now cover 66,710
+distinct instruction starts in 148,262 bytes. They include 6,512 distinct
+pointer locations and 7,170 descriptions of fields in context. Different
+actors can use the same offset for different purposes.
+
+All [105 type 2 slots](parity/native-events/README.md) resolve to 73 distinct
+long-call targets or one of nine immediate returns. The remaining
+multiplicity comes from shared targets. The cross-check includes 1,619
+placements in 41 streams. For selector `0A` in X1 and X2, seven calls
+land inside instructions decoded along other paths. The validator
+requires a separate reference to each containing instruction or datum
+before accepting the overlap. These two selectors have no static
+placements in the surveyed maps. Their reachability remains unresolved.
+
+The [camera directory](parity/native-camera-locks/README.md) separates the
+placement that creates a lock from the rectangle that activates it. Among
+882 placements, 226 are outside their half-open rectangles. In X1 the
+rounded center also differs from the source event at 32 of 165 positions.
+The [gameplay matrix](levels/type2-runtime-coverage.md) is a separate
+account of the runtime implementations.
+
+| Game | Documentation | Local at `516d9641` | All local now | Gain | Share |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| X1 | 107,541 | 106,851 | 126,948 | 20,097 | 8.071% |
+| X2 | 109,117 | 126,133 | 149,454 | 23,321 | 9.502% |
+| X3 | 98,497 | 95,763 | 125,440 | 29,677 | 5.981% |
+| Total | 315,155 | 328,747 | 401,842 | 73,095 | 7.665% |
+
+The counts use `--all-local` as described below. A second audit with
+`--studio ../HunterBaseStudio` combines just the documentation with the
+Studio symbol catalog. That separate union covers 161,357, 148,119 and
+153,776 bytes respectively. Overlaps preclude adding these totals together.
+
 ## First annotated routines, December 25
 
 The [routine index](parity/native-code/README.md) links the decoded

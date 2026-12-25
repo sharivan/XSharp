@@ -1,0 +1,1140 @@
+{
+  "id": "x1-service-848000",
+  "game": "X1",
+  "title": "Stage command lookup, map writes and paired transfer records",
+  "summary": "X1 USA v1.0. Flame Mammoth and Rangda use the same bank $84 interpreter. Entry $8000 clears two coordinate offsets, while $8011 keeps them. A stage byte chooses a directory row and the command selects a little-endian script pointer. Each seven-byte strip record drives unconditional WRAM map writes. A separate camera test selects the subset sent to a paired transfer queue. The code can split that subset at a tilemap boundary. The checked Rangda restoration commands each update both columns per call, even though the corresponding XSharp wall method writes only its own side.",
+  "sources": [
+    "MegaEDXCore/Research/mmx1-flame-mammoth.json",
+    "MegaEDXCore/Research/mmx1-rangda-bangda.json",
+    "docs/bosses/review/X1-FlameMammoth.md",
+    "docs/bosses/encounters/X1-Rangda.md",
+    "XSharp.Bosses.X1/Controllers/FlameMammothControl.cs",
+    "XSharp.Bosses.X1/Mammoth.cs",
+    "XSharp.Bosses.X1/RangdaWall.cs",
+    "XSharp.Bosses.X1/RangdaRoom.cs"
+  ],
+  "blocks": [
+    {
+      "at": "87932E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Flame Mammoth defeat, byte-wide actor context.",
+      "notes": {
+        "879333": "Stage IDs nine and above bypass this command.",
+        "879337": "Request ordinary-stage command four through the zero-offset entry."
+      }
+    },
+    {
+      "at": "8795F7",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Flame Mammoth conveyor change.",
+      "notes": {
+        "8795F9": "A nonzero timer skips the switch.",
+        "8795FD": "Toggle bit zero of command two or three.",
+        "8795FF": "Retain the command for the next reversal.",
+        "879601": "Pass the new command directly in byte A."
+      }
+    },
+    {
+      "at": "88B552",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Rangda closing endpoint.",
+      "notes": {
+        "88B554": "Set lifecycle four.",
+        "88B558": "Run command three for the pair of inner columns."
+      }
+    },
+    {
+      "at": "88B55D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Rangda intermediate closing step.",
+      "notes": {
+        "88B55D": "Pass command zero.",
+        "88B55F": "Use the translated column test."
+      }
+    },
+    {
+      "at": "88B5D6",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Rangda translates a zero-origin script to the moving wall.",
+      "notes": {
+        "88B5D6": "Save the byte command away from the actor direct page.",
+        "88B5D9": "Widen only A, leaving the side index eight-bit.",
+        "88B5E0": "West tests low nibble eight, east seven.",
+        "88B5E5": "Store the required alignment as a word.",
+        "88B5F0": "Unaligned positions skip the script.",
+        "88B5F4": "Supply wall X as the horizontal pixel offset.",
+        "88B5FD": "Supply wall Y minus 80 as the vertical offset.",
+        "88B600": "Restore M8 before loading the saved command.",
+        "88B604": "Set actor flag bit four.",
+        "88B609": "The alternate entry skips all four offset clears.",
+        "88B60D": "Normalize M after the word alignment path or the byte call."
+      }
+    },
+    {
+      "at": "88B668",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Rangda outward restoration.",
+      "notes": {
+        "88B668": "Widen A only to test pre-move integer X.",
+        "88B672": "Return to M8 without disturbing the equality flag.",
+        "88B674": "Require a low nibble of seven.",
+        "88B678": "Run the current command, starting at four on either wall.",
+        "88B680": "Only the last command clears the flag.",
+        "88B684": "Clear actor bit four.",
+        "88B686": "Advance the command after executing it."
+      }
+    },
+    {
+      "at": "848000",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Run a script at its encoded origin.",
+      "notes": {
+        "848000": "Preserve caller status. The illustrated boss calls all use M8/X8.",
+        "848001": "Force byte A and indexes before scratch initialization.",
+        "848003": "Clear X displacement low byte.",
+        "848006": "Clear X displacement high byte.",
+        "848009": "Clear Y displacement low byte.",
+        "84800C": "Clear Y displacement high byte.",
+        "84800F": "Skip the second status save."
+      }
+    },
+    {
+      "at": "848011",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate entry with caller-supplied displacements.",
+      "notes": {
+        "848011": "Preserve status while retaining $002C and $002E.",
+        "848012": "Both entry paths converge in byte mode."
+      }
+    },
+    {
+      "at": "848014",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve a bank-relative stage command and initialize the first layer.",
+      "notes": {
+        "848014": "Exchange bytes twice around a zero load to clear the hidden high byte.",
+        "848018": "Double the command byte. Bit seven goes into carry.",
+        "848019": "Hold the doubled index in Y while changing banks.",
+        "84801A": "Save the actor direct page.",
+        "84801B": "Save the incoming data bank.",
+        "84801F": "Set DBR to $84 for script reads.",
+        "848023": "Set D to zero for the shared scratch area.",
+        "848025": "Index the directory by the current stage byte.",
+        "848028": "ADC inherits the shift carry. For commands below 128 this adds the row offset to twice the command. The result wraps in eight bits.",
+        "84802C": "Load the script pointer low byte at directory base plus the combined index.",
+        "84802F": "Save pointer low byte.",
+        "848031": "Read the next byte from the same bank.",
+        "848034": "Complete the little-endian pointer.",
+        "848036": "Widen X and Y, keeping A byte-wide for the header.",
+        "84803B": "Default transfer address base is $5000.",
+        "848041": "Cache the first layer's map-definition base word.",
+        "848047": "Read byte zero through DBR $84.",
+        "848049": "Any nonzero header goes to the layer selector.",
+        "84804B": "A zero header exits without parsing a strip."
+      }
+    },
+    {
+      "at": "84804E",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Select the layer from the header low bit.",
+      "notes": {
+        "84804F": "Odd headers retain first-layer defaults and X zero.",
+        "848054": "Nonzero even headers select base $5800.",
+        "84805A": "Use the second layer's map-definition base word.",
+        "848060": "Cache zero or $8600 as both layer selector and WRAM byte displacement.",
+        "848062": "The first strip starts immediately after the header.",
+        "848065": "Subsequent fields and coordinates use M16/X16."
+      }
+    },
+    {
+      "at": "848067",
+      "count": 36,
+      "m": 16,
+      "x": 16,
+      "role": "Decode one seven-byte strip record and advance to the next.",
+      "notes": {
+        "848067": "Clear the first-accepted-cell latch.",
+        "84806A": "Reset accepted cell count for this strip.",
+        "84806D": "Horizontal strips separate their queued destinations by 32 words.",
+        "848070": "Coordinate index zero selects X.",
+        "848073": "Read the control byte with an overlapping word load.",
+        "848078": "Stop when bits 0..6 are all zero, regardless of bit seven.",
+        "84807A": "Extract count from bits 1..6, leaving orientation in carry.",
+        "84807B": "Clear bit zero retains horizontal defaults.",
+        "84807D": "Vertical strips use adjacent destination words.",
+        "848083": "Two increments make coordinate index two, selecting Y.",
+        "848086": "Store the second destination displacement.",
+        "848088": "Store remaining 16-pixel cells.",
+        "84808F": "Forward only control bits seven and zero to both queue records.",
+        "848096": "Add the caller's X translation modulo 65536.",
+        "848098": "Start X in whole pixels.",
+        "84809F": "Add the caller's Y translation.",
+        "8480A1": "Start Y in whole pixels.",
+        "8480A5": "Read the final word of this record at offset five.",
+        "8480A8": "Add the script base, not the address of this record.",
+        "8480AA": "Save the resulting bank $84 source for map words.",
+        "8480AD": "Y now points to the following strip or terminator."
+      }
+    },
+    {
+      "at": "8480AE",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Choose the scene-index grid per cell.",
+      "notes": {
+        "8480AE": "Protect the record cursor from the address helper.",
+        "8480B1": "A nonzero layer displacement selects the second grid.",
+        "8480B3": "Compute the first layer's scene-local map offset.",
+        "8480B6": "Join the common WRAM write."
+      }
+    },
+    {
+      "at": "8480B8",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Second-layer address call.",
+      "notes": {
+        "8480B8": "Compute the second layer's scene-local map offset."
+      }
+    },
+    {
+      "at": "84915E",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Select the second scene-index grid.",
+      "notes": {
+        "849161": "Set pointer low word to $EC00.",
+        "849166": "Set pointer bank to $7E.",
+        "849168": "Use the common coordinate calculation."
+      }
+    },
+    {
+      "at": "84916A",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Select the first scene-index grid.",
+      "notes": {
+        "84916D": "Set pointer low word to $E800.",
+        "849172": "Store bank $7E and zero the padding byte."
+      }
+    },
+    {
+      "at": "849174",
+      "count": 34,
+      "m": 16,
+      "x": 16,
+      "role": "Convert pixel coordinates to a scene map byte offset.",
+      "notes": {
+        "84917A": "Y bits 4..7 times 32 bytes per row.",
+        "849184": "Reduce the X low byte to an even cell offset from zero through 30.",
+        "84918A": "Save the byte offset within a 16 by 16 scene.",
+        "84918F": "Use the low five bits of the X high byte as the scene column.",
+        "849192": "Reuse scratch for the scene column.",
+        "849196": "Select five scene row bits from Y.",
+        "84919D": "Form row times 32 plus column, an index from zero through 1023.",
+        "8491A0": "Read the selected WRAM grid through a long pointer.",
+        "8491A2": "Keep the low scene ID byte only.",
+        "8491A7": "XBA and ASL scale the ID by $0200 using 16-bit arithmetic.",
+        "8491A9": "Add the in-scene cell offset, wrapping to a word.",
+        "8491AB": "Return the byte displacement in both A and X."
+      }
+    },
+    {
+      "at": "8480BB",
+      "count": 22,
+      "m": 16,
+      "x": 16,
+      "role": "Write every cell, then decide whether to queue a visible subset.",
+      "notes": {
+        "8480BB": "Recover the next strip cursor.",
+        "8480BD": "Add zero or $8600 to the scene map byte displacement.",
+        "8480C0": "Read a 16-bit map ID through the bank $84 source cursor.",
+        "8480C2": "Write the map ID to WRAM even outside the transfer window.",
+        "8480C6": "Accumulate the portion selected by the camera test.",
+        "8480CB": "Advance the source by one word.",
+        "8480CE": "Choose X at offset zero or Y at offset two.",
+        "8480D7": "Write the chosen coordinate plus 16 pixels.",
+        "8480DA": "Decrement only after the write.",
+        "8480DC": "Continue the strip until its count reaches zero.",
+        "8480E1": "No accepted cells means no queue record.",
+        "8480E3": "Split if needed and append paired transfer records.",
+        "8480E6": "Y still addresses the next control byte."
+      }
+    },
+    {
+      "at": "8480E9",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Restore caller state on both exits.",
+      "notes": {
+        "8480E9": "Restore DBR. The zero-header path arrives in M8/X16, the terminator in M16/X16. Neither affects these pulls.",
+        "8480EA": "Restore the actor direct page.",
+        "8480EB": "Restore the caller's processor flags and widths."
+      }
+    },
+    {
+      "at": "8480EC",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the illustrated byte-mode callers.",
+      "notes": {
+        "8480EC": "Long return following PLP."
+      }
+    },
+    {
+      "at": "8480ED",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Count accepted cells and retain the first source address.",
+      "notes": {
+        "8480ED": "The coordinate helper returns its last comparison flags.",
+        "8480F0": "Equality is accepted, including equality from the early horizontal return.",
+        "8480F2": "Reject only when carry is set and zero clear.",
+        "8480F4": "Count a cell for output after its WRAM update.",
+        "8480FA": "Later accepted cells only increment the count.",
+        "8480FC": "Latch the first accepted cell.",
+        "848101": "Remember its bank $84 map source.",
+        "848103": "Build the first tilemap destination."
+      }
+    },
+    {
+      "at": "848107",
+      "count": 38,
+      "m": 16,
+      "x": 16,
+      "role": "Test aligned cell centers against the selected layer's camera.",
+      "notes": {
+        "84810A": "First horizontal camera word is at $1E4D.",
+        "84810F": "First vertical camera word is at $1E50.",
+        "848113": "The zero layer retains those addresses.",
+        "848118": "Second horizontal camera word is at $1E8D.",
+        "84811D": "Second vertical camera word is at $1E90.",
+        "848125": "Cache camera X plus 128.",
+        "848129": "Round X down to a 16-pixel boundary.",
+        "84812D": "Use the cell center.",
+        "848137": "Compare the unsigned word (centerX - cameraX + 24) modulo 65536 with 304.",
+        "84813A": "At or above 304 return immediately. Exactly 304 reaches the caller with Z set, bypassing vertical rejection.",
+        "848142": "Cache camera Y plus 112.",
+        "84814E": "Subtract that reference from the aligned cell center.",
+        "848154": "Compare (centerY - cameraY + 8) modulo 65536 with 240. The caller accepts equality."
+      }
+    },
+    {
+      "at": "848317",
+      "count": 22,
+      "m": 16,
+      "x": 16,
+      "role": "Compute a tilemap destination in word units.",
+      "notes": {
+        "848319": "X bit eight selects one of two adjacent pages.",
+        "848322": "Save layer base plus zero or $0400.",
+        "84832C": "Store twice the cell column within the page.",
+        "848330": "Use Y bits 4..7 for the cell row.",
+        "848336": "Combine the row times 64 with the column times two.",
+        "84833A": "Save the resulting tilemap address."
+      }
+    },
+    {
+      "at": "848158",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Dispatch strip boundary handling.",
+      "notes": {
+        "848158": "Preserve the main record cursor across queue generation.",
+        "84815C": "Stride one selects a column, stride 32 a row.",
+        "84815E": "Test horizontal page crossing.",
+        "848161": "Carry set means one chunk suffices.",
+        "848163": "Queue the wrapped portion first."
+      }
+    },
+    {
+      "at": "848165",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Check the vertical case.",
+      "notes": {
+        "848165": "Test vertical row wrapping.",
+        "848168": "Carry set skips the split path."
+      }
+    },
+    {
+      "at": "84816A",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Emit one or two pairs and recover the script cursor.",
+      "notes": {
+        "84816A": "A split leaves the wrapped tail active. Append that pair first.",
+        "848170": "Restore the saved head destination.",
+        "848175": "Restore the original head source.",
+        "84817A": "Restore the head count.",
+        "84817D": "Emit the head, or the sole portion when there was no split.",
+        "848180": "Restore Y to the next script record."
+      }
+    },
+    {
+      "at": "848182",
+      "count": 49,
+      "m": 16,
+      "x": 16,
+      "role": "Split a horizontal run across a 32-word row boundary.",
+      "notes": {
+        "84818A": "Save inclusive last word as start + 2 * count - 1.",
+        "84818E": "Set the five column bits to find the last address in this row.",
+        "848193": "If it fits, return with carry set.",
+        "848197": "Save the original destination.",
+        "84819C": "Save the original source.",
+        "8481A2": "Temporarily copy the full count.",
+        "8481AF": "Replace the copy with cells fitting before the boundary.",
+        "8481BA": "Keep the remainder as the active tail count.",
+        "8481C4": "Advance the map source past the head, two bytes per cell.",
+        "8481CB": "Use wrap limit $5800 or $6000 according to the layer.",
+        "8481D0": "Hold the exclusive wrap limit.",
+        "8481D8": "Advance the row-aligned destination by one page.",
+        "8481DD": "Only wrap when reaching the layer limit.",
+        "8481E0": "Subtract two pages.",
+        "8481E3": "Set the wrapped destination.",
+        "8481E5": "Clear carry to request two chunks."
+      }
+    },
+    {
+      "at": "8481E7",
+      "count": 49,
+      "m": 16,
+      "x": 16,
+      "role": "Split a vertical run at the last page row.",
+      "notes": {
+        "8481F4": "Save the start address of the final cell as start + 64 * (count - 1).",
+        "8481F8": "Set row bits 5..9 to locate the page bottom in this column.",
+        "8481FD": "Return with carry set when the last cell fits.",
+        "848201": "Save the original destination.",
+        "848206": "Save the original source.",
+        "84820C": "Temporarily copy the count.",
+        "848221": "Store head cells as distance to next page row divided by 64.",
+        "84822C": "Store tail cells as count minus head.",
+        "848236": "Skip the head source words.",
+        "84823A": "Clear row bits, keeping page and column.",
+        "84823D": "Start the tail at the top of the same page.",
+        "84823F": "Clear carry to request two chunks."
+      }
+    },
+    {
+      "at": "848241",
+      "count": 58,
+      "m": 16,
+      "x": 16,
+      "role": "Allocate paired WRAM records and resolve each map definition.",
+      "notes": {
+        "848244": "Mask the queue cursor to eleven bits at pair allocation.",
+        "84824B": "Store the first start word, $F000 plus that offset.",
+        "848252": "Four payload bytes per cell plus a four-byte header.",
+        "848257": "Second start immediately follows the first record.",
+        "84825C": "First destination pointer uses bank $7E.",
+        "84825E": "Second destination pointer also uses bank $7E.",
+        "848260": "Byte accumulator, with indexes still 16-bit.",
+        "848268": "Write strip control bits 7 and 0 to the first header.",
+        "84826A": "Copy the same control byte to the second header.",
+        "848271": "Write first tilemap word address at header offset one.",
+        "848276": "Write the second address after adding the orientation stride.",
+        "848281": "Store four times the cell count as a byte length.",
+        "848283": "Use the same length in the second record.",
+        "848288": "Read the next map ID from the original bank $84 source.",
+        "84828E": "Add eight times the map ID to the layer definition base in 16 bits.",
+        "848291": "Reuse the old map cursor as the definition pointer.",
+        "848293": "Save DBR before changing the source bank.",
+        "84829C": "Zero selects the first bank byte at $0B97.",
+        "84829E": "Otherwise load the second bank byte at $0B9A.",
+        "8482A3": "Install the definition bank for indirect source reads.",
+        "8482A9": "Coordinate index zero selects horizontal word ordering.",
+        "8482AB": "Separate each map's words by column.",
+        "8482AE": "Skip the row formatter."
+      }
+    },
+    {
+      "at": "8482B0",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Format a horizontal run.",
+      "notes": {
+        "8482B0": "Separate each map's words by row."
+      }
+    },
+    {
+      "at": "8482B3",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Close one definition and advance the paired queue.",
+      "notes": {
+        "8482B3": "Restore DBR $84 before fetching another map ID.",
+        "8482B6": "Advance the accepted source cursor by one word.",
+        "8482B8": "Consume one queued cell.",
+        "8482BB": "Repeat from map lookup until the chunk ends.",
+        "8482BF": "Add the byte count in Y to the second record start.",
+        "8482C5": "Store the next unmasked queue offset relative to $F000."
+      }
+    },
+    {
+      "at": "8482C9",
+      "count": 25,
+      "m": 16,
+      "x": 16,
+      "role": "Horizontal record payload order.",
+      "notes": {
+        "8482CF": "Write definition word zero to record one.",
+        "8482D9": "Write word one to record one at the next word position.",
+        "8482DC": "Rewind Y by two for the other record.",
+        "8482E3": "Write word two to record two.",
+        "8482ED": "Write word three to record two.",
+        "8482F0": "Y has advanced four bytes overall."
+      }
+    },
+    {
+      "at": "8482F2",
+      "count": 21,
+      "m": 16,
+      "x": 16,
+      "role": "Vertical record payload order.",
+      "notes": {
+        "8482F8": "Write definition word zero to record one.",
+        "848300": "Write word one to record two at the same offset.",
+        "84830A": "Write word two to record one at the next word position.",
+        "848312": "Write word three to record two.",
+        "848315": "Y has advanced four bytes overall."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Stage ID directly indexes the byte row directory.",
+      "refs": [
+        "87932E",
+        "848025"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$002C",
+      "size": 2,
+      "meaning": "X translation in pixels. Entry $8000 clears it, $8011 retains the caller's word.",
+      "refs": [
+        "88B5F4",
+        "848003",
+        "848006",
+        "848096"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$002E",
+      "size": 2,
+      "meaning": "Y translation in pixels. The moving wall writes integer Y minus 80.",
+      "refs": [
+        "88B5FD",
+        "848009",
+        "84800C",
+        "84809F"
+      ]
+    },
+    {
+      "base": "Bank $84 stage directory",
+      "offset": "$B8A2",
+      "size": 1,
+      "meaning": "Per-stage byte displacement relative to the directory base. Verified row offsets for stages 4, 10 and 11 are $73, $B1 and $C1. The indexed result is an eight-bit pointer-table offset.",
+      "refs": [
+        "848025",
+        "848028",
+        "84802C",
+        "848031"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0020",
+      "size": 2,
+      "meaning": "Script address within DBR $84. The script header and all relative map-source offsets share this base.",
+      "refs": [
+        "84802F",
+        "848034",
+        "848047",
+        "848073",
+        "8480A8"
+      ]
+    },
+    {
+      "base": "Script at DBR $84 and word $20",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Zero returns. A nonzero header selects the first layer if odd and the second if even.",
+      "refs": [
+        "848047",
+        "848049",
+        "84804F"
+      ]
+    },
+    {
+      "base": "Strip at script base + 1 + 7*i",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Bits 1..6 give cell count, bit zero selects vertical, and bit seven is forwarded. A zero low seven bits terminates the script.",
+      "refs": [
+        "848073",
+        "848075",
+        "848078",
+        "84807A",
+        "84808C"
+      ]
+    },
+    {
+      "base": "Strip at script base + 1 + 7*i",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Little-endian starting X before translation, in pixels.",
+      "refs": [
+        "848093",
+        "848096"
+      ]
+    },
+    {
+      "base": "Strip at script base + 1 + 7*i",
+      "offset": "+$03",
+      "size": 2,
+      "meaning": "Little-endian starting Y before translation, in pixels.",
+      "refs": [
+        "84809C",
+        "84809F"
+      ]
+    },
+    {
+      "base": "Strip at script base + 1 + 7*i",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Little-endian byte displacement from script start to consecutive 16-bit map IDs. At $84:C0D6 the offset $001B gives $84:C0EB relative to $84:C0D0.",
+      "refs": [
+        "8480A5",
+        "8480A8",
+        "8480AA",
+        "8480C0"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "Two coordinate words in X,Y order. The selected word advances by 16 pixels after each cell.",
+      "refs": [
+        "848098",
+        "8480A1",
+        "8480D1",
+        "8480D7"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0008",
+      "size": 2,
+      "meaning": "Second transfer destination stride in words. Horizontal uses 32, vertical uses one.",
+      "refs": [
+        "848086",
+        "848159",
+        "848274"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$000A",
+      "size": 2,
+      "meaning": "Remaining strip cells. Each iteration decrements this word after the map write.",
+      "refs": [
+        "848088",
+        "8480DA"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$000C",
+      "size": 2,
+      "meaning": "Tilemap destination in words, optionally replaced with a wrapped tail and restored for the head.",
+      "refs": [
+        "84833A",
+        "8481E3",
+        "84823D",
+        "848170",
+        "848271"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0010",
+      "size": 3,
+      "meaning": "Long WRAM scene-grid pointer at $7E:E800 or $7E:EC00. The index is a 32 by 32 grid byte offset.",
+      "refs": [
+        "849161",
+        "849166",
+        "84916D",
+        "849172",
+        "8491A0"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0014",
+      "size": 3,
+      "meaning": "Horizontal camera pointer during filtering. Reused for the first long queue pointer in bank $7E.",
+      "refs": [
+        "84810A",
+        "848118",
+        "84811F",
+        "84824B",
+        "84825C",
+        "848268"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0018",
+      "size": 3,
+      "meaning": "Vertical camera pointer during filtering. Reused for the second long queue pointer in bank $7E.",
+      "refs": [
+        "84810F",
+        "84811D",
+        "84813C",
+        "848257",
+        "84825E",
+        "84826A"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$001C",
+      "size": 2,
+      "meaning": "First accepted map source in bank $84, advanced by two per definition.",
+      "refs": [
+        "848101",
+        "8481C4",
+        "848236",
+        "848288",
+        "8482B6"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0024",
+      "size": 2,
+      "meaning": "Active map ID cursor in bank $84 during layout writes. Reused as a definition address in the selected layer's bank during emission.",
+      "refs": [
+        "8480AA",
+        "8480C0",
+        "8480CB",
+        "848291",
+        "8482C9",
+        "8482F2"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0028",
+      "size": 2,
+      "meaning": "Layer displacement added to the scene byte offset before indexing $7E:2000. Zero and $8600 select distinct grids and camera pairs.",
+      "refs": [
+        "848060",
+        "8480AF",
+        "8480BD",
+        "8480C2",
+        "848111"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1FA1",
+      "size": 2,
+      "meaning": "Layer tilemap base word, $5000 or $5800.",
+      "refs": [
+        "84803B",
+        "848054",
+        "84831F"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1FA3",
+      "size": 2,
+      "meaning": "Count of cells accepted by the camera test. Reused as the active chunk length during page splitting and emission.",
+      "refs": [
+        "84806A",
+        "8480F4",
+        "8481BA",
+        "84822C",
+        "8482B8"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1FA5",
+      "size": 2,
+      "meaning": "Per-strip latch for the first accepted source and destination.",
+      "refs": [
+        "848067",
+        "8480F7",
+        "8480FC"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1FA7",
+      "size": 2,
+      "meaning": "Control mask $0081. Its low byte is copied to both queue records.",
+      "refs": [
+        "84808F",
+        "848265",
+        "848268",
+        "84826A"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1FA9",
+      "size": 2,
+      "meaning": "Coordinate byte index zero for a row or two for a column. Also selects payload ordering.",
+      "refs": [
+        "848070",
+        "848080",
+        "848083",
+        "8480CE",
+        "8482A6"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1FAD",
+      "size": 2,
+      "meaning": "Definition base low word loaded from $0B95 or $0B98. Bank comes from $0B97 or $0B9A when each definition is read.",
+      "refs": [
+        "84803E",
+        "848041",
+        "848057",
+        "84805A",
+        "84828E",
+        "848296",
+        "84829E",
+        "8482A3"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$00A5",
+      "size": 2,
+      "meaning": "Transfer queue byte cursor. Allocation uses only bits 0..10, while the final write records the end relative to $F000.",
+      "refs": [
+        "848241",
+        "848244",
+        "8482C5"
+      ]
+    },
+    {
+      "base": "Queue record in bank $7E",
+      "offset": "+$00",
+      "size": 4,
+      "meaning": "One control byte, a little-endian destination word and a byte length. Each record then holds four payload bytes per cell. Two records are allocated per chunk.",
+      "refs": [
+        "84824B",
+        "848257",
+        "848268",
+        "848271",
+        "848276",
+        "848281",
+        "848283"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "84B919",
+      "width": 2,
+      "bank": "84",
+      "target": "84C0D0",
+      "use": "84802C",
+      "meaning": "Stage 4, command 2. First-layer script. 21 cells across from (7696, 704), source $84C0EB."
+    },
+    {
+      "at": "84B91B",
+      "width": 2,
+      "bank": "84",
+      "target": "84C0D9",
+      "use": "84802C",
+      "meaning": "Stage 4, command 3. First-layer script. 21 cells across from (7696, 704), source $84C115."
+    },
+    {
+      "at": "84B91D",
+      "width": 2,
+      "bank": "84",
+      "target": "84C0E2",
+      "use": "84802C",
+      "meaning": "Stage 4, command 4. First-layer script. 21 cells across from (7696, 704), source $84C13F."
+    },
+    {
+      "at": "84B953",
+      "width": 2,
+      "bank": "84",
+      "target": "84BA50",
+      "use": "84802C",
+      "meaning": "Stage 10, command 0. First-layer script. 11 cells down from (0, 0), source $84BA59."
+    },
+    {
+      "at": "84B959",
+      "width": 2,
+      "bank": "84",
+      "target": "84BAA3",
+      "use": "84802C",
+      "meaning": "Stage 10, command 3. First-layer script. 11 cells down from (5184, 16), source $84BAB3. 11 cells down from (5296, 16), source $84BAC9."
+    },
+    {
+      "at": "84B95B",
+      "width": 2,
+      "bank": "84",
+      "target": "84BB93",
+      "use": "84802C",
+      "meaning": "Stage 10, command 4. First-layer script. 11 cells down from (5184, 16), source $84BBA3. 11 cells down from (5296, 16), source $84BBB9."
+    },
+    {
+      "at": "84B95D",
+      "width": 2,
+      "bank": "84",
+      "target": "84BB57",
+      "use": "84802C",
+      "meaning": "Stage 10, command 5. First-layer script. 11 cells down from (5168, 16), source $84BB67. 11 cells down from (5312, 16), source $84BB7D."
+    },
+    {
+      "at": "84B95F",
+      "width": 2,
+      "bank": "84",
+      "target": "84BB1B",
+      "use": "84802C",
+      "meaning": "Stage 10, command 6. First-layer script. 11 cells down from (5152, 16), source $84BB2B. 11 cells down from (5328, 16), source $84BB41."
+    },
+    {
+      "at": "84B961",
+      "width": 2,
+      "bank": "84",
+      "target": "84BADF",
+      "use": "84802C",
+      "meaning": "Stage 10, command 7. First-layer script. 11 cells down from (5136, 16), source $84BAEF. 11 cells down from (5344, 16), source $84BB05."
+    },
+    {
+      "at": "84B967",
+      "width": 2,
+      "bank": "84",
+      "target": "84B99A",
+      "use": "84802C",
+      "meaning": "Stage 11, command 2. First-layer script. 21 cells across from (3600, 704), source $84B9AC."
+    },
+    {
+      "at": "84B969",
+      "width": 2,
+      "bank": "84",
+      "target": "84B9A3",
+      "use": "84802C",
+      "meaning": "Stage 11, command 3. First-layer script. 21 cells across from (3600, 704), source $84B9D6."
+    },
+    {
+      "at": "879338",
+      "width": 3,
+      "bank": "84",
+      "target": "848000",
+      "use": "879337",
+      "meaning": "Request ordinary-stage command four through the zero-offset entry."
+    },
+    {
+      "at": "879602",
+      "width": 3,
+      "bank": "84",
+      "target": "848000",
+      "use": "879601",
+      "meaning": "Pass the new command directly in byte A."
+    },
+    {
+      "at": "88B559",
+      "width": 3,
+      "bank": "84",
+      "target": "848000",
+      "use": "88B558",
+      "meaning": "Run command three for the pair of inner columns."
+    },
+    {
+      "at": "88B560",
+      "width": 2,
+      "bank": "88",
+      "target": "88B5D6",
+      "use": "88B55F",
+      "meaning": "Use the translated column test."
+    },
+    {
+      "at": "88B60A",
+      "width": 3,
+      "bank": "84",
+      "target": "848011",
+      "use": "88B609",
+      "meaning": "The alternate entry skips all four offset clears."
+    },
+    {
+      "at": "88B679",
+      "width": 3,
+      "bank": "84",
+      "target": "848000",
+      "use": "88B678",
+      "meaning": "Run the current command, starting at four on either wall."
+    },
+    {
+      "at": "84804C",
+      "width": 2,
+      "bank": "84",
+      "target": "8480E9",
+      "use": "84804B",
+      "meaning": "A zero header exits without parsing a strip."
+    },
+    {
+      "at": "8480B4",
+      "width": 2,
+      "bank": "84",
+      "target": "84916A",
+      "use": "8480B3",
+      "meaning": "Compute the first layer's scene-local map offset."
+    },
+    {
+      "at": "8480B9",
+      "width": 2,
+      "bank": "84",
+      "target": "84915E",
+      "use": "8480B8",
+      "meaning": "Compute the second layer's scene-local map offset."
+    },
+    {
+      "at": "8480C7",
+      "width": 2,
+      "bank": "84",
+      "target": "8480ED",
+      "use": "8480C6",
+      "meaning": "Accumulate the portion selected by the camera test."
+    },
+    {
+      "at": "8480E4",
+      "width": 2,
+      "bank": "84",
+      "target": "848158",
+      "use": "8480E3",
+      "meaning": "Split if needed and append paired transfer records."
+    },
+    {
+      "at": "8480E7",
+      "width": 2,
+      "bank": "84",
+      "target": "848067",
+      "use": "8480E6",
+      "meaning": "Y still addresses the next control byte."
+    },
+    {
+      "at": "8480EE",
+      "width": 2,
+      "bank": "84",
+      "target": "848107",
+      "use": "8480ED",
+      "meaning": "The coordinate helper returns its last comparison flags."
+    },
+    {
+      "at": "848104",
+      "width": 2,
+      "bank": "84",
+      "target": "848317",
+      "use": "848103",
+      "meaning": "Build the first tilemap destination."
+    },
+    {
+      "at": "84815F",
+      "width": 2,
+      "bank": "84",
+      "target": "848182",
+      "use": "84815E",
+      "meaning": "Test horizontal page crossing."
+    },
+    {
+      "at": "848166",
+      "width": 2,
+      "bank": "84",
+      "target": "8481E7",
+      "use": "848165",
+      "meaning": "Test vertical row wrapping."
+    },
+    {
+      "at": "84816B",
+      "width": 2,
+      "bank": "84",
+      "target": "848241",
+      "use": "84816A",
+      "meaning": "A split leaves the wrapped tail active. Append that pair first."
+    },
+    {
+      "at": "84817E",
+      "width": 2,
+      "bank": "84",
+      "target": "848241",
+      "use": "84817D",
+      "meaning": "Emit the head, or the sole portion when there was no split."
+    },
+    {
+      "at": "8482AC",
+      "width": 2,
+      "bank": "84",
+      "target": "8482F2",
+      "use": "8482AB",
+      "meaning": "Separate each map's words by column."
+    },
+    {
+      "at": "8482B1",
+      "width": 2,
+      "bank": "84",
+      "target": "8482C9",
+      "use": "8482B0",
+      "meaning": "Separate each map's words by row."
+    }
+  ],
+  "gaps": [
+    "RangdaWall.OnThink and WriteColumn restore only the issuing side. The two-strip scripts for commands 4..7 instead write both sides per invocation. All 88 map IDs matched RestoredMap after reversing command order into column order. Matching the final words does not establish the intermediate update sequence or live parity.",
+    "Mammoth.cs writes the selected belt at room-relative coordinates. The ROM directories select different absolute X origins for stages 4 and 11. This review checks the source ranges and 21-cell counts, without evaluating custom rooms.",
+    "The sampled scripts do not establish all valid stage and command bounds. The interpreter performs no explicit directory bounds test. Sampled counts are positive. Bit zero alone with count zero would bypass the low-seven-bit terminator and enter a post-decrement loop.",
+    "The camera test filters transfer requests only. The queue consumer, meaning of forwarded bit seven, capacity management and display timing are outside this review. The definition-bank path assumes a low-WRAM mirror for its absolute $1FA9 read.",
+    "The arithmetic assumes normal binary mode. Entry PHP and exit PLP preserve widths, but the forced eight-bit index mode does not preserve arbitrary original X and Y contents. No emulation or runtime comparison was performed."
+  ]
+}

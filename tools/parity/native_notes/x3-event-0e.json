@@ -1,0 +1,796 @@
+{
+  "id": "x3-event-0e",
+  "game": "X3",
+  "title": "Giant Dam current, motor cutoffs and spray allocation",
+  "summary": "Static trace of USA X3 SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Event $0E has one veneer and eight placements, all in stage $04 with parameter zero. The two X coordinates 3328 and 4032 each occur at Y 640, 896, 1152 and 1408. These mark potential activation. Once a single matching slot survives, the regular handler independently samples the player for a signed position change and the camera center for a spray attempt. It does not read the marker coordinates or parameter to select a strength. XSharp maps the eight markers to twelve push volumes and one emitter. The placement inventory, branch conditions and raw records were checked locally. No live activation or timing claim is made.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/native-event-handlers.md",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/native-spatial-triggers.md",
+    "docs/levels/x3-open-event-audit.md",
+    "tools/levels/hooks/x3_current.py",
+    "XSharp/Engine/Entities/Triggers/TriggerPush.cs",
+    "XSharp/Engine/Entities/Logical/CurrentParticles.cs",
+    "XSharp.Tests/CurrentParticleTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DB69",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the regular type 2 handler by event ID.",
+      "notes": {
+        "80DB69": "The regular loop at $80:DB5D sets D to a $10-byte slot in [$1D18,$1E18), sets M/X to eight bits and skips inactive entries.",
+        "80DB6B": "Double the byte ID into a word offset.",
+        "80DB6D": "JSR through $80:F6CF+X. ID $0E gives $80:F6EB. Its word is $F752. The low-bank alias has the same ROM bytes."
+      }
+    },
+    {
+      "at": "80F752",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the short directory call to the long current handler.",
+      "notes": {
+        "80F752": "Only directory entry $0E of the 35 words resolves to this JSL and RTS pair. The alternate dispatcher at $80:DB8E uses the same directory.",
+        "80F756": "The long return resumes here, then RTS resumes the caller of the veneer."
+      }
+    },
+    {
+      "at": "39BB61",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by the local phase byte.",
+      "notes": {
+        "39BB61": "X is byte-sized on entry from the type 2 loop. Read the slot phase without another shift.",
+        "39BB63": "Tail-dispatch through three bank-$39 words for offsets zero, two and four. There is no range check here."
+      }
+    },
+    {
+      "at": "39BB6C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Admit a sole current controller.",
+      "notes": {
+        "39BB6C": "Scan the sixteen small event slots. $04:D3E8 compares the ID at +$0A of nonzero header words and increments Y by two per matching slot other than D. It returns with byte A and indexes.",
+        "39BB70": "Transfer the accumulated byte count into A to set Z.",
+        "39BB71": "Another match goes straight to the release jump. The decision does not compare parameter or coordinates.",
+        "39BB75": "Move the admitted slot to phase two.",
+        "39BB77": "Do not attempt a push or spray during admission."
+      }
+    },
+    {
+      "at": "39BB78",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Release the duplicate, expired or explicitly terminated controller.",
+      "notes": {
+        "39BB78": "Normalize A to eight bits. This also accepts a wide entry from either failed player-X comparison.",
+        "39BB7A": "Tail-call $02:D917. A nonzero slot +$0C is used to clear a bank-$7E byte, then the local words at +$00, +$02 and +$0E are cleared. No new return address is pushed."
+      }
+    },
+    {
+      "at": "39BB7E",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Check the controller lifetime before either output.",
+      "notes": {
+        "39BB7E": "Use a 16-bit unsigned player coordinate for the range test.",
+        "39BB80": "Read integer player X, omitting the fraction at $09DC.",
+        "39BB86": "Retire below $0BC0 (3008).",
+        "39BB8B": "Retire at or above $1100 (4352). This operating range extends past the nonzero-speed strips.",
+        "39BB8D": "Use byte A for the motor mask.",
+        "39BB92": "Keep the two motor destruction bits.",
+        "39BB96": "Both set retire the entire event before any random draw.",
+        "39BB98": "Sample player position and apply an eligible push.",
+        "39BB9B": "Regardless of carry from the push path, independently try to allocate spray.",
+        "39BB9E": "Both paths have restored byte A and indexes."
+      }
+    },
+    {
+      "at": "39BB9F",
+      "count": 14,
+      "m": 16,
+      "x": 8,
+      "role": "Produce a half-open vertical interval in zero-page scratch.",
+      "notes": {
+        "39BB9F": "PHP saves wide A. X is byte-sized from $BBC1 or word-sized from $BC5C. REP forces the same body for both.",
+        "39BBA2": "The low two bits of the word at $1FE0 are the only bits shifted into carry.",
+        "39BBA5": "Initially admit the upper row starting at 1088.",
+        "39BBA9": "Bit zero clear keeps the low bound. If set, drop the upper half.",
+        "39BBAE": "Save the inclusive top.",
+        "39BBB1": "Initially include the lower row up to 1216 exclusive.",
+        "39BBB5": "Bit one clear keeps that limit. If set, drop the lower half.",
+        "39BBBA": "Save the exclusive bottom. With both bits set the resulting interval would be empty, already rejected at $BB96.",
+        "39BBBD": "Restore A and index widths for the actual call site."
+      }
+    },
+    {
+      "at": "39BBBE",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return after restoring the incoming widths.",
+      "notes": {
+        "39BBBE": "This RTS is width-independent. The second caller regains its full 16-bit effect-slot index."
+      }
+    },
+    {
+      "at": "39BBBF",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Sample the player once using vertical limits and an X-indexed speed.",
+      "notes": {
+        "39BBBF": "Widen A at the actual entry. $BBC0 is the operand byte.",
+        "39BBC1": "Build the active row interval.",
+        "39BBC4": "Use the integer player Y at $09E0.",
+        "39BBCA": "Skip a player above the inclusive top.",
+        "39BBCF": "Skip a player at or below the exclusive bottom in screen coordinates.",
+        "39BBD1": "Read integer player X before any displacement.",
+        "39BBD4": "Return a signed Q8 delta from the threshold table.",
+        "39BBD7": "Zero disables the push without affecting the camera path.",
+        "39BBD9": "Request a position-only update after the health, action and velocity tests. The helper preserves M and X.",
+        "39BBDD": "All exits restore byte A."
+      }
+    },
+    {
+      "at": "39BBE0",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Search the nine records backwards in five-byte steps.",
+      "notes": {
+        "39BBE0": "Start at byte offset $28 = 8 times 5. Y remains eight bits wide on both callers.",
+        "39BBE2": "Compare the unsigned sample coordinate with DBR:$E06B+Y. Under DBR $06 the first threshold is zero, ensuring termination before underflow.",
+        "39BBE5": "First threshold less than or equal to the sample wins.",
+        "39BBE7": "Five DEY instructions select the previous row.",
+        "39BBEC": "Repeat using the same coordinate in A."
+      }
+    },
+    {
+      "at": "39BBEE",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Read the signed motion word and leave the selected row in Y.",
+      "notes": {
+        "39BBEE": "Offset two gives the signed 8.8 delta. The LDA sets Z for the caller. Below $0C80 and from $0FBA onward the selected word is zero."
+      }
+    },
+    {
+      "at": "39BBF2",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Use camera position for spray strength and the first random gate.",
+      "notes": {
+        "39BBF2": "Widen A before camera arithmetic.",
+        "39BBF4": "Read the foreground camera left coordinate.",
+        "39BBF8": "Add 128 using 16-bit arithmetic, independently of player Y or velocity.",
+        "39BBFB": "Look up the same table with this new coordinate.",
+        "39BBFE": "Zero drift skips the random call and allocator.",
+        "39BC00": "Keep the signed drift temporarily in scratch $0002.",
+        "39BC03": "Narrow A for the mask.",
+        "39BC05": "Read offset four in the selected row.",
+        "39BC08": "Preserve the mask for this roll.",
+        "39BC0B": "Draw once, returning the low random byte in A.",
+        "39BC12": "Any set bit under the selected mask cancels the attempt.",
+        "39BC14": "Find a free small-effect slot. Both outcomes return byte A and 16-bit indexes."
+      }
+    },
+    {
+      "at": "39BC18",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Check allocator status before touching the result.",
+      "notes": {
+        "39BC18": "Z clear means no free slot. The first draw remains consumed, but no height draw is made."
+      }
+    },
+    {
+      "at": "39BC1A",
+      "count": 36,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize one effect, preserving its position fractions.",
+      "notes": {
+        "39BC1A": "The selected header word was zero. Increment its activity byte.",
+        "39BC1D": "Clear the initialization substate.",
+        "39BC22": "Set movement selector $08.",
+        "39BC27": "Store the initial $FF countdown.",
+        "39BC2C": "Set effect ID $10.",
+        "39BC31": "Set its initial selector to $10 independently.",
+        "39BC36": "Seed flags with $30.",
+        "39BC39": "Zero the two acceleration bytes.",
+        "39BC3F": "Use word A while retaining the 16-bit slot base in X.",
+        "39BC45": "Compute camera left plus 272, equivalent to right plus 16 on a 256-pixel viewport.",
+        "39BC4B": "Keep smaller results and clamp larger or equal results to 4026.",
+        "39BC50": "Write only integer X. Slot fraction +$04 survives.",
+        "39BC56": "Store the earlier signed drift before scratch $0002 is reused.",
+        "39BC59": "Clear vertical velocity.",
+        "39BC5C": "Recompute the interval, now preserving the wide index.",
+        "39BC63": "Subtract the top from the exclusive bottom.",
+        "39BC66": "Subtract one more to form $003F or $007F.",
+        "39BC67": "Replace the former speed scratch with the height mask.",
+        "39BC6A": "Only successful allocation reaches this second draw. PHP and PLP preserve wide A and indexes.",
+        "39BC6E": "Keep six or seven low bits only.",
+        "39BC72": "Add the top to obtain a Y within the surviving rows.",
+        "39BC75": "Write integer Y, preserving the fraction at +$07."
+      }
+    },
+    {
+      "at": "39BC78",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Normalize both widths on all emitter exits.",
+      "notes": {
+        "39BC78": "SEP #$30 accepts any of the short-circuit input widths and the wide normal completion.",
+        "39BC7A": "Return to the event before the next unrelated handler."
+      }
+    },
+    {
+      "at": "04DB6F",
+      "count": 22,
+      "m": 16,
+      "x": 8,
+      "role": "Conditionally add the signed displacement to the 24-bit horizontal position.",
+      "notes": {
+        "04DB6F": "Save status from $39:BBD9 before selecting the widths needed for each step.",
+        "04DB72": "Store the signed word in $0000, overwriting the no-longer-needed top bound.",
+        "04DB75": "Use a byte accumulator to read health and the action.",
+        "04DB77": "Return Z set if the player fails any eligibility test.",
+        "04DB7A": "Reject an ineligible player without testing speed.",
+        "04DB7C": "Return to 16-bit arithmetic.",
+        "04DB81": "Combine both full velocity words. A nonzero vertical velocity alone can admit a push.",
+        "04DB84": "No motion skips the position write.",
+        "04DB86": "Read the fractional and low integer bytes of player X together.",
+        "04DB8A": "Add the table displacement with carry initially clear.",
+        "04DB8D": "Store the low word. No velocity word is changed.",
+        "04DB90": "Select byte A without losing the low-word carry.",
+        "04DB94": "Use bit 7 of the saved high displacement byte for the sign.",
+        "04DB97": "Keep zero for nonnegative deltas, otherwise decrement to $FF.",
+        "04DB9A": "Add the sign extension and the retained carry into the high integer byte.",
+        "04DB9D": "Complete the 24-bit position update.",
+        "04DBA0": "Restore the saved caller status."
+      }
+    },
+    {
+      "at": "04DBA1",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Return successful displacement.",
+      "notes": {
+        "04DBA1": "Clear carry after the saved status has been restored."
+      }
+    },
+    {
+      "at": "04DBA3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Restore status for either rejection path.",
+      "notes": {
+        "04DBA3": "PLP accepts 8-bit A after the action check or 16-bit A after the velocity check."
+      }
+    },
+    {
+      "at": "04DBA4",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Return rejection without affecting spray.",
+      "notes": {
+        "04DBA4": "Set carry. The event still calls its spray service."
+      }
+    },
+    {
+      "at": "04DC23",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Return eligibility through the processor zero flag.",
+      "notes": {
+        "04DC26": "Ignore the high bit of the health byte.",
+        "04DC28": "Zero masked health returns with Z set.",
+        "04DC2A": "Compare the ordinary player action byte.",
+        "04DC2F": "Reject action $10.",
+        "04DC33": "Reject action $12.",
+        "04DC37": "Reject action $4A.",
+        "04DC3B": "Reject action $4C.",
+        "04DC3D": "The final comparison against $2C supplies Z directly to the caller.",
+        "04DC3F": "An unmatched living player returns with Z clear."
+      }
+    },
+    {
+      "at": "04BE35",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the random state shared by the two spray gates.",
+      "notes": {
+        "04BE35": "Preserve incoming status, byte registers on the first call and wide registers on the second.",
+        "04BE38": "Read the two-byte random state.",
+        "04BE3D": "Add the old word to its shifted copy, producing the low sixteen bits of three times the old state.",
+        "04BE40": "Exchange the accumulator bytes before byte operations.",
+        "04BE43": "Write the product high byte as the new high state byte.",
+        "04BE47": "Add it to the old low state byte modulo 256.",
+        "04BE4A": "Store that sum as the new low byte. Only its masked low bits are used here.",
+        "04BE4D": "Restore caller widths before returning."
+      }
+    },
+    {
+      "at": "04BE4E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return the roll with original register widths.",
+      "notes": {
+        "04BE4E": "The low result byte participates in both tests. The height mask discards the high accumulator byte even on the wide return."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Scan the small-effect pool in increasing address order.",
+      "notes": {
+        "02D859": "Widen A and indexes together.",
+        "02D85B": "Start at the first of forty $20-byte records.",
+        "02D85E": "Read a full header word, not just the activity byte.",
+        "02D861": "A zero word selects the current slot without changing it.",
+        "02D865": "Advance by one $20-byte record.",
+        "02D869": "$1D18 is exclusive. The last candidate starts at $1CF8.",
+        "02D86C": "Continue while below that boundary.",
+        "02D86E": "Restore byte A while preserving 16-bit indexes.",
+        "02D870": "Nonzero A clears Z and signals failure."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Signal successful reservation search.",
+      "notes": {
+        "02D8C1": "SEP #$22 sets Z and byte A without narrowing X. The caller initializes the still-free slot."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 direct page, $1D18 + $10 times index 0 through 15",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID byte. The same-ID finder compares this byte for all occupied event records and excludes the current direct page from its match count.",
+      "refs": [
+        "80DB69",
+        "39BB6C"
+      ]
+    },
+    {
+      "base": "Type 2 direct page, $1D18 + $10 times index 0 through 15",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Unscaled phase offset. Zero checks for duplicate activations. Two evaluates lifetime and both outputs. Four selects the release stub. This handler only writes two.",
+      "refs": [
+        "39BB61",
+        "39BB75"
+      ]
+    },
+    {
+      "base": "Type 2 direct page, $1D18 + $10 times index 0 through 15",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional little-endian offset used by the shared release routine to clear a byte in bank $7E. This event does not assign it.",
+      "refs": [
+        "39BB7A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FE0",
+      "size": 1,
+      "meaning": "Bit zero removes the upper half and bit one removes the lower half. Mask 0 admits [1088,1216), 1 admits [1152,1216), 2 admits [1088,1152), 3 retires the event. The interval builder reads a word but only these low two bits determine its bounds.",
+      "refs": [
+        "39BB8F",
+        "39BBA2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DC",
+      "size": 3,
+      "meaning": "Player X in signed-delta Q8 position arithmetic. The slot lifetime and row search read only the integer word at $09DD. The displacement routine writes the low word and carries into $09DE.",
+      "refs": [
+        "39BB80",
+        "39BBD1",
+        "04DB86",
+        "04DB8D",
+        "04DB9D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Integer player Y, compared unsigned with the active half-open range.",
+      "refs": [
+        "39BBC4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DA",
+      "size": 1,
+      "meaning": "Player action. Values $10, $12, $4A, $4C and $2C return Z set, preventing the push.",
+      "refs": [
+        "04DC2A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "Player health. Only the low seven bits affect the test.",
+      "refs": [
+        "04DC23"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09F2",
+      "size": 4,
+      "meaning": "Two consecutive 16-bit player velocity components. Both must be zero to fail the motion gate. No writes are made here.",
+      "refs": [
+        "04DB7E",
+        "04DB81"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Integer camera left. Strength lookup and initial effect X use separate offsets of 128 and 272 pixels.",
+      "refs": [
+        "39BBF4",
+        "39BC41"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D6",
+      "size": 2,
+      "meaning": "Random state. A nonzero drift consumes the first draw. A free slot after a successful mask test consumes a second draw.",
+      "refs": [
+        "04BE38",
+        "04BE43",
+        "04BE47",
+        "04BE4A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Temporary top edge, then the signed Q8 displacement during player motion. Top is rebuilt after an effect slot is obtained.",
+      "refs": [
+        "39BBAE",
+        "39BBC7",
+        "04DB72",
+        "04DB8A",
+        "39BC63",
+        "39BC72"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Exclusive bottom during player tests, then signed spray drift, then rebuilt bottom, finally a low-bit mask equal to active height minus one.",
+      "refs": [
+        "39BBBA",
+        "39BBCC",
+        "39BC00",
+        "39BC53",
+        "39BC5F",
+        "39BC67",
+        "39BC6E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0004",
+      "size": 1,
+      "meaning": "Selected emission mask kept across the first random call.",
+      "refs": [
+        "39BC08",
+        "39BC0F"
+      ]
+    },
+    {
+      "base": "Nine rows at DBR:$E06B, five bytes per row",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Unsigned lower-bound X in pixels, in row order 0, 3200, 3328, 3456, 3584, 3712, 3840, 3968, 4026. The highest matching threshold wins.",
+      "refs": [
+        "39BBE2"
+      ]
+    },
+    {
+      "base": "Nine rows at DBR:$E06B, five bytes per row",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Signed Q8 delta in subpixels per update. The nine words represent 0, -64, -128, -128, -256, -512, -1024, -2048 and 0. Player and camera perform independent searches.",
+      "refs": [
+        "39BBEE"
+      ]
+    },
+    {
+      "base": "Nine rows at DBR:$E06B, five bytes per row",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "First roll masks in decimal row order 255, 127, 63, 63, 31, 31, 15, 7, 255. The zero-speed endpoints skip the mask read entirely.",
+      "refs": [
+        "39BC05"
+      ]
+    },
+    {
+      "base": "Small effect record, $1818 + $20 times index 0 through 39",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "The allocation scan requires a zero word. The current marks byte zero active and clears byte one for subsequent initialization.",
+      "refs": [
+        "02D85E",
+        "39BC1A",
+        "39BC1D"
+      ]
+    },
+    {
+      "base": "Small effect record, $1818 + $20 times index 0 through 39",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Movement selector $08.",
+      "refs": [
+        "39BC22"
+      ]
+    },
+    {
+      "base": "Small effect record, $1818 + $20 times index 0 through 39",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Initial countdown $FF.",
+      "refs": [
+        "39BC27"
+      ]
+    },
+    {
+      "base": "Small effect record, $1818 + $20 times index 0 through 39",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X, clamped to $0FBA. This store does not alter the preceding fractional byte.",
+      "refs": [
+        "39BC50"
+      ]
+    },
+    {
+      "base": "Small effect record, $1818 + $20 times index 0 through 39",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y, chosen after allocation. This store does not alter fractional byte +$07.",
+      "refs": [
+        "39BC75"
+      ]
+    },
+    {
+      "base": "Small effect record, $1818 + $20 times index 0 through 39",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Adjacent bytes for effect ID and initial selector, each set to $10.",
+      "refs": [
+        "39BC2C",
+        "39BC31"
+      ]
+    },
+    {
+      "base": "Small effect record, $1818 + $20 times index 0 through 39",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Initial flag value $30, with individual bits outside this event review.",
+      "refs": [
+        "39BC36"
+      ]
+    },
+    {
+      "base": "Small effect record, $1818 + $20 times index 0 through 39",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed Q8 horizontal drift copied from the camera-selected row.",
+      "refs": [
+        "39BC56"
+      ]
+    },
+    {
+      "base": "Small effect record, $1818 + $20 times index 0 through 39",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Initial vertical velocity word, zero.",
+      "refs": [
+        "39BC59"
+      ]
+    },
+    {
+      "base": "Small effect record, $1818 + $20 times index 0 through 39",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Two zeroed one-byte motion coefficients.",
+      "refs": [
+        "39BC39",
+        "39BC3C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F6EB",
+      "width": 2,
+      "bank": "80",
+      "target": "80F752",
+      "use": "80DB6D",
+      "meaning": "Directory word at base $F6CF plus 2 times $0E. Both dispatcher modes use this veneer."
+    },
+    {
+      "at": "80F753",
+      "width": 3,
+      "bank": "39",
+      "target": "39BB61",
+      "use": "80F752",
+      "meaning": "Three-byte operand of the unique matching JSL. The handler returns through the RTS at $80:F756."
+    },
+    {
+      "at": "39BB66",
+      "width": 2,
+      "bank": "39",
+      "target": "39BB6C",
+      "use": "39BB63",
+      "meaning": "Local phase $00, admission and duplicate check."
+    },
+    {
+      "at": "39BB68",
+      "width": 2,
+      "bank": "39",
+      "target": "39BB7E",
+      "use": "39BB63",
+      "meaning": "Local phase $02, active current and spray."
+    },
+    {
+      "at": "39BB6A",
+      "width": 2,
+      "bank": "39",
+      "target": "39BB78",
+      "use": "39BB63",
+      "meaning": "Local phase $04, shared cleanup."
+    },
+    {
+      "at": "39BB6D",
+      "width": 3,
+      "bank": "04",
+      "target": "04D3E8",
+      "use": "39BB6C",
+      "meaning": "Count the other occupied event slots with this ID."
+    },
+    {
+      "at": "39BB7B",
+      "width": 3,
+      "bank": "02",
+      "target": "02D917",
+      "use": "39BB7A",
+      "meaning": "Long tail transfer to the common event release routine."
+    },
+    {
+      "at": "39BB99",
+      "width": 2,
+      "bank": "39",
+      "target": "39BBBF",
+      "use": "39BB98",
+      "meaning": "Check the player against the vertical interval and strip thresholds."
+    },
+    {
+      "at": "39BB9C",
+      "width": 2,
+      "bank": "39",
+      "target": "39BBF2",
+      "use": "39BB9B",
+      "meaning": "Evaluate the independent camera path after the attempted push."
+    },
+    {
+      "at": "39BBC2",
+      "width": 2,
+      "bank": "39",
+      "target": "39BB9F",
+      "use": "39BBC1",
+      "meaning": "Compute the active half-open Y interval for the player."
+    },
+    {
+      "at": "39BBD5",
+      "width": 2,
+      "bank": "39",
+      "target": "39BBE0",
+      "use": "39BBD4",
+      "meaning": "Look up the row by player X."
+    },
+    {
+      "at": "39BBDA",
+      "width": 3,
+      "bank": "04",
+      "target": "04DB6F",
+      "use": "39BBD9",
+      "meaning": "Apply the signed player displacement."
+    },
+    {
+      "at": "39BBFC",
+      "width": 2,
+      "bank": "39",
+      "target": "39BBE0",
+      "use": "39BBFB",
+      "meaning": "Look up the row by camera left plus 128."
+    },
+    {
+      "at": "39BC0C",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE35",
+      "use": "39BC0B",
+      "meaning": "First random draw, with byte registers."
+    },
+    {
+      "at": "39BC15",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "39BC14",
+      "meaning": "Find a free $20-byte small-effect record, returning wide X."
+    },
+    {
+      "at": "39BC5D",
+      "width": 2,
+      "bank": "39",
+      "target": "39BB9F",
+      "use": "39BC5C",
+      "meaning": "Rebuild the active interval, preserving the wide effect index."
+    },
+    {
+      "at": "39BC6B",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE35",
+      "use": "39BC6A",
+      "meaning": "Second random draw after allocation, with wide registers."
+    },
+    {
+      "at": "04DB78",
+      "width": 2,
+      "bank": "04",
+      "target": "04DC23",
+      "use": "04DB77",
+      "meaning": "Health and action eligibility via Z."
+    }
+  ],
+  "gaps": [
+    "The level source confirms eight placed markers, not the actual admission sequence. A surviving controller performs no output on its initialization pass. This routine does not write its own phase four. Which external path requests phase four, and how often several markers contend at once, remain open.",
+    "Data reads use DBR $06, consistent with the startup bank setup and the nine physical threshold rows. The program-bank table and its long-call veneer are independent of DBR. The handler itself does not load a bank register.",
+    "The XSharp hook merges adjacent equal strengths and binds motor outputs to six push strips per half and a single emitter. It does not create one contending $10-byte type 2 slot per marker. TriggerPush also checks engine conditions such as NoClip and stage exit. These extra predicates alone do not prove a reachable gameplay discrepancy.",
+    "CurrentParticles samples the engine viewport center and right edge plus 16. The CPU uses fixed additions of 128 and 272 to camera left. These expressions agree for the native viewport, with differences possible at other widths. Original small-effect capacity in XSharp depends on UseOriginalObjectSlots.",
+    "The annotation covers slot creation and the two random draws. Subsequent spray motion, presentation, motor writes, activation scheduling, full-scene ordering and collision against walls were not tested in a live game. Existing test sources were consulted without running the test suite."
+  ]
+}

@@ -1,0 +1,1332 @@
+{
+  "id": "x2-stage-route",
+  "game": "X2",
+  "title": "Stage Select return, confirmation and replay routing",
+  "summary": "Static X2 USA review, SHA-1 637079014421563283CDED6AEAA0604597B2E33C. The stage-end branch at $00:9AB4 waits for input in an intermediate controller, then resets $D1 and $D2. A zero $1FD2 on first entry bypasses Stage Select for stage zero. After a valid selection the exit alternates two states eight times, then starts the two-tick countdown at 14. The next mode uses the selected stage ID and eight weapon acquisition bits to decide whether to enter a separate presentation sequence. Stages 1 through 8 use masks $04,$20,$02,$80,$40,$01,$10,$08 in stage order. The direct path sets $1FD4 to one. The presentation path temporarily replaces the stage with $0D, then restores the saved ID. Both paths join at $00:972A. Main dispatch uses DP zero and byte A and indexes. Explicit REP/SEP pairs mark word operations. Absolute data tables assume the $06 data bank convention established at $00:803B, while indexed control transfers read words in the program bank.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-stage-select.md",
+    "docs/parity/native-code/x2/x2-weapon-slots.md",
+    "docs/native-pause-menus.md",
+    "docs/x2-runtime-research.md",
+    "MegaEDXCore/Research/mmx2-usa-runtime.json"
+  ],
+  "blocks": [
+    {
+      "at": "07989D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Locate three late states that publish a positive stage-end signal.",
+      "notes": {
+        "07989D": "Read the actor step as an even byte offset.",
+        "07989F": "Index the bank $07 table at $98A6.",
+        "0798A2": "Continue through the shared tail after the selected step."
+      }
+    },
+    {
+      "at": "079A3A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the actor countdown to expire.",
+      "notes": {
+        "079A3A": "Decrement local +$33.",
+        "079A3C": "Stay while nonzero.",
+        "079A40": "Reload with one.",
+        "079A44": "Enter step $0C."
+      }
+    },
+    {
+      "at": "079A47",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Use the last shared decrement as the transition condition.",
+      "notes": {
+        "079A47": "Decrement $00CB.",
+        "079A4A": "Decrement $00CC.",
+        "079A4D": "The decrement of $00CD supplies Z.",
+        "079A50": "Wait for that last byte alone to reach zero.",
+        "079A54": "Enter step $0E.",
+        "079A58": "Seed +$33 with $FF, giving 255 decrements before zero if uninterrupted."
+      }
+    },
+    {
+      "at": "079A5B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Publish completion and enable the next selector entry.",
+      "notes": {
+        "079A5B": "Decrement the byte armed at step $0C.",
+        "079A5D": "Return without either write while nonzero.",
+        "079A61": "Publish positive stage-end signal 1.",
+        "079A64": "Set the separate first-pass gate to 1 in the same call."
+      }
+    },
+    {
+      "at": "009AB4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Connect an ordinary end-of-stage branch to mode zero.",
+      "notes": {
+        "009AB4": "Call the intermediate controller before changing the outer mode.",
+        "009AB7": "On return select mode zero.",
+        "009AB9": "Reset the first-pass byte so the next dispatch checks $1FD2."
+      }
+    },
+    {
+      "at": "00EF41",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve caller flags and direct page once.",
+      "notes": {
+        "00EF41": "Save status before forcing local widths.",
+        "00EF42": "Preserve the original direct page until the final return."
+      }
+    },
+    {
+      "at": "00EF43",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Run the intermediate controller until its active byte clears.",
+      "notes": {
+        "00EF43": "Force byte A and indexes on every iteration.",
+        "00EF48": "Use DP $1E58, later reused by Stage Select.",
+        "00EF49": "Read the phase at $1E59.",
+        "00EF4B": "Dispatch offsets 0, 2, 4 and 6 through bank $00 words.",
+        "00EF4E": "Test the active byte at $1E58 after the handler returns.",
+        "00EF50": "A zero result exits the loop.",
+        "00EF55": "Select DP zero for the service calls.",
+        "00EF56": "Run the active-loop long service.",
+        "00EF5A": "Continue the active-loop work.",
+        "00EF5D": "Run the shared update.",
+        "00EF60": "Call the synchronization routine.",
+        "00EF63": "Reinstall the local DP on the next iteration."
+      }
+    },
+    {
+      "at": "00EF65",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Complete the exit with the direct page restored.",
+      "notes": {
+        "00EF68": "Select DP zero for a final pair of shared calls.",
+        "00EF69": "Run the shared update.",
+        "00EF6C": "Synchronize once.",
+        "00EF6F": "Restore the saved direct page.",
+        "00EF70": "Restore status from entry, M8/X8 on the reviewed branch."
+      }
+    },
+    {
+      "at": "00EF71",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the outer stage-end handler.",
+      "notes": {
+        "00EF71": "The caller can now reset the dispatch bytes."
+      }
+    },
+    {
+      "at": "00EF7A",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize local state and schedule the second phase.",
+      "notes": {
+        "00EF7A": "Run common initialization.",
+        "00EF7D": "Increment the local active marker.",
+        "00EF81": "Seed +$07 with four.",
+        "00EF83": "Seed +$04 with four.",
+        "00EF87": "Select phase 2.",
+        "00EF8B": "Write four to $1F23.",
+        "00EF8E": "Set $1F22 to the same value.",
+        "00EF91": "Prepare stage-end data.",
+        "00EF96": "Call the shared request routine.",
+        "00EF9E": "Temporarily use DP zero.",
+        "00EFA1": "Process the first setup request.",
+        "00EFA4": "Synchronize.",
+        "00EFA9": "Process the second setup request.",
+        "00EFAC": "Synchronize.",
+        "00EFB1": "Process the third setup request.",
+        "00EFB4": "Synchronize.",
+        "00EFB9": "Run the long helper with a byte index.",
+        "00EFBD": "Widen indexes only.",
+        "00EFC5": "Run the next helper with word indexes.",
+        "00EFC9": "Restore byte indexes.",
+        "00EFCB": "Restore DP $1E58.",
+        "00EFCC": "Finish setup."
+      }
+    },
+    {
+      "at": "00EFD0",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the input wait.",
+      "notes": {
+        "00EFD4": "Switch temporarily to DP zero.",
+        "00EFD5": "Clear the brightness shadow.",
+        "00EFD8": "Run the transition helper.",
+        "00EFDB": "Restore local DP.",
+        "00EFDE": "Enter phase 4."
+      }
+    },
+    {
+      "at": "00EFE1",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Test two absolute input bytes before releasing the wait.",
+      "notes": {
+        "00EFE4": "Accept mask $D0 in $00A9.",
+        "00EFE6": "A nonzero result skips the second test.",
+        "00EFEB": "Otherwise accept mask $C0 in $00A8.",
+        "00EFED": "If both tests fail, leave the phase unchanged.",
+        "00EFF1": "Set phase 6. Teardown runs on the next dispatch."
+      }
+    },
+    {
+      "at": "00EFF4",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the local bytes before returning to the selector gate.",
+      "notes": {
+        "00EFF6": "Request the transition with Y equal to four.",
+        "00EFFD": "Use DP zero for cleanup.",
+        "00EFFE": "Perform shared cleanup.",
+        "00F003": "Set bits zero through two of $00A3.",
+        "00F006": "Synchronize before clearing local state.",
+        "00F009": "Restore DP $1E58.",
+        "00F00A": "Zero the active byte tested at $00:EF4E.",
+        "00F00C": "Clear $1E59, also used by Stage Select.",
+        "00F00E": "Clear $1E5A.",
+        "00F010": "Clear $1E5B."
+      }
+    },
+    {
+      "at": "009631",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish a fresh outer initialization from mode-zero reentry.",
+      "notes": {
+        "009631": "Reset outer state $D0.",
+        "009633": "Reset the mode.",
+        "009635": "Reset mode substate.",
+        "009637": "Reset the nested state.",
+        "009639": "Only this load and the following calls repeat.",
+        "00963B": "Select initialization or the mode dispatcher from two bank $00 words.",
+        "00963E": "Synchronize after the handler.",
+        "009641": "Loop without repeating initial clears."
+      }
+    },
+    {
+      "at": "009647",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Start with stage zero and the selector gate closed.",
+      "notes": {
+        "009647": "Clear selected stage.",
+        "00964A": "Clear variant.",
+        "00964D": "Clear the next progression byte.",
+        "009656": "Clear the alternate checkpoint input.",
+        "009659": "Initialize the saved cursor record offset.",
+        "00965C": "Begin clearing three adjacent progression bytes.",
+        "009665": "Clear $1FD9.",
+        "00966A": "Initialize the lives byte to two.",
+        "00966F": "Initialize $1FD1 to sixteen.",
+        "009672": "Clear equipped parts.",
+        "009675": "Close the first-pass gate.",
+        "009678": "Clear $1FB5.",
+        "00967B": "Clear $1FD3.",
+        "009680": "Clear the first pair of bytes at $1FB6.",
+        "009683": "Clear the next pair at $1FB8.",
+        "009688": "Clear eleven consecutive weapon words.",
+        "00968D": "Set bit 6 of the final high byte after that clear.",
+        "009692": "Set the outer offset to 2.",
+        "009694": "Start inner mode zero.",
+        "009696": "Force first-pass setup.",
+        "00969A": "Run setup for index zero.",
+        "00969F": "Repeat with index one.",
+        "0096A2": "Start shared setup.",
+        "0096A5": "Continue shared setup.",
+        "0096A8": "Continue before the final tail transfer.",
+        "0096AB": "Tail-call the last setup routine."
+      }
+    },
+    {
+      "at": "009FDB",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Clear word offsets $14 down through zero.",
+      "notes": {
+        "009FDB": "Use 16-bit A with byte indexes.",
+        "009FDF": "Zero one two-byte record.",
+        "009FE4": "Repeat until X underflows to $FE.",
+        "009FE6": "Restore byte A."
+      }
+    },
+    {
+      "at": "0096AE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the main mode by even byte offset.",
+      "notes": {
+        "0096AE": "Read the mode from DP zero.",
+        "0096B0": "Use the six bank $00 words at $96B3. Offsets 0, 2 and 4 are relevant here."
+      }
+    },
+    {
+      "at": "0096BF",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Check the gate only on the first pass through mode zero.",
+      "notes": {
+        "0096C1": "A nonzero substate jumps to the selector without retrying the gate.",
+        "0096C3": "Mark the first pass before setup.",
+        "0096C5": "Start the setup sequence.",
+        "0096C8": "Run the same helper used at the intermediate entry.",
+        "0096CB": "Continue setup.",
+        "0096CE": "Finish the sequence before reading the gate.",
+        "0096D1": "Read the whole byte set by the delayed bank $07 writer.",
+        "0096D4": "Any nonzero value admits Stage Select."
+      }
+    },
+    {
+      "at": "0096D6",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Bypass the selector when the gate is closed.",
+      "notes": {
+        "0096D6": "Force stage zero.",
+        "0096D9": "Clear parts ownership.",
+        "0096DE": "Go directly to mode 2.",
+        "0096E0": "Start mode 2 at substate zero.",
+        "0096E2": "Clear the presentation phase.",
+        "0096E4": "Clear nested presentation state.",
+        "0096E6": "Clear the following state byte.",
+        "0096E8": "Reset the selector phase.",
+        "0096EB": "Reset the selector substate.",
+        "0096EE": "Reset the nested selector state."
+      }
+    },
+    {
+      "at": "0096F2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enter Stage Select.",
+      "notes": {
+        "0096F2": "Transfer to the selector wrapper which installs DP $1E58."
+      }
+    },
+    {
+      "at": "00BFC9",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Anchor the exit after a valid stage selection.",
+      "notes": {
+        "00BFCB": "Enter phase $0C with DP $1E58.",
+        "00BFCD": "Begin at exit substate zero.",
+        "00BFCF": "Clear the nested state.",
+        "00BFD3": "Preserve the cursor record offset separately from the stage ID.",
+        "00BFD8": "Issue the request before returning to the selector wrapper."
+      }
+    },
+    {
+      "at": "00BFF8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the exit after the common map services.",
+      "notes": {
+        "00BFF8": "Read the local substate.",
+        "00BFFA": "Use offsets zero, two, four and six in the four bank $00 words."
+      }
+    },
+    {
+      "at": "00C005",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the alternating exit states and later countdown.",
+      "notes": {
+        "00C005": "Force M8/X8.",
+        "00C009": "Hold the final countdown timer at two.",
+        "00C00D": "Set the first countdown value to fourteen.",
+        "00C011": "Issue a single request before arming the cycle count.",
+        "00C017": "Set eight alternating pairs.",
+        "00C01B": "Set $00C1 to $17.",
+        "00C01E": "Zero $00C9.",
+        "00C023": "Write $3F to $00CA.",
+        "00C028": "Choose substate two.",
+        "00C02A": "Clear the nested state."
+      }
+    },
+    {
+      "at": "00C02D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Set three shared bytes to their five-bit maximum.",
+      "notes": {
+        "00C02F": "Write $1F to $00CB.",
+        "00C032": "Repeat for $00CC.",
+        "00C035": "Repeat for $00CD.",
+        "00C03A": "Enter the clear half of the cycle."
+      }
+    },
+    {
+      "at": "00C03D",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the three bytes and count one pair.",
+      "notes": {
+        "00C03D": "Clear $00CB.",
+        "00C040": "Clear $00CC.",
+        "00C043": "Clear $00CD.",
+        "00C046": "Decrement the pair count only here.",
+        "00C048": "After the eighth pair enter the final transition.",
+        "00C04C": "Otherwise return to substate two."
+      }
+    },
+    {
+      "at": "00C04F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Select the two-update countdown after the last pair.",
+      "notes": {
+        "00C04F": "Clear $00C9.",
+        "00C052": "Clear $00CA.",
+        "00C057": "Call the transition helper with Y equal to four.",
+        "00C05C": "Use the previously seeded timer in substate six."
+      }
+    },
+    {
+      "at": "00C05F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Throttle the final brightness countdown.",
+      "notes": {
+        "00C05F": "Decrement the local delay.",
+        "00C061": "Only zero advances the countdown.",
+        "00C063": "Return on the first tick of each delay."
+      }
+    },
+    {
+      "at": "00C064",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Publish fourteen through zero with a two-call interval.",
+      "notes": {
+        "00C066": "Rearm the delay at two.",
+        "00C06A": "Publish the current value before decrement.",
+        "00C06E": "Save the decremented value.",
+        "00C070": "After publishing zero the decrement produces $FF and starts cleanup. This is the thirtieth substate-six call if uninterrupted."
+      }
+    },
+    {
+      "at": "00C073",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Clear pointed records and enter the stage gate.",
+      "notes": {
+        "00C073": "Widen both A and indexes.",
+        "00C078": "Read eight dynamic WRAM address words in descending order.",
+        "00C080": "Clear the first word through the data bank.",
+        "00C083": "Clear the second word of the same record.",
+        "00C088": "Repeat to byte offset zero.",
+        "00C08A": "Restore byte widths.",
+        "00C08C": "Increment the outer mode byte once.",
+        "00C08F": "The second increment changes mode zero to two.",
+        "00C092": "Start the mode gate at offset zero.",
+        "00C095": "Clear the presentation phase.",
+        "00C098": "Clear nested state.",
+        "00C09B": "Clear the next state byte.",
+        "00C0A0": "Restore the BG1 screen configuration byte."
+      }
+    },
+    {
+      "at": "0096F5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the replay gate, presentation or stage setup.",
+      "notes": {
+        "0096F5": "Read the mode-two substate through DP zero.",
+        "0096F7": "Dispatch offsets 0, 2 and 4 in bank $00."
+      }
+    },
+    {
+      "at": "009700",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Handle the intro and the common bypass result.",
+      "notes": {
+        "009700": "Default the bypass flag to zero.",
+        "009703": "Load the selected stage as a byte index.",
+        "009706": "Only a nonzero stage consults the eligibility table.",
+        "00970A": "Store one for stage zero, an ineligible table entry or an acquired weapon.",
+        "00970F": "Substate four skips the presentation sequence."
+      }
+    },
+    {
+      "at": "009712",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Compare the selected stage mask to acquired weapon slots.",
+      "notes": {
+        "009712": "With DBR $06, the gate is one at stages 1 through 8 and zero at 9 through 12.",
+        "009715": "A zero entry bypasses the mask table entirely.",
+        "009717": "Build the eight-bit acquisition mask and count.",
+        "00971A": "Reload the stage because the mask routine consumes X.",
+        "00971D": "AND the acquisition byte with the stage-specific mask at $06:8857 + X.",
+        "009720": "An owned slot selects the bypass, irrespective of remaining energy.",
+        "009724": "A missing slot selects substate two and leaves $1FD4 zero."
+      }
+    },
+    {
+      "at": "00A110",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Pack eight high-byte acquisition flags into a bit mask.",
+      "notes": {
+        "00A110": "Clear the packed mask.",
+        "00A112": "Clear its population count.",
+        "00A114": "Start at the last of eight records, with a two-byte stride.",
+        "00A116": "Shift earlier results left before adding the next low bit.",
+        "00A118": "BIT reads bit 6 into V from $1FC9, $1FC7, down to $1FBB.",
+        "00A11B": "Skip the low bit and count when this slot is unowned.",
+        "00A11F": "Set bit zero of the growing mask.",
+        "00A121": "Count an acquired slot.",
+        "00A125": "Repeat through offset zero. The first slot ends in bit zero.",
+        "00A127": "Return the complete mask in A.",
+        "00A129": "Set Z for all eight. The stage gate uses the mask itself."
+      }
+    },
+    {
+      "at": "009727",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Transfer to the presentation controller.",
+      "notes": {
+        "009727": "The presentation wrapper returns through the outer dispatch."
+      }
+    },
+    {
+      "at": "00B9D6",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch a temporary controller using DP $0D18.",
+      "notes": {
+        "00B9DA": "Install the temporary direct page.",
+        "00B9DB": "Index the phase from the absolute outer state $00D3.",
+        "00B9DE": "Nine program-bank words cover even offsets zero through $10.",
+        "00B9E1": "Restore the direct page before common services.",
+        "00B9E2": "Run the first shared service.",
+        "00B9E5": "Run the next shared service.",
+        "00B9EB": "Leave DP zero.",
+        "00B9EC": "Tail-transfer after each phase."
+      }
+    },
+    {
+      "at": "00BA01",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the temporary controller before replacing the stage ID.",
+      "notes": {
+        "00BA01": "Run setup before changing the local status.",
+        "00BA04": "Increment local +$00 at $0D18.",
+        "00BA06": "Increment the adjacent absolute record at $0D58.",
+        "00BA0D": "Switch temporarily to DP zero.",
+        "00BA10": "Write four to $1F22.",
+        "00BA13": "Write four to $1F23.",
+        "00BA16": "Write four to $1F21.",
+        "00BA19": "Write four to $09FF.",
+        "00BA21": "Save three shared bytes in $7F:CD90 through $7F:CD92.",
+        "00BA26": "Process indexes two through zero.",
+        "00BA28": "Call common setup.",
+        "00BA2B": "Continue common setup.",
+        "00BA30": "Submit setup request one.",
+        "00BA33": "Synchronize.",
+        "00BA38": "Submit setup request two.",
+        "00BA3B": "Synchronize.",
+        "00BA40": "Submit setup request three.",
+        "00BA43": "Synchronize.",
+        "00BA48": "Submit setup request four.",
+        "00BA4B": "Synchronize before sampling the original stage."
+      }
+    },
+    {
+      "at": "00BA4E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve the selected stage before loading the temporary one.",
+      "notes": {
+        "00BA4E": "Read the original stage ID, here in the range 1 through 8.",
+        "00BA51": "Save the ID at $0D4B, also +$33 under DP $0D18.",
+        "00BA55": "Save stage minus one in $1F18.",
+        "00BA5A": "Replace the active stage ID with $0D during this sequence.",
+        "00BA5D": "Call the setup routine with the temporary ID in place."
+      }
+    },
+    {
+      "at": "00BC22",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the penultimate counter to become negative.",
+      "notes": {
+        "00BC24": "A set sign bit enters the final delay setup.",
+        "00BC26": "Call the step helper while the sign bit remains clear.",
+        "00BC2A": "Decrement the local counter.",
+        "00BC2C": "Join the common per-step tail."
+      }
+    },
+    {
+      "at": "00BC2E",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the last presentation wait.",
+      "notes": {
+        "00BC30": "Set the countdown to 90.",
+        "00BC34": "Select the last phase, offset $10.",
+        "00BC37": "Run the common step tail."
+      }
+    },
+    {
+      "at": "00BC3C",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the selected stage on expiration.",
+      "notes": {
+        "00BC3C": "Decrement the local 90-step countdown.",
+        "00BC3E": "Until zero run just the common tail.",
+        "00BC42": "Request the transition at Y equal to four.",
+        "00BC48": "Use DP zero for cleanup.",
+        "00BC49": "Call cleanup.",
+        "00BC4F": "Restore DP $0D18.",
+        "00BC50": "Recover the original stage from $0D4B.",
+        "00BC53": "Replace the temporary $0D before stage setup.",
+        "00BC58": "Select substate four, the same destination as the bypass.",
+        "00BC5B": "Clear the presentation phase.",
+        "00BC5E": "Clear nested state.",
+        "00BC61": "Clear the following state byte.",
+        "00BC64": "Call the common tail even on the final update."
+      }
+    },
+    {
+      "at": "00972A",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the selected stage, checkpoint and owned weapon records.",
+      "notes": {
+        "00972C": "Set $00CF to nine.",
+        "009731": "Set the long-addressed flag $7E:FFC6.",
+        "009737": "Run setup for index zero.",
+        "00973C": "Repeat for index one.",
+        "00973F": "Begin shared setup.",
+        "009742": "Continue shared setup.",
+        "009745": "Continue the sequence.",
+        "009748": "Finish common initialization.",
+        "00974D": "Run the long setup helper.",
+        "009751": "Synchronize.",
+        "009756": "Repeat setup for index one.",
+        "00975B": "Submit the common request.",
+        "00975E": "Synchronize before the stage request.",
+        "009761": "Read the actual selected stage after either path.",
+        "009766": "Compute the even request offset 2 * stage + 4.",
+        "009769": "Submit that request through Y.",
+        "00976C": "Set checkpoint zero by default.",
+        "009772": "A zero $1FB2 keeps the default.",
+        "009776": "A nonzero $1FB2 selects checkpoint three.",
+        "009779": "Reset eligible acquired weapon records.",
+        "00977E": "Publish mode four.",
+        "009780": "Start its first substate.",
+        "009782": "Clear the nested phase."
+      }
+    },
+    {
+      "at": "009FE9",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Restore selected weapon words without changing unowned entries.",
+      "notes": {
+        "009FE9": "Use 16-bit A with byte indexes.",
+        "009FEB": "Start at offset $14 as in the fresh initialization loop.",
+        "009FED": "With M16, BIT places bit 14 of the word into V. This is bit 6 of the high byte.",
+        "009FF0": "Leave an unowned word untouched.",
+        "009FF4": "Skip offset $10 even when bit 14 is set.",
+        "009FF9": "Replace eligible words with the complete constant $DC00.",
+        "009FFE": "Repeat by two bytes down to zero.",
+        "00A000": "Return to M8."
+      }
+    },
+    {
+      "at": "009785",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the stage mode table.",
+      "notes": {
+        "009785": "The preceding handoff leaves $D2 zero.",
+        "009787": "Read the first of eight bank $00 handler words."
+      }
+    },
+    {
+      "at": "009A5C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Observe an additional consumer of the bypass flag.",
+      "notes": {
+        "009A5C": "Read $1FD4 during stage-end processing.",
+        "009A5F": "A nonzero value skips only the first call shown.",
+        "009A61": "Invoke $A7AC when the flag is still zero.",
+        "009A64": "Both paths reach the shared $A1CC call."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Bank $07 actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even state offset. The late path advances $0A to $0C to $0E.",
+      "refs": [
+        "07989D",
+        "079A44",
+        "079A54"
+      ]
+    },
+    {
+      "base": "Bank $07 actor direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Byte timer rearmed at $FF for the last delay.",
+      "refs": [
+        "079A3A",
+        "079A40",
+        "079A58",
+        "079A5B"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "The late bank $07 state publishes 1 here on the same update as the gate write.",
+      "refs": [
+        "079A61"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1FD2",
+      "size": 1,
+      "meaning": "First-pass selector gate. Fresh initialization clears it. A nonzero value admits the selector, including the 1 written by the late actor.",
+      "refs": [
+        "009675",
+        "079A64",
+        "0096D1",
+        "0096D4"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$00A8",
+      "size": 2,
+      "meaning": "Two input bytes in the stage-end wait. The test accepts high byte mask $D0 or low byte mask $C0.",
+      "refs": [
+        "00EFE1",
+        "00EFE4",
+        "00EFE8",
+        "00EFEB"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$00D0",
+      "size": 1,
+      "meaning": "Outer state table byte offset. Zero initializes progression and two runs the game mode dispatcher.",
+      "refs": [
+        "009631",
+        "009639",
+        "009692"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$00D1",
+      "size": 1,
+      "meaning": "Even mode offset. Zero reaches the selector gate, two classifies the stage and four begins stage mode.",
+      "refs": [
+        "009AB7",
+        "0096AE",
+        "0096DE",
+        "00C08C",
+        "00C08F",
+        "00977E"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$00D2",
+      "size": 1,
+      "meaning": "First-pass marker in mode zero. In mode two it selects classification, presentation or setup via offsets 0, 2 or 4.",
+      "refs": [
+        "009AB9",
+        "0096BF",
+        "0096C3",
+        "0096F5",
+        "00970F",
+        "009724",
+        "00BC58",
+        "009780"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$00D3",
+      "size": 1,
+      "meaning": "Presentation phase through the nine $00:B9EF words. The last handler clears it before entering common setup.",
+      "refs": [
+        "00C095",
+        "00B9DB",
+        "00BC34",
+        "00BC5B"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Selected stage ID. Presentation temporarily uses $0D. The restored ID supplies the later request offset.",
+      "refs": [
+        "0096D6",
+        "009703",
+        "00BA4E",
+        "00BA5A",
+        "00BC53",
+        "009761"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1FD5",
+      "size": 1,
+      "meaning": "Saved grid byte offset from the current nine-byte cursor record. Distinct from the selected stage.",
+      "refs": [
+        "009659",
+        "00BFD3"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1FD4",
+      "size": 1,
+      "meaning": "Bypass indicator. Initialized to zero and set to one on the direct stage path. A later nonzero test skips $00:A7AC. Other paths can also write this byte.",
+      "refs": [
+        "009700",
+        "00970A",
+        "009A5C",
+        "009A5F"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1FB2",
+      "size": 1,
+      "meaning": "A nonzero byte selects the checkpoint override during common stage setup.",
+      "refs": [
+        "009656",
+        "00976F",
+        "009772"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1FB4",
+      "size": 1,
+      "meaning": "Checkpoint index assigned zero or three at the stage handoff.",
+      "refs": [
+        "00976C",
+        "009776"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1FBA + 2*i",
+      "size": 2,
+      "meaning": "Eleven little-endian records at indexes 0 through 10. Ownership is high-byte bit 6. Restore writes $DC00 to owned words except index 8. Only indexes 0 through 7 participate in the selection mask.",
+      "refs": [
+        "009FDF",
+        "009FED",
+        "009FF4",
+        "009FF9",
+        "00A118"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Packed ownership mask, bit i from bit 6 at $1FBB + 2*i for i from zero through seven.",
+      "refs": [
+        "00A110",
+        "00A116",
+        "00A11F",
+        "00A127"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0001",
+      "size": 1,
+      "meaning": "Count of acquired slots in the same eight-record scan, range zero through eight.",
+      "refs": [
+        "00A112",
+        "00A121"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$884A + stage",
+      "size": 1,
+      "meaning": "Thirteen gate bytes at indexes 0 through 12. Zero and 9 through 12 are zero, 1 through 8 are one. The caller separately bypasses stage zero.",
+      "refs": [
+        "009703",
+        "009712",
+        "009715"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$8857 + stage",
+      "size": 1,
+      "meaning": "Nine bytes including unused index zero. Stage IDs 1 through 8 map to one-based weapon slots 3, 6, 2, 8, 7, 1, 5 and 4. This path has no separate variant comparison or explicit bounds check.",
+      "refs": [
+        "00971A",
+        "00971D",
+        "009720"
+      ]
+    },
+    {
+      "base": "Selector DP $1E58",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active marker of the intermediate controller. Teardown clears it before returning to the outer mode.",
+      "refs": [
+        "00EF7D",
+        "00EF4E",
+        "00F00A"
+      ]
+    },
+    {
+      "base": "Selector DP $1E58",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Intermediate phase offsets 0, 2, 4 and 6. Cleared before reuse by Stage Select, which enters $0C after accepting a choice.",
+      "refs": [
+        "00EF49",
+        "00EF87",
+        "00EFDE",
+        "00EFF1",
+        "00F00C",
+        "00BFCB"
+      ]
+    },
+    {
+      "base": "Selector DP $1E58",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Exit substate as a byte offset through the four words at $00:BFFD.",
+      "refs": [
+        "00BFCD",
+        "00BFF8",
+        "00C028",
+        "00C03A",
+        "00C04C",
+        "00C05C"
+      ]
+    },
+    {
+      "base": "Selector DP $1E58",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Delay in countdown dispatches, initialized to two before the alternating states and rearmed at two.",
+      "refs": [
+        "00C009",
+        "00C05F",
+        "00C066"
+      ]
+    },
+    {
+      "base": "Selector DP $1E58",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Eight pairs of writes. Only the clearing half decrements this byte.",
+      "refs": [
+        "00C017",
+        "00C046"
+      ]
+    },
+    {
+      "base": "Selector DP $1E58",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Brightness countdown seeded at 14. The current value is written to $00B4 before decrement.",
+      "refs": [
+        "00C00D",
+        "00C068",
+        "00C06A",
+        "00C06E"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$00CB",
+      "size": 3,
+      "meaning": "Three consecutive bytes set together to $1F then zero on the selector exit. The bank $07 actor also decrements the three bytes in a different context.",
+      "refs": [
+        "00C02F",
+        "00C032",
+        "00C035",
+        "00C03D",
+        "00C040",
+        "00C043",
+        "079A4D"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CD70 + 2*i",
+      "size": 2,
+      "meaning": "Eight dynamic address words with i descending from 7 through 0. Each selects two consecutive data-bank words to clear.",
+      "refs": [
+        "00C078",
+        "00C07C",
+        "00C080",
+        "00C083"
+      ]
+    },
+    {
+      "base": "Presentation DP $0D18",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Selected stage backup at absolute address $0D4B. The original ID survives the temporary $0D assignment.",
+      "refs": [
+        "00BA51",
+        "00BC50",
+        "00BC53"
+      ]
+    },
+    {
+      "base": "Presentation DP $0D18",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Local presentation timer. The final phase starts with 90 and waits for the decrement to zero.",
+      "refs": [
+        "00BC22",
+        "00BC2A",
+        "00BC30",
+        "00BC3C"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F18",
+      "size": 1,
+      "meaning": "Zero-based stage index saved before presentation replaces the active stage.",
+      "refs": [
+        "00BA54",
+        "00BA55"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0798B0",
+      "width": 2,
+      "bank": "07",
+      "target": "079A3A",
+      "use": "07989F",
+      "meaning": "Step $0A waits on the actor timer."
+    },
+    {
+      "at": "0798B2",
+      "width": 2,
+      "bank": "07",
+      "target": "079A47",
+      "use": "07989F",
+      "meaning": "Step $0C counts down three shared bytes."
+    },
+    {
+      "at": "0798B4",
+      "width": 2,
+      "bank": "07",
+      "target": "079A5B",
+      "use": "07989F",
+      "meaning": "Step $0E publishes the stage-end and selector gates."
+    },
+    {
+      "at": "009AB5",
+      "width": 2,
+      "bank": "00",
+      "target": "00EF41",
+      "use": "009AB4",
+      "meaning": "Blocking controller on this return path."
+    },
+    {
+      "at": "00EF72",
+      "width": 2,
+      "bank": "00",
+      "target": "00EF7A",
+      "use": "00EF4B",
+      "meaning": "Phase zero starts the controller."
+    },
+    {
+      "at": "00EF74",
+      "width": 2,
+      "bank": "00",
+      "target": "00EFD0",
+      "use": "00EF4B",
+      "meaning": "Phase two prepares the input wait."
+    },
+    {
+      "at": "00EF76",
+      "width": 2,
+      "bank": "00",
+      "target": "00EFE1",
+      "use": "00EF4B",
+      "meaning": "Phase four tests the input masks."
+    },
+    {
+      "at": "00EF78",
+      "width": 2,
+      "bank": "00",
+      "target": "00EFF4",
+      "use": "00EF4B",
+      "meaning": "Phase six clears the shared local state."
+    },
+    {
+      "at": "009643",
+      "width": 2,
+      "bank": "00",
+      "target": "009647",
+      "use": "00963B",
+      "meaning": "Outer offset zero initializes progression fields."
+    },
+    {
+      "at": "009645",
+      "width": 2,
+      "bank": "00",
+      "target": "0096AE",
+      "use": "00963B",
+      "meaning": "Outer offset two runs the inner mode table."
+    },
+    {
+      "at": "009689",
+      "width": 2,
+      "bank": "00",
+      "target": "009FDB",
+      "use": "009688",
+      "meaning": "Initialize the contiguous weapon word array."
+    },
+    {
+      "at": "0096B3",
+      "width": 2,
+      "bank": "00",
+      "target": "0096BF",
+      "use": "0096B0",
+      "meaning": "Mode zero checks the Stage Select gate."
+    },
+    {
+      "at": "0096B5",
+      "width": 2,
+      "bank": "00",
+      "target": "0096F5",
+      "use": "0096B0",
+      "meaning": "Mode two chooses the direct or presentation route."
+    },
+    {
+      "at": "0096B7",
+      "width": 2,
+      "bank": "00",
+      "target": "009785",
+      "use": "0096B0",
+      "meaning": "Mode four consumes the prepared stage."
+    },
+    {
+      "at": "0096F3",
+      "width": 2,
+      "bank": "00",
+      "target": "00BC69",
+      "use": "0096F2",
+      "meaning": "Use the earlier grid, movement and confirmation controller."
+    },
+    {
+      "at": "00BFFD",
+      "width": 2,
+      "bank": "00",
+      "target": "00C005",
+      "use": "00BFFA",
+      "meaning": "Exit initialization."
+    },
+    {
+      "at": "00BFFF",
+      "width": 2,
+      "bank": "00",
+      "target": "00C02D",
+      "use": "00BFFA",
+      "meaning": "Write the high setting to the three bytes."
+    },
+    {
+      "at": "00C001",
+      "width": 2,
+      "bank": "00",
+      "target": "00C03D",
+      "use": "00BFFA",
+      "meaning": "Clear all three bytes and count completed pairs."
+    },
+    {
+      "at": "00C003",
+      "width": 2,
+      "bank": "00",
+      "target": "00C05F",
+      "use": "00BFFA",
+      "meaning": "Final timed countdown and mode handoff."
+    },
+    {
+      "at": "00C012",
+      "width": 3,
+      "bank": "00",
+      "target": "00EA07",
+      "use": "00C011",
+      "meaning": "Long service call during exit initialization."
+    },
+    {
+      "at": "0096FA",
+      "width": 2,
+      "bank": "00",
+      "target": "009700",
+      "use": "0096F7",
+      "meaning": "Classify the current stage and the corresponding acquisition bit."
+    },
+    {
+      "at": "0096FC",
+      "width": 2,
+      "bank": "00",
+      "target": "009727",
+      "use": "0096F7",
+      "meaning": "Presentation route for a missing stage weapon."
+    },
+    {
+      "at": "0096FE",
+      "width": 2,
+      "bank": "00",
+      "target": "00972A",
+      "use": "0096F7",
+      "meaning": "Common stage preparation."
+    },
+    {
+      "at": "009718",
+      "width": 2,
+      "bank": "00",
+      "target": "00A110",
+      "use": "009717",
+      "meaning": "Return slot ownership in A and a separate count at DP +$01."
+    },
+    {
+      "at": "009728",
+      "width": 2,
+      "bank": "00",
+      "target": "00B9D6",
+      "use": "009727",
+      "meaning": "Bank $00 presentation wrapper."
+    },
+    {
+      "at": "00B9EF",
+      "width": 2,
+      "bank": "00",
+      "target": "00BA01",
+      "use": "00B9DE",
+      "meaning": "Presentation entry, including the stage backup."
+    },
+    {
+      "at": "00B9FD",
+      "width": 2,
+      "bank": "00",
+      "target": "00BC22",
+      "use": "00B9DE",
+      "meaning": "Penultimate phase prepares the final wait."
+    },
+    {
+      "at": "00B9FF",
+      "width": 2,
+      "bank": "00",
+      "target": "00BC3C",
+      "use": "00B9DE",
+      "meaning": "Last phase restores the selected stage and resets nested states."
+    },
+    {
+      "at": "00977A",
+      "width": 2,
+      "bank": "00",
+      "target": "009FE9",
+      "use": "009779",
+      "meaning": "Restore acquired records, excluding byte offset $10."
+    },
+    {
+      "at": "00978A",
+      "width": 2,
+      "bank": "00",
+      "target": "00979A",
+      "use": "009787",
+      "meaning": "First stage-mode handler after selection and load setup."
+    },
+    {
+      "at": "009A62",
+      "width": 2,
+      "bank": "00",
+      "target": "00A7AC",
+      "use": "009A61",
+      "meaning": "Conditional stage-end service. Its internal work is outside this trace."
+    }
+  ],
+  "gaps": [
+    "The ordinary $00:9AB4 return branch is one path among several. The bank $07 countdown proves a producer for the selection gate. Its actor identity, room trigger and timing remain unverified.",
+    "The earlier cursor review covers marker motion and input priority. Here the choice path begins after a valid stage ID was committed. The stage-end loop reads $00A8/$00A9, while the map confirmation path reads $00AD. Physical button mapping, edge behavior, visible flash timing and lengths in rendered frames require captures.",
+    "Presentation setup and final restoration are traced at state boundaries. Intermediate presentation handlers, transfers and the content of the resources are outside this review. No visible scene or duration is inferred from the temporary stage ID.",
+    "The campaign exit callback described in docs/native-pause-menus.md is a host routing hook. No dynamic comparison with XSharp or proof of a complete native campaign flow was performed."
+  ]
+}

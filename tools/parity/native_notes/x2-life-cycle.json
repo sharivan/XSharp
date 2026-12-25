@@ -1,0 +1,1473 @@
+{
+  "id": "x2-life-cycle",
+  "game": "X2",
+  "title": "Spare lives, heart grants and death recovery",
+  "summary": "X2 USA SHA-1 637079014421563283cded6aeaa0604597b2e33c. The session begins with two spare lives and sixteen maximum HP. The death delay starts at 240 and can end early via $1F1C. Testing spares before decrement allows a final retry from one to zero. Stage $0C forces checkpoint one. Already zero selects mode $0A and restores two spares once an intervening state machine returns. Heart item $0B merges ownership before testing capacity. After admission, eighty actor calls precede grants at calls 84 and 88 and gate release at 89. Capacity 31 permits only the first grant and release at call 85. Counts assume uninterrupted actor processing. The session uses byte selectors and program-bank words. The item scheduler sets M8/X8 and the health dispatcher sets M8/X16.",
+  "sources": [
+    "XSharp/Engine/NativeX2HeartTank.cs",
+    "XSharp.Tests/X2HeartTankTimingTests.cs",
+    "XSharp/Engine/Games/GameManager.cs",
+    "docs/parity/native-code/x2/x2-stage-select.md",
+    "docs/parity/native-code/x2/x2-checkpoint-loader.md"
+  ],
+  "blocks": [
+    {
+      "at": "009631",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the outer session mode.",
+      "notes": {
+        "009631": "Zero the outer state and next three selector bytes.",
+        "00963B": "Index two bank-$00 words with D0.",
+        "00963E": "Common update boundary after each handler.",
+        "009641": "Read the mode again."
+      }
+    },
+    {
+      "at": "009647",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the session with two spares, sixteen maximum HP and no heart bits.",
+      "notes": {
+        "009647": "Clear the stage index and adjacent progression bytes.",
+        "009659": "Reset a second group through $1FD9.",
+        "00966A": "Set two spare lives.",
+        "00966F": "Set initial capacity to sixteen.",
+        "009675": "Reset the mode-zero gate.",
+        "009678": "Clear the stage initialization marker.",
+        "00967B": "Clear the collected heart mask.",
+        "00967E": "Use word stores for the next four bytes.",
+        "009686": "Resume byte A.",
+        "009688": "Run the next initialization service.",
+        "00968D": "Write the session byte at $1FCF.",
+        "009692": "Select the regular dispatcher at offset two.",
+        "009694": "Start in mode zero.",
+        "009696": "Reset the substate.",
+        "00969A": "First setup call with X zero.",
+        "00969F": "Repeat for X one.",
+        "0096A2": "Begin the shared reset sequence.",
+        "0096AB": "Tail-call its final service."
+      }
+    },
+    {
+      "at": "0096AE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the session mode.",
+      "notes": {
+        "0096AE": "D1 is an even byte offset.",
+        "0096B0": "Six words cover offsets zero through $0A. Stage mode is $04."
+      }
+    },
+    {
+      "at": "0096BF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the mode-zero gate after the no-lives sequence.",
+      "notes": {
+        "0096C1": "A nonzero D2 skips setup. The no-lives path cleared it.",
+        "0096C3": "Mark setup started. Later routing lies outside this excerpt."
+      }
+    },
+    {
+      "at": "009785",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the stage substate.",
+      "notes": {
+        "009785": "Read D2 within mode four.",
+        "009787": "Eight program-bank words include entry, active play and death delay."
+      }
+    },
+    {
+      "at": "0098D6",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Test the first active-play gate.",
+      "notes": {
+        "0098D9": "A nonnegative gate proceeds normally.",
+        "0098DB": "Increment the gated counter.",
+        "0098E0": "Retain its high bit.",
+        "0098E9": "Zero intersection resumes processing.",
+        "0098EB": "Skip this HP test on the alternate path."
+      }
+    },
+    {
+      "at": "0098EE",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Begin the death delay when the full HP byte is zero after stage processing.",
+      "notes": {
+        "0098F1": "Skip one service when $1F24 is set.",
+        "0098F9": "Another pending transition bypasses the HP test.",
+        "0098FB": "Call the bank-$08 update before the shared passes.",
+        "0098FF": "First service also run during the delay.",
+        "009902": "Second service also run while waiting.",
+        "009905": "Additional active-play call.",
+        "009908": "Includes the health display dispatcher.",
+        "00990B": "Clear $1F71 before reading HP.",
+        "00990E": "Read the complete HP byte including bit 7.",
+        "009911": "Nonzero continues outside the death branch.",
+        "009915": "Select stage substate six.",
+        "009919": "Seed a byte delay of 240 decrements.",
+        "00991B": "Widen A for three word clears.",
+        "00991D": "Clear $0A0E through $0A13 in three stores.",
+        "009926": "Restore byte A."
+      }
+    },
+    {
+      "at": "009986",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "Spend a spare after the delay or early-exit condition.",
+      "notes": {
+        "009986": "Decrement before testing.",
+        "009988": "Zero skips the three waiting services.",
+        "00998A": "Advance the shared counter while waiting.",
+        "00998D": "Run the first waiting service.",
+        "009990": "Run the second service.",
+        "009993": "Run the shared stage pass.",
+        "009999": "Return through $99E7 while $1F1C is zero. A nonzero byte shortens the delay.",
+        "00999D": "Begin the transition common to both outcomes.",
+        "0099A2": "Second transition call.",
+        "0099A7": "Last call before reading spare lives.",
+        "0099AA": "Read the counter before decrementing.",
+        "0099AD": "Already zero selects the no-lives path without wrapping.",
+        "0099AF": "One to zero still grants a retry.",
+        "0099B4": "Keep stage mode four.",
+        "0099B6": "Select the stage entry substate.",
+        "0099B8": "Clear the first-pass marker.",
+        "0099BA": "Perform shared transition setup.",
+        "0099C2": "Only stage $0C receives this explicit override.",
+        "0099C6": "Force checkpoint one.",
+        "0099CB": "Set up X zero.",
+        "0099D0": "Repeat for X one.",
+        "0099D3": "Begin reset services.",
+        "0099DC": "Tail-call the last service with retry selectors already set."
+      }
+    },
+    {
+      "at": "0099DF",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Select mode $0A when no spare was available.",
+      "notes": {
+        "0099E1": "Write $0A to D1.",
+        "0099E3": "Reset D2.",
+        "0099E5": "Clear D3.",
+        "0099E7": "The waiting path also returns here without changing mode."
+      }
+    },
+    {
+      "at": "009D1A",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the no-lives mode and restore two spares.",
+      "notes": {
+        "009D1A": "Begin the transition.",
+        "009D1D": "Clear $09D1.",
+        "009D20": "Clear the stage initialization marker.",
+        "009D23": "Reset $1FD9.",
+        "009D28": "Set the transition parameter.",
+        "009D2B": "Begin setup.",
+        "009D35": "Call the first bank-$01 service.",
+        "009D3B": "Call the next service.",
+        "009D3F": "Reach the common update boundary.",
+        "009D44": "Set up index zero.",
+        "009D49": "Repeat with one.",
+        "009D4C": "Run the remaining resets.",
+        "009D58": "Run an intervening state machine before restoring lives.",
+        "009D5D": "Reset spares to two after that service returns.",
+        "009D60": "Select mode zero, without directly calling the new-session initializer.",
+        "009D62": "Clear the mode substate.",
+        "009D64": "Clear the inner selector."
+      }
+    },
+    {
+      "at": "00979A",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the stage setup selected by a retry.",
+      "notes": {
+        "00979C": "D3 zero allows first-pass setup.",
+        "0097A2": "Call the relocated WRAM entry at runtime address $7E:2686.",
+        "0097A8": "Set the setup byte.",
+        "0097AB": "Mark this pass complete.",
+        "0097AF": "Set up index zero.",
+        "0097B4": "Repeat with one.",
+        "0097B9": "Run the first setup request.",
+        "0097BF": "Reach the update boundary.",
+        "0097C4": "Clear the long-addressed setup byte.",
+        "0097CD": "Copy the word from $09D6 to working RAM.",
+        "0097D5": "Run the second request.",
+        "0097DB": "Check the stage marker.",
+        "0097DE": "Nonzero skips only the next call.",
+        "0097E0": "Extra setup for a clear marker.",
+        "0097E3": "Both paths load the checkpoint.",
+        "0097E8": "Set the stage marker to one."
+      }
+    },
+    {
+      "at": "009D67",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Stage the HP byte and resolve the checkpoint.",
+      "notes": {
+        "009D67": "Widen indexes while keeping A byte-sized.",
+        "009D6B": "Write $A0, or 32 plus the refresh bit. No capacity read occurs at this store.",
+        "009D72": "Write the loader selector.",
+        "009D75": "Clear $09D1.",
+        "009D78": "Return the checkpoint displacement in X.",
+        "009D7B": "Copy four consecutive selectors from the record in the established data bank $06.",
+        "009D90": "Publish the last selector.",
+        "009D93": "Restore byte indexes.",
+        "009D95": "Clear the byte that can end the death delay early."
+      }
+    },
+    {
+      "at": "00D25A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Set health-service widths in the shared stage pass.",
+      "notes": {
+        "00D25A": "Save caller flags.",
+        "00D25B": "Use byte A.",
+        "00D25D": "Widen indexes.",
+        "00D25F": "Call the health display dispatcher first."
+      }
+    },
+    {
+      "at": "00D4A7",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Dispatch the health update.",
+      "notes": {
+        "00D4A9": "Put zero in the hidden accumulator byte.",
+        "00D4AA": "Read the display selector.",
+        "00D4AD": "Transfer it zero-extended to X.",
+        "00D4AE": "Offset two in this five-word table reaches the marked-HP path."
+      }
+    },
+    {
+      "at": "00D504",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Gate the health refresh by bit 7.",
+      "notes": {
+        "00D506": "Reset the descriptor.",
+        "00D50C": "Finish setup.",
+        "00D50E": "Read the raw HP byte.",
+        "00D511": "Bit 7 requests a capacity comparison.",
+        "00D513": "Clear bit 7 skips this comparison."
+      }
+    },
+    {
+      "at": "00D516",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Clamp marked health on this refresh path.",
+      "notes": {
+        "00D516": "Keep seven HP bits.",
+        "00D518": "Compare current HP against capacity.",
+        "00D51B": "Keep a smaller current value.",
+        "00D51D": "Use the maximum on equality or excess.",
+        "00D520": "Write capacity to the player HP byte.",
+        "00D523": "Stage the health count for processing."
+      }
+    },
+    {
+      "at": "00D564",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Consume the refresh bit after count processing.",
+      "notes": {
+        "00D566": "Clear bit 7 only.",
+        "00D569": "Reload maximum HP."
+      }
+    },
+    {
+      "at": "01D9A1",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Check an extra-life pickup.",
+      "notes": {
+        "01D9A4": "Ignore bit 7 of HP.",
+        "01D9A6": "Zero HP skips the award.",
+        "01D9AA": "Use the full player slot base in X.",
+        "01D9AD": "Test player contact.",
+        "01D9B1": "Narrow indexes without losing carry.",
+        "01D9B3": "Carry clear rejects collection.",
+        "01D9B5": "Enter the capped award logic."
+      }
+    },
+    {
+      "at": "01D9B8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return without an extra life.",
+      "notes": {
+        "01D9B8": "Run the actor update on a miss."
+      }
+    },
+    {
+      "at": "01DA6D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Leave nine unchanged and correct counts above nine.",
+      "notes": {
+        "01DA6F": "Compare constant nine against the unsigned count, in that order.",
+        "01DA72": "Equality skips all changes.",
+        "01DA74": "With equality excluded, carry set means the count is below nine.",
+        "01DA76": "Clamp a count above nine to nine.",
+        "01DA79": "Skip the increment."
+      }
+    },
+    {
+      "at": "01DA7B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Increment below the cap and retire the pickup.",
+      "notes": {
+        "01DA7D": "Only the genuine award path makes this request.",
+        "01DA81": "Add one spare.",
+        "01DA86": "All outcomes select routine four."
+      }
+    },
+    {
+      "at": "00CFA1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch ordinary item slots and watch for a newly set gate.",
+      "notes": {
+        "00CFA3": "Start at $1518.",
+        "00CFA6": "Install the current actor base in D.",
+        "00CFA7": "Select M8/X8.",
+        "00CFAB": "Skip inactive records.",
+        "00CFAD": "Snapshot position and dispatch.",
+        "00CFB0": "Read the gate again after dispatch.",
+        "00CFB3": "A pickup setting $1F28 selects the gated loop.",
+        "00CFB8": "Advance by $30 bytes.",
+        "00CFBB": "$1818 is exclusive, giving sixteen records.",
+        "00CFBE": "Continue below that bound."
+      }
+    },
+    {
+      "at": "00CFC3",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Advance only negative-status items in the gated pass.",
+      "notes": {
+        "00CFC5": "Use the same first slot.",
+        "00CFC8": "Set D to the next item.",
+        "00CFC9": "Restore byte registers.",
+        "00CFCD": "Skip empty slots.",
+        "00CFCF": "Positive status can only enter the visibility path.",
+        "00CFD1": "Status bit 7 lets the heart actor advance while gated.",
+        "00CFD4": "Resume the gate test."
+      }
+    },
+    {
+      "at": "00CFD6",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Recheck the gate after each slot.",
+      "notes": {
+        "00CFD8": "Skip a nonnegative visibility marker.",
+        "00CFDA": "Refresh visibility without invoking the actor.",
+        "00CFDE": "Read $1F28 after the current record.",
+        "00CFE1": "Clearing the gate returns to ordinary iteration for later slots in this pass.",
+        "00CFE6": "Add the $30-byte stride.",
+        "00CFE9": "Compare with the exclusive bound.",
+        "00CFEC": "Repeat the gated pass below that limit."
+      }
+    },
+    {
+      "at": "00CFF1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot ordinary item coordinates.",
+      "notes": {
+        "00CFF5": "Save integer X.",
+        "00CFF9": "Save integer Y. Gated dispatch skips both copies."
+      }
+    },
+    {
+      "at": "00CFFB",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Dispatch an item by twice its ID.",
+      "notes": {
+        "00CFFB": "SEP narrows A on the M16 ordinary path and leaves the M8 gated path unchanged.",
+        "00CFFF": "Clear visibility bit 7.",
+        "00D001": "Load the item ID.",
+        "00D003": "Double it to index words.",
+        "00D005": "ID $0B selects the word at $F5B0."
+      }
+    },
+    {
+      "at": "00F603",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the heart tank actor.",
+      "notes": {
+        "00F603": "Enter bank $01 with D at the slot.",
+        "00F607": "Return to the scheduler."
+      }
+    },
+    {
+      "at": "01E345",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the heart tank lifecycle.",
+      "notes": {
+        "01E345": "Read the even routine byte.",
+        "01E347": "Offsets zero, two and four select initialization, active work and retirement."
+      }
+    },
+    {
+      "at": "01E350",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Reject an already owned heart mask.",
+      "notes": {
+        "01E350": "Read the placement mask.",
+        "01E352": "Check its intersection with the collected bits.",
+        "01E355": "An empty intersection permits initialization.",
+        "01E357": "Otherwise remove the item."
+      }
+    },
+    {
+      "at": "01E35B",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize an unowned heart tank.",
+      "notes": {
+        "01E35D": "Select routine two.",
+        "01E361": "Clear the alternate box selector.",
+        "01E367": "Store the auxiliary byte.",
+        "01E369": "Index a byte table with the stage.",
+        "01E36F": "Stage that value in low RAM.",
+        "01E379": "Write combined actor flags.",
+        "01E37B": "Keep the same byte in a second slot field.",
+        "01E382": "Store default box offset $E66D.",
+        "01E386": "Run the actor update.",
+        "01E38C": "Set the assembly index.",
+        "01E390": "Initialize the selector."
+      }
+    },
+    {
+      "at": "01E395",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Check item retention.",
+      "notes": {
+        "01E395": "Run the shared check.",
+        "01E399": "Carry clear keeps the item.",
+        "01E39B": "Otherwise use the alternate removal path."
+      }
+    },
+    {
+      "at": "01E39F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select motion or acquisition.",
+      "notes": {
+        "01E39F": "Refresh the box offset first.",
+        "01E3A2": "Read the physical state.",
+        "01E3A4": "The fourth word selects acquisition."
+      }
+    },
+    {
+      "at": "01E3AF",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize motion.",
+      "notes": {
+        "01E3B1": "Skip repeated setup.",
+        "01E3B3": "Mark initialization complete.",
+        "01E3B7": "Clear horizontal speed.",
+        "01E3B9": "Clear vertical speed.",
+        "01E3BF": "Set the vertical acceleration byte.",
+        "01E3C1": "Clear horizontal acceleration."
+      }
+    },
+    {
+      "at": "01E3C4",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Transition to falling.",
+      "notes": {
+        "01E3C8": "Contact bit $08 takes the transition.",
+        "01E3CA": "Apply the movement helper.",
+        "01E3CE": "Refresh actor state.",
+        "01E3D4": "Nonnegative vertical high byte permits the first pickup test.",
+        "01E3D8": "Choose state two.",
+        "01E3DA": "Clear both vertical speed bytes."
+      }
+    },
+    {
+      "at": "01E3DF",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the reward from the first physical state.",
+      "notes": {
+        "01E3DF": "Run shared preparation.",
+        "01E3E3": "Check player eligibility.",
+        "01E3E7": "Return on zero.",
+        "01E3EB": "Choose state six.",
+        "01E3ED": "Reset its step.",
+        "01E3EF": "Publish six to the shared acquisition byte.",
+        "01E3F2": "Begin acquisition immediately."
+      }
+    },
+    {
+      "at": "01E3F5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return on a contact miss.",
+      "notes": {
+        "01E3F5": "No acquisition state changed."
+      }
+    },
+    {
+      "at": "01E3F6",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Test contact while falling and on the first grounded update.",
+      "notes": {
+        "01E3FA": "Skip the floor transition when bit $04 is clear.",
+        "01E3FC": "Clear the secondary field on floor contact.",
+        "01E400": "Select state four.",
+        "01E402": "Move before checking the speed limit.",
+        "01E40D": "Branch on the sign of the comparison against $FB00.",
+        "01E412": "Store the limit on the negative-result path.",
+        "01E416": "Refresh the actor.",
+        "01E41A": "Prepare the contact check.",
+        "01E41E": "Apply the common eligibility test.",
+        "01E422": "A miss skips acquisition.",
+        "01E426": "Choose state six.",
+        "01E428": "Reset its step.",
+        "01E42A": "Publish the acquisition state.",
+        "01E42D": "Dispatch acquisition now."
+      }
+    },
+    {
+      "at": "01E430",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the falling update on a miss.",
+      "notes": {
+        "01E430": "Advance the shared actor service."
+      }
+    },
+    {
+      "at": "01E435",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Check floor support.",
+      "notes": {
+        "01E435": "Run the item helper.",
+        "01E43D": "Floor contact permits the grounded test.",
+        "01E441": "Otherwise return to state two.",
+        "01E443": "Clear both vertical speed bytes."
+      }
+    },
+    {
+      "at": "01E448",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Accept a grounded contact.",
+      "notes": {
+        "01E448": "Refresh before testing.",
+        "01E44C": "Check eligibility and overlap.",
+        "01E450": "Zero skips acquisition.",
+        "01E454": "Choose state six.",
+        "01E456": "Reset its step.",
+        "01E458": "Set the shared acquisition byte to six.",
+        "01E45B": "Enter the first step on this update."
+      }
+    },
+    {
+      "at": "01E45E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Finish a missed grounded contact.",
+      "notes": {
+        "01E45E": "Run the noncollection update."
+      }
+    },
+    {
+      "at": "01D40B",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Require positive HP, a clear gate and player overlap.",
+      "notes": {
+        "01D410": "Zero low-seven-bit HP blocks collection.",
+        "01D415": "Nonzero $1F1D also blocks it.",
+        "01D419": "Load the full player base $09D8.",
+        "01D41C": "Test overlap.",
+        "01D420": "Restore byte indexes without losing carry.",
+        "01D422": "Clear carry rejects the contact.",
+        "01D424": "Return one on success."
+      }
+    },
+    {
+      "at": "01D427",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Reject a heart contact.",
+      "notes": {
+        "01D427": "Zero makes the caller take the miss branch."
+      }
+    },
+    {
+      "at": "01E463",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch four acquisition steps.",
+      "notes": {
+        "01E463": "Read an even byte offset.",
+        "01E465": "Index four bank-$01 words without further scaling."
+      }
+    },
+    {
+      "at": "01E470",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Record ownership before testing capacity.",
+      "notes": {
+        "01E473": "Mask the HP refresh bit.",
+        "01E475": "Zero health retires the item before recording ownership.",
+        "01E477": "Read the placement mask.",
+        "01E479": "OR it into the heart bitset even at capacity 32.",
+        "01E47F": "Compare maximum HP against 32.",
+        "01E481": "Start the timed sequence only below the cap.",
+        "01E485": "Otherwise select retirement."
+      }
+    },
+    {
+      "at": "01E488",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Start acquisition and gate the other actor passes.",
+      "notes": {
+        "01E48A": "Choose delay step two.",
+        "01E48E": "Set the first of seven consecutive gates.",
+        "01E497": "Set the item gate, reread after this actor returns.",
+        "01E4A0": "Set the final gate.",
+        "01E4A3": "Set the separate player byte $09E6.",
+        "01E4A8": "Force negative status to remain eligible for gated updates.",
+        "01E4AC": "Arm the four-update divider before the setup delay.",
+        "01E4AE": "Call acquisition setup.",
+        "01E4B4": "Load 80 subsequent actor calls.",
+        "01E4B8": "Run the shared request service."
+      }
+    },
+    {
+      "at": "01E4BD",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Reuse the expired delay byte as a grant count.",
+      "notes": {
+        "01E4BD": "Decrement once per dispatch.",
+        "01E4BF": "Wait for zero.",
+        "01E4C3": "Select step four without running its divider yet.",
+        "01E4C7": "Two possible grants remain."
+      }
+    },
+    {
+      "at": "01E4CA",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Grant one capacity point and one current HP every fourth eligible update.",
+      "notes": {
+        "01E4CF": "Zero masked HP schedules release before decrementing the divider.",
+        "01E4D1": "Decrement the divider.",
+        "01E4D3": "Nonzero skips the grant but still reaches the toggle loop.",
+        "01E4D7": "Reload four.",
+        "01E4DC": "Increment capacity in A.",
+        "01E4DF": "Below 32 skip the clamp.",
+        "01E4E3": "At the cap select release even if another grant remains.",
+        "01E4E7": "Write the new maximum, capped at 32 for normal inputs.",
+        "01E4EA": "Increment current HP on the same update.",
+        "01E4EF": "Set bit 7 to request refresh.",
+        "01E4F4": "Run the request service once per grant.",
+        "01E4F8": "Consume one grant.",
+        "01E4FA": "A remaining grant preserves any cap-triggered release selection.",
+        "01E4FE": "Select release if out of HP or grants.",
+        "01E500": "All paths end in the seven-entry toggle loop."
+      }
+    },
+    {
+      "at": "01E502",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Lift the gates one update after the last grant.",
+      "notes": {
+        "01E502": "Start clearing the seven gates.",
+        "01E50B": "Later slots can now resume ordinary iteration.",
+        "01E514": "Clear the final gate. These stores do not include $09E6.",
+        "01E519": "Schedule routine four for a later removal pass.",
+        "01E51D": "Clear the negative-status override.",
+        "01E51F": "Run the release service.",
+        "01E523": "Restore the affected entries."
+      }
+    },
+    {
+      "at": "01E525",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the collected item.",
+      "notes": {
+        "01E525": "Clear the shared acquisition byte after the release update.",
+        "01E528": "Tail-call removal."
+      }
+    },
+    {
+      "at": "01E52C",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Toggle a flag in seven four-byte entries.",
+      "notes": {
+        "01E52C": "Offsets run from $18 to zero.",
+        "01E531": "Toggle bit two.",
+        "01E533": "Update $6003 plus the offset.",
+        "01E53A": "Continue with stride minus four through zero."
+      }
+    },
+    {
+      "at": "01E53D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the same seven bytes.",
+      "notes": {
+        "01E541": "Write the fixed restoration value.",
+        "01E548": "Repeat down to offset zero."
+      }
+    },
+    {
+      "at": "01E54B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Choose an alternate box for a nonzero item flag.",
+      "notes": {
+        "01E54B": "Widen X and Y.",
+        "01E54F": "A zero flag selects the default.",
+        "01E554": "Store alternate offset $E282.",
+        "01E556": "Skip the default store."
+      }
+    },
+    {
+      "at": "01E558",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Use the default box and restore index width.",
+      "notes": {
+        "01E55B": "Store $E66D for zero.",
+        "01E55D": "Return with byte indexes on either path."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low RAM",
+      "offset": "$00D0",
+      "size": 1,
+      "meaning": "Offset zero initializes the session, two dispatches regular modes.",
+      "refs": [
+        "009631",
+        "009639",
+        "009692"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$00D1",
+      "size": 1,
+      "meaning": "Mode four permits retries. Mode $0A handles no spares and leaves mode zero.",
+      "refs": [
+        "0096AE",
+        "0099B4",
+        "0099E1",
+        "009D60"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$00D2",
+      "size": 1,
+      "meaning": "Stage byte offset. Zero for setup, four for play and six for the death delay.",
+      "refs": [
+        "009785",
+        "009915",
+        "0099B6",
+        "0099E3",
+        "009D62"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$00D3",
+      "size": 1,
+      "meaning": "Inner selector cleared on either death outcome. Zero permits first-pass setup.",
+      "refs": [
+        "00979A",
+        "0099B8",
+        "0099E5",
+        "009D64"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$00D6",
+      "size": 1,
+      "meaning": "Death-delay byte in substate six. Loaded with 240 and decremented before testing.",
+      "refs": [
+        "009919",
+        "009986"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "Current HP in bits zero through six. Bit 7 requests refresh. Death tests the entire byte, while item eligibility masks bit 7.",
+      "refs": [
+        "00990E",
+        "009D6B",
+        "00D50E",
+        "00D520",
+        "00D566",
+        "01D40B",
+        "01E4EA",
+        "01E4EF"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F1C",
+      "size": 1,
+      "meaning": "Nonzero permits an early life decision while the delay is still positive.",
+      "refs": [
+        "009996",
+        "009999",
+        "009D95"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F1D",
+      "size": 1,
+      "meaning": "Nonzero blocks heart pickup before testing overlap.",
+      "refs": [
+        "01D412",
+        "01D415"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F22",
+      "size": 1,
+      "meaning": "Even offset into the five-word health display table. Two reaches the marked-HP clamp.",
+      "refs": [
+        "00D4AA",
+        "00D4AE"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F25",
+      "size": 7,
+      "meaning": "Acquisition gates set and cleared together. Item processing rereads $1F28 after each slot.",
+      "refs": [
+        "01E48E",
+        "01E497",
+        "01E4A0",
+        "00CFB0",
+        "00CFDE",
+        "01E502",
+        "01E50B",
+        "01E514"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F4F",
+      "size": 1,
+      "meaning": "Acquisition byte set to six on accepted contact. Routine four clears it separately.",
+      "refs": [
+        "01E3EF",
+        "01E42A",
+        "01E458",
+        "01E525"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Stage index. Stage $0C explicitly overrides the checkpoint during retry.",
+      "refs": [
+        "009647",
+        "0099BD",
+        "01E369"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1FB3",
+      "size": 1,
+      "meaning": "Spare lives. Starts at two, saturates at nine and is tested before decrement.",
+      "refs": [
+        "00966A",
+        "0099AA",
+        "0099AF",
+        "009D5D",
+        "01DA6F",
+        "01DA76",
+        "01DA81"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1FB4",
+      "size": 1,
+      "meaning": "Checkpoint index. Only stage $0C forces one at this retry site.",
+      "refs": [
+        "0099C6"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1FB5",
+      "size": 1,
+      "meaning": "Stage initialization marker. Nonzero skips one call and still enters the checkpoint loader.",
+      "refs": [
+        "009678",
+        "0097DB",
+        "0097E8",
+        "009D20"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1FD1",
+      "size": 1,
+      "meaning": "Maximum HP. Starts at sixteen and rises toward 32.",
+      "refs": [
+        "00966F",
+        "00D518",
+        "00D51D",
+        "01E47C",
+        "01E4D9",
+        "01E4E7"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1FD3",
+      "size": 1,
+      "meaning": "Heart ownership bitset. Overlapping placement masks reject duplicates. Merged before testing capacity.",
+      "refs": [
+        "00967B",
+        "01E352",
+        "01E479"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1518",
+      "size": 768,
+      "meaning": "Sixteen item records of $30 bytes. The exclusive limit is $1818.",
+      "refs": [
+        "00CFA3",
+        "00CFB8",
+        "00CFBB",
+        "00CFC5",
+        "00CFE6",
+        "00CFE9"
+      ]
+    },
+    {
+      "base": "Heart tank actor direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status bit 7 permits acquisition to advance in the gated pass.",
+      "refs": [
+        "00CFCB",
+        "00CFCF",
+        "01E4A8",
+        "01E51D"
+      ]
+    },
+    {
+      "base": "Heart tank actor direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifecycle offsets zero, two and four select initialization, active work and retirement.",
+      "refs": [
+        "01E345",
+        "01E35D",
+        "01E485",
+        "01E519"
+      ]
+    },
+    {
+      "base": "Heart tank actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Three accepted-contact paths change the physical state to six.",
+      "refs": [
+        "01E3A2",
+        "01E3EB",
+        "01E426",
+        "01E454"
+      ]
+    },
+    {
+      "base": "Heart tank actor direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Reset on accepted contact. Offsets zero, two, four and six select admission, delay, grant and release.",
+      "refs": [
+        "01E3ED",
+        "01E428",
+        "01E456",
+        "01E463",
+        "01E48A",
+        "01E4C3",
+        "01E4FE"
+      ]
+    },
+    {
+      "base": "Heart tank actor direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Ownership mask tested and merged directly.",
+      "refs": [
+        "01E350",
+        "01E477"
+      ]
+    },
+    {
+      "base": "Heart tank actor direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Box offset selected according to +$28.",
+      "refs": [
+        "01E382",
+        "01E554",
+        "01E55B"
+      ]
+    },
+    {
+      "base": "Heart tank actor direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Four-dispatch divider untouched during the eighty-step delay.",
+      "refs": [
+        "01E4AC",
+        "01E4D1",
+        "01E4D7"
+      ]
+    },
+    {
+      "base": "Heart tank actor direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Delay of eighty actor calls, then a count of two possible grants.",
+      "refs": [
+        "01E4B4",
+        "01E4BD",
+        "01E4C7",
+        "01E4F8"
+      ]
+    },
+    {
+      "base": "Heart tank actor direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Zero selects the default box.",
+      "refs": [
+        "01E361",
+        "01E54D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "009643",
+      "width": 2,
+      "target": "009647",
+      "use": "00963B",
+      "meaning": "Initialize session.",
+      "bank": "00"
+    },
+    {
+      "at": "009645",
+      "width": 2,
+      "target": "0096AE",
+      "use": "00963B",
+      "meaning": "Regular mode table.",
+      "bank": "00"
+    },
+    {
+      "at": "0096B3",
+      "width": 2,
+      "target": "0096BF",
+      "use": "0096B0",
+      "meaning": "Post-transition selector gate.",
+      "bank": "00"
+    },
+    {
+      "at": "0096B7",
+      "width": 2,
+      "target": "009785",
+      "use": "0096B0",
+      "meaning": "Stage processing.",
+      "bank": "00"
+    },
+    {
+      "at": "0096BD",
+      "width": 2,
+      "target": "009D1A",
+      "use": "0096B0",
+      "meaning": "No-lives mode.",
+      "bank": "00"
+    },
+    {
+      "at": "00978A",
+      "width": 2,
+      "target": "00979A",
+      "use": "009787",
+      "meaning": "Checkpoint entry.",
+      "bank": "00"
+    },
+    {
+      "at": "00978E",
+      "width": 2,
+      "target": "0098D6",
+      "use": "009787",
+      "meaning": "Active-play HP test.",
+      "bank": "00"
+    },
+    {
+      "at": "009790",
+      "width": 2,
+      "target": "009986",
+      "use": "009787",
+      "meaning": "Death delay and life decision.",
+      "bank": "00"
+    },
+    {
+      "at": "00D4B3",
+      "width": 2,
+      "target": "00D504",
+      "use": "00D4AE",
+      "meaning": "Health refresh and capacity clamp.",
+      "bank": "00"
+    },
+    {
+      "at": "00F5B0",
+      "width": 2,
+      "target": "00F603",
+      "use": "00D005",
+      "meaning": "Item $0B selects the word at $F59A plus twice its ID.",
+      "bank": "00"
+    },
+    {
+      "at": "01E34A",
+      "width": 2,
+      "target": "01E350",
+      "use": "01E347",
+      "meaning": "Heart initialization.",
+      "bank": "01"
+    },
+    {
+      "at": "01E34C",
+      "width": 2,
+      "target": "01E395",
+      "use": "01E347",
+      "meaning": "Active item.",
+      "bank": "01"
+    },
+    {
+      "at": "01E34E",
+      "width": 2,
+      "target": "01E525",
+      "use": "01E347",
+      "meaning": "Retirement.",
+      "bank": "01"
+    },
+    {
+      "at": "01E3A7",
+      "width": 2,
+      "target": "01E3AF",
+      "use": "01E3A4",
+      "meaning": "Initial movement.",
+      "bank": "01"
+    },
+    {
+      "at": "01E3A9",
+      "width": 2,
+      "target": "01E3F6",
+      "use": "01E3A4",
+      "meaning": "Falling.",
+      "bank": "01"
+    },
+    {
+      "at": "01E3AB",
+      "width": 2,
+      "target": "01E435",
+      "use": "01E3A4",
+      "meaning": "Grounded contact.",
+      "bank": "01"
+    },
+    {
+      "at": "01E3AD",
+      "width": 2,
+      "target": "01E463",
+      "use": "01E3A4",
+      "meaning": "Acquisition.",
+      "bank": "01"
+    },
+    {
+      "at": "01E468",
+      "width": 2,
+      "target": "01E470",
+      "use": "01E465",
+      "meaning": "Admission.",
+      "bank": "01"
+    },
+    {
+      "at": "01E46A",
+      "width": 2,
+      "target": "01E4BD",
+      "use": "01E465",
+      "meaning": "Setup delay.",
+      "bank": "01"
+    },
+    {
+      "at": "01E46C",
+      "width": 2,
+      "target": "01E4CA",
+      "use": "01E465",
+      "meaning": "Grant divider.",
+      "bank": "01"
+    },
+    {
+      "at": "01E46E",
+      "width": 2,
+      "target": "01E502",
+      "use": "01E465",
+      "meaning": "Release gates.",
+      "bank": "01"
+    },
+    {
+      "at": "009909",
+      "width": 2,
+      "target": "00D25A",
+      "use": "009908",
+      "meaning": "Shared stage pass before the HP test.",
+      "bank": "00"
+    },
+    {
+      "at": "009994",
+      "width": 2,
+      "target": "00D25A",
+      "use": "009993",
+      "meaning": "Same pass during death delay.",
+      "bank": "00"
+    },
+    {
+      "at": "009D59",
+      "width": 2,
+      "target": "00EF41",
+      "use": "009D58",
+      "meaning": "State machine before lives reset.",
+      "bank": "00"
+    },
+    {
+      "at": "0097E4",
+      "width": 2,
+      "target": "009D67",
+      "use": "0097E3",
+      "meaning": "Load checkpoint on first entry and retry.",
+      "bank": "00"
+    },
+    {
+      "at": "009D79",
+      "width": 2,
+      "target": "00E690",
+      "use": "009D78",
+      "meaning": "Resolve stage and checkpoint.",
+      "bank": "00"
+    },
+    {
+      "at": "00D260",
+      "width": 2,
+      "target": "00D4A7",
+      "use": "00D25F",
+      "meaning": "Health refresh dispatcher.",
+      "bank": "00"
+    },
+    {
+      "at": "01D9B6",
+      "width": 2,
+      "target": "01DA6D",
+      "use": "01D9B5",
+      "meaning": "Extra-life award.",
+      "bank": "01"
+    },
+    {
+      "at": "00CFAE",
+      "width": 2,
+      "target": "00CFF1",
+      "use": "00CFAD",
+      "meaning": "Item dispatch with coordinate snapshot.",
+      "bank": "00"
+    },
+    {
+      "at": "00CFD2",
+      "width": 2,
+      "target": "00CFFB",
+      "use": "00CFD1",
+      "meaning": "Gated dispatch without coordinate snapshot.",
+      "bank": "00"
+    },
+    {
+      "at": "00F604",
+      "width": 3,
+      "target": "01E345",
+      "use": "00F603",
+      "meaning": "Heart tank lifecycle."
+    },
+    {
+      "at": "01E3A0",
+      "width": 2,
+      "target": "01E54B",
+      "use": "01E39F",
+      "meaning": "Refresh the box offset.",
+      "bank": "01"
+    },
+    {
+      "at": "01D41D",
+      "width": 3,
+      "target": "08D865",
+      "use": "01D41C",
+      "meaning": "Check player overlap."
+    },
+    {
+      "at": "01E3E4",
+      "width": 3,
+      "target": "01D40B",
+      "use": "01E3E3",
+      "meaning": "First-state eligibility."
+    },
+    {
+      "at": "01E41F",
+      "width": 3,
+      "target": "01D40B",
+      "use": "01E41E",
+      "meaning": "Falling eligibility."
+    },
+    {
+      "at": "01E44D",
+      "width": 3,
+      "target": "01D40B",
+      "use": "01E44C",
+      "meaning": "Grounded eligibility."
+    },
+    {
+      "at": "01E3F3",
+      "width": 2,
+      "target": "01E463",
+      "use": "01E3F2",
+      "meaning": "Acquire from initial motion.",
+      "bank": "01"
+    },
+    {
+      "at": "01E42E",
+      "width": 2,
+      "target": "01E463",
+      "use": "01E42D",
+      "meaning": "Acquire while falling.",
+      "bank": "01"
+    },
+    {
+      "at": "01E45C",
+      "width": 2,
+      "target": "01E463",
+      "use": "01E45B",
+      "meaning": "Acquire while grounded.",
+      "bank": "01"
+    },
+    {
+      "at": "01E529",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "01E528",
+      "meaning": "Remove the collected item."
+    }
+  ],
+  "gaps": [
+    "Static review only. No emulator or project tests ran. The managed timing test covers capacities 26, 31 and 32. It does not establish native ownership mask ordering or every gated actor schedule.",
+    "Native step four checks masked HP every invocation. NativeX2HeartTank.cs checks at grant callbacks. An asynchronous HP change between grants needs a separate comparison.",
+    "GameManager.OnPlayerDeath decrements the player life property. LevelTestGameManager overrides it with an empty method. Those methods alone do not establish native countdown, checkpoint override or campaign game-over behavior.",
+    "The review identifies entry to the no-lives mode and its return state. Choices inside $00:EF41, indirect transition effects and exact screen timing remain open. The HP clamp was established for selector two, without assuming a specific selector on every loading frame."
+  ]
+}

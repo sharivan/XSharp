@@ -1,0 +1,909 @@
+{
+  "id": "x3-service-3feb94",
+  "game": "X3",
+  "title": "Tunnel Rhino recovery gate and drill reservation checks",
+  "summary": "On the supplied X3 revision B226F7EC59283B05C1E276E2F433893F45027CAC, $3F:EB94 starts recovery by selecting action $0C, clearing its substate and selecting animation zero. It does not release a drill. This path waits for two player conditions to clear, arms 30 updates and only then enters the decision at $3F:EBA1. The decision reads +$3D only on the volley path. A nonzero count redirects to a fresh charge without clearing reservations. The body uses byte A and byte indices here. Immediate masks, adjacent action and substate bytes, and program-bank word dispatch using raw even offsets constrain those widths. The bank $3F routines are ROM entries, with no relocated work RAM call required on these paths. The check in XSharp.Tests named WallImpactWaitsForRecoveryAndUsesTwoIndependentDecisionRolls describes the wait and two-call branch. The native high-health branch takes one call for a volley candidate and two for a direct charge. A blocked volley never consumes the second call.",
+  "sources": [
+    "docs/bosses/review/X3-TunnelRhino.md",
+    "docs/bosses/review/tunnel-rhino/Drills.md",
+    "XSharp.Bosses.X3/Controllers/TunnelRhinoControl.cs",
+    "XSharp.Tests/X3TunnelRhinoControlTests.cs",
+    "docs/parity/native-code/x3/x3-tunnel-rhino.md",
+    "docs/parity/native-code/x3/x3-boss-door.md",
+    "docs/parity/native-code/x3/x3-blast-hornet.md",
+    "XSharp.Bosses.X3/TunnelRhino.cs"
+  ],
+  "blocks": [
+    {
+      "at": "3FE793",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the active action before checking reactions and player contact.",
+      "notes": {
+        "3FE793": "Run the shared setup call.",
+        "3FE797": "Process the shared receiver and flash helper.",
+        "3FE79B": "Load the body action byte, not the nested state.",
+        "3FE79D": "Each even index selects a program-bank word. The handler returns here after all local tail jumps.",
+        "3FE7A2": "Skip the fallback release only while the local restraint flag is set.",
+        "3FE7A4": "Check player state independently when the body has no local restraint.",
+        "3FE7A7": "Test the post-action result before the health and player gates.",
+        "3FE7AB": "Negative goes to the retirement transition.",
+        "3FE7AD": "Zero skips reaction selection.",
+        "3FE7AF": "A reaction here may replace the action selected earlier in this same update.",
+        "3FE7B4": "Raw zero health enters retirement.",
+        "3FE7BB": "Player state $74 suppresses the following contact call.",
+        "3FE7C0": "The second player flag suppresses that call as well.",
+        "3FE7C2": "Run the contact helper only when both player gates pass.",
+        "3FE7C6": "Join the final state publication."
+      }
+    },
+    {
+      "at": "3FE7C8",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Publish lifecycle, action and substate after all transitions.",
+      "notes": {
+        "3FE7CA": "Retirement uses lifecycle phase four.",
+        "3FE7CC": "Reset the action.",
+        "3FE7CE": "Reset the substate.",
+        "3FE7D0": "Clear the ordinal, a separate byte from the reservation count.",
+        "3FE7D4": "Select animation ten.",
+        "3FE7D8": "Normal updates join retirement here for state publication.",
+        "3FE7DA": "Mirror the lifecycle at $1F54.",
+        "3FE7DF": "Publish the resulting action at $1F55.",
+        "3FE7E4": "Publish its substate at $1F56.",
+        "3FE7E7": "Run the common object update.",
+        "3FE7EB": "Tail-call the animation update."
+      }
+    },
+    {
+      "at": "3FE7EF",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Use the returned flags to distinguish reaction paths.",
+      "notes": {
+        "3FE7EF": "OR with zero recomputes N and Z from A without changing V.",
+        "3FE7F1": "Overflow selects the restricted reaction check.",
+        "3FE7F3": "With overflow clear, nonzero A also permits the ordinary response.",
+        "3FE7F5": "Check the reported weapon ID.",
+        "3FE7F8": "Only a carry-set match selects the special reaction here."
+      }
+    },
+    {
+      "at": "3FE7FB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Check the weapon on the ordinary response path.",
+      "notes": {
+        "3FE7FB": "Use the same weapon classifier.",
+        "3FE7FE": "A match selects the action-specific reaction.",
+        "3FE800": "Otherwise use the standard flash and receiver update."
+      }
+    },
+    {
+      "at": "3FE802",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Choose timed or palette recovery from the current action.",
+      "notes": {
+        "3FE804": "Prime the shared timer to 30 before either branch.",
+        "3FE80A": "Action two is the rush. Its interruption uses a separate handler.",
+        "3FE80E": "Other actions switch to timed reaction offset eight.",
+        "3FE810": "Skip the rush-specific return."
+      }
+    },
+    {
+      "at": "3FE812",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Mark the interrupted rush.",
+      "notes": {
+        "3FE814": "Action $0A selects palette restoration, without the normal player recovery gate.",
+        "3FE818": "Request animation ten.",
+        "3FE81C": "Return carry set, skipping the common flash path."
+      }
+    },
+    {
+      "at": "3FE81E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Install the ordinary reaction parameters.",
+      "notes": {
+        "3FE820": "Timed reactions select animation ten before joining the common response.",
+        "3FE826": "Issue the shared CPU request before writing the reaction bytes.",
+        "3FE82C": "Install the 60-count reaction byte.",
+        "3FE830": "Select receiver one temporarily.",
+        "3FE834": "Clear bits 1 through 3 of the body flags.",
+        "3FE836": "Report carry set."
+      }
+    },
+    {
+      "at": "3FE838",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Classify weapon IDs by equality.",
+      "notes": {
+        "3FE838": "Read the weapon byte from $1F2F.",
+        "3FE83D": "ID $07 reports a match.",
+        "3FE841": "ID $10 reports a match.",
+        "3FE845": "ID $18 reports a match.",
+        "3FE849": "ID $21 reports a match.",
+        "3FE84B": "All other IDs clear carry."
+      }
+    },
+    {
+      "at": "3FE84D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return a weapon match.",
+      "notes": {
+        "3FE84D": "Set carry without modifying the action."
+      }
+    },
+    {
+      "at": "3FE904",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enter recovery after braking with drills outstanding.",
+      "notes": {
+        "3FE904": "The preceding nonzero +$3D path has cleared the timer. Tail-jump to the recovery initializer."
+      }
+    },
+    {
+      "at": "3FE920",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enter recovery after the ordinary wall hold.",
+      "notes": {
+        "3FE920": "The expired wall hold reaches the same initializer regardless of the drill count."
+      }
+    },
+    {
+      "at": "3FE926",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select one of the five rush substates.",
+      "notes": {
+        "3FE926": "Load the raw even substate offset.",
+        "3FE928": "Indirect jump via a program-bank word table. No index scaling occurs here."
+      }
+    },
+    {
+      "at": "3FE935",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the low-health rush.",
+      "notes": {
+        "3FE935": "Request a palette step.",
+        "3FE939": "Resolve facing.",
+        "3FE941": "Facing clear uses the negative speed.",
+        "3FE945": "Carry +5 to the shared speed store."
+      }
+    },
+    {
+      "at": "3FE947",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Set the rush flags that affect the next decision.",
+      "notes": {
+        "3FE947": "Use $FB for the signed integer component -5.",
+        "3FE949": "Install the chosen whole-pixel X speed.",
+        "3FE94B": "Clear the fractional speed.",
+        "3FE94F": "Write 30 to the shared action timer.",
+        "3FE953": "Select the windup substate.",
+        "3FE955": "The same value two persists as a nonzero decision latch.",
+        "3FE959": "Raise body contact damage to five.",
+        "3FE95D": "Use receiver $0D.",
+        "3FE95F": "Mirror the receiver in the global byte.",
+        "3FE964": "Select animation one."
+      }
+    },
+    {
+      "at": "3FE9BA",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Run the timed rush wall hold.",
+      "notes": {
+        "3FE9BA": "Continue palette processing.",
+        "3FE9BE": "Decrement before testing expiry.",
+        "3FE9C0": "The nonzero path services the wall interaction.",
+        "3FE9C4": "With no pending player restraint skip the release call.",
+        "3FE9C6": "Clear the ownership flag before the conditional release.",
+        "3FE9C8": "The release helper has its own player-state test.",
+        "3FE9CC": "Both expiry paths leave the restraint flag zero.",
+        "3FE9D0": "Select rush substate eight.",
+        "3FE9D4": "Start animation four."
+      }
+    },
+    {
+      "at": "3FE9D9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Service a pending wall interaction.",
+      "notes": {
+        "3FE9D9": "This path is shared by the wall delay and both final rush waits."
+      }
+    },
+    {
+      "at": "3FE9DC",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Require palette completion and the animation end marker.",
+      "notes": {
+        "3FE9DC": "Test the palette recovery status in carry.",
+        "3FE9E0": "Carry set keeps the wall interaction active.",
+        "3FE9E4": "Even with carry clear, wait for bit 7 of the marker.",
+        "3FE9E8": "Restore ordinary contact damage three.",
+        "3FE9EC": "Restore receiver $18.",
+        "3FE9EE": "Update the mirrored receiver too.",
+        "3FE9F1": "Start the recovery gate without clearing the rush latch."
+      }
+    },
+    {
+      "at": "3FEA96",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enter recovery after the spread end marker.",
+      "notes": {
+        "3FEA96": "Leave reservations intact when the animation ends."
+      }
+    },
+    {
+      "at": "3FEA9A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the timed reaction without entering the player recovery gate.",
+      "notes": {
+        "3FEA9A": "Decrement the current timer.",
+        "3FEA9C": "A nonzero remainder returns immediately.",
+        "3FEAA0": "Write 30 on expiry.",
+        "3FEAA4": "Write 90 into the separate reaction byte.",
+        "3FEAA6": "Select the next action immediately."
+      }
+    },
+    {
+      "at": "3FEAA9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return while a reaction is pending.",
+      "notes": {
+        "3FEAA9": "Shared by an unfinished delay and the palette wait."
+      }
+    },
+    {
+      "at": "3FEAAA",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the palette reaction.",
+      "notes": {
+        "3FEAAA": "Poll the same palette routine as rush completion.",
+        "3FEAAE": "Wait while carry is set.",
+        "3FEAB2": "Restore ordinary damage.",
+        "3FEAB6": "Restore the receiver.",
+        "3FEAB8": "Restore its global mirror.",
+        "3FEABB": "Go straight to the decision without an animation marker or player wait."
+      }
+    },
+    {
+      "at": "3FEABE",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Check the player only while recovery is unarmed.",
+      "notes": {
+        "3FEAC0": "Any nonzero substate uses the countdown and skips both player checks.",
+        "3FEAC5": "Compare the player action with $74.",
+        "3FEAC7": "Equality postpones arming the timer.",
+        "3FEACC": "A nonzero second condition also keeps the substate at zero.",
+        "3FEACE": "Increment to one. This local phase is a boolean, not a word-table displacement.",
+        "3FEAD2": "Arm 30 ticks. No decrement occurs on this update."
+      }
+    },
+    {
+      "at": "3FEAD5",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Count down regardless of later changes to the player conditions.",
+      "notes": {
+        "3FEAD5": "The first decrement is one update after arming.",
+        "3FEAD7": "Return unless the count has just reached zero.",
+        "3FEADB": "Drop the local restraint flag.",
+        "3FEADF": "Set ordinary contact damage.",
+        "3FEAE1": "Select the next action on the final decrement."
+      }
+    },
+    {
+      "at": "3FEB66",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Check the player while the body owns a wall restraint.",
+      "notes": {
+        "3FEB68": "A clear flag uses the admission test.",
+        "3FEB6F": "Without bit 2 of the player flag, retain the restraint.",
+        "3FEB71": "Clear local ownership before the shared release call.",
+        "3FEB73": "The helper may still reject release based on player state."
+      }
+    },
+    {
+      "at": "3FEB78",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Try to start a wall restraint.",
+      "notes": {
+        "3FEB7D": "Only player action $12 can acquire this flag.",
+        "3FEB81": "Mark local ownership before the player helper has tested its own conditions.",
+        "3FEB83": "Request the wall transition."
+      }
+    },
+    {
+      "at": "3FEB88",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt release after the local ownership flag has cleared.",
+      "notes": {
+        "3FEB8D": "Only player state $1E can reach this call.",
+        "3FEB8F": "Invoke the same release service as the wall and rush timers."
+      }
+    },
+    {
+      "at": "3FEB94",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize action $0C without changing the drill count.",
+      "notes": {
+        "3FEB96": "Store the raw action displacement for $3F:EABE.",
+        "3FEB98": "Reset the boolean recovery substate.",
+        "3FEB9C": "Select animation zero, then return. No random draw or decrement occurs here."
+      }
+    },
+    {
+      "at": "3FEBA1",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Decide by masked health and up to two separate draws.",
+      "notes": {
+        "3FEBA3": "Ignore the high health bit.",
+        "3FEBA7": "BMI is equivalent to health below 12 for the masked range 0..127. Skip both draws in this case.",
+        "3FEBA9": "Fetch the first byte at health 12 or higher.",
+        "3FEBAF": "Low two bits zero take the reservation test without a second draw.",
+        "3FEBB1": "Otherwise advance the generator again. Do not reuse the first result.",
+        "3FEBB7": "A clear low bit selects the zero-latch charge.",
+        "3FEBBB": "An odd second result writes latch one.",
+        "3FEBBD": "Select action zero, the charge.",
+        "3FEBBF": "Reset its substate."
+      }
+    },
+    {
+      "at": "3FEBC2",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the zero-latch charge.",
+      "notes": {
+        "3FEBC2": "Clear the latch on either an even second draw or a blocked volley.",
+        "3FEBC4": "Select the charge action.",
+        "3FEBC6": "Reset the charge substate."
+      }
+    },
+    {
+      "at": "3FEBC9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Read the reservation count only for a candidate volley.",
+      "notes": {
+        "3FEBC9": "Read the outstanding count without decrementing it.",
+        "3FEBCB": "Any nonzero count redirects to the zero-latch charge.",
+        "3FEBCD": "Clear the latch on successful volley selection.",
+        "3FEBCF": "Reset the substate.",
+        "3FEBD3": "Action offset four selects staggered drills, not spread."
+      }
+    },
+    {
+      "at": "3FEBD6",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "At low health use the existing latch instead of drawing.",
+      "notes": {
+        "3FEBD8": "A nonzero latch shares the same reservation test as the ordinary volley path.",
+        "3FEBDC": "A zero latch selects the rush action even with drills outstanding.",
+        "3FEBDE": "Reset the rush substate."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Tunnel Rhino direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifecycle code. Retirement writes four before publishing the byte to $1F54.",
+      "refs": [
+        "3FE7CA",
+        "3FE7D8",
+        "3FE7DA"
+      ]
+    },
+    {
+      "base": "Tunnel Rhino direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even byte displacement into the seven-word action table. Zero is charge, two rush, four staggered fire, six spread fire, eight timed reaction, ten rush reaction and twelve recovery.",
+      "refs": [
+        "3FE79B",
+        "3FEB96",
+        "3FEBBD",
+        "3FEBC4",
+        "3FEBD3",
+        "3FEBDC",
+        "3FE80E",
+        "3FE814",
+        "3FE7DF"
+      ]
+    },
+    {
+      "base": "Tunnel Rhino direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Action-specific substate. Rush indexes five words by even byte offsets. Recovery uses zero for the unarmed wait and one for the armed countdown.",
+      "refs": [
+        "3FE926",
+        "3FE953",
+        "3FE9D0",
+        "3FEB98",
+        "3FEABE",
+        "3FEACE",
+        "3FE7E4"
+      ]
+    },
+    {
+      "base": "Tunnel Rhino direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation marker. Rush completion requires bit 7 and carry clear from the palette helper.",
+      "refs": [
+        "3FE9E2",
+        "3FE9E4"
+      ]
+    },
+    {
+      "base": "Tunnel Rhino direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage. Rush setup writes five. Rush completion, reaction recovery and the ordinary recovery countdown restore three.",
+      "refs": [
+        "3FE959",
+        "3FE9E8",
+        "3FEAB2",
+        "3FEADF"
+      ]
+    },
+    {
+      "base": "Tunnel Rhino direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health byte. The decision tests only bits 0 through 6 while the post-action zero test uses the whole byte.",
+      "refs": [
+        "3FE7B2",
+        "3FEBA1",
+        "3FEBA3"
+      ]
+    },
+    {
+      "base": "Tunnel Rhino direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver code. Rush sets $0D, normal restoration sets $18, and the common reaction writes one. Rush transitions also update $1F57.",
+      "refs": [
+        "3FE95D",
+        "3FE9EC",
+        "3FEAB6",
+        "3FE830"
+      ]
+    },
+    {
+      "base": "Tunnel Rhino direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Local wall restraint request. Admission sets this byte before the player service runs. Clearing the flag allows the post-action player-state check on the same update.",
+      "refs": [
+        "3FE7A0",
+        "3FE9C6",
+        "3FE9CC",
+        "3FEADB",
+        "3FEB66",
+        "3FEB71",
+        "3FEB81"
+      ]
+    },
+    {
+      "base": "Tunnel Rhino direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Reaction counter written with 60 on the ordinary flash path and 90 when the timed reaction ends.",
+      "refs": [
+        "3FE82C",
+        "3FEAA4"
+      ]
+    },
+    {
+      "base": "Tunnel Rhino direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Shared byte timer. The player gate writes 30 on arming and decrements starting on the next update. Hit recovery uses the same byte independently.",
+      "refs": [
+        "3FE804",
+        "3FEA9A",
+        "3FEAA0",
+        "3FEAD2",
+        "3FEAD5",
+        "3FE9BE"
+      ]
+    },
+    {
+      "base": "Tunnel Rhino direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Latch consulted at low health. Rush setup stores two. An odd second roll stores one. Either nonzero value takes the reservation path if health is below twelve.",
+      "refs": [
+        "3FE955",
+        "3FEBBB",
+        "3FEBC2",
+        "3FEBCD",
+        "3FEBD6"
+      ]
+    },
+    {
+      "base": "Tunnel Rhino direct page",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Outstanding drill reservations. A single read in the decision can suppress a new staggered volley. None of these recovery or decision handlers decrement it.",
+      "refs": [
+        "3FEBC9",
+        "3FEBCB"
+      ]
+    },
+    {
+      "base": "Player record at $09D8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action byte at $09DA. State $74 delays recovery arming, $12 permits the restraint request, and $1E enables the fallback release.",
+      "refs": [
+        "3FEAC2",
+        "3FEB78",
+        "3FEB88",
+        "3FE7B6"
+      ]
+    },
+    {
+      "base": "Player record at $09D8",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Byte at $0A03. Bit 2 permits an early release request while the boss owns the restraint.",
+      "refs": [
+        "3FEB6A",
+        "3FEB6D"
+      ]
+    },
+    {
+      "base": "Player record at $09D8",
+      "offset": "+$6B",
+      "size": 1,
+      "meaning": "Byte at $0A43. A nonzero value delays arming and also suppresses the later contact call. It is not retested in the countdown itself.",
+      "refs": [
+        "3FEAC9",
+        "3FE7BD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1F54",
+      "size": 3,
+      "meaning": "Three adjacent single-byte mirrors for body phase, action and substate. They are written after reaction handling.",
+      "refs": [
+        "3FE7DA",
+        "3FE7DF",
+        "3FE7E4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1F57",
+      "size": 1,
+      "meaning": "Receiver mirror written by rush setup and by the two receiver restoration paths.",
+      "refs": [
+        "3FE95F",
+        "3FE9EE",
+        "3FEAB8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1F2F",
+      "size": 1,
+      "meaning": "Current weapon identifier. Four exact byte values select the special hit reaction.",
+      "refs": [
+        "3FE838",
+        "3FE83B",
+        "3FE83F",
+        "3FE843",
+        "3FE847"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "3FE7A5",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEB88",
+      "use": "3FE7A4",
+      "meaning": "Only a clear local restraint flag reaches this player-state fallback."
+    },
+    {
+      "at": "3FE7B0",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE7EF",
+      "use": "3FE7AF",
+      "meaning": "After action dispatch, the reaction helper can change the pending action without undoing an earlier decision draw."
+    },
+    {
+      "at": "3FE84F",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE85D",
+      "use": "3FE79D",
+      "meaning": "Offset $00 in the program-bank word table selects charge."
+    },
+    {
+      "at": "3FE851",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE926",
+      "use": "3FE79D",
+      "meaning": "Offset $02 in the program-bank word table selects rush."
+    },
+    {
+      "at": "3FE853",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE9F4",
+      "use": "3FE79D",
+      "meaning": "Offset $04 in the program-bank word table selects staggered fire."
+    },
+    {
+      "at": "3FE855",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEA62",
+      "use": "3FE79D",
+      "meaning": "Offset $06 in the program-bank word table selects spread fire."
+    },
+    {
+      "at": "3FE857",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEA9A",
+      "use": "3FE79D",
+      "meaning": "Offset $08 in the program-bank word table selects a timed hit reaction."
+    },
+    {
+      "at": "3FE859",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEAAA",
+      "use": "3FE79D",
+      "meaning": "Offset $0A in the program-bank word table selects the rush hit reaction."
+    },
+    {
+      "at": "3FE85B",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEABE",
+      "use": "3FE79D",
+      "meaning": "Offset $0C in the program-bank word table selects the two-stage recovery gate."
+    },
+    {
+      "at": "3FE905",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEB94",
+      "use": "3FE904",
+      "meaning": "Braking with outstanding reservations jumps directly to recovery."
+    },
+    {
+      "at": "3FE921",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEB94",
+      "use": "3FE920",
+      "meaning": "The wall timer expiry path shares the same recovery entry."
+    },
+    {
+      "at": "3FE92B",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE935",
+      "use": "3FE928",
+      "meaning": "Offset $00 in the program-bank word table selects rush setup."
+    },
+    {
+      "at": "3FE92D",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE969",
+      "use": "3FE928",
+      "meaning": "Offset $02 in the program-bank word table selects the windup."
+    },
+    {
+      "at": "3FE92F",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE97C",
+      "use": "3FE928",
+      "meaning": "Offset $04 in the program-bank word table selects rush travel."
+    },
+    {
+      "at": "3FE931",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE9BA",
+      "use": "3FE928",
+      "meaning": "Offset $06 in the program-bank word table selects the rush wall hold."
+    },
+    {
+      "at": "3FE933",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE9DC",
+      "use": "3FE928",
+      "meaning": "Offset $08 in the program-bank word table selects the palette and marker wait."
+    },
+    {
+      "at": "3FE9DA",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEB66",
+      "use": "3FE9D9",
+      "meaning": "Tail-jump into the shared wall restraint routine."
+    },
+    {
+      "at": "3FE9DD",
+      "width": 3,
+      "bank": "13",
+      "target": "13F7FC",
+      "use": "3FE9DC",
+      "meaning": "Rush recovery inspects carry from the palette restoration helper."
+    },
+    {
+      "at": "3FE9F2",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEB94",
+      "use": "3FE9F1",
+      "meaning": "The fourth recovery caller is the completed rush."
+    },
+    {
+      "at": "3FEA97",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEB94",
+      "use": "3FEA96",
+      "meaning": "The spread action branches here on its final animation marker."
+    },
+    {
+      "at": "3FEAA7",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEBA1",
+      "use": "3FEAA6",
+      "meaning": "The timer reaction bypasses the player recovery gate."
+    },
+    {
+      "at": "3FEAAB",
+      "width": 3,
+      "bank": "13",
+      "target": "13F7FC",
+      "use": "3FEAAA",
+      "meaning": "The interrupted rush tests the same carry result without waiting for the end marker."
+    },
+    {
+      "at": "3FEABC",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEBA1",
+      "use": "3FEABB",
+      "meaning": "The palette reaction bypasses the player recovery gate."
+    },
+    {
+      "at": "3FEAE2",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEBA1",
+      "use": "3FEAE1",
+      "meaning": "The armed recovery path enters the decision on the thirtieth decrement."
+    },
+    {
+      "at": "3FEB74",
+      "width": 3,
+      "bank": "04",
+      "target": "04D1EF",
+      "use": "3FEB73",
+      "meaning": "Call the shared player release service when the player bit permits it."
+    },
+    {
+      "at": "3FEB84",
+      "width": 3,
+      "bank": "04",
+      "target": "04D1CA",
+      "use": "3FEB83",
+      "meaning": "Call the shared player restraint service after setting the boss request flag."
+    },
+    {
+      "at": "3FEB90",
+      "width": 3,
+      "bank": "04",
+      "target": "04D1EF",
+      "use": "3FEB8F",
+      "meaning": "The fallback caller checks player action $1E before invoking the release service."
+    },
+    {
+      "at": "3FEB9D",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "3FEB9C",
+      "meaning": "Recovery selects an animation through the bank-$04 helper."
+    },
+    {
+      "at": "3FEBAA",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE35",
+      "use": "3FEBA9",
+      "meaning": "First random byte. The decision tests only its two low bits."
+    },
+    {
+      "at": "3FEBB2",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE35",
+      "use": "3FEBB1",
+      "meaning": "Second generator call. Only bit zero controls the written charge latch."
+    }
+  ],
+  "gaps": [
+    "The original rush end branches to $3F:EB66 on palette carry set or on a clear marker bit 7. TunnelRhinoControl.Fight breaks in the waiting Phase.RushEnd case. The subsequent fallback can request release for player state $1E but does not acquire a new hold for state $12. The adapter in TunnelRhino.cs supplies $12 for eligible wall slides. Compare a newly initiated wall slide during a prolonged rush end, then grounding before both completion tests pass. Live reachability remains unverified.",
+    "TunnelRhino.cs builds PlayerState from encounter hold ($1E), eligible wall sliding ($12), or zero. This adapter does not produce $74 even though TunnelRhinoControl accepts it and the focused test supplies it explicitly. PlayerBusy is populated from IsCaptured. The relationship between native $74, $0A43 and host capture states needs independent verification.",
+    "The controller uses a boolean brake for the native +$3B values one and two. The decisions reviewed here branch on zero versus nonzero. This establishes no requirement that the stored raw bytes be identical.",
+    "The post-action result and shared palette, player and random services are interpreted at their call boundaries. Prior reviews cover the player and random helpers. Static review only. No test cases were run or emulator timing measured."
+  ]
+}

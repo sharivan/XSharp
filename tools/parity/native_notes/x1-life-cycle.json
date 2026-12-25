@@ -1,0 +1,1398 @@
+{
+  "id": "x1-life-cycle",
+  "game": "X1",
+  "title": "Heart capacity, death completion and spare lives",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The session starts with two spare lives and 16 HP of capacity. A heart marks its mask before testing the 32-unit cap. With continuous admission and enough headroom it adds one HP and one capacity unit on updates 84 and 88 after contact, then restores on update 89. Damage can temporarily store $80 for zero HP. The display path clears the refresh bit before the full-byte death test. The player signals completion after separate 30- and 160-dispatch intervals. The gameplay loop waits for that signal before checking lives. One spare still buys a retry, preserving the checkpoint through the bounded clear. A count already at zero selects the modal game-over route and resets the stock to two after its return.",
+  "sources": [
+    "docs/parity/x1-intro/checkpoint-restart.md",
+    "docs/parity/x1-intro/password-screen.md",
+    "docs/parity/native-code/x1/x1-checkpoint-loader.md",
+    "docs/parity/native-code/x1/x1-drop-motion.md",
+    "docs/parity/iceless/heart-fix/README.md",
+    "XSharp/Engine/NativeX1HeartTank.cs",
+    "XSharp.Tests/X1HeartTankTimingTests.cs",
+    "XSharp/Engine/Games/GameManager.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharpShared/Engine/Consts.cs"
+  ],
+  "blocks": [
+    {
+      "at": "8094D1",
+      "count": 8,
+      "role": "Enter the main state loop with byte registers.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "8094D1": "Clear outer mode, major state and two subordinate bytes through $D4.",
+        "8094D9": "Use an even offset for the two short-call entries.",
+        "8094DB": "JSR supplies the return frame for handlers that use nested JMP tables.",
+        "8094DE": "Run the common frame service after the selected handler returns.",
+        "8094E1": "Re-read the outer mode."
+      }
+    },
+    {
+      "at": "8094E7",
+      "count": 25,
+      "role": "New-session values before the shared reset calls.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "8094E7": "Clear the six bytes starting with the stage selector.",
+        "8094FB": "Start with two spare lives in addition to the current attempt.",
+        "809500": "Start with 16 health units of capacity.",
+        "809503": "Clear the equipment byte used by the damage calculation.",
+        "809506": "Reset the adjacent session flag.",
+        "809509": "Mark the next checkpoint preload as the first one.",
+        "80950C": "Clear the collected-heart mask.",
+        "809511": "Word clears begin at $1F83 and $1F85.",
+        "809519": "Clear the word array beginning at $1F87.",
+        "80951E": "Initialize $1F98 to $40.",
+        "809523": "Use outer mode 2 for subsequent dispatches.",
+        "809525": "Clear the major and subordinate state."
+      }
+    },
+    {
+      "at": "80953F",
+      "count": 2,
+      "role": "Major mode table.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80953F": "Load the unsigned byte offset directly.",
+        "809541": "Six bank-$80 words precede $9550. Offsets 4 and $0A are the observed post-death destinations."
+      }
+    },
+    {
+      "at": "809976",
+      "count": 2,
+      "role": "Gameplay phase table.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "809976": "Read the phase installed by the gameplay or restart code.",
+        "809978": "Seven bank-$80 entries precede the preload routine. No local index check."
+      }
+    },
+    {
+      "at": "849F3D",
+      "count": 24,
+      "role": "One damage path marks lethal HP and sets the player death state.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "849F3D": "Both local prologues select M8/X8 with SEP #$30. Read the pending damage byte.",
+        "849F40": "Zero skips subtraction and state changes but still reaches the refresh-bit write.",
+        "849F42": "Save the amount in absolute scratch $0000.",
+        "849F48": "Test equipment bit 2.",
+        "849F4A": "Clear leaves the amount unchanged.",
+        "849F4C": "Halve the amount.",
+        "849F4F": "Even values need no rounding adjustment.",
+        "849F51": "Round an odd amount up.",
+        "849F57": "Discard the pending HP refresh bit before subtraction.",
+        "849F5D": "Store the byte result before testing zero and sign.",
+        "849F60": "Exact depletion takes the lethal path.",
+        "849F62": "A nonzero result with bit 7 clear bypasses death initialization.",
+        "849F64": "Clear depleted or sign-set HP.",
+        "849F69": "Set player state $0C.",
+        "849F6C": "Write $0C to the saved player state as well.",
+        "849F6F": "Reset the player substate.",
+        "849F74": "Set the refresh bit even after depletion, so the temporary byte is $80.",
+        "849F77": "Restore the caller status. The next instruction is a long return."
+      }
+    },
+    {
+      "at": "809A6A",
+      "count": 14,
+      "role": "Gameplay phase 4 entry before the health check.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "809A6A": "Increment the gameplay clock, also incremented by the death-wait phase.",
+        "809A70": "The alternate mode bypasses the first service.",
+        "809A72": "Call the ordinary mode helper.",
+        "809A78": "Skip the conditional writes unless bit 7 is set in $1F9F.",
+        "809A7F": "The gameplay clock must also have bit 7 set.",
+        "809A81": "Obtain the value for the conditional bit sets.",
+        "809A85": "OR the value into $0BDE, $0BDF, $0BE2 and $0BE3. The zero-HP branch below clears all six bytes in that range."
+      }
+    },
+    {
+      "at": "809A91",
+      "count": 32,
+      "role": "Active gameplay calls the HP display service before testing the entire health byte.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "809A94": "A nonzero $1F24 takes an alternate path outside this check.",
+        "809A96": "Advance the shared RNG.",
+        "809A9A": "Dispatch actors including the player.",
+        "809A9D": "Invoke the next world update service.",
+        "809AA0": "Call the intervening gameplay helper.",
+        "809AA3": "The display service includes the HP refresh and capacity check.",
+        "809AAB": "Only exact $80 at $1F30 takes the clear path.",
+        "809AAD": "Clear the pending value.",
+        "809AB2": "Set $B3 to $0F.",
+        "809AB7": "Zero now continues directly to the HP test.",
+        "809ABB": "Other nonzero values arm the $80 case for the next pass.",
+        "809AC0": "Set $B3 to $0E.",
+        "809AC2": "Check the raw HP byte, unlike heart contact which masks off bit 7.",
+        "809AC5": "Any nonzero byte continues elsewhere.",
+        "809AC9": "Select the death-wait phase. Do not spend a life yet.",
+        "809ACD": "Clear three consecutive words at $0BDE, $0BE0 and $0BE2.",
+        "809ADB": "Increment the 16-bit value at $70:000D once on this path. Its wider meaning is not inferred.",
+        "809ADF": "Return to byte A."
+      }
+    },
+    {
+      "at": "80D585",
+      "count": 5,
+      "role": "Display service establishes widths for HP processing.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D585": "Preserve incoming status and bank.",
+        "80D587": "Select M8.",
+        "80D589": "Select X16 for the indexed display path.",
+        "80D58B": "Call the HP subdispatcher before the remaining display services."
+      }
+    },
+    {
+      "at": "80D7E4",
+      "count": 5,
+      "role": "HP display dispatch.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "80D7E6": "Move zero into the hidden high accumulator byte.",
+        "80D7E7": "Read the low-byte phase.",
+        "80D7EA": "Transfer the zero-extended value into 16-bit X.",
+        "80D7EB": "Use the byte offset in a bank-$80 table."
+      }
+    },
+    {
+      "at": "80D7F6",
+      "count": 8,
+      "role": "HP initialization, before building display records.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "80D7F8": "Select phase 2 for the ongoing HP update.",
+        "80D7FD": "Initialize the first display scratch byte.",
+        "80D801": "Initialize the second display scratch byte.",
+        "80D805": "Force the pending refresh bit."
+      }
+    },
+    {
+      "at": "80D842",
+      "count": 7,
+      "role": "Active HP refresh gate.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "80D844": "Reset $E4 and $E5 for the active pass.",
+        "80D84D": "Only a set HP bit 7 requires rebuilding the gauge.",
+        "80D84F": "Skip the calculation otherwise."
+      }
+    },
+    {
+      "at": "80D852",
+      "count": 11,
+      "role": "Limit a flagged HP value to the current capacity.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "80D852": "Remove bit 7 for the unsigned comparison.",
+        "80D857": "A lower value bypasses the capacity store.",
+        "80D85C": "Equal or larger values write the current capacity back to HP. The preload value $A0 therefore becomes capacity for the usual 16 to 32 range.",
+        "80D85F": "Retain the chosen number of HP for the display loop.",
+        "80D86A": "Zero jumps straight to the flag clear. The $80 lethal result thus becomes zero before the raw gameplay check."
+      }
+    },
+    {
+      "at": "80D8A0",
+      "count": 6,
+      "role": "Commit the HP refresh.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "80D8A2": "Clear bit 7 in memory without changing the lower seven bits.",
+        "80D8A9": "Compute capacity minus current HP.",
+        "80D8AC": "Save the missing amount for the following gauge work."
+      }
+    },
+    {
+      "at": "81829C",
+      "count": 2,
+      "role": "Player state dispatch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81829C": "Read +$02 in the player direct page rooted at $0BA8.",
+        "81829E": "Player state $0C selects the death controller via $81:82AD."
+      }
+    },
+    {
+      "at": "818A45",
+      "count": 2,
+      "role": "Player death substates.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "818A45": "Read the substate at player +$03.",
+        "818A47": "Use four bank-$81 words indexed by 0, 2, 4 or 6."
+      }
+    },
+    {
+      "at": "818A52",
+      "count": 22,
+      "role": "Initialize the first death interval.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "818A54": "Advance to substate 2.",
+        "818A5B": "Three word stores of $0101 set each byte in $1F13 through $1F18 to one.",
+        "818A67": "Store $A597 in the player word at +$31.",
+        "818A6B": "After SEP, store the low byte $97 to $1F19.",
+        "818A6E": "Run the first player cleanup helper.",
+        "818A71": "Clear +$6B and +$58.",
+        "818A77": "Initialize the countdown to 30 player dispatches.",
+        "818A79": "Mirror 30 into +$64.",
+        "818A7B": "Run the next player cleanup helper.",
+        "818A7E": "Call the player setup routine before selecting animation.",
+        "818A83": "Select the death animation."
+      }
+    },
+    {
+      "at": "818A88",
+      "count": 30,
+      "role": "First countdown and switch to the long wait.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "818A8C": "Only a pre-decrement value of two changes the flags.",
+        "818A90": "Clear bits 1 through 3 of player +$11.",
+        "818A92": "Consume one first-interval update.",
+        "818A94": "Until zero, use the preceding RTS without initializing effects.",
+        "818A98": "Switch to substate 4.",
+        "818A9C": "Send the transition request through the shared command producer.",
+        "818AA0": "Clear player +$19 and +$0E.",
+        "818AA4": "Clear the bytes at $0C38, $0C58 and $0C78.",
+        "818AAD": "Clear all seven bytes through $1F19 before the long wait.",
+        "818AC4": "The secondary counter begins at 60.",
+        "818AC8": "The completion countdown begins at 160.",
+        "818ACC": "Run the helper with Y equal to four.",
+        "818AD0": "The first allocation pass uses subtype base zero."
+      }
+    },
+    {
+      "at": "818AD3",
+      "count": 21,
+      "role": "Effect allocation helper shared by the initial and repeated passes.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "818AD3": "Widen indexes before allocation. The first invocation falls through, later ones arrive via JSR.",
+        "818AD5": "Y counts from seven down to zero.",
+        "818AD8": "Request an effect slot.",
+        "818ADC": "Failure ends this pass immediately. Earlier allocations remain.",
+        "818ADE": "Increment the occupied byte.",
+        "818AE3": "Use effect ID $0E.",
+        "818AEB": "Subtype equals the low byte of Y plus the current base.",
+        "818AF2": "Copy integer player X to the effect.",
+        "818AF7": "Copy integer player Y.",
+        "818AFD": "Repeat while Y remains nonnegative.",
+        "818AFF": "Return to byte indexes."
+      }
+    },
+    {
+      "at": "818B02",
+      "count": 21,
+      "role": "Second countdown signals completion once.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "818B04": "Skip the secondary service until its countdown reaches zero.",
+        "818B08": "After the first 60 updates reload three each time.",
+        "818B0A": "Run the periodic player helper.",
+        "818B11": "Skip repeat allocation for zero.",
+        "818B15": "Only multiples of 32 before the decrement request another pass.",
+        "818B19": "Set the subtype base to eight.",
+        "818B1C": "Call the same allocation loop at counter values 160, 128, 96, 64 and 32.",
+        "818B1F": "Decrement the main counter irrespective of allocation success.",
+        "818B21": "Return until the last update.",
+        "818B25": "Enter the terminal substate whose table entry goes straight to RTS.",
+        "818B27": "Increment the completion byte the major gameplay loop is polling.",
+        "818B2A": "Clear $1F0E and $1F0F."
+      }
+    },
+    {
+      "at": "809B39",
+      "count": 26,
+      "role": "Wait for player completion and consume one spare life if available.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "809B39": "Increment the local gameplay clock.",
+        "809B3C": "Dispatch the actors before the completion poll.",
+        "809B3F": "Call the shared world update.",
+        "809B42": "Run the common display service.",
+        "809B48": "Zero exits through $9B85 without testing or modifying the spare count.",
+        "809B4C": "Call the first transition helper with Y equal to four.",
+        "809B51": "Call the next transition helper before reading lives.",
+        "809B57": "Zero spare lives selects the game-over route directly. A count of one still allows a retry.",
+        "809B59": "Decrement one byte. The adjacent checkpoint at $1F81 is untouched.",
+        "809B5E": "Return to major state 4.",
+        "809B60": "Set phase zero to run checkpoint preload.",
+        "809B62": "Set the preload substate to zero as well.",
+        "809B64": "Begin reset services.",
+        "809B69": "Reset pass with X zero.",
+        "809B6E": "Repeat with X one.",
+        "809B71": "Invoke the reset service before clearing actors.",
+        "809B74": "Clear transient RAM, stopping below lives and progress.",
+        "809B77": "Invoke the next reset helper.",
+        "809B7A": "Tail-call the final helper. The next major dispatch uses the new phase."
+      }
+    },
+    {
+      "at": "809B7D",
+      "count": 5,
+      "role": "Exhausted lives or incomplete wait return.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "809B7F": "When the original count was zero, select major state $0A without decrementing.",
+        "809B81": "Clear the subordinate phase and substate.",
+        "809B85": "The incomplete wait also targets this RTS, bypassing all preceding stores."
+      }
+    },
+    {
+      "at": "80DB55",
+      "count": 15,
+      "role": "Bounded transient clear shared by both outcomes.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80DB5C": "Install DBR zero for absolute indexed stores.",
+        "80DB5D": "Use 16-bit stores and counters.",
+        "80DB5F": "Start at the player record.",
+        "80DB62": "Clear $09D1 words.",
+        "80DB65": "Store two zero bytes and advance X twice.",
+        "80DB6B": "The final word is $1F48..49. The completion byte is cleared, while $1F80, $1F81, $1F9A and $1F9C lie outside this span.",
+        "80DB6D": "Restore saved byte widths on the sampled calls."
+      }
+    },
+    {
+      "at": "80DB6E",
+      "count": 2,
+      "role": "Finish the transient clear.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80DB6E": "Restore the caller data bank."
+      }
+    },
+    {
+      "at": "809989",
+      "count": 21,
+      "role": "Retry re-enters preload with $D4 zero.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80998B": "Nonzero $D4 skips the one-time setup below.",
+        "80998D": "Mark this setup as started.",
+        "809991": "Run the setup pass for X zero.",
+        "809996": "Repeat for X one.",
+        "80999B": "Request setup resources.",
+        "80999E": "Run the common transition helper.",
+        "8099A1": "Call the frame service.",
+        "8099A6": "Clear the byte at $7F:8400.",
+        "8099AC": "Request the next setup resources.",
+        "8099B2": "A retained $1F82 skips only the optional clear.",
+        "8099B4": "Run the optional clear on the first pass.",
+        "8099B7": "Both branches call the checkpoint loader.",
+        "8099BC": "Remember that the preload has run."
+      }
+    },
+    {
+      "at": "809DB4",
+      "count": 18,
+      "role": "Checkpoint load resets the death signal and requests full HP.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "809DB6": "Clear the transition byte.",
+        "809DB9": "Resolve the stage and retained checkpoint using 16-bit X.",
+        "809DBC": "Read the first three resource bytes relative to $A780 using the resolved X.",
+        "809DBF": "Store the first selector.",
+        "809DC5": "Store the second selector.",
+        "809DCB": "Store the third selector.",
+        "809DD0": "Reset the completion byte explicitly.",
+        "809DD5": "Initialize $1F12 to four.",
+        "809DD8": "Reset the HP display phase.",
+        "809DDD": "Write $A0, meaning 32 and a pending refresh. This does not alter permanent capacity.",
+        "809DE0": "Clear $1F0E and $1F0F."
+      }
+    },
+    {
+      "at": "80E6A4",
+      "count": 17,
+      "role": "Resolve the retained checkpoint through two relative offsets.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "80E6A6": "Fetch the checkpoint selector and discard the adjacent byte.",
+        "80E6AD": "Save twice its value in scratch.",
+        "80E6B0": "Read the stage byte with the same mask.",
+        "80E6B8": "Index the stage directory in the expected bank $86 by twice the stage.",
+        "80E6BC": "Add twice the checkpoint selector.",
+        "80E6C0": "Fetch the relative record offset from the second-level list.",
+        "80E6C3": "Return the displacement in X, not an absolute bus address.",
+        "80E6C4": "Restore byte A, leaving X wide."
+      }
+    },
+    {
+      "at": "809D6A",
+      "count": 28,
+      "role": "Game-over route resets the stock only after the modal call returns.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "809D6A": "Begin the transition for major state $0A.",
+        "809D6D": "Clear the transition byte.",
+        "809D70": "Clear the preload latch, unlike the spare-life route.",
+        "809D75": "Write $17 to $00C0.",
+        "809D78": "Call the common reset service.",
+        "809D7B": "Call the second reset helper.",
+        "809D82": "Invoke bank-$82 setup with X equal to $10 and Y zero.",
+        "809D88": "Invoke the next setup service with Y equal to $12.",
+        "809D8C": "Run the frame service.",
+        "809D91": "Run the setup pass for X zero.",
+        "809D96": "Repeat with X one.",
+        "809D99": "Invoke the shared reset service.",
+        "809D9C": "Clear the same transient range as a retry.",
+        "809D9F": "Continue the reset sequence.",
+        "809DA2": "This is a short call, allowing additional work afterward.",
+        "809DA5": "Call the modal state loop rooted at direct page $1E48 before replenishing lives.",
+        "809DAA": "Restore two spare lives only after the call has returned.",
+        "809DAD": "Reset major state to zero.",
+        "809DAF": "Clear phase and substate. No direct capacity or collected-heart store occurs here."
+      }
+    },
+    {
+      "at": "80EFD4",
+      "count": 9,
+      "role": "Modal controller entry used on exhaustion.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80EFD4": "Preserve the caller status and direct page.",
+        "80EFD6": "Each modal pass forces byte widths.",
+        "80EFDB": "Use the local state at $1E48.",
+        "80EFDE": "Dispatch through the program-bank table indexed by local +$01.",
+        "80EFE3": "A zero local +$00 selects the return path. The individual menu states are outside this review."
+      }
+    },
+    {
+      "at": "80EFE5",
+      "count": 7,
+      "role": "Continue modal processing while the local active byte remains set.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80EFE8": "Switch to direct page zero for shared services.",
+        "80EFE9": "Invoke the first modal service.",
+        "80EFED": "Invoke the second modal service.",
+        "80EFF1": "Call the display service.",
+        "80EFF4": "Run the frame service.",
+        "80EFF7": "Re-enter modal dispatch without re-saving caller status or direct page."
+      }
+    },
+    {
+      "at": "80EFF9",
+      "count": 6,
+      "role": "Modal return path.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80EFFC": "Use page zero for the common services.",
+        "80EFFD": "Run the display service.",
+        "80F000": "Run the frame service.",
+        "80F003": "Restore the original direct page.",
+        "80F004": "Restore the saved caller status."
+      }
+    },
+    {
+      "at": "80F005",
+      "count": 1,
+      "role": "Return to the spare-life reset.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80F005": "Short return to the instruction that loads two."
+      }
+    },
+    {
+      "at": "81E48F",
+      "count": 6,
+      "role": "Extra-life pickup saturation.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81E491": "Compare nine against the stock as an unsigned byte.",
+        "81E494": "At nine skip the increment but still retire the pickup.",
+        "81E496": "With equality excluded, carry set means the stock is below nine.",
+        "81E498": "Repair a value above nine by clamping to nine.",
+        "81E49B": "Join the common retirement path."
+      }
+    },
+    {
+      "at": "81E49D",
+      "count": 6,
+      "role": "Grant one spare life and finish the pickup.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81E49F": "Only the grant route issues this command.",
+        "81E4A3": "Increment the stock once.",
+        "81E4A8": "Select item routine 4 even for a pickup at the cap."
+      }
+    },
+    {
+      "at": "81E982",
+      "count": 2,
+      "role": "Heart item routine dispatch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81E982": "Read the small-object routine as a byte offset.",
+        "81E984": "Three program-bank words select initialization, active processing or release."
+      }
+    },
+    {
+      "at": "81E98D",
+      "count": 4,
+      "role": "Suppress an already collected heart.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81E98D": "Read the item mask, not a shift count.",
+        "81E98F": "Test whether any supplied bit is already present.",
+        "81E992": "No overlap allows normal initialization at $E998.",
+        "81E994": "Otherwise transfer directly to the release service."
+      }
+    },
+    {
+      "at": "81E9D1",
+      "count": 3,
+      "role": "Active heart gate.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81E9D1": "Call the shared object admission check.",
+        "81E9D5": "Carry clear admits phase dispatch.",
+        "81E9D7": "The other path transfers to the shared object service."
+      }
+    },
+    {
+      "at": "81E9DB",
+      "count": 2,
+      "role": "Heart item phase table.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81E9DB": "Read the phase offset.",
+        "81E9DD": "The fourth word at offset 6 selects the acquisition subdispatcher."
+      }
+    },
+    {
+      "at": "81EA9D",
+      "count": 14,
+      "role": "One contact path into acquisition.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81EA9D": "Invoke the object service before checking the player.",
+        "81EAA6": "Zero low-seven HP skips contact.",
+        "81EAAA": "Use the player record at $0BA8 as the comparison target.",
+        "81EAAD": "Check overlap with 16-bit X.",
+        "81EAB3": "Carry clear continues without acquisition.",
+        "81EAB7": "Select item phase 6 on contact.",
+        "81EAB9": "Initialize the acquisition substate.",
+        "81EABB": "Publish phase 6 in the shared byte.",
+        "81EABE": "Process the first acquisition substate immediately."
+      }
+    },
+    {
+      "at": "81EAC6",
+      "count": 2,
+      "role": "Heart acquisition dispatch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81EAC6": "Use the local byte substate.",
+        "81EAC8": "Four bank-$81 entries handle start, wait, reward and restoration."
+      }
+    },
+    {
+      "at": "81EAD3",
+      "count": 11,
+      "role": "Mark collection before checking capacity.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81EAD8": "Zero low-seven HP skips the mask write and goes to retirement.",
+        "81EADC": "Set every bit of the item mask in the collected-heart byte before checking capacity.",
+        "81EAE4": "Only capacity below 32 starts the timed sequence.",
+        "81EAE8": "Select routine 4. At full capacity a living player has already set the collection bit."
+      }
+    },
+    {
+      "at": "81EAEB",
+      "count": 20,
+      "role": "Hold dispatchers and start the 80-update wait.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81EAED": "Select wait substate 2.",
+        "81EAF1": "The next six byte stores put one in each hold through $1F18.",
+        "81EB03": "Also set player +$0E to one.",
+        "81EB08": "Set item status bit 7 for acquisition.",
+        "81EB0C": "Seed a four-update interval before the first HP grant.",
+        "81EB0E": "Save player state and select the holding state.",
+        "81EB14": "Store 80 in the dual-purpose counter.",
+        "81EB18": "Queue the acquisition request."
+      }
+    },
+    {
+      "at": "81EB1D",
+      "count": 7,
+      "role": "Change the wait counter into a two-point budget.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81EB1F": "Return while the initial countdown is nonzero.",
+        "81EB23": "Select the reward loop.",
+        "81EB27": "Reuse +$27 for two remaining points. No HP changes on this transition."
+      }
+    },
+    {
+      "at": "81EB2A",
+      "count": 25,
+      "role": "Award at most two capacity and HP increments.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81EB2F": "Zero low-seven HP selects restoration without another increment.",
+        "81EB33": "No award before the fourth decrement.",
+        "81EB37": "Reset the interval to four.",
+        "81EB3C": "Increment the capacity candidate in A.",
+        "81EB3F": "Below 32 keep the candidate and current substate.",
+        "81EB43": "Reaching 32 schedules restoration even if a second point remains.",
+        "81EB47": "Commit the candidate or the cap of 32.",
+        "81EB4A": "Increase current HP separately by one.",
+        "81EB4F": "Request an HP refresh by setting bit 7.",
+        "81EB54": "Issue the recovery request only after both writes.",
+        "81EB58": "Consume one remaining point.",
+        "81EB5A": "A point left does not undo an earlier cap-forced transition.",
+        "81EB5E": "Select restoration on exhaustion or zero health.",
+        "81EB60": "Continue to the common per-update status toggle."
+      }
+    },
+    {
+      "at": "81EB62",
+      "count": 12,
+      "role": "Restore the held controllers on the following update.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81EB62": "Release the six holds through $1F18.",
+        "81EB76": "Retire the item on a later routine dispatch.",
+        "81EB7A": "Clear bit 7 of the item status.",
+        "81EB7C": "Restore saved player state through the shared helper.",
+        "81EB80": "Branch to the status reset rather than toggling again."
+      }
+    },
+    {
+      "at": "81EB82",
+      "count": 2,
+      "role": "Heart retirement.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81EB82": "Clear the shared acquisition phase byte.",
+        "81EB85": "Tail-call item release."
+      }
+    },
+    {
+      "at": "81EB89",
+      "count": 10,
+      "role": "Per-update status toggle during rewards.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81EB89": "Seven offsets from $18 down to zero, step minus four.",
+        "81EB8E": "Invert bit 2.",
+        "81EB90": "Write back only the selected byte.",
+        "81EB97": "Continue while the signed index is nonnegative."
+      }
+    },
+    {
+      "at": "81EB9A",
+      "count": 9,
+      "role": "Status reset after restoration.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81EB9E": "Write $34 to each of the same seven addresses.",
+        "81EBA5": "Repeat in descending steps of four."
+      }
+    },
+    {
+      "at": "849F85",
+      "count": 7,
+      "role": "Player-state save used by the heart.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "849F8A": "Already in state $18 returns without overwriting the saved state.",
+        "849F8C": "Save the prior player state.",
+        "849F8F": "Copy it into the second state byte.",
+        "849F94": "Select state $18. The remainder of the helper is outside the reward path reviewed here."
+      }
+    },
+    {
+      "at": "849FAD",
+      "count": 4,
+      "role": "Restore the previous player state.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "849FB0": "Write the saved state back to player +$02.",
+        "849FB3": "Clear the second saved byte.",
+        "849FB6": "Advance the shared RNG before subsequent checks outside this review."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1F80",
+      "size": 1,
+      "meaning": "Unsigned spare lives. Two initially, up to nine via the pickup. A nonzero count permits a retry, even if the decrement reaches zero.",
+      "refs": [
+        "8094FB",
+        "81E491",
+        "81E498",
+        "81E4A3",
+        "809B54",
+        "809B59",
+        "809DAA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F81",
+      "size": 1,
+      "meaning": "Checkpoint index adjacent to lives. The loader masks the adjacent high byte before doubling this index.",
+      "refs": [
+        "809B59",
+        "80E6A6",
+        "80E6A9",
+        "80E6AC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F82",
+      "size": 1,
+      "meaning": "Preload latch. A set latch skips the optional clear while retaining the loader call.",
+      "refs": [
+        "809509",
+        "8099AF",
+        "8099BC",
+        "809D70"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F9A",
+      "size": 1,
+      "meaning": "Unsigned maximum HP. New sessions start at 16. A heart gives at most two individual increments, capped at 32.",
+      "refs": [
+        "809500",
+        "81EADF",
+        "81EB39",
+        "81EB47",
+        "80D854"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F9C",
+      "size": 1,
+      "meaning": "Collected-heart bit mask. A living pickup can set this even at full capacity.",
+      "refs": [
+        "80950C",
+        "81E98F",
+        "81EADC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BCE",
+      "size": 1,
+      "meaning": "Damage byte in the reviewed path. A zero amount still reaches the refresh request. Equipment bit 2 at $1F99 halves a nonzero amount with rounding up.",
+      "refs": [
+        "849F3D",
+        "849F40",
+        "849F48",
+        "849F4C",
+        "849F51"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BCF",
+      "size": 1,
+      "meaning": "Player HP in the low seven bits, refresh request in bit 7. Damage, the heart and preload set the flag. The display path clears it before the raw gameplay zero test.",
+      "refs": [
+        "849F5D",
+        "849F74",
+        "809DDD",
+        "80D8A2",
+        "809AC2",
+        "81EB4A",
+        "81EB4F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F0B",
+      "size": 1,
+      "meaning": "Death completion signal. Terminal player processing increments it once. A nonzero value admits the lives test. The next preload clears it.",
+      "refs": [
+        "818B27",
+        "809B45",
+        "809DD0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F11",
+      "size": 1,
+      "meaning": "HP display phase byte. Offset zero initializes the display and two checks for refresh.",
+      "refs": [
+        "809DD8",
+        "80D7E7",
+        "80D7F8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F13",
+      "size": 6,
+      "meaning": "Six dispatch holds. Death writes three words of $0101. Heart setup writes six individual ones. Each has a corresponding release path.",
+      "refs": [
+        "818A5B",
+        "818A5E",
+        "818A61",
+        "818AAD",
+        "81EAF1",
+        "81EB00",
+        "81EB62",
+        "81EB71"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3B",
+      "size": 1,
+      "meaning": "Shared phase indication set to six on heart contact and cleared at retirement.",
+      "refs": [
+        "81EABB",
+        "81EB82"
+      ]
+    },
+    {
+      "base": "Main direct page",
+      "offset": "+$D1",
+      "size": 1,
+      "meaning": "Outer mode offset. New-session setup switches this to two.",
+      "refs": [
+        "8094D9",
+        "809523"
+      ]
+    },
+    {
+      "base": "Main direct page",
+      "offset": "+$D2",
+      "size": 1,
+      "meaning": "Major state offset, including $04 for gameplay and $0A on exhaustion.",
+      "refs": [
+        "80953F",
+        "809B5E",
+        "809B7F",
+        "809DAD"
+      ]
+    },
+    {
+      "base": "Main direct page",
+      "offset": "+$D3",
+      "size": 1,
+      "meaning": "Gameplay phase offset. Four is active, six waits for death completion and zero reloads the checkpoint.",
+      "refs": [
+        "809976",
+        "809AC9",
+        "809B60",
+        "809B81"
+      ]
+    },
+    {
+      "base": "Main direct page",
+      "offset": "+$D4",
+      "size": 1,
+      "meaning": "Nested state. Clearing it allows the one-time preload branch.",
+      "refs": [
+        "809B62",
+        "809989",
+        "80998D"
+      ]
+    },
+    {
+      "base": "Player direct page at $0BA8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "State $0C enters death. State $18 is the temporary acquisition hold.",
+      "refs": [
+        "849F69",
+        "81829C",
+        "849F94",
+        "849FB0"
+      ]
+    },
+    {
+      "base": "Player direct page at $0BA8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Death substate offset 0, 2, 4 or 6. Six is the no-op return.",
+      "refs": [
+        "849F6F",
+        "818A45",
+        "818A54",
+        "818A98",
+        "818B25"
+      ]
+    },
+    {
+      "base": "Player direct page at $0BA8",
+      "offset": "+$8B",
+      "size": 1,
+      "meaning": "Death countdown in eligible player dispatches. First 30, then 160. The second interval checks multiples of 32 before decrement.",
+      "refs": [
+        "818A77",
+        "818A92",
+        "818AC8",
+        "818B0D",
+        "818B1F"
+      ]
+    },
+    {
+      "base": "Player direct page at $0BA8",
+      "offset": "+$4F",
+      "size": 1,
+      "meaning": "Secondary countdown initialized to 60 in the long interval, then reloaded with three.",
+      "refs": [
+        "818AC4",
+        "818B02",
+        "818B08"
+      ]
+    },
+    {
+      "base": "Heart item direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary routine offset. Four releases the item on the next admitted dispatch.",
+      "refs": [
+        "81E982",
+        "81EAE8",
+        "81EB76"
+      ]
+    },
+    {
+      "base": "Heart item direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Item phase. Six routes to the acquisition substates.",
+      "refs": [
+        "81E9DB",
+        "81EAB7"
+      ]
+    },
+    {
+      "base": "Heart item direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Acquisition substate. Zero checks eligibility, two waits, four grants points and six restores.",
+      "refs": [
+        "81EAB9",
+        "81EAC6",
+        "81EAED",
+        "81EB23",
+        "81EB43",
+        "81EB5E"
+      ]
+    },
+    {
+      "base": "Heart item direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Collection mask used directly by BIT and TSB. There is no local shift or bit-index conversion.",
+      "refs": [
+        "81E98D",
+        "81EADA",
+        "81EADC"
+      ]
+    },
+    {
+      "base": "Heart item direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Four-update interval between individual capacity and HP increments.",
+      "refs": [
+        "81EB0C",
+        "81EB31",
+        "81EB37"
+      ]
+    },
+    {
+      "base": "Heart item direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Starts as the 80-update wait. It becomes a two-point budget on entering substate four.",
+      "refs": [
+        "81EB14",
+        "81EB1D",
+        "81EB27",
+        "81EB58"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C12",
+      "size": 1,
+      "meaning": "Saved player state used by restoration. The reviewed lethal damage path also writes $0C here.",
+      "refs": [
+        "849F6C",
+        "849F8C",
+        "849FAD"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8094E3",
+      "use": "8094DB",
+      "width": 2,
+      "bank": "80",
+      "target": "8094E7",
+      "meaning": "Offset $00. New-session defaults."
+    },
+    {
+      "at": "8094E5",
+      "use": "8094DB",
+      "width": 2,
+      "bank": "80",
+      "target": "80953F",
+      "meaning": "Offset $02. Major mode dispatch."
+    },
+    {
+      "at": "809544",
+      "use": "809541",
+      "width": 2,
+      "bank": "80",
+      "target": "809550",
+      "meaning": "Offset $00. First mode after the game-over reset."
+    },
+    {
+      "at": "809548",
+      "use": "809541",
+      "width": 2,
+      "bank": "80",
+      "target": "809976",
+      "meaning": "Offset $04. Gameplay and checkpoint preload."
+    },
+    {
+      "at": "80954E",
+      "use": "809541",
+      "width": 2,
+      "bank": "80",
+      "target": "809D6A",
+      "meaning": "Offset $0A. Out-of-lives handling."
+    },
+    {
+      "at": "80997B",
+      "use": "809978",
+      "width": 2,
+      "bank": "80",
+      "target": "809989",
+      "meaning": "Offset $00. Checkpoint preload."
+    },
+    {
+      "at": "80997F",
+      "use": "809978",
+      "width": 2,
+      "bank": "80",
+      "target": "809A6A",
+      "meaning": "Offset $04. Active gameplay containing the full-byte health test."
+    },
+    {
+      "at": "809981",
+      "use": "809978",
+      "width": 2,
+      "bank": "80",
+      "target": "809B39",
+      "meaning": "Offset $06. Wait for the player completion flag."
+    },
+    {
+      "at": "80D7EE",
+      "use": "80D7EB",
+      "width": 2,
+      "bank": "80",
+      "target": "80D7F6",
+      "meaning": "Offset $00. Initialize HP display."
+    },
+    {
+      "at": "80D7F0",
+      "use": "80D7EB",
+      "width": 2,
+      "bank": "80",
+      "target": "80D842",
+      "meaning": "Offset $02. Active HP refresh."
+    },
+    {
+      "at": "8182AD",
+      "use": "81829E",
+      "width": 2,
+      "bank": "81",
+      "target": "818A45",
+      "meaning": "Offset $0C. Player death state."
+    },
+    {
+      "at": "818A4A",
+      "use": "818A47",
+      "width": 2,
+      "bank": "81",
+      "target": "818A52",
+      "meaning": "Offset $00. Set the first countdown."
+    },
+    {
+      "at": "818A4C",
+      "use": "818A47",
+      "width": 2,
+      "bank": "81",
+      "target": "818A88",
+      "meaning": "Offset $02. Consume the first interval."
+    },
+    {
+      "at": "818A4E",
+      "use": "818A47",
+      "width": 2,
+      "bank": "81",
+      "target": "818B02",
+      "meaning": "Offset $04. Consume the long interval."
+    },
+    {
+      "at": "818A50",
+      "use": "818A47",
+      "width": 2,
+      "bank": "81",
+      "target": "818B30",
+      "meaning": "Offset $06. Terminal return without signaling again."
+    },
+    {
+      "at": "81E987",
+      "use": "81E984",
+      "width": 2,
+      "bank": "81",
+      "target": "81E98D",
+      "meaning": "Offset $00. Check for a previously collected heart."
+    },
+    {
+      "at": "81E989",
+      "use": "81E984",
+      "width": 2,
+      "bank": "81",
+      "target": "81E9D1",
+      "meaning": "Offset $02. Active object."
+    },
+    {
+      "at": "81E98B",
+      "use": "81E984",
+      "width": 2,
+      "bank": "81",
+      "target": "81EB82",
+      "meaning": "Offset $04. Release the heart."
+    },
+    {
+      "at": "81E9E6",
+      "use": "81E9DD",
+      "width": 2,
+      "bank": "81",
+      "target": "81EAC6",
+      "meaning": "Offset $06. Enter acquisition."
+    },
+    {
+      "at": "81EACB",
+      "use": "81EAC8",
+      "width": 2,
+      "bank": "81",
+      "target": "81EAD3",
+      "meaning": "Offset $00. Check HP, mask and capacity."
+    },
+    {
+      "at": "81EACD",
+      "use": "81EAC8",
+      "width": 2,
+      "bank": "81",
+      "target": "81EB1D",
+      "meaning": "Offset $02. Initial wait."
+    },
+    {
+      "at": "81EACF",
+      "use": "81EAC8",
+      "width": 2,
+      "bank": "81",
+      "target": "81EB2A",
+      "meaning": "Offset $04. Grant points."
+    },
+    {
+      "at": "81EAD1",
+      "use": "81EAC8",
+      "width": 2,
+      "bank": "81",
+      "target": "81EB62",
+      "meaning": "Offset $06. Restore."
+    },
+    {
+      "at": "809AA4",
+      "use": "809AA3",
+      "width": 2,
+      "target": "80D585",
+      "meaning": "Run HP processing before testing for zero.",
+      "bank": "80"
+    },
+    {
+      "at": "80D58C",
+      "use": "80D58B",
+      "width": 2,
+      "target": "80D7E4",
+      "meaning": "Display phase dispatcher.",
+      "bank": "80"
+    },
+    {
+      "at": "818AD9",
+      "use": "818AD8",
+      "width": 3,
+      "target": "8282D3",
+      "meaning": "Effect slot request."
+    },
+    {
+      "at": "818B1D",
+      "use": "818B1C",
+      "width": 2,
+      "target": "818AD3",
+      "meaning": "Repeated allocation pass.",
+      "bank": "81"
+    },
+    {
+      "at": "809B75",
+      "use": "809B74",
+      "width": 2,
+      "target": "80DB55",
+      "meaning": "Clear transient state before retry.",
+      "bank": "80"
+    },
+    {
+      "at": "8099B8",
+      "use": "8099B7",
+      "width": 2,
+      "target": "809DB4",
+      "meaning": "Load retained checkpoint.",
+      "bank": "80"
+    },
+    {
+      "at": "809DBA",
+      "use": "809DB9",
+      "width": 2,
+      "target": "80E6A4",
+      "meaning": "Resolve the checkpoint offset.",
+      "bank": "80"
+    },
+    {
+      "at": "809D9D",
+      "use": "809D9C",
+      "width": 2,
+      "target": "80DB55",
+      "meaning": "Clear transient state on exhaustion.",
+      "bank": "80"
+    },
+    {
+      "at": "809DA6",
+      "use": "809DA5",
+      "width": 2,
+      "target": "80EFD4",
+      "meaning": "Run the modal controller before resetting lives.",
+      "bank": "80"
+    },
+    {
+      "at": "81EAAE",
+      "use": "81EAAD",
+      "width": 3,
+      "target": "849C0E",
+      "meaning": "Check player overlap."
+    },
+    {
+      "at": "81EABF",
+      "use": "81EABE",
+      "width": 2,
+      "target": "81EAC6",
+      "meaning": "Run acquisition in the same update.",
+      "bank": "81"
+    },
+    {
+      "at": "81EB0F",
+      "use": "81EB0E",
+      "width": 3,
+      "target": "849F85",
+      "meaning": "Save player state."
+    },
+    {
+      "at": "81EB7D",
+      "use": "81EB7C",
+      "width": 3,
+      "target": "849FAD",
+      "meaning": "Restore player state."
+    },
+    {
+      "at": "849FB7",
+      "use": "849FB6",
+      "width": 3,
+      "target": "849086",
+      "meaning": "Advance RNG during restoration."
+    },
+    {
+      "at": "81EB86",
+      "use": "81EB85",
+      "width": 3,
+      "target": "828398",
+      "meaning": "Release heart record."
+    }
+  ],
+  "gaps": [
+    "Static USA 1.0 analysis only. The checkpoint note also describes USA Rev 1, whose completion write and lives test are at $81:8B31 and $80:9B3E. Those are not the addresses decoded here. No death or game-over replay was performed.",
+    "The display and damage blocks demonstrate one path through flagged HP. Other damage sources, skipped display phases and scheduling during unusual interruptions were not traced. The death intervals count eligible player dispatches, not verified wall-clock frames.",
+    "The modal controller uses direct page $1E48. Its internal choices, visible screens and player inputs were not decoded. The observed reset does not by itself establish every persistent field after the modal call.",
+    "The default XSharp GameManager.OnPlayerDeath attempts a decrement immediately. Player.Lives rejects values below zero, and LevelTestGameManager overrides the callback with an empty body. Those methods alone do not reproduce the native delayed stock decision and zero-life transition. Custom campaign handling was not evaluated.",
+    "The XSharp strict heart timing tests cover the normal 84/88/89 sequence and the capacity limit. They do not alone demonstrate item-mask persistence at full capacity, death during a held pickup or all actor dispatch orderings."
+  ]
+}

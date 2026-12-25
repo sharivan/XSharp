@@ -1,0 +1,596 @@
+{
+  "id": "x2-service-07cff4",
+  "game": "X2",
+  "title": "Bubble Crab shield edge runs and BG2 transfer",
+  "summary": "Static X2 USA trace for event $1E variant 2. Formation and burst share a 96-line vertical mask. Each call places equal edge runs of length k around a middle run of 96 minus twice k. The edges select a vertical scroll 96 higher than the middle. The linked body protection byte is written separately at formation and burst completion. The mask writer starts at $0962. A gated 80-byte copy moves that offset to $0912, exactly the table address in the vertical transfer template. The descriptor loop assigns this record to HDMA channel 5. Blocks in bank $07 execute in place. Bank $08 blocks below are ROM sources for code copied to $7E by reset, with execution offsets $6000 lower. These paths establish the CPU data flow, not the rendered frame.",
+  "sources": [
+    "MegaEDXCore/Research/mmx2-bubble-crab.json",
+    "docs/bosses/review/bubble-crab/Timing.md",
+    "docs/bosses/review/bubble-crab/Art.md",
+    "XSharp.Bosses.X2/Controllers/BubbleCrabBarrierAnimation.cs",
+    "XSharp.Bosses.X2/Controllers/BubbleCrabControl.cs",
+    "XSharp.Bosses.X2/BubbleCrabBarrier.cs",
+    "XSharp.Tests/X2BubbleCrabAnimationTests.cs",
+    "docs/parity/native-code/x2/x2-bubble-crab.md",
+    "docs/parity/native-code/x2/x2-interrupts.md"
+  ],
+  "blocks": [
+    {
+      "at": "07CAF8",
+      "m": 8,
+      "x": 8,
+      "role": "Choose between loading and updating the barrier.",
+      "notes": {
+        "07CAF8": "The major state selects a byte offset into the two-word program-bank table.",
+        "07CAFA": "Call the initializer on offset zero. Offset two skips directly to the owner-following code."
+      },
+      "count": 3
+    },
+    {
+      "at": "07CB02",
+      "m": 8,
+      "x": 8,
+      "role": "Install the two seven-byte BG2 transfer descriptors.",
+      "notes": {
+        "07CB04": "Set major state $02 so this setup runs once per initialization.",
+        "07CB0B": "Clear bit 1 in the main-screen mirror.",
+        "07CB13": "Clear the corresponding sub-screen bit.",
+        "07CB18": "Select receiver $0B.",
+        "07CB1A": "Clear the child byte +$30. This is distinct from the owner's protection byte.",
+        "07CB1E": "Initialize +$0E to one.",
+        "07CB22": "Write $0A to both shared state bytes.",
+        "07CB28": "Clear only the low byte of +$3B before using a word accumulator.",
+        "07CB2F": "Store the default word pair $01E0 and $0538 at +$12 and +$14.",
+        "07CB3F": "Stage $03 keeps this pair. All other stages receive $0120 and $05D8.",
+        "07CB4E": "Store $C6A0 in the child word at +$20.",
+        "07CB52": "Save DBR across both block moves. The accumulator and index registers are 16 bits.",
+        "07CB53": "Vertical template begins at $06:C6AA.",
+        "07CB56": "Destination is $00:08DF, two seven-byte records after the start at $08D1.",
+        "07CB59": "MVN consumes A plus one bytes, so six encodes seven bytes.",
+        "07CB5C": "Encoded destination bank $00 and source bank $06. The vertical template starts disabled and supplies mode $42, port $10, table $00:0912 and indirect bank $7F.",
+        "07CB5F": "Next template begins at $06:C6B1.",
+        "07CB68": "Copy the horizontal template to $00:08E6. It selects port $0F and table $00:0932.",
+        "07CB6B": "Restore the actor data bank.",
+        "07CB6C": "Restore byte accumulator and indexes before falling through to the owner-following code."
+      },
+      "count": 44
+    },
+    {
+      "at": "07CBD8",
+      "m": 8,
+      "x": 8,
+      "role": "Disable the vertical channel on the stable path.",
+      "notes": {
+        "07CBD8": "Only the descriptor enable byte is cleared here. There is no owner protection write."
+      },
+      "count": 2
+    },
+    {
+      "at": "07CC8C",
+      "m": 8,
+      "x": 8,
+      "role": "Arm the vertical transfer for burst.",
+      "notes": {
+        "07CC8E": "Enable descriptor $08DF on each visit, including the completion visit.",
+        "07CC93": "Offset zero enters setup. Offset two skips straight to the counter update."
+      },
+      "count": 4
+    },
+    {
+      "at": "07CC9A",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize burst before the first increment.",
+      "notes": {
+        "07CC9C": "Select phase two for future visits.",
+        "07CCA3": "Seed the word edge length with two.",
+        "07CCA8": "The word write sets status to one and clears the neighboring wave request. Fall through with a 16-bit accumulator."
+      },
+      "count": 7
+    },
+    {
+      "at": "07CCAC",
+      "m": 8,
+      "x": 8,
+      "role": "Increase the edge length and release the owner only on completion.",
+      "notes": {
+        "07CCAC": "The direct phase-two entry has byte A. REP also accepts a wide A from burst setup.",
+        "07CCAE": "Four word increments per visit. The first computed length is six.",
+        "07CCBB": "BMI tests the sign of k minus 48. Values 6 through 46 in steps of four enter the mask path. The twelfth update reaches 50.",
+        "07CCBF": "Clear both mode bytes when no further mask is required.",
+        "07CCC5": "Zero status with a byte write.",
+        "07CCC9": "Refresh the palette using the now-zero status. The helper returns with byte A and indexes.",
+        "07CCCE": "Load the 16-bit owner offset from the child.",
+        "07CCD0": "Clear the owner's protection byte. This is separate from writing the edge pattern.",
+        "07CCDA": "Clear bit 1 in the main-screen mirror.",
+        "07CCE2": "Clear bit 1 in the sub-screen mirror."
+      },
+      "count": 25
+    },
+    {
+      "at": "07CCE6",
+      "m": 16,
+      "x": 8,
+      "role": "Submit an intermediate burst pattern.",
+      "notes": {
+        "07CCE6": "Narrow A before the local call. The index is still a byte.",
+        "07CCE8": "The shared mask writer restores byte A and indexes before RTS."
+      },
+      "count": 3
+    },
+    {
+      "at": "07CCEC",
+      "m": 8,
+      "x": 8,
+      "role": "Arm the vertical transfer for formation.",
+      "notes": {
+        "07CCEE": "Enable the same descriptor as burst.",
+        "07CCF3": "Index two words by phase byte $00 or $02."
+      },
+      "count": 4
+    },
+    {
+      "at": "07CCFA",
+      "m": 8,
+      "x": 8,
+      "role": "Set formation HP, body protection and the initial edge length.",
+      "notes": {
+        "07CCFC": "Select countdown phase $02.",
+        "07CD03": "Initialize the edge length to 46 as a word.",
+        "07CD07": "The palette helper takes and returns byte A and indexes.",
+        "07CD0F": "Enable bit 1 in the main-screen mirror.",
+        "07CD17": "Enable bit 1 in the sub-screen mirror.",
+        "07CD1C": "Initialize child HP to decimal 35.",
+        "07CD20": "Store two in child byte +$26.",
+        "07CD24": "Read the owner link with 16-bit indexes while A remains a byte.",
+        "07CD28": "Write one to the owner's +$30 protection byte.",
+        "07CD2B": "Return indexes to byte width and immediately perform the first decrement."
+      },
+      "count": 22
+    },
+    {
+      "at": "07CD2D",
+      "m": 8,
+      "x": 8,
+      "role": "Decrement the forming edge before deciding whether to draw.",
+      "notes": {
+        "07CD2F": "Decrement the word on every visit, including entry.",
+        "07CD33": "Decrement a copy in A for the comparison. Memory is unchanged here.",
+        "07CD34": "Stored lengths 45 down to 2 produce 44 mask calls. Stored length one ends the formation on visit 45.",
+        "07CD38": "Zero the remaining low byte, leaving the high byte already zero.",
+        "07CD3A": "Clear mode and phase. The owner's protection remains set."
+      },
+      "count": 10
+    },
+    {
+      "at": "07CD3F",
+      "m": 16,
+      "x": 8,
+      "role": "Submit an intermediate formation pattern.",
+      "notes": {
+        "07CD3F": "Restore byte A before the call.",
+        "07CD41": "Same mask writer as on the burst path."
+      },
+      "count": 3
+    },
+    {
+      "at": "07CFF4",
+      "m": 8,
+      "x": 8,
+      "role": "Write the vertical mask as overlapping count and pointer words.",
+      "notes": {
+        "07CFF4": "Both callers use byte widths. Switch A, X and Y to words until the final SEP.",
+        "07CFF9": "Keep the unmodified scroll from $1EA0 in the word at $7F:D0C0.",
+        "07D001": "Store the second scroll at $7F:D0C2, adding 96 modulo 65536.",
+        "07D005": "Offset $10 into $0952 puts the first record at $0962. Each record advances X by three.",
+        "07D008": "Read the linked owner slot, then the owner integer Y at +$08.",
+        "07D012": "Subtract camera Y after subtracting 48. The second SEC starts a separate subtraction.",
+        "07D015": "A negative result becomes zero. There is no upper cap or split in this writer.",
+        "07D01A": "Write a count word at $0962. Only its low byte survives.",
+        "07D020": "Write $D0C0 at $0963, overlapping the high count byte and supplying a two-byte indirect pointer.",
+        "07D028": "Record two at $0965 gets the low byte of edge length k.",
+        "07D02E": "Select $7F:D0C2 for the first edge. The template supplies bank $7F.",
+        "07D038": "Subtract the first k with carry set. The verified callers keep k below 48, so this subtraction cannot borrow.",
+        "07D03A": "Subtract k a second time using the preceding carry.",
+        "07D03C": "Store the middle count at $0968. It equals 96 minus twice k on both caller paths.",
+        "07D042": "The middle run uses the original scroll at $7F:D0C0.",
+        "07D04A": "Record four at $096B repeats the same edge count.",
+        "07D050": "Use the shifted scroll again for the lower edge.",
+        "07D056": "Reload the owner link for the bottom calculation.",
+        "07D05F": "Save owner integer Y plus 48 as a temporary word in low RAM.",
+        "07D06A": "Compute camera Y plus 224 minus the saved bottom.",
+        "07D06D": "Skip the final padding record on a negative result. Zero is still stored as a count.",
+        "07D06F": "Optional fifth count starts at $096E.",
+        "07D075": "The final padding also uses the original scroll.",
+        "07D07B": "Clear two bytes at the current record start, $096E without padding or $0971 with it.",
+        "07D07E": "Restore both widths to eight bits before returning."
+      },
+      "count": 65
+    },
+    {
+      "at": "088158",
+      "m": 8,
+      "x": 8,
+      "role": "Begin the seven-channel loop at relocated $7E:2158.",
+      "notes": {
+        "088158": "The preceding SEP #$30 selects byte registers. Clear the mask in direct page zero.",
+        "08815A": "Start the descriptor byte offset at zero.",
+        "08815C": "Channel register offsets descend from $70 to $10.",
+        "088161": "A nonzero first byte enables programming for this descriptor.",
+        "088164": "Disabled entries branch to $7E:218B with carry clear."
+      },
+      "count": 7
+    },
+    {
+      "at": "088166",
+      "m": 8,
+      "x": 8,
+      "role": "Program enabled descriptors, then shift each result into the channel mask.",
+      "notes": {
+        "088169": "Write the transfer mode. For X = $0E, Y = $50 and this is channel 5 at $4350.",
+        "08816F": "Write the destination port. Vertical uses $10 for BG2 vertical scroll. Horizontal uses $0F on channel 4.",
+        "088175": "Write the low table byte from descriptor +3.",
+        "08817B": "Write the high table byte from descriptor +4.",
+        "088181": "Descriptor +5 chooses table bank $00 for the shield.",
+        "088187": "Descriptor +6 chooses indirect source bank $7F.",
+        "08818A": "Set carry when a descriptor is active.",
+        "08818B": "Shift the descriptor result into the accumulating byte. Disabled entries join here with carry clear.",
+        "08818F": "Advance X by seven bytes.",
+        "088194": "Step one channel toward zero.",
+        "088197": "Loop back to $7E:215E until channel 1 has been considered.",
+        "08819A": "Insert a zero bit for channel 0. The third and fourth descriptors now occupy bits 5 and 4."
+      },
+      "count": 26
+    },
+    {
+      "at": "088314",
+      "m": 8,
+      "x": 8,
+      "role": "Publish the mask and copy the pending low-RAM rows at $7E:2314.",
+      "notes": {
+        "088314": "On this gated NMI path the current $C4 byte holds the enable mask.",
+        "088316": "Publish the enable mask to HDMAEN. The store preserves Z.",
+        "088319": "Zero skips the block move and branches to $7E:232B. Any enabled channel permits the whole copy.",
+        "08831B": "Switch A and both indexes to words for MVN.",
+        "08831D": "Source starts at $00:0952. The vertical mask is at offset $10.",
+        "088320": "Destination starts at $00:0902, placing that same offset at $00:0912.",
+        "088323": "A plus one is $50 bytes.",
+        "088326": "Copy ascending from bank $00 into bank $00. The source range ends at $09A1 and the destination at $0951.",
+        "088329": "Restore byte widths."
+      },
+      "count": 9
+    }
+  ],
+  "fields": [
+    {
+      "base": "Barrier direct page",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Little-endian owner offset used with X or Y for the body fields.",
+      "refs": [
+        "07CCCE",
+        "07CD24",
+        "07D008",
+        "07D056"
+      ]
+    },
+    {
+      "base": "Body at linked offset",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Owner integer Y in world pixels. The mask reads the body twice, independently of the copied child coordinates.",
+      "refs": [
+        "07D00A",
+        "07D058"
+      ]
+    },
+    {
+      "base": "Body at linked offset",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Protection latch written as one on formation and zero at burst completion.",
+      "refs": [
+        "07CCD0",
+        "07CD28"
+      ]
+    },
+    {
+      "base": "Barrier direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even byte offset in the two-entry formation or burst phase table.",
+      "refs": [
+        "07CC91",
+        "07CC9C",
+        "07CCF1",
+        "07CCFC",
+        "07CD3C"
+      ]
+    },
+    {
+      "base": "Barrier direct page",
+      "offset": "+$3B",
+      "size": 2,
+      "meaning": "Unsigned edge length k in scanlines. Formation passes 45 down to 2. Burst passes 6 through 46 in steps of four.",
+      "refs": [
+        "07CCA3",
+        "07CCAE",
+        "07CCB6",
+        "07CD03",
+        "07CD2F",
+        "07D026",
+        "07D038",
+        "07D03A",
+        "07D048"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1EA0",
+      "size": 2,
+      "meaning": "Base vertical scroll word. The second word used by the mask adds $0060 to this value.",
+      "refs": [
+        "07CFF6",
+        "07CFFE"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera Y in integer pixels. The top and bottom count calculations both use this origin.",
+      "refs": [
+        "07D012",
+        "07D062"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Temporary bottom coordinate of the centered 96-line region, equal to body Y plus 48.",
+      "refs": [
+        "07D05F",
+        "07D06A"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:D0C0",
+      "size": 2,
+      "meaning": "Base vertical scroll word addressed by the padding and middle records.",
+      "refs": [
+        "07CFF9",
+        "07D01D",
+        "07D03F",
+        "07D072"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:D0C2",
+      "size": 2,
+      "meaning": "Alternate vertical scroll word for both edges. Only the offset is stored in a run. The DMA descriptor supplies bank $7F.",
+      "refs": [
+        "07D001",
+        "07D02B",
+        "07D04D"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$0962 + 3*i",
+      "size": 1,
+      "meaning": "Count low byte for i from 0 to 4. The preceding word-sized count store is immediately overlapped by the pointer store at offset one. Index four is omitted for a negative bottom remainder.",
+      "refs": [
+        "07D01A",
+        "07D028",
+        "07D03C",
+        "07D04A",
+        "07D06F"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$0963 + 3*i",
+      "size": 2,
+      "meaning": "Indirect source offset for the same record. Order is $D0C0, $D0C2, $D0C0, $D0C2 and optional $D0C0.",
+      "refs": [
+        "07D020",
+        "07D02E",
+        "07D042",
+        "07D050",
+        "07D075"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$096E or $0971",
+      "size": 2,
+      "meaning": "Zero terminator word immediately following the last emitted record. A zero earlier count can terminate interpretation earlier.",
+      "refs": [
+        "07D06D",
+        "07D07B"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$08D1 + 7*i",
+      "size": 1,
+      "meaning": "Enable byte for seven channels in descending order 7 through 1. The barrier owns indices 2 and 3, at $08DF and $08E6 respectively.",
+      "refs": [
+        "07CB5C",
+        "07CB68",
+        "07CBD8",
+        "07CC8E",
+        "07CCEE",
+        "08815E"
+      ]
+    },
+    {
+      "base": "Descriptor at $08D1 + 7*i",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Transfer mode, $42 in both barrier templates. This sets bit 6 for indirect HDMA and mode 2.",
+      "refs": [
+        "07CB5C",
+        "07CB68",
+        "088166",
+        "088169"
+      ]
+    },
+    {
+      "base": "Descriptor at $08D1 + 7*i",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Port byte, $10 for vertical at $2110 or $0F for horizontal at $210F.",
+      "refs": [
+        "07CB5C",
+        "07CB68",
+        "08816C",
+        "08816F"
+      ]
+    },
+    {
+      "base": "Descriptor at $08D1 + 7*i",
+      "offset": "+$03",
+      "size": 3,
+      "meaning": "Little-endian address of the low-RAM run table. The vertical descriptor points to $00:0912, the horizontal one to $00:0932.",
+      "refs": [
+        "07CB5C",
+        "07CB68",
+        "088172",
+        "088178",
+        "08817E"
+      ]
+    },
+    {
+      "base": "Descriptor at $08D1 + 7*i",
+      "offset": "+$06",
+      "size": 1,
+      "meaning": "Indirect bank byte applied to the two-byte offset in a run. Both templates use $7F.",
+      "refs": [
+        "07CB5C",
+        "07CB68",
+        "088184",
+        "088187"
+      ]
+    },
+    {
+      "base": "NMI direct page",
+      "offset": "$C4",
+      "size": 1,
+      "meaning": "HDMAEN shadow. Descriptor order and the extra final shift place vertical at $20 and horizontal at $10.",
+      "refs": [
+        "088158",
+        "08818B",
+        "08819A",
+        "088314",
+        "088316"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$0952",
+      "size": 80,
+      "meaning": "Pending table bytes copied in one gated MVN. The vertical writer begins 16 bytes from the start.",
+      "refs": [
+        "07D005",
+        "07D01A",
+        "08831D",
+        "088323",
+        "088326"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$0902",
+      "size": 80,
+      "meaning": "Published table bytes including the vertical mask at $0912. There is no copy when the aggregate mask is zero on this path.",
+      "refs": [
+        "088319",
+        "088320",
+        "088326"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07CAFE",
+      "width": 2,
+      "bank": "07",
+      "target": "07CB02",
+      "use": "07CAFA",
+      "meaning": "Program-bank first word selects barrier setup at state zero."
+    },
+    {
+      "at": "07CC96",
+      "width": 2,
+      "bank": "07",
+      "target": "07CC9A",
+      "use": "07CC93",
+      "meaning": "First burst phase word seeds the edge length."
+    },
+    {
+      "at": "07CC98",
+      "width": 2,
+      "bank": "07",
+      "target": "07CCAC",
+      "use": "07CC93",
+      "meaning": "Second burst phase word advances the stored edge length."
+    },
+    {
+      "at": "07CCF6",
+      "width": 2,
+      "bank": "07",
+      "target": "07CCFA",
+      "use": "07CCF3",
+      "meaning": "First formation phase word seeds the edge length and protects the body."
+    },
+    {
+      "at": "07CCF8",
+      "width": 2,
+      "bank": "07",
+      "target": "07CD2D",
+      "use": "07CCF3",
+      "meaning": "Second formation phase word decrements the existing edge length."
+    },
+    {
+      "at": "07CCE9",
+      "width": 2,
+      "bank": "07",
+      "target": "07CFF4",
+      "use": "07CCE8",
+      "meaning": "Program-bank JSR operand on a nonterminal burst step."
+    },
+    {
+      "at": "07CD42",
+      "width": 2,
+      "bank": "07",
+      "target": "07CFF4",
+      "use": "07CD41",
+      "meaning": "Program-bank JSR operand on a nonterminal formation step."
+    },
+    {
+      "at": "06C6AD",
+      "width": 3,
+      "bank": "00",
+      "target": "000912",
+      "use": "07CB5C",
+      "meaning": "Vertical template bytes +3 through +5 copied to $08E2..08E4 by MVN. The descriptor loop reads them at X = $0E for channel 5."
+    },
+    {
+      "at": "06C6B4",
+      "width": 3,
+      "bank": "00",
+      "target": "000932",
+      "use": "07CB68",
+      "meaning": "Horizontal template bytes +3 through +5 copied to $08E9..08EB by MVN. The descriptor loop reads them at X = $15 for channel 4."
+    }
+  ],
+  "gaps": [
+    "The body index at +$33 and the camera origin at $1E60 are inputs. For relative Y from 49 to 175 inclusive, the five counts are positive, below 128 and sum to 224. Relative Y at or below 48 numerically yields a zero first count near the top. Relative Y = 176 yields first count $80 and last count zero. Neither extreme is handled by splitting the first run. Zero and bit 7 have special HDMA meanings. These boundary inputs are arithmetic cases, not observed body positions.",
+    "BubbleCrabBarrierAnimation.Includes uses symmetric body-relative bounds. Its radius matches the middle run for the ordinary nonterminal counters. BubbleCrabBarrier renders only source rows 0 through 55. Neither the radius check nor the existing actor-relative tests establish the effects of viewport clipping, a zero first count, HDMA scheduling or display latency.",
+    "Static analysis does not establish which NMI path ran on a given frame, whether another actor rewrote the template or whether the child received consecutive scheduled updates. The initializer and protection stores assume the linked body slot is valid. No live comparison was performed."
+  ]
+}

@@ -1,0 +1,1146 @@
+{
+  "id": "x1-service-849b03",
+  "game": "X1",
+  "title": "Body contact, Ride Armor routing and capture damage",
+  "summary": "On X1 SHA-1 449a00631208fbcc8d58209e66d0d488674b7fb1, the body test selects one target before testing overlap. Zero player gates select the player. Either nonzero gate redirects the attempt to the Ride Armor record, with no retry on the other target. The body test reads the entire actor HP byte and ignores actor +$30. That differs from the separate player-weapon scan. A contact result and an HP debit are distinct. On foot, zero or high-bit +$26 returns one without subtracting HP. Against the vehicle, zero starts the reaction, while a high-bit value returns unchanged with N set. Type $07 uses a nonzero result and a negative +$26 to start capture. Its normal producer picks $02 or $FF after slot allocation. Both facing branches compare the same horizontal offset, but neither consumes the comparison carry. The actual test uses parent subtype or bits 0 and 3 of one RNG draw. Body armor rounds odd damage up in both the immediate and pending player paths. The X1 ArmorProfile in XSharp uses the same formula with source damage rules enabled.",
+  "sources": [
+    "MegaEDXCore/Research/mmx1-boomer-kuwanger.json",
+    "MegaEDXCore/Research/mmx1-ride-armor.json",
+    "docs/bosses/review/boomer-kuwanger/Capture.md",
+    "docs/objects/x1-ride-armor-source.json",
+    "XSharp/Engine/Players/ArmorProfile.cs",
+    "XSharp/Engine/PlayerArmor.cs",
+    "docs/parity/native-code/x1/x1-chill-penguin.md",
+    "docs/parity/native-code/x1/x1-ride-armor.md",
+    "docs/parity/native-code/x1/x1-rangda-bangda.md",
+    "docs/parity/native-code/x1/x1-boomer-kuwanger.md",
+    "docs/parity/native-code/x1/x1-bosspider.md",
+    "XSharp/Engine/Games/GameManager.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D4E9",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the object handler in bank $80.",
+      "notes": {
+        "80D4ED": "Save integer X.",
+        "80D4F1": "Save integer Y.",
+        "80D4F7": "Clear bit 7 of +$0E.",
+        "80D4FB": "Double the object ID for a word table.",
+        "80D4FD": "ID $07 uses the pointer at $80:F7A1.",
+        "80D4F3": "The ordinary object sweep has byte indices. Restore byte A before indexing the stub table."
+      },
+      "count": 12
+    },
+    {
+      "at": "80F817",
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the object sweep to bank $81.",
+      "notes": {
+        "80F817": "Call the type $07 actor with both widths at eight.",
+        "80F81B": "Return to the ordinary sweep."
+      },
+      "count": 2
+    },
+    {
+      "at": "81AE1E",
+      "m": 8,
+      "x": 8,
+      "role": "Use a nonzero contact result and a negative code to enter capture.",
+      "notes": {
+        "81AE20": "Read parent +$11 through the stored short pointer.",
+        "81AE22": "Copy the flags to this actor.",
+        "81AE26": "Dispatch the state first. It may replace +$26 before the contact check.",
+        "81AE29": "Run the separate weapon scan.",
+        "81AE2D": "Test body contact regardless of the weapon return code.",
+        "81AE31": "Zero means no capture.",
+        "81AE33": "Reload the actual contact code from the actor.",
+        "81AE35": "Only a code with bit 7 set enters capture.",
+        "81AE39": "Select the carry state at table offset $0A.",
+        "81AE3B": "Lock the player with action $16.",
+        "81AE41": "Remember that this child holds the player.",
+        "81AE45": "Select script $0C.",
+        "81AE49": "Clear the low byte of horizontal speed.",
+        "81AE51": "Already in state $10, skip the parent abort test.",
+        "81AE55": "Read parent +$37.",
+        "81AE57": "Continue normally while the parent byte is zero.",
+        "81AE5B": "Select the terminal state.",
+        "81AE5D": "Reset the first substate byte.",
+        "81AE61": "Zero the HP byte.",
+        "81AE65": "Skip release if this actor holds no capture.",
+        "81AE67": "Clear the latch before the release call.",
+        "81AE69": "Release the player even if the same update just selected capture.",
+        "81AE6F": "Active records take the shared update.",
+        "81AE71": "Reset the main state on an inactive record.",
+        "81AE4B": "Clear the high byte too.",
+        "81AE5F": "Reset the second substate byte."
+      },
+      "count": 38
+    },
+    {
+      "at": "81AE74",
+      "m": 8,
+      "x": 8,
+      "role": "Return from an active object.",
+      "notes": {
+        "81AE74": "Tail-call the shared update."
+      },
+      "count": 1
+    },
+    {
+      "at": "81AF0F",
+      "m": 8,
+      "x": 8,
+      "role": "Move the ordinary child before contact processing.",
+      "notes": {
+        "81AF13": "Test the copied facing bit.",
+        "81AF15": "Apply the first directed movement.",
+        "81AF19": "Continue with the side-contact check."
+      },
+      "count": 6
+    },
+    {
+      "at": "81AF1B",
+      "m": 8,
+      "x": 8,
+      "role": "Apply the opposite ordinary movement.",
+      "notes": {
+        "81AF1B": "Rejoin at the same terrain call."
+      },
+      "count": 1
+    },
+    {
+      "at": "81AF1F",
+      "m": 8,
+      "x": 8,
+      "role": "Replace the special code on a side contact in state $02.",
+      "notes": {
+        "81AF1F": "Refresh contact bits after directional movement.",
+        "81AF27": "Check for a stop separately if neither side was touched.",
+        "81AF2B": "Select script $06.",
+        "81AF31": "Request the contact effect.",
+        "81AF37": "Arm a 60-count delay.",
+        "81AF3B": "Select state $06.",
+        "81AF3F": "Set the local flag.",
+        "81AF43": "Write two before returning to the contact wrapper."
+      },
+      "count": 17
+    },
+    {
+      "at": "81AF46",
+      "m": 8,
+      "x": 8,
+      "role": "Replace the special code when horizontal speed reaches zero.",
+      "notes": {
+        "81AF48": "Load the full velocity word.",
+        "81AF4C": "A nonzero word keeps the current code.",
+        "81AF50": "Store a 30-count delay.",
+        "81AF54": "Select state $04.",
+        "81AF58": "Write two on this stop path as well.",
+        "81AF5A": "Advance the animation before returning."
+      },
+      "count": 12
+    },
+    {
+      "at": "81B6D6",
+      "m": 8,
+      "x": 8,
+      "role": "Call from the Penguin combat tail after its local hit processing.",
+      "notes": {
+        "81B6D6": "Enter with byte A and indices. The return code is not used here.",
+        "81B6DA": "Read the player HP byte after the contact attempt.",
+        "81B6DF": "A positive low-seven-bit value skips the suppression write.",
+        "81B6E3": "Set the local suppression byte when no player HP remains.",
+        "81B6E5": "Tail-call the actor update."
+      },
+      "count": 7
+    },
+    {
+      "at": "81CDB4",
+      "m": 8,
+      "x": 8,
+      "role": "Select one of six parent steps by even offset.",
+      "notes": {
+        "81CDB6": "Offset $02 selects the ordinary type $07 producer."
+      },
+      "count": 2
+    },
+    {
+      "at": "81CDD4",
+      "m": 8,
+      "x": 8,
+      "role": "Allocate the ordinary child before choosing its damage code.",
+      "notes": {
+        "81CDD4": "Advance the animation before reading its marker.",
+        "81CDDA": "A nonzero marker returns without a request.",
+        "81CDDE": "Enter the response step.",
+        "81CDE0": "Clear the parent result byte.",
+        "81CDE4": "Search the eight-slot $1428 pool. Return with byte A and word X.",
+        "81CDE8": "Failure bypasses the damage roll.",
+        "81CDEA": "Claim the slot.",
+        "81CDEF": "Set object ID $07.",
+        "81CDF2": "Choose ordinary subtype zero.",
+        "81CDF5": "Clear the initial response row.",
+        "81CDF8": "Choose direct damage or capture while X still indexes the child.",
+        "81CE03": "Spawn at parent integer Y plus eleven.",
+        "81CE08": "Copy parent integer X.",
+        "81CE0C": "Store the parent direct page as a short pointer.",
+        "81CE0F": "Restore both byte widths.",
+        "81CE11": "Increment the parent notification byte."
+      },
+      "count": 27
+    },
+    {
+      "at": "81CE14",
+      "m": 8,
+      "x": 16,
+      "role": "Report allocation failure without spending a roll.",
+      "notes": {
+        "81CE14": "Restore byte indices on failure.",
+        "81CE16": "Increment the result byte instead of claiming an object.",
+        "81CE18": "The marker wait also returns here."
+      },
+      "count": 3
+    },
+    {
+      "at": "81CF38",
+      "m": 8,
+      "x": 16,
+      "role": "Check the parent facing bit and form a horizontal comparison.",
+      "notes": {
+        "81CF3E": "A clear bit 6 takes a second copy of the same calculation.",
+        "81CF43": "Subtract camera X from parent X in words.",
+        "81CF46": "Compare against 128 pixels.",
+        "81CF4B": "Skip the duplicate calculation. The following subtype load replaces Z."
+      },
+      "count": 10
+    },
+    {
+      "at": "81CF4D",
+      "m": 16,
+      "x": 16,
+      "role": "Select the code from the parent subtype and two bits of one draw.",
+      "notes": {
+        "81CF50": "The second path also subtracts the camera origin from parent X.",
+        "81CF53": "No later choice consumes this carry before it is overwritten.",
+        "81CF58": "Read parent +$0B, independent of the cleared child subtype.",
+        "81CF5A": "A nonzero parent subtype selects two without any random draw.",
+        "81CF5C": "Advance the shared seed once, preserving word X.",
+        "81CF61": "Bit 0 clear selects $FF.",
+        "81CF66": "After four shifts in total, bit 3 clear also selects $FF.",
+        "81CF6A": "Store two if forced or if both bits are set. That is 64 of the 256 possible low bytes."
+      },
+      "count": 17
+    },
+    {
+      "at": "81CF6E",
+      "m": 8,
+      "x": 16,
+      "role": "Write the special contact selector.",
+      "notes": {
+        "81CF70": "Store $FF in the child. The player route leaves HP unchanged for this code."
+      },
+      "count": 3
+    },
+    {
+      "at": "82A606",
+      "m": 16,
+      "x": 8,
+      "role": "Use the short pending-damage entry on a countdown.",
+      "notes": {
+        "82A606": "Force byte widths before processing the timer.",
+        "82A608": "Decrement the context-local timer.",
+        "82A60A": "Only expiry charges the amount.",
+        "82A60E": "Stage two points.",
+        "82A611": "Skip the usual setup of hurt and lock bytes.",
+        "82A617": "Reload 180 for the next cycle.",
+        "82A61B": "Continue via the local bank-$82 substate table."
+      },
+      "count": 10
+    },
+    {
+      "at": "849B03",
+      "m": 8,
+      "x": 8,
+      "role": "Choose the player or the separate vehicle slot.",
+      "notes": {
+        "849B03": "Widen X and Y only. A remains eight bits as in the callers.",
+        "849B07": "Reject an exactly zero HP byte. A lone high bit passes this check.",
+        "849B0B": "Require nonzero +$0E. No +$30 check occurs here.",
+        "849B10": "A nonzero global gate blocks both target paths.",
+        "849B15": "A nonzero player +$8A redirects to the vehicle path.",
+        "849B1A": "Player +$88 has the same effect.",
+        "849B1C": "Choose the player record as the target.",
+        "849B1F": "The descriptor helper returns overlap in carry.",
+        "849B23": "On a miss, return zero without trying the vehicle.",
+        "849B25": "A bank-local jump shares the final RTL with the original long call."
+      },
+      "count": 15
+    },
+    {
+      "at": "849B28",
+      "m": 8,
+      "x": 16,
+      "role": "Check the alternate target only after a player gate redirected the call.",
+      "notes": {
+        "849B2B": "A vacant vehicle slot ends this attempt.",
+        "849B30": "Vehicle +$30 blocks another hit.",
+        "849B32": "Select the fixed Ride Armor record.",
+        "849B35": "Use the same overlap helper against the vehicle.",
+        "849B39": "A miss returns zero with no fallback to the player.",
+        "849B3B": "Enter the vehicle response with word indices."
+      },
+      "count": 8
+    },
+    {
+      "at": "849B3E",
+      "m": 8,
+      "x": 16,
+      "role": "Return no contact after a failed gate or overlap.",
+      "notes": {
+        "849B3E": "Restore byte indices.",
+        "849B40": "A = 0 and Z = 1 distinguish rejection."
+      },
+      "count": 3
+    },
+    {
+      "at": "849B79",
+      "m": 8,
+      "x": 16,
+      "role": "Shared rejection exit for zero actor HP.",
+      "notes": {
+        "849B79": "Select both byte widths. The weapon scan also uses this return.",
+        "849B7B": "Report a zero result."
+      },
+      "count": 3
+    },
+    {
+      "at": "849C0E",
+      "m": 8,
+      "x": 16,
+      "role": "Require a nonzero descriptor for the calling actor.",
+      "notes": {
+        "849C0F": "Read a word at actor +$20 through the direct page.",
+        "849C11": "A valid pointer proceeds to the target.",
+        "849C14": "Missing actor descriptor returns carry clear."
+      },
+      "count": 6
+    },
+    {
+      "at": "849C16",
+      "m": 8,
+      "x": 16,
+      "role": "Require a nonzero descriptor for the selected target.",
+      "notes": {
+        "849C16": "X is $0BA8 or $0E18. Load the corresponding +$20 pointer.",
+        "849C19": "The full geometry path compares signed offsets and inclusive extents.",
+        "849C1C": "No target descriptor means no overlap."
+      },
+      "count": 5
+    },
+    {
+      "at": "849D01",
+      "m": 16,
+      "x": 16,
+      "role": "Keep the final geometry comparison in carry.",
+      "notes": {
+        "849D01": "Narrow A after the word comparisons.",
+        "849D03": "Restore the actor direct page, then X and Y. None of the pulls changes carry.",
+        "849D06": "A shared edge qualifies on both axes. The caller branches on carry."
+      },
+      "count": 5
+    },
+    {
+      "at": "849D07",
+      "m": 8,
+      "x": 16,
+      "role": "Update a separate byte counter before checking contact damage.",
+      "notes": {
+        "849D07": "Store the incoming accumulator byte at the long address.",
+        "849D0B": "Compare the byte read back with A.",
+        "849D0F": "An equal read takes the increment path.",
+        "849D11": "On mismatch decrement the byte modulo 256.",
+        "849D14": "Retain the decremented result when bit 7 is clear.",
+        "849D16": "Clear any result with bit 7 set, including an underflow from zero.",
+        "849D19": "Rejoin the player damage test."
+      },
+      "count": 7
+    },
+    {
+      "at": "849D1B",
+      "m": 8,
+      "x": 16,
+      "role": "Limit the increment side to $FF.",
+      "notes": {
+        "849D1B": "Increment on equality.",
+        "849D1E": "A nonzero result skips the correction.",
+        "849D20": "Undo a wrap to zero, leaving $FF."
+      },
+      "count": 3
+    },
+    {
+      "at": "849D23",
+      "m": 8,
+      "x": 16,
+      "role": "Return contact separately from the player HP debit.",
+      "notes": {
+        "849D23": "Read the current actor damage or special-contact byte.",
+        "849D25": "Zero returns one without entering hurt.",
+        "849D27": "A high-bit value also returns one. The caller may interpret its original +$26.",
+        "849D29": "Increment the player lock at +$30.",
+        "849D2C": "Increment player +$8A, redirecting a subsequent body test.",
+        "849D31": "Choose hurt action $0E.",
+        "849D34": "Reset the action substate.",
+        "849D39": "Use one byte of scratch for the debit.",
+        "849D41": "Chest bit 2 clear leaves full damage.",
+        "849D43": "Shift the amount right. The old low bit enters carry.",
+        "849D46": "Even amounts need no correction.",
+        "849D48": "Round odd halves up. One point remains one.",
+        "849D4E": "Remove the old HP flag.",
+        "849D51": "Subtract the adjusted damage in binary byte arithmetic.",
+        "849D54": "Commit the provisional result.",
+        "849D57": "An exact zero takes the lethal path.",
+        "849D59": "Only a positive result skips that path.",
+        "849D5B": "Clamp a zero or negative result to zero.",
+        "849D60": "Replace hurt with action $0C.",
+        "849D63": "Clear the substate again.",
+        "849D68": "Set the HP flag even after a lethal hit, yielding $80.",
+        "849D6D": "Load the actor integer X as a word.",
+        "849D72": "Unsigned actor X below player X selects zero. Equality follows the $40 path.",
+        "849D76": "Store the full direction byte at player +$69.",
+        "849D79": "The two no-damage branches rejoin here.",
+        "849D7B": "A = 1 and Z = 0 report an overlap."
+      },
+      "count": 38
+    },
+    {
+      "at": "849D7E",
+      "m": 8,
+      "x": 16,
+      "role": "Separate vehicle recoil strength from the amount subtracted.",
+      "notes": {
+        "849D80": "A high-bit contact takes the special return. Zero enters the full reaction.",
+        "849D82": "Increment the same vehicle +$30 gate checked at entry.",
+        "849D87": "Store $79 at vehicle +$26.",
+        "849D91": "Unsigned actor X below vehicle X selects zero. Equality selects $40.",
+        "849D95": "Store the vehicle direction mask.",
+        "849D9C": "Amounts below eight pass through unchanged.",
+        "849D9E": "Cap only the magnitude written to vehicle +$3F.",
+        "849DA0": "BIT copies direction bit 6 into V.",
+        "849DA3": "Keep the positive value when V is clear.",
+        "849DA7": "Complete the two's complement for a negative response.",
+        "849DA8": "Write the signed byte in the range -7..7.",
+        "849DB1": "Subtract the original +$26, without the cap or player armor reduction.",
+        "849DB3": "Store the provisional subtraction result before clamping.",
+        "849DB6": "Keep zero or positive HP.",
+        "849DB8": "Clamp a negative result to zero.",
+        "849DBD": "Set the high HP flag.",
+        "849DC0": "Restore byte indices.",
+        "849DC2": "Return one for any ordinary vehicle reaction."
+      },
+      "count": 32
+    },
+    {
+      "at": "849DC5",
+      "m": 8,
+      "x": 16,
+      "role": "Preserve the negative contact code on the vehicle route.",
+      "notes": {
+        "849DC5": "Set N and the index-width bit. A retains the original $80..$FF value and Z stays clear.",
+        "849DC7": "Return directly, without changing vehicle state."
+      },
+      "count": 2
+    },
+    {
+      "at": "849F14",
+      "m": 8,
+      "x": 8,
+      "role": "Install the capture lock.",
+      "notes": {
+        "849F16": "Write eight to player +$2F.",
+        "849F19": "Use the same value for player +$30.",
+        "849F1E": "Select action $16.",
+        "849F21": "Reset the substate."
+      },
+      "count": 7
+    },
+    {
+      "at": "849F25",
+      "m": 8,
+      "x": 8,
+      "role": "Consume pending damage without priming hurt.",
+      "notes": {
+        "849F25": "Save caller status.",
+        "849F26": "Force both widths to eight.",
+        "849F28": "Jump directly to the amount read at $84:9F3D."
+      },
+      "count": 3
+    },
+    {
+      "at": "849F2A",
+      "m": 8,
+      "x": 8,
+      "role": "Apply the pending amount with or without the optional hurt setup.",
+      "notes": {
+        "849F2A": "Save the status register on full entry.",
+        "849F2D": "Increment player +$30.",
+        "849F32": "Store eight in player +$2F.",
+        "849F37": "Choose action $0E.",
+        "849F3A": "Clear the substate only on full entry.",
+        "849F3D": "Both routes read player +$26. Neither clears it here.",
+        "849F40": "A zero amount still sets the HP flag.",
+        "849F42": "Copy the debit to scratch.",
+        "849F4A": "Skip mitigation when body bit 2 is clear.",
+        "849F4C": "Halve in byte arithmetic.",
+        "849F4F": "Even amounts already have the final value.",
+        "849F51": "Add one for an odd input.",
+        "849F5A": "Subtract the adjusted amount from low-seven-bit HP.",
+        "849F5D": "Write the tentative result.",
+        "849F60": "Zero selects the lethal response.",
+        "849F62": "A positive result skips it.",
+        "849F64": "Clamp depleted HP.",
+        "849F69": "Select action $0C.",
+        "849F6C": "Also write $0C to player +$6A, a difference from direct contact.",
+        "849F6F": "Clear the substate.",
+        "849F74": "Flag the HP byte.",
+        "849F77": "Restore the original flags, including widths and condition codes."
+      },
+      "count": 32
+    },
+    {
+      "at": "849F78",
+      "m": 8,
+      "x": 8,
+      "role": "Return under the saved status.",
+      "notes": {
+        "849F78": "The shown callers enter with byte widths. Restored condition codes do not report HP."
+      },
+      "count": 1
+    },
+    {
+      "at": "849F79",
+      "m": 8,
+      "x": 8,
+      "role": "Release the player.",
+      "notes": {
+        "849F79": "Clear player +$30.",
+        "849F7E": "Select action $08.",
+        "849F81": "Reset the substate."
+      },
+      "count": 5
+    },
+    {
+      "at": "878CC9",
+      "m": 8,
+      "x": 8,
+      "role": "Kuwanger applies local exclusions before the same test.",
+      "notes": {
+        "878CCB": "A nonzero +$38 skips contact but still reaches the capture check.",
+        "878CCF": "The local hit timer also suppresses this call.",
+        "878CD1": "Run the common test before checking the ceiling.",
+        "878CDA": "Skip the suppression write if player HP remains.",
+        "878CDE": "Set +$30 after a lethal result.",
+        "878CE0": "Process a pending capture regardless of which contact gate was taken.",
+        "878CE5": "Zero timer skips the decrement.",
+        "878CE8": "Consume one local timer tick.",
+        "878CEB": "A clear low bit takes the adjacent return."
+      },
+      "count": 18
+    },
+    {
+      "at": "879170",
+      "m": 8,
+      "x": 8,
+      "role": "Kuwanger checks a pending ceiling impact after the body stage.",
+      "notes": {
+        "879172": "Only bit 7 set on the latch permits the test.",
+        "879179": "A clear ceiling bit continues the lift.",
+        "879182": "Take the full pending-damage entry.",
+        "879193": "Invoke the impact service.",
+        "87917B": "Consume the latch before charging damage.",
+        "87917F": "Stage four points of damage.",
+        "87918B": "Check low HP after the helper returns.",
+        "87918F": "Set local suppression after a lethal impact."
+      },
+      "count": 17
+    },
+    {
+      "at": "879198",
+      "m": 8,
+      "x": 8,
+      "role": "Advance the lift before the next ceiling test.",
+      "notes": {
+        "87919E": "Subtract eight from integer player Y.",
+        "8791A1": "Store the new Y without touching the fraction.",
+        "8791A6": "A clear latch high bit returns here directly."
+      },
+      "count": 7
+    }
+  ],
+  "fields": [
+    {
+      "base": "Contact actor direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Unsigned integer X for selecting the side of impact. Equality sets bit 6.",
+      "refs": [
+        "849D6D",
+        "849D8C"
+      ]
+    },
+    {
+      "base": "Contact actor direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Required nonzero status for both target routes.",
+      "refs": [
+        "849B09"
+      ]
+    },
+    {
+      "base": "Contact actor direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Short collision descriptor pointer. Zero immediately rejects the probe. The selected target needs a nonzero word at the same offset.",
+      "refs": [
+        "849C0F",
+        "849C16"
+      ]
+    },
+    {
+      "base": "Contact actor direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Values 1..127 debit HP. Zero and negative values signal special cases. Vehicle contact with zero still starts the response.",
+      "refs": [
+        "849D23",
+        "849D37",
+        "849D7E",
+        "849D98",
+        "849DB1"
+      ]
+    },
+    {
+      "base": "Contact actor direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP byte tested for exact zero. Bit 7 is not masked here.",
+      "refs": [
+        "849B05"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F0C",
+      "size": 1,
+      "meaning": "Global body-contact gate. Any nonzero value blocks both routes.",
+      "refs": [
+        "849B0D"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0C32",
+      "size": 1,
+      "meaning": "Player +$8A. Nonzero selects a vehicle attempt. Direct positive damage increments this byte.",
+      "refs": [
+        "849B12",
+        "849D2C"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0C30",
+      "size": 1,
+      "meaning": "Player +$88. Secondary gate with the same routing effect as +$8A.",
+      "refs": [
+        "849B17"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0BAA",
+      "size": 1,
+      "meaning": "Player action. $0E hurt, $0C lethal, $16 capture and $08 release.",
+      "refs": [
+        "849D31",
+        "849D60",
+        "849F1E",
+        "849F37",
+        "849F69",
+        "849F7E"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0BAB",
+      "size": 1,
+      "meaning": "Player substate cleared at each forced action transition.",
+      "refs": [
+        "849D34",
+        "849D63",
+        "849F21",
+        "849F3A",
+        "849F6F",
+        "849F81"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player integer X for direct hit direction.",
+      "refs": [
+        "849D6F"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Player integer Y. The ceiling test can move this word up by eight.",
+      "refs": [
+        "87919A",
+        "8791A1"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0BCE",
+      "size": 1,
+      "meaning": "Pending amount. The short and full helpers consume the same byte and leave it in memory.",
+      "refs": [
+        "82A60E",
+        "87917F",
+        "849F3D"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0BCF",
+      "size": 1,
+      "meaning": "Player HP in bits 0..6. Both damage paths set bit 7, including the zero-HP result.",
+      "refs": [
+        "849D4B",
+        "849D54",
+        "849D5B",
+        "849D68",
+        "849F54",
+        "849F5D",
+        "849F64",
+        "849F74"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0BD7",
+      "size": 1,
+      "meaning": "Player +$2F. Capture and the full pending path write eight.",
+      "refs": [
+        "849F16",
+        "849F32"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0BD8",
+      "size": 1,
+      "meaning": "Player +$30. Direct hurt increments this byte, capture sets eight, release clears it.",
+      "refs": [
+        "849D29",
+        "849F19",
+        "849F2D",
+        "849F79"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0C11",
+      "size": 1,
+      "meaning": "Direction byte after direct player damage, either zero or $40.",
+      "refs": [
+        "849D76"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0C12",
+      "size": 1,
+      "meaning": "Additional byte set to $0C on a lethal pending debit.",
+      "refs": [
+        "849F6C"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F99",
+      "size": 1,
+      "meaning": "Body mitigation mask $04 in the native equipment byte. The managed ArmorParts enum represents this part independently.",
+      "refs": [
+        "849D3C",
+        "849D3F",
+        "849F45",
+        "849F48"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Damage scratch reused after the descriptor probe. Both player paths shift this amount and add back an odd remainder.",
+      "refs": [
+        "849D39",
+        "849D43",
+        "849D48",
+        "849D51",
+        "849F42",
+        "849F4C",
+        "849F51",
+        "849F5A"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F9F",
+      "size": 1,
+      "meaning": "Readback-dependent counter incremented with an upper limit of $FF. On the decrement branch, bit 7 of the result triggers a clear.",
+      "refs": [
+        "849D11",
+        "849D16",
+        "849D1B",
+        "849D20"
+      ]
+    },
+    {
+      "base": "Ride Armor $0E18",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero required for the alternate attempt.",
+      "refs": [
+        "849B28"
+      ]
+    },
+    {
+      "base": "Ride Armor $0E18",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Vehicle X sets the sign of the stored reaction.",
+      "refs": [
+        "849D8E"
+      ]
+    },
+    {
+      "base": "Ride Armor $0E18",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Receives $79 on every nonnegative contact amount.",
+      "refs": [
+        "849D87"
+      ]
+    },
+    {
+      "base": "Ride Armor $0E18",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Vehicle HP. The full amount is subtracted from bits 0..6 and bit 7 is set.",
+      "refs": [
+        "849DAB",
+        "849DB3",
+        "849DB8",
+        "849DBD"
+      ]
+    },
+    {
+      "base": "Ride Armor $0E18",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Nonzero rejects contact. Increments on an accepted zero or positive amount.",
+      "refs": [
+        "849B2D",
+        "849D82"
+      ]
+    },
+    {
+      "base": "Ride Armor $0E18",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Vehicle direction. Bit 6 enters V through BIT.",
+      "refs": [
+        "849D95",
+        "849DA0"
+      ]
+    },
+    {
+      "base": "Ride Armor $0E18",
+      "offset": "+$3F",
+      "size": 1,
+      "meaning": "Signed response magnitude capped at seven, independent of the HP debit.",
+      "refs": [
+        "849DA8"
+      ]
+    },
+    {
+      "base": "Object $07 in $1428 pool",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even displacement into the state table. Contact selects $0A and a parent abort can replace this with $10.",
+      "refs": [
+        "81AE24",
+        "81AE39",
+        "81AE5B"
+      ]
+    },
+    {
+      "base": "Object $07 in $1428 pool",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "The ordinary producer clears this child subtype before calling the contact selector.",
+      "refs": [
+        "81CDF2"
+      ]
+    },
+    {
+      "base": "Object $07 in $1428 pool",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Owner direct-page base copied by TDC into the child. Indirect reads use parent +$11 for flags and +$37 for the abort test.",
+      "refs": [
+        "81CE0C",
+        "81AE20",
+        "81AE55"
+      ]
+    },
+    {
+      "base": "Object $07 in $1428 pool",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Ordinary creation selects two or $FF. Stopping or hitting a wall can overwrite $FF before the contact gate.",
+      "refs": [
+        "81CF6A",
+        "81CF70",
+        "81AF43",
+        "81AF58",
+        "81AE33"
+      ]
+    },
+    {
+      "base": "Object $07 in $1428 pool",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Held-player latch. Parent abort releases the player only if this byte is nonzero.",
+      "refs": [
+        "81AE41",
+        "81AE63",
+        "81AE67"
+      ]
+    },
+    {
+      "base": "Type $07 producer direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "A nonzero parent subtype forces ordinary damage without consuming a draw.",
+      "refs": [
+        "81CF58"
+      ]
+    },
+    {
+      "base": "Type $07 producer direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Reset before allocation. A failed allocation increments it.",
+      "refs": [
+        "81CDE0",
+        "81CE16"
+      ]
+    },
+    {
+      "base": "Kuwanger direct page",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Latch with bit 7 set during lift. A ceiling contact clears it before staging four damage points.",
+      "refs": [
+        "879170",
+        "87917B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "81B6D7",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "81B6D6",
+      "meaning": "Penguin body test."
+    },
+    {
+      "at": "878CD2",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "878CD1",
+      "meaning": "Kuwanger body test."
+    },
+    {
+      "at": "878CE1",
+      "width": 2,
+      "bank": "87",
+      "target": "879170",
+      "use": "878CE0",
+      "meaning": "Check the separate lift after the optional body call."
+    },
+    {
+      "at": "849B20",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "849B1F",
+      "meaning": "Test against the player at $0BA8."
+    },
+    {
+      "at": "849B26",
+      "width": 2,
+      "bank": "84",
+      "target": "849D07",
+      "use": "849B25",
+      "meaning": "Player route after overlap."
+    },
+    {
+      "at": "849B36",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "849B35",
+      "meaning": "Test against the vehicle at $0E18."
+    },
+    {
+      "at": "849B3C",
+      "width": 2,
+      "bank": "84",
+      "target": "849D7E",
+      "use": "849B3B",
+      "meaning": "Vehicle route after overlap."
+    },
+    {
+      "at": "80F7A1",
+      "width": 2,
+      "bank": "80",
+      "target": "80F817",
+      "use": "80D4FD",
+      "meaning": "Object ID $07 selects this program-bank word at $F793 plus $0E."
+    },
+    {
+      "at": "80F818",
+      "width": 3,
+      "bank": "81",
+      "target": "81AE1E",
+      "use": "80F817",
+      "meaning": "Type $07 actor."
+    },
+    {
+      "at": "81AE2A",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "81AE29",
+      "meaning": "Separate weapon scan before the body test."
+    },
+    {
+      "at": "81AE2E",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "81AE2D",
+      "meaning": "The child branches on the body return code."
+    },
+    {
+      "at": "81AE3C",
+      "width": 3,
+      "bank": "84",
+      "target": "849F14",
+      "use": "81AE3B",
+      "meaning": "Hold the player after a high-bit contact."
+    },
+    {
+      "at": "81AE6A",
+      "width": 3,
+      "bank": "84",
+      "target": "849F79",
+      "use": "81AE69",
+      "meaning": "Release on parent abort."
+    },
+    {
+      "at": "879183",
+      "width": 3,
+      "bank": "84",
+      "target": "849F2A",
+      "use": "879182",
+      "meaning": "Kuwanger ceiling impact stages four."
+    },
+    {
+      "at": "82A612",
+      "width": 3,
+      "bank": "84",
+      "target": "849F25",
+      "use": "82A611",
+      "meaning": "Consume two pending points without the hurt setup."
+    },
+    {
+      "at": "81CDBB",
+      "width": 2,
+      "bank": "81",
+      "target": "81CDD4",
+      "use": "81CDB6",
+      "meaning": "Producer offset $02 creates the ordinary child."
+    },
+    {
+      "at": "81CDE5",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "81CDE4",
+      "meaning": "Allocate an ordinary object."
+    },
+    {
+      "at": "81CDF9",
+      "width": 2,
+      "bank": "81",
+      "target": "81CF38",
+      "use": "81CDF8",
+      "meaning": "Classify ordinary object contact after allocation."
+    },
+    {
+      "at": "81CF5D",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "81CF5C",
+      "meaning": "Conditional random draw for a zero parent subtype."
+    },
+    {
+      "at": "81AE7A",
+      "width": 2,
+      "bank": "81",
+      "target": "81AF0F",
+      "use": "81AE26",
+      "meaning": "State $02 movement before testing contact."
+    },
+    {
+      "at": "81AE82",
+      "width": 2,
+      "bank": "81",
+      "target": "81AFC4",
+      "use": "81AE26",
+      "meaning": "State $0A after capture."
+    }
+  ],
+  "gaps": [
+    "Static decoding only. No live test of simultaneous player and vehicle overlap, flag lifetimes, capture during a mounting transition or whole-scene equivalence. The gates are byte tests. Their values alone do not prove occupancy. M8/X8 at ordinary entry follows the byte-width sweeps and immediate operands. REP #$10 in the body helper accepts either incoming index width.",
+    "The overlap routine uses short descriptor pointers under the active data bank. This review assumes the established $86 data bank and the usual low WRAM mirrors. The complete geometry is documented separately in the Rangda wall review.",
+    "The $700505 write and read precede the damage test. Only the local counter arithmetic is documented. No assumption about the returned byte, its physical backing or the later use of $1F9F is needed.",
+    "The pending helper uses byte arithmetic and handles negative results via N. Only small positive pending damage values are shown. An unbounded mathematical clamp would not describe arbitrary input bytes.",
+    "This review covers the ordinary type $07 producer, contact classification and abort. Full travel, the alternate subtype and the timing of any encounter that reaches these branches are outside this review."
+  ]
+}

@@ -1,0 +1,1280 @@
+{
+  "id": "x2-service-08b9c8",
+  "game": "X2",
+  "title": "Jump admission, walking impulses and first displacement",
+  "summary": "X2 USA, SHA-1 637079014421563283cded6aeaa0604597b2e33c. Jump preparation at $08:B9C8 forces M8/X8 and writes state $06/00 plus +$2F=$08. State $04 alone takes the absolute incoming VX as its air speed, with two special upward impulses selected by exact word matches. Other states use the +$55 latch for the default or dash air speed. Only the sustained walking caller among the illustrated ground routes invokes the jump dispatcher immediately. With no intervening cancellation, that first step subtracts $40 from VY before displacement. A ceiling contact, a released Jump and a negative VY take different routes.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-player-states.md",
+    "docs/parity/native-code/x2/x2-air-dash.md",
+    "docs/parity/native-code/x2/x2-speed-burner.md",
+    "docs/parity/x2-speed-burner/README.md",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp/Engine/Entities/PlayerSpeedBurner.cs",
+    "XSharpShared/Engine/Consts.cs",
+    "XSharpShared/Engine/PlayerPhysicsProfile.cs",
+    "XSharpShared/Engine/MegaManX2PhysicsProfile.cs",
+    "XSharp.Physics/VerticalPhysics.cs",
+    "XSharp.Tests/LadderGapPhysicsTests.cs",
+    "XSharp.Tests/Fixtures/Armor/x2-air-dash.csv",
+    "tools/XSharp.MovieParity/Program.cs"
+  ],
+  "blocks": [
+    {
+      "at": "008036",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Reset bank convention. SEP sets both registers to byte width before the push.",
+      "notes": {
+        "008036": "Use a single byte for the bank transfer.",
+        "00803A": "Push $06.",
+        "00803B": "Load DBR=$06. Indexed data reads below assume the normal gameplay bank is preserved."
+      }
+    },
+    {
+      "at": "089428",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Player entry establishes the direct page and widths for the state handlers.",
+      "notes": {
+        "089428": "Save caller status before the width selection.",
+        "08942A": "Force M8/X8.",
+        "08942F": "Set D=$09D8 from the preceding literal.",
+        "089430": "Read the surface class for player control.",
+        "089434": "Retain that byte at +$65.",
+        "08943A": "Combine +$2B and +$2C into the contact byte used for ceiling checks."
+      }
+    },
+    {
+      "at": "08962F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the active player state.",
+      "notes": {
+        "08962F": "Read an even byte offset, with no local range check.",
+        "089631": "Index little-endian words using the current program bank $08."
+      }
+    },
+    {
+      "at": "0896EC",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Idle caller, after the support check.",
+      "notes": {
+        "0896F0": "No fresh Jump continues to movement input.",
+        "0896F2": "Probe the available headroom. This service restores X8.",
+        "0896F6": "Carry set rejects the request.",
+        "0896F8": "Tail-call preparation without dispatching jump motion here."
+      }
+    },
+    {
+      "at": "089775",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Walk startup caller, before its side and support checks.",
+      "notes": {
+        "089779": "Continue startup when the Jump edge is absent.",
+        "08977B": "Check headroom first.",
+        "08977F": "Carry set resumes startup.",
+        "089781": "Transfer to preparation only, as for idle."
+      }
+    },
+    {
+      "at": "0897DB",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Sustained walking takes off on the input update.",
+      "notes": {
+        "0897DF": "No fresh Jump continues to the normal contact checks.",
+        "0897E1": "Check headroom.",
+        "0897E5": "Carry set skips both preparation and immediate launch.",
+        "0897E7": "JSR returns from the selected preparation path with +$03 cleared.",
+        "0897EA": "Dispatch the new $06 state in the same player update."
+      }
+    },
+    {
+      "at": "089CBD",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Ground dash caller.",
+      "notes": {
+        "089CC1": "No Jump edge continues to support handling.",
+        "089CC3": "Use the active dash descriptor for the clearance check.",
+        "089CC7": "Reject on carry set.",
+        "089CC9": "Restore the normal shape only after clearance succeeds.",
+        "089CCC": "Prepare the jump before the later support check."
+      }
+    },
+    {
+      "at": "0899B3",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Landing caller with time left on its counter.",
+      "notes": {
+        "0899B7": "No Jump leaves the direction check available.",
+        "0899B9": "This edge goes straight to preparation without a local clearance call."
+      }
+    },
+    {
+      "at": "089DBB",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Ground recovery caller with time left.",
+      "notes": {
+        "089DBF": "No fresh Jump continues to steering.",
+        "089DC1": "Transfer directly to preparation. No local headroom call occurs between this edge and $B9C8."
+      }
+    },
+    {
+      "at": "08ACAB",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Ground Speed Burner caller.",
+      "notes": {
+        "08ACAF": "Without fresh Jump, check support.",
+        "08ACB1": "Check the current clearance before restoring the shape.",
+        "08ACB5": "Carry set resumes the normal support test.",
+        "08ACB7": "Restore the normal descriptor.",
+        "08ACBA": "Reset +$30 on this path.",
+        "08ACBC": "Tail-call preparation before horizontal motion."
+      }
+    },
+    {
+      "at": "08C3BF",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the ordinary shape after an accepted dash jump.",
+      "notes": {
+        "08C3BF": "Widen A for the descriptor word.",
+        "08C3C4": "Select offset $A153.",
+        "08C3C6": "Restore A8 before return."
+      }
+    },
+    {
+      "at": "08B9C8",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare nonwalking jump requests and separate the state-$04 case.",
+      "notes": {
+        "08B9C8": "Force M8/X8 before reading the state or selecting any initializer.",
+        "08B9CC": "All callers start by storing $08 at +$2F.",
+        "08B9D2": "Only state $04 skips the +$55 test.",
+        "08B9D6": "Any nonzero +$55 selects the dash air speed.",
+        "08B9DA": "Install $06 and reset +$03.",
+        "08B9DD": "Read the default jump record for the newly installed state.",
+        "08B9E0": "After initializing velocity, restore ordinary air speed $0178 and return to the caller."
+      }
+    },
+    {
+      "at": "08B9E3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Sustained walk uses the current horizontal velocity word.",
+      "notes": {
+        "08B9E5": "Install $06/00 before touching velocity.",
+        "08B9E8": "Widen A to 16 bits, leaving the indexes at eight bits.",
+        "08B9EC": "Keep a nonnegative VX unchanged.",
+        "08B9EE": "Complement then increment a negative VX, taking its magnitude modulo 65536.",
+        "08B9F2": "Save the resulting word in +$5C even when no special impulse matches.",
+        "08B9F7": "Magnitude $01C8 (456) branches with A still 16-bit.",
+        "08B9FC": "Magnitude $0198 (408) also branches with A still 16-bit.",
+        "08B9FE": "This width reset is reached only on the fallback path.",
+        "08BA00": "Reload the ordinary jump velocity record. The stored +$5C magnitude survives."
+      }
+    },
+    {
+      "at": "08BA03",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Faster slope-speed case, M16 inherited from the taken branch at $B9F7.",
+      "notes": {
+        "08BA03": "Load $0621, decimal 1569, as the positive native upward impulse.",
+        "08BA06": "Skip the second literal and share the 16-bit VY store."
+      }
+    },
+    {
+      "at": "08BA08",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Other slope-speed case, M16 inherited from the taken branch at $B9FC.",
+      "notes": {
+        "08BA08": "Load $05C9, decimal 1481, as the positive native upward impulse."
+      }
+    },
+    {
+      "at": "08BA0B",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Special walking impulse writer. Both incoming branches retain A16.",
+      "notes": {
+        "08BA0B": "Write the two-byte upward velocity directly, bypassing the default record and preserving VX here.",
+        "08BA0D": "Return to M8 before setting the acceleration byte.",
+        "08BA11": "Use gravity $40, decimal 64 subpixels per update squared."
+      }
+    },
+    {
+      "at": "08BA14",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Nonwalking request with the dash latch set.",
+      "notes": {
+        "08BA16": "Request state $06/00.",
+        "08BA19": "Widen only A.",
+        "08BA1E": "Store $0375 as unsigned air speed, 885 subpixels per update.",
+        "08BA20": "Return to byte mode for the record lookup.",
+        "08BA22": "Initialize the same VX, VY and gravity as a normal nonwalking jump. The distinct +$5C value survives."
+      }
+    },
+    {
+      "at": "08C664",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Byte state writer shared by all three paths.",
+      "notes": {
+        "08C664": "Store $06 for takeoff.",
+        "08C666": "Reset the jump substate before the next dispatcher call."
+      }
+    },
+    {
+      "at": "08C669",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary nonwalking air speed.",
+      "notes": {
+        "08C669": "Use A16 for the magnitude.",
+        "08C66E": "Write $0178, decimal 376.",
+        "08C670": "Restore A8."
+      }
+    },
+    {
+      "at": "08BE74",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Motion-record reader as entered from $B9C8. A8 and X8 on this path. The even state byte is multiplied by three for a six-byte stride.",
+      "notes": {
+        "08BE76": "Save $06 in absolute scratch.",
+        "08BE7B": "Twice the state plus the original gives $12. There is no local bounds check.",
+        "08BE7E": "The byte index is $12 for the jump record.",
+        "08BE7F": "Use A16 for both speed loads.",
+        "08BE81": "With DBR=$06, the horizontal speed at $06:AE6F is zero.",
+        "08BE86": "Facing bit +$69/$40 selects the unnegated word. Negating zero has no effect.",
+        "08BE8C": "Initialize VX to zero for a default jump.",
+        "08BE8E": "Read the upward speed $0553 at $06:AE71.",
+        "08BE91": "Store positive 1363 in native VY.",
+        "08BE93": "Select one-byte acceleration.",
+        "08BE95": "Read gravity $40 at $06:AE73.",
+        "08BE98": "Write gravity. The sixth byte of the record is not read."
+      }
+    },
+    {
+      "at": "08D5B5",
+      "count": 40,
+      "m": 8,
+      "x": 8,
+      "role": "Shared upward clearance check. M8 with X widened locally to read a shape offset and restored before the result.",
+      "notes": {
+        "08D5B5": "Widen the index registers only.",
+        "08D5B7": "Read the active shape address from the player.",
+        "08D5C3": "Set Y probe offset to shape[6] - shape[8] - 2 in byte arithmetic.",
+        "08D5C8": "The first X sample uses shape[5].",
+        "08D5CA": "Read a material for the center probe.",
+        "08D5CD": "Discard the two high bits.",
+        "08D5D1": "A result of $33 or greater skips the remaining samples and enters classification.",
+        "08D5D3": "Reload the descriptor offset.",
+        "08D5DC": "The second sample uses shape[5] + shape[7].",
+        "08D5DE": "Query the positive-offset sample.",
+        "08D5E5": "Stop early at the same threshold.",
+        "08D5E7": "Reload the descriptor offset for the last sample.",
+        "08D5F0": "The final sample uses shape[5] - shape[7].",
+        "08D5F2": "Query the negative-offset sample.",
+        "08D5F7": "Preserve the comparison carry for the common result.",
+        "08D5F9": "Restore X8 while leaving carry intact.",
+        "08D5FB": "If all three masked results are below $33, return clear carry.",
+        "08D5FF": "Of the blocking values only $3C is eligible for an exception.",
+        "08D601": "Read the equipment mask.",
+        "08D606": "Without bit $01 the exception is unavailable.",
+        "08D608": "Accept the first blocking sample when it is $3C with the bit set. No later probe runs."
+      }
+    },
+    {
+      "at": "08D60A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Clearance result.",
+      "notes": {
+        "08D60A": "Reject by setting carry.",
+        "08D60B": "An all-clear set of probes branches directly to this return with carry clear."
+      }
+    },
+    {
+      "at": "089827",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The jump dispatcher has three adjacent bank-$08 words before its first handler.",
+      "notes": {
+        "089827": "Read the byte substate as the table displacement.",
+        "089829": "The observed entries are at offsets $00, $02 and $04. No local bounds check."
+      }
+    },
+    {
+      "at": "089832",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Jump entry at substate zero.",
+      "notes": {
+        "089834": "Store $02 so subsequent updates skip setup.",
+        "089836": "Read horizontal input and apply the signed +$5C magnitude when a direction is present.",
+        "08983B": "Issue the common system request once on entry.",
+        "089842": "Add +$6F to animation base $01.",
+        "089844": "Select the entry animation before falling through into the body."
+      }
+    },
+    {
+      "at": "089847",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Common action and ceiling checks.",
+      "notes": {
+        "089849": "A pending action bypasses the edge check.",
+        "08984F": "Skip action handling unless fresh Shot or a pending request is present.",
+        "089853": "Process the shot with selector $01.",
+        "089858": "The merged contact byte supplies the ceiling mask $08.",
+        "08985A": "No ceiling proceeds to horizontal input.",
+        "08985C": "Ceiling contact tail-calls the fall writer. It does not run the fall body here."
+      }
+    },
+    {
+      "at": "08985F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Recompute VX and check the incoming vertical sign before gravity.",
+      "notes": {
+        "08985F": "Clear the low byte of VX.",
+        "089861": "Clear the high byte of VX.",
+        "089863": "Zero the horizontal subtraction magnitude.",
+        "089865": "Reapply the held direction, leaving zero VX when neither is held.",
+        "08986A": "A nonnegative VY, including zero, still reaches the held Jump test.",
+        "08986C": "If VY is already negative, install state $08.",
+        "08986F": "Immediately enter the fall dispatcher on this path."
+      }
+    },
+    {
+      "at": "089872",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Held Jump versus early release.",
+      "notes": {
+        "089876": "Continue ascending when Jump is held.",
+        "089878": "Release requests $08 before the normal ascent integration.",
+        "08987B": "Dispatch falling now, unlike the ceiling-contact exit."
+      }
+    },
+    {
+      "at": "08987E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Held Up offers a transition before displacement.",
+      "notes": {
+        "089880": "Without Up, continue with ordinary jump integration.",
+        "089882": "Look for result $12 at three horizontal offsets.",
+        "089885": "A nonmatching result continues with jump movement.",
+        "089889": "Set +$4E to $2A on success.",
+        "08988B": "Request state $24 before motion."
+      }
+    },
+    {
+      "at": "08988E",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Normal ascent movement.",
+      "notes": {
+        "08988E": "Integrate acceleration first. Ordinary takeoff changes $0553 to $0513 before position is updated.",
+        "089891": "Then add the independent signed +$79 contribution to X.",
+        "089896": "Tail call the common animation service with selector $4A."
+      }
+    },
+    {
+      "at": "089899",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Jump entry at offset $04.",
+      "notes": {
+        "089899": "Decrement the byte counter using wraparound arithmetic.",
+        "08989B": "Return without movement while the new byte is nonzero.",
+        "08989F": "Select substate $02 for a later update."
+      }
+    },
+    {
+      "at": "08BA25",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Common fall request. Its caller controls whether falling executes now.",
+      "notes": {
+        "08BA29": "Install $08 with substate zero.",
+        "08BA2E": "Write $08 to +$2F and return."
+      }
+    },
+    {
+      "at": "08C418",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Try center, right and left for the Up transition.",
+      "notes": {
+        "08C418": "Clear the vertical sampling offset.",
+        "08C41A": "Start at the player center.",
+        "08C41C": "Query the center through the gated service.",
+        "08C421": "Match exactly $12, preserving Z for the caller.",
+        "08C425": "Move the sample eight units right.",
+        "08C427": "Read the second candidate.",
+        "08C42C": "On a match, preserve the offset and skip the last check.",
+        "08C430": "Set the last X offset to signed -8.",
+        "08C432": "Read the third candidate.",
+        "08C435": "Compare the final candidate with $12.",
+        "08C437": "Save comparison flags before loading the offset.",
+        "08C43A": "Save the last tested X offset even on failure.",
+        "08C43C": "Restore M8/X8 and the matching result in Z."
+      }
+    },
+    {
+      "at": "08C43D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return with flags restored by PLP.",
+      "notes": {
+        "08C43D": "Return the comparison flag to $9885."
+      }
+    },
+    {
+      "at": "08C327",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Probe gate.",
+      "notes": {
+        "08C32B": "If +$7E bit $10 is set, suppress the query.",
+        "08C32D": "Otherwise use the shared terrain lookup wrapper."
+      }
+    },
+    {
+      "at": "08C332",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Suppressed probe.",
+      "notes": {
+        "08C332": "Return zero, which cannot match $12."
+      }
+    },
+    {
+      "at": "08BAC0",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Accepted Up transition.",
+      "notes": {
+        "08BAC0": "Ensure A8 and X8.",
+        "08BAC2": "Clear the low byte of +$A7.",
+        "08BAC4": "Clear its high byte.",
+        "08BAC8": "Install $24/00 via the central writer."
+      }
+    },
+    {
+      "at": "08C61A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "General movement veneer.",
+      "notes": {
+        "08C61A": "Call the bank-$00 velocity and displacement service with M8/X8 restored on return."
+      }
+    },
+    {
+      "at": "08C2D3",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Additional X motion after velocity integration.",
+      "notes": {
+        "08C2D3": "Clear carry and select A16.",
+        "08C2D5": "Prepare a zero high extension in scratch.",
+        "08C2DA": "Keep zero extension for a nonnegative +$79.",
+        "08C2DC": "Make the scratch word $FFFF to sign-extend a negative adjustment.",
+        "08C2E1": "Store the low X word plus +$79, retaining carry.",
+        "08C2E3": "Switch to A8 for the high coordinate byte.",
+        "08C2E7": "Add the extension and carry from the low word.",
+        "08C2EA": "Finish the three-byte X update without changing VX."
+      }
+    },
+    {
+      "at": "0898E8",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Additional route from unsupported fall.",
+      "notes": {
+        "0898EC": "Without fresh Jump the fall handler skips this decision.",
+        "0898F0": "No direct wall flag continues to the clearance query.",
+        "0898F2": "Extract the wall-side bit for the separate wall jump.",
+        "0898F5": "Reset the byte at +$81.",
+        "0898F7": "Set it to one.",
+        "0898F9": "Transfer to the wall jump setter."
+      }
+    },
+    {
+      "at": "0898FC",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Check clearance and the second wall route before the fallback.",
+      "notes": {
+        "0898FC": "Recheck headroom with the shared service.",
+        "089900": "Blocked clearance resumes ordinary fall.",
+        "089902": "Check the wall route.",
+        "089906": "Carry clear reaches the +$3C test. The carry-set wall cases are outside this review."
+      }
+    },
+    {
+      "at": "089929",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Falling with +$3C nonzero.",
+      "notes": {
+        "08992B": "A zero byte requires the material check.",
+        "08992D": "Transfer directly into jump preparation on a nonzero byte."
+      }
+    },
+    {
+      "at": "089930",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Falling with +$3C clear.",
+      "notes": {
+        "089930": "Check for terrain result $0E.",
+        "089933": "A nonmatch resumes falling.",
+        "089935": "A match requests the two-update state $48."
+      }
+    },
+    {
+      "at": "08B6C7",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Two-sample condition for delayed takeoff.",
+      "notes": {
+        "08B6C7": "Use center X.",
+        "08B6CB": "Start with vertical offset $10.",
+        "08B6CD": "Read the lower probe.",
+        "08B6D3": "Return immediately on exact result $0E.",
+        "08B6D5": "Reset horizontal offset.",
+        "08B6D9": "Move to zero vertical offset.",
+        "08B6DB": "Query the center.",
+        "08B6DF": "Return the second exact-match result in Z."
+      }
+    },
+    {
+      "at": "08BAE0",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Deferred jump state request.",
+      "notes": {
+        "08BAE0": "Restore byte widths.",
+        "08BAE4": "Install $48 with cleared substate."
+      }
+    },
+    {
+      "at": "08A7A0",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Delayed takeoff after terrain result $0E.",
+      "notes": {
+        "08A7A2": "Initialized entries go straight to the countdown.",
+        "08A7A4": "Mark initialization complete.",
+        "08A7A8": "Set the counter to two.",
+        "08A7AF": "Apply selector $07 plus the animation offset.",
+        "08A7B2": "Decrement on the entry update too.",
+        "08A7B4": "The first decrement returns with one remaining.",
+        "08A7B6": "The second dispatch tail-calls preparation without another local button or clearance check."
+      }
+    },
+    {
+      "at": "08A7B9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Delayed jump wait.",
+      "notes": {
+        "08A7B9": "Return to the caller without integrating here."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Primary state byte. $04 selects the walking branch, $06 is jump, $08 is fall and $48 is the material-triggered delay.",
+      "refs": [
+        "08962F",
+        "08B9CE",
+        "08C664",
+        "08BE74"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Substate byte. Jump dispatch uses offsets 0, 2 and 4. State $48 instead uses zero versus initialized.",
+      "refs": [
+        "08C666",
+        "089827",
+        "089834",
+        "08989F",
+        "08A7A0",
+        "08A7A4"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Horizontal position, low fractional byte first, in subpixels of 1/256 pixel. The signed secondary adjustment can carry into the high byte.",
+      "refs": [
+        "08C2DF",
+        "08C2E1",
+        "08C2E5",
+        "08C2EA"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in subpixels per update. Its pre-jump absolute value is the air speed only for the state-$04 admission.",
+      "refs": [
+        "08B9EA",
+        "08BE8C",
+        "08985F",
+        "089861"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical velocity in subpixels per update, positive upward. Normal initialization uses $0553, special walking cases $0621 and $05C9.",
+      "refs": [
+        "08BA0B",
+        "08BE91",
+        "089868"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Downward acceleration, 64 subpixels per update squared on all reviewed preparation paths.",
+      "refs": [
+        "08BA11",
+        "08BE98"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Horizontal subtraction magnitude, cleared during the jump body.",
+      "refs": [
+        "089863"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Current shape offset read with X16. The probes read DBR-relative offsets +5 through +8. Accepted ground dash and Speed Burner jumps restore $A153 after probing.",
+      "refs": [
+        "08D5B7",
+        "08D5D3",
+        "08D5E7",
+        "08C3C4"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Horizontal probe offset. Signed byte interpreted relative to player position. The Up check tries zero, +8, then -8.",
+      "refs": [
+        "08D5C8",
+        "08D5DC",
+        "08D5F0",
+        "08C41A",
+        "08C425",
+        "08C430",
+        "08B6C7"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$2A",
+      "size": 1,
+      "meaning": "Vertical probe offset. Upward clearance uses descriptor byte 6 minus byte 8 minus two. The delayed jump condition tries $10 then zero.",
+      "refs": [
+        "08D5C3",
+        "08C418",
+        "08B6CB",
+        "08B6D9"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Common byte loaded with $08 for jump and fall requests. Decrement and wider use are beyond this helper.",
+      "refs": [
+        "08B9CC",
+        "08BA2E"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Held inputs. Jump is bit $80 and Up is bit $08. The second test reuses A after testing Jump.",
+      "refs": [
+        "089872",
+        "089874",
+        "08987E"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Fresh edge mask. Jump is $80 and Shot is $40. The delayed state $48 does not retest the edge at expiry.",
+      "refs": [
+        "0896EC",
+        "089775",
+        "0897DB",
+        "089CBD",
+        "0899B3",
+        "089DBB",
+        "08ACAB",
+        "08984B",
+        "0898E8"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "A nonzero byte selects immediate preparation after the fall path finds no wall. The source of this byte is not resolved here.",
+      "refs": [
+        "089929"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$4E",
+      "size": 1,
+      "meaning": "Shared state counter. The delayed entry seeds two and decrements immediately. The Up transition sets $2A.",
+      "refs": [
+        "08A7A8",
+        "08A7B2",
+        "089889"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$55",
+      "size": 1,
+      "meaning": "A nonzero byte selects dash air speed for a nonwalking jump. This helper never reads the Dash button directly.",
+      "refs": [
+        "08B9D4"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$5C",
+      "size": 2,
+      "meaning": "Unsigned horizontal air-speed magnitude, $0178 for ordinary nonwalking launch or $0375 with the latch. Walking takes the magnitude of stored VX before motion.",
+      "refs": [
+        "08B9F2",
+        "08BA1E",
+        "08C66E"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Merged contact bits. Bit $08 is the ceiling branch that requests fall without immediately running its dispatcher.",
+      "refs": [
+        "08943A",
+        "089856"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$69",
+      "size": 1,
+      "meaning": "Facing bit $40 read as bit 14 of the word starting at +$68 when signing the default horizontal speed.",
+      "refs": [
+        "08BE84"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$6F",
+      "size": 1,
+      "meaning": "Animation selector offset added at jump and delayed launch entry.",
+      "refs": [
+        "089842",
+        "08A7AD"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$79",
+      "size": 2,
+      "meaning": "Separate signed X displacement after velocity integration. The additive step does not modify stored VX.",
+      "refs": [
+        "08C2D8",
+        "08C2DF"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$7E",
+      "size": 1,
+      "meaning": "Bit $10 suppresses the center and side terrain queries in the Up branch, forcing a zero result.",
+      "refs": [
+        "08C327"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$84",
+      "size": 1,
+      "meaning": "Countdown for jump offset $04. Expiry writes offset $02 without dispatching the movement code on that call.",
+      "refs": [
+        "089899"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$86",
+      "size": 1,
+      "meaning": "Last horizontal offset sampled by the Up helper. Z from the result comparison is preserved around this write.",
+      "refs": [
+        "08C43A"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$A7",
+      "size": 2,
+      "meaning": "Both bytes cleared when changing to state $24. Their subsequent interpretation is outside this review.",
+      "refs": [
+        "08BAC2",
+        "08BAC4"
+      ]
+    },
+    {
+      "base": "Absolute, current data bank",
+      "offset": "$1FD0",
+      "size": 1,
+      "meaning": "Equipment byte. Bit $01 permits a clearance result of exactly $3C when it is the first blocking result.",
+      "refs": [
+        "08D601",
+        "08D604"
+      ]
+    },
+    {
+      "base": "ROM $06:AE5D",
+      "offset": "+$12",
+      "size": 6,
+      "meaning": "Jump record at $06:AE6F assuming DBR=$06. A six-byte row consists here of VX $0000, VY $0553, gravity $40 and an unread trailing zero. The index is three times the even state offset. No total table length is inferred.",
+      "refs": [
+        "08BE7B",
+        "08BE81",
+        "08BE8E",
+        "08BE95"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08963A",
+      "width": 2,
+      "bank": "08",
+      "target": "089827",
+      "use": "089631",
+      "meaning": "State $06 reaches the jump dispatcher."
+    },
+    {
+      "at": "08982C",
+      "width": 2,
+      "bank": "08",
+      "target": "089832",
+      "use": "089829",
+      "meaning": "Offset $00 initializes the newly requested jump."
+    },
+    {
+      "at": "08982E",
+      "width": 2,
+      "bank": "08",
+      "target": "089847",
+      "use": "089829",
+      "meaning": "Offset $02 skips setup and resumes the jump body."
+    },
+    {
+      "at": "089830",
+      "width": 2,
+      "bank": "08",
+      "target": "089899",
+      "use": "089829",
+      "meaning": "Offset $04 runs a countdown. Entry to this offset was not established."
+    },
+    {
+      "at": "08967C",
+      "width": 2,
+      "bank": "08",
+      "target": "08A7A0",
+      "use": "089631",
+      "meaning": "State $48 counts two handler executions before jumping."
+    },
+    {
+      "at": "0896F3",
+      "width": 3,
+      "bank": "08",
+      "target": "08D5B5",
+      "use": "0896F2",
+      "meaning": "Idle headroom gate."
+    },
+    {
+      "at": "0896F9",
+      "width": 2,
+      "bank": "08",
+      "target": "08B9C8",
+      "use": "0896F8",
+      "meaning": "Idle tail call."
+    },
+    {
+      "at": "089782",
+      "width": 2,
+      "bank": "08",
+      "target": "08B9C8",
+      "use": "089781",
+      "meaning": "Startup tail call."
+    },
+    {
+      "at": "0897E8",
+      "width": 2,
+      "bank": "08",
+      "target": "08B9C8",
+      "use": "0897E7",
+      "meaning": "Sustained walking requests preparation by JSR."
+    },
+    {
+      "at": "0897EB",
+      "width": 2,
+      "bank": "08",
+      "target": "089827",
+      "use": "0897EA",
+      "meaning": "Immediate takeoff on the same update."
+    },
+    {
+      "at": "0899BA",
+      "width": 2,
+      "bank": "08",
+      "target": "08B9C8",
+      "use": "0899B9",
+      "meaning": "Landing edge."
+    },
+    {
+      "at": "089CCD",
+      "width": 2,
+      "bank": "08",
+      "target": "08B9C8",
+      "use": "089CCC",
+      "meaning": "Ground dash edge."
+    },
+    {
+      "at": "089DC2",
+      "width": 2,
+      "bank": "08",
+      "target": "08B9C8",
+      "use": "089DC1",
+      "meaning": "Ground recovery edge."
+    },
+    {
+      "at": "08ACBD",
+      "width": 2,
+      "bank": "08",
+      "target": "08B9C8",
+      "use": "08ACBC",
+      "meaning": "Speed Burner edge."
+    },
+    {
+      "at": "08B9DB",
+      "width": 2,
+      "bank": "08",
+      "target": "08C664",
+      "use": "08B9DA",
+      "meaning": "Nonwalking jump state request."
+    },
+    {
+      "at": "08B9DE",
+      "width": 2,
+      "bank": "08",
+      "target": "08BE74",
+      "use": "08B9DD",
+      "meaning": "Ordinary record lookup."
+    },
+    {
+      "at": "08B9E1",
+      "width": 2,
+      "bank": "08",
+      "target": "08C669",
+      "use": "08B9E0",
+      "meaning": "Default horizontal air speed."
+    },
+    {
+      "at": "08B9E6",
+      "width": 2,
+      "bank": "08",
+      "target": "08C664",
+      "use": "08B9E5",
+      "meaning": "Walking jump state request."
+    },
+    {
+      "at": "08BA01",
+      "width": 2,
+      "bank": "08",
+      "target": "08BE74",
+      "use": "08BA00",
+      "meaning": "Nonspecial walking impulse."
+    },
+    {
+      "at": "08BA17",
+      "width": 2,
+      "bank": "08",
+      "target": "08C664",
+      "use": "08BA16",
+      "meaning": "Dash jump state request."
+    },
+    {
+      "at": "08BA23",
+      "width": 2,
+      "bank": "08",
+      "target": "08BE74",
+      "use": "08BA22",
+      "meaning": "Default impulse after setting dash air speed."
+    },
+    {
+      "at": "08D5CB",
+      "width": 2,
+      "bank": "08",
+      "target": "08CB60",
+      "use": "08D5CA",
+      "meaning": "First upward clearance query."
+    },
+    {
+      "at": "08D5DF",
+      "width": 2,
+      "bank": "08",
+      "target": "08CB60",
+      "use": "08D5DE",
+      "meaning": "Second upward clearance query."
+    },
+    {
+      "at": "08D5F3",
+      "width": 2,
+      "bank": "08",
+      "target": "08CB60",
+      "use": "08D5F2",
+      "meaning": "Third upward clearance query."
+    },
+    {
+      "at": "089837",
+      "width": 2,
+      "bank": "08",
+      "target": "08BEB3",
+      "use": "089836",
+      "meaning": "Initial horizontal selection."
+    },
+    {
+      "at": "08985D",
+      "width": 2,
+      "bank": "08",
+      "target": "08BA25",
+      "use": "08985C",
+      "meaning": "Ceiling exit to the fall writer."
+    },
+    {
+      "at": "089866",
+      "width": 2,
+      "bank": "08",
+      "target": "08BEB3",
+      "use": "089865",
+      "meaning": "Horizontal selection after clearing VX."
+    },
+    {
+      "at": "08986D",
+      "width": 2,
+      "bank": "08",
+      "target": "08BA25",
+      "use": "08986C",
+      "meaning": "Set fall state on negative VY."
+    },
+    {
+      "at": "089870",
+      "width": 2,
+      "bank": "08",
+      "target": "0898A2",
+      "use": "08986F",
+      "meaning": "Immediate fall dispatch from negative VY."
+    },
+    {
+      "at": "089879",
+      "width": 2,
+      "bank": "08",
+      "target": "08BA25",
+      "use": "089878",
+      "meaning": "Set fall state on button release."
+    },
+    {
+      "at": "08987C",
+      "width": 2,
+      "bank": "08",
+      "target": "0898A2",
+      "use": "08987B",
+      "meaning": "Immediate fall dispatch from release."
+    },
+    {
+      "at": "089883",
+      "width": 2,
+      "bank": "08",
+      "target": "08C418",
+      "use": "089882",
+      "meaning": "Probe for a held Up transition."
+    },
+    {
+      "at": "08988C",
+      "width": 2,
+      "bank": "08",
+      "target": "08BAC0",
+      "use": "08988B",
+      "meaning": "Request state $24."
+    },
+    {
+      "at": "08988F",
+      "width": 2,
+      "bank": "08",
+      "target": "08C61A",
+      "use": "08988E",
+      "meaning": "Apply gravity and move."
+    },
+    {
+      "at": "089892",
+      "width": 2,
+      "bank": "08",
+      "target": "08C2D3",
+      "use": "089891",
+      "meaning": "Add the independent horizontal displacement."
+    },
+    {
+      "at": "08C61B",
+      "width": 3,
+      "bank": "00",
+      "target": "00D919",
+      "use": "08C61A",
+      "meaning": "Shared acceleration and position integrator."
+    },
+    {
+      "at": "08C32E",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB5C",
+      "use": "08C32D",
+      "meaning": "Terrain query wrapper."
+    },
+    {
+      "at": "08992E",
+      "width": 2,
+      "bank": "08",
+      "target": "08B9C8",
+      "use": "08992D",
+      "meaning": "Fall fallback when +$3C is set."
+    },
+    {
+      "at": "089931",
+      "width": 2,
+      "bank": "08",
+      "target": "08B6C7",
+      "use": "089930",
+      "meaning": "Test the two offsets for material $0E."
+    },
+    {
+      "at": "089936",
+      "width": 2,
+      "bank": "08",
+      "target": "08BAE0",
+      "use": "089935",
+      "meaning": "Schedule a state-$48 takeoff."
+    },
+    {
+      "at": "08A7B7",
+      "width": 2,
+      "bank": "08",
+      "target": "08B9C8",
+      "use": "08A7B6",
+      "meaning": "Delayed jump request after the countdown."
+    }
+  ],
+  "gaps": [
+    "DBR=$06 is supported by the reset sequence, the movement record bytes and the retained trace. This review does not prove every intervening bank restoration. Program-bank state words use $08. The reviewed $08:B9C8 routine is in ROM and no work RAM alias is assumed.",
+    "MegaManX2PhysicsProfile.cs lines 15-21 and VerticalPhysics.cs lines 65-75 match the ordinary prepared and immediate walking launch distinction. In the retained no-boots CSV, step 5 has state $06/00, VY 1363 and unchanged position. Step 6 has $06/02, VY 1299 and Y lower numerically by 1299. This is an existing fixture, with no new emulator or test project run.",
+    "Player.cs lines 1776-1787 and 2024-2026 choose the walking impulse using baseHSpeed and save the horizontal magnitude from Velocity.X separately. The ROM compares the absolute incoming VX itself at $08:B9EA-$08:B9FC. Consts.cs lines 71-82 encode the same 408 to 1481 and 456 to 1569 pairs. A potential difference remains if the managed base speed and actual VX diverge when leaving a slope or riding a support. Reachability was not tested.",
+    "Player.cs lines 2524-2526 and 2865-2872 allow the held Dash extension to override ordinary admission. PlayerPhysicsProfile.cs line 128 enables the option by default. XSharp.MovieParity/Program.cs line 28 disables it for X2 comparisons. The ROM uses +$55 outside state $04 and the stored VX in state $04. The extension is an intentional configuration difference.",
+    "At Player.cs lines 999-1000 and 2531-2536 the managed ground gate reads BlockedUp, including deferred world contact. The ROM probes up to three current shape samples in $08:D5B5 and explicitly permits equipment bit $01 with the first blocking value $3C. Landing and ground recovery tail-call $B9C8 without this local probe. Whether lower collision layers or preceding updates reproduce every case is unresolved.",
+    "This trace does not establish the producer of +$3C, the entry to jump offset $04, the full classification of terrain results $0E and $12, or every possible input override. The delayed state and the two direct fall transitions are static paths."
+  ]
+}

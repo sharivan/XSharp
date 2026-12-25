@@ -1,0 +1,560 @@
+{
+  "id": "x1-event-20",
+  "game": "X1",
+  "title": "Storm Eagle room crossing, camera lock and slot retries",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Type 2 ID $20 is placed in stage 05 at record 105 ($85:94CC, 7040,160) and stage 10 at record 56 ($85:A21B, 4224,624). Both have subtype 0 and flags 4. Each entrance is 32 pixels right of its camera lock. A first sample past the boundary retires immediately. A later strict crossing sets bounds, holds the player, increments the pending byte and tests alignment on the same update. Alignment uses live camera left and its upper bound. A full enemy pool or misaligned camera retries the final phase without repeating the hold. Success activates enemy $52 and retires only the event. The body has its own dispatch.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/bosses/review/X1-StormEagle.md",
+    "docs/bosses/encounters/X1-StormEagle.md",
+    "XSharp.Bosses.X1/EagleRoom.cs",
+    "XSharp.Bosses.X1/Controllers/StormEagleControl.cs",
+    "XSharp.Tests/X1StormEagleControlTests.cs",
+    "tests/XSharp.LevelSmoke/EagleSmoke.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X1/05.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X1/10.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80D3B1",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Scan native type 2 event slots and call the selected veneer.",
+      "notes": {
+        "80D3B1": "Use a word accumulator to load the initial direct page.",
+        "80D3B3": "Start at low RAM $1D08.",
+        "80D3B6": "Set D to the current event slot. The loop returns here with the next address in A.",
+        "80D3B7": "Normalize both widths to bytes before every dispatch.",
+        "80D3BB": "Skip the handler when the first slot byte is zero.",
+        "80D3BD": "Read the event ID at slot offset $0A.",
+        "80D3BF": "Convert the byte ID to a two-byte directory offset. ID $20 indexes $40.",
+        "80D3C1": "Call through the program-bank table. Entry $80:F5F0 selects the Storm Eagle veneer."
+      }
+    },
+    {
+      "at": "80D3C4",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Advance to the next 16-byte event slot regardless of return widths.",
+      "notes": {
+        "80D3C4": "Force a word accumulator and clear carry. This example follows the skipped-slot path. Handler return widths can differ.",
+        "80D3C6": "Recover the current slot base from D.",
+        "80D3C7": "Advance by $10 bytes.",
+        "80D3CA": "Compare to the exclusive end $1E08.",
+        "80D3CD": "Loop through 16 slots. The next iteration normalizes the index width before using X.",
+        "80D3CF": "Restore byte registers on loop exit."
+      }
+    },
+    {
+      "at": "80F696",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the Storm Eagle room event.",
+      "notes": {
+        "80F696": "Long-call the event root with D on the slot and M8/X8 from the scanner."
+      }
+    },
+    {
+      "at": "80F69A",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return to the type 2 scanner.",
+      "notes": {
+        "80F69A": "RTS is independent of register widths. The illustrated M16/X8 path waits for a strict crossing."
+      }
+    },
+    {
+      "at": "87FD4F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the event phase from three program-bank words.",
+      "notes": {
+        "87FD4F": "Read the phase byte as a ready-made offset of 0, 2 or 4.",
+        "87FD51": "Jump within bank $87. No local range check precedes the lookup."
+      }
+    },
+    {
+      "at": "87FD5A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the crossing check or reject an already passed entrance.",
+      "notes": {
+        "87FD5C": "Install phase 2 before making the first comparison.",
+        "87FD5E": "Use full integer X words. X and Y registers stay narrow.",
+        "87FD62": "Compare event X against player X as unsigned words.",
+        "87FD65": "Carry clear means the player is already strictly right of the event. Retire without taking control.",
+        "87FD67": "Equality or an earlier player position leaves phase 2 armed."
+      }
+    },
+    {
+      "at": "87FD68",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Retire an event that was already passed on its first update.",
+      "notes": {
+        "87FD68": "Tail-call the shared slot reset. No hold, bounds or pending-counter writes occur on this path."
+      }
+    },
+    {
+      "at": "87FD6C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the first strict crossing after admission.",
+      "notes": {
+        "87FD6E": "Read the current event integer X again.",
+        "87FD70": "Compare against the current player X, independent of Y.",
+        "87FD73": "Only a strictly larger player X enters the camera and hold path.",
+        "87FD75": "Remain armed at equality or to the left."
+      }
+    },
+    {
+      "at": "87FD76",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Select the regular-stage camera lock for stage numbers below 9.",
+      "notes": {
+        "87FD76": "Load the stage as one byte while A remains 16-bit.",
+        "87FD7B": "An unsigned stage number of 9 or greater uses the alternate horizontal lock.",
+        "87FD80": "Write maximum camera left as 7008.",
+        "87FD83": "Write the same minimum camera left.",
+        "87FD89": "Set one vertical bound to 47.",
+        "87FD8C": "Set the other vertical bound to 47.",
+        "87FD8F": "Skip the alternate lock and converge on the player hold."
+      }
+    },
+    {
+      "at": "87FD91",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Lock the refight camera horizontally.",
+      "notes": {
+        "87FD94": "Set maximum camera left to 4192.",
+        "87FD97": "Set minimum camera left to 4192. Existing vertical bounds are untouched."
+      }
+    },
+    {
+      "at": "87FD9A",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Request the hold once, then enter alignment on the same update.",
+      "notes": {
+        "87FD9A": "Narrow the accumulator for player-state writes.",
+        "87FD9C": "Call the player hold helper before marking the room pending.",
+        "87FDA0": "Increment the pending byte modulo 256. This is not an unconditional store of 1.",
+        "87FDA5": "Set phase 4 and fall straight into its checks. A retry begins there without a second hold."
+      }
+    },
+    {
+      "at": "849FE6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Set the three player control bytes used by this hold.",
+      "notes": {
+        "849FE8": "Write the primary control byte as $1E.",
+        "849FEB": "Clear the adjacent byte.",
+        "849FEE": "Write $1E to the additional player control field. No release occurs in the event."
+      }
+    },
+    {
+      "at": "87FDA7",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Test horizontal camera equality before looking for a boss slot.",
+      "notes": {
+        "87FDA7": "Both the phase-4 dispatch and the initial fallthrough enter with byte registers.",
+        "87FDA9": "Read the live integer camera left.",
+        "87FDAC": "Compare to the current upper horizontal bound, rather than recomputing a stage constant.",
+        "87FDAF": "On any mismatch return with the event pending. No vertical alignment test or player recheck occurs.",
+        "87FDB1": "Search the enemy pool. This call changes the widths to M8/X16 on both outcomes."
+      }
+    },
+    {
+      "at": "828321",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Search the fifteen 64-byte enemy slots in ascending order.",
+      "notes": {
+        "828321": "Widen the accumulator and both indices.",
+        "828323": "Start the candidate base at $0E68.",
+        "828326": "Check a complete word at candidate offsets 0 and 1.",
+        "828329": "Only a zero word qualifies. X remains at the first qualifying base.",
+        "82832D": "Skip a busy candidate by adding 64 bytes.",
+        "828331": "Stop before $1228, the first position outside this pool.",
+        "828334": "Repeat through the last candidate at $11E8.",
+        "828336": "Restore byte A, leaving X wide.",
+        "828338": "Signal exhaustion with A equal to 1 and Z clear."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return a free slot without reserving it.",
+      "notes": {
+        "82833B": "Set M and Z while keeping X wide. The caller owns the actual activation write."
+      }
+    },
+    {
+      "at": "87FDB5",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Activate enemy $52 only after a successful allocation.",
+      "notes": {
+        "87FDB5": "A clear zero flag means the search failed. Retry in phase 4 on a later update.",
+        "87FDB7": "Increment the free slot active byte from zero to one using the 16-bit base in X.",
+        "87FDBA": "Select enemy ID $52.",
+        "87FDBC": "Write the enemy ID at +$0A. The event does not copy its position into the enemy slot here.",
+        "87FDBF": "Clear the entire pending byte only after activation and ID assignment.",
+        "87FDC2": "Tail-call slot retirement with D still on the event, independent of the enemy base in X."
+      }
+    },
+    {
+      "at": "87FDC6",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Keep the event active while waiting.",
+      "notes": {
+        "87FDC6": "RTL accepts either the camera mismatch path at M16/X8 or the exhausted pool path at M8/X16."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Retire the current direct-page slot with three word clears.",
+      "notes": {
+        "828398": "Widen A regardless of the incoming path. Shown from the already-passed case.",
+        "82839A": "Clear the active and phase bytes together.",
+        "82839C": "Clear offsets 2 and 3.",
+        "82839E": "Clear offsets $0E and $0F. Coordinates and event ID remain outside these writes.",
+        "8283A0": "Narrow A before returning directly to the veneer."
+      }
+    },
+    {
+      "at": "80D556",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the installed enemy ID through the separate body table.",
+      "notes": {
+        "80D556": "Read the activated body ID in the enemy dispatch context.",
+        "80D558": "Double $52 to index the word at offset $A4.",
+        "80D55A": "Jump through the bank-$80 enemy directory to the body veneer. This is a separate dispatch from event execution."
+      }
+    },
+    {
+      "at": "80FB61",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Forward the enemy update to Storm Eagle.",
+      "notes": {
+        "80FB61": "Enter the actual boss body at $87:D85C. This call does not belong to the event handler itself.",
+        "80FB65": "Return to the enemy caller. RTS has no width-dependent operand."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 slot at direct page D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte. The scanner skips zero and the reset clears it with the phase byte.",
+      "refs": [
+        "80D3B9",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Type 2 slot at direct page D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset into three words. Zero tests initial eligibility, 2 waits for crossing and 4 retries alignment and allocation.",
+      "refs": [
+        "87FD4F",
+        "87FD5C",
+        "87FDA5",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Type 2 slot at direct page D",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Additional cleared slot bytes. No selector test on these bytes appears in this room handler.",
+      "refs": [
+        "82839C"
+      ]
+    },
+    {
+      "base": "Type 2 slot at direct page D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Unsigned integer crossing coordinate in pixels. The two placed values are 7040 and 4224. No local Y, subtype or placement-flag test occurs.",
+      "refs": [
+        "87FD60",
+        "87FD6E"
+      ]
+    },
+    {
+      "base": "Type 2 slot at direct page D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Event ID $20. Used by the shared type 2 scanner and left intact by retirement.",
+      "refs": [
+        "80D3BD"
+      ]
+    },
+    {
+      "base": "Type 2 slot at direct page D",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "Trailing two bytes within a 16-byte slot. Reset together on retirement.",
+      "refs": [
+        "82839E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Integer player X in pixels, compared with an unsigned strict boundary on both entrance checks.",
+      "refs": [
+        "87FD62",
+        "87FD70"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Unsigned stage number. Values below 9 select the regular lock and values 9 or higher select the alternate lock.",
+      "refs": [
+        "87FD76",
+        "87FD79"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Current camera left in integer pixels. Only equality qualifies for a pool search.",
+      "refs": [
+        "87FDA9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5E",
+      "size": 2,
+      "meaning": "Lower bound of camera left, set to the same value as the upper bound.",
+      "refs": [
+        "87FD83",
+        "87FD97"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Upper bound of camera left. Written once on crossing and read again on each alignment retry.",
+      "refs": [
+        "87FD80",
+        "87FD94",
+        "87FDAC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E68",
+      "size": 2,
+      "meaning": "One vertical camera bound set to 47 on the regular path only.",
+      "refs": [
+        "87FD8C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E6E",
+      "size": 2,
+      "meaning": "The paired vertical camera bound also set to 47 on the regular path only.",
+      "refs": [
+        "87FD89"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAA",
+      "size": 1,
+      "meaning": "Player control value $1E written at room hold.",
+      "refs": [
+        "849FE8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAB",
+      "size": 1,
+      "meaning": "Adjacent control byte cleared during hold.",
+      "refs": [
+        "849FEB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C16",
+      "size": 1,
+      "meaning": "Additional player control byte written as $1E by this helper.",
+      "refs": [
+        "849FEE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F49",
+      "size": 1,
+      "meaning": "Room pending byte. Incremented on the crossing path, retained on either retry and zeroed on successful assignment.",
+      "refs": [
+        "87FDA0",
+        "87FDBF"
+      ]
+    },
+    {
+      "base": "Enemy slot at X",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Availability requires both initial bytes zero. Only the first byte is incremented on reservation. There are 15 slots from $0E68 in $40-byte steps.",
+      "refs": [
+        "828323",
+        "828326",
+        "82832D",
+        "828331",
+        "87FDB7"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Enemy ID $52 stored through X and later read from the enemy direct page for body dispatch.",
+      "refs": [
+        "87FDBC",
+        "80D556"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F5F0",
+      "width": 2,
+      "bank": "80",
+      "target": "80F696",
+      "use": "80D3C1",
+      "meaning": "Word at $80:F5B0 plus twice event ID $20. Program bank $80 supplies the bank byte."
+    },
+    {
+      "at": "80F697",
+      "width": 3,
+      "bank": "87",
+      "target": "87FD4F",
+      "use": "80F696",
+      "meaning": "Long-call operand of the type 2 event veneer."
+    },
+    {
+      "at": "87FD54",
+      "width": 2,
+      "bank": "87",
+      "target": "87FD5A",
+      "use": "87FD51",
+      "meaning": "Initial eligibility at byte offset 0 in the three-word table in program bank $87."
+    },
+    {
+      "at": "87FD56",
+      "width": 2,
+      "bank": "87",
+      "target": "87FD6C",
+      "use": "87FD51",
+      "meaning": "Strict crossing at byte offset 2 in the three-word table in program bank $87."
+    },
+    {
+      "at": "87FD58",
+      "width": 2,
+      "bank": "87",
+      "target": "87FDA7",
+      "use": "87FD51",
+      "meaning": "Alignment and retry at byte offset 4 in the three-word table in program bank $87."
+    },
+    {
+      "at": "87FD69",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "87FD68",
+      "meaning": "Tail jump when player X is already past the event on admission."
+    },
+    {
+      "at": "87FD9D",
+      "width": 3,
+      "bank": "84",
+      "target": "849FE6",
+      "use": "87FD9C",
+      "meaning": "One-time player hold on the strict crossing."
+    },
+    {
+      "at": "87FDB2",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "87FDB1",
+      "meaning": "First-free enemy search after horizontal alignment."
+    },
+    {
+      "at": "87FDC3",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "87FDC2",
+      "meaning": "Tail jump on successful activation of the boss."
+    },
+    {
+      "at": "80F997",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB61",
+      "use": "80D55A",
+      "meaning": "Body directory word at $80:F8F3 plus twice enemy ID $52."
+    },
+    {
+      "at": "80FB62",
+      "width": 3,
+      "bank": "87",
+      "target": "87D85C",
+      "use": "80FB61",
+      "meaning": "Enemy veneer for Storm Eagle, independent of the room event veneer."
+    }
+  ],
+  "gaps": [
+    "The documented XSharp route requires the X1 boss module. EagleRoom checks the regular campaign clear condition before locking the player and initializes the actor using the event origin and slot fractions. This event handler itself has no clear check or coordinate copy. The body admission and later positioning are separate concerns.",
+    "The native stage branch tests stage >= 9, while EagleRoom selects a refight only for stage 10. The two observed placements agree. StormEagleRoomControl compares against its requested constant while the native retry rereads $1E60. An externally changed bound could distinguish them.",
+    "The room logic checks horizontal equality only. The event activation window before its first update, scheduling relative to the new body, the wider meaning of the hold bytes and effects of concurrent camera owners are not dynamically verified. No emulator or project tests were run."
+  ]
+}

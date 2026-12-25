@@ -1,0 +1,869 @@
+{
+  "id": "x1-service-83b9c8",
+  "game": "X1",
+  "title": "Armored Armadillo animation requests and marker timing",
+  "summary": "The X1 USA boss helper translates a request byte, not a final script number. Request $0B always selects assembly $63 and script zero. Other requests index $86:C95D, adding $0B after armor loss, then use assembly $62. The low word and bank of the script directory come from a three-byte entry at $AF:A000 + 3 * assembly. Each selector indexes a word relative to that directory. The rebound and health-fill transitions call the script loader directly with $02 and $15. They bypass the request map. Two projectile variants also initialize scripts directly and advance once during initialization. Marker ages below count calls to the animation advance routine, not video frames.",
+  "sources": [
+    "docs/bosses/review/X1-ArmoredArmadillo.md",
+    "docs/bosses/review/armored-armadillo/README.md",
+    "MegaEDXCore/Research/mmx1-armored-armadillo.json",
+    "XSharp.Bosses.X1/Controllers/ArmoredArmadilloControl.cs",
+    "XSharp.Bosses.X1/Armadillo.cs",
+    "XSharp.Bosses.X1/ArmadilloShot.cs",
+    "XSharp.Bosses.X1/ArmadilloAtlas.cs",
+    "XSharpShared/Engine/Enemies/Native/NativeSpriteAnimation.cs",
+    "XSharp.Tests/X1ArmadilloAtlasTests.cs",
+    "docs/parity/native-code/x1/x1-armored-armadillo.md",
+    "docs/parity/native-code/x1/x1-boss-door.md"
+  ],
+  "blocks": [
+    {
+      "at": "83B9C8",
+      "m": 8,
+      "x": 8,
+      "role": "Map body requests using the armor state. The combat callers pass M8/X8, and SEP explicitly sets both widths.",
+      "notes": {
+        "83B9C8": "Save status for both near-call and tail-jump entry.",
+        "83B9C9": "Use the low accumulator byte as the request and byte-wide indices.",
+        "83B9CD": "Request $0B bypasses the armor-dependent map entirely.",
+        "83B9CF": "Read the armor-loss latch.",
+        "83B9D1": "A zero latch indexes the first eleven bytes unchanged.",
+        "83B9D3": "Clear carry left by the request comparison.",
+        "83B9D4": "Move the request index forward eleven bytes for the exposed variant.",
+        "83B9D7": "With DB $86, fetch one selector from $C95D + X. The following table starts at $C970.",
+        "83B9DC": "Set assembly $62 before the shared directory lookup.",
+        "83B9DE": "Load the first record for the selected script, including its duration and flags.",
+        "83B9E4": "Set attribute bit 0 without changing facing.",
+        "83B9E6": "Clear the body mode byte.",
+        "83B9E8": "Restore incoming flags and widths."
+      },
+      "count": 17
+    },
+    {
+      "at": "83B9E9",
+      "m": 8,
+      "x": 8,
+      "role": "Return through the caller's near return address.",
+      "notes": {
+        "83B9E9": "For an action that jumped here, RTS returns to its own dispatcher."
+      },
+      "count": 1
+    },
+    {
+      "at": "83B9EA",
+      "m": 8,
+      "x": 8,
+      "role": "Choose ball assembly $63 and script zero irrespective of armor loss.",
+      "notes": {
+        "83B9EC": "Replace the assembly byte.",
+        "83B9EE": "Pass final selector zero directly.",
+        "83B9F0": "Initialize the ball script through the common loader.",
+        "83B9F6": "Clear attribute bit 0.",
+        "83B9FA": "Set +$18 to $40.",
+        "83B9FC": "Restore the saved status."
+      },
+      "count": 9
+    },
+    {
+      "at": "83B9FD",
+      "m": 8,
+      "x": 8,
+      "role": "Complete the ball request.",
+      "notes": {
+        "83B9FD": "Near return, shown for a byte-width combat caller."
+      },
+      "count": 1
+    },
+    {
+      "at": "848F07",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the two boss directories. The shared loader temporarily replaces DB and widens both registers.",
+      "notes": {
+        "848F08": "Save the caller's data bank.",
+        "848F09": "Widen A, X and Y for pointer arithmetic.",
+        "848F0B": "Save the accumulator word. Only its low selector byte is used later.",
+        "848F10": "Discard adjacent +$17 while reading the assembly byte.",
+        "848F13": "Retain one copy of the assembly number.",
+        "848F18": "Add the original number to its double for the three-byte stride.",
+        "848F1C": "Read the directory base word at index $0126 or $0129 for assemblies $62 and $63.",
+        "848F20": "Temporarily use the actor cursor as the directory base.",
+        "848F24": "Fetch the third byte of the same long entry. Both entries supply bank $AF.",
+        "848F29": "Install this bank for indirect reads.",
+        "848F2F": "Mask the saved selector to eight bits.",
+        "848F32": "Double the selector. The masked input ensures carry is clear for the following ADC.",
+        "848F34": "Read the directory-relative word through DB and the actor's +$14 pointer.",
+        "848F36": "Add the directory base, not the address of the indexed word. The next shared store installs this script cursor."
+      },
+      "count": 24
+    },
+    {
+      "at": "83B1FC",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch five entrance steps through byte offsets in program bank $83.",
+      "notes": {
+        "83B1FC": "Read the existing even entrance offset using X8.",
+        "83B1FE": "Call the selected entrance handler.",
+        "83B201": "Tail jump to shared finishing work after the handler returns."
+      },
+      "count": 3
+    },
+    {
+      "at": "83B20F",
+      "m": 8,
+      "x": 8,
+      "role": "Switch from the ball to the opening body script on first floor contact.",
+      "notes": {
+        "83B20F": "Advance the ball script before moving.",
+        "83B213": "Integrate the fall.",
+        "83B217": "Resolve terrain contact.",
+        "83B21F": "Without floor bit $04 leave the current script selected.",
+        "83B223": "Queue entrance offset $02.",
+        "83B227": "Request $04 maps to armored selector $0A, starting at $AF:CD63.",
+        "83B22F": "Install upright bounds alongside the script change.",
+        "83B236": "Finish negating the stored falling speed.",
+        "83B237": "Halve the resulting upward magnitude.",
+        "83B238": "Store rebound speed for the next motion update."
+      },
+      "count": 20
+    },
+    {
+      "at": "83B23D",
+      "m": 8,
+      "x": 8,
+      "role": "During rebound, a one-shot latch permits direct selector $02 only on a descending update.",
+      "notes": {
+        "83B23F": "When the direct script is already installed, skip animation advance and go straight to motion.",
+        "83B241": "Advance only while +$03 remains zero.",
+        "83B247": "Require sign bit 7 of the current control byte, first set after 52 advances of selector $0A.",
+        "83B24B": "Also require a negative velocity high byte before this update's integration.",
+        "83B24F": "Call the loader directly for selector $02 at $AF:CCF9 with assembly $62 retained.",
+        "83B253": "Prevent any further advance here for the rest of this rebound.",
+        "83B255": "Integrate motion after the optional switch.",
+        "83B259": "Probe terrain again.",
+        "83B261": "Continue the rebound if the floor bit is clear.",
+        "83B265": "Issue the shared effect request before changing animation.",
+        "83B26B": "Request $05 maps to armored landing selector $0B. This can replace direct selector $02 in the same update.",
+        "83B270": "Enter offset $04 for the landing marker.",
+        "83B272": "Reset the rebound latch.",
+        "83B274": "Clear the associated movement flag."
+      },
+      "count": 24
+    },
+    {
+      "at": "83B277",
+      "m": 8,
+      "x": 8,
+      "role": "Enter the health-fill sequence by direct selector rather than through the armor map.",
+      "notes": {
+        "83B277": "Advance the landing script.",
+        "83B27D": "Require the sign marker reached after 25 advances of armored selector $0B.",
+        "83B281": "Select entrance offset $06.",
+        "83B283": "Start the health byte at zero.",
+        "83B288": "Store this actor's direct-page address in shared RAM.",
+        "83B28F": "Direct selector $15, decimal 21, starts at $AF:CDFD using the existing body assembly."
+      },
+      "count": 13
+    },
+    {
+      "at": "83B294",
+      "m": 8,
+      "x": 8,
+      "role": "The fill handler tests the marker before any animation advance.",
+      "notes": {
+        "83B296": "A sign marker present at entry bypasses the advance and reaches the health-tick gate.",
+        "83B298": "Advance and return. If this call reaches the marker at age 60, the health gate is considered on the following update."
+      },
+      "count": 4
+    },
+    {
+      "at": "83B29D",
+      "m": 8,
+      "x": 8,
+      "role": "Check gameplay parity at the start of actual filling.",
+      "notes": {
+        "83B29D": "Read the gameplay counter.",
+        "83B2A2": "Even parity returns without a fill increment."
+      },
+      "count": 3
+    },
+    {
+      "at": "83B2B2",
+      "m": 8,
+      "x": 8,
+      "role": "Request idle when the low seven HP bits reach 32.",
+      "notes": {
+        "83B2B6": "Remain in fill until the threshold is reached.",
+        "83B2BA": "Set entrance offset $08 for the release delay.",
+        "83B2BE": "Set the delay to ten ticks.",
+        "83B2C2": "Request $00 maps to selector $07 with armor intact."
+      },
+      "count": 10
+    },
+    {
+      "at": "83B3F9",
+      "m": 8,
+      "x": 8,
+      "role": "Curl startup selects different scripts with identical first sign-marker ages.",
+      "notes": {
+        "83B3FB": "Request $03 selects $09 armored or $02 exposed. Each first sets its sign marker after 42 advances.",
+        "83B400": "Queue movement substate $02.",
+        "83B402": "Face the player.",
+        "83B40B": "Set upward speed $0506.",
+        "83B40D": "Clear horizontal velocity.",
+        "83B413": "Set the associated movement flag."
+      },
+      "count": 13
+    },
+    {
+      "at": "83B42E",
+      "m": 8,
+      "x": 8,
+      "role": "Combat caller for the ball-only request.",
+      "notes": {
+        "83B42E": "Load the special request before any armor lookup.",
+        "83B430": "Near call selects assembly $63 even when +$33 is nonzero."
+      },
+      "count": 2
+    },
+    {
+      "at": "83B9FE",
+      "m": 8,
+      "x": 8,
+      "role": "Opening switches to a body script before the next movement handler replaces the bounds.",
+      "notes": {
+        "83BA03": "The high byte of previous horizontal velocity controls the sign of the new speed.",
+        "83BA05": "Nonnegative retains +$0100.",
+        "83BA0A": "Store the signed launch speed.",
+        "83BA0F": "Write upward speed $0506.",
+        "83BA15": "Select opening offset $0C.",
+        "83BA19": "Clear protection bit 7.",
+        "83BA1D": "Tail-call request $04. It selects $0A or $03 depending on armor. Both first reach their sign marker after 52 advances."
+      },
+      "count": 15
+    },
+    {
+      "at": "83B5A9",
+      "m": 8,
+      "x": 8,
+      "role": "The opening handler installs the new bounds before movement and script advancement.",
+      "notes": {
+        "83B5AE": "Install upright bounds $C94F after the previous request has switched the assembly.",
+        "83B5B2": "Integrate the opening motion.",
+        "83B5B6": "Advance its body script.",
+        "83B5BA": "Resolve the landing contacts."
+      },
+      "count": 7
+    },
+    {
+      "at": "83B5D0",
+      "m": 8,
+      "x": 8,
+      "role": "Request a landing script only when the floor bit is present.",
+      "notes": {
+        "83B5D4": "Return without switching on no floor.",
+        "83B5D8": "Queue landing substate $0E.",
+        "83B5DA": "Clear the consumed contact byte.",
+        "83B5DE": "Request $05 selects $0B at $AF:CD71 with armor, or $04 at $AF:CD1B after armor loss."
+      },
+      "count": 9
+    },
+    {
+      "at": "83B5E2",
+      "m": 8,
+      "x": 8,
+      "role": "Landing waits for the script sign marker.",
+      "notes": {
+        "83B5E2": "Probe terrain before advancing.",
+        "83B5E6": "Advance the selected script.",
+        "83B5EC": "Continue until the marker. The two paths need 25 and 29 advances respectively.",
+        "83B5F0": "Select waiting action $04.",
+        "83B5F2": "Reset the action substate."
+      },
+      "count": 8
+    },
+    {
+      "at": "83B600",
+      "m": 8,
+      "x": 8,
+      "role": "Waiting initialization always requests idle.",
+      "notes": {
+        "83B602": "Select active waiting.",
+        "83B606": "Load a 30-update wait.",
+        "83B60A": "Request $00 again even if the preceding action already requested idle."
+      },
+      "count": 7
+    },
+    {
+      "at": "83B623",
+      "m": 8,
+      "x": 8,
+      "role": "Guard entry tail-call with armor intact.",
+      "notes": {
+        "83B625": "Request $09 maps to selector $0F at $AF:CDDF. The guard handler owns the wait duration."
+      },
+      "count": 2
+    },
+    {
+      "at": "83B6A8",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a volley using the immediately adjacent count and animation maps.",
+      "notes": {
+        "83B6AA": "Select the active volley substate.",
+        "83B6AC": "Get a random sample.",
+        "83B6B0": "Keep four bits for a 16-entry count table.",
+        "83B6B3": "Read the count from $86:C970, following the 19-byte request map.",
+        "83B6B6": "Store the requests still available.",
+        "83B6BA": "Request $06 selects $0C with armor or $05 without armor."
+      },
+      "count": 10
+    },
+    {
+      "at": "83B6BE",
+      "m": 8,
+      "x": 8,
+      "role": "A fresh pose latch and a control byte jointly determine volley events.",
+      "notes": {
+        "83B6BE": "Advance the selected volley script.",
+        "83B6C4": "If bit 7 of +$17 is clear, skip event consumption.",
+        "83B6C8": "Clear that bit while retaining the pose index.",
+        "83B6CC": "A negative +$0F routes to turning at age 28 for either script.",
+        "83B6CE": "A zero event routes to the guard scan.",
+        "83B6D0": "Positive event $01 at age 24 consumes a request before allocation. Both scripts loop to their first record after 40 advances."
+      },
+      "count": 9
+    },
+    {
+      "at": "83B77A",
+      "m": 8,
+      "x": 8,
+      "role": "Resume an interrupted volley.",
+      "notes": {
+        "83B77C": "Resume substate $02.",
+        "83B780": "Request $06 again without sampling a fresh count."
+      },
+      "count": 5
+    },
+    {
+      "at": "83B793",
+      "m": 8,
+      "x": 8,
+      "role": "Counter setup call site.",
+      "notes": {
+        "83B795": "Request $0A maps to selector $0E at $AF:CD95. Its sign marker occurs after 108 script advances."
+      },
+      "count": 2
+    },
+    {
+      "at": "83B76F",
+      "m": 8,
+      "x": 8,
+      "role": "An exhausted guarded volley requests idle before returning to wait initialization.",
+      "notes": {
+        "83B771": "Select waiting action $04.",
+        "83B773": "Return through waiting offset zero on the next update.",
+        "83B777": "Tail jump to request $00. The next wait initialization at $83:B600 repeats that request."
+      },
+      "count": 5
+    },
+    {
+      "at": "83B839",
+      "m": 8,
+      "x": 8,
+      "role": "Request the ordinary hit reaction.",
+      "notes": {
+        "83B83B": "Request $07 maps to selector $16 while armored or $06 while exposed.",
+        "83B840": "Enter the ordinary reaction fall.",
+        "83B844": "Initialize its timer to 20.",
+        "83B846": "Join the shared launch setup."
+      },
+      "count": 7
+    },
+    {
+      "at": "83B848",
+      "m": 8,
+      "x": 8,
+      "role": "The special reaction starts with armored request $08.",
+      "notes": {
+        "83B84A": "Request $08 maps to selector $0D while armor is present.",
+        "83B84F": "Queue the special reaction's next substate at offset $08.",
+        "83B853": "Initialize the 90-tick hold counter.",
+        "83B858": "Move the direction bit into carry.",
+        "83B85E": "Keep positive horizontal launch if carry is clear.",
+        "83B863": "Store the selected signed horizontal velocity.",
+        "83B868": "Set vertical speed $0100.",
+        "83B86D": "Use the upright bounds.",
+        "83B873": "Set the movement flag.",
+        "83B875": "Clear protection flags for the reaction."
+      },
+      "count": 23
+    },
+    {
+      "at": "83B897",
+      "m": 8,
+      "x": 8,
+      "role": "Returning from a hit with shots left restarts the volley script.",
+      "notes": {
+        "83B897": "Update horizontal motion.",
+        "83B89B": "Advance the hurt animation.",
+        "83B89F": "Probe terrain.",
+        "83B8A5": "Defer script replacement while the timer remains nonzero.",
+        "83B8A9": "No pending shots takes the wait path.",
+        "83B8AD": "Select volley action $02.",
+        "83B8AF": "Enter active volley rather than rerolling the count.",
+        "83B8B3": "Tail jump to request $06 with the current armor state."
+      },
+      "count": 12
+    },
+    {
+      "at": "83B8B6",
+      "m": 8,
+      "x": 8,
+      "role": "Handle the end of an interrupted volley with no shots left.",
+      "notes": {
+        "83B8B8": "Set waiting action $04.",
+        "83B8BA": "Its initialization will request the idle script."
+      },
+      "count": 4
+    },
+    {
+      "at": "83B8BD",
+      "m": 8,
+      "x": 8,
+      "role": "Consume one slide tick.",
+      "notes": {
+        "83B8BD": "Only decrement here when the timer was nonzero at entry."
+      },
+      "count": 2
+    },
+    {
+      "at": "83B8C0",
+      "m": 8,
+      "x": 8,
+      "role": "The first exposed idle request follows the armor-loss write immediately.",
+      "notes": {
+        "83B8C0": "Update horizontal motion.",
+        "83B8C4": "Advance the current reaction script.",
+        "83B8C8": "Probe terrain.",
+        "83B8CE": "Keep sliding while the timer was nonzero at entry.",
+        "83B8D0": "Issue the armor-fragment requests before changing the armor latch.",
+        "83B8D3": "Increment +$33 first, switching the selector lookup to its exposed region.",
+        "83B8D7": "Select waiting action $04.",
+        "83B8D9": "Reset the substate.",
+        "83B8DD": "Tail jump with request $00. The exposed index is $0B, selecting script $00 rather than armored $07."
+      },
+      "count": 12
+    },
+    {
+      "at": "83B8E0",
+      "m": 8,
+      "x": 8,
+      "role": "Consume one shock-slide tick.",
+      "notes": {
+        "83B8E0": "A decrement to zero still returns here before the next update checks expiration."
+      },
+      "count": 2
+    },
+    {
+      "at": "83B93B",
+      "m": 8,
+      "x": 8,
+      "role": "A newly initialized radial projectile uses assembly $63 directly. Its own direct page is active here.",
+      "notes": {
+        "83B93D": "An existing shot goes directly to the common advance.",
+        "83B93F": "Mark initialization complete.",
+        "83B943": "Set the projectile's response row.",
+        "83B947": "Use the same +$18 value as the ball request.",
+        "83B94B": "Set projectile attributes independently of the body selector wrapper.",
+        "83B94F": "Install assembly $63.",
+        "83B953": "Set projectile field +$12 to two.",
+        "83B957": "Variant zero takes the straight-shot branch.",
+        "83B959": "Convert a radial direction from one-based to zero-based.",
+        "83B95E": "Four shifts select a $10-byte direction stride in X8.",
+        "83B961": "Read the first signed direction component.",
+        "83B966": "Store the first component multiplied by four.",
+        "83B968": "Read the second component two bytes later.",
+        "83B96D": "Store its scaled value.",
+        "83B972": "Use the shot bounds pointer.",
+        "83B978": "Set radial contact damage to six.",
+        "83B97C": "Set one HP.",
+        "83B980": "Direct selector $03 resolves through $AF:CE13 to $AF:CE48.",
+        "83B984": "Join common advancement on this same update."
+      },
+      "count": 40
+    },
+    {
+      "at": "83B986",
+      "m": 8,
+      "x": 8,
+      "role": "A straight projectile initializes selector $02 and immediately advances, as the radial path does.",
+      "notes": {
+        "83B988": "Set straight contact damage to four.",
+        "83B98C": "Set one HP.",
+        "83B991": "Copy facing bit 6 into carry.",
+        "83B997": "Facing set keeps positive $0300, otherwise use $FD00.",
+        "83B99C": "Install horizontal velocity.",
+        "83B99E": "Zero vertical velocity.",
+        "83B9A3": "Use shot bounds $C959.",
+        "83B9A9": "Direct selector $02 resolves to $AF:CE3D.",
+        "83B9AD": "Both new shots reach this advance. Their first duration is two, so the first update leaves one tick.",
+        "83B9B1": "Integrate motion after animation advance.",
+        "83B9B5": "Check contact after motion.",
+        "83B9B9": "Retire a shot on a nonzero contact result.",
+        "83B9BB": "Run the shared visibility pass.",
+        "83B9C1": "Retire if the returned actor field is zero."
+      },
+      "count": 26
+    },
+    {
+      "at": "83B9C4",
+      "m": 8,
+      "x": 8,
+      "role": "End the shot path before the adjacent body request helper.",
+      "notes": {
+        "83B9C4": "Tail-transfer to projectile retirement. There is no fallthrough into $83:B9C8."
+      },
+      "count": 1
+    }
+  ],
+  "fields": [
+    {
+      "base": "Boss direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even byte offset into the entrance table. Combat reuses this byte for actions.",
+      "refs": [
+        "83B1FC",
+        "83B223",
+        "83B270",
+        "83B281",
+        "83B2BA",
+        "83B5F0",
+        "83B8D7"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Rebound uses a nonzero latch to suppress further animation advances until landing. Later combat uses this as the current substate byte.",
+      "refs": [
+        "83B23D",
+        "83B253",
+        "83B272",
+        "83B400",
+        "83B5D8"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Current script control byte. The high bit identifies a terminal record. In the volley, a new positive event requests a shot.",
+      "refs": [
+        "83B245",
+        "83B27B",
+        "83B294",
+        "83B5EA",
+        "83B6CA"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Body mode sets bit 0, ball mode clears it. Other bits including the facing bit remain intact in the wrapper.",
+      "refs": [
+        "83B9E4",
+        "83B9F6"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Little-endian script cursor. The common loader uses this temporarily as the directory base for a relative word lookup.",
+      "refs": [
+        "848F20",
+        "848F34",
+        "848F36"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Assembly ID. The common lookup zero-extends it and multiplies it by three.",
+      "refs": [
+        "83B9DC",
+        "83B9EC",
+        "848F0E",
+        "848F18"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Pose index in bits 0 through 6, with bit 7 indicating a newly loaded record. Volley handling clears the high bit before examining +$0F.",
+      "refs": [
+        "83B6C2",
+        "83B6C8"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "The wrapper writes zero for the body or $40 for the ball. This field is separate from the assembly byte.",
+      "refs": [
+        "83B9E6",
+        "83B9FA"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical speed. Its high byte tests the descending condition before the rebound script switch.",
+      "refs": [
+        "83B231",
+        "83B238",
+        "83B249",
+        "83BA0F"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Zero selects the armored request map. Nonzero adds eleven to the request index, except for the ball request.",
+      "refs": [
+        "83B9CF",
+        "83B9D4",
+        "83B8D3"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Volley request count. An event decrements it before shot allocation, and the post-hit path can resume its remaining count.",
+      "refs": [
+        "83B6B6",
+        "83B6D0",
+        "83B8A7"
+      ]
+    },
+    {
+      "base": "Shot direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero means straight. Nonzero direction values 1 through 8 use the radial script and index direction records at stride $10. This code does not clamp the value.",
+      "refs": [
+        "83B955",
+        "83B959",
+        "83B95E"
+      ]
+    },
+    {
+      "base": "Shot direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Both shot types set assembly $63 before direct script selection.",
+      "refs": [
+        "83B94F",
+        "83B980",
+        "83B9A9"
+      ]
+    },
+    {
+      "base": "Request map in DB $86",
+      "offset": "$C95D",
+      "size": 19,
+      "meaning": "Byte selectors for requests $00 through $0A with armor, followed by $00 through $07 without it. The next byte at $C970 is already part of the volley-count table.",
+      "refs": [
+        "83B9D4",
+        "83B9D7",
+        "83B6B3"
+      ]
+    },
+    {
+      "base": "Assembly directory in bank $AF",
+      "offset": "$A000 + 3 * assembly",
+      "size": 3,
+      "meaning": "Each entry is a two-byte little-endian directory base followed by one data bank byte. The verified entries are $AF:A126 and $AF:A129.",
+      "refs": [
+        "848F18",
+        "848F1C",
+        "848F24",
+        "848F29"
+      ]
+    },
+    {
+      "base": "Selector directory in bank $AF",
+      "offset": "base + 2 * selector",
+      "size": 2,
+      "meaning": "Little-endian displacement from the directory base. Selector $0E uses word $00DD at $AF:CCD4 relative to $CCB8. Shot selector $03 uses word $0035 at $AF:CE19 relative to $CE13.",
+      "refs": [
+        "848F32",
+        "848F34",
+        "848F36"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "83B205",
+      "width": 2,
+      "bank": "83",
+      "target": "83B20F",
+      "use": "83B1FE",
+      "meaning": "Offset $00 selects initial drop. Adjacent entries are two-byte words in program bank $83."
+    },
+    {
+      "at": "83B207",
+      "width": 2,
+      "bank": "83",
+      "target": "83B23D",
+      "use": "83B1FE",
+      "meaning": "Offset $02 selects rebound. Adjacent entries are two-byte words in program bank $83."
+    },
+    {
+      "at": "83B209",
+      "width": 2,
+      "bank": "83",
+      "target": "83B277",
+      "use": "83B1FE",
+      "meaning": "Offset $04 selects landing. Adjacent entries are two-byte words in program bank $83."
+    },
+    {
+      "at": "83B20B",
+      "width": 2,
+      "bank": "83",
+      "target": "83B294",
+      "use": "83B1FE",
+      "meaning": "Offset $06 selects health fill. Adjacent entries are two-byte words in program bank $83."
+    },
+    {
+      "at": "83B20D",
+      "width": 2,
+      "bank": "83",
+      "target": "83B2C6",
+      "use": "83B1FE",
+      "meaning": "Offset $08 selects release delay. Adjacent entries are two-byte words in program bank $83."
+    },
+    {
+      "at": "83B228",
+      "width": 2,
+      "bank": "83",
+      "target": "83B9C8",
+      "use": "83B227",
+      "meaning": "First impact uses the body request mapper."
+    },
+    {
+      "at": "83B250",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "83B24F",
+      "meaning": "Rebound selector $02 is final, bypassing request translation."
+    },
+    {
+      "at": "83B290",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "83B28F",
+      "meaning": "Fill selector $15 is final, bypassing request translation."
+    },
+    {
+      "at": "83B431",
+      "width": 2,
+      "bank": "83",
+      "target": "83B9C8",
+      "use": "83B430",
+      "meaning": "Near call with request $0B enters the special assembly branch."
+    },
+    {
+      "at": "83B626",
+      "width": 2,
+      "bank": "83",
+      "target": "83B9C8",
+      "use": "83B625",
+      "meaning": "Guard request $09 uses a near tail jump."
+    },
+    {
+      "at": "83B8DE",
+      "width": 2,
+      "bank": "83",
+      "target": "83B9C8",
+      "use": "83B8DD",
+      "meaning": "Request $00 after updating the armor state."
+    },
+    {
+      "at": "83B981",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "83B980",
+      "meaning": "Direct initialization for radial shot selector $03."
+    },
+    {
+      "at": "83B9AA",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "83B9A9",
+      "meaning": "Direct initialization for straight shot selector $02."
+    },
+    {
+      "at": "83B9AE",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "83B9AD",
+      "meaning": "Shared animation advance on both shot paths."
+    },
+    {
+      "at": "83B9DF",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "83B9DE",
+      "meaning": "Shared script initialization after translating the body request."
+    },
+    {
+      "at": "83B9F1",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "83B9F0",
+      "meaning": "Shared initialization with ball selector zero."
+    },
+    {
+      "at": "AFA126",
+      "width": 2,
+      "bank": "AF",
+      "target": "AFCCB8",
+      "use": "848F1C",
+      "meaning": "Assembly $62. Read the low word here and the bank at $AF:A128 through $84:8F24. The directory contains 23 relative words."
+    },
+    {
+      "at": "AFA129",
+      "width": 2,
+      "bank": "AF",
+      "target": "AFCE13",
+      "use": "848F1C",
+      "meaning": "Assembly $63. Read the low word here and the bank at $AF:A12B through $84:8F24. The directory contains seven relative words."
+    }
+  ],
+  "gaps": [
+    "The 19-byte request map contains only eight exposed entries. There is no bounds check. Do not infer exposed mappings for requests $08 through $0A. Shock is selected with armor intact, guard acquisition tests armor and the guarded counter requires a prior reflection.",
+    "The original rebound handler stops advancing the script once +$03 is nonzero. Armadillo.cs can still call animation.Advance while the previous state is Rebound. How long selector $02 can remain active before landing, and whether any visible divergence occurs, require a live trace.",
+    "The original loader reinitializes a record on every request. Armadillo.cs generally restarts only when the selector or ball mode changes, or on exit from Delay. Repeated idle requests can therefore differ in internal timers even when the pose stays constant. No emulation, rendering or managed test run was performed.",
+    "Only the directory lookup portion of the shared loader is included here to associate its indexed loads with these two verified long pointers. Script progression uses the existing X1 shared animation review. This is not a transfer or display-timing analysis."
+  ]
+}

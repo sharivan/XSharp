@@ -1,0 +1,1337 @@
+{
+  "id": "x3-additional-checkpoints-14",
+  "game": "X3",
+  "title": "Doppler II alternate checkpoint selection and reload",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The fortress entry proposes stage $0B when progression is one. A clear $1FD8 bit 4 replaces it with event and checkpoint stage $0E. Layout directory $10 is a separate index. At stage admission the $06:892B byte for $0E is zero, so the stage-control path sets $D2 to four and enters the checkpoint reset. It retains point zero when $1FB3 is zero. Type 2 markers $0B at source indices 44 and 79 can then write points one and two on the first eligible update with integer X at least 3201 and 4225 respectively. Retry preserves the selector at the $0C-specific rewrite. The three records at $06:AFAC, $06:AFCC and $06:AFEC are present in events/vile-alive.json inside X3/11.xlevel. All six packaged nativeRecord fields match their respective physical rows. The only difference between corresponding records is the palette selector at point two, one on the default route and zero on the alternate route. The event streams contain 92 and 91 records respectively. LevelPackage.ForStageVariant installs the alternate checkpoints, events, entities and resources together for VileAlive, or for Automatic when the restored stage is fourteen or progress selects it without a recognized restored stage. Byte immediates, explicit SEP instructions and adjacent state fields support byte A and indexes in the controller. Word arithmetic and 16-bit coordinate indexes are marked locally. Absolute directory reads use DB=$06 as established by startup, while the event builder explicitly installs $3C.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-doppler-route.md",
+    "docs/parity/native-code/x3/x3-checkpoint-loader.md",
+    "docs/parity/native-code/x3/x3-proximity.md",
+    "docs/parity/native-checkpoints/README.md",
+    "docs/levels/native-stage-variants.md",
+    "docs/levels/native-spatial-triggers.md",
+    "docs/levels/native-event-handlers-source.json",
+    "XSharp.LevelSandbox/Assets/Levels/X3/11.xlevel",
+    "XSharp/Engine/IO/LevelPackage.cs",
+    "XSharp/Engine/IO/JsonLevelLoader.cs",
+    "tools/parity/extract_native_event_handlers.py"
+  ],
+  "blocks": [
+    {
+      "at": "008036",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Establish the normal data bank at startup.",
+      "notes": {
+        "008036": "The copy loop entered word mode at $00:801E. Restore byte widths before the bank switch.",
+        "008038": "Select bank six.",
+        "00803B": "Install the data bank for the following initialization."
+      }
+    },
+    {
+      "at": "009995",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the stage-control bytes.",
+      "notes": {
+        "009995": "Clear the event stage.",
+        "009998": "Reset fortress progression.",
+        "0099A4": "Clear the checkpoint override initially. Its later value still matters."
+      }
+    },
+    {
+      "at": "0099F9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the outer stage-control phase.",
+      "notes": {
+        "0099F9": "Load the raw phase byte.",
+        "0099FB": "Offsets two and four select admission and stage loading."
+      }
+    },
+    {
+      "at": "009A3D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the stage-selection actor from the outer controller.",
+      "notes": {
+        "009A3D": "Transfer to the menu dispatcher with its own direct page."
+      }
+    },
+    {
+      "at": "009A40",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the stage-admission phase.",
+      "notes": {
+        "009A40": "Load the nested offset.",
+        "009A42": "Three words select the initial check, presentation or checkpoint initialization."
+      }
+    },
+    {
+      "at": "009A4B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Install the direct admission path.",
+      "notes": {
+        "009A4B": "Initialize the presentation flag.",
+        "009A51": "Nonzero stages, including $0E, first test the table at $891D.",
+        "009A55": "The zero table result returns here and sets the flag.",
+        "009A5A": "Write four for the next admission dispatch."
+      }
+    },
+    {
+      "at": "009A5D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Check whether this stage needs the presentation path.",
+      "notes": {
+        "009A5D": "Stage $0E reads zero at $06:892B. Stage $0B also reads zero at $06:8928.",
+        "009A60": "Branch to $9A53 and bypass both later tests.",
+        "009A62": "Other stages may call the shared progress lookup.",
+        "009A6B": "A set mask also chooses the direct path.",
+        "009A6F": "The remaining cases select presentation offset two."
+      }
+    },
+    {
+      "at": "009A75",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the checkpoint before stage entry.",
+      "notes": {
+        "009A75": "Clear $1FB5 before any override.",
+        "009A7B": "A zero $1FB3 leaves the initial point at zero.",
+        "009A7F": "A nonzero flag would write four, beyond the final stage row.",
+        "009A82": "Continue setup after the selector store."
+      }
+    },
+    {
+      "at": "009ABC",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Use a local alias for a secondary lookup.",
+      "notes": {
+        "009ABC": "Read the actual stage.",
+        "009AC1": "Only $0E uses the alias.",
+        "009AC3": "Put $0B into A without writing it to $1FAE.",
+        "009AC7": "Double the alias and add four, giving $1A.",
+        "009ACA": "Pass that offset in Y.",
+        "009ACF": "Select phase four.",
+        "009AD1": "Clear the nested phase and the subordinate step."
+      }
+    },
+    {
+      "at": "009AD6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the stage-loading phase.",
+      "notes": {
+        "009AD6": "Load the nested phase cleared by stage entry or retry.",
+        "009AD8": "Offset zero selects the first loader step."
+      }
+    },
+    {
+      "at": "009AED",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Separate initial loading from the scroll updates.",
+      "notes": {
+        "009AEF": "Nonzero $D3 skips directly to $9B5C.",
+        "009AF5": "Invoke the service in work RAM at $7E:26A6. The target is not a ROM bus address.",
+        "009AFE": "Advance the step so the next update uses the scrolling path.",
+        "009B1B": "Widen A for a two-byte state copy.",
+        "009B20": "Save the work word.",
+        "009B24": "Return to byte A.",
+        "009B2B": "Continue to the event-cache flag."
+      }
+    },
+    {
+      "at": "009B2E",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Use the full loader on both sides of the cache test.",
+      "notes": {
+        "009B31": "Skip clearing the event cache if it was already initialized.",
+        "009B39": "Clear runtime rows on the first path.",
+        "009B3C": "Both paths call the full loader.",
+        "009B41": "Mark the cache initialized after return."
+      }
+    },
+    {
+      "at": "009B44",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Set up camera entry motion relative to the selected checkpoint.",
+      "notes": {
+        "009B44": "Use word coordinates.",
+        "009B49": "Save the loaded camera Y in $D6.",
+        "009B4C": "Subtract 256 pixels.",
+        "009B4F": "Initial temporary Y is 1280, 1536 or zero for alternate points zero through two.",
+        "009B53": "Subtract a further 32 pixels for the paired position.",
+        "009B56": "At the last point the paired word wraps to $FFE0.",
+        "009B59": "Restore byte A."
+      }
+    },
+    {
+      "at": "009B5C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the camera by 32 pixels per invocation.",
+      "notes": {
+        "009B5C": "Widen A and clear carry.",
+        "009B64": "Store the new camera Y before comparing.",
+        "009B69": "Equality still takes the scrolling tail.",
+        "009B6B": "Only a positive, nonzero difference proceeds to final placement on this path.",
+        "009B6F": "The first eight additions from target minus 256 include the equality update and use this tail."
+      }
+    },
+    {
+      "at": "009B72",
+      "count": 16,
+      "m": 16,
+      "x": 8,
+      "role": "Clamp the overshoot and initialize the player.",
+      "notes": {
+        "009B72": "Read the target after the ninth unperturbed addition.",
+        "009B74": "Restore camera Y to the target.",
+        "009B77": "Restore the paired Y too.",
+        "009B7A": "Switch back to byte A.",
+        "009B84": "Install player D=$09D8.",
+        "009B85": "Reload the selected player record.",
+        "009B89": "Restore the previous direct page.",
+        "009B94": "Advance the stage-loader phase.",
+        "009B96": "Reset the subordinate step."
+      }
+    },
+    {
+      "at": "009D1C",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Inspect the checkpoint rewrite during retry.",
+      "notes": {
+        "009D1F": "A zero counter diverts before the restart setup.",
+        "009D21": "Consume one remaining unit.",
+        "009D26": "Select phase four with zero nested states.",
+        "009D2C": "Run the shared reset.",
+        "009D34": "Stage fourteen skips the rewrite because only $0C passes this comparison.",
+        "009D39": "Stage $0C also preserves zero.",
+        "009D3D": "The write of one is specific to a nonzero $0C checkpoint."
+      }
+    },
+    {
+      "at": "00A1C9",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the checkpoint and load the resource selectors.",
+      "notes": {
+        "00A1C9": "Use word indexes while retaining a byte accumulator.",
+        "00A1D0": "This shared entry also forces wide indexes.",
+        "00A1E4": "Resolve a displacement from the current stage and point.",
+        "00A1EA": "Alternate object selectors are 0, 4 and 6.",
+        "00A1F0": "Every alternate background selector is zero.",
+        "00A1F3": "Read the sole byte that differs between the paired records.",
+        "00A1F6": "For point two, stage $0E writes zero while $0B writes one.",
+        "00A1FC": "All alternate records supply three here.",
+        "00A1FF": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "00A282",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Call the camera initializer from stage setup.",
+      "notes": {
+        "00A282": "Read the same stage and checkpoint pair for camera placement."
+      }
+    },
+    {
+      "at": "00A2EF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Build the event directory.",
+      "notes": {
+        "00A2EF": "The builder indexes by the stored event stage."
+      }
+    },
+    {
+      "at": "00C203",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the stage-selection actor.",
+      "notes": {
+        "00C207": "Install D=$1E58.",
+        "00C208": "Load the current menu phase.",
+        "00C20A": "Offset $0C in the word table reaches $00:C510."
+      }
+    },
+    {
+      "at": "00C434",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Check whether this update can process a menu selection.",
+      "notes": {
+        "00C434": "Keep A byte sized for the menu helpers.",
+        "00C44A": "The next branch consumes the zero flag from the shared helper.",
+        "00C44E": "Zero clear reaches the confirmation gate. The other path updates the cursor."
+      }
+    },
+    {
+      "at": "00C450",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Redirect a changed selection away from $3F below the threshold.",
+      "notes": {
+        "00C454": "An unchanged selection skips the adjustment.",
+        "00C45A": "At or above eight, the changed selection can remain $3F.",
+        "00C460": "Other selections require no adjustment.",
+        "00C464": "Use the previous selection to choose the direction.",
+        "00C467": "Below the threshold, one direction subtracts nine.",
+        "00C469": "Join the corrected selection store."
+      }
+    },
+    {
+      "at": "00C46B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the opposite cursor correction.",
+      "notes": {
+        "00C46C": "The other direction adds nine.",
+        "00C46E": "Store the corrected selection.",
+        "00C470": "Join the cursor update."
+      }
+    },
+    {
+      "at": "00C472",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Accept the changed cursor at or above eight.",
+      "notes": {
+        "00C476": "Differentiate $3F from the other entries.",
+        "00C47A": "Keep the selection and store mode two."
+      }
+    },
+    {
+      "at": "00C47C",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the selected menu entry.",
+      "notes": {
+        "00C47E": "Store the mode.",
+        "00C485": "Remember the current selection for comparison next time.",
+        "00C487": "Copy it to the two menu objects."
+      }
+    },
+    {
+      "at": "00C48E",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Check whether a confirmation first needs to set the choice flag.",
+      "notes": {
+        "00C492": "Values other than eight proceed directly to the lookup.",
+        "00C497": "At exactly eight an existing choice flag also permits lookup.",
+        "00C49D": "With a clear flag, entry $3F selects $FF for the first pass.",
+        "00C4A1": "Other entries write one."
+      }
+    },
+    {
+      "at": "00C4A3",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Latch the first pass without selecting a stage yet.",
+      "notes": {
+        "00C4A5": "Save the flag rather than changing the event stage.",
+        "00C4A8": "Reset the companion byte.",
+        "00C4AB": "Return through the cursor update and defer the table lookup."
+      }
+    },
+    {
+      "at": "00C4AD",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Separate direct choices from the special entries.",
+      "notes": {
+        "00C4AD": "Read the selection byte from the menu direct page.",
+        "00C4AF": "Entry $3F reads $FF from $06:9C4B.",
+        "00C4B2": "Only negative entries reach the special test.",
+        "00C4B4": "A regular selection writes a stage directly.",
+        "00C4BC": "Skip the fortress substitution."
+      }
+    },
+    {
+      "at": "00C4BE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the fortress entry.",
+      "notes": {
+        "00C4C0": "Only $FF enters the progression mapping."
+      }
+    },
+    {
+      "at": "00C4CF",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Map fortress progression to a stage proposal.",
+      "notes": {
+        "00C4D1": "Record the special choice.",
+        "00C4D4": "Read fortress progression.",
+        "00C4D9": "Values below four select the additive path.",
+        "00C4DD": "Other values use $05 and skip the addition."
+      }
+    },
+    {
+      "at": "00C4DF",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Substitute the Vile-alive stage before loading.",
+      "notes": {
+        "00C4E0": "Progression one plus ten gives stage eleven.",
+        "00C4E2": "Write the ordinary stage first.",
+        "00C4E7": "Only $0B reaches the Vile bit check.",
+        "00C4EC": "Test bit $10 independently of completion bit $20.",
+        "00C4EE": "A set destruction bit keeps stage $0B.",
+        "00C4F2": "A clear bit writes $0E. This is the event and checkpoint index."
+      }
+    },
+    {
+      "at": "00C4F5",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the menu state.",
+      "notes": {
+        "00C4F7": "Select phase $0C.",
+        "00C4F9": "Clear both nested phase bytes.",
+        "00C4FF": "Save the selected menu entry separately from the stage."
+      }
+    },
+    {
+      "at": "00C510",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Run the post-selection helpers.",
+      "notes": {
+        "00C51C": "The nested phase dispatch at $C520 follows these calls."
+      }
+    },
+    {
+      "at": "00C520",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the nested phase of the accepted menu choice.",
+      "notes": {
+        "00C520": "Load the byte displacement.",
+        "00C522": "Entry six runs the final countdown."
+      }
+    },
+    {
+      "at": "00C52D",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Seed the transition counters.",
+      "notes": {
+        "00C52D": "Force byte registers.",
+        "00C531": "Initialize the two-tick divider.",
+        "00C535": "Seed the final countdown at fourteen.",
+        "00C539": "Set the intermediate count to eight.",
+        "00C54A": "Select the first alternating step.",
+        "00C54C": "Clear its subordinate byte."
+      }
+    },
+    {
+      "at": "00C54F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the alternating step.",
+      "notes": {
+        "00C55C": "Select nested state four."
+      }
+    },
+    {
+      "at": "00C55F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Repeat the intermediate step until its counter expires.",
+      "notes": {
+        "00C568": "Decrement the count initialized to eight.",
+        "00C56A": "On zero proceed to the final transition.",
+        "00C56E": "Otherwise repeat state two."
+      }
+    },
+    {
+      "at": "00C571",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the final transition substate.",
+      "notes": {
+        "00C57A": "Use D=0 for the setup call.",
+        "00C583": "Restore the menu page $1E58.",
+        "00C58B": "Store six, selecting $C58E."
+      }
+    },
+    {
+      "at": "00C58E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the countdown.",
+      "notes": {
+        "00C58E": "Decrement the short counter.",
+        "00C590": "Only zero allows the second decrement."
+      }
+    },
+    {
+      "at": "00C593",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Finish a countdown step.",
+      "notes": {
+        "00C595": "Reload the short counter with two.",
+        "00C59D": "Store the decremented second counter.",
+        "00C59F": "The negative result leaves the menu."
+      }
+    },
+    {
+      "at": "00C5A2",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the outer controller to stage admission.",
+      "notes": {
+        "00C5A2": "Force byte A and byte indexes.",
+        "00C5A4": "Increment the outer phase twice, moving zero to two.",
+        "00C5AA": "Clear the nested phase at $D2 and its subordinate bytes.",
+        "00C5B8": "Restore the register before returning."
+      }
+    },
+    {
+      "at": "00DD75",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Select the source event stream independently of layout.",
+      "notes": {
+        "00DD77": "Save caller status.",
+        "00DD7D": "Set D to zero for scratch.",
+        "00DD7E": "Set byte widths.",
+        "00DD83": "Install DB=$3C explicitly.",
+        "00DD87": "Double the stage to obtain the byte displacement.",
+        "00DD89": "Widen only A.",
+        "00DD8B": "Read $FBD2 at $3C:CE67 for row fourteen, or $F5BE at $3C:CE61 for row eleven.",
+        "00DD8E": "Store the stream cursor."
+      }
+    },
+    {
+      "at": "00E552",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Load camera X and Y and initialize the top bounds.",
+      "notes": {
+        "00E553": "Use a byte accumulator.",
+        "00E555": "Use word indexes.",
+        "00E557": "Resolve the record again.",
+        "00E55D": "All three records select secondary camera mode two.",
+        "00E560": "Use 16-bit coordinates.",
+        "00E565": "Write camera X.",
+        "00E571": "Write camera Y.",
+        "00E57A": "Initialize the first top bound from Y.",
+        "00E57D": "Set the second top bound to that same value."
+      }
+    },
+    {
+      "at": "00E5CC",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Read the checkpoint for player placement.",
+      "notes": {
+        "00E5CC": "Preserve caller status.",
+        "00E5CD": "Force byte A.",
+        "00E5CF": "Force word indexes.",
+        "00E5D1": "Resolve the current point independently of the camera read.",
+        "00E5D7": "Initialize the delay to twelve.",
+        "00E5DC": "Copy $40 to player +$69.",
+        "00E5DE": "Read positions as words.",
+        "00E5E3": "Write integer X without changing the preceding fraction.",
+        "00E5E8": "Write integer Y.",
+        "00E5EA": "Restore entry widths."
+      }
+    },
+    {
+      "at": "00E5EB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to stage setup.",
+      "notes": {
+        "00E5EB": "The caller shown at $9B85 supplies byte registers."
+      }
+    },
+    {
+      "at": "00E601",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve two little-endian byte offsets relative to $06:A8E4.",
+      "notes": {
+        "00E601": "Widen A. The caller has already widened indexes.",
+        "00E606": "Discard the high byte of the checkpoint load.",
+        "00E60A": "Save twice the checkpoint in absolute scratch.",
+        "00E610": "Keep only the event stage byte.",
+        "00E613": "Stage $0E yields byte offset $1C.",
+        "00E615": "Read $0082 at $06:A900 for this row.",
+        "00E619": "Add zero, two or four to obtain the word index for the point.",
+        "00E61D": "Read $06C8, $06E8 or $0708 at $06:A966, A968 or A96A.",
+        "00E620": "Return the displacement in X without checking bounds.",
+        "00E621": "Restore byte A while retaining word indexes."
+      }
+    },
+    {
+      "at": "02D58A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Retain the marker inside an extended camera rectangle.",
+      "notes": {
+        "02D58A": "Use 16-bit coordinate differences.",
+        "02D58F": "Subtract camera X.",
+        "02D593": "Bias by 64 pixels.",
+        "02D599": "Unsigned values at least 384 return carry set without checking Y.",
+        "02D59E": "Subtract camera Y.",
+        "02D5A2": "Add the 64-pixel bias.",
+        "02D5A5": "Carry clears for biased Y below 352. The combined window is [-64,320) by [-64,288) relative to the camera.",
+        "02D5A8": "Restore byte A while preserving carry."
+      }
+    },
+    {
+      "at": "02D917",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Release the linked event row and slot status.",
+      "notes": {
+        "02D919": "Widen indexes.",
+        "02D91B": "Read the marker offset.",
+        "02D91D": "Zero skips the external clear.",
+        "02D923": "Install data bank $7E.",
+        "02D924": "Clear the single linked byte.",
+        "02D927": "Restore the prior bank.",
+        "02D928": "Widen A.",
+        "02D92A": "Clear the status and initialization pair.",
+        "02D92C": "Clear the next word, including the axis flag.",
+        "02D92E": "Clear the final status word.",
+        "02D930": "Return with byte A and word indexes."
+      }
+    },
+    {
+      "at": "3DFF1D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Reject equal and older points at initialization.",
+      "notes": {
+        "3DFF1F": "An initialized slot skips the progression test.",
+        "3DFF21": "Mark the slot initialized.",
+        "3DFF25": "Keep the low six parameter bits.",
+        "3DFF2A": "An equal point retires.",
+        "3DFF2C": "Carry after excluding equality means a greater point.",
+        "3DFF2E": "Retire lower or equal points."
+      }
+    },
+    {
+      "at": "3DFF32",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Cache the axis and compare integer X.",
+      "notes": {
+        "3DFF34": "Extract bit 6. It is clear in both alternate markers.",
+        "3DFF36": "Save the axis choice.",
+        "3DFF38": "Widen A, leaving indexes byte sized.",
+        "3DFF3C": "Nonzero selects Y.",
+        "3DFF40": "Compare marker X with player X. Equality sets carry.",
+        "3DFF43": "Join the common carry test."
+      }
+    },
+    {
+      "at": "3DFF45",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Write the checkpoint only on the selected side.",
+      "notes": {
+        "3DFF47": "Compare marker Y to player Y on the other axis.",
+        "3DFF4A": "Restore byte A without disturbing carry.",
+        "3DFF4E": "Rotate the comparison carry into bit 7.",
+        "3DFF4F": "XOR with the event parameter to select the permitted side.",
+        "3DFF53": "A mismatch reaches the retention test.",
+        "3DFF57": "Remove the axis and side bits.",
+        "3DFF59": "Write the point directly without a second progression test or immediate resource reload.",
+        "3DFF5C": "Retire after the write."
+      }
+    },
+    {
+      "at": "3DFF60",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Test camera retention only on the waiting side.",
+      "notes": {
+        "3DFF60": "Query the extended camera bounds.",
+        "3DFF64": "Carry clear retains the marker.",
+        "3DFF66": "Carry set retires the marker."
+      }
+    },
+    {
+      "at": "3DFF6A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Keep the waiting marker active.",
+      "notes": {
+        "3DFF6A": "Return without modifying the checkpoint."
+      }
+    },
+    {
+      "at": "80DB5D",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch nonempty type 2 event slots.",
+      "notes": {
+        "80DB5F": "Start at $1D18.",
+        "80DB62": "Install the current slot as D.",
+        "80DB63": "Restore byte widths on each iteration.",
+        "80DB67": "Skip empty slots.",
+        "80DB6B": "Double ID $0B to obtain byte displacement $16.",
+        "80DB6D": "The word at $80:F6E5 selects $80:F743."
+      }
+    },
+    {
+      "at": "80DB70",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the small-slot scan.",
+      "notes": {
+        "80DB70": "Clear carry and widen A. The incoming index width is immaterial until the next SEP.",
+        "80DB73": "Advance sixteen bytes.",
+        "80DB79": "Stop at $1E18 exclusive.",
+        "80DB7B": "Restore byte widths."
+      }
+    },
+    {
+      "at": "80DB7E",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Recognize the restricted pass over the same slots.",
+      "notes": {
+        "80DB80": "Start at the same address.",
+        "80DB84": "Restore byte sizes.",
+        "80DB88": "This pass requires status bit 7.",
+        "80DB8C": "Double the ID.",
+        "80DB8E": "The same table supplies the checkpoint stub."
+      }
+    },
+    {
+      "at": "80F743",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the checkpoint handler.",
+      "notes": {
+        "80F743": "Use the direct page of the event slot.",
+        "80F747": "Return to the near dispatcher after the long call."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "+$1FAE",
+      "size": 1,
+      "meaning": "Current event and checkpoint stage. The temporary $0B alias used by the secondary lookup never replaces stored $0E.",
+      "refs": [
+        "00C4E2",
+        "00C4F2",
+        "009A4E",
+        "009ABC",
+        "00E60D",
+        "00DD84"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1FAF",
+      "size": 1,
+      "meaning": "Fortress progression byte. Value one gives $0B before the outcome check.",
+      "refs": [
+        "00C4D4",
+        "00C4E0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1FD8",
+      "size": 1,
+      "meaning": "Vile destruction is bit 4. Clear enables substitution.",
+      "refs": [
+        "00C4E9",
+        "00C4EC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1FB3",
+      "size": 1,
+      "meaning": "Checkpoint override flag initially cleared by the outer initializer. A nonzero value causes a write of four.",
+      "refs": [
+        "0099A4",
+        "009A78",
+        "009A7B",
+        "009A7F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1FB5",
+      "size": 1,
+      "meaning": "Point index. Default zero, then eligible type 2 marker writes. The retry rewrite only applies to stage $0C.",
+      "refs": [
+        "009A75",
+        "009A7F",
+        "009D34",
+        "009D3D",
+        "3DFF27",
+        "3DFF59",
+        "00E603"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$00D2",
+      "size": 1,
+      "meaning": "Even offset into a table selected by the outer phase. Value four in the admission phase runs the checkpoint reset. Value zero in the loading phase runs entry setup.",
+      "refs": [
+        "009A40",
+        "009A5A",
+        "009AD1",
+        "009AD6",
+        "009D28"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$00D6",
+      "size": 2,
+      "meaning": "Saved camera Y target before the temporary subtraction during entry.",
+      "refs": [
+        "009B49",
+        "009B67",
+        "009B72"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1F18",
+      "size": 4,
+      "meaning": "Byte selectors for object, background, palette and extra setup. The alternate row gives (0,0,0,3), (4,0,0,3) and (6,0,0,3).",
+      "refs": [
+        "00A1EA",
+        "00A1F0",
+        "00A1F6",
+        "00A1FC"
+      ]
+    },
+    {
+      "base": "Bank $06 stage table",
+      "offset": "+$892B",
+      "size": 1,
+      "meaning": "Stage $0E reads zero here at $891D + $0E. This bypasses presentation and selects the direct checkpoint path.",
+      "refs": [
+        "009A5D",
+        "009A60"
+      ]
+    },
+    {
+      "base": "Bank $06 choice table",
+      "offset": "+$9C4B",
+      "size": 1,
+      "meaning": "Selection $3F at base $9C0C contains $FF, the fortress entry.",
+      "refs": [
+        "00C4AF",
+        "00C4BE"
+      ]
+    },
+    {
+      "base": "Directory at $06:A8E4",
+      "offset": "+$001C",
+      "size": 2,
+      "meaning": "The last of fifteen little-endian row offsets is $0082 at $06:A900. The comparison stage $0B uses $0068.",
+      "refs": [
+        "00E615"
+      ]
+    },
+    {
+      "base": "Directory at $06:A8E4",
+      "offset": "+$0082",
+      "size": 6,
+      "meaning": "Three two-byte displacements at $06:A966..A96B. The first physical record begins at base +$0088, bounding this final row. Each target spans 32 bytes.",
+      "refs": [
+        "00E619",
+        "00E61D"
+      ]
+    },
+    {
+      "base": "Alternate checkpoint record",
+      "offset": "+$04",
+      "size": 4,
+      "meaning": "Little-endian integer spawn pairs are (384,1536), (3200,1792) and (4224,256). Marker origins are distinct from these positions.",
+      "refs": [
+        "00E5E0",
+        "00E5E3",
+        "00E5E5",
+        "00E5E8"
+      ]
+    },
+    {
+      "base": "Alternate checkpoint record",
+      "offset": "+$08",
+      "size": 4,
+      "meaning": "Integer camera pairs are (256,1536), (3072,1792) and (4096,256). Stored top equals the initial camera Y at each point.",
+      "refs": [
+        "00E562",
+        "00E565",
+        "00E56E",
+        "00E571",
+        "00E57A"
+      ]
+    },
+    {
+      "base": "Alternate checkpoint record",
+      "offset": "+$1D",
+      "size": 2,
+      "meaning": "Player delay $0C and player +$69 initializer $40 at all three points.",
+      "refs": [
+        "00E5D4",
+        "00E5D7",
+        "00E5D9",
+        "00E5DC"
+      ]
+    },
+    {
+      "base": "Bank $3C event stream",
+      "offset": "+$FD1C",
+      "size": 7,
+      "meaning": "Column 100, alternate index 44. Type 2 ID $0B parameter one at (3200,1920). The default counterpart is index 47 at $3C:F722.",
+      "refs": [
+        "00DD8B",
+        "00DD8E",
+        "3DFF25",
+        "3DFF40",
+        "3DFF59"
+      ]
+    },
+    {
+      "base": "Bank $3C event stream",
+      "offset": "+$FE22",
+      "size": 7,
+      "meaning": "Column 132, alternate index 79. Type 2 ID $0B parameter two at (4224,384). The default counterpart is index 81 at $3C:F823. The point test permits zero to two directly if this marker is dispatched.",
+      "refs": [
+        "00DD8B",
+        "00DD8E",
+        "3DFF25",
+        "3DFF40",
+        "3DFF59"
+      ]
+    },
+    {
+      "base": "Type 2 direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status in the sixteen slots at $1D18..$1E17 with stride $10. One pass accepts nonzero values and another requires bit 7.",
+      "refs": [
+        "80DB65",
+        "80DB67",
+        "80DB86",
+        "80DB88"
+      ]
+    },
+    {
+      "base": "Type 2 direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero requests initial progression validation. Nonzero goes straight to coordinate testing.",
+      "refs": [
+        "3DFF1D",
+        "3DFF21"
+      ]
+    },
+    {
+      "base": "Type 2 direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Cached axis bit. Zero means X and $40 means Y.",
+      "refs": [
+        "3DFF36",
+        "3DFF3A"
+      ]
+    },
+    {
+      "base": "Type 2 direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Unsigned integer marker X in pixels. The comparison uses the player word at $09DD.",
+      "refs": [
+        "3DFF3E",
+        "3DFF40"
+      ]
+    },
+    {
+      "base": "Type 2 direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Unsigned integer marker Y. Both alternate markers use X for the side check and Y only for retention.",
+      "refs": [
+        "3DFF45",
+        "3DFF47",
+        "02D59C"
+      ]
+    },
+    {
+      "base": "Type 2 direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Event ID. Both slot passes double this byte to address the word table.",
+      "refs": [
+        "80DB69",
+        "80DB6B",
+        "80DB8A",
+        "80DB8C"
+      ]
+    },
+    {
+      "base": "Type 2 direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Bits 0..5 select the point. Bit 6 selects Y. Bit 7 clear requires player coordinate greater than the marker, set requires less than or equal.",
+      "refs": [
+        "3DFF23",
+        "3DFF25",
+        "3DFF32",
+        "3DFF4F",
+        "3DFF55"
+      ]
+    },
+    {
+      "base": "Type 2 direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional offset of the linked work RAM byte in bank $7E. Zero suppresses the external clear.",
+      "refs": [
+        "02D91B",
+        "02D91D",
+        "02D924"
+      ]
+    },
+    {
+      "base": "Stage menu D=$1E58",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Selection byte. The special fortress slot is $3F. On a changed selection below the +$2C threshold the code redirects it by nine in one direction or the other.",
+      "refs": [
+        "00C450",
+        "00C45C",
+        "00C46E",
+        "00C4AD"
+      ]
+    },
+    {
+      "base": "Stage menu D=$1E58",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "A value below eight redirects a newly selected $3F to a neighboring entry. Exactly eight requires the separate $1EBF confirmation gate. The producer of this count is not established here.",
+      "refs": [
+        "00C456",
+        "00C458",
+        "00C48E",
+        "00C490"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1EBF",
+      "size": 1,
+      "meaning": "Existing choice flag. At +$2C equal to eight and $1EBF zero, the first pass sets $FF for slot $3F and returns through the cursor update.",
+      "refs": [
+        "00C494",
+        "00C497",
+        "00C4A5",
+        "00C4D1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "009A00",
+      "width": 2,
+      "bank": "00",
+      "target": "009A40",
+      "use": "0099FB",
+      "meaning": "Offset two selects stage admission."
+    },
+    {
+      "at": "009A02",
+      "width": 2,
+      "bank": "00",
+      "target": "009AD6",
+      "use": "0099FB",
+      "meaning": "Offset four selects the stage loader."
+    },
+    {
+      "at": "009A3E",
+      "width": 2,
+      "bank": "00",
+      "target": "00C203",
+      "use": "009A3D",
+      "meaning": "Same-bank jump to the menu dispatcher."
+    },
+    {
+      "at": "009A45",
+      "width": 2,
+      "bank": "00",
+      "target": "009A4B",
+      "use": "009A42",
+      "meaning": "Offset zero tests the proposed event stage."
+    },
+    {
+      "at": "009A49",
+      "width": 2,
+      "bank": "00",
+      "target": "009A75",
+      "use": "009A42",
+      "meaning": "Offset four starts the checkpoint initialization path."
+    },
+    {
+      "at": "009ADB",
+      "width": 2,
+      "bank": "00",
+      "target": "009AED",
+      "use": "009AD8",
+      "meaning": "The first loading phase handles both setup and the entry scroll."
+    },
+    {
+      "at": "009B3D",
+      "width": 2,
+      "bank": "00",
+      "target": "00A1C9",
+      "use": "009B3C",
+      "meaning": "Full loader call after the conditional event-cache clear."
+    },
+    {
+      "at": "009B86",
+      "width": 3,
+      "bank": "00",
+      "target": "00E5CC",
+      "use": "009B85",
+      "meaning": "Long call with D=$09D8 into the player reader."
+    },
+    {
+      "at": "00A1E5",
+      "width": 2,
+      "bank": "00",
+      "target": "00E601",
+      "use": "00A1E4",
+      "meaning": "Resource reader uses the common record resolver."
+    },
+    {
+      "at": "00A283",
+      "width": 2,
+      "bank": "00",
+      "target": "00E552",
+      "use": "00A282",
+      "meaning": "Same-bank camera initializer."
+    },
+    {
+      "at": "00A2F0",
+      "width": 2,
+      "bank": "00",
+      "target": "00DD75",
+      "use": "00A2EF",
+      "meaning": "Build rows from the bank-$3C stage stream."
+    },
+    {
+      "at": "00C232",
+      "width": 2,
+      "bank": "00",
+      "target": "00C434",
+      "use": "00C20A",
+      "meaning": "Phase $0A runs the selection and confirmation checks."
+    },
+    {
+      "at": "00C234",
+      "width": 2,
+      "bank": "00",
+      "target": "00C510",
+      "use": "00C20A",
+      "meaning": "Phase $0C selects the post-selection sequence."
+    },
+    {
+      "at": "00C525",
+      "width": 2,
+      "bank": "00",
+      "target": "00C52D",
+      "use": "00C522",
+      "meaning": "Offset zero initializes the menu exit counters."
+    },
+    {
+      "at": "00C527",
+      "width": 2,
+      "bank": "00",
+      "target": "00C54F",
+      "use": "00C522",
+      "meaning": "Offset two selects the intermediate step."
+    },
+    {
+      "at": "00C529",
+      "width": 2,
+      "bank": "00",
+      "target": "00C55F",
+      "use": "00C522",
+      "meaning": "Offset four checks its counter."
+    },
+    {
+      "at": "00C52B",
+      "width": 2,
+      "bank": "00",
+      "target": "00C58E",
+      "use": "00C522",
+      "meaning": "A byte displacement of six selects the last of four nested states."
+    },
+    {
+      "at": "00E558",
+      "width": 2,
+      "bank": "00",
+      "target": "00E601",
+      "use": "00E557",
+      "meaning": "Camera lookup into the common directory."
+    },
+    {
+      "at": "00E5D2",
+      "width": 2,
+      "bank": "00",
+      "target": "00E601",
+      "use": "00E5D1",
+      "meaning": "Player setup resolves the same directory entry."
+    },
+    {
+      "at": "00E616",
+      "width": 2,
+      "bank": "06",
+      "target": "06A8E4",
+      "use": "00E615",
+      "meaning": "Absolute indexed operand in DB=$06. Stage times two selects the row displacement."
+    },
+    {
+      "at": "00E61E",
+      "width": 2,
+      "bank": "06",
+      "target": "06A8E4",
+      "use": "00E61D",
+      "meaning": "The same base now takes the row offset plus twice the checkpoint number."
+    },
+    {
+      "at": "3CCE61",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CF5BE",
+      "use": "00DD8B",
+      "meaning": "The default event stream contains 92 source records."
+    },
+    {
+      "at": "3CCE67",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CFBD2",
+      "use": "00DD8B",
+      "meaning": "The alternate event stream contains 91 source records."
+    },
+    {
+      "at": "3DFF5D",
+      "width": 3,
+      "bank": "02",
+      "target": "02D917",
+      "use": "3DFF5C",
+      "meaning": "Tail transfer to the small-slot cleanup routine."
+    },
+    {
+      "at": "3DFF61",
+      "width": 3,
+      "bank": "02",
+      "target": "02D58A",
+      "use": "3DFF60",
+      "meaning": "Camera check for an untriggered point."
+    },
+    {
+      "at": "80F6E5",
+      "width": 2,
+      "bank": "80",
+      "target": "80F743",
+      "use": "80DB6D",
+      "meaning": "Type 2 ID $0B at $F6CF + $16. The restricted pass also uses this word."
+    },
+    {
+      "at": "80F744",
+      "width": 3,
+      "bank": "3D",
+      "target": "3DFF1D",
+      "use": "80F743",
+      "meaning": "Checkpoint marker handler in bank $3D."
+    }
+  ],
+  "gaps": [
+    "These are static paths in the supplied revision. No controller route, event-slot availability, actual camera trajectory, or successful death and restart was measured. The camera arithmetic assumes no intervening corrections.",
+    "A nonzero $1FB3 would replace the initial zero with index four, outside the three-record row. No evidence here establishes this flag on the alternate route. Incoming DB=$06 is supported by reset and matching table contents, not a runtime trace.",
+    "The native marker tests progression at initialization. The documented XSharp safeguard rechecks progression when the marker is delivered. Whether a waiting marker can become stale on this route is unverified.",
+    "The exact user input and producer of the menu count at +$2C were not traced. The changed-cursor check and the confirmation check have distinct predicates."
+  ]
+}

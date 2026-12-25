@@ -1,0 +1,518 @@
+{
+  "id": "x2-service-07d081",
+  "game": "X2",
+  "title": "Bubble Crab body palette staging and full CGRAM transfer",
+  "summary": "The two barrier calls at $07:CCC9 and $07:CD07 stage a body palette, independently of the contact tests at $07:CB8E and $07:CB92. The $07:D081 helper selects a 32-byte range by testing $7F:CD92 for zero versus nonzero, copies 16 words into $0480 and increments a pending full-palette byte. A separate consumer at ROM $08:84F4 executes from WRAM $7E:24F4 under the alternate IRQ configuration. Its 512-byte transfer from $00:0300 includes the staged slice at CGRAM color indices $C0 through $CF. This static trace identifies a possible consumer of the request, without assuming the alternate IRQ runs during the fight.",
+  "sources": [
+    "docs/bosses/review/bubble-crab/Art.md",
+    "docs/bosses/review/X2-BubbleCrab.md",
+    "MegaEDXCore/Research/mmx2-bubble-crab.json",
+    "XSharp.Bosses.X2/Controllers/BubbleCrabControl.cs",
+    "XSharp.Bosses.X2/BubbleCrab.cs",
+    "XSharp.Bosses.X2/BubbleCrabAtlas.cs",
+    "docs/parity/native-code/x2/x2-bubble-crab.md",
+    "docs/parity/native-code/x2/x2-interrupts.md"
+  ],
+  "blocks": [
+    {
+      "at": "00801A",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Relocate the bank $08 interrupt code and copy the low-WRAM jump stubs.",
+      "notes": {
+        "00801A": "Load the source bank in byte A.",
+        "00801D": "Set DBR to $08 before the indexed ROM read.",
+        "00801E": "Use 16-bit A and indexes for word copies.",
+        "008024": "Subtract the source base from $85DD.",
+        "008027": "Round down to the last even offset, $05DC.",
+        "00802B": "Read one word from DBR:$8000+X.",
+        "00802E": "Write to $7E:2000+X. Thus ROM $08:84F4 becomes $7E:24F4.",
+        "008032": "Two decrements move to the preceding word.",
+        "008034": "Continue through offset zero. The complete copied source covers $08:8000 through $08:85DD inclusive.",
+        "008036": "Restore byte widths.",
+        "00803B": "Select DBR $06 for the following byte copy.",
+        "00803C": "Copy 12 bytes in descending order.",
+        "00803E": "Read from $06:8075+X.",
+        "008041": "Write the byte into the low-RAM mirror at $1FEF+X.",
+        "008045": "Continue until the byte index becomes negative."
+      }
+    },
+    {
+      "at": "00885F",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the original IRQ destination with a single word write.",
+      "notes": {
+        "00885F": "Switch to word A for the copied target address.",
+        "008864": "Overwrite only the two address bytes with $23C0. The entry again points at $7E:23C0.",
+        "008867": "Back to byte A.",
+        "00886B": "Write the control mirror.",
+        "00886E": "Invoke the common helper before masking IRQ.",
+        "008872": "Disable maskable interrupts locally."
+      }
+    },
+    {
+      "at": "068079",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Decode the reset-time IRQ jump template copied to $00:1FF3.",
+      "notes": {
+        "068079": "The original long target is $7E:23C0. The alternate IRQ requires an explicit modification of the copied address bytes."
+      }
+    },
+    {
+      "at": "078035",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Modify the destination of the copied IRQ stub without changing the bank byte.",
+      "notes": {
+        "078037": "Write $68 over the copied low target byte at $1FF4.",
+        "07803C": "Write $24 over $1FF5. The copied bank byte at $1FF6 remains $7E, giving $7E:2468."
+      }
+    },
+    {
+      "at": "07CB88",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Separate actual barrier contact calls from the palette routine.",
+      "notes": {
+        "07CB88": "Test the global status before any contact calls.",
+        "07CB8C": "Zero exits via RTS without reaching the barrier mode table.",
+        "07CB8E": "Call the player-contact service before the weapon scan.",
+        "07CB92": "Call the weapon-contact service. The status test above did not test HP.",
+        "07CB96": "A zero result keeps the previous mode.",
+        "07CB9A": "Keep only seven HP bits after a nonzero result.",
+        "07CB9C": "A surviving barrier does not enter the break mode here.",
+        "07CBA0": "Select burst at offset $0C.",
+        "07CBA2": "Clear its phase for initialization on this same dispatch."
+      }
+    },
+    {
+      "at": "07CCBD",
+      "count": 17,
+      "m": 16,
+      "x": 8,
+      "role": "After the final burst step, clear status before staging the unshielded row.",
+      "notes": {
+        "07CCBD": "The preceding comparison used 16-bit A. Return to byte A with byte indices still selected.",
+        "07CCBF": "Reset the barrier mode.",
+        "07CCC1": "Reset its phase.",
+        "07CCC5": "Write zero to the single status byte before the helper reads it.",
+        "07CCC9": "Select the ordinary body row. This call does not perform collision processing.",
+        "07CCCC": "Use a word index for the owner address.",
+        "07CCCE": "Load the linked body slot.",
+        "07CCD0": "Clear the owner's protection after staging the row.",
+        "07CCD3": "Restore byte indices.",
+        "07CCDA": "Clear bit 1 of the first display mirror.",
+        "07CCE2": "Clear bit 1 of the second display mirror."
+      }
+    },
+    {
+      "at": "07CCFE",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Stage the row once at formation setup, before the first countdown step.",
+      "notes": {
+        "07CCFE": "Widen A for the formation countdown.",
+        "07CD03": "Store 46 in the barrier's word counter.",
+        "07CD05": "Select 8-bit A and index registers before the palette call.",
+        "07CD07": "Choose the row from the current shared status. This call site itself does not set the status.",
+        "07CD0F": "Set bit 1 of the first display mirror.",
+        "07CD17": "Set bit 1 of the second display mirror.",
+        "07CD1C": "Store 35 HP after the palette request.",
+        "07CD20": "Store $02 in the child descriptor.",
+        "07CD22": "Use a word index to address the linked slot.",
+        "07CD28": "Set the owner's protection byte to one.",
+        "07CD2B": "Restore byte indices and fall through to the formation countdown."
+      }
+    },
+    {
+      "at": "07D081",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Copy the selected body row into the palette buffer and post a full-transfer request.",
+      "notes": {
+        "07D081": "Start Y at byte displacement zero. Both callers use byte A and byte indexes.",
+        "07D083": "Read the shared barrier status as a single byte.",
+        "07D087": "Zero selects the base. Any nonzero status uses the alternate displacement.",
+        "07D089": "Set Y to $60 bytes, three 32-byte rows from the base.",
+        "07D08B": "Use word A to construct the low and high address bytes together.",
+        "07D090": "Store little-endian $B680 at direct-page offsets $36 and $37.",
+        "07D092": "Restrict the following bank store to one byte.",
+        "07D096": "Write bank $05 at +$38. The source pointer is now $05:B680 regardless of DBR.",
+        "07D098": "Use 16-bit A for the loop count and copy. Both index registers stay byte-sized.",
+        "07D09D": "Initialize the absolute scratch word to 16, counting words rather than bytes.",
+        "07D0A0": "Start the destination byte displacement at zero.",
+        "07D0A2": "Long-indirect indexed read at $05:B680+Y. The last word starts at $B69E or $B6FE.",
+        "07D0A4": "Write the word at DBR:$0480+X. The final pair lands at $049E and $049F.",
+        "07D0A7": "The two INX instructions advance the destination by two bytes.",
+        "07D0A9": "The two INY instructions advance the selected source by two bytes.",
+        "07D0AB": "Decrement a word, ending at zero after 16 stores.",
+        "07D0AE": "Repeat until the word counter reaches zero. No index wraps in either row.",
+        "07D0B0": "Restore byte A before posting the request.",
+        "07D0B2": "Increment the absolute byte at $00A1 modulo 256. This is neither a fixed assignment nor an immediate transfer.",
+        "07D0B5": "Return with X=$20 and Y=$20 or $80."
+      }
+    },
+    {
+      "at": "0884C5",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Call the palette consumer between the optional VRAM upload and the scroll writes.",
+      "notes": {
+        "0884C5": "The odd $1FDA phase runs here with DP zero and DBR $06. Restore byte widths after the word-sized input reader returns.",
+        "0884C7": "Run the separate VRAM transfer if requested. Both branches return byte registers.",
+        "0884CA": "Call the relocated full palette transfer at $7E:24F4.",
+        "0884CD": "Reapply the scroll registers using the byte values at $B5 through $C0."
+      }
+    },
+    {
+      "at": "0884F4",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Consume a pending full palette transfer at relocated $7E:24F4.",
+      "notes": {
+        "0884F4": "With direct page zero, read the same WRAM byte incremented at $07:D0B2.",
+        "0884F6": "Zero returns immediately without programming channel 0.",
+        "0884F8": "Select word indexes for address and length registers. A remains byte-sized.",
+        "0884FA": "Set the first CGRAM color index to zero.",
+        "0884FD": "Set DMA channel 0 to mode zero with incrementing source and CPU-to-PPU direction.",
+        "088502": "Select B-bus register $22, the CGRAM data port $2122.",
+        "088508": "Store the 16-bit source address $0300.",
+        "08850B": "Set the DMA source bank to $00.",
+        "088511": "Store the length $0200 bytes, covering $00:0300 through $00:04FF.",
+        "088516": "Start DMA on channel 0. The row at $0480 lies $180 bytes into this range.",
+        "088519": "Clear only $A1 after the transfer. This particular consumer leaves $A2 untouched.",
+        "08851B": "Return the index registers to byte width."
+      }
+    },
+    {
+      "at": "08851E",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Restore three pairs of scroll coordinates after the palette check.",
+      "notes": {
+        "08851E": "At $7E:251E, DP is zero and the palette helper has left A byte-sized on both return paths.",
+        "088520": "Write the first BG1 horizontal scroll byte.",
+        "088525": "Follow with its second byte to the same port.",
+        "08852A": "Write the first BG1 vertical scroll byte.",
+        "08852F": "Complete the BG1 vertical pair.",
+        "088534": "Begin the BG2 horizontal pair.",
+        "088539": "Complete the BG2 horizontal pair.",
+        "08853E": "Begin the BG2 vertical pair.",
+        "088543": "Complete the BG2 vertical pair.",
+        "088548": "Begin the BG3 horizontal pair.",
+        "08854D": "Complete the BG3 horizontal pair.",
+        "088552": "Begin the BG3 vertical pair.",
+        "088557": "Complete the BG3 vertical pair.",
+        "08855A": "Return with byte widths to the IRQ timer programming."
+      }
+    },
+    {
+      "at": "08855B",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "The preceding conditional VRAM transfer returns with byte registers on both branches.",
+      "notes": {
+        "08855B": "Read the independent VRAM request at absolute address $1FDB.",
+        "08855E": "A zero request bypasses all register changes.",
+        "088560": "Acknowledge the VRAM request before programming DMA.",
+        "088565": "Set the VRAM address increment and translation mode.",
+        "088568": "Use 16-bit A for consecutive register-pair writes.",
+        "08856D": "Select VRAM word address $6000.",
+        "088573": "Set channel 0 mode 1 and first B-bus register $18 together.",
+        "088579": "Set source offset $B000.",
+        "08857F": "Set source bank $7E and clear the low size byte before the actual size write.",
+        "088585": "Transfer length is $2800 bytes.",
+        "088588": "Restore byte A before using the byte DMA enable register.",
+        "08858C": "Start this transfer before the separate palette routine reprograms channel 0."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Bubble Crab barrier slot direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Barrier mode byte used without doubling. Offset $0A selects formation and $0C selects burst.",
+      "refs": [
+        "07CBA0",
+        "07CCBF"
+      ]
+    },
+    {
+      "base": "Bubble Crab barrier slot direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Barrier phase. Zero enters setup and two bypasses it on subsequent updates.",
+      "refs": [
+        "07CBA2",
+        "07CCC1"
+      ]
+    },
+    {
+      "base": "Bubble Crab barrier slot direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health byte. The weapon result path checks the low seven bits. Formation assigns 35 after the palette call.",
+      "refs": [
+        "07CB98",
+        "07CB9A",
+        "07CD1C"
+      ]
+    },
+    {
+      "base": "Bubble Crab barrier slot direct page",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "16-bit body link used to write the owner's protection byte at linked offset $30.",
+      "refs": [
+        "07CCCE",
+        "07CCD0",
+        "07CD24",
+        "07CD28"
+      ]
+    },
+    {
+      "base": "Bubble Crab barrier slot direct page",
+      "offset": "+$36",
+      "size": 3,
+      "meaning": "Little-endian indirect-long pointer. A word store supplies $B680 and the following byte store supplies bank $05. Effective source is this base plus the byte index Y.",
+      "refs": [
+        "07D090",
+        "07D096",
+        "07D0A2"
+      ]
+    },
+    {
+      "base": "Bubble Crab barrier slot direct page",
+      "offset": "+$3B",
+      "size": 2,
+      "meaning": "Word counter seeded at 46 immediately before staging the body row on formation.",
+      "refs": [
+        "07CD03"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CD92",
+      "size": 1,
+      "meaning": "Shared status. Zero skips barrier contact and selects the ordinary row. A nonzero value permits contact processing and selects the alternate row when the staging routine is called.",
+      "refs": [
+        "07CB88",
+        "07CCC5",
+        "07D083",
+        "07D087"
+      ]
+    },
+    {
+      "base": "ROM bank $05",
+      "offset": "$B680",
+      "size": 32,
+      "meaning": "Ordinary row of 16 little-endian words, read at offsets $00 through $1E in steps of two when status is zero.",
+      "refs": [
+        "07D081",
+        "07D087",
+        "07D090",
+        "07D096",
+        "07D0A2"
+      ]
+    },
+    {
+      "base": "ROM bank $05",
+      "offset": "$B6E0",
+      "size": 32,
+      "meaning": "Alternate row at byte displacement $60, starting at $B6E0 and ending at $B6FF inclusive.",
+      "refs": [
+        "07D089",
+        "07D0A2",
+        "07D0A9",
+        "07D0AB"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Absolute loop counter, decremented from 16 to 0. The barrier slot direct page is a different base.",
+      "refs": [
+        "07D09D",
+        "07D0AB",
+        "07D0AE"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$0480",
+      "size": 32,
+      "meaning": "Shared buffer slice filled in 16 word stores. Offset $180 from the DMA source translates to CGRAM word index $C0. Last index is $CF.",
+      "refs": [
+        "07D0A4",
+        "07D0A7",
+        "088508",
+        "088511"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$00A1",
+      "size": 1,
+      "meaning": "Pending full transfer. The producer increments a byte, wrapping $FF to zero. The relocated consumer reads it with direct page zero and clears it after DMA. Multiple nonzero increments do not result in multiple transfers in this call.",
+      "refs": [
+        "07D0B2",
+        "0884F4",
+        "0884F6",
+        "088519"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$00C1",
+      "size": 2,
+      "meaning": "Two separate bytes mirroring main-screen and sub-screen layer enables. Bit 1 selects BG2 in each. Formation sets both bits and burst completion clears them.",
+      "refs": [
+        "07CCDA",
+        "07CCE2",
+        "07CD0F",
+        "07CD17"
+      ]
+    },
+    {
+      "base": "SNES I/O registers",
+      "offset": "$4300",
+      "size": 7,
+      "meaning": "Channel 0 programming bytes in order. Control and B-bus port each occupy one byte, the little-endian source occupies three bytes, then the byte count occupies two. The palette path explicitly reprograms all seven.",
+      "refs": [
+        "0884FD",
+        "088502",
+        "088508",
+        "08850B",
+        "088511",
+        "088516"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$1FF4",
+      "size": 3,
+      "meaning": "The native IRQ vector points to the copied long jump at $1FF3. Its operand starts at $1FF4. The IRQ setup changes its little-endian address from $23C0 to $2468 without altering bank $7E. The low word also has a separate restoration path.",
+      "refs": [
+        "008041",
+        "068079",
+        "078037",
+        "07803C",
+        "008864"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$00B5",
+      "size": 12,
+      "meaning": "Twelve consecutive bytes, two for each BG1, BG2 and BG3 horizontal and vertical register. Both bytes in each pair are written separately to the same destination port.",
+      "refs": [
+        "08851E",
+        "088525",
+        "088534",
+        "088543",
+        "08854D",
+        "088557"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$1FDB",
+      "size": 1,
+      "meaning": "Pending independent VRAM upload flag. A zero byte skips the upload and a nonzero byte is cleared before reprogramming DMA channel 0.",
+      "refs": [
+        "08855B",
+        "08855E",
+        "088560"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "06807A",
+      "width": 3,
+      "bank": "7E",
+      "target": "7E23C0",
+      "use": "068079",
+      "meaning": "The copied IRQ trampoline initially goes to $7E:23C0. This is a literal operand in the template before runtime changes."
+    },
+    {
+      "at": "07CB8F",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "07CB8E",
+      "meaning": "Player-contact call site, separate from palette staging."
+    },
+    {
+      "at": "07CB93",
+      "width": 3,
+      "bank": "08",
+      "target": "08D79A",
+      "use": "07CB92",
+      "meaning": "Weapon scan preceding the surviving-HP test."
+    },
+    {
+      "at": "07CCCA",
+      "width": 2,
+      "bank": "07",
+      "target": "07D081",
+      "use": "07CCC9",
+      "meaning": "Burst completion calls the shared helper in the current program bank after clearing status."
+    },
+    {
+      "at": "07CD08",
+      "width": 2,
+      "bank": "07",
+      "target": "07D081",
+      "use": "07CD07",
+      "meaning": "Formation uses the same program-bank subroutine and the existing shared status."
+    },
+    {
+      "at": "0884C8",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E255B",
+      "use": "0884C7",
+      "meaning": "At $7E:24C7 the same-bank call uses the word $255B. The reviewed source starts at $08:855B."
+    },
+    {
+      "at": "0884CB",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E24F4",
+      "use": "0884CA",
+      "meaning": "At $7E:24CA this same-bank JSR selects WRAM $7E:24F4. Source bytes for its target reside at $08:84F4."
+    },
+    {
+      "at": "0884CE",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E251E",
+      "use": "0884CD",
+      "meaning": "The relocated scroll writer at $7E:251E has source bytes at $08:851E."
+    }
+  ],
+  "gaps": [
+    "The two reviewed calls occur on barrier formation and burst completion. A nonzero status could select the alternate row if called during a burst, but the burst path here only invokes the helper after clearing status.",
+    "This is a static trace. Other writes may supersede the staged row or service the request first. No active interrupt route, visible frame, scanline ordering, live encounter or palette output was measured.",
+    "BubbleCrab.cs selects the body palette from BarrierActive unless the flashing palette wins. The native path stages a row at two transition sites and later transfers the shared buffer. Compare both sides of those transitions before inferring a visible one-frame difference.",
+    "The separate full transfer at $08:8079 also checks the pending byte. The partial transfer at $08:809A begins at $0420 and covers $60 bytes, ending before the body row.",
+    "The interrupt entry's M and X widths are placeholders for the interrupted context. Its first REP forces both wide before any width-dependent instruction. The routine at ROM $08:8079 is a separate full-transfer consumer, and $08:809A handles a partial transfer that ends immediately before the body row.",
+    "The buffer and request use absolute addressing in the producer. Interpreting them as low WRAM assumes the normal mirrored data bank on barrier entry. The alternate IRQ explicitly installs DBR $06 and DP zero, as recorded in the X2 interrupt review."
+  ]
+}

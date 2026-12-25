@@ -1,0 +1,562 @@
+{
+  "id": "x2-service-008457",
+  "game": "X2",
+  "title": "Request selection, transfer cursor and port acknowledgement",
+  "sources": [
+    "docs/bosses/review/wheel-gator/Timing.md",
+    "docs/bosses/review/flame-stag/Contact.md",
+    "docs/levels/native-level-animation.md",
+    "MegaEDXCore/Research/mmx2-magna-centipede.json",
+    "docs/bosses/X2.md",
+    "EnemyExtractor/Cpu65816.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00837B",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "Build the source cursor, reset pending requests when necessary and wait for the port pair.",
+      "notes": {
+        "008382": "Save zero-extended n.",
+        "008384": "Doubling an eight-bit value in a word clears carry.",
+        "008385": "Add n to obtain the three-byte record offset 3n in binary arithmetic.",
+        "008388": "Read the leading word using an explicit bank-nine address. No source records were inspected.",
+        "008393": "Set the low word of the long indirect base to $8000.",
+        "008395": "Narrow A only. X and Y remain words.",
+        "008397": "Read record byte two using the same three-byte stride.",
+        "00837B": "All selected entries supply Y as a single mode byte with direct page zero.",
+        "00837D": "Widen both A and the indexes for address construction.",
+        "00837F": "Use only the incoming low byte as unsigned selector n.",
+        "00838C": "Keep a 15-bit initial offset for the high half of the bank.",
+        "00839C": "Add nine to the bank component modulo 256.",
+        "00839E": "Complete the long pointer at direct page $10 through $12.",
+        "0083A0": "Test the low byte of 3n. Since 3 is odd and n is one byte, zero identifies exactly n=0.",
+        "0083A1": "Selector zero bypasses reset and the initial shadow comparison, entering the readiness check directly.",
+        "0083A3": "Start at the last byte of the 32-byte request buffer.",
+        "0083A6": "Clear one byte per iteration with A8 and X16.",
+        "0083AA": "Count down through index zero inclusive.",
+        "0083AC": "Reset the producer cursor.",
+        "0083AF": "Clear the adjacent cursor as well.",
+        "0083B2": "Sample the long WRAM shadow once.",
+        "0083B6": "Compare the sampled byte with the CPU-visible port.",
+        "0083B9": "Poll the port without rereading the shadow.",
+        "0083BD": "Submit the saved mode byte to port zero.",
+        "0083C2": "Prepare a 16-bit readiness comparison.",
+        "0083C5": "Compare the two adjacent port bytes with $BBAA.",
+        "0083CA": "On mismatch resend the mode, even for selector zero.",
+        "0083CC": "Seed the first header handshake.",
+        "0083CE": "Begin with the header reader, not a payload byte."
+      }
+    },
+    {
+      "at": "0083D0",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Prime the first payload transfer with sequence byte zero.",
+      "notes": {
+        "0083D0": "Read the first byte only after the header acknowledged a nonzero count.",
+        "0083D3": "A negative postincrement cursor crossed the 32 KiB window.",
+        "0083D5": "Restart the offset at zero.",
+        "0083D8": "Advance the source bank.",
+        "0083DA": "Put the fetched byte in the hidden high half of A.",
+        "0083DB": "Initialize the low sequence byte to zero.",
+        "0083DD": "The first transfer needs no prior payload acknowledgement."
+      }
+    },
+    {
+      "at": "0083DF",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Transfer one byte per acknowledged sequence and derive the next header token.",
+      "notes": {
+        "008400": "The successful compare set carry. In binary mode this adds four to the final sequence.",
+        "008402": "An exact wrap to zero keeps carry set. Add four once more to avoid a zero header token.",
+        "0083DF": "Retain the previous sequence in the hidden byte before the next fetch.",
+        "0083E0": "Fetch the next source byte from the long cursor.",
+        "0083E3": "Skip the bank increment while Y remains positive or zero.",
+        "0083E5": "Restart Y after reaching $8000.",
+        "0083E8": "Increment only the bank byte.",
+        "0083EA": "Recover the previous sequence in A low and move the payload to A high.",
+        "0083EB": "Compare the prior sequence against port zero.",
+        "0083EE": "Wait until it matches.",
+        "0083F0": "Increment the sequence modulo 256.",
+        "0083F1": "Widen A to expose both bytes.",
+        "0083F3": "Write the sequence to port zero and the data byte to port one in a single word operation.",
+        "0083F6": "Narrow A while retaining the full count in X.",
+        "0083F8": "Consume one byte of the unsigned transfer count.",
+        "0083F9": "Fetch the next byte if the count remains nonzero.",
+        "0083FE": "After the final word, wait for the last sequence to be acknowledged too."
+      }
+    },
+    {
+      "at": "008404",
+      "count": 42,
+      "m": 8,
+      "x": 16,
+      "role": "Read the four-byte transfer header, issue a command and select payload or return.",
+      "notes": {
+        "008404": "Keep the header token on the stack during header parsing.",
+        "008405": "First header byte is count low.",
+        "008407": "Move the low count byte out of the way.",
+        "008409": "Check the 15-bit cursor after every header read.",
+        "008410": "Read the high count byte.",
+        "008412": "Restore little-endian byte order in the full accumulator.",
+        "008413": "TAX uses the 16-bit destination width to retain the whole count.",
+        "008415": "Continue in this bank if Y has not reached $8000.",
+        "008417": "Restart the offset at zero.",
+        "008420": "Skip the bank rollover unless Y became negative.",
+        "008422": "Restart Y at zero.",
+        "008425": "Advance the source bank.",
+        "008427": "Read the second destination byte.",
+        "008429": "Send the high destination byte first.",
+        "008432": "Advance the source bank for the first payload byte.",
+        "008434": "Restore the low destination byte.",
+        "008435": "Send it to port two.",
+        "008438": "Set carry exactly when the unsigned count is nonzero.",
+        "008441": "Adding $7F sets signed overflow only for the one case in binary mode. V survives the pull and compare.",
+        "008443": "Recover the saved header token.",
+        "008444": "Submit the token.",
+        "008452": "Set the long WRAM shadow to one for a subsequent request.",
+        "008456": "Return through the near frame established by the wrapper or its descriptor walker.",
+        "00840B": "Reset the offset at the end of a bank window.",
+        "00840E": "Increment the source bank.",
+        "00841A": "Advance the bank.",
+        "00841C": "Read the first destination byte.",
+        "00841E": "Preserve it in the hidden accumulator high byte.",
+        "00842D": "Perform the same window test after byte four.",
+        "00842F": "Reset the offset when crossing banks.",
+        "00843D": "Rotate that carry into a cleared byte. Carry out is now zero.",
+        "00843E": "Write one for a nonzero count or zero for the terminal header.",
+        "00844A": "Wait for its echo on the same port.",
+        "00844C": "V set starts a nonempty payload. Zero count instead terminates the transfer.",
+        "00844E": "Finish with byte widths on both indexes and A."
+      }
+    },
+    {
+      "at": "008457",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Save the caller status and replace the actor direct page with page zero.",
+      "notes": {
+        "008457": "The reviewed boss callers use byte widths. PHP saves the entry flags, including M and X.",
+        "008458": "Widen A before saving the active direct page. The inner routine will force byte widths.",
+        "00845A": "Save the actor direct page.",
+        "00845B": "Push a literal zero word.",
+        "00845E": "Temporarily make the direct page zero.",
+        "00845F": "Call with A16 and X8. The selector returns with A8 and X8, even when it ends in a tail jump."
+      }
+    },
+    {
+      "at": "008462",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the saved direct page and status after the byte-mode selector.",
+      "notes": {
+        "008462": "Restore the direct page from the stack.",
+        "008463": "Restore caller status. This restores widths and flags, not the values of A, X or Y."
+      }
+    },
+    {
+      "at": "008464",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return under the saved caller status.",
+      "notes": {
+        "008464": "The illustrated callers entered in A8 and X8. A tail-jump caller has no extra frame."
+      }
+    },
+    {
+      "at": "008465",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Resolve a byte selector and run the dependent requests before the primary transfer.",
+      "notes": {
+        "008465": "Force A8 and X8. Direct internal callers also need a suitable direct page.",
+        "008467": "Use the request low byte as an unsigned index.",
+        "008468": "Fetch the descriptor offset from DBR:$8077 plus Y. The wrapper did not change DBR.",
+        "008471": "Preserve the nonzero head across the dependent transfers.",
+        "008472": "Walk the descriptor tail, preserving its byte index around each transfer.",
+        "008475": "Restore the head as the primary transfer selector.",
+        "008476": "Publish the chosen byte to long WRAM before the transfer, including the changed-X path.",
+        "00846B": "Use that byte offset as the new Y.",
+        "00846C": "Read the descriptor head from DBR:$8087 plus Y.",
+        "00846F": "A zero head takes the alternate comparison using the incoming low byte of X.",
+        "00847A": "Prepare the primary transfer mode.",
+        "00847C": "Reuse the existing near return address for the loader."
+      }
+    },
+    {
+      "at": "00847F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Compare the incoming X byte with the last published selector.",
+      "notes": {
+        "008480": "Compare with the previously stored selector using long addressing.",
+        "008484": "On mismatch rejoin the store and transfer at $00:8476 with A equal to X.",
+        "008486": "Prepare the alternate command only on equality.",
+        "008488": "Tail-jump to the command producer. Its RTS satisfies the selector caller.",
+        "00847F": "X has not been assigned by the selector. TXA reads the low byte supplied by the caller."
+      }
+    },
+    {
+      "at": "00848B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Visit descriptor tail bytes in order until the terminator.",
+      "notes": {
+        "008490": "The terminator is not submitted.",
+        "008492": "Save the one-byte descriptor index because the loader uses Y as a 16-bit cursor.",
+        "008493": "Prepare the dependent transfer mode.",
+        "008495": "The loader ends with both register widths narrowed to bytes.",
+        "008498": "Recover the saved byte offset.",
+        "008499": "Advance one byte modulo 256. No length bound is checked in this loop.",
+        "00848B": "Read one byte past the current head-relative index. DBR is inherited from the caller.",
+        "00848E": "Test for $FF before submitting a dependent request.",
+        "00849A": "Read the next descriptor element."
+      }
+    },
+    {
+      "at": "00849C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return at the end of the descriptor tail.",
+      "notes": {
+        "00849C": "RTS leaves the head available to the original caller on its stack."
+      }
+    },
+    {
+      "at": "00849D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Use the loader directly without consulting the selector directory.",
+      "notes": {
+        "00849D": "This neighboring entry saves direct page but does not save status.",
+        "0084A1": "Install a zero direct page.",
+        "0084A2": "Set the mode before the direct call.",
+        "0084A4": "Enter the same loader with an already selected byte.",
+        "0084A7": "Restore the previous direct page.",
+        "0084A8": "Return with the loader byte widths."
+      }
+    },
+    {
+      "at": "04AC8A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Admit the optional request only under the global gate.",
+      "notes": {
+        "04AC8A": "Read the gate with explicit bank-zero addressing.",
+        "04AC8E": "Zero goes straight to RTS. Otherwise the caller loads its request byte and reaches the long call."
+      }
+    },
+    {
+      "at": "04AC92",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Magna Centipede uses a long call after the gauge completion gate.",
+      "notes": {
+        "04AC92": "Call the common wrapper with byte registers once the caller gate has admitted this path.",
+        "04AC96": "The wrapper returns here. This routine still owes its own caller an RTS."
+      }
+    },
+    {
+      "at": "04B86D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Agile initializer uses a tail jump.",
+      "notes": {
+        "04B86D": "JML adds no return address. The wrapper RTL uses the existing long-call frame."
+      }
+    },
+    {
+      "at": "299B4D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Serges initializer also exits through the common wrapper.",
+      "notes": {
+        "299B4D": "Tail-jump with byte widths. The request helper restores the status flags saved at entry."
+      }
+    },
+    {
+      "at": "29A312",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Violen joins the same service after the stage comparison.",
+      "notes": {
+        "29A312": "The existing long-call frame is used by the eventual RTL."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Zero direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Mode byte supplied in Y for the loader, reused on the retry path. The reviewed calls use an eight-bit Y at the store.",
+      "refs": [
+        "00837B",
+        "0083BB",
+        "00847A",
+        "008493",
+        "0084A2"
+      ]
+    },
+    {
+      "base": "Inherited data bank",
+      "offset": "$8077+Y",
+      "size": 1,
+      "meaning": "Byte offset indexed by the request low byte. The routine does not verify the request range.",
+      "refs": [
+        "008467",
+        "008468"
+      ]
+    },
+    {
+      "base": "Inherited data bank",
+      "offset": "$8087+Y",
+      "size": 1,
+      "meaning": "Descriptor head selected using the offset from the first lookup. Zero selects the incoming X comparison.",
+      "refs": [
+        "00846B",
+        "00846C",
+        "00846F"
+      ]
+    },
+    {
+      "base": "Inherited data bank",
+      "offset": "$8088+Y",
+      "size": 1,
+      "meaning": "Dependent entry at the head index plus one, advanced one byte for every request until the sentinel.",
+      "refs": [
+        "00848B",
+        "00848E",
+        "008499"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7EFFFD",
+      "size": 1,
+      "meaning": "Cached selector used only by the zero-head comparison here. Written before the main transfer on a nonzero descriptor or a changed X.",
+      "refs": [
+        "008476",
+        "008480",
+        "008484"
+      ]
+    },
+    {
+      "base": "Zero direct page",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Zero-extended selector used only in the three-byte record offset calculation here.",
+      "refs": [
+        "00837F",
+        "008382",
+        "008385"
+      ]
+    },
+    {
+      "base": "Zero direct page",
+      "offset": "+$10",
+      "size": 3,
+      "meaning": "Long pointer with base word $8000 and bank nine plus the record bank component. Y adds an unsigned offset 0 to $7FFF. On crossing a 32 KiB window Y becomes zero and the bank increments.",
+      "refs": [
+        "008393",
+        "00839E",
+        "0083D0",
+        "0083D5",
+        "0083D8",
+        "008405",
+        "008410",
+        "00841C",
+        "008427"
+      ]
+    },
+    {
+      "base": "Explicit bank $09",
+      "offset": "$8000+3n",
+      "size": 3,
+      "meaning": "Address-building record. The leading word contributes its low fifteen bits and byte two contributes a bank offset. The code supplies no directory length check. No records or payload were sampled.",
+      "refs": [
+        "008385",
+        "008388",
+        "00838C",
+        "008397",
+        "00839C"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$09A2",
+      "size": 32,
+      "meaning": "Request buffer cleared at offsets $1F through zero, only on nonzero transfer selectors.",
+      "refs": [
+        "0083A1",
+        "0083A3",
+        "0083A6",
+        "0083AA"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$09D3",
+      "size": 2,
+      "meaning": "Two consecutive byte cursors reset separately after clearing the request buffer.",
+      "refs": [
+        "0083AC",
+        "0083AF"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7EFFFE",
+      "size": 1,
+      "meaning": "Handshake shadow. The nonzero path samples it once and waits for the matching port byte. A completed transfer writes one.",
+      "refs": [
+        "0083B2",
+        "0083B6",
+        "0083B9",
+        "008452"
+      ]
+    },
+    {
+      "base": "CPU-visible port pair",
+      "offset": "$2140",
+      "size": 2,
+      "meaning": "Byte mode command and acknowledgement at the low address, combined readiness comparison as a word, and packed sequence with data during each transfer.",
+      "refs": [
+        "0083BD",
+        "0083C5",
+        "0083F3",
+        "0083FB",
+        "00843E",
+        "008444",
+        "008447"
+      ]
+    },
+    {
+      "base": "CPU-visible port pair",
+      "offset": "$2142",
+      "size": 2,
+      "meaning": "The low port first supplies a handshake comparison. Header byte four is written to the high port before byte three goes to the low port.",
+      "refs": [
+        "0083B6",
+        "008429",
+        "008435"
+      ]
+    },
+    {
+      "base": "Explicit bank zero",
+      "offset": "$1F39",
+      "size": 1,
+      "meaning": "Nonzero admits the optional request at the reviewed Magna Centipede caller. The wrapper does not retest this field.",
+      "refs": [
+        "04AC8A",
+        "04AC8E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04AC93",
+      "width": 3,
+      "bank": "00",
+      "target": "008457",
+      "use": "04AC92",
+      "meaning": "Long call from the Magna Centipede gauge completion path."
+    },
+    {
+      "at": "04B86E",
+      "width": 3,
+      "bank": "00",
+      "target": "008457",
+      "use": "04B86D",
+      "meaning": "Long tail jump from Agile initialization."
+    },
+    {
+      "at": "299B4E",
+      "width": 3,
+      "bank": "00",
+      "target": "008457",
+      "use": "299B4D",
+      "meaning": "Long tail jump from Serges initialization."
+    },
+    {
+      "at": "29A313",
+      "width": 3,
+      "bank": "00",
+      "target": "008457",
+      "use": "29A312",
+      "meaning": "Long tail jump from Violen initialization."
+    },
+    {
+      "at": "008460",
+      "width": 2,
+      "bank": "00",
+      "target": "008465",
+      "use": "00845F",
+      "meaning": "Bank zero near call under a temporary zero direct page."
+    },
+    {
+      "at": "008473",
+      "width": 2,
+      "bank": "00",
+      "target": "00848B",
+      "use": "008472",
+      "meaning": "Near call to walk dependent requests."
+    },
+    {
+      "at": "00847D",
+      "width": 2,
+      "bank": "00",
+      "target": "00837B",
+      "use": "00847C",
+      "meaning": "Tail jump to the primary transfer."
+    },
+    {
+      "at": "008489",
+      "width": 2,
+      "bank": "00",
+      "target": "008507",
+      "use": "008488",
+      "meaning": "Tail jump to the alternate queue producer on equality."
+    },
+    {
+      "at": "008496",
+      "width": 2,
+      "bank": "00",
+      "target": "00837B",
+      "use": "008495",
+      "meaning": "Near call to transfer one dependent item."
+    },
+    {
+      "at": "0084A5",
+      "width": 2,
+      "bank": "00",
+      "target": "00837B",
+      "use": "0084A4",
+      "meaning": "Direct transfer wrapper uses the same bank zero loader."
+    }
+  ],
+  "gaps": [
+    "Only CPU instruction flow and flags were reviewed. No descriptor contents, transfer payloads, audio material, downstream processor code or specific requests were examined for content. The queue producer at $00:8507 and the independent direct callers of $00:8465 are outside this slice.",
+    "The selector and hardware port accesses rely on inherited DBR. The $06 bank used in local layout research is a conditional interpretation here because this wrapper does not set DBR. Low WRAM and port decoding require an appropriate bank. Arithmetic assumes native binary mode.",
+    "The loops provide no timeout, length cap for the dependent list or fallback if an acknowledgement never arrives. Actual acknowledgements, completion timing and host-side behavior have not been tested."
+  ],
+  "summary": "Static CPU control only, X2 USA SHA-1 637079014421563283cded6aeaa0604597b2e33c. The long wrapper at $00:8457 saves processor status and direct page. It invokes the byte selector with direct page zero. A nonzero descriptor head triggers dependent transfers first, while a zero head compares the caller X byte with a cached selector and can tail-jump to a queue producer. The loader forms a source pointer from a three-byte record, clears the pending buffer on nonzero selectors, and waits for acknowledgements. It uses the overflow flag to distinguish a nonempty block from the terminal header. The documented entry and caller operands are ROM bus addresses. Long WRAM references here are state bytes, not relocated execution targets."
+}

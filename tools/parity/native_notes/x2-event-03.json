@@ -1,0 +1,1100 @@
+{
+  "id": "x2-event-03",
+  "game": "X2",
+  "title": "Opening-stage repeat spawner and linked moving actor",
+  "summary": "On X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C, the 13 stage streams indexed by $29:D3D1 contain no type 2 ID $03 placements. Stage 00 instead has two ID $05 constructors at $29:D48B and $29:D4F8, native rows 20 and 34. Their code at $01:FB19..FB3C creates ID $03 children with selectors 0, 2 and 4 when starting from an empty group. Each child checks integer player X in [4352, 5632) before spawning or counting down. Failure to obtain the primary actor retries next eligible update. Success starts a 120-update wait even if the secondary request fails or its script discards the new effect. The moving actor can keep running after its controller retires. A positive script value selects a paired offset for the attached effect. Data reads below use the normal $06 data bank. No live route was run.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/x2-event-review.md",
+    "docs/levels/x2-open-event-audit.md",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "tools/parity/test_x2_open_event_audit.py"
+  ],
+  "blocks": [
+    {
+      "at": "80F88D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Type 2 ID $03 veneer. The dispatcher at $00:D064 sets byte widths before its table call.",
+      "notes": {
+        "80F88D": "Directory word $80:F83E reads $F88D. The $80 mirror and bank zero name the same ROM code. Enter with D at the current 16-byte record."
+      }
+    },
+    {
+      "at": "80F891",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the veneer to the type 2 loop.",
+      "notes": {
+        "80F891": "The initialization path returns X8. Allocation paths may return X16. RTS is width independent and the dispatcher resets widths before its next slot test."
+      }
+    },
+    {
+      "at": "01F6BA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch on the main state byte.",
+      "notes": {
+        "01F6BA": "Read an even byte offset directly, without doubling or a bounds test.",
+        "01F6BC": "Jump through the three program-bank words at $01:F6BF. Each target eventually returns to the veneer."
+      }
+    },
+    {
+      "at": "01F6C5",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the slot without allocating actors yet.",
+      "notes": {
+        "01F6C7": "Select state 2 for the next call.",
+        "01F6C9": "Clear the cooldown latch.",
+        "01F6CD": "Start the script cursor at one, skipping the first positive entry of sequence zero.",
+        "01F6CF": "Start with directory index zero. This pairs with cursor one to force a random selection on the first successful secondary allocation."
+      }
+    },
+    {
+      "at": "01F6D2",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Check the player before processing either spawn or wait.",
+      "notes": {
+        "01F6D2": "The helper deliberately returns the range result in Z.",
+        "01F6D5": "Z clear continues inside the band.",
+        "01F6D9": "Outside it, schedule state 4. The slot is not released until its next dispatch."
+      }
+    },
+    {
+      "at": "01F6DC",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select immediate allocation or the wait branch.",
+      "notes": {
+        "01F6DE": "A zero latch takes the allocation path.",
+        "01F6E0": "A nonzero latch jumps to the countdown. The player gate already passed."
+      }
+    },
+    {
+      "at": "01F6E3",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt a type 0 allocation.",
+      "notes": {
+        "01F6E5": "Use 16-bit slot addresses with a byte accumulator.",
+        "01F6E7": "Search for the first zero word in the type 0 pool.",
+        "01F6EB": "Success returns Z set and X at the slot. Failure returns immediately without starting a timer or advancing the script."
+      }
+    },
+    {
+      "at": "01F6EE",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Publish type 0 actor $08 and its integer origin.",
+      "notes": {
+        "01F6F0": "Set active byte 1.",
+        "01F6F5": "Assign actor ID $08.",
+        "01F6FA": "Copy the constructor selector into the actor.",
+        "01F6FE": "The doubled selector is a byte offset 0, 4 or 8 for the observed constructor.",
+        "01F700": "TAY uses a word index. The allocator returned a zero word in A before changing to M8, so the hidden high byte remains zero.",
+        "01F703": "Read the integer X word from $06:F12E plus the index.",
+        "01F706": "Write X at +$05 without touching its fraction.",
+        "01F709": "Read Y two bytes after X.",
+        "01F70C": "Write Y at +$08, leaving +$07 untouched.",
+        "01F711": "Clear the three state bytes following the active byte.",
+        "01F71A": "Store the primary slot address in absolute WRAM scratch $0000, distinct from direct-page +$00."
+      }
+    },
+    {
+      "at": "01F71D",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Attempt a type 1 allocation and link it to the primary.",
+      "notes": {
+        "01F71D": "Request a 32-byte effect slot.",
+        "01F721": "Failure branches to the normal wait. The primary remains active and this branch bypasses the link write.",
+        "01F725": "Save the secondary address in A while reloading the primary in X.",
+        "01F729": "Write the 16-bit secondary slot address at primary +$27.",
+        "01F72C": "Recover the secondary index from A.",
+        "01F731": "Activate the secondary record.",
+        "01F736": "Choose effect ID $10.",
+        "01F73B": "Set its +$11 byte to $20."
+      }
+    },
+    {
+      "at": "01F73E",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Read a signed script token through the byte directory.",
+      "notes": {
+        "01F740": "Exchange a zero into the hidden accumulator byte so subsequent 16-bit TAY instructions are zero-extended.",
+        "01F744": "Read one of sixteen byte displacements relative to $06:F13A.",
+        "01F748": "Add the current cursor to the displacement in eight bits.",
+        "01F74A": "Advance the cursor before interpreting the token.",
+        "01F74D": "Use the sum as a byte offset from the same base.",
+        "01F750": "Zero discards the secondary slot and unlinks it.",
+        "01F752": "A positive token identifies a linked effect variant. The observed negative terminator is $FF."
+      }
+    },
+    {
+      "at": "01F754",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Reselect a sequence on a negative token and try it in the same call.",
+      "notes": {
+        "01F754": "Reset the cursor to the first byte of the next selected sequence.",
+        "01F756": "Advance the shared generator. The returned low byte survives the status pull.",
+        "01F75A": "Use just its low nibble.",
+        "01F75C": "Remember this directory index for later spawns.",
+        "01F75E": "Retry the table without another allocation. Every directory entry points first to zero or a positive value on this ROM."
+      }
+    },
+    {
+      "at": "01F760",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Handle the zero token by cancelling only the secondary.",
+      "notes": {
+        "01F760": "Reload the primary slot into Y.",
+        "01F765": "Clear both bytes of the primary link.",
+        "01F76B": "Clear bytes 0 through 3 of the newly allocated effect.",
+        "01F777": "The primary actor still exists. Enter the same cooldown as the paired path."
+      }
+    },
+    {
+      "at": "01F779",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Commit a positive variant.",
+      "notes": {
+        "01F77C": "Save the one-based variant at primary +$29.",
+        "01F77F": "Pass the same token as effect subtype +$0B.",
+        "01F782": "Clear the effect main state.",
+        "01F787": "Set its substate to byte offset 4.",
+        "01F78A": "Clear its remaining state byte."
+      }
+    },
+    {
+      "at": "01F78D",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Latch the wait after any successful primary allocation.",
+      "notes": {
+        "01F78F": "Load 120 into the unsigned byte timer.",
+        "01F793": "Set the nonzero cooldown latch. The allocation call itself does not decrement the new timer."
+      }
+    },
+    {
+      "at": "01F796",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Spend one eligible update on the cooldown.",
+      "notes": {
+        "01F796": "Decrement the timer only after passing the player position test.",
+        "01F798": "A zero result clears the latch. Otherwise return immediately."
+      }
+    },
+    {
+      "at": "01F79B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Drop the wait latch without allocating on the same update.",
+      "notes": {
+        "01F79B": "The earliest next attempt is the dispatch after the 120th decrement, 121 eligible calls after the previous primary allocation."
+      }
+    },
+    {
+      "at": "01F79E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retire without following a camera placement link.",
+      "notes": {
+        "01F79E": "Jump directly to the slot-clear portion of $00:DB4B. The low byte at +$0C is a script cursor here. This path neither clears a placement marker nor walks the spawned actors."
+      }
+    },
+    {
+      "at": "01F7A2",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Test integer player X and force the return flag for the in-band path.",
+      "notes": {
+        "01F7A4": "Read player X as a word. No Y test is present.",
+        "01F7AA": "Use the negative flag after subtracting $1100 by comparison. For stage coordinates below 4352 this takes the exit.",
+        "01F7AF": "A nonnegative difference from $1600 exits, including equality at 5632.",
+        "01F7B3": "REP with mask $02 clears Z explicitly. The caller continues on BNE."
+      }
+    },
+    {
+      "at": "01F7B6",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Return the out-of-band result.",
+      "notes": {
+        "01F7B6": "SEP sets Z and restores M8, so the caller schedules retirement."
+      }
+    },
+    {
+      "at": "00DA7D",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Find the first free 48-byte actor slot.",
+      "notes": {
+        "00DA7D": "Use words for the occupancy test and the slot address.",
+        "00DA7F": "Start at $1518.",
+        "00DA85": "A zero first word selects this slot and branches to the common success return.",
+        "00DA89": "Advance by $30 bytes.",
+        "00DA90": "Stop before $1818. There are sixteen candidates, ending at $17E8.",
+        "00DA94": "Exhaustion returns A = 1 and Z clear in byte mode."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Find the first free 32-byte effect slot.",
+      "notes": {
+        "00DA99": "The effect pool begins immediately after the actor pool.",
+        "00DA9F": "A zero first word branches to the same return as the actor pool.",
+        "00DAA3": "Advance by $20 bytes.",
+        "00DAAA": "Stop before $1D18. There are forty candidates, ending at $1CF8.",
+        "00DAAE": "Failure returns Z clear, with M8 and X16."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Signal a successful allocation without initializing the slot.",
+      "notes": {
+        "00DAFF": "Force M8 and Z set while keeping the 16-bit index. The zero word read remains in the full accumulator."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Clear a controller or an actor through the common release tail.",
+      "notes": {
+        "00DB5E": "Clear the active byte and state.",
+        "00DB60": "Clear both substate bytes.",
+        "00DB62": "Clear the word at +$0E. Fields +$0C and +$27 are not touched here."
+      }
+    },
+    {
+      "at": "08CB42",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Advance the common generator on a sequence boundary.",
+      "notes": {
+        "08CB45": "Load the previous seed as a little-endian word.",
+        "08CB4A": "Add the old word to its doubled value with carry cleared, retaining the low sixteen bits.",
+        "08CB4D": "Exchange bytes to use the high byte of the product.",
+        "08CB50": "Replace the high seed byte with that product byte.",
+        "08CB54": "Add it to the original low seed byte with no carry in.",
+        "08CB57": "Store the low eight bits as both the new low seed byte and the result in A.",
+        "08CB5A": "Restore caller flags and widths. The caller masks A before testing it."
+      }
+    },
+    {
+      "at": "08CB5B",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return the random byte to this caller.",
+      "notes": {
+        "08CB5B": "This call site entered with X16. The generator did not change the effect index."
+      }
+    },
+    {
+      "at": "00D001",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the spawned type 0 actor in its own pass.",
+      "notes": {
+        "00D001": "The regular type 0 routine at $00:CFF1 reaches this dispatch after saving position and forcing M8.",
+        "00D005": "Actor $08 selects the word at $00:F5AA in the program bank."
+      }
+    },
+    {
+      "at": "00F5F4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 0 actor $08 veneer.",
+      "notes": {
+        "00F5F4": "Call the body controller with D at the 48-byte actor slot."
+      }
+    },
+    {
+      "at": "07F15C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the moving actor independently of its creator.",
+      "notes": {
+        "07F15E": "Use offsets 0, 2 and 4 for initialize, update and release."
+      }
+    },
+    {
+      "at": "07F167",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize horizontal motion without clearing the link fields.",
+      "notes": {
+        "07F16C": "Store horizontal velocity $0400, or four pixels per update in 8.8 units.",
+        "07F16E": "Vertical velocity starts at zero.",
+        "07F174": "Initialize the actor draw selector.",
+        "07F17A": "Copy the byte obtained from $7F:8216.",
+        "07F180": "Copy the byte obtained from $7F:8316.",
+        "07F184": "Set the local descriptor index.",
+        "07F188": "Request animation state zero. The helper preserves the caller status.",
+        "07F18E": "Select active state 2.",
+        "07F190": "Start movement substate 0 and return without moving on this call."
+      }
+    },
+    {
+      "at": "07F193",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Run the movement substate before integration.",
+      "notes": {
+        "07F195": "Dispatch by the even substate. The below-threshold return from $07:F1DA leaves M16, while the other branches leave M8."
+      }
+    },
+    {
+      "at": "07F198",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate and place a linked effect. Widths at the first call show the M8 return path.",
+      "notes": {
+        "07F198": "The integrator saves status and forces word arithmetic, accepting either M width. It adds the horizontal velocity and subtracts the vertical velocity.",
+        "07F19C": "Normalize both widths for the link and position words.",
+        "07F19E": "Read the effect slot address without an ID or active-byte check.",
+        "07F1A0": "Zero skips both linked position writes.",
+        "07F1A4": "Mask the saved variant to a single byte.",
+        "07F1A7": "Convert the one-based token to a zero-based index. Two shifts multiply by four.",
+        "07F1AE": "Add the signed X displacement from the selected word pair.",
+        "07F1B1": "Write only the linked integer X.",
+        "07F1B7": "Add the paired signed Y displacement.",
+        "07F1BA": "Write only the linked integer Y.",
+        "07F1BD": "Return to byte widths for the presentation calls."
+      }
+    },
+    {
+      "at": "07F1BF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Perform the ordinary actor presentation tail.",
+      "notes": {
+        "07F1BF": "Run the shared animation update.",
+        "07F1C3": "Tail-call the shared camera and presentation test, separate from the ID $03 player-X band."
+      }
+    },
+    {
+      "at": "07F1CD",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Check the horizontal endpoint before moving.",
+      "notes": {
+        "07F1D3": "Use the original constructor selector directly as a byte offset.",
+        "07F1D5": "Compare integer actor X with the endpoint word in bank $06.",
+        "07F1D8": "Carry set means X is at or beyond the endpoint. If below, return with M16 and keep moving."
+      }
+    },
+    {
+      "at": "07F1DB",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Stop at the horizontal endpoint and arm the delay.",
+      "notes": {
+        "07F1DD": "Clear both horizontal speed bytes before integration on this update.",
+        "07F1E3": "Set the delay to twenty further active calls.",
+        "07F1E7": "Select substate 2."
+      }
+    },
+    {
+      "at": "07F1EA",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Wait before switching to downward movement.",
+      "notes": {
+        "07F1EA": "Decrement the byte delay.",
+        "07F1EC": "The zero result installs downward speed in this same update."
+      }
+    },
+    {
+      "at": "07F1EF",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Start falling at four pixels per update.",
+      "notes": {
+        "07F1F1": "Keep the horizontal word zero.",
+        "07F1F6": "The vertical word $FC00 is negative four in 8.8 units. Subtraction in $00:D9CA increases screen Y.",
+        "07F1FC": "Select substate 4 for the next update."
+      }
+    },
+    {
+      "at": "07F1FF",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Check the vertical threshold before the next integration.",
+      "notes": {
+        "07F205": "Compare integer Y with 1024.",
+        "07F20A": "Carry set selects retirement. Below that threshold the actor continues falling."
+      }
+    },
+    {
+      "at": "07F20D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule release on the next actor dispatch.",
+      "notes": {
+        "07F20F": "Set main state 4. The calling update still runs the integrator and linkage this time."
+      }
+    },
+    {
+      "at": "07F212",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the paired effect if linked, then release the primary.",
+      "notes": {
+        "07F214": "Read the word at +$27.",
+        "07F216": "A null link skips the effect writes.",
+        "07F218": "Clear bytes 0 through 3 at the saved address. No effect ID test is made.",
+        "07F224": "Restore X8 before releasing the primary.",
+        "07F226": "Use the same slot-clear tail as the controller, without clearing +$27 itself."
+      }
+    },
+    {
+      "at": "00D9AF",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate signed velocities into the two 24-bit positions. Entry M8 is representative.",
+      "notes": {
+        "00D9AF": "Save caller widths. The next REP also handles the M16 return from the horizontal substate.",
+        "00D9B0": "Clear carry and enable word accumulation.",
+        "00D9B4": "Add the horizontal velocity to the low position word including the fraction.",
+        "00D9B6": "Save the low word and retain carry.",
+        "00D9BE": "For a negative velocity the high adjustment is $FF, otherwise zero.",
+        "00D9C1": "Include the carry from the low word in the high-byte addition.",
+        "00D9C3": "Write the horizontal high byte.",
+        "00D9CA": "Subtract the vertical velocity from fraction and low integer byte, with carry initially set.",
+        "00D9CC": "Save the low vertical word.",
+        "00D9D0": "Reuse global scratch for the vertical sign extension.",
+        "00D9D5": "Only a negative velocity changes that extension from zero to $FF.",
+        "00D9DC": "Propagate the low-word borrow when subtracting the extension.",
+        "00D9DF": "Write the vertical high byte.",
+        "00D9E1": "Restore the status saved at entry."
+      }
+    },
+    {
+      "at": "00D9E2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after movement.",
+      "notes": {
+        "00D9E2": "The actor immediately sets both widths to sixteen, regardless of the restored accumulator width."
+      }
+    },
+    {
+      "at": "00D018",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the type 1 companion in the effect pass.",
+      "notes": {
+        "00D018": "Read the type 1 ID with byte accumulator and indices.",
+        "00D01C": "The effect $10 entry uses word displacement $20 in the table at $00:F653."
+      }
+    },
+    {
+      "at": "00F72B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 1 effect $10 veneer.",
+      "notes": {
+        "00F72B": "Call the companion controller with D at the effect slot."
+      }
+    },
+    {
+      "at": "03EAC3",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the effect variant on its first update.",
+      "notes": {
+        "03EAC5": "A nonzero main state skips initialization.",
+        "03EAC7": "Advance the effect main state by one.",
+        "03EAC9": "Read the token copied by $01:F77F.",
+        "03EACB": "Clear that subtype byte locally. The primary still keeps its own copy.",
+        "03EACF": "Index four-byte descriptors with four times the token. Unlike the primary displacement table this index is not decremented.",
+        "03EAD0": "The first descriptor byte selects a WRAM entry.",
+        "03EAD6": "Store $02 in the shared byte at $7F:82FE.",
+        "03EADE": "Store the selected byte at +$18.",
+        "03EAE4": "If any mask bit $0E is set, skip the attribute merge. The freshly supplied $20 falls through.",
+        "03EAE8": "Keep bits 4 through 6.",
+        "03EAF0": "Merge the selected low nibble.",
+        "03EAF5": "Store descriptor byte 3 in +$12.",
+        "03EAFA": "Store descriptor byte 1 in +$16.",
+        "03EAFF": "Tail-call the shared initializer with descriptor byte 2."
+      }
+    },
+    {
+      "at": "03EB03",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Use the seeded effect substate after initialization.",
+      "notes": {
+        "03EB05": "The fixed offset 4 from the controller selects the third entry."
+      }
+    },
+    {
+      "at": "03EB44",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Companion update for substate 4.",
+      "notes": {
+        "03EB44": "Advance the common animation state.",
+        "03EB48": "Tail-call the shared presentation routine. No position integration occurs in this substate."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 ID $03 direct page, 16 bytes",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main state as a byte offset. Values 0, 2 and 4 initialize, run and release. The release is delayed one dispatch after leaving the band.",
+      "refs": [
+        "01F6BA",
+        "01F6C7",
+        "01F6D9",
+        "01F79E"
+      ]
+    },
+    {
+      "base": "Type 2 ID $03 direct page, 16 bytes",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Cooldown latch, zero for an immediate attempt or nonzero to decrement +$0E.",
+      "refs": [
+        "01F6C9",
+        "01F6DC",
+        "01F793",
+        "01F79B"
+      ]
+    },
+    {
+      "base": "Type 2 ID $03 direct page, 16 bytes",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Constructor selector 0, 2 or 4. Double it to address a four-byte coordinate record and use it directly for the later endpoint word. The inherited event marker coordinates are not used as the spawn coordinates.",
+      "refs": [
+        "01F6F8",
+        "01F6FA",
+        "01F6FD",
+        "07F1D3"
+      ]
+    },
+    {
+      "base": "Type 2 ID $03 direct page, 16 bytes",
+      "offset": "+$0C",
+      "size": 1,
+      "meaning": "Sequence cursor, initially one. Advance once per token, reset to zero on a negative token. Delay and pool failure do not advance it.",
+      "refs": [
+        "01F6CD",
+        "01F748",
+        "01F74A",
+        "01F754"
+      ]
+    },
+    {
+      "base": "Type 2 ID $03 direct page, 16 bytes",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Unsigned timer set to 120 after every successful primary allocation. The zero-producing decrement only clears the latch.",
+      "refs": [
+        "01F78F",
+        "01F796",
+        "01F79B"
+      ]
+    },
+    {
+      "base": "Type 2 ID $03 direct page, 16 bytes",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sequence directory index. Initial zero uses cursor one to read $FF. Later indices are the low nibble from the shared generator.",
+      "refs": [
+        "01F6CF",
+        "01F741",
+        "01F75A",
+        "01F75C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X, in stage pixels. Native comparisons branch on the sign of the 16-bit difference. The ordinary stage range admitted is 4352 through 5631.",
+      "refs": [
+        "01F7A4",
+        "01F7AA",
+        "01F7AF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Primary slot pointer saved before allocating the secondary. This scratch address is global and is reused by the movement helper.",
+      "refs": [
+        "01F71A",
+        "01F726",
+        "01F760",
+        "01F779",
+        "00D9D0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D6..09D7",
+      "size": 2,
+      "meaning": "Shared generator seed. Multiply the old word by three modulo 65536. The high product byte becomes the new high byte and is added to the old low byte modulo 256 for the low byte.",
+      "refs": [
+        "08CB45",
+        "08CB4A",
+        "08CB50",
+        "08CB54",
+        "08CB57"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$F12E + 2 * selector",
+      "size": 4,
+      "meaning": "Integer X and Y words. The three selectors give (4560, 728), (5216, 792), (5216, 888) in pixels. The code trusts the supplied selector.",
+      "refs": [
+        "01F703",
+        "01F706",
+        "01F709",
+        "01F70C"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$F13A..F149",
+      "size": 16,
+      "meaning": "Byte displacements from $F13A. Indices 0..2 select $10, 3..5 select $12, 6..8 select $14, 9..A select $16, B..D select $18, E selects $1A and F selects $1E. These are index multiplicities, with no assumption of uniform random samples.",
+      "refs": [
+        "01F744",
+        "01F748",
+        "01F74D",
+        "01F75A"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$F14A..F159",
+      "size": 16,
+      "meaning": "Seven sequences terminate with $FF. The first five emit one token each, respectively 1 through 5. Sequence E emits 1, 2, 5 across three successful effect allocations. Sequence F emits zero, immediately releasing the effect. The next negative token is consumed on a later attempt and reselects in the same update.",
+      "refs": [
+        "01F74D",
+        "01F750",
+        "01F752",
+        "01F754",
+        "01F75E",
+        "01F765"
+      ]
+    },
+    {
+      "base": "Type 0 actor $08, 48 bytes",
+      "offset": "+$04..06",
+      "size": 3,
+      "meaning": "Horizontal position in 1/256 pixel units. Initial allocation writes only the integer word at +$05. The integrator adds velocity and propagates the carry into +$06.",
+      "refs": [
+        "01F706",
+        "00D9B2",
+        "00D9B6",
+        "00D9C3"
+      ]
+    },
+    {
+      "base": "Type 0 actor $08, 48 bytes",
+      "offset": "+$07..09",
+      "size": 3,
+      "meaning": "Vertical position in 1/256 pixel units. Allocation writes only the integer word at +$08. Downward motion follows from subtracting the negative velocity.",
+      "refs": [
+        "01F70C",
+        "00D9CA",
+        "00D9CC",
+        "00D9DF"
+      ]
+    },
+    {
+      "base": "Type 0 actor $08, 48 bytes",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Copy of the controller selector. The actor addresses its endpoint table by byte displacement, without a shift.",
+      "refs": [
+        "01F6FA",
+        "07F1D3",
+        "07F1D5"
+      ]
+    },
+    {
+      "base": "Type 0 actor $08, 48 bytes",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in 1/256 pixel units per update. Initially +1024, then zero when the endpoint is reached.",
+      "refs": [
+        "07F16C",
+        "07F1DD",
+        "07F1DF",
+        "00D9B4"
+      ]
+    },
+    {
+      "base": "Type 0 actor $08, 48 bytes",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical velocity in the same units, subtracted from Y. Initially zero, then $FC00 for downward motion.",
+      "refs": [
+        "07F16E",
+        "07F1F6",
+        "00D9CA"
+      ]
+    },
+    {
+      "base": "Type 0 actor $08, 48 bytes",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Delay of twenty updates starting after the horizontal stop. Reaching zero installs the new vertical speed before integration.",
+      "refs": [
+        "07F1E3",
+        "07F1EA",
+        "07F1EC",
+        "07F1F6"
+      ]
+    },
+    {
+      "base": "Type 0 actor $08, 48 bytes",
+      "offset": "+$27..28",
+      "size": 2,
+      "meaning": "Secondary slot address. The zero token clears both bytes. A failed secondary allocation bypasses this field. A nonzero link is followed during movement and release.",
+      "refs": [
+        "01F721",
+        "01F729",
+        "01F765",
+        "01F768",
+        "07F19E",
+        "07F214"
+      ]
+    },
+    {
+      "base": "Type 0 actor $08, 48 bytes",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "One-based secondary variant on a positive token. The primary retains this value when the effect clears its own +$0B.",
+      "refs": [
+        "01F77C",
+        "07F1A2",
+        "07F1A7",
+        "03EACB"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$E62D + selector",
+      "size": 2,
+      "meaning": "Stop X in pixels. Selectors 0, 2 and 4 yield 5264, 5328 and 5392. From the initial origins, uninterrupted four-pixel movement takes 176, 28 and 44 horizontal steps before the following stop check.",
+      "refs": [
+        "07F1D3",
+        "07F1D5",
+        "07F1D8"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$E633 + 4 * (variant - 1)",
+      "size": 4,
+      "meaning": "Signed X and Y offsets in pixels. Tokens 1 through 5 select (12, -5), (0, -14), (0, -2), (0, -9) and (0, -7). The code applies both to the post-integration integers.",
+      "refs": [
+        "07F1A7",
+        "07F1AE",
+        "07F1B1",
+        "07F1B7",
+        "07F1BA"
+      ]
+    },
+    {
+      "base": "Type 1 effect $10, 32 bytes",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Substate byte offset 4 leads to the companion update at $03:EB44 after initialization.",
+      "refs": [
+        "01F787",
+        "03EB03",
+        "03EB05"
+      ]
+    },
+    {
+      "base": "Type 1 effect $10, 32 bytes",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Positive script token supplied by the controller. Initialization reads it once, clears it and multiplies by four for the descriptor lookup.",
+      "refs": [
+        "01F77F",
+        "03EAC9",
+        "03EACB",
+        "03EACF"
+      ]
+    },
+    {
+      "base": "Type 1 effect $10, 32 bytes",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Initialized to $20. With mask $0E clear the effect preserves bits 4 through 6 and combines them with a WRAM low nibble.",
+      "refs": [
+        "01F73B",
+        "03EAE2",
+        "03EAE8",
+        "03EAF0"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$E7EF + 4 * token",
+      "size": 4,
+      "meaning": "Effect descriptor. Byte 0 indexes WRAM, byte 1 goes to +$16, byte 2 is passed to the shared initializer and byte 3 goes to +$12.",
+      "refs": [
+        "03EAD0",
+        "03EAF2",
+        "03EAF7",
+        "03EAFC"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F88E",
+      "width": 3,
+      "bank": "01",
+      "target": "01F6BA",
+      "use": "80F88D",
+      "meaning": "Type 2 ID $03 handler. The long-call operand begins immediately after the veneer opcode."
+    },
+    {
+      "at": "01F6BF",
+      "width": 2,
+      "bank": "01",
+      "target": "01F6C5",
+      "use": "01F6BC",
+      "meaning": "State zero initializes the local script cursor."
+    },
+    {
+      "at": "01F6C1",
+      "width": 2,
+      "bank": "01",
+      "target": "01F6D2",
+      "use": "01F6BC",
+      "meaning": "State 2 checks the band on every eligible update."
+    },
+    {
+      "at": "01F6C3",
+      "width": 2,
+      "bank": "01",
+      "target": "01F79E",
+      "use": "01F6BC",
+      "meaning": "State 4 releases the controller."
+    },
+    {
+      "at": "01F6D3",
+      "width": 2,
+      "bank": "01",
+      "target": "01F7A2",
+      "use": "01F6D2",
+      "meaning": "Near call to the player-X predicate."
+    },
+    {
+      "at": "01F6E8",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA7D",
+      "use": "01F6E7",
+      "meaning": "Search the primary actor pool."
+    },
+    {
+      "at": "01F71E",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "01F71D",
+      "meaning": "Search the secondary effect pool."
+    },
+    {
+      "at": "01F757",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "01F756",
+      "meaning": "Reselect the script directory index."
+    },
+    {
+      "at": "01F79F",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "01F79E",
+      "meaning": "Release without clearing a camera marker."
+    },
+    {
+      "at": "00F5AA",
+      "width": 2,
+      "bank": "00",
+      "target": "00F5F4",
+      "use": "00D005",
+      "meaning": "Actor ID $08 in the type 0 word table at $00:F59A."
+    },
+    {
+      "at": "00F5F5",
+      "width": 3,
+      "bank": "07",
+      "target": "07F15C",
+      "use": "00F5F4",
+      "meaning": "Primary controller for the spawned actor."
+    },
+    {
+      "at": "07F161",
+      "width": 2,
+      "bank": "07",
+      "target": "07F167",
+      "use": "07F15E",
+      "meaning": "Initialization state 0."
+    },
+    {
+      "at": "07F163",
+      "width": 2,
+      "bank": "07",
+      "target": "07F193",
+      "use": "07F15E",
+      "meaning": "Movement state 2."
+    },
+    {
+      "at": "07F165",
+      "width": 2,
+      "bank": "07",
+      "target": "07F212",
+      "use": "07F15E",
+      "meaning": "Paired release state 4."
+    },
+    {
+      "at": "07F1C7",
+      "width": 2,
+      "bank": "07",
+      "target": "07F1CD",
+      "use": "07F195",
+      "meaning": "Movement offset zero checks the horizontal endpoint."
+    },
+    {
+      "at": "07F1C9",
+      "width": 2,
+      "bank": "07",
+      "target": "07F1EA",
+      "use": "07F195",
+      "meaning": "Movement offset 2 decrements the hold timer."
+    },
+    {
+      "at": "07F1CB",
+      "width": 2,
+      "bank": "07",
+      "target": "07F1FF",
+      "use": "07F195",
+      "meaning": "Movement offset 4 checks integer Y."
+    },
+    {
+      "at": "07F199",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "07F198",
+      "meaning": "Shared signed velocity integrator."
+    },
+    {
+      "at": "07F227",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "07F226",
+      "meaning": "Common release after optional effect cleanup."
+    },
+    {
+      "at": "00F673",
+      "width": 2,
+      "bank": "00",
+      "target": "00F72B",
+      "use": "00D01C",
+      "meaning": "Type 1 ID $10 entry at displacement $20."
+    },
+    {
+      "at": "00F72C",
+      "width": 3,
+      "bank": "03",
+      "target": "03EAC3",
+      "use": "00F72B",
+      "meaning": "Secondary effect controller."
+    },
+    {
+      "at": "03EB0C",
+      "width": 2,
+      "bank": "03",
+      "target": "03EB44",
+      "use": "03EB05",
+      "meaning": "The seeded substate is byte offset 4 into the table at $03:EB08."
+    }
+  ],
+  "gaps": [
+    "The regular calls at $00:CEE1, $00:CF39 and $00:CF46 place type 0 and type 1 before type 2. Actual admission, restricted passes, slot occupants, random state and exact screen frames were not measured. Counting existing ID $03 children can omit a selector or repeat it if the remaining subset has gaps.",
+    "On secondary pool exhaustion the initialization path does not write the primary link at +$27. The common retire path also leaves that word intact. Its actual value on reuse and any stale-link consequence need a live slot history.",
+    "The type 2 switch in ROMExporter/MegaEDX/MMXCoreLoader.cs has a $05 case guarded by Type == 0 and a $03 case for Type == 2, Level == 2. Neither handles the X2 opening-stage constructor. The existing static audit checks the timer immediate, without proving the group behavior or its display. The actor and effect are identified by their native IDs only."
+  ]
+}

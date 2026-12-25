@@ -1,0 +1,882 @@
+{
+  "id": "x2-event-11",
+  "game": "X2",
+  "title": "Crystal Snail ice block initialization and shared state",
+  "summary": "X2 USA SHA-1 637079014421563283cded6aeaa0604597b2e33c. Only type 2 ID $11 reaches $04:DD70 among 35 directory entries. Stage 06 has all three placements in the 13 packaged X2 streams. Native records 4, 78 and 86 at $29:E93F, $29:EB64 and $29:EBA0 have pixel coordinates (128,640), (2712,880) and (3168,880), respectively. Subtype, match and flags are zero. A slot that finds no other occupied slot with ID $11 advances to phase $02. Its next eligible invocation clears 18 shared bytes and seeds 18 integer Y words, then stays in phase $04. A duplicate instead clears its own placement status and retires. Separate type 3 ID $40 actors index both arrays by their own subtype and write changes back. Stage 06 supplies 26 such actors with selectors $00 through $11, including two placements each for $0A through $11.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/x2-event-review.md",
+    "docs/levels/x2-open-event-audit.md",
+    "docs/parity/x2-spin-wheel/drillable-blocks.md",
+    "docs/parity/x2-spin-wheel/drillable-block-source.json",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/06.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "008036",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Reset sets the data bank after the word copy loop entered with REP #$30 at $801E.",
+      "notes": {
+        "008036": "Narrow the accumulator and indices.",
+        "00803B": "DB becomes $06. Long subroutine calls change the program bank independently."
+      }
+    },
+    {
+      "at": "00DB96",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Stage stream selection after D=0 and SEP #$30.",
+      "notes": {
+        "00DB99": "Select DB=$29 for the source event stream.",
+        "00DB9A": "Use twice the stage ID as a byte offset.",
+        "00DBA1": "Stage $06 selects $29:D3DD, containing $E920.",
+        "00DBA4": "Store the source offset. The three ID $11 records are in columns 4, 84 and 99.",
+        "00DBA9": "Initialize the column directory offset.",
+        "00DBAE": "Initialize the five-byte placement list offset."
+      }
+    },
+    {
+      "at": "0098FF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The ordinary stage route processes active actor slots before scanning moving-camera bands.",
+      "notes": {
+        "0098FF": "The active pass includes the type 2 handler loop.",
+        "009902": "Slots allocated here must await a later eligible dispatch on this route."
+      }
+    },
+    {
+      "at": "00DC50",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Moving-camera scan. Save DB, D and P before selecting word arithmetic and D=0.",
+      "notes": {
+        "00DC53": "Select 16-bit operands and indices.",
+        "00DC58": "Set the direct page to zero.",
+        "00DC5F": "Negative old-X minus current-X selects the rightward branch.",
+        "00DC61": "Mask positions to 32-pixel columns.",
+        "00DC6E": "Skip the horizontal scan if both columns match.",
+        "00DC73": "A leftward crossing uses current camera X.",
+        "00DC75": "Join the common Y band."
+      }
+    },
+    {
+      "at": "00DC77",
+      "count": 28,
+      "m": 16,
+      "x": 16,
+      "role": "Horizontal entry and vertical movement tests.",
+      "notes": {
+        "00DC84": "Skip a horizontal scan within the same column.",
+        "00DC8A": "Rightward crossing uses camera X plus 256.",
+        "00DC96": "Set the band start 32 pixels above camera Y.",
+        "00DC9B": "Scan a height of 288 pixels.",
+        "00DC9D": "Search the selected column.",
+        "00DCA6": "No Y change finishes the scan.",
+        "00DCA8": "A nonnegative difference after excluding equality selects the downward band.",
+        "00DCB1": "Upward movement uses camera Y minus 32 pixels.",
+        "00DCB6": "Use a band 32 pixels high.",
+        "00DCB8": "Join the ten-column sweep."
+      }
+    },
+    {
+      "at": "00DCBA",
+      "count": 20,
+      "m": 16,
+      "x": 16,
+      "role": "Vertical entry scans ten columns at 32-pixel intervals.",
+      "notes": {
+        "00DCBE": "Downward movement starts at camera Y plus 240 pixels.",
+        "00DCC6": "Set band height to 32 pixels.",
+        "00DCCF": "Begin at camera X minus 32 pixels.",
+        "00DCD4": "Set the count to ten.",
+        "00DCD6": "Process the next column.",
+        "00DCDF": "Advance by 32 pixels.",
+        "00DCE3": "Repeat while columns remain.",
+        "00DCE5": "Recover caller widths from the saved status."
+      }
+    },
+    {
+      "at": "00DCE6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "The ordinary caller saved byte widths.",
+      "notes": {
+        "00DCE6": "Restore D and DB before returning."
+      }
+    },
+    {
+      "at": "00DCE9",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Read the 32-pixel column from the placement directory.",
+      "notes": {
+        "00DCEF": "Select DB=$7E for status records and the column directory.",
+        "00DCF4": "Round X down to a 32-pixel boundary.",
+        "00DCFA": "Only candidates below $2000 have no bits in $E000.",
+        "00DCFC": "Invalid column returns through the common bank restore."
+      }
+    },
+    {
+      "at": "00DCFF",
+      "count": 18,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve the column boundaries into offsets.",
+      "notes": {
+        "00DCFF": "Four right shifts after masking give twice the column number.",
+        "00DD04": "Use directory base $7E:F800.",
+        "00DD0B": "Store the initial row offset.",
+        "00DD13": "Next directory word is the exclusive end.",
+        "00DD15": "Use Y=1 to read the Y coordinate.",
+        "00DD1C": "An unexhausted range reaches the coordinate test.",
+        "00DD1E": "Exit at column end."
+      }
+    },
+    {
+      "at": "00DD21",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Search for the first row whose unsigned Y minus band start is below band height.",
+      "notes": {
+        "00DD28": "In-range rows reach the status test.",
+        "00DD2D": "Advance by five bytes per placement.",
+        "00DD32": "Check for column end before the next Y test."
+      }
+    },
+    {
+      "at": "00DD34",
+      "count": 18,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve each eligible placement to a seven-byte ROM record.",
+      "notes": {
+        "00DD36": "Use the low status byte only.",
+        "00DD39": "A nonzero status skips allocation.",
+        "00DD3D": "Y has advanced to three, selecting the bank-local ROM offset.",
+        "00DD47": "Select DB=$29 for the event bytes.",
+        "00DD4C": "Use the type nibble. The three markers have type 2.",
+        "00DD4F": "Double the type for the allocator word table.",
+        "00DD51": "The allocator returns byte A and word X. Z set means success."
+      }
+    },
+    {
+      "at": "00DD55",
+      "count": 32,
+      "m": 8,
+      "x": 16,
+      "role": "Populate a new slot after the allocator returns M8/X16.",
+      "notes": {
+        "00DD55": "No slot leaves the status clear.",
+        "00DD5D": "Select DB=$7E for a one-byte status store.",
+        "00DD60": "Set placement status to one.",
+        "00DD62": "Return to DB=$29 for the seven-byte record.",
+        "00DD69": "Copy source Y into slot +$08 and +$09.",
+        "00DD75": "Source byte three is the ID at slot +$0A.",
+        "00DD7B": "Byte four becomes the parameter at +$0B. No initializer phase reads it.",
+        "00DD81": "Source byte five is the low X coordinate.",
+        "00DD86": "Mask the last byte to five X coordinate bits.",
+        "00DD88": "Store the high X byte.",
+        "00DD8B": "Mark the allocated slot active with value one.",
+        "00DD92": "Store the WRAM placement offset for later release."
+      }
+    },
+    {
+      "at": "00DD95",
+      "count": 15,
+      "m": 16,
+      "x": 16,
+      "role": "Allocation success enters with M16. Failure may enter with M8. REP normalizes both.",
+      "notes": {
+        "00DD95": "Widen A before advancing the row.",
+        "00DD97": "Restore the placement bank.",
+        "00DD9B": "Add the five-byte record stride.",
+        "00DDA2": "Exit at column end.",
+        "00DDAE": "An out-of-band row ends this run after processing has started.",
+        "00DDB0": "Test the next eligible row status."
+      }
+    },
+    {
+      "at": "00DDB3",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Column exit.",
+      "notes": {
+        "00DDB3": "Restore the original data bank."
+      }
+    },
+    {
+      "at": "00DA70",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Select a pool from the doubled event type.",
+      "notes": {
+        "00DA72": "Type 2 uses the word at $DA79."
+      }
+    },
+    {
+      "at": "00DACB",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Find a vacant type 2 slot.",
+      "notes": {
+        "00DACD": "Start at $1D18.",
+        "00DAD3": "A zero first word selects the slot.",
+        "00DAD7": "Each slot spans sixteen bytes.",
+        "00DADB": "The exclusive end is $1E18.",
+        "00DADE": "Repeat below that end.",
+        "00DAE2": "On exhaustion return one with Z clear."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Allocation success.",
+      "notes": {
+        "00DAFF": "Set M and Z. Return the 16-bit slot address in X."
+      }
+    },
+    {
+      "at": "80D064",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Ordinary slot dispatch in the inventory mirror. TCD has just installed the current slot.",
+      "notes": {
+        "80D064": "Normalize A and X to bytes.",
+        "80D068": "Skip an inactive slot.",
+        "80D06A": "Read the ID independently of its parameter.",
+        "80D06E": "The doubled ID $11 gives byte offset $22 into the 35-word table."
+      }
+    },
+    {
+      "at": "80D085",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Restricted slot pass uses the same program-bank table.",
+      "notes": {
+        "80D085": "Normalize both widths.",
+        "80D089": "Only bit 7 set passes. A newly admitted value one is skipped.",
+        "80D08F": "Use the same doubled ID when eligible."
+      }
+    },
+    {
+      "at": "80F8CB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "The only type 2 veneer for this target.",
+      "notes": {
+        "80F8CB": "JSL into bank $04 with D still pointing to the short slot."
+      }
+    },
+    {
+      "at": "80F8CF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "The short return is independent of operand width.",
+      "notes": {
+        "80F8CF": "Shown for the ordinary M8/X8 path. Duplicate retirement returns M8/X16 to the same RTS."
+      }
+    },
+    {
+      "at": "04DD70",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Three-word local phase table.",
+      "notes": {
+        "04DD70": "Read the phase byte, separate from the placement parameter.",
+        "04DD72": "Use byte offsets zero, two or four in bank $04. No local range check."
+      }
+    },
+    {
+      "at": "04DD7B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Phase zero rejects a duplicate initializer by ID.",
+      "notes": {
+        "04DD7B": "Return twice the number of other matching slots in Y.",
+        "04DD7F": "The search restores byte indices.",
+        "04DD81": "Zero continues to the phase change.",
+        "04DD83": "Tail jump to placement-aware retirement. Neither shared array is touched."
+      }
+    },
+    {
+      "at": "04DD87",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "A unique marker arms the next phase and returns.",
+      "notes": {
+        "04DD89": "Set phase two. The arrays still retain their old values on this invocation."
+      }
+    },
+    {
+      "at": "04DD8C",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Phase two initializes two disjoint arrays in descending selector order.",
+      "notes": {
+        "04DD8C": "Force byte A and indices.",
+        "04DD8E": "Start at selector $11, the last of eighteen.",
+        "04DD92": "Clear the selector-specific state byte.",
+        "04DD97": "Include zero. Wrapping to $FF sets N and ends this loop.",
+        "04DD99": "Widen A only for the coordinate copy.",
+        "04DD9B": "Start at byte offset $22, twice the last selector.",
+        "04DD9D": "Load a Y word from inherited DB:$F17C plus twice the selector.",
+        "04DDA0": "Store it in the separate word array. Bytes $CDA2 through $CDAF remain untouched.",
+        "04DDA6": "Two decrements per word. Offset zero is included before wrapping to $FE.",
+        "04DDA8": "Return to byte widths.",
+        "04DDAC": "Set phase four and retain the active and placement status bytes."
+      }
+    },
+    {
+      "at": "04DDAF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Phase four retains the unique slot.",
+      "notes": {
+        "04DDAF": "Immediate return. No repeat initialization, camera gate or self-retirement occurs here."
+      }
+    },
+    {
+      "at": "08DE4A",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Duplicate scan includes resident phase-four slots and ignores their positions and parameters.",
+      "notes": {
+        "08DE4A": "Use 16-bit slot addresses and scratch offsets.",
+        "08DE4C": "Clear the output byte offset.",
+        "08DE4F": "Start at the first type 2 slot.",
+        "08DE55": "Only a zero first word skips an unoccupied slot.",
+        "08DE57": "Read a single ID byte.",
+        "08DE5C": "Compare to the current ID.",
+        "08DE60": "Different IDs do not enter the scratch list.",
+        "08DE63": "Write the matched slot address before checking self. A self entry can be overwritten.",
+        "08DE67": "Save the caller direct page at $002C.",
+        "08DE6D": "Self does not advance the list cursor.",
+        "08DE6F": "Two increments per other match. Y is at most 30 for the active caller.",
+        "08DE73": "Advance by sixteen bytes.",
+        "08DE7A": "Continue below the exclusive pool end.",
+        "08DE7C": "Return byte A and indices."
+      }
+    },
+    {
+      "at": "00DB4B",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Placement-aware retirement shared by rejected markers and actors.",
+      "notes": {
+        "00DB4D": "Widen X for the placement offset.",
+        "00DB51": "A zero offset skips the external status write.",
+        "00DB57": "Install DB=$7E temporarily.",
+        "00DB58": "Clear exactly one placement byte, permitting a later scan to admit it again.",
+        "00DB5B": "Restore the data bank.",
+        "00DB5C": "Use word stores on this slot.",
+        "00DB5E": "Clear active and phase together.",
+        "00DB60": "Clear offsets two and three.",
+        "00DB62": "Clear +$0E and +$0F. The entire slot is not erased.",
+        "00DB64": "Restore byte A. X remains sixteen bits."
+      }
+    },
+    {
+      "at": "03CB1F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Separate type 3 ID $40 actor dispatcher. D now names an actor slot.",
+      "notes": {
+        "03CB21": "Four bank-local words select entry, active, removal or release."
+      }
+    },
+    {
+      "at": "03CB2C",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Actor entry reads the shared Y word and state byte using its own subtype.",
+      "notes": {
+        "03CB2C": "The actor duplicate guard compares the full ID and parameter pair.",
+        "03CB2F": "A duplicate releases its own placement.",
+        "03CB31": "Use the actor subtype, with packaged values $00 through $11.",
+        "03CB33": "Double to obtain word offsets. No local range check.",
+        "03CB39": "Retain the original placement X.",
+        "03CB3D": "Retain the original placement Y.",
+        "03CB3F": "Read X separately from the word table at DB:$D50D.",
+        "03CB42": "Replace actor integer X.",
+        "03CB44": "Read the initialized or updated Y word from bank $7F.",
+        "03CB48": "Replace actor integer Y.",
+        "03CB4A": "Clear both velocity words.",
+        "03CB50": "Use the undoubled subtype for the state array.",
+        "03CB56": "A nonnegative state continues. Bit 7 set rejects the placement.",
+        "03CB58": "Release a duplicate or previously destroyed actor."
+      }
+    },
+    {
+      "at": "03CD41",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 duplicate guard checks the two-byte identity in a different pool.",
+      "notes": {
+        "03CD44": "Save the actor direct page.",
+        "03CD47": "First candidate is $0D18.",
+        "03CD4A": "Inspect fifteen slots.",
+        "03CD50": "Exclude self.",
+        "03CD55": "Exclude empty slots.",
+        "03CD59": "Use a 16-bit comparison covering both ID and subtype.",
+        "03CD5C": "An equal pair rejects this placement.",
+        "03CD60": "Stride is $40 bytes.",
+        "03CD65": "Continue while the count is nonzero.",
+        "03CD67": "Set both byte widths and return Z set on success."
+      }
+    },
+    {
+      "at": "03CD6A",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "A matching actor pair aborts the scan.",
+      "notes": {
+        "03CD6C": "Return Z clear on a duplicate."
+      }
+    },
+    {
+      "at": "03CB9A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Active block lifetime depends on distance to the placement independently of the marker.",
+      "notes": {
+        "03CB9A": "Compare the player to the saved coordinates.",
+        "03CB9D": "Carry clear retains an actor within range on both axes.",
+        "03CBA1": "Otherwise select phase six for retirement on a later dispatch."
+      }
+    },
+    {
+      "at": "03CD1C",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Separate axis thresholds against saved coordinates.",
+      "notes": {
+        "03CD22": "Subtract the original X from player X.",
+        "03CD24": "Convert a negative result to its magnitude.",
+        "03CD2D": "Return carry set immediately if X distance is at least 256 pixels.",
+        "03CD33": "Repeat for the original Y.",
+        "03CD35": "Nonnegative values skip conversion.",
+        "03CD3B": "Compare Y distance with 256 and return the carry result."
+      }
+    },
+    {
+      "at": "03CBDF",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "One block damage path persists the next state byte.",
+      "notes": {
+        "03CBE1": "Read the shared state.",
+        "03CBE6": "Store the incremented byte before updating the map.",
+        "03CBEA": "Pass the new state to the map helper.",
+        "03CBF5": "State two is replaced by the negative sentinel.",
+        "03CBF7": "Other values continue to the animation service."
+      }
+    },
+    {
+      "at": "03CBFB",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Second damage stage marks the selector destroyed.",
+      "notes": {
+        "03CBFD": "Write $FF, which the entry test rejects on subsequent placements.",
+        "03CC03": "Select removal phase four."
+      }
+    },
+    {
+      "at": "03CC31",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Falling block contact writes back its current height.",
+      "notes": {
+        "03CC35": "Without contact bit two skip the write.",
+        "03CC39": "Double the selector for word access.",
+        "03CC3F": "Persist the current integer Y.",
+        "03CC47": "Read the byte state by undoubled subtype.",
+        "03CC4B": "Refresh the map with that state.",
+        "03CC50": "Submit a system command after the map update.",
+        "03CC54": "Reset the movement substate.",
+        "03CC56": "Rejoin the active actor tail."
+      }
+    },
+    {
+      "at": "03CC9E",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Block retirement leaves the resident type 2 initializer alone.",
+      "notes": {
+        "03CCA0": "Phase four requests the final map state.",
+        "03CCA3": "Run the removal helper.",
+        "03CCA7": "Phase six enters here directly. Release only the current actor placement."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 pool in low WRAM",
+      "offset": "$1D18 + $10 * n",
+      "size": 16,
+      "meaning": "Sixteen slots. Allocation and duplicate lookup read the initial word. The ordinary dispatcher tests byte zero and the restricted dispatcher tests its high bit.",
+      "refs": [
+        "00DACD",
+        "00DAD0",
+        "00DAD7",
+        "00DADB",
+        "80D066",
+        "80D087",
+        "08DE52"
+      ]
+    },
+    {
+      "base": "Type 2 slot direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase offset. Zero tests uniqueness, two initializes, four holds the slot.",
+      "refs": [
+        "04DD70",
+        "04DD89",
+        "04DDAC"
+      ]
+    },
+    {
+      "base": "Type 2 slot direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $11. Duplicate matching compares only this byte.",
+      "refs": [
+        "00DD75",
+        "80D06A",
+        "08DE59",
+        "08DE5C"
+      ]
+    },
+    {
+      "base": "Type 2 slot direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Placement parameter from byte four. All three markers use zero. No initializer phase reads it.",
+      "refs": [
+        "00DD7B"
+      ]
+    },
+    {
+      "base": "Type 2 slot direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Placement offset in $7E. Duplicate retirement clears the pointed status byte if nonzero.",
+      "refs": [
+        "00DD92",
+        "00DB4F",
+        "00DB58"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$FA02 + 5 * n",
+      "size": 5,
+      "meaning": "Status byte, integer Y word at +1 and ROM record offset at +3. Column boundaries come from $7E:F800.",
+      "refs": [
+        "00DBAE",
+        "00DD21",
+        "00DD34",
+        "00DD3D",
+        "00DD60",
+        "00DD9B"
+      ]
+    },
+    {
+      "base": "Source bank $29",
+      "offset": "$E93F, $EB64, $EBA0",
+      "size": 7,
+      "meaning": "Type in the low nibble of byte zero, Y at +1, ID at +3, subtype at +4, X in the low thirteen bits at +5.",
+      "refs": [
+        "00DD4C",
+        "00DD69",
+        "00DD75",
+        "00DD7B",
+        "00DD81",
+        "00DD86"
+      ]
+    },
+    {
+      "base": "Scratch in low WRAM",
+      "offset": "$0000 + Y",
+      "size": 2,
+      "meaning": "One matched address per two-byte step. Self is written but excluded from the returned count. Only Y is examined by the marker.",
+      "refs": [
+        "08DE63",
+        "08DE6D",
+        "08DE6F",
+        "04DD7F"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$F17C",
+      "size": 36,
+      "meaning": "Eighteen integer Y words. Selectors 0 through 7 start at 1008. Remaining values are 1264, 1152, 960, 1024, 1088, 1152, 1088, 1152, 1088 and 1152 pixels.",
+      "refs": [
+        "04DD9B",
+        "04DD9D"
+      ]
+    },
+    {
+      "base": "Shared WRAM bank $7F",
+      "offset": "$CD90",
+      "size": 18,
+      "meaning": "State bytes through $CDA1. Zero initially. A damage path replaces two with $FF, blocking actor reentry.",
+      "refs": [
+        "04DD92",
+        "03CB52",
+        "03CBE6",
+        "03CBFD"
+      ]
+    },
+    {
+      "base": "Shared WRAM bank $7F",
+      "offset": "$CDB0",
+      "size": 36,
+      "meaning": "Current integer Y words through $CDD3, indexed by twice the subtype. Falling contact updates the word.",
+      "refs": [
+        "04DDA0",
+        "03CB44",
+        "03CC3F"
+      ]
+    },
+    {
+      "base": "Type 3 block direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Selector for one of eighteen logical blocks. The actor guard compares this byte together with the ID.",
+      "refs": [
+        "03CB31",
+        "03CD59",
+        "03CB50",
+        "03CC37"
+      ]
+    },
+    {
+      "base": "Type 3 block direct page",
+      "offset": "+$35",
+      "size": 4,
+      "meaning": "Original X and Y placement words used for the 256-pixel distance check independently on each axis.",
+      "refs": [
+        "03CB39",
+        "03CB3D",
+        "03CD22",
+        "03CD33"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "29D3DD",
+      "width": 2,
+      "bank": "29",
+      "target": "29E920",
+      "use": "00DBA1",
+      "meaning": "Stage 06 offset twelve in the word table at $29:D3D1. Stream in DB=$29."
+    },
+    {
+      "at": "009903",
+      "width": 2,
+      "bank": "00",
+      "target": "00DC50",
+      "use": "009902",
+      "meaning": "Moving-camera admission after the active pass."
+    },
+    {
+      "at": "00DC9E",
+      "width": 2,
+      "bank": "00",
+      "target": "00DCE9",
+      "use": "00DC9D",
+      "meaning": "Horizontal entry scans one column."
+    },
+    {
+      "at": "00DCD7",
+      "width": 2,
+      "bank": "00",
+      "target": "00DCE9",
+      "use": "00DCD6",
+      "meaning": "Vertical entry scans ten columns."
+    },
+    {
+      "at": "00DD52",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA70",
+      "use": "00DD51",
+      "meaning": "Select pool by the source type nibble."
+    },
+    {
+      "at": "00DA79",
+      "width": 2,
+      "bank": "00",
+      "target": "00DACB",
+      "use": "00DA72",
+      "meaning": "Third of four words at $DA75. Offset four selects the type 2 pool."
+    },
+    {
+      "at": "80F85A",
+      "width": 2,
+      "bank": "80",
+      "target": "80F8CB",
+      "use": "80D06E",
+      "meaning": "ID $11 gives offset $22 at $80:F838. Restricted pass $80:D08F uses the same word in the mirrored program bank."
+    },
+    {
+      "at": "80F8CC",
+      "width": 3,
+      "bank": "04",
+      "target": "04DD70",
+      "use": "80F8CB",
+      "meaning": "The only JSL veneer to this handler in the 35-entry type 2 directory."
+    },
+    {
+      "at": "04DD75",
+      "width": 2,
+      "bank": "04",
+      "target": "04DD7B",
+      "use": "04DD72",
+      "meaning": "Phase zero, first of three contiguous bank-$04 words."
+    },
+    {
+      "at": "04DD77",
+      "width": 2,
+      "bank": "04",
+      "target": "04DD8C",
+      "use": "04DD72",
+      "meaning": "Phase two initializes the arrays."
+    },
+    {
+      "at": "04DD79",
+      "width": 2,
+      "bank": "04",
+      "target": "04DDAF",
+      "use": "04DD72",
+      "meaning": "Phase four retains the slot."
+    },
+    {
+      "at": "04DD7C",
+      "width": 3,
+      "bank": "08",
+      "target": "08DE4A",
+      "use": "04DD7B",
+      "meaning": "Type 2 duplicate search by byte ID."
+    },
+    {
+      "at": "04DD84",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "04DD83",
+      "meaning": "Tail jump to release a duplicate and its placement status."
+    },
+    {
+      "at": "03CB24",
+      "width": 2,
+      "bank": "03",
+      "target": "03CB2C",
+      "use": "03CB21",
+      "meaning": "Block phase zero reads the initialized arrays."
+    },
+    {
+      "at": "03CB26",
+      "width": 2,
+      "bank": "03",
+      "target": "03CB9A",
+      "use": "03CB21",
+      "meaning": "Block phase two checks distance."
+    },
+    {
+      "at": "03CB28",
+      "width": 2,
+      "bank": "03",
+      "target": "03CC9E",
+      "use": "03CB21",
+      "meaning": "Block phase four removes a destroyed actor."
+    },
+    {
+      "at": "03CB2A",
+      "width": 2,
+      "bank": "03",
+      "target": "03CCA7",
+      "use": "03CB21",
+      "meaning": "Block phase six releases the placement directly."
+    },
+    {
+      "at": "03CB2D",
+      "width": 2,
+      "bank": "03",
+      "target": "03CD41",
+      "use": "03CB2C",
+      "meaning": "Type 3 duplicate guard checks an ID and selector pair."
+    },
+    {
+      "at": "03CB9B",
+      "width": 2,
+      "bank": "03",
+      "target": "03CD1C",
+      "use": "03CB9A",
+      "meaning": "Check distance to original placement."
+    },
+    {
+      "at": "03CB59",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "03CB58",
+      "meaning": "Release a duplicate or previously destroyed actor."
+    },
+    {
+      "at": "03CCA8",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "03CCA7",
+      "meaning": "Retire the actor after phase four or six."
+    }
+  ],
+  "gaps": [
+    "The type 2 switch in MMXCoreLoader.LoadEventsToEngine preserves each native row through AddOriginalEvent but has no X2 ID $11 constructor. The similarly numbered door case belongs to type 0 and another game. LevelEntityLoader has no native X2 $11 route in the reviewed event pass. The packaged stage has two env_palette_animation entries at each marker, no dedicated initializer there and 26 original_object entries for ID $40. No shared two-phase initialization or duplicate retirement was found on that route.",
+    "Static data and code checks only. The ordinary moving-camera scan is included. Initial preload, checkpoint restart timing, competing slots and external pool clearing remain unverified. A phase $04 slot prevents another initializer by ID while resident. No guarantee of permanence across stage reloads.",
+    "The type 3 excerpts establish the shared layout and a write-back path, not full enemy behavior or rendering. Table bases $F17C and $D50D depend on inherited DB=$06, consistent with reset setup and existing research. The inventory uses $80 for the low ROM mirror. The matching $00 bank code does not imply a separate copy in WRAM."
+  ]
+}

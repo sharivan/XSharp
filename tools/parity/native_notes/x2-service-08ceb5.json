@@ -1,0 +1,935 @@
+{
+  "id": "x2-service-08ceb5",
+  "game": "X2",
+  "title": "Side material dispatch and the nonblocking stop result",
+  "summary": "X2 USA $08:CEB5 distinguishes stopping the three-position side search from asserting a wall flag. With D=0 and X at the actor, it snapshots the integer position and indexes 64 bank-$08 words by twice the low six material bits. Fifty entries return zero. Materials $33..$3F snap the sampled point outside the tile and assert contact. Material $11 moves integer X halfway back toward its saved value and clears the selected contact bit, yet returns success to stop further sampling. The caller at $08:CE4C establishes 16-bit indexes with REP #$30, narrows A at $08:CE55 and branches on the service result after $08:CE7A and $08:CE8E. $08:CD5E establishes D=0 and clears the restore-control word. This is a static ROM review of bank $08 code.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-terrain-slopes.md",
+    "docs/parity/x2-spin-wheel/README.md",
+    "XSharp/Engine/Entities/Weapons/X2SpinWheelWeapon.cs",
+    "XSharp.Tests/SpinWheelSlopeIntegrationTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "08CEB5",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Read the sample, dispatch by material and select the side bit.",
+      "notes": {
+        "08CEB5": "Read material through the signed actor offsets. $08:CBC9..CBCC restores P, X and D, retaining the byte in A.",
+        "08CEBA": "Save the integer X word after the lookup has finished using its long pointer.",
+        "08CEBE": "Save integer Y in the next word.",
+        "08CEC0": "Record the complete material, including attribute bits 6 and 7.",
+        "08CEC2": "Save the actor base before repurposing X.",
+        "08CEC4": "Use only material bits 0..5 for the lateral response.",
+        "08CEC6": "Double for two-byte entries. The largest byte offset is $7E.",
+        "08CEC7": "Park the scaled index in the hidden high byte of A.",
+        "08CECA": "Swap back with high byte zero for the 16-bit transfer.",
+        "08CECC": "Call one of 64 absolute words in the program bank. Offsets $00..$7E are even.",
+        "08CECF": "Save the response flags before restoring X and testing the side.",
+        "08CED0": "Reload the 16-bit actor base, including after the midpoint handler repurposed X.",
+        "08CED2": "Default to bit 0 for nonnegative offsets.",
+        "08CED6": "BIT uses bit 7 of actor +$29 for the side, irrespective of the sign of the original movement.",
+        "08CED8": "Negative sample offset selects bit 1.",
+        "08CEDA": "Restore response Z and N. The side mask stays in A. The five destinations all return with M=8 and X=16."
+      }
+    },
+    {
+      "at": "08CEDB",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Classify the handler result and finish the search.",
+      "notes": {
+        "08CEDB": "Zero clears this side and allows another sample.",
+        "08CEDD": "A negative result clears this side but still terminates sampling.",
+        "08CEDF": "A positive result merges the selected side with any existing flags.",
+        "08CEE1": "Assert the selected contact bit.",
+        "08CEE3": "Optionally restore both saved coordinates if scratch $14 is nonzero. This helper preserves widths.",
+        "08CEE6": "Return one with Z clear so the caller stops."
+      }
+    },
+    {
+      "at": "08CEE9",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Clear a missed side and allow another probe.",
+      "notes": {
+        "08CEE9": "Invert just the selected mask.",
+        "08CEED": "Clear the current side and preserve every other contact bit.",
+        "08CEEF": "Run the same conditional coordinate restore.",
+        "08CEF2": "Return zero with Z set, permitting the next sample when available."
+      }
+    },
+    {
+      "at": "08CEF5",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Handle a negative response without setting a blocking contact.",
+      "notes": {
+        "08CEF5": "Invert the side mask for the $11 midpoint result.",
+        "08CEF9": "Remove the selected wall bit.",
+        "08CEFB": "Join the success exit after the positive path's flag store."
+      }
+    },
+    {
+      "at": "08CF7D",
+      "count": 24,
+      "m": 8,
+      "x": 16,
+      "role": "Separate the actor from a solid tile by an integer pixel correction.",
+      "notes": {
+        "08CF7D": "Recover the actor base from scratch.",
+        "08CF7F": "Start with a zero high byte for positive correction.",
+        "08CF84": "For one-based tile column u, compute 17 minus u.",
+        "08CF88": "Negative probe offset uses this rightward correction. The sampled point lands at tile start plus 16.",
+        "08CF8A": "Use $FF as the high byte of a leftward correction.",
+        "08CF8C": "Read the same one-based column u, ranging from 1 to 16.",
+        "08CF90": "Complete the low byte of minus u. The sampled point lands at tile start minus one.",
+        "08CF94": "Store corrected integer X low byte, preserving the preceding fraction.",
+        "08CF98": "Propagate carry into the high byte with the selected sign extension.",
+        "08CF9A": "Complete the 16-bit integer update.",
+        "08CF9F": "When the byte at $1F2E is zero, leave the extra actor word unchanged.",
+        "08CFA3": "A now spans two bytes. Clear actor +$A7..+$A8.",
+        "08CFA5": "Restore an 8-bit accumulator.",
+        "08CFA7": "Positive result sets the wall flag and stops the search."
+      }
+    },
+    {
+      "at": "08CFAA",
+      "count": 22,
+      "m": 8,
+      "x": 16,
+      "role": "Material $11 moves halfway toward saved X and reports a negative result.",
+      "notes": {
+        "08CFAA": "Use 16-bit coordinate arithmetic with the already wide index registers.",
+        "08CFAC": "Recover the actor base.",
+        "08CFAE": "Prepare to round upward.",
+        "08CFB5": "Keep one when saved X is unsigned greater than or equal to current X.",
+        "08CFB7": "Otherwise round downward.",
+        "08CFBA": "Store the selected zero or one as a word.",
+        "08CFBD": "Add the integer positions modulo 65536. Carry out does not enter LSR.",
+        "08CFBF": "Divide the wrapped sum by two and put its parity in carry.",
+        "08CFC0": "Even sums need no adjustment.",
+        "08CFC3": "For an odd sum, add one only when saved X is the larger coordinate.",
+        "08CFC5": "Write the midpoint rounded toward saved X for nonwrapping coordinates.",
+        "08CFC7": "Restore M=8 before setting flags.",
+        "08CFC9": "The 16-bit LDX tests both $1F2E and $1F2F, unlike the byte tests in the solid paths.",
+        "08CFCC": "Skip the flag write only when both bytes are zero.",
+        "08CFD0": "Set bit 3 in $0A56 without disturbing other bits.",
+        "08CFD3": "Return $FF with N set. The caller clears the side bit and stops."
+      }
+    },
+    {
+      "at": "08CFD6",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Material $3E selects the smaller conditional value.",
+      "notes": {
+        "08CFD9": "Skip the write when the low byte of $1F2E is zero.",
+        "08CFDD": "Write $02 to $09FE.",
+        "08CFE0": "Join the shared solid response without passing through $3F."
+      }
+    },
+    {
+      "at": "08CFE2",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Material $3F selects the larger conditional value.",
+      "notes": {
+        "08CFE5": "Skip the write on a zero gate.",
+        "08CFE9": "Write $7F to $09FE, then enter the same solid response."
+      }
+    },
+    {
+      "at": "08CFEC",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Separate the actor and conditionally invoke the bank-$08 service.",
+      "notes": {
+        "08CFEC": "Apply the ordinary side correction first. X again holds the actor and M=8.",
+        "08CFF2": "The zero-gate path returns positive after correction.",
+        "08CFF7": "Retain only bit 6 of $09E9.",
+        "08CFF9": "Write $00 or $40 to $1F2D.",
+        "08CFFC": "Clear the first byte of actor +$A7 again.",
+        "08CFFE": "Clear its high byte.",
+        "08D003": "Nonzero $0A62 inhibits the long call without undoing the correction.",
+        "08D005": "Call the second entry at $08:DBE4. It saves P before SEP #$30 and restores P at $08:DC2D or $08:DC3A before RTL."
+      }
+    },
+    {
+      "at": "08D009",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Return a solid response for either special material.",
+      "notes": {
+        "08D009": "Reassert 16-bit indexes on return from the long call.",
+        "08D00B": "All paths through $3E and $3F return positive, including skipped calls."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor base in X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Current integer X in pixels. The correction and midpoint preserve the preceding fractional byte.",
+      "refs": [
+        "08CEB8",
+        "08CF92",
+        "08CF94",
+        "08CF96",
+        "08CF9A",
+        "08CFB3",
+        "08CFBD",
+        "08CFC5"
+      ]
+    },
+    {
+      "base": "Actor base in X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels, snapshotted before dispatch.",
+      "refs": [
+        "08CEBC"
+      ]
+    },
+    {
+      "base": "Actor base in X",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Saved integer X used for the midpoint calculation. Separate from the immediate pre-dispatch snapshot.",
+      "refs": [
+        "08CFB1"
+      ]
+    },
+    {
+      "base": "Actor base in X",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Signed horizontal probe offset. Its high bit selects the side and the direction of the solid correction.",
+      "refs": [
+        "08CED4",
+        "08CF86"
+      ]
+    },
+    {
+      "base": "Actor base in X",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Bit 0 for the nonnegative probe side and bit 1 for the negative side. Other bits survive all three outcomes.",
+      "refs": [
+        "08CEDF",
+        "08CEE1",
+        "08CEEB",
+        "08CEED",
+        "08CEF7",
+        "08CEF9"
+      ]
+    },
+    {
+      "base": "Actor base in X",
+      "offset": "+$2D",
+      "size": 1,
+      "meaning": "Raw material from the most recent lateral sample. Includes the attribute bits even when the result is a miss.",
+      "refs": [
+        "08CEC0"
+      ]
+    },
+    {
+      "base": "Actor base in X",
+      "offset": "+$A7",
+      "size": 2,
+      "meaning": "Extra actor word zeroed on a solid response when the byte at $1F2E is nonzero.",
+      "refs": [
+        "08CFA3",
+        "08CFFC",
+        "08CFFE"
+      ]
+    },
+    {
+      "base": "Direct page $0000",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Sign extension of the solid correction, zero for 17 minus u or $FF for minus u.",
+      "refs": [
+        "08CF7F",
+        "08CF8A",
+        "08CF98"
+      ]
+    },
+    {
+      "base": "Direct page $0000",
+      "offset": "+$06",
+      "size": 2,
+      "meaning": "Odd-sum rounding adjustment, either zero or one.",
+      "refs": [
+        "08CFBA",
+        "08CFC3"
+      ]
+    },
+    {
+      "base": "Direct page $0000",
+      "offset": "+$0C",
+      "size": 1,
+      "meaning": "One-based sample column within a 16-pixel tile. The lookup computes (sample X & 15) + 1.",
+      "refs": [
+        "08CF84",
+        "08CF8C"
+      ]
+    },
+    {
+      "base": "Direct page $0000",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Pre-response integer X, optionally restored by $08:CEA8.",
+      "refs": [
+        "08CEBA",
+        "08CEE3",
+        "08CEEF"
+      ]
+    },
+    {
+      "base": "Direct page $0000",
+      "offset": "+$12",
+      "size": 2,
+      "meaning": "Pre-response integer Y, optionally restored by $08:CEA8.",
+      "refs": [
+        "08CEBE",
+        "08CEE3",
+        "08CEEF"
+      ]
+    },
+    {
+      "base": "Direct page $0000",
+      "offset": "+$2C",
+      "size": 2,
+      "meaning": "Original actor base retained while X holds a scaled index or the midpoint gate word.",
+      "refs": [
+        "08CEC2",
+        "08CED0",
+        "08CF7D",
+        "08CFAC"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F2E",
+      "size": 2,
+      "meaning": "The midpoint path tests this word through LDX. Solid and special paths test only the low byte through LDA. The adjacent high byte need not be the same logical field.",
+      "refs": [
+        "08CF9C",
+        "08CFC9",
+        "08CFD6",
+        "08CFE2",
+        "08CFEF"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0A56",
+      "size": 1,
+      "meaning": "Bit 3 is set by the gated midpoint path.",
+      "refs": [
+        "08CFD0"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$09FE",
+      "size": 1,
+      "meaning": "Conditional input byte written as $02 by material $3E or $7F by $3F before the optional long call.",
+      "refs": [
+        "08CFDD",
+        "08CFE9"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F2D",
+      "size": 1,
+      "meaning": "Conditional copy of bit 6 from $09E9 in its original bit position.",
+      "refs": [
+        "08CFF4",
+        "08CFF7",
+        "08CFF9"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0A62",
+      "size": 1,
+      "meaning": "Nonzero suppresses the long call for special materials.",
+      "refs": [
+        "08D000",
+        "08D003"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08CEB6",
+      "width": 2,
+      "bank": "08",
+      "target": "08CB6F",
+      "use": "08CEB5",
+      "meaning": "Signed-offset material lookup returning the unmasked byte."
+    },
+    {
+      "at": "08CEE4",
+      "width": 2,
+      "bank": "08",
+      "target": "08CEA8",
+      "use": "08CEE3",
+      "meaning": "Conditional rollback for positive and negative outcomes."
+    },
+    {
+      "at": "08CEF0",
+      "width": 2,
+      "bank": "08",
+      "target": "08CEA8",
+      "use": "08CEEF",
+      "meaning": "Conditional rollback for a miss."
+    },
+    {
+      "at": "08CFED",
+      "width": 2,
+      "bank": "08",
+      "target": "08CF7D",
+      "use": "08CFEC",
+      "meaning": "Shared solid correction for materials $3E and $3F."
+    },
+    {
+      "at": "08D006",
+      "width": 3,
+      "bank": "08",
+      "target": "08DBE4",
+      "use": "08D005",
+      "meaning": "Long call enabled by $1F2E nonzero and $0A62 zero."
+    },
+    {
+      "at": "08CEFD",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $00. Miss, return zero."
+    },
+    {
+      "at": "08CEFF",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $01. Miss, return zero."
+    },
+    {
+      "at": "08CF01",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $02. Miss, return zero."
+    },
+    {
+      "at": "08CF03",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $03. Miss, return zero."
+    },
+    {
+      "at": "08CF05",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $04. Miss, return zero."
+    },
+    {
+      "at": "08CF07",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $05. Miss, return zero."
+    },
+    {
+      "at": "08CF09",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $06. Miss, return zero."
+    },
+    {
+      "at": "08CF0B",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $07. Miss, return zero."
+    },
+    {
+      "at": "08CF0D",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $08. Miss, return zero."
+    },
+    {
+      "at": "08CF0F",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $09. Miss, return zero."
+    },
+    {
+      "at": "08CF11",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $0A. Miss, return zero."
+    },
+    {
+      "at": "08CF13",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $0B. Miss, return zero."
+    },
+    {
+      "at": "08CF15",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $0C. Miss, return zero."
+    },
+    {
+      "at": "08CF17",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $0D. Miss, return zero."
+    },
+    {
+      "at": "08CF19",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $0E. Miss, return zero."
+    },
+    {
+      "at": "08CF1B",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $0F. Miss, return zero."
+    },
+    {
+      "at": "08CF1D",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $10. Miss, return zero."
+    },
+    {
+      "at": "08CF1F",
+      "width": 2,
+      "bank": "08",
+      "target": "08CFAA",
+      "use": "08CECC",
+      "meaning": "Material $11. Midpoint, clear contact and stop."
+    },
+    {
+      "at": "08CF21",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $12. Miss, return zero."
+    },
+    {
+      "at": "08CF23",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $13. Miss, return zero."
+    },
+    {
+      "at": "08CF25",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $14. Miss, return zero."
+    },
+    {
+      "at": "08CF27",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $15. Miss, return zero."
+    },
+    {
+      "at": "08CF29",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $16. Miss, return zero."
+    },
+    {
+      "at": "08CF2B",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $17. Miss, return zero."
+    },
+    {
+      "at": "08CF2D",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $18. Miss, return zero."
+    },
+    {
+      "at": "08CF2F",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $19. Miss, return zero."
+    },
+    {
+      "at": "08CF31",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $1A. Miss, return zero."
+    },
+    {
+      "at": "08CF33",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $1B. Miss, return zero."
+    },
+    {
+      "at": "08CF35",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $1C. Miss, return zero."
+    },
+    {
+      "at": "08CF37",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $1D. Miss, return zero."
+    },
+    {
+      "at": "08CF39",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $1E. Miss, return zero."
+    },
+    {
+      "at": "08CF3B",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $1F. Miss, return zero."
+    },
+    {
+      "at": "08CF3D",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $20. Miss, return zero."
+    },
+    {
+      "at": "08CF3F",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $21. Miss, return zero."
+    },
+    {
+      "at": "08CF41",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $22. Miss, return zero."
+    },
+    {
+      "at": "08CF43",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $23. Miss, return zero."
+    },
+    {
+      "at": "08CF45",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $24. Miss, return zero."
+    },
+    {
+      "at": "08CF47",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $25. Miss, return zero."
+    },
+    {
+      "at": "08CF49",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $26. Miss, return zero."
+    },
+    {
+      "at": "08CF4B",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $27. Miss, return zero."
+    },
+    {
+      "at": "08CF4D",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $28. Miss, return zero."
+    },
+    {
+      "at": "08CF4F",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $29. Miss, return zero."
+    },
+    {
+      "at": "08CF51",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $2A. Miss, return zero."
+    },
+    {
+      "at": "08CF53",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $2B. Miss, return zero."
+    },
+    {
+      "at": "08CF55",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $2C. Miss, return zero."
+    },
+    {
+      "at": "08CF57",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $2D. Miss, return zero."
+    },
+    {
+      "at": "08CF59",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $2E. Miss, return zero."
+    },
+    {
+      "at": "08CF5B",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $2F. Miss, return zero."
+    },
+    {
+      "at": "08CF5D",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $30. Miss, return zero."
+    },
+    {
+      "at": "08CF5F",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $31. Miss, return zero."
+    },
+    {
+      "at": "08CF61",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08CECC",
+      "meaning": "Material $32. Miss, return zero."
+    },
+    {
+      "at": "08CF63",
+      "width": 2,
+      "bank": "08",
+      "target": "08CF7D",
+      "use": "08CECC",
+      "meaning": "Material $33. Solid side correction."
+    },
+    {
+      "at": "08CF65",
+      "width": 2,
+      "bank": "08",
+      "target": "08CF7D",
+      "use": "08CECC",
+      "meaning": "Material $34. Solid side correction."
+    },
+    {
+      "at": "08CF67",
+      "width": 2,
+      "bank": "08",
+      "target": "08CF7D",
+      "use": "08CECC",
+      "meaning": "Material $35. Solid side correction."
+    },
+    {
+      "at": "08CF69",
+      "width": 2,
+      "bank": "08",
+      "target": "08CF7D",
+      "use": "08CECC",
+      "meaning": "Material $36. Solid side correction."
+    },
+    {
+      "at": "08CF6B",
+      "width": 2,
+      "bank": "08",
+      "target": "08CF7D",
+      "use": "08CECC",
+      "meaning": "Material $37. Solid side correction."
+    },
+    {
+      "at": "08CF6D",
+      "width": 2,
+      "bank": "08",
+      "target": "08CF7D",
+      "use": "08CECC",
+      "meaning": "Material $38. Solid side correction."
+    },
+    {
+      "at": "08CF6F",
+      "width": 2,
+      "bank": "08",
+      "target": "08CF7D",
+      "use": "08CECC",
+      "meaning": "Material $39. Solid side correction."
+    },
+    {
+      "at": "08CF71",
+      "width": 2,
+      "bank": "08",
+      "target": "08CF7D",
+      "use": "08CECC",
+      "meaning": "Material $3A. Solid side correction."
+    },
+    {
+      "at": "08CF73",
+      "width": 2,
+      "bank": "08",
+      "target": "08CF7D",
+      "use": "08CECC",
+      "meaning": "Material $3B. Solid side correction."
+    },
+    {
+      "at": "08CF75",
+      "width": 2,
+      "bank": "08",
+      "target": "08CF7D",
+      "use": "08CECC",
+      "meaning": "Material $3C. Solid side correction."
+    },
+    {
+      "at": "08CF77",
+      "width": 2,
+      "bank": "08",
+      "target": "08CF7D",
+      "use": "08CECC",
+      "meaning": "Material $3D. Solid side correction."
+    },
+    {
+      "at": "08CF79",
+      "width": 2,
+      "bank": "08",
+      "target": "08CFD6",
+      "use": "08CECC",
+      "meaning": "Material $3E. Conditional $02 and solid correction."
+    },
+    {
+      "at": "08CF7B",
+      "width": 2,
+      "bank": "08",
+      "target": "08CFE2",
+      "use": "08CECC",
+      "meaning": "Material $3F. Conditional $7F and solid correction."
+    }
+  ],
+  "gaps": [
+    "The reviewed Spin Wheel adapter reports a combined wall boolean from BlockedLeft or BlockedRight and obtains floor material separately. That interface alone does not show how material $11 or the high-byte-only gate behaves. It does not establish a gameplay discrepancy.",
+    "A targeted comparison could contrast $11 against $33 for saved/current X pairs 100/103 and 103/100. With restore disabled, $11 should write 101 and 102 respectively, clear the side bit and stop. Check $1F2E..$1F2F equal to $0100 to distinguish the word test from the byte test.",
+    "This review covers the call conditions and restoration of processor widths at $08:DBE4. It does not establish all downstream effects, ownership of the $1F2E gate or the meaning of actor +$A7. The three samples and the zero-return handler are in the earlier terrain review. No new runtime capture was made."
+  ]
+}

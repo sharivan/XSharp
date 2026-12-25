@@ -1,0 +1,878 @@
+{
+  "id": "x3-event-05",
+  "game": "X3",
+  "title": "Gravity Beetle BG2 transfers and alternating scroll",
+  "summary": "X3 USA revision byte $00, SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Static parsing of all 15 ROM streams and exported event lists found type 2 ID $05 only in Gravity Beetle. The seven-byte records at $3C:D9BB and $3C:DC61 match package rows 34 and 124 at (2560,2944) and (6560,384), with parameters $00 and $01. Camera admission allocates a 16-byte slot in $1D18 through $1E17. Both placements wait for player X at least 2560, then reject any other occupied slot with the same ID. No local branch tests the marker parameter. The two passes at $00:DB5D and $00:DB7E establish byte registers before calling the low-bank mirror of the veneer. Nonzero $1F2A selects the latter, which requires the sign bit set here during loading and cleared before scrolling. For unchanged stage and selectors, the object worker uses $08:8623, stage offset $00B4 and selector $13 to read $0434 at $08:86FD and reach $08:8A57. The companion tile task queues four $0400-byte chunks from $7F:0000 into VRAM words $5800 through $5FFF and yields after each one. Once released, the controller adds camera X minus previous camera X minus tick parity to the BG2 horizontal word. The first scroll step is a separate dispatch after release. The foreground layout variant is selected elsewhere.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/x3-event-review.md",
+    "docs/levels/x3-open-event-audit.md",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "XSharp/Engine/Entities/Logical/BackgroundFollow.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp/Engine/Entities/Logical/ScrollingOverlay.cs",
+    "XSharp.Tests/NativeLevelAnimationTests.cs",
+    "docs/levels/native-level-animation.md",
+    "docs/levels/entity-proximity-activation.md"
+  ],
+  "blocks": [
+    {
+      "at": "80F72E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 2 ID $05 veneer, with the slot base in D.",
+      "notes": {
+        "80F72E": "The stage dispatcher reaches this long call through the $F72E word at $80:F6D9. The low bank mirror resolves to the same code.",
+        "80F732": "RTS returns to the event dispatcher. The ordinary path has byte indexes and retirement leaves 16-bit indexes. RTS is width independent."
+      }
+    },
+    {
+      "at": "03C4CF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch on an even byte offset in the event slot.",
+      "notes": {
+        "03C4CF": "Read the primary state as an eight-bit table offset.",
+        "03C4D1": "Jump through one of three bank-$03 words. The caller supplies the offset without a local bound check."
+      }
+    },
+    {
+      "at": "03C4DA",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Check the player's unsigned integer X position on every initialization pass.",
+      "notes": {
+        "03C4DA": "Widen A only. The event offset remains eight bits.",
+        "03C4DC": "Use the player's integer X coordinate at $09DD, independent of the marker position.",
+        "03C4DF": "Compare against $0A00, or 2560 pixels.",
+        "03C4E2": "Restore byte A without changing carry.",
+        "03C4E4": "Carry set includes equality. The duplicate search runs only after this threshold is reached.",
+        "03C4E6": "Below the threshold the event remains in its initial state."
+      }
+    },
+    {
+      "at": "03C4E7",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Reject another same-ID slot or initialize the shared BG2 state.",
+      "notes": {
+        "03C4E7": "Find other occupied type 2 slots with matching ID. The helper returns a byte offset in Y and restores byte widths.",
+        "03C4EB": "Convert the duplicate-list byte count into the zero flag.",
+        "03C4EC": "Any other match joins the retirement jump at $03:C515. This bypasses the shared $1F61 clear.",
+        "03C4F0": "Select BG2 follow mode $0C, identified as Hold by the existing stage review.",
+        "03C4F5": "Enter primary state two for the next dispatch.",
+        "03C4F7": "Initialize the secondary offset to zero.",
+        "03C4FB": "Set bit 7 of the status byte while preserving the low bits.",
+        "03C4FD": "Clear word-sized positions and shadows.",
+        "03C4FF": "Reset the BG2 vertical scroll shadow.",
+        "03C502": "Reset the BG2 horizontal scroll shadow.",
+        "03C505": "Clear slot offsets five and six.",
+        "03C507": "Clear slot offsets eight and nine.",
+        "03C509": "Reset the horizontal BG2 position.",
+        "03C50C": "Reset the vertical BG2 position.",
+        "03C50F": "Return to byte A before leaving initialization.",
+        "03C511": "Loading cannot begin until another dispatch."
+      }
+    },
+    {
+      "at": "03C512",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Cleanup and duplicate rejection share the same tail jump.",
+      "notes": {
+        "03C512": "Primary offset four alone clears $1F61.",
+        "03C515": "Rearm the source marker when present and clear the active slot through the common long return."
+      }
+    },
+    {
+      "at": "03C519",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose one of four loading and scrolling handlers.",
+      "notes": {
+        "03C519": "Read the secondary state as an even byte offset.",
+        "03C51B": "Jump through the bank-$03 word table. This path writes offsets zero, two, four and six."
+      }
+    },
+    {
+      "at": "03C526",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for a free object transfer task before changing the shared selectors.",
+      "notes": {
+        "03C526": "Read the task byte at absolute $0040, independent of the event direct page.",
+        "03C529": "A busy task returns with the saved selector, transfer requests and substate untouched.",
+        "03C52B": "Read the previous object selector.",
+        "03C52E": "Save that byte in slot offset three. This handler does not restore it before retirement.",
+        "03C532": "Use object selector $13.",
+        "03C537": "Select tile transfer one before submitting the object request.",
+        "03C53A": "Enter the object task wrapper. Its saved direct page and status are restored on return.",
+        "03C540": "Write $68 to the shared byte. A duplicate cannot reach this write or its matching explicit clear.",
+        "03C545": "The next pass waits in secondary state two.",
+        "03C547": "End the current pass on either outcome."
+      }
+    },
+    {
+      "at": "03C548",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Wait again on the object task before submitting a tile request.",
+      "notes": {
+        "03C548": "Read the same $0040 byte checked by the first substate.",
+        "03C54B": "Return without advancing while the object task is active.",
+        "03C54D": "Queue the tile transfer through a wrapper that sets bit 2 of $1F5D.",
+        "03C553": "Move to offset four for the separate flag test.",
+        "03C555": "No fallthrough into the completion test."
+      }
+    },
+    {
+      "at": "03C556",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the tile transfer flag before relinquishing restricted-pass eligibility.",
+      "notes": {
+        "03C556": "Read the shared transfer flags.",
+        "03C559": "Test only bit 2. Other bits do not block this transition.",
+        "03C55B": "If pending, retain bit 7 of the slot status and remain at offset four.",
+        "03C55F": "Clear bit 7 without clearing the occupied low bits. This slot no longer qualifies for the sign-only dispatcher.",
+        "03C563": "Advance to the scrolling substate.",
+        "03C565": "The first scroll update requires another eligible pass."
+      }
+    },
+    {
+      "at": "03C566",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Run one scroll update per eligible dispatch.",
+      "notes": {
+        "03C566": "Select eight-bit A before the short call.",
+        "03C568": "The local helper widens both registers then restores byte widths.",
+        "03C56B": "Return without changing either state offset."
+      }
+    },
+    {
+      "at": "03C56D",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Apply camera displacement and a one-pixel correction on odd ticks.",
+      "notes": {
+        "03C56D": "Use word arithmetic. The absolute scratch words are distinct from slot offsets zero and two.",
+        "03C56F": "Initialize the correction to zero.",
+        "03C572": "Read the tick word.",
+        "03C575": "Only its parity participates.",
+        "03C578": "An even tick skips the store of one.",
+        "03C57D": "An odd tick subtracts one pixel regardless of camera direction.",
+        "03C580": "Read the current camera X.",
+        "03C583": "Start subtraction without an incoming borrow.",
+        "03C584": "Subtract the previous camera X as a wrapping word. Leftward motion gives a negative displacement in two's complement.",
+        "03C587": "Save the camera delta temporarily.",
+        "03C58A": "Read the accumulated horizontal BG2 position.",
+        "03C58E": "Subtract the parity correction.",
+        "03C591": "Discard the subtraction carry before adding the delta.",
+        "03C592": "Add the full camera displacement, with no clamp or divide.",
+        "03C595": "Persist the low sixteen bits of the result.",
+        "03C598": "Replace the temporary displacement with the new BG2 position.",
+        "03C59B": "Transfer X to A after the stores. The result in A does not hold the new position.",
+        "03C59C": "Jump past the adjacent unused return sequence to the actual epilogue."
+      }
+    },
+    {
+      "at": "03C5A1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Restore byte widths and return to the active substate.",
+      "notes": {
+        "03C5A1": "Set both register-width flags.",
+        "03C5A3": "RTS resumes at $03:C56B for the long return."
+      }
+    },
+    {
+      "at": "00B5A5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Submit a tile task through the long-call wrapper.",
+      "notes": {
+        "00B5A5": "The caller comes from the second transfer gate with byte registers.",
+        "00B5A8": "The inner routine has restored the slot direct page and byte widths."
+      }
+    },
+    {
+      "at": "00B5A9",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Mark the tile transfer pending and install the worker before returning.",
+      "notes": {
+        "00B5AB": "Save status before changing widths.",
+        "00B5AC": "Save the event-slot direct page.",
+        "00B5B1": "Set bit 2 of $1F5D without changing other bits. The event will poll this flag.",
+        "00B5B4": "Widen A to install a 16-bit task address.",
+        "00B5B6": "Keep X byte-sized for the scheduler offset.",
+        "00B5BB": "Select direct page zero for the scheduler.",
+        "00B5BC": "Load the worker address $B5CC in program bank zero.",
+        "00B5BF": "Choose scheduler offset $20.",
+        "00B5C1": "Mark the selected scheduler slot.",
+        "00B5C4": "The scheduler writes the worker word at $32 + X and $0101 at $30 + X, giving $0052 and $0050 here.",
+        "00B5C7": "Restore the direct page of the type 2 slot.",
+        "00B5C8": "Restore the saved status before pulling registers."
+      }
+    },
+    {
+      "at": "00B5C9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Recover the original byte indexes on the event path.",
+      "notes": {
+        "00B5C9": "Pull Y with the saved index width.",
+        "00B5CA": "Pull X with the same width.",
+        "00B5CB": "Resume the long-call wrapper."
+      }
+    },
+    {
+      "at": "00B5CC",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve stage and selector when the scheduler starts the tile task.",
+      "notes": {
+        "00B5CC": "The fresh-task jump at $00:8148 enters with byte widths. Widen both registers on entry.",
+        "00B5D1": "Select direct page zero independently of the original event slot.",
+        "00B5D2": "Load the current shared tile selector. This read occurs in the scheduled task.",
+        "00B5D5": "Use only the low byte.",
+        "00B5D9": "Store twice the selector as a byte offset.",
+        "00B5DB": "Read the stage number and its neighbor.",
+        "00B5DE": "Keep only the stage byte before doubling it.",
+        "00B5E3": "Bank $06 stage directory at $A085. Stage 3 reads $0032 at $06:A08B.",
+        "00B5E7": "Add twice the selector. Selector one gives $0034 in stage 3.",
+        "00B5EA": "Read the record-list offset relative to the same base. $06:A0B9 yields $0088.",
+        "00B5EE": "The list starts at $06:A10D for this pair. Read its byte-count word at each record boundary.",
+        "00B5F1": "A zero word ends the list and branches directly to the flag clear.",
+        "00B5F3": "Initialize the remaining byte count.",
+        "00B5F5": "Initialize the byte offset within this record.",
+        "00B5F7": "Poll a shared byte through a word load and mask.",
+        "00B5FD": "Compare its low byte with $40.",
+        "00B600": "Allow enqueue only below the unsigned threshold.",
+        "00B602": "Yield without changing this record when the shared gate is closed."
+      }
+    },
+    {
+      "at": "00B605",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Retry the same gate after the scheduler restores status and indexes.",
+      "notes": {
+        "00B605": "Retry before touching the queue."
+      }
+    },
+    {
+      "at": "00B607",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Build an eight-byte queue entry and handle a short final chunk.",
+      "notes": {
+        "00B607": "Read the current queue byte offset from $A4.",
+        "00B60C": "Start the entry with mode $80. The following zero byte is overwritten by the destination word.",
+        "00B60F": "Read the unprocessed byte count.",
+        "00B612": "Subtract the maximum chunk of $0400 bytes.",
+        "00B615": "Keep the candidate remainder, including underflow on a short final chunk.",
+        "00B617": "Carry set includes exactly $0400 remaining.",
+        "00B61B": "For a short final chunk use the original remaining byte count.",
+        "00B61E": "Join destination and source setup."
+      }
+    },
+    {
+      "at": "00B620",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Use the full chunk size for every chunk in stage 3 selector one.",
+      "notes": {
+        "00B620": "Each full chunk is 1024 bytes.",
+        "00B623": "Write the two-byte length at queue offset three."
+      }
+    },
+    {
+      "at": "00B626",
+      "count": 35,
+      "m": 16,
+      "x": 16,
+      "role": "Queue one transfer per iteration, yield and advance by the nine-byte record stride.",
+      "notes": {
+        "00B628": "Save the subtracted remainder.",
+        "00B62A": "Read the byte displacement from the start of the transfer.",
+        "00B62C": "Divide by two for the destination's VRAM word units.",
+        "00B62E": "Add the base VRAM word from record offset two.",
+        "00B631": "For this stage the four queued destinations are $5800, $5A00, $5C00 and $5E00.",
+        "00B634": "Read the low word of the source address at record offset four.",
+        "00B638": "Add the byte displacement within the same source bank.",
+        "00B63A": "Store the computed source word at queue offset five.",
+        "00B640": "Advance the displacement by $0400 irrespective of the final chunk size.",
+        "00B643": "Persist the displacement before yielding.",
+        "00B645": "Switch to byte A to copy the source bank and advance the queue.",
+        "00B647": "Fetch the bank at record offset six independently of the address addition.",
+        "00B64A": "Store the bank in the last byte of the queue entry.",
+        "00B64F": "Advance by eight bytes in byte arithmetic.",
+        "00B651": "Only the low byte of the queue cursor is written here.",
+        "00B653": "Restore word A before the scheduler call.",
+        "00B655": "Yield after every chunk, including the fourth and final one for this selector.",
+        "00B658": "Reload remaining size after resumption.",
+        "00B65A": "Exact exhaustion proceeds to the trailing action.",
+        "00B65C": "Positive remainder retries the queue gate. A negative remainder from a short chunk falls through.",
+        "00B65E": "Read the final two-byte palette service argument. Stage 3 selector one supplies $000C.",
+        "00B661": "Preserve the record offset across the long call.",
+        "00B662": "Submit the palette request once per completed record.",
+        "00B666": "Recover the directory offset with restored word indexes.",
+        "00B669": "Advance by nine bytes to the next record.",
+        "00B66C": "For the reviewed pair, the next size word at $06:A116 is zero."
+      }
+    },
+    {
+      "at": "00B66D",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Test the next entry in the selected list.",
+      "notes": {
+        "00B66D": "Loop through the size test with the incremented directory offset."
+      }
+    },
+    {
+      "at": "00B670",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Release the event's transfer gate at list termination.",
+      "notes": {
+        "00B670": "Shrink A only for the byte flag operation.",
+        "00B674": "Clear bit 2 of $1F5D. The event can now leave secondary offset four on its next dispatch.",
+        "00B677": "Tail jump to the scheduler's task retirement path."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 slot at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Slot status. The regular pass admits nonzero status, while the restricted pass requires bit 7. Initialization ORs in $80 and the flag-complete transition clears only that bit.",
+      "refs": [
+        "03C4FB",
+        "03C55F"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary dispatch offset in bytes. Zero waits for player X, two selects the secondary machine and four retires. This routine itself sets only two.",
+      "refs": [
+        "03C4CF",
+        "03C4D1",
+        "03C4F5"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Secondary dispatch offset in bytes. Zero queues the object task, two queues the tile task, four waits for completion and six updates scroll. Every successful transition ends its pass.",
+      "refs": [
+        "03C4F7",
+        "03C519",
+        "03C51B",
+        "03C545",
+        "03C553",
+        "03C563"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Holds the old $1F18 selector after the first task gate opens. The handler contains no later read of this byte.",
+      "refs": [
+        "03C52E"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Word cleared on initialization. No comparison uses the marker X from this slot.",
+      "refs": [
+        "03C505"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Word cleared on initialization independently of the marker Y.",
+      "refs": [
+        "03C507"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player X in integer pixels, compared unsigned against $0A00. Waiting below that coordinate does not rearm the marker.",
+      "refs": [
+        "03C4DC",
+        "03C4DF",
+        "03C4E4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E99",
+      "size": 1,
+      "meaning": "BG2 follow mode. Set to $0C at successful initialization before either transfer.",
+      "refs": [
+        "03C4F0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B9",
+      "size": 4,
+      "meaning": "Two words for the BG2 horizontal and vertical scroll shadows, reset in reverse address order.",
+      "refs": [
+        "03C4FF",
+        "03C502"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E9D",
+      "size": 2,
+      "meaning": "Accumulated horizontal BG2 position in pixels, initialized to zero then advanced using modulo-65536 arithmetic.",
+      "refs": [
+        "03C509",
+        "03C58A",
+        "03C595"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1EA0",
+      "size": 2,
+      "meaning": "Vertical BG2 position word, initialized to zero and left alone by the active scroll step.",
+      "refs": [
+        "03C50C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F18",
+      "size": 1,
+      "meaning": "Object selector. Its old value is saved and selector $13 replaces it once the first wait succeeds.",
+      "refs": [
+        "03C52B",
+        "03C532"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F19",
+      "size": 1,
+      "meaning": "Tile selector one is written before the object task. Its later consumer reads the shared selector rather than a second local copy.",
+      "refs": [
+        "03C537",
+        "03C54D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0040",
+      "size": 1,
+      "meaning": "Object task status. Zero permits the first request and later permits the tile request. These are two distinct waits.",
+      "refs": [
+        "03C526",
+        "03C529",
+        "03C548",
+        "03C54B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F61",
+      "size": 1,
+      "meaning": "Additional resource selector. Set to $68 after the first request and cleared on explicit state-four cleanup. Duplicate retirement skips that clear.",
+      "refs": [
+        "03C540",
+        "03C512",
+        "03C4EC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F5D",
+      "size": 1,
+      "meaning": "Bit 2 means the tile task remains pending. Only clearing this bit releases the status sign-bit hold.",
+      "refs": [
+        "03C556",
+        "03C559",
+        "03C55B",
+        "00B5B1",
+        "00B674"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 2,
+      "meaning": "Tick word. Only bit zero affects the horizontal step, even when the camera is stationary.",
+      "refs": [
+        "03C572",
+        "03C575"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Current horizontal camera coordinate in pixels.",
+      "refs": [
+        "03C580"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E7A",
+      "size": 2,
+      "meaning": "Previous horizontal camera coordinate, subtracted from the current word.",
+      "refs": [
+        "03C584"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Parity correction word during the scroll helper. An absolute address, distinct from slot status and state.",
+      "refs": [
+        "03C56F",
+        "03C57D",
+        "03C58E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Camera displacement scratch until overwritten with the updated BG2 position. This does not modify the slot's secondary state.",
+      "refs": [
+        "03C587",
+        "03C592",
+        "03C598"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0050",
+      "size": 4,
+      "meaning": "Scheduler slot prefix for the tile worker. A temporary $20 write precedes the installation of status word $0101 and a bank-zero code word at $0052.",
+      "refs": [
+        "00B5BC",
+        "00B5BF",
+        "00B5C1",
+        "00B5C4"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$A085",
+      "size": 2,
+      "meaning": "The stage and then selector index two-byte offsets relative to this address. Stage 3 gives $0032, selector one gives $0088, and the transfer list starts at $06:A10D. The offsets themselves omit the base.",
+      "refs": [
+        "00B5D2",
+        "00B5DB",
+        "00B5E3",
+        "00B5E7",
+        "00B5EA",
+        "00B5EE"
+      ]
+    },
+    {
+      "base": "Stage 3 selector one at $06:A10D",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Size in bytes, $1000. The sole nine-byte record is followed by a zero size at $06:A116.",
+      "refs": [
+        "00B5EE",
+        "00B5F1",
+        "00B669"
+      ]
+    },
+    {
+      "base": "Stage 3 selector one at $06:A10D",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "VRAM destination word $5800. Each full chunk advances the VRAM address by $0200 words.",
+      "refs": [
+        "00B62C",
+        "00B62E",
+        "00B631"
+      ]
+    },
+    {
+      "base": "Stage 3 selector one at $06:A10D",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "WRAM source $7F:0000. The four chunks use byte offsets $0000, $0400, $0800 and $0C00. The bank is copied independently, so no carry propagates into it.",
+      "refs": [
+        "00B634",
+        "00B638",
+        "00B63A",
+        "00B647",
+        "00B64A"
+      ]
+    },
+    {
+      "base": "Stage 3 selector one at $06:A10D",
+      "offset": "+$07",
+      "size": 2,
+      "meaning": "Word $000C supplied to the palette service after the final chunk resumes.",
+      "refs": [
+        "00B65E",
+        "00B662"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F38",
+      "size": 1,
+      "meaning": "Low byte checked against $40 before enqueue. Values at or above $40 produce extra yields without changing the destination.",
+      "refs": [
+        "00B5F7",
+        "00B5FA",
+        "00B5FD",
+        "00B600",
+        "00B602"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0058",
+      "size": 4,
+      "meaning": "Remaining byte count and byte displacement, both little-endian words. Each iteration subtracts $0400 from the first and adds $0400 to the second.",
+      "refs": [
+        "00B5F3",
+        "00B5F5",
+        "00B628",
+        "00B643",
+        "00B658"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0500 + Y",
+      "size": 8,
+      "meaning": "One queued transfer at byte cursor Y. Mode at offset zero, VRAM word at one, length in bytes at three, low source address at five and bank at seven. The cursor advances by eight.",
+      "refs": [
+        "00B607",
+        "00B60C",
+        "00B61B",
+        "00B623",
+        "00B631",
+        "00B63A",
+        "00B64A",
+        "00B651"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F72F",
+      "width": 3,
+      "bank": "03",
+      "target": "03C4CF",
+      "use": "80F72E",
+      "meaning": "Long call into the Gravity Beetle background controller. ID $05 is the sixth two-byte entry in the type 2 directory."
+    },
+    {
+      "at": "03C4D4",
+      "width": 2,
+      "bank": "03",
+      "target": "03C4DA",
+      "use": "03C4D1",
+      "meaning": "Primary offset zero waits for the player and checks for another active copy."
+    },
+    {
+      "at": "03C4D6",
+      "width": 2,
+      "bank": "03",
+      "target": "03C519",
+      "use": "03C4D1",
+      "meaning": "Primary offset two selects the loading and scrolling state machine."
+    },
+    {
+      "at": "03C4D8",
+      "width": 2,
+      "bank": "03",
+      "target": "03C512",
+      "use": "03C4D1",
+      "meaning": "Primary offset four clears the shared byte and retires the event."
+    },
+    {
+      "at": "03C4E8",
+      "width": 3,
+      "bank": "04",
+      "target": "04D3E8",
+      "use": "03C4E7",
+      "meaning": "Scan sixteen type 2 slots for another occupied record with the same event ID."
+    },
+    {
+      "at": "03C516",
+      "width": 3,
+      "bank": "02",
+      "target": "02D917",
+      "use": "03C515",
+      "meaning": "Tail jump to marker rearm and retirement, reached from the explicit cleanup state or duplicate rejection."
+    },
+    {
+      "at": "03C51E",
+      "width": 2,
+      "bank": "03",
+      "target": "03C526",
+      "use": "03C51B",
+      "meaning": "Secondary offset 0 selects the handler to request object and tiles."
+    },
+    {
+      "at": "03C520",
+      "width": 2,
+      "bank": "03",
+      "target": "03C548",
+      "use": "03C51B",
+      "meaning": "Secondary offset 2 selects the handler to issue the second transfer call."
+    },
+    {
+      "at": "03C522",
+      "width": 2,
+      "bank": "03",
+      "target": "03C556",
+      "use": "03C51B",
+      "meaning": "Secondary offset 4 selects the handler to wait on bit 2."
+    },
+    {
+      "at": "03C524",
+      "width": 2,
+      "bank": "03",
+      "target": "03C566",
+      "use": "03C51B",
+      "meaning": "Secondary offset 6 selects the handler to update the horizontal BG2 position."
+    },
+    {
+      "at": "03C53B",
+      "width": 3,
+      "bank": "00",
+      "target": "00B1DC",
+      "use": "03C53A",
+      "meaning": "Long-call entry for the object transfer task. The wrapper installs the worker at $00:B1FC."
+    },
+    {
+      "at": "03C54E",
+      "width": 3,
+      "bank": "00",
+      "target": "00B5A5",
+      "use": "03C54D",
+      "meaning": "Long-call entry for the tile task. Sets the pending bit and schedules $00:B5CC."
+    },
+    {
+      "at": "03C569",
+      "width": 2,
+      "bank": "03",
+      "target": "03C56D",
+      "use": "03C568",
+      "meaning": "Update the BG2 word using camera motion and the low tick bit."
+    },
+    {
+      "at": "00B5A6",
+      "width": 2,
+      "bank": "00",
+      "target": "00B5A9",
+      "use": "00B5A5",
+      "meaning": "Save the caller and install the tile worker."
+    },
+    {
+      "at": "00B5C5",
+      "width": 2,
+      "bank": "00",
+      "target": "0081A3",
+      "use": "00B5C4",
+      "meaning": "Install the bank-zero worker at scheduler offset $20."
+    },
+    {
+      "at": "00B603",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00B602",
+      "meaning": "Save the tile task context and defer a busy iteration."
+    },
+    {
+      "at": "00B656",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00B655",
+      "meaning": "Yield after a chunk. The scheduler restores processor status before resuming."
+    },
+    {
+      "at": "00B663",
+      "width": 3,
+      "bank": "01",
+      "target": "01805B",
+      "use": "00B662",
+      "meaning": "Apply the completed record's palette service argument."
+    },
+    {
+      "at": "00B66E",
+      "width": 2,
+      "bank": "00",
+      "target": "00B5EE",
+      "use": "00B66D",
+      "meaning": "Return to the size test after advancing to the next transfer record."
+    },
+    {
+      "at": "00B678",
+      "width": 2,
+      "bank": "00",
+      "target": "00815A",
+      "use": "00B677",
+      "meaning": "Exit the active task through the scheduler in bank zero."
+    },
+    {
+      "at": "06A111",
+      "width": 3,
+      "bank": "7F",
+      "target": "7F0000",
+      "use": "00B634",
+      "meaning": "Stage 3 selector one uses this WRAM source for $1000 bytes. The worker reads the low word here and the bank separately at $00:B647."
+    }
+  ],
+  "gaps": [
+    "Static code and package review only. No live traversal establishes camera admission times, availability of a free slot, the number of scheduler delays, visual output or the tick parity on entry.",
+    "The handler never writes primary offset four. Its external trigger remains unresolved. Duplicate rejection jumps past the $1F61 clear. The code saves the old object selector but does not restore it along either local exit path.",
+    "The duplicate helper at $04:D3E8 checks whether the two-byte word containing status and state is nonzero, then compares byte +$0A against the caller and excludes its own direct page. It does not require that the other controller has completed loading. The retirement path at $02:D917 may rearm a nonzero marker pointer at +$0C and clears slot words at offsets zero, two and fourteen.",
+    "The exported Gravity Beetle follower has checkpoint modes Half, Hold, Hold. BackgroundFollow returns the previous position in Hold, while the packaged ScrollingOverlay uses a fixed step of minus two. Neither reproduces this handler's parity-dependent correction. MMXCore.LoadX3StagedTiles already resolves stage 3 selector one to object $13. The existing staging test was inspected without running it."
+  ]
+}

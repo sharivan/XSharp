@@ -1,0 +1,697 @@
+{
+  "id": "x1-event-13",
+  "game": "X1",
+  "title": "Airport camera hold after Storm Eagle is cleared",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The sole type 2 selector $13 is stage 05 record 93 at $85:946E, parameter zero, X 5184 and Y 176. The first update tests $1F90 bit 6, the stage 05 clear flag associated with Storm Tornado. If clear, release the slot and retain the placement claim. If set, this and later updates test unsigned player X strictly greater than marker X. The first qualifying sample pins both camera axes to the current scroll, increments $1F23 and consumes the placement. No earlier sample on the opposite side is required. While waiting, leaving the proximity window instead rearms the linked record. The normal pass at $80:D3B7 selects M8/X8 and the record as direct page. Other X1 revisions were not evaluated.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/parity/native-code/x1/x1-proximity.md",
+    "docs/parity/native-code/x1/x1-camera-lock.md",
+    "docs/parity/native-code/x1/x1-player-states.md",
+    "docs/bosses/encounters/X1-StormEagle.md",
+    "docs/levels/x1-power-plant.md",
+    "XSharp.LevelSandbox/Assets/Levels/X1/05.xlevel",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DB90",
+      "count": 14,
+      "m": 16,
+      "x": 8,
+      "role": "Resolve the stage stream. TCD at $80:DB8F follows a word load of zero. The first SEP selects byte indexes independently of their incoming width.",
+      "notes": {
+        "80DB90": "Use byte registers for the stage index.",
+        "80DB95": "Set DBR to $85 for the source table and records.",
+        "80DB96": "Stage 05 supplies the byte index before doubling.",
+        "80DB9B": "Use 16-bit A to read one pointer word.",
+        "80DB9D": "Index $0A selects $85:82CC and resolves to $85:91A8.",
+        "80DBA0": "Save the in-bank stream address.",
+        "80DBA5": "Initialize the output directory cursor at $F800.",
+        "80DBAA": "Initialize the five-byte placement array cursor at $FA02. Index 93 maps to $7E:FBD3."
+      }
+    },
+    {
+      "at": "80DC7F",
+      "count": 17,
+      "m": 16,
+      "x": 16,
+      "role": "One way to reach column $A2 is a rightward camera crossing of a 32-pixel boundary.",
+      "notes": {
+        "80DC7F": "Align the former horizontal scroll down to a multiple of 32.",
+        "80DC82": "Save the previous aligned value.",
+        "80DC84": "Read the current left scroll.",
+        "80DC8C": "If the aligned scroll did not change, skip this horizontal scan.",
+        "80DC92": "Add 256 pixels. A scroll change into [4928,4960) selects the column containing X 5184.",
+        "80DC95": "Pass the candidate X to the scanner.",
+        "80DC9B": "Begin the vertical interval 32 pixels above the camera top.",
+        "80DC9E": "Save the scan top.",
+        "80DCA3": "Use a height of 288 pixels. This is the admission strip, distinct from the later retention check.",
+        "80DCA5": "Scan the corresponding column. Other scanner entry paths are possible."
+      }
+    },
+    {
+      "at": "80DD29",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Qualify the sole record of column $A2. The scanner has DBR $7E, D zero and Y one.",
+      "notes": {
+        "80DD29": "Read the placement Y word, 176 for this row.",
+        "80DD2C": "Compute the unsigned 16-bit displacement from the scan top.",
+        "80DD30": "A displacement below the height accepts this sole column candidate. WRAM words at $7E:F944 and $7E:F946 delimit [$FBD3,$FBD8)."
+      }
+    },
+    {
+      "at": "80DD3C",
+      "count": 24,
+      "m": 16,
+      "x": 16,
+      "role": "Reject a claimed placement, recover its source pointer and select the type 2 pool.",
+      "notes": {
+        "80DD3E": "Keep the low state byte from the five-byte placement.",
+        "80DD41": "Any nonzero claim suppresses allocation.",
+        "80DD45": "Y is now three. Read the word pointing to the source header $946E, one byte after the column ID.",
+        "80DD47": "Retain the source offset in scratch.",
+        "80DD4F": "Switch DBR from WRAM to source bank $85.",
+        "80DD52": "Read header byte $02 from the selected row.",
+        "80DD56": "For header $02 the masked high part is zero. It cannot exceed the unsigned threshold.",
+        "80DD59": "Equality is eligible.",
+        "80DD5B": "A strictly larger masked header is rejected.",
+        "80DD61": "Select the low nibble. This record selects pool 2.",
+        "80DD64": "Multiply the pool number by two to index a table of words.",
+        "80DD66": "Request the first free slot. Both allocator exits return M8/X16 with Z set for success."
+      }
+    },
+    {
+      "at": "8282AC",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Dispatch the allocation by a doubled pool index.",
+      "notes": {
+        "8282AC": "Set both widths to 16 bits.",
+        "8282AE": "X equals four for source type 2, selecting the third word at $82:82B5."
+      }
+    },
+    {
+      "at": "828307",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Find the first available 16-byte record in the event pool.",
+      "notes": {
+        "828307": "Force both register groups wide.",
+        "828309": "Start at WRAM $1D08.",
+        "828313": "Otherwise advance 16 bytes.",
+        "82830C": "Read the occupancy and phase bytes as one word.",
+        "82830F": "A zero word selects this slot and exits through the shared success return.",
+        "82831A": "Search through $1DF8. The exclusive limit $1E08 permits 16 slots.",
+        "82831E": "Report no space with nonzero A and Z clear. X remains wide."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return the free address in X.",
+      "notes": {
+        "82833B": "Set M and Z, producing M8/X16 and success without changing the slot."
+      }
+    },
+    {
+      "at": "80DD6A",
+      "count": 32,
+      "m": 8,
+      "x": 16,
+      "role": "On success claim the source row and fill the selected slot. The allocator left X16.",
+      "notes": {
+        "80DD6A": "On exhaustion skip the claim and every slot write.",
+        "80DD72": "Select WRAM for the placement state.",
+        "80DD75": "Store claim 1 at $7E:FBD3 for stage 05 row 93.",
+        "80DD77": "Restore bank $85 for the source bytes and low WRAM mirrors.",
+        "80DD7E": "Write the low byte of Y at +$08.",
+        "80DD84": "Write the high byte of Y, completing $00B0.",
+        "80DD8A": "Copy selector $13 from $85:9471.",
+        "80DD90": "Copy parameter $00. The handler itself never reads it.",
+        "80DD96": "Copy the low byte of packed X.",
+        "80DD9B": "Mask off the top three bits. Here $9440 becomes $1440, with column termination in bit 15.",
+        "80DD9D": "Write the high five coordinate bits.",
+        "80DDA0": "Increment occupancy to 1. The initial phase remains zero.",
+        "80DDA7": "Store the placement pointer $FBD3 in the slot for optional rearming."
+      }
+    },
+    {
+      "at": "80D2A0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose a type 2 update pass in the gameplay loop.",
+      "notes": {
+        "80D2A0": "Read the byte selecting ordinary or restricted processing.",
+        "80D2A3": "Zero goes to the normal pass call.",
+        "80D2A5": "Nonzero invokes the pass that requires occupancy bit 7.",
+        "80D2A8": "Skip the ordinary pass once the restricted pass returns."
+      }
+    },
+    {
+      "at": "80D2AA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Invoke ordinary processing.",
+      "notes": {
+        "80D2AA": "Run the pass that accepts occupancy 1."
+      }
+    },
+    {
+      "at": "80D3B1",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Set the current direct page and reach the selector through the ordinary pass.",
+      "notes": {
+        "80D3B3": "First direct page in the 16-record pool.",
+        "80D3B6": "Set D to this record before dispatch.",
+        "80D3B7": "Select M8/X8 before every occupancy check.",
+        "80D3BB": "A zero occupancy byte skips the slot.",
+        "80D3BD": "Read selector $13 at +$0A.",
+        "80D3BF": "Double it in A8 to obtain offset $26.",
+        "80D3C1": "The word at $80:F5D6 selects the bank $80 veneer. The next record is 16 bytes later."
+      }
+    },
+    {
+      "at": "80D3D8",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "The alternate pass uses the same table with a stricter occupancy filter.",
+      "notes": {
+        "80D3D8": "Select M8/X8 with the candidate record as direct page.",
+        "80D3DC": "Skip nonnegative occupancy values. A fresh row with status 1 does not qualify.",
+        "80D3E2": "If bit 7 is set, use the same program-bank dispatch directory."
+      }
+    },
+    {
+      "at": "80F655",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long-call veneer for selector $13.",
+      "notes": {
+        "80F655": "Enter bank $82 with the event as direct page and M8/X8.",
+        "80F659": "Return to the type 2 scan. RTS is width independent. The linked release path can leave X16."
+      }
+    },
+    {
+      "at": "82FE07",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Check the campaign flag only when the phase byte is zero.",
+      "notes": {
+        "82FE07": "Read the event phase, independent of its parameter.",
+        "82FE09": "Any nonzero phase skips the campaign test on later visits.",
+        "82FE0B": "Advance phase zero to one before testing the flag.",
+        "82FE0D": "Read the high byte of the stage 05 completion word. The general stage test at $84:AAD3 uses $1F86 plus twice the stage number.",
+        "82FE10": "Keep bit 6, associated with the Storm Eagle clear condition.",
+        "82FE12": "If set, proceed to the horizontal test in this same update.",
+        "82FE14": "Otherwise release the slot immediately without clearing its claim. No camera writes occur."
+      }
+    },
+    {
+      "at": "82FE18",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Apply a strict unsigned X threshold before checking proximity.",
+      "notes": {
+        "82FE18": "Widen A only, for the coordinate comparison and camera word copies.",
+        "82FE1A": "Read the event X word, $1440 for the placed marker.",
+        "82FE1C": "Compare marker X against player X in that order.",
+        "82FE1F": "Carry set means player X is less than or equal to marker X. Equality waits.",
+        "82FE21": "Read the current camera left, independent of the player and marker coordinates.",
+        "82FE24": "Set the maximum horizontal scroll to that value.",
+        "82FE27": "Set the minimum horizontal scroll to the same value.",
+        "82FE2A": "Read the current camera top.",
+        "82FE2D": "Set maximum vertical scroll.",
+        "82FE30": "Set minimum vertical scroll to the same top value.",
+        "82FE33": "Restore byte A before updating the request byte.",
+        "82FE35": "Increment $1F23 modulo 256. There is no prior-value guard.",
+        "82FE38": "Consume the event without rearming. This path never tests vertical distance or proximity."
+      }
+    },
+    {
+      "at": "82FE3C",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Wait while the marker is close enough to the camera.",
+      "notes": {
+        "82FE3C": "Restore byte A on the waiting branch.",
+        "82FE3E": "Test event position relative to the camera, using the same record as direct page.",
+        "82FE42": "Carry clear retains this phase and the current claim.",
+        "82FE44": "Carry set releases the slot and clears its linked claim when the link is nonzero."
+      }
+    },
+    {
+      "at": "82FE48",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "End the live waiting update.",
+      "notes": {
+        "82FE48": "Return to the veneer with phase one intact. The next byte begins another event handler."
+      }
+    },
+    {
+      "at": "82806E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Compute the marker retention window using unsigned 16-bit arithmetic.",
+      "notes": {
+        "828073": "Subtract the camera left from event X.",
+        "828077": "Bias by 64 before the unsigned comparison.",
+        "828082": "Subtract camera top from event Y.",
+        "828086": "Apply the same bias.",
+        "828089": "Keep only Y in [-64,288) for ordinary coordinate differences.",
+        "82806E": "Widen A for both position differences.",
+        "82807D": "Outside the X interval [-64,320), exit immediately with carry set.",
+        "82808C": "Restore byte A while preserving the last comparison carry.",
+        "82808E": "For marker (5184,176), ordinary waiting requires camera left in [4865,5248] and top in [-111,240]."
+      }
+    },
+    {
+      "at": "828387",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Rearm the linked placement only on the out-of-window waiting path.",
+      "notes": {
+        "828389": "Use X16 for the WRAM link.",
+        "828393": "Switch DBR to $7E temporarily.",
+        "828394": "Clear one byte in the placement array so a later eligible scan may reserve it again.",
+        "828397": "Restore DBR and fall through to ordinary release with X still wide.",
+        "82838B": "Load the claim address. The stage 05 marker normally links to $FBD3.",
+        "82838D": "A zero link skips the external write but still releases the slot."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the slot without independently changing its linked claim.",
+      "notes": {
+        "828398": "Ordinary entry uses M8/X8. Rearming enters with X16. The following direct-page stores depend only on A width.",
+        "82839A": "Clear the status and phase word, making the record eligible for a fresh allocation.",
+        "82839C": "Clear two more state bytes.",
+        "82839E": "Clear the final word of the 16-byte slot. The link itself survives these stores.",
+        "8283A0": "Restore A8 without changing index width.",
+        "8283A2": "Return directly to the veneer because the handler tail-jumped into release."
+      }
+    },
+    {
+      "at": "818258",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "A player-side consumer of the request byte, with D set to the player record.",
+      "notes": {
+        "818258": "Load the byte incremented by the marker.",
+        "818263": "An existing action $1A does not need another request here.",
+        "818265": "Read the player status or health byte without masking its high bit.",
+        "818267": "Zero blocks the request.",
+        "818269": "Otherwise select player action $1A via the common action setter.",
+        "81825B": "Zero bypasses the request.",
+        "81825D": "Values $80 through $FF also bypass this route."
+      }
+    },
+    {
+      "at": "8196DC",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Record the player action request.",
+      "notes": {
+        "8196DC": "Normalize both widths to eight bits.",
+        "8196E0": "Store player action $1A.",
+        "8196E2": "Reset its substate. The helper returns before the action initializer runs here."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 event slot, direct page $1D08 + 16*n",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy. A new reservation sets 1. The ordinary pass accepts any nonzero value and the restricted pass requires bit 7. Allocation tests both occupancy and phase together.",
+      "refs": [
+        "82830C",
+        "80DDA0",
+        "80D3B9",
+        "80D3DA",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Type 2 event slot, direct page $1D08 + 16*n",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase. Zero runs the one-time flag test and becomes 1. All nonzero values go straight to the X comparison.",
+      "refs": [
+        "82FE07",
+        "82FE0B",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Type 2 event slot, direct page $1D08 + 16*n",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Unsigned integer X in pixels. Source X retains its low 13 bits. The stage 05 marker is at $1440 or 5184.",
+      "refs": [
+        "80DD96",
+        "80DD9D",
+        "82FE1A",
+        "828071"
+      ]
+    },
+    {
+      "base": "Type 2 event slot, direct page $1D08 + 16*n",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels. This row supplies $00B0 or 176. The handler uses Y for retention only.",
+      "refs": [
+        "80DD7E",
+        "80DD84",
+        "828080"
+      ]
+    },
+    {
+      "base": "Type 2 event slot, direct page $1D08 + 16*n",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Selector $13, doubled as a byte to index the bank $80 directory.",
+      "refs": [
+        "80DD8A",
+        "80D3BD",
+        "80D3DE"
+      ]
+    },
+    {
+      "base": "Type 2 event slot, direct page $1D08 + 16*n",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Source parameter $00 for this row. No parameter-dependent branch occurs in the handler.",
+      "refs": [
+        "80DD90"
+      ]
+    },
+    {
+      "base": "Type 2 event slot, direct page $1D08 + 16*n",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Offset of the source claim byte in bank $7E. Zero skips rearming. Normal slot release leaves the stored pointer and external claim unchanged.",
+      "refs": [
+        "80DDA7",
+        "82838B",
+        "828394"
+      ]
+    },
+    {
+      "base": "Stage 05 source record $85:946E",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Type and threshold bits in the source header. $02 has zero threshold bits and selects allocator entry 2.",
+      "refs": [
+        "80DD52",
+        "80DD54",
+        "80DD61"
+      ]
+    },
+    {
+      "base": "Stage 05 source record $85:946E",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Packed X $9440. Low 13 bits yield $1440. The high flag field is 4 and bit 15 ends column $A2.",
+      "refs": [
+        "80DD93",
+        "80DD99",
+        "80DD9B"
+      ]
+    },
+    {
+      "base": "Stage 05 placement $7E:FBD3",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Claim byte in the five-byte table at $7E:FA02 plus five times record index 93. Set to one only after the allocation succeeds.",
+      "refs": [
+        "80DD3C",
+        "80DD75",
+        "828394"
+      ]
+    },
+    {
+      "base": "Stage 05 placement $7E:FBD3",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Placement Y used for admission to the scan interval before source lookup.",
+      "refs": [
+        "80DD29"
+      ]
+    },
+    {
+      "base": "Stage 05 placement $7E:FBD3",
+      "offset": "+$03",
+      "size": 2,
+      "meaning": "Source address $946E in bank $85, excluding preceding column byte $A2.",
+      "refs": [
+        "80DD45",
+        "80DD47"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F18",
+      "size": 1,
+      "meaning": "Zero chooses ordinary type 2 processing. Nonzero requests a pass restricted to slots with bit 7 set.",
+      "refs": [
+        "80D2A0"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F90",
+      "size": 1,
+      "meaning": "Bit 6 of this byte is the stage 05 completion flag checked once per fresh reservation. The masked value is $40 on the enabled route.",
+      "refs": [
+        "82FE0D",
+        "82FE10"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player integer X in pixels. The placed marker waits at 5184 and qualifies from 5185 onward, even on the first sample.",
+      "refs": [
+        "82FE1C"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Current horizontal scroll used for both camera constraints. Also the reference for the proximity test.",
+      "refs": [
+        "82FE21",
+        "828073"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E50",
+      "size": 2,
+      "meaning": "Current vertical scroll used for both camera constraints and proximity.",
+      "refs": [
+        "82FE2A",
+        "828082"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E5E",
+      "size": 2,
+      "meaning": "Minimum horizontal scroll, written after its maximum.",
+      "refs": [
+        "82FE27"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Maximum horizontal scroll, written first.",
+      "refs": [
+        "82FE24"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E68",
+      "size": 2,
+      "meaning": "Minimum vertical scroll, written after its maximum.",
+      "refs": [
+        "82FE30"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E6E",
+      "size": 2,
+      "meaning": "Maximum vertical scroll, written before its minimum.",
+      "refs": [
+        "82FE2D"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F23",
+      "size": 1,
+      "meaning": "Request byte incremented after all four camera writes. The reviewed player check admits values 1 through 127 with additional action and status conditions.",
+      "refs": [
+        "82FE35",
+        "818258"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Player action byte. The conditional consumer selects action $1A only if it is not already active.",
+      "refs": [
+        "81825F",
+        "8196E0"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Player action substate reset on the accepted request.",
+      "refs": [
+        "8196E2"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8582CC",
+      "width": 2,
+      "bank": "85",
+      "target": "8591A8",
+      "use": "80DB9D",
+      "meaning": "Stage 05 word at directory $82C2 plus twice five, with DBR set to $85. The marker is record 93 in this stream."
+    },
+    {
+      "at": "80DCA6",
+      "width": 2,
+      "bank": "80",
+      "target": "80DCF1",
+      "use": "80DCA5",
+      "meaning": "Single-column scanner receiving the active horizontal strip."
+    },
+    {
+      "at": "80DD67",
+      "width": 3,
+      "target": "8282AC",
+      "use": "80DD66",
+      "meaning": "Request a pool slot using the doubled low nibble of the source header."
+    },
+    {
+      "at": "8282B5",
+      "width": 2,
+      "bank": "82",
+      "target": "828307",
+      "use": "8282AE",
+      "meaning": "Pool 2 selects byte offset four in the program-bank word table at $82:82B1."
+    },
+    {
+      "at": "80D2A6",
+      "width": 2,
+      "bank": "80",
+      "target": "80D3D2",
+      "use": "80D2A5",
+      "meaning": "Restricted pass entry, using the alternate occupancy test at $80:D3DC."
+    },
+    {
+      "at": "80D2AB",
+      "width": 2,
+      "bank": "80",
+      "target": "80D3B1",
+      "use": "80D2AA",
+      "meaning": "Ordinary pass entry used for newly reserved events."
+    },
+    {
+      "at": "80F5D6",
+      "width": 2,
+      "bank": "80",
+      "target": "80F655",
+      "use": "80D3C1",
+      "meaning": "Selector $13 at byte offset $26 in the 35-word table based at $80:F5B0. The restricted pass reads the same word if eligible."
+    },
+    {
+      "at": "80F656",
+      "width": 3,
+      "target": "82FE07",
+      "use": "80F655",
+      "meaning": "Long call to the complete stage 05 marker handler."
+    },
+    {
+      "at": "82FE15",
+      "width": 3,
+      "target": "828398",
+      "use": "82FE14",
+      "meaning": "Disabled event. Release the slot without rearming the placement."
+    },
+    {
+      "at": "82FE39",
+      "width": 3,
+      "target": "828398",
+      "use": "82FE38",
+      "meaning": "Successful event. Release without rearming after setting both scroll intervals and incrementing the request."
+    },
+    {
+      "at": "82FE3F",
+      "width": 3,
+      "target": "82806E",
+      "use": "82FE3E",
+      "meaning": "Check event proximity only while the player is at or to the left of the marker."
+    },
+    {
+      "at": "82FE45",
+      "width": 3,
+      "target": "828387",
+      "use": "82FE44",
+      "meaning": "Outside the retention window, clear the linked placement byte and release the slot."
+    },
+    {
+      "at": "81826A",
+      "width": 2,
+      "bank": "81",
+      "target": "8196DC",
+      "use": "818269",
+      "meaning": "Player-side jump to the action $1A setter. This is a downstream consumer and is not called directly by the marker."
+    }
+  ],
+  "gaps": [
+    "The local native event list contains this placement. The type 2 switch in MMXCoreLoader.cs has no $13 case. In LevelEntityLoader.cs the stage 05 room route takes $20 and the remaining resource range starts at $15, leaving $13 outside those routes. The packaged entity list has no matching X 5184 entry. Runtime coverage classifies $13 as open.",
+    "The stage 05 stream and each of its 106 package records were checked for matching type, coordinates, identifier, parameter and packed X flags. A stored row still requires an eligible scan and a free event slot. The actual reservation frame, later writes to camera bounds and any competing game-state requests were not measured.",
+    "The $1F23 consumer below establishes a conditional player action request. The remainder of action $1A, the final stage transition and persistence across level rebuilds are outside this trace. No emulator or engine run was performed."
+  ]
+}

@@ -1,0 +1,1364 @@
+{
+  "id": "x1-event-04",
+  "game": "X1",
+  "title": "Player crossing actions and platform group allocation",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. A direct scan of the thirteen stage streams at $8582C2 found eighteen type 2 ID $04 records, all with header $02. Stage 02 has two foreground switches, 03 has one shaft transfer, 05 has ten platform markers, 09 and 10 have two platform markers each and 11 has one blend switch. The shaft uses player Y across a horizontal line. All other parameters use X. Initial observation seeds the side on a cleared slot. Crossing to equality counts as forward. Each action precedes camera retirement. A failed platform allocation stops the loop without undoing earlier allocations, and even one matching item suppresses a later duplicate creation. Evidence is static and revision-specific.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/native-spatial-triggers.md",
+    "docs/parity/native-code/x1/x1-camera-lock.md",
+    "docs/parity/native-code/x1/x1-proximity.md",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "XSharp/Engine/Entities/Triggers/PlayerCrossingTrigger.cs",
+    "XSharp/Engine/Entities/Triggers/SplitterTrigger.cs",
+    "XSharp/Engine/Entities/Triggers/SceneTransferTrigger.cs",
+    "XSharp/Engine/Entities/Triggers/ForegroundBlendTrigger.cs",
+    "tools/levels/hooks/x1_crossings.py",
+    "tools/levels/hooks/X1/05/Crossings.lua"
+  ],
+  "blocks": [
+    {
+      "at": "80D3B1",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Walk the sixteen type 2 direct pages.",
+      "notes": {
+        "80D3B6": "Use the current $10-byte slot as D, beginning at $1D08.",
+        "80D3BB": "Skip a zero status in the ordinary pass.",
+        "80D3BD": "Read the event ID. Both widths were set to eight before the status test.",
+        "80D3C1": "Dispatch by twice the ID through the bank $80 directory at $F5B0. ID $04 indexes $F5B8.",
+        "80D3C7": "Step forward by $10 bytes with carry cleared by REP.",
+        "80D3CD": "Continue for bases strictly below $1E08."
+      }
+    },
+    {
+      "at": "80D3D2",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Walk the sixteen type 2 direct pages.",
+      "notes": {
+        "80D3D7": "Use the current $10-byte slot as D, beginning at $1D08.",
+        "80D3DC": "In the restricted pass require status bit 7.",
+        "80D3DE": "Read the event ID. Both widths were set to eight before the status test.",
+        "80D3E2": "Dispatch by twice the ID through the bank $80 directory at $F5B0. ID $04 indexes $F5B8.",
+        "80D3E8": "Step forward by $10 bytes with carry cleared by REP.",
+        "80D3EE": "Continue for bases strictly below $1E08."
+      }
+    },
+    {
+      "at": "80F60A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the bank-local event table to the crossing controller.",
+      "notes": {
+        "80F60A": "Long call from the ID $04 veneer with D set to the event slot.",
+        "80F60E": "The long routine restored the caller status before this local return."
+      }
+    },
+    {
+      "at": "81F91A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Save the incoming widths and dispatch the primary phase.",
+      "notes": {
+        "81F91A": "The veneer enters in byte mode.",
+        "81F91B": "Use word A for the coordinate comparison.",
+        "81F91D": "Force byte indexes so the phase and axis selection both use one byte.",
+        "81F91F": "Load an already scaled offset of zero or two.",
+        "81F921": "Call a word in bank $81. The selected phase returns here after any crossing action."
+      }
+    },
+    {
+      "at": "81F924",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Check the event position after completing the action.",
+      "notes": {
+        "81F924": "Shown for the unchanged-side path. Actions can return other widths. The helper sets M16 immediately and uses no indexes.",
+        "81F928": "Carry clear retains the marker. A shaft transfer has already moved the camera when this test runs."
+      }
+    },
+    {
+      "at": "81F92A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release a marker outside the retention area.",
+      "notes": {
+        "81F92A": "The helper forces byte A and word indexes before reading the placement link."
+      }
+    },
+    {
+      "at": "81F92E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Recover caller status.",
+      "notes": {
+        "81F92E": "Shown for a retained marker. Removal may leave X16. PLP restores both widths in either case."
+      }
+    },
+    {
+      "at": "81F92F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the veneer.",
+      "notes": {
+        "81F92F": "Resume in bank $80 with byte widths."
+      }
+    },
+    {
+      "at": "81F934",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Initialize the resident phase and seed the side.",
+      "notes": {
+        "81F936": "Set phase two before taking the baseline.",
+        "81F938": "Compare integer coordinates along the selected axis.",
+        "81F93B": "A nonnegative difference leaves the original side byte untouched. A fresh zero slot therefore keeps side zero.",
+        "81F93F": "A negative difference seeds side two. Continue immediately to the resident comparison."
+      }
+    },
+    {
+      "at": "81F941",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Enter the handler for the saved side.",
+      "notes": {
+        "81F941": "Use the previous side byte as a byte displacement.",
+        "81F943": "Tail jump. The eventual RTS returns to the post-action camera test at $81F924."
+      }
+    },
+    {
+      "at": "81F94A",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Backward crossing from the greater or equal side.",
+      "notes": {
+        "81F94A": "Recompare the live player to the marker.",
+        "81F94D": "Remain on side zero while the difference has no sign bit.",
+        "81F951": "Commit side two with a single byte before acting.",
+        "81F953": "The word fetch includes +$0C. After doubling, TAX keeps only the low byte.",
+        "81F957": "Call the backward action using twice the parameter as a byte displacement."
+      }
+    },
+    {
+      "at": "81F95A",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Finish the backward check.",
+      "notes": {
+        "81F95A": "Unchanged-side widths shown. The return has no operands and also follows actions that changed M or X."
+      }
+    },
+    {
+      "at": "81F95B",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Forward crossing from the smaller side.",
+      "notes": {
+        "81F95B": "Use the same axis test while side two is active.",
+        "81F95E": "A negative difference retains side two. Zero takes the action.",
+        "81F960": "M16 makes this a word clear of both +$02 and +$03 before dispatch.",
+        "81F965": "Byte X takes the low eight bits of twice the parameter.",
+        "81F966": "Use the separate forward table. No index validation occurs here."
+      }
+    },
+    {
+      "at": "81F969",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Finish the forward check.",
+      "notes": {
+        "81F969": "Unchanged-side widths shown. A completed action also reaches this operand-free return."
+      }
+    },
+    {
+      "at": "81F96A",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Compare player and marker using the parameter axis.",
+      "notes": {
+        "81F96A": "Read the raw parameter byte. All eighteen source records use $00 through $0B.",
+        "81F96C": "A word read starts at DBR:$E45B plus the unscaled parameter.",
+        "81F96F": "Byte X discards the adjacent table byte. Parameter zero yields eight for Y, all others yield five for X.",
+        "81F970": "Fetch player integer Y at $0BB0 or X at $0BAD.",
+        "81F973": "Set N from the 16-bit difference player minus marker. The callers branch on N instead of carry."
+      }
+    },
+    {
+      "at": "81F9A6",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Ignore the reverse shaft crossing.",
+      "notes": {
+        "81F9A6": "The side already changed. There is no inverse camera transfer."
+      }
+    },
+    {
+      "at": "81F9A7",
+      "count": 32,
+      "m": 16,
+      "x": 8,
+      "role": "Set the shaft destination and reposition the player.",
+      "notes": {
+        "81F9AA": "Save the old foreground X at absolute $0000, outside the event direct page.",
+        "81F9B0": "Save the old foreground Y at absolute $0002.",
+        "81F9B6": "Set foreground camera X to 256.",
+        "81F9B9": "Use the same X for the paired camera word.",
+        "81F9BC": "Write the first horizontal bound pair.",
+        "81F9BF": "Both members receive 256.",
+        "81F9C2": "Write the other horizontal pair without changing the vertical limits.",
+        "81F9C5": "The last of the horizontal bounds also receives 256.",
+        "81F9CB": "Set foreground camera Y to 2048.",
+        "81F9CE": "Copy Y into its paired camera word.",
+        "81F9D4": "Set background Y to 896.",
+        "81F9D7": "Mirror background Y.",
+        "81F9DD": "Set background X to 128.",
+        "81F9E0": "Mirror background X.",
+        "81F9EA": "OR $0100 into the player X displacement from the previous foreground camera.",
+        "81F9ED": "Store the integer result. The fractional byte is untouched.",
+        "81F9F0": "Update the comparison X word to match.",
+        "81F9FA": "OR $0800 into the player Y displacement.",
+        "81F9FD": "Set the new integer Y.",
+        "81FA00": "Keep the comparison Y word aligned."
+      }
+    },
+    {
+      "at": "81FA03",
+      "count": 22,
+      "m": 16,
+      "x": 8,
+      "role": "Translate eight $40-byte slots by addition.",
+      "notes": {
+        "81FA05": "Word X starts at $1228. There is no occupancy check in this loop.",
+        "81FA10": "Add 256 after subtracting the old camera X.",
+        "81FA13": "Write current integer X.",
+        "81FA16": "Duplicate it at slot +$22.",
+        "81FA21": "Add 2048 after subtracting the old camera Y.",
+        "81FA24": "Write current integer Y.",
+        "81FA27": "Duplicate it at slot +$24.",
+        "81FA2C": "Advance by 64 bytes.",
+        "81FA33": "The last visited base is $13E8. Stop at $1428."
+      }
+    },
+    {
+      "at": "81FA35",
+      "count": 21,
+      "m": 16,
+      "x": 16,
+      "role": "Relocate twelve $20-byte slots with the same OR operations used on the player.",
+      "notes": {
+        "81FA35": "Start at $0C98. No occupancy, ownership or parent condition is read.",
+        "81FA3F": "Set bit 8 of the X displacement.",
+        "81FA42": "Write current integer X.",
+        "81FA45": "Mirror X at +$22. With a $20 stride this falls in the next stride interval.",
+        "81FA4F": "Set bit 11 of the Y displacement.",
+        "81FA52": "Write current integer Y.",
+        "81FA55": "Mirror Y at +$24. The fraction fields are outside the current coordinate stores.",
+        "81FA5A": "Advance by $20 despite the stores at +$22 and +$24.",
+        "81FA61": "Continue below $0E18. The last base is $0DF8, so the final mirrors are $0E1A and $0E1C.",
+        "81FA63": "Restore byte indexes before returning."
+      }
+    },
+    {
+      "at": "81FA66",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Enable the stage 02 foreground composition.",
+      "notes": {
+        "81FA66": "Narrow A and indexes for four separate byte writes.",
+        "81FA6A": "Set the main-screen layer mask.",
+        "81FA6F": "Set the sub-screen layer mask.",
+        "81FA74": "Choose the sub-screen operand source.",
+        "81FA79": "Set the color math operation and participating layers."
+      }
+    },
+    {
+      "at": "81FC24",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Enable the stage 11 fortress composition.",
+      "notes": {
+        "81FC24": "Narrow A and indexes for four separate byte writes.",
+        "81FC28": "Set the main-screen layer mask.",
+        "81FC2D": "Set the sub-screen layer mask.",
+        "81FC32": "Choose the sub-screen operand source.",
+        "81FC37": "Set the color math operation and participating layers."
+      }
+    },
+    {
+      "at": "81FA7D",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Restore the stage 02 foreground settings.",
+      "notes": {
+        "81FA81": "Restore the main-screen mask to $17.",
+        "81FA84": "Clear the sub-screen layer mask.",
+        "81FA87": "Clear the operand selection byte.",
+        "81FA8A": "Clear the color math byte."
+      }
+    },
+    {
+      "at": "81FC3B",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Disable the stage 11 fortress composition.",
+      "notes": {
+        "81FC3D": "Clear the sub-screen mask and leave the main-screen mask untouched.",
+        "81FC40": "Clear color math before the source selection.",
+        "81FC43": "Clear the operand selector."
+      }
+    },
+    {
+      "at": "81FA8E",
+      "count": 17,
+      "m": 16,
+      "x": 8,
+      "role": "Remove all occupied slots matching item 0E.",
+      "notes": {
+        "81FA8E": "Widen A and both indexes to inspect slot words.",
+        "81FA90": "Scan from $1628 up in ascending order.",
+        "81FA96": "Skip a slot whose first word is zero.",
+        "81FA9B": "Extract only the ID byte at +$0A, ignoring the subtype at +$0B.",
+        "81FAA1": "Keep slots with any other ID.",
+        "81FAA3": "Clear status and phase as a word.",
+        "81FAA6": "Also clear the next two bytes. No placement link is followed.",
+        "81FAAB": "Advance by $30 bytes.",
+        "81FAB2": "Continue while X is below $1928, even after finding a match."
+      }
+    },
+    {
+      "at": "81FAB5",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Suppress a duplicate group of item 0E.",
+      "notes": {
+        "81FAB5": "Use word A and indexes for the full occupancy and ID checks.",
+        "81FAB7": "Start at the first of sixteen slots.",
+        "81FABD": "A zero first word skips the ID comparison.",
+        "81FAC2": "Ignore subtype by masking to the low byte.",
+        "81FAC8": "Continue scanning on a different ID.",
+        "81FACA": "One occupied matching slot is sufficient to suppress the entire group, even after partial allocation."
+      }
+    },
+    {
+      "at": "81FACB",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Complete the duplicate search and prepare item 0E in descending order.",
+      "notes": {
+        "81FACD": "Advance by one $30-byte slot.",
+        "81FAD4": "Check every slot below $1928 before creating the first item.",
+        "81FAD6": "Start at index 9 for a maximum of 10 allocations.",
+        "81FAD9": "Set M8 and X8 before the first call. The allocator returns X16."
+      }
+    },
+    {
+      "at": "81FADB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request the first available slot for item 0E.",
+      "notes": {
+        "81FADB": "First entry shown. Loop reentry has X16. The allocator forces both widths to 16 and preserves Y."
+      }
+    },
+    {
+      "at": "81FADF",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Commit the allocated item 0E and repeat until complete or full.",
+      "notes": {
+        "81FADF": "Nonzero signals exhaustion. Stop immediately and keep any earlier group members.",
+        "81FAE1": "Mark only the low status byte of the selected free word.",
+        "81FAE6": "Write ID 0E at +$0A.",
+        "81FAF0": "Write the item parameter to the new slot.",
+        "81FAF3": "Decrement the 16-bit Y index preserved across allocation.",
+        "81FAF4": "Repeat through index zero. The underflow to $FFFF terminates the loop.",
+        "81FAE9": "Take the low byte of Y.",
+        "81FAEC": "Indices zero through five are stored unchanged.",
+        "81FAEE": "Set the high bit on indices six through nine."
+      }
+    },
+    {
+      "at": "81FB33",
+      "count": 17,
+      "m": 16,
+      "x": 8,
+      "role": "Remove all occupied slots matching item 0F.",
+      "notes": {
+        "81FB33": "Widen A and both indexes to inspect slot words.",
+        "81FB35": "Scan from $1628 up in ascending order.",
+        "81FB3B": "Skip a slot whose first word is zero.",
+        "81FB40": "Extract only the ID byte at +$0A, ignoring the subtype at +$0B.",
+        "81FB46": "Keep slots with any other ID.",
+        "81FB48": "Clear status and phase as a word.",
+        "81FB4B": "Also clear the next two bytes. No placement link is followed.",
+        "81FB50": "Advance by $30 bytes.",
+        "81FB57": "Continue while X is below $1928, even after finding a match."
+      }
+    },
+    {
+      "at": "81FAF7",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Suppress a duplicate group of item 0F.",
+      "notes": {
+        "81FAF7": "Use word A and indexes for the full occupancy and ID checks.",
+        "81FAF9": "Start at the first of sixteen slots.",
+        "81FAFF": "A zero first word skips the ID comparison.",
+        "81FB04": "Ignore subtype by masking to the low byte.",
+        "81FB0A": "Continue scanning on a different ID.",
+        "81FB0C": "One occupied matching slot is sufficient to suppress the entire group, even after partial allocation."
+      }
+    },
+    {
+      "at": "81FB0D",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Complete the duplicate search and prepare item 0F in descending order.",
+      "notes": {
+        "81FB0F": "Advance by one $30-byte slot.",
+        "81FB16": "Check every slot below $1928 before creating the first item.",
+        "81FB18": "Start at index 11 for a maximum of 12 allocations.",
+        "81FB1B": "Set M8 and X8 before the first call. The allocator returns X16."
+      }
+    },
+    {
+      "at": "81FB1D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request the first available slot for item 0F.",
+      "notes": {
+        "81FB1D": "First entry shown. Loop reentry has X16. The allocator forces both widths to 16 and preserves Y."
+      }
+    },
+    {
+      "at": "81FB21",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Commit the allocated item 0F and repeat until complete or full.",
+      "notes": {
+        "81FB21": "Nonzero signals exhaustion. Stop immediately and keep any earlier group members.",
+        "81FB23": "Mark only the low status byte of the selected free word.",
+        "81FB28": "Write ID 0F at +$0A.",
+        "81FB2C": "Write the item parameter to the new slot.",
+        "81FB2F": "Decrement the 16-bit Y index preserved across allocation.",
+        "81FB30": "Repeat through index zero. The underflow to $FFFF terminates the loop.",
+        "81FB2B": "Pass the descending index from eleven through zero directly."
+      }
+    },
+    {
+      "at": "81FB98",
+      "count": 17,
+      "m": 16,
+      "x": 8,
+      "role": "Remove all occupied slots matching item 13.",
+      "notes": {
+        "81FB98": "Widen A and both indexes to inspect slot words.",
+        "81FB9A": "Scan from $1628 up in ascending order.",
+        "81FBA0": "Skip a slot whose first word is zero.",
+        "81FBA5": "Extract only the ID byte at +$0A, ignoring the subtype at +$0B.",
+        "81FBAB": "Keep slots with any other ID.",
+        "81FBAD": "Clear status and phase as a word.",
+        "81FBB0": "Also clear the next two bytes. No placement link is followed.",
+        "81FBB5": "Advance by $30 bytes.",
+        "81FBBC": "Continue while X is below $1928, even after finding a match."
+      }
+    },
+    {
+      "at": "81FB5A",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Suppress a duplicate group of item 13.",
+      "notes": {
+        "81FB5A": "Use word A and indexes for the full occupancy and ID checks.",
+        "81FB5C": "Start at the first of sixteen slots.",
+        "81FB62": "A zero first word skips the ID comparison.",
+        "81FB67": "Ignore subtype by masking to the low byte.",
+        "81FB6D": "Continue scanning on a different ID.",
+        "81FB6F": "One occupied matching slot is sufficient to suppress the entire group, even after partial allocation."
+      }
+    },
+    {
+      "at": "81FB70",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Complete the duplicate search and prepare item 13 in descending order.",
+      "notes": {
+        "81FB72": "Advance by one $30-byte slot.",
+        "81FB79": "Check every slot below $1928 before creating the first item.",
+        "81FB7B": "Start at index 6 for a maximum of 7 allocations.",
+        "81FB7E": "Set M8 and X8 before the first call. The allocator returns X16."
+      }
+    },
+    {
+      "at": "81FB80",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request the first available slot for item 13.",
+      "notes": {
+        "81FB80": "First entry shown. Loop reentry has X16. The allocator forces both widths to 16 and preserves Y."
+      }
+    },
+    {
+      "at": "81FB84",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Commit the allocated item 13 and repeat until complete or full.",
+      "notes": {
+        "81FB84": "Nonzero signals exhaustion. Stop immediately and keep any earlier group members.",
+        "81FB86": "Mark only the low status byte of the selected free word.",
+        "81FB8B": "Write ID 13 at +$0A.",
+        "81FB91": "Write the item parameter to the new slot.",
+        "81FB94": "Decrement the 16-bit Y index preserved across allocation.",
+        "81FB95": "Repeat through index zero. The underflow to $FFFF terminates the loop.",
+        "81FB8E": "Use the seven bytes at $86E467 in reverse order."
+      }
+    },
+    {
+      "at": "81FBFD",
+      "count": 17,
+      "m": 16,
+      "x": 8,
+      "role": "Remove all occupied slots matching item 14.",
+      "notes": {
+        "81FBFD": "Widen A and both indexes to inspect slot words.",
+        "81FBFF": "Scan from $1628 up in ascending order.",
+        "81FC05": "Skip a slot whose first word is zero.",
+        "81FC0A": "Extract only the ID byte at +$0A, ignoring the subtype at +$0B.",
+        "81FC10": "Keep slots with any other ID.",
+        "81FC12": "Clear status and phase as a word.",
+        "81FC15": "Also clear the next two bytes. No placement link is followed.",
+        "81FC1A": "Advance by $30 bytes.",
+        "81FC21": "Continue while X is below $1928, even after finding a match."
+      }
+    },
+    {
+      "at": "81FBBF",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Suppress a duplicate group of item 14.",
+      "notes": {
+        "81FBBF": "Use word A and indexes for the full occupancy and ID checks.",
+        "81FBC1": "Start at the first of sixteen slots.",
+        "81FBC7": "A zero first word skips the ID comparison.",
+        "81FBCC": "Ignore subtype by masking to the low byte.",
+        "81FBD2": "Continue scanning on a different ID.",
+        "81FBD4": "One occupied matching slot is sufficient to suppress the entire group, even after partial allocation."
+      }
+    },
+    {
+      "at": "81FBD5",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Complete the duplicate search and prepare item 14 in descending order.",
+      "notes": {
+        "81FBD7": "Advance by one $30-byte slot.",
+        "81FBDE": "Check every slot below $1928 before creating the first item.",
+        "81FBE0": "Start at index 2 for a maximum of 3 allocations.",
+        "81FBE3": "Set M8 and X8 before the first call. The allocator returns X16."
+      }
+    },
+    {
+      "at": "81FBE5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request the first available slot for item 14.",
+      "notes": {
+        "81FBE5": "First entry shown. Loop reentry has X16. The allocator forces both widths to 16 and preserves Y."
+      }
+    },
+    {
+      "at": "81FBE9",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Commit the allocated item 14 and repeat until complete or full.",
+      "notes": {
+        "81FBE9": "Nonzero signals exhaustion. Stop immediately and keep any earlier group members.",
+        "81FBEB": "Mark only the low status byte of the selected free word.",
+        "81FBF0": "Write ID 14 at +$0A.",
+        "81FBF6": "Write the item parameter to the new slot.",
+        "81FBF9": "Decrement the 16-bit Y index preserved across allocation.",
+        "81FBFA": "Repeat through index zero. The underflow to $FFFF terminates the loop.",
+        "81FBF3": "Use the three bytes at $86E46E in reverse order, retaining their high bits."
+      }
+    },
+    {
+      "at": "8282B9",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find the first free item slot without changing the group counter.",
+      "notes": {
+        "8282B9": "Widen A and both indexes even when reentered with X16.",
+        "8282BB": "Start each request at $1628.",
+        "8282C1": "A zero first word branches to the success return with the slot address still in X.",
+        "8282C5": "Otherwise advance by $30.",
+        "8282CC": "Check sixteen slots, ending before $1928.",
+        "8282CE": "Select byte A. The index registers remain 16-bit.",
+        "8282D0": "Return one and clear Z to indicate exhaustion."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return the candidate slot.",
+      "notes": {
+        "82833B": "Set M and Z. The caller sees success and a 16-bit X, with Y unchanged."
+      }
+    },
+    {
+      "at": "82806E",
+      "count": 16,
+      "m": 16,
+      "x": 8,
+      "role": "Check the marker against a 384 by 352 pixel retention rectangle.",
+      "notes": {
+        "82806E": "Use word A regardless of the final action width. No index operand is used.",
+        "828073": "Subtract the post-action foreground camera X from the marker X.",
+        "82807A": "The biased horizontal difference must be strictly below 384 as an unsigned word.",
+        "82807D": "On horizontal failure skip Y and retain carry set.",
+        "828082": "Subtract the current foreground camera Y.",
+        "828089": "Unsigned difference plus 64 must be below 352. The retained relative Y range is -64 through 287.",
+        "82808C": "Restore byte A and preserve carry for the caller."
+      }
+    },
+    {
+      "at": "828387",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Release the placement claim and reset the local event.",
+      "notes": {
+        "828389": "Use word indexes for the placement address, even if the action returned in byte mode.",
+        "82838B": "Load a word pointing to the admission byte in bank $7E.",
+        "82838D": "A null link bypasses the WRAM write.",
+        "828393": "Temporarily select DBR $7E.",
+        "828394": "Clear one placement byte so the scanner can admit it again.",
+        "828397": "Restore the previous data bank.",
+        "82839A": "Clear status and phase in this event direct page.",
+        "82839C": "Clear the side and adjacent byte.",
+        "82839E": "Clear the final word at +$0E. Coordinates and the link are outside these stores.",
+        "8283A0": "Return with M8 and X16 before the event restores its saved status."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 event direct page at $1D08 + $10 * slot, 0 through 15",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status tested for nonzero by the ordinary pass and by bit 7 in the restricted pass.",
+      "refs": [
+        "80D3B9",
+        "80D3DA",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Type 2 event direct page at $1D08 + $10 * slot, 0 through 15",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "An even phase offset. Zero initializes the side, two runs the resident check.",
+      "refs": [
+        "81F91F",
+        "81F936"
+      ]
+    },
+    {
+      "base": "Type 2 event direct page at $1D08 + $10 * slot, 0 through 15",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Side latch. Zero means the player is equal to or beyond the coordinate. Two means smaller. A forward transition clears the adjacent byte as well.",
+      "refs": [
+        "81F93F",
+        "81F941",
+        "81F951",
+        "81F960"
+      ]
+    },
+    {
+      "base": "Type 2 event direct page at $1D08 + $10 * slot, 0 through 15",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Marker integer X in pixels. Parameters $01 through $0B select this coordinate.",
+      "refs": [
+        "81F96C",
+        "81F973",
+        "828071"
+      ]
+    },
+    {
+      "base": "Type 2 event direct page at $1D08 + $10 * slot, 0 through 15",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Marker integer Y in pixels. Parameter $00 selects this coordinate.",
+      "refs": [
+        "81F96C",
+        "81F973",
+        "828080"
+      ]
+    },
+    {
+      "base": "Type 2 event direct page at $1D08 + $10 * slot, 0 through 15",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Event ID $04 selects the word at $80F5B8 in either pass.",
+      "refs": [
+        "80D3BD",
+        "80D3DE"
+      ]
+    },
+    {
+      "base": "Type 2 event direct page at $1D08 + $10 * slot, 0 through 15",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Unscaled index into the twelve-byte axis table. The two direction tables use twice this number as a byte offset.",
+      "refs": [
+        "81F96A",
+        "81F953",
+        "81F962"
+      ]
+    },
+    {
+      "base": "Type 2 event direct page at $1D08 + $10 * slot, 0 through 15",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Little-endian pointer to the placement state byte in bank $7E. Zero skips the rearm write.",
+      "refs": [
+        "82838B",
+        "828394"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$E45B",
+      "size": 12,
+      "meaning": "Axis byte offsets relative to $0BA8 for the player and D for the marker. Entry zero is eight, the remaining eleven are five. Only the low byte of each word fetch survives TAX.",
+      "refs": [
+        "81F96C",
+        "81F96F",
+        "81F970",
+        "81F973"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$E467",
+      "size": 7,
+      "meaning": "Item $13 subtype directory. Reading indices 6 down to 0 produces $1B, $16, $12, $0F, $09, $06, $00.",
+      "refs": [
+        "81FB7B",
+        "81FB8E",
+        "81FB91"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$E46E",
+      "size": 3,
+      "meaning": "Item $14 subtype directory. Indices 2, 1, 0 yield $84, $82, $00.",
+      "refs": [
+        "81FBE0",
+        "81FBF3",
+        "81FBF6"
+      ]
+    },
+    {
+      "base": "Item pool at $1628 + $30 * index, 0 through 15",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "The allocator and group scans treat a zero word as free. Creation increments the status byte only. Removal clears the whole word.",
+      "refs": [
+        "8282BE",
+        "81FA93",
+        "81FAA3",
+        "81FAE1",
+        "81FB23",
+        "81FB86",
+        "81FBEB"
+      ]
+    },
+    {
+      "base": "Item pool at $1628 + $30 * index, 0 through 15",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Removal also clears both bytes of this word on every matching item.",
+      "refs": [
+        "81FAA6",
+        "81FB4B",
+        "81FBB0",
+        "81FC15"
+      ]
+    },
+    {
+      "base": "Item pool at $1628 + $30 * index, 0 through 15",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Item ID $0E, $0F, $13 or $14. Any occupied slot with the same ID suppresses a fresh group regardless of its subtype.",
+      "refs": [
+        "81FABF",
+        "81FAE6",
+        "81FB28",
+        "81FB8B",
+        "81FBF0"
+      ]
+    },
+    {
+      "base": "Item pool at $1628 + $30 * index, 0 through 15",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Index or table-supplied subtype. The high bit distinguishes indices 6 through 9 of item $0E. Item $0F takes indices 11 through zero unchanged.",
+      "refs": [
+        "81FAF0",
+        "81FB2C",
+        "81FB91",
+        "81FBF6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "Absolute scratch words holding the old foreground camera X then Y in pixels during the shaft move.",
+      "refs": [
+        "81F9AA",
+        "81F9B0",
+        "81F9E7",
+        "81F9F7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Foreground camera X in pixels. The shaft switches this word to 256 before the retirement test.",
+      "refs": [
+        "81F9A7",
+        "81F9B6",
+        "828073"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E50",
+      "size": 2,
+      "meaning": "Foreground camera Y in pixels. The new value is 2048.",
+      "refs": [
+        "81F9AD",
+        "81F9CB",
+        "828082"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E56",
+      "size": 4,
+      "meaning": "First horizontal bound pair set to 256 for the shaft transfer.",
+      "refs": [
+        "81F9C2",
+        "81F9C5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5E",
+      "size": 4,
+      "meaning": "Second horizontal bound pair also set to 256.",
+      "refs": [
+        "81F9BC",
+        "81F9BF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E6A",
+      "size": 4,
+      "meaning": "Paired foreground camera words. The destination is 256, 2048.",
+      "refs": [
+        "81F9B9",
+        "81F9CE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E8D",
+      "size": 2,
+      "meaning": "Background X receives 128, mirrored at $1EAA.",
+      "refs": [
+        "81F9DD",
+        "81F9E0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E90",
+      "size": 2,
+      "meaning": "Background Y receives 896, mirrored at $1EAC.",
+      "refs": [
+        "81F9D4",
+        "81F9D7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player integer X, mirrored after relocation at $0BCA.",
+      "refs": [
+        "81F970",
+        "81F9E3",
+        "81F9ED",
+        "81F9F0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Player integer Y, mirrored after relocation at $0BCC. The stage 03 threshold is 1712.",
+      "refs": [
+        "81F970",
+        "81F9F3",
+        "81F9FD",
+        "81FA00"
+      ]
+    },
+    {
+      "base": "Shaft loop at $1228 + $40 * i, i = 0 through 7",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X translated by addition and mirrored at +$22. The loop visits every slot.",
+      "refs": [
+        "81FA08",
+        "81FA13",
+        "81FA16"
+      ]
+    },
+    {
+      "base": "Shaft loop at $1228 + $40 * i, i = 0 through 7",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y translated by addition and mirrored at +$24.",
+      "refs": [
+        "81FA19",
+        "81FA24",
+        "81FA27"
+      ]
+    },
+    {
+      "base": "Shaft loop at $0C98 + $20 * i, i = 0 through 11",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X recomposed with OR and stored again at +$22. Its low byte has already been touched by the previous Y mirror for i greater than zero.",
+      "refs": [
+        "81FA38",
+        "81FA42",
+        "81FA45",
+        "81FA55"
+      ]
+    },
+    {
+      "base": "Shaft loop at $0C98 + $20 * i, i = 0 through 11",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y recomposed with OR. The +$24 store overlaps the next stride at +$04 and +$05 before the next X read. Final write spans $0E1C and $0E1D.",
+      "refs": [
+        "81FA48",
+        "81FA52",
+        "81FA55",
+        "81FA5A",
+        "81FA61"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C0",
+      "size": 2,
+      "meaning": "Main and sub-screen layer masks. The stage 11 disable action changes only the second byte of this pair.",
+      "refs": [
+        "81FA6A",
+        "81FA6F",
+        "81FA81",
+        "81FA84",
+        "81FC28",
+        "81FC2D",
+        "81FC3D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C9",
+      "size": 2,
+      "meaning": "Color math operand and operation bytes. The two enable handlers write different second bytes. Both disable handlers clear this pair.",
+      "refs": [
+        "81FA74",
+        "81FA79",
+        "81FA87",
+        "81FA8A",
+        "81FC32",
+        "81FC37",
+        "81FC40",
+        "81FC43"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F5B8",
+      "width": 2,
+      "bank": "80",
+      "target": "80F60A",
+      "use": "80D3C1",
+      "meaning": "The ordinary and restricted passes use the same word at offset eight for ID $04."
+    },
+    {
+      "at": "80F60B",
+      "width": 3,
+      "bank": "81",
+      "target": "81F91A",
+      "use": "80F60A",
+      "meaning": "Crossing controller selected by the ID $04 veneer."
+    },
+    {
+      "at": "81F925",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "81F924",
+      "meaning": "Test this marker against the current camera after the action."
+    },
+    {
+      "at": "81F92B",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "81F92A",
+      "meaning": "Rearm the linked placement if present, then clear the event."
+    },
+    {
+      "at": "81F939",
+      "width": 2,
+      "bank": "81",
+      "target": "81F96A",
+      "use": "81F938",
+      "meaning": "Compute the sign of the selected integer coordinate difference."
+    },
+    {
+      "at": "81F94B",
+      "width": 2,
+      "bank": "81",
+      "target": "81F96A",
+      "use": "81F94A",
+      "meaning": "Compute the sign of the selected integer coordinate difference."
+    },
+    {
+      "at": "81F95C",
+      "width": 2,
+      "bank": "81",
+      "target": "81F96A",
+      "use": "81F95B",
+      "meaning": "Compute the sign of the selected integer coordinate difference."
+    },
+    {
+      "at": "81F930",
+      "width": 2,
+      "bank": "81",
+      "target": "81F934",
+      "use": "81F921",
+      "meaning": "Seed the baseline."
+    },
+    {
+      "at": "81F932",
+      "width": 2,
+      "bank": "81",
+      "target": "81F941",
+      "use": "81F921",
+      "meaning": "Use the saved side."
+    },
+    {
+      "at": "81F946",
+      "width": 2,
+      "bank": "81",
+      "target": "81F94A",
+      "use": "81F943",
+      "meaning": "Watch for backward motion."
+    },
+    {
+      "at": "81F948",
+      "width": 2,
+      "bank": "81",
+      "target": "81F95B",
+      "use": "81F943",
+      "meaning": "Watch for forward motion."
+    },
+    {
+      "at": "81FADC",
+      "width": 3,
+      "bank": "82",
+      "target": "8282B9",
+      "use": "81FADB",
+      "meaning": "Reserve a free candidate for item 0E. The caller activates it only on Z set."
+    },
+    {
+      "at": "81FB1E",
+      "width": 3,
+      "bank": "82",
+      "target": "8282B9",
+      "use": "81FB1D",
+      "meaning": "Reserve a free candidate for item 0F. The caller activates it only on Z set."
+    },
+    {
+      "at": "81FB81",
+      "width": 3,
+      "bank": "82",
+      "target": "8282B9",
+      "use": "81FB80",
+      "meaning": "Reserve a free candidate for item 13. The caller activates it only on Z set."
+    },
+    {
+      "at": "81FBE6",
+      "width": 3,
+      "bank": "82",
+      "target": "8282B9",
+      "use": "81FBE5",
+      "meaning": "Reserve a free candidate for item 14. The caller activates it only on Z set."
+    },
+    {
+      "at": "81F976",
+      "width": 2,
+      "bank": "81",
+      "target": "81F9A6",
+      "use": "81F957",
+      "meaning": "Parameter 00 backward crossing to no reverse transfer. Bank $81 entry at twice the parameter."
+    },
+    {
+      "at": "81F98E",
+      "width": 2,
+      "bank": "81",
+      "target": "81F9A7",
+      "use": "81F966",
+      "meaning": "Parameter 00 forward crossing to relocate the shaft. Bank $81 entry at twice the parameter."
+    },
+    {
+      "at": "81F978",
+      "width": 2,
+      "bank": "81",
+      "target": "81FA66",
+      "use": "81F957",
+      "meaning": "Parameter 01 backward crossing to enable stage 02 blending. Bank $81 entry at twice the parameter."
+    },
+    {
+      "at": "81F990",
+      "width": 2,
+      "bank": "81",
+      "target": "81FA7D",
+      "use": "81F966",
+      "meaning": "Parameter 01 forward crossing to restore stage 02 settings. Bank $81 entry at twice the parameter."
+    },
+    {
+      "at": "81F97A",
+      "width": 2,
+      "bank": "81",
+      "target": "81FA7D",
+      "use": "81F957",
+      "meaning": "Parameter 02 backward crossing to restore stage 02 settings. Bank $81 entry at twice the parameter."
+    },
+    {
+      "at": "81F992",
+      "width": 2,
+      "bank": "81",
+      "target": "81FA66",
+      "use": "81F966",
+      "meaning": "Parameter 02 forward crossing to enable stage 02 blending. Bank $81 entry at twice the parameter."
+    },
+    {
+      "at": "81F97C",
+      "width": 2,
+      "bank": "81",
+      "target": "81FA8E",
+      "use": "81F957",
+      "meaning": "Parameter 03 backward crossing to remove item 0E. Bank $81 entry at twice the parameter."
+    },
+    {
+      "at": "81F994",
+      "width": 2,
+      "bank": "81",
+      "target": "81FAB5",
+      "use": "81F966",
+      "meaning": "Parameter 03 forward crossing to create item 0E. Bank $81 entry at twice the parameter."
+    },
+    {
+      "at": "81F97E",
+      "width": 2,
+      "bank": "81",
+      "target": "81FAB5",
+      "use": "81F957",
+      "meaning": "Parameter 04 backward crossing to create item 0E. Bank $81 entry at twice the parameter."
+    },
+    {
+      "at": "81F996",
+      "width": 2,
+      "bank": "81",
+      "target": "81FA8E",
+      "use": "81F966",
+      "meaning": "Parameter 04 forward crossing to remove item 0E. Bank $81 entry at twice the parameter."
+    },
+    {
+      "at": "81F980",
+      "width": 2,
+      "bank": "81",
+      "target": "81FB33",
+      "use": "81F957",
+      "meaning": "Parameter 05 backward crossing to remove item 0F. Bank $81 entry at twice the parameter."
+    },
+    {
+      "at": "81F998",
+      "width": 2,
+      "bank": "81",
+      "target": "81FAF7",
+      "use": "81F966",
+      "meaning": "Parameter 05 forward crossing to create item 0F. Bank $81 entry at twice the parameter."
+    },
+    {
+      "at": "81F982",
+      "width": 2,
+      "bank": "81",
+      "target": "81FAF7",
+      "use": "81F957",
+      "meaning": "Parameter 06 backward crossing to create item 0F. Bank $81 entry at twice the parameter."
+    },
+    {
+      "at": "81F99A",
+      "width": 2,
+      "bank": "81",
+      "target": "81FB33",
+      "use": "81F966",
+      "meaning": "Parameter 06 forward crossing to remove item 0F. Bank $81 entry at twice the parameter."
+    },
+    {
+      "at": "81F984",
+      "width": 2,
+      "bank": "81",
+      "target": "81FB98",
+      "use": "81F957",
+      "meaning": "Parameter 07 backward crossing to remove item 13. Bank $81 entry at twice the parameter."
+    },
+    {
+      "at": "81F99C",
+      "width": 2,
+      "bank": "81",
+      "target": "81FB5A",
+      "use": "81F966",
+      "meaning": "Parameter 07 forward crossing to create item 13. Bank $81 entry at twice the parameter."
+    },
+    {
+      "at": "81F986",
+      "width": 2,
+      "bank": "81",
+      "target": "81FB5A",
+      "use": "81F957",
+      "meaning": "Parameter 08 backward crossing to create item 13. Bank $81 entry at twice the parameter."
+    },
+    {
+      "at": "81F99E",
+      "width": 2,
+      "bank": "81",
+      "target": "81FB98",
+      "use": "81F966",
+      "meaning": "Parameter 08 forward crossing to remove item 13. Bank $81 entry at twice the parameter."
+    },
+    {
+      "at": "81F988",
+      "width": 2,
+      "bank": "81",
+      "target": "81FBFD",
+      "use": "81F957",
+      "meaning": "Parameter 09 backward crossing to remove item 14. Bank $81 entry at twice the parameter."
+    },
+    {
+      "at": "81F9A0",
+      "width": 2,
+      "bank": "81",
+      "target": "81FBBF",
+      "use": "81F966",
+      "meaning": "Parameter 09 forward crossing to create item 14. Bank $81 entry at twice the parameter."
+    },
+    {
+      "at": "81F98A",
+      "width": 2,
+      "bank": "81",
+      "target": "81FBBF",
+      "use": "81F957",
+      "meaning": "Parameter 0A backward crossing to create item 14. Bank $81 entry at twice the parameter."
+    },
+    {
+      "at": "81F9A2",
+      "width": 2,
+      "bank": "81",
+      "target": "81FBFD",
+      "use": "81F966",
+      "meaning": "Parameter 0A forward crossing to remove item 14. Bank $81 entry at twice the parameter."
+    },
+    {
+      "at": "81F98C",
+      "width": 2,
+      "bank": "81",
+      "target": "81FC24",
+      "use": "81F957",
+      "meaning": "Parameter 0B backward crossing to enable the fortress blend. Bank $81 entry at twice the parameter."
+    },
+    {
+      "at": "81F9A4",
+      "width": 2,
+      "bank": "81",
+      "target": "81FC3B",
+      "use": "81F966",
+      "meaning": "Parameter 0B forward crossing to disable the fortress blend. Bank $81 entry at twice the parameter."
+    }
+  ],
+  "gaps": [
+    "Static X1 USA 1.0 only. The normal and restricted passes have different status gates. Exact scanner scheduling, slot contention in live play and other revisions were not measured. The table interpretation assumes DBR $86 as established at reset.",
+    "PlayerCrossingTrigger observes the player before proximity retirement and SplitterTrigger seeds its first observation. The native subtraction uses the word sign bit. Equivalence for very distant coordinates, wraparound or stale nonzero state at activation was not established.",
+    "SceneTransferTrigger translates the player and independent live player weapons by the camera delta. Native code loops over two fixed slot ranges without checking occupancy and uses OR for the player and the second range. For an X displacement of $0100, OR with $0100 gives $0100 while addition gives $0200. Whether such offsets occur on an active transfer remains unverified.",
+    "The crossing hook and stage scripts address groups by target name. The ROM uses first-free slots, stops immediately on exhaustion and suppresses creation if any matching ID exists. Partial group behavior, later item initialization and composition timing have no dynamic comparison here."
+  ]
+}

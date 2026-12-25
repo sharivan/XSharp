@@ -1,0 +1,2001 @@
+{
+  "id": "x2-boss-victory",
+  "game": "X2",
+  "title": "Victory admission, player departure and stage routing",
+  "summary": "Static X2 USA review, SHA-1 637079014421563283cded6aeaa0604597b2e33c. Ordinary play handles zero raw player health before the boss signal. A positive signal selects a 480-call stage timeout and player action $1A. The player independently chooses a 32- or 296-call wait, may play an extra pose, then rises until outside the expanded camera rectangle and writes $FF. A negative signal already present in ordinary gameplay selects the separate reload route instead. After the timed wait the stage-end routine distinguishes a zero clear mask from a full one, gates special scenes and returns to mode zero or starts the ending. Counters are measured in calls to their own handlers. They are not a fixed duration in rendered frames.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "docs/parity/native-code/x2/x2-player-states.md",
+    "docs/parity/native-code/x2/x2-stage-select.md",
+    "docs/parity/native-code/x2/x2-checkpoint-loader.md",
+    "docs/parity/native-code/x2/x2-pause-return.md",
+    "MegaEDXCore/Research/mmx2-usa-runtime.json",
+    "docs/bosses/review/X2-OverdriveOstrich.md"
+  ],
+  "blocks": [
+    {
+      "at": "0096AE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the top-level game mode.",
+      "notes": {
+        "0096AE": "The mode is an even byte offset.",
+        "0096B0": "Use the program-bank words at $96B3."
+      }
+    },
+    {
+      "at": "009785",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the stage manager phase.",
+      "notes": {
+        "009785": "Read the stage phase.",
+        "009787": "Eight bank-zero words precede the first handler at $979A."
+      }
+    },
+    {
+      "at": "0098D6",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the optional update mask before normal gameplay.",
+      "notes": {
+        "0098D9": "Bit 7 clear skips this gate.",
+        "0098DB": "Increment the counter.",
+        "0098E0": "Keep its high bit set across wraparound.",
+        "0098E9": "Continue if the incremented value and mask have no common bit.",
+        "0098EB": "Otherwise skip the entire normal poll."
+      }
+    },
+    {
+      "at": "0098EE",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Update ordinary play and prioritize player death over a simultaneous completion signal.",
+      "notes": {
+        "0098F1": "A nonzero inhibit byte skips this service.",
+        "0098F3": "Run the conditional stage helper.",
+        "0098F9": "A nonzero pause byte takes the alternate handler at $9948.",
+        "0098FB": "Update the shared random state.",
+        "0098FF": "Run the scene update, including the conditional player call.",
+        "009902": "Run the following stage service.",
+        "009905": "Run the next local helper.",
+        "009908": "Complete the update group.",
+        "00990B": "Clear the transient byte.",
+        "009911": "Only nonzero raw player health reaches the completion test.",
+        "009915": "Raw zero selects phase six instead.",
+        "009919": "Load just the low timer byte on this path.",
+        "00991D": "Clear the first player word.",
+        "009920": "Clear its neighbor.",
+        "009923": "Clear the third player word.",
+        "009926": "Restore byte mode."
+      }
+    },
+    {
+      "at": "009929",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Classify the signal during normal play.",
+      "notes": {
+        "009929": "Read the shared byte after the health test.",
+        "00992C": "Zero returns through $9947.",
+        "00992E": "A positive value starts the timed victory phase.",
+        "009932": "A sign bit already present selects stage phase $0E instead.",
+        "009934": "Clear the player inhibit byte."
+      }
+    },
+    {
+      "at": "009938",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Install the stage timeout on positive completion.",
+      "notes": {
+        "00993A": "Select phase eight.",
+        "00993C": "Allow the player update.",
+        "009941": "Write $E0 to the low byte.",
+        "009945": "Write one to the high byte, giving $01E0 or 480."
+      }
+    },
+    {
+      "at": "0099E8",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for a sign change or timeout.",
+      "notes": {
+        "0099E8": "Widen A so the decrement spans both timer bytes.",
+        "0099EE": "Expiry skips both update calls and the signal poll. A starting value of 480 permits at most 479 of these update pairs.",
+        "0099F0": "Run the common scene update first.",
+        "0099F3": "Run the next service before polling.",
+        "0099F9": "A nonnegative signal keeps this phase active while time remains.",
+        "0099FE": "Both timeout and a negative signal test hardware status bit four.",
+        "009A00": "A clear bit admits post-victory handling.",
+        "009A02": "The alternate status path exits through a long jump."
+      }
+    },
+    {
+      "at": "009A06",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the stage-end dispatcher.",
+      "notes": {
+        "009A08": "Write stage phase $0A.",
+        "009A0A": "Reset its nested state to zero."
+      }
+    },
+    {
+      "at": "00CE9F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Gate player work in the shared scene update.",
+      "notes": {
+        "00CE9F": "Read the stage inhibit byte.",
+        "00CEA2": "Skip the player wrapper if inhibited.",
+        "00CEA4": "Call the player wrapper with byte widths."
+      }
+    },
+    {
+      "at": "089428",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Select the player record and save the union of contact bits.",
+      "notes": {
+        "089428": "Save incoming status.",
+        "089429": "Save the previous direct page.",
+        "08942A": "Select byte registers.",
+        "08942F": "Install player direct page $09D8. Its health at +$27 is absolute $09FF.",
+        "089430": "Invoke the preparation service.",
+        "089434": "Save its result.",
+        "089438": "Combine current contact bytes +$2B and +$2C.",
+        "08943A": "Victory initialization tests bit 2 of this union.",
+        "089443": "Combine shared and local inhibit bytes for subsequent work."
+      }
+    },
+    {
+      "at": "089479",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the outer player handler.",
+      "notes": {
+        "089479": "Read the outer state at player +$01.",
+        "08947B": "Offset two selects the active branch at $95CB."
+      }
+    },
+    {
+      "at": "0895CB",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Request victory only from active play with a positive signal.",
+      "notes": {
+        "0895CE": "Zero resumes normal player processing.",
+        "0895D0": "A negative signal also bypasses the request.",
+        "0895D6": "An existing action $1A is not restarted.",
+        "0895DA": "Raw zero health bypasses the request.",
+        "0895DC": "Tail-jump to the action setter instead of dispatching substate zero on this call."
+      }
+    },
+    {
+      "at": "08BA9D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select the victory action.",
+      "notes": {
+        "08BA9D": "Reassert byte widths.",
+        "08BA9F": "Supply action $1A.",
+        "08BAA1": "Tail-jump to the common setter."
+      }
+    },
+    {
+      "at": "08C664",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Restart an action at substate zero.",
+      "notes": {
+        "08C664": "Store the main action byte.",
+        "08C666": "Clear its local substate before returning."
+      }
+    },
+    {
+      "at": "08962F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the currently stored player action.",
+      "notes": {
+        "08962F": "Read player +$02 after any pending action processing.",
+        "089631": "Offset $1A reads the word at $08:964E."
+      }
+    },
+    {
+      "at": "08B0AD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch all eight victory player substates.",
+      "notes": {
+        "08B0AD": "Use player +$03 directly as an even offset.",
+        "08B0AF": "Read one of eight program-bank words starting at $08:B0B2."
+      }
+    },
+    {
+      "at": "08B0C2",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize camera limits and test the saved player contacts.",
+      "notes": {
+        "08B0C2": "Widen A for the camera words.",
+        "08B0C7": "Copy camera Y to the requested minimum.",
+        "08B0CA": "Set the requested maximum to the same position.",
+        "08B0D0": "Set the first lower value to signed -32.",
+        "08B0D3": "Repeat the lower value in the second pair.",
+        "08B0D9": "Set the first upper value to 288.",
+        "08B0DC": "Repeat that upper value.",
+        "08B0DF": "Resume byte operations.",
+        "08B0E1": "Increment the player contact inhibit byte.",
+        "08B0E3": "Run the player setup service.",
+        "08B0E8": "Request the shared service.",
+        "08B0EC": "Clear player +$5B.",
+        "08B0F2": "Saved bit 2 set enters pose setup. Clear enters the contact wait.",
+        "08B0F6": "Select substate two.",
+        "08B0FA": "Call with A16. The motion helper returns after narrowing A."
+      }
+    },
+    {
+      "at": "08B0FD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Request the waiting selector.",
+      "notes": {
+        "08B0FD": "Reassert the byte accumulator after the helper.",
+        "08B101": "Tail-call the selector update with $4F."
+      }
+    },
+    {
+      "at": "08BE74",
+      "count": 19,
+      "m": 16,
+      "x": 8,
+      "role": "Load motion for the contact wait.",
+      "notes": {
+        "08BE74": "Read a word spanning action $1A and substate two.",
+        "08BE76": "Save the word in absolute scratch.",
+        "08BE7E": "X remains eight bits. Tripling the word and truncating gives index $4E here.",
+        "08BE81": "Read the horizontal word at DBR:$AE5D plus X.",
+        "08BE84": "A word BIT sources V from bit 6 of +$69.",
+        "08BE86": "Keep the word when V is set, otherwise negate it.",
+        "08BE8C": "Store horizontal velocity.",
+        "08BE91": "Store upward velocity from the next word.",
+        "08BE93": "Narrow A for the last byte and return.",
+        "08BE98": "Under DBR $06 the record at $AEAB gives zero velocities and acceleration $40."
+      }
+    },
+    {
+      "at": "08B104",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Choose orientation relative to camera center.",
+      "notes": {
+        "08B106": "Select substate four.",
+        "08B10A": "Default to orientation bit clear.",
+        "08B10F": "Subtract camera X from integer player X.",
+        "08B112": "Compare relative X with 128 pixels.",
+        "08B115": "Test the subtraction sign bit. For ordinary visible positions at or past center keep zero.",
+        "08B119": "Store zero or $40 in the high byte of the word at +$68.",
+        "08B11E": "BIT takes V from bit 6 of +$69.",
+        "08B120": "Keep +$0178 on the left side, otherwise load -$0178.",
+        "08B125": "Store the signed speed. A write alone does not establish a movement step.",
+        "08B12A": "Store $9609 at +$31.",
+        "08B12E": "Call the setup helper with byte registers."
+      }
+    },
+    {
+      "at": "08B132",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for current contact.",
+      "notes": {
+        "08B134": "Inspect current +$2B bit 2 instead of the saved union.",
+        "08B136": "Clear selects the movement helper.",
+        "08B138": "Set restarts substate zero on the next dispatch.",
+        "08B13A": "Clear the probe byte."
+      }
+    },
+    {
+      "at": "08B13D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Move while contact is absent.",
+      "notes": {
+        "08B13D": "Tail-call the accelerated motion wrapper."
+      }
+    },
+    {
+      "at": "08B140",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Bypass the intervening code in substate four.",
+      "notes": {
+        "08B140": "Branch directly to the wait decision at $B15B."
+      }
+    },
+    {
+      "at": "08B15B",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Select the short wait or branch to the long wait.",
+      "notes": {
+        "08B15D": "Both choices schedule substate six.",
+        "08B163": "Global flag zero selects the short wait.",
+        "08B16A": "Variant five selects the short wait.",
+        "08B171": "Stage $0C selects the short wait.",
+        "08B175": "Other stages at least nine take the long wait.",
+        "08B17A": "Below nine, only a zero $1FD4 takes the long wait.",
+        "08B17E": "Store 32 in the low byte.",
+        "08B180": "Clear the high byte.",
+        "08B182": "Join the common pose request."
+      }
+    },
+    {
+      "at": "08B184",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Load the long wait and set the common pose.",
+      "notes": {
+        "08B186": "Write low byte $28.",
+        "08B18A": "Write high byte one for $0128 or 296.",
+        "08B18E": "Both timer choices request selector $49."
+      }
+    },
+    {
+      "at": "08B198",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Reevaluate service eligibility before starting the countdown.",
+      "notes": {
+        "08B19A": "Select substate eight without decrementing the timer.",
+        "08B1A0": "Skip the service if the global flag is zero.",
+        "08B1A7": "Skip for variant five.",
+        "08B1AE": "Skip for stage $0C.",
+        "08B1B2": "Other stages at least nine reach the request.",
+        "08B1B7": "A nonzero $1FD4 below nine suppresses it.",
+        "08B1BB": "Call the optional shared service after these fresh tests."
+      }
+    },
+    {
+      "at": "08B1C0",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Count down and decide separately whether the optional pose should run.",
+      "notes": {
+        "08B1C2": "Decrement the timer as a single word.",
+        "08B1C6": "Until zero, return immediately.",
+        "08B1CC": "A zero global byte skips the optional pose.",
+        "08B1D3": "Variant five skips it.",
+        "08B1DA": "Stage $0C skips it.",
+        "08B1E1": "Other stages at least nine admit the pose.",
+        "08B1E6": "Below nine skip it on nonzero $1FD4.",
+        "08B1EA": "Choose substate $0A.",
+        "08B1EE": "Start selector $76."
+      }
+    },
+    {
+      "at": "08B1F2",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Start departure on the optional pose end or a short route.",
+      "notes": {
+        "08B1F4": "While bit 7 is clear inspect bit zero and advance the script.",
+        "08B1F8": "On the end flag or a direct branch set substate $0C.",
+        "08B1FA": "Copy the same byte to +$64.",
+        "08B1FE": "Request selector $71."
+      }
+    },
+    {
+      "at": "08B201",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Process the optional pose marker.",
+      "notes": {
+        "08B201": "Shift bit zero into carry.",
+        "08B202": "A clear marker skips both calls.",
+        "08B206": "Call the shared service for this marker.",
+        "08B20A": "Run the extra helper.",
+        "08B20D": "Advance the script on either path."
+      }
+    },
+    {
+      "at": "08B210",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Start upward departure on the next script end.",
+      "notes": {
+        "08B212": "While bit 7 remains clear advance only the script.",
+        "08B216": "Select final movement phase $0E.",
+        "08B218": "Increment the byte set to $0C at departure setup.",
+        "08B21C": "Submit the shared request.",
+        "08B222": "Clear horizontal velocity.",
+        "08B227": "Set upward speed to $0AA6 or 2726 subpixels per update.",
+        "08B22D": "Select $6F.",
+        "08B230": "Advance the script even on the transition call."
+      }
+    },
+    {
+      "at": "08B234",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Move before checking the camera margin.",
+      "notes": {
+        "08B234": "Integrate without acceleration.",
+        "08B237": "Test the resulting integer position.",
+        "08B23B": "Carry clear returns without publishing completion.",
+        "08B23F": "Outside the margin write $FF to the shared signal.",
+        "08B242": "Tail-jump to the action $18 setter."
+      }
+    },
+    {
+      "at": "08BA86",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the post-departure action.",
+      "notes": {
+        "08BA86": "Reassert byte widths.",
+        "08BA8A": "Store action $18 and reset its substate through the common setter."
+      }
+    },
+    {
+      "at": "08C61A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Forward the waiting motion.",
+      "notes": {
+        "08C61A": "Long call to the acceleration step."
+      }
+    },
+    {
+      "at": "08C61F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Forward the departure motion.",
+      "notes": {
+        "08C61F": "Long call straight to integration, leaving acceleration out."
+      }
+    },
+    {
+      "at": "00D919",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Apply acceleration before the shared integration step.",
+      "notes": {
+        "00D919": "Save flags restored at the end of the shared step.",
+        "00D91F": "Mask vertical acceleration to a byte.",
+        "00D928": "Subtract the magnitude from upward speed by negating the reversed difference.",
+        "00D92D": "Mask the second acceleration to a byte.",
+        "00D936": "Subtract this second magnitude from horizontal speed.",
+        "00D938": "Join after PHP because flags are already saved."
+      }
+    },
+    {
+      "at": "00D9AF",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Apply signed speed to fractional and integer position bytes.",
+      "notes": {
+        "00D9AF": "Save caller flags on direct entry.",
+        "00D9B0": "Widen A and clear carry.",
+        "00D9B6": "Add the X velocity to the fractional and low integer X bytes.",
+        "00D9BE": "Sign-extend the speed into the high correction.",
+        "00D9C3": "Include the preceding carry to finish X.",
+        "00D9CA": "Subtract upward speed, so positive values decrease Y.",
+        "00D9CC": "Store the new fractional and low integer Y bytes.",
+        "00D9D0": "Initialize the high correction to zero.",
+        "00D9D5": "A nonnegative speed keeps this correction zero.",
+        "00D9D7": "A negative speed needs $FF for sign extension.",
+        "00D9DF": "Include the previous borrow in the high Y byte.",
+        "00D9E1": "Restore caller flags."
+      }
+    },
+    {
+      "at": "00D9E2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the motion wrapper.",
+      "notes": {
+        "00D9E2": "Both reviewed wrappers entered with byte registers."
+      }
+    },
+    {
+      "at": "00D813",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Test the expanded camera rectangle using unsigned biased words.",
+      "notes": {
+        "00D818": "Subtract camera X from integer player X.",
+        "00D81C": "Bias by 64 pixels.",
+        "00D822": "Return carry set outside horizontal offsets -64 through 319.",
+        "00D827": "Subtract camera Y from integer player Y.",
+        "00D82B": "Apply the same bias to Y.",
+        "00D82E": "Carry is clear for vertical offsets -64 through 287. Exactly -64 remains inside.",
+        "00D831": "Restore A8 without changing carry."
+      }
+    },
+    {
+      "at": "009A0D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch post-victory handling.",
+      "notes": {
+        "009A0D": "Read the nested phase from manager direct page $D3.",
+        "009A0F": "Use the program-bank word at $9A12 plus this offset."
+      }
+    },
+    {
+      "at": "009A36",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the post-victory delay.",
+      "notes": {
+        "009A36": "Clear the byte next to the checkpoint selector.",
+        "009A3B": "Choose nested phase two.",
+        "009A3F": "Invoke the command helper.",
+        "009A44": "Load 60 into the low timer byte. This delay is byte-sized."
+      }
+    },
+    {
+      "at": "009A47",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Wait 60 calls and test the ending variant before progress routing.",
+      "notes": {
+        "009A47": "Decrement the low timer byte only.",
+        "009A49": "Return immediately until zero.",
+        "009A4D": "Set nested phase four.",
+        "009A51": "Reload the low byte before the following services.",
+        "009A53": "Call the brightness ramp.",
+        "009A56": "Clear the shared byte at $09D1.",
+        "009A59": "Run the reset group.",
+        "009A5F": "Skip the intermediate sequence on nonzero $1FD4.",
+        "009A61": "Run the sequence on its own record.",
+        "009A64": "Repeat the reset group on either route.",
+        "009A6C": "Other variants use the progress decision.",
+        "009A6E": "Variant five bypasses that decision."
+      }
+    },
+    {
+      "at": "009A71",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish no clears, exactly two, all eight and auxiliary conditions.",
+      "notes": {
+        "009A71": "Build the progress mask in A and the count at $01.",
+        "009A74": "TAY replaces the comparison flags with N and Z for the returned mask.",
+        "009A75": "Any nonzero mask bypasses the first $1FAF test.",
+        "009A7A": "With no clears, bit 6 clear in $1FAF selects the stage-five setup.",
+        "009A80": "Only exactly two clears get the next auxiliary test.",
+        "009A8B": "All three auxiliary bytes zero selects the special stage-five route.",
+        "009A8D": "Recompute the mask. This branch observes the comparison against $FF directly.",
+        "009A90": "An incomplete set skips the all-eight path.",
+        "009A95": "A nonzero variant also skips it.",
+        "009A9A": "With eight clears and variant zero, bit 7 clear in $1FAF selects $9B00.",
+        "009AA5": "If any auxiliary byte lacks bit 7 take the ordinary return.",
+        "009AB2": "If all three high bits are set, any bit 6 among them selects an extra sequence.",
+        "009AB4": "Invoke the completion helper on ordinary return.",
+        "009AB7": "Set the main mode to zero.",
+        "009AB9": "Reset its substate. Mode zero decides what follows."
+      }
+    },
+    {
+      "at": "00A110",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Pack the eight progress flags and count them.",
+      "notes": {
+        "00A110": "Clear the mask.",
+        "00A112": "Clear the count.",
+        "00A114": "Start at offset fourteen, the last of eight records with stride two.",
+        "00A116": "Shift the mask before each record.",
+        "00A118": "BIT transfers bit 6 of $1FBB plus X into V.",
+        "00A11B": "A clear bit leaves zero in the new low bit.",
+        "00A11F": "Otherwise set the mask low bit.",
+        "00A121": "Increment the count only on this path.",
+        "00A125": "Step backward by two until X becomes negative. Result bit i corresponds to $1FBB plus 2i.",
+        "00A127": "Return the mask in A.",
+        "00A129": "Set Z only for all eight flags. A later transfer can replace Z."
+      }
+    },
+    {
+      "at": "009ABC",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Install stage five and checkpoint five.",
+      "notes": {
+        "009ABE": "Set stage five.",
+        "009AC3": "Set progress bit 6, keeping other bits.",
+        "009AC6": "Clear the transition byte.",
+        "009ACB": "Submit the request.",
+        "009ACE": "Reinitialize stage services.",
+        "009AD3": "Run the helper with Y equal to $0E.",
+        "009AD8": "Install checkpoint five.",
+        "009ADB": "Invoke the scheduling helper.",
+        "009ADE": "Tail-jump to camera setup. The direct zero-mask entry retains nested offset four."
+      }
+    },
+    {
+      "at": "009AE1",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Use the same stage-five setup as a subroutine on the two-clear path.",
+      "notes": {
+        "009AE3": "Submit the initial request.",
+        "009AE6": "Call $9ABC so the camera initializer returns here.",
+        "009AEB": "Override the nested offset with $0C."
+      }
+    },
+    {
+      "at": "009AEE",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the auxiliary route.",
+      "notes": {
+        "009AF0": "Submit the request.",
+        "009AF3": "Prepare stage three and checkpoint four.",
+        "009AF8": "Set progress bit 6.",
+        "009AFD": "Choose camera phase $1E."
+      }
+    },
+    {
+      "at": "009B00",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the all-eight route with progress bit 7 clear.",
+      "notes": {
+        "009B0B": "Keep the first request selection when all three auxiliary high bits are set.",
+        "009B0F": "Transfer the selected byte from X.",
+        "009B10": "Submit the request.",
+        "009B13": "Prepare stage three and checkpoint four.",
+        "009B18": "Set the top three progress bits together.",
+        "009B1D": "Select nested offset $18."
+      }
+    },
+    {
+      "at": "009B20",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Hand variant five to ending mode.",
+      "notes": {
+        "009B22": "Set mode six.",
+        "009B24": "Reset its first phase.",
+        "009B26": "Clear the previous nested state.",
+        "009B28": "Reset the next phase byte.",
+        "009B2A": "Reset the last phase byte.",
+        "009B2E": "Set $1FB2 to one before returning."
+      }
+    },
+    {
+      "at": "009D16",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the ending phase dispatcher.",
+      "notes": {
+        "009D16": "Top-level mode six uses this near jump."
+      }
+    },
+    {
+      "at": "00A250",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the initial ending phase.",
+      "notes": {
+        "00A250": "The stage-end handler has reset $D2.",
+        "00A252": "Offset zero enters the handler at $A25B."
+      }
+    },
+    {
+      "at": "00A219",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare stage three and checkpoint four.",
+      "notes": {
+        "00A21B": "Set the stage byte.",
+        "00A220": "Set the checkpoint selector.",
+        "00A223": "Run the reset group.",
+        "00A228": "Call the helper with Y equal to $0A.",
+        "00A22B": "Invoke the scheduler helper.",
+        "00A22E": "Tail-jump to shared camera initialization."
+      }
+    },
+    {
+      "at": "00A1F0",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the vertical camera transition.",
+      "notes": {
+        "00A1F0": "Run the first setup helper.",
+        "00A1F3": "Initialize the stage.",
+        "00A1F8": "Set the first control byte to four.",
+        "00A1FB": "Set the neighbor to four.",
+        "00A1FE": "Invoke the scheduler helper.",
+        "00A206": "Reuse the timer word as target camera Y.",
+        "00A20C": "Begin 256 pixels above the target.",
+        "00A213": "Set a bound another 32 pixels above the new camera position.",
+        "00A216": "Restore byte mode."
+      }
+    },
+    {
+      "at": "009B56",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Move the camera down by 32 pixels.",
+      "notes": {
+        "009B56": "Widen A and clear carry.",
+        "009B5E": "Store the new camera Y before testing the target.",
+        "009B63": "An exact match still runs the camera service.",
+        "009B65": "A nonzero result with the sign bit clear takes the clamp.",
+        "009B69": "Continue regular camera work on equality or a negative difference."
+      }
+    },
+    {
+      "at": "009B6C",
+      "count": 19,
+      "m": 16,
+      "x": 8,
+      "role": "Clamp on overshoot and advance the nested offset.",
+      "notes": {
+        "009B6C": "A16 on this branch. With the initialized camera and no external correction, call eight reaches equality and call nine clamps.",
+        "009B6E": "Restore the exact target Y.",
+        "009B71": "Set the paired camera word.",
+        "009B76": "Preserve the manager direct page.",
+        "009B7A": "Install player direct page $09D8.",
+        "009B7B": "Apply checkpoint coordinates to the player.",
+        "009B7F": "Restore the manager direct page.",
+        "009B82": "Clear the first lower limit.",
+        "009B88": "Set its upper limit to 224.",
+        "009B8B": "Clear the second lower limit.",
+        "009B8E": "Set its upper limit to 224.",
+        "009B93": "Increment the nested offset twice.",
+        "009B95": "Complete the two-byte advance.",
+        "009B97": "Enter the brightness helper."
+      }
+    },
+    {
+      "at": "009B9A",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the full low brightness nibble.",
+      "notes": {
+        "009BA0": "Keep the offset until the low nibble is fifteen.",
+        "009BA2": "Begin a two-byte advance.",
+        "009BA4": "Complete the advance.",
+        "009BA8": "Set the first shared gate.",
+        "009BAB": "Set the second shared gate.",
+        "009BAE": "Run the scene update even on the transition call.",
+        "009BB1": "Finish through the common service."
+      }
+    },
+    {
+      "at": "009BB4",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for another negative signal in the special sequence.",
+      "notes": {
+        "009BB4": "Advance the clock.",
+        "009BB7": "Run the stage helper.",
+        "009BBC": "Set the first shared gate.",
+        "009BBF": "Set the second shared gate.",
+        "009BC2": "Update the scene.",
+        "009BC5": "Run the final service.",
+        "009BCB": "Nonnegative returns at $9C0A. This poll has no local 480-call timeout.",
+        "009BCF": "Submit the end request.",
+        "009BD2": "Run the brightness ramp.",
+        "009BD5": "Clear $09D1.",
+        "009BDC": "Only offset $10 chains to another camera sequence.",
+        "009BDE": "Other offsets run the reset group.",
+        "009BE1": "Run the completion helper.",
+        "009BE4": "Return to mode zero.",
+        "009BE6": "Restart its initial phase."
+      }
+    },
+    {
+      "at": "009BE9",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Chain the two-clear route to stage three and checkpoint four.",
+      "notes": {
+        "009BEB": "Set nested offset $12 for another pass through the camera group.",
+        "009BEF": "Submit the next request.",
+        "009BF4": "Select stage three.",
+        "009BF9": "Select checkpoint four.",
+        "009BFC": "Run the reset group.",
+        "009C01": "Run the helper with Y equal to $0A.",
+        "009C04": "Invoke the scheduler helper.",
+        "009C07": "Tail-jump to camera initialization."
+      }
+    },
+    {
+      "at": "009C0A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Leave the auxiliary wait active.",
+      "notes": {
+        "009C0A": "Return without changing the nested offset."
+      }
+    },
+    {
+      "at": "0096BF",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Decide the mode-zero continuation after a stage return.",
+      "notes": {
+        "0096C1": "Nonzero substate jumps to selection immediately.",
+        "0096C3": "Mark the first pass.",
+        "0096C5": "Run the first initialization helper.",
+        "0096C8": "Run the second helper.",
+        "0096CB": "Run the third helper.",
+        "0096CE": "Run the final helper before the gate.",
+        "0096D4": "A nonzero $1FD2 selects stage selection.",
+        "0096D6": "Otherwise reset the stage ID.",
+        "0096D9": "Clear the byte at $1FD0.",
+        "0096DE": "Select mode two instead of entering selection immediately.",
+        "0096E0": "Reset the stage phase.",
+        "0096E2": "Clear nested state.",
+        "0096E4": "Reset the next phase byte.",
+        "0096E6": "Reset the last phase byte.",
+        "0096E8": "Reset the first auxiliary byte.",
+        "0096EB": "Clear its neighbor.",
+        "0096EE": "Clear the last auxiliary byte."
+      }
+    },
+    {
+      "at": "0096F2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enter stage selection.",
+      "notes": {
+        "0096F2": "Tail-jump after the mode-zero gate."
+      }
+    },
+    {
+      "at": "00A7AC",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Run the optional sequence using a separate record.",
+      "notes": {
+        "00A7AC": "Advance the clock each pass.",
+        "00A7B2": "Install direct page $0D18.",
+        "00A7B5": "Offset zero dispatches without the input check.",
+        "00A7B9": "Offset $0E also bypasses it.",
+        "00A7C0": "Other offsets retain their handler when the masked byte is zero.",
+        "00A7C4": "Otherwise select terminal offset $0E.",
+        "00A7C8": "Dispatch using the record byte at +$01.",
+        "00A7CB": "Run the shared record service.",
+        "00A7D1": "Nonzero +$33 returns through the direct-page reset.",
+        "00A7D3": "Run the first update helper.",
+        "00A7D6": "Advance small slots.",
+        "00A7D9": "Run the next helper.",
+        "00A7DC": "Finish the slot update group.",
+        "00A7DF": "Clear the shared byte.",
+        "00A7E5": "Restore direct page zero.",
+        "00A7E6": "Run the scene service.",
+        "00A7E9": "Run the sequence helper.",
+        "00A7EC": "Repeat until the completion field is nonzero."
+      }
+    },
+    {
+      "at": "00A7EE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the stage direct page on exit.",
+      "notes": {
+        "00A7F1": "Reset direct page to zero before returning."
+      }
+    },
+    {
+      "at": "00ABA6",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Exit the optional sequence.",
+      "notes": {
+        "00ABA8": "Submit the final request.",
+        "00ABAE": "Reset direct page before the ramp.",
+        "00ABAF": "Invoke the brightness service.",
+        "00ABB5": "Reassert page zero.",
+        "00ABB8": "Run the task helper.",
+        "00ABBE": "Restore the intermediate record direct page.",
+        "00ABC1": "Copy saved +$36 into the stage ID.",
+        "00ABC4": "Clear the absolute player byte.",
+        "00ABC9": "Set +$33 to one so the caller leaves the loop."
+      }
+    },
+    {
+      "at": "009C0B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch a negative signal already present in ordinary play.",
+      "notes": {
+        "009C0B": "Use the existing nested offset. The negative branch at $9932 does not explicitly clear it.",
+        "009C0D": "Three program-bank pointers precede the first handler at $9C16."
+      }
+    },
+    {
+      "at": "009C16",
+      "count": 41,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve raw health across the immediate reload.",
+      "notes": {
+        "009C18": "Select phase two.",
+        "009C1A": "Run the brightness service.",
+        "009C1F": "Submit the command.",
+        "009C24": "Call the task helper.",
+        "009C29": "Run indexed reset zero.",
+        "009C2E": "Run indexed reset one.",
+        "009C34": "Save unmasked player health to long WRAM.",
+        "009C38": "Run the first setup helper.",
+        "009C3B": "Run the second setup helper.",
+        "009C3E": "Run the third setup helper.",
+        "009C43": "Request setup with Y equal to $20.",
+        "009C46": "Run the last setup helper.",
+        "009C49": "Invoke the scheduler helper.",
+        "009C4E": "Clear the long scratch byte.",
+        "009C57": "Copy the word at $09D6 to long scratch.",
+        "009C5D": "Enter stage setup after its normal health initialization.",
+        "009C64": "Restore the prior health byte.",
+        "009C67": "Run the common scene service.",
+        "009C6F": "Store the target camera Y.",
+        "009C75": "Start the camera 256 pixels above the target.",
+        "009C7C": "Place the paired bound another 32 pixels above that."
+      }
+    },
+    {
+      "at": "009C82",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Scroll on the immediate reload route.",
+      "notes": {
+        "009C82": "Widen A and clear carry.",
+        "009C8A": "Add 32 pixels to camera Y.",
+        "009C8F": "An exact match still runs the camera helper.",
+        "009C91": "Clamp on the following overshoot.",
+        "009C95": "Continue the camera update."
+      }
+    },
+    {
+      "at": "009C98",
+      "count": 34,
+      "m": 16,
+      "x": 8,
+      "role": "Place the player and check stage twelve checkpoint nine.",
+      "notes": {
+        "009C9A": "Clamp camera Y to the target.",
+        "009C9D": "Copy it to the paired word.",
+        "009CA3": "Write the $09D6 word to the explicit long address.",
+        "009CAA": "Set the first limit to 96.",
+        "009CB0": "Set the second to 128.",
+        "009CB6": "Set the third to 128.",
+        "009CBC": "Set the fourth to 128.",
+        "009CC1": "Preserve the manager direct page.",
+        "009CC5": "Install player direct page.",
+        "009CC6": "Apply checkpoint placement.",
+        "009CCA": "Restore the manager direct page.",
+        "009CCD": "Select nested phase four.",
+        "009CD4": "Only stage $0C tests the checkpoint here.",
+        "009CDB": "Only checkpoint nine uses the extra calls.",
+        "009CDF": "Preserve the high address byte.",
+        "009CE2": "Select task index $50 with accumulator contents $9371.",
+        "009CE4": "Submit the task.",
+        "009CE8": "Invoke the additional service.",
+        "009CEC": "All cases join the brightness helper."
+      }
+    },
+    {
+      "at": "009CEF",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the transition with saved status.",
+      "notes": {
+        "009CEF": "Save caller flags.",
+        "009CF0": "Save manager direct page.",
+        "009CF1": "Advance small slots.",
+        "009CF4": "Run the first transition helper.",
+        "009CF7": "Run the next helper.",
+        "009CFA": "Restore direct page.",
+        "009CFB": "Restore the saved byte widths."
+      }
+    },
+    {
+      "at": "009CFC",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Resume ordinary play at full brightness.",
+      "notes": {
+        "009CFC": "Update the scene.",
+        "009D05": "Remain here until the low nibble is fifteen.",
+        "009D09": "Resume the normal stage phase four.",
+        "009D0B": "Clear nested state.",
+        "009D0D": "Increment the same gate tested by the victory poses.",
+        "009D12": "Tail-jump to the task helper with X equal to $40."
+      }
+    },
+    {
+      "at": "009D15",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retain the current reload state.",
+      "notes": {
+        "009D15": "No stage offsets change."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Shared WRAM",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "Zero leaves ordinary play active. A positive value admits victory. The sign bit has distinct meanings before and during the timed phase. The player writes $FF after clearing the camera margin.",
+      "refs": [
+        "009929",
+        "00992E",
+        "0099F6",
+        "0895CB",
+        "0895D0",
+        "08B23F"
+      ]
+    },
+    {
+      "base": "Stage manager direct page",
+      "offset": "$D1",
+      "size": 1,
+      "meaning": "Even mode offset. Four enters the stage manager, zero reenters its startup decision and six begins the ending.",
+      "refs": [
+        "0096AE",
+        "009AB7",
+        "009B22"
+      ]
+    },
+    {
+      "base": "Stage manager direct page",
+      "offset": "$D2",
+      "size": 1,
+      "meaning": "Stage phase. Four runs play, six handles death, eight waits for departure, $0A routes stage completion and $0E reloads from an immediate negative signal.",
+      "refs": [
+        "009785",
+        "009915",
+        "009932",
+        "00993A",
+        "009A08"
+      ]
+    },
+    {
+      "base": "Stage manager direct page",
+      "offset": "$D3",
+      "size": 1,
+      "meaning": "Even nested offset. Its table depends on the stage phase. The special sequence shares handlers but only offset $10 chains forward.",
+      "refs": [
+        "009A0A",
+        "009A0D",
+        "009BDA",
+        "009C0B"
+      ]
+    },
+    {
+      "base": "Stage manager direct page",
+      "offset": "$D6",
+      "size": 2,
+      "meaning": "Word timeout initialized to $01E0. Stage-end initialization uses the low byte for 60 calls. During special scene setup the same word holds target camera Y.",
+      "refs": [
+        "009941",
+        "009945",
+        "0099EA",
+        "009A44",
+        "009A47",
+        "00A206",
+        "009B61"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "Raw player health. Zero takes priority over the boss signal and is not masked before this test.",
+      "refs": [
+        "00990E",
+        "009911",
+        "0895D8",
+        "0895DA"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1F24",
+      "size": 1,
+      "meaning": "Nonzero inhibits the shared player call. Either completion route clears this byte in ordinary play.",
+      "refs": [
+        "009934",
+        "00993C",
+        "00CE9F",
+        "00CEA2"
+      ]
+    },
+    {
+      "base": "Player direct page at $09D8",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer state two selects the active player entry.",
+      "refs": [
+        "089479",
+        "08947B"
+      ]
+    },
+    {
+      "base": "Player direct page at $09D8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Player action. The positive completion branch requests $1A. After departure it changes to $18.",
+      "refs": [
+        "0895D2",
+        "08962F",
+        "08BA9F",
+        "08C664",
+        "08BA88"
+      ]
+    },
+    {
+      "base": "Player direct page at $09D8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even victory substate, cleared when the common setter changes action.",
+      "refs": [
+        "08C666",
+        "08B0AD",
+        "08B1EA",
+        "08B216"
+      ]
+    },
+    {
+      "base": "Player direct page at $09D8",
+      "offset": "+$8B",
+      "size": 2,
+      "meaning": "A little-endian 32- or 296-call wait. The previous service update selects phase eight without consuming any count.",
+      "refs": [
+        "08B17E",
+        "08B180",
+        "08B186",
+        "08B18A",
+        "08B1C2"
+      ]
+    },
+    {
+      "base": "Player direct page at $09D8",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script bit seven ends the current pose. Bit zero invokes the optional marker helpers in substate $0A.",
+      "refs": [
+        "08B1F2",
+        "08B1F4",
+        "08B201",
+        "08B210",
+        "08B212"
+      ]
+    },
+    {
+      "base": "Player direct page at $09D8",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Saved union of +$2B and +$2C. Setup reads its bit 2. The waiting substate tests current +$2B alone.",
+      "refs": [
+        "089436",
+        "089438",
+        "08943A",
+        "08B0EE",
+        "08B0F0",
+        "08B132",
+        "08B134"
+      ]
+    },
+    {
+      "base": "Player direct page at $09D8",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in subpixels per update. Setup can store plus or minus $0178. Cleared before the upward departure.",
+      "refs": [
+        "08B125",
+        "08B222",
+        "00D9B4"
+      ]
+    },
+    {
+      "base": "Player direct page at $09D8",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed, set to 2726 subpixels per update and subtracted from the position.",
+      "refs": [
+        "08B227",
+        "00D9CA"
+      ]
+    },
+    {
+      "base": "Player direct page at $09D8",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fractional Y followed by integer Y at +$08. The high byte includes the subtraction borrow.",
+      "refs": [
+        "00D9C8",
+        "00D9CC",
+        "00D9DF",
+        "00D825"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1F39",
+      "size": 1,
+      "meaning": "Nonzero is necessary for the long wait, service and optional pose. All three decisions reread the value independently.",
+      "refs": [
+        "08B15F",
+        "08B19C",
+        "08B1C8"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1FD4",
+      "size": 1,
+      "meaning": "Below stage nine a nonzero value suppresses the longer pose path. It also skips the intermediate sequence in the stage-end routine.",
+      "refs": [
+        "08B177",
+        "08B1B4",
+        "08B1E3",
+        "009A5C"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Variant five suppresses the long player pose and selects the ending. Zero is required for the all-eight route.",
+      "refs": [
+        "08B165",
+        "08B1A2",
+        "08B1CE",
+        "009A67",
+        "009A92"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Stage ID consulted in the player decisions. Special sequences can install stage five or three.",
+      "refs": [
+        "08B16C",
+        "08B1A9",
+        "08B1D5",
+        "009ABE",
+        "00A21B"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1FB4",
+      "size": 1,
+      "meaning": "Checkpoint selector. Stage five setup installs five, and stage three setup installs four.",
+      "refs": [
+        "009AD8",
+        "00A220"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Integer camera X for the midpoint and departure checks.",
+      "refs": [
+        "08B10F",
+        "00D818"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Integer camera Y for the requested limits, departure bounds and special scene scroll.",
+      "refs": [
+        "08B0C4",
+        "00D827",
+        "00A203",
+        "009B5E"
+      ]
+    },
+    {
+      "base": "Stage manager direct page",
+      "offset": "$00",
+      "size": 1,
+      "meaning": "Progress mask. Bit zero corresponds to $1FBB bit 6 and bit seven to $1FC9 bit 6.",
+      "refs": [
+        "00A110",
+        "00A116",
+        "00A11F",
+        "00A127"
+      ]
+    },
+    {
+      "base": "Stage manager direct page",
+      "offset": "$01",
+      "size": 1,
+      "meaning": "Count of progress flags. Exactly two enables the extra all-zero test.",
+      "refs": [
+        "00A112",
+        "00A121",
+        "009A7C",
+        "009A7E"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1FBB",
+      "size": 16,
+      "meaning": "Eight records spaced two bytes apart. The mask only consumes bit 6 of the first byte in each record.",
+      "refs": [
+        "00A114",
+        "00A118",
+        "00A11B",
+        "00A123",
+        "00A124"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1FAF",
+      "size": 1,
+      "meaning": "Bit 6 gates the zero-mask route. Bit 7 gates the all-eight route. Special paths set $40 or $E0.",
+      "refs": [
+        "009A77",
+        "009A97",
+        "009AC3",
+        "009AF8",
+        "009B18"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1FD6",
+      "size": 3,
+      "meaning": "OR tests whether any bits are present or bit 6 occurs anywhere. AND tests whether all three bytes have bit 7 set.",
+      "refs": [
+        "009A82",
+        "009A85",
+        "009A88",
+        "009A9C",
+        "009A9F",
+        "009AA2",
+        "009AB0"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1FD2",
+      "size": 1,
+      "meaning": "A nonzero value after mode-zero setup selects stage selection. Zero starts mode two.",
+      "refs": [
+        "0096D1",
+        "0096D4",
+        "0096DE"
+      ]
+    },
+    {
+      "base": "Intermediate record at $0D18",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase index. When the current offset is neither zero nor $0E, a nonzero mask result at $00A9 can force $0E.",
+      "refs": [
+        "00A7B3",
+        "00A7BE",
+        "00A7C4",
+        "00A7C8"
+      ]
+    },
+    {
+      "base": "Intermediate record at $0D18",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "The terminal handler writes one. Nonzero releases the intermediate loop.",
+      "refs": [
+        "00ABC9",
+        "00A7CF",
+        "00A7D1"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7FBE00",
+      "size": 1,
+      "meaning": "Temporary save of raw health across immediate reload.",
+      "refs": [
+        "009C34",
+        "009C60",
+        "009C64"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0096B3",
+      "width": 2,
+      "bank": "00",
+      "target": "0096BF",
+      "use": "0096B0",
+      "meaning": "Mode zero enters the initial selection decision."
+    },
+    {
+      "at": "0096B7",
+      "width": 2,
+      "bank": "00",
+      "target": "009785",
+      "use": "0096B0",
+      "meaning": "Mode four selects the stage manager."
+    },
+    {
+      "at": "0096B9",
+      "width": 2,
+      "bank": "00",
+      "target": "009D16",
+      "use": "0096B0",
+      "meaning": "Mode six selects the ending entry."
+    },
+    {
+      "at": "00978E",
+      "width": 2,
+      "bank": "00",
+      "target": "0098D6",
+      "use": "009787",
+      "meaning": "Phase four runs normal gameplay."
+    },
+    {
+      "at": "009792",
+      "width": 2,
+      "bank": "00",
+      "target": "0099E8",
+      "use": "009787",
+      "meaning": "Phase eight polls the bounded wait."
+    },
+    {
+      "at": "009794",
+      "width": 2,
+      "bank": "00",
+      "target": "009A0D",
+      "use": "009787",
+      "meaning": "Phase $0A selects post-victory handling."
+    },
+    {
+      "at": "009798",
+      "width": 2,
+      "bank": "00",
+      "target": "009C0B",
+      "use": "009787",
+      "meaning": "Phase $0E is the immediate negative route."
+    },
+    {
+      "at": "0894C8",
+      "width": 2,
+      "bank": "08",
+      "target": "0895CB",
+      "use": "08947B",
+      "meaning": "Outer state two enters the active player path."
+    },
+    {
+      "at": "08964E",
+      "width": 2,
+      "bank": "08",
+      "target": "08B0AD",
+      "use": "089631",
+      "meaning": "Action $1A dispatches the victory substates."
+    },
+    {
+      "at": "009A12",
+      "width": 2,
+      "bank": "00",
+      "target": "009A36",
+      "use": "009A0F",
+      "meaning": "Offset zero initializes the delay."
+    },
+    {
+      "at": "009A14",
+      "width": 2,
+      "bank": "00",
+      "target": "009A47",
+      "use": "009A0F",
+      "meaning": "Offset two chooses the route upon expiry."
+    },
+    {
+      "at": "00A255",
+      "width": 2,
+      "bank": "00",
+      "target": "00A25B",
+      "use": "00A252",
+      "meaning": "The reset byte selects the initial ending handler."
+    },
+    {
+      "at": "00A7F3",
+      "width": 2,
+      "bank": "00",
+      "target": "00A803",
+      "use": "00A7C8",
+      "meaning": "Initial intermediate handler."
+    },
+    {
+      "at": "00A801",
+      "width": 2,
+      "bank": "00",
+      "target": "00ABA6",
+      "use": "00A7C8",
+      "meaning": "Terminal offset $0E."
+    },
+    {
+      "at": "009C10",
+      "width": 2,
+      "bank": "00",
+      "target": "009C16",
+      "use": "009C0D",
+      "meaning": "Offset zero saves health and reloads."
+    },
+    {
+      "at": "009C12",
+      "width": 2,
+      "bank": "00",
+      "target": "009C82",
+      "use": "009C0D",
+      "meaning": "Offset two scrolls the camera."
+    },
+    {
+      "at": "009C14",
+      "width": 2,
+      "bank": "00",
+      "target": "009CEF",
+      "use": "009C0D",
+      "meaning": "Offset four waits for full brightness."
+    },
+    {
+      "at": "08B0B2",
+      "width": 2,
+      "bank": "08",
+      "target": "08B0C2",
+      "use": "08B0AF",
+      "meaning": "Player offset $00 selects initial contact setup."
+    },
+    {
+      "at": "08B0B4",
+      "width": 2,
+      "bank": "08",
+      "target": "08B132",
+      "use": "08B0AF",
+      "meaning": "Player offset $02 selects contact polling."
+    },
+    {
+      "at": "08B0B6",
+      "width": 2,
+      "bank": "08",
+      "target": "08B140",
+      "use": "08B0AF",
+      "meaning": "Player offset $04 selects the wait decision."
+    },
+    {
+      "at": "08B0B8",
+      "width": 2,
+      "bank": "08",
+      "target": "08B198",
+      "use": "08B0AF",
+      "meaning": "Player offset $06 selects the service check."
+    },
+    {
+      "at": "08B0BA",
+      "width": 2,
+      "bank": "08",
+      "target": "08B1C0",
+      "use": "08B0AF",
+      "meaning": "Player offset $08 selects the countdown."
+    },
+    {
+      "at": "08B0BC",
+      "width": 2,
+      "bank": "08",
+      "target": "08B1F2",
+      "use": "08B0AF",
+      "meaning": "Player offset $0A selects the optional pose."
+    },
+    {
+      "at": "08B0BE",
+      "width": 2,
+      "bank": "08",
+      "target": "08B210",
+      "use": "08B0AF",
+      "meaning": "Player offset $0C selects departure setup."
+    },
+    {
+      "at": "08B0C0",
+      "width": 2,
+      "bank": "08",
+      "target": "08B234",
+      "use": "08B0AF",
+      "meaning": "Player offset $0E selects upward movement."
+    },
+    {
+      "at": "009A16",
+      "width": 2,
+      "bank": "00",
+      "target": "009B56",
+      "use": "009A0F",
+      "meaning": "Camera movement at nested offset $04. This handler is shared by multiple routes."
+    },
+    {
+      "at": "009A18",
+      "width": 2,
+      "bank": "00",
+      "target": "009B9A",
+      "use": "009A0F",
+      "meaning": "Brightness wait at nested offset $06. This handler is shared by multiple routes."
+    },
+    {
+      "at": "009A1A",
+      "width": 2,
+      "bank": "00",
+      "target": "009BB4",
+      "use": "009A0F",
+      "meaning": "Negative signal wait at nested offset $08. This handler is shared by multiple routes."
+    },
+    {
+      "at": "009A1E",
+      "width": 2,
+      "bank": "00",
+      "target": "009B56",
+      "use": "009A0F",
+      "meaning": "Camera movement at nested offset $0C. This handler is shared by multiple routes."
+    },
+    {
+      "at": "009A20",
+      "width": 2,
+      "bank": "00",
+      "target": "009B9A",
+      "use": "009A0F",
+      "meaning": "Brightness wait at nested offset $0E. This handler is shared by multiple routes."
+    },
+    {
+      "at": "009A22",
+      "width": 2,
+      "bank": "00",
+      "target": "009BB4",
+      "use": "009A0F",
+      "meaning": "Negative signal wait at nested offset $10. This handler is shared by multiple routes."
+    },
+    {
+      "at": "009A24",
+      "width": 2,
+      "bank": "00",
+      "target": "009B56",
+      "use": "009A0F",
+      "meaning": "Camera movement at nested offset $12. This handler is shared by multiple routes."
+    },
+    {
+      "at": "009A26",
+      "width": 2,
+      "bank": "00",
+      "target": "009B9A",
+      "use": "009A0F",
+      "meaning": "Brightness wait at nested offset $14. This handler is shared by multiple routes."
+    },
+    {
+      "at": "009A28",
+      "width": 2,
+      "bank": "00",
+      "target": "009BB4",
+      "use": "009A0F",
+      "meaning": "Negative signal wait at nested offset $16. This handler is shared by multiple routes."
+    },
+    {
+      "at": "009A2A",
+      "width": 2,
+      "bank": "00",
+      "target": "009B56",
+      "use": "009A0F",
+      "meaning": "Camera movement at nested offset $18. This handler is shared by multiple routes."
+    },
+    {
+      "at": "009A2C",
+      "width": 2,
+      "bank": "00",
+      "target": "009B9A",
+      "use": "009A0F",
+      "meaning": "Brightness wait at nested offset $1A. This handler is shared by multiple routes."
+    },
+    {
+      "at": "009A2E",
+      "width": 2,
+      "bank": "00",
+      "target": "009BB4",
+      "use": "009A0F",
+      "meaning": "Negative signal wait at nested offset $1C. This handler is shared by multiple routes."
+    },
+    {
+      "at": "009A30",
+      "width": 2,
+      "bank": "00",
+      "target": "009B56",
+      "use": "009A0F",
+      "meaning": "Camera movement at nested offset $1E. This handler is shared by multiple routes."
+    },
+    {
+      "at": "009A32",
+      "width": 2,
+      "bank": "00",
+      "target": "009B9A",
+      "use": "009A0F",
+      "meaning": "Brightness wait at nested offset $20. This handler is shared by multiple routes."
+    },
+    {
+      "at": "009A34",
+      "width": 2,
+      "bank": "00",
+      "target": "009BB4",
+      "use": "009A0F",
+      "meaning": "Negative signal wait at nested offset $22. This handler is shared by multiple routes."
+    },
+    {
+      "at": "0099F1",
+      "width": 2,
+      "bank": "00",
+      "target": "00CE73",
+      "use": "0099F0",
+      "meaning": "Common scene update before polling."
+    },
+    {
+      "at": "00CEA5",
+      "width": 3,
+      "bank": "08",
+      "target": "089428",
+      "use": "00CEA4",
+      "meaning": "Player wrapper under the inhibit gate."
+    },
+    {
+      "at": "0895DD",
+      "width": 2,
+      "bank": "08",
+      "target": "08BA9D",
+      "use": "0895DC",
+      "meaning": "Victory action selection."
+    },
+    {
+      "at": "08BAA2",
+      "width": 2,
+      "bank": "08",
+      "target": "08C664",
+      "use": "08BAA1",
+      "meaning": "Common action setter."
+    },
+    {
+      "at": "08B0FB",
+      "width": 2,
+      "bank": "08",
+      "target": "08BE74",
+      "use": "08B0FA",
+      "meaning": "Motion setup returning A8."
+    },
+    {
+      "at": "08B13E",
+      "width": 2,
+      "bank": "08",
+      "target": "08C61A",
+      "use": "08B13D",
+      "meaning": "Movement while awaiting contact."
+    },
+    {
+      "at": "08C61B",
+      "width": 3,
+      "bank": "00",
+      "target": "00D919",
+      "use": "08C61A",
+      "meaning": "Accelerated integration."
+    },
+    {
+      "at": "08B235",
+      "width": 2,
+      "bank": "08",
+      "target": "08C61F",
+      "use": "08B234",
+      "meaning": "Movement without acceleration."
+    },
+    {
+      "at": "08C620",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "08C61F",
+      "meaning": "Current-velocity integration."
+    },
+    {
+      "at": "08B238",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "08B237",
+      "meaning": "Camera margin test."
+    },
+    {
+      "at": "08B243",
+      "width": 2,
+      "bank": "08",
+      "target": "08BA86",
+      "use": "08B242",
+      "meaning": "Action change after departure."
+    },
+    {
+      "at": "009A6F",
+      "width": 2,
+      "bank": "00",
+      "target": "009B20",
+      "use": "009A6E",
+      "meaning": "Variant-five mode switch."
+    },
+    {
+      "at": "009A72",
+      "width": 2,
+      "bank": "00",
+      "target": "00A110",
+      "use": "009A71",
+      "meaning": "First mask test via Y."
+    },
+    {
+      "at": "009A8E",
+      "width": 2,
+      "bank": "00",
+      "target": "00A110",
+      "use": "009A8D",
+      "meaning": "Second mask test against $FF."
+    },
+    {
+      "at": "009AE7",
+      "width": 2,
+      "bank": "00",
+      "target": "009ABC",
+      "use": "009AE6",
+      "meaning": "Return to the offset $0C assignment."
+    },
+    {
+      "at": "009ADF",
+      "width": 2,
+      "bank": "00",
+      "target": "00A1F0",
+      "use": "009ADE",
+      "meaning": "Camera setup from stage five."
+    },
+    {
+      "at": "009AF4",
+      "width": 2,
+      "bank": "00",
+      "target": "00A219",
+      "use": "009AF3",
+      "meaning": "Auxiliary stage-three setup."
+    },
+    {
+      "at": "009B14",
+      "width": 2,
+      "bank": "00",
+      "target": "00A219",
+      "use": "009B13",
+      "meaning": "All-eight stage-three setup."
+    },
+    {
+      "at": "00A22F",
+      "width": 2,
+      "bank": "00",
+      "target": "00A1F0",
+      "use": "00A22E",
+      "meaning": "Camera setup from stage three."
+    },
+    {
+      "at": "009C08",
+      "width": 2,
+      "bank": "00",
+      "target": "00A1F0",
+      "use": "009C07",
+      "meaning": "Camera setup on the chained route."
+    },
+    {
+      "at": "0096F3",
+      "width": 2,
+      "bank": "00",
+      "target": "00BC69",
+      "use": "0096F2",
+      "meaning": "Selection after the mode-zero gate."
+    },
+    {
+      "at": "009D17",
+      "width": 2,
+      "bank": "00",
+      "target": "00A250",
+      "use": "009D16",
+      "meaning": "Ending phase dispatcher."
+    },
+    {
+      "at": "009A62",
+      "width": 2,
+      "bank": "00",
+      "target": "00A7AC",
+      "use": "009A61",
+      "meaning": "Intermediate record loop."
+    },
+    {
+      "at": "009CC7",
+      "width": 3,
+      "bank": "00",
+      "target": "00E65B",
+      "use": "009CC6",
+      "meaning": "Checkpoint placement with direct page $09D8."
+    }
+  ],
+  "gaps": [
+    "Static CPU flow only. No emulator, scene playback, scheduler timing or whole-game equivalence was tested. The mode switches and player state transitions are verified at the instruction level. Frame counts depend on scheduling and on animation and terrain state.",
+    "The boss-side signal producers and the full pause path are covered separately. The player admission branch is specific to the active outer state. Other pending player actions, contacts, the script engine and global pauses can affect the interval before ejection.",
+    "The stage manager assumes direct page zero and the low WRAM mirror. Player routines use direct page $09D8. The fallback motion record at $06:AEAB assumes DBR $06, which the velocity routine itself does not establish. Arithmetic assumes native binary mode.",
+    "The intermediate scene loop, progress-bit branches and reload are documented at their control boundaries. Auxiliary task internals, the hardware-status branch to $00:8036, effects of individual services and the ending after its initial dispatch remain outside this review. No specific host timing mismatch is claimed."
+  ]
+}

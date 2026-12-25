@@ -1,0 +1,980 @@
+{
+  "id": "x2-service-019bcf",
+  "game": "X2",
+  "title": "Strike Chain facing, gun alignment and release",
+  "summary": "Static US X2 review of hooks $0C and $15. The active guard denies eight action bytes or any mismatch between player bit 6 and the full saved facing byte. The initial long placement call uses slot +$3C. The chain-specific near call uses the live byte at $1F44 and writes integer coordinates only. While latched, the relationship reverses. The player moves by the signed high byte of hook VX and takes the hook's integer Y minus the live signed gun offset. The stop test treats equality at the gun asymmetrically. Cleanup releases the saved pickup only if its current ID is eligible. These are direct bank $01 ROM routines, not relocated work RAM entries.",
+  "sources": [
+    "docs/parity/x2-strike-chain/README.md",
+    "EnemyExtractor/PlayerWeaponExtractor.StrikeChain.cs",
+    "XSharpShared/Engine/Players/X2/X2StrikeChainControl.cs",
+    "XSharp/Engine/Entities/Weapons/X2StrikeChainWeapon.cs",
+    "XSharp.Tests/X2StrikeChainTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "019816",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary routine dispatch. The weapon loop uses SEP #$30 at $00:D0A6 before dispatch through the two bank $00 trampolines.",
+      "notes": {
+        "019816": "Load the routine byte from the weapon direct page. Both A and indexes are bytes.",
+        "019818": "Even offsets index the program-bank table. Routine $02 runs the guard and $0A performs cleanup."
+      }
+    },
+    {
+      "at": "01986A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary hook facing capture.",
+      "notes": {
+        "01986A": "Read the player's display flags.",
+        "019871": "Keep bits 4 through 6 and combine them with $06 for hook flags.",
+        "019875": "Save only bit 6, yielding either zero or $40.",
+        "019877": "Initial placement uses the slot's saved pose offset at +$3C. The later $9C01 call uses a different source."
+      }
+    },
+    {
+      "at": "0198B1",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary owner guard and deferred cancellation.",
+      "notes": {
+        "0198B1": "Call the common byte-mode guard.",
+        "0198B4": "Zero continues into phase dispatch. Nonzero returns after two writes.",
+        "0198B8": "Schedule cleanup routine $0A.",
+        "0198BA": "Mirror the rejection value $0A at +$30. The item is not released during this branch."
+      }
+    },
+    {
+      "at": "0198BD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary phase selection.",
+      "notes": {
+        "0198BD": "Load the current phase as a byte offset.",
+        "0198BF": "Use a near subroutine word at phase $00 for launch and $06 for the latched pull."
+      }
+    },
+    {
+      "at": "019904",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary placement after the clear launch probe.",
+      "notes": {
+        "019904": "Call the current-offset helper before publishing initial rope coordinates."
+      }
+    },
+    {
+      "at": "019990",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary latched pull termination.",
+      "notes": {
+        "019990": "Compare the current integer gun X with the fixed hook X.",
+        "019993": "A crossed gun stops the pull before any range or contact check.",
+        "019995": "Check horizontal separation and a wall in the direction of travel.",
+        "019998": "Zero from both checks permits movement.",
+        "01999C": "Schedule cleanup. This path does not write +$30.",
+        "01999E": "Clear the low byte of player VY.",
+        "0199A1": "Clear the high byte too. Player VX is untouched."
+      }
+    },
+    {
+      "at": "0199A5",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary pull with a negative hook velocity.",
+      "notes": {
+        "0199A5": "REP #$21 selects a word accumulator and clears carry for the eventual addition.",
+        "0199A9": "Branch on the sign of hook VX. Nonnegative values use zero extension.",
+        "0199AB": "Force the fractional byte to $FF. XBA will sign-extend the integer component.",
+        "0199AE": "Skip the positive mask while preserving carry clear."
+      }
+    },
+    {
+      "at": "0199B0",
+      "count": 18,
+      "m": 16,
+      "x": 8,
+      "role": "Ordinary player integration relative to the hook.",
+      "notes": {
+        "0199B0": "Clear the fractional byte on the nonnegative path.",
+        "0199B3": "Swap the two bytes to obtain signed VX high as a word. ORA, AND and XBA have preserved carry.",
+        "0199B4": "Add signed whole pixels to current player X modulo 65536.",
+        "0199B7": "Store only player integer X. The hook remains the anchor.",
+        "0199BC": "Read the live byte offset with eight-bit X.",
+        "0199BF": "Initialize the high byte of the signed vertical offset.",
+        "0199C2": "Read the second byte of the current gun pair.",
+        "0199C5": "Preserve N from the table load while storing the low byte.",
+        "0199C8": "Nonnegative Y needs no sign fill.",
+        "0199CA": "Turn zero into $FF for a negative offset.",
+        "0199D2": "Subtract the signed vertical offset from hook Y, undoing the muzzle addition.",
+        "0199D5": "Write player integer Y and preserve its fractional byte.",
+        "0199D8": "Restore byte accumulator on return."
+      }
+    },
+    {
+      "at": "01A6A4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Charged routine dispatch. The weapon loop uses SEP #$30 at $00:D0A6 before dispatch through the two bank $00 trampolines.",
+      "notes": {
+        "01A6A4": "Load the routine byte from the weapon direct page. Both A and indexes are bytes.",
+        "01A6A6": "Even offsets index the program-bank table. Routine $02 runs the guard and $0A performs cleanup."
+      }
+    },
+    {
+      "at": "01A6EC",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Charged hook facing capture.",
+      "notes": {
+        "01A6EC": "Read the player's display flags.",
+        "01A6F3": "Keep bits 4 through 6 and combine them with $06 for hook flags.",
+        "01A6F7": "Save only bit 6, yielding either zero or $40.",
+        "01A6F9": "Initial placement uses the slot's saved pose offset at +$3C. The later $9C01 call uses a different source."
+      }
+    },
+    {
+      "at": "01A733",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Charged owner guard and deferred cancellation.",
+      "notes": {
+        "01A733": "Call the common byte-mode guard.",
+        "01A736": "Zero continues into phase dispatch. Nonzero returns after two writes.",
+        "01A73A": "Schedule cleanup routine $0A.",
+        "01A73C": "Mirror the rejection value $0A at +$30. The item is not released during this branch."
+      }
+    },
+    {
+      "at": "01A73F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Charged phase selection.",
+      "notes": {
+        "01A73F": "Load the current phase as a byte offset.",
+        "01A741": "Use a near subroutine word at phase $00 for launch and $06 for the latched pull."
+      }
+    },
+    {
+      "at": "01A78A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Charged placement after the clear launch probe.",
+      "notes": {
+        "01A78A": "Call the current-offset helper before publishing initial rope coordinates."
+      }
+    },
+    {
+      "at": "01A7FD",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Charged latched pull termination.",
+      "notes": {
+        "01A7FD": "Compare the current integer gun X with the fixed hook X.",
+        "01A800": "A crossed gun stops the pull before any range or contact check.",
+        "01A802": "Check horizontal separation and a wall in the direction of travel.",
+        "01A805": "Zero from both checks permits movement.",
+        "01A809": "Schedule cleanup. This path does not write +$30.",
+        "01A80B": "Clear the low byte of player VY.",
+        "01A80E": "Clear the high byte too. Player VX is untouched."
+      }
+    },
+    {
+      "at": "01A812",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Charged pull with a negative hook velocity.",
+      "notes": {
+        "01A812": "REP #$21 selects a word accumulator and clears carry for the eventual addition.",
+        "01A816": "Branch on the sign of hook VX. Nonnegative values use zero extension.",
+        "01A818": "Force the fractional byte to $FF. XBA will sign-extend the integer component.",
+        "01A81B": "Skip the positive mask while preserving carry clear."
+      }
+    },
+    {
+      "at": "01A81D",
+      "count": 18,
+      "m": 16,
+      "x": 8,
+      "role": "Charged player integration relative to the hook.",
+      "notes": {
+        "01A81D": "Clear the fractional byte on the nonnegative path.",
+        "01A820": "Swap the two bytes to obtain signed VX high as a word. ORA, AND and XBA have preserved carry.",
+        "01A821": "Add signed whole pixels to current player X modulo 65536.",
+        "01A824": "Store only player integer X. The hook remains the anchor.",
+        "01A829": "Read the live byte offset with eight-bit X.",
+        "01A82C": "Initialize the high byte of the signed vertical offset.",
+        "01A82F": "Read the second byte of the current gun pair.",
+        "01A832": "Preserve N from the table load while storing the low byte.",
+        "01A835": "Nonnegative Y needs no sign fill.",
+        "01A837": "Turn zero into $FF for a negative offset.",
+        "01A83F": "Subtract the signed vertical offset from hook Y, undoing the muzzle addition.",
+        "01A842": "Write player integer Y and preserve its fractional byte.",
+        "01A845": "Restore byte accumulator on return."
+      }
+    },
+    {
+      "at": "019A26",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary post-impact or reflection check after debit.",
+      "notes": {
+        "019A26": "Run the same guard after the ordinary energy update.",
+        "019A29": "Valid facing and action leave the previously chosen routine untouched.",
+        "019A2D": "Invalid owner forces cleanup even if the reflection selected routine $02.",
+        "019A2F": "Write $0A at +$30 on the rejection path."
+      }
+    },
+    {
+      "at": "019BCF",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Reject explicit actions first, then compare the saved pose direction.",
+      "notes": {
+        "019BCF": "Read the player action byte at player +$02.",
+        "019BD4": "Reject action $16.",
+        "019BD8": "Reject action $0E.",
+        "019BDC": "Reject action $0C.",
+        "019BE0": "Reject action $1A.",
+        "019BE4": "Reject action $1C.",
+        "019BE8": "Reject action $24.",
+        "019BEC": "Reject action $2C.",
+        "019BF0": "Reject action $30.",
+        "019BF2": "Otherwise read the current player flag byte.",
+        "019BF5": "Discard every bit except $40.",
+        "019BF7": "Compare with all eight bits of the saved +$38. Only the player side is masked during this test.",
+        "019BF9": "Any mismatch rejects the owner.",
+        "019BFB": "A = 0 sets Z so callers can proceed via BEQ."
+      }
+    },
+    {
+      "at": "019BFE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Common rejection result.",
+      "notes": {
+        "019BFE": "A = 1 clears Z for a denied action or changed facing."
+      }
+    },
+    {
+      "at": "019C01",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh the hook from the live pose using integer-only stores.",
+      "notes": {
+        "019C01": "Read an eight-bit byte offset from $1F44. There is no multiply, mask or range test inside this routine.",
+        "019C04": "Read the X magnitude at DBR:$B5F6 + X. The normal X2 bank $06 is assumed for table data.",
+        "019C07": "Save the magnitude in absolute scratch, distinct from the hook's direct page.",
+        "019C0A": "Zero-extend horizontal magnitude.",
+        "019C0D": "Clear the high byte for the Y offset.",
+        "019C10": "Read the signed Y byte of the same pair.",
+        "019C13": "Store the byte without changing N.",
+        "019C16": "Keep a zero high byte when Y is nonnegative.",
+        "019C18": "Sign-extend negative Y by decrementing the zero high byte.",
+        "019C1B": "Select word arithmetic with index registers still byte sized.",
+        "019C20": "BIT copies hook +$11 bit 6 to V via the word at +$10.",
+        "019C22": "Right keeps the magnitude. Left takes the two's complement.",
+        "019C27": "Finish negating X before clearing carry.",
+        "019C29": "Add the signed offset to the player integer X.",
+        "019C2C": "Store hook integer X only, retaining +$04.",
+        "019C32": "Add signed Y with a separately cleared carry.",
+        "019C35": "Store hook integer Y only, retaining +$07.",
+        "019C37": "Restore byte accumulator before the near return."
+      }
+    },
+    {
+      "at": "019B47",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Pull crossing helper entry.",
+      "notes": {
+        "019B47": "JSR $9B29 zero-extends the indexed X magnitude, applies saved +$38 bit 6 and adds player X. RTS at $9B46 returns M16/X8."
+      }
+    },
+    {
+      "at": "019B4A",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Nonnegative hook velocity crossing.",
+      "notes": {
+        "019B4A": "Save the computed 16-bit gun X.",
+        "019B4F": "Negative hook VX takes the reversed comparison.",
+        "019B54": "CMP sets N from the low word of gun X minus hook X.",
+        "019B56": "Nonnegative wrapped delta, including exact equality, ends a rightward pull.",
+        "019B58": "Negative wrapped delta keeps pulling."
+      }
+    },
+    {
+      "at": "019B5A",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Negative hook velocity crossing.",
+      "notes": {
+        "019B5F": "Nonnegative wrapped delta continues a leftward pull even at equality. Negative falls through.",
+        "019B61": "Crossing writes the rope termination sentinel. The helper returns a byte accumulator."
+      }
+    },
+    {
+      "at": "019B64",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Report a crossed gun.",
+      "notes": {
+        "019B66": "A = 1, Z clear, so both callers take the stop branch."
+      }
+    },
+    {
+      "at": "019B69",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Report no crossing.",
+      "notes": {
+        "019B69": "SEP #$22 both selects byte A and sets Z directly. The caller tests Z rather than relying on a zero accumulator."
+      }
+    },
+    {
+      "at": "019B91",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Admit the latched pull only within the actor's distance window and clear of a facing wall.",
+      "notes": {
+        "019B91": "Use word distance with byte indexes. LDX and CPX below remain eight-bit operations.",
+        "019B9A": "Keep the 64-pixel limit for actor $0C. All other IDs here take 128, including actor $15.",
+        "019B9F": "Save the exclusive upper limit in scratch.",
+        "019BA6": "Subtract hook X from player X with word wrap.",
+        "019BA8": "Skip negation if the subtraction has a clear sign bit.",
+        "019BAD": "Complete the absolute value. The exceptional word $8000 stays $8000.",
+        "019BB1": "BMI after subtracting 12 rejects smaller distances.",
+        "019BB6": "BPL after subtracting the upper limit rejects equality or a larger magnitude, including $8000.",
+        "019BBC": "Read hook VX high in byte X.",
+        "019BBE": "Nonnegative selects right contact $01. Negative selects left contact $02.",
+        "019BC2": "Test against player contacts, independently of hook contacts.",
+        "019BC5": "A blocked direction uses the failure exit in byte mode.",
+        "019BC7": "A = 0 and Z set permit player movement."
+      }
+    },
+    {
+      "at": "019BCA",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Report a distance or wall failure.",
+      "notes": {
+        "019BCA": "Distance branches arrive M16 and the wall branch arrives M8. SEP #$20 normalizes both paths.",
+        "019BCC": "Return a nonzero result for the shared stop condition."
+      }
+    },
+    {
+      "at": "019B1D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Publish rope removal.",
+      "notes": {
+        "019B1D": "Cleanup enters in byte mode and the crossing branch in word mode. REP normalizes the accumulator.",
+        "019B22": "Write the 16-bit sentinel $FFFF through an explicit long WRAM address.",
+        "019B26": "Return to byte mode even when called by the word comparison."
+      }
+    },
+    {
+      "at": "019A32",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary cleanup and conditional pickup release.",
+      "notes": {
+        "019A32": "Publish the rope termination sentinel.",
+        "019A35": "Decrement the common player counter.",
+        "019A38": "Clear the shared chain marker.",
+        "019A3B": "Use a word index to load the saved slot pointer.",
+        "019A3F": "Zero pointer goes directly to slot cleanup.",
+        "019A41": "Recheck the current item ID at slot +$0A.",
+        "019A44": "Skip the target write when the ID is no longer eligible.",
+        "019A46": "Clear attachment at target +$28 without touching target coordinates.",
+        "019A49": "Tail transfer to shared weapon slot clearing with X still word sized."
+      }
+    },
+    {
+      "at": "01A89C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Charged cleanup with a second player counter.",
+      "notes": {
+        "01A89C": "Publish the same rope sentinel.",
+        "01A89F": "Decrement the common counter.",
+        "01A8A2": "Also decrement $0A55 on the charged path.",
+        "01A8A5": "Clear the chain marker.",
+        "01A8A8": "Widen X for the slot pointer.",
+        "01A8AC": "A null pointer skips the pickup check.",
+        "01A8AE": "Recheck item ID using the same predicate as ordinary cleanup.",
+        "01A8B1": "Skip the attachment write for an ineligible current ID.",
+        "01A8B3": "Clear target +$28 for an eligible ID.",
+        "01A8B6": "Tail transfer to the same slot clearing service."
+      }
+    },
+    {
+      "at": "019C6A",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Cleanup predicate on the referenced pickup record.",
+      "notes": {
+        "019C6A": "Load the slot's current ID through absolute indexed addressing. No active-byte check here.",
+        "019C6F": "ID $01 returns with Z set.",
+        "019C73": "ID $02 also returns with Z set.",
+        "019C77": "The zero-length branch and fallthrough both reach RTS, preserving Z from CMP #$04.",
+        "019C79": "Z is set for IDs $01, $02 or $04 and clear otherwise."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Release the hook record after processing its pickup.",
+      "notes": {
+        "00DB69": "Clear the active byte and routine as one word.",
+        "00DB6B": "Clear phase and adjacent substate as one word.",
+        "00DB6D": "Clear the word at +$0E.",
+        "00DB6F": "Clear the word at +$2C. These stores spare fractions +$04 and +$07 and the saved pointer +$3D.",
+        "00DB71": "Restore byte accumulator. X width is unchanged on this path."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Hook direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Routine byte. Active $02 and cleanup $0A index near words directly.",
+      "refs": [
+        "019816",
+        "01A6A4",
+        "0198B8",
+        "01A73A",
+        "01999C",
+        "01A809"
+      ]
+    },
+    {
+      "base": "Hook direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Phase as an even byte offset. $00 is launch and $06 is the anchored pull.",
+      "refs": [
+        "0198BD",
+        "01A73F",
+        "00DB6B"
+      ]
+    },
+    {
+      "base": "Hook direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Horizontal coordinate in units of 1/256 pixel, integer word at +$05. Placement leaves the fractional byte unchanged.",
+      "refs": [
+        "019C2C",
+        "019B54",
+        "019B5D",
+        "019BA6"
+      ]
+    },
+    {
+      "base": "Hook direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Vertical coordinate with fraction then integer word. Placement overwrites the word and the anchored pull reads it back.",
+      "refs": [
+        "019C35",
+        "0199CF",
+        "01A83C"
+      ]
+    },
+    {
+      "base": "Hook direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Actor ID selects the 64 or 128 pixel pull limit.",
+      "refs": [
+        "019B96",
+        "019B98"
+      ]
+    },
+    {
+      "base": "Hook direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Display flags include facing bit 6. The word BIT at +$10 transfers it to V to sign the live X offset.",
+      "refs": [
+        "019871",
+        "01A6F3",
+        "019C20"
+      ]
+    },
+    {
+      "base": "Hook direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed velocity in 1/256 pixel units. Pull extracts a signed whole-pixel delta by sign-extending the high byte.",
+      "refs": [
+        "019B4D",
+        "019BBC",
+        "0199A7",
+        "01A814"
+      ]
+    },
+    {
+      "base": "Hook direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Set to $0A on rejected ownership. The distance or crossing stop writes +$01 alone on the hook.",
+      "refs": [
+        "0198BA",
+        "01A73C",
+        "019A2F"
+      ]
+    },
+    {
+      "base": "Hook direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Facing captured as $00 or $40. The later owner check compares this entire byte against masked player bit 6.",
+      "refs": [
+        "019875",
+        "01A6F7",
+        "019BF7"
+      ]
+    },
+    {
+      "base": "Hook direct page",
+      "offset": "+$3D",
+      "size": 2,
+      "meaning": "Saved pickup record address, zero for none. Cleanup loads the full little-endian word. There is no bounds check at release.",
+      "refs": [
+        "019A3D",
+        "01A8AA"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Current action. $0C, $0E, $16, $1A, $1C, $24, $2C and $30 cause rejection independently of facing.",
+      "refs": [
+        "019BCF",
+        "019BD2",
+        "019BD6",
+        "019BDA",
+        "019BDE",
+        "019BE2",
+        "019BE6",
+        "019BEA",
+        "019BEE"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels. Placement reads it. A valid pull adds signed whole pixels directly without replacing the player fraction.",
+      "refs": [
+        "019C29",
+        "019BA2",
+        "0199B7",
+        "01A824"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels. A successful pull sets it to hook Y minus signed pose Y.",
+      "refs": [
+        "019C2E",
+        "0199D5",
+        "01A842"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Display flags. Bit 6 is captured at initialization and rechecked against the launch direction.",
+      "refs": [
+        "01986A",
+        "01A6EC",
+        "019BF2"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Player vertical velocity, cleared as two separate bytes on pull termination.",
+      "refs": [
+        "01999E",
+        "0199A1",
+        "01A80B",
+        "01A80E"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Counter decremented by both cleanup paths.",
+      "refs": [
+        "019A35",
+        "01A89F"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Right obstruction bit 0 and left obstruction bit 1. Selection follows the sign of hook VX.",
+      "refs": [
+        "019BC2"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$7D",
+      "size": 1,
+      "meaning": "Additional counter decremented during charged cleanup.",
+      "refs": [
+        "01A8A2"
+      ]
+    },
+    {
+      "base": "Absolute addresses in the normal low WRAM mirror",
+      "offset": "$1F44",
+      "size": 1,
+      "meaning": "Current byte offset for a pair at DBR:$B5F6. A doubled selector is written both here and to weapon +$3C at $08:B78A..B78F. The two copies can later be read independently.",
+      "refs": [
+        "019C01",
+        "0199BC",
+        "01A829"
+      ]
+    },
+    {
+      "base": "Pose table in DBR, normally $06",
+      "offset": "$B5F6 + offset",
+      "size": 2,
+      "meaning": "Pair with unsigned X magnitude followed by signed Y in whole pixels. X is an unscaled byte offset, normally even. No local lookup bound. Under DBR $06 offsets $28 and $2C give (29,-3) and (36,+1).",
+      "refs": [
+        "019C04",
+        "019C10",
+        "0199C2",
+        "01A82F"
+      ]
+    },
+    {
+      "base": "Absolute addresses in the normal low WRAM mirror",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "Reused scratch. Placement builds X and Y words at $0000 and $0002. Crossing stores gun X at $0000. Distance replaces it with the upper limit.",
+      "refs": [
+        "019C07",
+        "019C0A",
+        "019C0D",
+        "019C13",
+        "019B4A",
+        "019B9F"
+      ]
+    },
+    {
+      "base": "Absolute addresses in the normal low WRAM mirror",
+      "offset": "$1F35",
+      "size": 1,
+      "meaning": "Shared chain marker cleared when either hook is released.",
+      "refs": [
+        "019A38",
+        "01A8A5"
+      ]
+    },
+    {
+      "base": "Saved pickup slot indexed by X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Only IDs $01, $02 and $04 allow clearing the attachment field.",
+      "refs": [
+        "019C6A",
+        "019C6D",
+        "019C71",
+        "019C75"
+      ]
+    },
+    {
+      "base": "Saved pickup slot indexed by X",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Attachment flag cleared on release only after the pointer and ID checks.",
+      "refs": [
+        "019A46",
+        "01A8B3"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$B800",
+      "size": 2,
+      "meaning": "Rope removal sentinel $FFFF set on gun crossing and at cleanup.",
+      "refs": [
+        "019B22"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01981D",
+      "width": 2,
+      "bank": "01",
+      "target": "0198B1",
+      "use": "019818",
+      "meaning": "Bank $01 routine word at offset $02. Indirect JMP uses a raw byte index."
+    },
+    {
+      "at": "019825",
+      "width": 2,
+      "bank": "01",
+      "target": "019A32",
+      "use": "019818",
+      "meaning": "Bank $01 routine word at offset $0A for deferred cleanup. No local index check."
+    },
+    {
+      "at": "0198D5",
+      "width": 2,
+      "bank": "01",
+      "target": "0198DF",
+      "use": "0198BF",
+      "meaning": "Bank $01 phase word at offset zero for the launch probe and conditional placement."
+    },
+    {
+      "at": "0198DB",
+      "width": 2,
+      "bank": "01",
+      "target": "019990",
+      "use": "0198BF",
+      "meaning": "Bank $01 phase word at offset $06 for the pull. Phase entries are two bytes apart."
+    },
+    {
+      "at": "01A6AB",
+      "width": 2,
+      "bank": "01",
+      "target": "01A733",
+      "use": "01A6A6",
+      "meaning": "Bank $01 routine word at offset $02. Indirect JMP uses a raw byte index."
+    },
+    {
+      "at": "01A6B3",
+      "width": 2,
+      "bank": "01",
+      "target": "01A89C",
+      "use": "01A6A6",
+      "meaning": "Bank $01 routine word at offset $0A for deferred cleanup. No local index check."
+    },
+    {
+      "at": "01A75B",
+      "width": 2,
+      "bank": "01",
+      "target": "01A765",
+      "use": "01A741",
+      "meaning": "Bank $01 phase word at offset zero for the launch probe and conditional placement."
+    },
+    {
+      "at": "01A761",
+      "width": 2,
+      "bank": "01",
+      "target": "01A7FD",
+      "use": "01A741",
+      "meaning": "Bank $01 phase word at offset $06 for the pull. Phase entries are two bytes apart."
+    },
+    {
+      "at": "019878",
+      "width": 3,
+      "bank": "01",
+      "target": "01892B",
+      "use": "019877",
+      "meaning": "Initial placement with the slot pose."
+    },
+    {
+      "at": "01A6FA",
+      "width": 3,
+      "bank": "01",
+      "target": "01892B",
+      "use": "01A6F9",
+      "meaning": "Initial placement with the slot pose."
+    },
+    {
+      "at": "0198B2",
+      "width": 2,
+      "bank": "01",
+      "target": "019BCF",
+      "use": "0198B1",
+      "meaning": "Test permitted player action and retained facing."
+    },
+    {
+      "at": "01A734",
+      "width": 2,
+      "bank": "01",
+      "target": "019BCF",
+      "use": "01A733",
+      "meaning": "Test permitted player action and retained facing."
+    },
+    {
+      "at": "019A27",
+      "width": 2,
+      "bank": "01",
+      "target": "019BCF",
+      "use": "019A26",
+      "meaning": "Test permitted player action and retained facing."
+    },
+    {
+      "at": "019905",
+      "width": 2,
+      "bank": "01",
+      "target": "019C01",
+      "use": "019904",
+      "meaning": "Refresh placement from $1F44 after the launch probe."
+    },
+    {
+      "at": "01A78B",
+      "width": 2,
+      "bank": "01",
+      "target": "019C01",
+      "use": "01A78A",
+      "meaning": "Refresh placement from $1F44 after the launch probe."
+    },
+    {
+      "at": "019991",
+      "width": 2,
+      "bank": "01",
+      "target": "019B47",
+      "use": "019990",
+      "meaning": "Test crossing in the direction of the latched hook."
+    },
+    {
+      "at": "01A7FE",
+      "width": 2,
+      "bank": "01",
+      "target": "019B47",
+      "use": "01A7FD",
+      "meaning": "Test crossing in the direction of the latched hook."
+    },
+    {
+      "at": "019996",
+      "width": 2,
+      "bank": "01",
+      "target": "019B91",
+      "use": "019995",
+      "meaning": "Test pull distance and player wall contact."
+    },
+    {
+      "at": "01A803",
+      "width": 2,
+      "bank": "01",
+      "target": "019B91",
+      "use": "01A802",
+      "meaning": "Test pull distance and player wall contact."
+    },
+    {
+      "at": "019B48",
+      "width": 2,
+      "bank": "01",
+      "target": "019B29",
+      "use": "019B47",
+      "meaning": "Compute integer gun X from the current pair and saved facing."
+    },
+    {
+      "at": "019B62",
+      "width": 2,
+      "bank": "01",
+      "target": "019B1D",
+      "use": "019B61",
+      "meaning": "Publish rope removal."
+    },
+    {
+      "at": "019A33",
+      "width": 2,
+      "bank": "01",
+      "target": "019B1D",
+      "use": "019A32",
+      "meaning": "Publish rope removal."
+    },
+    {
+      "at": "01A89D",
+      "width": 2,
+      "bank": "01",
+      "target": "019B1D",
+      "use": "01A89C",
+      "meaning": "Publish rope removal."
+    },
+    {
+      "at": "019A42",
+      "width": 2,
+      "bank": "01",
+      "target": "019C6A",
+      "use": "019A41",
+      "meaning": "Revalidate pickup ID before release."
+    },
+    {
+      "at": "01A8AF",
+      "width": 2,
+      "bank": "01",
+      "target": "019C6A",
+      "use": "01A8AE",
+      "meaning": "Revalidate pickup ID before release."
+    },
+    {
+      "at": "019A4A",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "019A49",
+      "meaning": "Clear the hook slot after processing its pickup."
+    },
+    {
+      "at": "01A8B7",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "01A8B6",
+      "meaning": "Clear the hook slot after processing its pickup."
+    }
+  ],
+  "gaps": [
+    "Static only. The existing X2StrikeChainControl.Invalid consumes host inhibition and facing. X2StrikeChainWeapon derives those from player state predicates and wall sliding. Exact equivalence to the eight action bytes and player +$11 bit 6 needs a per-action comparison.",
+    "The host exposes SpecialWeaponGunOrigin through the current player adapter. Compare initial +$3C placement, the $1F44 refresh, and the later charged $01:A79D call to $01:892B when the two selectors differ. No replay has established whether a difference occurs in gameplay.",
+    "The normal data bank $06 is consistent with the startup bank load at $00:8038..803B and the documented muzzle pairs. These helpers do not install or verify DBR. The admissible selector set and every writer of $1F44 are outside this slice.",
+    "Cleanup checks a nonzero saved address and eligible ID without checking occupancy or attachment ownership. The host instead keeps a collector reference. Slot reuse before cleanup is a test case, not a demonstrated divergence.",
+    "Resetting player integer position in the host may involve additional physics. Confirm fractional retention, distance boundaries 11, 12, 63, 64, 127 and 128, and gun equality in both directions. No emulator or managed tests were run."
+  ]
+}

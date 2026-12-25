@@ -1,0 +1,929 @@
+{
+  "id": "x3-event-0c",
+  "game": "X3",
+  "title": "Terrain group admission, receiver rows and delayed retirement",
+  "summary": "X3 USA SHA-1 b226f7ec59283b05c1e276e2f433893f45027cac. Type 2 ID $0C tests other occupied event slots by ID alone, then consumes one descending enemy row per creation call. The first attempt is immediate. A full enemy pool consumes the attempt. After the last attempt, the next call tests a half-open scroll interval. Crossing a limit schedules retirement on the following call. Cleanup collects all occupied enemy slots of the chosen ID and clears three words in reverse discovery order, without checking group, row or origin. The nine placed entrances in decimal stages 1, 2, 3, 4, 6 and 8 select seven distinct groups and 23 distinct rows. Group two has no listed placement. Its row 16 is the only zero destruction mask in the 24-row table. A returning receiver with a latched bit requests its foreground change immediately, then consumes a retained byte at +$36 rather than a new four-count timer.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/native-spatial-triggers.md",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "ROMExporter/MegaEDX/MMXCoreLoader.Breakables.cs",
+    "XSharp/Engine/Entities/Logical/CameraGroup.cs",
+    "XSharp/Engine/Demos/X3TerrainStart.cs",
+    "XSharp/Engine/Entities/CameraEventSpawner.cs",
+    "XSharp.Tests/X3CameraSlotTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80F748",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "ID $0C bridge in the directory mirror.",
+      "notes": {
+        "80F748": "Both $00:DB6D and $00:DB8E use $F6CF + 2*ID. The word at $80:F6E7 is $F748. The long call enters bank $03.",
+        "80F74C": "Return short after the long handler returns. The $80 and $00 program bank aliases share these bytes. Index width depends on the exit and does not affect RTS."
+      }
+    },
+    {
+      "at": "03C7B3",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Outer state dispatch.",
+      "notes": {
+        "03C7B3": "Load the unscaled state offset from the event direct page.",
+        "03C7B5": "Index a bank-$03 word table using offsets zero, two or four."
+      }
+    },
+    {
+      "at": "03C7BE",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Separate creation substate.",
+      "notes": {
+        "03C7BE": "Read the second state byte.",
+        "03C7C0": "Zero tests admission. Two continues an existing group."
+      }
+    },
+    {
+      "at": "03C7C7",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Exclude other occupied type-2 controllers of this ID.",
+      "notes": {
+        "03C7C7": "Scan all sixteen type-2 slots. The returned Y counts scratch bytes, excluding the current direct page.",
+        "03C7CB": "Transfer that length to A to test for any counted result.",
+        "03C7CC": "A match goes straight to the event release, skipping the child cleanup scan.",
+        "03C7D0": "Select the creation continuation.",
+        "03C7D2": "Group is a byte index with no local range check.",
+        "03C7D4": "Read the count from bank $06.",
+        "03C7D7": "Seed the counter and fall through on this same call."
+      }
+    },
+    {
+      "at": "03C7D9",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Consume one attempt before checking capacity.",
+      "notes": {
+        "03C7D9": "Decrement before allocating. The first attempted index is count minus one.",
+        "03C7DB": "Try one child without restoring the count on failure.",
+        "03C7E0": "If the remaining count is nonzero, return in creation state.",
+        "03C7E4": "Switch to state two after the final attempt. The camera test is deferred.",
+        "03C7E6": "Return through the bridge."
+      }
+    },
+    {
+      "at": "03C7E7",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "Collect child slots and erase selected words in reverse order.",
+      "notes": {
+        "03C7E9": "Read the cleanup ID from its own group-indexed array.",
+        "03C7EC": "Replace event ID $0C temporarily for the enemy search.",
+        "03C7EE": "Collect every occupied enemy record with this ID, regardless of row or origin.",
+        "03C7F4": "Restore event ID $0C before clearing anything.",
+        "03C7F6": "Save the scratch length as a byte.",
+        "03C7F9": "Zero-extend the length before widening registers.",
+        "03C7FE": "Load that word into Y.",
+        "03C801": "Back up two bytes to the previous pointer.",
+        "03C803": "Stop on underflow, including the empty-list case.",
+        "03C805": "Load the low WRAM slot address, not an actor index.",
+        "03C809": "Clear +$00..01.",
+        "03C80C": "Clear +$02..03.",
+        "03C80F": "Clear +$0E..0F. Positions, row and +$36 survive these stores.",
+        "03C812": "Continue toward offset zero."
+      }
+    },
+    {
+      "at": "03C814",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Leave through the common event release.",
+      "notes": {
+        "03C814": "Restore both byte widths after the scan.",
+        "03C816": "Duplicate rejection joins here. $02:D917 clears $7E:[event +$0C] if that word is nonzero, clears the same three local header words and returns M8/X16."
+      }
+    },
+    {
+      "at": "03C81A",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Test the unsigned horizontal camera range.",
+      "notes": {
+        "03C81D": "Two shifts yield a four-byte index per group.",
+        "03C81F": "Use word A and byte X.",
+        "03C821": "Load horizontal scroll in whole pixels.",
+        "03C824": "Compare with the inclusive lower bound.",
+        "03C827": "Below the lower limit requests retirement.",
+        "03C829": "Compare with the exclusive upper bound.",
+        "03C82C": "Restore byte A without changing carry.",
+        "03C82E": "Stay active below the upper bound. Equality exits.",
+        "03C830": "Also restore byte A on the lower exit.",
+        "03C834": "Request state four. Cleanup does not occur until the next dispatch.",
+        "03C836": "Return without rechecking."
+      }
+    },
+    {
+      "at": "03C837",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Find a free enemy record.",
+      "notes": {
+        "03C837": "Widen indexes.",
+        "03C839": "$02:D8A7 scans fifteen $40-byte slots from $0D18 to $1098. It returns M8/X16 with Z set on the first zero header word, otherwise Z clear."
+      }
+    },
+    {
+      "at": "03C83D",
+      "m": 8,
+      "x": 16,
+      "count": 16,
+      "role": "Initialize a pending enemy or return without retry.",
+      "notes": {
+        "03C83D": "Z clear skips every write to the enemy slot.",
+        "03C843": "Isolate the byte-sized group in the widened accumulator.",
+        "03C847": "Preserve word indices with byte data.",
+        "03C849": "Increment the first byte of the free slot.",
+        "03C84C": "Set its phase to zero.",
+        "03C852": "Write the actor ID from $06:E02B+Y.",
+        "03C859": "Add the remaining attempts to the base row with carry clear.",
+        "03C85B": "Store the resulting descending terrain row. No position or row pointer is installed yet.",
+        "03C85E": "Return both register groups to byte width.",
+        "03C860": "Return short to the creation handler."
+      }
+    },
+    {
+      "at": "04D3B3",
+      "m": 8,
+      "x": 8,
+      "count": 26,
+      "role": "Enemy ID scan with a two-byte output stride.",
+      "notes": {
+        "04D3B3": "Widen all registers.",
+        "04D3B5": "Start scratch cursor Y at zero.",
+        "04D3B8": "Begin at enemy slot $0D18.",
+        "04D3BE": "Skip a zero first word.",
+        "04D3C5": "Compare one ID byte with the temporary event ID.",
+        "04D3C9": "Ignore other IDs. REP left Z intact.",
+        "04D3CC": "Write the matched pointer at absolute $0000+Y.",
+        "04D3D0": "Store D for the self test.",
+        "04D3D6": "A type-2 direct page is outside this pool, so no matching enemy is self on this path.",
+        "04D3D8": "Count two output bytes per match.",
+        "04D3DC": "Advance $40 bytes.",
+        "04D3E3": "Stop at the exclusive end $10D8.",
+        "04D3E5": "Return Y as a byte with at most 30 counted bytes."
+      }
+    },
+    {
+      "at": "04D3E8",
+      "m": 8,
+      "x": 8,
+      "count": 26,
+      "role": "Duplicate scan over the smaller type-2 slots.",
+      "notes": {
+        "04D3E8": "Widen data and indices.",
+        "04D3EA": "Start scratch length at zero.",
+        "04D3ED": "First type-2 slot.",
+        "04D3F3": "Skip a zero status word.",
+        "04D3FA": "Compare one ID byte, without consulting the group parameter.",
+        "04D3FE": "Skip other IDs.",
+        "04D401": "Write the pointer before checking for self.",
+        "04D405": "Store the direct page in scratch.",
+        "04D40B": "Self does not advance Y. Its provisional pointer may be overwritten or lie outside the counted range.",
+        "04D40D": "Advance two bytes for another controller.",
+        "04D411": "Step by $10 per slot.",
+        "04D418": "Continue to the exclusive end $1E18.",
+        "04D41A": "Return byte registers with Y twice the number of peers."
+      }
+    },
+    {
+      "at": "00DD20",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Separate enemy dispatcher after the header checks.",
+      "notes": {
+        "00DD20": "The enemy supplies the ID. The preceding $00:DD1A narrows A.",
+        "00DD22": "Double it for a word offset.",
+        "00DD24": "Three different entries lead to the same terrain routine via distinct bridges."
+      }
+    },
+    {
+      "at": "00FB61",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Enemy ID $12 bridge.",
+      "notes": {
+        "00FB61": "Call the shared terrain receiver.",
+        "00FB65": "Return short. Handler exit widths vary but the RTS has no operand."
+      }
+    },
+    {
+      "at": "00FB66",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Enemy ID $13 bridge.",
+      "notes": {
+        "00FB66": "Call the shared terrain receiver.",
+        "00FB6A": "Return short. Handler exit widths vary but the RTS has no operand."
+      }
+    },
+    {
+      "at": "00FB89",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Enemy ID $1A bridge.",
+      "notes": {
+        "00FB89": "Call the shared terrain receiver.",
+        "00FB8D": "Return short. Handler exit widths vary but the RTS has no operand."
+      }
+    },
+    {
+      "at": "07B9C5",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Dispatch the terrain receiver independently of the event.",
+      "notes": {
+        "07B9C5": "Normalize both widths.",
+        "07B9C7": "Pending slots have +$01 zero.",
+        "07B9C9": "The ordinary path consumes offsets zero, two and four of the bank-$07 table."
+      }
+    },
+    {
+      "at": "07B9D8",
+      "m": 8,
+      "x": 8,
+      "count": 34,
+      "role": "Initialize the receiver from its terrain row.",
+      "notes": {
+        "07B9DA": "$02:E15C loads statistics using $06:E28E + 5*(ID-1), sets state two and returns with byte widths.",
+        "07B9E2": "Clear the inner state and the next byte. +$36 is untouched.",
+        "07B9EA": "Widen registers.",
+        "07B9EE": "Ignore the adjacent byte in the word load from +$0B.",
+        "07B9F6": "Add the base after four shifts, forming $BE51 + 16*row.",
+        "07B9F9": "Retain the bank-relative pointer at +$34.",
+        "07B9FF": "Install integer X without touching +$04.",
+        "07BA04": "Install integer Y without touching +$07.",
+        "07BA09": "Copy the first box pointer.",
+        "07BA0E": "Copy the second box pointer.",
+        "07BA14": "Save the first resistance row.",
+        "07BA19": "Save the row effect parameter.",
+        "07BA1B": "Check the persistent destruction bit immediately."
+      }
+    },
+    {
+      "at": "07BA27",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "First contact region and destruction test.",
+      "notes": {
+        "07BA27": "Refresh bounds before contact.",
+        "07BA31": "Without a primary pointer, enter the secondary setup.",
+        "07BA35": "Restore the primary resistance index.",
+        "07BA3B": "Install the first box pointer.",
+        "07BA3F": "The weapon scan returns flags for the following branches.",
+        "07BA43": "Zero permits a second test.",
+        "07BA45": "Overflow skips the second box and destruction transition.",
+        "07BA47": "Nonnegative also exits.",
+        "07BA4B": "Negative nonzero with V clear selects state four.",
+        "07BA4D": "Clear the inner state. The stage word is not changed yet."
+      }
+    },
+    {
+      "at": "07BA50",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Secondary region with a fixed resistance row.",
+      "notes": {
+        "07BA54": "A missing secondary pointer after a zero primary result exits.",
+        "07BA58": "Use resistance $0F.",
+        "07BA5E": "Install the secondary pointer.",
+        "07BA62": "Call the same contact scan.",
+        "07BA66": "Zero exits.",
+        "07BA68": "Overflow exits.",
+        "07BA6A": "Nonnegative exits.",
+        "07BA6C": "Otherwise share the primary destruction transition."
+      }
+    },
+    {
+      "at": "07BA6E",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Ordinary contact return.",
+      "notes": {
+        "07BA70": "Clear the bounds byte before returning."
+      }
+    },
+    {
+      "at": "07BA73",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Commit the destruction mask and seed the countdown.",
+      "notes": {
+        "07BA77": "A nonzero inner state bypasses the fresh countdown.",
+        "07BA7B": "Load the current terrain pointer.",
+        "07BA80": "Set the row bits in the stage word.",
+        "07BA85": "Advance the inner state.",
+        "07BA89": "Start a four-count delay. The first decrement is on a later call.",
+        "07BA91": "Request a vertical shake for 30 updates with amplitude and interval one.",
+        "07BA95": "Request row effects independently of the countdown."
+      }
+    },
+    {
+      "at": "07BA99",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Delay the foreground change.",
+      "notes": {
+        "07BA9B": "A retained zero wraps to $FF. Starting at four requires four calls, starting at zero requires 256.",
+        "07BA9D": "Return immediately while nonzero.",
+        "07BA9F": "Recheck the stage word and apply the patch on expiry. The helper widens the indices."
+      }
+    },
+    {
+      "at": "07BAA2",
+      "m": 8,
+      "x": 16,
+      "count": 2,
+      "role": "Finish the expired receiver.",
+      "notes": {
+        "07BAA2": "Call the receiver follow-up.",
+        "07BAA5": "Tail transfer to the local slot clear. This fixed long jump does not depend on index width."
+      }
+    },
+    {
+      "at": "07BAA9",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return on a nonzero countdown.",
+      "notes": {
+        "07BAA9": "No foreground write on this path."
+      }
+    },
+    {
+      "at": "07BAC5",
+      "m": 8,
+      "x": 16,
+      "count": 22,
+      "role": "Test the stage mask and prepare the foreground patch.",
+      "notes": {
+        "07BAC5": "Widen all registers.",
+        "07BAC7": "Read +$34 from the receiver, not the event.",
+        "07BACC": "Test the word at $1FE0 against the row mask. Row 16 has zero.",
+        "07BACF": "Without overlap, leave state alone.",
+        "07BAD7": "Store integer X plus the row delta at absolute $002C.",
+        "07BAE0": "Store integer Y plus the other delta at $002E.",
+        "07BAE7": "Choose outer state four.",
+        "07BAEB": "Inner state one skips timer initialization on re-entry.",
+        "07BAED": "Read the byte selector from row +$0A.",
+        "07BAF0": "Request the foreground change, independently of display timing.",
+        "07BAF4": "Return to byte A."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Event D = $1D18 + $10*n, n=0..15",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer byte offset. Zero creates, two tests horizontal scroll and four releases.",
+      "refs": [
+        "03C7B3",
+        "03C7E4",
+        "03C834"
+      ]
+    },
+    {
+      "base": "Event D = $1D18 + $10*n, n=0..15",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Inner byte offset. Two skips the initial duplicate check.",
+      "refs": [
+        "03C7BE",
+        "03C7D0"
+      ]
+    },
+    {
+      "base": "Event D = $1D18 + $10*n, n=0..15",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Event ID $0C, replaced only for the cleanup scan and restored afterward.",
+      "refs": [
+        "03C7EC",
+        "03C7F4",
+        "04D3C5",
+        "04D3FA"
+      ]
+    },
+    {
+      "base": "Event D = $1D18 + $10*n, n=0..15",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Group g. Decimal stage 1 uses g0, 2 g1 twice, 3 g5, 4 g3, 6 g7 twice and g6 once, 8 g4. No g2 in the inventory.",
+      "refs": [
+        "03C7D2",
+        "03C7E7",
+        "03C81A",
+        "03C841"
+      ]
+    },
+    {
+      "base": "Event D = $1D18 + $10*n, n=0..15",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Remaining attempts. X3TerrainGroupStart.Read derives the consumed count from this byte in continued creation. Live members alone cannot reconstruct it.",
+      "refs": [
+        "03C7D7",
+        "03C7D9",
+        "03C7DE",
+        "03C859"
+      ]
+    },
+    {
+      "base": "Enemy D = $0D18 + $40*n, n=0..14",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Occupancy and phase. Allocation increments the low byte and zeroes the high byte. Cleanup tests the word.",
+      "refs": [
+        "03C849",
+        "03C84C",
+        "04D3BB",
+        "03C809"
+      ]
+    },
+    {
+      "base": "Enemy D = $0D18 + $40*n, n=0..14",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Actor type, compared during the cleanup pass independently of row.",
+      "refs": [
+        "03C852",
+        "04D3C2"
+      ]
+    },
+    {
+      "base": "Enemy D = $0D18 + $40*n, n=0..14",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Row equals the group base plus the decremented remaining count.",
+      "refs": [
+        "03C855",
+        "03C859",
+        "03C85B",
+        "07B9EC"
+      ]
+    },
+    {
+      "base": "Enemy D = $0D18 + $40*n, n=0..14",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Bank-$06 receiver row pointer set only when the actor initializes.",
+      "refs": [
+        "07B9F9",
+        "07BAC7"
+      ]
+    },
+    {
+      "base": "Enemy D = $0D18 + $40*n, n=0..14",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Fresh destruction delay is four. A latched admission skips the fresh store and decrements the retained byte.",
+      "refs": [
+        "07BA89",
+        "07BA9B",
+        "07BAEB"
+      ]
+    },
+    {
+      "base": "Enemy D = $0D18 + $40*n, n=0..14",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Primary resistance index. The alternate box uses $0F.",
+      "refs": [
+        "07BA14",
+        "07BA33",
+        "07BA58"
+      ]
+    },
+    {
+      "base": "Enemy D = $0D18 + $40*n, n=0..14",
+      "offset": "+$3A",
+      "size": 4,
+      "meaning": "Two little-endian collision box pointers. The first is absent for rows zero through three, both exist for rows four and five.",
+      "refs": [
+        "07BA09",
+        "07BA0E",
+        "07BA3B",
+        "07BA5E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Unsigned integer scroll X. Lower endpoint included, upper excluded.",
+      "refs": [
+        "03C821",
+        "03C824",
+        "03C829"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 30,
+      "meaning": "Scratch holds at most fifteen counted little-endian slot addresses. A provisional self word beyond returned Y is ignored.",
+      "refs": [
+        "04D3CC",
+        "04D401",
+        "03C805"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$002C",
+      "size": 2,
+      "meaning": "Scratch for the direct page self test, then the zero-extended length in bytes.",
+      "refs": [
+        "04D3D0",
+        "04D405",
+        "03C7F6",
+        "03C7F9",
+        "03C7FE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FE0",
+      "size": 2,
+      "meaning": "Stage-local destruction bits. Contact selects a state before a later update commits the bit.",
+      "refs": [
+        "07BAC9",
+        "07BACC",
+        "07BA80"
+      ]
+    },
+    {
+      "base": "Bank $06 group tables",
+      "offset": "$E02B + g",
+      "size": 1,
+      "meaning": "Spawn IDs for g=0..7 in hex are $13, $12, $12, $1A, $13, $1A, $13, $1A.",
+      "refs": [
+        "03C84F",
+        "03C852"
+      ]
+    },
+    {
+      "base": "Bank $06 group tables",
+      "offset": "$E033 + g",
+      "size": 1,
+      "meaning": "Attempt counts are 8, 8, 1, 2, 1, 1, 1, 2.",
+      "refs": [
+        "03C7D4",
+        "03C7D7"
+      ]
+    },
+    {
+      "base": "Bank $06 group tables",
+      "offset": "$E03B + g",
+      "size": 1,
+      "meaning": "First row numbers are 0, 8, 16, 17, 19, 20, 21, 22 in decimal. Row order descends within each group.",
+      "refs": [
+        "03C855",
+        "03C859"
+      ]
+    },
+    {
+      "base": "Bank $06 group tables",
+      "offset": "$E043 + 4*g",
+      "size": 4,
+      "meaning": "Two little-endian words per group in pixels. In order, [2816,5888), [1152,1984), [4992,5632), [2304,4608), [1792,3072), [5632,6912), [4608,5376), [1280,2048).",
+      "refs": [
+        "03C81C",
+        "03C81D",
+        "03C824",
+        "03C829"
+      ]
+    },
+    {
+      "base": "Bank $06 group tables",
+      "offset": "$E063 + g",
+      "size": 1,
+      "meaning": "Independent cleanup ID table. Values equal the spawn ID array on this revision.",
+      "refs": [
+        "03C7E9",
+        "03C7EC"
+      ]
+    },
+    {
+      "base": "Receiver row $06:BE51 + 16*index",
+      "offset": "+$00",
+      "size": 4,
+      "meaning": "Integer X and Y words. Fractional position bytes are untouched by these copies.",
+      "refs": [
+        "07B9FC",
+        "07B9FF",
+        "07BA01",
+        "07BA04"
+      ]
+    },
+    {
+      "base": "Receiver row $06:BE51 + 16*index",
+      "offset": "+$06",
+      "size": 5,
+      "meaning": "Two coordinate deltas added modulo 65536 and a one-byte foreground selector.",
+      "refs": [
+        "07BAD4",
+        "07BADD",
+        "07BAED"
+      ]
+    },
+    {
+      "base": "Receiver row $06:BE51 + 16*index",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Stage-local mask. The 23 distinct placed rows have one set bit each. Row 16 has none.",
+      "refs": [
+        "07BACC",
+        "07BA7D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FA53",
+      "width": 2,
+      "bank": "00",
+      "target": "00FB61",
+      "use": "00DD24",
+      "meaning": "Enemy ID $12 at $00:FA2F plus twice the ID."
+    },
+    {
+      "at": "00FB62",
+      "width": 3,
+      "bank": "07",
+      "target": "07B9C5",
+      "use": "00FB61",
+      "meaning": "Long call for enemy ID $12."
+    },
+    {
+      "at": "00FA55",
+      "width": 2,
+      "bank": "00",
+      "target": "00FB66",
+      "use": "00DD24",
+      "meaning": "Enemy ID $13 at $00:FA2F plus twice the ID."
+    },
+    {
+      "at": "00FB67",
+      "width": 3,
+      "bank": "07",
+      "target": "07B9C5",
+      "use": "00FB66",
+      "meaning": "Long call for enemy ID $13."
+    },
+    {
+      "at": "00FA63",
+      "width": 2,
+      "bank": "00",
+      "target": "00FB89",
+      "use": "00DD24",
+      "meaning": "Enemy ID $1A at $00:FA2F plus twice the ID."
+    },
+    {
+      "at": "00FB8A",
+      "width": 3,
+      "bank": "07",
+      "target": "07B9C5",
+      "use": "00FB89",
+      "meaning": "Long call for enemy ID $1A."
+    },
+    {
+      "at": "03C7B8",
+      "width": 2,
+      "bank": "03",
+      "target": "03C7BE",
+      "use": "03C7B5",
+      "meaning": "Outer state zero, admission and creation."
+    },
+    {
+      "at": "03C7BA",
+      "width": 2,
+      "bank": "03",
+      "target": "03C81A",
+      "use": "03C7B5",
+      "meaning": "Outer state two, camera test."
+    },
+    {
+      "at": "03C7BC",
+      "width": 2,
+      "bank": "03",
+      "target": "03C7E7",
+      "use": "03C7B5",
+      "meaning": "Outer state four, retirement."
+    },
+    {
+      "at": "03C7C3",
+      "width": 2,
+      "bank": "03",
+      "target": "03C7C7",
+      "use": "03C7C0",
+      "meaning": "Inner zero checks duplicates."
+    },
+    {
+      "at": "03C7C5",
+      "width": 2,
+      "bank": "03",
+      "target": "03C7D9",
+      "use": "03C7C0",
+      "meaning": "Inner two continues creation."
+    },
+    {
+      "at": "07B9CC",
+      "width": 2,
+      "bank": "07",
+      "target": "07B9D8",
+      "use": "07B9C9",
+      "meaning": "Receiver initialization."
+    },
+    {
+      "at": "07B9CE",
+      "width": 2,
+      "bank": "07",
+      "target": "07BA27",
+      "use": "07B9C9",
+      "meaning": "Receiver contacts."
+    },
+    {
+      "at": "07B9D0",
+      "width": 2,
+      "bank": "07",
+      "target": "07BA73",
+      "use": "07B9C9",
+      "meaning": "Receiver destruction."
+    },
+    {
+      "at": "80F749",
+      "width": 3,
+      "bank": "03",
+      "target": "03C7B3",
+      "use": "80F748",
+      "meaning": "ID $0C bridge operand."
+    },
+    {
+      "at": "03C7C8",
+      "width": 3,
+      "bank": "04",
+      "target": "04D3E8",
+      "use": "03C7C7",
+      "meaning": "Type-2 duplicate scan."
+    },
+    {
+      "at": "03C7DC",
+      "width": 2,
+      "bank": "03",
+      "target": "03C837",
+      "use": "03C7DB",
+      "meaning": "Attempt one row."
+    },
+    {
+      "at": "03C7EF",
+      "width": 3,
+      "bank": "04",
+      "target": "04D3B3",
+      "use": "03C7EE",
+      "meaning": "Enemy cleanup scan."
+    },
+    {
+      "at": "03C817",
+      "width": 3,
+      "bank": "02",
+      "target": "02D917",
+      "use": "03C816",
+      "meaning": "Release the event and its association."
+    },
+    {
+      "at": "03C83A",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8A7",
+      "use": "03C839",
+      "meaning": "Allocate an enemy slot."
+    },
+    {
+      "at": "07B9DB",
+      "width": 3,
+      "bank": "02",
+      "target": "02E15C",
+      "use": "07B9DA",
+      "meaning": "Generic statistic initialization."
+    },
+    {
+      "at": "07BA1C",
+      "width": 2,
+      "bank": "07",
+      "target": "07BAC5",
+      "use": "07BA1B",
+      "meaning": "Check a prior destruction."
+    },
+    {
+      "at": "07BA28",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "07BA27",
+      "meaning": "Refresh bounds."
+    },
+    {
+      "at": "07BA40",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "use": "07BA3F",
+      "meaning": "Primary contact."
+    },
+    {
+      "at": "07BA63",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "use": "07BA62",
+      "meaning": "Secondary contact."
+    },
+    {
+      "at": "07BA92",
+      "width": 3,
+      "bank": "04",
+      "target": "04D5A2",
+      "use": "07BA91",
+      "meaning": "Vertical shake."
+    },
+    {
+      "at": "07BA96",
+      "width": 2,
+      "bank": "07",
+      "target": "07BAAA",
+      "use": "07BA95",
+      "meaning": "Destruction effects."
+    },
+    {
+      "at": "07BAA0",
+      "width": 2,
+      "bank": "07",
+      "target": "07BAC5",
+      "use": "07BA9F",
+      "meaning": "Delayed patch."
+    },
+    {
+      "at": "07BAA3",
+      "width": 2,
+      "bank": "07",
+      "target": "07BAF7",
+      "use": "07BAA2",
+      "meaning": "Receiver follow-up."
+    },
+    {
+      "at": "07BAA6",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "07BAA5",
+      "meaning": "Clear receiver header."
+    },
+    {
+      "at": "07BAF1",
+      "width": 3,
+      "bank": "02",
+      "target": "02C411",
+      "use": "07BAF0",
+      "meaning": "Request foreground change."
+    }
+  ],
+  "gaps": [
+    "Static revision-specific evidence only. No new emulation. The code counts active controller calls. The first visible update, exact task order, simultaneous camera-band admissions and contact timing are not measured.",
+    "CameraGroup.CanSpawnFromProximity compares Members and layout as well as the peer lifecycle. CameraGroup.OnThink retires named members. The native duplicate and enemy cleanup scans compare only ID after the occupancy and self filters. A reachable behavioral difference has not been demonstrated.",
+    "Only stage 6 has two different placed groups. Their ranges [1280,2048) and [4608,5376) are disjoint and their child IDs differ. Camera transfers and imported state may need separate testing.",
+    "The normal data bank is $06. No local selector or group bounds check occurs. All eight counts are nonzero. A zero count would wrap on the first decrement. ExportTerrainBlock rejects a zero mask, but the unplaced row 16 cannot establish a default package error.",
+    "The collision, foreground and effect services are bounded here by their inputs and return tests. The visual result and persistence across a complete stage reload are not established."
+  ]
+}

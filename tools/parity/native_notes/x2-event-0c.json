@@ -1,0 +1,1254 @@
+{
+  "id": "x2-event-0c",
+  "game": "X2",
+  "title": "Wire Sponge background transitions and re-entry",
+  "summary": "In X2 USA SHA-1 637079014421563283cded6aeaa0604597b2e33c, type 2 ID $0C alone reaches $04:DC71 through the directory word at $80:F850 and veneer at $80:F8B6. The stage $02 source contains two entrances at (1920,640) and (1920,896), both with parameter zero. Either can drive one background controller. Its first visit scans all sixteen small slots for a second live $0C. Player position and the remembered horizontal band then select either a 20-update BG2 hide with half-speed tracking or two successive hidden page rises. An east exit in the upper region leaves the source event marked, whereas west exits and duplicates clear the linked byte for later admission. The receiver uses D=$1E98, word A and byte indexes. Its mode-$02 distance correction uses thresholds 16 and 264 pixels and a 256-pixel page adjustment for large gaps.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/x2-event-review.md",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/Entities/Logical/BackgroundTransition.cs",
+    "XSharp/Engine/Entities/Logical/BackgroundFollow.cs",
+    "XSharp.Tests/X2BackgroundTransitionTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/02.xlevel",
+    "tools/levels/test_x2_scenery_transition.py",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "XSharp/Engine/Levels/CameraEventScanner.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00DB8B",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the Wire Sponge event stream and the WRAM row base.",
+      "notes": {
+        "00DB8E": "Start with a word accumulator for TCD.",
+        "00DB93": "Use direct page zero for loader scratch.",
+        "00DB99": "Use data bank $29 for the stage table and stream.",
+        "00DB9D": "Double the byte at $1FAD. Stage two therefore uses offset four.",
+        "00DBA1": "Fetch a two-byte source offset. Stage two begins at $29:DACD.",
+        "00DBA4": "Store the compressed stream cursor.",
+        "00DBA9": "Reserve WRAM $F800 onward for the column directory.",
+        "00DBAE": "WRAM rows begin at $FA02 immediately after 257 words."
+      }
+    },
+    {
+      "at": "00CF21",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Order the receiver before the event pass when camera work is enabled.",
+      "notes": {
+        "00CF24": "Nonzero $1F2B skips the camera trio. The later type 2 scan still has its own independent gate.",
+        "00CF26": "Advance the primary camera.",
+        "00CF29": "Apply the pending background anchor if present.",
+        "00CF2C": "Advance the receiver before the marker can request either page.",
+        "00CF32": "Select an intervening object pass using $1F29."
+      }
+    },
+    {
+      "at": "00CF34",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted intervening pass.",
+      "notes": {
+        "00CF34": "Run the alternate pass.",
+        "00CF37": "Join the independent type 2 selection."
+      }
+    },
+    {
+      "at": "00CF39",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the event scan independently of the receiver.",
+      "notes": {
+        "00CF39": "Run the ordinary intervening pass when $1F29 is clear.",
+        "00CF3F": "A zero $1F2A selects all live type 2 slots.",
+        "00CF41": "Otherwise the sign-bit-only scan can omit both active markers.",
+        "00CF44": "Skip the ordinary pass."
+      }
+    },
+    {
+      "at": "00CF46",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the ordinary small-slot pass.",
+      "notes": {
+        "00CF46": "Visit nonzero +$00 bytes in ascending slot order."
+      }
+    },
+    {
+      "at": "00D05E",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Call the type 2 veneer for each active record.",
+      "notes": {
+        "00D060": "Start at the first of sixteen $10-byte records.",
+        "00D063": "D points to the current event record.",
+        "00D064": "Restore byte widths before every dispatch, including after a wide-index retirement.",
+        "00D068": "Skip records whose first byte is zero.",
+        "00D06C": "Double the event ID for the bank $00 word table. ID $0C supplies offset $18.",
+        "00D06E": "JSR ($F838,X) reads $F8B6 at $00:F850. The inventory names its $80 mirror.",
+        "00D071": "Clear carry and widen A after the handler. Index width is irrelevant until the next SEP.",
+        "00D074": "Advance the direct page by sixteen bytes.",
+        "00D07A": "Repeat below $1E18."
+      }
+    },
+    {
+      "at": "00D07F",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scan requires bit 7 of the slot byte.",
+      "notes": {
+        "00D081": "Use the same pool as the ordinary scan.",
+        "00D089": "A new activation writes one and this marker never sets bit 7 itself.",
+        "00D08F": "Negative active bytes use the same table and veneers.",
+        "00D095": "Advance one record.",
+        "00D09B": "Use the same exclusive end."
+      }
+    },
+    {
+      "at": "00DD34",
+      "count": 18,
+      "m": 16,
+      "x": 16,
+      "role": "Use the zero-status, in-range camera row to select a pool.",
+      "notes": {
+        "00DD36": "Check only the status byte of the five-byte WRAM row.",
+        "00DD39": "Skip an already claimed row.",
+        "00DD3D": "Y has advanced from the row Y offset one to source-pointer offset three.",
+        "00DD3F": "Keep the two-byte packed source address in direct-page scratch.",
+        "00DD47": "Set DB=$29 for the stage source records.",
+        "00DD4C": "Mask the source type to its low nibble.",
+        "00DD4F": "Type two selects byte offset four in the allocation table.",
+        "00DD51": "The allocator returns A8, X16 and Z set on success."
+      }
+    },
+    {
+      "at": "00DA70",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Select the sixteen-record pool for type 2.",
+      "notes": {
+        "00DA72": "Use the third word at $00:DA79 when X is four."
+      }
+    },
+    {
+      "at": "00DACB",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Find a free local record.",
+      "notes": {
+        "00DACD": "Start at $1D18.",
+        "00DAD3": "Only a zero first word qualifies as free.",
+        "00DAD7": "Advance one $10-byte slot.",
+        "00DADE": "Continue below $1E18, testing up to sixteen slots.",
+        "00DAE2": "A full pool returns one and clears Z."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return a free record in X.",
+      "notes": {
+        "00DAFF": "Set A8 and Z together without narrowing either index."
+      }
+    },
+    {
+      "at": "00DD55",
+      "count": 32,
+      "m": 8,
+      "x": 16,
+      "role": "Claim and unpack the seven-byte placements into the selected record.",
+      "notes": {
+        "00DD55": "If the pool was full the camera row remains unclaimed.",
+        "00DD60": "Mark the linked bank $7E row with one only after successful allocation.",
+        "00DD62": "Restore the source bank $29. Low absolute slot writes still map to WRAM.",
+        "00DD69": "Copy the low Y byte from source +$01.",
+        "00DD6F": "Complete Y. The two stage $02 markers have Y=640 and Y=896.",
+        "00DD75": "Copy ID $0C from packed source +$03.",
+        "00DD7B": "Copy the parameter, zero in both records. The marker does not branch on it.",
+        "00DD81": "Copy X low. Both placements are at X=1920.",
+        "00DD86": "Discard the high three source flag bits when forming X.",
+        "00DD88": "This X word is later reused as previous band and timer by $04:DC71.",
+        "00DD8B": "Set the newly allocated record active with byte one.",
+        "00DD92": "Store the full WRAM row pointer at slot +$0C."
+      }
+    },
+    {
+      "at": "80F8B6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 2 directory entry $0C reaches the stage handler.",
+      "notes": {
+        "80F8B6": "The directory uses the $80 LoROM mirror. The equivalent bank $00 dispatcher calls the same bytes at $00:F8B6. JSL supplies program bank $04.",
+        "80F8BA": "Return to the slot scan. This RTS is width-independent. An exit through $00:DB4B can leave wide indexes."
+      }
+    },
+    {
+      "at": "04DC71",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Check for another live instance only on first dispatch.",
+      "notes": {
+        "04DC71": "The slot scan supplies D equal to this record base and both registers in byte mode.",
+        "04DC73": "An initialized record skips duplicate detection and initial state writes.",
+        "04DC75": "Count other nonempty records with this event ID. $08:DE4A restores byte widths.",
+        "04DC79": "Use the low byte of Y, a byte offset equal to two per other match.",
+        "04DC7A": "Continue only when this is the sole matching live record.",
+        "04DC7C": "Clear the linked source status and retire the duplicate."
+      }
+    },
+    {
+      "at": "04DC80",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the marker and test the upper east exit with unsigned coordinates.",
+      "notes": {
+        "04DC80": "Advance the once-only flag to one.",
+        "04DC84": "Seed action $04, the outer path, before evaluating any band.",
+        "04DC88": "Seed the sampled band with sentinel $06 so the first sample differs.",
+        "04DC8A": "Read integer player coordinates as unsigned words. X and Y indexes remain eight bits.",
+        "04DC92": "At player Y >= 1024 bypass the east exit even beyond its X threshold.",
+        "04DC9A": "Below 3008 pixels continue to the west test.",
+        "04DC9C": "For Y < 1024 and X >= 3008 clear only the marker record, retaining its source event status."
+      }
+    },
+    {
+      "at": "04DCA0",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Test the west limit at every height.",
+      "notes": {
+        "04DCA6": "Player X >= 1728 remains eligible, including equality.",
+        "04DCA8": "At X < 1728 clear the linked status byte before retiring the local record."
+      }
+    },
+    {
+      "at": "04DCAC",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Sample player position, then dispatch the resulting action on the same visit.",
+      "notes": {
+        "04DCAC": "Restore byte accumulator mode before the band and action accesses.",
+        "04DCB0": "Save the last sampled band, including rejected crossings.",
+        "04DCB2": "Update the band and conditionally replace the active action.",
+        "04DCB5": "Use the action byte as the table offset. It can differ from the just-sampled band.",
+        "04DCB7": "Read one of four bank $04 words at offsets 0, 2, 4 and 6.",
+        "04DCBA": "Return to the type 2 veneer."
+      }
+    },
+    {
+      "at": "04DD40",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve two inclusive X thresholds and remember rejected crossings.",
+      "notes": {
+        "04DD40": "Only A is widened. Index X starts at zero and Y limits the scan to two words.",
+        "04DD49": "With DB=$06, compare X position to $0850 and $0A90, little-endian words at $06:F170 and $06:F172.",
+        "04DD4C": "A strictly smaller position stops before this threshold. Equality advances to the next band.",
+        "04DD4E": "Advance by two bytes per crossed threshold.",
+        "04DD51": "A second success leaves byte offset four without a third read.",
+        "04DD55": "Store $00 below 2128, $02 for 2128..2703, and $04 from 2704 up.",
+        "04DD59": "If the band is unchanged, continue the current action. Changing only Y does not reconsider a rejected crossing.",
+        "04DD5D": "Entering band zero always commits.",
+        "04DD64": "For the other two bands compare player Y as a word.",
+        "04DD69": "SEP #$20 preserves carry. Y >= 1024 keeps the old action, even though the newly sampled band was stored.",
+        "04DD6B": "Select this band as the action.",
+        "04DD6D": "Reset its local phase on every accepted band change."
+      }
+    },
+    {
+      "at": "04DCC3",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Outer actions $00 and $04 initialize the same hide interval.",
+      "notes": {
+        "04DCC5": "If the local phase is already nonzero, decrement the pending timer instead.",
+        "04DCC7": "Set phase one, which is a flag on this path.",
+        "04DCCB": "Initialize a twenty-visit countdown. The entry visit does not decrement it.",
+        "04DCCF": "Clear only bit 1 of the main-screen enable shadow to hide BG2.",
+        "04DCD4": "Select background tracking mode $02.",
+        "04DCD7": "Allow the background pass to save the previous camera coordinates again.",
+        "04DCDA": "Increment the background update flag as a byte. No store clears the separate rise-busy byte here."
+      }
+    },
+    {
+      "at": "04DCDE",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the BG2 bit at countdown zero.",
+      "notes": {
+        "04DCDE": "Predecrement the countdown. With setup at visit zero, zero occurs at visit twenty.",
+        "04DCE0": "Keep the current action while the result is nonzero.",
+        "04DCE4": "Restore bit 1 without replacing the rest of the main-screen mask.",
+        "04DCE9": "Select action $06, an idle return until a new accepted crossing."
+      }
+    },
+    {
+      "at": "04DCEC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Middle action dispatches its own three phases.",
+      "notes": {
+        "04DCEC": "The same +$03 used as a flag by outer actions is an even offset here.",
+        "04DCEE": "Read a word in program bank $04 at $DCF1 plus phase 0, 2 or 4. The selected RTS returns to $04:DCBA."
+      }
+    },
+    {
+      "at": "04DCF7",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Start the first hidden page at (0,1280).",
+      "notes": {
+        "04DCF9": "Advance to the first busy wait.",
+        "04DCFB": "Widen A for the integer coordinate stores.",
+        "04DD00": "Replace background X with zero.",
+        "04DD06": "Set background Y to 1280 pixels.",
+        "04DD0D": "Clear the BG2 main-screen bit before the request.",
+        "04DD10": "Select camera mode $06 and set its busy latch. The camera receiver advances on its next pass.",
+        "04DD14": "This RTS also serves as the action $06 entry."
+      }
+    },
+    {
+      "at": "04DD15",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Wait until the first page completes, then request (256,1280).",
+      "notes": {
+        "04DD18": "The nonzero busy byte returns without changing the phase.",
+        "04DD1C": "Select the final wait.",
+        "04DD20": "Write the new horizontal low byte.",
+        "04DD25": "Write high byte one. Y retains the position reached on the previous completion.",
+        "04DD28": "Start the second rise without showing BG2 between requests."
+      }
+    },
+    {
+      "at": "04DD2D",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Show BG2 and freeze its final coordinates after the second completion.",
+      "notes": {
+        "04DD30": "Do nothing while the second request is busy.",
+        "04DD34": "Select completed action $06.",
+        "04DD38": "Set bit 1 in the main-screen mask.",
+        "04DD3B": "Request mode $0C and stop the background refresh helper."
+      }
+    },
+    {
+      "at": "08DE4A",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Scan sixteen small records and return two per matching record other than self.",
+      "notes": {
+        "08DE4A": "Use A16 and word indexes throughout the walk, except for the ID comparison.",
+        "08DE4C": "Y is a byte offset in a low-WRAM list, initially zero.",
+        "08DE4F": "First slot is $1D18.",
+        "08DE55": "A zero word at +$00 skips the ID comparison. A nonzero header can include a slot awaiting initialization.",
+        "08DE5C": "Compare the single ID byte at +$0A with the current marker. Parameter and placement coordinates are ignored.",
+        "08DE60": "REP #$20 leaves the comparison flags intact.",
+        "08DE63": "Write the matching address to the scratch list before testing for self.",
+        "08DE67": "Keep the current direct-page address in temporary storage at $002C.",
+        "08DE6D": "A self match leaves Y unchanged. Only the first Y bytes form the resulting list.",
+        "08DE6F": "Each distinct matching slot contributes a two-byte address.",
+        "08DE73": "Advance by $10 bytes.",
+        "08DE7A": "Stop at $1E18 exclusive.",
+        "08DE7C": "Return A8 and byte indexes. Y cannot exceed thirty for a live caller in the pool."
+      }
+    },
+    {
+      "at": "00DB4B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Release the source link for a duplicate or westward exit.",
+      "notes": {
+        "00DB4B": "The duplicate arrives with A8 and the west exit with A16. Force byte stores on either path.",
+        "00DB4D": "Read the little-endian link in X16.",
+        "00DB51": "A null link goes directly to the common local cleanup.",
+        "00DB57": "Use bank $7E temporarily.",
+        "00DB58": "Clear one byte at the linked address so the source can be considered again.",
+        "00DB5B": "Restore the data bank before falling through to disposal."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Clear the slot without necessarily releasing its source.",
+      "notes": {
+        "00DB5C": "The upper east exit enters in A16/X8. The linked cleanup can fall through in A8/X16. REP widens only A.",
+        "00DB5E": "Clear bytes +$00 and +$01.",
+        "00DB60": "Clear action and phase at +$02 and +$03.",
+        "00DB62": "Also clear +$0E and +$0F. Other bytes, including the source link, are not wiped here.",
+        "00DB64": "Restore A8 before returning to the veneer. Neither exit explicitly shows BG2."
+      }
+    },
+    {
+      "at": "00E019",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long entry for either page request.",
+      "notes": {
+        "00E019": "The local helper installs mode $06. It restores the caller status before RTS."
+      }
+    },
+    {
+      "at": "00E01D",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Install the rise mode without losing the prior mode on a restart.",
+      "notes": {
+        "00E01E": "Select byte widths for the mode and request flags.",
+        "00E025": "If already in mode six, preserve the saved return mode.",
+        "00E027": "Otherwise save the outgoing mode.",
+        "00E02C": "Set the camera receiver to mode $06.",
+        "00E02F": "Set the rise substate to zero.",
+        "00E032": "Set the single busy byte to six, leaving its neighbor untouched on request.",
+        "00E035": "Restore the incoming widths."
+      }
+    },
+    {
+      "at": "00E036",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the long entry.",
+      "notes": {
+        "00E036": "Status restored to byte widths for the $0C caller."
+      }
+    },
+    {
+      "at": "00E009",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Hold the scroll after the second page.",
+      "notes": {
+        "00E00E": "Use background mode $0C, whose table target is RTS.",
+        "00E011": "Also inhibit the previous-coordinate copy with $0C at $1EAA.",
+        "00E014": "Disable the additional background work guarded by $1E98.",
+        "00E017": "Restore caller status."
+      }
+    },
+    {
+      "at": "00E018",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the marker after freezing the receiver.",
+      "notes": {
+        "00E018": "The marker resumes at $04:DD3F."
+      }
+    },
+    {
+      "at": "00DEDC",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Run the background receiver and publish its scroll words.",
+      "notes": {
+        "00DEDC": "Save status and D. This caller uses byte indexes.",
+        "00DEE3": "Use D=$1E98, distinct from the marker direct page.",
+        "00DEE6": "If $1EAA is nonzero skip the previous-coordinate copy.",
+        "00DEEA": "Copy background integer X to the previous-X word.",
+        "00DEEE": "Copy background integer Y to the previous-Y word.",
+        "00DEF2": "Dispatch an even byte offset through the mode table in bank $00.",
+        "00DEF7": "Skip the additional background service if +$00 is zero.",
+        "00DEF9": "Call the background refresh service with A16. Its PHP and PLP preserve the widths.",
+        "00DEFE": "Publish horizontal scroll to the word at $00B9.",
+        "00DF03": "Publish vertical scroll to the word at $00BB.",
+        "00DF06": "Restore the caller direct page."
+      }
+    },
+    {
+      "at": "00DF07",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Restore the receiver caller status.",
+      "notes": {
+        "00DF07": "PLP returns to byte A and byte indexes on the standard call path."
+      }
+    },
+    {
+      "at": "00DF08",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the receiver pass.",
+      "notes": {
+        "00DF08": "Return before the later small-slot scan."
+      }
+    },
+    {
+      "at": "00DF23",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Mode $0C leaves the coordinates in place.",
+      "notes": {
+        "00DF23": "Immediate return to the shared publication path."
+      }
+    },
+    {
+      "at": "00DFDB",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Mode six dispatches the camera-side step.",
+      "notes": {
+        "00DFDB": "Read the byte at $1E9A. The current direct page is the receiver.",
+        "00DFDD": "The bank $00 table has two words at offsets 0 and 2."
+      }
+    },
+    {
+      "at": "00DFE4",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Move down one page on the first receiver visit after a request.",
+      "notes": {
+        "00DFE6": "Remember the target Y word at $1EB4.",
+        "00DFE9": "Add 256 pixels to that Y position.",
+        "00DFEC": "Publish the displaced Y in the receiver record.",
+        "00DFF0": "Switch to substate two for subsequent visits."
+      }
+    },
+    {
+      "at": "00DFF3",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Rise in sixteen-pixel steps until the saved coordinate is reached.",
+      "notes": {
+        "00DFF6": "Subtract sixteen pixels as a 16-bit word.",
+        "00DFF9": "Install the new Y before testing it.",
+        "00DFFD": "Return until exact equality. An uninterrupted 256-pixel displacement needs sixteen such visits.",
+        "00E001": "Restore the saved mode via the 8-bit X register.",
+        "00E003": "A remains wide. This clears both the substate and the saved mode at $1E9A..1E9B.",
+        "00E005": "The word store clears both $1F3A and $1F3B. The marker tests only the former."
+      }
+    },
+    {
+      "at": "00DF24",
+      "count": 15,
+      "m": 16,
+      "x": 8,
+      "role": "Mode two computes half-camera targets and corrects the horizontal distance.",
+      "notes": {
+        "00DF24": "Compute Y from the camera and the retained vertical offset.",
+        "00DF27": "Compute X in the same way.",
+        "00DF2F": "Use the sign bit of the 16-bit difference from previous X.",
+        "00DF34": "Keep the target if the nonnegative difference is less than sixteen.",
+        "00DF39": "For 16..263 use the positive step branch.",
+        "00DF41": "At 264 or more use target minus 256 instead of a step.",
+        "00DF43": "Continue with Y."
+      }
+    },
+    {
+      "at": "00DF45",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Advance right by one ordinary step.",
+      "notes": {
+        "00DF4B": "Install previous X plus sixteen.",
+        "00DF4D": "Join vertical correction."
+      }
+    },
+    {
+      "at": "00DF4F",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Correct a negative horizontal difference.",
+      "notes": {
+        "00DF52": "Complete two's complement negation to obtain the magnitude.",
+        "00DF56": "Keep the target below sixteen.",
+        "00DF5B": "Use a step below 264.",
+        "00DF63": "For the larger gap use target plus 256.",
+        "00DF65": "Join vertical correction."
+      }
+    },
+    {
+      "at": "00DF67",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Advance left by one ordinary step.",
+      "notes": {
+        "00DF6D": "Install previous X minus sixteen."
+      }
+    },
+    {
+      "at": "00DF6F",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Correct the vertical distance on the same receiver visit.",
+      "notes": {
+        "00DF74": "A negative difference takes the upward path.",
+        "00DF79": "Keep the target below sixteen pixels.",
+        "00DF7E": "Step for distances from sixteen through 263.",
+        "00DF86": "For the larger gap use target minus 256.",
+        "00DF88": "Return through the shared RTS."
+      }
+    },
+    {
+      "at": "00DF8A",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Step downward from the previous coordinate.",
+      "notes": {
+        "00DF90": "Install previous Y plus sixteen.",
+        "00DF92": "Return through the shared RTS."
+      }
+    },
+    {
+      "at": "00DF94",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Compare magnitude on the upward path.",
+      "notes": {
+        "00DF97": "Complete the magnitude calculation.",
+        "00DF9B": "Keep the target below sixteen.",
+        "00DFA0": "Use one step while below 264.",
+        "00DFA8": "For the larger gap install target plus 256.",
+        "00DFAA": "Jump to the shared RTS."
+      }
+    },
+    {
+      "at": "00DFAC",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Step upward or return.",
+      "notes": {
+        "00DFB2": "Install previous Y minus sixteen.",
+        "00DFB4": "Return to the common background publication path."
+      }
+    },
+    {
+      "at": "00E07B",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Compute the horizontal tracking target.",
+      "notes": {
+        "00E07E": "Logical right shift halves the unsigned integer camera X.",
+        "00E080": "Add the retained receiver X offset.",
+        "00E082": "Install the raw target before distance correction."
+      }
+    },
+    {
+      "at": "00E085",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Compute the vertical tracking target.",
+      "notes": {
+        "00E088": "Logical right shift halves the unsigned integer camera Y.",
+        "00E08A": "Add the retained receiver Y offset.",
+        "00E08C": "Install the raw target before distance correction."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 slot D=$1D18 + $10 times index 0..15",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation byte. Allocation increments it to one. The ordinary scan checks nonzero and the restricted scan requires bit 7. The allocator and duplicate scan both test the word including +$01.",
+      "refs": [
+        "00DD8B",
+        "00D066",
+        "00D087",
+        "08DE52",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Type 2 slot D=$1D18 + $10 times index 0..15",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "One-time initialization flag. Only a zero value runs the duplicate scan.",
+      "refs": [
+        "04DC71",
+        "04DC80",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Type 2 slot D=$1D18 + $10 times index 0..15",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Current action. Values 0 and 4 alias the outer countdown, 2 is the two-page rise, 6 is idle. A rejected band crossing preserves this value.",
+      "refs": [
+        "04DC84",
+        "04DCB5",
+        "04DD6B",
+        "04DCE9",
+        "04DD34"
+      ]
+    },
+    {
+      "base": "Type 2 slot D=$1D18 + $10 times index 0..15",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Phase local to the action. Zero initializes. One indicates the outer timer. Middle phases 2 and 4 wait for successive page completions.",
+      "refs": [
+        "04DD6D",
+        "04DCC7",
+        "04DCEC",
+        "04DCF9",
+        "04DD1C"
+      ]
+    },
+    {
+      "base": "Type 2 slot D=$1D18 + $10 times index 0..15",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "Most recently sampled band 0, 2 or 4, initialized to sentinel 6. Updated before the Y admission check.",
+      "refs": [
+        "04DC88",
+        "04DCAE",
+        "04DD55"
+      ]
+    },
+    {
+      "base": "Type 2 slot D=$1D18 + $10 times index 0..15",
+      "offset": "+$05",
+      "size": 1,
+      "meaning": "Originally X low, then the previous sampled band. The control thresholds use player X instead of this placement coordinate.",
+      "refs": [
+        "00DD81",
+        "04DCB0",
+        "04DD57"
+      ]
+    },
+    {
+      "base": "Type 2 slot D=$1D18 + $10 times index 0..15",
+      "offset": "+$06",
+      "size": 1,
+      "meaning": "Originally X high masked to five bits. Outer actions repurpose it as the twenty-visit countdown.",
+      "refs": [
+        "00DD88",
+        "04DCCB",
+        "04DCDE"
+      ]
+    },
+    {
+      "base": "Type 2 slot D=$1D18 + $10 times index 0..15",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Placement Y in integer pixels. The camera row determines admission. The controller itself checks player Y.",
+      "refs": [
+        "00DD69",
+        "00DD6F"
+      ]
+    },
+    {
+      "base": "Type 2 slot D=$1D18 + $10 times index 0..15",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Event ID $0C, the duplicate key and the directory index before doubling.",
+      "refs": [
+        "00DD75",
+        "00D06A",
+        "08DE5C"
+      ]
+    },
+    {
+      "base": "Type 2 slot D=$1D18 + $10 times index 0..15",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Source parameter zero in both stage $02 records. The reviewed controller does not consult it.",
+      "refs": [
+        "00DD7B"
+      ]
+    },
+    {
+      "base": "Type 2 slot D=$1D18 + $10 times index 0..15",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Pointer to the five-byte camera row in bank $7E. A null pointer suppresses the status clear.",
+      "refs": [
+        "00DD92",
+        "00DB4F",
+        "00DB58"
+      ]
+    },
+    {
+      "base": "WRAM $7E:0000",
+      "offset": "$00C1",
+      "size": 1,
+      "meaning": "Main-screen enable mask. The handler clears or sets bit 1 only. A retirement leaves it unchanged.",
+      "refs": [
+        "04DCCF",
+        "04DCE4",
+        "04DD0D",
+        "04DD38"
+      ]
+    },
+    {
+      "base": "WRAM $7E:0000",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Unsigned player X in integer pixels. West boundary 1728, upper east boundary 3008.",
+      "refs": [
+        "04DC94",
+        "04DCA0",
+        "04DD46"
+      ]
+    },
+    {
+      "base": "WRAM $7E:0000",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Unsigned integer Y. Values below 1024 enable upper exit and nonzero band changes.",
+      "refs": [
+        "04DC8C",
+        "04DD61"
+      ]
+    },
+    {
+      "base": "WRAM $7E:0000",
+      "offset": "$1E98",
+      "size": 1,
+      "meaning": "Nonzero enables the auxiliary background update. Outer startup increments it, hold clears it.",
+      "refs": [
+        "04DCDA",
+        "00DEF5",
+        "00E014"
+      ]
+    },
+    {
+      "base": "WRAM $7E:0000",
+      "offset": "$1E99",
+      "size": 1,
+      "meaning": "Even receiver mode offset. Values $02, $06 and $0C select half tracking, rise and hold.",
+      "refs": [
+        "04DCD4",
+        "00DEF0",
+        "00E02C",
+        "00E00E"
+      ]
+    },
+    {
+      "base": "WRAM $7E:0000",
+      "offset": "$1E9A",
+      "size": 2,
+      "meaning": "Low byte is the rise step and high byte the saved return mode. The completion store clears both after X8 restores the mode.",
+      "refs": [
+        "00E027",
+        "00E02F",
+        "00DFF0",
+        "00DFFF",
+        "00E003"
+      ]
+    },
+    {
+      "base": "WRAM $7E:0000",
+      "offset": "$1E9D",
+      "size": 2,
+      "meaning": "Background X in pixels. First page zero, second page 256. The receiver publishes the current word at $00B9.",
+      "refs": [
+        "04DD00",
+        "04DD20",
+        "04DD25",
+        "00DEFC",
+        "00DEFE"
+      ]
+    },
+    {
+      "base": "WRAM $7E:0000",
+      "offset": "$1EA0",
+      "size": 2,
+      "meaning": "Background Y in pixels. First page sets 1280. Second page uses the completed first Y. The receiver publishes it at $00BB.",
+      "refs": [
+        "04DD06",
+        "00DFEC",
+        "00DFF9",
+        "00DF01",
+        "00DF03"
+      ]
+    },
+    {
+      "base": "WRAM $7E:0000",
+      "offset": "$1EAA",
+      "size": 1,
+      "meaning": "Nonzero suppresses the previous-coordinate copy in the camera receiver.",
+      "refs": [
+        "04DCD7",
+        "00DEE4",
+        "00E011"
+      ]
+    },
+    {
+      "base": "WRAM $7E:0000",
+      "offset": "$1EB4",
+      "size": 2,
+      "meaning": "Exact Y to reach after the 256-pixel displacement. Word arithmetic subtracts sixteen each subsequent visit.",
+      "refs": [
+        "00DFE6",
+        "00DFFB"
+      ]
+    },
+    {
+      "base": "WRAM $7E:0000",
+      "offset": "$1F2A",
+      "size": 1,
+      "meaning": "Nonzero selects the restricted type 2 scan. Independent of $1F2B.",
+      "refs": [
+        "00CF3C",
+        "00CF3F"
+      ]
+    },
+    {
+      "base": "WRAM $7E:0000",
+      "offset": "$1F2B",
+      "size": 1,
+      "meaning": "Nonzero skips the camera trio before the separate event pass.",
+      "refs": [
+        "00CF21",
+        "00CF24"
+      ]
+    },
+    {
+      "base": "WRAM $7E:0000",
+      "offset": "$1F3A",
+      "size": 2,
+      "meaning": "Low byte is busy. The request sets only that byte to six. Completion clears a word including $1F3B. The role of the neighbor is unresolved.",
+      "refs": [
+        "00E032",
+        "04DD15",
+        "04DD2D",
+        "00E005"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$F170",
+      "size": 4,
+      "meaning": "Two little-endian unsigned X thresholds 2128 and 2704. The scan reads at most two words, advancing X by two each time.",
+      "refs": [
+        "04DD44",
+        "04DD49",
+        "04DD4E"
+      ]
+    },
+    {
+      "base": "ROM source bank $29",
+      "offset": "$DBC2",
+      "size": 7,
+      "meaning": "Stage $02 row 32 at column $3C. Type 2, Y=640, ID $0C, parameter zero, X=1920.",
+      "refs": [
+        "00DD4A",
+        "00DD66",
+        "00DD72",
+        "00DD78",
+        "00DD7E"
+      ]
+    },
+    {
+      "base": "ROM source bank $29",
+      "offset": "$DBC9",
+      "size": 7,
+      "meaning": "Stage $02 row 33 in the same column. Type 2, Y=896, ID $0C, parameter zero, X=1920.",
+      "refs": [
+        "00DD4A",
+        "00DD66",
+        "00DD72",
+        "00DD78",
+        "00DD7E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "29D3D5",
+      "width": 2,
+      "bank": "29",
+      "target": "29DACD",
+      "use": "00DBA1",
+      "meaning": "Stage two word in the $29:D3D1 source table. The next stream starts at $29:DE05."
+    },
+    {
+      "at": "00DD52",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA70",
+      "use": "00DD51",
+      "meaning": "Long call to the allocator dispatcher."
+    },
+    {
+      "at": "00DA79",
+      "width": 2,
+      "bank": "00",
+      "target": "00DACB",
+      "use": "00DA72",
+      "meaning": "Offset four selects the type 2 pool."
+    },
+    {
+      "at": "00CF2D",
+      "width": 2,
+      "bank": "00",
+      "target": "00DEDC",
+      "use": "00CF2C",
+      "meaning": "Run the camera receiver before the marker."
+    },
+    {
+      "at": "00CF42",
+      "width": 2,
+      "bank": "00",
+      "target": "00D07F",
+      "use": "00CF41",
+      "meaning": "Sign-bit-only small-slot pass."
+    },
+    {
+      "at": "00CF47",
+      "width": 2,
+      "bank": "00",
+      "target": "00D05E",
+      "use": "00CF46",
+      "meaning": "Ordinary small-slot pass."
+    },
+    {
+      "at": "00F850",
+      "width": 2,
+      "bank": "00",
+      "target": "00F8B6",
+      "use": "00D06E",
+      "meaning": "ID $0C uses this program-bank word. The inventory labels the same physical entry $80:F850 and the veneer $80:F8B6."
+    },
+    {
+      "at": "80F8B7",
+      "width": 3,
+      "bank": "04",
+      "target": "04DC71",
+      "use": "80F8B6",
+      "meaning": "Long address in the only matching JSL and RTS veneer."
+    },
+    {
+      "at": "04DC76",
+      "width": 3,
+      "bank": "08",
+      "target": "08DE4A",
+      "use": "04DC75",
+      "meaning": "Count other live markers sharing this ID."
+    },
+    {
+      "at": "04DC7D",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "04DC7C",
+      "meaning": "Retire the duplicate and release the row."
+    },
+    {
+      "at": "04DC9D",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "04DC9C",
+      "meaning": "Upper east exit retains the row mark."
+    },
+    {
+      "at": "04DCA9",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "04DCA8",
+      "meaning": "West exit releases the row."
+    },
+    {
+      "at": "04DCB3",
+      "width": 2,
+      "bank": "04",
+      "target": "04DD40",
+      "use": "04DCB2",
+      "meaning": "Classify the current player position."
+    },
+    {
+      "at": "04DCBB",
+      "width": 2,
+      "bank": "04",
+      "target": "04DCC3",
+      "use": "04DCB7",
+      "meaning": "Action zero, left outer band."
+    },
+    {
+      "at": "04DCBD",
+      "width": 2,
+      "bank": "04",
+      "target": "04DCEC",
+      "use": "04DCB7",
+      "meaning": "Action two, middle sequence."
+    },
+    {
+      "at": "04DCBF",
+      "width": 2,
+      "bank": "04",
+      "target": "04DCC3",
+      "use": "04DCB7",
+      "meaning": "Action four, right outer band and initial default."
+    },
+    {
+      "at": "04DCC1",
+      "width": 2,
+      "bank": "04",
+      "target": "04DD14",
+      "use": "04DCB7",
+      "meaning": "Action six, inactive RTS embedded at the end of the first request."
+    },
+    {
+      "at": "04DCF1",
+      "width": 2,
+      "bank": "04",
+      "target": "04DCF7",
+      "use": "04DCEE",
+      "meaning": "Middle phase zero sets the first page."
+    },
+    {
+      "at": "04DCF3",
+      "width": 2,
+      "bank": "04",
+      "target": "04DD15",
+      "use": "04DCEE",
+      "meaning": "Middle phase two waits for the first completion."
+    },
+    {
+      "at": "04DCF5",
+      "width": 2,
+      "bank": "04",
+      "target": "04DD2D",
+      "use": "04DCEE",
+      "meaning": "Middle phase four waits for the second completion."
+    },
+    {
+      "at": "04DD11",
+      "width": 3,
+      "bank": "00",
+      "target": "00E019",
+      "use": "04DD10",
+      "meaning": "Request the initial rise."
+    },
+    {
+      "at": "04DD29",
+      "width": 3,
+      "bank": "00",
+      "target": "00E019",
+      "use": "04DD28",
+      "meaning": "Request the second rise."
+    },
+    {
+      "at": "04DD3C",
+      "width": 3,
+      "bank": "00",
+      "target": "00E009",
+      "use": "04DD3B",
+      "meaning": "Hold the final page."
+    },
+    {
+      "at": "00E01A",
+      "width": 2,
+      "bank": "00",
+      "target": "00E01D",
+      "use": "00E019",
+      "meaning": "Local mode-six setup."
+    },
+    {
+      "at": "00DF0B",
+      "width": 2,
+      "bank": "00",
+      "target": "00DF24",
+      "use": "00DEF2",
+      "meaning": "Background mode two computes half tracking."
+    },
+    {
+      "at": "00DF0F",
+      "width": 2,
+      "bank": "00",
+      "target": "00DFDB",
+      "use": "00DEF2",
+      "meaning": "Mode six uses a separate two-entry rise table."
+    },
+    {
+      "at": "00DF15",
+      "width": 2,
+      "bank": "00",
+      "target": "00DF23",
+      "use": "00DEF2",
+      "meaning": "Mode twelve returns without motion."
+    },
+    {
+      "at": "00DFE0",
+      "width": 2,
+      "bank": "00",
+      "target": "00DFE4",
+      "use": "00DFDD",
+      "meaning": "Step zero remembers Y and displaces it by 256."
+    },
+    {
+      "at": "00DFE2",
+      "width": 2,
+      "bank": "00",
+      "target": "00DFF3",
+      "use": "00DFDD",
+      "meaning": "Step two moves upward sixteen pixels."
+    },
+    {
+      "at": "00DF25",
+      "width": 2,
+      "bank": "00",
+      "target": "00E085",
+      "use": "00DF24",
+      "meaning": "Compute vertical target first."
+    },
+    {
+      "at": "00DF28",
+      "width": 2,
+      "bank": "00",
+      "target": "00E07B",
+      "use": "00DF27",
+      "meaning": "Compute horizontal target second."
+    }
+  ],
+  "gaps": [
+    "Timing is in eligible dispatches. With the receiver and marker each running once per pass, the two requests occur at visits 0 and 17. Completion at 34 shows BG2. Outer visibility returns at 20. Neither retirement restores the mask, and the native rise busy flag survives an outer interruption. No emulator or rendered-frame comparison was performed.",
+    "Static difference in the handling of offsets. Native outer startup at $04:DCC3 does not reset $1EA2 or $1EA4. Mode two adds those words to the halved camera coordinates at $00:E080 and $00:E08A. BackgroundTransition.OnThink passes a zero offset to BackgroundFollow.Change. A nonzero retained offset would differ. The packaged Wire Sponge transition uses zero force offsets at checkpoints 0 and 1, so a visible divergence there has not been established.",
+    "The marker reads unsigned 16-bit coordinates, while BackgroundTransition.OnThink compares signed floored integers. The duplicate helper compares event ID across the physical pool. XSharp compares receiver name and layout among live or spawning markers. Both packaged placements share one receiver. The reviewed data does not establish a disagreement for ordinary stage coordinates.",
+    "BackgroundFollow.RiseTo explicitly installs both coordinates on its second request. Native $04:DD20 and $04:DD25 only rewrite X. Both give Y=1280 on an uninterrupted completion. Other writers, interrupted transitions and independent camera or event gates require a trace to establish any gameplay difference.",
+    "The package event hash agrees with the local source inventory. Existing X2BackgroundTransitionTests cover admission, countdown, duplicate retirement and interruptions. No tests were run in this static review. The auxiliary tile update at $00:B3B7 and precise display latency remain outside this analysis."
+  ]
+}

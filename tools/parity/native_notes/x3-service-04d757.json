@@ -1,0 +1,1125 @@
+{
+  "id": "x3-service-04d757",
+  "game": "X3",
+  "title": "Saved-contact reconstruction and stationary impact allocation",
+  "summary": "The X3 USA receiver path computes each integer contact coordinate separately, then latches the pair in the weapon. Three weapon exits call $04:D757. A free $20-byte effect record receives status one, type $09, subtype $01, the two saved coordinates and the weapon direct-page base. Exhaustion writes nothing to the pool and PLP restores the caller flags on either path. The effect stays stationary because its subtype skips motion. In the gated scheduler a positive status prevents even first-time initialization. Bank $00 addresses use the same LoROM bytes as their $80 mirrors, matching the earlier buster review. The $04:D757 entry is called directly in ROM. The low-RAM slot bases are data addresses.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-buster-hit.md",
+    "docs/parity/native-code/x3/x3-frost-shield.md",
+    "docs/parity/x3-frost-shield/README.md",
+    "docs/parity/x3-frost-shield/native/source.json",
+    "XSharp/Engine/Players/X3BusterControl.cs",
+    "XSharp/Engine/Players/X3FrostShieldControl.cs"
+  ],
+  "blocks": [
+    {
+      "at": "04CFC7",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Save the two contact coordinates to the selected weapon after the receiver has accepted a hit.",
+      "notes": {
+        "04CFC7": "The receiver is still the direct page. Preserve the 16-bit weapon slot base in X.",
+        "04CFC8": "Recompute contact into low RAM, temporarily using X and Y for box addresses.",
+        "04CFCC": "Restore the weapon base before either indexed store.",
+        "04CFCD": "Select word transfers for the integer coordinates.",
+        "04CFD2": "Latch scratch X into the weapon at +$33.",
+        "04CFD8": "Latch scratch Y into the weapon at +$35.",
+        "04CFDB": "Narrow both register classes before pulling the two previously stacked result bytes.",
+        "04CFDE": "Skip the explicit overflow set for a zero secondary result.",
+        "04CFE2": "Return the primary result independently of the saved point."
+      }
+    },
+    {
+      "at": "04D781",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Prepare both box pointers and choose between the weapon origin and the facing edge on X.",
+      "notes": {
+        "04D781": "Preserve the caller status. The indexed caller has 16-bit X and Y.",
+        "04D784": "Recompute inclusive overlap with the receiver in D and weapon in X. This path assumes a valid overlap and does not test the returned carry.",
+        "04D788": "Save the weapon slot base for either origin fallback.",
+        "04D78C": "Load the weapon box address from its slot into X, then transfer it to Y.",
+        "04D790": "X now holds the receiver box offset. Both box offsets are in the existing data bank.",
+        "04D794": "Read the weapon horizontal half-extent as a byte.",
+        "04D797": "Compare against only the low byte of the unsigned overlap at $0004.",
+        "04D79A": "A strictly smaller half-extent uses the weapon integer X. Equality takes the edge calculation.",
+        "04D79C": "Start a logical right shift of the full overlap word.",
+        "04D79F": "Finish floor division by two, carrying the high byte low bit into bit 7.",
+        "04D7A2": "Read the sign of the separate signed overlap at $0000.",
+        "04D7A5": "A negative signed overlap selects the receiver left edge."
+      }
+    },
+    {
+      "at": "04D7A7",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve the receiver X offset for the right edge.",
+      "notes": {
+        "04D7A7": "Load the signed byte offset from the receiver box.",
+        "04D7AA": "Facing bit $40 controls horizontal mirroring.",
+        "04D7AC": "A clear bit keeps the original offset.",
+        "04D7AE": "Complement and increment in eight bits for the mirrored offset.",
+        "04D7B1": "Refresh the sign from the byte before widening A.",
+        "04D7B5": "A negative byte takes the sign-fill path.",
+        "04D7B7": "Clear the upper byte for a nonnegative offset.",
+        "04D7BA": "Skip the negative sign fill."
+      }
+    },
+    {
+      "at": "04D7BC",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Sign-extend a negative right-edge X offset.",
+      "notes": {
+        "04D7BC": "Force the upper byte to $FF."
+      }
+    },
+    {
+      "at": "04D7BF",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Move inward from the right edge of the receiver.",
+      "notes": {
+        "04D7C0": "Add the signed horizontal offset to the receiver integer X.",
+        "04D7C2": "Preserve the center in scratch.",
+        "04D7C8": "Zero-extend the receiver horizontal half-extent.",
+        "04D7CC": "Add the center to obtain the right edge.",
+        "04D7D0": "Subtract the halved overlap.",
+        "04D7D3": "Replace the signed X overlap with the resulting contact X.",
+        "04D7D6": "Join the independent Y calculation."
+      }
+    },
+    {
+      "at": "04D7D8",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve the receiver X offset for the left edge.",
+      "notes": {
+        "04D7D8": "Load the signed byte offset from the receiver box.",
+        "04D7DB": "Facing bit $40 controls horizontal mirroring.",
+        "04D7DD": "A clear bit keeps the original offset.",
+        "04D7DF": "Complement and increment in eight bits for the mirrored offset.",
+        "04D7E2": "Refresh the sign from the byte before widening A.",
+        "04D7E6": "A negative byte takes the sign-fill path.",
+        "04D7E8": "Clear the upper byte for a nonnegative offset.",
+        "04D7EB": "Skip the negative sign fill."
+      }
+    },
+    {
+      "at": "04D7ED",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Sign-extend a negative left-edge X offset.",
+      "notes": {
+        "04D7ED": "Force the upper byte to $FF."
+      }
+    },
+    {
+      "at": "04D7F0",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Move inward from the left edge of the receiver.",
+      "notes": {
+        "04D7F1": "Compute the receiver center in integer pixels.",
+        "04D7F3": "Keep the center on the stack while extracting the half-extent.",
+        "04D7FA": "Store the unsigned horizontal half-extent.",
+        "04D7FF": "Subtract it from the restored center to reach the left edge.",
+        "04D803": "Add the halved overlap.",
+        "04D806": "Write the computed contact X.",
+        "04D809": "Continue with Y."
+      }
+    },
+    {
+      "at": "04D80B",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Use the original weapon X for a deep overlap.",
+      "notes": {
+        "04D80D": "Preserve the weapon box pointer for the second axis.",
+        "04D80E": "Recover the weapon slot base from scratch.",
+        "04D811": "Fetch integer origin X directly, without the weapon box offset.",
+        "04D814": "Use that origin as contact X.",
+        "04D817": "Restore the box pointer."
+      }
+    },
+    {
+      "at": "04D818",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Select the vertical fallback or the inward-facing edge independently of X.",
+      "notes": {
+        "04D818": "Restore byte arithmetic after every X path.",
+        "04D81A": "Read the weapon vertical half-extent.",
+        "04D81D": "Only the low byte of the unsigned Y overlap participates in this comparison.",
+        "04D820": "Use the weapon origin if the half-extent is strictly smaller.",
+        "04D822": "Shift the high byte of the unsigned Y overlap.",
+        "04D825": "Rotate the low byte through carry to halve the word.",
+        "04D828": "The high byte of the signed Y overlap gives the side.",
+        "04D82B": "A negative value selects the upper edge."
+      }
+    },
+    {
+      "at": "04D82D",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Read the receiver Y offset for the lower edge.",
+      "notes": {
+        "04D82D": "Use the raw signed Y offset. This reconstruction does not test vertical flip bit $80.",
+        "04D832": "Widen using the sign of the original byte.",
+        "04D834": "Clear the upper byte for a nonnegative offset.",
+        "04D837": "Skip the negative sign fill."
+      }
+    },
+    {
+      "at": "04D839",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Sign-extend a negative Y offset for the lower edge.",
+      "notes": {
+        "04D839": "Set the high byte to $FF."
+      }
+    },
+    {
+      "at": "04D83C",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Compute contact Y from the lower receiver edge.",
+      "notes": {
+        "04D83D": "Add the signed offset to the receiver integer Y.",
+        "04D83F": "Save center Y in the reused scratch word.",
+        "04D845": "Keep the unsigned vertical half-extent.",
+        "04D849": "Reach the lower edge.",
+        "04D84D": "Subtract the halved Y overlap.",
+        "04D850": "Write the output Y over the signed overlap.",
+        "04D853": "Join the common status restore."
+      }
+    },
+    {
+      "at": "04D855",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Read the receiver Y offset for the upper edge.",
+      "notes": {
+        "04D855": "Use the raw signed Y offset. This reconstruction does not test vertical flip bit $80.",
+        "04D85A": "Widen using the sign of the original byte.",
+        "04D85C": "Clear the upper byte for a nonnegative offset.",
+        "04D85F": "Skip the negative sign fill."
+      }
+    },
+    {
+      "at": "04D861",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Sign-extend a negative Y offset for the upper edge.",
+      "notes": {
+        "04D861": "Set the high byte to $FF."
+      }
+    },
+    {
+      "at": "04D864",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Compute contact Y from the upper receiver edge.",
+      "notes": {
+        "04D865": "Add the signed offset to the integer origin.",
+        "04D867": "Save center Y on the stack.",
+        "04D86E": "Stage the unsigned vertical half-extent.",
+        "04D873": "Subtract it from the restored center.",
+        "04D877": "Move down by the halved overlap.",
+        "04D87A": "Write contact Y.",
+        "04D87D": "Join the common status restore."
+      }
+    },
+    {
+      "at": "04D87F",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Use the original weapon Y for a deep overlap.",
+      "notes": {
+        "04D881": "Recover the weapon slot base, no longer needed as a box pointer.",
+        "04D884": "Read the weapon integer Y without adding box offsets.",
+        "04D887": "Write the fallback contact Y."
+      }
+    },
+    {
+      "at": "04D88A",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Restore the contact caller status.",
+      "notes": {
+        "04D88A": "All completed axes converge here with A and indexes wide."
+      }
+    },
+    {
+      "at": "04D88B",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return with the contact coordinates in scratch.",
+      "notes": {
+        "04D88B": "The selected caller resumes with M8/X16 and restores its own X."
+      }
+    },
+    {
+      "at": "00DB9F",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Establish the weapon direct page for the normal weapon pass.",
+      "notes": {
+        "00DBA1": "The first weapon record starts at $10D8.",
+        "00DBA4": "D becomes the current slot base. This is the value later copied by TDC.",
+        "00DBA5": "Select byte-wide A and index registers before dispatch.",
+        "00DBA9": "Skip dispatch for an inactive record.",
+        "00DBAB": "The active weapon runs with its own slot as the direct page.",
+        "00DBB1": "A set gate takes a separate continuation outside this excerpt.",
+        "00DBB6": "Increment D by the $40-byte weapon stride.",
+        "00DBB9": "$1318 is exclusive, giving nine possible weapon bases.",
+        "00DBBC": "Assign the new direct page for another slot."
+      }
+    },
+    {
+      "at": "00DBEF",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch a weapon ID through a program-bank word table.",
+      "notes": {
+        "00DBF3": "Snapshot the integer weapon X.",
+        "00DBF7": "Snapshot the integer weapon Y.",
+        "00DBFD": "Reset visibility bit 7 before the handler.",
+        "00DBFF": "Fetch weapon ID from the current direct page.",
+        "00DC01": "Double the byte ID for the two-byte table entries.",
+        "00DC03": "The jump through $F7A8 does not change D."
+      }
+    },
+    {
+      "at": "00F835",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the ordinary Frost Shield handler.",
+      "notes": {
+        "00F835": "The wrapper preserves the active weapon direct page and calls bank $01.",
+        "00F839": "Return to the weapon loop."
+      }
+    },
+    {
+      "at": "01A672",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Read the ordinary weapon routine byte.",
+      "notes": {
+        "01A672": "Use an even byte offset into a table of six words.",
+        "01A674": "Tail-dispatch in program bank $01."
+      }
+    },
+    {
+      "at": "00F862",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the charged Frost Shield handler.",
+      "notes": {
+        "00F862": "The wrapper preserves the active weapon direct page and calls bank $01.",
+        "00F866": "Return to the weapon loop."
+      }
+    },
+    {
+      "at": "01BAC8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Read the charged weapon routine byte.",
+      "notes": {
+        "01BAC8": "Use an even byte offset into a table of six words.",
+        "01BACA": "Tail-dispatch in program bank $01."
+      }
+    },
+    {
+      "at": "018966",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Request the effect before normal buster cleanup.",
+      "notes": {
+        "018966": "Inhibit further contacts on the retiring shot.",
+        "018968": "Use the saved point for this normal shot hit.",
+        "01896C": "Decrement the shared count regardless of pool availability.",
+        "01896F": "Clear the weapon record."
+      }
+    },
+    {
+      "at": "01A869",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Request one ordinary shield impact and schedule retirement.",
+      "notes": {
+        "01A869": "Attempt to allocate the effect once.",
+        "01A86F": "Set the contact inhibitor to eight.",
+        "01A875": "Advance to routine $0A without testing allocation success."
+      }
+    },
+    {
+      "at": "01BD19",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Request one charged shield impact and clear its substate.",
+      "notes": {
+        "01BD19": "Use the same effect service as the ordinary shield.",
+        "01BD1F": "Set the contact inhibitor to eight.",
+        "01BD25": "Schedule retirement irrespective of pool exhaustion.",
+        "01BD27": "Reset the charged substate."
+      }
+    },
+    {
+      "at": "04D757",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Request one effect record while preserving the caller status.",
+      "notes": {
+        "04D757": "Save the weapon caller status before changing register widths.",
+        "04D758": "Use byte-sized effect writes.",
+        "04D75A": "Widen X and Y to address the full low-RAM slot.",
+        "04D75C": "A zero word in the effect pool returns Z set and X pointing at that record.",
+        "04D760": "On failure branch directly to PLP with M8/X16, bypassing all writes."
+      }
+    },
+    {
+      "at": "04D762",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Write type $09, subtype $01, two integer coordinates and the weapon base.",
+      "notes": {
+        "04D762": "Increment the known zero status byte to one. The routine byte remains zero.",
+        "04D767": "Install effect ID $09.",
+        "04D76C": "Install subtype $01 with bit 7 clear.",
+        "04D76F": "Switch to 16-bit loads and stores for both coordinates and D.",
+        "04D771": "Read the weapon saved contact X.",
+        "04D773": "Copy integer X only. The fraction at +$04 is untouched.",
+        "04D776": "Read the weapon saved contact Y.",
+        "04D778": "Copy integer Y only. The fraction at +$07 is untouched.",
+        "04D77B": "TDC transfers the actual weapon direct-page base into A.",
+        "04D77C": "Store that 16-bit base at effect +$1A. The slot is stationary because subtype $01 skips motion."
+      }
+    },
+    {
+      "at": "04D77F",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Restore status on success or failure.",
+      "notes": {
+        "04D77F": "Shown for the M16/X16 success path. The M8/X16 miss reaches the same width-independent PLP. Both restore the original flags, including Z."
+      }
+    },
+    {
+      "at": "04D780",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to a byte-mode weapon caller.",
+      "notes": {
+        "04D780": "Allocation status does not propagate through the restored flags."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Find the first empty two-byte header in the forty-record effect pool.",
+      "notes": {
+        "02D859": "Widen A and the indexes before the vacancy check.",
+        "02D85B": "Start at $1818.",
+        "02D85E": "Both status and routine must be zero.",
+        "02D861": "The success exit retains X at the free slot.",
+        "02D865": "Increase by $20 bytes for each occupied record.",
+        "02D869": "The exclusive bound is $1D18. The final candidate is $1CF8.",
+        "02D86C": "Repeat while the candidate lies below the bound.",
+        "02D870": "Exhaustion returns A equal to one and Z clear."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return the free slot to the effect producer.",
+      "notes": {
+        "02D8C1": "Set M and Z explicitly. X remains a 16-bit slot base."
+      }
+    },
+    {
+      "at": "00DA16",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the gated effect pass for a nonzero global byte.",
+      "notes": {
+        "00DA19": "A zero byte chooses normal dispatch.",
+        "00DA1B": "Run the alternate pass, which only advances records with negative status.",
+        "00DA1E": "Skip the normal pass."
+      }
+    },
+    {
+      "at": "00DA20",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Run the normal effect pass.",
+      "notes": {
+        "00DA20": "The same forty-record pool now dispatches every nonzero status."
+      }
+    },
+    {
+      "at": "00DB07",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Process active effects with one program-bank word per effect ID.",
+      "notes": {
+        "00DB09": "Start at the same $1818 base used by allocation.",
+        "00DB0C": "Set D to the current effect slot.",
+        "00DB0D": "Force byte A and indexes.",
+        "00DB11": "Skip a record whose status byte is zero.",
+        "00DB15": "Clear visibility bit 7 for recomputation.",
+        "00DB17": "Read the effect ID.",
+        "00DB19": "Double the byte ID to index words.",
+        "00DB1B": "Effect $09 selects the word at $F539 in the program bank.",
+        "00DB1E": "Clear carry and widen A before stepping to the next record.",
+        "00DB21": "Advance by one $20-byte slot.",
+        "00DB24": "Stop at $1D18.",
+        "00DB27": "Loop while the next record is below the bound."
+      }
+    },
+    {
+      "at": "00DB2C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Gate normal effect advancement on the sign of status.",
+      "notes": {
+        "00DB31": "Set D to the current effect base.",
+        "00DB36": "An empty record skips both dispatch and visibility work.",
+        "00DB38": "A newly allocated status of one takes this branch and cannot initialize in this pass.",
+        "00DB3C": "Clear the visibility marker only for records that will dispatch.",
+        "00DB40": "Index the same two-byte table with twice the effect ID.",
+        "00DB42": "Negative status allows a regular handler update.",
+        "00DB45": "Continue the loop after dispatch."
+      }
+    },
+    {
+      "at": "00DB47",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh visibility conditionally for a positive-status effect without advancing it.",
+      "notes": {
+        "00DB49": "Skip the visibility call if bit 7 is clear.",
+        "00DB4B": "Run the shared visibility helper without invoking the effect handler.",
+        "00DB52": "Advance by $20 bytes.",
+        "00DB55": "The same exclusive pool limit applies.",
+        "00DB58": "Repeat for the next effect."
+      }
+    },
+    {
+      "at": "00F5DC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge effect ID $09 to its bank-$01 handler.",
+      "notes": {
+        "00F5DC": "Call the effect handler with D set to the child slot.",
+        "00F5E0": "Return to the scheduler."
+      }
+    },
+    {
+      "at": "01F4DE",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize once and bypass velocity setup for subtype $01.",
+      "notes": {
+        "01F4E0": "A nonzero routine skips setup and advances the script.",
+        "01F4E2": "Mark initialization complete.",
+        "01F4E4": "Clear the effect auxiliary byte.",
+        "01F4ED": "Keep bits $30 of $09E9 and add flag $04.",
+        "01F4F1": "Set the assembly number used by the selector service.",
+        "01F4F5": "Initialize the byte at +$12.",
+        "01F4F9": "Set +$1E to $78. The subtype $01 path below never decrements it.",
+        "01F4FD": "Mask out the motion flag when choosing the selector.",
+        "01F4FF": "Select script one for subtype $01.",
+        "01F505": "Bit 7 clear bypasses both velocity initializers and reaches script advancement immediately."
+      }
+    },
+    {
+      "at": "01F507",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "For a high-bit subtype only, choose negative horizontal motion.",
+      "notes": {
+        "01F509": "A zero direction byte selects the positive path.",
+        "01F50D": "Set horizontal flip bit $40.",
+        "01F511": "Use signed velocity -$00C0 in 1/256 pixel units.",
+        "01F514": "Join the shared velocity stores."
+      }
+    },
+    {
+      "at": "01F516",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose positive motion for the other high-bit direction.",
+      "notes": {
+        "01F518": "Clear bit $40.",
+        "01F51C": "Use signed velocity +$00C0."
+      }
+    },
+    {
+      "at": "01F51F",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Overwrite the reused word only for moving subtypes.",
+      "notes": {
+        "01F51F": "Here +$1A is a horizontal velocity, replacing its earlier contents.",
+        "01F524": "Set upward velocity to $0200.",
+        "01F526": "Resume byte-sized script processing."
+      }
+    },
+    {
+      "at": "01F528",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Advance on the initialization update and test stationary retirement.",
+      "notes": {
+        "01F528": "Advance the selector once, including the first handler invocation.",
+        "01F52E": "High-bit subtypes branch to motion and skip the stationary tests.",
+        "01F532": "While the terminal flag is clear, update visibility without moving.",
+        "01F538": "A terminal step with exactly one tick left frees the record.",
+        "01F53A": "Any other remaining duration keeps the effect active."
+      }
+    },
+    {
+      "at": "01F540",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release the completed effect.",
+      "notes": {
+        "01F540": "Tail-call the small-record cleanup."
+      }
+    },
+    {
+      "at": "01F544",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Leave the stationary effect at its saved contact.",
+      "notes": {
+        "01F544": "Tail-call visibility processing without invoking a position integrator."
+      }
+    },
+    {
+      "at": "01F548",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Move high-bit variants before reducing a nonnegative velocity.",
+      "notes": {
+        "01F548": "Apply current motion only for the high-bit variant.",
+        "01F550": "Negative velocity takes the addition path.",
+        "01F553": "Subtract six subpixels per update from the positive component.",
+        "01F556": "Retire on a negative result. Exactly zero is stored on this side.",
+        "01F558": "Join the velocity write."
+      }
+    },
+    {
+      "at": "01F55A",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Reduce negative velocity and refresh visibility if still moving.",
+      "notes": {
+        "01F55B": "Add six toward zero.",
+        "01F55E": "A nonnegative result, including exactly zero, retires immediately.",
+        "01F560": "Write the adjusted velocity for a surviving moving effect.",
+        "01F564": "Refresh visibility."
+      }
+    },
+    {
+      "at": "01F568",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Retire a moving variant on the stopping condition.",
+      "notes": {
+        "01F56A": "Use the same small-record release as a terminal stationary impact."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release the compact effect record without clearing the entire payload.",
+      "notes": {
+        "02D92A": "Clear the two-byte header, making it eligible for the next allocation.",
+        "02D92C": "Clear two more bytes at +$02.",
+        "02D92E": "Clear visibility and script flags. The coordinates and +$1A survive this cleanup."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Receiver direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Box offset in the active data bank. X holds it during reconstruction. The existing X3 buster review identifies bank $06 for the normal weapon path.",
+      "refs": [
+        "04D790"
+      ]
+    },
+    {
+      "base": "Receiver direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit $40 mirrors the horizontal byte offset. The Y reconstruction reads the raw signed vertical offset.",
+      "refs": [
+        "04D7AA",
+        "04D7DB"
+      ]
+    },
+    {
+      "base": "Receiver box indexed by X",
+      "offset": "+$00",
+      "size": 4,
+      "meaning": "Signed X and Y center offsets, then unsigned X and Y half-extents in integer pixels.",
+      "refs": [
+        "04D7A7",
+        "04D82D",
+        "04D7C5",
+        "04D842"
+      ]
+    },
+    {
+      "base": "Weapon box indexed by Y",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Unsigned horizontal and vertical half-extents. Each axis separately decides whether to use the saved weapon origin.",
+      "refs": [
+        "04D794",
+        "04D81A"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "Signed X and Y overlap words on entry to reconstruction. Each sign selects an edge and each result replaces the same word with an integer contact coordinate.",
+      "refs": [
+        "04D7A2",
+        "04D828",
+        "04D7D3",
+        "04D806",
+        "04D850",
+        "04D87A",
+        "04CFCF",
+        "04CFD5"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0004",
+      "size": 4,
+      "meaning": "Unsigned inclusive X and Y overlap words. The low byte determines fallback. Otherwise the entire word is shifted right once.",
+      "refs": [
+        "04D797",
+        "04D79C",
+        "04D79F",
+        "04D81D",
+        "04D822",
+        "04D825"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0010",
+      "size": 2,
+      "meaning": "Temporary weapon slot base while X and Y hold box offsets.",
+      "refs": [
+        "04D788",
+        "04D80E",
+        "04D881"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Saved integer X written with the slot in X and read later with that slot in D.",
+      "refs": [
+        "04CFD2",
+        "04D771"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Saved integer Y. The producer does not resample the current origin.",
+      "refs": [
+        "04CFD8",
+        "04D776"
+      ]
+    },
+    {
+      "base": "Weapon slot",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Contact inhibitor. Normal buster increments it while the two shield request paths assign eight.",
+      "refs": [
+        "018966",
+        "01A86F",
+        "01BD1F"
+      ]
+    },
+    {
+      "base": "Effect pool",
+      "offset": "$1818",
+      "size": 1280,
+      "meaning": "Forty records of $20 bytes each in low RAM. The last starts at $1CF8 and $1D18 is exclusive.",
+      "refs": [
+        "02D85B",
+        "02D865",
+        "02D869",
+        "00DB09",
+        "00DB21",
+        "00DB24"
+      ]
+    },
+    {
+      "base": "Effect slot",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Status and routine bytes. The allocator needs both zero. Creation sets status one and the first normal dispatch increments the routine.",
+      "refs": [
+        "02D85E",
+        "04D762",
+        "00DB0F",
+        "00DB38",
+        "01F4E2",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Effect slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Contact X copied as a word without writing the fractional byte at +$04.",
+      "refs": [
+        "04D773"
+      ]
+    },
+    {
+      "base": "Effect slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Contact Y copied as a word without writing the fractional byte at +$07.",
+      "refs": [
+        "04D778"
+      ]
+    },
+    {
+      "base": "Effect slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $09 selects the tenth program-bank word in the effect table.",
+      "refs": [
+        "04D767",
+        "00DB17",
+        "00DB19"
+      ]
+    },
+    {
+      "base": "Effect slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Low seven bits select a script. Bit 7 enables the velocity path. The contact producer writes $01.",
+      "refs": [
+        "04D76C",
+        "01F4FB",
+        "01F4FD",
+        "01F503",
+        "01F52C"
+      ]
+    },
+    {
+      "base": "Effect slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility state. The alternate scheduler can refresh it for a positive-status record without advancing its script.",
+      "refs": [
+        "00DB15",
+        "00DB47",
+        "00DB49",
+        "02D92E"
+      ]
+    },
+    {
+      "base": "Effect slot",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit 7 marks the terminal script step for the stationary effect.",
+      "refs": [
+        "01F530",
+        "01F532"
+      ]
+    },
+    {
+      "base": "Effect slot",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Remaining script delay. The terminal stationary record is freed when this equals one.",
+      "refs": [
+        "01F534",
+        "01F536",
+        "01F538"
+      ]
+    },
+    {
+      "base": "Effect slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "The saved weapon direct-page address written by TDC and STA. Subtype $01 does not integrate it. Moving subtypes replace it with a signed horizontal velocity in 1/256 pixel per update.",
+      "refs": [
+        "04D77B",
+        "04D77C",
+        "01F505",
+        "01F51F",
+        "01F54E",
+        "01F560"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F29",
+      "size": 1,
+      "meaning": "Zero chooses the normal effect pass. A nonzero value selects the sign-gated pass at this call site.",
+      "refs": [
+        "00DA16",
+        "00DA19"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00F836",
+      "width": 3,
+      "target": "01A672",
+      "use": "00F835",
+      "meaning": "Weapon wrapper for the ordinary Frost Shield."
+    },
+    {
+      "at": "01A67F",
+      "width": 2,
+      "target": "01A869",
+      "use": "01A674",
+      "meaning": "Routine $08 requests the saved-contact effect for the ordinary shield.",
+      "bank": "01"
+    },
+    {
+      "at": "00F863",
+      "width": 3,
+      "target": "01BAC8",
+      "use": "00F862",
+      "meaning": "Weapon wrapper for the charged Frost Shield."
+    },
+    {
+      "at": "01BAD5",
+      "width": 2,
+      "target": "01BD19",
+      "use": "01BACA",
+      "meaning": "Routine $08 requests the saved-contact effect for the charged shield.",
+      "bank": "01"
+    },
+    {
+      "at": "01BAD1",
+      "width": 2,
+      "target": "01BD19",
+      "use": "01BACA",
+      "meaning": "Charged routine $04 aliases the same request entry as routine $08.",
+      "bank": "01"
+    },
+    {
+      "at": "00F7C2",
+      "width": 2,
+      "target": "00F835",
+      "use": "00DC03",
+      "meaning": "Weapon $0D selects the ordinary shield wrapper at $F7A8 plus twice the ID.",
+      "bank": "00"
+    },
+    {
+      "at": "00F7D4",
+      "width": 2,
+      "target": "00F862",
+      "use": "00DC03",
+      "meaning": "Weapon $16 selects the charged shield wrapper at $F7A8 plus twice the ID.",
+      "bank": "00"
+    },
+    {
+      "at": "00F539",
+      "width": 2,
+      "target": "00F5DC",
+      "use": "00DB1B",
+      "meaning": "Effect $09 indexes the two-byte entry at $F527 + $12. The gated dispatch at $00:DB42 uses the same table.",
+      "bank": "00"
+    },
+    {
+      "at": "04CFC9",
+      "width": 3,
+      "target": "04D781",
+      "use": "04CFC8",
+      "meaning": "Calculate the contact point before latching it."
+    },
+    {
+      "at": "04D785",
+      "width": 3,
+      "target": "04CC5C",
+      "use": "04D784",
+      "meaning": "Recompute signed and unsigned inclusive overlap for both axes."
+    },
+    {
+      "at": "00DBAC",
+      "width": 2,
+      "target": "00DBEF",
+      "use": "00DBAB",
+      "meaning": "Call the active weapon dispatcher with the slot in D.",
+      "bank": "00"
+    },
+    {
+      "at": "018969",
+      "width": 3,
+      "target": "04D757",
+      "use": "018968",
+      "meaning": "Request the effect after a normal shot contact."
+    },
+    {
+      "at": "01A86A",
+      "width": 3,
+      "target": "04D757",
+      "use": "01A869",
+      "meaning": "Request an ordinary Frost Shield impact."
+    },
+    {
+      "at": "01BD1A",
+      "width": 3,
+      "target": "04D757",
+      "use": "01BD19",
+      "meaning": "Request a charged Frost Shield impact."
+    },
+    {
+      "at": "04D75D",
+      "width": 3,
+      "target": "02D859",
+      "use": "04D75C",
+      "meaning": "Allocate a compact effect slot."
+    },
+    {
+      "at": "00DA1C",
+      "width": 2,
+      "target": "00DB2C",
+      "use": "00DA1B",
+      "meaning": "Select the gated scheduler.",
+      "bank": "00"
+    },
+    {
+      "at": "00DA21",
+      "width": 2,
+      "target": "00DB07",
+      "use": "00DA20",
+      "meaning": "Select the ordinary scheduler.",
+      "bank": "00"
+    },
+    {
+      "at": "00F5DD",
+      "width": 3,
+      "target": "01F4DE",
+      "use": "00F5DC",
+      "meaning": "Forward effect $09 to its bank-$01 routine."
+    },
+    {
+      "at": "01F500",
+      "width": 3,
+      "target": "04B967",
+      "use": "01F4FF",
+      "meaning": "Install the low-seven-bit selector."
+    },
+    {
+      "at": "01F529",
+      "width": 3,
+      "target": "04B94A",
+      "use": "01F528",
+      "meaning": "Advance the selected script."
+    },
+    {
+      "at": "01F541",
+      "width": 3,
+      "target": "02D928",
+      "use": "01F540",
+      "meaning": "Release a stationary effect on its terminal test."
+    },
+    {
+      "at": "01F545",
+      "width": 3,
+      "target": "02D636",
+      "use": "01F544",
+      "meaning": "Refresh visibility without moving the effect."
+    },
+    {
+      "at": "01F549",
+      "width": 3,
+      "target": "02D78E",
+      "use": "01F548",
+      "meaning": "Move only subtypes whose high bit is set."
+    },
+    {
+      "at": "01F56B",
+      "width": 3,
+      "target": "02D928",
+      "use": "01F56A",
+      "meaning": "Release a moving effect at the velocity threshold."
+    }
+  ],
+  "gaps": [
+    "The Reflection impact paragraph in docs/parity/x3-frost-shield/README.md says VX is cleared. The actual TDC and word store at $04:D77B instead write the weapon slot base. No later use as a parent reference was established for subtype $01.",
+    "X3BusterControl.ContactPoint uses an integer overlap comparison. The ROM compares only the low byte before halving the word. Receiver Y offset reconstruction also omits the flip used by the overlap helper. No live discrepancy for ordinary hitboxes was measured.",
+    "X3FrostShieldControl exposes an impact request. The native allocation limit and the $1F29 scheduler gate require separate host-level validation. Static review does not establish frame ordering, graphics or whole-scene parity."
+  ]
+}

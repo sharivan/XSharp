@@ -1,0 +1,1079 @@
+{
+  "id": "x1-service-879663",
+  "game": "X1",
+  "title": "Flame Mammoth attack rerolls and the separate oil launch draw",
+  "summary": "X1 USA 1.0. The body selector already covered in the first review was checked again against the oil slot lifecycle. It consumes a low-nibble sample for each candidate. Oil-cap and repeat rejections jump to different entries. An accepted oil choice does not itself draw a velocity. A later positive marker must reserve a slot, whose first live-parent dispatch takes a separate seven-bit sample with word A. All six oil phases retain type $21, including the burning phase. A static comparison covered the 1536 band and byte combinations and both signed velocity bases for all 65536 seed words. For an intact trunk, distance 60, screen row 112, last attack jump and a single previous jump, seed $1082 yields low byte $B3 (oil), then $48 (fire). With two active oils outside slot zero the second draw belongs to the chooser, leaving state $9548. With one oil, the first roll suffices and leaves $31B3. This example assumes no concurrent seed changes.",
+  "sources": [
+    "docs/bosses/review/X1-FlameMammoth.md",
+    "MegaEDXCore/Research/mmx1-flame-mammoth.json",
+    "XSharp.Bosses.X1/Controllers/FlameMammothControl.cs",
+    "XSharp.Bosses.X1/Mammoth.cs",
+    "XSharp.Bosses.X1/MammothShot.cs",
+    "XSharp/Engine/RNG.cs",
+    "XSharp.Tests/X1FlameMammothControlTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "879471",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Jump recovery expiry.",
+      "notes": {
+        "879471": "Tail jump with byte A and X after the recovery timer reaches zero."
+      }
+    },
+    {
+      "at": "8794FF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Oil recovery expiry.",
+      "notes": {
+        "8794FF": "The oil action can return to the selector while earlier projectiles are still active."
+      }
+    },
+    {
+      "at": "8795B0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Fire recovery expiry.",
+      "notes": {
+        "8795B0": "Reuse the indexed combat return address."
+      }
+    },
+    {
+      "at": "879624",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Decide whether reversal recovery needs a draw.",
+      "notes": {
+        "879624": "Read the count of unspent fire attempts.",
+        "879626": "Zero enters the common chooser through $87:9635.",
+        "87962A": "A pending burst resumes fire without consulting position or RNG.",
+        "87962C": "Set the history byte to fire as well.",
+        "879630": "Reset run length to one.",
+        "879632": "Restart at substate zero."
+      }
+    },
+    {
+      "at": "879635",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Reversal with no pending fire.",
+      "notes": {
+        "879635": "Jump directly to the same routine as the other three expiry paths."
+      }
+    },
+    {
+      "at": "879663",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Force jump before any draw if the player is high on the screen.",
+      "notes": {
+        "879663": "Byte A and indices on all four normal entries and the oil-cap retry. Clear only the attack substate.",
+        "879665": "Use word arithmetic for screen Y.",
+        "87966B": "Compute (player Y - camera Y) modulo 65536 in integer pixels.",
+        "879671": "Unsigned values 112 or larger proceed to the distance test, including wrapped negative differences.",
+        "879673": "Return to byte A.",
+        "879675": "Force the jump offset and reset its step.",
+        "87967B": "If history is already jump, increment the run even past the ordinary limit.",
+        "87967D": "Otherwise replace the history with jump.",
+        "879681": "Start a run of one. This bypasses both oil checks."
+      }
+    },
+    {
+      "at": "879684",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Successive forced jumps.",
+      "notes": {
+        "879684": "Increment the run byte modulo 256 without an RNG call."
+      }
+    },
+    {
+      "at": "879687",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Compute unsigned distance and the far band.",
+      "notes": {
+        "879687": "The screen test arrives with word A and the repeat retry with byte A. REP normalizes both before the first operand.",
+        "87968C": "Subtract integer player X from body X.",
+        "87968F": "No borrow means the difference is already nonnegative as an unsigned distance.",
+        "879694": "Otherwise finish the two-byte negation.",
+        "879695": "Compare the full distance against 128 before narrowing A.",
+        "87969A": "Only values 0 through 127 reach the byte comparison.",
+        "87969E": "Start the far band at offset $20."
+      }
+    },
+    {
+      "at": "8796A0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the two nearby bands.",
+      "notes": {
+        "8796A2": "Distances below 80 take the zero base.",
+        "8796A6": "Distances 80 through 127 enter with base $10."
+      }
+    },
+    {
+      "at": "8796A8",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Draw an attack and reject a third active oil.",
+      "notes": {
+        "8796A8": "Close band only. The other two bands enter at $96AA.",
+        "8796AC": "A nonzero trunk strength keeps the first three rows.",
+        "8796AF": "With no trunk advance by three rows of 16 bytes.",
+        "8796B1": "Save the row in absolute scratch, distinct from the current direct page.",
+        "8796B4": "Consume one shared sample with byte A. Rejections can return here on the same update.",
+        "8796B8": "Use only the low nibble, unlike the oil launch draw.",
+        "8796BB": "The combined index is 0 through 95.",
+        "8796BF": "Read a byte through DBR $86. The output is already an even offset into the action table.",
+        "8796C2": "Store the candidate separately from the last accepted action.",
+        "8796C6": "Only an oil candidate scans the projectile array.",
+        "8796CA": "Reuse scratch as a countdown of two matches.",
+        "8796CD": "Widen indices while retaining byte occupancy and type loads.",
+        "8796D5": "Ignore entries with a zero active byte.",
+        "8796DC": "Require type $21. This loop checks neither owner nor projectile phase.",
+        "8796DE": "Subtract one per active oil.",
+        "8796E1": "One match still allows the candidate.",
+        "8796E3": "Restore byte indices on the early reject path.",
+        "8796E5": "The second match discards the draw and rechecks player height before the next roll."
+      }
+    },
+    {
+      "at": "8796E8",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Advance through the eight physical projectile slots.",
+      "notes": {
+        "8796EC": "Increment the word address by $40.",
+        "8796F2": "Compare with the exclusive bound $1628.",
+        "8796F5": "Loop from $1428 through $15E8 inclusive.",
+        "8796F7": "Return to byte indices before history handling."
+      }
+    },
+    {
+      "at": "8796F9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Accept a changed candidate.",
+      "notes": {
+        "8796FD": "Equal candidates must pass the repetition rule first.",
+        "8796FF": "Record the new action.",
+        "879703": "The first occurrence counts as one.",
+        "879705": "The first-slot reversal rule may still override the accepted action."
+      }
+    },
+    {
+      "at": "879707",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Reject a fourth ordinary repeat only with a trunk.",
+      "notes": {
+        "87970B": "Run lengths zero through two allow another occurrence.",
+        "87970F": "An absent trunk disables this rejection.",
+        "879711": "Unlike oil-cap retries, repeat rejection resumes at distance calculation, omitting the height check."
+      }
+    },
+    {
+      "at": "879714",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Commit a repeat before applying the edge override.",
+      "notes": {
+        "879715": "Write the incremented run byte.",
+        "879717": "Either accepted path calls the first-slot edge test. A reversal replacement does not refund the consumed draw.",
+        "87971A": "Return to the indexed combat caller."
+      }
+    },
+    {
+      "at": "879307",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the body action in the combat phase.",
+      "notes": {
+        "879307": "Use the selected even byte offset, now subject to any previous overrides.",
+        "879309": "Offset two calls the oil substate dispatcher in program bank $87."
+      }
+    },
+    {
+      "at": "879475",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Locate the oil emission step.",
+      "notes": {
+        "879475": "Read the even action step.",
+        "879477": "Step two selects the middle of three words in bank $87."
+      }
+    },
+    {
+      "at": "879497",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Request a projectile only on a positive marker.",
+      "notes": {
+        "879497": "Advance animation before inspecting its marker.",
+        "87949B": "Apply the terrain helper.",
+        "8794A1": "Zero returns without attempting allocation.",
+        "8794A3": "Bit 7 marks the end path rather than an emission.",
+        "8794A5": "The allocator returns byte A, word X and Z set on success. No launch draw occurs in this call."
+      }
+    },
+    {
+      "at": "8794A9",
+      "count": 22,
+      "m": 8,
+      "x": 16,
+      "role": "Populate a newly reserved type $21 slot.",
+      "notes": {
+        "8794A9": "If allocation failed, skip all writes and restore byte indices.",
+        "8794AB": "Increment the low active byte using the returned word slot address.",
+        "8794B0": "Set type $21. This is already visible to the later oil-count loop.",
+        "8794B7": "Copy only parent facing bit 6 into the projectile.",
+        "8794BB": "The second shift moves that bit into carry.",
+        "8794C1": "Carry selects +46 pixels, otherwise use -46.",
+        "8794C9": "Write the integer X word without replacing its subpixel byte.",
+        "8794D2": "Write integer Y six pixels above the body.",
+        "8794D5": "Read the parent direct-page base.",
+        "8794D6": "Store it as a word in the child. Both success and failure reach the width reset."
+      }
+    },
+    {
+      "at": "8794D9",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Restore byte mode on either allocation result.",
+      "notes": {
+        "8794D9": "Success reaches SEP with word A and failure with byte A. Both arrive with word X. No operand depends on that incoming A width."
+      }
+    },
+    {
+      "at": "80D4A3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Run a projectile update only for a nonzero active byte.",
+      "notes": {
+        "80D4A3": "REP forces word A before the first immediate. SEP at $D4A9 sets the widths for every slot.",
+        "80D4A5": "Start at the first of eight projectile records.",
+        "80D4A8": "The current record becomes the direct page.",
+        "80D4AD": "Inactive entries do not dispatch.",
+        "80D4AF": "Call the projectile directory wrapper.",
+        "80D4B2": "Clear carry and select word A.",
+        "80D4B5": "Add the $40-byte stride.",
+        "80D4BB": "Continue below the exclusive bound $1628.",
+        "80D4BD": "Restore byte widths."
+      }
+    },
+    {
+      "at": "80D4E9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the projectile by type.",
+      "notes": {
+        "80D4ED": "Snapshot integer X before the handler.",
+        "80D4F1": "Snapshot integer Y before the handler.",
+        "80D4F3": "Restore byte A.",
+        "80D4F7": "Clear flag bit 7 for this update.",
+        "80D4F9": "Read type $21 for oil.",
+        "80D4FD": "The doubled byte indexes words in program bank $80, not the DBR used by the selection data."
+      }
+    },
+    {
+      "at": "80F899",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the slot directory to the oil controller.",
+      "notes": {
+        "80F899": "Call the oil handler with byte widths and the projectile direct page."
+      }
+    },
+    {
+      "at": "8786E2",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Check the parent before dispatch or RNG use.",
+      "notes": {
+        "8786E2": "Index the parent record at its health byte.",
+        "8786E4": "Read through the word previously stored at child +$0C, with the low WRAM mirror in DBR.",
+        "8786E6": "Ignore the high flag bit.",
+        "8786E8": "A nonzero amount continues to the phase table.",
+        "8786EA": "Zero releases the slot before even a new projectile can draw."
+      }
+    },
+    {
+      "at": "8786EE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch all six oil phases.",
+      "notes": {
+        "8786EE": "Valid offsets are even, $00 through $0A.",
+        "8786F0": "No bounds check is present. Program bank $87 supplies six little-endian words."
+      }
+    },
+    {
+      "at": "878701",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Spend one separate random sample on initial velocity, with word A.",
+      "notes": {
+        "878703": "Set phase two immediately. The branch to movement waits for a future dispatch.",
+        "878707": "Set the receiver index to two.",
+        "87870B": "Set the contact amount to two.",
+        "87870D": "Initialize the local health byte to two.",
+        "878713": "Copy the bank $7F parameter byte.",
+        "87871B": "Merge the second parameter with the flags inherited on spawn.",
+        "87871E": "Carry now contains bit 6 of the merged flags.",
+        "87871F": "Widen A without changing carry or index width.",
+        "878724": "Set bit 6 retains +$0280. Clear loads -$0300.",
+        "878729": "Use an absolute scratch word, not the projectile active and phase bytes.",
+        "87872C": "Enter the shared generator with word A and byte indices. PHP and PLP restore that width.",
+        "878730": "Mask off the entire high byte and bit 7 of the returned low byte.",
+        "878734": "Add unsigned jitter 0 through 127 to either signed base. Negative velocity becomes less negative.",
+        "878737": "Signed X speed is +640..+767 or -768..-641 in 1/256 pixels per movement update.",
+        "87873C": "Initial stored upward velocity is +512 in the same units.",
+        "878741": "Use the oil descriptor at offset $C36F.",
+        "878743": "Restore byte A.",
+        "878747": "Set gravity to 48 velocity units per flight update.",
+        "87874B": "Store the initial animation group byte.",
+        "87874F": "Select script $0E.",
+        "878755": "Set the airborne flag byte.",
+        "878757": "Leave without a motion call. Launch and first movement are separate updates."
+      }
+    },
+    {
+      "at": "849086",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Trace the generator specifically for the word-width launch call.",
+      "notes": {
+        "849086": "Save status. Here A is 16 bits and X is 8 bits. The body call saves 8 and 8 instead.",
+        "849089": "Read shared state S as a word.",
+        "84908D": "Discard carry from the left shift.",
+        "84908E": "In binary mode form 3*S modulo 65536.",
+        "849091": "Swap the product bytes. Its original low byte becomes B.",
+        "849092": "Use byte operations from this point to PLP.",
+        "849094": "Commit the high byte H of the product as the new state high.",
+        "849098": "Add H to the original low byte after clearing carry.",
+        "84909B": "Store new low byte L and leave it in A.",
+        "84909E": "Restore the incoming width. For launch, the returned word is (low(3*S) << 8) | L, not necessarily the committed seed."
+      }
+    },
+    {
+      "at": "84909F",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return from the word-width generator call.",
+      "notes": {
+        "84909F": "The launch mask discards the product byte in B. The selector reads only four bits of L."
+      }
+    },
+    {
+      "at": "87875B",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Flight changes phase without changing the counted type.",
+      "notes": {
+        "87875B": "Apply gravity before displacement. The uncorrected first upward step is 512 - 48 = 464 subpixels.",
+        "87875F": "Resolve terrain after the motion step.",
+        "878767": "Only bit 2 leads to landing.",
+        "87876B": "Issue the external landing request.",
+        "878771": "Phase $04 is a grounded puddle.",
+        "878773": "Clear the airborne byte.",
+        "878777": "Select the puddle script.",
+        "87877B": "Leave through the common tail."
+      }
+    },
+    {
+      "at": "87877F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Test the puddle against the player and terrain before fire.",
+      "notes": {
+        "87877F": "Advance the script.",
+        "878783": "Refresh terrain flags.",
+        "878787": "Check player overlap and apply the midpoint adjustment first.",
+        "87878A": "Test the two side bits.",
+        "87878D": "Only a clear result permits a fire scan.",
+        "87878F": "Side contact releases the record immediately."
+      }
+    },
+    {
+      "at": "878793",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Search for an active fire slot before igniting.",
+      "notes": {
+        "878793": "Use word indices and byte A.",
+        "878795": "Start at physical slot zero.",
+        "87879B": "Skip inactive slots.",
+        "8787A2": "Only type $20 can ignite a puddle. No parent-address comparison occurs.",
+        "8787A4": "The overlap helper takes the candidate in X, restores X and returns the overlap result in carry.",
+        "8787A8": "A miss advances the slot.",
+        "8787AA": "On a hit restore byte indices.",
+        "8787AE": "Change the oil phase to $06 while retaining type $21.",
+        "8787B2": "Select ignition script $11.",
+        "8787B8": "Issue the external ignition request.",
+        "8787BC": "First overlap ends the search."
+      }
+    },
+    {
+      "at": "8787C0",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Bound the scan on no match.",
+      "notes": {
+        "8787C4": "Advance by one $40-byte projectile record.",
+        "8787C8": "Restore byte A only.",
+        "8787CD": "The last candidate is $15E8.",
+        "8787CF": "No hit leaves through the common tail with word indices."
+      }
+    },
+    {
+      "at": "8787D3",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Ignition can still be removed by a side hit.",
+      "notes": {
+        "8787D3": "Here terrain precedes animation.",
+        "8787D7": "Advance the ignition script.",
+        "8787DB": "Read only the two side flags.",
+        "8787DE": "A zero result permits the marker test.",
+        "8787E0": "Remove the slot on either side flag."
+      }
+    },
+    {
+      "at": "8787E4",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "A negative marker raises the flame by 16 pixels.",
+      "notes": {
+        "8787E6": "A clear sign bit keeps ignition active.",
+        "8787EA": "Enter phase $08.",
+        "8787F0": "Replace the parameter byte with the flame value.",
+        "8787F6": "Replace the flags rather than merging the inherited facing bit.",
+        "8787FA": "Select the flame animation group.",
+        "8787FE": "Start script two.",
+        "87880A": "Subtract 16 from the integer Y word. The fraction remains unchanged.",
+        "87880F": "Install the default flame descriptor.",
+        "878813": "Exit without changing the projectile type."
+      }
+    },
+    {
+      "at": "878817",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare rising-flame contact.",
+      "notes": {
+        "878817": "Advance the animation before reading the marker.",
+        "87881B": "Update terrain.",
+        "87881F": "Check the side bits.",
+        "878822": "Clear allows the temporary descriptor.",
+        "878824": "Release on either side flag."
+      }
+    },
+    {
+      "at": "878828",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the marker-dependent descriptor and enter the burn phase.",
+      "notes": {
+        "87882C": "Keep the low four bits of the animation marker.",
+        "878830": "Add the nibble as a byte offset, without scaling it.",
+        "878833": "Write the temporary descriptor offset.",
+        "878837": "Perform contact using that descriptor.",
+        "878840": "Restore the default descriptor $C383.",
+        "878846": "A nonnegative marker keeps the rising phase.",
+        "87884A": "Set phase $0A.",
+        "87884E": "Select the burn script.",
+        "878854": "Start 180 updates. The first decrement occurs in the next phase.",
+        "878856": "Exit with type $21 still active."
+      }
+    },
+    {
+      "at": "87885A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "End the active oil on a side hit or timer expiry.",
+      "notes": {
+        "87885A": "Advance the burn script.",
+        "87885E": "Update terrain.",
+        "878862": "Read the side flags.",
+        "878865": "A side hit bypasses the decrement and terminates immediately.",
+        "878867": "Spend one burn update.",
+        "878869": "Only positive remaining time permits contact.",
+        "87886B": "Release the slot before contact on the zero update."
+      }
+    },
+    {
+      "at": "87886F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Check contact even on updates that omit the common display tail.",
+      "notes": {
+        "87886F": "Contact runs before the countdown parity test.",
+        "878877": "Remaining times of at least 30 use the common tail.",
+        "87887A": "Below 30, odd counts also use that tail.",
+        "87887C": "Even remaining times below 30 return directly without clearing the slot."
+      }
+    },
+    {
+      "at": "87887D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Use the shared presentation tail.",
+      "notes": {
+        "87887D": "This path does not explicitly release the slot."
+      }
+    },
+    {
+      "at": "878881",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Return side flags in A and Z.",
+      "notes": {
+        "878883": "The four grounded phases use bits 0 and 1. Ground bit 2 does not trigger this release."
+      }
+    },
+    {
+      "at": "878886",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Adjust player X before side removal and the ignition test.",
+      "notes": {
+        "878888": "Use the player record at $0BA8 as the other overlap operand.",
+        "87888B": "Call the same carry-returning helper used for fire.",
+        "87888F": "No overlap skips all movement.",
+        "878893": "Default rounding correction to zero.",
+        "878899": "Compare previous X with current X as unsigned words.",
+        "87889C": "If the player moved right, use correction one. Otherwise keep zero.",
+        "8788A1": "Save the correction word in absolute scratch.",
+        "8788A5": "Sum integer positions modulo 65536.",
+        "8788A8": "Divide by two and preserve parity in carry.",
+        "8788A9": "Even sums need no correction.",
+        "8788AC": "For odd sums round toward the current position in the nonwrapping case.",
+        "8788AF": "Replace only integer player X.",
+        "8788B2": "Both branches restore byte A and indices."
+      }
+    },
+    {
+      "at": "8283A3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Free the oil slot without clearing every byte.",
+      "notes": {
+        "8283A5": "Word zero clears occupancy and phase, making the stale type invisible to both scanners.",
+        "8283A7": "Clear offsets two and three.",
+        "8283A9": "Clear offsets $0E and $0F.",
+        "8283AB": "Clear offsets $2C and $2D. The fractional positions and type byte are untouched here.",
+        "8283AD": "Restore byte A for the caller."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Flame Mammoth direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even action offset 0 jump, 2 oil, 4 fire, 6 reversal. Candidate writes can precede rejection.",
+      "refs": [
+        "879307",
+        "87962A",
+        "879675",
+        "8796C2",
+        "8796F9"
+      ]
+    },
+    {
+      "base": "Flame Mammoth direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Nonzero selects intact rows and enforces repetition rejection. Zero adds 48 table bytes and disables that rejection.",
+      "refs": [
+        "8796AA",
+        "87970D"
+      ]
+    },
+    {
+      "base": "Flame Mammoth direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Previously accepted action offset, separate from the current candidate.",
+      "refs": [
+        "87962C",
+        "879679",
+        "8796FB",
+        "8796FF"
+      ]
+    },
+    {
+      "base": "Flame Mammoth direct page",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Consecutive action count in one byte. Ordinary intact draws reroll when the same action already occurred at least three times.",
+      "refs": [
+        "879630",
+        "879681",
+        "879684",
+        "879703",
+        "879707",
+        "879715"
+      ]
+    },
+    {
+      "base": "ROM data bank $86",
+      "offset": "$C843",
+      "size": 96,
+      "meaning": "Six rows of 16 byte offsets. At distances 0..79, 80..127 and 128 or more, the intact rows have 4, 5 and 2 oil entries. Trunkless rows contain none. Counts describe raw indices, before any rejection.",
+      "refs": [
+        "879695",
+        "8796A0",
+        "8796AF",
+        "8796BF"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Transient scratch. The body uses the low byte for row then remaining matches. Oil launch stores a signed speed base as a word. Drag reuses the word as a rounding correction.",
+      "refs": [
+        "8796B1",
+        "8796CA",
+        "8796DE",
+        "878729",
+        "878734",
+        "8788A1",
+        "8788AC"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0BA6",
+      "size": 2,
+      "meaning": "Shared little-endian generator state. Body selection consumes the new low nibble. Launch consumes the low seven bits of another step.",
+      "refs": [
+        "849089",
+        "849094",
+        "849098",
+        "84909B"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1428",
+      "size": 512,
+      "meaning": "Eight projectile records of $40 bytes, exclusive end $1628. The cap and ignition checks inspect active and type bytes.",
+      "refs": [
+        "8796CF",
+        "8796EC",
+        "8796F2",
+        "80D4A5",
+        "80D4B5",
+        "80D4B8",
+        "878795",
+        "8787C4",
+        "8787CA"
+      ]
+    },
+    {
+      "base": "Oil projectile direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte. The allocator checks a zero word including phase. Scans instead require this byte alone to be nonzero before inspecting type.",
+      "refs": [
+        "8794AB",
+        "8796D2",
+        "80D4AB",
+        "878798",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Oil projectile direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase offsets 0, 2, 4, 6, 8, 10 select initialization, flight, puddle, ignition, rising and burn. The type does not change across these phases.",
+      "refs": [
+        "8786EE",
+        "878703",
+        "878771",
+        "8787AE",
+        "8787EA",
+        "87884A"
+      ]
+    },
+    {
+      "base": "Oil projectile direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type $21 persists after ignition. Type $20 is the separate projectile checked for ignition.",
+      "refs": [
+        "8794B0",
+        "8796D7",
+        "80D4F9",
+        "87879D"
+      ]
+    },
+    {
+      "base": "Oil projectile direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Parent record base stored from D. Indirect indexed load tests bits 0..6 at parent +$27 before dispatch.",
+      "refs": [
+        "8794D6",
+        "8786E4"
+      ]
+    },
+    {
+      "base": "Oil projectile direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Flags. Parent bit 6 is copied on spawn and combined with a bank $7F parameter before choosing the signed speed base.",
+      "refs": [
+        "8794B7",
+        "878719",
+        "87871B",
+        "8787F6"
+      ]
+    },
+    {
+      "base": "Oil projectile direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in 1/256 pixels per movement update. Launch adds 0..127 to +640 or -768.",
+      "refs": [
+        "878737"
+      ]
+    },
+    {
+      "base": "Oil projectile direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical velocity in 1/256 pixels per update. Positive is upward. Launch writes +512.",
+      "refs": [
+        "87873C"
+      ]
+    },
+    {
+      "base": "Oil projectile direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Gravity magnitude 48, subtracted from upward velocity before movement.",
+      "refs": [
+        "878747"
+      ]
+    },
+    {
+      "base": "Oil projectile direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor offset into the assumed data bank. Oil uses $C36F, flame $C383, rising contact temporarily $C38D plus the low marker nibble.",
+      "refs": [
+        "878741",
+        "87880F",
+        "878833",
+        "878840"
+      ]
+    },
+    {
+      "base": "Oil projectile direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain mask. Bit 2 enters the puddle phase. Bits 0 or 1 cause removal in later phases.",
+      "refs": [
+        "878763",
+        "878881"
+      ]
+    },
+    {
+      "base": "Oil projectile direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Remaining burn updates. The zero tick frees the record before contact.",
+      "refs": [
+        "878854",
+        "878867",
+        "878873"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "879472",
+      "width": 2,
+      "bank": "87",
+      "target": "879663",
+      "use": "879471",
+      "meaning": "Bank $87 recovery jump, no new stack frame."
+    },
+    {
+      "at": "879500",
+      "width": 2,
+      "bank": "87",
+      "target": "879663",
+      "use": "8794FF",
+      "meaning": "Bank $87 recovery jump, no new stack frame."
+    },
+    {
+      "at": "8795B1",
+      "width": 2,
+      "bank": "87",
+      "target": "879663",
+      "use": "8795B0",
+      "meaning": "Bank $87 recovery jump, no new stack frame."
+    },
+    {
+      "at": "879636",
+      "width": 2,
+      "bank": "87",
+      "target": "879663",
+      "use": "879635",
+      "meaning": "Bank $87 recovery jump, no new stack frame."
+    },
+    {
+      "at": "8796B5",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "8796B4",
+      "meaning": "Shared RNG entered with byte A during body selection."
+    },
+    {
+      "at": "8796E6",
+      "width": 2,
+      "bank": "87",
+      "target": "879663",
+      "use": "8796E5",
+      "meaning": "Two-oil rejection returns to the top of the selector."
+    },
+    {
+      "at": "879712",
+      "width": 2,
+      "bank": "87",
+      "target": "879687",
+      "use": "879711",
+      "meaning": "Repeat rejection enters the distance test."
+    },
+    {
+      "at": "879718",
+      "width": 2,
+      "bank": "87",
+      "target": "87973C",
+      "use": "879717",
+      "meaning": "The separate proximity override consults the first physical slot only."
+    },
+    {
+      "at": "879396",
+      "width": 2,
+      "bank": "87",
+      "target": "879475",
+      "use": "879309",
+      "meaning": "Oil entry, second of four words beginning at $9394."
+    },
+    {
+      "at": "87947C",
+      "width": 2,
+      "bank": "87",
+      "target": "879497",
+      "use": "879477",
+      "meaning": "Oil emission handler for step $02."
+    },
+    {
+      "at": "8794A6",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "8794A5",
+      "meaning": "Shared projectile allocation scans words from $1428 to below $1628."
+    },
+    {
+      "at": "80D4B0",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4E9",
+      "use": "80D4AF",
+      "meaning": "Short dispatcher call from the projectile loop."
+    },
+    {
+      "at": "80F7D5",
+      "width": 2,
+      "bank": "80",
+      "target": "80F899",
+      "use": "80D4FD",
+      "meaning": "Projectile type $21 selects word $F793 + $42 in bank $80."
+    },
+    {
+      "at": "80F89A",
+      "width": 3,
+      "bank": "87",
+      "target": "8786E2",
+      "use": "80F899",
+      "meaning": "Long oil handler address."
+    },
+    {
+      "at": "8786EB",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "8786EA",
+      "meaning": "Early release on zero parent health."
+    },
+    {
+      "at": "8786F3",
+      "width": 2,
+      "bank": "87",
+      "target": "878701",
+      "use": "8786F0",
+      "meaning": "Launch at byte offset $00."
+    },
+    {
+      "at": "8786F5",
+      "width": 2,
+      "bank": "87",
+      "target": "87875B",
+      "use": "8786F0",
+      "meaning": "Flight at byte offset $02."
+    },
+    {
+      "at": "8786F7",
+      "width": 2,
+      "bank": "87",
+      "target": "87877F",
+      "use": "8786F0",
+      "meaning": "Puddle at byte offset $04."
+    },
+    {
+      "at": "8786F9",
+      "width": 2,
+      "bank": "87",
+      "target": "8787D3",
+      "use": "8786F0",
+      "meaning": "Ignition at byte offset $06."
+    },
+    {
+      "at": "8786FB",
+      "width": 2,
+      "bank": "87",
+      "target": "878817",
+      "use": "8786F0",
+      "meaning": "Rising flame at byte offset $08."
+    },
+    {
+      "at": "8786FD",
+      "width": 2,
+      "bank": "87",
+      "target": "87885A",
+      "use": "8786F0",
+      "meaning": "Burning at byte offset $0A."
+    },
+    {
+      "at": "87872D",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "87872C",
+      "meaning": "Same RNG used by the chooser, this time entered with word A."
+    },
+    {
+      "at": "878788",
+      "width": 2,
+      "bank": "87",
+      "target": "878886",
+      "use": "878787",
+      "meaning": "Local player drag helper."
+    },
+    {
+      "at": "8787A5",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "8787A4",
+      "meaning": "Compare the oil direct page with the fire candidate at word X."
+    },
+    {
+      "at": "87878B",
+      "width": 2,
+      "bank": "87",
+      "target": "878881",
+      "use": "87878A",
+      "meaning": "Common two-bit side test in bank $87."
+    },
+    {
+      "at": "8787DC",
+      "width": 2,
+      "bank": "87",
+      "target": "878881",
+      "use": "8787DB",
+      "meaning": "Common two-bit side test in bank $87."
+    },
+    {
+      "at": "878820",
+      "width": 2,
+      "bank": "87",
+      "target": "878881",
+      "use": "87881F",
+      "meaning": "Common two-bit side test in bank $87."
+    },
+    {
+      "at": "878863",
+      "width": 2,
+      "bank": "87",
+      "target": "878881",
+      "use": "878862",
+      "meaning": "Common two-bit side test in bank $87."
+    },
+    {
+      "at": "87888C",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "87888B",
+      "meaning": "Compare the current puddle to the player at X = $0BA8."
+    }
+  ],
+  "gaps": [
+    "The ROM cap and ignition loops do not filter by owner, whereas MammothShot.OilSlots and AfterMotion enumerate Shots(parent). No scene with multiple live owners was demonstrated. The single-owner case does not establish equivalence under mixed ownership.",
+    "FlameMammothShotControl takes spawn facing directly, while ROM merges a bank $7F flag before testing bit 6. The value of that bit in every live room load was not captured.",
+    "Data reads assume DBR $86 from the startup setup at $80:801B. The bank lifetime, animation flag timing, interleaving with other RNG consumers and exact slot scheduling have not been replayed. All arithmetic checks were offline and did not execute the engine."
+  ]
+}

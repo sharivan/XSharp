@@ -1,0 +1,564 @@
+{
+  "id": "x3-event-11",
+  "game": "X3",
+  "title": "Two player-X thresholds schedule one transfer",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Type 2 IDs $11 and $12 share one veneer and controller. Each excludes another slot with the same ID, so the two IDs do not exclude each other. Setup, scheduling at player X >= 5616, retirement request at X >= 6432 and actual release are separate dispatches. Starting above both thresholds still requires four calls on the successful path. The one-shot request schedules a task using a shared selector. If the selector stays $62, the task queues one $1960-byte transfer to VRAM word $4000. A fresh inventory from the local level packages matched the checked-in X3 inventory, with neither ID among 673 type 2 rows in 15 streams including the alternate Doppler II route.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/native-event-handlers.md",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/x3-event-review.md",
+    "docs/levels/x3-open-event-audit.md",
+    "tools/parity/extract_native_event_handlers.py",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "docs/parity/native-code/x3/x3-fortress-boss.md",
+    "docs/parity/native-code/x3/x3-proximity.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md"
+  ],
+  "blocks": [
+    {
+      "at": "80DB69",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the selector use in the regular pass, shown through the inventory's bank-$80 mirror.",
+      "notes": {
+        "80DB69": "The regular loop at $00:DB5D sets D to each $10-byte slot from $1D18 through $1E08 and forces byte widths at $00:DB63. A nonzero first byte reaches this ID load.",
+        "80DB6B": "Double the byte ID. The 35-word table has offsets $00 through $44. The caller does not check that bound here.",
+        "80DB6C": "Use the resulting byte offset directly.",
+        "80DB6D": "Program-bank word at $F6CF + X. The restricted loop at $00:DB8E uses the same table but requires a negative activity byte."
+      }
+    },
+    {
+      "at": "80F75C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "One shared long-call veneer for both table words.",
+      "notes": {
+        "80F75C": "IDs $11 and $12 both resolve to this single JSL at the inventory's ROM bus address.",
+        "80F760": "Return to the slot loop. Normal paths retain byte indexes. The cleanup path returns with wide indexes, which does not change this RTS."
+      }
+    },
+    {
+      "at": "39BEFD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the event state by unscaled byte offset.",
+      "notes": {
+        "39BEFD": "Force byte accumulator and index widths even if the caller used different widths.",
+        "39BEFF": "Read slot +$01. Local transitions produce $02 and $04 after initial $00.",
+        "39BF01": "Three same-bank words occupy $39:BF04 through $39:BF09. There is no local range check."
+      }
+    },
+    {
+      "at": "39BF0A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Admit the first instance of each event ID.",
+      "notes": {
+        "39BF0A": "Scan the sixteen $10-byte slots. The helper tests the leading word for occupancy and compares byte +$0A, skipping the caller when counting. It returns byte Y equal to twice the number of other matches.",
+        "39BF0E": "Move that displacement into A to test zero.",
+        "39BF0F": "Any same-ID peer sends this slot directly to release. The other alias has a different ID.",
+        "39BF13": "Enter state $02.",
+        "39BF15": "Clear the threshold latch regardless of its previous contents.",
+        "39BF17": "No position test on the successful initialization dispatch."
+      }
+    },
+    {
+      "at": "39BF18",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release a duplicate immediately or retire a completed instance on its next call.",
+      "notes": {
+        "39BF18": "Tail-call $02:D917. A nonzero slot +$0C causes a byte clear at $7E plus that offset. The routine then clears the words at +$00, +$02 and +$0E and returns to the veneer."
+      }
+    },
+    {
+      "at": "39BF1C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the first unsigned player position, then schedule once.",
+      "notes": {
+        "39BF1C": "Read the slot's threshold latch.",
+        "39BF1E": "Any nonzero value selects the second comparison. This branch bypasses the posting code.",
+        "39BF20": "Widen A only for the integer player coordinate.",
+        "39BF22": "Read the integer X word at player $09D8 + $05. No camera coordinate, local placement X or parameter participates.",
+        "39BF25": "Compare with 5616 pixels.",
+        "39BF28": "Narrow A without changing carry.",
+        "39BF2A": "Below the threshold, leave both state bytes unchanged. Equality passes.",
+        "39BF2E": "Write selector $62 to shared low WRAM. It is a byte offset into a word directory.",
+        "39BF31": "Post the bank-zero task through $00:B4FF. This call returns before the task's queue work.",
+        "39BF37": "Write $02 to the latch. No completion flag or queue result is tested here.",
+        "39BF39": "Return without checking the higher threshold, even on a large position change."
+      }
+    },
+    {
+      "at": "39BF3A",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Request retirement at the higher threshold.",
+      "notes": {
+        "39BF3A": "Use word A again, keeping byte indexes.",
+        "39BF3C": "Read current integer X. The controller keeps no previous X sample.",
+        "39BF3F": "Compare with 6432 pixels.",
+        "39BF42": "Preserve carry while narrowing A.",
+        "39BF44": "Below the threshold return without clearing the latch. Retreat below the first threshold cannot repost.",
+        "39BF48": "Store state $04 for cleanup on the next eligible dispatch.",
+        "39BF4A": "The slot is still allocated on this return."
+      }
+    },
+    {
+      "at": "00B4FF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Adapt the event's long call to a bank-local scheduling service.",
+      "notes": {
+        "00B4FF": "Enter with byte A and byte indexes from the successful threshold branch.",
+        "00B502": "Return to the controller after installing the descriptor."
+      }
+    },
+    {
+      "at": "00B503",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Install a task in the fixed scheduler slot at offset $10.",
+      "notes": {
+        "00B503": "Save the two caller indexes, status and direct page.",
+        "00B507": "Use a word for the task entry.",
+        "00B509": "Use byte indexes for scheduler offsets.",
+        "00B50E": "Select direct page zero in place of the event slot.",
+        "00B50F": "Prepare the entry word $B51C. The scheduler starts it in bank $00.",
+        "00B512": "Use descriptor offset $10. This path does not search for a free descriptor.",
+        "00B514": "$81A3 stores the entry at $0042 and writes state and countdown $01 at $0040 and $0041.",
+        "00B517": "Restore the event slot as direct page.",
+        "00B518": "Recover the caller's byte widths before the saved indexes are pulled."
+      }
+    },
+    {
+      "at": "00B519",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the event-side service with byte indexes.",
+      "notes": {
+        "00B519": "Recover Y and X in reverse order.",
+        "00B51B": "Return to $00:B502."
+      }
+    },
+    {
+      "at": "00B51C",
+      "count": 65,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the posted selector and append eight-byte transfer descriptors.",
+      "notes": {
+        "00B51C": "Fresh scheduler entry. Force word A before reading the directory.",
+        "00B51E": "Keep Y and the queue cursor X byte-sized.",
+        "00B520": "Clear the word staging offset.",
+        "00B522": "Read the shared selector at execution time. No doubling is performed.",
+        "00B524": "Assuming DB=$06 and selector $62, the word at $06:F425 resolves to $06:F5C5.",
+        "00B527": "Store the low word in the direct-page indirect pointer. Reads use the data bank.",
+        "00B529": "Start with offset zero within the selected record list.",
+        "00B52B": "Read the current queue byte cursor.",
+        "00B52D": "Read a word but advance only one byte at a new resource identifier.",
+        "00B530": "Mask to the low identifier byte.",
+        "00B536": "Identifier $FF ends the list and publishes the cursor. This selector's terminator is at $06:F5CA.",
+        "00B53A": "Save the identifier as a byte at $98.",
+        "00B53E": "Post the separate worker in scheduler slot $60. It sets the low busy byte before returning.",
+        "00B541": "Yield before polling. On resume the caller regains word A and byte indexes.",
+        "00B544": "Poll the entire $F5 word, despite the worker launcher setting only one byte.",
+        "00B546": "A nonzero value yields again.",
+        "00B548": "Save the byte queue cursor before widening the indexes.",
+        "00B550": "Double the zero-extended identifier to index a word array.",
+        "00B552": "Load the staged source offset for that identifier.",
+        "00B556": "Hold the base offset in low WRAM.",
+        "00B558": "Restore byte index widths before pulling the saved cursor.",
+        "00B55B": "Start the per-resource byte displacement at zero.",
+        "00B55D": "Read the transfer size as a word and advance Y by two.",
+        "00B561": "Store the size at descriptor +$03. The selected list gives $1960 bytes.",
+        "00B564": "Keep the size for the next source displacement.",
+        "00B566": "Read the packed destination and resource-end bit, then advance Y by two.",
+        "00B56A": "Preserve the unmasked word for the branch at $00:B59A.",
+        "00B56C": "Clear bit 15 to obtain the destination in VRAM words.",
+        "00B56F": "Store the destination at descriptor +$01. Here $C000 becomes $4000.",
+        "00B57B": "Store the staging offset plus accumulated displacement at descriptor +$05.",
+        "00B583": "Accumulate the transfer size for additional pairs under this identifier.",
+        "00B585": "Return to byte A for the bank, command and cursor.",
+        "00B589": "Set source bank $7F.",
+        "00B58E": "Set the descriptor command byte to $80 after filling the remaining fields.",
+        "00B593": "Advance X by eight bytes. The byte-sized cursor has no local capacity check.",
+        "00B596": "Use the packed destination word for the final branch.",
+        "00B59A": "Bit 15 clear reads another size and destination under the current identifier.",
+        "00B59C": "Bit 15 set returns to the identifier or terminator check."
+      }
+    },
+    {
+      "at": "00B59E",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Publish the updated queue cursor and finish the scheduled task.",
+      "notes": {
+        "00B59E": "The terminator comparison reached this branch with word A and byte indexes.",
+        "00B5A0": "Publish the resulting cursor in $A4.",
+        "00B5A2": "$815A clears the active descriptor's status and resumes the scheduler scan."
+      }
+    },
+    {
+      "at": "00B711",
+      "count": 16,
+      "m": 16,
+      "x": 8,
+      "role": "Launch a separate staging task and set the busy flag.",
+      "notes": {
+        "00B711": "The queue interpreter calls with word A and byte indexes. Preserve X, Y, status and D.",
+        "00B715": "Use word A for the task pointer.",
+        "00B717": "Select byte-sized task offsets.",
+        "00B71C": "Select direct page zero.",
+        "00B71D": "Supply the bank-zero entry $B730.",
+        "00B720": "Select the final scheduler descriptor, at offset $60.",
+        "00B722": "Install the worker through the same scheduler service.",
+        "00B725": "Only the low byte of the flag is assigned.",
+        "00B729": "Set $F5 to one.",
+        "00B72B": "Restore the queue task's direct page.",
+        "00B72C": "Restore word A and byte indexes for this caller."
+      }
+    },
+    {
+      "at": "00B72D",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Restore the saved queue indexes.",
+      "notes": {
+        "00B72D": "Recover list cursor Y and queue cursor X.",
+        "00B72F": "Return to the yield and busy-word loop."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 slot at D = $1D18 + $10 times index, index 0 through 15",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even dispatch offset. Zero initializes, two monitors X, four retires. Duplicate detection bypasses the state write and releases immediately.",
+      "refs": [
+        "39BEFF",
+        "39BF13",
+        "39BF48"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D = $1D18 + $10 times index, index 0 through 15",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "One-shot latch. Zero arms the first threshold and any nonzero value selects the second. Scheduling writes two.",
+      "refs": [
+        "39BF15",
+        "39BF1C",
+        "39BF37"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D = $1D18 + $10 times index, index 0 through 15",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Selector byte. The outer dispatcher doubles it for a word offset. The duplicate scanner compares the original ID, independently of the shared handler pointer.",
+      "refs": [
+        "80DB69",
+        "39BF0A"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D = $1D18 + $10 times index, index 0 through 15",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional bank-$7E source marker offset. The cleanup target clears the linked byte if the offset is nonzero.",
+      "refs": [
+        "39BF18"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Unsigned integer X in pixels at $09DD. Both tests use an inclusive lower bound and ignore the fractional byte.",
+      "refs": [
+        "39BF22",
+        "39BF25",
+        "39BF3C",
+        "39BF3F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$00F2",
+      "size": 1,
+      "meaning": "Global selector byte. The event writes $62 and the later task reads it without applying an index scale.",
+      "refs": [
+        "39BF2E",
+        "00B522"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$00F3",
+      "size": 2,
+      "meaning": "List pointer word read from DB:$F3C3 plus the selector. Indexed indirect reads use the active data bank and an eight-bit Y cursor.",
+      "refs": [
+        "00B527",
+        "00B52D",
+        "00B55D",
+        "00B566"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$00F5",
+      "size": 2,
+      "meaning": "Worker status. The launcher writes only the low byte, while the task polls the full word after each yield.",
+      "refs": [
+        "00B729",
+        "00B544",
+        "00B546"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$0098",
+      "size": 1,
+      "meaning": "Resource identifier byte used to index a staging-offset word array after zero extension and doubling.",
+      "refs": [
+        "00B53A",
+        "00B54B",
+        "00B54D",
+        "00B550"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$00A4",
+      "size": 1,
+      "meaning": "Transfer queue byte cursor. Each destination pair advances it by eight. The terminator commits the updated value.",
+      "refs": [
+        "00B52B",
+        "00B593",
+        "00B5A0"
+      ]
+    },
+    {
+      "base": "Transfer list at DB:($F3) + group offset",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Group identifier. A value of $FF terminates the list. With selector $62, one group at $06:F5C5 has one size and destination pair and a terminator at $06:F5CA.",
+      "refs": [
+        "00B52D",
+        "00B530",
+        "00B533",
+        "00B536"
+      ]
+    },
+    {
+      "base": "Transfer list at DB:($F3) + group offset",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "First byte count, little endian. The next pair, if present, follows four bytes later. Here the count is $1960.",
+      "refs": [
+        "00B55D",
+        "00B561"
+      ]
+    },
+    {
+      "base": "Transfer list at DB:($F3) + group offset",
+      "offset": "+$03",
+      "size": 2,
+      "meaning": "First VRAM destination word. The upper bit ends the group. This list has $C000, selecting word $4000 and ending the group.",
+      "refs": [
+        "00B566",
+        "00B56C",
+        "00B59A"
+      ]
+    },
+    {
+      "base": "Transfer descriptor at $0500 + X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Command byte $80, assigned after the other fields.",
+      "refs": [
+        "00B58E"
+      ]
+    },
+    {
+      "base": "Transfer descriptor at $0500 + X",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Destination in VRAM words, stripped of the end bit.",
+      "refs": [
+        "00B56F"
+      ]
+    },
+    {
+      "base": "Transfer descriptor at $0500 + X",
+      "offset": "+$03",
+      "size": 2,
+      "meaning": "Transfer size in bytes.",
+      "refs": [
+        "00B561"
+      ]
+    },
+    {
+      "base": "Transfer descriptor at $0500 + X",
+      "offset": "+$05",
+      "size": 3,
+      "meaning": "Low word from the staging lookup plus accumulated byte displacement. The bank byte is $7F.",
+      "refs": [
+        "00B552",
+        "00B57B",
+        "00B589"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F6F1",
+      "width": 2,
+      "bank": "80",
+      "target": "80F75C",
+      "use": "80DB6D",
+      "meaning": "ID $11. Bank-$80 mirror of the regular pass, directory $F6CF + 2 times $11."
+    },
+    {
+      "at": "80F6F3",
+      "width": 2,
+      "bank": "80",
+      "target": "80F75C",
+      "use": "80DB6D",
+      "meaning": "ID $12. Adjacent pointer word, identical destination."
+    },
+    {
+      "at": "80F75D",
+      "width": 3,
+      "bank": "39",
+      "target": "39BEFD",
+      "use": "80F75C",
+      "meaning": "One long-call operand shared by the two event IDs."
+    },
+    {
+      "at": "39BF04",
+      "width": 2,
+      "bank": "39",
+      "target": "39BF0A",
+      "use": "39BF01",
+      "meaning": "State $00 initializes the event."
+    },
+    {
+      "at": "39BF06",
+      "width": 2,
+      "bank": "39",
+      "target": "39BF1C",
+      "use": "39BF01",
+      "meaning": "State $02 uses the latch to select a player-X test."
+    },
+    {
+      "at": "39BF08",
+      "width": 2,
+      "bank": "39",
+      "target": "39BF18",
+      "use": "39BF01",
+      "meaning": "State $04 releases the slot. Duplicate detection branches to this same target."
+    },
+    {
+      "at": "39BF0B",
+      "width": 3,
+      "bank": "04",
+      "target": "04D3E8",
+      "use": "39BF0A",
+      "meaning": "Count peers whose ID equals the caller's byte at +$0A."
+    },
+    {
+      "at": "39BF19",
+      "width": 3,
+      "bank": "02",
+      "target": "02D917",
+      "use": "39BF18",
+      "meaning": "Release and optionally rearm the linked event marker."
+    },
+    {
+      "at": "39BF32",
+      "width": 3,
+      "bank": "00",
+      "target": "00B4FF",
+      "use": "39BF31",
+      "meaning": "Schedule the transfer task without waiting for completion."
+    },
+    {
+      "at": "00B500",
+      "width": 2,
+      "bank": "00",
+      "target": "00B503",
+      "use": "00B4FF",
+      "meaning": "Local scheduler wrapper."
+    },
+    {
+      "at": "00B515",
+      "width": 2,
+      "bank": "00",
+      "target": "0081A3",
+      "use": "00B514",
+      "meaning": "Install task entry $B51C at descriptor offset $10."
+    },
+    {
+      "at": "06F425",
+      "width": 2,
+      "bank": "06",
+      "target": "06F5C5",
+      "use": "00B524",
+      "meaning": "Data-bank directory word at $06:F3C3 plus selector $62. It is used only if the posted selector still holds that value when the task starts."
+    },
+    {
+      "at": "00B53F",
+      "width": 2,
+      "bank": "00",
+      "target": "00B711",
+      "use": "00B53E",
+      "meaning": "Start a worker for the current resource."
+    },
+    {
+      "at": "00B542",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00B541",
+      "meaning": "Save task context and yield before each status check."
+    },
+    {
+      "at": "00B5A3",
+      "width": 2,
+      "bank": "00",
+      "target": "00815A",
+      "use": "00B5A2",
+      "meaning": "End this descriptor and continue scanning slots."
+    },
+    {
+      "at": "00B723",
+      "width": 2,
+      "bank": "00",
+      "target": "0081A3",
+      "use": "00B722",
+      "meaning": "Schedule the separate staging worker using offset $60."
+    }
+  ],
+  "gaps": [
+    "No direct stage activation appeared in the packaged streams. Child or script creation remains unproven. The X3 type 2 export switch in MMXCoreLoader.cs has no dedicated $11 or $12 case. Cases with these numbers under other event types do not identify this controller.",
+    "The transfer task uses DB=$06 as in the startup and scenery studies. Scheduling and queue writes are static evidence. This review does not establish a visible result, completion time, resource contents, or what other writers might post before the task reads the selector.",
+    "These code paths were checked against the local ROM and package metadata. No emulator session or managed runtime test was run."
+  ]
+}

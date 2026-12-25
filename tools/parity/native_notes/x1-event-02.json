@@ -1,0 +1,877 @@
+{
+  "id": "x1-event-02",
+  "game": "X1",
+  "title": "Fortress gate opening and checkpoint reentry",
+  "summary": "X1 USA 1.0. The seven fortress placements in decimal stages 9, 10 and 11 use a four-phase gate controller. It tests the current checkpoint before scanning enemy slots. A cleared gate adjusts the left camera request and rearms its placement. A new opening repurposes the placement link as a three-word row pointer, commits map changes after 60, 70 and 80 subsequent dispatches and retires without rearming. The last row updates the right camera request before the map write and applies the checkpoint afterward. Each map write reaches WRAM even when its row is offscreen. Only the display queue is conditional on the expanded scroll window.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/native-spatial-triggers.md",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/Entities/Logical/ClearGate.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp.Tests/FortressCheckpointTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D3BD",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the ordinary event veneer.",
+      "notes": {
+        "80D3BD": "The active-record loop sets both widths to 8 at $80:D3B7. Direct page is a 16-byte event slot starting at $1D08 plus a multiple of $10.",
+        "80D3BF": "Double ID $02 to byte offset 4.",
+        "80D3C1": "Call the program-bank veneer through the directory. The restricted dispatcher at $80:D3E2 uses the same words."
+      }
+    },
+    {
+      "at": "80F600",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the gate through a long call.",
+      "notes": {
+        "80F600": "Keep the event direct page and DB while switching program banks.",
+        "80F604": "Return to the record loop. An occupied slot or a release can leave different widths, with no width-dependent operand in this RTS."
+      }
+    },
+    {
+      "at": "87F797",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the current gate phase.",
+      "notes": {
+        "87F797": "Load the phase byte directly. Its values are offsets, already scaled by two.",
+        "87F799": "Jump through the four words in program bank $87. No bounds check is present."
+      }
+    },
+    {
+      "at": "87F7A4",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Handle an already-cleared gate before inspecting enemies.",
+      "notes": {
+        "87F7A4": "Use the unscaled placement parameter as an unsigned byte index. The seven observed indices are 0 through 6.",
+        "87F7A9": "Compare current checkpoint with the threshold in DB=$86. This comparison is unsigned, including threshold $FF.",
+        "87F7AC": "A smaller checkpoint takes the opening path. Equality takes the shortcut.",
+        "87F7B3": "Add 16 to the integer X origin, then clear the low four bits. An aligned origin still advances one column.",
+        "87F7B9": "Request that next column as minimum camera X. No map or checkpoint write occurs on this path.",
+        "87F7BC": "Tail-call the rearming release while +$0C still identifies a placement in WRAM. The helper clears its flag if the pointer is nonzero."
+      }
+    },
+    {
+      "at": "87F7C0",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Wait until every enemy header is zero, then commit to opening.",
+      "notes": {
+        "87F7C2": "Visit the first header at $0E68 with word indexes.",
+        "87F7C5": "Read the entire first word of each slot. A nonzero high byte alone also blocks the gate.",
+        "87F7C8": "Return without changing phase, timer or placement pointer. The next dispatch repeats the checkpoint comparison.",
+        "87F7CC": "Advance by 64 bytes.",
+        "87F7D3": "Visit fifteen headers through $11E8. The exclusive upper address is $1228.",
+        "87F7D7": "Keep the parameter byte and discard the neighboring placement-link byte.",
+        "87F7DB": "Overwrite +$0C with twice the parameter. The original event link is no longer available.",
+        "87F7DE": "Add twice the parameter to four times the parameter. The preceding shift cannot set carry for a masked byte.",
+        "87F7E4": "Store the bank $86 cursor $E41A + 6 * parameter over the link.",
+        "87F7EA": "Load 60 without decrementing this update.",
+        "87F7EE": "Set phase 2. Later enemy arrivals and checkpoint changes do not restart the scan.",
+        "87F7F0": "The successful path returns with byte registers. An occupied header branches here with both widths 16."
+      }
+    },
+    {
+      "at": "87F7F1",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Write the top row after 60 subsequent dispatches.",
+      "notes": {
+        "87F7F1": "Decrement the byte countdown once per visit.",
+        "87F7F3": "Return while the remaining count is nonzero.",
+        "87F7F5": "Request the small explosion at the current row before moving its Y coordinate.",
+        "87F7FB": "Read the current map word through the direct-page pointer in DB.",
+        "87F7FD": "Publish the map word to absolute scratch $0008.",
+        "87F802": "Stage the original world X for both map services.",
+        "87F807": "Preserve the current row Y in absolute scratch $0002.",
+        "87F80E": "Advance the event Y by 16 pixels before the services consume the saved coordinate.",
+        "87F814": "Advance the row pointer by two bytes.",
+        "87F818": "Update the foreground map using the prepared coordinates and map word.",
+        "87F81C": "Request the corresponding display update.",
+        "87F822": "Set a fresh ten-dispatch countdown.",
+        "87F826": "Advance to phase 4."
+      }
+    },
+    {
+      "at": "87F829",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Write the middle row after 70 subsequent dispatches.",
+      "notes": {
+        "87F829": "Decrement the byte countdown once per visit.",
+        "87F82B": "Return while the remaining count is nonzero.",
+        "87F82D": "Request the small explosion at the current row before moving its Y coordinate.",
+        "87F833": "Read the current map word through the direct-page pointer in DB.",
+        "87F835": "Publish the map word to absolute scratch $0008.",
+        "87F83A": "Stage the original world X for both map services.",
+        "87F83F": "Preserve the current row Y in absolute scratch $0002.",
+        "87F846": "Advance the event Y by 16 pixels before the services consume the saved coordinate.",
+        "87F84C": "Advance the row pointer by two bytes.",
+        "87F850": "Update the foreground map using the prepared coordinates and map word.",
+        "87F854": "Request the corresponding display update.",
+        "87F85A": "Set a fresh ten-dispatch countdown.",
+        "87F85E": "Advance to phase 6."
+      }
+    },
+    {
+      "at": "87F861",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Complete the bottom row, right camera request and checkpoint.",
+      "notes": {
+        "87F861": "Count down the last ten dispatches.",
+        "87F863": "Return early while work remains.",
+        "87F865": "Request the last explosion at the original Y plus 32.",
+        "87F86D": "Remove the high byte overlapping the map pointer and double the parameter.",
+        "87F872": "Read a word from the seven-entry maximum-camera-origin table in DB.",
+        "87F875": "Set the maximum X request before changing the bottom row. The exporter adds 256 pixels to convert this origin into a right edge.",
+        "87F878": "Fetch the third and last map word without advancing the cursor again.",
+        "87F87A": "Pass that word in absolute scratch.",
+        "87F87F": "Copy the unchanged gate X.",
+        "87F884": "Copy the current Y, already advanced twice.",
+        "87F889": "Apply the last map change.",
+        "87F88D": "Request its display update before considering checkpoint progression.",
+        "87F893": "Read the same threshold byte used on reentry.",
+        "87F896": "Bit 7 now suppresses the checkpoint write. Unlike the first comparison this branch uses the sign bit.",
+        "87F898": "Store the table byte unconditionally on the nonnegative path, without comparing the current checkpoint again.",
+        "87F89B": "Release without following +$0C. That word now points into the ROM row table and has lost the original WRAM placement."
+      }
+    },
+    {
+      "at": "87F89F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retain phase 6 while the final timer runs.",
+      "notes": {
+        "87F89F": "Return directly to the veneer when the countdown has not expired."
+      }
+    },
+    {
+      "at": "849111",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the foreground mutation service.",
+      "notes": {
+        "849111": "The gate forces byte A and indexes before the long call. This wrapper uses a local call and returns with RTL."
+      }
+    },
+    {
+      "at": "849115",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Write the map before checking if a display update is needed.",
+      "notes": {
+        "849117": "Save the incoming status and direct page, then select word registers.",
+        "849120": "Read the replacement word at direct page zero plus 8.",
+        "849122": "Store the replacement word to the mutable foreground map in WRAM. The later display service has independent eligibility checks.",
+        "849127": "Restore the byte mode saved by PHP.",
+        "84911C": "Use direct page zero to access the coordinates prepared by the gate.",
+        "84911D": "Resolve a foreground map byte offset in X."
+      }
+    },
+    {
+      "at": "849128",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the foreground mutation.",
+      "notes": {
+        "849128": "Return to the wrapper with the event direct page and byte register widths restored."
+      }
+    },
+    {
+      "at": "80B8D7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Request a display update for the affected location.",
+      "notes": {
+        "80B8D7": "The preceding map service already committed the word in bank $7E."
+      }
+    },
+    {
+      "at": "84916A",
+      "count": 38,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve the foreground scene and map offset.",
+      "notes": {
+        "849172": "Set its bank to $7E. The caller has established direct page zero.",
+        "849184": "Round the shifted low X byte down to an even offset, giving two bytes per 16-pixel column.",
+        "849192": "Use X bits 8 through 12 for the scene column.",
+        "849196": "Y bits 8 through 12 supply the scene row. Three right shifts give a stride of 32 bytes.",
+        "84916D": "Put $E800 in the low word of a long pointer.",
+        "84917A": "Each row within a 256-pixel scene occupies 32 bytes, selected by Y bits 4 through 7.",
+        "84918A": "Save the combined within-scene map offset.",
+        "8491A0": "Read the scene index from the bank $7E layout. The word read is masked to its low byte.",
+        "8491A7": "Multiply the scene index by 512 via XBA and one shift.",
+        "8491AB": "Return the 16-bit byte offset 512 * scene + 32 * row + 2 * column in X. The caller adds the long base $7E:2000."
+      }
+    },
+    {
+      "at": "80B8DB",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the display window and test the left edge.",
+      "notes": {
+        "80B8DB": "Save the original data bank, event direct page and flags.",
+        "80B8E3": "Select direct page zero for the absolute scratch values staged by the event.",
+        "80B8E4": "Initialize the foreground layout, screen base, definition pointer and current scroll copies.",
+        "80B8EA": "Subtract the current camera left from the staged marker X.",
+        "80B8F1": "For ordinary stage coordinates accept X at least scroll X minus 16. The CPU tests the sign of the 16-bit result.",
+        "80B8F3": "Outside the display window the map word is still changed, but no queue records are built."
+      }
+    },
+    {
+      "at": "80B8F6",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Test the right edge.",
+      "notes": {
+        "80B8F9": "Require X minus scroll X plus 16 below 288. Equality fails.",
+        "80B8FB": "Skip the queue for X at or beyond scroll X plus 272."
+      }
+    },
+    {
+      "at": "80B8FE",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Test the top edge.",
+      "notes": {
+        "80B901": "Subtract the current camera top from the staged row Y.",
+        "80B908": "Proceed for Y at least scroll Y minus 16.",
+        "80B90A": "Skip the queue above the expanded window."
+      }
+    },
+    {
+      "at": "80B90D",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Test the bottom edge.",
+      "notes": {
+        "80B910": "Require Y minus scroll Y plus 16 below 256.",
+        "80B912": "Skip the queue for Y at or beyond scroll Y plus 240."
+      }
+    },
+    {
+      "at": "80B915",
+      "count": 25,
+      "m": 16,
+      "x": 16,
+      "role": "Prepare the two display queue headers.",
+      "notes": {
+        "80B915": "Compute the upper destination and scene-layout byte address for this marker.",
+        "80B91C": "Read the 16-bit byte cursor for the queue in bank $7E.",
+        "80B921": "Both records start with control byte $80.",
+        "80B925": "The second record starts eight bytes after the first.",
+        "80B92E": "Write the upper destination word at record offset 1.",
+        "80B936": "The lower destination is $20 words after the upper destination.",
+        "80B940": "Each record carries four payload bytes at +4.",
+        "80B944": "Copy the same length into the lower record.",
+        "80B94E": "Select bank $7E for reading the scene-layout byte."
+      }
+    },
+    {
+      "at": "80B94F",
+      "count": 23,
+      "m": 8,
+      "x": 16,
+      "role": "Locate the foreground map word for the display update.",
+      "notes": {
+        "80B94F": "Read the active scene ID through the layout pointer at +$14 in bank $7E.",
+        "80B959": "Add 512 times the scene ID to the foreground map base $2000.",
+        "80B96A": "Add the even byte offset for the current 16-pixel column.",
+        "80B975": "Add the 32-byte row offset and keep the resulting bank $7E pointer at +$18."
+      }
+    },
+    {
+      "at": "80B979",
+      "count": 37,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve the map definition and publish both records.",
+      "notes": {
+        "80B97F": "Read the current foreground map word, which the gate service already replaced.",
+        "80B985": "Multiply by eight and add the 16-bit definition base.",
+        "80B989": "Store the definition address within its data bank.",
+        "80B992": "Load the bank copied from the active definition pointer.",
+        "80B99B": "Write the first word of the upper payload. X already includes the four-byte header.",
+        "80B9A5": "Complete the upper record with the next word.",
+        "80B9AF": "The third word begins the lower payload.",
+        "80B9B9": "The fourth word completes the lower record.",
+        "80B9C4": "Publish both entries by advancing the queue offset 16 bytes.",
+        "80B9C7": "All window failures also arrive here before any enqueue. Restore the flags saved at $80:B8DD."
+      }
+    },
+    {
+      "at": "80B9C8",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the display service.",
+      "notes": {
+        "80B9C8": "Restore the event direct page and original DB before returning to the long-call wrapper."
+      }
+    },
+    {
+      "at": "80B9CB",
+      "count": 35,
+      "m": 16,
+      "x": 16,
+      "role": "Compute the screen destination and scene-layout byte pointer.",
+      "notes": {
+        "80B9CD": "Horizontal bit 8 selects the alternating 256-pixel screen page.",
+        "80B9D6": "Save $5000 plus either 0 or $0400 words.",
+        "80B9E0": "The within-page column contributes two words per 16 pixels.",
+        "80B9EE": "Add the vertical term, 64 words per 16 pixels, to the column and page base.",
+        "80B9F6": "Take bits 8 through 12 of X for the scene column.",
+        "80BA01": "Combine with the Y scene row multiplied by 32.",
+        "80BA06": "Store the layout byte address after adding $E800. The caller supplies DB=$7E."
+      }
+    },
+    {
+      "at": "80BA69",
+      "count": 19,
+      "m": 16,
+      "x": 16,
+      "role": "Initialize the foreground display context.",
+      "notes": {
+        "80BA6C": "Use screen destination base $5000 in words.",
+        "80BA72": "Copy the current scroll X used by the display window.",
+        "80BA78": "Copy the current scroll Y.",
+        "80BA7E": "The helper also copies $1E6A and $1E6C, which this gate path does not use for its window comparisons.",
+        "80BA8A": "Set the scene-layout base to $E800 in bank $7E.",
+        "80BA90": "Set the scene map base to $2000 in the same bank.",
+        "80BA96": "Copy the low word of the active definition pointer.",
+        "80BA9C": "An overlapping word store completes the three-byte pointer from $0B95 through $0B97."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 gate direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase byte. Offsets 0, 2, 4 and 6 select four consecutive bank $87 pointers.",
+      "refs": [
+        "87F797",
+        "87F7EE",
+        "87F826",
+        "87F85E"
+      ]
+    },
+    {
+      "base": "Type 2 gate direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Countdown in subsequent dispatches. It starts at 60 and is reset to 10 after each of the first two writes.",
+      "refs": [
+        "87F7EA",
+        "87F7F1",
+        "87F822",
+        "87F829",
+        "87F85A",
+        "87F861"
+      ]
+    },
+    {
+      "base": "Type 2 gate direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer marker X in pixels, shared by the shortcut calculation and all three map writes.",
+      "refs": [
+        "87F7B0",
+        "87F800",
+        "87F838",
+        "87F87D"
+      ]
+    },
+    {
+      "base": "Type 2 gate direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Current integer row Y. The first and second phases each add 16 after staging the previous coordinate.",
+      "refs": [
+        "87F805",
+        "87F80E",
+        "87F83D",
+        "87F846",
+        "87F882"
+      ]
+    },
+    {
+      "base": "Type 2 gate direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Selector $02 is doubled for the dispatch directory.",
+      "refs": [
+        "80D3BD",
+        "80D3BF"
+      ]
+    },
+    {
+      "base": "Type 2 gate direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Table index. Stage 9 uses 1 at (4344,392). Stage 10 uses 0 at (1784,1416). Stage 11 uses 2 through 6 at (504,648), (1016,392), (1528,664), (2552,920) and (3944,632). Stage and coordinate values are decimal.",
+      "refs": [
+        "87F7A4",
+        "87F7D5",
+        "87F86B",
+        "87F891"
+      ]
+    },
+    {
+      "base": "Type 2 gate direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Initially a linked WRAM placement offset for rearming. After an empty scan it becomes a cursor into the bank $86 row list, advancing two bytes per completed nonfinal row.",
+      "refs": [
+        "87F7BC",
+        "87F7DB",
+        "87F7E4",
+        "87F7FB",
+        "87F814",
+        "87F84C",
+        "87F878",
+        "87F89B"
+      ]
+    },
+    {
+      "base": "Enemy pool",
+      "offset": "$0E68 + 64 * slot",
+      "size": 2,
+      "meaning": "First word of each of fifteen slots, tested for any nonzero value. The check is independent of the actor position and ID.",
+      "refs": [
+        "87F7C2",
+        "87F7C5",
+        "87F7C8",
+        "87F7CC",
+        "87F7D0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F81",
+      "size": 1,
+      "meaning": "Current checkpoint, tested as an unsigned byte at phase zero. A final threshold with bit 7 clear is written even if the value changed during the delay.",
+      "refs": [
+        "87F7A6",
+        "87F7A9",
+        "87F898"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5E",
+      "size": 2,
+      "meaning": "Requested minimum camera X on reentry. The result is (marker X + 16) AND $FFF0, in integer pixels.",
+      "refs": [
+        "87F7B3",
+        "87F7B6",
+        "87F7B9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Maximum camera origin X in pixels when the bottom row opens. The seven table values are already origins, before the exporter adds a viewport width.",
+      "refs": [
+        "87F872",
+        "87F875"
+      ]
+    },
+    {
+      "base": "Bank $86 gate rows",
+      "offset": "$E41A + 6 * parameter",
+      "size": 6,
+      "meaning": "Three little-endian map words per parameter in vertical order. The seventh triplet ends at $E443. Parameters 2 and 4 point to separate but equal triplets.",
+      "refs": [
+        "87F7E1",
+        "87F7FB",
+        "87F833",
+        "87F878"
+      ]
+    },
+    {
+      "base": "Bank $86 camera origins",
+      "offset": "$E444 + 2 * parameter",
+      "size": 2,
+      "meaning": "Maximum origin words by parameter from 0 to 6, in decimal pixels, are 3328, 5120, 512, 1024, 1536, 2560 and 4096.",
+      "refs": [
+        "87F870",
+        "87F872"
+      ]
+    },
+    {
+      "base": "Bank $86 checkpoint thresholds",
+      "offset": "$E452 + parameter",
+      "size": 1,
+      "meaning": "Bytes in order are $01, $FF, $01, $02, $03, $04 and $05. With $FF, any ordinary checkpoint below 255 opens the gate and the final write is suppressed. An input checkpoint of $FF would still take the shortcut.",
+      "refs": [
+        "87F7A9",
+        "87F893",
+        "87F896"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Absolute scratch X before each foreground replacement. It is distinct from the event direct page.",
+      "refs": [
+        "87F802",
+        "87F83A",
+        "87F87F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Absolute scratch Y for the map operation at the same location as the preceding effect request.",
+      "refs": [
+        "87F807",
+        "87F83F",
+        "87F884"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0008",
+      "size": 2,
+      "meaning": "Replacement map word passed from the three-entry list to the foreground writer.",
+      "refs": [
+        "87F7FD",
+        "87F835",
+        "87F87A",
+        "849120"
+      ]
+    },
+    {
+      "base": "Foreground layout in bank $7E",
+      "offset": "$E800 + 32 * scene row + scene column",
+      "size": 1,
+      "meaning": "Unsigned scene index. Each camera-independent scene coordinate uses bits 8 through 12 of its world coordinate.",
+      "refs": [
+        "84916D",
+        "849172",
+        "8491A0",
+        "8491A2",
+        "80BA06",
+        "80B94F"
+      ]
+    },
+    {
+      "base": "Mutable foreground in bank $7E",
+      "offset": "$2000 + scene * 512 + row * 32 + column * 2",
+      "size": 2,
+      "meaning": "One map word for each 16-pixel cell of a scene. The replacement happens even when the location is outside the display update window.",
+      "refs": [
+        "8491AB",
+        "849122",
+        "80B975",
+        "80B97F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FA3",
+      "size": 2,
+      "meaning": "Copy of camera X. Queue eligible when marker X is in [camera X - 16, camera X + 272) under normal coordinate differences.",
+      "refs": [
+        "80BA72",
+        "80B8EA",
+        "80B8F6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FA5",
+      "size": 2,
+      "meaning": "Copy of camera Y. Queue eligible when row Y is in [camera Y - 16, camera Y + 240). Each gate row is tested independently.",
+      "refs": [
+        "80BA78",
+        "80B901",
+        "80B90D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAD",
+      "size": 3,
+      "meaning": "Active map definition pointer, assembled from two overlapping word stores. Each map word selects an eight-byte record within the indicated bank.",
+      "refs": [
+        "80BA96",
+        "80BA9C",
+        "80B985",
+        "80B98D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A5",
+      "size": 2,
+      "meaning": "Display queue cursor in bytes. Each eligible map write appends two eight-byte records and advances the cursor by 16.",
+      "refs": [
+        "80B91C",
+        "80B9BD",
+        "80B9C4"
+      ]
+    },
+    {
+      "base": "Display queue in bank $7E",
+      "offset": "$F000 + cursor",
+      "size": 8,
+      "meaning": "Each entry contains control at +0, a destination word at +1, length at +3 and two data words at +4 and +6. The second entry starts at cursor plus 8.",
+      "refs": [
+        "80B921",
+        "80B92E",
+        "80B940",
+        "80B99B",
+        "80B9A5",
+        "80B9AF",
+        "80B9B9"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F5B4",
+      "width": 2,
+      "bank": "80",
+      "target": "80F600",
+      "use": "80D3C1",
+      "meaning": "Directory word at $80:F5B0 plus twice the ID selects the bank $80 veneer."
+    },
+    {
+      "at": "80F601",
+      "width": 3,
+      "bank": "87",
+      "target": "87F797",
+      "use": "80F600",
+      "meaning": "Enter the gate controller for all seven placements."
+    },
+    {
+      "at": "87F79C",
+      "width": 2,
+      "bank": "87",
+      "target": "87F7A4",
+      "use": "87F799",
+      "meaning": "Phase 0 tests the checkpoint and enemy slots."
+    },
+    {
+      "at": "87F79E",
+      "width": 2,
+      "bank": "87",
+      "target": "87F7F1",
+      "use": "87F799",
+      "meaning": "Phase 2 waits for the first row."
+    },
+    {
+      "at": "87F7A0",
+      "width": 2,
+      "bank": "87",
+      "target": "87F829",
+      "use": "87F799",
+      "meaning": "Phase 4 waits for the middle row."
+    },
+    {
+      "at": "87F7A2",
+      "width": 2,
+      "bank": "87",
+      "target": "87F861",
+      "use": "87F799",
+      "meaning": "Phase 6 finishes the bottom row, camera and checkpoint."
+    },
+    {
+      "at": "87F7BD",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "87F7BC",
+      "meaning": "Rearm the placement and clear the event slot on a checkpoint shortcut."
+    },
+    {
+      "at": "87F7F6",
+      "width": 3,
+      "bank": "84",
+      "target": "84A4AB",
+      "use": "87F7F5",
+      "meaning": "Request the effect before advancing the row."
+    },
+    {
+      "at": "87F819",
+      "width": 3,
+      "bank": "84",
+      "target": "849111",
+      "use": "87F818",
+      "meaning": "Apply the foreground map change."
+    },
+    {
+      "at": "87F81D",
+      "width": 3,
+      "bank": "80",
+      "target": "80B8D7",
+      "use": "87F81C",
+      "meaning": "Follow the map change with the display service."
+    },
+    {
+      "at": "87F82E",
+      "width": 3,
+      "bank": "84",
+      "target": "84A4AB",
+      "use": "87F82D",
+      "meaning": "Request the effect before advancing the row."
+    },
+    {
+      "at": "87F851",
+      "width": 3,
+      "bank": "84",
+      "target": "849111",
+      "use": "87F850",
+      "meaning": "Apply the foreground map change."
+    },
+    {
+      "at": "87F855",
+      "width": 3,
+      "bank": "80",
+      "target": "80B8D7",
+      "use": "87F854",
+      "meaning": "Follow the map change with the display service."
+    },
+    {
+      "at": "87F866",
+      "width": 3,
+      "bank": "84",
+      "target": "84A4AB",
+      "use": "87F865",
+      "meaning": "Request the final row effect."
+    },
+    {
+      "at": "87F88A",
+      "width": 3,
+      "bank": "84",
+      "target": "849111",
+      "use": "87F889",
+      "meaning": "Apply the bottom foreground map."
+    },
+    {
+      "at": "87F88E",
+      "width": 3,
+      "bank": "80",
+      "target": "80B8D7",
+      "use": "87F88D",
+      "meaning": "Request display work for the bottom row."
+    },
+    {
+      "at": "87F89C",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "87F89B",
+      "meaning": "Skip the rearm logic. Zero slot words at +$00, +$02 and +$0E, then return to the veneer."
+    },
+    {
+      "at": "849112",
+      "width": 2,
+      "bank": "84",
+      "target": "849115",
+      "use": "849111",
+      "meaning": "Resolve the foreground address and write the replacement map."
+    },
+    {
+      "at": "84911E",
+      "width": 2,
+      "bank": "84",
+      "target": "84916A",
+      "use": "84911D",
+      "meaning": "Compute the foreground map index from the staged coordinates."
+    },
+    {
+      "at": "80B8D8",
+      "width": 2,
+      "bank": "80",
+      "target": "80B8DB",
+      "use": "80B8D7",
+      "meaning": "Check the display window and enqueue the update if eligible."
+    },
+    {
+      "at": "80B8E5",
+      "width": 2,
+      "bank": "80",
+      "target": "80BA69",
+      "use": "80B8E4",
+      "meaning": "Set up current foreground display parameters."
+    },
+    {
+      "at": "80B8F4",
+      "width": 2,
+      "bank": "80",
+      "target": "80B9C7",
+      "use": "80B8F3",
+      "meaning": "Leave without advancing the display queue cursor."
+    },
+    {
+      "at": "80B8FC",
+      "width": 2,
+      "bank": "80",
+      "target": "80B9C7",
+      "use": "80B8FB",
+      "meaning": "Leave without advancing the display queue cursor."
+    },
+    {
+      "at": "80B90B",
+      "width": 2,
+      "bank": "80",
+      "target": "80B9C7",
+      "use": "80B90A",
+      "meaning": "Leave without advancing the display queue cursor."
+    },
+    {
+      "at": "80B913",
+      "width": 2,
+      "bank": "80",
+      "target": "80B9C7",
+      "use": "80B912",
+      "meaning": "Leave without advancing the display queue cursor."
+    },
+    {
+      "at": "80B916",
+      "width": 2,
+      "bank": "80",
+      "target": "80B9CB",
+      "use": "80B915",
+      "meaning": "Compute both the destination word and the scene lookup pointer."
+    }
+  ],
+  "gaps": [
+    "Static review of X1 USA 1.0 SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Addresses are revision-specific. No emulator, tests or movie comparisons were run. Timing counts controller dispatches after an empty scan. Admission and boss retirement order remain unmeasured.",
+    "ClearGate.Occupied also accepts live or spawning Enemy instances without native slot reservations. The ROM tests only the first word of each of the fifteen slots. Matching occupancy across real encounters is unproven.",
+    "ClearGate.OnThink replaces the last map before setting camera bounds, requires CameraRight above the current left bound and checks checkpoint list length. The ROM writes $1E60 before the map and checks only the sign of the checkpoint byte. These source differences do not establish a visible discrepancy.",
+    "The effect request may fail to reserve an effect slot. No return condition gates the subsequent map operation. Display queue consumption and actual presentation timing are outside this review."
+  ]
+}

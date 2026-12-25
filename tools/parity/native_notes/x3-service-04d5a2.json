@@ -1,0 +1,663 @@
+{
+  "id": "x3-service-04d5a2",
+  "game": "X3",
+  "title": "Landing shake resets one camera axis and its phase clock",
+  "summary": "In the X3 USA image, $04:D5A2 replaces the global vertical shake using byte arguments A for duration, X for amplitude and Y for interval. $04:D599 overrides X and Y with three and one, even where a caller loaded X with two. $04:D580 independently sets the horizontal fields. Commands reset phase and preserve the opposite axis. The camera consumes duration before phase. With interval one, the first increment is zero. Uninterrupted Catfish landing duration 10 adds one pixel on updates 2, 4, 6 and 8. An uninterrupted duration 40 group adds three pixels on even updates 2 through 38. Expiry contributes nothing. These are per-call additions to the current scroll, not absolute displayed displacements. Horizontal duration separately gates ice contact and a player-wait request. Widths follow the command SEP, adjacent byte immediates and the camera dispatcher using word A and byte indexes.",
+  "sources": [
+    "docs/bosses/review/volt-catfish/Timing.md",
+    "XSharp.Bosses.X3/Controllers/VoltCatfishControl.cs",
+    "XSharp.Bosses.X3/VoltCatfish.cs",
+    "docs/bosses/review/X3-BlizzardBuffalo-details.md",
+    "XSharp.Bosses.X3/BlizzardBuffalo.cs",
+    "XSharpShared/Engine/Levels/SteppedShakeControl.cs",
+    "docs/parity/native-code/x3/x3-camera-scroll.md",
+    "docs/parity/native-code/x3/x3-volt-catfish.md",
+    "XSharp.Tests/CameraShakeSourceTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00DA08",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Admit or skip a gameplay camera pass.",
+      "notes": {
+        "00DA0B": "A nonzero mask skips this call, so a request cannot be timed by actor updates alone.",
+        "00DA0D": "Run the camera dispatcher, which owns the shake countdowns."
+      }
+    },
+    {
+      "at": "00DFC6",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Select the camera direct page and test the independent command bits.",
+      "notes": {
+        "00DFC8": "Word accumulator with byte indexes in the normal camera pass.",
+        "00DFCD": "D = $1E58 through both shake calls.",
+        "00DFD0": "Resolve camera mode first. Its word-width return is required by both BIT immediates.",
+        "00DFD8": "Skip the horizontal clock if bit 0 is clear.",
+        "00DFDA": "Consume horizontal duration first.",
+        "00DFDD": "Read the flags again after any horizontal expiration.",
+        "00DFE2": "Test only bit 1 even though the word load also includes the horizontal duration.",
+        "00DFE4": "Consume vertical duration independently.",
+        "00DFE7": "Both offsets precede the boundary calculations."
+      }
+    },
+    {
+      "at": "00E317",
+      "count": 20,
+      "m": 16,
+      "x": 8,
+      "role": "Advance the horizontal command.",
+      "notes": {
+        "00E317": "Switch to byte fields.",
+        "00E319": "Predecrement horizontal duration, wrapping modulo 256.",
+        "00E31B": "Expiration wins over any phase change.",
+        "00E31F": "A nonzero phase countdown holds the current phase.",
+        "00E325": "Toggle bit 7 only when the countdown reaches zero.",
+        "00E329": "Reload the interval.",
+        "00E32D": "Negative phase suppresses the addition.",
+        "00E334": "Clear the high byte of the scratch word, keeping amplitude unsigned.",
+        "00E337": "Select word A and clear carry.",
+        "00E33E": "Write horizontal scroll plus amplitude, modulo 65536."
+      }
+    },
+    {
+      "at": "00E341",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Expire horizontal duration or skip its zero-offset phase.",
+      "notes": {
+        "00E343": "Clear only bit 0 on expiration.",
+        "00E345": "A suppressed phase joins here without clearing the flag. Return to word A."
+      }
+    },
+    {
+      "at": "00E348",
+      "count": 20,
+      "m": 16,
+      "x": 8,
+      "role": "Advance vertical duration, then its phase timer, then the scroll.",
+      "notes": {
+        "00E348": "The dispatcher supplied word A. Use bytes for duration, phase and amplitude.",
+        "00E34A": "Decrement duration first, including unsigned wrap from zero to $FF.",
+        "00E34C": "At zero, skip both the countdown and the amplitude write.",
+        "00E34E": "Decrement the current phase interval with the same byte arithmetic.",
+        "00E350": "Remain in the previous phase until this count becomes zero.",
+        "00E356": "Flip bit 7. Starting from zero with period one suppresses the first increment.",
+        "00E35A": "Reload the interval from the original Y argument.",
+        "00E35E": "A set sign bit bypasses the addition without disabling the command.",
+        "00E362": "Write the amplitude to the low byte of scratch.",
+        "00E365": "Zero extension means $FF adds 255, never minus one.",
+        "00E368": "Clear carry and use a 16-bit accumulator.",
+        "00E36F": "Add pixels to the current integer scroll. This helper never subtracts the previous offset."
+      }
+    },
+    {
+      "at": "00E372",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Disable only the expired vertical axis.",
+      "notes": {
+        "00E374": "TRB clears bit 1, preserving bit 0 and the other flags.",
+        "00E376": "The suppressed phase also restores word A here."
+      }
+    },
+    {
+      "at": "01B1EE",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "A separate periodic requester uses the parameterized vertical command.",
+      "notes": {
+        "01B1F0": "Sample the low three bits of the actor byte before incrementing.",
+        "01B1F2": "If any bit is set, skip the call but still increment.",
+        "01B1FA": "On every eighth visit starting at zero, request duration six, amplitude three, period one.",
+        "01B1FE": "Increment the caller counter regardless of the branch."
+      }
+    },
+    {
+      "at": "03CB5D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish the actor delay from the horizontal command duration.",
+      "notes": {
+        "03CB61": "Both lateral-contact bits clear skip the shake request.",
+        "03CB65": "Advance to substate four.",
+        "03CB69": "Load the actor timer with 60. This is separate from the 40 camera updates requested next."
+      }
+    },
+    {
+      "at": "03CB6B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal comparison at the Buffalo wall impact.",
+      "notes": {
+        "03CB6B": "The adjacent byte immediates give duration 40, amplitude 2 and period 1.",
+        "03CB71": "Select the horizontal writer, leaving vertical duration unchanged."
+      }
+    },
+    {
+      "at": "04D580",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Start or replace a horizontal shake.",
+      "notes": {
+        "04D581": "Set eight-bit accumulator and indexes for all parameter stores.",
+        "04D583": "A supplies horizontal duration in camera updates.",
+        "04D586": "X supplies an unsigned pixel increment.",
+        "04D589": "Y supplies both the reload period and the initial countdown.",
+        "04D58F": "Reset phase on every request, including a replacement.",
+        "04D594": "Set bit 0 and leave any vertical shake enabled.",
+        "04D597": "Restore the caller status before returning."
+      }
+    },
+    {
+      "at": "04D598",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after arming the horizontal axis.",
+      "notes": {
+        "04D598": "PLP restored the original widths. The cited callers use byte arguments."
+      }
+    },
+    {
+      "at": "04D599",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Select a fixed vertical amplitude and period while retaining the requested duration.",
+      "notes": {
+        "04D59A": "Restrict registers to byte width.",
+        "04D59C": "Replace any supplied X with three.",
+        "04D59E": "Replace any supplied Y with one.",
+        "04D5A0": "Enter the shared store sequence after its PHP and SEP. Only one saved status is on the stack."
+      }
+    },
+    {
+      "at": "04D5A2",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Start or replace the vertical shake with supplied parameters.",
+      "notes": {
+        "04D5A3": "Explicit byte widths make each write independent of the adjacent field.",
+        "04D5A5": "Store duration without checking for zero or comparing with the old duration.",
+        "04D5A8": "Capture unsigned vertical amplitude from X.",
+        "04D5AB": "Store Y as the phase reload interval.",
+        "04D5AE": "Seed the countdown with that same interval.",
+        "04D5B1": "Force phase zero even if the previous shake was active.",
+        "04D5B6": "Set bit 1 only, preserving horizontal activity.",
+        "04D5B9": "Both vertical entries restore processor status here."
+      }
+    },
+    {
+      "at": "04D5BA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from either vertical entry.",
+      "notes": {
+        "04D5BA": "Restoring status does not restore argument register values."
+      }
+    },
+    {
+      "at": "05910B",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "A caller supplies X = 2 but selects the fixed-amplitude entry.",
+      "notes": {
+        "05910B": "Switch from word to byte A. The adjacent X and Y loads each have one operand byte.",
+        "05910F": "The apparent two-pixel argument will be replaced.",
+        "059113": "The effective request is 30 camera updates, three pixels and period one."
+      }
+    },
+    {
+      "at": "059C93",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "A second caller uses the same fixed entry.",
+      "notes": {
+        "059C93": "Request duration 20.",
+        "059C95": "X = 2 is again superseded.",
+        "059C99": "The branch inside $04:D599 forces amplitude three and period one."
+      }
+    },
+    {
+      "at": "089E28",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Observe horizontal activity at an embedded ice contact.",
+      "notes": {
+        "089E28": "Use a word index for the owner object address.",
+        "089E2C": "Check overlap with that object.",
+        "089E30": "Return to byte indexes.",
+        "089E32": "Overlap already selects the break path.",
+        "089E34": "Otherwise test horizontal duration directly. A nonzero vertical timer is insufficient.",
+        "089E37": "Nonzero duration branches even on a phase with no visible X increment.",
+        "089E39": "Resume ordinary processing if neither condition applies."
+      }
+    },
+    {
+      "at": "089E3C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the common break path.",
+      "notes": {
+        "089E3E": "Select mode four.",
+        "089E40": "Start its substate at zero."
+      }
+    },
+    {
+      "at": "13EF3D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Require floor contact before requesting the landing shake.",
+      "notes": {
+        "13EF3F": "Test bit 2 of the collision flags after the movement and collision calls.",
+        "13EF41": "Skip the command while no floor is reported."
+      }
+    },
+    {
+      "at": "13EF43",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Volt Catfish landing request.",
+      "notes": {
+        "13EF43": "Request 10 camera updates with X = 1 pixel and Y = 1 update. Consecutive immediate loads require eight-bit registers.",
+        "13EF49": "Select the parameterized vertical entry."
+      }
+    },
+    {
+      "at": "13EFB3",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Keep the pulse group counter in the boss object.",
+      "notes": {
+        "13EFB5": "Enter substate $0C.",
+        "13EFB9": "Initialize eight groups.",
+        "13EFBD": "Set local timer 40 independently of camera duration."
+      }
+    },
+    {
+      "at": "13EFBF",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "First pulse group.",
+      "notes": {
+        "13EFBF": "Use duration 40, amplitude 3 and period 1.",
+        "13EFC5": "Replace any earlier vertical command and reset its phase."
+      }
+    },
+    {
+      "at": "13EFDD",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Exclude the last group boundary from shake rearming.",
+      "notes": {
+        "13EFDF": "Reload the local timer before testing the remaining group count.",
+        "13EFE1": "Decrement the actor counter first.",
+        "13EFE3": "If it reaches zero, skip the next shake request."
+      }
+    },
+    {
+      "at": "13EFE5",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Subsequent group boundary.",
+      "notes": {
+        "13EFE5": "Reload the same 40, 3, 1 parameters.",
+        "13EFEB": "This repeats initialization instead of extending the previous timer."
+      }
+    },
+    {
+      "at": "39980B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Another caller explicitly checks horizontal duration before arming.",
+      "notes": {
+        "399816": "Request 16 updates at one pixel with period one. The guard is caller policy.",
+        "39980B": "Read $1E89, without consulting the phase or vertical timer.",
+        "39980E": "Any nonzero horizontal duration skips the request."
+      }
+    },
+    {
+      "at": "3CA210",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Use a horizontal countdown to coordinate a player wait.",
+      "notes": {
+        "3CA210": "Call a local actor helper that tracks a wait request with one byte."
+      }
+    },
+    {
+      "at": "3CA884",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Hold an existing wait while the horizontal timer is active.",
+      "notes": {
+        "3CA886": "No local latch branches to the entry predicate.",
+        "3CA88B": "A nonzero horizontal duration leaves the latch alone.",
+        "3CA88D": "Clear the latch before asking for release.",
+        "3CA88F": "Call the conditional player wait release. It can return without changing the pending action."
+      }
+    },
+    {
+      "at": "3CA894",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Admit a new wait request only for player action $12.",
+      "notes": {
+        "3CA897": "No horizontal duration means no new request.",
+        "3CA89E": "Only action $12 goes through.",
+        "3CA8A2": "Set the local latch before calling the player helper.",
+        "3CA8A4": "Request player wait. A set latch alone cannot prove that action $1E was entered."
+      }
+    },
+    {
+      "at": "3CA8A9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Finish without changing the wait latch.",
+      "notes": {
+        "3CA8A9": "All ineligible cases return to the actor."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Camera direct page $1E58",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Enable flags at $1E88. Bit 0 enables the horizontal timer and bit 1 enables the vertical timer. The tests use a word, but each command sets and clears only its own bit.",
+      "refs": [
+        "04D594",
+        "04D5B6",
+        "00DFD5",
+        "00DFDF",
+        "00E343",
+        "00E374"
+      ]
+    },
+    {
+      "base": "Camera direct page $1E58",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Two individual duration bytes at $1E89 and $1E8A, horizontal then vertical. Each is decremented once per enabled camera invocation. While enabled, zero wraps to 255 on its first decrement.",
+      "refs": [
+        "04D583",
+        "04D5A5",
+        "00E319",
+        "00E34A",
+        "089E34"
+      ]
+    },
+    {
+      "base": "Camera direct page $1E58",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Period bytes $1E8E and $1E8F. A period of one toggles every nonterminal update. Zero takes 256 decrements to reach zero again.",
+      "refs": [
+        "04D589",
+        "04D5AB",
+        "00E327",
+        "00E358"
+      ]
+    },
+    {
+      "base": "Camera direct page $1E58",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Per-axis phase countdowns $1E90 and $1E91. Both commands seed their own countdown with the period. Expiration leaves the phase countdown untouched.",
+      "refs": [
+        "04D58C",
+        "04D5AE",
+        "00E31D",
+        "00E329",
+        "00E34E",
+        "00E35A"
+      ]
+    },
+    {
+      "base": "Camera direct page $1E58",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Two unsigned byte amplitudes at $1E92 and $1E93, measured in pixels. The camera widens the selected byte before adding it.",
+      "refs": [
+        "04D586",
+        "04D5A8",
+        "00E32F",
+        "00E360"
+      ]
+    },
+    {
+      "base": "Camera direct page $1E58",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Phase bytes $1E94 and $1E95. Bit 7 set suppresses the increment. Each request resets the selected byte to zero.",
+      "refs": [
+        "04D58F",
+        "04D5B1",
+        "00E325",
+        "00E356",
+        "00E32D",
+        "00E35E"
+      ]
+    },
+    {
+      "base": "Camera direct page $1E58",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Horizontal integer scroll at $1E5D. The horizontal command can add a nonnegative pixel offset after camera mode handling.",
+      "refs": [
+        "00E339",
+        "00E33E"
+      ]
+    },
+    {
+      "base": "Camera direct page $1E58",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Vertical integer scroll at $1E60. The vertical command adds its unsigned amplitude only on the active phase.",
+      "refs": [
+        "00E36A",
+        "00E36F"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F2B",
+      "size": 1,
+      "meaning": "Nonzero skips the primary camera call at this particular scheduler site. Other call sites must be assessed separately.",
+      "refs": [
+        "00DA08",
+        "00DA0B",
+        "00DA0D"
+      ]
+    },
+    {
+      "base": "Volt Catfish direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Actor pulse timer. The same literal 40 is passed separately to the camera, so the two timers can count different admitted updates.",
+      "refs": [
+        "13EFBD",
+        "13EFDF"
+      ]
+    },
+    {
+      "base": "Volt Catfish direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Group count initialized to eight. After the first command, a new command is issued only for the seven nonzero decrements.",
+      "refs": [
+        "13EFB9",
+        "13EFE1",
+        "13EFE3"
+      ]
+    },
+    {
+      "base": "Actor at $3C:A884",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Local wait request latch. It is not camera +$3C. It records an attempted request and clears before the release helper.",
+      "refs": [
+        "3CA884",
+        "3CA88D",
+        "3CA8A2"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$09DA",
+      "size": 1,
+      "meaning": "Current player action. The unlatched horizontal-shake observer requires value $12.",
+      "refs": [
+        "3CA899",
+        "3CA89C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03CB72",
+      "width": 3,
+      "bank": "04",
+      "target": "04D580",
+      "use": "03CB71",
+      "meaning": "The horizontal impact enters the X-axis writer."
+    },
+    {
+      "at": "13EF4A",
+      "width": 3,
+      "bank": "04",
+      "target": "04D5A2",
+      "use": "13EF49",
+      "meaning": "The landing uses the variable-amplitude Y-axis writer."
+    },
+    {
+      "at": "13EFC6",
+      "width": 3,
+      "bank": "04",
+      "target": "04D5A2",
+      "use": "13EFC5",
+      "meaning": "First group selects the same Y-axis writer."
+    },
+    {
+      "at": "13EFEC",
+      "width": 3,
+      "bank": "04",
+      "target": "04D5A2",
+      "use": "13EFEB",
+      "meaning": "Later groups issue independent replacements."
+    },
+    {
+      "at": "00DA0E",
+      "width": 2,
+      "bank": "00",
+      "target": "00DFC6",
+      "use": "00DA0D",
+      "meaning": "Program-bank call into the primary camera pass."
+    },
+    {
+      "at": "00DFDB",
+      "width": 2,
+      "bank": "00",
+      "target": "00E317",
+      "use": "00DFDA",
+      "meaning": "Program-bank call for horizontal timing."
+    },
+    {
+      "at": "00DFE5",
+      "width": 2,
+      "bank": "00",
+      "target": "00E348",
+      "use": "00DFE4",
+      "meaning": "Program-bank call for vertical timing."
+    },
+    {
+      "at": "059114",
+      "width": 3,
+      "bank": "04",
+      "target": "04D599",
+      "use": "059113",
+      "meaning": "Fixed vertical entry bypasses the variable argument setup."
+    },
+    {
+      "at": "059C9A",
+      "width": 3,
+      "bank": "04",
+      "target": "04D599",
+      "use": "059C99",
+      "meaning": "Second long call using the fixed vertical entry."
+    },
+    {
+      "at": "01B1FB",
+      "width": 3,
+      "bank": "04",
+      "target": "04D5A2",
+      "use": "01B1FA",
+      "meaning": "Periodic caller uses supplied vertical arguments."
+    },
+    {
+      "at": "399817",
+      "width": 3,
+      "bank": "04",
+      "target": "04D580",
+      "use": "399816",
+      "meaning": "Horizontal caller tests duration before entering the shared writer."
+    },
+    {
+      "at": "3CA211",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA884",
+      "use": "3CA210",
+      "meaning": "Program-bank word selecting the actor wait predicate."
+    },
+    {
+      "at": "3CA890",
+      "width": 3,
+      "bank": "04",
+      "target": "04D1EF",
+      "use": "3CA88F",
+      "meaning": "Conditional player wait release when horizontal duration reaches zero."
+    },
+    {
+      "at": "3CA8A5",
+      "width": 3,
+      "bank": "04",
+      "target": "04D1CA",
+      "use": "3CA8A4",
+      "meaning": "Player wait entry on horizontal shake with action $12."
+    }
+  ],
+  "gaps": [
+    "The CPU traces are static. Neither camera scheduling during gameplay nor resulting visible offsets have been measured here. A skipped camera site is not proof that no other camera pass ran.",
+    "SteppedShakeControl.Advance matches the decrement order for ordinary nonzero requests. Begin rejects period zero and treats zero duration as inactive. Native byte arithmetic instead permits wrap. The cited callers supply positive values.",
+    "VoltCatfish and BlizzardBuffalo advance separate host clocks from their actor updates. CameraShakeSourceTests checks a rendering transform without changing Camera.Origin. The native code writes integer scroll before updating limits. Shared-axis replacement across actors and the consequences for camera boundaries remain unverified.",
+    "The bank $3C actor is identified by code location only. Whether its conditional player request succeeds and when the player consumes it depend on separate player logic."
+  ]
+}

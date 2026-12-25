@@ -1,0 +1,454 @@
+{
+  "id": "x3-event-01",
+  "game": "X3",
+  "title": "Camera window table and channel alignment",
+  "summary": "X3 USA SHA-1 b226f7ec59283b05c1e276e2f433893f45027cac. Type 2 ID $01 uses the $80:F6D1 directory word and $80:F71A veneer. The 16-slot dispatcher sets byte A and indices at $00:DB63 or $00:DB84. First entry either claims $1F3F or retires through $02:D917. Subsequent passes depend on primary scroll, without a local position or subtype test. For normal stage coordinates, X at or below $0800 or at or above $0B60 produces ($FF,0). Between $0801 and $08FF the pair is ($0900 minus X,$FF). From $0900 through $0B5F it is (0,min(255,$0B60 minus X)). The vertical selector is ($0160 minus Y) modulo 256. The guarded NMI copy at ROM $08:831D through $08:8326 sends 80 bytes from $0952 to $0902 when the channel mask is nonzero. This explains why the control words reference $090E and $0910 while their payloads are written at $095E and $0960. The six-byte producer and seven-byte channel reader require separate alignment analysis. An independent static parse of the 15 event streams at $3C:CE4B matched all 673 type 2 rows in the fourteen X3 packages and the extra stage 14 stream in 11.xlevel, including row order, ID, subtype, coordinates, match and flags. None selected $01.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/native-spatial-triggers.md",
+    "docs/parity/native-code/x3/x3-proximity.md",
+    "docs/parity/native-code/x3/x3-camera-scroll.md",
+    "docs/parity/native-code/x3/x3-interrupts.md",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X3/11.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80F71A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 2 selector $01 veneer.",
+      "notes": {
+        "80F71A": "Directory word $80:F6D1 points here. Both dispatch loops use SEP #$30 before doubling the slot ID. The slot base remains in D.",
+        "80F71E": "The long handler returns to this local RTS, including the rejection path through $02:D917."
+      }
+    },
+    {
+      "at": "01FE64",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Claim the global byte only on first entry.",
+      "notes": {
+        "01FE64": "Read the phase byte from the current $10-byte type 2 slot.",
+        "01FE66": "Every nonzero phase skips the ownership test, even if the global byte has since changed.",
+        "01FE68": "Advance the zero phase before checking the shared byte.",
+        "01FE6A": "Read $1F3F without masking.",
+        "01FE6D": "Zero permits this slot to proceed.",
+        "01FE6F": "Tail-call the common rearm and release routine. A nonzero +$0C word selects a WRAM marker to clear. The routine clears slot words +$00, +$02 and +$0E and returns by RTL."
+      }
+    },
+    {
+      "at": "01FE73",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the accepted slot and calculate the left edge.",
+      "notes": {
+        "01FE73": "Increment the shared byte from zero to one. No matching decrement occurs here.",
+        "01FE78": "Set activity to $FF. The slot now passes both the nonzero and the negative-only dispatch tests.",
+        "01FE7A": "Use word A for the camera difference. X remains a byte.",
+        "01FE7C": "Read primary integer scroll X, independent of the slot position and subtype.",
+        "01FE80": "Subtract 2304 pixels.",
+        "01FE83": "A nonnegative result selects the right-edge calculation.",
+        "01FE88": "Complement and increment to get the distance before X=$0900.",
+        "01FE8C": "For ordinary stage coordinates, distances of 256 or more select the outside pair.",
+        "01FE8E": "Store individual edge bytes.",
+        "01FE90": "Use the remaining positive distance as the first edge.",
+        "01FE95": "Set the other edge to $FF.",
+        "01FE98": "Join the output path with byte A."
+      }
+    },
+    {
+      "at": "01FE9A",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Calculate the remaining right-edge distance.",
+      "notes": {
+        "01FE9A": "Word clear sets the first edge to zero and also clears $0001.",
+        "01FEA1": "Calculate $0B60 minus scroll X.",
+        "01FEA4": "A negative difference selects the outside pair.",
+        "01FEA6": "The right endpoint itself is also outside.",
+        "01FEA8": "Compare the positive distance with 256 in word mode.",
+        "01FEAB": "Switch to byte stores without changing the comparison sign.",
+        "01FEAD": "Distances of at least 256 use $FF.",
+        "01FEAF": "Otherwise store the distance itself.",
+        "01FEB2": "Join the common emitter."
+      }
+    },
+    {
+      "at": "01FEB4",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Saturate the second edge and join.",
+      "notes": {
+        "01FEB6": "Set the second edge to 255.",
+        "01FEB9": "The other inside-range paths branch directly to this instruction."
+      }
+    },
+    {
+      "at": "01FEBB",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Produce the outside pair.",
+      "notes": {
+        "01FEBB": "Both incoming branches have word A.",
+        "01FEBF": "First edge = $FF.",
+        "01FEC2": "Second edge = 0. The slot continues updating even when outside."
+      }
+    },
+    {
+      "at": "01FEC5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Emit the table on every successful pass.",
+      "notes": {
+        "01FEC5": "The helper receives both edges through absolute scratch in low WRAM.",
+        "01FEC8": "Return with M8 and X8. There is no position-based retirement."
+      }
+    },
+    {
+      "at": "01FEC9",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Vertical selector with the high bit set.",
+      "notes": {
+        "01FEC9": "Temporarily widen A for the vertical difference.",
+        "01FECF": "Subtract primary scroll Y from $0160.",
+        "01FED2": "Only the low byte n of the difference participates below. The result repeats every 256 pixels.",
+        "01FED6": "For n below $80 use the alternate table layout.",
+        "01FEDB": "Second control byte = n minus 128.",
+        "01FEE4": "Third control byte = $60 minus the second, modulo 256.",
+        "01FEE9": "First control byte = $7F.",
+        "01FEEC": "Clear the byte after three control and address records.",
+        "01FEEF": "Write the indirect addresses as words.",
+        "01FEF4": "The first address selects the zero word in the copied buffer.",
+        "01FEF7": "The second address also selects $090E.",
+        "01FEFD": "The third record selects the edge pair at $0910.",
+        "01FF00": "Skip the low-selector layout and join the common word clear."
+      }
+    },
+    {
+      "at": "01FF02",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Vertical selector below $80.",
+      "notes": {
+        "01FF02": "Subtract one as a byte. A zero selector becomes $FF.",
+        "01FF03": "First control byte a = (n minus 1) modulo 256.",
+        "01FF07": "Test a plus 127 in byte arithmetic.",
+        "01FF09": "The n=0 wrap case takes the short layout on carry.",
+        "01FF0D": "A sum of 224 or more also takes the short layout.",
+        "01FF11": "For n from 1 through 97, second control = 127.",
+        "01FF1A": "Third control = 96 minus a.",
+        "01FF1D": "Terminate after the third record.",
+        "01FF20": "Write the shared low-selector address pattern."
+      }
+    },
+    {
+      "at": "01FF22",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Short vertical layout.",
+      "notes": {
+        "01FF25": "Subtract the first control byte from 224.",
+        "01FF28": "Store the low byte, including $E1 when n=0.",
+        "01FF2B": "A zero third control terminates here. This path leaves $095B unchanged."
+      }
+    },
+    {
+      "at": "01FF2E",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Addresses for both low-selector branches.",
+      "notes": {
+        "01FF2E": "Write three little-endian words.",
+        "01FF33": "The first record selects the copied zero pair.",
+        "01FF39": "The second selects the copied edge pair.",
+        "01FF3C": "The third also selects the edge pair, even when its control is zero."
+      }
+    },
+    {
+      "at": "01FF3F",
+      "count": 23,
+      "m": 16,
+      "x": 8,
+      "role": "Store both pairs and advance the six-byte cursor.",
+      "notes": {
+        "01FF3F": "Clear the word that becomes $090E on the conditional NMI copy from $0952 to $0902.",
+        "01FF42": "Return to byte operations.",
+        "01FF47": "First edge becomes $0910 after that copy.",
+        "01FF4D": "Second edge becomes $0911.",
+        "01FF50": "Read a byte offset from $08D0. There is no local admission, alignment or capacity test.",
+        "01FF55": "At cursor-relative byte zero write $41, consistent with indirect two-register HDMA if aligned as a payload.",
+        "01FF5A": "Byte one = $26, the low port number for the first horizontal window edge if interpreted as BBAD.",
+        "01FF5F": "Byte two = $02, the low byte of the copied table address.",
+        "01FF64": "Byte three = $09.",
+        "01FF69": "Byte four = zero.",
+        "01FF6C": "Byte five = zero. There is no separate enable-byte write.",
+        "01FF71": "The producer advances six bytes. The channel consumer below advances seven.",
+        "01FF73": "Save the new cursor modulo 256.",
+        "01FF76": "Return to $01:FEC8."
+      }
+    },
+    {
+      "at": "088156",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Compare against the NMI channel reader, source at $08:8156.",
+      "notes": {
+        "088156": "This ROM fragment executes at $7E:2156 after relocation. SEP sets both widths for the channel loop.",
+        "088158": "Clear the enable mask built at direct-page $C4.",
+        "08815A": "Start at entry zero.",
+        "08815C": "First destination is channel 7 at $4370.",
+        "08815E": "Read the enable byte at the start of a seven-byte record.",
+        "088161": "Only a nonzero enable byte causes the six following bytes to be applied.",
+        "088164": "A disabled entry contributes a clear carry to the mask."
+      }
+    },
+    {
+      "at": "088166",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Apply six payload bytes per enabled channel.",
+      "notes": {
+        "088166": "DMAP comes from $08D2 plus the channel record offset, one byte after the enable test.",
+        "088169": "Write the transfer mode.",
+        "08816F": "Write the B-bus port number.",
+        "088175": "Write the table address low byte.",
+        "08817B": "Write the table address high byte.",
+        "088181": "Write the table bank.",
+        "088187": "Write the indirect bank.",
+        "08818A": "An enabled entry contributes a set carry.",
+        "08818B": "Shift this entry into the mask.",
+        "08818F": "Move to the next seven-byte record.",
+        "088194": "Select the next lower channel.",
+        "088197": "Process channels 7 down to 1. The relocated branch returns to $7E:215E.",
+        "08819A": "Reserve bit zero by shifting in zero for channel 0.",
+        "08819C": "The source fragment at $08:8314 subsequently reads $C4 on the guarded transfer path."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 slot, D=$1D18 + $10 times slot index",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte. $FF passes the ordinary nonzero test at $00:DB67 and the negative-only test at $00:DB88.",
+      "refs": [
+        "01FE78"
+      ]
+    },
+    {
+      "base": "Type 2 slot, D=$1D18 + $10 times slot index",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero requests a first-time claim. Nonzero bypasses the global test. The initial increment also precedes rejection.",
+      "refs": [
+        "01FE64",
+        "01FE68"
+      ]
+    },
+    {
+      "base": "Type 2 slot, D=$1D18 + $10 times slot index",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional WRAM marker address used indirectly on rejection. The callee at $02:D91B skips the marker clear when this word is zero.",
+      "refs": [
+        "01FE6F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Shared gate. A zero value is changed to one. The handler has no release path for an accepted slot.",
+      "refs": [
+        "01FE6A",
+        "01FE73"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Primary scroll X in integer pixels. Edges use thresholds $0900 and $0B60.",
+      "refs": [
+        "01FE7C",
+        "01FEA1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Primary scroll Y in integer pixels. The low byte of $0160 minus Y selects the control pattern.",
+      "refs": [
+        "01FECF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "First output edge, stored in absolute scratch independently of the actor direct page. The word clear at $01:FE9A also changes $0001.",
+      "refs": [
+        "01FE90",
+        "01FE9A",
+        "01FEBF",
+        "01FF44"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 1,
+      "meaning": "Second output edge. The outside pair is $FF and $00.",
+      "refs": [
+        "01FE95",
+        "01FEAF",
+        "01FEB6",
+        "01FEC2",
+        "01FF4A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0952",
+      "size": 9,
+      "meaning": "Three records of one control byte and one little-endian address word. Controls at $0952, $0955 and $0958 may be zero. If interpreted as indirect HDMA, zero ends the table and bit 7 has separate semantics from the line count.",
+      "refs": [
+        "01FEE9",
+        "01FEDB",
+        "01FEE4",
+        "01FEF4",
+        "01FEF7",
+        "01FEFD",
+        "01FF33",
+        "01FF39",
+        "01FF3C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$095B",
+      "size": 1,
+      "meaning": "Extra terminator cleared only on the paths writing three control bytes without an explicit zero at $0958.",
+      "refs": [
+        "01FEEC",
+        "01FF1D",
+        "01FF2B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$095E",
+      "size": 2,
+      "meaning": "Zero pair, copied to $090E when the NMI block move runs.",
+      "refs": [
+        "01FF3F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0960",
+      "size": 2,
+      "meaning": "Horizontal pair, copied to $0910 and $0911 on the same path.",
+      "refs": [
+        "01FF47",
+        "01FF4D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08D0",
+      "size": 1,
+      "meaning": "Producer cursor in bytes. Adds six per successful pass without a local bounds check.",
+      "refs": [
+        "01FF50",
+        "01FF73"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08D1 + cursor",
+      "size": 6,
+      "meaning": "Six consecutive output bytes encoding the candidate transfer mode, port, table address, table bank and indirect bank. No leading enable byte is supplied.",
+      "refs": [
+        "01FF55",
+        "01FF5A",
+        "01FF5F",
+        "01FF64",
+        "01FF69",
+        "01FF6C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08D1 + 7 * index",
+      "size": 7,
+      "meaning": "Consumer record for channel 7 minus index, index 0 through 6. The first byte gates the six-byte payload, whose first byte is at $08D2 + 7 * index.",
+      "refs": [
+        "08815E",
+        "088166",
+        "088184",
+        "08818F"
+      ]
+    },
+    {
+      "base": "NMI direct page $0000",
+      "offset": "+$C4",
+      "size": 1,
+      "meaning": "Channel mask. Each active record sets its corresponding bit from 7 down to 1. Bit 0 is cleared.",
+      "refs": [
+        "088158",
+        "08818B",
+        "08819A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F71B",
+      "width": 3,
+      "bank": "01",
+      "target": "01FE64",
+      "use": "80F71A",
+      "meaning": "Far entry for X3 type 2 ID $01 at byte offset two in the $80:F6CF directory."
+    },
+    {
+      "at": "01FE70",
+      "width": 3,
+      "bank": "02",
+      "target": "02D917",
+      "use": "01FE6F",
+      "meaning": "Long tail jump to the rearm and release routine when the shared byte is occupied."
+    },
+    {
+      "at": "01FEC6",
+      "width": 2,
+      "bank": "01",
+      "target": "01FEC9",
+      "use": "01FEC5",
+      "meaning": "Program-bank local call to build the control records and append six bytes."
+    }
+  ],
+  "gaps": [
+    "No placement or dedicated ID $01 branch was found in the reviewed X3 streams and MMXCoreLoader type 2 switch. This does not rule out programmatic slot creation. No live activation or parity claim follows from the static branch.",
+    "The six output bytes line up with a consumer payload only at cursors 1 + 7 times the record index. This also requires a separate nonzero enable byte. A hypothetical zero cursor would place $41 in the enable field and $26 in the mode field. The next cursor is six bytes later. No initial cursor, repair step, enable writer or visible window effect has been established for this unplaced handler.",
+    "The vertical outputs are raw control bytes. In particular n=1 gives an initial zero and n=128 gives a second zero. The short path can leave a stale byte after its terminator. No scanline capture, timing proof or release mechanism for the accepted gate was established."
+  ]
+}

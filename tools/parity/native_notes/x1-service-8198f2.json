@@ -1,0 +1,645 @@
+{
+  "id": "x1-service-8198f2",
+  "game": "X1",
+  "title": "Boots wall break and shared fragment allocation",
+  "summary": "In X1 US 1.0, a jump edge during the wall slide first probes the surface. Only descriptor $3C calls the optional wall action, and only bit 3 of $1F99 permits the tile change. Either exit rejoins the regular wall-kick request. The helper reads a signed offset from the player slot to choose the map cell. The fragment burst uses a separate horizontal offset and can stop early on allocation failure. The player controller sets D = $0BA8, M8/X8. REP #$31 clears carry and widens both A and the indexes for the two terrain calls, which preserve status. SEP #$30 restores byte widths before the bank-local burst entry. Each of up to five successful reservations draws three random values. The hash-checked placed-map fixture supports this count. At boots step 14 the seed goes from 62622 to 49352 in 16 advances, versus one in the no-boots control. At helmet step 9 two cells change and the seed goes from 18076 to 56430 in 31 advances, versus one in the no-helmet control. These differences of 15 and 30 agree with one and two full bursts. A separate replay of the six recorded stage 1 and 2 burst inputs against the ROM tables matched all 30 recorded variants, integer origins, initial velocity pairs and six final seeds. The snapshots also expose nonzero retained Y fractions in 17 births.",
+  "sources": [
+    "XSharp/Engine/Players/X1ArmorTerrainControl.cs",
+    "XSharp.Tests/ArmorTerrainTests.cs",
+    "docs/parity/iceless/wall-source.json",
+    "docs/parity/x2-spin-wheel/drillable-blocks.md",
+    "XSharp/Engine/Entities/PlayerArmorTerrain.cs",
+    "XSharp.Tests/Fixtures/Armor/x1-armor-terrain.csv",
+    "XSharp.Tests/Fixtures/Armor/x1-armor-terrain-capture.json",
+    "XSharp/Engine/NativeX1Terrain.cs",
+    "XSharpShared/Engine/Players/X1/X1TerrainDebrisControl.cs",
+    "XSharpShared/Engine/Players/X1/X1TerrainDebrisData.g.cs",
+    "XSharp.Tests/X1TerrainDebrisTests.cs",
+    "XSharp/Engine/Entities/Effects/X1TerrainDebrisEffect.cs",
+    "XSharp.Tests/Fixtures/Armor/x1-terrain-debris-capture.json",
+    "XSharp.Tests/Fixtures/Armor/x1-terrain-stage1-terrain-debris-births.csv",
+    "XSharp.Tests/Fixtures/Armor/x1-terrain-stage1-terrain-debris-spawns.csv",
+    "XSharp.Tests/Fixtures/Armor/x1-terrain-stage2-terrain-debris-births.csv",
+    "XSharp.Tests/Fixtures/Armor/x1-terrain-stage2-terrain-debris-spawns.csv"
+  ],
+  "blocks": [
+    {
+      "at": "818894",
+      "m": 8,
+      "x": 8,
+      "role": "Identify the wall-jump trigger and the continuation after either outcome.",
+      "notes": {
+        "818898": "Without jump edge bit 7 the slide continues along a separate path.",
+        "81889C": "Pass the saved slide direction from +$4E to the probe through +$4F.",
+        "81889E": "Probe the adjacent tile. The final comparison is against descriptor $3C.",
+        "8188A1": "Any other descriptor bypasses only the optional helper.",
+        "8188A3": "Call the boots action with the side offset still in +$29.",
+        "8188A6": "Both paths run the kick contact probe.",
+        "8188AE": "If neither low contact bit is set, skip the explicit +$81 write.",
+        "8188B2": "Set +$81 to one.",
+        "8188B6": "Invert direction bit 6 before passing it in Y.",
+        "8188B9": "Request state $10, substate zero through $81:9687, even if no terrain was changed."
+      },
+      "count": 18
+    },
+    {
+      "at": "8198F2",
+      "m": 8,
+      "x": 8,
+      "role": "Gate the terrain mutation and prepare the map query.",
+      "notes": {
+        "819900": "Inspect the sign bit of the retained low byte.",
+        "819903": "For offsets below $80, keep the zero-extended value.",
+        "819905": "Sign-extend a negative byte without changing carry.",
+        "819908": "Add integer player X and the signed offset modulo 65536.",
+        "819910": "Use integer player Y plus eight pixels.",
+        "819913": "Set the Y coordinate of the map query.",
+        "819916": "Increment the foreground map word selected by this point. The helper restores the caller status.",
+        "819920": "Enter the boots variant, which selects positive eight for the Y offset.",
+        "819925": "Issue a CPU-side command after the fragment routine, including on allocation failure.",
+        "819929": "Return to the common wall kick with no success flag consumed by the caller.",
+        "8198F2": "Read the armor flags through the current data bank.",
+        "8198F5": "Only the boots mask $08 is tested.",
+        "8198F7": "A clear bit returns immediately to $81:88A6. No terrain or fragment call occurs.",
+        "8198F9": "Select 16-bit A and indexes and clear carry for the horizontal addition.",
+        "8198FB": "The word load also reads +$2A, which the next mask discards.",
+        "81990A": "Store the target pixel X in absolute scratch, outside the actor direct page.",
+        "81991A": "Request the map refresh separately, still in M16/X16.",
+        "81991E": "Restore byte A and indexes before invoking the effect producer."
+      },
+      "count": 22
+    },
+    {
+      "at": "819CD3",
+      "m": 8,
+      "x": 8,
+      "role": "Derive the signed wall coordinate and comparison flag from the collision descriptor.",
+      "notes": {
+        "819CD3": "Use a byte accumulator.",
+        "819CD5": "Widen indexes and clear carry.",
+        "819CD7": "Read the 16-bit collision record offset in the player slot.",
+        "819CD9": "Use byte +7 from that record as the horizontal reach before padding.",
+        "819CDC": "Increase the reach by eight pixels.",
+        "819CDE": "Inspect bit 6 of the passed orientation byte in V.",
+        "819CE0": "A set bit preserves the positive reach.",
+        "819CE2": "Complement and increment for the opposite side.",
+        "819CE6": "Add the horizontal record bias from +5.",
+        "819CE9": "Save the resulting byte offset. The later boots service explicitly sign-extends it.",
+        "819CEF": "Build the initial vertical query from record fields +6, +8 and +9.",
+        "819CF6": "This first Y offset is used for descriptor selection. The boots action computes its own Y coordinate.",
+        "819CF8": "Query the adjacent terrain.",
+        "819CFB": "Descriptor $3C sets Z for the caller.",
+        "819CFD": "Return to byte indexes without changing the comparison result."
+      },
+      "count": 22
+    },
+    {
+      "at": "819F02",
+      "m": 8,
+      "x": 8,
+      "role": "Identify the second caller at the end of the helmet path.",
+      "notes": {
+        "819F02": "The helmet uses the alternate entry after its CPU command at $81:9EFE. This entry clears the shared mode bit.",
+        "819F05": "Restore the helmet caller to M16 after the burst returns with byte widths.",
+        "819F07": "Return to the helmet path."
+      },
+      "count": 3
+    },
+    {
+      "at": "819F08",
+      "m": 8,
+      "x": 8,
+      "role": "Select boots mode.",
+      "notes": {
+        "819F0A": "Set bit 1 in the player mode byte, preserving its other bits.",
+        "819F0C": "Skip the clearing entry and join the shared allocator."
+      },
+      "count": 3
+    },
+    {
+      "at": "819F0E",
+      "m": 8,
+      "x": 8,
+      "role": "Select helmet mode.",
+      "notes": {
+        "819F10": "Clear bit 1 in the same byte, then fall through to the allocator."
+      },
+      "count": 2
+    },
+    {
+      "at": "819F12",
+      "m": 8,
+      "x": 8,
+      "role": "Start a bounded fragment burst.",
+      "notes": {
+        "819F12": "Use 16-bit indexes while keeping the accumulator at eight bits.",
+        "819F14": "Initialize Y to four. The loop includes zero, allowing at most five successes.",
+        "819F17": "Request a free slot. The return uses Z set on success and a 16-bit slot pointer in X.",
+        "819F1B": "A successful search enters slot initialization.",
+        "819F1D": "On exhaustion, terminate immediately. Already activated slots remain intact."
+      },
+      "count": 5
+    },
+    {
+      "at": "819F20",
+      "m": 8,
+      "x": 16,
+      "role": "Initialize a fragment in the selected effect slot.",
+      "notes": {
+        "819F20": "Activate the free slot by incrementing its low byte.",
+        "819F25": "Install effect type $2B.",
+        "819F28": "First random draw, with M8/X16 preserved by PHP and PLP.",
+        "819F2C": "Keep the low two bits as a variant selector.",
+        "819F2F": "Save this selector in scratch byte zero.",
+        "819F32": "Keep the remaining burst count on the stack while Y indexes tables.",
+        "819F35": "Place zero in the hidden high accumulator byte before the 16-bit TAY.",
+        "819F36": "Load the stage byte.",
+        "819F3A": "The two byte shifts produce four times the stage index. The last shift also sets the carry used by ADC.",
+        "819F3B": "For stage indices below $40, add the selector to the four-byte row start. The code does not check the table bounds.",
+        "819F3F": "Fetch one stage-dependent variant from DB:$BADA,Y.",
+        "819F42": "Store the variant in slot +$0B.",
+        "819F47": "Set slot flags to $30.",
+        "819F4A": "Use word arithmetic and clear carry before adding Y.",
+        "819F4C": "Helmet default vertical offset is -19 pixels.",
+        "819F54": "Use -19 if the mode bit is clear.",
+        "819F56": "Boots use +8 pixels.",
+        "819F59": "Replace the variant scratch with the signed vertical offset.",
+        "819F5E": "Add the vertical offset to integer player Y.",
+        "819F61": "Write only integer fragment Y.",
+        "819F64": "Clear the full word at slot +$0C.",
+        "819F67": "Helmet default horizontal magnitude is eight pixels.",
+        "819F6F": "Keep eight if the mode bit is clear.",
+        "819F71": "Boots use sixteen pixels for fragments, independent of the exact map probe distance.",
+        "819F75": "A 16-bit BIT reads N from bit 7 of +$29, the high byte of +$28.",
+        "819F77": "Retain the positive magnitude when the probe offset is nonnegative.",
+        "819F79": "Negate the magnitude with complement and increment.",
+        "819F7E": "Add integer player X.",
+        "819F80": "Write only integer fragment X.",
+        "819F86": "Initialize the word at slot +$1E to $0030.",
+        "819F89": "Second random draw, now entered with M16/X16.",
+        "819F8D": "Select byte offsets 0, 4, 8 or 12.",
+        "819F91": "Read the first signed motion word from DB:$CE69,Y.",
+        "819F94": "Store it in the horizontal component.",
+        "819F97": "Draw again for the vertical component instead of reusing the prior index.",
+        "819F9B": "Mask this new result to the same four offsets.",
+        "819F9F": "Read vertical motion from DB:$CE71,Y. This base is only eight bytes past the first, so the address sets overlap.",
+        "819FA2": "Store the vertical component."
+      },
+      "count": 55
+    },
+    {
+      "at": "819FA5",
+      "m": 16,
+      "x": 16,
+      "role": "Spend one successful iteration and preserve the count across slot searches.",
+      "notes": {
+        "819FA5": "Recover the saved 16-bit countdown.",
+        "819FA6": "Return to byte A while leaving both indexes wide.",
+        "819FA8": "Decrement once after all three draws and slot writes.",
+        "819FA9": "Zero becomes $FFFF after the fifth success, ending the burst.",
+        "819FAB": "Try another slot without resetting the count."
+      },
+      "count": 5
+    },
+    {
+      "at": "819FAE",
+      "m": 8,
+      "x": 16,
+      "role": "Return with byte widths on exhaustion or normal completion.",
+      "notes": {
+        "819FAE": "Both exits already have M8. Restore 8-bit indexes.",
+        "819FB0": "Return to the caller without undoing a partial burst."
+      },
+      "count": 2
+    },
+    {
+      "at": "8282D3",
+      "m": 8,
+      "x": 16,
+      "role": "Find the first idle effect slot in the fixed-size pool.",
+      "notes": {
+        "8282D3": "Widen A and the indexes, leaving the 16-bit Y countdown intact.",
+        "8282D5": "Start at the first of 31 slot bases.",
+        "8282D8": "Test the first two bytes as one word.",
+        "8282DB": "An entirely zero word selects the current address.",
+        "8282DF": "Advance one $20-byte slot.",
+        "8282E3": "The exclusive upper bound is $1D08. The last tested slot is $1CE8.",
+        "8282E6": "Unsigned X below the limit continues searching.",
+        "8282E8": "Return to byte A, keeping X and Y wide.",
+        "8282EA": "Signal failure with A = 1 and Z clear."
+      },
+      "count": 13
+    },
+    {
+      "at": "82833B",
+      "m": 16,
+      "x": 16,
+      "role": "Report an available effect slot.",
+      "notes": {
+        "82833B": "SEP #$22 explicitly sets Z and M, leaving the slot in X and the countdown in Y.",
+        "82833D": "The caller branches on Z before touching the slot."
+      },
+      "count": 2
+    },
+    {
+      "at": "849086",
+      "m": 8,
+      "x": 16,
+      "role": "Advance the game random state once per draw.",
+      "notes": {
+        "849086": "Save caller flags, allowing both M8 and M16 entry. X and Y remain untouched.",
+        "849087": "Use the full 16-bit state at $0BA6.",
+        "849091": "Exchange the product bytes so its high byte is now in the low accumulator.",
+        "849092": "Finish with byte arithmetic.",
+        "849094": "Replace the high state byte with the high product byte.",
+        "849098": "Add that byte to the old low state byte modulo 256.",
+        "84908C": "Double the state modulo 65536.",
+        "84908E": "Add the old value with carry cleared to obtain three times the state modulo 65536.",
+        "84909B": "Replace the low state byte. The three fragment masks use only bits from this byte.",
+        "84909E": "Restore the caller mode. A word caller also sees an unmasked high accumulator byte until its AND."
+      },
+      "count": 13
+    },
+    {
+      "at": "84909F",
+      "m": 8,
+      "x": 16,
+      "role": "Return the masked-draw source to the caller.",
+      "notes": {
+        "84909F": "The first draw returns M8/X16. The next two return M16/X16 through the same one-byte RTL."
+      },
+      "count": 1
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page, D = $0BA8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels. Both map and fragment positions add offsets to this word, leaving out the fractional byte.",
+      "refs": [
+        "819908",
+        "819F7E"
+      ]
+    },
+    {
+      "base": "Player direct page, D = $0BA8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels. Boots add eight both for the foreground mutation and the fragment origin.",
+      "refs": [
+        "81990D",
+        "819F5C"
+      ]
+    },
+    {
+      "base": "Player direct page, D = $0BA8",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision record offset in the current data bank. Byte +7 supplies horizontal reach, byte +5 its center bias, and bytes +6, +8 and +9 the original vertical descriptor sample.",
+      "refs": [
+        "819CD7",
+        "819CD9",
+        "819CE6",
+        "819CEB",
+        "819CEF",
+        "819CF3"
+      ]
+    },
+    {
+      "base": "Player direct page, D = $0BA8",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Signed horizontal probe displacement. For the checked boots path, record[5] + (direction bit 6 ? 1 : -1) * (record[7] + 8), wrapped to a byte. Bit 7 also selects the sign of the separate fragment displacement.",
+      "refs": [
+        "819CE9",
+        "8198FB",
+        "819900",
+        "819905",
+        "819F75"
+      ]
+    },
+    {
+      "base": "Player direct page, D = $0BA8",
+      "offset": "+$2A",
+      "size": 1,
+      "meaning": "Initial signed vertical sample using record[6] + record[8] - record[9]. Read as the high byte of the word at +$29 and discarded by the later boots query.",
+      "refs": [
+        "819CF6",
+        "8198FD"
+      ]
+    },
+    {
+      "base": "Player direct page, D = $0BA8",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Jump edge on bit 7 admits the kick branch during wall slide.",
+      "refs": [
+        "818894",
+        "818896"
+      ]
+    },
+    {
+      "base": "Player direct page, D = $0BA8",
+      "offset": "+$4F",
+      "size": 1,
+      "meaning": "Direction passed from +$4E. BIT in byte mode takes V from bit 6, selecting positive or negative reach.",
+      "refs": [
+        "81889C",
+        "819CDE"
+      ]
+    },
+    {
+      "base": "Player direct page, D = $0BA8",
+      "offset": "+$7E",
+      "size": 1,
+      "meaning": "Shared effect selector, bit 1. Set for boots, cleared for the helmet. Wide BIT later tests only this bit and ignores +$7F. The burst itself does not restore the old value.",
+      "refs": [
+        "819F0A",
+        "819F10",
+        "819F51",
+        "819F6C"
+      ]
+    },
+    {
+      "base": "Low RAM via DBR",
+      "offset": "$1F99",
+      "size": 1,
+      "meaning": "Armor flags. Mask $08 gates the wall mutation and its burst. The base kick request does not depend on this bit.",
+      "refs": [
+        "8198F2",
+        "8198F5"
+      ]
+    },
+    {
+      "base": "Low RAM via DBR",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Stage byte used to select four consecutive variant bytes. No local range check. For inputs below $40 the second shift leaves carry clear and the byte offset is four times the stage plus the first draw masked by 3.",
+      "refs": [
+        "819F36",
+        "819F39",
+        "819F3A",
+        "819F3B"
+      ]
+    },
+    {
+      "base": "Absolute scratch",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "The first two signed-offset additions produce integer pixel X and Y at $0000 and $0002. The burst later reuses $0000 for a one-byte variant and then a two-byte vertical displacement.",
+      "refs": [
+        "81990A",
+        "819913",
+        "819F2F",
+        "819F59"
+      ]
+    },
+    {
+      "base": "Effect slot pool",
+      "offset": "$1928 + $20 * n",
+      "size": 32,
+      "meaning": "For n from 0 to 30, zero in both leading bytes marks a free slot. A successful allocation increments the low byte. The scan restarts from slot zero for every fragment.",
+      "refs": [
+        "8282D5",
+        "8282D8",
+        "8282DF",
+        "8282E3",
+        "819F20"
+      ]
+    },
+    {
+      "base": "Effect slot at X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. Boots use player X plus or minus 16, helmet plus or minus 8, with sign from the current probe byte. Fraction at +$04 is untouched by this initializer.",
+      "refs": [
+        "819F67",
+        "819F71",
+        "819F75",
+        "819F80"
+      ]
+    },
+    {
+      "base": "Effect slot at X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Boots add 8 and helmet subtracts 19. Fraction at +$07 is untouched.",
+      "refs": [
+        "819F4C",
+        "819F56",
+        "819F61"
+      ]
+    },
+    {
+      "base": "Effect slot at X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Effect type $2B.",
+      "refs": [
+        "819F25"
+      ]
+    },
+    {
+      "base": "Effect slot at X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "One byte selected from the current stage row at DB:$BADA. This selection uses only the first of three random draws.",
+      "refs": [
+        "819F3F",
+        "819F42"
+      ]
+    },
+    {
+      "base": "Effect slot at X",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Initialized to zero as a word. Its later use is outside this producer.",
+      "refs": [
+        "819F64"
+      ]
+    },
+    {
+      "base": "Effect slot at X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Flags initialized to $30.",
+      "refs": [
+        "819F47"
+      ]
+    },
+    {
+      "base": "Effect slot at X",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal motion word. Under DBR $86 the four possible raw words are $0100, $FF00, $0300 and $0180 at byte offsets 0, 4, 8 and 12 from $CE69. XSharp treats these as signed 8.8 pixels per update.",
+      "refs": [
+        "819F8D",
+        "819F91",
+        "819F94"
+      ]
+    },
+    {
+      "base": "Effect slot at X",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical motion word. Under DBR $86 the four raw words are $0300, $0180, $0500 and $0000 at the same byte offsets from $CE71. This uses a separate draw. XSharp negates this signed 8.8 value for screen Y velocity.",
+      "refs": [
+        "819F9B",
+        "819F9F",
+        "819FA2"
+      ]
+    },
+    {
+      "base": "Effect slot at X",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Gravity word initialized to $0030 in 1/256 pixel units per update squared. All 30 checked births record 48 in their gravity field. Later integration is outside this producer.",
+      "refs": [
+        "819F86"
+      ]
+    },
+    {
+      "base": "Low RAM via DBR",
+      "offset": "$0BA6",
+      "size": 2,
+      "meaning": "Little-endian game random state. One call sets the high byte to bits 8 through 15 of three times the old word, then adds that byte to the old low byte modulo 256. Only the resulting low byte matters for the three masks.",
+      "refs": [
+        "849089",
+        "84908E",
+        "849094",
+        "849098",
+        "84909B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "81889F",
+      "width": 2,
+      "bank": "81",
+      "target": "819CD3",
+      "use": "81889E",
+      "meaning": "Compute the wall descriptor and leave the displacement in player scratch."
+    },
+    {
+      "at": "8188A4",
+      "width": 2,
+      "bank": "81",
+      "target": "8198F2",
+      "use": "8188A3",
+      "meaning": "Optional boots path entered only on equality with $3C."
+    },
+    {
+      "at": "8188A7",
+      "width": 3,
+      "bank": "84",
+      "target": "849A24",
+      "use": "8188A6",
+      "meaning": "Continue into kick contact checks after either outcome."
+    },
+    {
+      "at": "8188BA",
+      "width": 2,
+      "bank": "81",
+      "target": "819687",
+      "use": "8188B9",
+      "meaning": "Tail-call the original kick request regardless of terrain mutation."
+    },
+    {
+      "at": "819CF9",
+      "width": 2,
+      "bank": "81",
+      "target": "819D70",
+      "use": "819CF8",
+      "meaning": "Resolve the side descriptor before testing $3C."
+    },
+    {
+      "at": "819917",
+      "width": 3,
+      "bank": "84",
+      "target": "849129",
+      "use": "819916",
+      "meaning": "Increment the selected foreground word before any fragment allocation."
+    },
+    {
+      "at": "81991B",
+      "width": 3,
+      "bank": "80",
+      "target": "80B8D7",
+      "use": "81991A",
+      "meaning": "Refresh the affected foreground area subject to the camera gate."
+    },
+    {
+      "at": "819921",
+      "width": 2,
+      "bank": "81",
+      "target": "819F08",
+      "use": "819920",
+      "meaning": "Set the mode for the boots fragment origin."
+    },
+    {
+      "at": "819F03",
+      "width": 2,
+      "bank": "81",
+      "target": "819F0E",
+      "use": "819F02",
+      "meaning": "Clear the mode for the helmet fragment origin."
+    },
+    {
+      "at": "819F18",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "819F17",
+      "meaning": "Search the first available effect slot, returning success in Z."
+    },
+    {
+      "at": "819F1E",
+      "width": 2,
+      "bank": "81",
+      "target": "819FAE",
+      "use": "819F1D",
+      "meaning": "Leave immediately on allocation failure without drawing random values."
+    },
+    {
+      "at": "819F29",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "819F28",
+      "meaning": "First draw supplies the variant index bits."
+    },
+    {
+      "at": "819F8A",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "819F89",
+      "meaning": "Second draw selects the first motion component."
+    },
+    {
+      "at": "819F98",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "819F97",
+      "meaning": "Third draw selects the second motion component."
+    },
+    {
+      "at": "819FAC",
+      "width": 2,
+      "bank": "81",
+      "target": "819F17",
+      "use": "819FAB",
+      "meaning": "Repeat the search with the decremented count."
+    }
+  ],
+  "gaps": [
+    "The two sets of hash-checked CSV files come from controlled map placements. All six burst records allocate five slots each, so partial bursts and competing effect users remain static deductions. No new emulator capture or project test run was made.",
+    "X1ArmorTerrainControl.BootProbe uses a fixed 15-pixel reach, corresponding to horizontal bias zero and a seven-pixel half-width. Native reach depends on the selected collision record. The retained right-side example at (161, 388) gives map target (176, 396) and a derived fragment origin of (177, 396). Other record shapes were not established.",
+    "PlayerArmorTerrain.BreakArmorMap submits its CPU command before spawning debris in both modes. In the ROM the boots path issues it after the burst, while the helmet path issues it before the burst. This ordering difference alone does not establish a visible or audible discrepancy.",
+    "The stage and motion tables use absolute indexed reads. Bank $86 follows the X1 source convention. NativeX1Terrain.SpawnX1TerrainDebris selects rows 0 through 12 for X1 and defaults to row zero outside this range. There is no equivalent stage bound in the reviewed ROM loop. Stage reachability and the outer DBR setup were not traced.",
+    "The ROM initializer leaves +$04 and +$07 intact. The stage 1 boots birth in slot $1968 has Y = 396 + 128/256. X1TerrainDebrisControl.Emit produces integer origins and NativeX1Terrain passes them directly to the effect. X1TerrainDebrisTests compares only integer coordinates at emission, then supplies full captured fractions for movement tests. This leaves recycled-slot fractions unverified at host spawn."
+  ]
+}

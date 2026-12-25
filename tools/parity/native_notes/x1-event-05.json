@@ -1,0 +1,906 @@
+{
+  "id": "x1-event-05",
+  "game": "X1",
+  "title": "Sine Faller spawn countdown and camera lifetime",
+  "summary": "X1 USA v1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Type 2 marker $05 has 12 inventoried placements, all parameter zero. Decimal stages 7, 9, 10 and 11 have 2, 3, 4 and 3 placements respectively. A live marker attempts its first spawn on the first update within 127 integer pixels of the player on both axes. It waits another 420 qualifying updates after each attempt, even on pool exhaustion. Every visit ends with a separate camera-lifetime check, including updates that left the timer untouched. On success, enemy $10 starts at camera left plus 144 and camera top. The original marker position remains a separate escape anchor. Child initialization enforces the shared two-instance limit by comparing twice the number of other active matches with three. The placed child falls before checking its anchor. Distance of at least 256 horizontally or 192 vertically selects escape for the next phase update. The managed emitter and existing integration tests cover the ordinary countdown, anchor and two-instance behavior.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/native-spatial-triggers.md",
+    "docs/parity/native-code/x1/x1-proximity.md",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp.Enemies.X1/Module.cs",
+    "XSharp.Enemies.X1/Enemies/SineFallerSpawner.cs",
+    "XSharp.Enemies.X1/Enemies/SineFaller.cs",
+    "XSharp.Enemies.X1/Enemies/SineFallerMotion.cs",
+    "docs/parity/native-code/x1/x1-camera-lock.md",
+    "docs/enemies/native/ground-sine-faller-source.json",
+    "docs/enemies/native/review/X1-GroundSineFaller.md",
+    "XSharp.Tests/SineFallerIntegrationTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D3B9",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Normal type 2 slot scan after $80:D3B7 sets byte A and indexes.",
+      "notes": {
+        "80D3B9": "Read the live marker status. The outer loop starts D at $1D08 and advances by $10 up to the exclusive limit $1E08.",
+        "80D3BB": "An empty marker slot advances to the next slot.",
+        "80D3BD": "Fetch the selector from +$0A in the marker slot.",
+        "80D3BF": "Multiply the selector by two bytes per table entry.",
+        "80D3C1": "Call the bank $80 veneer. Selector $05 chooses $F5BA. The alternate pass at $D3E2 uses the same directory but requires bit 7 of the slot status."
+      }
+    },
+    {
+      "at": "80F60F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Type 2 event $05 veneer.",
+      "notes": {
+        "80F60F": "Call the event routine in bank $81 with the live marker slot in D."
+      }
+    },
+    {
+      "at": "80F613",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Near return after the long call.",
+      "notes": {
+        "80F613": "Return to the near dispatcher. The keep path has byte indexes as shown. Retirement returns with wide indexes and this RTS is independent of width."
+      }
+    },
+    {
+      "at": "81FC47",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish the first visit from all later visits.",
+      "notes": {
+        "81FC47": "Read the event initialization byte.",
+        "81FC49": "Only zero enters the one-time initialization.",
+        "81FC4B": "Every nonzero value reuses the current timer and jumps directly to the proximity test."
+      }
+    },
+    {
+      "at": "81FC4D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Shared exit trampoline.",
+      "notes": {
+        "81FC4D": "Jump to the camera-lifetime check, which runs even if the distance test failed."
+      }
+    },
+    {
+      "at": "81FC50",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the initial countdown.",
+      "notes": {
+        "81FC50": "Increment the zero initialization byte to one.",
+        "81FC54": "Set the timer low byte to one.",
+        "81FC56": "Clear the timer high byte. Fall through to test this same update."
+      }
+    },
+    {
+      "at": "81FC58",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Count only updates inside the square and try to allocate on expiry.",
+      "notes": {
+        "81FC58": "Compare the marker and player integer coordinates. The helper returns byte A with Z set for inside.",
+        "81FC5B": "Outside the square, skip the decrement and retain any time remaining.",
+        "81FC5D": "Widen A for the memory decrement.",
+        "81FC5F": "Decrement the entire 16-bit countdown in place.",
+        "81FC61": "Restore byte A while preserving the zero result of the word decrement.",
+        "81FC63": "With time left, skip allocation and proceed to the camera check.",
+        "81FC65": "Request one enemy slot from $82:8321. Both returns have byte A and 16-bit indexes."
+      }
+    },
+    {
+      "at": "81FC69",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the allocated child relative to the camera and retain its marker coordinates.",
+      "notes": {
+        "81FC69": "On allocation failure, bypass all child writes and still reload the full delay.",
+        "81FC6B": "Use word A for the parent address and integer coordinates.",
+        "81FC6D": "Read the live direct-page register, the address of this marker slot.",
+        "81FC6E": "Write the marker slot address to child +$0C. The marker itself has a separate +$0C record offset.",
+        "81FC71": "Read camera left in integer pixels.",
+        "81FC75": "Add 144 pixels. This horizontal placement does not use the marker X.",
+        "81FC78": "Write the child integer X. Fractional X is not initialized here.",
+        "81FC7B": "Read camera top in pixels.",
+        "81FC7E": "Store the child integer Y at that top edge.",
+        "81FC81": "Read the marker X separately.",
+        "81FC83": "Store the marker X anchor in the child.",
+        "81FC86": "Read the marker Y.",
+        "81FC88": "Store the marker Y anchor in the child.",
+        "81FC8B": "Use byte A for the actor selector, activation and parameter.",
+        "81FC8F": "Set the enemy selector to $10.",
+        "81FC92": "Increment the first byte of the free slot from zero to one.",
+        "81FC95": "Read the marker parameter without a mask.",
+        "81FC97": "Pass the parameter to the activated child before reloading the timer."
+      }
+    },
+    {
+      "at": "81FC9A",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Restart the timer after either allocation outcome.",
+      "notes": {
+        "81FC9A": "The allocator leaves wide indexes. Load 420, measured in eligible updates.",
+        "81FC9D": "Replace the full timer word, including on pool exhaustion.",
+        "81FC9F": "Restore byte indexes for the event exit."
+      }
+    },
+    {
+      "at": "81FCA1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Unify all outcomes.",
+      "notes": {
+        "81FCA1": "Take the same camera-lifetime exit after a spawn, a failed allocation, an unfinished countdown or an out-of-range update."
+      }
+    },
+    {
+      "at": "81FCA4",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Check the two integer distances independently with exclusive 128-pixel bounds.",
+      "notes": {
+        "81FCA4": "Switch to 16-bit coordinate arithmetic.",
+        "81FCA6": "Start with the marker X.",
+        "81FCA9": "Subtract the player X word, setting carry on unsigned no-borrow.",
+        "81FCAC": "If the marker X is greater than or equal to player X, retain the difference.",
+        "81FCAE": "Otherwise complement and increment to get the unsigned magnitude.",
+        "81FCB2": "Compare against 128 pixels.",
+        "81FCB5": "A distance of 128 or more fails without a Y test.",
+        "81FCB7": "Read the marker Y.",
+        "81FCBA": "Subtract integer player Y.",
+        "81FCBD": "Skip negation when there was no borrow.",
+        "81FCBF": "Convert the borrowed result to its magnitude.",
+        "81FCC3": "Apply the same threshold on Y.",
+        "81FCC6": "Equality is outside the square on this axis as well.",
+        "81FCC8": "Restore byte A.",
+        "81FCCA": "Return zero for two accepted axes."
+      }
+    },
+    {
+      "at": "81FCCD",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Return an outside result.",
+      "notes": {
+        "81FCCD": "Both early rejects arrive with a word accumulator.",
+        "81FCCF": "Return one and clear Z to suspend the timer."
+      }
+    },
+    {
+      "at": "81FCD2",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Retire or retain this marker after the spawn decision.",
+      "notes": {
+        "81FCD2": "The camera check reads the marker coordinates from D. For ordinary stage coordinates, carry stays clear for X relative to camera left in [-64,320) and Y relative to camera top in [-64,288).",
+        "81FCD6": "Keep the event slot when both coordinates are in range.",
+        "81FCD8": "Tail-transfer to retirement on carry set. The helper clears the referenced event record byte if present and zeros the marker slot words at +$00, +$02 and +$0E."
+      }
+    },
+    {
+      "at": "81FCDC",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Keep the marker active.",
+      "notes": {
+        "81FCDC": "Return to the veneer with the countdown retained."
+      }
+    },
+    {
+      "at": "81D2CF",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Child object $10 state selection once the enemy update reaches this slot.",
+      "notes": {
+        "81D2CF": "Read the saved bits from the child, now addressed through D.",
+        "81D2D1": "Merge the saved mask into the actor flags.",
+        "81D2D3": "The primary state byte supplies an even byte displacement into the six-word table.",
+        "81D2D5": "Call the state in bank $81. The marker acquired a child slot whose first word was zero, so the child starts at offset zero."
+      }
+    },
+    {
+      "at": "81D31B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Reject a third active object of the same ID during child initialization.",
+      "notes": {
+        "81D31B": "Count other occupied enemy slots with the same object selector. Return Y is twice that count, with byte indexes.",
+        "81D31F": "Compare this even byte count with three. Zero or one peer passes, two or more peers fail.",
+        "81D321": "A value below three continues normal setup.",
+        "81D323": "Release this child through the slot-only cleanup entry. This skips the parent-byte clear at $82:8394.",
+        "81D327": "Return to the actor dispatcher after the rejected setup."
+      }
+    },
+    {
+      "at": "84A1D0",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Count other occupied slots sharing this enemy selector.",
+      "notes": {
+        "84A1D0": "Use word A and indexes while walking the 15 enemy slots.",
+        "84A1D2": "Initialize the list byte offset to zero.",
+        "84A1D5": "Start at the first regular enemy slot.",
+        "84A1D8": "Read each candidate first word, including its primary state byte.",
+        "84A1DB": "Skip an empty slot.",
+        "84A1DD": "Use byte A to compare selectors.",
+        "84A1DF": "Read the candidate selector at +$0A.",
+        "84A1E2": "Match the current selector without considering subtype.",
+        "84A1E4": "Restore word A while retaining Z from the comparison.",
+        "84A1E6": "Skip other enemy types.",
+        "84A1E9": "Write this candidate address at the current scratch-list offset before excluding the caller.",
+        "84A1ED": "Save the direct-page address of the caller for comparison.",
+        "84A1F0": "Compare the candidate slot address against the caller address.",
+        "84A1F3": "The caller can write a scratch word but does not advance the returned list length.",
+        "84A1F5": "Advance Y twice for a matching peer, counting bytes rather than actors.",
+        "84A1F9": "Move to the next $40-byte slot.",
+        "84A1FD": "Use the address immediately beyond the 15-slot pool as the exclusive bound.",
+        "84A200": "Continue through the remaining slots.",
+        "84A202": "Narrow A and both indexes. Fourteen peers give a maximum returned Y of 28."
+      }
+    },
+    {
+      "at": "81D328",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Accepted child setup and the parameter check.",
+      "notes": {
+        "81D328": "The common initializer writes primary state two before returning.",
+        "81D330": "Preserve bits 1..3 of the actor flags.",
+        "81D332": "Clear the contact latch for this child.",
+        "81D336": "Set the low health byte to one.",
+        "81D33A": "Write two to the child byte at +$26.",
+        "81D33E": "Initialize +$12 to four.",
+        "81D340": "Use words for velocity and the collision descriptor offset.",
+        "81D342": "Zero horizontal speed.",
+        "81D347": "Set the native upward-positive velocity word to $FE00. The displacement routine subtracts it, moving down two pixels per update.",
+        "81D34C": "Store the child collision descriptor offset $C8D5.",
+        "81D34E": "Return to byte A.",
+        "81D352": "Request the initial pose with selector zero. The pose service saves and restores the caller status.",
+        "81D356": "Read the parameter supplied by the event.",
+        "81D358": "All inventoried placements take the zero branch. The alternative setup at $D35A is outside the placed emitter path."
+      }
+    },
+    {
+      "at": "81D375",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Zero-parameter path for the 12 placed emitters.",
+      "notes": {
+        "81D375": "Use the airborne flag mask.",
+        "81D377": "Set bits 4 and 5 of the actor flags without clearing the other bits."
+      }
+    },
+    {
+      "at": "81D37A",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Advance descent before testing the moving camera threshold.",
+      "notes": {
+        "81D37A": "Step the pose before updating the position.",
+        "81D37E": "Advance coordinates using the stored velocities. The helper preserves operand widths.",
+        "81D382": "Compare integer Y as a word.",
+        "81D384": "Read the camera top again on this update.",
+        "81D388": "Place the comparison line 32 pixels below the top.",
+        "81D38C": "Subtract the post-move child Y word.",
+        "81D38E": "No unsigned borrow leaves the phase unchanged before the anchor check.",
+        "81D390": "On borrow, examine the wrapped difference.",
+        "81D393": "A wrapped difference below $0040 also leaves this phase unchanged.",
+        "81D395": "Switch to byte A for the state transition.",
+        "81D399": "Select pursuit at byte offset four before the independent anchor check."
+      }
+    },
+    {
+      "at": "81D39B",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Converge on the child anchor test.",
+      "notes": {
+        "81D39B": "Normalize to byte A. The conditional edges arrive with word A, while the pursuit write falls through with byte A.",
+        "81D39D": "Tail-call the anchor test. It can override pursuit with escape in the same update."
+      }
+    },
+    {
+      "at": "81D4F8",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Check the active child against the copied marker after movement.",
+      "notes": {
+        "81D4F8": "Read the child status byte in its own direct page.",
+        "81D4FA": "A zero child status bypasses this distance check.",
+        "81D4FC": "Use word A for both anchor distances.",
+        "81D4FE": "Read the anchor copied by $FC83, independent of current child X.",
+        "81D501": "Subtract the unsigned player coordinate.",
+        "81D504": "Keep the difference on no borrow.",
+        "81D506": "Negate the borrowed difference to get its magnitude.",
+        "81D50A": "Use a 256-pixel horizontal threshold.",
+        "81D50D": "Equality or greater triggers escape.",
+        "81D50F": "Read the marker Y copied by $FC88.",
+        "81D512": "Subtract player Y.",
+        "81D515": "A nonnegative unsigned difference already holds the magnitude.",
+        "81D517": "Negate the borrowed result.",
+        "81D51B": "Use a 192-pixel vertical threshold.",
+        "81D51E": "Equality or greater also triggers escape.",
+        "81D520": "Restore byte A on the no-change path."
+      }
+    },
+    {
+      "at": "81D523",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Enter the escape state at either anchor limit.",
+      "notes": {
+        "81D523": "Narrow A for byte-state writes.",
+        "81D527": "Set the primary byte offset to six.",
+        "81D529": "Clear the secondary state to request the escape initialization."
+      }
+    },
+    {
+      "at": "81D447",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Run the escape phase selected by the anchor limits.",
+      "notes": {
+        "81D447": "Read the secondary state cleared by the distance check.",
+        "81D449": "Skip the one-time setup on later visits.",
+        "81D44B": "Mark escape as initialized.",
+        "81D44D": "Use word speeds.",
+        "81D452": "Store $0400, equivalent to four pixels upward when the movement service subtracts this velocity.",
+        "81D454": "Remove horizontal motion.",
+        "81D456": "Switch back to byte A.",
+        "81D45A": "Merge the saved flag bits.",
+        "81D45E": "A nonzero parameter skips the pose request.",
+        "81D462": "Select the escape pose for the placed zero-parameter children.",
+        "81D466": "Apply displacement on the first escape-phase visit and subsequent visits.",
+        "81D46A": "Advance the pose after moving.",
+        "81D470": "The placed zero-parameter route returns immediately.",
+        "81D472": "A nonzero parameter instead transfers to the terrain resolver."
+      }
+    },
+    {
+      "at": "81D475",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Airborne escape phase return.",
+      "notes": {
+        "81D475": "Resume the common actor processing after the airborne phase."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Allocated enemy at X, $0E68 + slot number times $40",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation byte incremented after the allocator finds the first zero status word among 15 candidate slots. The allocator scans from $0E68 in $40-byte steps, with $1228 excluded.",
+      "refs": [
+        "81FC65",
+        "81FC92"
+      ]
+    },
+    {
+      "base": "Allocated enemy at X, $0E68 + slot number times $40",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X at camera left plus 144 pixels modulo 65536. The emitter leaves the fractional byte at +$04 untouched.",
+      "refs": [
+        "81FC78"
+      ]
+    },
+    {
+      "base": "Allocated enemy at X, $0E68 + slot number times $40",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y at camera top. The emitter does not write the fraction at +$07.",
+      "refs": [
+        "81FC7E"
+      ]
+    },
+    {
+      "base": "Allocated enemy at X, $0E68 + slot number times $40",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Enemy selector $10 for the Sine Faller controller.",
+      "refs": [
+        "81FC8F"
+      ]
+    },
+    {
+      "base": "Allocated enemy at X, $0E68 + slot number times $40",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Raw parameter copied from the marker, zero for all inventoried placements.",
+      "refs": [
+        "81FC97"
+      ]
+    },
+    {
+      "base": "Allocated enemy at X, $0E68 + slot number times $40",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "The parent marker direct-page address copied with TDC. This is the marker slot address itself, distinct from the event-record offset stored in the marker at +$0C.",
+      "refs": [
+        "81FC6D",
+        "81FC6E"
+      ]
+    },
+    {
+      "base": "Allocated enemy at X, $0E68 + slot number times $40",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Marker X anchor in integer pixels. It can differ from the camera-relative spawn X.",
+      "refs": [
+        "81FC83",
+        "81D4FE"
+      ]
+    },
+    {
+      "base": "Allocated enemy at X, $0E68 + slot number times $40",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Marker Y anchor in integer pixels.",
+      "refs": [
+        "81FC88",
+        "81D50F"
+      ]
+    },
+    {
+      "base": "Enemy direct page during object $10 update",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active-status byte. Zero bypasses the anchor test.",
+      "refs": [
+        "81D4F8"
+      ]
+    },
+    {
+      "base": "Enemy direct page during object $10 update",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary state, expressed as an even byte displacement in the actor table. Escape selects six.",
+      "refs": [
+        "81D2D3",
+        "81D399",
+        "81D527"
+      ]
+    },
+    {
+      "base": "Enemy direct page during object $10 update",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Secondary state. Reset on the anchor-triggered transition.",
+      "refs": [
+        "81D529",
+        "81D447",
+        "81D44B"
+      ]
+    },
+    {
+      "base": "Enemy direct page during object $10 update",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Object selector. The peer count compares this byte, so a different parameter does not give the same object a separate limit.",
+      "refs": [
+        "84A1E2"
+      ]
+    },
+    {
+      "base": "Enemy direct page during object $10 update",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Child parameter read in setup and escape. Zero follows the airborne route.",
+      "refs": [
+        "81D356",
+        "81D45C",
+        "81D46E"
+      ]
+    },
+    {
+      "base": "Enemy direct page during object $10 update",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Actor flags. Setup saves bits 1 through 3 and the zero-parameter path sets bits 4 and 5.",
+      "refs": [
+        "81D32C",
+        "81D32E",
+        "81D377",
+        "81D45A"
+      ]
+    },
+    {
+      "base": "Enemy direct page during object $10 update",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity in 1/256 pixel units, cleared for descent and escape.",
+      "refs": [
+        "81D342",
+        "81D454"
+      ]
+    },
+    {
+      "base": "Enemy direct page during object $10 update",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical velocity in 1/256 pixel units, positive upward. Descent uses minus 512 and escape uses plus 1024.",
+      "refs": [
+        "81D347",
+        "81D452"
+      ]
+    },
+    {
+      "base": "Enemy direct page during object $10 update",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Saved actor flag mask reapplied at dispatch and on escape entry.",
+      "refs": [
+        "81D2CF",
+        "81D330",
+        "81D458"
+      ]
+    },
+    {
+      "base": "Enemy scan scratch in low WRAM",
+      "offset": "$0000,Y",
+      "size": 2,
+      "meaning": "Matching slot offsets are stored as words. Y counts bytes of other matching slots. The current actor can also write at the current cursor but is excluded from the returned length.",
+      "refs": [
+        "84A1E9",
+        "84A1F3",
+        "84A1F5"
+      ]
+    },
+    {
+      "base": "Enemy scan scratch in low WRAM",
+      "offset": "$002C",
+      "size": 2,
+      "meaning": "Direct-page address of the caller used to exclude it from the peer count.",
+      "refs": [
+        "84A1ED",
+        "84A1F0"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player integer X in pixels.",
+      "refs": [
+        "81FCA9",
+        "81D501"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Player integer Y in pixels.",
+      "refs": [
+        "81FCBA",
+        "81D512"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Camera left in pixels, sampled during allocation.",
+      "refs": [
+        "81FC71"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1E50",
+      "size": 2,
+      "meaning": "Camera top in pixels, sampled during allocation.",
+      "refs": [
+        "81FC7B",
+        "81D384"
+      ]
+    },
+    {
+      "base": "Type 2 marker at D, $1D08 + slot number times $10",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "The regular type 2 loop skips a zero status. The alternative pass at $80:D3DC selects negative status bytes.",
+      "refs": [
+        "80D3B9"
+      ]
+    },
+    {
+      "base": "Type 2 marker at D, $1D08 + slot number times $10",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialization latch. Any nonzero value bypasses timer seeding. The marker pool holds 16 slots.",
+      "refs": [
+        "81FC47",
+        "81FC50"
+      ]
+    },
+    {
+      "base": "Type 2 marker at D, $1D08 + slot number times $10",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Unsigned integer X in pixels, used for activation, the child anchor and the later camera test.",
+      "refs": [
+        "81FC81",
+        "81FCA6",
+        "81FCD2"
+      ]
+    },
+    {
+      "base": "Type 2 marker at D, $1D08 + slot number times $10",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Unsigned integer Y in pixels with the same three uses.",
+      "refs": [
+        "81FC86",
+        "81FCB7",
+        "81FCD2"
+      ]
+    },
+    {
+      "base": "Type 2 marker at D, $1D08 + slot number times $10",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 2 selector, $05 for the recurring Sine Faller emitter.",
+      "refs": [
+        "80D3BD"
+      ]
+    },
+    {
+      "base": "Type 2 marker at D, $1D08 + slot number times $10",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Source parameter passed intact to the child. All 12 placements in the X1 inventory supply $00.",
+      "refs": [
+        "81FC95"
+      ]
+    },
+    {
+      "base": "Type 2 marker at D, $1D08 + slot number times $10",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Offset of the expanded event record in WRAM bank $7E. Retirement clears its first byte when this offset is nonzero. This is distinct from the parent address passed to the child.",
+      "refs": [
+        "81FCD8"
+      ]
+    },
+    {
+      "base": "Type 2 marker at D, $1D08 + slot number times $10",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "Little-endian countdown in eligible updates. Initialized to one, decremented only inside both limits and reloaded to $01A4 on either allocation result.",
+      "refs": [
+        "81FC54",
+        "81FC56",
+        "81FC5F",
+        "81FC9D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F5BA",
+      "width": 2,
+      "bank": "80",
+      "target": "80F60F",
+      "use": "80D3C1",
+      "meaning": "Entry $05 in the 35-word type 2 table beginning at $80:F5B0. The scanner doubles the byte selector without a local bounds check."
+    },
+    {
+      "at": "80F610",
+      "width": 3,
+      "bank": "81",
+      "target": "81FC47",
+      "use": "80F60F",
+      "meaning": "Long call encoded in the five-byte veneer for type 2 event $05."
+    },
+    {
+      "at": "81D30F",
+      "width": 2,
+      "bank": "81",
+      "target": "81D31B",
+      "use": "81D2D5",
+      "meaning": "State 0 for child initialization. Entries are program-bank words selected by an even byte displacement."
+    },
+    {
+      "at": "81D311",
+      "width": 2,
+      "bank": "81",
+      "target": "81D37A",
+      "use": "81D2D5",
+      "meaning": "State 2, the descent routine selected by common initialization."
+    },
+    {
+      "at": "81D313",
+      "width": 2,
+      "bank": "81",
+      "target": "81D3A0",
+      "use": "81D2D5",
+      "meaning": "State 4, the pursuit entry after crossing the camera threshold."
+    },
+    {
+      "at": "81D315",
+      "width": 2,
+      "bank": "81",
+      "target": "81D447",
+      "use": "81D2D5",
+      "meaning": "State 6, the escape path selected by a failed anchor comparison."
+    },
+    {
+      "at": "81D31C",
+      "width": 3,
+      "bank": "84",
+      "target": "84A1D0",
+      "use": "81D31B",
+      "meaning": "Count matching objects in the regular enemy pool, excluding the current slot."
+    },
+    {
+      "at": "81D324",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "81D323",
+      "meaning": "Release the rejected child without dereferencing its parent field."
+    },
+    {
+      "at": "81D329",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "81D328",
+      "meaning": "Common initialization sets phase two."
+    },
+    {
+      "at": "81D353",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81D352",
+      "meaning": "Select the initial child pose."
+    },
+    {
+      "at": "81D37B",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "81D37A",
+      "meaning": "Advance the falling pose before movement."
+    },
+    {
+      "at": "81D37F",
+      "width": 3,
+      "bank": "82",
+      "target": "82820A",
+      "use": "81D37E",
+      "meaning": "Apply the native displacement using the child velocity words."
+    },
+    {
+      "at": "81D39E",
+      "width": 2,
+      "bank": "81",
+      "target": "81D4F8",
+      "use": "81D39D",
+      "meaning": "Branch to the saved-anchor comparison."
+    },
+    {
+      "at": "81D463",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81D462",
+      "meaning": "Select the escape pose on first entry for the zero-parameter child."
+    },
+    {
+      "at": "81D467",
+      "width": 3,
+      "bank": "82",
+      "target": "82820A",
+      "use": "81D466",
+      "meaning": "Apply upward movement during escape."
+    },
+    {
+      "at": "81D46B",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "81D46A",
+      "meaning": "Update the escape pose after movement."
+    },
+    {
+      "at": "81D473",
+      "width": 2,
+      "bank": "81",
+      "target": "81D52C",
+      "use": "81D472",
+      "meaning": "Tail transfer for the alternative nonzero parameter."
+    },
+    {
+      "at": "81FC4E",
+      "width": 2,
+      "bank": "81",
+      "target": "81FCD2",
+      "use": "81FC4D",
+      "meaning": "Near jump to the common lifetime check."
+    },
+    {
+      "at": "81FC59",
+      "width": 2,
+      "bank": "81",
+      "target": "81FCA4",
+      "use": "81FC58",
+      "meaning": "Check the two player distances before advancing time."
+    },
+    {
+      "at": "81FC66",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "81FC65",
+      "meaning": "Search the 15-slot enemy pool and report availability through Z."
+    },
+    {
+      "at": "81FCA2",
+      "width": 2,
+      "bank": "81",
+      "target": "81FC4D",
+      "use": "81FCA1",
+      "meaning": "Return through the shared event-exit trampoline."
+    },
+    {
+      "at": "81FCD3",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "81FCD2",
+      "meaning": "Test the marker against both padded camera intervals after any child creation."
+    },
+    {
+      "at": "81FCD9",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "81FCD8",
+      "meaning": "Long tail jump to the shared event release path. Its long return resumes at the veneer with wide indexes."
+    }
+  ],
+  "gaps": [
+    "The event inventory establishes placements, not their activation order in gameplay. This static review did not measure live timing, spawn admission order or which markers persist between camera updates. The child pursuit, damage processing and nonzero-parameter terrain path are outside the selected continuation.",
+    "XSharp SineFallerSpawner checks a live player and optionally uses the original slot pool. The ROM handler reads the player words directly and always scans the native pool. The event carries its slot address at child +$0C, while the managed emitter explicitly passes EmitterOrigin. No dependency on that address beyond the shown writes and cleanup distinction is inferred.",
+    "The native proximity and anchor checks compare unsigned coordinate words. The managed airborne emitter and motion class subtract signed floor values. For example, a synthetic anchor at 8 and player X of -1 gives native distance 65527 versus managed distance 9. This boundary difference was derived from code and is not established for the placed markers."
+  ]
+}

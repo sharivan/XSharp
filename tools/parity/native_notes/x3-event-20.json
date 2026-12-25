@@ -1,0 +1,2518 @@
+{
+  "id": "x3-event-20",
+  "game": "X3",
+  "title": "Dynamic background rise and camera ascent",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. All 673 type 2 and 559 type 3 records in the fourteen primary streams and the alternate stream matched package metadata. No type 2 placement uses ID $20. Stage 13 places actor $5E once. A conditional $5E to $5F to $60 sequence offers a route to dynamic event $20 at (1920, 2624). The creator retries a full event pool. After a duplicate check the event schedules a background transfer and makes one attempt to allocate actor $2E. It increments secondary Y on 247 of 248 running dispatches, moves both vertical camera bounds until the updated bottom equals $0600, then waits for player X at least $0900 before scheduling release.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/x3-open-event-audit.md",
+    "docs/parity/native-code/x3/x3-camera-scroll.md",
+    "docs/bosses/X3.md",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X3/11.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X3/13.xlevel",
+    "XSharp.Bosses.X3/Module.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "docs/parity/native-code/x3/x3-proximity.md",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/CapSigma.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/KaiserSigma.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/SigmaVirus.cs",
+    "XSharp.Enemies.X3/Module.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DB5D",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Normal type 2 scan.",
+      "notes": {
+        "80DB5F": "Start at $1D18.",
+        "80DB62": "Select the current record as D.",
+        "80DB63": "Force byte widths on each iteration.",
+        "80DB67": "Skip a zero active byte.",
+        "80DB6B": "Double ID $20 to obtain offset $40.",
+        "80DB6D": "Use the program-bank word at $80:F70F.",
+        "80DB70": "Use word A and clear carry even on a return with wide X.",
+        "80DB73": "Step sixteen bytes.",
+        "80DB79": "Stop before $1E18."
+      }
+    },
+    {
+      "at": "80DB7E",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted type 2 scan.",
+      "notes": {
+        "80DB80": "Use the same pool start.",
+        "80DB84": "Reset both widths for each record.",
+        "80DB88": "Skip a nonnegative active byte. Fresh event $20 has value one.",
+        "80DB8E": "Only high-bit records dispatch through the same ID table.",
+        "80DB94": "Step sixteen bytes.",
+        "80DB97": "Use the same end address."
+      }
+    },
+    {
+      "at": "80F79D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter bank $39 from the type 2 directory.",
+      "notes": {
+        "80F79D": "Call the event with its direct page unchanged.",
+        "80F7A1": "Return to the scanner after the long return."
+      }
+    },
+    {
+      "at": "39C0CB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch three primary states.",
+      "notes": {
+        "39C0CB": "Restore byte A and indexes.",
+        "39C0CD": "Use the even byte displacement directly.",
+        "39C0CF": "Jump through the three words at $39:C0D2."
+      }
+    },
+    {
+      "at": "39C0D8",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize only one instance.",
+      "notes": {
+        "39C0DA": "Install secondary camera mode $0C before checking duplicates.",
+        "39C0DD": "Search the event pool by ID, without a position test.",
+        "39C0E1": "Y counts two bytes per other match.",
+        "39C0E2": "A nonzero result skips all remaining setup and the normal BG2SC restore.",
+        "39C0E4": "Disable the secondary post-pass.",
+        "39C0E7": "Register a background request.",
+        "39C0EA": "Try once to allocate actor $2E. Continue even after failure.",
+        "39C0EF": "Write $5A to BG2SC.",
+        "39C0F4": "Store $13 in the first layer-control byte.",
+        "39C0F9": "Set the adjacent byte to the same value.",
+        "39C0FE": "Enter primary state 2.",
+        "39C100": "Select the first running substate.",
+        "39C104": "Load $F8 for 248 decrement-before-test calls.",
+        "39C106": "Widen A for six word clears.",
+        "39C108": "Clear the BG2 horizontal shadow.",
+        "39C10B": "Clear the vertical shadow.",
+        "39C10E": "Clear secondary integer X.",
+        "39C111": "Clear secondary integer Y.",
+        "39C114": "Clear the previous X sample.",
+        "39C117": "Clear the previous Y sample.",
+        "39C11A": "Return with byte A."
+      }
+    },
+    {
+      "at": "39C11D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the normal BG2 arrangement and release the record.",
+      "notes": {
+        "39C11F": "Write $59 on an ordinary terminal dispatch.",
+        "39C122": "Duplicate rejection joins after the register write and releases without this restoration."
+      }
+    },
+    {
+      "at": "39C126",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the running substate.",
+      "notes": {
+        "39C126": "Load byte +$02 without scaling.",
+        "39C128": "Call the handler for offset 0, 2 or 4.",
+        "39C12B": "A newly selected phase runs on a later dispatch."
+      }
+    },
+    {
+      "at": "39C132",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Move the background on 247 of 248 running dispatches.",
+      "notes": {
+        "39C132": "Decrement first.",
+        "39C134": "The zero result skips all four coordinate writes.",
+        "39C13B": "Copy current primary X to secondary X.",
+        "39C13E": "Increment the vertical shadow by one.",
+        "39C141": "Increment secondary Y.",
+        "39C144": "Increment the previous secondary Y sample as well.",
+        "39C149": "Exit via the common return."
+      }
+    },
+    {
+      "at": "39C14B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Switch to moving the camera bounds.",
+      "notes": {
+        "39C14D": "Select inner offset two with no scroll change on this boundary."
+      }
+    },
+    {
+      "at": "39C150",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Translate effective and requested bounds together.",
+      "notes": {
+        "39C155": "Copy primary X into the secondary record.",
+        "39C158": "Decrement the effective top with 16-bit wrap.",
+        "39C15E": "Replace requested top with the new effective value.",
+        "39C161": "Decrement the effective bottom independently.",
+        "39C167": "Mirror it to requested bottom.",
+        "39C16A": "Test the updated bottom for exact equality with $0600.",
+        "39C16F": "SEP preserves Z. Any other bottom continues moving on the next update.",
+        "39C173": "Select the player-X wait. The current update does not check the player."
+      }
+    },
+    {
+      "at": "39C176",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Observe player X after the camera phase.",
+      "notes": {
+        "39C17B": "Continue copying primary X.",
+        "39C17E": "Read player integer X independently of event X.",
+        "39C181": "Compare unsigned with $0900, or 2304 pixels.",
+        "39C186": "Carry clear retains the current state.",
+        "39C18A": "Schedule primary 4. Cleanup waits for one more admitted dispatch."
+      }
+    },
+    {
+      "at": "39C18D",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare background selector $90.",
+      "notes": {
+        "39C18D": "Save status.",
+        "39C190": "Preserve the event direct page.",
+        "39C194": "Use scratch page zero.",
+        "39C197": "Set the selector as a byte displacement.",
+        "39C19A": "Install a deferred task without waiting for completion here.",
+        "39C19E": "Restore the event record.",
+        "39C19F": "Restore the incoming byte widths."
+      }
+    },
+    {
+      "at": "39C1A0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the background request.",
+      "notes": {
+        "39C1A0": "Resume event setup."
+      }
+    },
+    {
+      "at": "39C1A1",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Request a companion actor once.",
+      "notes": {
+        "39C1A1": "Save the caller flags.",
+        "39C1A2": "Widen X for actor addresses.",
+        "39C1A4": "Allocate from the actor pool at $0D18, independently of the event pool.",
+        "39C1A8": "A full pool skips every child write.",
+        "39C1AC": "Activate the free record.",
+        "39C1AF": "Start the primary routine at zero.",
+        "39C1B2": "Select subtype zero.",
+        "39C1B7": "Write actor ID $2E. Neither the event position nor its address is copied here.",
+        "39C1BA": "Restore the original status, discarding allocator flags."
+      }
+    },
+    {
+      "at": "39C1BB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Resume setup in byte mode.",
+      "notes": {
+        "39C1BB": "Both allocation outcomes return here."
+      }
+    },
+    {
+      "at": "04D3E8",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Count other occupied type 2 records by ID.",
+      "notes": {
+        "04D3E8": "Widen both registers for slot addresses and offsets.",
+        "04D3EA": "Initialize the byte count to zero.",
+        "04D3ED": "Start with the first event record.",
+        "04D3F0": "A word read includes both active and primary bytes.",
+        "04D3F3": "Skip a zero header.",
+        "04D3FA": "Compare each ID byte with the caller ID.",
+        "04D3FE": "Skip different IDs.",
+        "04D401": "Store the matching record address before checking for self.",
+        "04D405": "Save the caller address for comparison.",
+        "04D40B": "Exclude the caller from the returned length.",
+        "04D40D": "Advance Y twice per other record.",
+        "04D411": "Add a stride of sixteen bytes.",
+        "04D418": "Stop before $1E18.",
+        "04D41A": "Return in byte mode. Y can reach 30 inside this pool."
+      }
+    },
+    {
+      "at": "02D917",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Release an event and clear its optional byte marker.",
+      "notes": {
+        "02D919": "Read the +$0C link as a word.",
+        "02D91D": "A zero link bypasses the external clear.",
+        "02D923": "Switch data bank to $7E only for this store.",
+        "02D924": "Clear one byte at the linked address.",
+        "02D927": "Restore DBR.",
+        "02D928": "Widen A for the local clears.",
+        "02D92A": "Clear active and primary bytes.",
+        "02D92C": "Clear substate and counter.",
+        "02D92E": "Clear the last pair. ID, position and link are outside these stores.",
+        "02D930": "Return with byte A and word indexes."
+      }
+    },
+    {
+      "at": "02D8A7",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Search for the first unused actor record.",
+      "notes": {
+        "02D8A7": "Widen A and indexes.",
+        "02D8A9": "Begin at $0D18.",
+        "02D8AC": "The full first word must be zero.",
+        "02D8AF": "Use the common success return with X wide.",
+        "02D8B3": "Advance by $40 bytes.",
+        "02D8BA": "Exclude $10D8.",
+        "02D8BE": "Return one with Z clear on exhaustion."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return a free record.",
+      "notes": {
+        "02D8C1": "Force Z set and A back to eight bits. X keeps the slot address."
+      }
+    },
+    {
+      "at": "05A0C5",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Gate the dynamic creator on the parent countdown.",
+      "notes": {
+        "05A0C7": "Decrement only when nonzero. Allocation starts on the call after reaching zero.",
+        "05A0C9": "Attempt to allocate a type 2 record.",
+        "05A0CC": "Z set indicates failure. Leave this substep and its zero timer unchanged for a retry.",
+        "05A0CE": "Call the player-state helper on success.",
+        "05A0D4": "Select parent action two.",
+        "05A0D6": "Clear the parent substep."
+      }
+    },
+    {
+      "at": "05A0D9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Spend a parent timer tick or return from a missed allocation.",
+      "notes": {
+        "05A0D9": "Decrement on the nonzero path.",
+        "05A0DB": "A failed attempt enters directly at this return."
+      }
+    },
+    {
+      "at": "05A2A9",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Populate the event from actor $60.",
+      "notes": {
+        "05A2A9": "Use word X for the slot address.",
+        "05A2AB": "Search the dedicated type 2 pool.",
+        "05A2AF": "Z clear from the allocator means no record available.",
+        "05A2B1": "Increment the low byte of the zero header to one.",
+        "05A2B6": "Write type 2 ID $20.",
+        "05A2B9": "Clear the parameter. The optional link at +$0C is not written.",
+        "05A2C1": "Store integer X $0780, or 1920.",
+        "05A2C7": "Store integer Y $0A40, or 2624. The preceding nonzero load left Z clear.",
+        "05A2CA": "Restore byte registers without changing Z. The outer caller recognizes success."
+      }
+    },
+    {
+      "at": "05A2CD",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Report a failed allocation to the caller.",
+      "notes": {
+        "05A2CD": "Restore both byte widths.",
+        "05A2CF": "Return zero with Z set, reversing the inner allocation flag."
+      }
+    },
+    {
+      "at": "02D88D",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Find a free type 2 record.",
+      "notes": {
+        "02D88D": "Use word registers for the search.",
+        "02D88F": "Start at $1D18.",
+        "02D892": "Require zero active and primary bytes together.",
+        "02D895": "Use the common success exit.",
+        "02D899": "Step by $10.",
+        "02D8A0": "Stop before $1E18.",
+        "02D8A4": "Return one with Z clear on exhaustion."
+      }
+    },
+    {
+      "at": "00DD75",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Select the physical stream.",
+      "notes": {
+        "00DD75": "Preserve DBR.",
+        "00DD7D": "Use D zero for the source cursor.",
+        "00DD83": "Select bank $3C.",
+        "00DD84": "Read the stage number.",
+        "00DD87": "Double the selector. Stage 13 gives $1A.",
+        "00DD8B": "Fetch $FAEC from $3C:CE65 for stage 13.",
+        "00DD8E": "Set the cursor. Column headers occupy one byte and each event uses seven bytes."
+      }
+    },
+    {
+      "at": "80DCC0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Reach the creator and its companions through the actor scan.",
+      "notes": {
+        "80DCC2": "Actors start at $0D18.",
+        "80DCC5": "Point D at the active record.",
+        "80DCC6": "Use byte A and indexes at dispatch.",
+        "80DCCA": "Skip a zero active byte.",
+        "80DCCC": "Dispatch by actor ID.",
+        "80DCD2": "A changed gate can leave this ordinary scan.",
+        "80DCD7": "Step $40 bytes, four times the type 2 stride.",
+        "80DCDD": "Exclude $10D8."
+      }
+    },
+    {
+      "at": "80DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the actor through its distinct directory.",
+      "notes": {
+        "80DD14": "Cache incoming X.",
+        "80DD18": "Cache incoming Y.",
+        "80DD1E": "Clear the visibility high bit.",
+        "80DD20": "Read the actor ID.",
+        "80DD22": "Double the ID for a word pointer.",
+        "80DD24": "Jump to the long-call stub in the program bank."
+      }
+    },
+    {
+      "at": "80FCDD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call actor $5E from the actor directory.",
+      "notes": {
+        "80FCDD": "This ID occurs at (1984,2576) in the stage 13 package.",
+        "80FCE1": "Return to the actor scan."
+      }
+    },
+    {
+      "at": "80FCE2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call actor $5F after an in-place conversion.",
+      "notes": {
+        "80FCE2": "The new ID changes the dispatch destination.",
+        "80FCE6": "Return to the actor scanner."
+      }
+    },
+    {
+      "at": "80FCE7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter actor $60, the event producer.",
+      "notes": {
+        "80FCE7": "Call the bank $05 parent with a distinct actor record.",
+        "80FCEB": "Return to the actor scanner."
+      }
+    },
+    {
+      "at": "05939E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the placed actor routine.",
+      "notes": {
+        "05939E": "Index the six-word table by the primary byte.",
+        "0593A0": "Offsets two and four select combat and terminal logic."
+      }
+    },
+    {
+      "at": "059518",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the first combat exit.",
+      "notes": {
+        "05951C": "Tick the existing flash before movement.",
+        "059522": "Dispatch one action.",
+        "059529": "Scan incoming weapons.",
+        "05952D": "A negative result selects primary four.",
+        "059533": "Zero HP also selects this path after a zero result.",
+        "059539": "Bypass the terminal writes on a normal no-hit update."
+      }
+    },
+    {
+      "at": "05954F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the terminal state for $5E.",
+      "notes": {
+        "059551": "Select primary four.",
+        "059557": "Reset the terminal selector at +$3B.",
+        "059559": "Clear the shared sequence status.",
+        "05955B": "Begin clearing both velocity words.",
+        "059565": "Restore saved attribute bits."
+      }
+    },
+    {
+      "at": "059726",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select one of eight terminal states.",
+      "notes": {
+        "059726": "Actor $5E uses +$3B here.",
+        "059728": "Offset $0E points to the in-place conversion."
+      }
+    },
+    {
+      "at": "05973B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for floor contact if airborne.",
+      "notes": {
+        "05973D": "A zero flight byte bypasses the motion and terrain calls.",
+        "05973F": "Integrate movement.",
+        "059743": "Resolve terrain.",
+        "05974B": "Floor correction allows the next step.",
+        "05974D": "Otherwise return through visibility."
+      }
+    },
+    {
+      "at": "059750",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the terminal delay.",
+      "notes": {
+        "059750": "Clear the flight byte on contact.",
+        "059754": "Initialize pose zero.",
+        "05975A": "Store a 30-count delay.",
+        "059762": "Write substep two.",
+        "059766": "Fall through and replace two with four before returning.",
+        "059768": "Exit through visibility."
+      }
+    },
+    {
+      "at": "05976A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Advance from offset four.",
+      "notes": {
+        "05976C": "Select substep six.",
+        "05976E": "Leave via the common exit."
+      }
+    },
+    {
+      "at": "059770",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the sequence wait.",
+      "notes": {
+        "059770": "Clear three adjacent control bytes.",
+        "05977B": "Select offset eight.",
+        "05977D": "Also store eight as the local variant.",
+        "05977F": "Transfer to the visibility service."
+      }
+    },
+    {
+      "at": "059783",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Spend the delay before polling.",
+      "notes": {
+        "059785": "Zero on entry allows a poll.",
+        "059787": "A positive count decrements and returns.",
+        "059789": "Update visibility while waiting."
+      }
+    },
+    {
+      "at": "05978B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Poll the terminal sequence.",
+      "notes": {
+        "05978B": "Request the shared sequence update.",
+        "059791": "A nonnegative status keeps the current phase.",
+        "059795": "Select offset $0A when bit 7 is set.",
+        "059799": "Seed the local timer."
+      }
+    },
+    {
+      "at": "0597BA",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Leave the preparation phase with byte registers.",
+      "notes": {
+        "0597BA": "Narrow A and indexes after the shared setup.",
+        "0597BE": "Set the control mask.",
+        "0597C1": "Clear the saved receiver.",
+        "0597C6": "Select offset $0C."
+      }
+    },
+    {
+      "at": "0597C9",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for completion of the word comparison service.",
+      "notes": {
+        "0597CE": "Set a count of 128 words.",
+        "0597D4": "Poll with X zero.",
+        "0597DA": "Carry set leaves the phase unchanged.",
+        "0597E4": "Run the completion service with word indexes.",
+        "0597EC": "Select offset $0E."
+      }
+    },
+    {
+      "at": "0597EF",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Change identity in the existing record.",
+      "notes": {
+        "0597F1": "Replace actor $5E with $5F without allocation.",
+        "0597F3": "Clear primary state.",
+        "0597F5": "Reset action.",
+        "0597F7": "Reset the substep.",
+        "0597F9": "Clear visibility. The active byte survives."
+      }
+    },
+    {
+      "at": "059904",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the primary state after conversion.",
+      "notes": {
+        "059904": "Load the byte displacement.",
+        "059906": "Offsets two and four select combat and terminal logic for $5F."
+      }
+    },
+    {
+      "at": "059B4D",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the second combat exit.",
+      "notes": {
+        "059B51": "Advance any existing flash.",
+        "059B57": "Call the selected action.",
+        "059B5D": "Inspect the weapon result.",
+        "059B61": "Negative selects primary four.",
+        "059B67": "Zero HP after a zero result also selects the terminal path.",
+        "059B6D": "A surviving no-hit update bypasses it."
+      }
+    },
+    {
+      "at": "059B83",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Select the later terminal dispatcher.",
+      "notes": {
+        "059B85": "Select primary four.",
+        "059B8B": "Initialize this form's selector at +$3A.",
+        "059B8D": "Clear the sequence status.",
+        "059B91": "Restore saved flags."
+      }
+    },
+    {
+      "at": "059DAD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the seven-word late-state table.",
+      "notes": {
+        "059DAD": "Actor $5F reads +$3A in this phase.",
+        "059DAF": "The last word selects the allocation of $60."
+      }
+    },
+    {
+      "at": "059DC6",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the later countdown.",
+      "notes": {
+        "059DC8": "Set 90.",
+        "059DCC": "Merge saved attribute bits.",
+        "059DD0": "Advance to substep two.",
+        "059DD2": "Clear two adjacent controls.",
+        "059DD8": "Exit via visibility."
+      }
+    },
+    {
+      "at": "059DDA",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare for the next poll.",
+      "notes": {
+        "059DDA": "Clear three control bytes.",
+        "059DE5": "Select substep four.",
+        "059DE7": "Write the same value to the variant byte.",
+        "059DEB": "Set the shared low bit.",
+        "059DEE": "Return through visibility."
+      }
+    },
+    {
+      "at": "059DF2",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Count before polling.",
+      "notes": {
+        "059DF4": "Zero on entry proceeds to the sequence call.",
+        "059DF6": "Spend one positive count.",
+        "059DF8": "Exit through visibility."
+      }
+    },
+    {
+      "at": "059DFA",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for a nonzero sequence result.",
+      "notes": {
+        "059DFA": "Call the shared sequence update.",
+        "059E00": "Unlike the earlier sign test, any nonzero status advances this path.",
+        "059E04": "Store the layer control byte.",
+        "059E09": "Select substep six.",
+        "059E0D": "Set a 30-count delay."
+      }
+    },
+    {
+      "at": "059E10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Wait before replacing secondary offsets.",
+      "notes": {
+        "059E10": "Decrement before testing.",
+        "059E12": "Return if counts remain.",
+        "059E16": "Clear the shared low bit.",
+        "059E1E": "Set both secondary offsets to $8000.",
+        "059E2A": "Request the completion service.",
+        "059E2E": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "059E36",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule the next delayed step.",
+      "notes": {
+        "059E38": "Load another 30-count delay.",
+        "059E3C": "Select offset eight."
+      }
+    },
+    {
+      "at": "059E3F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the global wait.",
+      "notes": {
+        "059E41": "Wait until zero after decrement.",
+        "059E45": "Supply a byte argument to the shared service.",
+        "059E48": "Request the operation.",
+        "059E4E": "Select offset $0A."
+      }
+    },
+    {
+      "at": "059E51",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Wait on the sign of the shared control byte.",
+      "notes": {
+        "059E54": "A negative result retains this state.",
+        "059E58": "Select allocation offset $0C.",
+        "059E5A": "Call the player-state helper."
+      }
+    },
+    {
+      "at": "059E5F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate before retiring the previous actor.",
+      "notes": {
+        "059E61": "Search the separate actor pool while the current slot is still occupied.",
+        "059E65": "On failure retain the current state for retry.",
+        "059E67": "Mark the new slot active.",
+        "059E6C": "Give the new actor ID $60. A zero header supplies primary zero.",
+        "059E71": "Clear the former slot only after success."
+      }
+    },
+    {
+      "at": "059E75",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Retry an unsuccessful actor allocation on a later dispatch.",
+      "notes": {
+        "059E75": "Restore byte X without a state change."
+      }
+    },
+    {
+      "at": "059F77",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the parent routine.",
+      "notes": {
+        "059F77": "Load the primary offset.",
+        "059F79": "Offset zero initializes. Offset two selects the action loop."
+      }
+    },
+    {
+      "at": "059FA1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch actor $60 setup.",
+      "notes": {
+        "059FA1": "Read the action.",
+        "059FA3": "Four setup words select offsets zero through six."
+      }
+    },
+    {
+      "at": "059FAE",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the shared counters.",
+      "notes": {
+        "059FB0": "Begin at displacement $3E.",
+        "059FB2": "Clear one word at a time.",
+        "059FB7": "Iterate down to $0880, clearing 64 bytes including $0880 and $0889.",
+        "059FBD": "Set the shared selector to $FF.",
+        "059FC0": "Clear a shared control.",
+        "059FC3": "Clear a second shared control.",
+        "059FC8": "Advance setup to offset two."
+      }
+    },
+    {
+      "at": "059FCB",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Seed position and contact values for the creator.",
+      "notes": {
+        "059FD0": "Seed the horizontal offset with 128.",
+        "059FD7": "Store camera X plus 128.",
+        "059FDC": "Seed the vertical offset with 72.",
+        "059FE3": "Store camera Y plus 72.",
+        "059FE8": "Install descriptor word $EDAF.",
+        "059FF8": "Set the layer-control byte.",
+        "059FFD": "Set the visibility byte.",
+        "05A001": "Set HP byte $40.",
+        "05A005": "Set contact damage 2.",
+        "05A009": "Select receiver 1."
+      }
+    },
+    {
+      "at": "05A041",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the setup state.",
+      "notes": {
+        "05A041": "Clear three parent phase bytes including +$3E.",
+        "05A047": "Clear the scratch byte.",
+        "05A04C": "Set the parent flag.",
+        "05A050": "Load 126 for the first delay.",
+        "05A054": "Choose offset four."
+      }
+    },
+    {
+      "at": "05A057",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Complete the initial delay.",
+      "notes": {
+        "05A057": "Decrement before testing.",
+        "05A059": "Retain the phase while positive.",
+        "05A05D": "Invoke the shared service on expiry.",
+        "05A063": "Choose the final setup step."
+      }
+    },
+    {
+      "at": "05A066",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the parent action loop.",
+      "notes": {
+        "05A066": "Update shared state.",
+        "05A06B": "Select primary two.",
+        "05A06D": "Clear action.",
+        "05A06F": "Clear the nested substep."
+      }
+    },
+    {
+      "at": "05A072",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Run a parent action and common continuation.",
+      "notes": {
+        "05A074": "Offset zero leads to the event creation sequence.",
+        "05A077": "Apply conditional updates after the selected action.",
+        "05A07A": "Run the common update.",
+        "05A07D": "Continue even when an allocation failed."
+      }
+    },
+    {
+      "at": "05A089",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the buildup or allocation substep.",
+      "notes": {
+        "05A089": "Read the nested offset from +$03.",
+        "05A08B": "The third word selects the creation gate."
+      }
+    },
+    {
+      "at": "05A094",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Build to the first threshold.",
+      "notes": {
+        "05A097": "Add three per update.",
+        "05A099": "Mask the phase modulo 128.",
+        "05A09B": "Store the new phase.",
+        "05A0A0": "Increment the shared byte in A.",
+        "05A0A3": "Below $70, skip the state change.",
+        "05A0A7": "Select offset two at the threshold.",
+        "05A0AB": "Store the result capped at $70."
+      }
+    },
+    {
+      "at": "05A0AF",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the 120-count delay.",
+      "notes": {
+        "05A0B2": "Add three without masking.",
+        "05A0B4": "Store the phase.",
+        "05A0B8": "Continue until the updated unsigned byte reaches $80.",
+        "05A0BA": "Reset the phase.",
+        "05A0BE": "Select allocation offset four.",
+        "05A0C2": "Load 120 without spending a count yet."
+      }
+    },
+    {
+      "at": "05A0DC",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Watch actual camera Y after successful event creation.",
+      "notes": {
+        "05A0DE": "Run the current post-creation substep.",
+        "05A0EA": "Set parent X using primary camera X and the shared offset.",
+        "05A0F3": "Set parent Y using primary camera Y and the shared offset.",
+        "05A0F8": "Compare actual camera Y with $0600 independently of the event's bound comparison.",
+        "05A0FB": "Exact equality takes the terminal branch.",
+        "05A100": "A negative difference from $0680 instead selects a later substep.",
+        "05A102": "Return to byte mode."
+      }
+    },
+    {
+      "at": "05A105",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Select the late post-creation step.",
+      "notes": {
+        "05A109": "Write offset six."
+      }
+    },
+    {
+      "at": "05A10C",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Leave the active phase at camera Y $0600.",
+      "notes": {
+        "05A110": "Select primary four.",
+        "05A112": "Clear the parent flag."
+      }
+    },
+    {
+      "at": "04D1EF",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Guard the player operation by state.",
+      "notes": {
+        "04D1F2": "Compare the current player-state byte to $1E.",
+        "04D1F4": "Other states return immediately."
+      }
+    },
+    {
+      "at": "04D1F7",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Check the secondary player flag.",
+      "notes": {
+        "04D1FC": "Bit 4 set selects a different request.",
+        "04D200": "Write $80 to the control byte.",
+        "04D205": "Clear bit 7 of the flag byte.",
+        "04D208": "Clear the auxiliary byte.",
+        "04D20D": "Clear flag bit 5."
+      }
+    },
+    {
+      "at": "04D211",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Record a deferred request.",
+      "notes": {
+        "04D213": "Set bit 6 of $0A84 without taking the normal flag-clearing path."
+      }
+    },
+    {
+      "at": "80FBED",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Route actor $2E independently of the event.",
+      "notes": {
+        "80FBED": "Call the common actor family for both subtypes.",
+        "80FBF1": "Return to the actor pool."
+      }
+    },
+    {
+      "at": "07F71E",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Separate a zero subtype from its optional companion.",
+      "notes": {
+        "07F71E": "Force byte registers.",
+        "07F722": "A zero variant enters the first table.",
+        "07F724": "A nonzero variant jumps to the second table."
+      }
+    },
+    {
+      "at": "07F727",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch subtype zero.",
+      "notes": {
+        "07F727": "Read its even primary offset.",
+        "07F729": "Call the handler in the table at $07:F72D.",
+        "07F72C": "Return to the actor stub."
+      }
+    },
+    {
+      "at": "07F739",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the first rising actor.",
+      "notes": {
+        "07F739": "Initialize the shared actor fields and set primary two.",
+        "07F73F": "Force contact damage one.",
+        "07F743": "Set the display selector to $0C.",
+        "07F747": "Set HP one.",
+        "07F749": "Clear the collision gate.",
+        "07F74D": "Set attribute mask $30.",
+        "07F74F": "Try once for another actor of the same family.",
+        "07F75B": "Set X to effective camera left plus 128.",
+        "07F764": "Set Y to effective camera top plus $01BC, or 444 pixels.",
+        "07F769": "Use descriptor $C459.",
+        "07F76E": "Set the independent word countdown to 248.",
+        "07F772": "Clear the action byte."
+      }
+    },
+    {
+      "at": "07F775",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Raise the first actor while its count is nonzero.",
+      "notes": {
+        "07F77E": "Recompute integer X from the effective left bound.",
+        "07F782": "An already-zero timer selects the bound-relative Y branch.",
+        "07F784": "Decrement the word count.",
+        "07F786": "Decrement integer actor Y even on the 1 to 0 edge.",
+        "07F788": "Rejoin the player test. This path performs 248 decrements, while event scroll performs 247 increments."
+      }
+    },
+    {
+      "at": "07F78A",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Follow the moving top bound after 248 actor motion calls.",
+      "notes": {
+        "07F78E": "Add 196. This equals the initial 444 minus 248.",
+        "07F791": "Store the new integer Y.",
+        "07F796": "Both paths select descriptor $C459.",
+        "07F79B": "Test the same $0900 player threshold as the parent event.",
+        "07F7A0": "At or beyond the threshold skip contact and visibility.",
+        "07F7A2": "Check player contact.",
+        "07F7A6": "Refresh visibility afterward."
+      }
+    },
+    {
+      "at": "07F7AB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Request actor retirement.",
+      "notes": {
+        "07F7AD": "Select primary four without examining the event state."
+      }
+    },
+    {
+      "at": "07F7B0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release the first actor.",
+      "notes": {
+        "07F7B0": "Invoke linked-record cleanup."
+      }
+    },
+    {
+      "at": "07F7B4",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return after the release helper.",
+      "notes": {
+        "07F7B4": "Return with byte A and word indexes."
+      }
+    },
+    {
+      "at": "07F83D",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt the optional second actor from the first actor's setup.",
+      "notes": {
+        "07F83D": "Save caller status.",
+        "07F840": "Scan the actor pool again.",
+        "07F844": "A failed request skips all slot writes and is not retried here.",
+        "07F84F": "Store effective left plus 128.",
+        "07F859": "Store effective top plus 240.",
+        "07F85E": "Mark the second actor active.",
+        "07F863": "Copy parent attribute flags.",
+        "07F868": "Copy the resource index.",
+        "07F86D": "Copy actor ID $2E.",
+        "07F872": "Copy the assembly index.",
+        "07F877": "Select subtype one.",
+        "07F87A": "Clear primary, action and substep bytes.",
+        "07F883": "Restore the first actor's status."
+      }
+    },
+    {
+      "at": "07F884",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the first actor.",
+      "notes": {
+        "07F884": "Resume without an allocation-result test."
+      }
+    },
+    {
+      "at": "07F7B5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch a nonzero variant.",
+      "notes": {
+        "07F7B5": "Read the primary offset.",
+        "07F7B7": "Use a second six-word table beginning at $07:F7BB."
+      }
+    },
+    {
+      "at": "07F7C7",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize subtype one.",
+      "notes": {
+        "07F7C7": "Run the standard actor initializer.",
+        "07F7CD": "Set the display selector.",
+        "07F7D1": "Apply attribute mask $30.",
+        "07F7D3": "Prepare the auxiliary contact pass.",
+        "07F7D6": "Update the bound-relative position.",
+        "07F7D9": "Run the conditional follow-up."
+      }
+    },
+    {
+      "at": "07F7DD",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Update the second actor before testing the player threshold.",
+      "notes": {
+        "07F7DD": "Call the prepass before replacing the position.",
+        "07F7E0": "Set X and Y relative to the effective bounds.",
+        "07F7E3": "Run the post-pass.",
+        "07F7EB": "Compare integer player X with $0900.",
+        "07F7F0": "Carry set schedules retirement.",
+        "07F7F2": "Refresh visibility.",
+        "07F7F6": "Clear the visibility byte after that call."
+      }
+    },
+    {
+      "at": "07F7F9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule removal of the second actor.",
+      "notes": {
+        "07F7FB": "Select primary four."
+      }
+    },
+    {
+      "at": "07F7FE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the second actor.",
+      "notes": {
+        "07F7FE": "Invoke linked-record cleanup."
+      }
+    },
+    {
+      "at": "07F802",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return after the release helper.",
+      "notes": {
+        "07F802": "Return with byte A and word indexes."
+      }
+    },
+    {
+      "at": "07F803",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Position the second actor.",
+      "notes": {
+        "07F809": "Install descriptor $C459.",
+        "07F80F": "Add 128 to the effective left bound.",
+        "07F812": "Write the integer X word.",
+        "07F818": "Add 240 to the effective top bound.",
+        "07F81B": "Write the integer Y word.",
+        "07F81F": "Restore the byte-mode caller."
+      }
+    },
+    {
+      "at": "07F820",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after the coordinate update.",
+      "notes": {
+        "07F820": "Resume at the auxiliary post-pass."
+      }
+    },
+    {
+      "at": "07F821",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the contact status byte.",
+      "notes": {
+        "07F826": "Start +$2C at $80.",
+        "07F828": "Call the external contact helper.",
+        "07F82C": "Restore the saved status."
+      }
+    },
+    {
+      "at": "07F82D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the prepass.",
+      "notes": {
+        "07F82D": "The caller next updates coordinates."
+      }
+    },
+    {
+      "at": "07F82E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Gate the second contact call.",
+      "notes": {
+        "07F833": "Keep only the low seven bits of +$2C.",
+        "07F835": "Skip the follow-up when all are zero.",
+        "07F837": "Invoke the external helper after repositioning.",
+        "07F83B": "Restore caller status."
+      }
+    },
+    {
+      "at": "07F83C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the post-pass.",
+      "notes": {
+        "07F83C": "Continue the selected actor state."
+      }
+    },
+    {
+      "at": "02E15C",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize an actor record by a five-byte ID directory.",
+      "notes": {
+        "02E15E": "Clear the auxiliary word.",
+        "02E162": "Use only the actor ID.",
+        "02E165": "Convert to a zero-based index.",
+        "02E16C": "Add the original index after two shifts, yielding 5 times (ID minus 1).",
+        "02E173": "Begin clearing the initial movement words.",
+        "02E17D": "Select active primary two.",
+        "02E182": "Install base damage.",
+        "02E187": "Install base health.",
+        "02E18C": "Install the receiver.",
+        "02E191": "Install the assembly selector.",
+        "02E193": "Read the mapping index.",
+        "02E19F": "Copy its runtime resource byte.",
+        "02E1A5": "Copy its attribute byte.",
+        "02E1A7": "Clear the companion flag byte.",
+        "02E1A9": "Return to byte widths."
+      }
+    },
+    {
+      "at": "00E0C6",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Interpret the secondary camera state used by the event.",
+      "notes": {
+        "00E0C6": "Preserve flags and the caller direct page.",
+        "00E0CD": "Set D to $1E98.",
+        "00E0D0": "A nonzero +$12 skips capture of previous X and Y.",
+        "00E0D4": "Copy X into the previous-position field.",
+        "00E0D8": "Copy Y likewise.",
+        "00E0DA": "Read the mode byte at $1E99.",
+        "00E0DC": "Mode $0C selects an immediate return.",
+        "00E0E1": "With $1E98 zero the extra post-pass is skipped.",
+        "00E0E8": "Write integer X to the BG2 shadow.",
+        "00E0ED": "Write integer Y to its shadow.",
+        "00E0F0": "Restore D.",
+        "00E0F1": "Restore flags."
+      }
+    },
+    {
+      "at": "00E111",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Hold the secondary coordinates.",
+      "notes": {
+        "00E111": "This table entry returns without moving either coordinate."
+      }
+    },
+    {
+      "at": "00B4FF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Register a task before returning to event setup.",
+      "notes": {
+        "00B4FF": "Enter the scheduler installer.",
+        "00B502": "Return to the waiting caller with no transfer-completion test."
+      }
+    },
+    {
+      "at": "00B503",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Write the deferred entry to scheduler slot $10.",
+      "notes": {
+        "00B505": "Preserve state after saving both caller indexes.",
+        "00B50E": "Set scratch D to zero.",
+        "00B50F": "Load the code word $B51C in program bank zero.",
+        "00B512": "Select scheduler byte offset $10.",
+        "00B514": "Install the entry and active flag.",
+        "00B517": "Restore D.",
+        "00B518": "Restore caller widths."
+      }
+    },
+    {
+      "at": "00B519",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Unwind the installer.",
+      "notes": {
+        "00B519": "Restore saved byte Y.",
+        "00B51A": "Restore saved byte X."
+      }
+    },
+    {
+      "at": "0081A3",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Write a two-word scheduler record.",
+      "notes": {
+        "0081A4": "Force word writes.",
+        "0081A6": "Store the entry at $32 plus X, hence $0042 for this request.",
+        "0081AB": "Store $0101 at $30 plus X.",
+        "0081AD": "Restore status."
+      }
+    },
+    {
+      "at": "0081AE",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return to the installer.",
+      "notes": {
+        "0081AE": "Resume with word A and byte X on this route."
+      }
+    },
+    {
+      "at": "00813C",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Consume a scheduled entry.",
+      "notes": {
+        "00813C": "Record the active slot index.",
+        "008140": "Mark its state three.",
+        "008144": "Combine the saved stack bytes.",
+        "008147": "Switch stack pointer.",
+        "008148": "Use the bank-zero word at $0032 plus X. Slot $10 reaches $00:B51C."
+      }
+    },
+    {
+      "at": "00B51C",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Read the background transfer selector at task execution.",
+      "notes": {
+        "00B51C": "Use a word accumulator.",
+        "00B51E": "Use byte indexes.",
+        "00B520": "Clear the work word.",
+        "00B522": "Read $F2 at this later time.",
+        "00B524": "With DBR $06 and selector $90, $F3C3 plus $90 points to $06:F453.",
+        "00B527": "Save the directory word $F63C in low scratch.",
+        "00B52B": "Start from the current queue offset.",
+        "00B52D": "Read a selector byte indirectly from the list.",
+        "00B536": "The $FF sentinel leads to publication.",
+        "00B53A": "Save the selected resource index.",
+        "00B53E": "Request its staging worker."
+      }
+    },
+    {
+      "at": "00B541",
+      "count": 48,
+      "m": 16,
+      "x": 8,
+      "role": "Wait for staging and append an eight-byte transfer descriptor.",
+      "notes": {
+        "00B541": "Yield through the scheduler.",
+        "00B546": "Repeat while the pending word is nonzero.",
+        "00B550": "Double the resource ID for a word lookup.",
+        "00B552": "Read the staging base once the worker is ready.",
+        "00B556": "Save the base.",
+        "00B55B": "Reset the running source offset.",
+        "00B55D": "Read the transfer size and advance the cursor twice.",
+        "00B561": "Store the byte count at queue offset three.",
+        "00B566": "Read the packed destination word.",
+        "00B56A": "Save the original word for its end flag.",
+        "00B56C": "Clear bit 15 for the actual destination.",
+        "00B56F": "Store the destination at offset one.",
+        "00B57B": "Store the source low word at offset five.",
+        "00B583": "Advance the running source offset by the count.",
+        "00B589": "Use bank $7F for the staging buffer.",
+        "00B58E": "Write control byte $80.",
+        "00B593": "Advance the byte cursor by eight.",
+        "00B59A": "A nonnegative packed destination continues the same resource.",
+        "00B59C": "A negative one fetches the next selector."
+      }
+    },
+    {
+      "at": "00B59E",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Publish the cursor and release the task.",
+      "notes": {
+        "00B5A0": "Store the queue cursor after encountering $FF.",
+        "00B5A2": "Tail transfer to scheduler cleanup."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 record at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte. The allocator tests a full header word while the normal dispatcher checks only this byte.",
+      "refs": [
+        "02D892",
+        "05A2B1",
+        "80DB65",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Type 2 record at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even offsets 0 for setup, 2 for running and 4 for removal.",
+      "refs": [
+        "39C0CD",
+        "39C0FE",
+        "39C18A"
+      ]
+    },
+    {
+      "base": "Type 2 record at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even substate offsets 0 for motion, 2 for bound changes and 4 for the X threshold.",
+      "refs": [
+        "39C100",
+        "39C126",
+        "39C14D",
+        "39C173"
+      ]
+    },
+    {
+      "base": "Type 2 record at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Counter initialized to 248. The last decrement only changes substate.",
+      "refs": [
+        "39C104",
+        "39C132"
+      ]
+    },
+    {
+      "base": "Type 2 record at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer placement X, 1920. The body compares player X against 2304 instead.",
+      "refs": [
+        "05A2C1",
+        "39C17E"
+      ]
+    },
+    {
+      "base": "Type 2 record at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer placement Y, 2624. No use in the running scroll operations.",
+      "refs": [
+        "05A2C7"
+      ]
+    },
+    {
+      "base": "Type 2 record at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $20 indexes the event directory and controls duplicate matching.",
+      "refs": [
+        "05A2B6",
+        "80DB69",
+        "04D3FA"
+      ]
+    },
+    {
+      "base": "Type 2 record at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Creator parameter zero. The local states do not branch on it.",
+      "refs": [
+        "05A2B9"
+      ]
+    },
+    {
+      "base": "Type 2 record at D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional bank $7E marker address. The release path clears its destination only when nonzero.",
+      "refs": [
+        "02D91B",
+        "02D924"
+      ]
+    },
+    {
+      "base": "Stage 13 actor chain",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "The placed $5E record becomes $5F in place. Its terminal logic creates another actor with ID $60 before clearing the old record.",
+      "refs": [
+        "0597F1",
+        "059E6C",
+        "80DD20"
+      ]
+    },
+    {
+      "base": "Stage 13 actor chain",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Even terminal selector for $5E. Offset $0E rewrites the record identity.",
+      "refs": [
+        "059557",
+        "059726",
+        "0597EC"
+      ]
+    },
+    {
+      "base": "Stage 13 actor chain",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Even terminal selector for $5F. Actor $60 reuses this offset for its 126-count setup and 120-count pre-allocation delay.",
+      "refs": [
+        "059B8B",
+        "059DAD",
+        "059E58",
+        "05A050",
+        "05A0C2",
+        "05A0C5"
+      ]
+    },
+    {
+      "base": "Stage 13 actor chain",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Parent substep. Offset four remains selected on a failed type 2 request. Success changes the parent action to two and clears this substep.",
+      "refs": [
+        "05A089",
+        "05A0BE",
+        "05A0CC",
+        "05A0D6"
+      ]
+    },
+    {
+      "base": "Stage 13 actor chain",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Buildup phase. Mask to seven bits in the first step and compare the unmasked next step against $80.",
+      "refs": [
+        "05A043",
+        "05A09B",
+        "05A0B4",
+        "05A0B8"
+      ]
+    },
+    {
+      "base": "Actor $2E record at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary offset zero initializes, two updates, four releases. Subtype zero and one use separate state tables.",
+      "refs": [
+        "07F727",
+        "07F7AD",
+        "07F7B5",
+        "07F7FB",
+        "02E17D"
+      ]
+    },
+    {
+      "base": "Actor $2E record at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero selects the original body. Its setup can allocate a second record with subtype one.",
+      "refs": [
+        "39C1B2",
+        "07F720",
+        "07F877"
+      ]
+    },
+    {
+      "base": "Actor $2E record at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X is effective camera left plus 128 for both variants.",
+      "refs": [
+        "07F75B",
+        "07F77E",
+        "07F84F",
+        "07F812"
+      ]
+    },
+    {
+      "base": "Actor $2E record at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y begins at effective top plus 444 for the first and tracks top plus 240 for the second. The first later follows top plus 196.",
+      "refs": [
+        "07F764",
+        "07F786",
+        "07F791",
+        "07F81B"
+      ]
+    },
+    {
+      "base": "Actor $2E record at D",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Independent motion budget 248, tested before decrement. The first actor moves even on the final decrement.",
+      "refs": [
+        "07F76E",
+        "07F780",
+        "07F784"
+      ]
+    },
+    {
+      "base": "Actor $2E record at D",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Auxiliary contact status. Subtype one seeds bit 7 and tests the lower seven bits after positioning.",
+      "refs": [
+        "07F826",
+        "07F831",
+        "07F833"
+      ]
+    },
+    {
+      "base": "Primary and secondary camera records",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Primary integer X. The event copies it during active scroll, bound movement and the final wait.",
+      "refs": [
+        "39C138",
+        "39C152",
+        "39C178"
+      ]
+    },
+    {
+      "base": "Primary and secondary camera records",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Actual camera Y, consumed by actor $60 independently of the requested bottom.",
+      "refs": [
+        "05A0F5",
+        "05A0F8"
+      ]
+    },
+    {
+      "base": "Primary and secondary camera records",
+      "offset": "$1E66",
+      "size": 2,
+      "meaning": "Effective left bound in pixels. Both actor variants add 128 to it.",
+      "refs": [
+        "07F754",
+        "07F777",
+        "07F80B"
+      ]
+    },
+    {
+      "base": "Primary and secondary camera records",
+      "offset": "$1E6A",
+      "size": 2,
+      "meaning": "Effective top bound in pixels, decremented once per bound step with word wrap.",
+      "refs": [
+        "39C158",
+        "39C15B",
+        "07F75D",
+        "07F78A",
+        "07F814"
+      ]
+    },
+    {
+      "base": "Primary and secondary camera records",
+      "offset": "$1E6C",
+      "size": 2,
+      "meaning": "Effective bottom. The code decrements before checking equality with $0600. An initial $0600 would require a full 65536 steps without intervening writes.",
+      "refs": [
+        "39C161",
+        "39C164",
+        "39C16A"
+      ]
+    },
+    {
+      "base": "Primary and secondary camera records",
+      "offset": "$1E78",
+      "size": 2,
+      "meaning": "Requested top receives the new effective top.",
+      "refs": [
+        "39C15E"
+      ]
+    },
+    {
+      "base": "Primary and secondary camera records",
+      "offset": "$1E7E",
+      "size": 2,
+      "meaning": "Requested bottom receives the new effective bottom.",
+      "refs": [
+        "39C167"
+      ]
+    },
+    {
+      "base": "Primary and secondary camera records",
+      "offset": "$1E98",
+      "size": 1,
+      "meaning": "Secondary post-pass gate, cleared on unique setup.",
+      "refs": [
+        "39C0E4",
+        "00E0DF",
+        "00E0E1"
+      ]
+    },
+    {
+      "base": "Primary and secondary camera records",
+      "offset": "$1E99",
+      "size": 1,
+      "meaning": "Secondary mode $0C is written before duplicate rejection. It resolves to an immediate return in the secondary mode table.",
+      "refs": [
+        "39C0DA",
+        "00E0DA",
+        "00E0DC",
+        "00E111"
+      ]
+    },
+    {
+      "base": "Primary and secondary camera records",
+      "offset": "$1E9D",
+      "size": 2,
+      "meaning": "Secondary integer X. Cleared at setup, then refreshed from primary X except on the counter-expiry dispatch.",
+      "refs": [
+        "39C10E",
+        "39C13B",
+        "39C155",
+        "39C17B"
+      ]
+    },
+    {
+      "base": "Primary and secondary camera records",
+      "offset": "$1EA0",
+      "size": 2,
+      "meaning": "Secondary integer Y. The event initializes zero and adds one on each of 247 updates.",
+      "refs": [
+        "39C111",
+        "39C141",
+        "00E0EB"
+      ]
+    },
+    {
+      "base": "Primary and secondary camera records",
+      "offset": "$1EBA",
+      "size": 4,
+      "meaning": "Previous secondary X and Y words. Both are cleared on setup. The event increments only previous Y.",
+      "refs": [
+        "39C114",
+        "39C117",
+        "39C144",
+        "00E0D4",
+        "00E0D8"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Unsigned integer player X. At $0900 or greater the event and both active actor variants separately schedule retirement.",
+      "refs": [
+        "39C17E",
+        "07F798",
+        "07F7E8"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$00B9",
+      "size": 4,
+      "meaning": "Two BG2 scroll shadows in two-byte units. Only the second is incremented directly by the event.",
+      "refs": [
+        "39C108",
+        "39C10B",
+        "39C13E",
+        "00E0E8",
+        "00E0ED"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$00C1",
+      "size": 2,
+      "meaning": "Adjacent one-byte controls, each assigned $13 during unique setup. The normal terminal handler does not restore these bytes.",
+      "refs": [
+        "39C0F4",
+        "39C0F9"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$00F2",
+      "size": 1,
+      "meaning": "Selector $90 supplied to the scheduler. This value is read when the task runs.",
+      "refs": [
+        "39C197",
+        "00B522"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$0042",
+      "size": 2,
+      "meaning": "Deferred bank-zero task word written using D zero at $32 plus $10. The installer writes the active header at $0040.",
+      "refs": [
+        "00B50F",
+        "00B512",
+        "0081A6",
+        "0081AB",
+        "008148"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$0500",
+      "size": 8,
+      "meaning": "Transfer record at byte cursor X. Control byte, destination word, size word, source word and source bank. The request advances X by eight.",
+      "refs": [
+        "00B561",
+        "00B56F",
+        "00B57B",
+        "00B589",
+        "00B58E",
+        "00B593"
+      ]
+    },
+    {
+      "base": "Hardware register",
+      "offset": "$2108",
+      "size": 1,
+      "meaning": "BG2SC. Unique setup writes $5A and the ordinary terminal state writes $59. Duplicate rejection bypasses both writes.",
+      "refs": [
+        "39C0EF",
+        "39C11F"
+      ]
+    },
+    {
+      "base": "Bank $06 transfer list",
+      "offset": "$F63C",
+      "size": 6,
+      "meaning": "When the selector remains $90, index $75 requests one $1000-byte item. Bit 15 of $D800 ends that resource, the masked destination is $5800 and the next selector $FF ends the list.",
+      "refs": [
+        "00B524",
+        "00B52D",
+        "00B55D",
+        "00B566",
+        "00B59A"
+      ]
+    },
+    {
+      "base": "Bank $3C event stream",
+      "offset": "$FBCA",
+      "size": 7,
+      "meaning": "Stage 13 event index 30. Type 3 ID $5E, subtype zero, X 1984, Y 2576, match zero, flags four. This is a placed actor. ID $20 belongs to the separate type 2 directory.",
+      "refs": [
+        "00DD8B",
+        "00DD8E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F70F",
+      "width": 2,
+      "bank": "80",
+      "target": "80F79D",
+      "use": "80DB6D",
+      "meaning": "Selector $20 indexes $F6CF plus $40. Bank $80 is the high LoROM alias of bank zero."
+    },
+    {
+      "at": "80F79E",
+      "width": 3,
+      "bank": "39",
+      "target": "39C0CB",
+      "use": "80F79D",
+      "meaning": "Full long-call target of the event veneer."
+    },
+    {
+      "at": "39C0D2",
+      "width": 2,
+      "bank": "39",
+      "target": "39C0D8",
+      "use": "39C0CF",
+      "meaning": "Primary word for setup."
+    },
+    {
+      "at": "39C0D4",
+      "width": 2,
+      "bank": "39",
+      "target": "39C126",
+      "use": "39C0CF",
+      "meaning": "Primary word for running."
+    },
+    {
+      "at": "39C0D6",
+      "width": 2,
+      "bank": "39",
+      "target": "39C11D",
+      "use": "39C0CF",
+      "meaning": "Primary word for removal."
+    },
+    {
+      "at": "39C12C",
+      "width": 2,
+      "bank": "39",
+      "target": "39C132",
+      "use": "39C128",
+      "meaning": "Running word for the 248-count phase."
+    },
+    {
+      "at": "39C12E",
+      "width": 2,
+      "bank": "39",
+      "target": "39C150",
+      "use": "39C128",
+      "meaning": "Running word for camera-bound movement."
+    },
+    {
+      "at": "39C130",
+      "width": 2,
+      "bank": "39",
+      "target": "39C176",
+      "use": "39C128",
+      "meaning": "Running word for the player-X wait."
+    },
+    {
+      "at": "39C0DE",
+      "width": 3,
+      "bank": "04",
+      "target": "04D3E8",
+      "use": "39C0DD",
+      "meaning": "Count other matching records."
+    },
+    {
+      "at": "39C0E8",
+      "width": 2,
+      "bank": "39",
+      "target": "39C18D",
+      "use": "39C0E7",
+      "meaning": "Prepare the deferred background task."
+    },
+    {
+      "at": "39C0EB",
+      "width": 2,
+      "bank": "39",
+      "target": "39C1A1",
+      "use": "39C0EA",
+      "meaning": "Attempt the companion allocation."
+    },
+    {
+      "at": "39C19B",
+      "width": 3,
+      "bank": "00",
+      "target": "00B4FF",
+      "use": "39C19A",
+      "meaning": "Register the scheduler task."
+    },
+    {
+      "at": "39C1A5",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8A7",
+      "use": "39C1A4",
+      "meaning": "Search the independent actor pool."
+    },
+    {
+      "at": "39C123",
+      "width": 3,
+      "bank": "02",
+      "target": "02D917",
+      "use": "39C122",
+      "meaning": "Release the optional marker and state."
+    },
+    {
+      "at": "05A0CA",
+      "width": 2,
+      "bank": "05",
+      "target": "05A2A9",
+      "use": "05A0C9",
+      "meaning": "Call the dynamic creator."
+    },
+    {
+      "at": "05A2AC",
+      "width": 3,
+      "bank": "02",
+      "target": "02D88D",
+      "use": "05A2AB",
+      "meaning": "Allocate from the type 2 pool."
+    },
+    {
+      "at": "80FAEB",
+      "width": 2,
+      "bank": "80",
+      "target": "80FCDD",
+      "use": "80DD24",
+      "meaning": "Actor $5E at directory offset $BC."
+    },
+    {
+      "at": "80FAED",
+      "width": 2,
+      "bank": "80",
+      "target": "80FCE2",
+      "use": "80DD24",
+      "meaning": "Actor $5F at directory offset $BE."
+    },
+    {
+      "at": "80FAEF",
+      "width": 2,
+      "bank": "80",
+      "target": "80FCE7",
+      "use": "80DD24",
+      "meaning": "Actor $60 at directory offset $C0."
+    },
+    {
+      "at": "80FCDE",
+      "width": 3,
+      "bank": "05",
+      "target": "05939E",
+      "use": "80FCDD",
+      "meaning": "Enter the stage 13 actor."
+    },
+    {
+      "at": "80FCE3",
+      "width": 3,
+      "bank": "05",
+      "target": "059904",
+      "use": "80FCE2",
+      "meaning": "Enter the converted actor."
+    },
+    {
+      "at": "80FCE8",
+      "width": 3,
+      "bank": "05",
+      "target": "059F77",
+      "use": "80FCE7",
+      "meaning": "Enter the producer."
+    },
+    {
+      "at": "0593A5",
+      "width": 2,
+      "bank": "05",
+      "target": "059518",
+      "use": "0593A0",
+      "meaning": "Combat routine for $5E."
+    },
+    {
+      "at": "0593A7",
+      "width": 2,
+      "bank": "05",
+      "target": "059726",
+      "use": "0593A0",
+      "meaning": "Terminal routine for $5E."
+    },
+    {
+      "at": "059737",
+      "width": 2,
+      "bank": "05",
+      "target": "0597C9",
+      "use": "059728",
+      "meaning": "Terminal offset $0C polls for completion."
+    },
+    {
+      "at": "059739",
+      "width": 2,
+      "bank": "05",
+      "target": "0597EF",
+      "use": "059728",
+      "meaning": "Terminal offset $0E performs in-place conversion."
+    },
+    {
+      "at": "05990B",
+      "width": 2,
+      "bank": "05",
+      "target": "059B4D",
+      "use": "059906",
+      "meaning": "Combat routine for $5F."
+    },
+    {
+      "at": "05990D",
+      "width": 2,
+      "bank": "05",
+      "target": "059DAD",
+      "use": "059906",
+      "meaning": "Terminal routine for $5F."
+    },
+    {
+      "at": "059DBC",
+      "width": 2,
+      "bank": "05",
+      "target": "059E51",
+      "use": "059DAF",
+      "meaning": "Terminal offset $0A checks the shared flag."
+    },
+    {
+      "at": "059DBE",
+      "width": 2,
+      "bank": "05",
+      "target": "059E5F",
+      "use": "059DAF",
+      "meaning": "Terminal offset $0C creates actor $60."
+    },
+    {
+      "at": "059E62",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8A7",
+      "use": "059E61",
+      "meaning": "Actor allocator before retiring $5F."
+    },
+    {
+      "at": "059E72",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "059E71",
+      "meaning": "Local clear entry bypassing external marker handling."
+    },
+    {
+      "at": "059F7C",
+      "width": 2,
+      "bank": "05",
+      "target": "059FA1",
+      "use": "059F79",
+      "meaning": "Producer setup."
+    },
+    {
+      "at": "059F7E",
+      "width": 2,
+      "bank": "05",
+      "target": "05A072",
+      "use": "059F79",
+      "meaning": "Producer action loop."
+    },
+    {
+      "at": "059FA6",
+      "width": 2,
+      "bank": "05",
+      "target": "059FAE",
+      "use": "059FA3",
+      "meaning": "Zero the shared range."
+    },
+    {
+      "at": "059FA8",
+      "width": 2,
+      "bank": "05",
+      "target": "059FCB",
+      "use": "059FA3",
+      "meaning": "Initialize the producer."
+    },
+    {
+      "at": "059FAA",
+      "width": 2,
+      "bank": "05",
+      "target": "05A057",
+      "use": "059FA3",
+      "meaning": "Wait for the first delay."
+    },
+    {
+      "at": "059FAC",
+      "width": 2,
+      "bank": "05",
+      "target": "05A066",
+      "use": "059FA3",
+      "meaning": "Enter the action loop."
+    },
+    {
+      "at": "05A081",
+      "width": 2,
+      "bank": "05",
+      "target": "05A089",
+      "use": "05A074",
+      "meaning": "First action dispatch."
+    },
+    {
+      "at": "05A083",
+      "width": 2,
+      "bank": "05",
+      "target": "05A0DC",
+      "use": "05A074",
+      "meaning": "Post-allocation camera observation."
+    },
+    {
+      "at": "05A08E",
+      "width": 2,
+      "bank": "05",
+      "target": "05A094",
+      "use": "05A08B",
+      "meaning": "First buildup step."
+    },
+    {
+      "at": "05A090",
+      "width": 2,
+      "bank": "05",
+      "target": "05A0AF",
+      "use": "05A08B",
+      "meaning": "Second buildup step."
+    },
+    {
+      "at": "05A092",
+      "width": 2,
+      "bank": "05",
+      "target": "05A0C5",
+      "use": "05A08B",
+      "meaning": "Wait and allocate."
+    },
+    {
+      "at": "05A0CF",
+      "width": 3,
+      "bank": "04",
+      "target": "04D1EF",
+      "use": "05A0CE",
+      "meaning": "Player-state operation after successful allocation."
+    },
+    {
+      "at": "80FA8B",
+      "width": 2,
+      "bank": "80",
+      "target": "80FBED",
+      "use": "80DD24",
+      "meaning": "Actor $2E uses directory offset $5C."
+    },
+    {
+      "at": "80FBEE",
+      "width": 3,
+      "bank": "07",
+      "target": "07F71E",
+      "use": "80FBED",
+      "meaning": "Enter the two-variant actor."
+    },
+    {
+      "at": "07F72D",
+      "width": 2,
+      "bank": "07",
+      "target": "07F739",
+      "use": "07F729",
+      "meaning": "Primary zero initializes subtype zero."
+    },
+    {
+      "at": "07F72F",
+      "width": 2,
+      "bank": "07",
+      "target": "07F775",
+      "use": "07F729",
+      "meaning": "Primary two moves subtype zero."
+    },
+    {
+      "at": "07F731",
+      "width": 2,
+      "bank": "07",
+      "target": "07F7B0",
+      "use": "07F729",
+      "meaning": "Primary four removes subtype zero."
+    },
+    {
+      "at": "07F7BB",
+      "width": 2,
+      "bank": "07",
+      "target": "07F7C7",
+      "use": "07F7B7",
+      "meaning": "Primary zero initializes subtype one."
+    },
+    {
+      "at": "07F7BD",
+      "width": 2,
+      "bank": "07",
+      "target": "07F7DD",
+      "use": "07F7B7",
+      "meaning": "Primary two follows the bound."
+    },
+    {
+      "at": "07F7BF",
+      "width": 2,
+      "bank": "07",
+      "target": "07F7FE",
+      "use": "07F7B7",
+      "meaning": "Primary four removes subtype one."
+    },
+    {
+      "at": "07F750",
+      "width": 2,
+      "bank": "07",
+      "target": "07F83D",
+      "use": "07F74F",
+      "meaning": "Try a second actor allocation."
+    },
+    {
+      "at": "07F841",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8A7",
+      "use": "07F840",
+      "meaning": "Use the shared actor allocator."
+    },
+    {
+      "at": "07F73A",
+      "width": 3,
+      "bank": "02",
+      "target": "02E15C",
+      "use": "07F739",
+      "meaning": "Initialize the base record."
+    },
+    {
+      "at": "07F7C8",
+      "width": 3,
+      "bank": "02",
+      "target": "02E15C",
+      "use": "07F7C7",
+      "meaning": "Initialize the other variant."
+    },
+    {
+      "at": "07F7B1",
+      "width": 3,
+      "bank": "02",
+      "target": "02D917",
+      "use": "07F7B0",
+      "meaning": "Retire the first actor."
+    },
+    {
+      "at": "07F7FF",
+      "width": 3,
+      "bank": "02",
+      "target": "02D917",
+      "use": "07F7FE",
+      "meaning": "Retire the second actor."
+    },
+    {
+      "at": "00E0FF",
+      "width": 2,
+      "bank": "00",
+      "target": "00E111",
+      "use": "00E0DC",
+      "meaning": "Secondary camera mode $0C indexes the word at $E0F3 plus $0C."
+    },
+    {
+      "at": "00B500",
+      "width": 2,
+      "bank": "00",
+      "target": "00B503",
+      "use": "00B4FF",
+      "meaning": "Invoke the local task installer."
+    },
+    {
+      "at": "00B515",
+      "width": 2,
+      "bank": "00",
+      "target": "0081A3",
+      "use": "00B514",
+      "meaning": "Copy the code word to the scheduler slot."
+    },
+    {
+      "at": "00B510",
+      "width": 2,
+      "bank": "00",
+      "target": "00B51C",
+      "use": "008148",
+      "meaning": "Immediate at $00:B50F is copied to $0042 at $00:81A6. The scheduler consumes it with X equal to $10."
+    },
+    {
+      "at": "06F453",
+      "width": 2,
+      "bank": "06",
+      "target": "06F63C",
+      "use": "00B524",
+      "meaning": "Background selector $90 indexes the two-byte directory at DBR:$F3C3. Bank $06 resolves the transfer list."
+    },
+    {
+      "at": "00B53F",
+      "width": 2,
+      "bank": "00",
+      "target": "00B711",
+      "use": "00B53E",
+      "meaning": "Register the staging operation."
+    },
+    {
+      "at": "00B542",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00B541",
+      "meaning": "Yield before checking the pending word."
+    },
+    {
+      "at": "3CCE65",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CFAEC",
+      "use": "00DD8B",
+      "meaning": "Stage 13 source stream. Its final event is type 3 actor $5E at $3C:FBCA."
+    }
+  ],
+  "gaps": [
+    "Static control flow and event package comparison only. The route depends on combat and controller state, free records and clean substates. Live admission, the identities of individual boss forms, animation, collision and elapsed frames remain unverified. Actor $60 watches actual camera Y separately from the event's check of the bottom bound.",
+    "The event allocator tests the first word. The actor $60 writer leaves +$0C untouched and cleanup reads that link conditionally. External initialization or reuse may change the link. No stale write is asserted.",
+    "The task reads shared $F2 at execution. The decoded request assumes selector $90 remains and DBR is $06. The queue producer does not establish the time of transfer, final visibility or the last writer to layer control.",
+    "Package 13 retains the actor as original_object. The loader can route it to AddObjectEvent, which tries the active content registry. The reviewed X3 boss registrations and Sigma class shells do not establish a managed $5E to $60 transition or creation of event $20. A generic object record alone does not demonstrate that behavior."
+  ]
+}

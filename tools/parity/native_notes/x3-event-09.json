@@ -1,0 +1,1111 @@
+{
+  "id": "x3-event-09",
+  "game": "X3",
+  "title": "Buffalo BG3 transfer and re-entry timing",
+  "summary": "Static X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The 15-stream inventory has two type 2 ID $09 markers, both in Blizzard Buffalo stage 02. The package event digest matches the inventory. Records 49 and 71 at (3200,1408) and (3968,1472) have parameter, match and flags zero. Duplicate detection precedes initialization. One slot samples Triad Thunder once and then owns two transfer requests, a 64-visit rise, a 30-visit hold and sustain. Stage 02 descriptors request one 512-byte chunk and four 1024-byte chunks respectively. Selector three is reached without a third request. The first outside sustain sample updates scroll, then a 30-visit exit hold and 64-visit descent run without scroll updates. Re-entry spends 60 visits only inside activation. Leaving presence during waiting schedules cleanup on the next outer dispatch.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/x3-event-review.md",
+    "docs/levels/native-level-animation.md",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X3/02.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80DB63",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Regular type 2 dispatch, shown using the same ROM mirror as the directory.",
+      "notes": {
+        "80DB63": "Use byte registers for the slot test and selector.",
+        "80DB67": "An inactive slot bypasses the call.",
+        "80DB69": "Read the event ID from the current 16-byte record.",
+        "80DB6B": "Double it for a program-bank word displacement.",
+        "80DB6D": "ID $09 uses offset $12 into the directory. The $00 and $80 ROM mappings show the same bytes."
+      }
+    },
+    {
+      "at": "80F73D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Directory veneer for both Buffalo markers.",
+      "notes": {
+        "80F73D": "Enter bank $03 with D still pointing at the event record.",
+        "80F741": "Return to the slot loop after the long return."
+      }
+    },
+    {
+      "at": "03C5A5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Outer state dispatch.",
+      "notes": {
+        "03C5A5": "Read the outer state as an even displacement.",
+        "03C5A7": "Three bank-local words follow. There is no local range check."
+      }
+    },
+    {
+      "at": "03C5B0",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Reject duplicate effects before changing the initial display state.",
+      "notes": {
+        "03C5B0": "Scan the type 2 pool for other occupied records with this ID.",
+        "03C5B4": "The scan returns byte registers. Y is twice the number of other matches.",
+        "03C5B5": "A duplicate jumps directly to rearm and release, skipping the display reset.",
+        "03C5B9": "Use the nested state machine on subsequent passes.",
+        "03C5BB": "Start in the presence and activation test.",
+        "03C5BF": "Write the initial layer mask.",
+        "03C5C2": "Replace the incoming parameter with the camera-follow choice.",
+        "03C5C4": "Test bit 6 of the Triad Thunder state once.",
+        "03C5C7": "With the bit set, keep +$0B at zero for camera-relative motion.",
+        "03C5C9": "Otherwise latch one for fixed scroll.",
+        "03C5CD": "Set the shared display byte to $0A.",
+        "03C5D0": "Clear red.",
+        "03C5D3": "Clear green.",
+        "03C5D6": "Clear blue.",
+        "03C5DB": "Require one qualifying visit for the first activation.",
+        "03C5DD": "Use word stores for the scroll pair and four shared color words.",
+        "03C5E2": "Start BG3 Y at 256 even in camera-follow mode.",
+        "03C5E5": "Start BG3 X at zero.",
+        "03C5E8": "Clear the first color word.",
+        "03C5EE": "Set the second word.",
+        "03C5F4": "Set the third word.",
+        "03C5FA": "Set the fourth word. Activation reasserts this group.",
+        "03C5FD": "Return with byte A."
+      }
+    },
+    {
+      "at": "03C600",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Outer state $04 restores the shared display fields before releasing the slot.",
+      "notes": {
+        "03C600": "Clear the latch written on the first transfer request.",
+        "03C605": "Restore the main mask to $13.",
+        "03C608": "Clear the secondary mask.",
+        "03C60D": "Set $CE to $0A.",
+        "03C610": "Clear the first color-math shadow.",
+        "03C613": "Clear the second shadow.",
+        "03C618": "Write $E0 to $CB only. This path does not reset the scroll pair.",
+        "03C61B": "Tail jump to the rearming release routine. Duplicate rejection enters at this instruction alone."
+      }
+    },
+    {
+      "at": "03C61F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Nine nested substate entries share one long return.",
+      "notes": {
+        "03C61F": "Use +$02 as a byte offset without scaling.",
+        "03C621": "Call one of nine word pointers. Offsets $04 and $06 alias the transfer polling routine.",
+        "03C624": "Return to the veneer after one nested update."
+      }
+    },
+    {
+      "at": "03C637",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "The outer presence rectangle controls slot lifetime only in the waiting phase.",
+      "notes": {
+        "03C637": "Choose the third rectangle, offset 16.",
+        "03C639": "Test presence using camera coordinates.",
+        "03C63C": "Inside, proceed to the smaller activation rectangle.",
+        "03C640": "Outside, schedule outer cleanup for the next dispatch."
+      }
+    },
+    {
+      "at": "03C643",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Count only updates inside the activation rectangle.",
+      "notes": {
+        "03C643": "Choose rectangle zero.",
+        "03C645": "Use the same strict comparison helper.",
+        "03C648": "Outside activation, preserve the outstanding countdown.",
+        "03C64A": "Consume one eligible visit.",
+        "03C64C": "A nonzero remainder stays in waiting.",
+        "03C650": "Select first transfer preparation for the next pass.",
+        "03C654": "Set the first color-math shadow to zero.",
+        "03C657": "Update CGWSEL immediately as well.",
+        "03C65C": "Set the second shadow to $BF.",
+        "03C65F": "Update CGADSUB directly.",
+        "03C662": "Reassert the same four shared words used at initialization.",
+        "03C665": "Start the rise counter at zero."
+      }
+    },
+    {
+      "at": "03C668",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Request transfer selector one when the global gate is clear.",
+      "notes": {
+        "03C66B": "A nonzero $0040 stalls this first request.",
+        "03C66F": "Write selector one.",
+        "03C672": "The request service sets $1F5D bit 2.",
+        "03C678": "Record $3A in the shared latch.",
+        "03C67D": "Advance to the first transfer wait."
+      }
+    },
+    {
+      "at": "03C680",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Two waits share one selector increment and threshold test.",
+      "notes": {
+        "03C683": "Check only transfer bit 2.",
+        "03C685": "While busy, neither offset nor selector changes.",
+        "03C687": "Advance +$02 by one.",
+        "03C689": "The second increment completes the two-byte step.",
+        "03C68B": "Increment the global selector after each clear observation.",
+        "03C693": "At three or above return without requesting another transfer. Normally this leaves +$02 at $08.",
+        "03C695": "On the first completion the new selector is two. Reissue the request."
+      }
+    },
+    {
+      "at": "03C69A",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "The rise phase updates scroll and computes the channel value from the incremented timer.",
+      "notes": {
+        "03C69A": "Refresh BG3 before any counter test.",
+        "03C69D": "Advance +$03 before sampling it.",
+        "03C6A1": "Three shifts produce floor(counter / 8).",
+        "03C6A8": "On visit 64 the quotient reaches eight. Skip all three channel writes.",
+        "03C6AC": "Write red. Zero lasts visits 1 through 7.",
+        "03C6AF": "Green follows the same value.",
+        "03C6B2": "Blue matches. Seven lasts visits 56 through 63."
+      }
+    },
+    {
+      "at": "03C6B6",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the hold without a further fixed-color sample.",
+      "notes": {
+        "03C6B8": "Select offset $0A.",
+        "03C6BC": "Set the first color shadow to two.",
+        "03C6C1": "Set the second to $7F.",
+        "03C6C6": "Select the main mask $14.",
+        "03C6CB": "Select the secondary mask $13.",
+        "03C6D0": "Start a 30-visit hold."
+      }
+    },
+    {
+      "at": "03C6D3",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Hold before testing sustain.",
+      "notes": {
+        "03C6D3": "Keep scroll current even on the last hold tick.",
+        "03C6D6": "Count down one visit.",
+        "03C6D8": "Zero selects steady state.",
+        "03C6DA": "Otherwise leave the offset alone and return."
+      }
+    },
+    {
+      "at": "03C6DC",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the hold.",
+      "notes": {
+        "03C6DE": "Set offset $0C. The first sustain test belongs to the next visit."
+      }
+    },
+    {
+      "at": "03C6E1",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Steady state samples scroll before checking the sustain rectangle.",
+      "notes": {
+        "03C6E1": "The first outside visit still refreshes scroll.",
+        "03C6E4": "Select the second eight-byte rectangle.",
+        "03C6E6": "Check sustain.",
+        "03C6E9": "Remain in this phase while inside.",
+        "03C6ED": "Outside, select the exit hold.",
+        "03C6F1": "Set a new countdown of 30."
+      }
+    },
+    {
+      "at": "03C6F4",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Exit hold no longer calls the scroll or rectangle routines.",
+      "notes": {
+        "03C6F4": "Decrement even if the camera has returned.",
+        "03C6F6": "Zero starts the exit transition setup.",
+        "03C6F8": "Earlier visits simply return."
+      }
+    },
+    {
+      "at": "03C6FA",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the downward channel ramp.",
+      "notes": {
+        "03C6FC": "Use substate $10 next.",
+        "03C700": "Set red to seven.",
+        "03C703": "Set green to seven.",
+        "03C706": "Set blue to seven.",
+        "03C70B": "Clear the first color-math shadow.",
+        "03C710": "Set the second to $83.",
+        "03C715": "Restore the main mask to $13.",
+        "03C718": "Disable the secondary mask.",
+        "03C71D": "Set the descent counter to 63."
+      }
+    },
+    {
+      "at": "03C720",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "The descending ramp samples 62 down through zero, followed by a separate underflow visit.",
+      "notes": {
+        "03C720": "Predecrement the byte.",
+        "03C722": "The $00 to $FF transition ends descent before another color write.",
+        "03C726": "Shift right three bits.",
+        "03C72B": "Copy the quotient to red.",
+        "03C72E": "Copy it to green.",
+        "03C731": "Copy it to blue. Zero is written for counters seven through zero."
+      }
+    },
+    {
+      "at": "03C735",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Reset the inner machine while retaining the slot and the weapon sample.",
+      "notes": {
+        "03C737": "Return to waiting without reinitializing the outer state.",
+        "03C73B": "Require 60 eligible activation visits. Time outside activation does not consume them.",
+        "03C73D": "Clear only the second color-math shadow here."
+      }
+    },
+    {
+      "at": "03C741",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Camera-follow mode wraps both BG3 scroll words.",
+      "notes": {
+        "03C745": "Use only the low byte of the local word at +$0B. The adjacent marker pointer does not participate.",
+        "03C748": "A nonzero latch selects fixed scroll.",
+        "03C74E": "Add -3072 modulo 65536.",
+        "03C751": "Write camera X minus 3072.",
+        "03C758": "The Y offset is zero.",
+        "03C75B": "Write camera Y.",
+        "03C75E": "Join the common byte-mode return."
+      }
+    },
+    {
+      "at": "03C760",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Fixed mode reasserts (0,256) on every scroll call.",
+      "notes": {
+        "03C760": "Set X to zero.",
+        "03C766": "Write 256 to Y.",
+        "03C769": "Restore byte A for either path."
+      }
+    },
+    {
+      "at": "03C76C",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Strict unsigned rectangle comparison. X is a byte offset into DB:$E013.",
+      "notes": {
+        "03C76C": "Widen A, leaving the index byte-sized.",
+        "03C772": "Subtract the exclusive upper X bound from camera X.",
+        "03C775": "Reject camera X at or above the maximum.",
+        "03C77B": "Subtract camera X from the lower X bound.",
+        "03C77E": "Reject equality at the lower side too.",
+        "03C784": "Check camera Y against the exclusive upper bound.",
+        "03C787": "Reject camera Y at or above the maximum.",
+        "03C78D": "Subtract camera Y from the lower Y bound.",
+        "03C790": "Reject when the minimum is greater than or equal to Y.",
+        "03C792": "Restore byte A. Carry remains clear for inside."
+      }
+    },
+    {
+      "at": "03C795",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Outside return.",
+      "notes": {
+        "03C795": "SEP changes M without clearing the rejection carry."
+      }
+    },
+    {
+      "at": "03C799",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Reapply the four initialized words on every successful activation.",
+      "notes": {
+        "03C79B": "Clear the first word.",
+        "03C7A1": "Update the second word.",
+        "03C7A7": "Update the third word.",
+        "03C7AD": "Update the fourth word.",
+        "03C7B0": "Restore byte A."
+      }
+    },
+    {
+      "at": "04D3E8",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Duplicate scan counts other matching records in units of two bytes.",
+      "notes": {
+        "04D3E8": "Use 16-bit indexes and accumulator.",
+        "04D3EA": "Start output byte displacement at zero.",
+        "04D3ED": "Scan from $1D18.",
+        "04D3F3": "A zero occupancy word skips this record.",
+        "04D3F5": "Compare the ID as a byte.",
+        "04D3FA": "Match the current controller's event ID, independent of the parameter.",
+        "04D3FE": "Skip unrelated occupied records.",
+        "04D401": "Write the matching address to absolute scratch at Y before excluding self.",
+        "04D405": "Save the caller's direct-page base.",
+        "04D40B": "Do not count the caller. A later match can overwrite its tentative scratch entry.",
+        "04D40D": "Advance the other-match output by one byte.",
+        "04D40E": "Complete the two-byte step.",
+        "04D411": "Advance by a 16-byte slot.",
+        "04D415": "Exclusive limit $1E18 gives sixteen records.",
+        "04D418": "Continue while in range.",
+        "04D41A": "Return with A, X and Y in byte mode."
+      }
+    },
+    {
+      "at": "02D917",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Rearm a nonzero source pointer before releasing the controller.",
+      "notes": {
+        "02D919": "Use 16-bit index registers for the pointer.",
+        "02D91B": "Load the marker offset from the current slot.",
+        "02D91D": "A zero pointer skips marker access.",
+        "02D91F": "Save the caller's data bank.",
+        "02D923": "Select WRAM bank $7E.",
+        "02D924": "Clear the source marker byte.",
+        "02D927": "Restore DB.",
+        "02D92A": "Clear occupancy and outer state together.",
+        "02D92C": "Clear the nested state and timer.",
+        "02D92E": "Clear the trailing word. Other fields need not be zero.",
+        "02D930": "Return with byte A and word indexes. The dispatch loop reselects byte indexes at the next slot."
+      }
+    },
+    {
+      "at": "00B5A5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long request wrapper.",
+      "notes": {
+        "00B5A5": "Invoke the local request registration.",
+        "00B5A8": "Return to the controller."
+      }
+    },
+    {
+      "at": "00B5A9",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Set the transfer flag and install the bank-local continuation.",
+      "notes": {
+        "00B5AB": "Save the current caller widths.",
+        "00B5AC": "Preserve the controller's direct page.",
+        "00B5B1": "Set bit 2 of $1F5D before the request can run.",
+        "00B5BB": "Switch to direct page zero for registration.",
+        "00B5BC": "Prepare the continuation address in bank $00.",
+        "00B5BF": "Use offset $20.",
+        "00B5C1": "Write the byte offset to $0050.",
+        "00B5C4": "The registration helper stores the word at $32 + X.",
+        "00B5C7": "Restore the event direct page.",
+        "00B5C8": "Restore the saved processor status."
+      }
+    },
+    {
+      "at": "00B5C9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Return from registration to the long wrapper.",
+      "notes": {
+        "00B5C9": "Restore the byte Y saved for these two event callers.",
+        "00B5CA": "Restore the byte X."
+      }
+    },
+    {
+      "at": "0081A3",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Store the callback address and header with a zero direct page.",
+      "notes": {
+        "0081A3": "Preserve the caller status.",
+        "0081A6": "Write $B5CC at $0052 for X=$20.",
+        "0081AB": "Activate the record with $0101 at $0050.",
+        "0081AD": "Restore the request caller's word A and byte indexes."
+      }
+    },
+    {
+      "at": "0081AE",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return after PLP.",
+      "notes": {
+        "0081AE": "Return to the request registration in bank $00."
+      }
+    },
+    {
+      "at": "00B5CC",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Transfer worker resolves stage and selector offsets against DB:$A085. REP selects word registers irrespective of incoming widths.",
+      "notes": {
+        "00B5D1": "Use direct page zero.",
+        "00B5D5": "Take the low selector byte and double it.",
+        "00B5D9": "Save its word-table displacement.",
+        "00B5DE": "Keep the stage number and double it for a word index.",
+        "00B5E3": "With DB=$06, stage two reads relative offset $002A at $06:A089.",
+        "00B5E7": "Add twice the selector.",
+        "00B5EA": "Selectors one and two read relative offsets $005C and $0067 at $06:A0B1 and $06:A0B3.",
+        "00B5EE": "Read the current descriptor length via the same base. The first lengths are $0200 and $1000.",
+        "00B5F1": "A zero length ends the list and clears the pending flag.",
+        "00B5F3": "Set remaining bytes.",
+        "00B5F5": "Zero the per-descriptor source displacement.",
+        "00B600": "Queue a chunk below the $40 threshold.",
+        "00B602": "Otherwise yield before retrying.",
+        "00B605": "Resample the threshold field."
+      }
+    },
+    {
+      "at": "00B607",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Prepare a transfer chunk of at most $400 bytes.",
+      "notes": {
+        "00B607": "Use the current output queue displacement.",
+        "00B60C": "Set the entry header. The next field starts one byte later.",
+        "00B612": "Subtract 1024 from the remaining length.",
+        "00B615": "Retain the wrapped remainder.",
+        "00B617": "No borrow selects a full chunk.",
+        "00B61B": "A short final chunk uses the pre-subtraction length.",
+        "00B61E": "Join the common update."
+      }
+    },
+    {
+      "at": "00B620",
+      "count": 38,
+      "m": 16,
+      "x": 16,
+      "role": "Build the queue record and continue until the list terminator.",
+      "notes": {
+        "00B623": "Store a full 1024-byte transfer length.",
+        "00B628": "Record the wrapped remaining count.",
+        "00B62C": "Convert the current byte displacement to words.",
+        "00B62E": "Add the descriptor destination word.",
+        "00B631": "Write the destination at queue offset one.",
+        "00B638": "Add the byte displacement to the source low word.",
+        "00B63A": "Write the low source word at offset five.",
+        "00B643": "Advance the source displacement by 1024.",
+        "00B64A": "Store the descriptor bank byte unchanged at offset seven.",
+        "00B651": "Advance the low queue displacement byte by eight.",
+        "00B655": "Yield between chunks.",
+        "00B65A": "An exact zero completes this descriptor.",
+        "00B65C": "A positive remainder needs another chunk. Negative means the final chunk was short.",
+        "00B65E": "Read the trailing word.",
+        "00B662": "Pass that word in Y to a separate service. Its effects are outside this review.",
+        "00B669": "Advance to the next nine-byte descriptor.",
+        "00B66D": "Read its length or the zero terminator."
+      }
+    },
+    {
+      "at": "00B670",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "End of descriptor list.",
+      "notes": {
+        "00B670": "Switch to byte A.",
+        "00B674": "Clear bit 2 of $1F5D. This releases the controller's polling branch.",
+        "00B677": "Transfer to task teardown."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "16-byte event direct page, $1D18 through $1E08 at stride $10",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "A nonzero byte admits a regular dispatch. The duplicate scan tests the adjacent state and this byte as a word.",
+      "refs": [
+        "80DB65",
+        "04D3F0",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "16-byte event direct page, $1D18 through $1E08 at stride $10",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer byte displacement $00, $02 or $04 for initialize, update or teardown.",
+      "refs": [
+        "03C5A5",
+        "03C5B9",
+        "03C640"
+      ]
+    },
+    {
+      "base": "16-byte event direct page, $1D18 through $1E08 at stride $10",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Nested displacement from $00 to $10 in steps of two. Two consecutive entries use one polling routine.",
+      "refs": [
+        "03C5BB",
+        "03C61F",
+        "03C687",
+        "03C689",
+        "03C737"
+      ]
+    },
+    {
+      "base": "16-byte event direct page, $1D18 through $1E08 at stride $10",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Byte timer reused for activation credit, upward count, two 30-visit holds, descending count and 60 eligible re-entry visits.",
+      "refs": [
+        "03C5DB",
+        "03C64A",
+        "03C69D",
+        "03C6D6",
+        "03C6F4",
+        "03C720",
+        "03C73B"
+      ]
+    },
+    {
+      "base": "16-byte event direct page, $1D18 through $1E08 at stride $10",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Selector $09 for both placements. Other active slots are compared by this byte alone.",
+      "refs": [
+        "80DB69",
+        "04D3FA"
+      ]
+    },
+    {
+      "base": "16-byte event direct page, $1D18 through $1E08 at stride $10",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Source parameter $00 in both records. Replaced on initialization. Zero follows the camera, one fixes BG3 at (0,256).",
+      "refs": [
+        "03C5C2",
+        "03C5C9",
+        "03C743"
+      ]
+    },
+    {
+      "base": "16-byte event direct page, $1D18 through $1E08 at stride $10",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional little-endian WRAM marker offset in bank $7E. Rearm only when nonzero.",
+      "refs": [
+        "02D91B",
+        "02D924"
+      ]
+    },
+    {
+      "base": "Shared absolute memory",
+      "offset": "$1FC0",
+      "size": 1,
+      "meaning": "Bit 6 is sampled once for scroll behavior. The exit and re-entry loop retains the sample.",
+      "refs": [
+        "03C5C4"
+      ]
+    },
+    {
+      "base": "Shared absolute memory",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Integer camera X, used both for unsigned region tests and wrapped scroll arithmetic.",
+      "refs": [
+        "03C74A",
+        "03C76E",
+        "03C77B"
+      ]
+    },
+    {
+      "base": "Shared absolute memory",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Integer camera Y, used both for fixed-offset scroll and unsigned region tests.",
+      "refs": [
+        "03C754",
+        "03C780",
+        "03C78D"
+      ]
+    },
+    {
+      "base": "ROM under DB=$06",
+      "offset": "$E013",
+      "size": 24,
+      "meaning": "Three records of four unsigned little-endian words in maximum X, minimum X, maximum Y, minimum Y order. Both bounds are strict. Integer ranges are activation X [2817,7936), Y [1282,2048), sustain X [2801,7952), Y [1266,2064), presence X [2497,8000), Y [962,2112).",
+      "refs": [
+        "03C772",
+        "03C777",
+        "03C784",
+        "03C789"
+      ]
+    },
+    {
+      "base": "Shared absolute memory",
+      "offset": "$00BD",
+      "size": 4,
+      "meaning": "BG3 X and Y words, two bytes each. Camera-follow mode computes X minus 3072 modulo 65536 and copies Y.",
+      "refs": [
+        "03C5E2",
+        "03C5E5",
+        "03C751",
+        "03C75B",
+        "03C760",
+        "03C766"
+      ]
+    },
+    {
+      "base": "Shared absolute memory",
+      "offset": "$00C1",
+      "size": 2,
+      "meaning": "Main and secondary layer mask bytes. The active hold uses $14 and $13. Exit uses $13 and zero.",
+      "refs": [
+        "03C5BF",
+        "03C6C6",
+        "03C6CB",
+        "03C715",
+        "03C718"
+      ]
+    },
+    {
+      "base": "Shared absolute memory",
+      "offset": "$00C9",
+      "size": 2,
+      "meaning": "CGWSEL and CGADSUB shadows. Activation also writes $2130 and $2131 immediately.",
+      "refs": [
+        "03C654",
+        "03C657",
+        "03C65C",
+        "03C65F",
+        "03C6BC",
+        "03C6C1",
+        "03C73D"
+      ]
+    },
+    {
+      "base": "Shared absolute memory",
+      "offset": "$00CB",
+      "size": 3,
+      "meaning": "Three fixed-color component bytes. Both ramps write equal values from zero through seven. Cleanup writes only the first.",
+      "refs": [
+        "03C6AC",
+        "03C6AF",
+        "03C6B2",
+        "03C72B",
+        "03C72E",
+        "03C731",
+        "03C618"
+      ]
+    },
+    {
+      "base": "Shared absolute memory",
+      "offset": "$00CE",
+      "size": 1,
+      "meaning": "Display control byte set to $0A during initialization and cleanup.",
+      "refs": [
+        "03C5CD",
+        "03C60D"
+      ]
+    },
+    {
+      "base": "Shared absolute memory",
+      "offset": "$0300",
+      "size": 8,
+      "meaning": "Four consecutive word stores repeated at initialization and activation.",
+      "refs": [
+        "03C5E8",
+        "03C5FA",
+        "03C79B",
+        "03C7AD"
+      ]
+    },
+    {
+      "base": "Shared absolute memory",
+      "offset": "$0040",
+      "size": 1,
+      "meaning": "Nonzero defers the first transfer request, even after activation.",
+      "refs": [
+        "03C668"
+      ]
+    },
+    {
+      "base": "Shared absolute memory",
+      "offset": "$1F19",
+      "size": 1,
+      "meaning": "Transfer selector set to one, incremented after each wait. Absent external changes the routine requests one and two only.",
+      "refs": [
+        "03C66F",
+        "03C68B",
+        "03C68E"
+      ]
+    },
+    {
+      "base": "Shared absolute memory",
+      "offset": "$1F5D",
+      "size": 1,
+      "meaning": "Bit 2 marks a pending transfer. The first request and the conditional second request both set it.",
+      "refs": [
+        "03C680",
+        "00B5B1"
+      ]
+    },
+    {
+      "base": "Shared absolute memory",
+      "offset": "$1F60",
+      "size": 1,
+      "meaning": "Written with $3A following request one and cleared by outer cleanup. The duplicate exit bypasses both writes.",
+      "refs": [
+        "03C678",
+        "03C600"
+      ]
+    },
+    {
+      "base": "Shared absolute memory",
+      "offset": "$0050",
+      "size": 4,
+      "meaning": "Transfer task header word and continuation word. Registration stores $0101 and $B5CC with D zero and X=$20.",
+      "refs": [
+        "00B5C1",
+        "0081A6",
+        "0081AB"
+      ]
+    },
+    {
+      "base": "Shared absolute memory",
+      "offset": "$1F38",
+      "size": 1,
+      "meaning": "A value at least $40 defers preparation of the next transfer chunk.",
+      "refs": [
+        "00B5F7",
+        "00B5FD"
+      ]
+    },
+    {
+      "base": "ROM under DB=$06",
+      "offset": "$A085 + 2 * stage",
+      "size": 2,
+      "meaning": "Stage two resolves the relative word $002A. Add twice the selector for a second relative word under the same base.",
+      "refs": [
+        "00B5E3",
+        "00B5E7",
+        "00B5EA"
+      ]
+    },
+    {
+      "base": "ROM under DB=$06",
+      "offset": "$A085 + descriptor offset",
+      "size": 9,
+      "meaning": "Length in bytes, destination in words, low source address, bank byte and trailing word. A zero length ends the list.",
+      "refs": [
+        "00B5EE",
+        "00B62E",
+        "00B634",
+        "00B647",
+        "00B65E",
+        "00B669"
+      ]
+    },
+    {
+      "base": "Worker direct page zero",
+      "offset": "$58",
+      "size": 4,
+      "meaning": "Remaining transfer byte count at $58 and source byte displacement at $5A.",
+      "refs": [
+        "00B5F3",
+        "00B5F5",
+        "00B628",
+        "00B643"
+      ]
+    },
+    {
+      "base": "Shared absolute memory",
+      "offset": "$0500 + queue displacement",
+      "size": 8,
+      "meaning": "Header byte, destination word, length word, source word and source bank byte. The low displacement byte advances by eight.",
+      "refs": [
+        "00B60C",
+        "00B623",
+        "00B631",
+        "00B63A",
+        "00B64A",
+        "00B651"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F6E1",
+      "target": "80F73D",
+      "width": 2,
+      "use": "80DB6D",
+      "meaning": "Directory word for selector $09. The index is a byte offset, not an event count.",
+      "bank": "80"
+    },
+    {
+      "at": "80F73E",
+      "target": "03C5A5",
+      "width": 3,
+      "use": "80F73D",
+      "meaning": "The three-byte JSL operand gives the handler bank and address."
+    },
+    {
+      "at": "03C5AA",
+      "target": "03C5B0",
+      "width": 2,
+      "use": "03C5A7",
+      "meaning": "Outer byte displacement $00. Initialize unless an equal ID is already running.",
+      "bank": "03"
+    },
+    {
+      "at": "03C5AC",
+      "target": "03C61F",
+      "width": 2,
+      "use": "03C5A7",
+      "meaning": "Outer byte displacement $02. Run exactly one nested phase.",
+      "bank": "03"
+    },
+    {
+      "at": "03C5AE",
+      "target": "03C600",
+      "width": 2,
+      "use": "03C5A7",
+      "meaning": "Outer byte displacement $04. Restore display state and rearm the placement.",
+      "bank": "03"
+    },
+    {
+      "at": "03C625",
+      "target": "03C637",
+      "width": 2,
+      "use": "03C621",
+      "meaning": "Nested byte displacement $00. Presence, activation and conditional countdown.",
+      "bank": "03"
+    },
+    {
+      "at": "03C627",
+      "target": "03C668",
+      "width": 2,
+      "use": "03C621",
+      "meaning": "Nested byte displacement $02. Wait for the first request gate.",
+      "bank": "03"
+    },
+    {
+      "at": "03C629",
+      "target": "03C680",
+      "width": 2,
+      "use": "03C621",
+      "meaning": "Nested byte displacement $04. Wait for selector one and request selector two.",
+      "bank": "03"
+    },
+    {
+      "at": "03C62B",
+      "target": "03C680",
+      "width": 2,
+      "use": "03C621",
+      "meaning": "Nested byte displacement $06. Wait for selector two and leave selector three unrequested.",
+      "bank": "03"
+    },
+    {
+      "at": "03C62D",
+      "target": "03C69A",
+      "width": 2,
+      "use": "03C621",
+      "meaning": "Nested byte displacement $08. Rise.",
+      "bank": "03"
+    },
+    {
+      "at": "03C62F",
+      "target": "03C6D3",
+      "width": 2,
+      "use": "03C621",
+      "meaning": "Nested byte displacement $0A. Initial hold.",
+      "bank": "03"
+    },
+    {
+      "at": "03C631",
+      "target": "03C6E1",
+      "width": 2,
+      "use": "03C621",
+      "meaning": "Nested byte displacement $0C. Sustain.",
+      "bank": "03"
+    },
+    {
+      "at": "03C633",
+      "target": "03C6F4",
+      "width": 2,
+      "use": "03C621",
+      "meaning": "Nested byte displacement $0E. Exit hold.",
+      "bank": "03"
+    },
+    {
+      "at": "03C635",
+      "target": "03C720",
+      "width": 2,
+      "use": "03C621",
+      "meaning": "Nested byte displacement $10. Descend and reset.",
+      "bank": "03"
+    },
+    {
+      "at": "03C5B1",
+      "target": "04D3E8",
+      "width": 3,
+      "use": "03C5B0",
+      "meaning": "Exclude duplicate controller IDs."
+    },
+    {
+      "at": "03C61C",
+      "target": "02D917",
+      "width": 3,
+      "use": "03C61B",
+      "meaning": "Rearm and retire through the long tail jump."
+    },
+    {
+      "at": "03C63A",
+      "target": "03C76C",
+      "width": 2,
+      "use": "03C639",
+      "meaning": "Presence rectangle.",
+      "bank": "03"
+    },
+    {
+      "at": "03C646",
+      "target": "03C76C",
+      "width": 2,
+      "use": "03C645",
+      "meaning": "Activation rectangle.",
+      "bank": "03"
+    },
+    {
+      "at": "03C6E7",
+      "target": "03C76C",
+      "width": 2,
+      "use": "03C6E6",
+      "meaning": "Sustain rectangle.",
+      "bank": "03"
+    },
+    {
+      "at": "03C663",
+      "target": "03C799",
+      "width": 2,
+      "use": "03C662",
+      "meaning": "Refresh four color words.",
+      "bank": "03"
+    },
+    {
+      "at": "03C673",
+      "target": "00B5A5",
+      "width": 3,
+      "use": "03C672",
+      "meaning": "Request the first transfer."
+    },
+    {
+      "at": "03C696",
+      "target": "00B5A5",
+      "width": 3,
+      "use": "03C695",
+      "meaning": "Request the next transfer below selector three."
+    },
+    {
+      "at": "03C69B",
+      "target": "03C741",
+      "width": 2,
+      "use": "03C69A",
+      "meaning": "Rise scroll sample.",
+      "bank": "03"
+    },
+    {
+      "at": "03C6D4",
+      "target": "03C741",
+      "width": 2,
+      "use": "03C6D3",
+      "meaning": "Hold scroll sample.",
+      "bank": "03"
+    },
+    {
+      "at": "03C6E2",
+      "target": "03C741",
+      "width": 2,
+      "use": "03C6E1",
+      "meaning": "Sustain scroll sample.",
+      "bank": "03"
+    },
+    {
+      "at": "00B5A6",
+      "target": "00B5A9",
+      "width": 2,
+      "use": "00B5A5",
+      "meaning": "Local request setup.",
+      "bank": "00"
+    },
+    {
+      "at": "00B5C5",
+      "target": "0081A3",
+      "width": 2,
+      "use": "00B5C4",
+      "meaning": "Register the continuation.",
+      "bank": "00"
+    },
+    {
+      "at": "00B5BD",
+      "target": "00B5CC",
+      "width": 2,
+      "use": "00B5BC",
+      "meaning": "Immediate callback word passed through A to $81A3 and written to $0052.",
+      "bank": "00"
+    },
+    {
+      "at": "00B66E",
+      "target": "00B5EE",
+      "width": 2,
+      "use": "00B66D",
+      "meaning": "Continue from the descriptor length read without resetting the stage index.",
+      "bank": "00"
+    }
+  ],
+  "gaps": [
+    "The $00:8038 bank setup supplies DB=$06 for the ROM tables. The regular dispatch is shown at its $80 mirror. The earlier camera-band admission scan, exact scheduling between tasks and competing writes to shared transfer state were not replayed.",
+    "The stage 02 type 2 exporter explicitly binds $03 to snowfall. The inspected package has a checkpoint and two palette actors at (3200,1408), no actor at (3968,1472) and no separate $09 controller identified. Those placements do not demonstrate runtime support for this effect.",
+    "Timing counts refer to uninterrupted visits of the named phases. The initial $0040 gate, transfer polling and queue scheduling can add visits. The trailing descriptor service, DMA completion, ultimate display register timing and rendered output remain unverified."
+  ]
+}

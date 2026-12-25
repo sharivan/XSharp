@@ -1,0 +1,1114 @@
+{
+  "id": "x3-event-0f",
+  "game": "X3",
+  "title": "Intro fade, transfer waits and background tracking",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Both directory words for $0F and $10 resolve to $80:F757. Only $10 is placed, at stage 00 native index 94, parameter zero, (6784,384). The transition starts at player X 6672 after duplicate suppression. From that threshold, 124 fade updates, eight blackout ticks, one initial request, three pairs of service waits and one restoration call give an earliest first descending update 140 calls later. Busy flags can extend the sequence. Phase $14 immediately performs the first of 127 descending updates, followed by 30 tracked ticks before publishing readiness. BG3 follows the half-camera target using independent 16-bit corrections. An actor state of four freezes tracking on that call. A second equality restores BG2 and requests retirement on the following dispatch.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/x3-open-event-audit.md",
+    "docs/levels/native-level-animation.md",
+    "XSharp.LevelSandbox/Assets/Levels/X3/00.xlevel",
+    "XSharp/Engine/Entities/Logical/ParallaxPlane.cs",
+    "XSharp/Engine/Entities/Logical/BackgroundFollow.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80F757",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the two aliases to the same long-call entry.",
+      "notes": {
+        "80F757": "The two little-endian words at $80:F6ED and $80:F6EF both point here. The slot scan doubles +$0A after SEP #$30 and calls through $F6CF in its program bank. The handler forces byte widths again.",
+        "80F75B": "After the long return, return to the short-call dispatcher."
+      }
+    },
+    {
+      "at": "39BC7B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Choose admission, active processing or retirement.",
+      "notes": {
+        "39BC7B": "Force 8-bit A and indices on every invocation.",
+        "39BC7D": "Primary state is an even byte offset, already scaled for a word table.",
+        "39BC7F": "Three local words use program bank $39. The routine does not clamp malformed state values."
+      }
+    },
+    {
+      "at": "39BC88",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Reject a duplicate selector or initialize the scene transition.",
+      "notes": {
+        "39BC88": "$04:D3E8 scans slots $1D18 through $1E08 at stride $10 for occupied records with matching +$0A, excluding this direct page. It returns byte widths and two per other match in Y.",
+        "39BC8D": "Nonzero Y skips scene setup and takes the same retirement path as state $04. The alias IDs are distinct for this comparison.",
+        "39BC91": "Set the fixed-color shadow to $E0.",
+        "39BC94": "Also write the fixed-color port immediately.",
+        "39BC99": "Zero the color-window shadow and its port.",
+        "39BC9F": "Clear the shared scene-ready flag.",
+        "39BCA5": "Set the color-math shadow to $A6.",
+        "39BCA8": "Apply that value to the hardware port.",
+        "39BCAD": "Enter the active handler on the next dispatch.",
+        "39BCAF": "Start at phase zero and clear the phase counter."
+      }
+    },
+    {
+      "at": "39BCB4",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Release the event through the standard slot cleanup.",
+      "notes": {
+        "39BCB6": "Clear the shared pause restoration selector even on duplicate rejection.",
+        "39BCB9": "Tail-call $02:D917. A nonzero +$0C pointer clears its byte in bank $7E. The helper clears local words +$00, +$02 and +$0E, returning with 8-bit A and 16-bit indices."
+      }
+    },
+    {
+      "at": "39BCBD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Call one active phase and return to the veneer.",
+      "notes": {
+        "39BCBD": "Read the secondary byte offset from the event record.",
+        "39BCBF": "The fourteen words at $39:BCC3 cover even offsets $00 through $1A. Repeated entries schedule three transfer pairs.",
+        "39BCC2": "A phase normally returns here through RTS. Phase $14 falls through into $16 inside its own call."
+      }
+    },
+    {
+      "at": "39BCDF",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the player to reach the scene threshold.",
+      "notes": {
+        "39BCE1": "Read the player integer X coordinate as a word.",
+        "39BCE4": "Compare to $1A10 (6672 pixels), distinct from the placement X coordinate of 6784.",
+        "39BCE9": "Carry clear waits. SEP only narrowed A and preserved carry.",
+        "39BCEB": "Advance the phase by two without incrementing the fade counter on this call."
+      }
+    },
+    {
+      "at": "39BCF0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Increase the three fade shadows before checking completion.",
+      "notes": {
+        "39BCF0": "Increment the local byte counter before deriving intensity.",
+        "39BCF6": "Use bits 2 through 6 as a five-bit value.",
+        "39BCF8": "The first maximum is counter 124 decimal.",
+        "39BCFA": "Preserve the comparison across the three writes.",
+        "39BCFB": "Set the same value in $00CB, $00CC and $00CD.",
+        "39BD04": "Restore the status saved in byte mode."
+      }
+    },
+    {
+      "at": "39BD05",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Switch the mask and start the blackout wait.",
+      "notes": {
+        "39BD05": "Carry clear keeps fading on the next call.",
+        "39BD09": "After reaching intensity 31, replace the counter with eight.",
+        "39BD0B": "Select phase $04.",
+        "39BD11": "Write $13 to the main-screen mask shadow, clearing the BG3 bit relative to $17."
+      }
+    },
+    {
+      "at": "39BD15",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Reset BG2 and change the BG3 map configuration.",
+      "notes": {
+        "39BD15": "Wait exactly eight calls by decrementing before the zero test.",
+        "39BD19": "Reset BG2 scroll, position and target offsets.",
+        "39BD1E": "Set the BG3 map shadow to $09.",
+        "39BD21": "Apply it to BG3SC.",
+        "39BD26": "Store $50 locally. Phase $06 waits on $0040 and overwrites this byte with $7F, so this store does not impose an 80-call wait.",
+        "39BD28": "Select phase $06."
+      }
+    },
+    {
+      "at": "39BD2D",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Start the first object request when the service is idle.",
+      "notes": {
+        "39BD30": "Do not touch the saved selector or counter while $0040 is nonzero.",
+        "39BD35": "Preserve the previous object selector in the slot.",
+        "39BD39": "Install object selector $10.",
+        "39BD3E": "Start the tile selector at two.",
+        "39BD41": "$00:B1DC schedules the object service through $00:B1E0, which writes $10 to $0040 before scheduling.",
+        "39BD47": "Set the additional pause restoration selector to $4C.",
+        "39BD4C": "Set 127 ticks for the later descending fade. This value survives all three transfer pairs.",
+        "39BD4E": "Advance to the first object completion wait."
+      }
+    },
+    {
+      "at": "39BD53",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for an object transfer and request the corresponding tile transfer.",
+      "notes": {
+        "39BD56": "Phases $08, $0C and $10 remain here until $0040 is zero.",
+        "39BD58": "Select the following tile completion phase.",
+        "39BD5C": "Increment $1F18 before the tile call. The successive values are $11, $12 and $13.",
+        "39BD5F": "$00:B5A5 enters $00:B5A9, which sets $1F5D bit 2. The tile selectors here are 2, 3 and 4."
+      }
+    },
+    {
+      "at": "39BD64",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the tile service and optionally queue another object selector.",
+      "notes": {
+        "39BD69": "Phases $0A, $0E and $12 wait while bit 2 is set.",
+        "39BD6B": "Advance by one word before deciding whether to request another object.",
+        "39BD6F": "Increment the tile selector after completion.",
+        "39BD77": "Values at least five end the chain. In the normal sequence this leaves $1F18 = $13 without requesting that object.",
+        "39BD79": "For tile selectors three and four, request object selectors $11 and $12 respectively.",
+        "39BD7D": "Branch to the immediately following shared return."
+      }
+    },
+    {
+      "at": "39BD7F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the tile wait.",
+      "notes": {
+        "39BD7F": "Return to the active dispatcher on wait, reschedule or completion."
+      }
+    },
+    {
+      "at": "39BD80",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize BG3 tracking and restore the object selector.",
+      "notes": {
+        "39BD80": "Seed slot history from the existing BG3 shadows, adding 192 pixels to horizontal scroll.",
+        "39BD85": "Restore the exact pre-transition object selector.",
+        "39BD88": "Clear the tile selector instead of restoring its prior value. No transfer is requested here.",
+        "39BD8D": "Restore mask $17 with BG3 enabled.",
+        "39BD90": "Set phase $16 and fall through into the first tracking and fade update without another dispatch."
+      }
+    },
+    {
+      "at": "39BD94",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Track BG3 and count the descending fade.",
+      "notes": {
+        "39BD94": "Update both axes before the fade counter is decremented.",
+        "39BD97": "The first call reduces $7F to $7E.",
+        "39BD99": "Save the zero flag from DEC, independent of the subsequent shifted intensity.",
+        "39BD9E": "Extract the same five intensity bits as the rising fade.",
+        "39BDA0": "Update all three fade shadows.",
+        "39BDA9": "Restore the decrement result and byte widths."
+      }
+    },
+    {
+      "at": "39BDAA",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Start the post-fade delay only at counter zero.",
+      "notes": {
+        "39BDAA": "An intensity of zero by itself is insufficient. The counter must have reached zero.",
+        "39BDAE": "After 127 descending updates, wait another 30.",
+        "39BDB0": "Advance to phase $18."
+      }
+    },
+    {
+      "at": "39BDB5",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Publish scene readiness after the delay.",
+      "notes": {
+        "39BDB5": "Tracking continues throughout the delay.",
+        "39BDBA": "Wait until the thirtieth decrement.",
+        "39BDBC": "Select phase $1A.",
+        "39BDC2": "Publish one to the shared scene-ready byte. This handler does not move the boss."
+      }
+    },
+    {
+      "at": "39BDC7",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Freeze BG3 on the first actor state test.",
+      "notes": {
+        "39BDCA": "Test the state byte of the first ordinary actor record. No actor ID comparison is made.",
+        "39BDCC": "Exactly four skips tracking, even before the second gate succeeds.",
+        "39BDCE": "Otherwise continue tracking and do not test $0058.",
+        "39BDD1": "Return without changing the primary state."
+      }
+    },
+    {
+      "at": "39BDD3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Require a second state before restoring BG2.",
+      "notes": {
+        "39BDD8": "If $0058 differs from four, return without tracking or restoring. Both bytes are tested anew on each call.",
+        "39BDDA": "Restore the regular BG2 target offsets.",
+        "39BDDF": "Set primary state four. The next event dispatch runs cleanup."
+      }
+    },
+    {
+      "at": "39BDE2",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Reset BG2 coordinates and install the transition offsets.",
+      "notes": {
+        "39BDE3": "Widen A for all six coordinate words.",
+        "39BDE5": "Clear both BG2 scroll shadow words.",
+        "39BDEB": "Clear the two BG2 integer coordinates.",
+        "39BDF4": "Set the horizontal offset to 256 pixels.",
+        "39BDFA": "Set the vertical offset to 1008 pixels.",
+        "39BDFD": "Restore the calling phase status."
+      }
+    },
+    {
+      "at": "39BDFE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from BG2 reset.",
+      "notes": {
+        "39BDFE": "Resume the map-configuration phase with byte widths."
+      }
+    },
+    {
+      "at": "39BDFF",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the ordinary BG2 targets after both tests pass.",
+      "notes": {
+        "39BE04": "Write mask $17 again.",
+        "39BE0C": "Restore horizontal offset 128.",
+        "39BE12": "Restore vertical offset 384 without clearing the current scroll.",
+        "39BE15": "Restore caller status."
+      }
+    },
+    {
+      "at": "39BE16",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from target restoration.",
+      "notes": {
+        "39BE16": "The caller now selects primary state four."
+      }
+    },
+    {
+      "at": "39BE17",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve the event direct page for scroll seeding.",
+      "notes": {
+        "39BE1A": "Push the event direct page before pushing zero.",
+        "39BE1E": "Temporarily load direct page zero.",
+        "39BE1F": "Immediately recover the event direct page. No direct-page access intervenes.",
+        "39BE20": "The seed helper therefore writes to the current event slot.",
+        "39BE23": "Restore the caller widths."
+      }
+    },
+    {
+      "at": "39BE24",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after initializing history.",
+      "notes": {
+        "39BE24": "Resume phase $14 with 8-bit A and indices."
+      }
+    },
+    {
+      "at": "39BE25",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Seed tracking from the existing BG3 state.",
+      "notes": {
+        "39BE28": "Clear bytes +$07 and +$04 immediately before the two history words.",
+        "39BE2C": "Switch to 16-bit A and clear carry for the addition.",
+        "39BE31": "Add $00C0 to the existing X shadow, modulo 65536.",
+        "39BE34": "Publish the adjusted X value and seed the horizontal slot history.",
+        "39BE3C": "Seed vertical history from the current Y shadow without adding a bias.",
+        "39BE3E": "Restore caller flags."
+      }
+    },
+    {
+      "at": "39BE3F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after seeding both axes.",
+      "notes": {
+        "39BE3F": "Resume the direct-page wrapper."
+      }
+    },
+    {
+      "at": "39BE40",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Compute both half-camera targets and handle nonnegative horizontal deltas.",
+      "notes": {
+        "39BE40": "The phase calls with 8-bit registers. Save flags before widening A.",
+        "39BE46": "Logical right shift floors the unsigned 16-bit camera X divided by two.",
+        "39BE48": "Subtract $0A00 and store the provisional X target.",
+        "39BE53": "Likewise subtract $0080 from floor(camera Y / 2).",
+        "39BE5D": "Subtract previous X in the event slot from the provisional target.",
+        "39BE5F": "Bit 15 of the word difference chooses the negative direction.",
+        "39BE64": "A nonnegative difference below 16 accepts the target unchanged.",
+        "39BE69": "A difference from 16 through 263 moves by one positive step.",
+        "39BE6F": "At least 264 subtracts exactly one 256-pixel page from the target, even if the remaining difference exceeds 16.",
+        "39BE75": "Process vertical movement next."
+      }
+    },
+    {
+      "at": "39BE77",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Limit a positive horizontal step.",
+      "notes": {
+        "39BE7A": "Advance 16 pixels from the previous X instead of adjusting the target.",
+        "39BE80": "Continue to the vertical correction."
+      }
+    },
+    {
+      "at": "39BE82",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Handle a negative horizontal delta.",
+      "notes": {
+        "39BE82": "Form the 16-bit magnitude by complementing the delta and adding one.",
+        "39BE89": "A magnitude below 16 keeps the provisional target.",
+        "39BE8E": "Magnitudes 16 through 263 use the negative step.",
+        "39BE94": "At magnitude 264 or above add one page to the target.",
+        "39BE9A": "Pass the corrected X to the vertical stage."
+      }
+    },
+    {
+      "at": "39BE9C",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Limit a negative horizontal step.",
+      "notes": {
+        "39BE9F": "Subtract 16 pixels from the prior X.",
+        "39BEA2": "Publish X and fall through to the Y comparison."
+      }
+    },
+    {
+      "at": "39BEA5",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Correct nonnegative vertical motion independently of X.",
+      "notes": {
+        "39BEA9": "Subtract the slot Y history from the camera-derived target.",
+        "39BEAB": "The sign bit selects the negative path.",
+        "39BEB0": "Below 16 accept the target.",
+        "39BEB5": "Below 264 use a positive 16-pixel step.",
+        "39BEBB": "Otherwise subtract one page from target Y.",
+        "39BEC1": "Join the history writes."
+      }
+    },
+    {
+      "at": "39BEC3",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Limit a positive vertical step.",
+      "notes": {
+        "39BEC6": "Advance 16 pixels from the previous slot Y.",
+        "39BECC": "Join the history writes."
+      }
+    },
+    {
+      "at": "39BECE",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Correct a negative vertical delta.",
+      "notes": {
+        "39BECE": "Form the word magnitude.",
+        "39BED5": "Below 16 keep the target.",
+        "39BEDA": "Magnitudes 16 through 263 take the negative step.",
+        "39BEE0": "At 264 or above add one page to the target.",
+        "39BEE6": "Join the history writes."
+      }
+    },
+    {
+      "at": "39BEE8",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Limit a negative vertical step.",
+      "notes": {
+        "39BEEB": "Subtract 16 pixels from the previous Y.",
+        "39BEEE": "Store the adjusted target before updating history."
+      }
+    },
+    {
+      "at": "39BEF1",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Retain the corrected words for the next call.",
+      "notes": {
+        "39BEF4": "Store horizontal history in the event record.",
+        "39BEF9": "Store vertical history independently.",
+        "39BEFB": "Restore the caller status including byte widths."
+      }
+    },
+    {
+      "at": "39BEFC",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the current phase.",
+      "notes": {
+        "39BEFC": "Return to the descending fade, post-fade delay or ongoing tracking phase."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 event direct page ($1D18..$1E08, stride $10)",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary state. Byte offsets 0, 2 and 4 select admission, active phases and cleanup in a three-word table.",
+      "refs": [
+        "39BC7D",
+        "39BCAD",
+        "39BDDF"
+      ]
+    },
+    {
+      "base": "Type 2 event direct page ($1D18..$1E08, stride $10)",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even byte offset in the fourteen-word active phase table. Two increments move to the next entry. The final value $1A waits for two independent state bytes.",
+      "refs": [
+        "39BCAF",
+        "39BCBD",
+        "39BCEB",
+        "39BD58",
+        "39BD6B",
+        "39BD90",
+        "39BDBC"
+      ]
+    },
+    {
+      "base": "Type 2 event direct page ($1D18..$1E08, stride $10)",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Phase counter. Starts at zero and rises to 124, then counts down from eight. A temporary $50 is replaced by $7F before the descending fade. The last delay counts down from 30.",
+      "refs": [
+        "39BCB1",
+        "39BCF0",
+        "39BD09",
+        "39BD15",
+        "39BD26",
+        "39BD4C",
+        "39BD97",
+        "39BDAE",
+        "39BDB8"
+      ]
+    },
+    {
+      "base": "Type 2 event direct page ($1D18..$1E08, stride $10)",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "Cleared before seeding the adjacent Y history word. The tracker uses only the integer word.",
+      "refs": [
+        "39BE2A"
+      ]
+    },
+    {
+      "base": "Type 2 event direct page ($1D18..$1E08, stride $10)",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Previous corrected Y, in integer pixels, little-endian. Reuses the event record after activation.",
+      "refs": [
+        "39BE3C",
+        "39BEA9",
+        "39BEC4",
+        "39BEE9",
+        "39BEF9"
+      ]
+    },
+    {
+      "base": "Type 2 event direct page ($1D18..$1E08, stride $10)",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Cleared before seeding the adjacent X history word.",
+      "refs": [
+        "39BE28"
+      ]
+    },
+    {
+      "base": "Type 2 event direct page ($1D18..$1E08, stride $10)",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Previous corrected X in integer pixels. The initial value is the old BG3 X shadow plus $00C0, modulo 65536.",
+      "refs": [
+        "39BE37",
+        "39BE5D",
+        "39BE78",
+        "39BE9D",
+        "39BEF4"
+      ]
+    },
+    {
+      "base": "Type 2 event direct page ($1D18..$1E08, stride $10)",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Event ID. The called duplicate scan compares IDs, so sharing the veneer does not make $0F and $10 duplicates of each other.",
+      "refs": [
+        "39BC88"
+      ]
+    },
+    {
+      "base": "Type 2 event direct page ($1D18..$1E08, stride $10)",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional bank $7E offset used by $02:D917. A zero offset skips the external byte clear.",
+      "refs": [
+        "39BCB9"
+      ]
+    },
+    {
+      "base": "Type 2 event direct page ($1D18..$1E08, stride $10)",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Saved object selector. Captured before setting $1F18 to $10 and restored in phase $14. Retirement clears the surrounding word.",
+      "refs": [
+        "39BD35",
+        "39BD83"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0040",
+      "size": 1,
+      "meaning": "Object service busy byte. Each object request sets it through the called service. Any nonzero value holds the next object wait.",
+      "refs": [
+        "39BD2D",
+        "39BD41",
+        "39BD53",
+        "39BD79"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0058",
+      "size": 1,
+      "meaning": "Second restoration gate. Equals four on the accepted path. Tested only while the first actor state is also four.",
+      "refs": [
+        "39BDD3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B9",
+      "size": 4,
+      "meaning": "Pair of BG2 scroll shadow words, both cleared on the blackout switch.",
+      "refs": [
+        "39BDE5",
+        "39BDE8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00BD",
+      "size": 2,
+      "meaning": "BG3 horizontal scroll word. Target is floor(camera X / 2) minus 2560 before correcting the signed 16-bit delta.",
+      "refs": [
+        "39BE2E",
+        "39BE34",
+        "39BE4B",
+        "39BE72",
+        "39BE7D",
+        "39BE97",
+        "39BEA2",
+        "39BEF1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00BF",
+      "size": 2,
+      "meaning": "BG3 vertical scroll word. Target is floor(camera Y / 2) minus 128 before independent correction.",
+      "refs": [
+        "39BE39",
+        "39BE56",
+        "39BEBE",
+        "39BEC9",
+        "39BEE3",
+        "39BEEE",
+        "39BEF6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C1",
+      "size": 1,
+      "meaning": "Main-screen layer mask shadow. The transition writes $13, then $17 to restore bit 2. The exit repeats $17.",
+      "refs": [
+        "39BD11",
+        "39BD8D",
+        "39BE04"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C9",
+      "size": 1,
+      "meaning": "Color-window configuration shadow, written as zero alongside $2130 on admission.",
+      "refs": [
+        "39BC99",
+        "39BC9C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CA",
+      "size": 1,
+      "meaning": "Color-math shadow set to $A6 with a matching write to $2131.",
+      "refs": [
+        "39BCA5",
+        "39BCA8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CB",
+      "size": 3,
+      "meaning": "Three consecutive fade shadow bytes. Only the first is initialized to $E0 with the $2132 write. The ramps write equal five-bit intensity values to all three.",
+      "refs": [
+        "39BC91",
+        "39BC94",
+        "39BCFB",
+        "39BCFE",
+        "39BD01",
+        "39BDA0",
+        "39BDA3",
+        "39BDA6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CE",
+      "size": 1,
+      "meaning": "BG3 screen map shadow set to $09 alongside the $2109 write.",
+      "refs": [
+        "39BD1E",
+        "39BD21"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X. The unsigned threshold is $1A10 and is checked only in active phase zero.",
+      "refs": [
+        "39BCE1",
+        "39BCE4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0D19",
+      "size": 1,
+      "meaning": "First actor state. Equality with four suppresses BG3 tracking for that update and enables the second restoration test.",
+      "refs": [
+        "39BDC7",
+        "39BDCA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera integer X. The logical shift discards the low bit.",
+      "refs": [
+        "39BE43",
+        "39BE46"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera integer Y. The logical shift discards the low bit.",
+      "refs": [
+        "39BE4E",
+        "39BE51"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E9D",
+      "size": 2,
+      "meaning": "BG2 integer X, cleared at the switch.",
+      "refs": [
+        "39BDEB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1EA0",
+      "size": 2,
+      "meaning": "BG2 integer Y, cleared at the switch.",
+      "refs": [
+        "39BDEE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1EA2",
+      "size": 2,
+      "meaning": "BG2 horizontal target offset, first 256 and later 128 pixels.",
+      "refs": [
+        "39BDF4",
+        "39BE0C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1EA4",
+      "size": 2,
+      "meaning": "BG2 vertical target offset, first 1008 and later 384 pixels. Other actors may modify it between these writes.",
+      "refs": [
+        "39BDFA",
+        "39BE12"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F18",
+      "size": 1,
+      "meaning": "Object selector. Starts at $10, advances before each tile call and reaches $13 before the saved selector is restored.",
+      "refs": [
+        "39BD32",
+        "39BD39",
+        "39BD5C",
+        "39BD85"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F19",
+      "size": 1,
+      "meaning": "Tile selector. Requests use 2, 3 and 4. The final increment produces five and the restoration phase clears it to zero.",
+      "refs": [
+        "39BD3E",
+        "39BD6F",
+        "39BD72",
+        "39BD88"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F5D",
+      "size": 1,
+      "meaning": "Bit 2 indicates a pending tile service. The handler waits for this bit to clear before advancing the selector.",
+      "refs": [
+        "39BD5F",
+        "39BD64",
+        "39BD67"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F60",
+      "size": 1,
+      "meaning": "Additional selector used during pause restoration. Set to $4C after queuing the first object request and cleared on retirement.",
+      "refs": [
+        "39BD47",
+        "39BCB6"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CDA0",
+      "size": 1,
+      "meaning": "Scene readiness. Cleared at initialization and set after the descending fade and 30 tracked updates. The boss tests it separately at $02:E92D.",
+      "refs": [
+        "39BC9F",
+        "39BDC2"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F758",
+      "width": 3,
+      "bank": "39",
+      "target": "39BC7B",
+      "use": "80F757",
+      "meaning": "Single long call shared by both event selectors. Both $80:F6ED and $80:F6EF hold the same $F757 word."
+    },
+    {
+      "at": "39BC82",
+      "width": 2,
+      "bank": "39",
+      "target": "39BC88",
+      "use": "39BC7F",
+      "meaning": "Primary offset $00 checks for another slot of the same ID."
+    },
+    {
+      "at": "39BC84",
+      "width": 2,
+      "bank": "39",
+      "target": "39BCBD",
+      "use": "39BC7F",
+      "meaning": "Primary offset $02 dispatches the transition phases."
+    },
+    {
+      "at": "39BC86",
+      "width": 2,
+      "bank": "39",
+      "target": "39BCB4",
+      "use": "39BC7F",
+      "meaning": "Primary offset $04 clears the extra selector and retires the slot."
+    },
+    {
+      "at": "39BC89",
+      "width": 3,
+      "bank": "04",
+      "target": "04D3E8",
+      "use": "39BC88",
+      "meaning": "Duplicate scan over sixteen event slots."
+    },
+    {
+      "at": "39BCBA",
+      "width": 3,
+      "bank": "02",
+      "target": "02D917",
+      "use": "39BCB9",
+      "meaning": "Long tail transfer to release the current event slot."
+    },
+    {
+      "at": "39BCC3",
+      "width": 2,
+      "bank": "39",
+      "target": "39BCDF",
+      "use": "39BCBF",
+      "meaning": "Phase $00 selects the player X threshold."
+    },
+    {
+      "at": "39BCC5",
+      "width": 2,
+      "bank": "39",
+      "target": "39BCF0",
+      "use": "39BCBF",
+      "meaning": "Phase $02 selects the ascending fade."
+    },
+    {
+      "at": "39BCC7",
+      "width": 2,
+      "bank": "39",
+      "target": "39BD15",
+      "use": "39BCBF",
+      "meaning": "Phase $04 selects the eight-update blackout wait and BG2 reset."
+    },
+    {
+      "at": "39BCC9",
+      "width": 2,
+      "bank": "39",
+      "target": "39BD2D",
+      "use": "39BCBF",
+      "meaning": "Phase $06 selects the initial object request."
+    },
+    {
+      "at": "39BCCB",
+      "width": 2,
+      "bank": "39",
+      "target": "39BD53",
+      "use": "39BCBF",
+      "meaning": "Phase $08 selects the first object wait and tile 2 request."
+    },
+    {
+      "at": "39BCCD",
+      "width": 2,
+      "bank": "39",
+      "target": "39BD64",
+      "use": "39BCBF",
+      "meaning": "Phase $0A selects the tile 2 wait and object $11 request."
+    },
+    {
+      "at": "39BCCF",
+      "width": 2,
+      "bank": "39",
+      "target": "39BD53",
+      "use": "39BCBF",
+      "meaning": "Phase $0C selects the second object wait and tile 3 request."
+    },
+    {
+      "at": "39BCD1",
+      "width": 2,
+      "bank": "39",
+      "target": "39BD64",
+      "use": "39BCBF",
+      "meaning": "Phase $0E selects the tile 3 wait and object $12 request."
+    },
+    {
+      "at": "39BCD3",
+      "width": 2,
+      "bank": "39",
+      "target": "39BD53",
+      "use": "39BCBF",
+      "meaning": "Phase $10 selects the third object wait and tile 4 request."
+    },
+    {
+      "at": "39BCD5",
+      "width": 2,
+      "bank": "39",
+      "target": "39BD64",
+      "use": "39BCBF",
+      "meaning": "Phase $12 selects the tile 4 wait and selector termination."
+    },
+    {
+      "at": "39BCD7",
+      "width": 2,
+      "bank": "39",
+      "target": "39BD80",
+      "use": "39BCBF",
+      "meaning": "Phase $14 selects the selector restoration and first descending update."
+    },
+    {
+      "at": "39BCD9",
+      "width": 2,
+      "bank": "39",
+      "target": "39BD94",
+      "use": "39BCBF",
+      "meaning": "Phase $16 selects the remaining descending updates."
+    },
+    {
+      "at": "39BCDB",
+      "width": 2,
+      "bank": "39",
+      "target": "39BDB5",
+      "use": "39BCBF",
+      "meaning": "Phase $18 selects the post-fade delay."
+    },
+    {
+      "at": "39BCDD",
+      "width": 2,
+      "bank": "39",
+      "target": "39BDC7",
+      "use": "39BCBF",
+      "meaning": "Phase $1A selects the ongoing tracking and restoration gates."
+    },
+    {
+      "at": "39BD1A",
+      "width": 2,
+      "bank": "39",
+      "target": "39BDE2",
+      "use": "39BD19",
+      "meaning": "BG2 reset and offset replacement."
+    },
+    {
+      "at": "39BD42",
+      "width": 3,
+      "bank": "00",
+      "target": "00B1DC",
+      "use": "39BD41",
+      "meaning": "First asynchronous object request."
+    },
+    {
+      "at": "39BD60",
+      "width": 3,
+      "bank": "00",
+      "target": "00B5A5",
+      "use": "39BD5F",
+      "meaning": "Tile transfer request common to three phases."
+    },
+    {
+      "at": "39BD7A",
+      "width": 3,
+      "bank": "00",
+      "target": "00B1DC",
+      "use": "39BD79",
+      "meaning": "Subsequent object requests while the incremented tile selector stays below five."
+    },
+    {
+      "at": "39BD81",
+      "width": 2,
+      "bank": "39",
+      "target": "39BE17",
+      "use": "39BD80",
+      "meaning": "Scroll seed wrapper before the first descending update."
+    },
+    {
+      "at": "39BD95",
+      "width": 2,
+      "bank": "39",
+      "target": "39BE40",
+      "use": "39BD94",
+      "meaning": "Track both axes during the descending fade."
+    },
+    {
+      "at": "39BDB6",
+      "width": 2,
+      "bank": "39",
+      "target": "39BE40",
+      "use": "39BDB5",
+      "meaning": "Track both axes during the ready delay."
+    },
+    {
+      "at": "39BDCF",
+      "width": 2,
+      "bank": "39",
+      "target": "39BE40",
+      "use": "39BDCE",
+      "meaning": "Track both axes while the first actor state differs from four."
+    },
+    {
+      "at": "39BDDB",
+      "width": 2,
+      "bank": "39",
+      "target": "39BDFF",
+      "use": "39BDDA",
+      "meaning": "Restore BG2 only after both gates pass."
+    },
+    {
+      "at": "39BE21",
+      "width": 2,
+      "bank": "39",
+      "target": "39BE25",
+      "use": "39BE20",
+      "meaning": "Initialize local history after restoring the event direct page."
+    }
+  ],
+  "gaps": [
+    "The stage package uses one persistent env_parallax_plane. It fixes StartDelay at 140 with BackgroundSwitchFrame 132, FadeFrames 127 and BackgroundRiseDelay 30. The ROM waits for the service flags. Actual busy durations and scene scheduling require runtime traces.",
+    "The package seeds scroll at (192,0). Native code adds 192 to the existing X shadow and retains Y. They agree when both initial shadows are zero. BackgroundFollow.Track uses integer subtraction, while the ROM uses 16-bit differences. No out-of-range camera case is asserted here.",
+    "ParallaxPlane.RestoreBackground sets a single restored flag, stopping tracking and selecting the restored BG2 target together. Native code can freeze earlier whenever $0D19 equals four but $0058 does not. Automatic defeat signaling and the exact actor scheduling were not verified.",
+    "The inventory has no $0F placement. Dynamic creation, live slot admission timing, transfer results and rendered output were not measured. No selector parameter branch was found in this routine."
+  ]
+}

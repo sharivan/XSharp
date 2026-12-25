@@ -1,0 +1,573 @@
+{
+  "id": "x3-event-1f",
+  "game": "X3",
+  "title": "BG2 half-speed reset at the camera boundary",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Type 2 ID $1F has one directory entry and no placements in the 15 inventoried stages ($00..$0E). The handler sets BG2 mode $02 before rejecting a duplicate. On acceptance it seeds current, previous, event-local and output coordinates from one of two presets according to unsigned camera X < $0800 versus X >= $0800. State $02 advances to $04 on the next dispatch, then the slot retires on the following dispatch. Neither state restores the old background. The independent BG2 update uses mode $02 to halve each camera coordinate, add offsets and correct movement against the previous position. It is not a call made from the event itself. This is static evidence of an available path, with no demonstrated stage activation.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/x3-event-review.md",
+    "docs/levels/native-level-animation.md",
+    "XSharp/Engine/Entities/Logical/BackgroundFollow.cs",
+    "XSharp/Engine/Entities/Triggers/BackgroundScrollTrigger.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DB65",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Type 2 regular pass, using the bank $80 mirror of the code at $00:DB65.",
+      "notes": {
+        "80DB65": "The scan starting at $80:DB5D installs each $10-byte slot from $1D18 through $1E08 as D. SEP #$30 at $80:DB63 establishes byte widths.",
+        "80DB67": "A zero status skips dispatch.",
+        "80DB69": "Read the event ID from the current slot.",
+        "80DB6B": "Double $1F into byte offset $3E.",
+        "80DB6D": "Program-bank indexed JSR reads the word at $80:F6CF + $3E = $80:F70D. The table has 35 inventoried entries, with no local bounds check."
+      }
+    },
+    {
+      "at": "80DB86",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate pass uses the same directory for slots with bit 7 set.",
+      "notes": {
+        "80DB86": "The second scan starts at $80:DB7E with the same direct-page base and stride. SEP #$30 at $80:DB84 establishes byte widths.",
+        "80DB88": "Skip zero and all other nonnegative status bytes.",
+        "80DB8A": "Use the same ID byte.",
+        "80DB8E": "This indexed call also reads $80:F70D for ID $1F. Its target is listed once."
+      }
+    },
+    {
+      "at": "80F798",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The sole veneer for this handler in the type 2 directory.",
+      "notes": {
+        "80F798": "Enter the bank $3D handler with the current slot as direct page.",
+        "80F79C": "After the handler returns long, return to the slot scan with RTS."
+      }
+    },
+    {
+      "at": "3DF800",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch on the local state byte.",
+      "notes": {
+        "3DF800": "Force byte accumulator and index widths.",
+        "3DF802": "State is an even byte offset, already scaled for a word table.",
+        "3DF804": "Index the three bank-$3D words at $F807 by $00, $02 or $04. There is no local bounds test."
+      }
+    },
+    {
+      "at": "3DF80D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Request half-speed BG2 before checking duplicate event IDs.",
+      "notes": {
+        "3DF80F": "Write mode $02 to $1E99 unconditionally, including on rejection.",
+        "3DF812": "$04:D3E8 scans sixteen $10-byte slots at $1D18..$1E17. It tests each two-byte header for nonzero, compares +$0A to the current ID and excludes D from the count. It returns M8/X8 with Y twice the other-match count.",
+        "3DF816": "Transfer the byte count to A to set the zero flag. The scan writes a candidate address before excluding self, so scratch contents alone cannot establish a match.",
+        "3DF817": "Any other occupied slot with this ID goes directly to cleanup. Neither the source parameter nor the coordinates distinguish duplicates."
+      }
+    },
+    {
+      "at": "3DF819",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the low-camera preset before testing the boundary.",
+      "notes": {
+        "3DF819": "Clear BG2 +$00 only after the duplicate test succeeds.",
+        "3DF81E": "Set the next state to $02.",
+        "3DF822": "Write one to slot +$03. This handler does not read it back.",
+        "3DF824": "All preset values and coordinates below are 16-bit words.",
+        "3DF829": "Horizontal offset $FF80 represents -128 pixels.",
+        "3DF82F": "Vertical offset $FD00 represents -768 pixels.",
+        "3DF832": "Zero the Y output word.",
+        "3DF835": "Zero the X output word.",
+        "3DF838": "Replace event-local X with zero.",
+        "3DF83A": "Replace event-local Y with zero.",
+        "3DF83C": "Zero current BG2 X.",
+        "3DF83F": "Zero current BG2 Y.",
+        "3DF842": "Zero prior X.",
+        "3DF845": "Zero prior Y.",
+        "3DF848": "Read the main camera X word, not the slot X that was just replaced.",
+        "3DF84E": "Unsigned X below $0800 keeps the zero seed. Equality takes the second preset."
+      }
+    },
+    {
+      "at": "3DF850",
+      "count": 16,
+      "m": 16,
+      "x": 8,
+      "role": "Overwrite the preset for camera X at or above 2048 pixels.",
+      "notes": {
+        "3DF853": "Set X offset to $FB80 (-1152), a change of -1024 pixels.",
+        "3DF859": "Repeat the same vertical offset of -768.",
+        "3DF85F": "Seed output Y to $0080 (128).",
+        "3DF862": "Copy Y into the slot.",
+        "3DF864": "Copy Y into current BG2 Y.",
+        "3DF867": "Copy Y into the previous BG2 Y word.",
+        "3DF86D": "Seed output X to $0180 (384).",
+        "3DF870": "Copy X into the slot.",
+        "3DF872": "Copy X into current BG2 X.",
+        "3DF875": "Copy X into the previous BG2 X word.",
+        "3DF878": "Both presets leave A and indexes in byte mode.",
+        "3DF87A": "Return without calling the BG2 update or allocating a child."
+      }
+    },
+    {
+      "at": "3DF87F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "State $02 defers cleanup for one further dispatch.",
+      "notes": {
+        "3DF881": "Change only the local state to $04. The BG2 mode and presets are left in place.",
+        "3DF883": "Return to the veneer."
+      }
+    },
+    {
+      "at": "3DF87B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "State $04 and duplicate rejection share the release path.",
+      "notes": {
+        "3DF87B": "Tail jump directly to $02:D928, clearing the words at slot +$00, +$02 and +$0E. This skips the source-marker clear at $02:D924 in the other release entry. There is no BG2 rollback."
+      }
+    },
+    {
+      "at": "00E0DA",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Independent BG2 update consumes the event mode from a different direct page.",
+      "notes": {
+        "00E0DA": "$00:E0C6..E0CD saves context, selects word A and sets D=$1E98. The normal byte-index caller reads $1E99 as X. When +$12 is zero, the preceding code copies current X/Y to +$22/+$24.",
+        "00E0DC": "Mode $02 reads the second word at $00:E0F5. After return, a zero +$00 skips $00:B889 and the code at $00:E0E6..E0ED publishes X/Y to $00B9/$00BB."
+      }
+    },
+    {
+      "at": "00E112",
+      "count": 15,
+      "m": 16,
+      "x": 8,
+      "role": "Mode $02 computes Y then X before correcting the horizontal delta.",
+      "notes": {
+        "00E112": "Compute the half-camera Y target and store it at BG2 +$08.",
+        "00E115": "Compute the half-camera X target and store it at BG2 +$05.",
+        "00E11B": "Subtract the saved X from the target in 16-bit arithmetic.",
+        "00E11D": "A negative difference selects the opposite correction direction.",
+        "00E122": "For a positive magnitude below 16 keep the target.",
+        "00E127": "Magnitudes 16 through 263 use the saved coordinate plus 16.",
+        "00E12C": "At least 264 moves the target back one 256-pixel page.",
+        "00E12F": "Store the corrected X.",
+        "00E131": "Continue with Y."
+      }
+    },
+    {
+      "at": "00E133",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Positive horizontal step.",
+      "notes": {
+        "00E136": "Add 16 pixels to the previous X.",
+        "00E139": "Replace the raw target with that single step.",
+        "00E13B": "Proceed to the Y test."
+      }
+    },
+    {
+      "at": "00E13D",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Negative horizontal displacement.",
+      "notes": {
+        "00E13D": "Invert and increment to obtain the magnitude in a word.",
+        "00E144": "Below 16 keep the target X.",
+        "00E149": "Below 264 take a negative 16-pixel step.",
+        "00E14E": "For a larger separation add one page to the raw target.",
+        "00E151": "Store the page-corrected X.",
+        "00E153": "Proceed to Y."
+      }
+    },
+    {
+      "at": "00E155",
+      "count": 17,
+      "m": 16,
+      "x": 8,
+      "role": "Complete the negative X step and independently test the Y delta.",
+      "notes": {
+        "00E158": "Subtract 16 from the previous X.",
+        "00E15B": "Commit the corrected X.",
+        "00E160": "Subtract previous Y from the raw vertical target.",
+        "00E162": "Branch on the sign of the word difference.",
+        "00E167": "Return unchanged for a magnitude below 16.",
+        "00E16C": "Below 264 use the positive step.",
+        "00E171": "Otherwise subtract 256 from the raw target.",
+        "00E174": "Store the adjusted Y.",
+        "00E176": "Return to the background update."
+      }
+    },
+    {
+      "at": "00E178",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Positive vertical step.",
+      "notes": {
+        "00E17B": "Advance the previous Y by 16.",
+        "00E17E": "Write the adjusted Y.",
+        "00E180": "Join the return."
+      }
+    },
+    {
+      "at": "00E182",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Negative vertical displacement.",
+      "notes": {
+        "00E182": "Form the magnitude by taking the two's complement of the negative delta.",
+        "00E189": "Keep the target when below 16.",
+        "00E18E": "Below 264 use the negative step.",
+        "00E193": "Otherwise add 256 to the raw target.",
+        "00E196": "Store the corrected Y.",
+        "00E198": "Join the return."
+      }
+    },
+    {
+      "at": "00E19A",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Negative vertical step and shared mode return.",
+      "notes": {
+        "00E19D": "Subtract 16 from the previous Y.",
+        "00E1A0": "Commit the adjusted Y.",
+        "00E1A2": "Return with word A and byte indexes."
+      }
+    },
+    {
+      "at": "00E28E",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Horizontal target in BG2 coordinates.",
+      "notes": {
+        "00E28E": "Read camera X from the low WRAM mirror.",
+        "00E291": "Logical right shift halves the unsigned camera coordinate and discards its low bit.",
+        "00E293": "Add the horizontal offset word at $1EA2 with carry cleared.",
+        "00E295": "Write the target modulo 65536."
+      }
+    },
+    {
+      "at": "00E298",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Vertical target in BG2 coordinates.",
+      "notes": {
+        "00E298": "Read camera Y.",
+        "00E29B": "Use the same unsigned half-coordinate rule.",
+        "00E29D": "Add the vertical offset word at $1EA4 with carry cleared.",
+        "00E29F": "Write the target modulo 65536."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 slot direct page ($1D18 + $10 * index)",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status in the sixteen-entry pool. The regular pass dispatches any nonzero byte. The alternate pass tests bit 7. Direct cleanup clears this byte and the state byte together.",
+      "refs": [
+        "80DB65",
+        "80DB86",
+        "3DF87B"
+      ]
+    },
+    {
+      "base": "Type 2 slot direct page ($1D18 + $10 * index)",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Byte offset into the three-word phase table. $00 initializes, $02 advances and $04 releases. The rejected branch skips $02.",
+      "refs": [
+        "3DF802",
+        "3DF81E",
+        "3DF881"
+      ]
+    },
+    {
+      "base": "Type 2 slot direct page ($1D18 + $10 * index)",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Written as one for an accepted initializer and cleared as part of the word at +$02 on release. Its independent purpose is unknown.",
+      "refs": [
+        "3DF822",
+        "3DF87B"
+      ]
+    },
+    {
+      "base": "Type 2 slot direct page ($1D18 + $10 * index)",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Local X is overwritten with $0000 or $0180 after acceptance. It is not used to choose the preset.",
+      "refs": [
+        "3DF838",
+        "3DF870"
+      ]
+    },
+    {
+      "base": "Type 2 slot direct page ($1D18 + $10 * index)",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Local Y is overwritten with $0000 or $0080 after acceptance.",
+      "refs": [
+        "3DF83A",
+        "3DF862"
+      ]
+    },
+    {
+      "base": "Type 2 slot direct page ($1D18 + $10 * index)",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 2 ID. Both dispatch passes double it to index the directory. The duplicate scan compares IDs and excludes the slot whose address is D.",
+      "refs": [
+        "80DB69",
+        "80DB8A",
+        "3DF812"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Unsigned camera X in pixels. The preset boundary is $0800. Mode $02 also uses this value as its horizontal target source.",
+      "refs": [
+        "3DF848",
+        "00E28E"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Unsigned camera Y in pixels. It contributes to the vertical target without affecting preset selection.",
+      "refs": [
+        "00E298"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$00B9",
+      "size": 2,
+      "meaning": "Current horizontal output. The event initializes this to zero or 384 before any later BG2 publication.",
+      "refs": [
+        "3DF835",
+        "3DF86D"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$00BB",
+      "size": 2,
+      "meaning": "Current vertical output initialized to zero or 128.",
+      "refs": [
+        "3DF832",
+        "3DF85F"
+      ]
+    },
+    {
+      "base": "BG2 direct page ($1E98)",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Absolute $1E98. Acceptance clears the conditional call flag tested after the mode dispatch. Rejection leaves it unchanged.",
+      "refs": [
+        "3DF819"
+      ]
+    },
+    {
+      "base": "BG2 direct page ($1E98)",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Absolute $1E99. Byte offset $02 selects the half-camera handler even when the event instance is subsequently rejected.",
+      "refs": [
+        "3DF80F",
+        "00E0DA"
+      ]
+    },
+    {
+      "base": "BG2 direct page ($1E98)",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Absolute $1E9D. Current BG2 X in pixels. First seeded with the event preset, later replaced by the target or a corrected step.",
+      "refs": [
+        "3DF83C",
+        "3DF872",
+        "00E295",
+        "00E12F",
+        "00E139",
+        "00E151",
+        "00E15B"
+      ]
+    },
+    {
+      "base": "BG2 direct page ($1E98)",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Absolute $1EA0. Current BG2 Y in pixels, seeded and then corrected independently.",
+      "refs": [
+        "3DF83F",
+        "3DF864",
+        "00E29F",
+        "00E174",
+        "00E17E",
+        "00E196",
+        "00E1A0"
+      ]
+    },
+    {
+      "base": "BG2 direct page ($1E98)",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Absolute $1EA2. Signed horizontal offset in pixels. $FF80 (-128) below the boundary, $FB80 (-1152) at or above it. Added modulo 65536.",
+      "refs": [
+        "3DF829",
+        "3DF853",
+        "00E293"
+      ]
+    },
+    {
+      "base": "BG2 direct page ($1E98)",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Absolute $1EA4. Both presets set signed vertical offset $FD00 (-768) pixels.",
+      "refs": [
+        "3DF82F",
+        "3DF859",
+        "00E29D"
+      ]
+    },
+    {
+      "base": "BG2 direct page ($1E98)",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Absolute $1EBA. Previous X is set to the same value as current X at initialization. Mode $02 compares and steps from this word.",
+      "refs": [
+        "3DF842",
+        "3DF875",
+        "00E11B",
+        "00E134",
+        "00E156"
+      ]
+    },
+    {
+      "base": "BG2 direct page ($1E98)",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Absolute $1EBC. Previous Y is initialized to match current Y and later used for vertical correction.",
+      "refs": [
+        "3DF845",
+        "3DF867",
+        "00E160",
+        "00E179",
+        "00E19B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F70D",
+      "width": 2,
+      "bank": "80",
+      "target": "80F798",
+      "use": "80DB6D",
+      "meaning": "Directory word for ID $1F. The index is twice the event ID. Both passes read the same entry, also mirrored in bank $00."
+    },
+    {
+      "at": "80F799",
+      "width": 3,
+      "bank": "3D",
+      "target": "3DF800",
+      "use": "80F798",
+      "meaning": "The sole JSL operand for this target in the 35-entry X3 type 2 inventory."
+    },
+    {
+      "at": "3DF807",
+      "width": 2,
+      "bank": "3D",
+      "target": "3DF80D",
+      "use": "3DF804",
+      "meaning": "Initialization, state $00."
+    },
+    {
+      "at": "3DF809",
+      "width": 2,
+      "bank": "3D",
+      "target": "3DF87F",
+      "use": "3DF804",
+      "meaning": "Intermediate state $02. It occurs after the cleanup code in ROM address order."
+    },
+    {
+      "at": "3DF80B",
+      "width": 2,
+      "bank": "3D",
+      "target": "3DF87B",
+      "use": "3DF804",
+      "meaning": "Cleanup state $04, also reached directly on duplicate detection."
+    },
+    {
+      "at": "3DF813",
+      "width": 3,
+      "bank": "04",
+      "target": "04D3E8",
+      "use": "3DF812",
+      "meaning": "Scan for other occupied slots carrying the current ID."
+    },
+    {
+      "at": "3DF87C",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "3DF87B",
+      "meaning": "Long jump into the direct slot release, bypassing the source-marker reset."
+    },
+    {
+      "at": "00E0F5",
+      "width": 2,
+      "bank": "00",
+      "target": "00E112",
+      "use": "00E0DC",
+      "meaning": "Mode offset $02 at $00:E0F3 + 2. The BG2 direct page is installed separately from the event slot."
+    },
+    {
+      "at": "00E113",
+      "width": 2,
+      "bank": "00",
+      "target": "00E298",
+      "use": "00E112",
+      "meaning": "Compute half of camera Y plus the preset vertical offset."
+    },
+    {
+      "at": "00E116",
+      "width": 2,
+      "bank": "00",
+      "target": "00E28E",
+      "use": "00E115",
+      "meaning": "Compute half of camera X plus the preset horizontal offset."
+    }
+  ],
+  "gaps": [
+    "The reviewed inventory contains no placement of ID $1F in stages $00..$0E. The event does not read +$0B or compare a stage number. The camera boundary selects a preset only after dispatch. Dynamic creation, alternate data sets and the actual interval between dispatches remain unconfirmed.",
+    "BackgroundFollow.Advance and Track implement the corresponding half-speed, 16-pixel step and 264-pixel page-correction rules for ordinary coordinates. They use host integers and arithmetic shifts, whereas this ROM path uses word wrapping and logical shifts. This does not establish equivalence outside the ordinary camera range or an enabled ID $1F controller. The documented BackgroundScrollTrigger route is ID $04.",
+    "The exact point within a frame when the background update next consumes the preset, the role of slot +$03 outside this handler and final display effects have not been observed. No emulator or runtime tests were run."
+  ]
+}

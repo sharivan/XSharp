@@ -1,0 +1,1052 @@
+{
+  "id": "x3-event-21",
+  "game": "X3",
+  "title": "Doppler I corridor changes and queued map updates",
+  "summary": "US X3 SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The only surveyed type 2 ID $21 placement is stage $0A index 95 at (4992,1664), subtype and flags zero. Reading $3C:CE5F and expanding all 129 source records matched the package's type, ID, subtype, X, Y and flags in order. Record $3C:F4C3 is the third of five rows in column $9C. Its compact marker is $7E:FBDD. The handler applies both corridor patches when the officer result nibble is $0F and there is no other occupied slot with this ID. It does not choose a boss ID. Separate type 3 records 127 and 128 place $45 and $5A. All 42 original and replacement map IDs and coordinates match the packaged BitAndByteDestroyed variant. The native writes precede visibility checks. A horizontal comparison equal to $0130 admits the cell without a Y test. Camera X outside [$1300,$1600) schedules retirement on the following dispatch.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/native-stage-variants.md",
+    "docs/parity/native-code/x3/x3-proximity.md",
+    "docs/parity/native-code/x3/x3-fortress-boss.md",
+    "XSharp.LevelSandbox/Assets/Levels/X3/10.xlevel",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/StageProgress.cs",
+    "XSharp/Engine/IO/JsonLevelLoader.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp.Tests/LevelReaderTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00DD75",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Locate the stage event stream and compact row base.",
+      "notes": {
+        "00DD78": "Widen A, then zero D so the builder uses low scratch addresses.",
+        "00DD7E": "Make the stage and its doubled index bytes.",
+        "00DD83": "Install data bank $3C.",
+        "00DD87": "Stage $0A supplies index $14.",
+        "00DD8B": "Read the stage pointer at $3C:CE5F, which gives $F1F3.",
+        "00DD93": "Initialize the directory cursor at $F800. Column $9C uses word address $F938.",
+        "00DD98": "Rows begin at $FA02. Index 95 uses $FA02 + 95 * 5 = $FBDD.",
+        "00DD9E": "Select word A and indexes for stream traversal.",
+        "00DDA5": "Store a single column number.",
+        "00DDAB": "A repeated previous column terminates the source list."
+      }
+    },
+    {
+      "at": "00DDCD",
+      "count": 39,
+      "m": 16,
+      "x": 16,
+      "role": "Associate each five-byte WRAM row with its seven-byte source record.",
+      "notes": {
+        "00DDCD": "For index 95 the bank-$3C record starts at $F4C3.",
+        "00DDDA": "Save the record's Y word. This placement uses $0680.",
+        "00DDE6": "Switch to bank $7E to rebuild the compact row.",
+        "00DDF1": "An existing $87 at the same row address survives this rebuild.",
+        "00DDF6": "Clear other markers. The word write also touches the next byte.",
+        "00DDFC": "Install Y at row +1.",
+        "00DE03": "Install the source record offset at row +3. Index 95 points back to $3C:F4C3.",
+        "00DE09": "Restore the source bank before the column-end test.",
+        "00DE17": "If X bit 15 was clear, read another seven-byte record in this column.",
+        "00DE19": "Otherwise read another column header."
+      }
+    },
+    {
+      "at": "00DF0B",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Check the placement's cached vertical coordinate during column admission.",
+      "notes": {
+        "00DF0B": "Y register is 1. Read the cached word at compact row +1.",
+        "00DF0E": "Subtract the active camera band top from the row Y.",
+        "00DF12": "Unsigned difference below the band height proceeds to the marker test.",
+        "00DF1A": "Skip a missed record in steps of five bytes.",
+        "00DF1C": "Retry the column-end test."
+      }
+    },
+    {
+      "at": "00DF1E",
+      "count": 18,
+      "m": 16,
+      "x": 16,
+      "role": "Require an unclaimed row before asking for a type 2 slot.",
+      "notes": {
+        "00DF23": "Any nonzero marker bypasses allocation. For this row, $01 and $87 both block a new claim.",
+        "00DF27": "Y is now 3. Load the corresponding bank-$3C source word.",
+        "00DF31": "Switch DBR to the source bank.",
+        "00DF36": "Only the low nibble determines the allocation class.",
+        "00DF39": "Type 2 becomes offset 4 in the allocator dispatch.",
+        "00DF3B": "The type 2 allocator returns M8/X16 with the free slot in X on success."
+      }
+    },
+    {
+      "at": "00DF3F",
+      "count": 32,
+      "m": 8,
+      "x": 16,
+      "role": "Record the successful claim and preserve its WRAM backlink.",
+      "notes": {
+        "00DF3F": "Full pool skips both the marker and slot writes.",
+        "00DF4A": "Write $01 in bank $7E at the compact row start.",
+        "00DF4C": "Restore DBR $3C to read the raw event fields.",
+        "00DF53": "Copy the low Y byte to slot +8.",
+        "00DF59": "Complete the integer Y word.",
+        "00DF5F": "Copy ID $21 into the type 2 slot.",
+        "00DF65": "Copy subtype zero. The handler never uses this byte to select a patch.",
+        "00DF70": "Retain only five high bits for the 13-bit X coordinate.",
+        "00DF75": "Mark the slot active.",
+        "00DF7C": "Store row address $FBDD in slot +$0C for later marker updates."
+      }
+    },
+    {
+      "at": "80F7A2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the bank-$3A handler through the recorded type 2 veneer.",
+      "notes": {
+        "80F7A2": "$80:F6CF + 2 * $21 contains $F7A2. The slot loop selects this short routine with M8/X8.",
+        "80F7A6": "The handler returns long. This near return resumes the type 2 slot loop."
+      }
+    },
+    {
+      "at": "3AFA48",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Interpret the local state byte as a table displacement.",
+      "notes": {
+        "3AFA48": "Force byte A and byte indexes.",
+        "3AFA4A": "Read the current slot's +1 byte.",
+        "3AFA4C": "Offsets 0, 2 and 4 address bank-$3A words. The code does not multiply or bounds-check."
+      }
+    },
+    {
+      "at": "3AFA55",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Require both officer destruction outcomes.",
+      "notes": {
+        "3AFA55": "Read the live story byte at $1FD8.",
+        "3AFA58": "Keep Bit's two bits and Byte's two bits. Higher results, including Vile, cannot affect this comparison.",
+        "3AFA5A": "XOR produces zero exactly when all four low bits are set.",
+        "3AFA5C": "Only that case reaches duplicate detection.",
+        "3AFA5E": "Otherwise mark the originating event row if present and retire immediately."
+      }
+    },
+    {
+      "at": "3AFA62",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the two patches once on admission.",
+      "notes": {
+        "3AFA62": "Scan all sixteen level slots for another occupied header carrying this ID.",
+        "3AFA66": "The returned Y byte is twice the number of other matches.",
+        "3AFA67": "A duplicate takes plain cleanup without patching or writing $87.",
+        "3AFA6B": "Index 0 changes the lower corridor first.",
+        "3AFA70": "Index 1 changes the upper corridor next.",
+        "3AFA75": "Enter state 2 after both synchronous calls. No camera test occurs on the admission dispatch.",
+        "3AFA77": "Return to the veneer."
+      }
+    },
+    {
+      "at": "3AFA78",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Use plain cleanup on duplicates and delayed retirement.",
+      "notes": {
+        "3AFA78": "Jump past the marker writer. This path leaves the linked row's $01 intact."
+      }
+    },
+    {
+      "at": "3AFA7C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Retain the patched slot while camera X lies in the horizontal window.",
+      "notes": {
+        "3AFA7C": "Use a 16-bit unsigned comparison for the primary scroll position.",
+        "3AFA84": "Below $1300 branches to retirement scheduling with A still wide.",
+        "3AFA89": "Restore byte A without changing the second comparison's carry.",
+        "3AFA8B": "Below $1600 returns directly. Values $1300 through $15FF retain state 2."
+      }
+    },
+    {
+      "at": "3AFA8D",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Leave cleanup for the next active pass.",
+      "notes": {
+        "3AFA8D": "Both bounds converge here. The lower branch enters M16 and the upper fallthrough M8.",
+        "3AFA91": "Store 4 in +1. The map stays changed and this dispatch does not yet release the slot.",
+        "3AFA93": "The in-window branch lands on this same RTL without changing state."
+      }
+    },
+    {
+      "at": "3AFA94",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Derive a patch origin from a fixed row rather than the placed event's coordinates.",
+      "notes": {
+        "3AFA97": "Preserve the one-byte selector 0 or 1.",
+        "3AFA99": "Two shifts give the four-byte anchor stride.",
+        "3AFA9C": "Use word A and byte X for each coordinate.",
+        "3AFA9E": "With DBR $06, both X records contain $14E0.",
+        "3AFAA5": "Save X - 16 = $14D0 in absolute scratch $002C.",
+        "3AFAA8": "Y anchors are $0790 and $0690.",
+        "3AFAAF": "Subtract 32 pixels, producing $0770 and $0670.",
+        "3AFAB4": "Recover the unscaled index.",
+        "3AFAB5": "Read patch ID $07 or $08 from consecutive bytes at $06:E0A1.",
+        "3AFAB8": "Pass the byte selector with absolute origin words already populated.",
+        "3AFABC": "Restore caller status."
+      }
+    },
+    {
+      "at": "3AFABD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from either anchor calculation.",
+      "notes": {
+        "3AFABD": "The two entering JSR sites both use M8/X8."
+      }
+    },
+    {
+      "at": "04D3E8",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Exclude the current slot when counting matching IDs.",
+      "notes": {
+        "04D3E8": "Widen A and indexes to compare absolute slot addresses.",
+        "04D3ED": "Begin at $1D18 with output length Y = 0.",
+        "04D3F3": "Skip a zero header word. Both +0 and +1 participate.",
+        "04D3FA": "Compare candidate and owner ID bytes. There is no subtype or position test.",
+        "04D3FE": "Different IDs do not enter the result list.",
+        "04D401": "Write the candidate address to low scratch before checking for self.",
+        "04D405": "Save D in $002C temporarily. The patch origin calculation overwrites this word later.",
+        "04D40B": "Self does not advance Y. Another match can overwrite its uncounted address.",
+        "04D40D": "The two increments count bytes, giving 0 through 30 for at most 15 other slots.",
+        "04D411": "Advance to the next $10-byte slot.",
+        "04D418": "$1E18 is exclusive. The last candidate base is $1E08.",
+        "04D41A": "Return to byte widths. Every possible Y result fits."
+      }
+    },
+    {
+      "at": "02D902",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Persist the blocked-route marker before releasing the slot.",
+      "notes": {
+        "02D904": "Widen indexes to load a full WRAM offset.",
+        "02D908": "A null backlink skips the marker write.",
+        "02D90E": "DBR now addresses bank $7E.",
+        "02D911": "For the recorded placement, write $87 to $7E:FBDD. The compact-row rebuild preserves this value.",
+        "02D914": "Restore DBR.",
+        "02D915": "Continue into the same slot clear used by state 4."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Clear three words without restoring map contents.",
+      "notes": {
+        "02D928": "Widen A for three word writes. Plain cleanup enters X8, and the marker path enters X16. No index is used.",
+        "02D92A": "Clear active and state together.",
+        "02D92C": "Clear +2 and +3.",
+        "02D92E": "Clear the final two bytes of the 16-byte slot. The row backlink itself is unchanged.",
+        "02D930": "Restore byte A. The dispatch loop normalizes indexes for the next slot."
+      }
+    },
+    {
+      "at": "02C411",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the two stage-relative patch pointers.",
+      "notes": {
+        "02C412": "Normalize A and indexes to bytes before doubling the selector.",
+        "02C419": "Y is the byte displacement 14 or 16.",
+        "02C41F": "Install DBR $05 for directory, descriptor and replacement reads.",
+        "02C423": "Set D to zero for shared scratch.",
+        "02C424": "Use word registers and clear carry.",
+        "02C42C": "Twice the stage byte gives $14 for Doppler I.",
+        "02C42F": "Read $0082 from $05:E74D. Add twice the patch ID.",
+        "02C433": "The resulting indices $90 and $92 select the words at $05:E7C9 and $05:E7CB.",
+        "02C436": "Save $EE44 or $EE5B as the bank-$05 descriptor base.",
+        "02C43B": "Initialize foreground destination base $5000.",
+        "02C441": "Cache the resource base word from $09C5.",
+        "02C449": "Neither reviewed descriptor starts with a zero word.",
+        "02C44B": "An empty patch restores the caller without writes."
+      }
+    },
+    {
+      "at": "02C44E",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Select the foreground layer for both descriptors.",
+      "notes": {
+        "02C44E": "Shift descriptor bit 0 into carry. Both headers begin with $01.",
+        "02C44F": "Take the foreground branch with X still zero."
+      }
+    },
+    {
+      "at": "02C460",
+      "count": 44,
+      "m": 16,
+      "x": 16,
+      "role": "Parse each seven-byte command and prepare a foreground map-cell address.",
+      "notes": {
+        "02C460": "Layer offset zero selects foreground.",
+        "02C462": "Skip the one-byte layer header.",
+        "02C467": "Clear the first-qualifying-cell latch once per command.",
+        "02C46A": "Clear the qualifying count for this run.",
+        "02C473": "Read at descriptor offsets 1, 8, 15 and 22. Each actual command is $8F.",
+        "02C478": "The masked zero byte at offset 22 ends either descriptor.",
+        "02C47A": "After masking bit 7, shift $0F to seven cells with carry set.",
+        "02C47B": "Both descriptors take the vertical fallthrough.",
+        "02C483": "The two increments make coordinate index 2, selecting Y.",
+        "02C486": "The second transfer destination is one word after the first.",
+        "02C488": "Store the seven-cell loop count.",
+        "02C48F": "Retain bits 7 and 0 as command flags $81.",
+        "02C498": "Add the run's X displacement of 0, 16 or 32 pixels to $14D0.",
+        "02C4A1": "The Y displacement is zero in all six runs.",
+        "02C4AA": "Add the relative source offset to this patch's own base. The six bank-$05 starts are $EF44, $EF52, $EF60, $EF6E, $EF7C and $EF8A.",
+        "02C4AE": "Preserve the next command cursor while computing this cell's scene address.",
+        "02C4B1": "Foreground offset zero skips the alternate layer helper.",
+        "02C4B3": "Use the foreground scene grid and current pixel coordinates to return a byte index in A.",
+        "02C4B7": "Rejoin the common write path."
+      }
+    },
+    {
+      "at": "02C4BD",
+      "count": 22,
+      "m": 16,
+      "x": 16,
+      "role": "Commit all 42 cells regardless of visibility.",
+      "notes": {
+        "02C4BD": "Recover the descriptor cursor.",
+        "02C4BF": "The foreground layer adds zero.",
+        "02C4C2": "Read one little-endian replacement word.",
+        "02C4C4": "Unconditionally store the map word. Columns 333..335 cover rows 119..125 then 103..109.",
+        "02C4C8": "Only after writing WRAM is this cell checked for a queued update.",
+        "02C4CB": "Two increments advance by one source word.",
+        "02C4D0": "Use index 2, the vertical axis for these commands.",
+        "02C4D9": "Advance Y by 16 pixels.",
+        "02C4DE": "Continue until all seven cells were committed.",
+        "02C4E3": "No qualifying cells means no queued command for this run.",
+        "02C4E5": "Otherwise prepare the two column transfers.",
+        "02C4E8": "Resume at the same descriptor's next command."
+      }
+    },
+    {
+      "at": "02C4EB",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Restore the outer handler environment.",
+      "notes": {
+        "02C4EB": "Restore DBR before the next anchor row.",
+        "02C4EC": "Return D to the current type 2 slot.",
+        "02C4ED": "Restore the caller's saved widths."
+      }
+    },
+    {
+      "at": "02C4EE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Finish this patch.",
+      "notes": {
+        "02C4EE": "The route calls with byte registers. Return to $3A:FABC."
+      }
+    },
+    {
+      "at": "02C4EF",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Count eligible cells and latch the first source and destination.",
+      "notes": {
+        "02C4EF": "The helper returns comparison flags from either X or Y.",
+        "02C4F2": "Equality is accepted before carry is checked. This matters when the X test returned early.",
+        "02C4F4": "Carry set and Z clear means strictly above the returned bound.",
+        "02C4F6": "Count the accepted cell.",
+        "02C4FC": "Later qualifying cells only increase the count.",
+        "02C4FE": "Remember the first qualifying cell.",
+        "02C503": "Latch its replacement word pointer before the parser advances it.",
+        "02C505": "Compute the first destination from the current coordinates."
+      }
+    },
+    {
+      "at": "02C509",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Choose the camera coordinates for the foreground.",
+      "notes": {
+        "02C50C": "Set the X pointer to $1E5D.",
+        "02C511": "Set the Y pointer to $1E60.",
+        "02C515": "Offset zero uses these foreground pointers."
+      }
+    },
+    {
+      "at": "02C521",
+      "count": 28,
+      "m": 16,
+      "x": 16,
+      "role": "Check horizontal and vertical margins with unsigned word arithmetic.",
+      "notes": {
+        "02C524": "Reference X is camera X plus 128.",
+        "02C52B": "Align the cell left edge to 16 pixels.",
+        "02C52F": "Use the cell center.",
+        "02C539": "For these aligned cells compare (X - cameraX + 32) modulo 65536 with 304.",
+        "02C53C": "Greater or equal returns immediately. Equality at camera X $13C0, $13D0 or $13E0 is accepted by $02:C4F2 without reading camera Y.",
+        "02C541": "Only a strictly smaller X result reaches the second comparison. Reference Y is camera Y plus 112.",
+        "02C556": "Compare (Y - cameraY + 16) modulo 65536 with 240. Equality is accepted by the caller.",
+        "02C559": "RTS preserves the returned comparison flags."
+      }
+    },
+    {
+      "at": "02C719",
+      "count": 22,
+      "m": 16,
+      "x": 16,
+      "role": "Calculate the first queued address for a vertical run.",
+      "notes": {
+        "02C71B": "X bit 8 supplies the page. It is zero for all three columns.",
+        "02C724": "Start at $5000 on this page.",
+        "02C72E": "The term (X & $00F0) >> 3 selects $1A, $1C or $1E.",
+        "02C738": "Add the column term to (Y & $00F0) << 2.",
+        "02C73C": "A full seven-cell run starts at $51DA, $51DC or $51DE in either corridor. Each skipped leading cell adds $40."
+      }
+    },
+    {
+      "at": "02C55A",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Select the vertical wrapping check.",
+      "notes": {
+        "02C55A": "Preserve the parser's next-command cursor.",
+        "02C55E": "Stride one has bit zero set, selecting $02:C5E9."
+      }
+    },
+    {
+      "at": "02C567",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Determine whether this column needs a second segment.",
+      "notes": {
+        "02C567": "Test the last qualifying address against the current page boundary.",
+        "02C56A": "The six reviewed runs fit, so carry goes directly to the single-segment writer."
+      }
+    },
+    {
+      "at": "02C5E9",
+      "count": 15,
+      "m": 16,
+      "x": 16,
+      "role": "Prove the two patches cannot cross the vertical page boundary.",
+      "notes": {
+        "02C5EC": "Start with the number of additional cells after the first.",
+        "02C5F2": "Six left shifts give the distance in destination words at $40 per cell.",
+        "02C5F6": "Record the last destination.",
+        "02C5FA": "Set row bits 5..9 to form the last row address in this column.",
+        "02C5FF": "Rows 7..13 within either 16-cell page cannot wrap. Any qualifying contiguous subset is shorter."
+      }
+    },
+    {
+      "at": "02C642",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Keep the no-wrap result.",
+      "notes": {
+        "02C642": "Return with carry set from the unsigned comparison."
+      }
+    },
+    {
+      "at": "02C57F",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Submit the single segment and resume the patch parser.",
+      "notes": {
+        "02C57F": "Call the writer once for this nonempty qualifying run.",
+        "02C582": "Restore the saved descriptor cursor."
+      }
+    },
+    {
+      "at": "02C643",
+      "count": 58,
+      "m": 16,
+      "x": 16,
+      "role": "Construct two adjacent WRAM commands per qualifying vertical run.",
+      "notes": {
+        "02C646": "Use the low 11 bits of the current producer offset.",
+        "02C64D": "First command starts at $F000 plus that offset.",
+        "02C659": "Second command follows 4 + 4N bytes later for N eligible cells.",
+        "02C660": "The two long pointers use bank $7E.",
+        "02C662": "Use byte A and word Y to write the headers.",
+        "02C66A": "Write flags $81 to the first header.",
+        "02C66C": "Write matching flags to the second.",
+        "02C673": "Store the first destination word at header +1.",
+        "02C678": "The second destination is one word to the right.",
+        "02C683": "Store 4N as the payload byte count at header +3.",
+        "02C685": "The other header has the same byte count.",
+        "02C68A": "Read the current replacement ID in bank $05.",
+        "02C693": "Compute the source address as the cached base plus eight times the ID.",
+        "02C69E": "Foreground keeps the source bank supplied in $09C7.",
+        "02C6A5": "Temporarily install that source data bank.",
+        "02C6AB": "Axis index 2 selects the vertical packer.",
+        "02C6AD": "Route four source words to the paired commands without changing the map again.",
+        "02C6B0": "Continue at DBR restoration."
+      }
+    },
+    {
+      "at": "02C6F4",
+      "count": 21,
+      "m": 16,
+      "x": 16,
+      "role": "Advance the two command cursors for one cell.",
+      "notes": {
+        "02C6FA": "Send the first source word to the first command.",
+        "02C702": "Send the second to the paired command at the same relative offset.",
+        "02C70C": "Advance two bytes and store the third in the first command.",
+        "02C714": "Store the fourth in the paired command.",
+        "02C717": "Y has advanced four bytes for both commands."
+      }
+    },
+    {
+      "at": "02C6B5",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Publish the producer offset after filling both payloads.",
+      "notes": {
+        "02C6B5": "Restore the patch source bank $05.",
+        "02C6B6": "Advance to the next two-byte map ID.",
+        "02C6BD": "Repeat for the remaining qualifying cells.",
+        "02C6C1": "Add final Y to the second command base.",
+        "02C6C7": "Subtract $F000 and publish the next cursor. A fully eligible seven-cell column occupies 64 bytes."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 slot at $1D18 + index * $10, index 0..15",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Zero header means free. Activation increments the low byte. Duplicate detection tests both bytes.",
+      "refs": [
+        "00DF75",
+        "04D3F0",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Type 2 slot at $1D18 + index * $10, index 0..15",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even offset into three handler words. State zero tries patches, 2 monitors scroll and 4 retires.",
+      "refs": [
+        "3AFA4A",
+        "3AFA75",
+        "3AFA91"
+      ]
+    },
+    {
+      "base": "Type 2 slot at $1D18 + index * $10, index 0..15",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X $1380 for this marker. Not the patch origin.",
+      "refs": [
+        "00DF6B",
+        "00DF72"
+      ]
+    },
+    {
+      "base": "Type 2 slot at $1D18 + index * $10, index 0..15",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y $0680 for this marker.",
+      "refs": [
+        "00DF53",
+        "00DF59"
+      ]
+    },
+    {
+      "base": "Type 2 slot at $1D18 + index * $10, index 0..15",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Event ID $21, also the duplicate key.",
+      "refs": [
+        "00DF5F",
+        "04D3F7",
+        "04D3FA"
+      ]
+    },
+    {
+      "base": "Type 2 slot at $1D18 + index * $10, index 0..15",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype $00 in the package. The two anchor indices come from immediate loads.",
+      "refs": [
+        "00DF65",
+        "3AFA69",
+        "3AFA6E"
+      ]
+    },
+    {
+      "base": "Type 2 slot at $1D18 + index * $10, index 0..15",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Bank-$7E offset of the source row, $FBDD for stage index 95.",
+      "refs": [
+        "00DF7C",
+        "02D906"
+      ]
+    },
+    {
+      "base": "WRAM $7E:FBDD",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "A claim writes 1. Rejection writes $87, which a rebuild preserves. Both values block admission until a corresponding reset.",
+      "refs": [
+        "00DDEE",
+        "00DF1E",
+        "00DF4A",
+        "02D911"
+      ]
+    },
+    {
+      "base": "WRAM $7E:FBDD",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Cached Y tested against the scan band before claiming a slot.",
+      "refs": [
+        "00DDFC",
+        "00DF0B"
+      ]
+    },
+    {
+      "base": "WRAM $7E:FBDD",
+      "offset": "+$03",
+      "size": 2,
+      "meaning": "Little-endian offset $F4C3 in the event stream bank $3C.",
+      "refs": [
+        "00DE03",
+        "00DF27"
+      ]
+    },
+    {
+      "base": "Stage $0A source record $3C:F4C3",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Low nibble 2 selects the type 2 pool.",
+      "refs": [
+        "00DF34",
+        "00DF36"
+      ]
+    },
+    {
+      "base": "Stage $0A source record $3C:F4C3",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Event ID $21.",
+      "refs": [
+        "00DF5C"
+      ]
+    },
+    {
+      "base": "Stage $0A source record $3C:F4C3",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "Subtype zero.",
+      "refs": [
+        "00DF62"
+      ]
+    },
+    {
+      "base": "Stage $0A source record $3C:F4C3",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "X in the low 13 bits. Bit 15 is clear because two more records follow in this column.",
+      "refs": [
+        "00DE14",
+        "00DF68",
+        "00DF6E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1FD8",
+      "size": 1,
+      "meaning": "Bit result in bits 0..1, Byte result in 2..3. Both two-bit fields must equal 3.",
+      "refs": [
+        "3AFA55",
+        "3AFA58",
+        "3AFA5A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1E5D",
+      "size": 2,
+      "meaning": "Unsigned foreground camera X used for slot lifetime and the horizontal visibility check.",
+      "refs": [
+        "3AFA7E",
+        "02C509"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1E60",
+      "size": 2,
+      "meaning": "Foreground camera Y used for queue qualification only.",
+      "refs": [
+        "02C50E"
+      ]
+    },
+    {
+      "base": "Bank $06 anchor data",
+      "offset": "+$E0A1",
+      "size": 2,
+      "meaning": "Two one-byte patch selectors, $07 then $08.",
+      "refs": [
+        "3AFAB5"
+      ]
+    },
+    {
+      "base": "Bank $06 anchor data",
+      "offset": "+$E0A3",
+      "size": 8,
+      "meaning": "Two records with word X then word Y. Four bytes per record, indexed by the original byte row times four.",
+      "refs": [
+        "3AFA9E",
+        "3AFAA8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$2C",
+      "size": 2,
+      "meaning": "Temporarily holds the owner address during duplicate detection, then patch origin X.",
+      "refs": [
+        "04D405",
+        "3AFAA5",
+        "02C496"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$2E",
+      "size": 2,
+      "meaning": "Patch origin Y.",
+      "refs": [
+        "3AFAAF",
+        "02C49F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Current descriptor pointer in DBR $05. A run's source offset is relative to this base.",
+      "refs": [
+        "02C436",
+        "02C4A8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Current replacement pointer. The queue packer reuses this scratch word only after the column's map writes finish.",
+      "refs": [
+        "02C4AA",
+        "02C4C2",
+        "02C693"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1FE4",
+      "size": 2,
+      "meaning": "Number of qualifying cells in this run, zero to seven. The command writer consumes the count.",
+      "refs": [
+        "02C46A",
+        "02C4F6",
+        "02C6BA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1FE6",
+      "size": 2,
+      "meaning": "Latch for the first qualifying cell. One source and one address are saved per qualifying run.",
+      "refs": [
+        "02C467",
+        "02C4F9",
+        "02C4FE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1FE8",
+      "size": 2,
+      "meaning": "Run control bits 7 and 0 retained for the command flags.",
+      "refs": [
+        "02C48F",
+        "02C667"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1FEA",
+      "size": 2,
+      "meaning": "Word displacement 2 advances Y and selects the vertical packing branch.",
+      "refs": [
+        "02C470",
+        "02C480",
+        "02C483",
+        "02C4D0",
+        "02C6A8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$A6",
+      "size": 2,
+      "meaning": "Producer offset from $7E:F000. The next append masks it with $07FF.",
+      "refs": [
+        "02C643",
+        "02C646",
+        "02C6C7"
+      ]
+    },
+    {
+      "base": "Paired queue records in bank $7E",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Flags $81 for each reviewed vertical run.",
+      "refs": [
+        "02C66A",
+        "02C66C"
+      ]
+    },
+    {
+      "base": "Paired queue records in bank $7E",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Destination in words. The second descriptor targets the adjacent word.",
+      "refs": [
+        "02C673",
+        "02C678"
+      ]
+    },
+    {
+      "base": "Paired queue records in bank $7E",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Payload length in bytes, four per qualifying cell. The payload begins at offset 4.",
+      "refs": [
+        "02C683",
+        "02C685"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F7A3",
+      "width": 3,
+      "bank": "3A",
+      "target": "3AFA48",
+      "use": "80F7A2",
+      "meaning": "Long operand of the recorded JSL and RTS veneer."
+    },
+    {
+      "at": "3CCE5F",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CF1F3",
+      "use": "00DD8B",
+      "meaning": "Stage $0A stream pointer indexed through data bank $3C with two bytes per stage."
+    },
+    {
+      "at": "3AFA4F",
+      "width": 2,
+      "bank": "3A",
+      "target": "3AFA55",
+      "use": "3AFA4C",
+      "meaning": "Byte offset 0 selects officer gate in the bank-$3A word table."
+    },
+    {
+      "at": "3AFA51",
+      "width": 2,
+      "bank": "3A",
+      "target": "3AFA7C",
+      "use": "3AFA4C",
+      "meaning": "Byte offset 2 selects retention window in the bank-$3A word table."
+    },
+    {
+      "at": "3AFA53",
+      "width": 2,
+      "bank": "3A",
+      "target": "3AFA78",
+      "use": "3AFA4C",
+      "meaning": "Byte offset 4 selects cleanup in the bank-$3A word table."
+    },
+    {
+      "at": "3AFA5F",
+      "width": 3,
+      "bank": "02",
+      "target": "02D902",
+      "use": "3AFA5E",
+      "meaning": "Write the linked rejection marker and clear this slot."
+    },
+    {
+      "at": "3AFA63",
+      "width": 3,
+      "bank": "04",
+      "target": "04D3E8",
+      "use": "3AFA62",
+      "meaning": "Count occupied entries with the same ID except self."
+    },
+    {
+      "at": "3AFA6C",
+      "width": 2,
+      "bank": "3A",
+      "target": "3AFA94",
+      "use": "3AFA6B",
+      "meaning": "Index zero selects the lower corridor."
+    },
+    {
+      "at": "3AFA71",
+      "width": 2,
+      "bank": "3A",
+      "target": "3AFA94",
+      "use": "3AFA70",
+      "meaning": "Index one selects the upper corridor."
+    },
+    {
+      "at": "3AFA79",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "3AFA78",
+      "meaning": "Clear without changing the source marker."
+    },
+    {
+      "at": "3AFAB9",
+      "width": 3,
+      "bank": "02",
+      "target": "02C411",
+      "use": "3AFAB8",
+      "meaning": "Apply one relative patch while retaining the supplied origin."
+    },
+    {
+      "at": "05E7C9",
+      "width": 2,
+      "bank": "05",
+      "target": "05EE44",
+      "use": "02C433",
+      "meaning": "Patch $07. Directory base $05:E739 plus $82 and twice the selector."
+    },
+    {
+      "at": "05E7CB",
+      "width": 2,
+      "bank": "05",
+      "target": "05EE5B",
+      "use": "02C433",
+      "meaning": "Patch $08. The next word of the same stage directory."
+    },
+    {
+      "at": "02C4B4",
+      "width": 3,
+      "bank": "04",
+      "target": "04BF1B",
+      "use": "02C4B3",
+      "meaning": "Calculate the foreground map word offset for this cell."
+    },
+    {
+      "at": "02C4C9",
+      "width": 2,
+      "bank": "02",
+      "target": "02C4EF",
+      "use": "02C4C8",
+      "meaning": "Check queue eligibility after the cell write."
+    },
+    {
+      "at": "02C4F0",
+      "width": 2,
+      "bank": "02",
+      "target": "02C509",
+      "use": "02C4EF",
+      "meaning": "Return the effective unsigned comparison flags."
+    },
+    {
+      "at": "02C506",
+      "width": 2,
+      "bank": "02",
+      "target": "02C719",
+      "use": "02C505",
+      "meaning": "Latch the first queued destination."
+    },
+    {
+      "at": "02C4E6",
+      "width": 2,
+      "bank": "02",
+      "target": "02C55A",
+      "use": "02C4E5",
+      "meaning": "Handle a nonempty run."
+    },
+    {
+      "at": "02C568",
+      "width": 2,
+      "bank": "02",
+      "target": "02C5E9",
+      "use": "02C567",
+      "meaning": "Check vertical wrapping."
+    },
+    {
+      "at": "02C580",
+      "width": 2,
+      "bank": "02",
+      "target": "02C643",
+      "use": "02C57F",
+      "meaning": "Prepare the paired queue commands."
+    },
+    {
+      "at": "02C6AE",
+      "width": 2,
+      "bank": "02",
+      "target": "02C6F4",
+      "use": "02C6AD",
+      "meaning": "Pack the vertical payload."
+    }
+  ],
+  "gaps": [
+    "XSharp applies this geometry at load before tessellation. StageProgress checks the imported low nibble, session officer outcomes or an explicit variant. JsonLevelLoader.ApplyForegroundVariants changes a cell only when its current underlying map matches the packaged From value. The native $02:C4C4 store has no original-ID guard. All 42 From values matched the unmodified package, so this distinction matters for edits or prior changes. The code paths establish a timing and guard difference, not an observed visual mismatch.",
+    "LevelEntityLoader separately asks StageObjectEnabled about $45 and $5A. The package and existing tests establish the managed routing model. They do not demonstrate independent activation, duplicate suppression, row marking or delayed cleanup of a live $21 slot. No emulator or project tests ran.",
+    "The event table is addressed through its inventory mirror $80:F6CF, also visible at $00:F6CF. The handler expects DBR $06 for its absolute anchor reads as in the X3 stage documentation. Its caller's bank setup was not traced here. The source stream builder sets DBR $3C and the patch parser sets DBR $05 explicitly.",
+    "The review follows the two known foreground patches through command construction only. Actual scheduling, queue consumption, alternate layer, horizontal runs, wrapped runs and the camera frames admitting this placement remain unverified. A visibility comparison at equality is a static condition, not evidence that a particular camera frame reached it."
+  ]
+}

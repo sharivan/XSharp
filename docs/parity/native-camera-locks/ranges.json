@@ -1,0 +1,52 @@
+{
+  "entries": [
+    {
+      "game": "X1",
+      "romSha1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
+      "ranges": [
+        {
+          "address": "86:E4E2",
+          "length": 2030,
+          "sha256": "6b9bf26f8958ef79ca97f717c9849a00737be12b6b90dbd25a70df1fe162ede3"
+        },
+        {
+          "address": "86:ECD0",
+          "length": 280,
+          "sha256": "68e29b4f740bf15135c83f1631f66080a65913fcf5f56114a4c52b7c5778f0bd"
+        }
+      ]
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283cded6aeaa0604597b2e33c",
+      "ranges": [
+        {
+          "address": "82:EBE9",
+          "length": 3835,
+          "sha256": "f54f124b54a28b535b310705ebe0ae4b686237270552e757e50f8631cdcc7694"
+        },
+        {
+          "address": "82:FAE4",
+          "length": 504,
+          "sha256": "7281a593670bdde3c4cf7f6b2f02d378bef5e057a3130c9ac0b2fd80b8c88efb"
+        }
+      ]
+    },
+    {
+      "game": "X3",
+      "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
+      "ranges": [
+        {
+          "address": "83:DE43",
+          "length": 5257,
+          "sha256": "0c5830c59e8968009e092ecb9dad799d070b5c6545d80714225b613384fb938b"
+        },
+        {
+          "address": "83:F2CC",
+          "length": 576,
+          "sha256": "69d1805ca1f60b0c9318501cbf5358b37a3e175548bc7b45ec6a2e178691adf4"
+        }
+      ]
+    }
+  ]
+}

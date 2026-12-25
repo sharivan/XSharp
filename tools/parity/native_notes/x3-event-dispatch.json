@@ -1,0 +1,1006 @@
+{
+  "id": "x3-event-dispatch",
+  "game": "X3",
+  "title": "Type 2 scheduling, slot allocation and release",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Four callers run the slot scheduler before the moving-camera scan. That scan can reuse a just-released slot but cannot retroactively dispatch it in the completed pass. The scheduler selects one of two ascending sweeps of sixteen 16-byte slots. With $1F2A clear, every nonzero leading byte is eligible. With $1F2A nonzero, only bit 7 qualifies. Both use byte indices for the same 35-word program-bank directory. Allocation instead uses word indices and tests a whole leading word for zero. A full scan leaves the source marker untouched. Release can write $87, rearm the marker or preserve it before clearing three slot words. CameraEventSpawner.cs uses the same base, stride and count for selected X3 entities when original slots are enabled.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/x3-event-review.md",
+    "docs/levels/x3-open-event-audit.md",
+    "docs/parity/native-code/x3/x3-proximity.md",
+    "XSharp/Engine/Entities/CameraEventSpawner.cs"
+  ],
+  "blocks": [
+    {
+      "at": "008D6C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Run the scheduler and then scan camera bands at $00:8D6C.",
+      "notes": {
+        "008D6C": "Call the scheduler with D and P saved by the callee. The two JSR operands are independent of the entry widths.",
+        "008D6F": "Enter the camera scanner only after the scheduler returns. It sets both widths to 16 bits at $00:DE3D."
+      }
+    },
+    {
+      "at": "008DE4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Run the scheduler and then scan camera bands at $00:8DE4.",
+      "notes": {
+        "008DE4": "Call the scheduler with D and P saved by the callee. The two JSR operands are independent of the entry widths.",
+        "008DE7": "Enter the camera scanner only after the scheduler returns. It sets both widths to 16 bits at $00:DE3D."
+      }
+    },
+    {
+      "at": "009C51",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Run the scheduler and then scan camera bands at $00:9C51.",
+      "notes": {
+        "009C51": "Call the scheduler with D and P saved by the callee. The two JSR operands are independent of the entry widths.",
+        "009C54": "Enter the camera scanner only after the scheduler returns. It sets both widths to 16 bits at $00:DE3D."
+      }
+    },
+    {
+      "at": "009CE5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Run the scheduler and then scan camera bands at $00:9CE5.",
+      "notes": {
+        "009CE5": "Call the scheduler with D and P saved by the callee. The two JSR operands are independent of the entry widths.",
+        "009CE8": "Enter the camera scanner only after the scheduler returns. It sets both widths to 16 bits at $00:DE3D."
+      }
+    },
+    {
+      "at": "00D957",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Save caller state before the successive direct-page passes.",
+      "notes": {
+        "00D957": "Preserve the incoming CPU flags. Entry widths are illustrative until REP and SEP establish them.",
+        "00D958": "Save D once for the outer scheduler. The per-slot loop will reuse it as the record base.",
+        "00D95B": "Force byte indices independently of the word accumulator.",
+        "00D960": "A nonzero $1F2B skips the two saved coordinate words.",
+        "00D965": "Store the first word before the actor passes.",
+        "00D96B": "Store the second word.",
+        "00D96E": "Restore byte accumulator width for the scheduler flags.",
+        "00D970": "Increment the task counter before the later type 2 choice.",
+        "00D973": "Clear the per-pass byte. The intervening actor passes are outside this block."
+      }
+    },
+    {
+      "at": "00DA16",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the preceding pool selection before reading the type 2 gate.",
+      "notes": {
+        "00DA16": "The separate $1F29 flag controls the preceding 32-byte pool.",
+        "00DA19": "Zero selects its regular sweep.",
+        "00DA1B": "The restricted preceding sweep returns through $00:DB5A.",
+        "00DA1E": "Join the type 2 gate without executing the regular preceding sweep."
+      }
+    },
+    {
+      "at": "00DA20",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Read the type 2 gate as one byte and choose the restricted pass.",
+      "notes": {
+        "00DA20": "The regular preceding sweep returns through $00:DB29.",
+        "00DA23": "Both preceding returns have set byte widths, so adjacent $1F2B does not participate in this zero test.",
+        "00DA26": "Exactly zero selects the regular type 2 sweep.",
+        "00DA28": "Any nonzero value selects the high-bit-only sweep.",
+        "00DA2B": "Skip the regular sweep. A pass never executes both versions here."
+      }
+    },
+    {
+      "at": "00DA2D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Run the regular sweep when selected, then continue with the next pool.",
+      "notes": {
+        "00DA2D": "Call the ordinary type 2 sweep.",
+        "00DA30": "Both sweeps converge here before a different pool rooted at $0AE8.",
+        "00DA35": "Clear bit 6 in $1F5F after that later pass.",
+        "00DA38": "Restore the outer direct page saved at $00:D958.",
+        "00DA39": "Restore the outer CPU flags."
+      }
+    },
+    {
+      "at": "00DA3A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the outer task.",
+      "notes": {
+        "00DA3A": "The shown byte-mode caller resumes after JSR. RTS itself is width-independent."
+      }
+    },
+    {
+      "at": "00DB29",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Confirm the regular preceding sweep return widths.",
+      "notes": {
+        "00DB29": "Force A and both indices to bytes before returning to $00:DA23."
+      }
+    },
+    {
+      "at": "00DB5A",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Confirm the restricted preceding sweep return widths.",
+      "notes": {
+        "00DB5A": "Force A and both indices to bytes before the branch from $00:DA1E."
+      }
+    },
+    {
+      "at": "00DB5D",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch every active type 2 slot in ascending address order.",
+      "notes": {
+        "00DB5D": "Use a word accumulator to construct the direct page.",
+        "00DB5F": "First slot is $1D18.",
+        "00DB62": "D is the slot address, independent of the dispatch index.",
+        "00DB63": "Force both widths to eight bits at the top of each iteration.",
+        "00DB67": "Skip a zero leading byte regardless of the state byte at offset one.",
+        "00DB69": "Read the raw selector from slot offset $0A.",
+        "00DB6B": "Double the byte ID to form a word displacement. There is no range check or separate high-byte read.",
+        "00DB6D": "JSR indexes the program-bank table at $00:F6CF. Its mirror in the inventory is $80:F6CF. A long-call veneer then returns through RTS.",
+        "00DB70": "REP clears carry and widens A only. A handler may return with 16-bit indices, which are unused until SEP.",
+        "00DB72": "Reconstruct the next address from D. A handler must restore D if it borrowed another direct page.",
+        "00DB73": "Advance exactly one 16-byte record, even when the handler retired the current slot.",
+        "00DB79": "Stop at $1E18, one stride beyond the last base $1E08.",
+        "00DB7B": "Normalize both widths before returning."
+      }
+    },
+    {
+      "at": "00DB7E",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch only high-bit records when the gate is nonzero.",
+      "notes": {
+        "00DB80": "Begin at the same first slot as the ordinary pass.",
+        "00DB83": "Install the current record base as D.",
+        "00DB84": "Restore byte registers for each eligibility test.",
+        "00DB88": "BPL skips the entire range $00 through $7F. For example, a newly admitted $01 slot waits while this gate is active.",
+        "00DB8A": "The eligibility bit is on offset zero, separate from the selector at offset $0A.",
+        "00DB8C": "Multiply the selector by two in byte mode.",
+        "00DB8E": "Use exactly the same indexed JSR as the ordinary pass.",
+        "00DB91": "Restore word A and clear carry without assuming a particular returned index width.",
+        "00DB94": "Derive the next 16-byte slot from D. A skipped slot stays occupied.",
+        "00DB9A": "Repeat for the same half-open range [$1D18,$1E18).",
+        "00DB9C": "Leave A, X and Y in byte mode."
+      }
+    },
+    {
+      "at": "048D98",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "One grouped increment includes the type 2 restriction byte.",
+      "notes": {
+        "048D98": "Six adjacent byte counters are incremented on this path.",
+        "048DA4": "Increment $1F2A along with the neighboring gates. The scheduler tests nonzero rather than a specific bit.",
+        "048DA7": "The next counter is separate from the type 2 choice."
+      }
+    },
+    {
+      "at": "048E5F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "A corresponding grouped decrement includes the same gate.",
+      "notes": {
+        "048E5F": "This sequence decrements the same six bytes.",
+        "048E6B": "A transition from one to zero permits the regular sweep on the next gate read.",
+        "048E6E": "Decrement the independent neighboring counter."
+      }
+    },
+    {
+      "at": "00F742",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Handle directory ID $0A without calling an event.",
+      "notes": {
+        "00F742": "Immediate RTS leaves the slot unchanged."
+      }
+    },
+    {
+      "at": "00F766",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Show the shared veneer for selectors $14 and $15.",
+      "notes": {
+        "00F766": "Both directory words reach this long call. The original ID remains in slot offset $0A.",
+        "00F76A": "The event returns here by RTL, then RTS returns to the selected sweep."
+      }
+    },
+    {
+      "at": "00F7A7",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Handle the final directory ID $22 without a long call.",
+      "notes": {
+        "00F7A7": "The last word also points to an immediate RTS. No implicit retirement occurs."
+      }
+    },
+    {
+      "at": "00DE3A",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Set the scanner context after the slot scheduler has returned.",
+      "notes": {
+        "00DE3A": "Preserve the original data bank, D and status.",
+        "00DE3D": "Both widths become 16 bits before the scanner sets up its scratch words.",
+        "00DE42": "D is now zero for the two camera-band call sites."
+      }
+    },
+    {
+      "at": "00DE87",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Read one horizontally exposed column.",
+      "notes": {
+        "00DE87": "Call the row reader with word indices and D zero."
+      }
+    },
+    {
+      "at": "00DEC0",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Read a column from the vertical strip loop.",
+      "notes": {
+        "00DEC0": "Use the same reader and widths for the vertical path."
+      }
+    },
+    {
+      "at": "00DF1E",
+      "count": 18,
+      "m": 16,
+      "x": 16,
+      "role": "Translate an unclaimed camera row into the allocator index.",
+      "notes": {
+        "00DF1E": "D is zero, DBR is $7E and Y is one on entry to this in-band candidate.",
+        "00DF23": "Skip all nonzero marker bytes. No allocation occurs for a claimed or suppressed row.",
+        "00DF27": "Read the bank-relative source record word from row offset three.",
+        "00DF29": "Keep that source pointer at direct-page $18.",
+        "00DF31": "Select source bank $3C. Its low addresses mirror the slot pool in WRAM.",
+        "00DF36": "Take the low nibble of the source header, separately from the event ID at source offset three.",
+        "00DF39": "Type 2 becomes the byte displacement four in the allocator directory.",
+        "00DF3B": "Call with word A and X. This call returns byte A, word X and the allocation result in Z."
+      }
+    },
+    {
+      "at": "02D832",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Choose a pool by a pre-scaled word displacement.",
+      "notes": {
+        "02D832": "Ensure both widths are 16 bits. X is already doubled by the scanner.",
+        "02D834": "Type 2 uses the word at $02:D83B. A direct dynamic caller can enter $02:D88D instead."
+      }
+    },
+    {
+      "at": "02D88D",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Search for the first completely empty leading word.",
+      "notes": {
+        "02D88D": "Widen both registers even when entered directly from a byte-mode producer.",
+        "02D88F": "X holds a full WRAM offset, starting at $1D18.",
+        "02D892": "Test offsets zero and one as a single word. A zero status with nonzero state cannot be reclaimed by this search.",
+        "02D895": "The first zero word returns success without modifying memory.",
+        "02D899": "Skip 16 bytes after each occupied record.",
+        "02D89D": "The upper bound $1E18 is exclusive.",
+        "02D8A0": "Compare unsigned and continue below the bound.",
+        "02D8A2": "On exhaustion retain word indices and narrow A.",
+        "02D8A4": "A = 1 clears Z. X points one past the pool and must not be used as a destination."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return a free slot without reserving it.",
+      "notes": {
+        "02D8C1": "SEP sets M and Z explicitly. X remains the 16-bit address of the selected free slot.",
+        "02D8C3": "The caller owns the actual reservation and initialization."
+      }
+    },
+    {
+      "at": "00DF3F",
+      "count": 32,
+      "m": 8,
+      "x": 16,
+      "role": "Claim the row only after the search succeeds and populate the slot.",
+      "notes": {
+        "00DF3F": "If Z is clear, bypass every claim and slot store. The next candidate is still considered.",
+        "00DF47": "Temporarily switch to bank $7E to update the source row.",
+        "00DF4A": "Set its marker to one before writing any slot payload.",
+        "00DF4C": "Restore bank $3C for record reads and mirrored low-WRAM writes.",
+        "00DF4D": "Y is a word index. Start at source offset one.",
+        "00DF53": "Copy the low Y byte.",
+        "00DF59": "Copy the high Y byte.",
+        "00DF5F": "Source offset three supplies the selector used by both slot passes.",
+        "00DF65": "Source offset four supplies the parameter.",
+        "00DF6B": "Copy low X.",
+        "00DF70": "Discard the three high source flags, leaving 13 position bits.",
+        "00DF72": "Write high X.",
+        "00DF75": "Increment the leading zero byte to one. This enables the ordinary pass only.",
+        "00DF7C": "Store the WRAM row link as a word at slot offset $0C."
+      }
+    },
+    {
+      "at": "00DF7F",
+      "count": 15,
+      "m": 16,
+      "x": 16,
+      "role": "Advance past successful, busy or unallocated rows.",
+      "notes": {
+        "00DF7F": "Normalize A to word width on both outcomes. Failure arrives with byte A, success with word A.",
+        "00DF81": "Restore bank $7E after the allocation attempt. Already marked rows skip this pull.",
+        "00DF85": "Add five bytes to the current row address.",
+        "00DF88": "Store the next row cursor. There is no retry of the same row inside this iteration.",
+        "00DF8C": "Stop at the column end.",
+        "00DF94": "Compute the wrapped difference from the current Y band origin.",
+        "00DF98": "End the contiguous run when the unsigned difference reaches its height.",
+        "00DF9A": "Otherwise continue testing the next row marker."
+      }
+    },
+    {
+      "at": "00DF9D",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return to the camera scanner.",
+      "notes": {
+        "00DF9D": "Restore the data bank saved by the row reader. Word indices remain in effect."
+      }
+    },
+    {
+      "at": "02D902",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Retire and suppress a linked camera row.",
+      "notes": {
+        "02D904": "Use a full 16-bit index for the optional marker offset.",
+        "02D908": "A zero link skips the marker write.",
+        "02D90E": "Use WRAM bank $7E explicitly.",
+        "02D911": "Write marker $87 before releasing the slot. The row builder preserves this marker when rebuilding the same position.",
+        "02D915": "Join the slot cleanup after restoring DBR."
+      }
+    },
+    {
+      "at": "02D917",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Rearm the source before releasing the slot.",
+      "notes": {
+        "02D919": "Force a word index for the complete source offset.",
+        "02D91D": "Skip an absent link.",
+        "02D923": "Select the bank containing compact camera rows.",
+        "02D924": "Clear only the marker byte. A later camera scan can admit this row again.",
+        "02D927": "Restore DBR and fall through to the shared release."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Release slot storage without touching a source marker on direct entry.",
+      "notes": {
+        "02D928": "A direct entry bypasses both source policies. Linked entries have word indices. This tail never uses X.",
+        "02D92A": "Clear the leading word first, making the slot free for a later search.",
+        "02D92C": "Clear two additional local bytes at offsets two and three.",
+        "02D92E": "Clear the final word. Offsets $04 through $0D, including the old link, remain in memory.",
+        "02D930": "Return with byte A, leaving the incoming index width unchanged.",
+        "02D932": "When reached by a tail jump from an event, RTL resumes the short veneer at its RTS."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "+$1F2A",
+      "size": 1,
+      "meaning": "Byte tested for zero after the preceding pool pass. Nonzero restricts selection to records with bit 7 in their leading byte. One code path updates this byte as a counter.",
+      "refs": [
+        "00DA23",
+        "00DA26",
+        "048DA4",
+        "048E6B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1D18",
+      "size": 256,
+      "meaning": "Sixteen contiguous records of 16 bytes. Last base $1E08, exclusive end $1E18. Both loops traverse low to high without compacting records.",
+      "refs": [
+        "00DB5F",
+        "00DB73",
+        "00DB76",
+        "00DB80",
+        "00DB94",
+        "00DB97",
+        "02D88F",
+        "02D899",
+        "02D89D"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte. A fresh camera admission changes zero to one. Nonzero suffices in the ordinary pass, while the restricted pass requires the sign bit.",
+      "refs": [
+        "00DB65",
+        "00DB67",
+        "00DB86",
+        "00DB88",
+        "00DF75"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Local state byte. The allocator checks this and the active byte together as a word. Retirement clears both with one store.",
+      "refs": [
+        "02D892",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Local bytes cleared by the common retirement tail. Their meaning during execution depends on the handler.",
+      "refs": [
+        "02D92C"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Little-endian integer X from the final two source bytes. Only 13 position bits are copied.",
+      "refs": [
+        "00DF6B",
+        "00DF70",
+        "00DF72"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Little-endian integer Y copied from source offsets one and two.",
+      "refs": [
+        "00DF53",
+        "00DF59"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Raw selector. Doubling it in the byte accumulator produces the directory displacement. The 35 reviewed IDs span $00 through $22.",
+      "refs": [
+        "00DF5F",
+        "00DB69",
+        "00DB6B",
+        "00DB8A",
+        "00DB8C"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Unmodified parameter byte from source offset four. Its interpretation belongs to the selected event.",
+      "refs": [
+        "00DF65"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional offset of a compact row marker in bank $7E. The two marker-aware exits skip zero links. The shared release leaves the old link intact.",
+      "refs": [
+        "00DF7C",
+        "02D906",
+        "02D91B"
+      ]
+    },
+    {
+      "base": "Type 2 slot at D",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "Last two local bytes, cleared after the leading two words on release.",
+      "refs": [
+        "02D92E"
+      ]
+    },
+    {
+      "base": "Scanner direct page at zero",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Compact row pointer in bank $7E. Each row contains a marker byte, the Y word and a source offset word into bank $3C. The stride is five.",
+      "refs": [
+        "00DF1E",
+        "00DF27",
+        "00DF4A",
+        "00DF7A",
+        "00DF85",
+        "00DF88"
+      ]
+    },
+    {
+      "base": "Scanner direct page at zero",
+      "offset": "+$18",
+      "size": 2,
+      "meaning": "Little-endian bank-$3C offset into a seven-byte source record. The low header nibble selects the allocator and byte three selects a handler.",
+      "refs": [
+        "00DF29",
+        "00DF34",
+        "00DF36",
+        "00DF5C"
+      ]
+    },
+    {
+      "base": "Compact WRAM row in bank $7E",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Zero admits allocation. Success writes one, the suppression exit writes $87 and the rearm exit writes zero. A direct release preserves the existing value.",
+      "refs": [
+        "00DF23",
+        "00DF4A",
+        "02D911",
+        "02D924"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "008D6D",
+      "width": 2,
+      "target": "00D957",
+      "use": "008D6C",
+      "meaning": "Program-bank call to the slot scheduler before this camera scan.",
+      "bank": "00"
+    },
+    {
+      "at": "008D70",
+      "width": 2,
+      "target": "00DE3A",
+      "use": "008D6F",
+      "meaning": "Program-bank call to the moving-camera scanner after the slot passes.",
+      "bank": "00"
+    },
+    {
+      "at": "008DE5",
+      "width": 2,
+      "target": "00D957",
+      "use": "008DE4",
+      "meaning": "Program-bank call to the slot scheduler before this camera scan.",
+      "bank": "00"
+    },
+    {
+      "at": "008DE8",
+      "width": 2,
+      "target": "00DE3A",
+      "use": "008DE7",
+      "meaning": "Program-bank call to the moving-camera scanner after the slot passes.",
+      "bank": "00"
+    },
+    {
+      "at": "009C52",
+      "width": 2,
+      "target": "00D957",
+      "use": "009C51",
+      "meaning": "Program-bank call to the slot scheduler before this camera scan.",
+      "bank": "00"
+    },
+    {
+      "at": "009C55",
+      "width": 2,
+      "target": "00DE3A",
+      "use": "009C54",
+      "meaning": "Program-bank call to the moving-camera scanner after the slot passes.",
+      "bank": "00"
+    },
+    {
+      "at": "009CE6",
+      "width": 2,
+      "target": "00D957",
+      "use": "009CE5",
+      "meaning": "Program-bank call to the slot scheduler before this camera scan.",
+      "bank": "00"
+    },
+    {
+      "at": "009CE9",
+      "width": 2,
+      "target": "00DE3A",
+      "use": "009CE8",
+      "meaning": "Program-bank call to the moving-camera scanner after the slot passes.",
+      "bank": "00"
+    },
+    {
+      "at": "00DA29",
+      "width": 2,
+      "target": "00DB7E",
+      "use": "00DA28",
+      "meaning": "Nonzero $1F2A selects the restricted sweep.",
+      "bank": "00"
+    },
+    {
+      "at": "00DA2E",
+      "width": 2,
+      "target": "00DB5D",
+      "use": "00DA2D",
+      "meaning": "Zero $1F2A selects the regular sweep.",
+      "bank": "00"
+    },
+    {
+      "at": "00DA31",
+      "width": 2,
+      "target": "00DA7F",
+      "use": "00DA30",
+      "meaning": "Both type 2 passes finish before this independent pool.",
+      "bank": "00"
+    },
+    {
+      "at": "00DE88",
+      "width": 2,
+      "target": "00DED3",
+      "use": "00DE87",
+      "meaning": "Read an incoming column with D zero and word indices.",
+      "bank": "00"
+    },
+    {
+      "at": "00DEC1",
+      "width": 2,
+      "target": "00DED3",
+      "use": "00DEC0",
+      "meaning": "Read each column of the vertical strip with word indices.",
+      "bank": "00"
+    },
+    {
+      "at": "00DF3C",
+      "width": 3,
+      "target": "02D832",
+      "use": "00DF3B",
+      "meaning": "Long call to the allocator selection table. Type 2 passes X = 4."
+    },
+    {
+      "at": "02D83B",
+      "width": 2,
+      "target": "02D88D",
+      "use": "02D834",
+      "meaning": "Type 2 word at $D837 plus four. The selected pool search returns Z set on success.",
+      "bank": "02"
+    },
+    {
+      "at": "00F767",
+      "width": 3,
+      "target": "39BF8D",
+      "use": "00F766",
+      "meaning": "Long call shared by the $14 and $15 word entries. Its RTS is at $00:F76A."
+    },
+    {
+      "at": "00F6CF",
+      "width": 2,
+      "target": "00F715",
+      "use": "00DB6D",
+      "meaning": "ID $00 selects a JSL to bank 03 at $03:DD76, then RTS.",
+      "bank": "00"
+    },
+    {
+      "at": "00F6D1",
+      "width": 2,
+      "target": "00F71A",
+      "use": "00DB6D",
+      "meaning": "ID $01 selects a JSL to bank 01 at $01:FE64, then RTS.",
+      "bank": "00"
+    },
+    {
+      "at": "00F6D3",
+      "width": 2,
+      "target": "00F71F",
+      "use": "00DB6D",
+      "meaning": "ID $02 selects a JSL to bank 32 at $32:F1E0, then RTS.",
+      "bank": "00"
+    },
+    {
+      "at": "00F6D5",
+      "width": 2,
+      "target": "00F724",
+      "use": "00DB6D",
+      "meaning": "ID $03 selects a JSL to bank 03 at $03:C17B, then RTS.",
+      "bank": "00"
+    },
+    {
+      "at": "00F6D7",
+      "width": 2,
+      "target": "00F729",
+      "use": "00DB6D",
+      "meaning": "ID $04 selects a JSL to bank 03 at $03:C473, then RTS.",
+      "bank": "00"
+    },
+    {
+      "at": "00F6D9",
+      "width": 2,
+      "target": "00F72E",
+      "use": "00DB6D",
+      "meaning": "ID $05 selects a JSL to bank 03 at $03:C4CF, then RTS.",
+      "bank": "00"
+    },
+    {
+      "at": "00F6DB",
+      "width": 2,
+      "target": "00F733",
+      "use": "00DB6D",
+      "meaning": "ID $06 selects a JSL to bank 03 at $03:F95C, then RTS.",
+      "bank": "00"
+    },
+    {
+      "at": "00F6DD",
+      "width": 2,
+      "target": "00F738",
+      "use": "00DB6D",
+      "meaning": "ID $07 selects a JSL to bank 39 at $39:B6C4, then RTS.",
+      "bank": "00"
+    },
+    {
+      "at": "00F6DF",
+      "width": 2,
+      "target": "00F738",
+      "use": "00DB6D",
+      "meaning": "ID $08 selects a JSL to bank 39 at $39:B6C4, then RTS.",
+      "bank": "00"
+    },
+    {
+      "at": "00F6E1",
+      "width": 2,
+      "target": "00F73D",
+      "use": "00DB6D",
+      "meaning": "ID $09 selects a JSL to bank 03 at $03:C5A5, then RTS.",
+      "bank": "00"
+    },
+    {
+      "at": "00F6E3",
+      "width": 2,
+      "target": "00F742",
+      "use": "00DB8E",
+      "meaning": "ID $0A selects an immediate RTS.",
+      "bank": "00"
+    },
+    {
+      "at": "00F6E5",
+      "width": 2,
+      "target": "00F743",
+      "use": "00DB6D",
+      "meaning": "ID $0B selects a JSL to bank 3D at $3D:FF1D, then RTS.",
+      "bank": "00"
+    },
+    {
+      "at": "00F6E7",
+      "width": 2,
+      "target": "00F748",
+      "use": "00DB6D",
+      "meaning": "ID $0C selects a JSL to bank 03 at $03:C7B3, then RTS.",
+      "bank": "00"
+    },
+    {
+      "at": "00F6E9",
+      "width": 2,
+      "target": "00F74D",
+      "use": "00DB6D",
+      "meaning": "ID $0D selects a JSL to bank 39 at $39:BACE, then RTS.",
+      "bank": "00"
+    },
+    {
+      "at": "00F6EB",
+      "width": 2,
+      "target": "00F752",
+      "use": "00DB6D",
+      "meaning": "ID $0E selects a JSL to bank 39 at $39:BB61, then RTS.",
+      "bank": "00"
+    },
+    {
+      "at": "00F6ED",
+      "width": 2,
+      "target": "00F757",
+      "use": "00DB6D",
+      "meaning": "ID $0F selects a JSL to bank 39 at $39:BC7B, then RTS.",
+      "bank": "00"
+    },
+    {
+      "at": "00F6EF",
+      "width": 2,
+      "target": "00F757",
+      "use": "00DB6D",
+      "meaning": "ID $10 selects a JSL to bank 39 at $39:BC7B, then RTS.",
+      "bank": "00"
+    },
+    {
+      "at": "00F6F1",
+      "width": 2,
+      "target": "00F75C",
+      "use": "00DB6D",
+      "meaning": "ID $11 selects a JSL to bank 39 at $39:BEFD, then RTS.",
+      "bank": "00"
+    },
+    {
+      "at": "00F6F3",
+      "width": 2,
+      "target": "00F75C",
+      "use": "00DB6D",
+      "meaning": "ID $12 selects a JSL to bank 39 at $39:BEFD, then RTS.",
+      "bank": "00"
+    },
+    {
+      "at": "00F6F5",
+      "width": 2,
+      "target": "00F761",
+      "use": "00DB6D",
+      "meaning": "ID $13 selects a JSL to bank 39 at $39:BF4B, then RTS.",
+      "bank": "00"
+    },
+    {
+      "at": "00F6F7",
+      "width": 2,
+      "target": "00F766",
+      "use": "00DB8E",
+      "meaning": "ID $14 selects a JSL to bank 39 at $39:BF8D, then RTS.",
+      "bank": "00"
+    },
+    {
+      "at": "00F6F9",
+      "width": 2,
+      "target": "00F766",
+      "use": "00DB6D",
+      "meaning": "ID $15 selects a JSL to bank 39 at $39:BF8D, then RTS.",
+      "bank": "00"
+    },
+    {
+      "at": "00F6FB",
+      "width": 2,
+      "target": "00F76B",
+      "use": "00DB6D",
+      "meaning": "ID $16 selects a JSL to bank 39 at $39:BF8D, then RTS.",
+      "bank": "00"
+    },
+    {
+      "at": "00F6FD",
+      "width": 2,
+      "target": "00F770",
+      "use": "00DB6D",
+      "meaning": "ID $17 selects a JSL to bank 39 at $39:BF8D, then RTS.",
+      "bank": "00"
+    },
+    {
+      "at": "00F6FF",
+      "width": 2,
+      "target": "00F775",
+      "use": "00DB6D",
+      "meaning": "ID $18 selects a JSL to bank 39 at $39:BF8D, then RTS.",
+      "bank": "00"
+    },
+    {
+      "at": "00F701",
+      "width": 2,
+      "target": "00F77A",
+      "use": "00DB6D",
+      "meaning": "ID $19 selects a JSL to bank 39 at $39:BF8D, then RTS.",
+      "bank": "00"
+    },
+    {
+      "at": "00F703",
+      "width": 2,
+      "target": "00F77F",
+      "use": "00DB6D",
+      "meaning": "ID $1A selects a JSL to bank 39 at $39:BF8D, then RTS.",
+      "bank": "00"
+    },
+    {
+      "at": "00F705",
+      "width": 2,
+      "target": "00F784",
+      "use": "00DB6D",
+      "meaning": "ID $1B selects a JSL to bank 39 at $39:C073, then RTS.",
+      "bank": "00"
+    },
+    {
+      "at": "00F707",
+      "width": 2,
+      "target": "00F789",
+      "use": "00DB6D",
+      "meaning": "ID $1C selects a JSL to bank 39 at $39:BF8D, then RTS.",
+      "bank": "00"
+    },
+    {
+      "at": "00F709",
+      "width": 2,
+      "target": "00F78E",
+      "use": "00DB6D",
+      "meaning": "ID $1D selects a JSL to bank 39 at $39:BF8D, then RTS.",
+      "bank": "00"
+    },
+    {
+      "at": "00F70B",
+      "width": 2,
+      "target": "00F793",
+      "use": "00DB6D",
+      "meaning": "ID $1E selects a JSL to bank 04 at $04:E1E5, then RTS.",
+      "bank": "00"
+    },
+    {
+      "at": "00F70D",
+      "width": 2,
+      "target": "00F798",
+      "use": "00DB6D",
+      "meaning": "ID $1F selects a JSL to bank 3D at $3D:F800, then RTS.",
+      "bank": "00"
+    },
+    {
+      "at": "00F70F",
+      "width": 2,
+      "target": "00F79D",
+      "use": "00DB6D",
+      "meaning": "ID $20 selects a JSL to bank 39 at $39:C0CB, then RTS.",
+      "bank": "00"
+    },
+    {
+      "at": "00F711",
+      "width": 2,
+      "target": "00F7A2",
+      "use": "00DB6D",
+      "meaning": "ID $21 selects a JSL to bank 3A at $3A:FA48, then RTS.",
+      "bank": "00"
+    },
+    {
+      "at": "00F713",
+      "width": 2,
+      "target": "00F7A7",
+      "use": "00DB8E",
+      "meaning": "ID $22 selects an immediate RTS.",
+      "bank": "00"
+    }
+  ],
+  "gaps": [
+    "The four caller sequences establish local order. Other scheduling paths and the update timing of children created inside an active pass were not measured. A later address is still ahead of the ascending cursor, while an earlier address has already been visited.",
+    "The inventory has 35 directory words from ID $00 through $22. Neither dispatcher checks that range. The two immediate returns do not free an occupied slot themselves. No placement or dynamic invocation is implied by a directory entry.",
+    "The repository coverage matrix counts 17 placed IDs across 673 X3 records. The managed reservation branch alone does not establish identical order, marker lifetime, restricted-pass behavior or coverage for all placements. This is a static comparison without an emulator or managed runtime test.",
+    "The counter increment and decrement are examples from separate control paths. Exact gameplay causes, all writers of $1F2A and conditions for retrying an unclaimed camera row remain outside this review."
+  ]
+}

@@ -1,0 +1,1123 @@
+{
+  "id": "x1-sub-tanks",
+  "game": "X1",
+  "title": "Reserve ownership, recovery drops and pause transfer",
+  "summary": "Mega Man X USA 1.0, SHA1 449A00631208FBCC8D58209E66D0D488674B7FB1, header revision $00. The permanent pickup mask at $1F99 is distinct from four packed reserve bytes at $1F83. Acquisition claims the first nonnegative byte, full-HP drops search all four for an owned nonfull byte, and the pause display stops at the first ownership gap. A large drop can add two units to one slot but never crosses into the next. Below capacity the drop heals directly and cannot convert leftover HP. In the native pause menu the activation lookup uses masked HP minus ten, while four-update drain uses cursor minus ten. The HP clamp cannot stop drain. A zero-energy owned byte can lose ownership after one debit and terminate at $70 before compaction.",
+  "sources": [
+    "docs/objects/native-sub-tank-source.json",
+    "docs/native-pause-menus.md",
+    "docs/parity/pause-menus/x1-reserve-activation.csv",
+    "docs/parity/pause-menus/x1-empty-reserve.csv",
+    "docs/parity/pause-menus/x1-empty-reserve.json",
+    "XSharpShared/Engine/Menus/X1ReserveBank.cs",
+    "XSharpShared/Engine/Menus/X1PauseMenuController.cs",
+    "XSharp/Engine/NativeX1Reserve.cs",
+    "XSharp/Engine/SubTanks.cs",
+    "XSharp/Engine/Entities/Items/BigHealthRecover.cs",
+    "XSharp/Engine/Entities/Items/SmallHealthRecover.cs",
+    "XSharp.Tests/X1ReserveBankTests.cs",
+    "tools/parity/extract_x1_item_drop_source.py"
+  ],
+  "blocks": [
+    {
+      "at": "81E4AB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the permanent pickup by routine byte.",
+      "notes": {
+        "81E4AB": "Read +$01 as a near-word byte index. Immediate loads and compares in the selected routines establish byte A and indexes.",
+        "81E4AD": "The three consecutive bank $81 words cover initialization, active processing and removal."
+      }
+    },
+    {
+      "at": "81E4B7",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Suppress a previously collected permanent item.",
+      "notes": {
+        "81E4B7": "Read the shared inventory flags. This check does not read reserve energy.",
+        "81E4BA": "Intersect with this pickup's +$0B mask.",
+        "81E4BC": "A zero intersection continues initialization at $E4C3. Otherwise clear the slot.",
+        "81E4BE": "Clear actor status, phases and the word at +$0E through the shared slot service."
+      }
+    },
+    {
+      "at": "81E4C3",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Begin an unclaimed pickup.",
+      "notes": {
+        "81E4C5": "Set routine $02 for active processing.",
+        "81E4C7": "Clear the local byte at +$12.",
+        "81E4C9": "Clear +$18.",
+        "81E4CB": "Clear +$28. Initial presentation setup continues beyond this excerpt."
+      }
+    },
+    {
+      "at": "81E50D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the active permanent item by phase.",
+      "notes": {
+        "81E50D": "Load the phase byte.",
+        "81E50F": "Phase $06 selects the acquisition substate dispatcher."
+      }
+    },
+    {
+      "at": "81E606",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Permanent pickup contact schedules a later acquisition pass.",
+      "notes": {
+        "81E60B": "Do not test pickup when masked HP is zero.",
+        "81E60D": "Widen indexes for the player record.",
+        "81E612": "Test contact using X = $0BA8.",
+        "81E616": "Return to byte indexes without changing carry.",
+        "81E618": "No contact skips the state writes.",
+        "81E61C": "Select phase $06.",
+        "81E61E": "Start at acquisition substate zero.",
+        "81E620": "Store the same $06 in the shared pickup marker.",
+        "81E623": "Finish the active pass without entering acquisition inline."
+      }
+    },
+    {
+      "at": "81E628",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Sub-tank acquisition substate dispatch.",
+      "notes": {
+        "81E62A": "Use even offsets zero, two and four for claim, hold and restoration."
+      }
+    },
+    {
+      "at": "81E633",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Claim the first slot with bit 7 clear.",
+      "notes": {
+        "81E638": "Recheck masked HP after the contact pass. Zero diverts to removal.",
+        "81E63A": "Scan from slot zero with byte X.",
+        "81E63F": "A negative byte is owned, even if its low nibble is zero.",
+        "81E643": "Write exactly $80 over the first unowned byte. Any old residue is discarded.",
+        "81E648": "OR the item's mask into permanent flags. No slot number is encoded by this operation.",
+        "81E64B": "Start the hold only after both writes."
+      }
+    },
+    {
+      "at": "81E64D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Remove without claiming when no slot is available.",
+      "notes": {
+        "81E650": "Continue until X reaches four. All owned slots leave the item mask unchanged.",
+        "81E654": "Schedule removal, also used for zero HP."
+      }
+    },
+    {
+      "at": "81E657",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Begin the acquisition hold.",
+      "notes": {
+        "81E659": "Select the countdown substate.",
+        "81E65D": "Start setting six consecutive dispatch holds to one.",
+        "81E66C": "The last store here is $1F18, one byte short of the direct recovery path.",
+        "81E66F": "Set player +$0E.",
+        "81E674": "Set actor status bit 7 without disturbing lower bits.",
+        "81E676": "Call the shared player hold routine.",
+        "81E67C": "Seed +$27 with $50 for 80 countdown passes.",
+        "81E680": "Submit the acquisition notification to the CPU command service."
+      }
+    },
+    {
+      "at": "81E685",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Count 80 admitted hold updates.",
+      "notes": {
+        "81E687": "Continue while +$27 is nonzero.",
+        "81E68B": "Select restoration for the next dispatch."
+      }
+    },
+    {
+      "at": "81E68E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Release the six holds before retiring.",
+      "notes": {
+        "81E68E": "Clear the dispatch holds from $1F13 onward.",
+        "81E69D": "Stop after $1F18.",
+        "81E6A2": "Schedule routine $04.",
+        "81E6A6": "Clear only bit 7 of actor status.",
+        "81E6A8": "Restore shared player processing."
+      }
+    },
+    {
+      "at": "81E6AD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the shared marker and release the permanent item.",
+      "notes": {
+        "81E6AD": "Clear $1F3B on the final routine.",
+        "81E6B0": "Release the actor through the common clear service."
+      }
+    },
+    {
+      "at": "82E33B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the health drop by its routine byte.",
+      "notes": {
+        "82E33D": "Routine $02 selects active processing and $04 selects the common release call."
+      }
+    },
+    {
+      "at": "82E398",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Health drop active phase dispatch.",
+      "notes": {
+        "82E39A": "Phase $06 selects the recovery substate dispatcher at $E4CE."
+      }
+    },
+    {
+      "at": "82E3E2",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Health contact during a movement pass.",
+      "notes": {
+        "82E3E7": "Skip the contact test when masked HP is zero.",
+        "82E3E9": "Widen indexes to address the player record.",
+        "82E3EE": "Test contact against X = $0BA8.",
+        "82E3F2": "Restore byte indexes, preserving carry.",
+        "82E3F4": "Carry clear skips recovery.",
+        "82E3F8": "Select phase $06.",
+        "82E3FA": "Clear its substate.",
+        "82E3FC": "Unlike permanent acquisition, contact reaches the recovery dispatcher in this same pass."
+      }
+    },
+    {
+      "at": "82E449",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Health contact during a movement pass.",
+      "notes": {
+        "82E44E": "Skip the contact test when masked HP is zero.",
+        "82E450": "Widen indexes to address the player record.",
+        "82E455": "Test contact against X = $0BA8.",
+        "82E459": "Restore byte indexes, preserving carry.",
+        "82E45B": "Carry clear skips recovery.",
+        "82E45F": "Select phase $06.",
+        "82E461": "Clear its substate.",
+        "82E463": "Unlike permanent acquisition, contact reaches the recovery dispatcher in this same pass."
+      }
+    },
+    {
+      "at": "82E4AD",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Health contact while settled.",
+      "notes": {
+        "82E4B2": "Skip the contact test when masked HP is zero.",
+        "82E4B4": "Widen indexes to address the player record.",
+        "82E4B9": "Test contact against X = $0BA8.",
+        "82E4BD": "Restore byte indexes, preserving carry.",
+        "82E4BF": "Carry clear skips recovery.",
+        "82E4C3": "Select phase $06.",
+        "82E4C5": "Clear its substate.",
+        "82E4C7": "Unlike permanent acquisition, contact reaches the recovery dispatcher in this same pass."
+      }
+    },
+    {
+      "at": "82E4CE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the four recovery substates.",
+      "notes": {
+        "82E4CE": "Load the unscaled byte offset.",
+        "82E4D0": "Select initial routing, direct heal, hold release or delayed retirement by near word."
+      }
+    },
+    {
+      "at": "82E4DB",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Route exact full HP to the first usable reserve and add one or two units.",
+      "notes": {
+        "82E4DE": "Strip bit 7 from player HP.",
+        "82E4E3": "Only equality with capacity allows storage. All other values enter direct healing.",
+        "82E4E7": "Mask off the item high bit. Zero means large, nonzero small.",
+        "82E4E9": "Save the size selector in absolute scratch.",
+        "82E4EC": "Start the slot scan at zero.",
+        "82E4F1": "Skip an unowned byte but do not stop at an ownership gap.",
+        "82E4F5": "Skip any raw value at least $8E, not just low nibble $E.",
+        "82E4F7": "Preserve the accepted raw byte across the notification call.",
+        "82E4FA": "Queue the fill notification before the write. The service saves and restores X and Y.",
+        "82E500": "Add one to the packed byte in place.",
+        "82E505": "Reaching $8E ends storage immediately, including the first unit of a large drop.",
+        "82E50A": "Nonzero size selector finishes after a single unit.",
+        "82E50D": "A large drop adds its second unit immediately to this same byte.",
+        "82E512": "If now full, notify completion without a delayed substate.",
+        "82E516": "Only a still-partial large fill enters substate $06.",
+        "82E51A": "Delay four updates. Both units have already been credited."
+      }
+    },
+    {
+      "at": "82E51D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Search the rest of the four-byte bank or finish.",
+      "notes": {
+        "82E520": "Advance until slot index four. Exhaustion discards the pickup with no bank write.",
+        "82E524": "Schedule removal for ordinary completion, exhaustion or a saturated fill."
+      }
+    },
+    {
+      "at": "82E527",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Finish a saturated reserve.",
+      "notes": {
+        "82E529": "Queue the completion notification immediately after the store reaching $8E.",
+        "82E52D": "Go directly to removal scheduling, never the following slot."
+      }
+    },
+    {
+      "at": "82E52F",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Start direct healing when HP differs from capacity.",
+      "notes": {
+        "82E531": "Enter direct-heal substate $02.",
+        "82E535": "Set the first dispatcher hold to one.",
+        "82E547": "This path includes $1F19 for seven consecutive holds.",
+        "82E54A": "Set player +$0E.",
+        "82E54F": "Keep the current drop's status high bit set during the hold.",
+        "82E553": "Initialize the four-pass timer.",
+        "82E555": "Default budget is eight single-HP steps.",
+        "82E55B": "Large keeps eight. A nonzero masked selector replaces it with two.",
+        "82E55F": "Write remaining HP budget, not the amount to store in a reserve.",
+        "82E561": "Enter the shared player hold."
+      }
+    },
+    {
+      "at": "82E566",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Advance direct healing and discard any unused budget at capacity.",
+      "notes": {
+        "82E56B": "If HP reached zero, schedule restoration without healing.",
+        "82E56F": "Do nothing until the fourth countdown pass.",
+        "82E573": "Reset the interval to four.",
+        "82E57A": "Increment masked HP by one.",
+        "82E57E": "Below capacity, keep the incremented value.",
+        "82E582": "At or above capacity, schedule release even with budget left.",
+        "82E584": "Clamp the result to the current maximum.",
+        "82E587": "Set the high bit for the direct pickup HP write.",
+        "82E589": "Store the updated player HP.",
+        "82E58E": "Notify the CPU service after the HP store.",
+        "82E592": "Spend one unit of direct healing.",
+        "82E594": "A remaining budget preserves any release decision already made at capacity.",
+        "82E598": "Exhausted budget or zero health selects release."
+      }
+    },
+    {
+      "at": "82E59B",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "End direct healing.",
+      "notes": {
+        "82E59B": "Release the first hold.",
+        "82E5AD": "Release through $1F19.",
+        "82E5B2": "Schedule drop removal.",
+        "82E5B6": "Clear the high status bit.",
+        "82E5B8": "Restore the held player. There is no second storage decision."
+      }
+    },
+    {
+      "at": "82E5BD",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Delayed large-fill completion.",
+      "notes": {
+        "82E5BF": "Wait until the timer reaches zero.",
+        "82E5C3": "Send a second notification with no reserve mutation.",
+        "82E5C7": "Release the actor directly on this pass."
+      }
+    },
+    {
+      "at": "82E5C9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return while waiting.",
+      "notes": {
+        "82E5C9": "Leave the substate and slot intact."
+      }
+    },
+    {
+      "at": "82E5CA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Common health drop release.",
+      "notes": {
+        "82E5CA": "Clear the local actor record."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Shared release for both pickup classes.",
+      "notes": {
+        "82839A": "Clear active and routine bytes together.",
+        "82839C": "Clear the phase and substate.",
+        "82839E": "Clear the word at +$0E. The entire record is not zeroed.",
+        "8283A0": "Return to byte accumulator."
+      }
+    },
+    {
+      "at": "80C43A",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Select the pause direct page and its routine.",
+      "notes": {
+        "80C43A": "Save incoming status. Widths before SEP are immaterial to PHP and PHD. This block shows the byte-mode entry convention.",
+        "80C43C": "Force byte accumulator and byte indexes before routine dispatch.",
+        "80C441": "Set D = $1EC8 from the stacked word.",
+        "80C444": "Use the routine at $1EC9 as a byte index in bank $80.",
+        "80C447": "Restore the previous direct page when the routine returns.",
+        "80C448": "Restore caller status."
+      }
+    },
+    {
+      "at": "80C4F1",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select pause navigation or active transfer.",
+      "notes": {
+        "80C4F1": "Run the pause overlay helper, which saves status and direct page.",
+        "80C4F4": "Read pause +$02 at $1ECA.",
+        "80C4F6": "Offset zero handles input and offset two steps the transfer."
+      }
+    },
+    {
+      "at": "80C4FD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Pause input entry.",
+      "notes": {
+        "80C4FD": "Reassert byte widths.",
+        "80C4FF": "The navigation handler reaches the reserve test after handling cursor changes."
+      }
+    },
+    {
+      "at": "80C6D9",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Activate a transfer using the HP-derived gain index.",
+      "notes": {
+        "80C6D9": "Refresh the selected cursor record before the button test.",
+        "80C6DC": "Read the player input byte.",
+        "80C6E1": "A clear $40 bit falls through to other pause input handling.",
+        "80C6E7": "Cursor values less than ten do not activate reserves.",
+        "80C6EC": "Mask the current HP to seven bits.",
+        "80C6F1": "Reject equality with capacity. The selected reserve byte has not been inspected.",
+        "80C6F4": "Subtract decimal ten from HP still in A. This is not the cursor value.",
+        "80C6F6": "Transfer the wrapped byte into X. HP 1..9 yields $F7..$FF.",
+        "80C6F9": "Set pause transfer state two.",
+        "80C6FD": "Initialize the countdown to four.",
+        "80C701": "Default to one HP per debit.",
+        "80C703": "Read at $1F83 + X. Only HP 10..13 index the four actual reserves. HP 1..9 address $207A..$2082.",
+        "80C706": "Ignore all except the low nibble, including any ownership bit.",
+        "80C70A": "Keep one HP when the nibble is below 14.",
+        "80C70C": "Use two HP for nibble 14 or 15. Gain remains latched during this transfer."
+      }
+    },
+    {
+      "at": "80C739",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "Drain the cursor-selected byte every fourth pause update.",
+      "notes": {
+        "80C73B": "A nonzero countdown returns immediately.",
+        "80C73F": "Reload four before processing the debit.",
+        "80C743": "Notify the CPU service even on a debit at full HP.",
+        "80C747": "Reload the cursor rather than the activation index.",
+        "80C74A": "Subtract ten and use byte X as the selected slot.",
+        "80C755": "At maximum HP skip healing and the health display update. Still decrement the reserve.",
+        "80C758": "Add the latched one- or two-point gain.",
+        "80C75D": "Below capacity keep the tentative HP. Otherwise clamp.",
+        "80C762": "Store the unflagged HP byte, unlike the direct pickup path.",
+        "80C765": "Preserve the drain slot around the HP display service.",
+        "80C766": "Refresh the HP display.",
+        "80C769": "Restore the selected slot.",
+        "80C76A": "Decrement the entire packed byte with wrap. An empty $80 becomes $7F and loses bit 7.",
+        "80C76D": "Update the selected meter unconditionally. $CD3D preserves X.",
+        "80C770": "Reload the raw reserve after its update.",
+        "80C775": "Continue while the low nibble is nonzero, regardless of ownership or current HP.",
+        "80C777": "Compact only the nonempty consecutive owned tail.",
+        "80C77A": "Refresh the owned prefix, which can stop before a later owned slot.",
+        "80C77D": "Clear the transfer substate on the same update as the final debit.",
+        "80C782": "Divide the equipped weapon offset by two.",
+        "80C783": "Return the cursor to that weapon index."
+      }
+    },
+    {
+      "at": "80CDB7",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Shift the contiguous eligible tail toward the drained slot.",
+      "notes": {
+        "80CDBC": "Recover the drained slot from cursor minus ten.",
+        "80CDBF": "Stop at slot three without reading a fifth byte.",
+        "80CDC2": "Select the following slot as source.",
+        "80CDC6": "Stop at a missing ownership bit. No search past this gap.",
+        "80CDCA": "Stop at an owned but empty low nibble too.",
+        "80CDCC": "Reload the entire packed source byte after the empty test.",
+        "80CDCF": "Copy all eight bits into the current vacancy.",
+        "80CDD4": "Replace the moved source with an owned empty byte.",
+        "80CDD7": "Move the vacancy one position forward.",
+        "80CDD8": "Repeat through the last slot."
+      }
+    },
+    {
+      "at": "80CDDA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Finish compaction.",
+      "notes": {
+        "80CDDA": "A gap or the final index ends the shift without normalizing other bytes."
+      }
+    },
+    {
+      "at": "80CD2C",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh the contiguous owned prefix.",
+      "notes": {
+        "80CD2C": "Begin at slot zero independently of the previous cursor.",
+        "80CD31": "A missing sign bit stops the entire pass, unlike the drop fill scan.",
+        "80CD33": "Refresh one meter. Empty but owned entries still qualify.",
+        "80CD39": "Repeat for at most four slots."
+      }
+    },
+    {
+      "at": "80CD3D",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Normalize a meter value without changing the reserve byte.",
+      "notes": {
+        "80CD3D": "Preserve byte index X. PLX at $CD8C restores it before RTS.",
+        "80CD3E": "Y retains the selected slot while X is doubled.",
+        "80CD42": "Read the selected byte without an ownership check.",
+        "80CD49": "A low nibble of fifteen falls through to the clamp.",
+        "80CD4B": "Render the same value as fourteen after the first empty-tank debit.",
+        "80CD4D": "Write only display scratch. The raw bank is unaffected."
+      }
+    },
+    {
+      "at": "80CD8C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "End the meter update after its internal calls.",
+      "notes": {
+        "80CD8C": "The helper at $CD8E returns M8/X8. Recover the original slot index saved by PHX."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Pickup actor direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Actor status. Bit 7 is set during acquisition or direct healing and cleared before normal retirement.",
+      "refs": [
+        "81E674",
+        "81E6A6",
+        "82E54F",
+        "82E5B6"
+      ]
+    },
+    {
+      "base": "Pickup actor direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Routine as a byte offset into a bank-local near-word table. $02 is active, $04 schedules removal.",
+      "refs": [
+        "81E4AB",
+        "81E4C5",
+        "81E654",
+        "82E33B",
+        "82E524"
+      ]
+    },
+    {
+      "base": "Pickup actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Phase. $06 dispatches the pickup-specific acquisition or recovery substates.",
+      "refs": [
+        "81E50D",
+        "81E61C",
+        "82E398",
+        "82E4C3"
+      ]
+    },
+    {
+      "base": "Pickup actor direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even substate byte. Permanent tank uses 0, 2 and 4. Recovery adds 6 for delayed retirement after both large-drop units were stored.",
+      "refs": [
+        "81E628",
+        "81E659",
+        "81E68B",
+        "82E4CE",
+        "82E516",
+        "82E531",
+        "82E582"
+      ]
+    },
+    {
+      "base": "Pickup actor direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Permanent item mask for the inventory flags. A health drop instead uses low seven bits as the size selector, zero large and nonzero small.",
+      "refs": [
+        "81E4BA",
+        "81E646",
+        "82E4E5",
+        "82E557"
+      ]
+    },
+    {
+      "base": "Pickup actor direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Four-pass recovery timer, used for direct healing or delayed large-fill completion.",
+      "refs": [
+        "82E51A",
+        "82E553",
+        "82E56D",
+        "82E573",
+        "82E5BD"
+      ]
+    },
+    {
+      "base": "Pickup actor direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "On the permanent item this counts down 80 updates. On direct recovery it counts remaining single HP increments, initially 8 or 2.",
+      "refs": [
+        "81E67C",
+        "81E685",
+        "82E55F",
+        "82E592"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0BCF",
+      "size": 1,
+      "meaning": "Health byte. Contacts and comparisons use the low seven bits. Direct healing sets bit 7 on write while pause healing writes the clamped value alone.",
+      "refs": [
+        "81E633",
+        "82E4DB",
+        "82E589",
+        "80C6E9",
+        "80C762"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F9A",
+      "size": 1,
+      "meaning": "Health capacity in whole HP. Only an exact initial match routes a drop to reserves.",
+      "refs": [
+        "82E4E0",
+        "82E57B",
+        "80C6EE",
+        "80C752"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F83",
+      "size": 4,
+      "meaning": "Four consecutive raw reserve bytes. Bit 7 denotes ownership and low nibble normally holds 0..14. Fill compares all eight bits. Pause decrements the full byte and tests only the low nibble for completion.",
+      "refs": [
+        "81E63C",
+        "81E643",
+        "82E4EE",
+        "82E500",
+        "82E50D",
+        "80C76A",
+        "80CDCF",
+        "80CDD4"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F99",
+      "size": 1,
+      "meaning": "Permanent inventory flags read and ORed with the placed pickup mask. This field is never rewritten by the reviewed reserve debit loop.",
+      "refs": [
+        "81E4B7",
+        "81E648"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F13",
+      "size": 7,
+      "meaning": "Consecutive dispatch holds. A new permanent tank uses the first six, direct healing uses all seven. Neither full-health storage branch sets them here.",
+      "refs": [
+        "81E65D",
+        "81E66C",
+        "81E69D",
+        "82E535",
+        "82E547",
+        "82E5AD"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F3B",
+      "size": 1,
+      "meaning": "Shared permanent item marker. Contact writes $06. Final cleanup clears it.",
+      "refs": [
+        "81E620",
+        "81E6AD"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0BB6",
+      "size": 1,
+      "meaning": "Player +$0E set to one on entry into the acquisition or direct healing hold.",
+      "refs": [
+        "81E66F",
+        "82E54A"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0BE3",
+      "size": 1,
+      "meaning": "Pause input containing the activation mask $40.",
+      "refs": [
+        "80C6DC",
+        "80C6DF"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0BDB",
+      "size": 1,
+      "meaning": "Weapon selector divided by two to restore the menu cursor after completion.",
+      "refs": [
+        "80C77F",
+        "80C782"
+      ]
+    },
+    {
+      "base": "Pause direct page at $1EC8",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Menu routine at $1EC9. Index $04 selects the navigation or active transfer dispatcher.",
+      "refs": [
+        "80C442",
+        "80C444"
+      ]
+    },
+    {
+      "base": "Pause direct page at $1EC8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Pause substate at $1ECA. Zero processes input and two drains the selected reserve.",
+      "refs": [
+        "80C4F4",
+        "80C6F9",
+        "80C77D"
+      ]
+    },
+    {
+      "base": "Pause direct page at $1EC8",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Cursor at $1ED2. Reserve indices use 10 through 13. Only a lower-bound check occurs in the activation slice.",
+      "refs": [
+        "80C6E3",
+        "80C747",
+        "80CDB7",
+        "80C783"
+      ]
+    },
+    {
+      "base": "Pause direct page at $1EC8",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Countdown at $1ED8, reloaded to four every transfer step.",
+      "refs": [
+        "80C6FD",
+        "80C739",
+        "80C73F"
+      ]
+    },
+    {
+      "base": "Pause direct page at $1EC8",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Latched gain at $1ED9, one or two HP per selected-byte debit.",
+      "refs": [
+        "80C701",
+        "80C70C",
+        "80C758"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "81E4B1",
+      "width": 2,
+      "bank": "81",
+      "target": "81E4B7",
+      "use": "81E4AD",
+      "meaning": "Test the permanent mask. Near word at byte offset $00 in the program bank."
+    },
+    {
+      "at": "81E4B3",
+      "width": 2,
+      "bank": "81",
+      "target": "81E502",
+      "use": "81E4AD",
+      "meaning": "Active item processing. Near word at byte offset $02 in the program bank."
+    },
+    {
+      "at": "81E4B5",
+      "width": 2,
+      "bank": "81",
+      "target": "81E6AD",
+      "use": "81E4AD",
+      "meaning": "Clear the pickup marker and actor. Near word at byte offset $04 in the program bank."
+    },
+    {
+      "at": "81E518",
+      "width": 2,
+      "bank": "81",
+      "target": "81E628",
+      "use": "81E50F",
+      "meaning": "Dispatch permanent acquisition. Near word at byte offset $06 in the program bank."
+    },
+    {
+      "at": "81E62D",
+      "width": 2,
+      "bank": "81",
+      "target": "81E633",
+      "use": "81E62A",
+      "meaning": "Claim a slot. Near word at byte offset $00 in the program bank."
+    },
+    {
+      "at": "81E62F",
+      "width": 2,
+      "bank": "81",
+      "target": "81E685",
+      "use": "81E62A",
+      "meaning": "Count down acquisition. Near word at byte offset $02 in the program bank."
+    },
+    {
+      "at": "81E631",
+      "width": 2,
+      "bank": "81",
+      "target": "81E68E",
+      "use": "81E62A",
+      "meaning": "Release the holds. Near word at byte offset $04 in the program bank."
+    },
+    {
+      "at": "82E343",
+      "width": 2,
+      "bank": "82",
+      "target": "82E384",
+      "use": "82E33D",
+      "meaning": "Active health drop. Near word at byte offset $02 in the program bank."
+    },
+    {
+      "at": "82E345",
+      "width": 2,
+      "bank": "82",
+      "target": "82E5CA",
+      "use": "82E33D",
+      "meaning": "Release the health drop. Near word at byte offset $04 in the program bank."
+    },
+    {
+      "at": "82E3A3",
+      "width": 2,
+      "bank": "82",
+      "target": "82E4CE",
+      "use": "82E39A",
+      "meaning": "Dispatch health recovery. Near word at byte offset $06 in the program bank."
+    },
+    {
+      "at": "82E4D3",
+      "width": 2,
+      "bank": "82",
+      "target": "82E4DB",
+      "use": "82E4D0",
+      "meaning": "Choose storage or direct healing. Near word at byte offset $00 in the program bank."
+    },
+    {
+      "at": "82E4D5",
+      "width": 2,
+      "bank": "82",
+      "target": "82E566",
+      "use": "82E4D0",
+      "meaning": "Direct healing. Near word at byte offset $02 in the program bank."
+    },
+    {
+      "at": "82E4D7",
+      "width": 2,
+      "bank": "82",
+      "target": "82E59B",
+      "use": "82E4D0",
+      "meaning": "End direct healing. Near word at byte offset $04 in the program bank."
+    },
+    {
+      "at": "82E4D9",
+      "width": 2,
+      "bank": "82",
+      "target": "82E5BD",
+      "use": "82E4D0",
+      "meaning": "Delayed large-fill retirement. Near word at byte offset $06 in the program bank."
+    },
+    {
+      "at": "80C450",
+      "width": 2,
+      "bank": "80",
+      "target": "80C4F1",
+      "use": "80C444",
+      "meaning": "Active pause handling. Near word at byte offset $04 in the program bank."
+    },
+    {
+      "at": "80C4F9",
+      "width": 2,
+      "bank": "80",
+      "target": "80C4FD",
+      "use": "80C4F6",
+      "meaning": "Navigation and activation. Near word at byte offset $00 in the program bank."
+    },
+    {
+      "at": "80C4FB",
+      "width": 2,
+      "bank": "80",
+      "target": "80C739",
+      "use": "80C4F6",
+      "meaning": "Timed transfer. Near word at byte offset $02 in the program bank."
+    },
+    {
+      "at": "81E613",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "81E612",
+      "meaning": "Test player contact."
+    },
+    {
+      "at": "82E3EF",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "82E3EE",
+      "meaning": "Test player contact."
+    },
+    {
+      "at": "82E456",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "82E455",
+      "meaning": "Test player contact."
+    },
+    {
+      "at": "82E4BA",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "82E4B9",
+      "meaning": "Test player contact."
+    },
+    {
+      "at": "81E4BF",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "81E4BE",
+      "meaning": "Shared pickup release."
+    },
+    {
+      "at": "81E6B1",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "81E6B0",
+      "meaning": "Shared pickup release."
+    },
+    {
+      "at": "82E5CB",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "82E5CA",
+      "meaning": "Shared pickup release."
+    },
+    {
+      "at": "81E677",
+      "width": 3,
+      "bank": "84",
+      "target": "849F85",
+      "use": "81E676",
+      "meaning": "Enter the shared player hold."
+    },
+    {
+      "at": "82E562",
+      "width": 3,
+      "bank": "84",
+      "target": "849F85",
+      "use": "82E561",
+      "meaning": "Enter the shared player hold."
+    },
+    {
+      "at": "81E6A9",
+      "width": 3,
+      "bank": "84",
+      "target": "849FAD",
+      "use": "81E6A8",
+      "meaning": "Restore normal player processing."
+    },
+    {
+      "at": "82E5B9",
+      "width": 3,
+      "bank": "84",
+      "target": "849FAD",
+      "use": "82E5B8",
+      "meaning": "Restore normal player processing."
+    },
+    {
+      "at": "82E3FD",
+      "width": 2,
+      "bank": "82",
+      "target": "82E4CE",
+      "use": "82E3FC",
+      "meaning": "Immediate recovery dispatch on moving contact."
+    },
+    {
+      "at": "82E464",
+      "width": 2,
+      "bank": "82",
+      "target": "82E4CE",
+      "use": "82E463",
+      "meaning": "Immediate recovery dispatch on moving contact."
+    },
+    {
+      "at": "80C500",
+      "width": 2,
+      "bank": "80",
+      "target": "80C695",
+      "use": "80C4FF",
+      "meaning": "Pause navigation and input."
+    },
+    {
+      "at": "80C6DA",
+      "width": 2,
+      "bank": "80",
+      "target": "80C786",
+      "use": "80C6D9",
+      "meaning": "Refresh cursor record."
+    },
+    {
+      "at": "80C767",
+      "width": 2,
+      "bank": "80",
+      "target": "80CC56",
+      "use": "80C766",
+      "meaning": "Update HP display."
+    },
+    {
+      "at": "80C76E",
+      "width": 2,
+      "bank": "80",
+      "target": "80CD3D",
+      "use": "80C76D",
+      "meaning": "Refresh one reserve display while preserving X."
+    },
+    {
+      "at": "80CD34",
+      "width": 2,
+      "bank": "80",
+      "target": "80CD3D",
+      "use": "80CD33",
+      "meaning": "Refresh one reserve display while preserving X."
+    },
+    {
+      "at": "80C778",
+      "width": 2,
+      "bank": "80",
+      "target": "80CDB7",
+      "use": "80C777",
+      "meaning": "Shift consecutive eligible slots."
+    },
+    {
+      "at": "80C77B",
+      "width": 2,
+      "bank": "80",
+      "target": "80CD2C",
+      "use": "80C77A",
+      "meaning": "Refresh the contiguous owned prefix."
+    }
+  ],
+  "gaps": [
+    "USA 1.0 only. Revision 1 has a distinct ROM digest. These addresses and behaviors are unverified there. This review used static code and existing local traces, with no new emulation or managed test runs.",
+    "The existing 31 activation rows record $1F at HP 1 through 9. The arithmetic proves the address, not a universal unmapped-bus result. X1PauseMenuController models this observed value and logical weapon energy for higher HP. Other bus histories and nonstandard energy bytes were not measured.",
+    "An empty selected slot can reach $70 after 16 debits. The 828 archived rows cover twelve layouts and starting HP combinations. The independent arithmetic comparison here checks state, HP and all raw bytes, not graphical timing or whole-game parity.",
+    "The original admission snippet has no selected-energy or selected-ownership check. XSharp has a dedicated native reserve model and a separate custom menu that explicitly rejects zero units. The custom behavior is not equivalent for this case.",
+    "The native drop sends the initial notification before mutating the bank. TryStoreNativeX1ReserveHealth saves the new bank before issuing its notification. No observable presentation difference was measured.",
+    "Individual stage masks and offscreen eligibility are outside this slice. Permanent pickup suppression consults $1F99 while debit operates on $1F83..$1F86. A lost sign bit alone does not clear the permanent flag in this code."
+  ]
+}

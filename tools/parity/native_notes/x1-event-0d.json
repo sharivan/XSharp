@@ -1,0 +1,1315 @@
+{
+  "id": "x1-event-0d",
+  "game": "X1",
+  "title": "Power-plant background bands and two-page transition",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Stage 06 has one type 2 selector $0D. Zero-based event 40 at $85:960B in column $5E places it at (3008,640), parameter $00. After camera admission the slot compares player X, rearming below 2816 and retiring without rearming at 3104 or above. Within [2816,3104), the first Y sample and every crossing at 768 select half-speed following for Y below 768 or a two-page sequence otherwise. The first request seeds (0,1024) and hides BG2 from the main screen. The second changes only X to 256. Both wait on $1F27. On normal completion the event sets the BG2 bit and selects hold. The Y comparison precedes the wait checks, so changing bands can replace an unfinished action. The earlier background pass and the later event pass have separate gates.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/x1-event-review.md",
+    "docs/levels/x1-power-plant.md",
+    "docs/levels/native-spatial-triggers.md",
+    "docs/levels/entity-proximity-activation.md",
+    "docs/parity/event-activation-source.json",
+    "docs/parity/native-code/x1/x1-proximity.md",
+    "XSharp.LevelSandbox/Assets/Levels/X1/06.xlevel",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80801B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the default data bank used by stage-table reads.",
+      "notes": {
+        "80801B": "The initialization path selects bank $86.",
+        "80801E": "Load DB from the pushed byte. The threshold lookup later uses absolute indexed addressing, so its bank comes from DB."
+      }
+    },
+    {
+      "at": "80844D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Trace the screen-enable shadow to the display registers.",
+      "notes": {
+        "808454": "The separate subscreen shadow is written to $212D. This event changes only the main-screen bit.",
+        "80844D": "Read the main-screen shadow on the zero-direct-page path.",
+        "80844F": "Write $212C. Bit 1 controls the BG2 contribution to the main screen."
+      }
+    },
+    {
+      "at": "80DB92",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Locate stage 06 in the event stream directory.",
+      "notes": {
+        "80DB92": "The builder selects the ROM stream bank after SEP #$30 at $80:DB90.",
+        "80DB95": "Use DB=$85 for the stage pointer read.",
+        "80DB96": "Read the stage number.",
+        "80DB99": "Scale the stage by two, giving $0C for the power plant.",
+        "80DB9D": "Read $94D4 from $85:82CE. The next word, $97B6, marks the following stream.",
+        "80DBA0": "Initialize the ROM cursor.",
+        "80DBA5": "Initialize the per-column pointer cursor.",
+        "80DBAA": "The five-byte placement array begins at offset $FA02. Index 40 maps to $FACA."
+      }
+    },
+    {
+      "at": "80DD29",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Qualify the Y coordinate of a candidate in the scanned column.",
+      "notes": {
+        "80DD29": "With Y=1, read the 16-bit vertical coordinate from the five-byte record. This placement supplies $0280.",
+        "80DD2C": "Subtract the current scan-strip top in word arithmetic.",
+        "80DD30": "Only a result strictly below the unsigned strip height admits the record. The column scan is separate from the later player position checks.",
+        "80DD35": "Otherwise advance by one five-byte record.",
+        "80DD38": "Update the scan cursor.",
+        "80DD3A": "Retest the column end."
+      }
+    },
+    {
+      "at": "80DD3C",
+      "count": 24,
+      "m": 16,
+      "x": 16,
+      "role": "Check the placement state and request the correct slot class after the camera scan admits its Y coordinate.",
+      "notes": {
+        "80DD3E": "Isolate record byte zero from the word read through the WRAM cursor.",
+        "80DD41": "An already claimed entry cannot allocate again.",
+        "80DD45": "Read the bank-relative source pointer at record offset three.",
+        "80DD47": "For stage 06 entry 40, this pointer is $960B.",
+        "80DD4F": "Select bank $85 for the source.",
+        "80DD54": "The placement header $02 has a zero high-bit threshold.",
+        "80DD59": "The threshold may equal the current value at $1FFE.",
+        "80DD5B": "A strictly higher unsigned threshold rejects the placement.",
+        "80DD61": "Mask the low nibble to select type 2.",
+        "80DD64": "Double it to select allocator word offset four.",
+        "80DD66": "Allocate a small slot. The return has M=8, X=16, with Z set on success."
+      }
+    },
+    {
+      "at": "80DD6A",
+      "count": 32,
+      "m": 8,
+      "x": 16,
+      "role": "Claim the power-plant record and initialize its small slot.",
+      "notes": {
+        "80DD6A": "If the allocator failed, leave the source record unclaimed.",
+        "80DD72": "Select bank $7E for the claim.",
+        "80DD75": "Write state $01 at $7E:FACA for this placement.",
+        "80DD77": "Restore the source bank $85, whose low addresses mirror WRAM.",
+        "80DD7E": "Fill slot +$08 from ROM record +1.",
+        "80DD84": "Complete the Y word $0280, or 640 pixels.",
+        "80DD8A": "Store selector $0D in +$0A.",
+        "80DD90": "Store parameter zero in +$0B. The handler never reads that field.",
+        "80DD96": "Write the low X byte, $C0, into +$05.",
+        "80DD9B": "Strip the three packed flags from the high X byte $8B.",
+        "80DD9D": "Finish the X word $0BC0, or 3008 pixels.",
+        "80DDA0": "Increment the first byte of the vacant slot to one. Its phase byte remains zero.",
+        "80DDA7": "Attach the 16-bit placement address at +$0C so the low-X exit can release it."
+      }
+    },
+    {
+      "at": "8282AC",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Select a native slot pool.",
+      "notes": {
+        "8282AC": "Use word A and index registers while scanning.",
+        "8282AE": "The type 2 entry is word $82:82B5 in the program-bank table."
+      }
+    },
+    {
+      "at": "828307",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Scan sixteen small event slots in ascending order.",
+      "notes": {
+        "828309": "Start at the first candidate $1D08.",
+        "828313": "Advance one 16-byte slot.",
+        "828317": "Stop before $1E08, the exclusive bound.",
+        "82830C": "A free slot requires the entire word at +$00 to be zero.",
+        "82830F": "Branch to the success return, preserving X as the chosen base.",
+        "82831A": "Continue while X is below that limit.",
+        "82831E": "Return byte one with Z clear when the pool is full."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return a successful slot search.",
+      "notes": {
+        "82833B": "Set M and Z while retaining the 16-bit index at the selected base."
+      }
+    },
+    {
+      "at": "80D285",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the update order and independent background gate.",
+      "notes": {
+        "80D288": "A nonzero $1F19 skips the camera and background calls but still reaches the event-pass gates.",
+        "80D28A": "Update the camera first.",
+        "80D28D": "Apply any pending background coordinate override before dispatching its mode.",
+        "80D290": "The background pass runs before type 2 events, so a page request issued later cannot run in this earlier pass.",
+        "80D296": "Choose the intervening slot pass using $1F17.",
+        "80D298": "Run the restricted intervening pass.",
+        "80D29B": "Proceed to the independent small-slot gate at $D2A0."
+      }
+    },
+    {
+      "at": "80D29D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Join the small-event gate from the other intervening pass.",
+      "notes": {
+        "80D29D": "After this pass, $1F18 selects the type 2 scan."
+      }
+    },
+    {
+      "at": "80D2A0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the restricted or normal event pass.",
+      "notes": {
+        "80D2A0": "Read the pass selector in the byte index register.",
+        "80D2A3": "Zero takes the normal scan.",
+        "80D2A5": "Nonzero runs the negative-flag-only scan.",
+        "80D2A8": "Skip the ordinary scan after the restricted one."
+      }
+    },
+    {
+      "at": "80D2AA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the ordinary event scan.",
+      "notes": {
+        "80D2AA": "Visit each slot whose first byte is nonzero."
+      }
+    },
+    {
+      "at": "80D3B1",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Run ordinary type 2 events from direct-page slots.",
+      "notes": {
+        "80D3B3": "Start D at the small-slot pool.",
+        "80D3B6": "Install the current slot as direct page.",
+        "80D3B7": "Use byte A and byte index registers for the handler call, including after either removal path.",
+        "80D3BB": "Skip slots whose active byte is zero.",
+        "80D3BD": "Read selector $0D from +$0A.",
+        "80D3BF": "Double it to byte offset $1A.",
+        "80D3C1": "Read the program-bank word at $80:F5CA and call its veneer.",
+        "80D3C4": "Clear carry and widen A before advancing D.",
+        "80D3C7": "Step to the next 16-byte record.",
+        "80D3CD": "Loop while the calculated base remains below $1E08.",
+        "80D3CF": "Return both widths to eight bits."
+      }
+    },
+    {
+      "at": "80D3D2",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Show why a newly claimed slot does not run on the restricted pass.",
+      "notes": {
+        "80D3D4": "Use the same initial slot.",
+        "80D3D7": "Select the record through D.",
+        "80D3D8": "Use byte widths for status and selector.",
+        "80D3DC": "A clear sign bit bypasses the call. A newly allocated $01 therefore skips this pass.",
+        "80D3E0": "Scale the ID to a word index.",
+        "80D3E2": "The same table could dispatch $0D if an eligible slot carried it.",
+        "80D3E8": "Advance D by $10.",
+        "80D3EE": "Repeat up to the same exclusive limit.",
+        "80D3F0": "Restore byte widths."
+      }
+    },
+    {
+      "at": "80F637",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the power-plant handler through the event veneer.",
+      "notes": {
+        "80F637": "JSL transfers control to bank $88 with D still pointing to the slot. The selector table itself is in bank $80.",
+        "80F63B": "RTS returns to the JSR dispatcher after the handler or either long removal tail returns."
+      }
+    },
+    {
+      "at": "88EBE7",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a distinct first-sample marker and reject the far side of the X interval.",
+      "notes": {
+        "88EBE7": "The slot dispatcher entered with M=8, X=8 and D set to this 16-byte slot.",
+        "88EBE9": "A nonzero phase skips the one-time initializer.",
+        "88EBEB": "Advance +$01 from zero to one.",
+        "88EBEF": "Choose idle action $04 until the first Y comparison redirects it.",
+        "88EBF3": "Seed band $04, which cannot equal either real band $00 or $02.",
+        "88EBF5": "Use a 16-bit accumulator for the two unsigned player X comparisons.",
+        "88EBF7": "Read the integer X of the player from $0BA8+$05. The event origin is not the boundary.",
+        "88EBFD": "If X is below $0C20, check the left boundary.",
+        "88EBFF": "At X >= 3104 retire without releasing the placement byte. The long jump shares the veneer return address."
+      }
+    },
+    {
+      "at": "88EC03",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Check the inclusive left edge of the active interval.",
+      "notes": {
+        "88EC03": "Compare the same player X word against $0B00.",
+        "88EC06": "At X >= 2816 continue sampling. The earlier comparison excludes X >= 3104.",
+        "88EC08": "X below 2816 releases the linked placement and then clears this slot."
+      }
+    },
+    {
+      "at": "88EC0C",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Resample the player band before dispatching the action on every in-range call.",
+      "notes": {
+        "88EC0C": "Restore byte A. X is still eight bits.",
+        "88EC0E": "Read the saved band.",
+        "88EC10": "Overwrite +$05, formerly the placement X low byte, with the band from the preceding sample.",
+        "88EC12": "The Y test may replace the action and reset the page substate even during a wait.",
+        "88EC15": "Reload the action after the comparison.",
+        "88EC17": "Use byte offsets $00, $02 or $04 into the three-word action table at $88:EC1B.",
+        "88EC1A": "Return to the bank $80 veneer after the selected subroutine finishes."
+      }
+    },
+    {
+      "at": "88EC21",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "On entry to Y below 768, resume half-speed camera following.",
+      "notes": {
+        "88EC23": "Select background mode $02.",
+        "88EC26": "Clear the previous-coordinate snapshot inhibit byte.",
+        "88EC29": "Increment the background processing flag as a byte, rather than forcing it to one.",
+        "88EC2E": "Switch to idle. Neither the screen-enable shadow nor the page busy byte is restored on this branch.",
+        "88EC30": "Subsequent calls in the same band skip these writes."
+      }
+    },
+    {
+      "at": "88EC31",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "For Y at or beyond 768 dispatch the page sequence.",
+      "notes": {
+        "88EC31": "Load the page substate. A band change reset this to zero before the outer dispatch.",
+        "88EC33": "Indirect JMP uses one of three bank $88 words. Its destination returns to the original JSR at $88:EC17."
+      }
+    },
+    {
+      "at": "88EC3C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Start the first page transition with BG2 hidden from the main screen.",
+      "notes": {
+        "88EC3E": "Advance to the first wait state $02.",
+        "88EC40": "Use two word writes for the starting coordinates.",
+        "88EC45": "Set background X to zero.",
+        "88EC4B": "Set background Y to $0400, or 1024 pixels.",
+        "88EC4E": "Return to byte A for the enable mask.",
+        "88EC52": "TRB clears only bit 1 of $00C0. This is a shadow write, not an immediate update of $212C.",
+        "88EC55": "Request page mode $06 without polling $1F27 first."
+      }
+    },
+    {
+      "at": "88EC59",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the first request or an idle action.",
+      "notes": {
+        "88EC59": "This single RTS is both the fall-through after the first request and the direct destination of action $04."
+      }
+    },
+    {
+      "at": "88EC5A",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the first page to finish, then start the second.",
+      "notes": {
+        "88EC5A": "Read the shared byte at $1F27.",
+        "88EC5D": "While it is nonzero, return without altering the page coordinates.",
+        "88EC61": "Advance to the second wait state $04.",
+        "88EC65": "Set the low X byte to zero.",
+        "88EC6A": "Set the high X byte to one. Only X is rewritten. With an uninterrupted first page the retained Y is $0400.",
+        "88EC6D": "Start page mode again with background X now $0100.",
+        "88EC71": "Return to the outer action caller."
+      }
+    },
+    {
+      "at": "88EC72",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the pair only when the second page has completed.",
+      "notes": {
+        "88EC75": "Return while the page busy byte is nonzero.",
+        "88EC79": "Mark the event idle until the player changes bands again.",
+        "88EC7D": "TSB sets bit 1 of the main-screen shadow unconditionally, without saving its original value.",
+        "88EC80": "Select hold mode $0C and stop the extra background pass.",
+        "88EC84": "The slot stays active and will check X and Y again."
+      }
+    },
+    {
+      "at": "88EC85",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Classify the current player Y without hysteresis.",
+      "notes": {
+        "88EC85": "Compare words while keeping byte X.",
+        "88EC87": "Start with index zero. The load of index two is after the comparison, so this routine uses just one threshold word.",
+        "88EC89": "Read the integer Y of the player at $0BA8+$08.",
+        "88EC8C": "With the ordinary DB=$86, read the little-endian value $0300 at $86:E479.",
+        "88EC8F": "Unsigned Y below 768 keeps the band zero.",
+        "88EC91": "Equality and larger Y use band $02.",
+        "88EC93": "Restore byte A before touching state bytes.",
+        "88EC95": "Save this sample in +$04.",
+        "88EC97": "Compare against the snapshot at +$05.",
+        "88EC99": "An unchanged band preserves both action and page progress.",
+        "88EC9B": "On change, dispatch the new band as the action in this same call.",
+        "88EC9D": "Restart its page substate at zero. No test prevents interruption of an existing page sequence."
+      }
+    },
+    {
+      "at": "828387",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Release the linked placement on the low-X exit.",
+      "notes": {
+        "828387": "Select byte A before the WRAM record clear.",
+        "828389": "Widen X to read the address stored in +$0C.",
+        "828393": "Use DB=$7E for the placement state byte.",
+        "828394": "Clear the state at the linked record, here $7E:FACA. A later eligible camera scan may allocate it again.",
+        "828397": "Restore DB and fall through to the shared clear with M=8 and X=16.",
+        "82838D": "A zero link bypasses the WRAM store but still retires the slot.",
+        "82838F": "Preserve the data bank before selecting WRAM."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Clear the native event slot without changing the placement state.",
+      "notes": {
+        "828398": "The direct high-X path arrives with M=16 and X=8 as listed. The releasing path arrives with M=8 and X=16. REP widens A on either path.",
+        "82839A": "Clear occupancy and initialization phase together.",
+        "82839C": "Clear action and page substate together.",
+        "82839E": "Clear the final slot word. Neither +$04 through +$0D nor the background state is cleared.",
+        "8283A0": "Return to byte A. The dispatcher sets both widths before the next slot.",
+        "8283A2": "Return to the RTS in the event veneer."
+      }
+    },
+    {
+      "at": "80D55D",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Identify a competing source of background coordinates before the mode pass.",
+      "notes": {
+        "80D55D": "Widen A and the indices and clear carry.",
+        "80D55F": "Read the optional 16-bit source address.",
+        "80D562": "Zero skips the coordinate writes.",
+        "80D56E": "Write source +$12 plus camera X minus source +$05.",
+        "80D57C": "Write source +$14 plus camera Y minus source +$08.",
+        "80D57F": "Consume the optional pointer as a word.",
+        "80D582": "Return to byte widths before background dispatch."
+      }
+    },
+    {
+      "at": "80DEF1",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch a background mode and publish the resulting coordinates.",
+      "notes": {
+        "80DEF3": "Use M=16 for positions. The ordinary caller has byte indices, also evidenced by LDX #$02 at $80:E003.",
+        "80DEF8": "Set D to $1E88 for the background fields, independent of the type 2 slot D.",
+        "80DEFB": "A nonzero +$12, corresponding to $1E9A, skips the coordinate snapshot.",
+        "80DEFF": "Keep the previous background X at +$22.",
+        "80DF03": "Keep the previous background Y at +$24.",
+        "80DF05": "Read the mode from +$01, or $1E89.",
+        "80DF07": "Mode $02 selects $DF39. The related page mode $06 and hold mode $0C use $DFF0 and $DF38.",
+        "80DF0C": "Skip the extra work if the background processing byte is zero.",
+        "80DF0E": "Run the guarded background update helper. It saves and restores the processor status.",
+        "80DF13": "Publish background X in the scroll shadow.",
+        "80DF18": "Publish background Y in the scroll shadow.",
+        "80DF1B": "Restore caller D.",
+        "80DF1C": "Restore the caller widths."
+      }
+    },
+    {
+      "at": "80DF1D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the update loop.",
+      "notes": {
+        "80DF1D": "The call at $D290 resumes with the original byte widths."
+      }
+    },
+    {
+      "at": "80DF38",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Hold the last page coordinates.",
+      "notes": {
+        "80DF38": "Mode $0C returns immediately to the common publication path."
+      }
+    },
+    {
+      "at": "80DF39",
+      "count": 15,
+      "m": 16,
+      "x": 8,
+      "role": "Calculate both half-speed targets, then correct a positive horizontal difference.",
+      "notes": {
+        "80DF39": "Compute half camera Y plus the vertical offset.",
+        "80DF3C": "Compute half camera X plus the horizontal offset.",
+        "80DF42": "Subtract the saved X to choose a correction.",
+        "80DF44": "A negative word difference takes the symmetric branch.",
+        "80DF49": "For a forward difference below 16, keep the calculated target.",
+        "80DF4E": "For differences 16 through 263, step 16 pixels from the saved X.",
+        "80DF56": "Otherwise subtract one 256-pixel page from the target, not from the saved coordinate.",
+        "80DF58": "Continue with the vertical correction."
+      }
+    },
+    {
+      "at": "80DF5A",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Limit the positive X step in the middle range.",
+      "notes": {
+        "80DF5D": "Add 16 to the previous background X.",
+        "80DF60": "Replace the calculated target with that increment.",
+        "80DF62": "Continue with Y."
+      }
+    },
+    {
+      "at": "80DF64",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Correct a negative horizontal difference.",
+      "notes": {
+        "80DF64": "Complement and increment to form the magnitude of the negative difference.",
+        "80DF6B": "Keep the target when the magnitude is less than 16.",
+        "80DF70": "For magnitudes 16 through 263, move left by 16.",
+        "80DF78": "For a larger ordinary displacement, add one page to the target.",
+        "80DF7A": "Join the vertical correction."
+      }
+    },
+    {
+      "at": "80DF7C",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Limit the negative X step in the middle range.",
+      "notes": {
+        "80DF7F": "Subtract 16 from the previous background X.",
+        "80DF82": "Publish the corrected target in +$05."
+      }
+    },
+    {
+      "at": "80DF84",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Apply the same thresholds to positive vertical motion.",
+      "notes": {
+        "80DF87": "Compare the calculated background Y with saved Y.",
+        "80DF89": "Use the opposite branch when the wrapped difference is negative.",
+        "80DF8E": "Keep changes below 16.",
+        "80DF93": "Limit changes from 16 through 263 to a 16-pixel step.",
+        "80DF9B": "Subtract one page from the larger positive target.",
+        "80DF9D": "Return through the shared RTS."
+      }
+    },
+    {
+      "at": "80DF9F",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Advance Y one step from the previous coordinate.",
+      "notes": {
+        "80DFA2": "Add 16 to the snapshot.",
+        "80DFA5": "Replace background Y.",
+        "80DFA7": "Finish the mode."
+      }
+    },
+    {
+      "at": "80DFA9",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Correct the negative vertical difference.",
+      "notes": {
+        "80DFA9": "Take the word magnitude by complementing and incrementing.",
+        "80DFB0": "Leave a target less than 16 pixels away unchanged.",
+        "80DFB5": "For distances 16 through 263 use the negative step.",
+        "80DFBD": "Otherwise add a 256-pixel page to the target.",
+        "80DFBF": "Return to the caller."
+      }
+    },
+    {
+      "at": "80DFC1",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Step upward in the middle range and finish the corrections.",
+      "notes": {
+        "80DFC4": "Subtract 16 from saved background Y.",
+        "80DFC7": "Store the limited Y.",
+        "80DFC9": "Return to the common background wrapper."
+      }
+    },
+    {
+      "at": "80E01E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Enter hold mode once the final wait has completed.",
+      "notes": {
+        "80E01F": "Only byte writes are required.",
+        "80E023": "Set mode $0C, whose dispatch target immediately returns.",
+        "80E026": "Set $1E9A to the same nonzero value, suppressing the next snapshot.",
+        "80E029": "Clear the extra background processing byte.",
+        "80E02C": "Restore the status saved at entry."
+      }
+    },
+    {
+      "at": "80E02D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Resume the final waiting action.",
+      "notes": {
+        "80E02D": "Return long to $88:EC84."
+      }
+    },
+    {
+      "at": "80E02E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Accept a long request to start a background page.",
+      "notes": {
+        "80E02E": "Call the local mode-setting service in bank $80.",
+        "80E031": "Return to the requesting event."
+      }
+    },
+    {
+      "at": "80E032",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Save a return mode and reset the page state machine.",
+      "notes": {
+        "80E033": "Force both widths to eight bits for these fields.",
+        "80E03A": "When already in mode $06, preserve the earlier return mode.",
+        "80E03C": "Otherwise save the current mode at $1E8B.",
+        "80E041": "Select page mode $06.",
+        "80E044": "Clear its substate, including on a repeated request.",
+        "80E047": "Write $06 to the busy byte tested by both waits.",
+        "80E04A": "Restore the previous status."
+      }
+    },
+    {
+      "at": "80E04B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the long request wrapper.",
+      "notes": {
+        "80E04B": "Both event requests entered with byte widths."
+      }
+    },
+    {
+      "at": "80E0E0",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Compute the half-speed horizontal target.",
+      "notes": {
+        "80E0E0": "Read integer camera X.",
+        "80E0E3": "Logical right shift divides by two, discarding the low bit.",
+        "80E0E5": "Add the horizontal offset from background D+$0A with carry explicitly cleared.",
+        "80E0E7": "Save the target before correction."
+      }
+    },
+    {
+      "at": "80E0EA",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Compute the half-speed vertical target.",
+      "notes": {
+        "80E0EA": "Read integer camera Y.",
+        "80E0ED": "Divide by two with a logical shift.",
+        "80E0EF": "Add the background vertical offset at D+$0C.",
+        "80E0F1": "Save the target before correction."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Stage 06 stream record at $85:960B",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Header $02. Low nibble two selects the small event pool. Mask $F8 yields zero for the threshold comparison.",
+      "refs": [
+        "80DD52",
+        "80DD54",
+        "80DD61"
+      ]
+    },
+    {
+      "base": "Stage 06 stream record at $85:960B",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Little-endian placement Y $0280, or 640 pixels, copied to slot +$08/$09.",
+      "refs": [
+        "80DD7B",
+        "80DD81",
+        "80DD84"
+      ]
+    },
+    {
+      "base": "Stage 06 stream record at $85:960B",
+      "offset": "+$03",
+      "size": 2,
+      "meaning": "Event selector $0D followed by parameter $00. These become +$0A and +$0B.",
+      "refs": [
+        "80DD87",
+        "80DD8A",
+        "80DD8D",
+        "80DD90"
+      ]
+    },
+    {
+      "base": "Stage 06 stream record at $85:960B",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Packed $8BC0. The low 13 bits specify X=3008. Upper flags equal four, with bit 15 ending column $5E.",
+      "refs": [
+        "80DD93",
+        "80DD99",
+        "80DD9B",
+        "80DD9D"
+      ]
+    },
+    {
+      "base": "Expanded row at $7E:FACA",
+      "offset": "+$00",
+      "size": 5,
+      "meaning": "Five-byte state, Y and source-address record at $FA02 + 40*5. State one marks a claim and zero permits another scan. Y starts at +1 and the $85-bank pointer at +3.",
+      "refs": [
+        "80DBAA",
+        "80DD29",
+        "80DD3C",
+        "80DD45",
+        "80DD75",
+        "828394"
+      ]
+    },
+    {
+      "base": "Type 2 slot, D=$1D08 + $10*n for n=0..15",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte, initially one after allocation. Normal passes require nonzero and restricted passes require bit 7.",
+      "refs": [
+        "80DDA0",
+        "80D3B9",
+        "80D3DA",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Type 2 slot, D=$1D08 + $10*n for n=0..15",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialization phase. A free slot has zero in the first two bytes. The initial call increments this field before either X exit.",
+      "refs": [
+        "82830C",
+        "88EBE7",
+        "88EBEB",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Type 2 slot, D=$1D08 + $10*n for n=0..15",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even action offset. Zero applies half follow, two dispatches page work and four is an idle RTS. The band test still runs while idle.",
+      "refs": [
+        "88EBEF",
+        "88EC15",
+        "88EC2E",
+        "88EC79",
+        "88EC9B",
+        "82839C"
+      ]
+    },
+    {
+      "base": "Type 2 slot, D=$1D08 + $10*n for n=0..15",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even page offset. Zero begins the pair, two waits for the first page and four waits for the second. Reset on every band change.",
+      "refs": [
+        "88EC31",
+        "88EC3E",
+        "88EC61",
+        "88EC9D"
+      ]
+    },
+    {
+      "base": "Type 2 slot, D=$1D08 + $10*n for n=0..15",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "Current band. Four is an initialization sentinel. Zero means Y below $0300 and two means Y at least $0300.",
+      "refs": [
+        "88EBF3",
+        "88EC0E",
+        "88EC95"
+      ]
+    },
+    {
+      "base": "Type 2 slot, D=$1D08 + $10*n for n=0..15",
+      "offset": "+$05",
+      "size": 1,
+      "meaning": "First the placement X low byte, then the previous Y band. The controller overwrites it before the first comparison. Do not treat +$05/$06 as an intact origin after dispatch.",
+      "refs": [
+        "80DD96",
+        "88EC10",
+        "88EC97"
+      ]
+    },
+    {
+      "base": "Type 2 slot, D=$1D08 + $10*n for n=0..15",
+      "offset": "+$06",
+      "size": 1,
+      "meaning": "Placement X high five bits. This handler never uses them as its live X threshold.",
+      "refs": [
+        "80DD9D"
+      ]
+    },
+    {
+      "base": "Type 2 slot, D=$1D08 + $10*n for n=0..15",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Initial placement Y. Current band selection reads the player rather than this slot word.",
+      "refs": [
+        "80DD7E",
+        "80DD84"
+      ]
+    },
+    {
+      "base": "Type 2 slot, D=$1D08 + $10*n for n=0..15",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Event ID. The dispatchers double $0D for directory byte offset $1A.",
+      "refs": [
+        "80DD8A",
+        "80D3BD",
+        "80D3DE"
+      ]
+    },
+    {
+      "base": "Type 2 slot, D=$1D08 + $10*n for n=0..15",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Raw parameter $00 copied by the loader and unused by this handler.",
+      "refs": [
+        "80DD90"
+      ]
+    },
+    {
+      "base": "Type 2 slot, D=$1D08 + $10*n for n=0..15",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Link to the claim byte in bank $7E. The rearming exit treats zero as unlinked. The shared clear leaves the word intact.",
+      "refs": [
+        "80DDA7",
+        "82838B"
+      ]
+    },
+    {
+      "base": "Type 2 slot, D=$1D08 + $10*n for n=0..15",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "Final word cleared on either retirement path. No other use is asserted for this event.",
+      "refs": [
+        "82839E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Unsigned integer player X in pixels. Two comparisons define the inclusive lower and exclusive upper X limits.",
+      "refs": [
+        "88EBF7",
+        "88EBFA",
+        "88EC03"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Unsigned integer player Y in pixels. Equality goes to the page band.",
+      "refs": [
+        "88EC89",
+        "88EC8C"
+      ]
+    },
+    {
+      "base": "Threshold in the default data bank",
+      "offset": "$86:E479",
+      "size": 2,
+      "meaning": "Single little-endian word $0300. The code compares with X=0 before setting X to the second band value.",
+      "refs": [
+        "80801E",
+        "88EC87",
+        "88EC8C",
+        "88EC91"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F18",
+      "size": 1,
+      "meaning": "Zero selects the ordinary small-event scan. Nonzero restricts the pass to slots with a negative first byte.",
+      "refs": [
+        "80D2A0",
+        "80D2A3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F19",
+      "size": 1,
+      "meaning": "A nonzero value bypasses the camera and background calls on this update path independently of the small-event gate.",
+      "refs": [
+        "80D285",
+        "80D288"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2E",
+      "size": 2,
+      "meaning": "Optional source slot pointer consumed before background dispatch. A nonzero value may replace both coordinates. Its producer is outside this trace.",
+      "refs": [
+        "80D55F",
+        "80D56E",
+        "80D57C",
+        "80D57F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C0",
+      "size": 1,
+      "meaning": "Main-screen enable shadow copied to $212C. Mask $02 is cleared before the first page and set after the second wait.",
+      "refs": [
+        "80844D",
+        "80844F",
+        "88EC52",
+        "88EC7D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F27",
+      "size": 1,
+      "meaning": "Page busy byte. Both event waits require zero. The request writes six. The shared mode $06 completion uses a word clear beginning here, also affecting $1F28.",
+      "refs": [
+        "80E047",
+        "88EC5A",
+        "88EC72"
+      ]
+    },
+    {
+      "base": "Background state at $1E88",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero requests extra processing at $80:B5F4. Band zero increments this byte and hold mode clears it.",
+      "refs": [
+        "88EC29",
+        "80DF0A",
+        "80DF0E",
+        "80E029"
+      ]
+    },
+    {
+      "base": "Background state at $1E88",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Mode at $1E89. Program-bank word table indexed by even byte offsets. This route uses $02 follow, $06 page and $0C hold.",
+      "refs": [
+        "88EC23",
+        "80DF05",
+        "80DF07",
+        "80E023",
+        "80E035",
+        "80E041"
+      ]
+    },
+    {
+      "base": "Background state at $1E88",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Page substate, distinct from the event substate. Starting a page clears this byte.",
+      "refs": [
+        "80E044"
+      ]
+    },
+    {
+      "base": "Background state at $1E88",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Mode to resume after a page, saved only when the outgoing mode differs from $06.",
+      "refs": [
+        "80E03A",
+        "80E03C"
+      ]
+    },
+    {
+      "base": "Background state at $1E88",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer background X at $1E8D. Initially zero and later $0100 for this request pair. Half-follow replaces it with a corrected target.",
+      "refs": [
+        "88EC45",
+        "88EC65",
+        "88EC6A",
+        "80D56E",
+        "80E0E7",
+        "80DF60"
+      ]
+    },
+    {
+      "base": "Background state at $1E88",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer background Y at $1E90. The first page explicitly stores $0400. The second starts from the existing value.",
+      "refs": [
+        "88EC4B",
+        "80D57C",
+        "80E0F1",
+        "80DFA5"
+      ]
+    },
+    {
+      "base": "Background state at $1E88",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Word offset added after logical division of camera X by two. Arithmetic wraps at 16 bits.",
+      "refs": [
+        "80E0E5"
+      ]
+    },
+    {
+      "base": "Background state at $1E88",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Word offset added after logical division of camera Y by two.",
+      "refs": [
+        "80E0EF"
+      ]
+    },
+    {
+      "base": "Background state at $1E88",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "At $1E9A, zero permits the previous-coordinate snapshot. Hold sets this to $0C and the half-follow event branch clears it.",
+      "refs": [
+        "88EC26",
+        "80DEF9",
+        "80DEFB",
+        "80E026"
+      ]
+    },
+    {
+      "base": "Background state at $1E88",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Snapshot of X used when correcting the half-speed target.",
+      "refs": [
+        "80DEFF",
+        "80DF42",
+        "80DF5B",
+        "80DF7D"
+      ]
+    },
+    {
+      "base": "Background state at $1E88",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Snapshot of Y used for the corresponding vertical correction.",
+      "refs": [
+        "80DF03",
+        "80DF87",
+        "80DFA0",
+        "80DFC2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B8",
+      "size": 4,
+      "meaning": "Published background X and Y words, in that order.",
+      "refs": [
+        "80DF13",
+        "80DF18"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8582CE",
+      "width": 2,
+      "bank": "85",
+      "target": "8594D4",
+      "use": "80DB9D",
+      "meaning": "Stage 06 source stream. The two-byte pointer is selected with DB=$85 and X=$0C."
+    },
+    {
+      "at": "80DD67",
+      "width": 3,
+      "bank": "82",
+      "target": "8282AC",
+      "use": "80DD66",
+      "meaning": "Allocator call with type 2 selecting byte offset four."
+    },
+    {
+      "at": "8282B5",
+      "width": 2,
+      "bank": "82",
+      "target": "828307",
+      "use": "8282AE",
+      "meaning": "Third allocator word selects the small-slot search."
+    },
+    {
+      "at": "80D291",
+      "width": 2,
+      "bank": "80",
+      "target": "80DEF1",
+      "use": "80D290",
+      "meaning": "Background mode call before the ordinary or restricted type 2 pass."
+    },
+    {
+      "at": "80D2AB",
+      "width": 2,
+      "bank": "80",
+      "target": "80D3B1",
+      "use": "80D2AA",
+      "meaning": "Normal small-slot scan when $1F18 is clear."
+    },
+    {
+      "at": "80D2A6",
+      "width": 2,
+      "bank": "80",
+      "target": "80D3D2",
+      "use": "80D2A5",
+      "meaning": "Restricted pass when the gate is set."
+    },
+    {
+      "at": "80F5CA",
+      "width": 2,
+      "bank": "80",
+      "target": "80F637",
+      "use": "80D3C1",
+      "meaning": "Selector $0D uses directory $80:F5B0 plus $1A. The restricted call at $80:D3E2 reads the same directory."
+    },
+    {
+      "at": "80F638",
+      "width": 3,
+      "bank": "88",
+      "target": "88EBE7",
+      "use": "80F637",
+      "meaning": "The three-byte JSL operand in the five-byte event veneer."
+    },
+    {
+      "at": "88EC00",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "88EBFF",
+      "meaning": "High-X exit consumes the placement by leaving it claimed."
+    },
+    {
+      "at": "88EC09",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "88EC08",
+      "meaning": "Low-X exit releases the placement when a link exists."
+    },
+    {
+      "at": "88EC13",
+      "width": 2,
+      "bank": "88",
+      "target": "88EC85",
+      "use": "88EC12",
+      "meaning": "Y-band classification precedes every in-range action."
+    },
+    {
+      "at": "88EC1B",
+      "width": 2,
+      "bank": "88",
+      "target": "88EC21",
+      "use": "88EC17",
+      "meaning": "Action $00, half-speed mode."
+    },
+    {
+      "at": "88EC1D",
+      "width": 2,
+      "bank": "88",
+      "target": "88EC31",
+      "use": "88EC17",
+      "meaning": "Action $02, second-level page dispatcher."
+    },
+    {
+      "at": "88EC1F",
+      "width": 2,
+      "bank": "88",
+      "target": "88EC59",
+      "use": "88EC17",
+      "meaning": "Action $04, the same RTS reached after the first page request."
+    },
+    {
+      "at": "88EC36",
+      "width": 2,
+      "bank": "88",
+      "target": "88EC3C",
+      "use": "88EC33",
+      "meaning": "Page substate $00 starts the first transition."
+    },
+    {
+      "at": "88EC38",
+      "width": 2,
+      "bank": "88",
+      "target": "88EC5A",
+      "use": "88EC33",
+      "meaning": "Page substate $02 polls then requests the second transition."
+    },
+    {
+      "at": "88EC3A",
+      "width": 2,
+      "bank": "88",
+      "target": "88EC72",
+      "use": "88EC33",
+      "meaning": "Page substate $04 polls then enters hold."
+    },
+    {
+      "at": "88EC56",
+      "width": 3,
+      "bank": "80",
+      "target": "80E02E",
+      "use": "88EC55",
+      "meaning": "First page request from X zero and Y $0400."
+    },
+    {
+      "at": "88EC6E",
+      "width": 3,
+      "bank": "80",
+      "target": "80E02E",
+      "use": "88EC6D",
+      "meaning": "Second page request after setting X to $0100."
+    },
+    {
+      "at": "88EC81",
+      "width": 3,
+      "bank": "80",
+      "target": "80E01E",
+      "use": "88EC80",
+      "meaning": "Hold after the second wait completes."
+    },
+    {
+      "at": "80E02F",
+      "width": 2,
+      "bank": "80",
+      "target": "80E032",
+      "use": "80E02E",
+      "meaning": "Local mode-setting call in the long service."
+    },
+    {
+      "at": "80DF20",
+      "width": 2,
+      "bank": "80",
+      "target": "80DF39",
+      "use": "80DF07",
+      "meaning": "Background mode $02 computes and corrects both half-speed axes."
+    },
+    {
+      "at": "80DF24",
+      "width": 2,
+      "bank": "80",
+      "target": "80DFF0",
+      "use": "80DF07",
+      "meaning": "Background mode $06 selects page movement."
+    },
+    {
+      "at": "80DF2A",
+      "width": 2,
+      "bank": "80",
+      "target": "80DF38",
+      "use": "80DF07",
+      "meaning": "Background mode $0C returns without changing coordinates."
+    },
+    {
+      "at": "80DF3A",
+      "width": 2,
+      "bank": "80",
+      "target": "80E0EA",
+      "use": "80DF39",
+      "meaning": "Compute the half-speed Y target."
+    },
+    {
+      "at": "80DF3D",
+      "width": 2,
+      "bank": "80",
+      "target": "80E0E0",
+      "use": "80DF3C",
+      "meaning": "Compute the half-speed X target."
+    }
+  ],
+  "gaps": [
+    "Static analysis of USA 1.0 only. No emulator, rendering, XSharp replay or Rev 1 comparison was performed. $86:E479 assumes the ordinary data bank. The event code does not reload DB itself.",
+    "The normal camera scanner evaluates the placement in column 94 against the active strip and the free-slot pool. The exact first admission, any subsequent re-entry scan and possible pass suppression depend on camera and scheduling history.",
+    "With uninterrupted mode $06 execution, $80:DFF9 adds 256 to the saved starting Y and $80:E008 subtracts 16 on each subsequent background dispatch until equal, giving one setup and 16 advances per page. This counts background calls, not displayed frames. Another writer or a skipped pass can change that sequence.",
+    "A Y reversal while waiting switches to mode $02 without directly restoring bit 1 of $00C0 or clearing $1F27. Either X exit also retires without restoring them. Which interruption paths occur in play, and whether another service repairs the shared state, remain unverified.",
+    "Stage 06 events/native.json retains row 40. No matched controller appears in its entities/entities.json. The exporter's explicit $0D branch is guarded by Type == 2 and Level == 0 for X3. The X1 light and discharge entities are separate. This evidence does not rule out other unreviewed host behavior."
+  ]
+}

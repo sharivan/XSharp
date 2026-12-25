@@ -1,0 +1,511 @@
+{
+  "id": "x3-service-00872f",
+  "game": "X3",
+  "title": "X3 VRAM request queue and bank boundary handling",
+  "summary": "The USA revision's $00:872F is a graphics transfer producer. It saves the caller's direct page, uses page zero and calls $00:873B with Y already a byte offset into the bank-$06 directory. Each even length starts a seven-byte descriptor. An odd low bit stops the list. The producer marks eight-byte commands at $0500+X with $80 and advances the byte cursor at $A4. A source ending exactly at $10000 stays in one command. Only carry with a nonzero 16-bit remainder requests another command at the next bank's $8000. Static inspection of all 85 even directory offsets from $00 through $A8 found one exact-end descriptor at $06:9A86, reached via Y=$56, and no strict crossing. The split behavior follows from instructions, not a captured execution.",
+  "sources": [
+    "docs/parity/x3-triad-thunder/README.md",
+    "docs/parity/x3-frost-shield/README.md",
+    "docs/parity/x3-frost-shield/native/ordinary.asm",
+    "XSharp/Engine/Players/X3FrostShieldControl.cs",
+    "EnemyExtractor/PlayerWeaponExtractor.TornadoFang.cs"
+  ],
+  "blocks": [
+    {
+      "at": "008036",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Startup establishes the data bank used by the directory.",
+      "notes": {
+        "008036": "The preceding startup copy runs with 16-bit A and indexes. Switch both to byte width.",
+        "008038": "Load bank $06 as one byte.",
+        "00803B": "Install it in DBR. The request service itself does not reload DBR."
+      }
+    },
+    {
+      "at": "01A6F9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "First nonresident Frost Shield request.",
+      "notes": {
+        "01A6F9": "The byte offset $66 selects the list at $06:9AE7.",
+        "01A6FB": "Use the long-call wrapper while the actor direct page is active.",
+        "01A6FF": "Continue through the weapon service after the wrapper restores the actor page."
+      }
+    },
+    {
+      "at": "01A702",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Remaining Frost Shield requests.",
+      "notes": {
+        "01A702": "Use the signed per-actor upload index.",
+        "01A704": "Negative skips all remaining requests.",
+        "01A708": "The doubled index plus $62 yields offsets $64 then $62 for indexes 1 and 0.",
+        "01A70B": "Queue the current list with an 8-bit Y.",
+        "01A70F": "Decrement the actor byte after the call without testing the returned carry.",
+        "01A711": "If another index remains, keep the normal countdown.",
+        "01A713": "Clear the contact gate when the index becomes negative."
+      }
+    },
+    {
+      "at": "0186A5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Initial body barrier request.",
+      "notes": {
+        "0186A5": "Use directory byte offset $26.",
+        "0186A7": "The selected list contains two regular transfers."
+      }
+    },
+    {
+      "at": "01873C",
+      "count": 14,
+      "m": 16,
+      "x": 8,
+      "role": "Body barrier requests only on a changed marked entry.",
+      "notes": {
+        "01873C": "The preceding animation call returns to M16/X8. Explicitly narrow A.",
+        "018740": "Bit 7 clear in +$17 skips the check.",
+        "018746": "Save +$0F to +$10 without altering the comparison result.",
+        "018748": "If the byte repeats, return without queuing.",
+        "01874A": "Retain only the low nibble.",
+        "01874F": "Double the value after adding $13, giving an even directory offset between $26 and $44.",
+        "018751": "Call the same page-saving wrapper as the first request."
+      }
+    },
+    {
+      "at": "00872F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Long-call entry for callers using nonzero direct page.",
+      "notes": {
+        "00872F": "Make A 16-bit. The observed callers already have 8-bit indexes, required by the immediate LDY in the worker.",
+        "008731": "Save the actor direct page.",
+        "008735": "Make the worker scratch and cursor addresses page-zero relative.",
+        "008736": "Call the short worker in program bank $00. It exits M8/X8 on either termination route."
+      }
+    },
+    {
+      "at": "008739",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Restore caller direct page.",
+      "notes": {
+        "008739": "Restore D after the worker has selected byte mode. PLD affects N and Z, not carry.",
+        "00873A": "Return without restoring the original M/X bits."
+      }
+    },
+    {
+      "at": "00873B",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Resolve the directory word and load the output cursor.",
+      "notes": {
+        "00873B": "The wrapper has selected M16. The short entry also forces M16 for direct callers.",
+        "00873D": "Absolute indexed load through DBR. Y is a byte offset, so the worker neither doubles nor checks it.",
+        "008740": "Keep only the 16-bit list address. Indirect indexed reads still use DBR.",
+        "008742": "Reset the eight-bit source cursor relative to the list.",
+        "008744": "Load the next output byte offset from page zero."
+      }
+    },
+    {
+      "at": "008746",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Read a candidate byte length and test the sentinel.",
+      "notes": {
+        "008746": "First entry has M16. Loop-back has M8. REP selects M16 and clears carry for either path.",
+        "008748": "Fetch a little-endian word at the current list offset.",
+        "00874A": "Only the low bit matters. A byte $FF can end the list regardless of the following byte.",
+        "00874D": "An odd length exits without emitting a command. Zero is even and is not rejected here.",
+        "00874F": "Decode the record and advance Y by seven with carry clear on entry. Carry on return means a split is required."
+      }
+    },
+    {
+      "at": "008752",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Write the first or sole command.",
+      "notes": {
+        "008754": "Write the first byte count, shortened only on a strict bank crossing.",
+        "008759": "Set the destination word address.",
+        "00875E": "Write the 16-bit source offset.",
+        "008765": "Write just the source bank byte.",
+        "00876A": "Set the command marker to $80 after the payload fields.",
+        "00876D": "Stores, loads and SEP preserved the decoder carry. Clear skips the continuation slot."
+      }
+    },
+    {
+      "at": "00876F",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Emit a second command only for a strict crossing.",
+      "notes": {
+        "00876F": "Clear the decoder carry before advancing by exactly eight bytes.",
+        "008773": "Use the resulting eight-bit cursor. No wrap check occurs between the two writes.",
+        "008774": "Select word A and discard any carry from that first increment.",
+        "008778": "Write the source overflow remainder as the second byte count.",
+        "00877D": "The second destination advances by the word length of the first chunk for aligned data.",
+        "008783": "Resume at $8000 in the next LoROM bank.",
+        "00878A": "Increment the bank as a byte. INC leaves carry unchanged.",
+        "00878B": "Write the incremented source bank.",
+        "008790": "Mark the continuation slot $80."
+      }
+    },
+    {
+      "at": "008793",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Advance past the last emitted slot.",
+      "notes": {
+        "008794": "Carry is clear on either incoming path. Add eight to the byte cursor.",
+        "008796": "Keep the low byte in X even when it wraps.",
+        "008797": "No carry continues with the next descriptor. A final cursor wrap falls through to finish without reading more descriptors."
+      }
+    },
+    {
+      "at": "008799",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Commit the cursor and return.",
+      "notes": {
+        "008799": "An odd length branches here with M16 and carry clear. Cursor wrap arrives with M8 and carry set. Both leave M8/X8.",
+        "00879B": "Store X to $A4. No separate success flag or record count is written.",
+        "00879D": "Carry distinguishes these two control-flow exits. The sampled callers do not branch on it."
+      }
+    },
+    {
+      "at": "00879E",
+      "count": 18,
+      "m": 16,
+      "x": 8,
+      "role": "Read the remaining six descriptor bytes and test the source end.",
+      "notes": {
+        "00879E": "Preserve the even byte length loaded by the caller.",
+        "0087A2": "Read destination at offset +2.",
+        "0087A4": "Save the destination in word-address units.",
+        "0087A8": "Read the source low word at offset +4.",
+        "0087AA": "Save the original source offset.",
+        "0087AE": "Fetch a word at offset +6. Its high byte overlaps the following length or sentinel.",
+        "0087B0": "Save both bytes, but the producer later loads only the low bank byte.",
+        "0087B2": "Advance once here. The net descriptor stride is seven, not eight.",
+        "0087B5": "Add the byte length to the unsigned source offset using the carry cleared at $8746.",
+        "0087B7": "No carry means the end lies below $10000.",
+        "0087B9": "Carry with a zero low word ends exactly at $10000, so no continuation is needed."
+      }
+    },
+    {
+      "at": "0087BB",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Calculate the split lengths and second destination.",
+      "notes": {
+        "0087BB": "Save the positive low-word remainder as the continuation byte count.",
+        "0087BD": "Complement the remainder while retaining carry from the overflowing addition.",
+        "0087C0": "The carried one completes two-complement subtraction from the original count.",
+        "0087C2": "First count equals $10000 minus the original source offset.",
+        "0087C4": "Divide by two and retain the discarded bit as carry.",
+        "0087C5": "Add to the destination with that carry. An odd first count would round up to whole words.",
+        "0087C7": "Save the resulting 16-bit destination for the continuation.",
+        "0087C9": "Return carry set to emit two commands."
+      }
+    },
+    {
+      "at": "0087CB",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "No continuation.",
+      "notes": {
+        "0087CB": "Return carry clear for both an in-bank end and an exact boundary."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Direct page $0000 during $00:873B",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "First byte count. Initially the descriptor length, replaced with the first chunk length on a crossing.",
+      "refs": [
+        "00879E",
+        "0087C2",
+        "008752"
+      ]
+    },
+    {
+      "base": "Direct page $0000 during $00:873B",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Continuation byte count, valid only on the carry-set path.",
+      "refs": [
+        "0087BB",
+        "008776"
+      ]
+    },
+    {
+      "base": "Direct page $0000 during $00:873B",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "List offset within DBR. The producer reads unsigned words at byte offsets indexed by Y.",
+      "refs": [
+        "008740",
+        "008748",
+        "0087A2",
+        "0087A8",
+        "0087AE"
+      ]
+    },
+    {
+      "base": "Direct page $0000 during $00:873B",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "First destination in VRAM words.",
+      "refs": [
+        "0087A4",
+        "008757",
+        "0087C5"
+      ]
+    },
+    {
+      "base": "Direct page $0000 during $00:873B",
+      "offset": "+$18",
+      "size": 2,
+      "meaning": "Unsigned source byte offset within its bank.",
+      "refs": [
+        "0087AA",
+        "0087B3",
+        "00875C"
+      ]
+    },
+    {
+      "base": "Direct page $0000 during $00:873B",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Scratch word. Low byte is the source bank. High byte is a read-ahead byte and is not emitted.",
+      "refs": [
+        "0087B0",
+        "008763",
+        "008788"
+      ]
+    },
+    {
+      "base": "Direct page $0000 during $00:873B",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Continuation destination in VRAM words, used only on the split path.",
+      "refs": [
+        "0087C7",
+        "00877B"
+      ]
+    },
+    {
+      "base": "Direct page $0000 during $00:873B",
+      "offset": "+$A4",
+      "size": 1,
+      "meaning": "Next output byte offset. An aligned cursor addresses 32 possible eight-byte slots. The worker tests only the final increment for wrap.",
+      "refs": [
+        "008744",
+        "008794",
+        "00879B"
+      ]
+    },
+    {
+      "base": "Directory at $06:97AD",
+      "offset": "+Y",
+      "size": 2,
+      "meaning": "Little-endian list offset in the current data bank. The 85 observed even offsets end at $A8 immediately before the first list. This is a layout observation, not a local bounds check.",
+      "refs": [
+        "00873D",
+        "008740"
+      ]
+    },
+    {
+      "base": "Transfer list addressed by ($10),Y",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Even transfer byte length. An odd low byte ends the list and needs no remaining fields.",
+      "refs": [
+        "008748",
+        "00874A",
+        "00874D"
+      ]
+    },
+    {
+      "base": "Transfer list addressed by ($10),Y",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Unsigned destination word address.",
+      "refs": [
+        "0087A2",
+        "0087A4"
+      ]
+    },
+    {
+      "base": "Transfer list addressed by ($10),Y",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Source low word then bank byte. The next descriptor is seven bytes from this record start.",
+      "refs": [
+        "0087A8",
+        "0087AE",
+        "0087B2"
+      ]
+    },
+    {
+      "base": "Output command at $0500+X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Producer writes $80 after filling every other field. The downstream consumer is outside this review.",
+      "refs": [
+        "00876A",
+        "008790"
+      ]
+    },
+    {
+      "base": "Output command at $0500+X",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Destination word address for this command.",
+      "refs": [
+        "008759",
+        "00877D"
+      ]
+    },
+    {
+      "base": "Output command at $0500+X",
+      "offset": "+$03",
+      "size": 2,
+      "meaning": "Byte count for this command, not a word count.",
+      "refs": [
+        "008754",
+        "008778"
+      ]
+    },
+    {
+      "base": "Output command at $0500+X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Source offset. A continuation always starts at $8000.",
+      "refs": [
+        "00875E",
+        "008783"
+      ]
+    },
+    {
+      "base": "Output command at $0500+X",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Source bank. The continuation uses the preceding bank byte plus one modulo 256.",
+      "refs": [
+        "008765",
+        "00878B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01A6FC",
+      "width": 3,
+      "target": "00872F",
+      "use": "01A6FB",
+      "meaning": "Initial Frost Shield upload."
+    },
+    {
+      "at": "01A70C",
+      "width": 3,
+      "target": "00872F",
+      "use": "01A70B",
+      "meaning": "Later Frost Shield upload."
+    },
+    {
+      "at": "0186A8",
+      "width": 3,
+      "target": "00872F",
+      "use": "0186A7",
+      "meaning": "Initial body barrier upload."
+    },
+    {
+      "at": "018752",
+      "width": 3,
+      "target": "00872F",
+      "use": "018751",
+      "meaning": "Changed barrier entry."
+    },
+    {
+      "at": "008737",
+      "width": 2,
+      "target": "00873B",
+      "use": "008736",
+      "meaning": "Bank-$00 worker reached after saving D.",
+      "bank": "00"
+    },
+    {
+      "at": "008750",
+      "width": 2,
+      "target": "00879E",
+      "use": "00874F",
+      "meaning": "Decode one descriptor and return the split decision in carry.",
+      "bank": "00"
+    },
+    {
+      "at": "0697D3",
+      "width": 2,
+      "target": "0698EF",
+      "use": "00873D",
+      "meaning": "Y=$26. Initial barrier request with two commands.",
+      "bank": "06"
+    },
+    {
+      "at": "069803",
+      "width": 2,
+      "target": "069A7F",
+      "use": "00873D",
+      "meaning": "Y=$56. Directory example whose second record ends at the bank boundary. No caller for this index is asserted here.",
+      "bank": "06"
+    },
+    {
+      "at": "06980F",
+      "width": 2,
+      "target": "069AF7",
+      "use": "00873D",
+      "meaning": "Y=$62. Final nonresident Frost Shield request.",
+      "bank": "06"
+    },
+    {
+      "at": "069811",
+      "width": 2,
+      "target": "069AEF",
+      "use": "00873D",
+      "meaning": "Y=$64. Middle nonresident Frost Shield request.",
+      "bank": "06"
+    },
+    {
+      "at": "069813",
+      "width": 2,
+      "target": "069AE7",
+      "use": "00873D",
+      "meaning": "Y=$66. First nonresident Frost Shield request.",
+      "bank": "06"
+    }
+  ],
+  "gaps": [
+    "The service inherits DBR. Startup establishes $06 and the sampled pointers resolve there, but every intervening bank switch has not been traced. The worker has no local directory limit or Y-wrap guard.",
+    "No strict crossing was found in the 85 inspected entries. A split starting at X=$F8 would wrap its second write to offset zero before the final carry test. Whether a caller can reach this condition is unverified. No queue drain, DMA completion or visible timing was measured.",
+    "X3FrostShieldControl exposes graphics request IDs and timing. PlayerWeaponExtractor.TornadoFang reads descriptors offline, rejects zero and caps a list at 32 rows. Those exporter checks are not performed by this CPU producer. This review does not establish full queue simulation in the host."
+  ]
+}

@@ -1,0 +1,804 @@
+{
+  "id": "x2-event-0b",
+  "game": "X2",
+  "title": "Checkpoint marker admission, axis tests and retirement",
+  "summary": "X2 USA SHA-1 637079014421563283cded6aeaa0604597b2e33c. Type 2 marker $0B is dispatched through a 16-byte controller record. Its low six parameter bits name the checkpoint. Only the first visit requires that number to exceed $1FB4. Bit 6 selects the coordinate, and bit 7 selects which side of the marker qualifies. A successful comparison updates $1FB4 before any camera test. Failure preserves the slot only while the marker remains within the expanded camera rectangle. This is a sampled half-plane test and does not require a prior crossing or overlap. All 32 matching records in the 13 checked stage streams use a strict X test. Their checkpoint counts are 13 for point one, 13 for two, five for three and one for four. They select 29 distinct stage/point combinations and 29 distinct physical record starts. No $0B marker was found in stage $0C.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/native-spatial-triggers.md",
+    "docs/levels/entity-proximity-activation.md",
+    "tools/levels/regenerate_levels.py",
+    "XSharp/Engine/Entities/Triggers/CheckpointTriggerOnce.cs",
+    "XSharp.Tests/StreamedCheckpointTests.cs",
+    "XSharp.Tests/X2CheckpointTeleportTests.cs",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "docs/parity/native-code/x2/x2-checkpoint-loader.md",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/Entity.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80F8B1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Use the table's LoROM mirror for the local-to-long call bridge.",
+      "notes": {
+        "80F8B1": "Slot $80:F84E contains $F8B1. The illustrated bank-$00 dispatch sees the same bytes at $00:F8B1. D is the selected controller base and M/X are eight-bit.",
+        "80F8B5": "After a direct RTL or a tail transfer to the release service, return to the local scheduler. Widths do not affect RTS."
+      }
+    },
+    {
+      "at": "01FC64",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Reject an equal or older checkpoint only during initialization.",
+      "notes": {
+        "01FC64": "Read the controller's initialization byte.",
+        "01FC66": "A nonzero value skips both the checkpoint admission and the axis latch.",
+        "01FC68": "Mark the slot initialized before doing the comparison.",
+        "01FC6A": "Load the original parameter, independent of the event ID at +$0A.",
+        "01FC6C": "Limit the checkpoint number to the low six bits.",
+        "01FC6E": "Unsigned comparison against the current checkpoint byte.",
+        "01FC71": "Equality jumps to release even though CMP sets carry on equality.",
+        "01FC73": "With equality excluded, carry set means the proposed checkpoint is strictly larger.",
+        "01FC75": "A lower or equal number releases the linked source row and clears the controller."
+      }
+    },
+    {
+      "at": "01FC79",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Cache the axis once, then evaluate the current integer X when horizontal.",
+      "notes": {
+        "01FC79": "Read the parameter again on first admission only.",
+        "01FC7B": "Retain bit 6 without shifting.",
+        "01FC7D": "Store $00 for X or $40 for Y.",
+        "01FC7F": "Later visits enter here. Widen A only to compare integer coordinates.",
+        "01FC81": "Use a byte index load to read just the cached axis.",
+        "01FC83": "Nonzero tests the vertical coordinate instead.",
+        "01FC85": "Read the integer part of marker X, omitting its subpixel byte.",
+        "01FC87": "Set carry when marker X is greater than or equal to player X as unsigned words.",
+        "01FC8A": "Share the side test without disturbing carry."
+      }
+    },
+    {
+      "at": "01FC8C",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Evaluate a vertical marker using the same comparison direction.",
+      "notes": {
+        "01FC8C": "Read marker Y as an integer word.",
+        "01FC8E": "Set carry when marker Y is at or beyond the player's integer Y."
+      }
+    },
+    {
+      "at": "01FC91",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Apply the direction bit and commit before considering camera distance.",
+      "notes": {
+        "01FC91": "Return A to byte mode, preserving the coordinate carry.",
+        "01FC93": "Load zero without changing carry.",
+        "01FC95": "Rotate the comparison carry into bit 7 of the cleared accumulator.",
+        "01FC96": "Compare that bit with parameter bit 7.",
+        "01FC98": "Ignore the axis and target bits in this decision.",
+        "01FC9A": "Mismatch means wait or retire. Bit 7 clear accepts player > marker, bit 7 set accepts player <= marker.",
+        "01FC9C": "Read the live parameter again. No second comparison against $1FB4 occurs here.",
+        "01FC9E": "Drop both axis and direction bits.",
+        "01FCA0": "Publish the six-bit checkpoint value. This store does not itself load the respawn record.",
+        "01FCA3": "Release the slot and source link immediately after writing."
+      }
+    },
+    {
+      "at": "01FCA7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Cull only after the side comparison fails.",
+      "notes": {
+        "01FCA7": "Test the marker against the wider camera rectangle on either axis.",
+        "01FCAB": "Clear carry keeps the active slot and its source claim.",
+        "01FCAD": "Set carry releases it without changing the checkpoint."
+      }
+    },
+    {
+      "at": "01FCB1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for another eligible controller visit.",
+      "notes": {
+        "01FCB1": "Keep +$01 nonzero and retain the axis byte, bypassing the initial checkpoint comparison next time."
+      }
+    },
+    {
+      "at": "009D78",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Show when a later stage-load path consumes the selected checkpoint.",
+      "notes": {
+        "009D78": "The loader supplies X16 for the returned record offset.",
+        "009D7B": "Read the first byte at DB:$A4C5 plus that offset.",
+        "009D7E": "Store the first load selector. The next three bytes are read consecutively.",
+        "009D84": "Store the second selector.",
+        "009D8A": "Store the third selector.",
+        "009D90": "Store the fourth selector.",
+        "009D93": "Return to byte index registers."
+      }
+    },
+    {
+      "at": "00CF3C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the restricted or ordinary controller pass.",
+      "notes": {
+        "00CF3C": "Read the separate gate for this class of actors.",
+        "00CF3F": "Zero selects the ordinary pass.",
+        "00CF41": "The restricted pass requires a negative activation byte, so a newly allocated $01 is skipped.",
+        "00CF44": "Continue to the next actor group."
+      }
+    },
+    {
+      "at": "00CF46",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Invoke ordinary controller updates.",
+      "notes": {
+        "00CF46": "The ordinary pass admits all nonzero activation bytes."
+      }
+    },
+    {
+      "at": "00D05E",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch active controllers in ascending slot order.",
+      "notes": {
+        "00D060": "Start at $1D18.",
+        "00D063": "Transfer the current base to D before narrowing registers.",
+        "00D064": "Select byte widths on every iteration, including after the release path returns with X16.",
+        "00D068": "Inactive slots proceed to the stride calculation.",
+        "00D06A": "Read event ID $0B from the current direct page.",
+        "00D06C": "Form byte displacement $16 for the table of near words.",
+        "00D06E": "The bank-zero word at $F84E transfers to $00:F8B1, mirrored at the supplied $80:F8B1.",
+        "00D071": "Widen A and clear carry. X width can differ across handlers and is normalized at $00:D064.",
+        "00D074": "Advance the direct-page candidate by sixteen bytes.",
+        "00D07A": "Visit all sixteen slots through $1E08.",
+        "00D07C": "Leave the pass with both widths set to eight bits."
+      }
+    },
+    {
+      "at": "00D07F",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish the restricted dispatch test from the ordinary one.",
+      "notes": {
+        "00D081": "Use the same first slot as the ordinary pass.",
+        "00D084": "Install its base as D.",
+        "00D089": "Skip any activation byte whose sign bit is clear, including $01.",
+        "00D08B": "Use the same ID field as the ordinary pass.",
+        "00D08F": "Only a sign-enabled controller reaches the shared table here.",
+        "00D095": "Advance by the same sixteen-byte stride.",
+        "00D09B": "Loop while the next address is below $1E18."
+      }
+    },
+    {
+      "at": "00D813",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Return carry set outside the expanded camera rectangle.",
+      "notes": {
+        "00D813": "Widen the accumulator to word size. All coordinate arithmetic wraps modulo $10000.",
+        "00D818": "Subtract the camera X origin from marker X.",
+        "00D81C": "Bias by 64 before the unsigned test.",
+        "00D81F": "A biased X of $0180 or more is outside.",
+        "00D822": "Preserve carry and skip Y when X is already outside.",
+        "00D827": "Subtract the camera Y origin from marker Y.",
+        "00D82B": "Apply the same 64-pixel bias.",
+        "00D82E": "A biased Y of $0160 or more is outside.",
+        "00D831": "Narrow A without disturbing carry. For ordinary signed differences the retained intervals are X from -64 to +319 and Y from -64 to +287 inclusive."
+      }
+    },
+    {
+      "at": "00DA70",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Select the allocation routine by type nibble.",
+      "notes": {
+        "00DA70": "Select word widths for pool traversal.",
+        "00DA72": "Type two selects the program-bank word at $00:DA79."
+      }
+    },
+    {
+      "at": "00DACB",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Reserve the first empty controller word in a 16-record pool.",
+      "notes": {
+        "00DACD": "Start at the first controller base $1D18.",
+        "00DAD0": "Require the full leading word to be zero, including the initialization byte.",
+        "00DAD3": "Branch with the free address in X.",
+        "00DAD7": "Move forward $10 bytes per controller.",
+        "00DADB": "The last base examined is $1E08, before the exclusive limit $1E18.",
+        "00DADE": "Continue for another candidate only below that limit.",
+        "00DAE0": "The failure return narrows A but leaves X wide.",
+        "00DAE2": "Return one with zero flag clear. The scanner then leaves the row unclaimed."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Indicate allocation success through processor status.",
+      "notes": {
+        "00DAFF": "Set M and Z together. The success result is carried in Z, while X retains the slot address."
+      }
+    },
+    {
+      "at": "00DB4B",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Rearm the source row and clear selected controller words.",
+      "notes": {
+        "00DB4B": "Force a byte store for the linked status.",
+        "00DB4D": "Widen the index for the source-row offset.",
+        "00DB4F": "Load the two-byte link from the actor direct page.",
+        "00DB51": "A null link skips the external write only.",
+        "00DB53": "Save DB and switch to bank $7E.",
+        "00DB58": "Release the linked event by clearing its status byte.",
+        "00DB5B": "Restore DB before clearing local state.",
+        "00DB5C": "Use word clears for the slot itself.",
+        "00DB5E": "Clear activation and initialization together.",
+        "00DB60": "Clear the cached axis and the following byte.",
+        "00DB62": "Clear the last two bytes of the sixteen-byte controller. Coordinates, ID, parameter and link are not explicitly zeroed.",
+        "00DB64": "Return with A8 and X16. The scheduler normalizes widths before inspecting the next slot."
+      }
+    },
+    {
+      "at": "00DB96",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Locate the original event stream during setup, with D already zero.",
+      "notes": {
+        "00DB96": "Select bank $29 for the stage event data.",
+        "00DB99": "In this bank the low RAM mirror also exposes $1FAD.",
+        "00DB9A": "Use the stage byte.",
+        "00DB9D": "Double it for a near-pointer table of stage streams.",
+        "00DB9F": "Read one word at a time with a byte index.",
+        "00DBA1": "Read the stage's stream start. Stage $08 uses the word at $29:D3E1.",
+        "00DBA4": "Keep the selected stream offset in direct-page scratch $10..11."
+      }
+    },
+    {
+      "at": "00DD15",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Bound a camera column by two row pointers and select the Y field.",
+      "notes": {
+        "00DD15": "Start at byte one of the row, the low byte of its integer Y.",
+        "00DD1A": "Compare the current five-byte row address with the exclusive end of this column.",
+        "00DD1C": "A nonempty range continues into the Y test.",
+        "00DD1E": "Stop when the two offsets match."
+      }
+    },
+    {
+      "at": "00DD21",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Select rows whose integer Y lies in the entering strip.",
+      "notes": {
+        "00DD21": "Read the row Y using index one.",
+        "00DD24": "Subtract the start of the vertical interval using word arithmetic.",
+        "00DD26": "Compare the unsigned result with the strip extent.",
+        "00DD28": "Only a difference below the extent reaches the status check.",
+        "00DD2D": "Skip one five-byte row after a miss.",
+        "00DD32": "Repeat the end test with A and $14 advanced."
+      }
+    },
+    {
+      "at": "00DD34",
+      "count": 18,
+      "m": 16,
+      "x": 16,
+      "role": "For a row selected by a camera strip, require an unclaimed status before requesting a slot.",
+      "notes": {
+        "00DD34": "D is zero. Read the candidate row through DB=$7E and the pointer at $14.",
+        "00DD39": "Any nonzero status excludes the row from this scan.",
+        "00DD3D": "Read the source pointer at row +$03 after advancing Y twice.",
+        "00DD3F": "Save the original seven-byte record's offset.",
+        "00DD41": "Preserve the row bank while accessing the source.",
+        "00DD47": "Read the record through bank $29.",
+        "00DD4A": "Load the original type byte and its neighbor.",
+        "00DD4C": "Only the type nibble is retained.",
+        "00DD4F": "Double type two to select offset four in the allocation table.",
+        "00DD51": "The allocator returns Z set with a free slot in X, or Z clear when full."
+      }
+    },
+    {
+      "at": "00DD55",
+      "count": 32,
+      "m": 8,
+      "x": 16,
+      "role": "Publish the row claim, placement fields and return link on success.",
+      "notes": {
+        "00DD55": "Z clear skips both the link and slot writes.",
+        "00DD5D": "Temporarily switch back to bank $7E for the status.",
+        "00DD60": "Set the row's status byte to one before writing the actor.",
+        "00DD62": "Return to bank $29 to read the seven-byte source record.",
+        "00DD63": "Skip the leading type byte.",
+        "00DD69": "Write the integer Y low byte into slot +$08.",
+        "00DD6F": "Write the integer Y high byte.",
+        "00DD75": "Copy the event ID to +$0A, including $0B for this service.",
+        "00DD7B": "Copy the entire parameter to +$0B without discarding direction or axis bits.",
+        "00DD81": "Copy the low byte of integer X.",
+        "00DD86": "Keep the five coordinate bits of the packed high byte. Column flags do not enter the coordinate.",
+        "00DD88": "Complete the 13-bit X word at +$05.",
+        "00DD8B": "Increment the empty activation byte from zero to one. Bit 7 is clear on this new slot.",
+        "00DD90": "Recover the offset of the five-byte status row.",
+        "00DD92": "Store it at +$0C so release can rearm the same source."
+      }
+    },
+    {
+      "at": "00DD95",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Restore the scan context after attempting allocation.",
+      "notes": {
+        "00DD95": "The success path already has word A. Failure enters with byte A. REP restores word size on either path.",
+        "00DD97": "Restore the caller's row bank."
+      }
+    },
+    {
+      "at": "00E690",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve the selected stage and point through two table-relative words.",
+      "notes": {
+        "00E690": "Widen A, with X already wide on this call.",
+        "00E692": "Read the updated checkpoint and the adjacent byte.",
+        "00E695": "Keep the low byte, with no further six-bit mask at this consumer.",
+        "00E699": "Save twice the checkpoint number as a byte displacement.",
+        "00E69C": "Read the stage number and mask it in the same manner.",
+        "00E6A4": "DB=$06 on the reviewed load path. Read a stage-relative offset from $06:A4C5 + 2 * stage.",
+        "00E6A8": "Add the point displacement to the first offset.",
+        "00E6AC": "Read the second offset from the same table origin. It locates the checkpoint record relative to $06:A4C5.",
+        "00E6AF": "Return the final byte displacement in X.",
+        "00E6B0": "Narrow A without truncating the record index."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Seven-byte source event in bank $29",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Type in bits 0..3, doubled to address the allocator table. All 32 checked checkpoint markers have the complete first byte $02.",
+      "refs": [
+        "00DD4A",
+        "00DD4C",
+        "00DD4F",
+        "00DA72"
+      ]
+    },
+    {
+      "base": "Seven-byte source event in bank $29",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Little-endian integer Y copied to controller +$08. The camera scanner separately caches it at row offset one.",
+      "refs": [
+        "00DD21",
+        "00DD66",
+        "00DD69",
+        "00DD6C",
+        "00DD6F"
+      ]
+    },
+    {
+      "base": "Seven-byte source event in bank $29",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Event identifier $0B. In a type two slot the ID is doubled to access $F838 + $16.",
+      "refs": [
+        "00DD72",
+        "00DD75",
+        "00D06A",
+        "00D06C"
+      ]
+    },
+    {
+      "base": "Seven-byte source event in bank $29",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "Unmodified parameter. Bits 0..5 identify the point. $40 selects Y. $80 accepts equality and the lesser side on the selected axis.",
+      "refs": [
+        "00DD78",
+        "00DD7B",
+        "01FC6C",
+        "01FC7B",
+        "01FC96"
+      ]
+    },
+    {
+      "base": "Seven-byte source event in bank $29",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Packed X. The low thirteen bits survive in the slot. The top three bits are excluded by the high-byte mask.",
+      "refs": [
+        "00DD7E",
+        "00DD81",
+        "00DD84",
+        "00DD86",
+        "00DD88"
+      ]
+    },
+    {
+      "base": "Five-byte camera row in $7E",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "A zero status admits a request. Allocation stores one and the linked release restores zero. Eligibility for a later scan is separate from immediate reallocation.",
+      "refs": [
+        "00DD34",
+        "00DD36",
+        "00DD39",
+        "00DD60",
+        "00DB58"
+      ]
+    },
+    {
+      "base": "Five-byte camera row in $7E",
+      "offset": "+$03",
+      "size": 2,
+      "meaning": "Bank-$29 offset of the original record. The scanner reaches this word by advancing from Y index one by two.",
+      "refs": [
+        "00DD15",
+        "00DD3B",
+        "00DD3C",
+        "00DD3D",
+        "00DD3F"
+      ]
+    },
+    {
+      "base": "Controller at $1D18 + $10 * slot, slot 0..15",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation byte checked together with +$01 for a free record. A fresh allocation writes one. Only sign-set values run in the restricted pass.",
+      "refs": [
+        "00DAD0",
+        "00DD8B",
+        "00D066",
+        "00D068",
+        "00D087",
+        "00D089",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialization latch. Incremented before admission and retained while waiting. It excludes a second target-versus-current test in the same slot lifetime.",
+      "refs": [
+        "01FC64",
+        "01FC66",
+        "01FC68",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Axis cache, zero for X or $40 for Y. It is read with a byte index even during word-sized coordinate comparison.",
+      "refs": [
+        "01FC7D",
+        "01FC81",
+        "01FC83",
+        "00DB60"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X of the marker, independent of the fractional byte at +$04. Used both for activation and for the camera distance test.",
+      "refs": [
+        "00DD81",
+        "00DD88",
+        "01FC85",
+        "00D816"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer marker Y used for the optional vertical mode and the second camera distance test.",
+      "refs": [
+        "00DD69",
+        "00DD6F",
+        "01FC8C",
+        "00D825"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Event code for the local word table. The supplied directory has one veneer targeting $01:FC64, selected by $0B.",
+      "refs": [
+        "00DD75",
+        "00D06A",
+        "00D08B",
+        "00D06E",
+        "00D08F"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "The target and direction are read again on eligible updates. $00..3F accepts player X greater than marker X. $40..7F uses Y greater than marker Y. $80..BF accepts player X at or before marker X. $C0..FF accepts player Y at or before marker Y.",
+      "refs": [
+        "00DD7B",
+        "01FC6A",
+        "01FC79",
+        "01FC96",
+        "01FC9C",
+        "01FC9E"
+      ]
+    },
+    {
+      "base": "Controller direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Pointer to the status byte of the source row in $7E. Zero bypasses the external clear. The pointer itself survives the local word clears.",
+      "refs": [
+        "00DD92",
+        "00DB4F",
+        "00DB51",
+        "00DB58"
+      ]
+    },
+    {
+      "base": "Low work RAM",
+      "offset": "$1F2A",
+      "size": 1,
+      "meaning": "Zero selects the ordinary controller pass. Nonzero selects sign-enabled slots only.",
+      "refs": [
+        "00CF3C",
+        "00CF3F",
+        "00CF41",
+        "00CF46"
+      ]
+    },
+    {
+      "base": "Low work RAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X for an unsigned marker-first comparison.",
+      "refs": [
+        "01FC87"
+      ]
+    },
+    {
+      "base": "Low work RAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player integer Y for the vertical variant.",
+      "refs": [
+        "01FC8E"
+      ]
+    },
+    {
+      "base": "Low work RAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera X origin. After subtracting and adding 64, retain unsigned differences below 384.",
+      "refs": [
+        "00D818",
+        "00D81C",
+        "00D81F"
+      ]
+    },
+    {
+      "base": "Low work RAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera Y origin. After subtracting and adding 64, retain unsigned differences below 352.",
+      "refs": [
+        "00D827",
+        "00D82B",
+        "00D82E"
+      ]
+    },
+    {
+      "base": "Low work RAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Stage byte used separately for the event stream and the checkpoint directory. Each lookup advances by two bytes per stage.",
+      "refs": [
+        "00DB9A",
+        "00DB9D",
+        "00E69C",
+        "00E6A2"
+      ]
+    },
+    {
+      "base": "Low work RAM",
+      "offset": "$1FB4",
+      "size": 1,
+      "meaning": "Checkpoint index. The marker compares it only at admission and replaces it on a successful side test. The separate loading path reads it before resolving the selected record.",
+      "refs": [
+        "01FC6E",
+        "01FCA0",
+        "00E692",
+        "00E695"
+      ]
+    },
+    {
+      "base": "Checkpoint directory at $06:A4C5",
+      "offset": "+2 * stage",
+      "size": 2,
+      "meaning": "Relative offset to the stage's selector list. For stage $08, the word $006C at $06:A4D5 locates the list at $06:A531.",
+      "refs": [
+        "00E6A4",
+        "00E6A8"
+      ]
+    },
+    {
+      "base": "Selector list for stage $08 at $06:A531",
+      "offset": "+2 * point",
+      "size": 2,
+      "meaning": "Second offset relative to $06:A4C5. Words at $06:A533 and $06:A537 are $05AE and $05EC, resolving to $06:AA73 and $06:AAB1. The selector list and record offsets use the same base.",
+      "refs": [
+        "00E699",
+        "00E6A8",
+        "00E6AC",
+        "00E6AF",
+        "009D7B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F8B2",
+      "width": 3,
+      "bank": "01",
+      "target": "01FC64",
+      "use": "80F8B1",
+      "meaning": "The sole long entry for event $0B in the 35-word X2 type two directory."
+    },
+    {
+      "at": "80F84E",
+      "width": 2,
+      "bank": "00",
+      "target": "00F8B1",
+      "use": "00D06E",
+      "meaning": "Program bank $00 selects this near word using X=$16. The supplied $80 directory and veneer are LoROM mirrors of the bytes executed through bank zero."
+    },
+    {
+      "at": "01FC76",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "01FC75",
+      "meaning": "Release for an equal or lower point at first dispatch."
+    },
+    {
+      "at": "01FCA4",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "01FCA3",
+      "meaning": "Release after a successful checkpoint write."
+    },
+    {
+      "at": "01FCA8",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "01FCA7",
+      "meaning": "Camera test only on the still-waiting side."
+    },
+    {
+      "at": "01FCAE",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "01FCAD",
+      "meaning": "Release when the waiting marker exits the expanded camera rectangle."
+    },
+    {
+      "at": "29D3D1",
+      "width": 2,
+      "bank": "29",
+      "target": "29D3F1",
+      "use": "00DBA1",
+      "meaning": "The first stage stream in bank $29 contains the first two checkpoint markers at $29:D422 and $29:D5D5."
+    },
+    {
+      "at": "29D3D7",
+      "width": 2,
+      "bank": "29",
+      "target": "29DE05",
+      "use": "00DBA1",
+      "meaning": "Stage $03 contains two distinct placements of point two at $29:E183 and $29:E1CF."
+    },
+    {
+      "at": "29D3E1",
+      "width": 2,
+      "bank": "29",
+      "target": "29F0B0",
+      "use": "00DBA1",
+      "meaning": "Stage $08 contains five placements, including two different targets on one X coordinate."
+    },
+    {
+      "at": "00DD52",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA70",
+      "use": "00DD51",
+      "meaning": "Select the free-record search through the source type nibble."
+    },
+    {
+      "at": "00DA79",
+      "width": 2,
+      "bank": "00",
+      "target": "00DACB",
+      "use": "00DA72",
+      "meaning": "Type two uses the third program-bank word in the allocation table."
+    },
+    {
+      "at": "00CF42",
+      "width": 2,
+      "bank": "00",
+      "target": "00D07F",
+      "use": "00CF41",
+      "meaning": "Restricted controller pass skips the fresh value $01."
+    },
+    {
+      "at": "00CF47",
+      "width": 2,
+      "bank": "00",
+      "target": "00D05E",
+      "use": "00CF46",
+      "meaning": "Ordinary pass can dispatch a fresh marker."
+    },
+    {
+      "at": "009D79",
+      "width": 2,
+      "bank": "00",
+      "target": "00E690",
+      "use": "009D78",
+      "meaning": "Resolve the stage and checkpoint selector during loading. The marker itself never calls this helper."
+    }
+  ],
+  "gaps": [
+    "Static decoding and an independent parse of the bank-$29 streams reproduced all 529 type two inventory rows in order, including 32 checkpoint markers in stages $00..0B. The stage counts in order are 2, 4, 2, 4, 2, 3, 3, 2, 5, 2, 1, 2 and 0 for $00..0C. Vertical and reversed modes are present in code, with no matching placements here. No emulator or host execution was run.",
+    "The delivery guard differs deliberately. CheckpointTriggerOnce.OnThink checks CurrentCheckpoint.Point >= Checkpoint.Point on each visit before comparing coordinates. Native $01:FC66 skips $01:FC6E once initialized. A waiting native marker can therefore write an older point if the current value changes while it waits. The local spatial-trigger notes identify the managed guard as a safeguard. No actual rollback is demonstrated.",
+    "Stage $08 has the only distinct-target pair that can both pass the camera test for a single camera origin. Comparing all same-stage pairs for absolute X difference below 384 and Y difference below 352 gives two pairs, one for repeated point two and one for points one and three. At X=3712, $29:F4A4 selects point one at Y=1384 and $29:F4C0 selects point three at Y=1440. Their status rows are $7E:FCA0 and $7E:FCB4. Ascending source order and physical slot order can differ after allocation. The earlier marker at X=1568 may already suppress the later point-one placement. Neither simultaneous admission nor reversed slot order has been observed.",
+    "LevelEntityLoader.cs pairs an exported point and origin with the original parameter and maps the four direction modes. BaseEngine.RecordRespawnCheckpoint records the reference alone. The retained StreamedCheckpointTests exercise equality and existing progress, but the cited cases do not prove the two-slot waiting scenario. The managed optional slot limit and camera scanning are separate from the native capacity check.",
+    "The checkpoint consumer assumes the normal data bank $06 and the event stream uses an explicit bank $29. A reachable row still requires camera-strip admission, an empty controller word and a suitable dispatch pass. Stage stream presence is not proof of a playable route or that no other routine can change $1FB4."
+  ]
+}

@@ -1,0 +1,1078 @@
+{
+  "id": "x1-service-8280b4",
+  "game": "X1",
+  "title": "Actor view flags, six pointer queues and output capacity",
+  "summary": "X1 checks the actor origin before submitting its direct-page address. The standard gate accepts relative X in [-32, 288) and Y in [-16, 240). The separate $82:808F entry called by the restricted actor pass at $80:D534 accepts [-96, 352) and [-80, 304). Each queue can hold 32 pointers. Accepted actors keep $81 even if their selected queue is full. The output pass reads current actor fields, inserts three fixed records and the player between the queue groups, then applies separate per-item bounds and a shared capacity limit. The Shotgun Ice view helper models the standard margins for a 256 by 224 viewport and its sled uses the wider lifetime check at $82:806E. Automated static arithmetic checks covered all 65,536 word values for each of the eight axis comparisons, including lifetime, both submission gates and item clipping.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-shotgun-ice.md",
+    "docs/parity/native-code/x1/x1-rolling-shield.md",
+    "docs/parity/native-code/x1/x1-proximity.md",
+    "XSharp/Engine/Players/X1ShotgunIceControl.cs",
+    "XSharp/Engine/Entities/Weapons/X1RollingShieldWeapon.cs",
+    "docs/parity/x1-shotgun-ice/README.md",
+    "docs/parity/x1-intro/README.md"
+  ],
+  "blocks": [
+    {
+      "at": "83A432",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish a charged sled lifetime test from the standard presentation test.",
+      "notes": {
+        "83A432": "The retained sled path calls the wider lifetime helper first. It returns the offscreen decision in carry and leaves the actor view byte alone.",
+        "83A436": "Carry set enters caller-specific retirement at $83:A43C.",
+        "83A438": "Otherwise tail-call the standard test. The sled can survive even when this second test clears +$0E."
+      }
+    },
+    {
+      "at": "839368",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Observe the view byte in the ordinary Rolling Shield caller.",
+      "notes": {
+        "839368": "Call the standard test after the slot occupancy check.",
+        "83936C": "Read the stored result instead of assuming a particular carry value.",
+        "83936E": "Any nonzero view byte skips this state change, including an accepted position with a full queue.",
+        "839372": "On a rejected position write $04 to +$02.",
+        "839374": "Propagate $04 to +$03.",
+        "839376": "Also write $04 to +$30 before the common continuation."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Test the standard actor origin before any downstream display offsets.",
+      "notes": {
+        "8280B4": "Both selected projectile callers use byte A and byte indices. REP makes the two subtractions and comparisons word operations.",
+        "8280B7": "Read integer world X at the current direct page.",
+        "8280B9": "Subtract foreground camera X.",
+        "8280BD": "Apply a 32-pixel bias after clearing carry.",
+        "8280C3": "Reject unsigned biased X of $0140 or greater. This accepts -32 through 287 inclusive.",
+        "8280C6": "Read integer world Y.",
+        "8280C8": "Subtract foreground camera Y.",
+        "8280CC": "Apply a 16-pixel bias.",
+        "8280D2": "Accept unsigned biased Y below $0100, corresponding to -16 through 239 inclusive.",
+        "8280D4": "The rejection path restores byte A and leaves the index width untouched.",
+        "8280D6": "Clear the entire view byte. No queue count, slot owner or placement flag is cleared here."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Publish the accepted status before testing the selected queue capacity.",
+      "notes": {
+        "8280D9": "Both $82:80D2 and $82:80AD reach this entry with A wide. Narrow it before writing the view byte.",
+        "8280DD": "Publish $81 even when the subsequent enqueue returns early due to saturation.",
+        "8280DF": "Force byte A and indices for table selection.",
+        "8280E1": "Read the queue selector as an existing byte displacement.",
+        "8280E3": "Nonnegative selectors go directly to the indexed jump. No parity or range check appears here.",
+        "8280E5": "Map every selector with bit 7 set to offset $0A, the first queue consumed.",
+        "8280E7": "Use a program-bank word without doubling X. Observed code layout gives six entries at offsets $00 through $0A in steps of two."
+      }
+    },
+    {
+      "at": "8280F6",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Append the current direct page to $0920 if $E7 is below 32.",
+      "notes": {
+        "8280F6": "Read the absolute byte count $E7, independent of the actor direct page.",
+        "8280FB": "A full or larger count returns immediately with the earlier $81 view byte intact.",
+        "8280FD": "Multiply the accepted count by two. The largest byte index is $3E.",
+        "8280FF": "Widen only the accumulator for the pointer store.",
+        "828101": "Transfer the current direct-page register into A as a 16-bit record address.",
+        "828102": "Store the record pointer at $0920 plus twice the old count. No actor coordinates are copied.",
+        "828107": "Increment $E7 once in byte mode after storing the pointer."
+      }
+    },
+    {
+      "at": "82810B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Append the current direct page to $0960 if $E8 is below 32.",
+      "notes": {
+        "82810B": "Read the absolute byte count $E8, independent of the actor direct page.",
+        "828110": "A full or larger count returns immediately with the earlier $81 view byte intact.",
+        "828112": "Multiply the accepted count by two. The largest byte index is $3E.",
+        "828114": "Widen only the accumulator for the pointer store.",
+        "828116": "Transfer the current direct-page register into A as a 16-bit record address.",
+        "828117": "Store the record pointer at $0960 plus twice the old count. No actor coordinates are copied.",
+        "82811C": "Increment $E8 once in byte mode after storing the pointer."
+      }
+    },
+    {
+      "at": "828120",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Append the current direct page to $09A0 if $E9 is below 32.",
+      "notes": {
+        "828120": "Read the absolute byte count $E9, independent of the actor direct page.",
+        "828125": "A full or larger count returns immediately with the earlier $81 view byte intact.",
+        "828127": "Multiply the accepted count by two. The largest byte index is $3E.",
+        "828129": "Widen only the accumulator for the pointer store.",
+        "82812B": "Transfer the current direct-page register into A as a 16-bit record address.",
+        "82812C": "Store the record pointer at $09A0 plus twice the old count. No actor coordinates are copied.",
+        "828131": "Increment $E9 once in byte mode after storing the pointer."
+      }
+    },
+    {
+      "at": "828135",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Append the current direct page to $09E0 if $EA is below 32.",
+      "notes": {
+        "828135": "Read the absolute byte count $EA, independent of the actor direct page.",
+        "82813A": "A full or larger count returns immediately with the earlier $81 view byte intact.",
+        "82813C": "Multiply the accepted count by two. The largest byte index is $3E.",
+        "82813E": "Widen only the accumulator for the pointer store.",
+        "828140": "Transfer the current direct-page register into A as a 16-bit record address.",
+        "828141": "Store the record pointer at $09E0 plus twice the old count. No actor coordinates are copied.",
+        "828146": "Increment $EA once in byte mode after storing the pointer."
+      }
+    },
+    {
+      "at": "82814A",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Append the current direct page to $0A20 if $EB is below 32.",
+      "notes": {
+        "82814A": "Read the absolute byte count $EB, independent of the actor direct page.",
+        "82814F": "A full or larger count returns immediately with the earlier $81 view byte intact.",
+        "828151": "Multiply the accepted count by two. The largest byte index is $3E.",
+        "828153": "Widen only the accumulator for the pointer store.",
+        "828155": "Transfer the current direct-page register into A as a 16-bit record address.",
+        "828156": "Store the record pointer at $0A20 plus twice the old count. No actor coordinates are copied.",
+        "82815B": "Increment $EB once in byte mode after storing the pointer."
+      }
+    },
+    {
+      "at": "82815F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Append the current direct page to $0A60 if $EC is below 32.",
+      "notes": {
+        "82815F": "Read the absolute byte count $EC, independent of the actor direct page.",
+        "828164": "A full or larger count returns immediately with the earlier $81 view byte intact.",
+        "828166": "Multiply the accepted count by two. The largest byte index is $3E.",
+        "828168": "Widen only the accumulator for the pointer store.",
+        "82816A": "Transfer the current direct-page register into A as a 16-bit record address.",
+        "82816B": "Store the record pointer at $0A60 plus twice the old count. No actor coordinates are copied.",
+        "828170": "Increment $EC once in byte mode after storing the pointer."
+      }
+    },
+    {
+      "at": "80D1F1",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Establish a zero direct page for the queue consumer.",
+      "notes": {
+        "80D1F1": "Save D for the outer caller. The page setup is independent of register widths. Byte mode is shown as one possible entry convention.",
+        "80D1F2": "Push zero as a word.",
+        "80D1F5": "Select absolute low-RAM scratch for the following service.",
+        "80D1F6": "Run the shared output pass with D zero.",
+        "80D1F9": "Restore the original direct page before returning."
+      }
+    },
+    {
+      "at": "80D585",
+      "count": 58,
+      "m": 8,
+      "x": 8,
+      "role": "Process three queues, fixed slots, the player and three more queues before clearing the counts.",
+      "notes": {
+        "80D585": "Save caller flags. The byte-mode call at $80:9E9E follows $80:9EC3, which ends with SEP #$30 and a bank restore. This driver forces its own working widths.",
+        "80D586": "Preserve the incoming data bank.",
+        "80D589": "Use word indices with a byte accumulator.",
+        "80D58B": "Run the first state-dependent preparation pass.",
+        "80D58E": "Run the second preparation pass.",
+        "80D591": "The third pass can start the output counters at $18 and $06 when $1F0E is nonzero.",
+        "80D597": "Select DBR $8D. Addresses below $2000 still access the low-RAM mirror.",
+        "80D598": "Walk counts $E7, $E8 and $E9 in this order.",
+        "80D59B": "Test three fixed records between the queue groups.",
+        "80D59E": "Test the player record separately.",
+        "80D5A1": "Walk counts $EA, $EB and $EC in this order.",
+        "80D5A4": "Normal completion reaches byte-mode packing. Capacity exhaustion jumps directly to $80:D5E2.",
+        "80D5AA": "Skip the partial group when the output count is divisible by four.",
+        "80D5AC": "Shift the pending packed byte by two per unused position.",
+        "80D5B3": "Repeat until the group reaches its next multiple of four.",
+        "80D5B9": "Store the pending group at the current high-table cursor.",
+        "80D5BF": "Subtract current output count from the prior count.",
+        "80D5C1": "Equal counts still perform one trailing hide write.",
+        "80D5C3": "A positive unsigned remainder becomes the number of old entries to hide. A borrow falls through to one.",
+        "80D5C7": "Save the selected byte count at scratch $00.",
+        "80D5CD": "Mask to seven bits before scaling by four bytes per output record.",
+        "80D5D7": "Write $E0 to the trailing Y byte, beginning with the first unused position.",
+        "80D5E0": "Continue in four-byte steps until the hide count expires.",
+        "80D5E2": "This is also the capacity exit after two local return addresses have been discarded.",
+        "80D5E4": "Keep the current count for the next pass.",
+        "80D5E8": "Clear $E4 and $E5 with a word store.",
+        "80D5EA": "Clear the packing scratch and first count at $E6 and $E7.",
+        "80D5EC": "Clear counts $E8 and $E9.",
+        "80D5EE": "Clear counts $EA and $EB.",
+        "80D5F0": "Clear $EB again and $EC. Pointer storage is untouched by this cleanup.",
+        "80D5F2": "Restore DBR.",
+        "80D5F3": "Restore caller modes before returning."
+      }
+    },
+    {
+      "at": "80D5F4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the local pass.",
+      "notes": {
+        "80D5F4": "RTS is width-independent. The listed modes represent a byte-mode caller."
+      }
+    },
+    {
+      "at": "80DA24",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Observe the alternate initial output counters.",
+      "notes": {
+        "80DA24": "Load a word from $1F0E with a 16-bit index.",
+        "80DA27": "A zero word returns through $80:DA23 without these writes.",
+        "80DA2B": "Start the output entry count at 24 on this branch.",
+        "80DA2F": "Start the packed group cursor at six before subsequent setup."
+      }
+    },
+    {
+      "at": "80D5F5",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Consume $E7 records from $0920 in ascending index order.",
+      "notes": {
+        "80D5F5": "Reset the byte cursor on entry to this list. Scratch $0E uses D zero, separate from actor +$0E.",
+        "80D5F9": "Move zero into the hidden high accumulator byte so TAY can safely form a 16-bit offset.",
+        "80D5FC": "Compare the cursor with $E7. The consumer relies on the producer limit.",
+        "80D5FE": "When the cursor reaches the count, leave this list.",
+        "80D600": "Scale the byte cursor by the two-byte pointer stride.",
+        "80D602": "Read the actor address at $0920 plus Y into 16-bit X.",
+        "80D605": "Process the referenced record without repeating the actor-origin test.",
+        "80D608": "Advance the cursor on normal return.",
+        "80D60A": "Recheck the count with the high byte cleared again."
+      }
+    },
+    {
+      "at": "80D60C",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Consume $E8 records from $0960 in ascending index order.",
+      "notes": {
+        "80D60C": "Reset the byte cursor on entry to this list. Scratch $0E uses D zero, separate from actor +$0E.",
+        "80D610": "Move zero into the hidden high accumulator byte so TAY can safely form a 16-bit offset.",
+        "80D613": "Compare the cursor with $E8. The consumer relies on the producer limit.",
+        "80D615": "When the cursor reaches the count, leave this list.",
+        "80D617": "Scale the byte cursor by the two-byte pointer stride.",
+        "80D619": "Read the actor address at $0960 plus Y into 16-bit X.",
+        "80D61C": "Process the referenced record without repeating the actor-origin test.",
+        "80D61F": "Advance the cursor on normal return.",
+        "80D621": "Recheck the count with the high byte cleared again."
+      }
+    },
+    {
+      "at": "80D623",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Consume $E9 records from $09A0 in ascending index order.",
+      "notes": {
+        "80D623": "Reset the byte cursor on entry to this list. Scratch $0E uses D zero, separate from actor +$0E.",
+        "80D627": "Move zero into the hidden high accumulator byte so TAY can safely form a 16-bit offset.",
+        "80D62A": "Compare the cursor with $E9. The consumer relies on the producer limit.",
+        "80D62C": "When the cursor reaches the count, leave this list.",
+        "80D62E": "Scale the byte cursor by the two-byte pointer stride.",
+        "80D630": "Read the actor address at $09A0 plus Y into 16-bit X.",
+        "80D633": "Process the referenced record without repeating the actor-origin test.",
+        "80D636": "Advance the cursor on normal return.",
+        "80D638": "Recheck the count with the high byte cleared again."
+      }
+    },
+    {
+      "at": "80D63A",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return after all three lists in this group.",
+      "notes": {
+        "80D63A": "Reached from the last count comparison, including for an empty last list."
+      }
+    },
+    {
+      "at": "80D63B",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Consume $EA records from $09E0 in ascending index order.",
+      "notes": {
+        "80D63B": "Reset the byte cursor on entry to this list. Scratch $0E uses D zero, separate from actor +$0E.",
+        "80D63F": "Move zero into the hidden high accumulator byte so TAY can safely form a 16-bit offset.",
+        "80D642": "Compare the cursor with $EA. The consumer relies on the producer limit.",
+        "80D644": "When the cursor reaches the count, leave this list.",
+        "80D646": "Scale the byte cursor by the two-byte pointer stride.",
+        "80D648": "Read the actor address at $09E0 plus Y into 16-bit X.",
+        "80D64B": "Process the referenced record without repeating the actor-origin test.",
+        "80D64E": "Advance the cursor on normal return.",
+        "80D650": "Recheck the count with the high byte cleared again."
+      }
+    },
+    {
+      "at": "80D652",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Consume $EB records from $0A20 in ascending index order.",
+      "notes": {
+        "80D652": "Reset the byte cursor on entry to this list. Scratch $0E uses D zero, separate from actor +$0E.",
+        "80D656": "Move zero into the hidden high accumulator byte so TAY can safely form a 16-bit offset.",
+        "80D659": "Compare the cursor with $EB. The consumer relies on the producer limit.",
+        "80D65B": "When the cursor reaches the count, leave this list.",
+        "80D65D": "Scale the byte cursor by the two-byte pointer stride.",
+        "80D65F": "Read the actor address at $0A20 plus Y into 16-bit X.",
+        "80D662": "Process the referenced record without repeating the actor-origin test.",
+        "80D665": "Advance the cursor on normal return.",
+        "80D667": "Recheck the count with the high byte cleared again."
+      }
+    },
+    {
+      "at": "80D669",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Consume $EC records from $0A60 in ascending index order.",
+      "notes": {
+        "80D669": "Reset the byte cursor on entry to this list. Scratch $0E uses D zero, separate from actor +$0E.",
+        "80D66D": "Move zero into the hidden high accumulator byte so TAY can safely form a 16-bit offset.",
+        "80D670": "Compare the cursor with $EC. The consumer relies on the producer limit.",
+        "80D672": "When the cursor reaches the count, leave this list.",
+        "80D674": "Scale the byte cursor by the two-byte pointer stride.",
+        "80D676": "Read the actor address at $0A60 plus Y into 16-bit X.",
+        "80D679": "Process the referenced record without repeating the actor-origin test.",
+        "80D67C": "Advance the cursor on normal return.",
+        "80D67E": "Recheck the count with the high byte cleared again."
+      }
+    },
+    {
+      "at": "80D680",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return after all three lists in this group.",
+      "notes": {
+        "80D680": "Reached from the last count comparison, including for an empty last list."
+      }
+    },
+    {
+      "at": "80D681",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Check fixed records in ascending $20-byte steps between the two list groups.",
+      "notes": {
+        "80D684": "Skip record $0C38 if its first byte is zero.",
+        "80D689": "Skip it also if +$0E is zero.",
+        "80D68E": "Process $0C38 directly without requiring a queue pointer.",
+        "80D694": "Test the next header at $0C58.",
+        "80D699": "Require its view byte.",
+        "80D69E": "Process $0C58 directly.",
+        "80D6A4": "Test the third header at $0C78.",
+        "80D6A9": "Require its view byte.",
+        "80D6AE": "Process $0C78 directly."
+      }
+    },
+    {
+      "at": "80D6B2",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Check the player independently of the three fixed slots.",
+      "notes": {
+        "80D6B2": "Load the fixed player base.",
+        "80D6B5": "Read the player view byte at $0BB6 using D zero.",
+        "80D6B7": "A zero byte bypasses the call. This short path has no separate header test.",
+        "80D6B9": "Pass the player address to the same consumer."
+      }
+    },
+    {
+      "at": "80D6BD",
+      "count": 23,
+      "m": 8,
+      "x": 16,
+      "role": "Read live actor fields after dequeue and form the output origin.",
+      "notes": {
+        "80D6BD": "X holds the actor address, with D zero. The body immediately reads record fields.",
+        "80D6C1": "Keep bit 6 in the high byte of the word used by the later orientation test.",
+        "80D6C7": "Save the low six bits separately.",
+        "80D6CB": "Save the byte at actor +$18 for subsequent output arithmetic.",
+        "80D6CD": "Initialize the high byte of the signed Y adjustment to zero.",
+        "80D6D1": "A nonnegative +$19 skips sign extension.",
+        "80D6D3": "Negative offsets require high byte $FF.",
+        "80D6D5": "Store the adjustment low byte.",
+        "80D6D7": "Widen A and clear carry.",
+        "80D6DB": "Add the signed adjustment to the current actor Y.",
+        "80D6DE": "Subtract current camera Y.",
+        "80D6E1": "Store the adjusted relative Y for the later item test.",
+        "80D6E6": "Subtract current camera X from actor X.",
+        "80D6E9": "Store relative X. Resource lookup lies between this point and the output loop."
+      }
+    },
+    {
+      "at": "80D71A",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Select the next four-byte output location and call the item check.",
+      "notes": {
+        "80D71C": "Use the low seven bits of the output counter.",
+        "80D721": "Two shifts give a four-byte output stride.",
+        "80D724": "Initialize the input cursor.",
+        "80D729": "Store the remaining item count.",
+        "80D72B": "The local position check returns carry set to skip this item. It returns with A wide."
+      }
+    },
+    {
+      "at": "80D72E",
+      "count": 43,
+      "m": 16,
+      "x": 16,
+      "role": "Advance the output counters only for accepted items.",
+      "notes": {
+        "80D72E": "Restore byte A without changing the carry returned by $D780.",
+        "80D730": "Skip output accounting on carry set. The input cursor still advances.",
+        "80D739": "Write the third output byte after the coordinate check.",
+        "80D745": "Complete the current four-byte record.",
+        "80D748": "Advance X by four before packing the two extra bits.",
+        "80D74F": "Rotate one extra bit into the packed byte.",
+        "80D753": "Rotate the second bit into the same byte.",
+        "80D755": "Count one accepted item. This does not increment a pointer-list count.",
+        "80D75B": "Only each fourth accepted item completes the current packed group.",
+        "80D75D": "Preserve the output cursor while testing group capacity.",
+        "80D760": "Use the current group index. The accepted Y comparison left the hidden accumulator byte zero.",
+        "80D763": "Store the completed group.",
+        "80D766": "Advance the group cursor.",
+        "80D768": "Test the pre-increment group index against 31.",
+        "80D76B": "Restore the output cursor without altering carry.",
+        "80D76C": "Group index 31 or higher takes the early capacity exit.",
+        "80D774": "Advance the input pointer low word by four, including on a skipped item.",
+        "80D776": "Consume one input item.",
+        "80D778": "Process the next item if the remaining count is nonzero."
+      }
+    },
+    {
+      "at": "80D77B",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Abandon the rest of the pass on capacity exhaustion.",
+      "notes": {
+        "80D77B": "Discard the 16-bit return address into the current list or fixed-slot handler.",
+        "80D77C": "Discard its 16-bit return address into the output pass.",
+        "80D77D": "Jump to counter cleanup. Remaining calls and the normal trailing hide loop are bypassed."
+      }
+    },
+    {
+      "at": "80D780",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Derive the correction used by the signed horizontal item offset.",
+      "notes": {
+        "80D789": "Save the shifted size flag for later packing.",
+        "80D78B": "Widen A while retaining the zero flag.",
+        "80D78D": "A nonzero size flag selects minus sixteen.",
+        "80D792": "The other path uses minus eight."
+      }
+    },
+    {
+      "at": "80D794",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Read the signed horizontal offset.",
+      "notes": {
+        "80D794": "Choose minus sixteen on the nonzero-size branch.",
+        "80D797": "Save the selected correction.",
+        "80D79E": "Check the sign of the low byte.",
+        "80D7A1": "Negative values require an all-ones high byte.",
+        "80D7A6": "Nonnegative values retain only the low byte."
+      }
+    },
+    {
+      "at": "80D7A8",
+      "count": 20,
+      "m": 16,
+      "x": 16,
+      "role": "Apply the horizontal origin and reject out-of-range X before processing Y.",
+      "notes": {
+        "80D7A8": "Extend negative horizontal bytes into a signed word.",
+        "80D7AB": "BIT in 16-bit mode reads V from bit 6 of scratch $0B.",
+        "80D7AD": "Skip reflection when V is clear.",
+        "80D7B3": "The complement plus carry subtracts the signed offset from the chosen correction.",
+        "80D7B6": "Add the actor X relative to the camera.",
+        "80D7B8": "Write provisional X before the clipping test.",
+        "80D7BB": "Keep the full word for the packing stage.",
+        "80D7C4": "Return carry set if X plus 16 is at least $010F. Accepted X is -16 through 254 inclusive.",
+        "80D7CC": "Sign-extend a negative vertical byte.",
+        "80D7D1": "Otherwise use the zero-extended value."
+      }
+    },
+    {
+      "at": "80D7D3",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Test the final item Y and return carry.",
+      "notes": {
+        "80D7D3": "Complete sign extension on the negative path.",
+        "80D7D7": "Add the adjusted relative Y.",
+        "80D7D9": "Write provisional Y before testing the bounds.",
+        "80D7E0": "Carry clear accepts Y plus 15 below $00EF, or -15 through 223 inclusive.",
+        "80D7E3": "Return with wide A and either the early X carry or the final Y carry."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$E7",
+      "size": 1,
+      "meaning": "Count of live pointers in $0920. Capacity is 32. The queue is consumed before the fixed records and player.",
+      "refs": [
+        "8280F6",
+        "828107",
+        "80D5FC",
+        "80D5EA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0920",
+      "size": 64,
+      "meaning": "List of 32 little-endian actor addresses. The live prefix uses count $E7. Each producer stores D and each consumer reads a word into X.",
+      "refs": [
+        "828101",
+        "828102",
+        "80D602",
+        "80D605"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$E8",
+      "size": 1,
+      "meaning": "Count of live pointers in $0960. Capacity is 32. The queue is consumed before the fixed records and player.",
+      "refs": [
+        "82810B",
+        "82811C",
+        "80D613",
+        "80D5EC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0960",
+      "size": 64,
+      "meaning": "List of 32 little-endian actor addresses. The live prefix uses count $E8. Each producer stores D and each consumer reads a word into X.",
+      "refs": [
+        "828116",
+        "828117",
+        "80D619",
+        "80D61C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$E9",
+      "size": 1,
+      "meaning": "Count of live pointers in $09A0. Capacity is 32. The queue is consumed before the fixed records and player.",
+      "refs": [
+        "828120",
+        "828131",
+        "80D62A",
+        "80D5EC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09A0",
+      "size": 64,
+      "meaning": "List of 32 little-endian actor addresses. The live prefix uses count $E9. Each producer stores D and each consumer reads a word into X.",
+      "refs": [
+        "82812B",
+        "82812C",
+        "80D630",
+        "80D633"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$EA",
+      "size": 1,
+      "meaning": "Count of live pointers in $09E0. Capacity is 32. The queue is consumed after the fixed records and player.",
+      "refs": [
+        "828135",
+        "828146",
+        "80D642",
+        "80D5EE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 64,
+      "meaning": "List of 32 little-endian actor addresses. The live prefix uses count $EA. Each producer stores D and each consumer reads a word into X.",
+      "refs": [
+        "828140",
+        "828141",
+        "80D648",
+        "80D64B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$EB",
+      "size": 1,
+      "meaning": "Count of live pointers in $0A20. Capacity is 32. The queue is consumed after the fixed records and player.",
+      "refs": [
+        "82814A",
+        "82815B",
+        "80D659",
+        "80D5EE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A20",
+      "size": 64,
+      "meaning": "List of 32 little-endian actor addresses. The live prefix uses count $EB. Each producer stores D and each consumer reads a word into X.",
+      "refs": [
+        "828155",
+        "828156",
+        "80D65F",
+        "80D662"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$EC",
+      "size": 1,
+      "meaning": "Count of live pointers in $0A60. Capacity is 32. The queue is consumed after the fixed records and player.",
+      "refs": [
+        "82815F",
+        "828170",
+        "80D670",
+        "80D5F0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A60",
+      "size": 64,
+      "meaning": "List of 32 little-endian actor addresses. The live prefix uses count $EC. Each producer stores D and each consumer reads a word into X.",
+      "refs": [
+        "82816A",
+        "82816B",
+        "80D676",
+        "80D679"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer world X. The gate reads it before enqueue and the consumer reads the live value again through X.",
+      "refs": [
+        "8280B7",
+        "80D6E3"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer world Y. The gate uses the unadjusted value.",
+      "refs": [
+        "8280C6",
+        "80D6D9"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "The rectangle writes zero on rejection and $81 on acceptance. No separate value indicates a full list or subsequent item clipping.",
+      "refs": [
+        "8280D6",
+        "8280DD",
+        "83936C"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Byte offset into six program-bank words. The first five even offsets select counts $E8 to $EC. Offset $0A and negative bytes select $E7.",
+      "refs": [
+        "8280E1",
+        "8280E3",
+        "8280E5",
+        "8280E7"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$19",
+      "size": 1,
+      "meaning": "Signed Y adjustment in pixels, sign-extended during output after the actor-origin gate.",
+      "refs": [
+        "80D6CF",
+        "80D6D1",
+        "80D6D3",
+        "80D6DB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Camera X in integer pixels used independently by the actor check and output pass.",
+      "refs": [
+        "8280B9",
+        "80D6E6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E50",
+      "size": 2,
+      "meaning": "Camera Y in integer pixels used independently by both passes.",
+      "refs": [
+        "8280C8",
+        "80D6DE"
+      ]
+    },
+    {
+      "base": "Output scratch with D zero",
+      "offset": "$000E",
+      "size": 1,
+      "meaning": "Per-list read index, reset before each list and scaled by two. This scratch byte is separate from the actor view byte.",
+      "refs": [
+        "80D5F5",
+        "80D5FA",
+        "80D600",
+        "80D608"
+      ]
+    },
+    {
+      "base": "Output scratch with D zero",
+      "offset": "$00E3",
+      "size": 1,
+      "meaning": "Previous output count used to hide stale trailing entries.",
+      "refs": [
+        "80D5BC",
+        "80D5BF",
+        "80D5E4"
+      ]
+    },
+    {
+      "base": "Output scratch with D zero",
+      "offset": "$00E4",
+      "size": 1,
+      "meaning": "Number of occupied output records, including any reserved prefix. An accepted item increments this count regardless of how many pointers were queued.",
+      "refs": [
+        "80DA2B",
+        "80D71A",
+        "80D755",
+        "80D5E8"
+      ]
+    },
+    {
+      "base": "Output scratch with D zero",
+      "offset": "$00E5",
+      "size": 1,
+      "meaning": "Packed-group cursor. The test uses the old cursor after writing and incrementing it. Group $1F stops the entire pass.",
+      "refs": [
+        "80DA2F",
+        "80D75E",
+        "80D766",
+        "80D768"
+      ]
+    },
+    {
+      "base": "Output scratch with D zero",
+      "offset": "$00E6",
+      "size": 1,
+      "meaning": "Partial group with two bits per accepted record. The word clear also clears count $E7.",
+      "refs": [
+        "80D74F",
+        "80D753",
+        "80D5AC",
+        "80D5EA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0700",
+      "size": 512,
+      "meaning": "Four-byte output records indexed by four times the masked entry counter. Position writes are provisional until the item comparison returns carry clear.",
+      "refs": [
+        "80D7B8",
+        "80D7D9",
+        "80D739",
+        "80D745"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0900",
+      "size": 32,
+      "meaning": "Packed auxiliary bytes, one per group of four accepted output entries.",
+      "refs": [
+        "80D763",
+        "80D5B9",
+        "80D768"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "83A433",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "83A432",
+      "meaning": "Charged sled lifetime test. Its padded rectangle accepts integer X in [-64, 320) and Y in [-64, 288)."
+    },
+    {
+      "at": "83A439",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "83A438",
+      "meaning": "Tail call from the surviving sled path to the standard presentation test."
+    },
+    {
+      "at": "839369",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "839368",
+      "meaning": "Rolling Shield checks the actor result after this long call."
+    },
+    {
+      "at": "8280F4",
+      "width": 2,
+      "bank": "82",
+      "target": "8280F6",
+      "use": "8280E7",
+      "meaning": "Offset $0A selects the $E7 count and $0920 pointer list. This is also the negative-selector fallback."
+    },
+    {
+      "at": "8280EA",
+      "width": 2,
+      "bank": "82",
+      "target": "82810B",
+      "use": "8280E7",
+      "meaning": "Offset $00 selects the $E8 count and $0960 pointer list."
+    },
+    {
+      "at": "8280EC",
+      "width": 2,
+      "bank": "82",
+      "target": "828120",
+      "use": "8280E7",
+      "meaning": "Offset $02 selects the $E9 count and $09A0 pointer list."
+    },
+    {
+      "at": "8280EE",
+      "width": 2,
+      "bank": "82",
+      "target": "828135",
+      "use": "8280E7",
+      "meaning": "Offset $04 selects the $EA count and $09E0 pointer list."
+    },
+    {
+      "at": "8280F0",
+      "width": 2,
+      "bank": "82",
+      "target": "82814A",
+      "use": "8280E7",
+      "meaning": "Offset $06 selects the $EB count and $0A20 pointer list."
+    },
+    {
+      "at": "8280F2",
+      "width": 2,
+      "bank": "82",
+      "target": "82815F",
+      "use": "8280E7",
+      "meaning": "Offset $08 selects the $EC count and $0A60 pointer list."
+    },
+    {
+      "at": "80D1F7",
+      "width": 2,
+      "bank": "80",
+      "target": "80D585",
+      "use": "80D1F6",
+      "meaning": "Long-call wrapper enters the local output pass after selecting D zero."
+    },
+    {
+      "at": "80D599",
+      "width": 2,
+      "bank": "80",
+      "target": "80D5F5",
+      "use": "80D598",
+      "meaning": "Read the first three lists."
+    },
+    {
+      "at": "80D59C",
+      "width": 2,
+      "bank": "80",
+      "target": "80D681",
+      "use": "80D59B",
+      "meaning": "Check fixed records between groups."
+    },
+    {
+      "at": "80D59F",
+      "width": 2,
+      "bank": "80",
+      "target": "80D6B2",
+      "use": "80D59E",
+      "meaning": "Check the player after the fixed records."
+    },
+    {
+      "at": "80D5A2",
+      "width": 2,
+      "bank": "80",
+      "target": "80D63B",
+      "use": "80D5A1",
+      "meaning": "Read the last three lists."
+    },
+    {
+      "at": "80D592",
+      "width": 2,
+      "bank": "80",
+      "target": "80DA24",
+      "use": "80D591",
+      "meaning": "Preload counters when the fixed reservation is active."
+    },
+    {
+      "at": "80D606",
+      "width": 2,
+      "bank": "80",
+      "target": "80D6BD",
+      "use": "80D605",
+      "meaning": "Send one pointer from $0920 to the shared consumer."
+    },
+    {
+      "at": "80D61D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D6BD",
+      "use": "80D61C",
+      "meaning": "Send one pointer from $0960 to the shared consumer."
+    },
+    {
+      "at": "80D634",
+      "width": 2,
+      "bank": "80",
+      "target": "80D6BD",
+      "use": "80D633",
+      "meaning": "Send one pointer from $09A0 to the shared consumer."
+    },
+    {
+      "at": "80D64C",
+      "width": 2,
+      "bank": "80",
+      "target": "80D6BD",
+      "use": "80D64B",
+      "meaning": "Send one pointer from $09E0 to the shared consumer."
+    },
+    {
+      "at": "80D663",
+      "width": 2,
+      "bank": "80",
+      "target": "80D6BD",
+      "use": "80D662",
+      "meaning": "Send one pointer from $0A20 to the shared consumer."
+    },
+    {
+      "at": "80D67A",
+      "width": 2,
+      "bank": "80",
+      "target": "80D6BD",
+      "use": "80D679",
+      "meaning": "Send one pointer from $0A60 to the shared consumer."
+    },
+    {
+      "at": "80D68F",
+      "width": 2,
+      "bank": "80",
+      "target": "80D6BD",
+      "use": "80D68E",
+      "meaning": "Fixed address $0C38 enters the same per-record path as queued pointers."
+    },
+    {
+      "at": "80D69F",
+      "width": 2,
+      "bank": "80",
+      "target": "80D6BD",
+      "use": "80D69E",
+      "meaning": "Fixed address $0C58 enters the same per-record path as queued pointers."
+    },
+    {
+      "at": "80D6AF",
+      "width": 2,
+      "bank": "80",
+      "target": "80D6BD",
+      "use": "80D6AE",
+      "meaning": "Fixed address $0C78 enters the same per-record path as queued pointers."
+    },
+    {
+      "at": "80D6BA",
+      "width": 2,
+      "bank": "80",
+      "target": "80D6BD",
+      "use": "80D6B9",
+      "meaning": "Fixed address $0BA8 enters the same per-record path as queued pointers."
+    },
+    {
+      "at": "80D72C",
+      "width": 2,
+      "bank": "80",
+      "target": "80D780",
+      "use": "80D72B",
+      "meaning": "Check the item offset against the output bounds, returning a 16-bit accumulator."
+    },
+    {
+      "at": "80D77E",
+      "width": 2,
+      "bank": "80",
+      "target": "80D5E2",
+      "use": "80D77D",
+      "meaning": "Shared cleanup resumes in the output driver after unwinding two JSR return words."
+    }
+  ],
+  "gaps": [
+    "Static analysis of the pinned X1 revision. Neither queue saturation nor actual frame timing was captured. The signed ranges describe 16-bit wrapped differences in binary arithmetic. Managed arithmetic can differ on wraparound or a resized viewport.",
+    "The six even selector offsets are supported by the table. Producers of odd or out-of-range positive offsets were not surveyed. Duplicate submissions are not filtered in these append routines.",
+    "The scope ends at CPU output accounting. State-dependent preparation, resource selection between $80:D6EB and $80:D71A, downstream hardware transfers and actual visibility were not validated. The capacity jump assumes the reviewed two-level local call chain.",
+    "Shotgun Ice and Rolling Shield provide examples of caller-specific lifetime behavior. No full managed queue model or all-actor parity comparison was performed.",
+    "The Intro notes describe USA Rev 1 at $80:D715 and $80:D76A. In this pinned revision the equivalent call and position check are $80:D72B and $80:D780. The same two item inequalities hold. No replay measurements were transferred across revisions."
+  ]
+}

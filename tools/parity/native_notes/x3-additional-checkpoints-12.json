@@ -1,0 +1,1995 @@
+{
+  "id": "x3-additional-checkpoints-12",
+  "game": "X3",
+  "title": "Doppler III rematch pads and the separate checkpoint 7 route",
+  "summary": "Static X3 USA review, SHA-1 b226f7ec59283b05c1e276e2f433893f45027cac. Stage $0C has nine records. The default 12.xlevel exports 0 through 2. Its 84 events agree with the native stream at $3C:F878, including only two type 2 checkpoint markers, both ID $0B. Type 0 ID $0D has eight placements. Their one-based subtypes select (checkpoint, rematch selector) pairs (3,$04), (4,$05), (6,$07), (6,$0B), (5,$08), (6,$06), (8,$0A), (6,$09). Four bosses share checkpoint 6 and a position, making $1FE0 essential to the reload. Checkpoint 7 instead has a direct writer on the progression path when exactly two ownership flags are set, $1FB0 bit 6 is clear and $1FAF is not 5. The rematch completion branches request checkpoint 1 and mark each pad separately. The byte-width assumption follows the immediate actor comparisons, per-byte counters, byte table indexes and explicit width changes at the contact call and loader. These are static routes without live reachability proof.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-checkpoint-loader.md",
+    "docs/parity/native-checkpoints/README.md",
+    "docs/parity/native-code/x3/x3-doppler-route.md",
+    "docs/levels/native-stage-variants.md",
+    "docs/bosses/X3.md",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X3/12.xlevel",
+    "tools/parity/native_checkpoints.py"
+  ],
+  "blocks": [
+    {
+      "at": "00DB00",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the type 0 actor by its byte ID.",
+      "notes": {
+        "00DB00": "Read actor +$0A in byte mode.",
+        "00DB02": "Double the ID for a word offset.",
+        "00DB04": "ID $0D reaches $00:F4B5. ID $0C shares this target but has no placement here."
+      },
+      "count": 4
+    },
+    {
+      "at": "00F504",
+      "m": 8,
+      "x": 8,
+      "role": "Enter the ordinary transporter routine.",
+      "notes": {
+        "00F504": "Long-call the actor with its direct page installed.",
+        "00F508": "Return to the slot loop after the actor's RTL."
+      },
+      "count": 2
+    },
+    {
+      "at": "01EBB8",
+      "m": 8,
+      "x": 8,
+      "role": "Set up the pad before checking availability.",
+      "notes": {
+        "01EBBA": "An initialized pad goes directly to its phase dispatcher.",
+        "01EBBC": "Advance +$01 once.",
+        "01EBBE": "Widen only A for the contact pointer.",
+        "01EBC3": "Save $D846 at +$20 and resume byte mode.",
+        "01EBCB": "Event $0D takes this branch, skipping the separate $1A admission logic."
+      },
+      "count": 10
+    },
+    {
+      "at": "01EBE6",
+      "m": 8,
+      "x": 8,
+      "role": "Remove a completed pad at initialization.",
+      "notes": {
+        "01EBE6": "A masked completion bit prevents admission."
+      },
+      "count": 1
+    },
+    {
+      "at": "01EBF3",
+      "m": 8,
+      "x": 8,
+      "role": "Reject a completed rematch on the first call.",
+      "notes": {
+        "01EBF3": "Use the one-based subtype unchanged.",
+        "01EBF5": "For subtype 1 the actual mask is at $06:D84A.",
+        "01EBFB": "A bit already present in $1FDA removes this actor. Otherwise the first update returns."
+      },
+      "count": 5
+    },
+    {
+      "at": "01EBFE",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch four pad phases.",
+      "notes": {
+        "01EC00": "Even offsets 0 through 6 select contact, landing, outward motion and return countdown."
+      },
+      "count": 2
+    },
+    {
+      "at": "01EC0B",
+      "m": 8,
+      "x": 8,
+      "role": "Test the mask and player contact before activating the pad.",
+      "notes": {
+        "01EC13": "A completed pad now returns without calling removal again.",
+        "01EC18": "A nonzero $0A60 blocks activation.",
+        "01EC1A": "Widen the index to pass the player slot.",
+        "01EC1F": "Test collision against $09D8.",
+        "01EC23": "Restore byte indexes without disturbing carry.",
+        "01EC25": "Clear carry means no activation.",
+        "01EC2B": "ID $0D skips the special $1A check and counter increment.",
+        "01EC37": "Advance to the landing wait.",
+        "01EC3D": "Center player X on pad X.",
+        "01EC42": "Copy integer Y as well.",
+        "01EC47": "Invoke the shared input transition."
+      },
+      "count": 27
+    },
+    {
+      "at": "01EC4C",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for grounding and lock horizontal camera limits.",
+      "notes": {
+        "01EC51": "Wait until bit 2 of $0A03 is set.",
+        "01EC57": "Skip the $1A-only write to $1F5D.",
+        "01EC60": "Select phase 4 and clear the movement counter.",
+        "01EC69": "Copy current camera X to the left limit.",
+        "01EC6C": "Use the same value for the right limit."
+      },
+      "count": 17
+    },
+    {
+      "at": "01EC72",
+      "m": 8,
+      "x": 8,
+      "role": "Increase the offset before starting the return countdown.",
+      "notes": {
+        "01EC72": "Advance the byte from zero.",
+        "01EC78": "Values 1 through 23 use the signed displacement routine.",
+        "01EC7C": "Value 24 advances to phase 6.",
+        "01EC80": "Start a separate 24-dispatch countdown.",
+        "01EC82": "Invoke the shared transition routine.",
+        "01EC86": "Increment $0A07 and clear $09E6."
+      },
+      "count": 12
+    },
+    {
+      "at": "01EC8D",
+      "m": 8,
+      "x": 8,
+      "role": "Apply the alternating displacement shared by both motion phases.",
+      "notes": {
+        "01EC8D": "Widen A for the calculation.",
+        "01EC91": "Retain only actor +$26 from the word load.",
+        "01EC9B": "An even global counter leaves the offset positive.",
+        "01ECA4": "For odd parity save its 16-bit two's complement.",
+        "01ECAD": "Replace player X with pad X plus this signed offset. Phase 6 keeps the magnitude at 24."
+      },
+      "count": 17
+    },
+    {
+      "at": "01ECB3",
+      "m": 8,
+      "x": 8,
+      "role": "Commit the checkpoint and independent boss selector.",
+      "notes": {
+        "01ECB5": "Nonzero time reuses the displacement at magnitude 24.",
+        "01ECB9": "Convert the subtype from one-based to zero-based for both tables.",
+        "01ECBA": "Read the checkpoint number from bank $06.",
+        "01ECBD": "Store the checkpoint without changing $1FAE.",
+        "01ECC0": "Read the second table with the same X.",
+        "01ECC3": "Save the rematch selector separately.",
+        "01ECC8": "Request the negative transition path with $80."
+      },
+      "count": 11
+    },
+    {
+      "at": "009AD6",
+      "m": 8,
+      "x": 8,
+      "role": "Connect the gameplay states to both routes.",
+      "notes": {
+        "009AD8": "Byte $D2 indexes bank-zero words. Offsets 4, 8, $0A and $0E matter here."
+      },
+      "count": 2
+    },
+    {
+      "at": "009C16",
+      "m": 8,
+      "x": 8,
+      "role": "Establish the normal active state and its initial subphase.",
+      "notes": {
+        "009C1C": "Nonzero $1CF8 delays handoff.",
+        "009C20": "Set active state 4.",
+        "009C22": "Clear the subphase."
+      },
+      "count": 8
+    },
+    {
+      "at": "009C28",
+      "m": 8,
+      "x": 8,
+      "role": "Account for the early active-state gate.",
+      "notes": {
+        "009C2B": "Skip the masked test for nonnegative $1F32.",
+        "009C32": "Preserve the high bit after incrementing.",
+        "009C3B": "Continue on a zero masked value.",
+        "009C3D": "Otherwise defer the transition check."
+      },
+      "count": 9
+    },
+    {
+      "at": "009C40",
+      "m": 8,
+      "x": 8,
+      "role": "Run the active update before examining transition flags.",
+      "notes": {
+        "009C43": "Skip $E49E with a nonzero $1F24.",
+        "009C4B": "A nonzero $1F37 diverts before the transition check.",
+        "009C51": "Run the shared update before checking the player.",
+        "009C63": "Nonzero HP reaches $1F36.",
+        "009C67": "Zero HP selects state 6 first.",
+        "009C6F": "Clear three consecutive words on that different path."
+      },
+      "count": 23
+    },
+    {
+      "at": "009C7B",
+      "m": 8,
+      "x": 8,
+      "role": "Select the reload path by the sign of the transition request.",
+      "notes": {
+        "009C7E": "Zero returns to the active loop.",
+        "009C80": "A positive value uses the separate end-of-stage timer.",
+        "009C84": "A pad's $80 selects state $0E, leaving $D3 untouched.",
+        "009C86": "Clear $1F24 on handoff."
+      },
+      "count": 7
+    },
+    {
+      "at": "009C8A",
+      "m": 8,
+      "x": 8,
+      "role": "Arm the positive transition timer separately.",
+      "notes": {
+        "009C8C": "A positive status selects state 8.",
+        "009C93": "Seed the low countdown byte.",
+        "009C97": "Complete word $01E0.",
+        "009C99": "Zero status also returns here."
+      },
+      "count": 8
+    },
+    {
+      "at": "009F1B",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the reload subphase.",
+      "notes": {
+        "009F1D": "Three word entries use $D3 offsets 0, 2 and 4."
+      },
+      "count": 2
+    },
+    {
+      "at": "009F26",
+      "m": 8,
+      "x": 8,
+      "role": "Keep player state across the shorter reload route.",
+      "notes": {
+        "009F28": "Advance the subphase before setup.",
+        "009F39": "Run both initialization passes with X zero then one.",
+        "009F44": "Save HP in the first of six bytes at $7F:BE00.",
+        "009F4B": "Save $0A0B independently.",
+        "009F67": "The last saved byte controls the optional restore.",
+        "009F8A": "Preserve the two-byte random state.",
+        "009F90": "Invoke the shared reset.",
+        "009F93": "Enter at $A1D0, skipping the $A1C9 HP seed and the normal $9B33 selector clear.",
+        "009F9A": "Restore saved HP.",
+        "009FA1": "Restore $0A0B.",
+        "009FA9": "Only value $12 can restore the additional three bytes.",
+        "009FAF": "Zero saved $0A96 skips that restore.",
+        "009FC8": "The optional branch writes six to $0A96."
+      },
+      "count": 55
+    },
+    {
+      "at": "009FE5",
+      "m": 8,
+      "x": 8,
+      "role": "Offset the camera from the loaded checkpoint.",
+      "notes": {
+        "009FED": "Save loaded camera Y for the next phase.",
+        "009FF3": "Start 256 pixels above that target.",
+        "009FFA": "Set the second Y value another 32 pixels higher."
+      },
+      "count": 11
+    },
+    {
+      "at": "00A013",
+      "m": 8,
+      "x": 8,
+      "role": "Approach saved Y in steps of 32.",
+      "notes": {
+        "00A013": "Clear carry and use word A.",
+        "00A01B": "Store each proposed Y.",
+        "00A020": "Equality still takes the update path.",
+        "00A022": "A positive nonzero difference finishes the move.",
+        "00A026": "Tail-call the shared update while approaching the target."
+      },
+      "count": 9
+    },
+    {
+      "at": "00A029",
+      "m": 16,
+      "x": 8,
+      "role": "Install the selected spawn after camera movement.",
+      "notes": {
+        "00A02B": "Restore the target after passing it.",
+        "00A02E": "Reset the companion Y to the same value.",
+        "00A056": "Select the player slot as direct page.",
+        "00A057": "The spawn reader performs a fresh checkpoint lookup and reads integer X and Y.",
+        "00A05B": "Restore the previous direct page.",
+        "00A05E": "Enter subphase 4.",
+        "00A06B": "Stage $0C takes the common transfer at $A07B."
+      },
+      "count": 26
+    },
+    {
+      "at": "00A07B",
+      "m": 8,
+      "x": 8,
+      "role": "Leave the completed camera phase.",
+      "notes": {
+        "00A07B": "Tail-transfer to the shared display step."
+      },
+      "count": 1
+    },
+    {
+      "at": "00A07E",
+      "m": 8,
+      "x": 8,
+      "role": "Run the final reload passes under saved status.",
+      "notes": {
+        "00A080": "Call the shared actor pass.",
+        "00A089": "Restore the scheduler direct page.",
+        "00A08A": "Restore saved flags before examining progress."
+      },
+      "count": 7
+    },
+    {
+      "at": "00A08B",
+      "m": 8,
+      "x": 8,
+      "role": "Return to gameplay after the reload gate.",
+      "notes": {
+        "00A094": "Only low nibble $0F advances to active play.",
+        "00A098": "Set active state 4.",
+        "00A09A": "Clear the subphase for future reloads.",
+        "00A0A1": "Hand off to the shared tail."
+      },
+      "count": 11
+    },
+    {
+      "at": "00A0A4",
+      "m": 8,
+      "x": 8,
+      "role": "Wait in subphase 4.",
+      "notes": {
+        "00A0A4": "The low nibble has not reached $0F."
+      },
+      "count": 1
+    },
+    {
+      "at": "009B2E",
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish a fresh stage from a rematch reload.",
+      "notes": {
+        "009B31": "Existing initialization skips the clear.",
+        "009B33": "Clear the selector and its neighbor only on this fresh-stage branch.",
+        "009B3C": "This caller uses the normal HP-seeding loader entry.",
+        "009B41": "Mark initialization complete."
+      },
+      "count": 8
+    },
+    {
+      "at": "009D1C",
+      "m": 8,
+      "x": 8,
+      "role": "Normalize a nonzero checkpoint on the remaining-life branch.",
+      "notes": {
+        "009D1F": "No remaining lives bypass this block.",
+        "009D21": "Debit one life and reset the main state and subphase.",
+        "009D34": "Limit this normalization to stage $0C.",
+        "009D39": "Keep zero unchanged.",
+        "009D3D": "Any nonzero checkpoint is replaced by 1 on this route."
+      },
+      "count": 15
+    },
+    {
+      "at": "009D5F",
+      "m": 8,
+      "x": 8,
+      "role": "Advance from the positive transition timer to progression.",
+      "notes": {
+        "009D65": "Countdown expiry enters state $0A.",
+        "009D70": "If time remains, a negative request can also advance.",
+        "009D74": "Select progression state $0A.",
+        "009D76": "Reset its subphase."
+      },
+      "count": 12
+    },
+    {
+      "at": "009D79",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the progression subphase.",
+      "notes": {
+        "009D7B": "Follow offsets zero and two to the ownership check."
+      },
+      "count": 2
+    },
+    {
+      "at": "009DA2",
+      "m": 8,
+      "x": 8,
+      "role": "Set up progression and the delay before testing ownership.",
+      "notes": {
+        "009DA2": "Mark a fresh stage for future initialization.",
+        "009DA7": "Select subphase 2.",
+        "009DB0": "Load sixty updates."
+      },
+      "count": 8
+    },
+    {
+      "at": "009DB3",
+      "m": 8,
+      "x": 8,
+      "role": "Check progression after the delay.",
+      "notes": {
+        "009DB5": "Wait at the prior RTS until the countdown expires.",
+        "009DB9": "Prepare the next subphase.",
+        "009DCB": "Nonzero $1FD5 skips the optional service.",
+        "009DD0": "Stage zero also skips that service.",
+        "009DDD": "All progress values except 5 reach the count test.",
+        "009DDF": "Progress value 5 bypasses the checkpoint 7 route."
+      },
+      "count": 19
+    },
+    {
+      "at": "009DE2",
+      "m": 8,
+      "x": 8,
+      "role": "Select the independent checkpoint 7 route.",
+      "notes": {
+        "009DE2": "Build the ownership bitmap and count.",
+        "009DE6": "Read the count rather than the bitmap left in A.",
+        "009DEA": "Require exactly two set ownership flags.",
+        "009DEF": "BIT feeds bit 6 of $1FB0 into overflow. An already set bit takes another path.",
+        "009DF1": "With the one-shot bit clear, enter the scripted setup."
+      },
+      "count": 8
+    },
+    {
+      "at": "009E0A",
+      "m": 8,
+      "x": 8,
+      "role": "Load the special scene and then latch the one-shot bit.",
+      "notes": {
+        "009E0F": "Explicitly select stage $0C and checkpoint 7 through $A58E.",
+        "009E1C": "Set bit 6 only after the setup calls return.",
+        "009E21": "Set progression subphase $0C."
+      },
+      "count": 11
+    },
+    {
+      "at": "00A49D",
+      "m": 8,
+      "x": 8,
+      "role": "Count ownership flags independently of stage markers.",
+      "notes": {
+        "00A49D": "Clear the bitmap and count in direct page zero.",
+        "00A4A1": "Start at offset 14, descending by two over eight entries.",
+        "00A4A8": "A clear bit 6 contributes nothing.",
+        "00A4AE": "Each set bit increments the count once.",
+        "00A4B2": "Repeat through offset zero.",
+        "00A4B6": "Compare the bitmap to $FF. The checkpoint 7 caller reads the separate count."
+      },
+      "count": 15
+    },
+    {
+      "at": "00A58E",
+      "m": 8,
+      "x": 8,
+      "role": "Install checkpoint 7 without the rematch pad table.",
+      "notes": {
+        "00A590": "Set the stage directly to $0C.",
+        "00A595": "Set checkpoint 7 explicitly.",
+        "00A598": "Prepare the shared reset.",
+        "00A5A3": "Enter the loader wrapper by tail jump."
+      },
+      "count": 9
+    },
+    {
+      "at": "00A54F",
+      "m": 8,
+      "x": 8,
+      "role": "Load the selected stage and arrange its initial camera Y.",
+      "notes": {
+        "00A54F": "Run the shared reset.",
+        "00A552": "Call the normal loader entry.",
+        "00A565": "Keep the target camera Y.",
+        "00A56B": "Begin one vertical page above the target.",
+        "00A572": "Set the other Y word 32 pixels above that."
+      },
+      "count": 17
+    },
+    {
+      "at": "00A1C9",
+      "m": 8,
+      "x": 8,
+      "role": "Seed HP on the ordinary entry.",
+      "notes": {
+        "00A1C9": "Widen indexes before the common code.",
+        "00A1CD": "Store $A0. The reload path bypasses this write."
+      },
+      "count": 3
+    },
+    {
+      "at": "00A1D0",
+      "m": 8,
+      "x": 8,
+      "role": "Read the four resource bytes for either route.",
+      "notes": {
+        "00A1D0": "REP ensures 16-bit indexes on the reload entry. The fall-through from $A1C9 arrives with wide X already.",
+        "00A1E4": "Resolve the current stage and checkpoint, returning byte A and word X.",
+        "00A1EA": "Copy object selector to $1F18.",
+        "00A1F0": "Copy tile selector.",
+        "00A1F6": "Copy palette selector.",
+        "00A1FC": "Copy the fourth byte independently.",
+        "00A1FF": "Restore byte indexes."
+      },
+      "count": 18
+    },
+    {
+      "at": "00E601",
+      "m": 8,
+      "x": 16,
+      "role": "Resolve a stage and checkpoint to a record displacement.",
+      "notes": {
+        "00E601": "Only A widens here. The caller already established 16-bit X.",
+        "00E60A": "Save twice the unsigned checkpoint byte.",
+        "00E615": "Index the directory with twice the stage. Stage $0C gives row offset $006E.",
+        "00E619": "Add twice the checkpoint number.",
+        "00E61D": "Read a second relative word from the same table.",
+        "00E620": "X is the displacement from $06:A8E4, without a row-bounds check.",
+        "00E621": "Narrow A only."
+      },
+      "count": 17
+    },
+    {
+      "at": "04D8CF",
+      "m": 8,
+      "x": 8,
+      "role": "Test rematch stage for the boss controllers.",
+      "notes": {
+        "04D8CF": "Load the current stage byte.",
+        "04D8D2": "The equality flag for $0C survives RTL."
+      },
+      "count": 3
+    },
+    {
+      "at": "04D8E1",
+      "m": 8,
+      "x": 8,
+      "role": "Request the hub after a successful rematch.",
+      "notes": {
+        "04D8E4": "Invoke the shared service before committing the return.",
+        "04D8EA": "Set checkpoint 1 without consulting either pad table.",
+        "04D8EF": "Set $1F36 to $80 to request the same reload path."
+      },
+      "count": 7
+    },
+    {
+      "at": "399C7F",
+      "m": 8,
+      "x": 8,
+      "role": "Blast Hornet stage gate for pad 1.",
+      "notes": {
+        "399C7F": "Compare the stage with $0C.",
+        "399C83": "A rematch goes directly to the room wait. There is no intervening selector comparison here.",
+        "399C88": "The normal-room clear flag has a separate admission path.",
+        "399C8A": "An already cleared ordinary room bypasses admission."
+      },
+      "count": 5
+    },
+    {
+      "at": "399C8D",
+      "m": 8,
+      "x": 8,
+      "role": "Blast Hornet waits for the room.",
+      "notes": {
+        "399C8D": "The placed event origin is (3968,1152).",
+        "399C90": "Nonzero $09DA postpones admission."
+      },
+      "count": 2
+    },
+    {
+      "at": "399CB7",
+      "m": 8,
+      "x": 8,
+      "role": "Blast Hornet switches to the rematch object set.",
+      "notes": {
+        "399CB7": "Repeat the stage comparison before requesting objects.",
+        "399CBB": "Skip the object switch outside $0C.",
+        "399CBF": "Install $04 into $1F18 after the checkpoint's initial selector.",
+        "399CC2": "Request the selected object set."
+      },
+      "count": 6
+    },
+    {
+      "at": "39A143",
+      "m": 8,
+      "x": 8,
+      "role": "Blast Hornet checks where to report completion.",
+      "notes": {
+        "39A143": "Inspect stage before mutating ordinary progress.",
+        "39A147": "On stage $0C branch to this pad's $01 write.",
+        "39A14B": "Ordinary completion marks the ownership byte instead.",
+        "39A14E": "Increment the ordinary stage-transition request."
+      },
+      "count": 6
+    },
+    {
+      "at": "39A153",
+      "m": 8,
+      "x": 8,
+      "role": "Blast Hornet returns to checkpoint 1.",
+      "notes": {
+        "39A153": "Schedule the hub reload.",
+        "39A159": "Set only bit 0 of $1FDA. It masks subtype 1 on return.",
+        "39A15C": "Retire the body."
+      },
+      "count": 4
+    },
+    {
+      "at": "03C8A1",
+      "m": 8,
+      "x": 8,
+      "role": "Blizzard Buffalo stage gate for pad 2.",
+      "notes": {
+        "03C8A1": "Compare the stage with $0C.",
+        "03C8A5": "A rematch goes directly to the room wait. There is no intervening selector comparison here.",
+        "03C8AA": "The normal-room clear flag has a separate admission path.",
+        "03C8AC": "An already cleared ordinary room bypasses admission."
+      },
+      "count": 5
+    },
+    {
+      "at": "03C8AF",
+      "m": 8,
+      "x": 8,
+      "role": "Blizzard Buffalo waits for the room.",
+      "notes": {
+        "03C8AF": "The placed event origin is (3456,1152).",
+        "03C8B2": "Nonzero $09DA postpones admission."
+      },
+      "count": 2
+    },
+    {
+      "at": "03C8E0",
+      "m": 8,
+      "x": 8,
+      "role": "Blizzard Buffalo switches to the rematch object set.",
+      "notes": {
+        "03C8E0": "Repeat the stage comparison before requesting objects.",
+        "03C8E4": "Skip the object switch outside $0C.",
+        "03C8E8": "Install $05 into $1F18 after the checkpoint's initial selector.",
+        "03C8EB": "Request the selected object set."
+      },
+      "count": 6
+    },
+    {
+      "at": "03CD94",
+      "m": 8,
+      "x": 8,
+      "role": "Blizzard Buffalo checks where to report completion.",
+      "notes": {
+        "03CD94": "Inspect stage before mutating ordinary progress.",
+        "03CD98": "On stage $0C branch to this pad's $02 write.",
+        "03CD9C": "Ordinary completion marks the ownership byte instead.",
+        "03CD9F": "Increment the ordinary stage-transition request."
+      },
+      "count": 6
+    },
+    {
+      "at": "03CDA4",
+      "m": 8,
+      "x": 8,
+      "role": "Blizzard Buffalo returns to checkpoint 1.",
+      "notes": {
+        "03CDA4": "Schedule the hub reload.",
+        "03CDAA": "Set only bit 1 of $1FDA. It masks subtype 2 on return.",
+        "03CDAD": "Retire the body."
+      },
+      "count": 4
+    },
+    {
+      "at": "13E4D1",
+      "m": 8,
+      "x": 8,
+      "role": "Toxic Seahorse stage gate for pad 3.",
+      "notes": {
+        "13E4D1": "Compare the stage with $0C.",
+        "13E4D5": "A rematch enters the $07 selector check.",
+        "13E4DA": "The normal-room clear flag has a separate admission path.",
+        "13E4DC": "An already cleared ordinary room bypasses admission."
+      },
+      "count": 5
+    },
+    {
+      "at": "13E4DF",
+      "m": 8,
+      "x": 8,
+      "role": "Toxic Seahorse selector for checkpoint 6.",
+      "notes": {
+        "13E4DF": "Read the independent selector for event $57.",
+        "13E4E4": "Only $07 reaches the busy check.",
+        "13E4E6": "Retire the mismatched body."
+      },
+      "count": 4
+    },
+    {
+      "at": "13E4EA",
+      "m": 8,
+      "x": 8,
+      "role": "Toxic Seahorse waits for the room.",
+      "notes": {
+        "13E4EA": "The placed event origin is (2944,1152).",
+        "13E4ED": "Nonzero $09DA postpones admission."
+      },
+      "count": 2
+    },
+    {
+      "at": "13E512",
+      "m": 8,
+      "x": 8,
+      "role": "Toxic Seahorse switches to the rematch object set.",
+      "notes": {
+        "13E512": "Repeat the stage comparison before requesting objects.",
+        "13E516": "Skip the object switch outside $0C.",
+        "13E51A": "Install $07 into $1F18 after the checkpoint's initial selector.",
+        "13E51D": "Request the selected object set."
+      },
+      "count": 6
+    },
+    {
+      "at": "13E9BF",
+      "m": 8,
+      "x": 8,
+      "role": "Toxic Seahorse checks where to report completion.",
+      "notes": {
+        "13E9BF": "Inspect stage before mutating ordinary progress.",
+        "13E9C3": "On stage $0C branch to this pad's $04 write.",
+        "13E9C7": "Ordinary completion marks the ownership byte instead.",
+        "13E9CA": "Increment the ordinary stage-transition request."
+      },
+      "count": 6
+    },
+    {
+      "at": "13E9CF",
+      "m": 8,
+      "x": 8,
+      "role": "Toxic Seahorse returns to checkpoint 1.",
+      "notes": {
+        "13E9CF": "Schedule the hub reload.",
+        "13E9D5": "Set only bit 2 of $1FDA. It masks subtype 3 on return.",
+        "13E9D8": "Retire the body."
+      },
+      "count": 4
+    },
+    {
+      "at": "13DCE0",
+      "m": 8,
+      "x": 8,
+      "role": "Neon Tiger stage gate for pad 4.",
+      "notes": {
+        "13DCE0": "Compare the stage with $0C.",
+        "13DCE4": "A rematch enters the $0B selector check.",
+        "13DCE9": "The normal-room clear flag has a separate admission path.",
+        "13DCEB": "An already cleared ordinary room bypasses admission."
+      },
+      "count": 5
+    },
+    {
+      "at": "13DCEE",
+      "m": 8,
+      "x": 8,
+      "role": "Neon Tiger selector for checkpoint 6.",
+      "notes": {
+        "13DCEE": "Read the independent selector for event $56.",
+        "13DCF3": "Only $0B reaches the busy check.",
+        "13DCF5": "Retire the mismatched body."
+      },
+      "count": 4
+    },
+    {
+      "at": "13DCF9",
+      "m": 8,
+      "x": 8,
+      "role": "Neon Tiger waits for the room.",
+      "notes": {
+        "13DCF9": "The placed event origin is (2944,1152).",
+        "13DCFC": "Nonzero $09DA postpones admission."
+      },
+      "count": 2
+    },
+    {
+      "at": "13DD21",
+      "m": 8,
+      "x": 8,
+      "role": "Neon Tiger switches to the rematch object set.",
+      "notes": {
+        "13DD21": "Repeat the stage comparison before requesting objects.",
+        "13DD25": "Skip the object switch outside $0C.",
+        "13DD29": "Install $0B into $1F18 after the checkpoint's initial selector.",
+        "13DD2C": "Request the selected object set."
+      },
+      "count": 6
+    },
+    {
+      "at": "13E3A2",
+      "m": 8,
+      "x": 8,
+      "role": "Neon Tiger checks where to report completion.",
+      "notes": {
+        "13E3A2": "Inspect stage before mutating ordinary progress.",
+        "13E3A6": "On stage $0C branch to this pad's $08 write.",
+        "13E3AA": "Ordinary completion marks the ownership byte instead.",
+        "13E3AD": "Increment the ordinary stage-transition request."
+      },
+      "count": 6
+    },
+    {
+      "at": "13E3B2",
+      "m": 8,
+      "x": 8,
+      "role": "Neon Tiger returns to checkpoint 1.",
+      "notes": {
+        "13E3B2": "Schedule the hub reload.",
+        "13E3B8": "Set only bit 3 of $1FDA. It masks subtype 4 on return.",
+        "13E3BB": "Retire the body."
+      },
+      "count": 4
+    },
+    {
+      "at": "13EAA5",
+      "m": 8,
+      "x": 8,
+      "role": "Volt Catfish stage gate for pad 5.",
+      "notes": {
+        "13EAA5": "Compare the stage with $0C.",
+        "13EAA9": "A rematch goes directly to the room wait. There is no intervening selector comparison here.",
+        "13EAAE": "The normal-room clear flag has a separate admission path.",
+        "13EAB0": "An already cleared ordinary room bypasses admission."
+      },
+      "count": 5
+    },
+    {
+      "at": "13EAB3",
+      "m": 8,
+      "x": 8,
+      "role": "Volt Catfish waits for the room.",
+      "notes": {
+        "13EAB3": "The placed event origin is (3200,1152).",
+        "13EAB6": "Nonzero $09DA postpones admission."
+      },
+      "count": 2
+    },
+    {
+      "at": "13EADB",
+      "m": 8,
+      "x": 8,
+      "role": "Volt Catfish switches to the rematch object set.",
+      "notes": {
+        "13EADB": "Repeat the stage comparison before requesting objects.",
+        "13EADF": "Skip the object switch outside $0C.",
+        "13EAE3": "Install $08 into $1F18 after the checkpoint's initial selector.",
+        "13EAE6": "Request the selected object set."
+      },
+      "count": 6
+    },
+    {
+      "at": "13F0B6",
+      "m": 8,
+      "x": 8,
+      "role": "Volt Catfish checks where to report completion.",
+      "notes": {
+        "13F0B6": "Inspect stage before mutating ordinary progress.",
+        "13F0BA": "On stage $0C branch to this pad's $10 write.",
+        "13F0BE": "Ordinary completion marks the ownership byte instead.",
+        "13F0C1": "Increment the ordinary stage-transition request."
+      },
+      "count": 6
+    },
+    {
+      "at": "13F0C6",
+      "m": 8,
+      "x": 8,
+      "role": "Volt Catfish returns to checkpoint 1.",
+      "notes": {
+        "13F0C6": "Schedule the hub reload.",
+        "13F0CC": "Set only bit 4 of $1FDA. It masks subtype 5 on return.",
+        "13F0CF": "Retire the body."
+      },
+      "count": 4
+    },
+    {
+      "at": "13F279",
+      "m": 8,
+      "x": 8,
+      "role": "Gravity Beetle stage gate for pad 6.",
+      "notes": {
+        "13F279": "Compare the stage with $0C.",
+        "13F27D": "A rematch enters the $06 selector check.",
+        "13F282": "The normal-room clear flag has a separate admission path.",
+        "13F284": "An already cleared ordinary room bypasses admission."
+      },
+      "count": 5
+    },
+    {
+      "at": "13F287",
+      "m": 8,
+      "x": 8,
+      "role": "Gravity Beetle selector for checkpoint 6.",
+      "notes": {
+        "13F287": "Read the independent selector for event $59.",
+        "13F28C": "Only $06 reaches the busy check.",
+        "13F28E": "Retire the mismatched body."
+      },
+      "count": 4
+    },
+    {
+      "at": "13F292",
+      "m": 8,
+      "x": 8,
+      "role": "Gravity Beetle waits for the room.",
+      "notes": {
+        "13F292": "The placed event origin is (2944,1152).",
+        "13F295": "Nonzero $09DA postpones admission."
+      },
+      "count": 2
+    },
+    {
+      "at": "13F2C5",
+      "m": 8,
+      "x": 8,
+      "role": "Gravity Beetle switches to the rematch object set.",
+      "notes": {
+        "13F2C5": "Repeat the stage comparison before requesting objects.",
+        "13F2C9": "Skip the object switch outside $0C.",
+        "13F2CD": "Install $06 into $1F18 after the checkpoint's initial selector.",
+        "13F2D0": "Request the selected object set."
+      },
+      "count": 6
+    },
+    {
+      "at": "13F7B9",
+      "m": 8,
+      "x": 8,
+      "role": "Gravity Beetle checks where to report completion.",
+      "notes": {
+        "13F7B9": "Inspect stage before mutating ordinary progress.",
+        "13F7BD": "On stage $0C branch to this pad's $20 write.",
+        "13F7C1": "Ordinary completion marks the ownership byte instead.",
+        "13F7C4": "Increment the ordinary stage-transition request."
+      },
+      "count": 6
+    },
+    {
+      "at": "13F7C9",
+      "m": 8,
+      "x": 8,
+      "role": "Gravity Beetle returns to checkpoint 1.",
+      "notes": {
+        "13F7C9": "Schedule the hub reload.",
+        "13F7CF": "Set only bit 5 of $1FDA. It masks subtype 6 on return.",
+        "13F7D2": "Retire the body."
+      },
+      "count": 4
+    },
+    {
+      "at": "3FE622",
+      "m": 8,
+      "x": 8,
+      "role": "Tunnel Rhino stage gate for pad 7.",
+      "notes": {
+        "3FE622": "This controller compares the stage byte locally.",
+        "3FE627": "A rematch enters the $0A selector check.",
+        "3FE62C": "The normal-room clear flag has a separate admission path.",
+        "3FE62E": "An already cleared ordinary room bypasses admission."
+      },
+      "count": 6
+    },
+    {
+      "at": "3FE631",
+      "m": 8,
+      "x": 8,
+      "role": "Tunnel Rhino selector for checkpoint 8.",
+      "notes": {
+        "3FE631": "Read the independent selector for event $55.",
+        "3FE636": "Only $0A reaches the busy check.",
+        "3FE638": "Retire the mismatched body."
+      },
+      "count": 4
+    },
+    {
+      "at": "3FE63C",
+      "m": 8,
+      "x": 8,
+      "role": "Tunnel Rhino waits for the room.",
+      "notes": {
+        "3FE63C": "The placed event origin is (3968,896).",
+        "3FE63F": "Nonzero $09DA postpones admission."
+      },
+      "count": 2
+    },
+    {
+      "at": "3FE664",
+      "m": 8,
+      "x": 8,
+      "role": "Tunnel Rhino switches to the rematch object set.",
+      "notes": {
+        "3FE664": "Read the current stage directly.",
+        "3FE669": "Skip the object switch outside $0C.",
+        "3FE66D": "Install $0A into $1F18 after the checkpoint's initial selector.",
+        "3FE670": "Request the selected object set."
+      },
+      "count": 7
+    },
+    {
+      "at": "3FEB0A",
+      "m": 8,
+      "x": 8,
+      "role": "Tunnel Rhino checks where to report completion.",
+      "notes": {
+        "3FEB0A": "Inspect stage before mutating ordinary progress.",
+        "3FEB0E": "On stage $0C branch to this pad's $40 write.",
+        "3FEB12": "Ordinary completion marks the ownership byte instead.",
+        "3FEB15": "Increment the ordinary stage-transition request."
+      },
+      "count": 6
+    },
+    {
+      "at": "3FEB1A",
+      "m": 8,
+      "x": 8,
+      "role": "Tunnel Rhino returns to checkpoint 1.",
+      "notes": {
+        "3FEB1A": "Schedule the hub reload.",
+        "3FEB20": "Set only bit 6 of $1FDA. It masks subtype 7 on return.",
+        "3FEB23": "Retire the body."
+      },
+      "count": 4
+    },
+    {
+      "at": "03D082",
+      "m": 8,
+      "x": 8,
+      "role": "Crush Crawfish stage gate for pad 8.",
+      "notes": {
+        "03D082": "Compare the stage with $0C.",
+        "03D086": "A rematch enters the $09 selector check.",
+        "03D08B": "The normal-room clear flag has a separate admission path.",
+        "03D08D": "An already cleared ordinary room bypasses admission."
+      },
+      "count": 5
+    },
+    {
+      "at": "03D090",
+      "m": 8,
+      "x": 8,
+      "role": "Crush Crawfish selector for checkpoint 6.",
+      "notes": {
+        "03D090": "Read the independent selector for event $54.",
+        "03D095": "Only $09 reaches the busy check.",
+        "03D097": "Retire the mismatched body."
+      },
+      "count": 4
+    },
+    {
+      "at": "03D09B",
+      "m": 8,
+      "x": 8,
+      "role": "Crush Crawfish waits for the room.",
+      "notes": {
+        "03D09B": "The placed event origin is (2944,1152).",
+        "03D09E": "Nonzero $09DA postpones admission."
+      },
+      "count": 2
+    },
+    {
+      "at": "03D0C3",
+      "m": 8,
+      "x": 8,
+      "role": "Crush Crawfish switches to the rematch object set.",
+      "notes": {
+        "03D0C3": "Read the current stage directly.",
+        "03D0C8": "Skip the object switch outside $0C.",
+        "03D0CC": "Install $09 into $1F18 after the checkpoint's initial selector.",
+        "03D0CF": "Request the selected object set."
+      },
+      "count": 6
+    },
+    {
+      "at": "03D5AB",
+      "m": 8,
+      "x": 8,
+      "role": "Crush Crawfish checks where to report completion.",
+      "notes": {
+        "03D5AB": "Inspect stage before mutating ordinary progress.",
+        "03D5AF": "On stage $0C branch to this pad's $80 write.",
+        "03D5B3": "Ordinary completion marks the ownership byte instead.",
+        "03D5B6": "Increment the ordinary stage-transition request."
+      },
+      "count": 6
+    },
+    {
+      "at": "03D5BB",
+      "m": 8,
+      "x": 8,
+      "role": "Crush Crawfish returns to checkpoint 1.",
+      "notes": {
+        "03D5BB": "Schedule the hub reload.",
+        "03D5C1": "Set only bit 7 of $1FDA. It masks subtype 8 on return.",
+        "03D5C4": "Retire the body."
+      },
+      "count": 4
+    }
+  ],
+  "fields": [
+    {
+      "base": "Bank $06 rematch checkpoint table",
+      "offset": "$D86A",
+      "size": 1,
+      "meaning": "Subtype 1 at $3C:F8E9 (584,1186) selects checkpoint 3 and companion byte $04 at $D876. Its completion mask is $01. Blast Hornet event $53 is placed at $3C:FAE4 (3968,1152).",
+      "refs": [
+        "01ECBA",
+        "01ECC0",
+        "399CBF",
+        "39A159"
+      ]
+    },
+    {
+      "base": "Bank $06 rematch checkpoint table",
+      "offset": "$D86B",
+      "size": 1,
+      "meaning": "Subtype 2 at $3C:F900 (744,1138) selects checkpoint 4 and companion byte $05 at $D877. Its completion mask is $02. Blizzard Buffalo event $52 is placed at $3C:FAAB (3456,1152).",
+      "refs": [
+        "01ECBA",
+        "01ECC0",
+        "03C8E8",
+        "03CDAA"
+      ]
+    },
+    {
+      "base": "Bank $06 rematch checkpoint table",
+      "offset": "$D86C",
+      "size": 1,
+      "meaning": "Subtype 3 at $3C:F93C (1032,1138) selects checkpoint 6 and companion byte $07 at $D878. Its completion mask is $04. Toxic Seahorse event $57 is placed at $3C:FA71 (2944,1152).",
+      "refs": [
+        "01ECBA",
+        "01ECC0",
+        "13E4DF",
+        "13E51A",
+        "13E9D5"
+      ]
+    },
+    {
+      "base": "Bank $06 rematch checkpoint table",
+      "offset": "$D86D",
+      "size": 1,
+      "meaning": "Subtype 4 at $3C:F94C (1192,1186) selects checkpoint 6 and companion byte $0B at $D879. Its completion mask is $08. Neon Tiger event $56 is placed at $3C:FA47 (2944,1152).",
+      "refs": [
+        "01ECBA",
+        "01ECC0",
+        "13DCEE",
+        "13DD29",
+        "13E3B8"
+      ]
+    },
+    {
+      "base": "Bank $06 rematch checkpoint table",
+      "offset": "$D86E",
+      "size": 1,
+      "meaning": "Subtype 5 at $3C:F8F8 (664,1298) selects checkpoint 5 and companion byte $08 at $D87A. Its completion mask is $10. Volt Catfish event $58 is placed at $3C:FA8E (3200,1152).",
+      "refs": [
+        "01ECBA",
+        "01ECC0",
+        "13EAE3",
+        "13F0CC"
+      ]
+    },
+    {
+      "base": "Bank $06 rematch checkpoint table",
+      "offset": "$D86F",
+      "size": 1,
+      "meaning": "Subtype 6 at $3C:F90F (808,1330) selects checkpoint 6 and companion byte $06 at $D87B. Its completion mask is $20. Gravity Beetle event $59 is placed at $3C:FA4E (2944,1152).",
+      "refs": [
+        "01ECBA",
+        "01ECC0",
+        "13F287",
+        "13F2CD",
+        "13F7CF"
+      ]
+    },
+    {
+      "base": "Bank $06 rematch checkpoint table",
+      "offset": "$D870",
+      "size": 1,
+      "meaning": "Subtype 7 at $3C:F934 (968,1330) selects checkpoint 8 and companion byte $0A at $D87C. Its completion mask is $40. Tunnel Rhino event $55 is placed at $3C:FAB3 (3968,896).",
+      "refs": [
+        "01ECBA",
+        "01ECC0",
+        "3FE631",
+        "3FE66D",
+        "3FEB20"
+      ]
+    },
+    {
+      "base": "Bank $06 rematch checkpoint table",
+      "offset": "$D871",
+      "size": 1,
+      "meaning": "Subtype 8 at $3C:F944 (1112,1298) selects checkpoint 6 and companion byte $09 at $D87D. Its completion mask is $80. Crush Crawfish event $54 is placed at $3C:FA55 (2944,1152).",
+      "refs": [
+        "01ECBA",
+        "01ECC0",
+        "03D090",
+        "03D0CC",
+        "03D5C1"
+      ]
+    },
+    {
+      "base": "Type 0 pad direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialization byte. First entry increments it before testing completion.",
+      "refs": [
+        "01EBB8",
+        "01EBBC"
+      ]
+    },
+    {
+      "base": "Type 0 pad direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even phase displacement. Four program-bank words at $01:EC03 select pad behavior.",
+      "refs": [
+        "01EBFE",
+        "01EC37",
+        "01EC60",
+        "01EC7C"
+      ]
+    },
+    {
+      "base": "Type 0 pad direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Event ID. The eight pads of stage $0C use $0D. The different $1A handler shares only some phases.",
+      "refs": [
+        "00DB00",
+        "01EBC7",
+        "01EC27",
+        "01EC53"
+      ]
+    },
+    {
+      "base": "Type 0 pad direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "One-based subtype. The mask lookup uses it directly, while both route tables use subtype minus one.",
+      "refs": [
+        "01EBF3",
+        "01EC0B",
+        "01ECB7",
+        "01ECB9"
+      ]
+    },
+    {
+      "base": "Type 0 pad direct page",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Countdown initialized to 24. Decrement before testing zero.",
+      "refs": [
+        "01EC80",
+        "01ECB3"
+      ]
+    },
+    {
+      "base": "Type 0 pad direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Short pointer $D846 installed before the player collision call.",
+      "refs": [
+        "01EBC3",
+        "01EC1F"
+      ]
+    },
+    {
+      "base": "Type 0 pad direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Displacement magnitude in whole pixels. Phase 4 increments it and phase 6 reuses the value 24.",
+      "refs": [
+        "01EC62",
+        "01EC72",
+        "01EC8F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X. Contact centers it and the motion phases add a signed displacement based on $09CC parity.",
+      "refs": [
+        "01EC3D",
+        "01ECAD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player integer Y copied from the active pad on contact.",
+      "refs": [
+        "01EC42"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Stage byte. The pad writes no replacement stage. The scripted checkpoint 7 route directly supplies $0C.",
+      "refs": [
+        "00A590",
+        "00E60D",
+        "04D8CF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB5",
+      "size": 1,
+      "meaning": "Checkpoint byte. The pad or scene chooses it, the resolver masks it to eight bits, and rematch completion requests 1.",
+      "refs": [
+        "01ECBD",
+        "00A595",
+        "00E603",
+        "009D3D",
+        "04D8EA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FE0",
+      "size": 1,
+      "meaning": "Rematch selector. Four bosses at (2944,1152) use this to distinguish checkpoint 6. Tunnel Rhino also tests it at checkpoint 8. The three other pad routes have dedicated positions and go directly to a busy test on rematch.",
+      "refs": [
+        "01ECC3",
+        "009B33",
+        "13DCEE",
+        "13E4DF",
+        "13F287",
+        "03D090",
+        "3FE631"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FDA",
+      "size": 1,
+      "meaning": "One bit for each subtype in ascending order, from $01 for pad 1 to $80 for pad 8. Each rematch completion uses TSB after requesting the hub reload.",
+      "refs": [
+        "01EBF8",
+        "01EC10",
+        "39A159",
+        "03CDAA",
+        "13E9D5",
+        "13E3B8",
+        "13F0CC",
+        "13F7CF",
+        "3FEB20",
+        "03D5C1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "Transition request. In active play zero returns, a positive byte enters the progression timer and $80 requests the pad reload.",
+      "refs": [
+        "01ECC8",
+        "009C7B",
+        "009D6D",
+        "04D8EF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB0",
+      "size": 1,
+      "meaning": "Bit 6 inhibits the separate checkpoint 7 route. TSB marks it after returning from setup.",
+      "refs": [
+        "009DEC",
+        "009E1C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAF",
+      "size": 1,
+      "meaning": "Progress value 5 directly bypasses the ownership test.",
+      "refs": [
+        "009DD8",
+        "009DDB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FBC",
+      "size": 16,
+      "meaning": "Eight two-byte ownership records. Test bit 6 of the first byte of each record. The resulting count at direct byte $01 must equal 2 for checkpoint 7.",
+      "refs": [
+        "00A4A5",
+        "00A4AE",
+        "009DE6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F18",
+      "size": 4,
+      "meaning": "Initial object, tile, palette and extra byte. Records 3 through 6 and 8 give $02,$00,$00,$03. Record 7 gives $10,$00,$02,$03. Boss admission can replace the object selector.",
+      "refs": [
+        "00A1EA",
+        "00A1F0",
+        "00A1F6",
+        "00A1FC"
+      ]
+    },
+    {
+      "base": "Scheduler direct page",
+      "offset": "+$D2",
+      "size": 1,
+      "meaning": "Main even byte offset into $00:9ADB. $0E performs a reload. $0A instead handles progression.",
+      "refs": [
+        "009AD6",
+        "009C84",
+        "009C8C",
+        "009D74",
+        "00A098"
+      ]
+    },
+    {
+      "base": "Scheduler direct page",
+      "offset": "+$D3",
+      "size": 1,
+      "meaning": "State-local subphase. The normal reload path progresses 0, 2, 4, then resets to 0. Progression uses a separate table.",
+      "refs": [
+        "009C22",
+        "009F1B",
+        "009F28",
+        "00A05E",
+        "00A09A",
+        "009D79",
+        "009DA7",
+        "009E21"
+      ]
+    },
+    {
+      "base": "Scheduler direct page",
+      "offset": "+$D6",
+      "size": 2,
+      "meaning": "Two-byte camera target on reload, reused as the positive transition timer and later as a byte delay.",
+      "refs": [
+        "009FED",
+        "00A01E",
+        "00A029",
+        "009D61",
+        "009DB0"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$D84A",
+      "size": 8,
+      "meaning": "One-hot masks in order $01,$02,$04,$08,$10,$20,$40,$80. Both instructions index from $D849 using the original subtype.",
+      "refs": [
+        "01EBF5",
+        "01EC0D"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$D876",
+      "size": 8,
+      "meaning": "First eight bytes of the rematch table, indexed by the same decremented X as the checkpoint table. These are selector values, not checkpoint numbers.",
+      "refs": [
+        "01ECC0",
+        "01ECC3"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$A8FC",
+      "size": 2,
+      "meaning": "Stage $0C row offset $006E relative to $A8E4. The next row starts at $0080, giving nine word entries.",
+      "refs": [
+        "00E615"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$A958",
+      "size": 12,
+      "meaning": "Six little-endian offsets $05E8,$0608,$0628,$0648,$0668,$0688 select records 3 through 8 at $AECC,$AEEC,$AF0C,$AF2C,$AF4C,$AF6C. Each record spans 32 bytes.",
+      "refs": [
+        "00E619",
+        "00E61D"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$AECC",
+      "size": 192,
+      "meaning": "Six records in ascending checkpoint order. Player origins are (3888,1024), (3376,1024), (3120,1024), (2864,1024), (2608,1280) and (3888,768). Each camera begins 48 pixels left at the same Y. Only record 4 has distinct horizontal limits, 3328 and 3584.",
+      "refs": [
+        "00E61D",
+        "00A1E7",
+        "00A057"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "399C80",
+      "width": 3,
+      "target": "04D8CF",
+      "use": "399C7F",
+      "meaning": "Blast Hornet stage test."
+    },
+    {
+      "at": "399CB8",
+      "width": 3,
+      "target": "04D8CF",
+      "use": "399CB7",
+      "meaning": "Blast Hornet rematch resource test."
+    },
+    {
+      "at": "399CC3",
+      "width": 3,
+      "target": "00B1DC",
+      "use": "399CC2",
+      "meaning": "Blast Hornet rematch resource request."
+    },
+    {
+      "at": "39A144",
+      "width": 3,
+      "target": "04D8CF",
+      "use": "39A143",
+      "meaning": "Blast Hornet completion stage check."
+    },
+    {
+      "at": "39A154",
+      "width": 3,
+      "target": "04D8E1",
+      "use": "39A153",
+      "meaning": "Blast Hornet requests the hub after a rematch."
+    },
+    {
+      "at": "03C8A2",
+      "width": 3,
+      "target": "04D8CF",
+      "use": "03C8A1",
+      "meaning": "Blizzard Buffalo stage test."
+    },
+    {
+      "at": "03C8E1",
+      "width": 3,
+      "target": "04D8CF",
+      "use": "03C8E0",
+      "meaning": "Blizzard Buffalo rematch resource test."
+    },
+    {
+      "at": "03C8EC",
+      "width": 3,
+      "target": "00B1DC",
+      "use": "03C8EB",
+      "meaning": "Blizzard Buffalo rematch resource request."
+    },
+    {
+      "at": "03CD95",
+      "width": 3,
+      "target": "04D8CF",
+      "use": "03CD94",
+      "meaning": "Blizzard Buffalo completion stage check."
+    },
+    {
+      "at": "03CDA5",
+      "width": 3,
+      "target": "04D8E1",
+      "use": "03CDA4",
+      "meaning": "Blizzard Buffalo requests the hub after a rematch."
+    },
+    {
+      "at": "13E4D2",
+      "width": 3,
+      "target": "04D8CF",
+      "use": "13E4D1",
+      "meaning": "Toxic Seahorse stage test."
+    },
+    {
+      "at": "13E513",
+      "width": 3,
+      "target": "04D8CF",
+      "use": "13E512",
+      "meaning": "Toxic Seahorse rematch resource test."
+    },
+    {
+      "at": "13E51E",
+      "width": 3,
+      "target": "00B1DC",
+      "use": "13E51D",
+      "meaning": "Toxic Seahorse rematch resource request."
+    },
+    {
+      "at": "13E9C0",
+      "width": 3,
+      "target": "04D8CF",
+      "use": "13E9BF",
+      "meaning": "Toxic Seahorse completion stage check."
+    },
+    {
+      "at": "13E9D0",
+      "width": 3,
+      "target": "04D8E1",
+      "use": "13E9CF",
+      "meaning": "Toxic Seahorse requests the hub after a rematch."
+    },
+    {
+      "at": "13DCE1",
+      "width": 3,
+      "target": "04D8CF",
+      "use": "13DCE0",
+      "meaning": "Neon Tiger stage test."
+    },
+    {
+      "at": "13DD22",
+      "width": 3,
+      "target": "04D8CF",
+      "use": "13DD21",
+      "meaning": "Neon Tiger rematch resource test."
+    },
+    {
+      "at": "13DD2D",
+      "width": 3,
+      "target": "00B1DC",
+      "use": "13DD2C",
+      "meaning": "Neon Tiger rematch resource request."
+    },
+    {
+      "at": "13E3A3",
+      "width": 3,
+      "target": "04D8CF",
+      "use": "13E3A2",
+      "meaning": "Neon Tiger completion stage check."
+    },
+    {
+      "at": "13E3B3",
+      "width": 3,
+      "target": "04D8E1",
+      "use": "13E3B2",
+      "meaning": "Neon Tiger requests the hub after a rematch."
+    },
+    {
+      "at": "13EAA6",
+      "width": 3,
+      "target": "04D8CF",
+      "use": "13EAA5",
+      "meaning": "Volt Catfish stage test."
+    },
+    {
+      "at": "13EADC",
+      "width": 3,
+      "target": "04D8CF",
+      "use": "13EADB",
+      "meaning": "Volt Catfish rematch resource test."
+    },
+    {
+      "at": "13EAE7",
+      "width": 3,
+      "target": "00B1DC",
+      "use": "13EAE6",
+      "meaning": "Volt Catfish rematch resource request."
+    },
+    {
+      "at": "13F0B7",
+      "width": 3,
+      "target": "04D8CF",
+      "use": "13F0B6",
+      "meaning": "Volt Catfish completion stage check."
+    },
+    {
+      "at": "13F0C7",
+      "width": 3,
+      "target": "04D8E1",
+      "use": "13F0C6",
+      "meaning": "Volt Catfish requests the hub after a rematch."
+    },
+    {
+      "at": "13F27A",
+      "width": 3,
+      "target": "04D8CF",
+      "use": "13F279",
+      "meaning": "Gravity Beetle stage test."
+    },
+    {
+      "at": "13F2C6",
+      "width": 3,
+      "target": "04D8CF",
+      "use": "13F2C5",
+      "meaning": "Gravity Beetle rematch resource test."
+    },
+    {
+      "at": "13F2D1",
+      "width": 3,
+      "target": "00B1DC",
+      "use": "13F2D0",
+      "meaning": "Gravity Beetle rematch resource request."
+    },
+    {
+      "at": "13F7BA",
+      "width": 3,
+      "target": "04D8CF",
+      "use": "13F7B9",
+      "meaning": "Gravity Beetle completion stage check."
+    },
+    {
+      "at": "13F7CA",
+      "width": 3,
+      "target": "04D8E1",
+      "use": "13F7C9",
+      "meaning": "Gravity Beetle requests the hub after a rematch."
+    },
+    {
+      "at": "3FE671",
+      "width": 3,
+      "target": "00B1DC",
+      "use": "3FE670",
+      "meaning": "Tunnel Rhino rematch resource request."
+    },
+    {
+      "at": "3FEB0B",
+      "width": 3,
+      "target": "04D8CF",
+      "use": "3FEB0A",
+      "meaning": "Tunnel Rhino completion stage check."
+    },
+    {
+      "at": "3FEB1B",
+      "width": 3,
+      "target": "04D8E1",
+      "use": "3FEB1A",
+      "meaning": "Tunnel Rhino requests the hub after a rematch."
+    },
+    {
+      "at": "03D083",
+      "width": 3,
+      "target": "04D8CF",
+      "use": "03D082",
+      "meaning": "Crush Crawfish stage test."
+    },
+    {
+      "at": "03D0D0",
+      "width": 3,
+      "target": "00B1DC",
+      "use": "03D0CF",
+      "meaning": "Crush Crawfish rematch resource request."
+    },
+    {
+      "at": "03D5AC",
+      "width": 3,
+      "target": "04D8CF",
+      "use": "03D5AB",
+      "meaning": "Crush Crawfish completion stage check."
+    },
+    {
+      "at": "03D5BC",
+      "width": 3,
+      "target": "04D8E1",
+      "use": "03D5BB",
+      "meaning": "Crush Crawfish requests the hub after a rematch."
+    },
+    {
+      "at": "00F4B5",
+      "width": 2,
+      "target": "00F504",
+      "use": "00DB04",
+      "meaning": "Type 0 ID $0D at byte offset $1A from the program-bank table.",
+      "bank": "00"
+    },
+    {
+      "at": "00F4B3",
+      "width": 2,
+      "target": "00F504",
+      "use": "00DB04",
+      "meaning": "Type 0 ID $0C shares the veneer. Only $0D occurs in this stage.",
+      "bank": "00"
+    },
+    {
+      "at": "00F505",
+      "width": 3,
+      "target": "01EBB8",
+      "use": "00F504",
+      "meaning": "Call the pad body with the event direct page."
+    },
+    {
+      "at": "01EC03",
+      "width": 2,
+      "target": "01EC0B",
+      "use": "01EC00",
+      "meaning": "Pad phase 0 checks eligibility and overlap.",
+      "bank": "01"
+    },
+    {
+      "at": "01EC05",
+      "width": 2,
+      "target": "01EC4C",
+      "use": "01EC00",
+      "meaning": "Pad phase 2 checks player grounding.",
+      "bank": "01"
+    },
+    {
+      "at": "01EC07",
+      "width": 2,
+      "target": "01EC72",
+      "use": "01EC00",
+      "meaning": "Pad phase 4 increases the offset.",
+      "bank": "01"
+    },
+    {
+      "at": "01EC09",
+      "width": 2,
+      "target": "01ECB3",
+      "use": "01EC00",
+      "meaning": "Pad phase 6 counts down to routing.",
+      "bank": "01"
+    },
+    {
+      "at": "01EC20",
+      "width": 3,
+      "target": "04CC5C",
+      "use": "01EC1F",
+      "meaning": "Test the player slot in 16-bit X."
+    },
+    {
+      "at": "009ADF",
+      "width": 2,
+      "target": "009C28",
+      "use": "009AD8",
+      "meaning": "Active update state 4.",
+      "bank": "00"
+    },
+    {
+      "at": "009AE3",
+      "width": 2,
+      "target": "009D5F",
+      "use": "009AD8",
+      "meaning": "Positive transition state 8.",
+      "bank": "00"
+    },
+    {
+      "at": "009AE5",
+      "width": 2,
+      "target": "009D79",
+      "use": "009AD8",
+      "meaning": "Progression state $0A.",
+      "bank": "00"
+    },
+    {
+      "at": "009AE9",
+      "width": 2,
+      "target": "009F1B",
+      "use": "009AD8",
+      "meaning": "Reload state $0E for pad travel and hub return.",
+      "bank": "00"
+    },
+    {
+      "at": "009F20",
+      "width": 2,
+      "target": "009F26",
+      "use": "009F1D",
+      "meaning": "Load the new stage-local checkpoint.",
+      "bank": "00"
+    },
+    {
+      "at": "009F22",
+      "width": 2,
+      "target": "00A013",
+      "use": "009F1D",
+      "meaning": "Move the camera and apply spawn.",
+      "bank": "00"
+    },
+    {
+      "at": "009F24",
+      "width": 2,
+      "target": "00A07E",
+      "use": "009F1D",
+      "meaning": "Return to the active state.",
+      "bank": "00"
+    },
+    {
+      "at": "009D7E",
+      "width": 2,
+      "target": "009DA2",
+      "use": "009D7B",
+      "meaning": "Set up the progress delay.",
+      "bank": "00"
+    },
+    {
+      "at": "009D80",
+      "width": 2,
+      "target": "009DB3",
+      "use": "009D7B",
+      "meaning": "Wait, then test the ownership flags.",
+      "bank": "00"
+    },
+    {
+      "at": "009DE3",
+      "width": 2,
+      "target": "00A49D",
+      "use": "009DE2",
+      "meaning": "Get the ownership count at direct byte $01.",
+      "bank": "00"
+    },
+    {
+      "at": "009E10",
+      "width": 2,
+      "target": "00A58E",
+      "use": "009E0F",
+      "meaning": "Directly request stage $0C checkpoint 7.",
+      "bank": "00"
+    },
+    {
+      "at": "00A5A4",
+      "width": 2,
+      "target": "00A54F",
+      "use": "00A5A3",
+      "meaning": "Commit the scripted load.",
+      "bank": "00"
+    },
+    {
+      "at": "00A553",
+      "width": 2,
+      "target": "00A1C9",
+      "use": "00A552",
+      "meaning": "Scripted load enters before the HP seed.",
+      "bank": "00"
+    },
+    {
+      "at": "009B3D",
+      "width": 2,
+      "target": "00A1C9",
+      "use": "009B3C",
+      "meaning": "Ordinary load also seeds HP.",
+      "bank": "00"
+    },
+    {
+      "at": "009F94",
+      "width": 2,
+      "target": "00A1D0",
+      "use": "009F93",
+      "meaning": "Pad reload bypasses the HP seed.",
+      "bank": "00"
+    },
+    {
+      "at": "00A1E5",
+      "width": 2,
+      "target": "00E601",
+      "use": "00A1E4",
+      "meaning": "Resolve the byte displacement for the resource reads.",
+      "bank": "00"
+    },
+    {
+      "at": "00A058",
+      "width": 3,
+      "target": "00E5CC",
+      "use": "00A057",
+      "meaning": "Reload subphase 2 applies the selected player record."
+    }
+  ],
+  "gaps": [
+    "MMXCore.LoadCheckpoints counts ordinary type 2 IDs $02 and $0B by low subtype nibble in X3. Its default stage $0C list thus stops at 2. The checked 12.xlevel contains one event stream and one checkpoint list with no alternate checkpoint list. The native pad table and the separate scripted write are outside this counting rule. This alone does not establish XSharp runtime support.",
+    "No emulator run established the player's ability to touch every pad, actual slot availability, stage timing or visible use of checkpoint 7. Other cutscene and reset paths can affect whether the ownership gate is reached.",
+    "The $D2 = $0E route assumes its ordinary initial subphase $D3 = 0. The actor itself sets only $1F36. Zero HP and the $1F37 diversion can preempt this handoff. The reviewed calls establish the selected loader entry. Shared service internals and final screen timing are outside this routing review.",
+    "Record and pad tables are read with the documented data bank $06. Their entries are relative offsets or scalar selectors. The actor does not clamp its subtype before decrementing it. Only the eight placed pad subtypes are modeled here."
+  ]
+}

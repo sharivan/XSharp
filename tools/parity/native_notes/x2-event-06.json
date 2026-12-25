@@ -1,0 +1,918 @@
+{
+  "id": "x2-event-06",
+  "game": "X2",
+  "title": "Intro five-item batches and delayed group activation",
+  "summary": "X2 USA headerless SHA-1 637079014421563283CDED6AEAA0604597B2E33C, static review. The 13 default X2 streams contain 529 type 2 records and no direct ID $06. Stage 00 ID $07 markers 38 and 45 at (5552,912) and (6352,912) can construct it. ID $06 ignores the copied coordinates and overwrites its inherited parameter. It attempts a batch of five type 0 ID $09 slots at (5552,972) and rolls back a partial batch on failure. Success starts a 300-update countdown. Every active visit tests player X after the allocation attempt or countdown step, including the first successful visit. The allowed interval is [5376,6400). Successful children survive controller retirement. The five selectors stagger initial waits, with selector 2 eligible for a separate type 3 allocation. Dispatch forces byte widths. The allocator returns byte A and word indexes. The successful batch retains word indexes through the range test, while retry and wait paths use byte indexes. Code common to both does not use X or Y. The next slot pass explicitly resets both widths.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "docs/levels/x2-event-review.md",
+    "docs/levels/native-spatial-triggers.md",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/00.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80D05E",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary type 2 scan, shown in the bank 80 ROM mirror.",
+      "notes": {
+        "80D060": "First of 16 small records in low WRAM.",
+        "80D063": "Use this slot as direct page for the entire call.",
+        "80D064": "Force byte A and indexes for each visit, including after a previous handler returned with word X.",
+        "80D068": "Skip zero status. The constructor writes positive status 1.",
+        "80D06C": "Double the event ID to obtain a word offset.",
+        "80D06E": "ID $06 reads $F844 in the program bank. The inventory records the bank 80 mirror.",
+        "80D071": "Force word A and clear carry before advancing the saved direct page.",
+        "80D07A": "Stride $10, end exclusive $1E18.",
+        "80D07C": "Return with byte A and indexes."
+      }
+    },
+    {
+      "at": "80D07F",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted type 2 scan.",
+      "notes": {
+        "80D081": "Start at the same small-slot base.",
+        "80D085": "Force both widths to bytes before dispatch.",
+        "80D089": "Skip all nonnegative statuses. The newly constructed ID $06 has status 1.",
+        "80D08F": "Negative-status records use the same local pointer table.",
+        "80D092": "Discard any carry left by the handler before stepping.",
+        "80D09B": "Continue at the next $10-byte record below $1E18."
+      }
+    },
+    {
+      "at": "04DC40",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Successful ID $07 constructor stores that feed this controller.",
+      "notes": {
+        "04DC42": "With X holding the small-slot address returned by $00DACB, mark the new record active.",
+        "04DC47": "Assign type 2 ID $06.",
+        "04DC4C": "Copy parent +$0E into child +$0B. The first child update clears it.",
+        "04DC4F": "Start mode, substate and group number at zero.",
+        "04DC5C": "Copy the marker X into child +$05.",
+        "04DC61": "Copy marker Y too. The batch itself uses fixed coordinates.",
+        "04DC68": "Advance the parent mode to 4.",
+        "04DC6A": "Restore byte indexes before returning to the parent scan."
+      }
+    },
+    {
+      "at": "80F89C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Assigned type 2 ID $06 veneer.",
+      "notes": {
+        "80F89C": "Long call into bank 04 with the small slot still selected by DP.",
+        "80F8A0": "Return to the local indexed JSR."
+      }
+    },
+    {
+      "at": "04DB31",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize once, without evaluating the player position.",
+      "notes": {
+        "04DB33": "Any nonzero mode enters the active dispatcher.",
+        "04DB37": "Use the inherited parameter byte as a new batch count, starting at zero.",
+        "04DB39": "Start with group number 0.",
+        "04DB3B": "Clear the shared byte later tested against 3 by the middle child.",
+        "04DB3E": "Reset the first long-address shared byte.",
+        "04DB42": "Reset the adjacent byte independently.",
+        "04DB46": "Mode becomes 1. It is a nonzero gate, not a word-table offset.",
+        "04DB48": "Select allocation substate 0. Return without attempting a batch or testing X."
+      }
+    },
+    {
+      "at": "04DB4B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Active dispatch precedes the horizontal retirement check.",
+      "notes": {
+        "04DB4B": "Use +$02 as an even byte offset. X starts in byte mode on entry from the scan.",
+        "04DB4D": "Call one of two bank 04 words. Success can return X16 while failure and countdown return X8.",
+        "04DB50": "Always test player X after the selected action. This call and its continuation are independent of index width.",
+        "04DB53": "Carry set retires the controller even after a successful group allocation.",
+        "04DB55": "Carry clear leaves it active."
+      }
+    },
+    {
+      "at": "04DB56",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Out-of-range tail call.",
+      "notes": {
+        "04DB56": "Long jump clears the small controller only. There is no batch rollback on this path."
+      }
+    },
+    {
+      "at": "04DB5E",
+      "count": 50,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate five type 0 records and retain their addresses until the batch succeeds.",
+      "notes": {
+        "04DB5E": "Force byte A then word indexes for slot addresses.",
+        "04DB62": "Request a free $30-byte slot. Re-enter here for each subsequent member.",
+        "04DB66": "A nonzero result rolls back only the members reserved in this attempt.",
+        "04DB6D": "Write integer X $15B0 = 5552, independent of the parent marker.",
+        "04DB73": "Write integer Y $03CC = 972. Fractional bytes are not initialized here.",
+        "04DB7A": "Set status 1 so the next allocation cannot choose this slot again.",
+        "04DB7F": "Assign item ID $09.",
+        "04DB82": "Clear the three child state bytes.",
+        "04DB8D": "Copy group number 0 through 15 into item +$2C.",
+        "04DB90": "Save the 16-bit allocated address while reusing X for the group index.",
+        "04DB91": "XBA, load zero and XBA again zero-extend the group byte for TAX.",
+        "04DB98": "Clear the same group flag for every successful member. This write is not undone on failure.",
+        "04DB9C": "Recover the allocated slot address.",
+        "04DB9F": "Assign the old successful count as selector 0 through 4.",
+        "04DBA4": "Zero-extend the selector, then double it for a two-byte pointer list.",
+        "04DBA9": "Keep the allocated address in A. TYX changes X to the byte offset.",
+        "04DBAB": "Save the low-WRAM address at absolute $0000 + 2 times selector, outside controller DP.",
+        "04DBAE": "Restore X from A before returning to byte arithmetic.",
+        "04DBB4": "Increment the successful count only after recording this pointer.",
+        "04DBB8": "Keep allocating on this same visit until count is exactly 5.",
+        "04DBBC": "Write timer low byte $2C.",
+        "04DBC0": "Write high byte $01 for $012C = 300 future countdown visits.",
+        "04DBC4": "Set substate 2. Count remains 5 until timer expiry.",
+        "04DBC6": "Return A8 with indexes still 16-bit. The range check uses neither index."
+      }
+    },
+    {
+      "at": "04DBC7",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Rollback after a full item pool.",
+      "notes": {
+        "04DBC7": "Use word A and indexes for saved addresses and the two-byte clear.",
+        "04DBCB": "Read only the low count byte. Failed allocations can have zero through four predecessors.",
+        "04DBCE": "Count zero avoids reading any scratch pointer.",
+        "04DBD2": "X = 2 times (successful count minus 1).",
+        "04DBD6": "Read a previously allocated address in reverse selector order.",
+        "04DBD9": "Clear exactly the first word of that slot. This releases status and mode together.",
+        "04DBDE": "Step backward by two until the offset underflows from zero to $FFFE.",
+        "04DBE0": "Restore both widths to bytes.",
+        "04DBE2": "Clear the count. Substate and group remain unchanged for a retry if the range test passes."
+      }
+    },
+    {
+      "at": "04DBE5",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Countdown substate.",
+      "notes": {
+        "04DBE7": "Decrement the full little-endian timer once per active wait visit.",
+        "04DBEB": "SEP preserved Z. Only the decrement to zero advances the group.",
+        "04DBED": "Return to the player-X test while waiting."
+      }
+    },
+    {
+      "at": "04DBEE",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Advance group on timer expiry.",
+      "notes": {
+        "04DBF1": "Mask the incremented group to four bits, wrapping 15 to 0.",
+        "04DBF3": "Publish the next group number.",
+        "04DBF5": "Restart the batch count at zero.",
+        "04DBF7": "Return to allocation on the next active visit, never on this countdown visit."
+      }
+    },
+    {
+      "at": "04DBFA",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Unsigned player-X test, shown with byte indexes from wait or retry.",
+      "notes": {
+        "04DBFC": "Read the player integer X word. The X16 success path uses the same instructions.",
+        "04DC02": "At or beyond $1900 = 6400, retire.",
+        "04DC07": "At or above $1500 = 5376 and below 6400, keep the controller.",
+        "04DC09": "Both outside paths select byte A and set carry."
+      }
+    },
+    {
+      "at": "04DC0C",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "In-range return.",
+      "notes": {
+        "04DC0E": "Clear carry without changing index width."
+      }
+    },
+    {
+      "at": "00DA7D",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "First free type 0 slot.",
+      "notes": {
+        "00DA7D": "Use 16-bit A and indexes for the free-word test.",
+        "00DA7F": "Start at $1518.",
+        "00DA85": "An entire zero word at +$00 is free. A zero status alone is insufficient.",
+        "00DA89": "Advance one $30-byte slot.",
+        "00DA90": "Sixteen slots end immediately before $1818.",
+        "00DA94": "Failure returns byte A = 1, Z clear and X16."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Common successful allocator exit.",
+      "notes": {
+        "00DAFF": "SEP #$22 selects byte A and sets Z explicitly. X remains a 16-bit address."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the current DP record.",
+      "notes": {
+        "00DB5E": "Clear status and mode as a word.",
+        "00DB60": "Clear substate and group number as a word.",
+        "00DB62": "Clear the countdown. No linked record or item address is followed.",
+        "00DB64": "Restore byte A while leaving index width as received."
+      }
+    },
+    {
+      "at": "00D001",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Type 0 item dispatch.",
+      "notes": {
+        "00D003": "Double the item ID, giving byte offset $12 for ID $09.",
+        "00D005": "Read the local word from $F59A plus this offset. The bank 00 item scan uses byte widths."
+      }
+    },
+    {
+      "at": "00F5F9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 0 ID $09 veneer.",
+      "notes": {
+        "00F5F9": "Enter the child controller with its own $30-byte DP."
+      }
+    },
+    {
+      "at": "07F22A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Child mode dispatch.",
+      "notes": {
+        "07F22A": "The batch initializer cleared this byte to zero.",
+        "07F22C": "Use an even byte offset into the bank 07 mode table."
+      }
+    },
+    {
+      "at": "07F237",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Derive a different startup countdown for every selector.",
+      "notes": {
+        "07F23B": "Copy the first common attribute.",
+        "07F241": "Copy the second common attribute.",
+        "07F245": "Initialize +$12 to 4.",
+        "07F249": "Write the descriptor low byte.",
+        "07F24D": "Write descriptor high byte for word $E647.",
+        "07F251": "Select the shared assembly index.",
+        "07F255": "Initialize script zero.",
+        "07F259": "Load the ordinal copied from controller +$0B.",
+        "07F25D": "Store 2 times (ordinal + 1), producing 2, 4, 6, 8 and 10.",
+        "07F25F": "Retain the same value for the later complementary delay.",
+        "07F261": "Reset the local phase bytes.",
+        "07F267": "Clear both bytes at +$2E.",
+        "07F26D": "Select mode 2 for the next update."
+      }
+    },
+    {
+      "at": "07F270",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Stagger each member.",
+      "notes": {
+        "07F270": "Decrement only the live count.",
+        "07F272": "Enter mode 4 only on reaching zero."
+      }
+    },
+    {
+      "at": "07F275",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Activate the next child mode.",
+      "notes": {
+        "07F277": "Select mode 4.",
+        "07F279": "Clear both subordinate state bytes for initial dispatch."
+      }
+    },
+    {
+      "at": "07F27E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "First active child dispatch.",
+      "notes": {
+        "07F280": "New members have offset zero into the local table at $F2A4."
+      }
+    },
+    {
+      "at": "07F2B0",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Only the center selector can request an additional actor.",
+      "notes": {
+        "07F2B4": "Selectors other than 2 branch directly to motion setup.",
+        "07F2BB": "A shared count at least 3 also bypasses the request.",
+        "07F2BF": "Request a type 3 slot using word indexes.",
+        "07F2C3": "Z set means the slot address is in X.",
+        "07F2C5": "Failure returns before motion setup. The child keeps substate zero for another attempt."
+      }
+    },
+    {
+      "at": "07F2C6",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the type 3 actor, then try an effect.",
+      "notes": {
+        "07F2C9": "Store the calling item DP as a word at actor +$33.",
+        "07F2CE": "Copy item integer X.",
+        "07F2D3": "Copy item integer Y.",
+        "07F2DA": "Activate the new actor.",
+        "07F2DF": "Set type 3 ID $13.",
+        "07F2E2": "Zero the parameter and three state bytes.",
+        "07F2F0": "Copy the group index into actor +$36.",
+        "07F2F3": "Try a type 1 effect only after committing the actor.",
+        "07F2F7": "Failure still reaches motion setup. The new actor is retained."
+      }
+    },
+    {
+      "at": "07F2F9",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Optional effect setup.",
+      "notes": {
+        "07F2FC": "Store the calling item DP at effect +$1A.",
+        "07F301": "Copy integer X.",
+        "07F306": "Copy integer Y.",
+        "07F30D": "Mark the effect active.",
+        "07F312": "Select type 1 ID $15.",
+        "07F315": "Clear the effect parameter and three state bytes."
+      }
+    },
+    {
+      "at": "07F321",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare motion and the complementary delay.",
+      "notes": {
+        "07F321": "The bypass paths have X8 and the allocation paths have X16. This common tail only uses A.",
+        "07F326": "Start horizontal velocity at $0410 in 8.8 units.",
+        "07F328": "Clear upward velocity.",
+        "07F32E": "Set horizontal deceleration to $28.",
+        "07F330": "Set vertical acceleration to zero.",
+        "07F332": "Clear the X and Y fractional bytes.",
+        "07F336": "Clear two additional local bytes.",
+        "07F33D": "Subtract the saved startup count from 12.",
+        "07F33F": "The new countdown by ordinal is 10, 8, 6, 4 and 2.",
+        "07F343": "Select motion substate 2."
+      }
+    },
+    {
+      "at": "07F346",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Advance while the horizontal velocity high byte is nonzero.",
+      "notes": {
+        "07F348": "When the high byte reaches zero, service the complementary countdown instead.",
+        "07F34A": "Subtract both acceleration bytes and integrate both coordinates."
+      }
+    },
+    {
+      "at": "07F34F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Wait after the motion segment.",
+      "notes": {
+        "07F351": "A count already at zero selects the delay based on group flags.",
+        "07F354": "A decrement to zero still returns this visit."
+      }
+    },
+    {
+      "at": "07F357",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Consult the shared group flag.",
+      "notes": {
+        "07F359": "Default the next counter to 30.",
+        "07F35D": "Read the group byte indexed by the original controller group number.",
+        "07F363": "If bit 1 is clear, retain 30.",
+        "07F367": "Bit 1 set selects 90 initially.",
+        "07F36D": "Keep 90 for +$2B below 8.",
+        "07F371": "Otherwise reduce the count to 60. Later transitions are outside this excerpt."
+      }
+    },
+    {
+      "at": "00DAE5",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Secondary type 3 allocation.",
+      "notes": {
+        "00DAE7": "Fifteen $40-byte slots begin at $0D18.",
+        "00DAED": "The shared Z-set return requires a zero first word.",
+        "00DAF8": "Stop before $10D8.",
+        "00DAFC": "Return Z clear when all are occupied."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Optional type 1 allocation.",
+      "notes": {
+        "00DA99": "Forty $20-byte slots begin at $1818.",
+        "00DA9F": "A zero first word reaches the same success return.",
+        "00DAAA": "Stop before the small controller pool at $1D18.",
+        "00DAAE": "Failure returns Z clear."
+      }
+    },
+    {
+      "at": "80FCBD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 ID $13 veneer recorded in the opening-stage review.",
+      "notes": {
+        "80FCBD": "Long call to the actor that receives the group index at +$36."
+      }
+    },
+    {
+      "at": "02B5D0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Additional actor mode dispatch.",
+      "notes": {
+        "02B5D2": "The cleared mode selects the first local pointer."
+      }
+    },
+    {
+      "at": "02B5DB",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the group signal when the additional actor initializes.",
+      "notes": {
+        "02B5DB": "Call common initialization. It returns byte A and byte indexes on this path.",
+        "02B5E4": "Install the local descriptor.",
+        "02B5EA": "Copy the attribute to +$35.",
+        "02B5EC": "Use the group number forwarded by the center item.",
+        "02B5F0": "Write value 2 into the group byte cleared by the controller. The items test bit 1.",
+        "02B5F4": "Increment the global byte during actor initialization, later than the item allocation request."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 controller DP, $1D18 + $10 times slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status byte 1 admits ordinary dispatch and skips the restricted negative-status pass. The retirement word also clears the adjacent mode.",
+      "refs": [
+        "04DC42",
+        "80D066",
+        "80D087",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Type 2 controller DP, $1D18 + $10 times slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Mode is a zero versus nonzero gate. Initialization increments 0 to 1.",
+      "refs": [
+        "04DC4F",
+        "04DB31",
+        "04DB46"
+      ]
+    },
+    {
+      "base": "Type 2 controller DP, $1D18 + $10 times slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even offset into the two local words. Zero allocates and 2 waits. A failed batch leaves this byte at zero.",
+      "refs": [
+        "04DB48",
+        "04DB4B",
+        "04DBC4",
+        "04DBF7"
+      ]
+    },
+    {
+      "base": "Type 2 controller DP, $1D18 + $10 times slot",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Group index 0 through 15 wraps after 16 successful waits. All five items receive this index and share one group flag.",
+      "refs": [
+        "04DB39",
+        "04DB8B",
+        "04DBEE",
+        "04DBF3"
+      ]
+    },
+    {
+      "base": "Type 2 controller DP, $1D18 + $10 times slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 2 selector $06 assigned by the opening-stage constructor. The scan doubles it to address the directory.",
+      "refs": [
+        "04DC47",
+        "80D06A",
+        "80D08B"
+      ]
+    },
+    {
+      "base": "Type 2 controller DP, $1D18 + $10 times slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Initially inherited from the constructor. Reused for successful allocation count 0 through 5 and the next zero-based item selector. Reset on rollback or wait expiry.",
+      "refs": [
+        "04DC4C",
+        "04DB37",
+        "04DB9D",
+        "04DBB4",
+        "04DBC9",
+        "04DBE2",
+        "04DBF5"
+      ]
+    },
+    {
+      "base": "Type 2 controller DP, $1D18 + $10 times slot",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "Little-endian countdown $012C. The 300th decrement selects allocation for the following active visit. No new batch is attempted on the expiry visit.",
+      "refs": [
+        "04DBBC",
+        "04DBC0",
+        "04DBE7",
+        "00DB62"
+      ]
+    },
+    {
+      "base": "Data bank absolute scratch",
+      "offset": "$0000",
+      "size": 10,
+      "meaning": "Five temporary little-endian low-WRAM addresses. Index is 2 times the item selector. The same data bank resolves the pointers for reverse rollback. The list is used only within the attempt.",
+      "refs": [
+        "04DBAB",
+        "04DBD6",
+        "04DBD9"
+      ]
+    },
+    {
+      "base": "Player WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Unsigned integer X in pixels. The active check keeps 5376 through 6399 inclusive, regardless of Y. Initialization skips it.",
+      "refs": [
+        "04DBFC",
+        "04DBFF",
+        "04DC04"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1F61",
+      "size": 1,
+      "meaning": "Reset on controller initialization. The middle item permits the extra actor request below 3. The extra actor increments the byte when initializing.",
+      "refs": [
+        "04DB3B",
+        "07F2B6",
+        "02B5F4"
+      ]
+    },
+    {
+      "base": "Long-address WRAM",
+      "offset": "$7FCD6A",
+      "size": 2,
+      "meaning": "Two consecutive bytes zeroed independently on initialization. No later test in this handler.",
+      "refs": [
+        "04DB3E",
+        "04DB42"
+      ]
+    },
+    {
+      "base": "Long-address WRAM",
+      "offset": "$7FCD70",
+      "size": 16,
+      "meaning": "One byte per group, indexed by +$03 masked to four bits. Reset per allocated member, set to 2 by the additional actor and tested at bit 1 by group members.",
+      "refs": [
+        "04DB98",
+        "02B5F0",
+        "07F35D"
+      ]
+    },
+    {
+      "base": "Type 0 item, $1518 + $30 times slot",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "First word must be zero for allocation. The constructor writes status 1 and mode 0. Rollback clears this word only.",
+      "refs": [
+        "00DA82",
+        "04DB7A",
+        "04DB82",
+        "04DBD9"
+      ]
+    },
+    {
+      "base": "Type 0 item, $1518 + $30 times slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X = 5552 for every initially allocated member. Copied to the optional actor and effect.",
+      "refs": [
+        "04DB6D",
+        "07F2CC",
+        "07F2FF"
+      ]
+    },
+    {
+      "base": "Type 0 item, $1518 + $30 times slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y = 972 for each item. This differs from marker Y = 912.",
+      "refs": [
+        "04DB73",
+        "07F2D1",
+        "07F304"
+      ]
+    },
+    {
+      "base": "Type 0 item, $1518 + $30 times slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 0 ID $09 selects the item veneer by a doubled byte index.",
+      "refs": [
+        "04DB7F",
+        "00D001"
+      ]
+    },
+    {
+      "base": "Type 0 item, $1518 + $30 times slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Selector 0 through 4. Determines the stagger and whether this member can request a type 3 actor.",
+      "refs": [
+        "04DB9F",
+        "07F259",
+        "07F2B0"
+      ]
+    },
+    {
+      "base": "Type 0 item, $1518 + $30 times slot",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Live delay. Starts at twice the one-based member number, later replaced by its complement to 12, then by a group-dependent value.",
+      "refs": [
+        "07F25D",
+        "07F270",
+        "07F33F",
+        "07F34F",
+        "07F359",
+        "07F367",
+        "07F371"
+      ]
+    },
+    {
+      "base": "Type 0 item, $1518 + $30 times slot",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Batch group index, distinct from the selector. Forwarded to the additional actor and used to access the group flags.",
+      "refs": [
+        "04DB8D",
+        "07F2EE",
+        "07F35B"
+      ]
+    },
+    {
+      "base": "Type 0 item, $1518 + $30 times slot",
+      "offset": "+$2D",
+      "size": 1,
+      "meaning": "Saved initial count reused after startup to compute 12 minus that count.",
+      "refs": [
+        "07F25F",
+        "07F33D"
+      ]
+    },
+    {
+      "base": "Type 3 ID $13 slot",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Low-WRAM address of the owning type 0 item, obtained from the direct-page register.",
+      "refs": [
+        "07F2C8",
+        "07F2C9"
+      ]
+    },
+    {
+      "base": "Type 3 ID $13 slot",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Group index copied from the middle item. Indexes $7FCD70 when initialization publishes the group signal.",
+      "refs": [
+        "07F2F0",
+        "02B5EC"
+      ]
+    },
+    {
+      "base": "Type 1 ID $15 effect",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Low-WRAM item address. This link also originates in the direct-page register.",
+      "refs": [
+        "07F2FB",
+        "07F2FC"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F844",
+      "width": 2,
+      "bank": "80",
+      "target": "80F89C",
+      "use": "80D06E",
+      "meaning": "Type 2 directory at $80F838 plus 2 times ID $06. The 35-word inventory is indexed by a doubled byte ID."
+    },
+    {
+      "at": "80F89D",
+      "width": 3,
+      "bank": "04",
+      "target": "04DB31",
+      "use": "80F89C",
+      "meaning": "Recorded JSL operand in the type 2 ID $06 ROM veneer."
+    },
+    {
+      "at": "04DB5A",
+      "width": 2,
+      "bank": "04",
+      "target": "04DB5E",
+      "use": "04DB4D",
+      "meaning": "First of two bank 04 words, substate zero attempts a complete group."
+    },
+    {
+      "at": "04DB5C",
+      "width": 2,
+      "bank": "04",
+      "target": "04DBE5",
+      "use": "04DB4D",
+      "meaning": "Second bank 04 word, substate 2 handles the countdown. The dispatch itself has no bounds check."
+    },
+    {
+      "at": "04DB51",
+      "width": 2,
+      "bank": "04",
+      "target": "04DBFA",
+      "use": "04DB50",
+      "meaning": "Local range predicate called after either substate returns."
+    },
+    {
+      "at": "04DB57",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "04DB56",
+      "meaning": "JML long operand selecting the local-slot retirement helper in bank 00."
+    },
+    {
+      "at": "04DB63",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA7D",
+      "use": "04DB62",
+      "meaning": "Type 0 first-free scan. Each successful slot is made busy before the next call."
+    },
+    {
+      "at": "00F5AC",
+      "width": 2,
+      "bank": "00",
+      "target": "00F5F9",
+      "use": "00D005",
+      "meaning": "Bank 00 item table at $F59A plus 2 times ID $09."
+    },
+    {
+      "at": "00F5FA",
+      "width": 3,
+      "bank": "07",
+      "target": "07F22A",
+      "use": "00F5F9",
+      "meaning": "Long dispatch from type 0 ID $09 to the five group members."
+    },
+    {
+      "at": "07F22F",
+      "width": 2,
+      "bank": "07",
+      "target": "07F237",
+      "use": "07F22C",
+      "meaning": "Bank 07 item mode table at $F22F plus offset 0 to initialize."
+    },
+    {
+      "at": "07F231",
+      "width": 2,
+      "bank": "07",
+      "target": "07F270",
+      "use": "07F22C",
+      "meaning": "Bank 07 item mode table at $F22F plus offset 2 to count down."
+    },
+    {
+      "at": "07F233",
+      "width": 2,
+      "bank": "07",
+      "target": "07F27E",
+      "use": "07F22C",
+      "meaning": "Bank 07 item mode table at $F22F plus offset 4 to dispatch active motion."
+    },
+    {
+      "at": "07F2A4",
+      "width": 2,
+      "bank": "07",
+      "target": "07F2B0",
+      "use": "07F280",
+      "meaning": "First active substate word in bank 07. Test the member number and shared count."
+    },
+    {
+      "at": "07F2A6",
+      "width": 2,
+      "bank": "07",
+      "target": "07F346",
+      "use": "07F280",
+      "meaning": "Second active substate word at offset 2. Run the motion and delay checks."
+    },
+    {
+      "at": "07F2C0",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAE5",
+      "use": "07F2BF",
+      "meaning": "Request a type 3 record for the middle item."
+    },
+    {
+      "at": "07F2F4",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "07F2F3",
+      "meaning": "Request a separate type 1 effect after allocating the type 3 actor."
+    },
+    {
+      "at": "80FCBE",
+      "width": 3,
+      "bank": "02",
+      "target": "02B5D0",
+      "use": "80FCBD",
+      "meaning": "Long entry for the additional type 3 actor."
+    },
+    {
+      "at": "02B5D5",
+      "width": 2,
+      "bank": "02",
+      "target": "02B5DB",
+      "use": "02B5D2",
+      "meaning": "First bank 02 mode word. A fresh actor starts here with mode zero."
+    }
+  ],
+  "gaps": [
+    "Static ROM control flow and packaged placements do not establish camera admission frames, pool pressure, slot ordering in a live run or the frequency of group activation. No visual identity is inferred.",
+    "The exporter type 2 switch has no X2 ID $07 or $06 case for this path. The coverage matrix lists the two $07 records as open. This does not exclude unrelated standalone actor implementations.",
+    "Child analysis covers stagger, first allocation attempts and the first group-dependent delay. Later actor movement, effect lifetime, decrements of $1F61, and the wider roles of $7FCD6A and $7FCD6B remain outside this trace."
+  ]
+}

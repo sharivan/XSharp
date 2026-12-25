@@ -1,0 +1,1117 @@
+{
+  "id": "x2-event-1b",
+  "game": "X2",
+  "title": "One-shot map commands and display boundaries",
+  "summary": "X2 USA SHA-1 637079014421563283cded6aeaa0604597b2e33c. Type 2 ID $1B has zero placements in the 13 surveyed event streams. A separate constructor at $01:FE32 can install this ID into a free type 2 slot. Whether that constructor runs in normal gameplay is unresolved. The handler dispatches by the high bit of +$0B. A clear bit passes both saved coordinates to the shared service. A set bit resets both coordinates to zero. Both calls use +$0C as the selector and retire the event immediately after the service returns. The stage directory selects a map command. Each 16-pixel cell reaches WRAM before camera filtering. At exactly 272 pixels of aligned X relative to the chosen camera, the horizontal comparison returns equality and the caller admits the cell without testing Y. An ordinary in-range X instead admits aligned Y from -16 through 224 inclusive. The dynamic selector occupies the low byte of the usual placement link. Both exits bypass the routine that would follow that link and clear the placement marker.",
+  "sources": [
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/native-event-handlers.md",
+    "docs/levels/type2-runtime-coverage.md",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "MegaEDXCore/MegaEDX/Mmx2MapRecipes.cs",
+    "MegaEDXCore/MegaEDX/Mmx2SlidameExitMaps.cs",
+    "docs/parity/native-code/x2/x2-sea-canthller.md",
+    "docs/bosses/review/morph-moth/Terrain.md",
+    "docs/levels/native-level-animation.md"
+  ],
+  "blocks": [
+    {
+      "at": "00DACB",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find the first of sixteen free type 2 records.",
+      "notes": {
+        "00DACB": "Force both widths to words, regardless of the calling widths.",
+        "00DACD": "Start at $1D18.",
+        "00DAD0": "Read a full little-endian word before deciding the slot is available.",
+        "00DAD3": "The shared success return sets Z while preserving the current X.",
+        "00DAD7": "Advance by sixteen bytes.",
+        "00DADB": "Test the exclusive limit $1E18.",
+        "00DADE": "Continue through $1E08 inclusive.",
+        "00DAE0": "A full pool returns byte A and word indices.",
+        "00DAE2": "Return one with Z clear."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Report a successful search with a wide X index.",
+      "notes": {
+        "00DAFF": "SEP sets both the byte accumulator flag and Z, leaving X wide.",
+        "00DB01": "Return without reserving the slot. The caller performs the increment."
+      }
+    },
+    {
+      "at": "00DB4B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the linked-record cleanup that both one-shot paths skip.",
+      "notes": {
+        "00DB4B": "This separate entry would clear a placement marker before releasing its slot.",
+        "00DB4F": "Load the two-byte link, which would overlap the dynamic selector.",
+        "00DB51": "A null link branches to the cleanup target that ID $1B reaches directly.",
+        "00DB57": "Use bank $7E temporarily.",
+        "00DB58": "Clear the placement marker at the link target.",
+        "00DB5B": "Restore the original data bank before slot cleanup."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release the current slot without wiping its entire payload.",
+      "notes": {
+        "00DB5C": "Direct ID $1B entry has byte X. The separate linked path arrives with word X. This clear uses only D and word A.",
+        "00DB5E": "Clear the status and the adjoining byte tested together by the allocator.",
+        "00DB60": "Clear offsets 2 and 3.",
+        "00DB62": "Clear offsets $0E and $0F. Coordinates, ID and both arguments survive this routine.",
+        "00DB64": "Restore byte A.",
+        "00DB66": "Return directly to the original event veneer."
+      }
+    },
+    {
+      "at": "00DD72",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Contrast the ordinary placement link with the dynamic selector byte.",
+      "notes": {
+        "00DD72": "Y has reached source byte 3. An ordinary placement provides the event ID here.",
+        "00DD75": "Store the ID at slot offset $0A.",
+        "00DD7B": "Offset $0B is the single ordinary placement parameter.",
+        "00DD81": "Store the low byte of X.",
+        "00DD86": "Keep five high position bits.",
+        "00DD88": "Complete the integer X field.",
+        "00DD8B": "Activate the ordinary placement.",
+        "00DD8E": "Use word A for the placement link.",
+        "00DD92": "For a placed record, +$0C and +$0D hold a link. The separate $01:FE32 constructor writes only +$0C as an argument."
+      }
+    },
+    {
+      "at": "01FE05",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Use the position saved in the event when bit 7 is clear.",
+      "notes": {
+        "01FE05": "Read the mode as a byte, independent of the selector at +$0C.",
+        "01FE07": "A negative byte selects the zero-coordinate path.",
+        "01FE09": "Widen A for both coordinate words.",
+        "01FE0B": "Read X from the slot.",
+        "01FE0D": "Stage X in absolute low WRAM.",
+        "01FE10": "Read Y from the slot.",
+        "01FE12": "Stage Y beside X.",
+        "01FE15": "Restore byte width before reading the selector.",
+        "01FE17": "Use the second argument, not the branch byte.",
+        "01FE19": "Enter the service with the staged words intact.",
+        "01FE1D": "Read +$01 after the call. The next instruction is unconditional.",
+        "01FE1F": "Directly clear the slot without reading a placement link. The rearm entry at $00:DB4B is bypassed."
+      }
+    },
+    {
+      "at": "01FE23",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Discard the saved position when bit 7 is set.",
+      "notes": {
+        "01FE23": "Load the same selector used by the other branch.",
+        "01FE25": "The alternate entry clears all four coordinate bytes.",
+        "01FE29": "Read +$01 without a branch on the result.",
+        "01FE2B": "Retire through the same direct clear, again skipping the link at +$0C."
+      }
+    },
+    {
+      "at": "01FE32",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request a dynamic type 2 slot.",
+      "notes": {
+        "01FE32": "Call the dedicated 16-byte slot allocator. The initial widths here are representative. REP #$30 inside the allocator normalizes either width."
+      }
+    },
+    {
+      "at": "01FE36",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Install the one-shot event only on a successful request.",
+      "notes": {
+        "01FE36": "Failure skips every slot write. X then equals the exclusive upper bound.",
+        "01FE38": "Claim a slot by incrementing the first byte of the zero header word to one.",
+        "01FE3D": "Write ID $1B. Only the resulting dispatch associates this constructor with the handler.",
+        "01FE43": "Copy absolute scratch byte $0000 to +$0B.",
+        "01FE49": "Copy the adjacent selector byte $0001 to +$0C.",
+        "01FE4C": "Widen A before copying both position words.",
+        "01FE51": "Capture $002C as the integer X word.",
+        "01FE57": "Capture $002E as the integer Y word.",
+        "01FE5A": "Normalize A and indices to bytes on either outcome. The caller receives no retained slot address in full-width X."
+      }
+    },
+    {
+      "at": "08CC28",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Enter foreground layout lookup.",
+      "notes": {
+        "08CC28": "Select the foreground layout base."
+      }
+    },
+    {
+      "at": "08CC2C",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Enter alternate layout lookup.",
+      "notes": {
+        "08CC2C": "Select the alternate layout base."
+      }
+    },
+    {
+      "at": "08CC30",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Address the second layout.",
+      "notes": {
+        "08CC33": "Set offset $EC00.",
+        "08CC38": "Supply bank $7E.",
+        "08CC3A": "Join the common coordinate path."
+      }
+    },
+    {
+      "at": "08CC3C",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Address the first layout.",
+      "notes": {
+        "08CC3F": "Set offset $E800.",
+        "08CC44": "Supply bank $7E."
+      }
+    },
+    {
+      "at": "08CC46",
+      "count": 34,
+      "m": 16,
+      "x": 16,
+      "role": "Convert pixel coordinates to a map byte index.",
+      "notes": {
+        "08CC4C": "Use Y bits 4..7 to obtain a row byte offset in steps of 32.",
+        "08CC56": "Use X bits 4..7 to obtain a column offset in steps of two.",
+        "08CC5C": "Combine them into an even offset from zero through $01FE.",
+        "08CC64": "Save X bits 8..12 as a column in the 32 by 32 layout.",
+        "08CC6F": "Add Y bits 8..12 multiplied by 32.",
+        "08CC72": "Read the selected layout with a 16-bit indirect-long load.",
+        "08CC74": "Retain just one layout byte. The adjacent byte is discarded.",
+        "08CC79": "The exchange and shift scale the page index by $0200 modulo $10000.",
+        "08CC7B": "Add the within-page offset. Carry from scaling has already been cleared.",
+        "08CC7D": "Return the byte index in X and A."
+      }
+    },
+    {
+      "at": "2AA800",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Zero both displacement words before entering the common map writer.",
+      "notes": {
+        "2AA800": "Save the calling status before narrowing both registers.",
+        "2AA803": "Clear the low X byte.",
+        "2AA806": "Clear the high X byte.",
+        "2AA809": "Clear the low Y byte.",
+        "2AA80C": "Clear the high Y byte.",
+        "2AA80F": "Skip the other entry prologue. The selector in A is unchanged."
+      }
+    },
+    {
+      "at": "2AA811",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve a bank $04 map command using a stage offset and a selector.",
+      "notes": {
+        "2AA811": "Preserve the original processor status. This entry keeps both caller displacements.",
+        "2AA812": "Normalize A and indices to bytes.",
+        "2AA817": "The two exchanges with a zero load clear the hidden accumulator byte.",
+        "2AA818": "Double the selector in byte mode. Bit 7 shifts out, so selectors separated by $80 alias.",
+        "2AA819": "Keep the resulting even byte offset in Y.",
+        "2AA81A": "Save the active event direct page.",
+        "2AA81B": "Save the original data bank.",
+        "2AA81F": "Install DBR $04 for both table reads, the command and its map source.",
+        "2AA823": "Set D to zero for the scratch pointers and coordinate words.",
+        "2AA824": "Widen both registers and clear carry.",
+        "2AA829": "Read only the low byte of the stage.",
+        "2AA82C": "Two bytes per stage. The masked input cannot shift a one into carry here.",
+        "2AA82F": "Add the stage-relative byte offset to the already doubled selector.",
+        "2AA833": "Read a bank $04 word pointer at $DE24 plus the combined offset.",
+        "2AA836": "Keep the command base at $20. Later source offsets are relative to this word.",
+        "2AA83B": "Initialize the layer parameter to $5000.",
+        "2AA841": "Take its companion value from $09C5.",
+        "2AA844": "Prepare the zero foreground bias.",
+        "2AA847": "Test a word covering the header and the first control. A zero header byte alone does not imply an empty command.",
+        "2AA849": "Any nonzero word reaches the layer test.",
+        "2AA84B": "An empty header word returns immediately through the common restore."
+      }
+    },
+    {
+      "at": "2AA84E",
+      "count": 51,
+      "m": 16,
+      "x": 16,
+      "role": "Select the layer and decode a seven-byte strip descriptor.",
+      "notes": {
+        "2AA84F": "Header bit 0 set retains the foreground defaults. Clear selects the alternate layer.",
+        "2AA854": "Select the $5800 layer parameter.",
+        "2AA85A": "Use the second companion word from $09C8.",
+        "2AA85D": "Give the alternate layer a byte bias of $7E00.",
+        "2AA860": "Save the layer bias. It also selects the coordinate lookup and camera pair.",
+        "2AA862": "The first control is at command offset one.",
+        "2AA867": "Reset the first-admitted-cell flag for the next strip.",
+        "2AA86A": "Reset the admitted cell count.",
+        "2AA870": "Default to advancing X at direct-page offset zero.",
+        "2AA875": "Only the low seven bits determine termination, length and axis.",
+        "2AA878": "Both $00 and $80 terminate the list.",
+        "2AA87A": "The low bit selects the axis. Bits 1 through 6 give the cell count.",
+        "2AA87B": "A clear bit keeps axis parameter $20 and X stepping.",
+        "2AA883": "Two increments select the Y coordinate at direct-page offset two.",
+        "2AA886": "Save either $20 or 1 for downstream processing.",
+        "2AA888": "Store the count as a word. The body runs before decrement, so valid nonterminal records require a positive count.",
+        "2AA88F": "Retain bits 7 and 0 for later use.",
+        "2AA896": "Add the X displacement from the event or zero, modulo 65536.",
+        "2AA898": "Store the initial X pixel word.",
+        "2AA89F": "Independently add the Y displacement.",
+        "2AA8A1": "Store the initial Y pixel word.",
+        "2AA8A8": "The source displacement is relative to the command base, not the current strip.",
+        "2AA8AA": "Store the resulting map source offset in bank $04.",
+        "2AA8AE": "Stack the next control index across the coordinate conversion.",
+        "2AA8B1": "A nonzero layer bias selects the other layout table.",
+        "2AA8B3": "Resolve the foreground map byte index.",
+        "2AA8B7": "Rejoin after the alternate lookup."
+      }
+    },
+    {
+      "at": "2AA8B9",
+      "count": 23,
+      "m": 16,
+      "x": 16,
+      "role": "Write each map cell before considering its display update.",
+      "notes": {
+        "2AA8B9": "Resolve the alternate layout using the second table in bank $7E.",
+        "2AA8BD": "Restore the cursor for the next strip.",
+        "2AA8BF": "Add the layer bias in 16-bit byte units before indexing.",
+        "2AA8C2": "Read the next map word through the bank $04 pointer.",
+        "2AA8C4": "Commit the word to $7E:2800 plus the resolved byte index. This precedes all visibility checks.",
+        "2AA8C8": "Count cells admitted for the downstream display update.",
+        "2AA8CD": "The two increments advance the source by one word.",
+        "2AA8D0": "Index the X word at zero or the Y word at two.",
+        "2AA8D6": "Step by 16 pixels.",
+        "2AA8D9": "Store only the selected coordinate.",
+        "2AA8DE": "Repeat the lookup and write for each remaining cell.",
+        "2AA8E3": "If none were admitted, omit the downstream call but keep the WRAM changes.",
+        "2AA8E5": "Process the admitted run after all map writes in this strip.",
+        "2AA8E8": "Continue with the next seven-byte record or the terminator."
+      }
+    },
+    {
+      "at": "2AA8EB",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Restore the event context on all ordinary exits.",
+      "notes": {
+        "2AA8EB": "Restore the caller data bank.",
+        "2AA8EC": "Restore the event direct page.",
+        "2AA8ED": "Restore caller status, including the byte widths used by this event."
+      }
+    },
+    {
+      "at": "2AA8EE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the event in byte mode.",
+      "notes": {
+        "2AA8EE": "The handler then reads +$01 and retires."
+      }
+    },
+    {
+      "at": "2AA8EF",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Count visible cells and latch the first matching source.",
+      "notes": {
+        "2AA8EF": "Compute a camera-relative comparison. The final flags can come from either axis.",
+        "2AA8F2": "Z takes precedence over C. Exact equality on either comparison admits the cell.",
+        "2AA8F4": "With Z clear, reject carry set and accept carry clear.",
+        "2AA8F6": "Count this admitted cell.",
+        "2AA8FC": "Only the first admitted cell initializes the run.",
+        "2AA8FE": "Mark the first cell seen.",
+        "2AA903": "Keep its source pointer before advancing the strip.",
+        "2AA905": "Build the initial display address for this run."
+      }
+    },
+    {
+      "at": "2AA909",
+      "count": 38,
+      "m": 16,
+      "x": 16,
+      "role": "Compare aligned cell coordinates against one of two camera pairs.",
+      "notes": {
+        "2AA90C": "Foreground camera X pointer.",
+        "2AA911": "Foreground camera Y pointer.",
+        "2AA915": "Bias zero keeps this pair.",
+        "2AA91A": "Alternate layer camera X pointer.",
+        "2AA91F": "Alternate layer camera Y pointer.",
+        "2AA927": "Calculate camera X plus 128.",
+        "2AA92B": "Round pixel X down to the 16-pixel cell boundary.",
+        "2AA92F": "Use its center.",
+        "2AA936": "This yields aligned X minus camera X plus 32, wrapped to a word.",
+        "2AA93C": "Return immediately for unsigned results at least 304. Equality therefore bypasses Y yet is admitted by the caller.",
+        "2AA944": "Calculate camera Y plus 112.",
+        "2AA948": "Round pixel Y down to the cell boundary.",
+        "2AA94C": "Use the cell center.",
+        "2AA953": "This yields aligned Y minus camera Y plus 16, wrapped to a word.",
+        "2AA956": "The caller admits unsigned results up to and including 240.",
+        "2AA959": "Return C and Z from the last comparison without recomputing either flag."
+      }
+    },
+    {
+      "at": "2AA95A",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Choose the run splitter by axis.",
+      "notes": {
+        "2AA95A": "Preserve the command cursor.",
+        "2AA95E": "Parameter 1 takes the vertical path.",
+        "2AA960": "Check a horizontal run for a boundary crossing.",
+        "2AA963": "Carry set sends one run only.",
+        "2AA965": "Carry clear goes through the first submission of a split run."
+      }
+    },
+    {
+      "at": "2AA967",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Submit one run or two, then return to the next strip.",
+      "notes": {
+        "2AA967": "Check the vertical run boundary.",
+        "2AA96A": "Carry set skips the split.",
+        "2AA96C": "Process the first piece in the current scratch fields.",
+        "2AA972": "Restore the saved address.",
+        "2AA977": "Restore the saved source.",
+        "2AA97C": "Restore the saved count.",
+        "2AA97F": "Process the saved piece, or the whole run when there was no split.",
+        "2AA982": "Restore Y for the next control byte."
+      }
+    },
+    {
+      "at": "2AA984",
+      "count": 49,
+      "m": 16,
+      "x": 16,
+      "role": "Split a horizontal display run at the 32-word row edge.",
+      "notes": {
+        "2AA98C": "Compute the inclusive last address as start plus twice the cell count minus one.",
+        "2AA995": "A last address within this row returns with C set.",
+        "2AA999": "Save the original address.",
+        "2AA99E": "Save the original map source.",
+        "2AA9B1": "Count the original cells before the row boundary by halving the remaining words.",
+        "2AA9BC": "Use the remaining cells after the boundary first.",
+        "2AA9C6": "Advance the source by twice the saved cell count.",
+        "2AA9CD": "Foreground wraps at $5800. The other layer wraps at $6000.",
+        "2AA9DF": "Retain the next page when below the wrap limit.",
+        "2AA9E2": "Otherwise subtract $0800.",
+        "2AA9E7": "Carry clear tells the caller to handle both pieces."
+      }
+    },
+    {
+      "at": "2AA9E9",
+      "count": 49,
+      "m": 16,
+      "x": 16,
+      "role": "Split a vertical display run at the page edge.",
+      "notes": {
+        "2AA9F6": "Compute start plus (count minus one) times 64.",
+        "2AA9FF": "If the final address fits in the page, return with carry set.",
+        "2AAA03": "Save the initial address.",
+        "2AAA08": "Save the initial source.",
+        "2AAA23": "Divide the distance to the end by 64 to count cells before the wrap.",
+        "2AAA2E": "Subtract the saved count from the total.",
+        "2AAA38": "Advance the source past those cells.",
+        "2AAA3F": "Clear the destination row bits to restart at the top of this page.",
+        "2AAA41": "Return clear carry for two submissions."
+      }
+    },
+    {
+      "at": "2AAA43",
+      "count": 58,
+      "m": 16,
+      "x": 16,
+      "role": "Build a pair of update records for a run.",
+      "notes": {
+        "2AAA46": "Retain the low eleven bits of the queue cursor.",
+        "2AAA4D": "Take the first record at $F000 plus that byte displacement.",
+        "2AAA59": "The second follows four header bytes and four bytes per cell.",
+        "2AAA60": "Set both long pointer banks to $7E.",
+        "2AAA6A": "Store the masked control byte in the first header.",
+        "2AAA6C": "Repeat it for the second.",
+        "2AAA73": "Store the first display word address.",
+        "2AAA78": "Add the axis-dependent spacing, one or 32 words, for the companion.",
+        "2AAA85": "Both byte lengths equal four times the cell count.",
+        "2AAA8A": "Dereference the current source through DBR $04.",
+        "2AAA93": "Each map word indexes an eight-byte record relative to the selected layer base.",
+        "2AAA9E": "With zero bias keep the bank from $09C7, otherwise use $09CA.",
+        "2AAAA5": "Switch the data bank only for this record.",
+        "2AAAAB": "A zero axis index selects horizontal order.",
+        "2AAAAD": "Write in the vertical order.",
+        "2AAAB0": "Skip the horizontal writer."
+      }
+    },
+    {
+      "at": "2AAAB2",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Finish each record pair and advance the queue cursor.",
+      "notes": {
+        "2AAAB2": "Write in the horizontal order.",
+        "2AAAB5": "Restore DBR $04 before dereferencing another map word.",
+        "2AAAB8": "Advance by one source word.",
+        "2AAABD": "Fill both records until the current piece is exhausted.",
+        "2AAAC1": "Y now spans the header and payload of the second record.",
+        "2AAAC7": "Store an offset from $F000. The mask is applied at the start of the next submission."
+      }
+    },
+    {
+      "at": "2AAACB",
+      "count": 25,
+      "m": 16,
+      "x": 16,
+      "role": "Arrange horizontal records by rows.",
+      "notes": {
+        "2AAACB": "Use four successive words from the selected eight-byte definition.",
+        "2AAAD1": "The first pair belongs to the first output record.",
+        "2AAAF3": "Y has advanced by four bytes across both writes.",
+        "2AAADE": "The two decrements return Y to the original output position."
+      }
+    },
+    {
+      "at": "2AAAF4",
+      "count": 21,
+      "m": 16,
+      "x": 16,
+      "role": "Arrange vertical records by columns.",
+      "notes": {
+        "2AAAFA": "Write the first word to the first record.",
+        "2AAB02": "Write the second word to the companion.",
+        "2AAB0C": "Write the third word to the first record.",
+        "2AAB14": "Write the fourth word to the companion.",
+        "2AAB18": "Return after four output bytes in each record."
+      }
+    },
+    {
+      "at": "2AAB19",
+      "count": 22,
+      "m": 16,
+      "x": 16,
+      "role": "Compute a display word address for the first admitted cell.",
+      "notes": {
+        "2AAB21": "Choose the $0400 page from X bit 8 and the layer base.",
+        "2AAB24": "Save the page start.",
+        "2AAB2E": "X bits 4..7 select even columns.",
+        "2AAB38": "Combine the column with a 64-word step per 16-pixel row.",
+        "2AAB3C": "Save the resulting address. The Y page number is absent from this calculation."
+      }
+    },
+    {
+      "at": "80D05E",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Admit an occupied type 2 slot and double its selector.",
+      "notes": {
+        "80D05E": "Use a word accumulator for the first record address.",
+        "80D063": "Set D to the slot base, initially $1D18.",
+        "80D064": "Force accumulator and index bytes before reading the local flags.",
+        "80D068": "A zero status skips the dispatch.",
+        "80D06A": "ID $1B supplies byte offset $36 after ASL.",
+        "80D06E": "Call the program-bank word at $80:F838 plus the doubled ID. The $00 alias contains the same bytes."
+      }
+    },
+    {
+      "at": "80D07F",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Check the alternate scan before assigning activation timing.",
+      "notes": {
+        "80D07F": "Set up the same slot range as the ordinary scan.",
+        "80D085": "Force both register widths to bytes.",
+        "80D089": "Only a status with bit 7 set reaches dispatch here. A fresh constructor status of 1 does not qualify.",
+        "80D08F": "Use the same doubled-ID table as the normal scan."
+      }
+    },
+    {
+      "at": "80F8FD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the local table call to the bank $01 handler.",
+      "notes": {
+        "80F8FD": "Long call to the unique target for ID $1B. D still identifies this slot.",
+        "80F901": "The long return from the retirement helper reaches this near return."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 slot direct page",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Allocator header. Both bytes must be zero for a free record. Ordinary dispatch tests only the low status byte. Construction sets it to 1 and retirement clears both.",
+      "refs": [
+        "80D066",
+        "00DAD0",
+        "01FE38",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Type 2 slot direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Loaded after each service call without a conditional branch. Cleared with status on retirement.",
+      "refs": [
+        "01FE1D",
+        "01FE29",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Type 2 slot direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X word captured from $002C. Read back only when the high bit of +$0B is clear.",
+      "refs": [
+        "01FE51",
+        "01FE0B"
+      ]
+    },
+    {
+      "base": "Type 2 slot direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y word captured from $002E. Read back only on the same coordinate-preserving branch.",
+      "refs": [
+        "01FE57",
+        "01FE10"
+      ]
+    },
+    {
+      "base": "Type 2 slot direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 2 selector $1B. The veneer table uses twice this value as a byte displacement.",
+      "refs": [
+        "01FE3D",
+        "80D06A"
+      ]
+    },
+    {
+      "base": "Type 2 slot direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Argument copied from $0000. Bit 7 set selects zero coordinates. The lower seven bits do not affect the branch.",
+      "refs": [
+        "01FE43",
+        "01FE05"
+      ]
+    },
+    {
+      "base": "Type 2 slot direct page",
+      "offset": "+$0C",
+      "size": 1,
+      "meaning": "Dynamic selector copied from $0001. On an ordinary placement this byte would instead be the low half of a two-byte link. The one-shot paths never use that link for retirement.",
+      "refs": [
+        "01FE49",
+        "01FE17",
+        "01FE23"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1D18",
+      "size": 256,
+      "meaning": "Sixteen 16-byte event slots ending just before $1E18. The allocator scans upward, stopping at the first free header.",
+      "refs": [
+        "00DACD",
+        "00DAD0",
+        "00DAD7",
+        "00DADB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "On construction, low byte supplies mode and high byte supplies selector. The command walker later reuses the word as pixel X.",
+      "refs": [
+        "01FE40",
+        "01FE46",
+        "2AA898",
+        "2AA929"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Current pixel Y after adding displacement.",
+      "refs": [
+        "2AA8A1",
+        "2AA946"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$002C",
+      "size": 2,
+      "meaning": "X displacement in pixels. The absolute path clears both bytes. The relative entry adds it to every strip origin.",
+      "refs": [
+        "01FE4E",
+        "01FE0D",
+        "2AA803",
+        "2AA806",
+        "2AA896"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$002E",
+      "size": 2,
+      "meaning": "Independent Y displacement in pixels, with the same selection rule.",
+      "refs": [
+        "01FE54",
+        "01FE12",
+        "2AA809",
+        "2AA80C",
+        "2AA89F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0020",
+      "size": 2,
+      "meaning": "Command base in DBR $04. Indirect reads select the header and the strip list.",
+      "refs": [
+        "2AA836",
+        "2AA847",
+        "2AA873",
+        "2AA8A8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0024",
+      "size": 2,
+      "meaning": "Source offset in bank $04 for the map writes. Queue emission later reuses it for a definition address in the selected layer bank.",
+      "refs": [
+        "2AA8AA",
+        "2AA8C2",
+        "2AA8CB",
+        "2AA8CD",
+        "2AAA93"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0028",
+      "size": 2,
+      "meaning": "Layer bias in map bytes. Zero selects the first layout and camera. $7E00 selects the second.",
+      "refs": [
+        "2AA860",
+        "2AA8AF",
+        "2AA8BF",
+        "2AA913"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Stage number. Masked to one byte, doubled and used to read a relative table offset.",
+      "refs": [
+        "2AA826",
+        "2AA829",
+        "2AA82F"
+      ]
+    },
+    {
+      "base": "ROM bank $04",
+      "offset": "$DE24 + 2 * stage",
+      "size": 2,
+      "meaning": "Relative byte offset to a row of command pointers. The row base is $DE24 plus the word read here. There is no local selector bound.",
+      "refs": [
+        "2AA82F",
+        "2AA833"
+      ]
+    },
+    {
+      "base": "Map command",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Header bit 0 selects the foreground when set. The initial empty check spans the header and first control byte.",
+      "refs": [
+        "2AA847",
+        "2AA84E",
+        "2AA84F"
+      ]
+    },
+    {
+      "base": "Map command",
+      "offset": "+$01 + 7 * i",
+      "size": 1,
+      "meaning": "Control. Low seven bits zero end the list. Bit 0 selects X or Y stepping. Bits 1..6 are the count. Bits 7 and 0 reach the queued headers.",
+      "refs": [
+        "2AA873",
+        "2AA875",
+        "2AA87A",
+        "2AA88C",
+        "2AA88F"
+      ]
+    },
+    {
+      "base": "Map command",
+      "offset": "+$02 + 7 * i",
+      "size": 4,
+      "meaning": "Two little-endian pixel words for each strip. The independent displacement additions wrap to words, allowing negative relative coordinates.",
+      "refs": [
+        "2AA893",
+        "2AA896",
+        "2AA89C",
+        "2AA89F"
+      ]
+    },
+    {
+      "base": "Map command",
+      "offset": "+$06 + 7 * i",
+      "size": 2,
+      "meaning": "Relative source byte offset from command start. One little-endian map word per cell.",
+      "refs": [
+        "2AA8A5",
+        "2AA8A8",
+        "2AA8C2"
+      ]
+    },
+    {
+      "base": "Coordinate lookup scratch",
+      "offset": "$0010",
+      "size": 3,
+      "meaning": "Pointer to a 32 by 32 layout of single-byte page numbers. The low word is $E800 or $EC00, the bank byte $7E.",
+      "refs": [
+        "08CC33",
+        "08CC38",
+        "08CC3F",
+        "08CC44",
+        "08CC72"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$2800 + X",
+      "size": 2,
+      "meaning": "Map word at the resolved page and cell offset plus the layer bias, modulo a 16-bit index. The CPU commits it even outside the display window.",
+      "refs": [
+        "2AA8BF",
+        "2AA8C4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FE0",
+      "size": 2,
+      "meaning": "Number of cells admitted to the display update. The first admitted source is recorded once, then that many consecutive words are used.",
+      "refs": [
+        "2AA86A",
+        "2AA8F6",
+        "2AA8E0",
+        "2AAA4F",
+        "2AAABA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FE2",
+      "size": 2,
+      "meaning": "First-cell latch reset on each strip.",
+      "refs": [
+        "2AA867",
+        "2AA8F9",
+        "2AA8FE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FE6",
+      "size": 2,
+      "meaning": "Coordinate selector. Zero steps X, two steps Y. It also chooses the pair writer.",
+      "refs": [
+        "2AA870",
+        "2AA880",
+        "2AA883",
+        "2AA8D0",
+        "2AAAA8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A6",
+      "size": 2,
+      "meaning": "Byte cursor relative to $7E:F000, masked to 11 bits when starting a pair. The two records have equal size.",
+      "refs": [
+        "2AAA43",
+        "2AAA46",
+        "2AAAC7"
+      ]
+    },
+    {
+      "base": "Display queue record",
+      "offset": "+$00",
+      "size": 4,
+      "meaning": "Header for each record. A masked control byte precedes the little-endian destination word and a byte count of four times the number of cells.",
+      "refs": [
+        "2AAA6A",
+        "2AAA6C",
+        "2AAA73",
+        "2AAA78",
+        "2AAA83",
+        "2AAA85"
+      ]
+    },
+    {
+      "base": "Ordinary placed slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Link to the marker in bank $7E. Distinct from the dynamic one-byte selector written to the same low address by this constructor.",
+      "refs": [
+        "00DD92",
+        "00DB4F",
+        "00DB58"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F86E",
+      "target": "80F8FD",
+      "use": "80D06E",
+      "width": 2,
+      "meaning": "Word at $80:F838 + 2 * $1B. Both normal and restricted scans use this veneer.",
+      "bank": "80"
+    },
+    {
+      "at": "80F8FE",
+      "target": "01FE05",
+      "use": "80F8FD",
+      "width": 3,
+      "meaning": "Long operand in the event veneer for ID $1B."
+    },
+    {
+      "at": "01FE1A",
+      "target": "2AA811",
+      "use": "01FE19",
+      "width": 3,
+      "meaning": "Position-preserving service entry."
+    },
+    {
+      "at": "01FE26",
+      "target": "2AA800",
+      "use": "01FE25",
+      "width": 3,
+      "meaning": "Position-resetting service entry."
+    },
+    {
+      "at": "01FE20",
+      "target": "00DB5C",
+      "use": "01FE1F",
+      "width": 3,
+      "meaning": "Retirement after the saved-position call."
+    },
+    {
+      "at": "01FE2C",
+      "target": "00DB5C",
+      "use": "01FE2B",
+      "width": 3,
+      "meaning": "Retirement after the zero-position call."
+    },
+    {
+      "at": "01FE33",
+      "target": "00DACB",
+      "use": "01FE32",
+      "width": 3,
+      "meaning": "Dynamic constructor searches only the type 2 pool."
+    },
+    {
+      "at": "2AA84C",
+      "target": "2AA8EB",
+      "use": "2AA84B",
+      "width": 2,
+      "meaning": "Empty map command exit.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AA8B4",
+      "target": "08CC28",
+      "use": "2AA8B3",
+      "width": 3,
+      "meaning": "Foreground coordinate lookup."
+    },
+    {
+      "at": "2AA8BA",
+      "target": "08CC2C",
+      "use": "2AA8B9",
+      "width": 3,
+      "meaning": "Alternate layer coordinate lookup."
+    },
+    {
+      "at": "2AA8C9",
+      "target": "2AA8EF",
+      "use": "2AA8C8",
+      "width": 2,
+      "meaning": "Per-cell display admission.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AA8E6",
+      "target": "2AA95A",
+      "use": "2AA8E5",
+      "width": 2,
+      "meaning": "After-strip display preparation.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AA8E9",
+      "target": "2AA867",
+      "use": "2AA8E8",
+      "width": 2,
+      "meaning": "Next strip.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AA8F0",
+      "target": "2AA909",
+      "use": "2AA8EF",
+      "width": 2,
+      "meaning": "Camera-relative test.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AA906",
+      "target": "2AAB19",
+      "use": "2AA905",
+      "width": 2,
+      "meaning": "Initialize the display address for the first admitted cell.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AA961",
+      "target": "2AA984",
+      "use": "2AA960",
+      "width": 2,
+      "meaning": "Horizontal run boundary check.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AA968",
+      "target": "2AA9E9",
+      "use": "2AA967",
+      "width": 2,
+      "meaning": "Vertical run boundary check.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AA96D",
+      "target": "2AAA43",
+      "use": "2AA96C",
+      "width": 2,
+      "meaning": "First submission of a split run.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AA980",
+      "target": "2AAA43",
+      "use": "2AA97F",
+      "width": 2,
+      "meaning": "Common final submission.",
+      "bank": "2A"
+    },
+    {
+      "at": "08CC29",
+      "target": "08CC3C",
+      "use": "08CC28",
+      "width": 2,
+      "meaning": "Foreground pointer setup.",
+      "bank": "08"
+    },
+    {
+      "at": "08CC2D",
+      "target": "08CC30",
+      "use": "08CC2C",
+      "width": 2,
+      "meaning": "Alternate pointer setup.",
+      "bank": "08"
+    },
+    {
+      "at": "2AAAAE",
+      "target": "2AAAF4",
+      "use": "2AAAAD",
+      "width": 2,
+      "meaning": "Vertical pair writer.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AAAB3",
+      "target": "2AAACB",
+      "use": "2AAAB2",
+      "width": 2,
+      "meaning": "Horizontal pair writer.",
+      "bank": "2A"
+    },
+    {
+      "at": "04DE82",
+      "target": "04E1CA",
+      "use": "2AA833",
+      "width": 2,
+      "meaning": "Illustrative selector zero in stage 2. The directory word at $04DE28 supplies offset $005E. This example does not prove event placement.",
+      "bank": "04"
+    },
+    {
+      "at": "04DE64",
+      "target": "04E5B2",
+      "use": "2AA833",
+      "width": 2,
+      "meaning": "Illustrative selector zero in stage 6. The directory word at $04DE30 supplies offset $0040. This example does not prove event placement.",
+      "bank": "04"
+    }
+  ],
+  "gaps": [
+    "No placed row selects this destination in the surveyed streams. Static construction does not establish the stage, caller, selector values or actual in-game execution. No emulator or visual validation was performed.",
+    "There is no literal bank $01 or $81 long pointer to $FE32 in the supplied image and no $FE32 word in bank $01. This does not exclude indirect or computed transfers. A newly allocated status 1 is eligible for the regular scan, but the restricted scan requires bit 7. No update ordering with a real producer has been established.",
+    "The isolated stage 2 and stage 6 selector-zero lookups illustrate table format only. Stage 2 has two three-cell vertical strips. Stage 6 has four two-cell horizontal strips starting at X -8 and relative Y -24, -8, 8 and 24. Neither example establishes a live ID $1B activation.",
+    "The caller provides no bounds checks for the stage, selector, strip count or queue capacity. Queue construction establishes CPU writes only. Transfer timing and the appearance of a particular camera boundary were not measured.",
+    "Mmx2MapRecipes.ReadForeground validates stage 0..12 and selector 0..127 before calling DecodeGroup. This host reader requires header byte 1. The native entry tests bit 0, uses an eight-bit shift that aliases high selectors and supports another layer. The type 2 exporter switch has no explicit $1B case. Existing foreground map readers do not demonstrate a live event route.",
+    "Other literal $1B writes belong to different pools. $03:A76E uses the projectile pool at $1318, $04:966B uses the actor pool at $0D18, and $29:D2C9 restores the magnetic-field ID after counting small actors from $1818. Those sites do not establish type 2 placement or construction."
+  ]
+}

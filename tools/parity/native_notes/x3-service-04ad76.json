@@ -1,0 +1,954 @@
+{
+  "id": "x3-service-04ad76",
+  "game": "X3",
+  "title": "Charge release and stored-shot blink preservation",
+  "summary": "The player dispatches seven charge phases by even byte offset. Release in phases $04, $06, $08 and $0A calls $04:AD76. Bit 7 of +AC suppresses the command and palette reset in that helper only. Each caller still decides which stocks and timers to clear and whether to queue a shot. A separate helper at $04:AD88 retains the blink when a stored saber remains or +AC bit 7 is set. It saves the weapon index even for the wide-index caller. These are static results for X3 USA. Code and indexed jump words are in program bank $04. The player initializes direct page $09D8 and byte registers at $04:8002. Immediate byte operands and the dispatch steps confirm this width on the ordinary path. The allocation branch supplies M8 X16. The command queue restores status at $01:8046 and the palette routine restores byte widths at $04:B71A.",
+  "sources": [
+    "XSharp/Engine/Players/SnesBusterChargeControl.cs",
+    "XSharp/Engine/Players/X3BusterChargeControl.cs",
+    "XSharp.Tests/SaberControlTests.cs",
+    "docs/parity/secret-techniques.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-hyper-charge.md",
+    "docs/parity/native-code/x3/x3-z-saber.md"
+  ],
+  "blocks": [
+    {
+      "at": "04ABA0",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Guard and dispatch by the charge phase.",
+      "notes": {
+        "04ABA4": "Selection $12 takes the return at $AB60.",
+        "04ABAA": "A deferred code of $8E takes the same return.",
+        "04ABAE": "A nonzero control lock suppresses this dispatch.",
+        "04ABB0": "Read +58 as a byte index. The normal values are even from zero through $0C.",
+        "04ABB2": "Use a little-endian program-bank word at $04:ABB5 plus the byte index. No additional scaling."
+      }
+    },
+    {
+      "at": "04ABC3",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Phase zero refuses a new charge while stock remains.",
+      "notes": {
+        "04ABC7": "Without held Shot, go directly to counter reset.",
+        "04ABCD": "Either a secondary stock or a stored saber prevents the phase change.",
+        "04ABD1": "Enter phase two.",
+        "04ABD3": "Reset the charge count on all phase-zero paths."
+      }
+    },
+    {
+      "at": "04ABD6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Phase two release precedes common cleanup.",
+      "notes": {
+        "04ABDA": "Held Shot continues to the count.",
+        "04ABDC": "Early release simply clears the phase."
+      }
+    },
+    {
+      "at": "04ABDF",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "First threshold and blink setup.",
+      "notes": {
+        "04ABE1": "Set +AC bit 5 for the held input.",
+        "04ABE3": "Increment before comparing against decimal 20.",
+        "04ABE9": "Below threshold, return.",
+        "04ABEF": "Retain existing blink state if +8F or +B7 is nonzero.",
+        "04ABF3": "Write four to both the level and countdown.",
+        "04ABF7": "Reset the palette program index.",
+        "04ABFB": "Set phase four even when blink setup was skipped.",
+        "04AC00": "The carry is old bit 0 of +87. When set, skip the command and effect request.",
+        "04AC04": "Invoke the CPU command producer with byte widths restored on return.",
+        "04AC0A": "Latch bit 0 of +A5.",
+        "04AC0C": "Tail-call the effect helper."
+      }
+    },
+    {
+      "at": "04AC0F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Threshold return.",
+      "notes": {
+        "04AC0F": "Return without additional phase updates."
+      }
+    },
+    {
+      "at": "04AC10",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Phase four release separates cleanup from admission.",
+      "notes": {
+        "04AC14": "Continue charging while Shot remains held.",
+        "04AC16": "Run the common helper before testing the remaining stock.",
+        "04AC1B": "A pending +8F skips both blink clears, regardless of the +AC guard.",
+        "04AC1D": "Clear the level, then the timer at +5A.",
+        "04AC21": "Get the action exclusion result in Z.",
+        "04AC24": "An excluded action skips queuing the shot but still clears the phase.",
+        "04AC28": "Queue request $02.",
+        "04AC2A": "Clear its modifier.",
+        "04AC2C": "Return the charge phase to zero."
+      }
+    },
+    {
+      "at": "04AC2F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Phase four held path.",
+      "notes": {
+        "04AC31": "Set the held latch.",
+        "04AC33": "Advance the byte count.",
+        "04AC39": "Return before promotion if the count is below decimal 80.",
+        "04AC3D": "Set level and timer to two.",
+        "04AC43": "Promote to phase six."
+      }
+    },
+    {
+      "at": "04AC46",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Phase six release uses the same stock exception.",
+      "notes": {
+        "04AC4A": "Held Shot branches to the 140-count test.",
+        "04AC4C": "Run common cleanup on release.",
+        "04AC51": "With +8F nonzero, preserve both blink fields at this point.",
+        "04AC53": "Otherwise clear +5B and +5A. The subsequent request and optional saber storage are documented with the Z-Saber."
+      }
+    },
+    {
+      "at": "04AC8A",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Phase six held path can create the first two stocks.",
+      "notes": {
+        "04AC8C": "Set the held latch.",
+        "04AC8E": "Increment the byte count.",
+        "04AC94": "Remain here below decimal 140.",
+        "04AC98": "Nonzero +B6 bypasses the equipment check.",
+        "04AC9F": "For X, require bit 1 of the equipment flags.",
+        "04ACA3": "Promote to phase eight.",
+        "04ACA7": "Write one to +5B and +5A.",
+        "04ACAD": "Select palette program index $0C.",
+        "04ACB1": "Write one to both +8E and +8F.",
+        "04ACB5": "Discard an old saber stock."
+      }
+    },
+    {
+      "at": "04ACB8",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Phase eight release before maximum charge.",
+      "notes": {
+        "04ACBC": "Held Shot continues to the maximum threshold at $ACF8.",
+        "04ACBE": "Run common cleanup before choosing the request.",
+        "04ACC1": "Nonzero weapon selection can fully consume this path.",
+        "04ACC4": "Return via $AD27 if that helper handled it.",
+        "04ACC6": "Get the action match in Z and the support distinction in V.",
+        "04ACC9": "An unmatched primary action goes to the airborne test.",
+        "04ACCB": "A primary match with V clear selects the ground setter.",
+        "04ACCF": "The alternate character uses the indexed request.",
+        "04ACD3": "For X, queue $06 on the support route.",
+        "04ACD5": "Join the modifier write."
+      }
+    },
+    {
+      "at": "04ACD7",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Phase eight alternate support selection and common modifier.",
+      "notes": {
+        "04ACD7": "Use the secondary stock directly as a byte index.",
+        "04ACD9": "Read DB:$B332 plus that index. No doubling.",
+        "04ACDC": "Queue the result.",
+        "04ACE0": "Both support paths set the modifier to $08.",
+        "04ACE2": "Clear the first stock before clearing the phase."
+      }
+    },
+    {
+      "at": "04ACE4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Ground request from phase eight.",
+      "notes": {
+        "04ACE4": "The setter requests player action $4A.",
+        "04ACE7": "Skip the first-stock clear."
+      }
+    },
+    {
+      "at": "04ACE9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Air request from phase eight.",
+      "notes": {
+        "04ACE9": "Classify the remaining air actions.",
+        "04ACEC": "On no match, discard the first stock.",
+        "04ACEE": "The setter requests player action $4E.",
+        "04ACF1": "Retain the first stock on this recognized route."
+      }
+    },
+    {
+      "at": "04ACF3",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Phase eight release exit.",
+      "notes": {
+        "04ACF3": "Support and unmatched routes clear the first stock.",
+        "04ACF5": "All normal release routes leave phase eight."
+      }
+    },
+    {
+      "at": "04AD28",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Maximum-charge hold saturates the counter.",
+      "notes": {
+        "04AD2A": "Store decimal 201 before testing the button, including on release.",
+        "04AD30": "Released Shot enters the common cleanup.",
+        "04AD34": "Held Shot sets bit 5.",
+        "04AD36": "Return without changing the existing maximum phase."
+      }
+    },
+    {
+      "at": "04AD38",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $0A release checks the same weapon diversion.",
+      "notes": {
+        "04AD38": "Run common cleanup.",
+        "04AD3B": "Process a nonzero selection if present.",
+        "04AD3E": "The diversion already reset stocks and phase.",
+        "04AD40": "Classify the action.",
+        "04AD43": "Unmatched actions need the air test.",
+        "04AD45": "Primary match with V clear requests ground action.",
+        "04AD49": "The support route always queues $06 here.",
+        "04AD4D": "Write modifier $08.",
+        "04AD4F": "Clear the first stock before testing the saber."
+      }
+    },
+    {
+      "at": "04AD51",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Ground request at maximum charge.",
+      "notes": {
+        "04AD51": "Install action $4A.",
+        "04AD54": "Retain +8E and check the saber."
+      }
+    },
+    {
+      "at": "04AD56",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Air request at maximum charge.",
+      "notes": {
+        "04AD56": "Test the air action group.",
+        "04AD59": "Failure clears +8E.",
+        "04AD5B": "Install action $4E.",
+        "04AD5E": "Retain +8E and check the saber."
+      }
+    },
+    {
+      "at": "04AD60",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the post-release phase.",
+      "notes": {
+        "04AD60": "Support and unmatched paths clear the first stock.",
+        "04AD64": "A nonzero saber byte selects the stored phase.",
+        "04AD66": "Clear the phase if there is no saber.",
+        "04AD68": "Skip the stored phase write."
+      }
+    },
+    {
+      "at": "04AD6A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the stored saber phase.",
+      "notes": {
+        "04AD6C": "Write phase $0C without restarting the blink.",
+        "04AD6E": "Common maximum charge return."
+      }
+    },
+    {
+      "at": "04AD6F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $0C is retained only while the saber remains.",
+      "notes": {
+        "04AD71": "Return immediately with +B7 nonzero.",
+        "04AD73": "Otherwise clear the phase."
+      }
+    },
+    {
+      "at": "04AD76",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Shared release helper tests only +AC bit 7.",
+      "notes": {
+        "04AD76": "Load the byte. The sign test is independent of the held-input bit 5.",
+        "04AD78": "A clear high bit admits the cleanup body.",
+        "04AD7A": "Otherwise return directly to the caller. The caller can still clear the stock or blink."
+      }
+    },
+    {
+      "at": "04AD7B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Clear a flag, issue the CPU command and tail-call the palette service.",
+      "notes": {
+        "04AD7D": "Clear only bit 6 of +87. The Z result is not used as a condition.",
+        "04AD81": "Call the CPU command producer regardless of the bit's previous value.",
+        "04AD85": "The palette helper returns directly to the release caller. No stock, phase or blink stores occur in $AD76 through $AD85."
+      }
+    },
+    {
+      "at": "04AD88",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Secondary-stock cleanup preserves the caller index and conditional blink.",
+      "notes": {
+        "04AD88": "Save the incoming X before the status byte. Shown for the $9C6C byte-index caller. At $9CC8 the same opcode pushes a word.",
+        "04AD89": "Save the width flags so a palette helper that narrows X cannot corrupt the return stack.",
+        "04AD8C": "A set +AC bit 7 bypasses the entire reset.",
+        "04AD90": "Any nonzero saber stock also skips both timer writes and the palette call.",
+        "04AD92": "Clear the blink level.",
+        "04AD94": "Clear its countdown.",
+        "04AD96": "Run the shared palette service. The service returns M8 X8.",
+        "04AD99": "Restore status before PLX. A skipped reset retains the incoming width throughout."
+      }
+    },
+    {
+      "at": "04AD9A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Recover the saved index.",
+      "notes": {
+        "04AD9A": "PLX restores one or two bytes according to the caller width. It sets N and Z from X after PLP, so callers cannot use Z as the prior saber test."
+      }
+    },
+    {
+      "at": "04ADAC",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Nonzero weapon selection intercepts a high-phase release.",
+      "notes": {
+        "04ADAE": "Selection zero leaves Z set, returns immediately and preserves the stocks.",
+        "04ADB0": "Clear the blink level and timer.",
+        "04ADB4": "Clear the secondary stock.",
+        "04ADB6": "Clear the stored saber before checking shot eligibility.",
+        "04ADB8": "Call the action exclusion predicate.",
+        "04ADBB": "An excluded action skips the new request only.",
+        "04ADBF": "Queue request $04 for an allowed action.",
+        "04ADC1": "Clear the request modifier.",
+        "04ADC3": "Clear the first stock on both allowed and excluded actions.",
+        "04ADC5": "Clear the charge phase.",
+        "04ADC7": "Return A equal to one with Z clear to indicate that this helper handled the release."
+      }
+    },
+    {
+      "at": "04ADCA",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Return Z set for an excluded player action.",
+      "notes": {
+        "04ADCA": "Read the action as one byte.",
+        "04ADCE": "Action $0E returns with Z set.",
+        "04ADD2": "Exclude $16.",
+        "04ADD6": "Exclude $18.",
+        "04ADDA": "Exclude $1C.",
+        "04ADDE": "Exclude $22.",
+        "04ADE2": "Exclude $2E.",
+        "04ADE6": "Exclude $36.",
+        "04ADE8": "The last compare excludes $42. Any other remaining value returns Z clear."
+      }
+    },
+    {
+      "at": "049C51",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Byte-index secondary-stock request.",
+      "notes": {
+        "049C55": "Bit 3 of +A5 blocks another request.",
+        "049C59": "No secondary stock returns without touching blink state.",
+        "049C5D": "Nonzero character uses the literal request.",
+        "049C5F": "X indexes the request table with +8F. Under DB $06, values one and two select $02 and $08.",
+        "049C62": "Join the request store."
+      }
+    },
+    {
+      "at": "049C64",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the queued secondary shot before conditional blink cleanup.",
+      "notes": {
+        "049C64": "The other character selects $08 directly.",
+        "049C66": "Write the selected request.",
+        "049C68": "Clear the pending secondary stock, leaving +B7 intact.",
+        "049C6A": "Clear the request modifier.",
+        "049C6C": "Tail-call the conditional helper with byte indices."
+      }
+    },
+    {
+      "at": "049C6F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "No request.",
+      "notes": {
+        "049C6F": "Blocked or absent stock returns directly."
+      }
+    },
+    {
+      "at": "049AF0",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Wide-index caller setup.",
+      "notes": {
+        "049AF2": "The current animation flags must have bit 6 set to try allocating.",
+        "049AF4": "The pool search leaves M8 X16 and returns Z set for a free slot."
+      }
+    },
+    {
+      "at": "049AF8",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Preserve a live slot address across conditional cleanup.",
+      "notes": {
+        "049AF8": "Allocation failure skips initialization.",
+        "049AFA": "Pass the absolute slot offset in 16-bit X.",
+        "049AFF": "Mark bit 3 of +A5 to suppress a duplicate secondary request.",
+        "049B03": "Write the slot-specific value via the recovered wide X.",
+        "049B06": "Mirror the byte globally.",
+        "049B09": "Only now restore byte indices."
+      }
+    },
+    {
+      "at": "049CA6",
+      "count": 22,
+      "m": 8,
+      "x": 16,
+      "role": "Secondary shot initialization uses X16 before and after the helper.",
+      "notes": {
+        "049CA6": "Clear slot byte +18.",
+        "049CA9": "Clear the player resume phase.",
+        "049CAD": "Set slot byte +12 to four.",
+        "049CB2": "Move the preceding zero to the hidden accumulator high byte.",
+        "049CB7": "Add secondary stock to twice the character selector using byte arithmetic.",
+        "049CBB": "Transfer the zero-extended byte sum to Y16.",
+        "049CBC": "Read DB:$B3FC plus Y. This is an indexed byte read, not a pointer dereference.",
+        "049CBF": "Store the selected weapon ID at slot +0A.",
+        "049CC3": "Write ID plus one to the global byte.",
+        "049CC6": "Consume the secondary stock.",
+        "049CC8": "$AD88 must save the full X slot word here, including when $B6D6 resets the index width.",
+        "049CCD": "Store the character selector at slot +0B after returning.",
+        "049CD2": "Issue the CPU command. The shared activation tail begins at $9CD6."
+      }
+    },
+    {
+      "at": "04B045",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon selection can clear remaining stocks independently of $AD76.",
+      "notes": {
+        "04B047": "Write two to +11 after the selection scan.",
+        "04B04B": "A pending first stock skips the helper and the following four clears.",
+        "04B04D": "Attempt common cleanup.",
+        "04B050": "Clear both blink fields even if the helper returned early.",
+        "04B054": "Drop the second stock.",
+        "04B056": "Drop the saber stock."
+      }
+    },
+    {
+      "at": "04B0A5",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Hyper Charge exit explicitly enables the common cleanup body.",
+      "notes": {
+        "04B0A9": "Any selection other than $12 returns through $B0C4.",
+        "04B0AB": "Clear +BE.",
+        "04B0AF": "Clear mask $86, including the protective bit 7.",
+        "04B0B1": "Clear both arm stocks.",
+        "04B0B5": "Clear stored saber.",
+        "04B0B7": "Clear phase, blink level, blink timer and counter before calling.",
+        "04B0BF": "The just-cleared high bit admits the normal cleanup path.",
+        "04B0C2": "Branch to the immediate return."
+      }
+    },
+    {
+      "at": "04B0C4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Hyper Charge helper return.",
+      "notes": {
+        "04B0C4": "Return to the weapon-selection code."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action byte. The exclusion predicate returns Z set for $0E, $16, $18, $1C, $22, $2E, $36 or $42.",
+      "refs": [
+        "04ADCA",
+        "04ADE8"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Weapon selection. Zero admits the buster stock path. Selection $12 exits the ordinary phase dispatcher and has a separate reset.",
+      "refs": [
+        "04ABA0",
+        "04ADAC",
+        "04B0A5"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Held buttons. Mask $40 distinguishes continued charge from release.",
+      "refs": [
+        "04ABC5",
+        "04AC10",
+        "04AC46",
+        "04ACB8",
+        "04AD2C"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$57",
+      "size": 1,
+      "meaning": "Unsigned charge count. Thresholds shown are 20, 80 and 140 updates. The subsequent threshold of 200 is in the saber review. Maximum phase writes 201 even on release.",
+      "refs": [
+        "04ABD3",
+        "04ABE3",
+        "04AC33",
+        "04AC8E",
+        "04AD2A"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$58",
+      "size": 1,
+      "meaning": "Even byte offset in the seven-word charge table. Zero is idle, two begins counting, four and six handle ordinary releases, eight and ten handle stored shots, and twelve retains the saber.",
+      "refs": [
+        "04ABB0",
+        "04ABD1",
+        "04ABFB",
+        "04AC43",
+        "04ACA3",
+        "04AD6C",
+        "04AD73"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$59",
+      "size": 1,
+      "meaning": "Queued request. Values in these release paths include $02 for phase four, $04 for a diverted high charge, and $06 for a support shot.",
+      "refs": [
+        "04AC28",
+        "04ADBF",
+        "04AD49",
+        "049C66"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$5A",
+      "size": 1,
+      "meaning": "Blink countdown byte. A secondary shot followed by a saber can preserve its current remaining value.",
+      "refs": [
+        "04AC1F",
+        "04AC55",
+        "04ACA9",
+        "04AD94",
+        "04ADB2",
+        "04B0BB"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$5B",
+      "size": 1,
+      "meaning": "Blink level byte. Thresholds set 4, 2 and 1. Clearing the level is a caller or $AD88 decision, independent of the command call.",
+      "refs": [
+        "04ABF3",
+        "04AC3D",
+        "04ACA7",
+        "04AD92",
+        "04ADB0",
+        "04B0B9"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$82",
+      "size": 1,
+      "meaning": "Palette program index, zero on an unstocked first threshold and $0C at the two-stock threshold.",
+      "refs": [
+        "04ABF7",
+        "04ACAD"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$87",
+      "size": 1,
+      "meaning": "Bit 0 guards the first threshold request. The common cleanup clears only bit 6 and does not branch on its old value.",
+      "refs": [
+        "04ABFD",
+        "04AD7D"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$8E",
+      "size": 1,
+      "meaning": "First arm stock. Queued support shots and unmatched high-phase releases clear it. A pending stock suppresses the four clears at $B050.",
+      "refs": [
+        "04ACB1",
+        "04ACF3",
+        "04AD60",
+        "04ADC3",
+        "04B049"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$8F",
+      "size": 1,
+      "meaning": "Secondary arm stock. A nonzero byte protects the current blink in early release handlers. A queued or initialized secondary shot clears this before testing the saber.",
+      "refs": [
+        "04AC19",
+        "04AC4F",
+        "04ACB3",
+        "049C68",
+        "049CC6"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$A5",
+      "size": 1,
+      "meaning": "Bit 3 suppresses duplicate secondary requests and is set after successful slot initialization.",
+      "refs": [
+        "049C51",
+        "049AFF"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$A9",
+      "size": 1,
+      "meaning": "Request modifier. The support route sets $08. Ordinary and diverted requests clear the byte.",
+      "refs": [
+        "04AC2A",
+        "04ACE0",
+        "04AD4D",
+        "04ADC1"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$AC",
+      "size": 1,
+      "meaning": "Bit 7 bypasses the common release cleanup and the secondary blink reset. Bit 5 is set by continued Shot input. Hyper Charge exit clears bits 7, 2 and 1.",
+      "refs": [
+        "04AD76",
+        "04AD8A",
+        "04AD34",
+        "04B0AF"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$B6",
+      "size": 1,
+      "meaning": "Character byte. Zero identifies X. The slot ID index combines twice this value and the secondary stock.",
+      "refs": [
+        "04AC96",
+        "049C5B",
+        "049CB3",
+        "049CCB"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$B7",
+      "size": 1,
+      "meaning": "Nonzero saber stock preserves the blink during secondary consumption and selects phase $0C after a maximum buster release.",
+      "refs": [
+        "04ABCB",
+        "04AD62",
+        "04AD6F",
+        "04AD8E",
+        "04ADB6",
+        "04B0B5"
+      ]
+    },
+    {
+      "base": "Allocated weapon record at 16-bit X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Adjacent bytes for weapon ID and character subtype. X is the absolute slot address, retained through the conditional cleanup.",
+      "refs": [
+        "049CBF",
+        "049CCD"
+      ]
+    },
+    {
+      "base": "DB:$B332 request bytes",
+      "offset": "+$00",
+      "size": 3,
+      "meaning": "Under the standard DB assumption, offsets zero through two contain $00, $02 and $08. Stock values one and two select the two nonzero requests by byte index.",
+      "refs": [
+        "049C5F",
+        "04ACD9"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04ABB5",
+      "width": 2,
+      "bank": "04",
+      "target": "04ABC3",
+      "use": "04ABB2",
+      "meaning": "Program bank $04, phase offset $00 selects idle."
+    },
+    {
+      "at": "04ABB7",
+      "width": 2,
+      "bank": "04",
+      "target": "04ABD6",
+      "use": "04ABB2",
+      "meaning": "Program bank $04, phase offset $02 selects early charging."
+    },
+    {
+      "at": "04ABB9",
+      "width": 2,
+      "bank": "04",
+      "target": "04AC10",
+      "use": "04ABB2",
+      "meaning": "Program bank $04, phase offset $04 selects first threshold."
+    },
+    {
+      "at": "04ABBB",
+      "width": 2,
+      "bank": "04",
+      "target": "04AC46",
+      "use": "04ABB2",
+      "meaning": "Program bank $04, phase offset $06 selects ordinary full charge."
+    },
+    {
+      "at": "04ABBD",
+      "width": 2,
+      "bank": "04",
+      "target": "04ACB8",
+      "use": "04ABB2",
+      "meaning": "Program bank $04, phase offset $08 selects stored arm shots."
+    },
+    {
+      "at": "04ABBF",
+      "width": 2,
+      "bank": "04",
+      "target": "04AD28",
+      "use": "04ABB2",
+      "meaning": "Program bank $04, phase offset $0A selects maximum charge."
+    },
+    {
+      "at": "04ABC1",
+      "width": 2,
+      "bank": "04",
+      "target": "04AD6F",
+      "use": "04ABB2",
+      "meaning": "Program bank $04, phase offset $0C selects stored saber."
+    },
+    {
+      "at": "04AC17",
+      "width": 2,
+      "bank": "04",
+      "target": "04AD76",
+      "use": "04AC16",
+      "meaning": "Common release cleanup from phase four."
+    },
+    {
+      "at": "04AC4D",
+      "width": 2,
+      "bank": "04",
+      "target": "04AD76",
+      "use": "04AC4C",
+      "meaning": "Common release cleanup from phase six."
+    },
+    {
+      "at": "04ACBF",
+      "width": 2,
+      "bank": "04",
+      "target": "04AD76",
+      "use": "04ACBE",
+      "meaning": "Common release cleanup from phase eight."
+    },
+    {
+      "at": "04AD39",
+      "width": 2,
+      "bank": "04",
+      "target": "04AD76",
+      "use": "04AD38",
+      "meaning": "Common release cleanup from maximum charge."
+    },
+    {
+      "at": "04B04E",
+      "width": 2,
+      "bank": "04",
+      "target": "04AD76",
+      "use": "04B04D",
+      "meaning": "Common release cleanup from weapon selection with no first stock."
+    },
+    {
+      "at": "04B0C0",
+      "width": 2,
+      "bank": "04",
+      "target": "04AD76",
+      "use": "04B0BF",
+      "meaning": "Common release cleanup from Hyper Charge exit."
+    },
+    {
+      "at": "04AD82",
+      "width": 3,
+      "bank": "01",
+      "target": "01802B",
+      "use": "04AD81",
+      "meaning": "Long CPU command call. The status register is saved and restored by the producer."
+    },
+    {
+      "at": "04AD86",
+      "width": 2,
+      "bank": "04",
+      "target": "04B6D6",
+      "use": "04AD85",
+      "meaning": "Palette service tail call. The service returns directly to the original caller."
+    },
+    {
+      "at": "04AD97",
+      "width": 2,
+      "bank": "04",
+      "target": "04B6D6",
+      "use": "04AD96",
+      "meaning": "Palette service call inside the register-saving wrapper."
+    },
+    {
+      "at": "049C6D",
+      "width": 2,
+      "bank": "04",
+      "target": "04AD88",
+      "use": "049C6C",
+      "meaning": "Tail call after a queued secondary stock request with byte indices."
+    },
+    {
+      "at": "049CC9",
+      "width": 2,
+      "bank": "04",
+      "target": "04AD88",
+      "use": "049CC8",
+      "meaning": "Call during secondary slot setup with a 16-bit weapon index."
+    },
+    {
+      "at": "049AF5",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8C4",
+      "use": "049AF4",
+      "meaning": "The shared slot search returns M8 X16."
+    },
+    {
+      "at": "049AFB",
+      "width": 2,
+      "bank": "04",
+      "target": "049CA6",
+      "use": "049AFA",
+      "meaning": "Initialize the allocated secondary weapon."
+    },
+    {
+      "at": "04ACC2",
+      "width": 2,
+      "bank": "04",
+      "target": "04ADAC",
+      "use": "04ACC1",
+      "meaning": "Nonzero selection diversion for phase eight."
+    },
+    {
+      "at": "04AD3C",
+      "width": 2,
+      "bank": "04",
+      "target": "04ADAC",
+      "use": "04AD3B",
+      "meaning": "Same diversion for maximum charge."
+    },
+    {
+      "at": "04AC22",
+      "width": 2,
+      "bank": "04",
+      "target": "04ADCA",
+      "use": "04AC21",
+      "meaning": "Check action exclusions after the first threshold release."
+    },
+    {
+      "at": "04ADB9",
+      "width": 2,
+      "bank": "04",
+      "target": "04ADCA",
+      "use": "04ADB8",
+      "meaning": "Check action exclusions after discarding the stocks for a nonzero selection."
+    }
+  ],
+  "gaps": [
+    "Static comparison with SnesBusterChargeControl.Step. Its phase 4 and 6 release clears PaletteLevel and PaletteTimer unconditionally before possible saber storage. The ROM skips that clear for nonzero +8F. Step also checks the second stock but omits the direct +B7 check in phase zero. Reachability of these combinations through normal gameplay and host-side guards was not established.",
+    "SnesBusterChargeControl.ConsumeStored(true) preserves both timers for a stored saber, matching one branch of $AD88. It has no +AC bit 7 parameter. How Hyper Charge and other host logic enforce that guard remains open.",
+    "Table reads at $B332 and $B3FC assume the ordinary data bank $06 installed at $00:8038. The reviewed subroutines do not establish DB themselves. Reaching them with every possible caller bank was not verified. Dispatch bounds describe the observed phase and stock writers, with no masking of invalid phase indices.",
+    "Only the CPU command call and register preservation are considered. Palette contents, audio data, frame alignment, collision outcomes and actual in-game behavior were not tested."
+  ]
+}

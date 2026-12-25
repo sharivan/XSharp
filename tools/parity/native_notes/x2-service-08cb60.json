@@ -1,0 +1,872 @@
+{
+  "id": "x2-service-08cb60",
+  "game": "X2",
+  "title": "Terrain material probes and the two-pass scene loader",
+  "summary": "In X2 USA, the local probe at $08:CB60 converts an actor direct page to an index and enters the same sampler as $08:CB6F at $08:CB76. The result is the whole material byte. The caller decides whether to preserve its upper bits. The stage loader at $00:B83A supplies both the live scene map and the long pointer at $09C2. With D=$0000 and DBR=$06 it uses three-byte table entries selected by 3 times the stage, as in MMXCore's $86 LoROM mirrors. It expands foreground and background in sequence. A static read of both layers for stages $00 through $0C found 715 runs, 2,887 foreground directory entries and 1,308 background entries. Every stream expanded to its width times height, with scene IDs below its scene count. One reproducible foreground sample is stage $06 at pixel (640,640). The directory byte at $7E:E842 selects scene 4, block word $14:8248 selects $004F and its first map word at $17:AF40 is $00AA. The loader places that word at $7E:3110. With no intervening map edit the probe reads $84 at $16:F32B, while the dash test keeps $04.",
+  "sources": [
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "docs/parity/native-code/x2/x2-terrain-slopes.md",
+    "docs/parity/native-code/x2/x2-air-dash.md",
+    "docs/parity/native-code/x2/x2-speed-burner.md"
+  ],
+  "blocks": [
+    {
+      "at": "08D62B",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Air-dash side probe with a word-sized descriptor index.",
+      "notes": {
+        "08D62B": "Save the computed Y offset. The surrounding $08:D60C routine widened X via REP #$11.",
+        "08D62D": "Call the local entry with D at the player and 16-bit X holding the shape offset.",
+        "08D630": "The caller discards material bits 7 and 6.",
+        "08D632": "Compare the remaining class with $33.",
+        "08D634": "Skip the second probe when the first class is at least $33."
+      }
+    },
+    {
+      "at": "02B793",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Contrast an actor testing the complete returned byte.",
+      "notes": {
+        "02B793": "Reset the horizontal offset.",
+        "02B795": "Reset the vertical offset, placing the sample at the actor origin.",
+        "02B797": "Use the bank-crossing wrapper.",
+        "02B79B": "Test the full byte against zero. No $3F mask is applied.",
+        "02B79D": "Nonzero skips this auxiliary call.",
+        "02B79F": "Run the additional helper only for zero material.",
+        "02B7A3": "Return to this actor's caller."
+      }
+    },
+    {
+      "at": "08CB5C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge a long call to the local actor probe.",
+      "notes": {
+        "08CB5C": "Preserve the caller's widths on entry to the common service. This example uses a byte index.",
+        "08CB5F": "Return across banks, with the material in A."
+      }
+    },
+    {
+      "at": "08CB60",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Bind the actor as a word index and move scratch work to page zero.",
+      "notes": {
+        "08CB60": "Save the caller's actor direct page. Widths shown here follow the dash call.",
+        "08CB61": "Save X at its incoming width. The long wrapper also admits X8.",
+        "08CB62": "Save P above the original X so PLP restores the correct pop width.",
+        "08CB63": "Widen both A and the index registers.",
+        "08CB65": "Read the full actor base from D.",
+        "08CB66": "Use that base as the actor index.",
+        "08CB6A": "Install D=$0000 after loading zero.",
+        "08CB6B": "Use byte arithmetic with 16-bit indices.",
+        "08CB6D": "Join the alternate entry after its prologue. Both paths now have D=0 and X=actor."
+      }
+    },
+    {
+      "at": "08CB76",
+      "count": 31,
+      "m": 8,
+      "x": 16,
+      "role": "Build signed probes and one-based local coordinates.",
+      "notes": {
+        "08CB76": "Begin the high byte of the signed horizontal displacement at zero.",
+        "08CB78": "Read actor +$29 using the newly bound X index.",
+        "08CB7A": "A nonnegative offset needs no sign fill.",
+        "08CB7C": "Use $FF for negative offsets.",
+        "08CB7F": "Add integer X low, preserving carry for the high byte.",
+        "08CB81": "Cache sampled X low.",
+        "08CB85": "Combine the actor's high byte, sign extension and low-byte carry.",
+        "08CB87": "Complete sampled X modulo 65536.",
+        "08CB89": "Begin the Y sign byte at zero.",
+        "08CB8B": "Read actor +$2A.",
+        "08CB8D": "Skip sign fill for a nonnegative offset.",
+        "08CB8F": "Sign-extend negative Y.",
+        "08CB92": "Add integer Y low.",
+        "08CB94": "Save sampled Y low.",
+        "08CB98": "Align the low Y byte to the top of a 16-pixel tile. AND preserves the carry.",
+        "08CB9C": "Add high Y and the sign byte with carry.",
+        "08CB9E": "Complete sampled Y.",
+        "08CBA0": "Copy high Y into the tile origin.",
+        "08CBA7": "Save one plus the low four X bits, in the range 1 through 16.",
+        "08CBAE": "Save the corresponding Y value."
+      }
+    },
+    {
+      "at": "08CBB0",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve the mutable map word and read one material byte.",
+      "notes": {
+        "08CBB0": "Widen A for the scene and map arithmetic.",
+        "08CBB2": "Get the foreground offset in X. The directory index is 32 times scene Y plus scene X, each masked to five bits. The result is 512 times the scene ID plus 32 times the tile row plus twice the tile column.",
+        "08CBB5": "Read the live map word from the scene buffer.",
+        "08CBB9": "Use the full 16-bit word as a byte index without multiplying or masking it.",
+        "08CBBA": "Fetch the material address word set by the foreground pass.",
+        "08CBBD": "Write its low two pointer bytes.",
+        "08CBBF": "Read the bank byte together with the neighboring byte at $09C5.",
+        "08CBC2": "Only $12 completes the long pointer. $13 is overwritten as well.",
+        "08CBC4": "Read a word at the 24-bit material base plus Y.",
+        "08CBC6": "Keep the low byte. Classification belongs to each caller.",
+        "08CBC9": "Restore the incoming widths before pulling X."
+      }
+    },
+    {
+      "at": "08CBCA",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Unwind the stack on the illustrated dash path.",
+      "notes": {
+        "08CBCA": "Restore the original X with the width saved on entry. A narrow caller pulls one byte instead.",
+        "08CBCB": "Restore D. PLX and PLD can change N and Z, so flags need not classify A.",
+        "08CBCC": "Return to the caller or the long-call wrapper. Y was used as scratch."
+      }
+    },
+    {
+      "at": "009E72",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the shared two-layer loader.",
+      "notes": {
+        "009E72": "Read the stage setup flag.",
+        "009E75": "The relative displacement is zero. Both outcomes reach the same JSR.",
+        "009E77": "Call the map loader before the checkpoint camera routine at $00:9E82."
+      }
+    },
+    {
+      "at": "00B83A",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare foreground pointers and pin the collision table for subsequent probes.",
+      "notes": {
+        "00B83A": "Preserve the incoming status across both layers.",
+        "00B83B": "Select byte arithmetic and byte indices.",
+        "00B83D": "Clear both scene directories.",
+        "00B840": "Load the stage byte.",
+        "00B845": "Add the stage to twice itself, selecting a three-byte entry.",
+        "00B848": "Keep that byte offset in X.",
+        "00B849": "Use word loads with an eight-bit index.",
+        "00B84B": "Select offset zero in both output-base tables.",
+        "00B84D": "Fetch the foreground layout address.",
+        "00B850": "Set the first two bytes of the input pointer.",
+        "00B855": "The low byte becomes its bank. The extra high byte is outside the long pointer.",
+        "00B857": "Fetch the foreground scene-table address.",
+        "00B85A": "Store the scene address word.",
+        "00B85F": "Complete the scene pointer in $18-$1A.",
+        "00B861": "Fetch the foreground block-table address.",
+        "00B864": "Store the block address word.",
+        "00B869": "Complete the block pointer in $20-$22.",
+        "00B86B": "Fetch the separate map-definition address.",
+        "00B86E": "Keep its word at $09C5.",
+        "00B871": "Fetch the foreground collision-table address from $06:8A44 plus 3 times stage.",
+        "00B874": "Install the material-table word read later at $08:CBBA.",
+        "00B877": "Narrow A for the two persistent bank bytes.",
+        "00B87C": "Complete the map-definition pointer.",
+        "00B87F": "Read the corresponding collision-table bank.",
+        "00B882": "Complete the material pointer at $09C2-$09C4.",
+        "00B885": "Expand the foreground. This call returns with both widths set to 16 bits."
+      }
+    },
+    {
+      "at": "00B888",
+      "count": 28,
+      "m": 16,
+      "x": 16,
+      "role": "Select the background tables without replacing the collision pointer.",
+      "notes": {
+        "00B888": "Call the one-instruction return stub.",
+        "00B88B": "Restore byte widths explicitly after foreground expansion.",
+        "00B88D": "Reload the stage.",
+        "00B892": "Form the three-byte directory offset again.",
+        "00B896": "Widen the accumulator for pointer setup.",
+        "00B898": "Advance the output selector by one.",
+        "00B89A": "Advance again, selecting the second word of each output table.",
+        "00B89C": "Read the background layout address.",
+        "00B89F": "Replace the first two bytes of the scratch layout pointer.",
+        "00B8A4": "Supply the layout bank byte.",
+        "00B8A6": "Read the background scene address.",
+        "00B8A9": "Store it in the shared scene pointer.",
+        "00B8AE": "Complete its bank byte.",
+        "00B8B0": "Read the background block address.",
+        "00B8B3": "Store its address word.",
+        "00B8B8": "Complete its bank byte.",
+        "00B8BA": "Read the background map-definition word.",
+        "00B8BD": "Keep it separately from the foreground map and collision pointers.",
+        "00B8C0": "Narrow A for a single bank byte.",
+        "00B8C5": "Complete the pointer at $09C8-$09CA.",
+        "00B8C8": "Run the same expansion with output selector 2."
+      }
+    },
+    {
+      "at": "00B8CB",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Restore the outer status after the background expansion.",
+      "notes": {
+        "00B8CB": "The second expansion also returns with both widths at 16 bits."
+      }
+    },
+    {
+      "at": "00B8CC",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the stage setup call.",
+      "notes": {
+        "00B8CC": "Return with the status originally saved at $00:B83A."
+      }
+    },
+    {
+      "at": "00B9BE",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Clear two 32 by 32 scene directories.",
+      "notes": {
+        "00B9BE": "Work with two-byte stores and 16-bit indices.",
+        "00B9C0": "Start at the final even offset of a 1024-byte directory.",
+        "00B9C6": "Clear one foreground word.",
+        "00B9CA": "Clear the matching background word.",
+        "00B9D0": "Repeat after stepping down by two until X wraps below zero.",
+        "00B9D2": "Return to byte widths.",
+        "00B9D4": "Both directories now contain scene ID zero throughout."
+      }
+    },
+    {
+      "at": "00B9D5",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Observe the intermediate return stub.",
+      "notes": {
+        "00B9D5": "Return without touching registers, data or flags between the two passes."
+      }
+    },
+    {
+      "at": "00B8CD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Expand the selected compressed layout to staging RAM.",
+      "notes": {
+        "00B8CD": "Keep byte data and widen both index registers.",
+        "00B8CF": "Read the layout through $10, then redirect that pointer to the expanded header."
+      }
+    },
+    {
+      "at": "00B978",
+      "count": 28,
+      "m": 8,
+      "x": 16,
+      "role": "Decode repeated and ascending runs from the selected layout.",
+      "notes": {
+        "00B978": "Y indexes input from zero.",
+        "00B97B": "X indexes the decompressed scene bytes from zero.",
+        "00B97E": "Copy the directory width.",
+        "00B985": "Copy its height.",
+        "00B98C": "Copy the number of stored scenes.",
+        "00B991": "Read a run control byte.",
+        "00B995": "Stop on $FF before fetching a seed.",
+        "00B997": "Preserve the original control byte for testing bit 7.",
+        "00B999": "Keep the low seven bits as the output count.",
+        "00B99B": "The decrement below is an eight-bit countdown.",
+        "00B99E": "Read the starting scene ID for this run.",
+        "00B9A1": "Emit the current ID after the three-byte header.",
+        "00B9A5": "BIT uses the control byte's sign independently of the output value.",
+        "00B9A7": "A set high bit repeats the same scene.",
+        "00B9A9": "Otherwise increment the scene ID modulo 256.",
+        "00B9AA": "Advance to the next output byte.",
+        "00B9AB": "Count the byte just written.",
+        "00B9AD": "Continue until the byte counter reaches zero.",
+        "00B9AF": "Fetch the next control byte."
+      }
+    },
+    {
+      "at": "00B9B1",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Replace the input pointer with the expanded layout.",
+      "notes": {
+        "00B9B3": "Write low address byte $00.",
+        "00B9B7": "Write high address byte $F0.",
+        "00B9BB": "Use bank $7E, yielding $7E:F000.",
+        "00B9BD": "Return with A8 and X16 unchanged as widths."
+      }
+    },
+    {
+      "at": "00B8D2",
+      "count": 34,
+      "m": 8,
+      "x": 16,
+      "role": "Copy compact rows into a directory with a 32-byte stride.",
+      "notes": {
+        "00B8D2": "Restart the source index on the expanded header.",
+        "00B8D7": "Save width in scenes.",
+        "00B8DC": "Save height in scenes.",
+        "00B8DF": "Skip the scene count for this copy. The next byte is the first scene ID.",
+        "00B8E2": "Zero the hidden high byte of A before transferring the layer selector to X16.",
+        "00B8E3": "Load 0 for foreground or 2 for background.",
+        "00B8E6": "Read the directory displacement from bank $06.",
+        "00B8E9": "Save its low byte.",
+        "00B8EE": "Complete the row displacement. The two values are $0000 and $0400.",
+        "00B8F0": "Start this row at the selected directory base plus row times 32.",
+        "00B8F4": "Reset the remaining columns to the original width.",
+        "00B8F6": "Read the next expanded scene ID.",
+        "00B8F8": "Write one directory byte at $7E:E800 plus X.",
+        "00B8FE": "Count one column.",
+        "00B900": "Repeat until the entire source row has been copied.",
+        "00B905": "Advance the row base by 32 bytes regardless of layout width.",
+        "00B907": "Store its low byte.",
+        "00B90B": "Propagate the carry into the high byte.",
+        "00B90D": "Store the next row's high byte.",
+        "00B90F": "Count one row.",
+        "00B911": "Restart the column loop for any remaining row."
+      }
+    },
+    {
+      "at": "00B913",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Select the base for expanded 16 by 16 map-word grids.",
+      "notes": {
+        "00B913": "Use word operations for indices, counters and map entries.",
+        "00B915": "Revisit header byte 2.",
+        "00B91A": "Discard the overlapping first scene ID.",
+        "00B91D": "Count every stored scene, independent of the number of directory cells.",
+        "00B91F": "Use the same layer selector as for the directory.",
+        "00B922": "Read the word displacement $0000 or $7E00 from $06:8884 plus X.",
+        "00B925": "Set the first output offset relative to $7E:2800.",
+        "00B926": "Start at the first 128-byte scene definition."
+      }
+    },
+    {
+      "at": "00B929",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Set an eight-by-eight block loop for each scene.",
+      "notes": {
+        "00B929": "Save the source offset of this scene on the stack.",
+        "00B92D": "Initialize eight block rows.",
+        "00B932": "Initialize eight block columns for this row."
+      }
+    },
+    {
+      "at": "00B934",
+      "count": 20,
+      "m": 16,
+      "x": 16,
+      "role": "Expand one block to four map words in row order.",
+      "notes": {
+        "00B934": "Preserve the scene-table cursor while Y indexes a block.",
+        "00B935": "Read a 16-bit block number.",
+        "00B939": "Three shifts scale the block number by eight bytes.",
+        "00B93B": "Read the upper-left map word through the block pointer.",
+        "00B93D": "Write the first map word.",
+        "00B945": "Place the upper-right word two bytes to the right.",
+        "00B94D": "Place the lower-left word one 32-byte map row below.",
+        "00B955": "Place the lower-right word at offset $22."
+      }
+    },
+    {
+      "at": "00B959",
+      "count": 21,
+      "m": 16,
+      "x": 16,
+      "role": "Advance source and output cursors, then repeat by column, row and scene.",
+      "notes": {
+        "00B959": "Recover the scene cursor, then advance by one two-byte block number.",
+        "00B95C": "Four increments move X beyond this pair of map columns.",
+        "00B960": "Count one completed block.",
+        "00B962": "Read the next block in this row.",
+        "00B965": "Clear carry for the additional row stride.",
+        "00B966": "Skip the second map row, already populated through the +$20 and +$22 writes.",
+        "00B969": "The next block row begins 64 bytes after the previous one.",
+        "00B96A": "Count one block row.",
+        "00B96C": "Start another row if fewer than eight rows are complete.",
+        "00B96E": "Recover the previous scene's input start in A.",
+        "00B96F": "Advance by 128 bytes. Carry comes from the preceding row-base addition, which does not overflow on the checked tables.",
+        "00B972": "Install the next scene source offset.",
+        "00B973": "Count a full 512-byte output scene.",
+        "00B975": "Continue for the remaining stored scenes.",
+        "00B977": "Return with word-sized accumulator and indices."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X, little-endian in pixels. The horizontal displacement is added with an explicit sign byte and carry.",
+      "refs": [
+        "08CB7F",
+        "08CB83",
+        "08CB85"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y, little-endian in pixels.",
+      "refs": [
+        "08CB92",
+        "08CB9A",
+        "08CB9C"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Two signed byte displacements, X followed by Y in pixels. The actor-origin example clears both before testing.",
+      "refs": [
+        "02B793",
+        "02B795",
+        "08CB78",
+        "08CB8B"
+      ]
+    },
+    {
+      "base": "Probe scratch with D=0",
+      "offset": "$00",
+      "size": 4,
+      "meaning": "Sampled integer X and Y words after signed displacement, reduced modulo 65536.",
+      "refs": [
+        "08CB81",
+        "08CB87",
+        "08CB94",
+        "08CB9E"
+      ]
+    },
+    {
+      "base": "Probe scratch with D=0",
+      "offset": "$0A",
+      "size": 2,
+      "meaning": "Integer tile top, equal to sampled Y with the low four bits cleared.",
+      "refs": [
+        "08CB98",
+        "08CBA0"
+      ]
+    },
+    {
+      "base": "Probe scratch with D=0",
+      "offset": "$0C",
+      "size": 1,
+      "meaning": "One-based column within the 16-pixel tile. The byte at $0D is not written here.",
+      "refs": [
+        "08CBA7"
+      ]
+    },
+    {
+      "base": "Probe scratch with D=0",
+      "offset": "$0E",
+      "size": 1,
+      "meaning": "One-based row within the 16-pixel tile.",
+      "refs": [
+        "08CBAE"
+      ]
+    },
+    {
+      "base": "Probe scratch with D=0",
+      "offset": "$10",
+      "size": 3,
+      "meaning": "Material-table pointer from $09C2. A word store at $12 also clobbers $13. The map word is used unscaled as the byte displacement in Y.",
+      "refs": [
+        "08CBBD",
+        "08CBC2",
+        "08CBC4"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Stage number. Both loader passes multiply this byte by three for their respective long-pointer tables.",
+      "refs": [
+        "00B840",
+        "00B845",
+        "00B88D",
+        "00B892"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09C2",
+      "size": 3,
+      "meaning": "Foreground material-table pointer, set only during the first pass. The low word comes from $06:8A44 + 3 times stage and the bank follows at entry byte 2.",
+      "refs": [
+        "00B871",
+        "00B874",
+        "00B87F",
+        "00B882",
+        "08CBBA",
+        "08CBBF"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09C5",
+      "size": 3,
+      "meaning": "Persistent foreground map-definition pointer, distinct from the word grid in WRAM and the material table.",
+      "refs": [
+        "00B86B",
+        "00B86E",
+        "00B87C"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09C8",
+      "size": 3,
+      "meaning": "Persistent background map-definition pointer.",
+      "refs": [
+        "00B8BA",
+        "00B8BD",
+        "00B8C5"
+      ]
+    },
+    {
+      "base": "Level setup direct page",
+      "offset": "$D6",
+      "size": 2,
+      "meaning": "Layer table displacement in bytes. Zero selects the first word and two selects the second.",
+      "refs": [
+        "00B84B",
+        "00B898",
+        "00B89A",
+        "00B8E3",
+        "00B91F"
+      ]
+    },
+    {
+      "base": "Level setup direct page",
+      "offset": "$10",
+      "size": 3,
+      "meaning": "Selected layout pointer, replaced with $7E:F000 after expansion. The initial pointer setup also writes $13 as a side effect of the word store at $12.",
+      "refs": [
+        "00B850",
+        "00B855",
+        "00B89F",
+        "00B8A4",
+        "00B9B3",
+        "00B9B7",
+        "00B9BB"
+      ]
+    },
+    {
+      "base": "Level setup direct page",
+      "offset": "$18",
+      "size": 3,
+      "meaning": "Pointer to a packed scene array. Each scene occupies 128 bytes, eight rows of eight block-number words. The setup writes one extra byte at $1B.",
+      "refs": [
+        "00B85A",
+        "00B85F",
+        "00B8A9",
+        "00B8AE",
+        "00B935",
+        "00B96F"
+      ]
+    },
+    {
+      "base": "Level setup direct page",
+      "offset": "$20",
+      "size": 3,
+      "meaning": "Pointer to eight-byte blocks, each four map words in upper-left, upper-right, lower-left and lower-right order. Setup also writes $23.",
+      "refs": [
+        "00B864",
+        "00B869",
+        "00B8B3",
+        "00B8B8",
+        "00B93B",
+        "00B943",
+        "00B94B",
+        "00B953"
+      ]
+    },
+    {
+      "base": "Layout stream",
+      "offset": "+$00",
+      "size": 3,
+      "meaning": "Width and height in 256-pixel scenes followed by the number of stored scenes. All three are unsigned bytes.",
+      "refs": [
+        "00B97C",
+        "00B983",
+        "00B98A",
+        "00B918"
+      ]
+    },
+    {
+      "base": "Layout stream",
+      "offset": "+$03",
+      "size": 2,
+      "meaning": "First run pair. Control low seven bits give count and bit 7 selects repeat instead of increment. Each seed follows its control. A lone $FF at a control position terminates the stream.",
+      "refs": [
+        "00B991",
+        "00B995",
+        "00B99E",
+        "00B9A7",
+        "00B9A9"
+      ]
+    },
+    {
+      "base": "Loader staging in WRAM",
+      "offset": "$7E:F000",
+      "size": 3,
+      "meaning": "The three-byte header is copied before the scene IDs. Both passes reuse this buffer.",
+      "refs": [
+        "00B97E",
+        "00B985",
+        "00B98C",
+        "00B9A1"
+      ]
+    },
+    {
+      "base": "Scene directories in WRAM",
+      "offset": "$7E:E800",
+      "size": 1024,
+      "meaning": "Foreground scene IDs with a 32-byte row stride. The initial clear leaves zero outside the copied rectangle.",
+      "refs": [
+        "00B9C6",
+        "00B8F8",
+        "00B905",
+        "08CBB2"
+      ]
+    },
+    {
+      "base": "Scene directories in WRAM",
+      "offset": "$7E:EC00",
+      "size": 1024,
+      "meaning": "Background scene IDs at offset $0400 from the foreground directory.",
+      "refs": [
+        "00B9CA",
+        "00B8E6",
+        "00B8EB",
+        "00B8F8"
+      ]
+    },
+    {
+      "base": "Layer output displacements in ROM",
+      "offset": "$06:8880",
+      "size": 4,
+      "meaning": "Two little-endian directory byte displacements, $0000 and $0400, relative to $7E:E800.",
+      "refs": [
+        "00B8E6",
+        "00B8EB"
+      ]
+    },
+    {
+      "base": "Layer output displacements in ROM",
+      "offset": "$06:8884",
+      "size": 4,
+      "meaning": "Two little-endian scene-grid displacements, $0000 and $7E00, relative to $7E:2800. The background begins at $7E:A600.",
+      "refs": [
+        "00B922",
+        "00B925"
+      ]
+    },
+    {
+      "base": "Expanded scene grid at $7E:2800 plus layer displacement",
+      "offset": "+$00",
+      "size": 512,
+      "meaning": "One 16 by 16 scene of little-endian map words. Every two adjacent block rows advance by 128 bytes. The static loader produces 163,328 foreground and 49,664 background words in total when the 13 stage table pairs are expanded individually.",
+      "refs": [
+        "00B93D",
+        "00B945",
+        "00B94D",
+        "00B955",
+        "00B966",
+        "08CBB5"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08D62E",
+      "width": 2,
+      "bank": "08",
+      "target": "08CB60",
+      "use": "08D62D",
+      "meaning": "Near call to the actor-based sample with X16."
+    },
+    {
+      "at": "02B798",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB5C",
+      "use": "02B797",
+      "meaning": "Long call to the shared query wrapper."
+    },
+    {
+      "at": "02B7A0",
+      "width": 3,
+      "bank": "00",
+      "target": "00D919",
+      "use": "02B79F",
+      "meaning": "Zero-material continuation from the actor-origin example."
+    },
+    {
+      "at": "08CB5D",
+      "width": 2,
+      "bank": "08",
+      "target": "08CB60",
+      "use": "08CB5C",
+      "meaning": "Transfer to the local probe with the caller's direct page."
+    },
+    {
+      "at": "08CBB3",
+      "width": 2,
+      "bank": "08",
+      "target": "08CC3C",
+      "use": "08CBB2",
+      "meaning": "Translate scratch X and Y to the live foreground map-word offset."
+    },
+    {
+      "at": "009E78",
+      "width": 2,
+      "bank": "00",
+      "target": "00B83A",
+      "use": "009E77",
+      "meaning": "Build both layer grids during stage setup."
+    },
+    {
+      "at": "00B83E",
+      "width": 2,
+      "bank": "00",
+      "target": "00B9BE",
+      "use": "00B83D",
+      "meaning": "Clear both directory pages before loading."
+    },
+    {
+      "at": "00B886",
+      "width": 2,
+      "bank": "00",
+      "target": "00B8CD",
+      "use": "00B885",
+      "meaning": "Expand the foreground directory and map words."
+    },
+    {
+      "at": "00B889",
+      "width": 2,
+      "bank": "00",
+      "target": "00B9D5",
+      "use": "00B888",
+      "meaning": "Intervening RTS stub."
+    },
+    {
+      "at": "00B8C9",
+      "width": 2,
+      "bank": "00",
+      "target": "00B8CD",
+      "use": "00B8C8",
+      "meaning": "Expand the background using the second pair of output offsets."
+    },
+    {
+      "at": "00B8D0",
+      "width": 2,
+      "bank": "00",
+      "target": "00B978",
+      "use": "00B8CF",
+      "meaning": "Decode the layout into WRAM before copying the rows."
+    },
+    {
+      "at": "06889A",
+      "width": 3,
+      "bank": "12",
+      "target": "1282EE",
+      "use": "00B84D",
+      "meaning": "Stage $06 foreground layout. Table at $06:8888, three bytes per stage. The word access at $00:B852 supplies the bank."
+    },
+    {
+      "at": "068909",
+      "width": 3,
+      "bank": "14",
+      "target": "148000",
+      "use": "00B857",
+      "meaning": "Stage $06 foreground scenes from the table at $06:88F7. Bank supplied at $00:B85C."
+    },
+    {
+      "at": "068978",
+      "width": 3,
+      "bank": "17",
+      "target": "17ACC8",
+      "use": "00B861",
+      "meaning": "Stage $06 foreground blocks from $06:8966. Bank supplied at $00:B866."
+    },
+    {
+      "at": "0689E7",
+      "width": 3,
+      "bank": "19",
+      "target": "199460",
+      "use": "00B86B",
+      "meaning": "Stage $06 foreground map definitions from $06:89D5. Bank supplied at $00:B879."
+    },
+    {
+      "at": "068A56",
+      "width": 3,
+      "bank": "16",
+      "target": "16F281",
+      "use": "00B871",
+      "meaning": "Stage $06 material table from $06:8A44. Bank supplied at $00:B87F. The raw byte at map index $00AA is $84."
+    },
+    {
+      "at": "068A5F",
+      "width": 3,
+      "bank": "16",
+      "target": "16FB0F",
+      "use": "00B871",
+      "meaning": "Stage $09 material table, using the same three-byte stride."
+    },
+    {
+      "at": "068AC5",
+      "width": 3,
+      "bank": "12",
+      "target": "128318",
+      "use": "00B89C",
+      "meaning": "Stage $06 background layout from $06:8AB3. Bank supplied at $00:B8A1."
+    },
+    {
+      "at": "068B34",
+      "width": 3,
+      "bank": "14",
+      "target": "149B00",
+      "use": "00B8A6",
+      "meaning": "Stage $06 background scenes from $06:8B22. Bank supplied at $00:B8AB."
+    },
+    {
+      "at": "068BA3",
+      "width": 3,
+      "bank": "17",
+      "target": "17C2D8",
+      "use": "00B8B0",
+      "meaning": "Stage $06 background blocks from $06:8B91. Bank supplied at $00:B8B5."
+    },
+    {
+      "at": "068C12",
+      "width": 3,
+      "bank": "19",
+      "target": "199460",
+      "use": "00B8BA",
+      "meaning": "Stage $06 background map definitions from $06:8C00. Bank supplied at $00:B8C2. This stage shares the same address with its foreground."
+    }
+  ],
+  "gaps": [
+    "The sample uses the initial stage tables. Later map writes and frame-specific probe positions require runtime evidence. D=$0000 for loading and DBR=$06 are caller assumptions consistent with the scratch use, table addresses and $00:8038-$803B startup bank selection.",
+    "Two initial stage $09 map words deserve special care. The lower-left word of the final block in scenes 26 and 49 is $04FE at $15:C6C4 and $0BFE at $15:C88C respectively. These slots cover tiles beginning at (1760,2032) and (1760,3824). Adding the unmasked words to $16:FB0F yields $17:000D and $17:070D, outside the ROM window. No static material value, runtime access or persistence of those cells is established.",
+    "MMXCore.LoadLayout iterates zero times for a run with low seven bits clear. The CPU writes first and decrements a byte, which would give 256 writes. No such command occurred in the 26 streams checked. This distinction does not establish a defect on those stages."
+  ]
+}

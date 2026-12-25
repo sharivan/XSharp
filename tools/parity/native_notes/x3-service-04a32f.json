@@ -1,0 +1,593 @@
+{
+  "id": "x3-service-04a32f",
+  "game": "X3",
+  "title": "Walking shot admission and phase-preserving launch",
+  "summary": "In the X3 USA revision, sustained walking calls $04:A32F with selector base $0C for a pending request or a new Shot edge. Jump, fall, dash, kick and slide also call this service with their own bases. The initial limit check has a narrow exception for nonzero requests with selection $00 or $12. No such exception bypasses the $1F1E interlock. A successful build publishes the type plus one before testing player +$3D for slot activation. With the normal DB=$06 convention the byte at $06:B3DB plus that published index chooses between leaving the current pose alone, scheduling another action and switching pose rows. On the switch, the outgoing marker chooses the firing selector. The incoming marker determines the doubled index written to the shot, and the old frame countdown is restored. XSharp can therefore check the row change separately from the later phase advance.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-player-states.md",
+    "docs/parity/native-code/x3/x3-hyper-charge.md",
+    "docs/parity/native-code/x3/x3-wall-contact.md",
+    "docs/parity/native-code/x3/x3-z-saber.md",
+    "docs/parity/x3-frost-shield/README.md",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp.Tests/X3WeaponLaunchTests.cs",
+    "XSharp.Tests/FrostShieldIntegrationTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "048401",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the shot service from sustained walk with byte registers.",
+      "notes": {
+        "048401": "Read the player request in the normal D=$09D8 context.",
+        "048403": "A pending request skips the fresh-button check.",
+        "048409": "If the request and the new Shot bit are both absent, branch straight to the jump check.",
+        "04840B": "Use base $0C, the firing row for sustained walking.",
+        "04840D": "Call before testing Jump. Both cleanup paths return with byte indices."
+      }
+    },
+    {
+      "at": "04A32A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Cancel or finish a deferred request without continuing to allocation.",
+      "notes": {
+        "04A32A": "Select eight-bit X and Y on the early return path.",
+        "04A32C": "Consume the player request. A rejected request is not retained for an automatic retry.",
+        "04A32E": "Return to the calling action."
+      }
+    },
+    {
+      "at": "04A32F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Save the caller's base selector and enforce the temporary shot block.",
+      "notes": {
+        "04A32F": "Store the byte at absolute $0000. This is shared low WRAM scratch, separate from player +$00.",
+        "04A334": "Test mask $20 against +$AC, the player's temporary firing block.",
+        "04A336": "Only a clear bit reaches the weapon-dependent count test.",
+        "04A338": "A blocked press returns through the common early cleanup."
+      }
+    },
+    {
+      "at": "04A33A",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Check the unsigned active count, the shared latch and the extra locks for non-buster selections.",
+      "notes": {
+        "04A33C": "Selection zero can use the nonzero-request exception.",
+        "04A340": "All selections except $00 and $12 go directly to the count comparison.",
+        "04A344": "For those two selections a nonzero request bypasses only the count comparison.",
+        "04A348": "Compare +$35 against the active limit at +$67 as unsigned bytes.",
+        "04A34A": "Reject equality as well as counts above the limit.",
+        "04A34F": "A nonzero $1F1E blocks even the bypass case.",
+        "04A353": "Selection $00 skips both additional locks.",
+        "04A357": "Selection $12 also skips them.",
+        "04A35D": "For other selections reject when +$A5 bit 2 is set.",
+        "04A361": "Any nonzero +$7D also rejects these selections."
+      }
+    },
+    {
+      "at": "04A363",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Divert request $20 to a deferred action before searching for a shot record.",
+      "notes": {
+        "04A367": "Other requests proceed to the free-slot search.",
+        "04A369": "Clear the special request.",
+        "04A36D": "Publish deferred action $08 at player +$B8.",
+        "04A36F": "Exit through $A32A without allocating a record."
+      }
+    },
+    {
+      "at": "04A371",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Change from byte indices to the allocator's word-sized slot address.",
+      "notes": {
+        "04A371": "Search nine records $10D8 through $12D8 at stride $40, ending before $1318. The helper leaves M8 X16 on either return."
+      }
+    },
+    {
+      "at": "04A375",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Test the allocator result before running the builder.",
+      "notes": {
+        "04A375": "A zero first word makes the search return Z set with the slot base in X.",
+        "04A377": "On exhaustion jump to $A402, which narrows X and clears +$59."
+      }
+    },
+    {
+      "at": "04A37A",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Use the builder's status flags, including a successful type-zero result.",
+      "notes": {
+        "04A37A": "The shared builder writes candidate type +$0A and may debit energy.",
+        "04A37D": "Continue on Z clear. At $04:A552 TYX sets Z from the restored slot address, so A=$00 is a valid ordinary shot on that return.",
+        "04A37F": "Rejected eligibility or debit with Z set goes to cleanup."
+      }
+    },
+    {
+      "at": "04A382",
+      "count": 24,
+      "m": 8,
+      "x": 16,
+      "role": "Publish the built type before deciding whether to activate the record.",
+      "notes": {
+        "04A382": "Increment the returned type byte modulo 256.",
+        "04A383": "Latch type plus one before the later +$3D test, reserving zero as the unlatched value on ordinary types.",
+        "04A386": "Call $B829 with the word-sized slot in X. It saves and restores that register.",
+        "04A389": "Memory BIT copies +$87 bit 6 into V independently of A.",
+        "04A38B": "Skip the extra command when V is clear.",
+        "04A38F": "Clear only bit 6 before queueing the extra command.",
+        "04A393": "The command entry saves X, Y and processor flags, then restores the caller's widths.",
+        "04A399": "When +$3D is nonzero, branch to cleanup after the latch and command handling but before count and activation writes.",
+        "04A39B": "Increment the player count only on the activation path.",
+        "04A39D": "Increment the slot's free low byte from zero to one.",
+        "04A3A0": "Default the slot's auxiliary value to zero.",
+        "04A3A5": "A zero request keeps that default.",
+        "04A3A9": "For nonzero requests copy player +$A9 to the slot.",
+        "04A3AC": "Start with word Y equal to zero.",
+        "04A3B1": "Only selection zero loads the player variant.",
+        "04A3B3": "Read a word from +$B6. The following byte transfer and store keep only its low byte.",
+        "04A3B6": "Write the resulting variant byte to slot +$0B."
+      }
+    },
+    {
+      "at": "04A3B9",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Interpret the byte indexed by the type-plus-one latch.",
+      "notes": {
+        "04A3B9": "Read the value just published to $1F1E.",
+        "04A3BC": "With M8 this mask leaves the low byte unchanged.",
+        "04A3BE": "Transfer to word Y. Ordinary success has cleared the accumulator high byte along the allocation and build path.",
+        "04A3BF": "Read one byte at DB:$B3DB + Y. With DB=$06, the normal type-zero shot uses $06:B3DC and reads $01.",
+        "04A3C2": "A zero result keeps the slot active and exits without changing the firing row. Reviewed examples are types $02, $09 and $0F.",
+        "04A3C6": "The sole remaining value below two is one. It selects the phase-preserving row change.",
+        "04A3C8": "Larger values become +$B8. Types $12, $14 and $15 map to deferred codes $06, $04 and $02 respectively.",
+        "04A3CA": "Deferred actions skip the inline pose switch."
+      }
+    },
+    {
+      "at": "04A3CC",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Select the longer shot timer for one weapon.",
+      "notes": {
+        "04A3CE": "Compare the selection byte rather than the built type.",
+        "04A3D0": "All other selections use the shorter countdown.",
+        "04A3D4": "For selection $0A enter the common timer store with $3C."
+      }
+    },
+    {
+      "at": "04A3D6",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Switch rows at the outgoing phase, derive the incoming index and restore the remaining duration.",
+      "notes": {
+        "04A3D6": "Default to $10 on the other selections.",
+        "04A3D8": "Write the countdown consumed by the fallback-row logic at $04:A5D9.",
+        "04A3DA": "Clear the row bias so the firing row is current.",
+        "04A3DE": "Preserve the outgoing animation countdown in absolute scratch $0001.",
+        "04A3E1": "Save the word-sized slot pointer because the selector initializer uses X.",
+        "04A3E4": "Discard all but the outgoing marker's four phase bits.",
+        "04A3E7": "Add the caller's selector base to the outgoing phase with carry clear.",
+        "04A3EA": "$B8F4 records the selector and calls $04:B967. That routine reloads +$13, +$0F and +$17 and restores its caller's widths via PLP.",
+        "04A3ED": "Restore the saved 16-bit slot address.",
+        "04A3EE": "Read the newly loaded marker for the second calculation.",
+        "04A3F3": "Recompute base plus phase from that incoming marker, with carry cleared again.",
+        "04A3F6": "Double the sum as an eight-bit offset.",
+        "04A3F7": "Save the doubled value in the new weapon record.",
+        "04A3FA": "Mirror the same byte in shared WRAM.",
+        "04A400": "Restore the outgoing countdown. Execution falls into the $A402 cleanup that selects byte indices and clears the request."
+      }
+    },
+    {
+      "at": "04B829",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Preserve the selected slot while classifying a command in byte mode.",
+      "notes": {
+        "04B829": "Push X as a 16-bit address before narrowing the indices.",
+        "04B82A": "Switch to byte X and Y for request and table indexing.",
+        "04B82E": "Nonzero weapon selections go straight to the indexed path.",
+        "04B834": "One request class uses a direct command without indexing.",
+        "04B838": "The next direct class shares its dispatch with the following comparison.",
+        "04B83C": "Fall back to the table when no direct class matches.",
+        "04B840": "Branch to the common command call."
+      }
+    },
+    {
+      "at": "04B842",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Join the second direct class to the same CPU dispatch.",
+      "notes": {
+        "04B844": "The direct path bypasses the table's sign test."
+      }
+    },
+    {
+      "at": "04B846",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Use an adjacent byte for request four and restore the word-sized slot register.",
+      "notes": {
+        "04B848": "Use the player request as a temporary byte index.",
+        "04B84C": "Requests other than four keep a zero bias.",
+        "04B84E": "Request four adds one to the weapon selection's even offset.",
+        "04B850": "Compute the byte index with carry clear.",
+        "04B853": "Read the CPU dispatch byte at DB:$B3C4 plus that index.",
+        "04B856": "A negative byte suppresses the command and proceeds to the restore.",
+        "04B858": "Queue only when the direct route or sign test allows it. The callee restores byte widths.",
+        "04B85C": "Restore word indices before popping X.",
+        "04B85E": "Recover the original slot base from the stack.",
+        "04B85F": "Return to $A389 with M8 X16."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Fresh button high byte. Bit 6 admits walking to the service when +$59 is zero.",
+      "refs": [
+        "048405",
+        "048407"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$59",
+      "size": 1,
+      "meaning": "Current request byte. Zero uses the new button path in sustained walk. $20 defers action $08. Other nonzero values can bypass the count comparison for two selections.",
+      "refs": [
+        "048401",
+        "04A32C",
+        "04A342",
+        "04A363",
+        "04A369",
+        "04A3A3",
+        "04B848"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$AC",
+      "size": 1,
+      "meaning": "Temporary firing block in bit 5. BIT masks this byte with $20 before any other test.",
+      "refs": [
+        "04A334"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Weapon selection in even byte offsets. Zero and $12 receive exceptional checks, while $0A receives the longer pose countdown.",
+      "refs": [
+        "04A33A",
+        "04A351",
+        "04A3AF",
+        "04A3CC",
+        "04B82C",
+        "04B850"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Unsigned active count. Incremented only if the new record reaches activation.",
+      "refs": [
+        "04A346",
+        "04A39B"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$67",
+      "size": 1,
+      "meaning": "Unsigned limit. Matching it already rejects a request subject to this comparison.",
+      "refs": [
+        "04A348",
+        "04A34A"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$A5",
+      "size": 1,
+      "meaning": "Bit 2 blocks selections other than zero or $12.",
+      "refs": [
+        "04A359",
+        "04A35B"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$7D",
+      "size": 1,
+      "meaning": "Additional nonzero lock for selections other than zero or $12.",
+      "refs": [
+        "04A35F"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$B8",
+      "size": 1,
+      "meaning": "Deferred action byte. Written with $08 for request $20 or with the table's value if at least two.",
+      "refs": [
+        "04A36D",
+        "04A3C8"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$87",
+      "size": 1,
+      "meaning": "Bit 6 drives an extra command. Memory BIT transfers it into V and TRB clears it before the call.",
+      "refs": [
+        "04A389",
+        "04A38B",
+        "04A38F"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Any nonzero value skips active-count and slot writes after publishing the latch.",
+      "refs": [
+        "04A397",
+        "04A399"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$A9",
+      "size": 1,
+      "meaning": "Auxiliary byte copied to slot +$18 for a nonzero request.",
+      "refs": [
+        "04A3A7"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$B6",
+      "size": 1,
+      "meaning": "Player variant byte. LDY reads a word starting here, but only the low byte is stored for selection zero.",
+      "refs": [
+        "04A3B3",
+        "04A3B5",
+        "04A3B6"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$50",
+      "size": 1,
+      "meaning": "Countdown preset $3C for selection $0A or $10 otherwise. The downstream +$50 fallback check decrements a nonnegative value and waits for underflow.",
+      "refs": [
+        "04A3D8"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$6F",
+      "size": 1,
+      "meaning": "Pose row bias. Cleared when installing the firing row.",
+      "refs": [
+        "04A3DA"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation marker. Its low nibble is the phase. The launch reads it once before and once after installing the selector.",
+      "refs": [
+        "04A3E2",
+        "04A3E4",
+        "04A3EE",
+        "04A3F0"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Remaining animation duration, restored after changing rows.",
+      "refs": [
+        "04A3DC",
+        "04A400"
+      ]
+    },
+    {
+      "base": "Low WRAM ($7E:0000)",
+      "offset": "+$0000",
+      "size": 1,
+      "meaning": "Caller-supplied selector base. Sustained walking supplies $0C. Both phase calculations add this byte.",
+      "refs": [
+        "04A32F",
+        "04A3E7",
+        "04A3F3"
+      ]
+    },
+    {
+      "base": "Low WRAM ($7E:0000)",
+      "offset": "+$0001",
+      "size": 1,
+      "meaning": "Scratch copy of the outgoing frame duration, separate from player +$01.",
+      "refs": [
+        "04A3DE",
+        "04A3FD"
+      ]
+    },
+    {
+      "base": "Low WRAM ($7E:0000)",
+      "offset": "+$1F1E",
+      "size": 1,
+      "meaning": "A nonzero value blocks a subsequent launch. The ordinary builder publishes its type plus one here before the activation test.",
+      "refs": [
+        "04A34C",
+        "04A383",
+        "04A3B9"
+      ]
+    },
+    {
+      "base": "Low WRAM ($7E:0000)",
+      "offset": "+$1F44",
+      "size": 1,
+      "meaning": "Mirror of the weapon record's doubled post-switch selector byte.",
+      "refs": [
+        "04A3FA"
+      ]
+    },
+    {
+      "base": "Weapon slot (X=$10D8 + $40*n, n=0..8)",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation byte. INC takes the low byte of a free word from zero to one.",
+      "refs": [
+        "04A39D"
+      ]
+    },
+    {
+      "base": "Weapon slot (X=$10D8 + $40*n, n=0..8)",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Variant. Receives player +$B6 for selection zero, otherwise zero.",
+      "refs": [
+        "04A3B6"
+      ]
+    },
+    {
+      "base": "Weapon slot (X=$10D8 + $40*n, n=0..8)",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Auxiliary value. Starts at zero and receives +$A9 only when +$59 is nonzero.",
+      "refs": [
+        "04A3A0",
+        "04A3A9"
+      ]
+    },
+    {
+      "base": "Weapon slot (X=$10D8 + $40*n, n=0..8)",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Byte offset equal to twice the sum of the incoming phase nibble and caller selector base, modulo 256.",
+      "refs": [
+        "04A3F6",
+        "04A3F7"
+      ]
+    },
+    {
+      "base": "ROM display decisions at $06:B3DB (DB=$06)",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "One-byte decisions indexed by the type-plus-one latch. Zero leaves the row alone, one switches rows and larger values defer an action. Reviewed indices $01 through $18 have stride one.",
+      "refs": [
+        "04A3BF",
+        "04A3C2",
+        "04A3C6",
+        "04A3C8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04840E",
+      "width": 2,
+      "bank": "04",
+      "target": "04A32F",
+      "use": "04840D",
+      "meaning": "Sustained walk passes base $0C to the shot service before the jump check."
+    },
+    {
+      "at": "04A372",
+      "width": 3,
+      "target": "02D8C4",
+      "use": "04A371",
+      "meaning": "Long call to the nine-record weapon-slot allocator, returning M8 X16."
+    },
+    {
+      "at": "04A378",
+      "width": 2,
+      "bank": "04",
+      "target": "04A402",
+      "use": "04A377",
+      "meaning": "Allocator failure jumps to the shared request cleanup."
+    },
+    {
+      "at": "04A37B",
+      "width": 2,
+      "bank": "04",
+      "target": "04A4CA",
+      "use": "04A37A",
+      "meaning": "Builder entry with the free slot in X. The ordinary successful return restores X before the caller tests Z."
+    },
+    {
+      "at": "04A380",
+      "width": 2,
+      "bank": "04",
+      "target": "04A402",
+      "use": "04A37F",
+      "meaning": "Builder rejection shares the allocator failure exit."
+    },
+    {
+      "at": "04A387",
+      "width": 2,
+      "bank": "04",
+      "target": "04B829",
+      "use": "04A386",
+      "meaning": "CPU command classification saves and restores the word-sized slot offset."
+    },
+    {
+      "at": "04A394",
+      "width": 3,
+      "target": "01802B",
+      "use": "04A393",
+      "meaning": "Conditional command dispatch for bit 6 of player +$87, preserving the word indices."
+    },
+    {
+      "at": "04A3EB",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8F4",
+      "use": "04A3EA",
+      "meaning": "Initialize the selected firing phase through the selector wrapper, which calls $04:B967."
+    },
+    {
+      "at": "04B859",
+      "width": 3,
+      "target": "01802B",
+      "use": "04B858",
+      "meaning": "The same preserving entry called with byte indices from the CPU command selector."
+    }
+  ],
+  "gaps": [
+    "The XSharp player preserves the walking countdown around UpdateWeaponInput and advances the gun clock afterward. X3WalkingLaunchReadsTheNewPhaseWhenTheCountdownExpires and X3HeldShieldWalkingKeepsTheScriptCountdownAndAllTenGunOffsets cover related cases in source. This static review did not run those tests or establish full parity for admission, the +$3D gate or deferred actions.",
+    "The normal path assumes D=$09D8, DB=$06, a free slot and the regular builder return via $04:A552. The table lookup uses a 16-bit Y. The byte AND at $04:A3BC does not itself zero the hidden accumulator high byte. The free-slot word was zero and the ordinary successful debit exits with a zero high byte. Alternate callers and out-of-domain selections were not traced.",
+    "For $06:B3DB the reviewed indices are $01 through $18, covering types $00 through $17. The routine has no explicit bounds check. The meanings of all +$3D, +$A9 and +$87 states and the lifetime of the $1F1E latch outside this call remain open. The command helper is described only at the CPU flag and register level."
+  ]
+}

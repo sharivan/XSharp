@@ -1,0 +1,772 @@
+{
+  "id": "x2-service-07bdc6",
+  "game": "X2",
+  "title": "Crystal Snail shell rotation and six-record transfer queue",
+  "summary": "The attached shell of event $1D uses $07:BDC6. Each pass stages a source list, invokes the Cx4 wrapper copied from $00:CCF2 to $7E:2680, then copies one 512-byte result into work RAM. Part 2 alone queues six $C0-byte transfers with source stride $100 and subtracts the full word at +$3E from the angle modulo 512. The three part buffers hold 1536 bytes but only 1152 bytes are referenced by those six records. A triple call preserves the starting part index and advances the angle once. When starting in part 1 or 2, later calls in the same triple can rewrite queued source addresses before a subsequent reader observes them. CrystalSnailControl.Rotate matches the counter and angular step on the reviewed even-high-byte rates. Actual transfer visibility is unresolved. All evidence is static for the local headerless X2 USA revision.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-crystal-snail.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/bosses/review/crystal-snail/Timing.md",
+    "docs/bosses/review/crystal-snail/Art.md",
+    "MegaEDXCore/Research/mmx2-crystal-snail.json",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailControl.cs",
+    "XSharp.Bosses.X2/CrystalSnail.cs",
+    "XSharp.Tests/X2CrystalSnailControlTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "07B43B",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the body selector and rotation state during admission.",
+      "notes": {
+        "07B43D": "Store source group index $87, later doubled to index a word table.",
+        "07B44D": "Start at rotation part zero.",
+        "07B451": "Widen A before clearing both angle bytes.",
+        "07B453": "Zero the angle word. Subsequent unrelated admission work is omitted."
+      }
+    },
+    {
+      "at": "07BAB0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the slow special by even phase offsets.",
+      "notes": {
+        "07BAB0": "Load byte phase from the body slot. The regular event loop enters with A and indexes eight-bit.",
+        "07BAB2": "The first three bank-$07 words target setup, ramp and timed hold."
+      }
+    },
+    {
+      "at": "07B893",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Enter shared setup from the slow special.",
+      "notes": {
+        "07B895": "Select ramp phase $02.",
+        "07B897": "Skip the alternative phase store and join at $B89D."
+      }
+    },
+    {
+      "at": "07B8B0",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Tail of the shared spin setup after the animation helpers.",
+      "notes": {
+        "07B8B2": "Clear the upper rate byte.",
+        "07B8B4": "Select word A.",
+        "07B8B6": "Reset the angle, leaving the part cursor untouched at this site.",
+        "07B8BB": "Initialize rate to one.",
+        "07B8BF": "Set the source descriptor base with a tail jump."
+      }
+    },
+    {
+      "at": "07BE79",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Select the shell source table.",
+      "notes": {
+        "07BE7B": "The word is an offset in the bank later selected by $08:CAC6.",
+        "07BE7E": "Store $A49C at +$31. The reader sets DBR to $05.",
+        "07BE80": "Restore byte accumulator."
+      }
+    },
+    {
+      "at": "07B8D1",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary dive ramp supplies another caller.",
+      "notes": {
+        "07B8D1": "Widen A and clear carry.",
+        "07B8D8": "Store the rate incremented by two.",
+        "07B8DF": "Below 32, continue directly to the rotation pass.",
+        "07B8E3": "Switch to the hold.",
+        "07B8E7": "Duplicate $20 into both bytes of the step word.",
+        "07B8E9": "$2020 modulo 512 is $20.",
+        "07B8ED": "Seed a 60-count hold.",
+        "07B8EF": "Tail jump to one rotation pass."
+      }
+    },
+    {
+      "at": "07B8F2",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Reduce the dive rate after the hold.",
+      "notes": {
+        "07B8F4": "A positive remaining count bypasses the aim setup. The actual test is nonzero.",
+        "07B8F8": "Advance to phase $06.",
+        "07B8FC": "Set rate low to $18.",
+        "07B8FE": "Rate high also becomes $18. Effective step is 24.",
+        "07B900": "The random byte helper saves and restores processor flags with PHP and PLP.",
+        "07B906": "Retain the low two bits.",
+        "07B908": "Tail jump to the common pass."
+      }
+    },
+    {
+      "at": "07BAC1",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Slow ramp and rate clamping.",
+      "notes": {
+        "07BAC1": "Use 16-bit A and clear carry.",
+        "07BAC8": "Store the incremented word.",
+        "07BACF": "Continue with one part while the rate is below 64.",
+        "07BAD3": "Select the timed hold.",
+        "07BAD7": "Clear the override bit.",
+        "07BADB": "Write $40 to the low byte.",
+        "07BADD": "Separate byte store yields $4040, equivalent to a step of 64 after masking.",
+        "07BADF": "Request the random byte, preserving the eight-bit caller widths.",
+        "07BAE8": "Store 60 through 123 calls.",
+        "07BAEA": "Tail jump for one part."
+      }
+    },
+    {
+      "at": "07BAED",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Slow hold and three-pass exit.",
+      "notes": {
+        "07BAEF": "While the decremented timer is nonzero only the last pass runs.",
+        "07BAF3": "Advance the action before the three-pass batch.",
+        "07BAF5": "Clear angle low.",
+        "07BAF7": "Clear angle high without changing +$3D.",
+        "07BAF9": "First pass. If entering at part 2 this already queues the six records.",
+        "07BAFC": "Second pass. Entry part 1 queues here.",
+        "07BAFF": "Final pass. Entry part 0 queues here. Any initial part returns unchanged after all three calls."
+      }
+    },
+    {
+      "at": "07BDC6",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "Stage the source and populate the Cx4 parameter bytes.",
+      "notes": {
+        "07BDC6": "The long helper restores caller register widths and leaves DBR at $06.",
+        "07BDCC": "Write the current angle low byte before updating it.",
+        "07BDD1": "Write angle high. The third byte is explicitly zero.",
+        "07BDD9": "First three-byte parameter is $000018.",
+        "07BDE4": "Repeat $000018 in the next slot.",
+        "07BDEF": "Next pair of three-byte values is $000030 each.",
+        "07BDFA": "Store the second $30 low byte.",
+        "07BE05": "Begin the first $001000 triplet at $7F8F.",
+        "07BE0A": "The middle byte is $10.",
+        "07BE12": "Begin the second $001000 triplet at $7F92.",
+        "07BE17": "Set its middle byte.",
+        "07BE1F": "Set the middle byte of the last triplet before filling its variable low byte.",
+        "07BE22": "Clear the final high byte."
+      }
+    },
+    {
+      "at": "07BE25",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Submit one pass and copy a 512-byte result.",
+      "notes": {
+        "07BE25": "The cursor is an unscaled byte index into three entries.",
+        "07BE27": "DBR $06 selects $06:C62C. Offsets are $00, $10, $20.",
+        "07BE2A": "Only this low byte of the last triplet depends on the part.",
+        "07BE2D": "Set the first argument to seven.",
+        "07BE2F": "X supplies one and Y supplies zero to the RAM wrapper.",
+        "07BE33": "Call $7E:2680, whose original ROM bytes begin at $00:CCF2. The wrapper keeps byte widths.",
+        "07BE3A": "Convert part 0, 1, 2 to transfer selectors 3, 4, 5.",
+        "07BE3C": "Perform the selected block copy and return with byte A/X.",
+        "07BE40": "Increment the part after the result copy.",
+        "07BE46": "If the incremented byte differs from three, return without queuing or changing the angle."
+      }
+    },
+    {
+      "at": "07BE48",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Commit three parts and step the angle.",
+      "notes": {
+        "07BE48": "Reset the part before publication.",
+        "07BE4A": "Byte offset eight selects the second queue template.",
+        "07BE4C": "Append six records whose source addresses point into the three work buffers.",
+        "07BE50": "Widen only A for 16-bit subtraction.",
+        "07BE54": "Retain the old angle for comparison.",
+        "07BE58": "Subtract the whole rate word with carry initially set.",
+        "07BE5A": "Mask to nine bits, including for underflow.",
+        "07BE5D": "Store the new angle.",
+        "07BE5F": "Return to byte width.",
+        "07BE63": "Compare only old and new high bytes. For valid nine-bit angles this compares bit 8.",
+        "07BE66": "A matching high byte skips the optional notification.",
+        "07BE6A": "Call the spatial notification producer on a transition. The downstream service is outside this review.",
+        "07BE6E": "All three part paths converge at this return."
+      }
+    },
+    {
+      "at": "08CAC6",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Select a bank-$05 source list and establish transfer scratch.",
+      "notes": {
+        "08CAC6": "Save status, including caller widths.",
+        "08CACD": "Store the selector with bit 7 removed.",
+        "08CACF": "Push $0605, placing $05 at the top and $06 below it.",
+        "08CAD2": "Use DBR $05 for the indirect table and list reads.",
+        "08CAD3": "Widen A, X and Y.",
+        "08CADC": "Read a bank-$7F source offset using 2 times the unsigned byte at +$10.",
+        "08CAE0": "Preserve the base source offset in scratch.",
+        "08CAE9": "Y is twice the seven-bit selector.",
+        "08CAEB": "Read the relative word through the direct-page pointer at +$31.",
+        "08CAED": "Add the same pointer to get the list address in bank $05.",
+        "08CAF0": "Use byte A while keeping indexes wide.",
+        "08CAF5": "A zero first byte skips the entire list. This branch reaches $CB3F with M8 and X16."
+      }
+    },
+    {
+      "at": "08CAF7",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Decode one six-byte input descriptor.",
+      "notes": {
+        "08CAF7": "The first visit already has byte A. A loop-back arrives with A16 and this instruction normalizes it.",
+        "08CAFC": "Widen A and clear carry, then zero-extend the count.",
+        "08CB05": "Four shifts and a decrement yield the MVN count of 16 times the byte minus one.",
+        "08CB06": "Save the inclusive count.",
+        "08CB09": "Read the word at record offset one. The byte at offset three is unused by this routine.",
+        "08CB0D": "Apply the source base.",
+        "08CB10": "Save the low 16 bits of the bank-$7F source address.",
+        "08CB13": "Load the destination and terminal flag.",
+        "08CB16": "Bit 15 marks the last descriptor."
+      }
+    },
+    {
+      "at": "08CB18",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Execute a nonterminal source copy.",
+      "notes": {
+        "08CB18": "Y takes the destination offset.",
+        "08CB19": "Preserve DBR and the descriptor index before MVN.",
+        "08CB21": "Move count plus one bytes from $7F:X to $00:Y. The encoded operands name destination first.",
+        "08CB25": "Restore DBR $05 after the move.",
+        "08CB28": "Advance by six bytes per descriptor.",
+        "08CB2C": "Decode the next record with A and indexes wide."
+      }
+    },
+    {
+      "at": "08CB2E",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Copy the terminal descriptor.",
+      "notes": {
+        "08CB2E": "Strip the terminal bit from the destination.",
+        "08CB34": "Use the computed 16-bit source offset.",
+        "08CB3A": "Copy from bank $7F into bank $00 for the final record.",
+        "08CB3E": "Restore the saved list bank."
+      }
+    },
+    {
+      "at": "08CB3F",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Restore the fixed data bank and caller flags.",
+      "notes": {
+        "08CB3F": "Pop $06 from the original PEA. The zero-list edge enters with M8 while the terminal move enters with M16. PLB has fixed length.",
+        "08CB40": "Restore the incoming status. The rotation caller passed byte A and indexes."
+      }
+    },
+    {
+      "at": "08CB41",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the parameter writes.",
+      "notes": {
+        "08CB41": "After PLP this site resumes in the widths supplied by $07:BDC6."
+      }
+    },
+    {
+      "at": "00CCF2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Relocated Cx4 entry, executed at $7E:2680.",
+      "notes": {
+        "00CCF2": "The relative displacement $0012 reaches $7E:2695 at runtime. The displayed ROM target $00:CD07 is the original source. Skip the other six BRL entries."
+      }
+    },
+    {
+      "at": "00CD07",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Run the relocated wrapper at $7E:2695 through $7E:26D4.",
+      "notes": {
+        "00CD07": "Save the original byte A for the command.",
+        "00CD0E": "Poll bit 6 of $00:7F5E at $7E:2696 until clear.",
+        "00CD10": "Read the interrupt-control shadow byte.",
+        "00CD16": "Temporarily write only its bit 0 to $00:4200.",
+        "00CD1B": "Store the original A, here $07, at $00:7F4D.",
+        "00CD21": "Clear $00:7F4E.",
+        "00CD26": "Write X, here one, to $00:7F48.",
+        "00CD30": "Repeat the second status poll at $7E:26B8 while bit 6 remains set.",
+        "00CD33": "Write Y, here zero, to $00:7F4F.",
+        "00CD3D": "Poll a third time at $7E:26C5 before continuing.",
+        "00CD3F": "Read the shadow again, without an AND mask.",
+        "00CD43": "This final store uses absolute $4200 through DBR $06. It restores the full shadow byte to the register mirror.",
+        "00CD46": "No width-changing instruction was used in this wrapper."
+      }
+    },
+    {
+      "at": "08E39B",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Move one result from bank $00 to the selected buffer in bank $7F.",
+      "notes": {
+        "08E39B": "Save the parameter table bank $06.",
+        "08E39C": "Use 16-bit A and indexes.",
+        "08E39E": "Isolate the eight-bit selector.",
+        "08E3A4": "X becomes the selector times eight.",
+        "08E3A5": "Read source offset from the selected record.",
+        "08E3A8": "Temporarily stack the source while X still indexes the record.",
+        "08E3A9": "Read the bank-$7F destination offset.",
+        "08E3AC": "Read the length minus one. The last two bytes of the record are unused here.",
+        "08E3AF": "Recover the source as X.",
+        "08E3B0": "MVN encodes destination $7F before source $00. The selected count $01FF moves exactly 512 bytes.",
+        "08E3B3": "Restore byte accumulator and indexes.",
+        "08E3B5": "Recover DBR $06 after the move."
+      }
+    },
+    {
+      "at": "08E303",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Decode the eight-byte queue template at X = $08.",
+      "notes": {
+        "08E303": "Read source stride low from $06:B15E.",
+        "08E30C": "Complete the little-endian stride in scratch $0006.",
+        "08E30F": "Read the current queue byte cursor into eight-bit Y.",
+        "08E314": "Set the destination low byte to zero.",
+        "08E319": "Initialize the high byte to $70.",
+        "08E31F": "Store the record count, six.",
+        "08E325": "Source low byte is $40.",
+        "08E32B": "Source middle byte is $C0.",
+        "08E331": "Source bank is $7F.",
+        "08E337": "Size low byte is $C0.",
+        "08E33D": "Size high byte is zero.",
+        "08E340": "Use 16-bit A for the logical shifts.",
+        "08E34A": "The size divided by 32 is six. Only its low byte is added per record.",
+        "08E34D": "Return to eight-bit A for record setup."
+      }
+    },
+    {
+      "at": "08E34F",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Append the six queue records.",
+      "notes": {
+        "08E351": "Write record byte zero as $80 at the current cursor.",
+        "08E357": "Store the three-byte source in bytes five through seven.",
+        "08E35D": "Copy the current source high offset.",
+        "08E363": "Copy the fixed bank.",
+        "08E36D": "Add six modulo 256 for each record. The six records contribute 36 in all.",
+        "08E370": "Use word A for destination, size and source updates. Y remains byte width.",
+        "08E375": "Write the destination word at record offset one.",
+        "08E37B": "Write size $00C0 at offset three.",
+        "08E382": "Advance the 16-bit source offset by $0100 without propagating carry into the bank.",
+        "08E38A": "Increment only the high byte of the destination, producing $7000 through $7500.",
+        "08E38F": "Increment the byte cursor by eight with wrap.",
+        "08E392": "Decrement the record count after writing each record.",
+        "08E395": "Repeat until the sixth record has been written.",
+        "08E397": "Publish the final cursor at the initial cursor plus $30 modulo 256.",
+        "08E39A": "Return in the caller byte widths."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Crystal Snail body direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Current action phase. For the slow special, $00 selects setup, $02 ramp, $04 hold and $06 exposure.",
+      "refs": [
+        "07BAB0",
+        "07B895",
+        "07BAD3",
+        "07BAF3"
+      ]
+    },
+    {
+      "base": "Crystal Snail body direct page",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Source group byte, initialized to $87 here. The source helper reads a word at $7F:8000 plus twice this byte.",
+      "refs": [
+        "07B43D",
+        "08CAD5",
+        "08CADC"
+      ]
+    },
+    {
+      "base": "Crystal Snail body direct page",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Low seven bits select a relative source-list word. The reader clears bit 7 in the slot itself before using it.",
+      "refs": [
+        "08CAC9",
+        "08CACD",
+        "08CAE3"
+      ]
+    },
+    {
+      "base": "Crystal Snail body direct page",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Base address for relative words in bank $05. The shell setup sets $A49C. The list starts at base plus the word indexed by twice the masked selector.",
+      "refs": [
+        "07BE7E",
+        "08CAEB",
+        "08CAED"
+      ]
+    },
+    {
+      "base": "Crystal Snail body direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Countdown in hold calls. The slow hold takes 60 to 123 calls, with a triple pass on the final call.",
+      "refs": [
+        "07BAE8",
+        "07BAED",
+        "07BAEF"
+      ]
+    },
+    {
+      "base": "Crystal Snail body direct page",
+      "offset": "+$3B",
+      "size": 2,
+      "meaning": "Little-endian angle in 1/512 turn units. Used unchanged for each submitted part until a commit, then stepped by modular subtraction. Slow hold expiration clears both bytes first.",
+      "refs": [
+        "07B453",
+        "07BAF5",
+        "07BAF7",
+        "07BDCA",
+        "07BDCF",
+        "07BE52",
+        "07BE5D"
+      ]
+    },
+    {
+      "base": "Crystal Snail body direct page",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Part number from zero through two. Initialization clears it. Only an increment to exactly three resets it and runs the queue and angle update.",
+      "refs": [
+        "07B44D",
+        "07BE25",
+        "07BE37",
+        "07BE40",
+        "07BE48"
+      ]
+    },
+    {
+      "base": "Crystal Snail body direct page",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Angular step word. Only bits 0 to 8 influence the nine-bit result. Duplicated high and low bytes $2020, $1818 and $4040 therefore step by 32, 24 and 64 respectively.",
+      "refs": [
+        "07B8BB",
+        "07B8E7",
+        "07B8E9",
+        "07B8FC",
+        "07B8FE",
+        "07BADB",
+        "07BADD",
+        "07BE58"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$C62C",
+      "size": 3,
+      "meaning": "Byte offsets zero, sixteen and thirty-two, indexed by part with unit stride. The first byte is also within the armor tuple documented in the symbol catalog.",
+      "refs": [
+        "07BE27"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$7F80",
+      "size": 24,
+      "meaning": "Eight consecutive three-byte parameter slots. Values are the zero-extended angle, 24, 24, 48, 48, $001000, $001000 and $001000 plus the part offset. These are CPU writes only.",
+      "refs": [
+        "07BDCC",
+        "07BDD9",
+        "07BDE4",
+        "07BDEF",
+        "07BDFA",
+        "07BE05",
+        "07BE12",
+        "07BE2A"
+      ]
+    },
+    {
+      "base": "Work RAM bank $7E",
+      "offset": "$2680",
+      "size": 335,
+      "meaning": "Boot copy of $00:CCF2 through $00:CE40. The first three-byte BRL runs at $7E:2680 and jumps to the copied wrapper at $7E:2695.",
+      "refs": [
+        "07BE33",
+        "00CCF2"
+      ]
+    },
+    {
+      "base": "Bank $00",
+      "offset": "$7F5E",
+      "size": 1,
+      "meaning": "Status bit 6 is polled before submission, after the X write, and after the Y write. The number of visits to each loop is data dependent.",
+      "refs": [
+        "00CD08",
+        "00CD2A",
+        "00CD37"
+      ]
+    },
+    {
+      "base": "Bank $00",
+      "offset": "$00C3",
+      "size": 1,
+      "meaning": "Interrupt-control shadow. The wrapper writes the masked low bit and later restores the full byte from a separate read.",
+      "refs": [
+        "00CD10",
+        "00CD16",
+        "00CD3F",
+        "00CD43"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$B1B8",
+      "size": 24,
+      "meaning": "Three eight-byte records from $B1A0 plus selector times eight. Selectors 3, 4 and 5 pair source offsets $6000, $6200 and $6400 with destination offsets $C040, $C240 and $C440. The third word is always $01FF.",
+      "refs": [
+        "07BE3A",
+        "08E3A5",
+        "08E3A9",
+        "08E3AC"
+      ]
+    },
+    {
+      "base": "Work RAM bank $7F",
+      "offset": "$C040",
+      "size": 1536,
+      "meaning": "Three contiguous 512-byte parts. Queue sources reference the first 192 bytes of each 256-byte half, skipping 64 bytes per half.",
+      "refs": [
+        "08E3B0",
+        "08E357",
+        "08E35D",
+        "08E363",
+        "08E382"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$B158",
+      "size": 8,
+      "meaning": "Queue template at $B150 plus eight. Bytes give count 6, three-byte source $7FC040, size word $00C0 and stride word $0100 in little-endian order.",
+      "refs": [
+        "07BE4A",
+        "08E303",
+        "08E309",
+        "08E31C",
+        "08E322",
+        "08E328",
+        "08E32E",
+        "08E334",
+        "08E33A"
+      ]
+    },
+    {
+      "base": "Absolute low memory",
+      "offset": "$00A4",
+      "size": 1,
+      "meaning": "Byte cursor into the queue at $0500. Six records advance it by 48 bytes modulo 256. There is no capacity test inside the helper.",
+      "refs": [
+        "08E30F",
+        "08E38F",
+        "08E397"
+      ]
+    },
+    {
+      "base": "Absolute low memory",
+      "offset": "$0500 + Y",
+      "size": 8,
+      "meaning": "Record layout. Offset zero holds $80, offset one the destination word, offset three the byte count word, offset five the three-byte source. Six destinations are $7000 through $7500 in steps of $0100.",
+      "refs": [
+        "08E351",
+        "08E375",
+        "08E37B",
+        "08E357",
+        "08E35D",
+        "08E363"
+      ]
+    },
+    {
+      "base": "Absolute low memory",
+      "offset": "$1F38",
+      "size": 1,
+      "meaning": "Byte accumulator incremented by the low byte of size shifted right five per record. Adds $24 overall for this template.",
+      "refs": [
+        "08E34A",
+        "08E366",
+        "08E36A",
+        "08E36D"
+      ]
+    },
+    {
+      "base": "Descriptor in ROM bank $05",
+      "offset": "+$00",
+      "size": 6,
+      "meaning": "Byte count in units of sixteen, source word at offset one relative to the bank-$7F base, unused byte at three, then destination word at four. The high bit of that word terminates the list. A zero count at the initial record skips the whole list.",
+      "refs": [
+        "08CAF2",
+        "08CAF5",
+        "08CB05",
+        "08CB09",
+        "08CB13",
+        "08CB16",
+        "08CB28",
+        "08CB2E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07BAB5",
+      "width": 2,
+      "bank": "07",
+      "target": "07B893",
+      "use": "07BAB2",
+      "meaning": "Entry zero starts the shared spin setup."
+    },
+    {
+      "at": "07BAB7",
+      "width": 2,
+      "bank": "07",
+      "target": "07BAC1",
+      "use": "07BAB2",
+      "meaning": "Entry two ramps the special speed."
+    },
+    {
+      "at": "07BAB9",
+      "width": 2,
+      "bank": "07",
+      "target": "07BAED",
+      "use": "07BAB2",
+      "meaning": "Entry four counts down and ends with a triple pass."
+    },
+    {
+      "at": "07B8C0",
+      "width": 2,
+      "bank": "07",
+      "target": "07BE79",
+      "use": "07B8BF",
+      "meaning": "Install the shell source base."
+    },
+    {
+      "at": "07B8F0",
+      "width": 2,
+      "bank": "07",
+      "target": "07BDC6",
+      "use": "07B8EF",
+      "meaning": "Ordinary dive ramp pass."
+    },
+    {
+      "at": "07B909",
+      "width": 2,
+      "bank": "07",
+      "target": "07BDC6",
+      "use": "07B908",
+      "meaning": "Ordinary dive hold pass."
+    },
+    {
+      "at": "07BAEB",
+      "width": 2,
+      "bank": "07",
+      "target": "07BDC6",
+      "use": "07BAEA",
+      "meaning": "Slow ramp pass."
+    },
+    {
+      "at": "07BAFA",
+      "width": 2,
+      "bank": "07",
+      "target": "07BDC6",
+      "use": "07BAF9",
+      "meaning": "First pass of the expiration batch."
+    },
+    {
+      "at": "07BAFD",
+      "width": 2,
+      "bank": "07",
+      "target": "07BDC6",
+      "use": "07BAFC",
+      "meaning": "Second pass of the expiration batch."
+    },
+    {
+      "at": "07BB00",
+      "width": 2,
+      "bank": "07",
+      "target": "07BDC6",
+      "use": "07BAFF",
+      "meaning": "Common final pass."
+    },
+    {
+      "at": "07BDC7",
+      "width": 3,
+      "bank": "08",
+      "target": "08CAC6",
+      "use": "07BDC6",
+      "meaning": "Source staging helper with fixed DBR $06 on return."
+    },
+    {
+      "at": "07BE34",
+      "width": 3,
+      "bank": "7E",
+      "target": "7E2680",
+      "use": "07BE33",
+      "meaning": "Runtime entry of the copied Cx4 wrapper. The ROM source is $00:CCF2."
+    },
+    {
+      "at": "07BE3D",
+      "width": 3,
+      "bank": "08",
+      "target": "08E39B",
+      "use": "07BE3C",
+      "meaning": "Copy one of the three 512-byte results."
+    },
+    {
+      "at": "07BE4D",
+      "width": 3,
+      "bank": "08",
+      "target": "08E303",
+      "use": "07BE4C",
+      "meaning": "Build records after the third part."
+    }
+  ],
+  "gaps": [
+    "This is the attached shell of the body, separate from the ejected projectile. No controller trace, Cx4 output, video timing, or complete scene parity was measured.",
+    "CrystalSnail.cs sets rotation from the controller angle. That alone cannot identify which queued source rows are visible. For the slow hold exit compare starting parts 0, 1 and 2, the six queued addresses and the times at which each is read. Remaining calls after a part-2 commit can overwrite one or two source buffers. The CPU code alone does not identify when the consumer sees those writes.",
+    "No bounds checks here enforce a part below three, queue capacity, a valid source selector or a terminal transfer descriptor. The arithmetic described assumes valid initialized state. The high byte of +$3E also serves other actions. An odd high byte would affect bit 8 of the subtraction. No such merge is assumed for the reviewed spin paths."
+  ]
+}
