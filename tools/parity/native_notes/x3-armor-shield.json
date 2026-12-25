@@ -1,0 +1,1054 @@
+{
+  "id": "x3-armor-shield",
+  "game": "X3",
+  "title": "Body armor damage, chip requests and the barrier effect",
+  "summary": "Static review of the revision pinned by romlab and the X3 armor fixture. The contact path filters incoming +$26 to $01..$7F, credits eligible Hyper energy from the raw value, then calls the same protection helper as the player damage path at $04:D08C. Only X with body armor halves damage, rounding down. A complete normal pair in $1FFF takes one more point off and clears its request. A complete enhanced pair takes two off and leaves the flags intact. Any other combination only requests protection, and the adjusted damage has a minimum of one. Recovery can allocate a new effect or clear request bits on a duplicate, independently of the remaining effect lifetime. Preserve this distinction in XSharp. The contact caller enters the helper with M8/X16 and the alternate caller with M8/X8. No instruction in the shared helper depends on index width. Absolute low RAM accesses assume the game's normal WRAM mirror.",
+  "sources": [
+    "docs/parity/player-armor-source.json",
+    "XSharp/Engine/Players/X3BodyBarrierControl.cs",
+    "XSharp.Tests/X3BodyBarrierTests.cs",
+    "XSharp.Tests/Fixtures/Armor/x3-body-barrier-capture.json",
+    "XSharp.Tests/Fixtures/Armor/x3-body-barrier.csv"
+  ],
+  "blocks": [
+    {
+      "at": "04CD65",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Early return for ignored contact damage.",
+      "notes": {
+        "04CD65": "Restore byte indexes on this exit. The branch arrives with an eight-bit accumulator.",
+        "04CD67": "Return one without proceeding to the armor or HP logic."
+      }
+    },
+    {
+      "at": "04CD6A",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Check the source damage before touching the armor state. Byte entry widths are shown for the two initial status instructions, which force M8/X16 regardless of the caller.",
+      "notes": {
+        "04CD6A": "Select byte arithmetic.",
+        "04CD6C": "Select word indexes through the HP and horizontal comparison path.",
+        "04CD6E": "Read the contact source damage from the current direct page.",
+        "04CD70": "Ignore zero.",
+        "04CD72": "Ignore negative bytes, leaving only $01..$7F.",
+        "04CD74": "Increment $0A08 on accepted contact.",
+        "04CD77": "Increment $0A62 as well.",
+        "04CD7C": "Copy raw damage to absolute scratch for the protection helper.",
+        "04CD7F": "Clear the low byte of the feedback selector.",
+        "04CD85": "Zero skips the energy credit and reaches the shared protection call.",
+        "04CD8A": "Test the separate $20 chip bit before the $40 body-chip gate further down.",
+        "04CD8C": "Bypass energy credit when clear.",
+        "04CD93": "Also bypass it while bit 7 of $0A84 is set.",
+        "04CD95": "Use word arithmetic for the energy accumulator.",
+        "04CD9A": "Ignore its top two flags when checking the cap."
+      }
+    },
+    {
+      "at": "04CDA0",
+      "count": 25,
+      "m": 16,
+      "x": 16,
+      "role": "Credit raw damage before armor reduction, with a distinct feedback path on reaching the cap.",
+      "notes": {
+        "04CDA0": "Skip this credit if the low 14 bits already reach $1C00.",
+        "04CDA2": "Increment the scratch word starting at $0001. Only its low byte is read for feedback here.",
+        "04CDA8": "Clear the two flags in the stored energy before adding.",
+        "04CDAB": "Reload the original source value. The mask removes the adjacent byte.",
+        "04CDB0": "Six left shifts scale the unsigned damage by 64.",
+        "04CDB7": "Add the scaled raw hit to the energy word.",
+        "04CDBD": "Below the cap, keep the sum and the positive feedback selector.",
+        "04CDBF": "The two decrements turn the low byte from $01 into $FF at saturation.",
+        "04CDC8": "Queue feedback $18. The common routine restores status through PLP at $01:8046.",
+        "04CDD0": "Set bit 1 of $0A84 on reaching the cap.",
+        "04CDD5": "Clamp the credit to $1C00."
+      }
+    },
+    {
+      "at": "04CDD8",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Contact entry to the body armor helper and feedback selection.",
+      "notes": {
+        "04CDD8": "Restore both high flags before committing the energy.",
+        "04CDDB": "Store the new energy before computing protected damage.",
+        "04CDDE": "The credit path reaches this SEP with M16. Earlier gates can also arrive with M8. All leave it in M8.",
+        "04CDE0": "Call the shared helper with word indexes. The adjusted damage is returned in $0000.",
+        "04CDE6": "A negative selector already requested the cap feedback.",
+        "04CDE8": "A zero selector uses the player-state test.",
+        "04CDEC": "The positive selector submits $0E instead."
+      }
+    },
+    {
+      "at": "04CDEE",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Apply the effective contact damage to the low seven HP bits.",
+      "notes": {
+        "04CDF3": "State $0C skips the default feedback request.",
+        "04CDF7": "Submit $0D or $0E and preserve the caller status.",
+        "04CDFE": "Exclude the high HP flag from the subtraction.",
+        "04CE01": "Subtract the byte left by the protection helper.",
+        "04CE04": "Write the difference before testing for zero or underflow.",
+        "04CE07": "Zero goes to the depleted branch.",
+        "04CE09": "A negative result also takes the depleted branch.",
+        "04CE0D": "Write $8E for a surviving hit.",
+        "04CE12": "Clear bit 7 at $0A7D.",
+        "04CE15": "Join the common HP flag and direction logic."
+      }
+    },
+    {
+      "at": "04CE17",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Clamp depleted HP and record the contact side.",
+      "notes": {
+        "04CE17": "Clamp a depleted or negative result to zero.",
+        "04CE1C": "Write $8C for the depleted path.",
+        "04CE21": "Clear bit 7 at $0A7D.",
+        "04CE26": "Mark the HP byte on either outcome, including $80 for zero HP.",
+        "04CE2B": "Word Y reads the source horizontal coordinate.",
+        "04CE30": "A source left of the player selects zero. Equality and greater values select $40.",
+        "04CE34": "Store the side code.",
+        "04CE37": "Restore byte indexes before returning."
+      }
+    },
+    {
+      "at": "04CE3C",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Adjust damage for X with body armor. The contact caller sets X16 and the alternate caller sets X8.",
+      "notes": {
+        "04CE3F": "A nonzero character selector bypasses every adjustment, including the minimum.",
+        "04CE44": "Test the body armor ownership bit.",
+        "04CE46": "Missing body armor also bypasses the helper.",
+        "04CE48": "Shift the damage byte right once. The discarded low bit is never added back.",
+        "04CE52": "The normal path requires both $80 and $40 and takes priority if both pairs are present.",
+        "04CE54": "Apply one extra point of protection.",
+        "04CE59": "Consume only $80. The $40 allocation bit survives until cleanup.",
+        "04CE5C": "Go directly to the minimum check."
+      }
+    },
+    {
+      "at": "04CE5E",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Check both enhanced barrier flags.",
+      "notes": {
+        "04CE65": "If the pair is incomplete, branch to the chip-dependent request.",
+        "04CE67": "First decrement of the halved value.",
+        "04CE6A": "Second decrement, preserving both enhanced bits.",
+        "04CE6D": "Proceed to the same minimum check."
+      }
+    },
+    {
+      "at": "04CE6F",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Create a normal request on an unprotected hit without the body chip.",
+      "notes": {
+        "04CE72": "Check chip bit $40 only after both complete-pair tests failed.",
+        "04CE74": "The chip takes the enhanced request branch.",
+        "04CE78": "Set $80 without changing any other flags.",
+        "04CE7B": "A request alone grants no additional deduction on this hit."
+      }
+    },
+    {
+      "at": "04CE7D",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Set the enhanced request or finish the shared minimum-damage check.",
+      "notes": {
+        "04CE7F": "Set $20 for a body-chip request.",
+        "04CE85": "Replace zero with one.",
+        "04CE87": "Return positive damage unchanged. Underflow from the extra decrements falls through.",
+        "04CE8B": "Store one for zero or negative results.",
+        "04CE8E": "Return to the caller with the same index width as on entry."
+      }
+    },
+    {
+      "at": "04D084",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate player damage path. The entry stubs select byte widths at $04:D066, $04:D06B or $04:D070.",
+      "notes": {
+        "04D084": "Read the player damage byte instead of an external contact source.",
+        "04D087": "Zero skips protection and subtraction and joins the HP mark path. No sign test precedes this call.",
+        "04D089": "Use the same damage scratch byte as the contact path.",
+        "04D08C": "Call the shared armor logic with byte indexes.",
+        "04D092": "Isolate current HP.",
+        "04D095": "Subtract the adjusted damage.",
+        "04D098": "Store the provisional result.",
+        "04D09B": "A zero result reaches the depleted path.",
+        "04D09D": "A positive result goes to the HP mark and feedback path.",
+        "04D09F": "Set depleted HP to zero for zero or negative results.",
+        "04D0A4": "Record $8C.",
+        "04D0A9": "Clear bit 7 at $0A7D.",
+        "04D0AE": "Set the HP flag even on depletion.",
+        "04D0B1": "The saved caller widths are restored before RTL at $04:D0B2."
+      }
+    },
+    {
+      "at": "04D0B3",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Feedback for the alternate nondepleted or zero-input path.",
+      "notes": {
+        "04D0B5": "Set the HP flag even when the input damage was zero.",
+        "04D0BA": "Submit feedback $0D.",
+        "04D0BE": "Restore caller status before RTL at $04:D0BF."
+      }
+    },
+    {
+      "at": "04868B",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "One hurt recovery path checks the sign of the player animation byte before allocating.",
+      "notes": {
+        "04868B": "The word comparison at $04:8685 runs after REP #$20 at $04:8680. Switch back to byte A before reading the animation. Nearby LDX immediates at $04:8664 and $04:8673 are byte-sized.",
+        "04868F": "A clear marker skips this immediate request and goes to $04:86B3.",
+        "048691": "A set marker runs the barrier allocator.",
+        "048696": "Write $3C to the player timer even if the allocator did not create an effect."
+      }
+    },
+    {
+      "at": "0486B3",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "The alternate contact check can also reach the recovery allocator.",
+      "notes": {
+        "0486B3": "Call the local update before testing the player flags.",
+        "0486BA": "Check whether $5E overlaps either selected low bit of $37.",
+        "0486BC": "Skip this allocation path on no overlap.",
+        "0486BE": "Run the first local transition helper.",
+        "0486C1": "Run the second local transition helper.",
+        "0486C4": "Attempt barrier allocation on this path as well.",
+        "0486C9": "Write the same $3C timer.",
+        "0486CB": "Clear the animation byte afterward."
+      }
+    },
+    {
+      "at": "04876D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Additional recovery callback with M8 from $04:875F.",
+      "notes": {
+        "04876F": "A clear sign bit on player +$0F skips this call.",
+        "048771": "Attempt barrier allocation with the animation marker set."
+      }
+    },
+    {
+      "at": "0487FA",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Choose a pending request, preferring the normal one.",
+      "notes": {
+        "0487FF": "Normal request $80 selects allocation mask $40.",
+        "048803": "Neither request bit is present, so leave through the width-reset exit.",
+        "048807": "Store allocation mask $10 for an enhanced request.",
+        "04880A": "Continue with the common duplicate check."
+      }
+    },
+    {
+      "at": "04880C",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Handle requests on an already allocated effect.",
+      "notes": {
+        "04880E": "Use $40 as the normal allocation mask.",
+        "048814": "Test the chosen allocation bit against the current flags.",
+        "048817": "Only a missing allocation proceeds to the slot search.",
+        "04881B": "On a duplicate clear BOTH requests ($A0), leaving the allocation and slot untouched.",
+        "04881E": "Return without resetting the effect timer."
+      }
+    },
+    {
+      "at": "048820",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Find a free small-effect slot.",
+      "notes": {
+        "048820": "The pool search returns M8/X16 on both success and failure. Z indicates success."
+      }
+    },
+    {
+      "at": "048824",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Commit a successful allocation using word X and byte A.",
+      "notes": {
+        "048824": "On failure preserve the pending request and exit without allocating.",
+        "048826": "Decrement the free slot low byte from $00 to $FF, selecting its active dispatch path.",
+        "04882B": "Assign small-effect type $04.",
+        "04882E": "Reload the selected allocation bit from shared scratch.",
+        "048831": "Set the allocation bit beside the still-present request bit.",
+        "048834": "Restore M8/X8 for all exits, including the early exits which already had X8."
+      }
+    },
+    {
+      "at": "02D873",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "The allocator checks twelve $20-byte slots from $0B48 to $0CA8 inclusive.",
+      "notes": {
+        "02D873": "Use word A and X to test the two-byte slot header.",
+        "02D875": "Start at the first slot.",
+        "02D87B": "A zero word branches to the success return with X still pointing to the slot.",
+        "02D87F": "Advance exactly one slot.",
+        "02D886": "Repeat below the exclusive bound $0CC8.",
+        "02D88A": "Pool full returns byte $01 with Z clear and X still wide."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Pool success return.",
+      "notes": {
+        "02D8C1": "Set M and Z together. X remains 16-bit for the caller to access the free slot."
+      }
+    },
+    {
+      "at": "00DC23",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Effect update loop uses the same pool base and installs the slot as direct page. Initial byte widths are assumed until the first REP and SEP establish the exact dispatch widths.",
+      "notes": {
+        "00DC23": "Force word A for the initial address.",
+        "00DC28": "Set D to the current slot address.",
+        "00DC29": "Establish byte widths for effect dispatch.",
+        "00DC2D": "Skip slots with an empty status byte.",
+        "00DC2F": "A positive status takes the separate display path.",
+        "00DC31": "Negative status such as the allocated $FF enters the type dispatcher.",
+        "00DC34": "Advance to the next slot."
+      }
+    },
+    {
+      "at": "00DC36",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the small-effect scan.",
+      "notes": {
+        "00DC38": "Skip display when +$0E has no high bit.",
+        "00DC3A": "Submit the positive-status slot through the common display entry.",
+        "00DC3E": "Use word A and clear carry.",
+        "00DC41": "Add $20 to the current direct-page base.",
+        "00DC47": "Install the next direct page while below $0CC8.",
+        "00DC49": "Return with byte registers."
+      }
+    },
+    {
+      "at": "00DC4C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Select the small-effect wrapper by type.",
+      "notes": {
+        "00DC50": "Clear the previous high flag in +$0E.",
+        "00DC52": "Load the effect type stored by the allocator.",
+        "00DC54": "Double type $04 into byte offset $08.",
+        "00DC56": "Read the bank-$00 word at $F8A4 + $08. No index bound check here."
+      }
+    },
+    {
+      "at": "00F8C9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type $04 bridge to the body barrier.",
+      "notes": {
+        "00F8C9": "Long call enters bank $01 with the slot still addressing the direct page.",
+        "00F8CD": "Return to the scan loop after the effect returns."
+      }
+    },
+    {
+      "at": "018671",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the slot once, then reject cancellation conditions before updating the phase.",
+      "notes": {
+        "018673": "A nonzero initialization byte skips setup.",
+        "018675": "Mark initialized.",
+        "018677": "Begin phase $00.",
+        "01867B": "Seed +$18 with $38.",
+        "01867F": "Clear +$12.",
+        "018683": "Initialize the intermittent display counter to three.",
+        "01868C": "Copy player bits $30 and include $04.",
+        "018693": "Write the full $012C lifetime as a word.",
+        "018699": "Select animation family $65.",
+        "01869D": "Start selector zero. The animation setter saves and restores status.",
+        "0186A3": "Remember the initial animation byte.",
+        "0186A7": "Queue the initial update using Y=$26. The called path selects byte widths at $00:8799.",
+        "0186AE": "Cancel for a nonzero character selector.",
+        "0186B5": "Cancel for player state $2C.",
+        "0186B9": "Also cancel for state $76.",
+        "0186C0": "Dispatch only if the low seven HP bits are nonzero.",
+        "0186C2": "All cancellation exits share the same cleanup."
+      }
+    },
+    {
+      "at": "0186C5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Use an already doubled phase offset.",
+      "notes": {
+        "0186C5": "Load $00, $02 or $04 directly into byte X.",
+        "0186C7": "Read the corresponding 16-bit handler address in bank $01. There is no range guard."
+      }
+    },
+    {
+      "at": "0186D0",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Finish formation on the sign marker, selecting the normal phase when both enhanced bits are clear.",
+      "notes": {
+        "0186D2": "Before the marker skip selection and advance the formation animation.",
+        "0186D7": "Test either enhanced flag, a weaker condition than the requirement for extra damage protection.",
+        "0186D9": "Any bit in $30 selects the enhanced phase.",
+        "0186DB": "The two increments turn $00 into byte offset $02.",
+        "0186E1": "Load selector $01 for normal protection.",
+        "0186E5": "Transition still uses the formation update and display path."
+      }
+    },
+    {
+      "at": "0186E7",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Select enhanced protection or finish the formation update.",
+      "notes": {
+        "0186E9": "Set phase offset $04.",
+        "0186ED": "Load selector $02.",
+        "0186F1": "Copy player coordinates and advance animation on every formation update.",
+        "0186F4": "Submit for display without decrementing the lifetime, even on the transition update."
+      }
+    },
+    {
+      "at": "0186F8",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Normal active phase and shared intermittent display.",
+      "notes": {
+        "0186FA": "Decrement lifetime as a word.",
+        "0186FE": "Zero expires the effect before the follow update.",
+        "018705": "A consumed normal request also expires it. Enhanced phase bypasses this test.",
+        "018707": "Follow the player and advance animation even when the effect will not be submitted.",
+        "01870A": "Count down one active update.",
+        "01870C": "Submit only when the display counter reaches zero.",
+        "01870E": "Return without display."
+      }
+    },
+    {
+      "at": "01870F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Reload the three-update display counter.",
+      "notes": {
+        "018711": "Reset to three.",
+        "018713": "Submit this active update to the display routine."
+      }
+    },
+    {
+      "at": "018717",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Enhanced active phase.",
+      "notes": {
+        "018719": "Decrement the same word lifetime.",
+        "01871D": "Expire on zero.",
+        "01871F": "Join at the follow update without checking either request bit. A duplicate recovery can therefore leave an effect running with only $10."
+      }
+    },
+    {
+      "at": "018721",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Release all barrier flags and retire the slot.",
+      "notes": {
+        "018725": "Clear the high nibble only. Low bits in the global byte survive.",
+        "018728": "Tail call the slot cleaner, which clears words +$00, +$02 and +$0E."
+      }
+    },
+    {
+      "at": "01872C",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Position, animation advance and conditional update queue.",
+      "notes": {
+        "018731": "Copy the player integer X word.",
+        "018736": "Copy the player integer Y word.",
+        "018738": "Advance the animation with M16/X8. Its status is saved and restored via PHP and PLP.",
+        "018740": "Skip the queue check without bit 7 at +$17.",
+        "018746": "Save the new byte after the comparison. STA preserves the zero flag.",
+        "018748": "Skip a repeated byte.",
+        "01874A": "Only the low nibble selects the queued entry.",
+        "01874F": "Double the sum of that nibble and $13 for the index in Y.",
+        "018751": "Queue the changed entry through the initialization helper."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Effect release resets the two-byte free test while leaving the prior timer storage untouched.",
+      "notes": {
+        "02D92A": "Clear status and initialization together.",
+        "02D92C": "Clear the phase and adjacent byte.",
+        "02D92E": "Clear display and animation bytes. The next allocation initializes its own lifetime.",
+        "02D930": "Return to byte A."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Contact source direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Source damage. Only $01..$7F reaches contact subtraction. The word read for energy is explicitly masked to this byte.",
+      "refs": [
+        "04CD6E",
+        "04CD7A",
+        "04CDAB"
+      ]
+    },
+    {
+      "base": "Contact source direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Horizontal coordinate compared unsigned against the player after HP adjustment.",
+      "refs": [
+        "04CE2B"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Transient raw and adjusted damage. The recovery callback reuses the same address for an allocation bit at a different point in the update.",
+      "refs": [
+        "04CD7C",
+        "04CE48",
+        "04CE54",
+        "04CE67",
+        "04CE6A",
+        "04CE8B",
+        "04CE01",
+        "04D089",
+        "04D095",
+        "048807",
+        "04880E",
+        "04882E"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$0001",
+      "size": 2,
+      "meaning": "Feedback scratch. The contact caller clears only the low byte, performs word increments and decrements, then reads the low byte as zero, positive or negative.",
+      "refs": [
+        "04CD7F",
+        "04CDA2",
+        "04CDBF",
+        "04CDC2",
+        "04CDE3"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$0A8E",
+      "size": 1,
+      "meaning": "Character selector. A nonzero value bypasses body protection and cancels an existing barrier.",
+      "refs": [
+        "04CD82",
+        "04CE3C",
+        "0186AB"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$1FD1",
+      "size": 1,
+      "meaning": "Body armor ownership in bit 2, required for the base reduction and requests.",
+      "refs": [
+        "04CE41"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$1FD7",
+      "size": 1,
+      "meaning": "Chip flags. Bit 5 gates contact energy credit and bit 6 selects the enhanced barrier request. A complete protection pair is checked before testing bit 6.",
+      "refs": [
+        "04CD87",
+        "04CE6F"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$1FCB",
+      "size": 2,
+      "meaning": "Hyper energy in low 14 bits. Eligible raw damage adds $40 per unit and caps at $1C00. The store sets both high bits.",
+      "refs": [
+        "04CD97",
+        "04CDA8",
+        "04CDB7",
+        "04CDDB"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$0A84",
+      "size": 1,
+      "meaning": "Bit 7 bypasses the contact energy increment. Reaching the cap sets bit 1.",
+      "refs": [
+        "04CD8E",
+        "04CDD0"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$1FFF",
+      "size": 1,
+      "meaning": "Barrier bits. $80 requests normal, $40 records its allocation, $20 requests enhanced, $10 records its allocation. Full pairs $C0 and $30 grant additional protection. Cleanup preserves the low nibble.",
+      "refs": [
+        "04CE4B",
+        "04CE59",
+        "04CE5E",
+        "04CE78",
+        "04CE7F",
+        "0487FA",
+        "048814",
+        "04881B",
+        "048831",
+        "0186D4",
+        "018700",
+        "018725"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$09FE",
+      "size": 1,
+      "meaning": "Alternate player damage input. Zero skips the reduction helper and HP subtraction on this path.",
+      "refs": [
+        "04D084"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "Player HP in bits 0..6. The post-subtraction paths set bit 7. The effect cancellation test ignores it.",
+      "refs": [
+        "04CDFB",
+        "04CE04",
+        "04CE17",
+        "04CE26",
+        "04D08F",
+        "04D098",
+        "04D09F",
+        "04D0AE",
+        "04D0B5",
+        "0186BB"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$09DA",
+      "size": 1,
+      "meaning": "Player state. $0C skips one contact feedback path. States $2C and $76 cancel the barrier.",
+      "refs": [
+        "04CDEE",
+        "0186B0"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$0A41",
+      "size": 1,
+      "meaning": "Contact side code, zero for source X below player X, $40 otherwise.",
+      "refs": [
+        "04CE34"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$0A7B",
+      "size": 1,
+      "meaning": "Contact result byte set to $8E for survival and $8C for depletion.",
+      "refs": [
+        "04CE0D",
+        "04CE1C",
+        "04D0A4"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$0A7D",
+      "size": 1,
+      "meaning": "Bit 7 is cleared on both contact HP outcomes and on alternate depletion.",
+      "refs": [
+        "04CE12",
+        "04CE21",
+        "04D0A9"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sign marker tested before recovery callbacks and cleared after one alternate transition.",
+      "refs": [
+        "04868D",
+        "0486CB",
+        "04876D"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$6B",
+      "size": 1,
+      "meaning": "Timer loaded with $3C after either reviewed recovery call in the $04:86xx handler.",
+      "refs": [
+        "048696",
+        "0486C9"
+      ]
+    },
+    {
+      "base": "Small effect direct page ($0B48 + $20 * slot)",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status. The pool checks this byte and +$01 together for zero, then allocation decrements +$00 to $FF. A negative byte selects the type dispatch.",
+      "refs": [
+        "02D878",
+        "048826",
+        "00DC2B",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Small effect direct page ($0B48 + $20 * slot)",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialization latch. Nonzero bypasses setup until the release routine clears the status word.",
+      "refs": [
+        "018671",
+        "018675",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Small effect direct page ($0B48 + $20 * slot)",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Byte offset into the handler table, $00 for formation, $02 normal, $04 enhanced.",
+      "refs": [
+        "018677",
+        "0186C5",
+        "0186DB",
+        "0186DD",
+        "0186E9",
+        "02D92C"
+      ]
+    },
+    {
+      "base": "Small effect direct page ($0B48 + $20 * slot)",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied from $09DD before animation advance.",
+      "refs": [
+        "01872E",
+        "018731"
+      ]
+    },
+    {
+      "base": "Small effect direct page ($0B48 + $20 * slot)",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied from $09E0 before animation advance.",
+      "refs": [
+        "018733",
+        "018736"
+      ]
+    },
+    {
+      "base": "Small effect direct page ($0B48 + $20 * slot)",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Small-effect type $04. The dispatcher doubles this value before reading the word at $00:F8AC.",
+      "refs": [
+        "04882B",
+        "00DC52"
+      ]
+    },
+    {
+      "base": "Small effect direct page ($0B48 + $20 * slot)",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation byte. Its sign marks the transition out of formation. The low nibble contributes to the queued update index.",
+      "refs": [
+        "0186A1",
+        "0186D0",
+        "018742",
+        "02D92E"
+      ]
+    },
+    {
+      "base": "Small effect direct page ($0B48 + $20 * slot)",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Previous animation byte used to avoid queuing the same value twice.",
+      "refs": [
+        "0186A3",
+        "018744",
+        "018746"
+      ]
+    },
+    {
+      "base": "Small effect direct page ($0B48 + $20 * slot)",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Animation family $65, common to formation and both active variants.",
+      "refs": [
+        "018699"
+      ]
+    },
+    {
+      "base": "Small effect direct page ($0B48 + $20 * slot)",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Bit 7 gates the comparison against the previous animation byte.",
+      "refs": [
+        "01873E"
+      ]
+    },
+    {
+      "base": "Small effect direct page ($0B48 + $20 * slot)",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Lifetime of $012C (300) active phase updates. Formation and its transition update do not decrement this word. Decrement to zero removes the slot before display.",
+      "refs": [
+        "018693",
+        "0186FA",
+        "018719"
+      ]
+    },
+    {
+      "base": "Small effect direct page ($0B48 + $20 * slot)",
+      "offset": "+$1C",
+      "size": 1,
+      "meaning": "Intermittent display counter. Starts at three and reloads to three after each active-phase submission.",
+      "refs": [
+        "018683",
+        "01870A",
+        "018711"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04CDE1",
+      "width": 2,
+      "bank": "04",
+      "target": "04CE3C",
+      "use": "04CDE0",
+      "meaning": "Contact path after the optional energy credit, with M8/X16."
+    },
+    {
+      "at": "04D08D",
+      "width": 2,
+      "bank": "04",
+      "target": "04CE3C",
+      "use": "04D08C",
+      "meaning": "Alternate damage input with M8/X8."
+    },
+    {
+      "at": "048692",
+      "width": 2,
+      "bank": "04",
+      "target": "0487FA",
+      "use": "048691",
+      "meaning": "Animation marker recovery path."
+    },
+    {
+      "at": "0486C5",
+      "width": 2,
+      "bank": "04",
+      "target": "0487FA",
+      "use": "0486C4",
+      "meaning": "Recovery after the alternate overlap test."
+    },
+    {
+      "at": "048772",
+      "width": 2,
+      "bank": "04",
+      "target": "0487FA",
+      "use": "048771",
+      "meaning": "Additional marker-driven call."
+    },
+    {
+      "at": "048821",
+      "width": 3,
+      "bank": "02",
+      "target": "02D873",
+      "use": "048820",
+      "meaning": "First available two-byte header in a twelve-slot small-effect pool."
+    },
+    {
+      "at": "00DC32",
+      "width": 2,
+      "bank": "00",
+      "target": "00DC4C",
+      "use": "00DC31",
+      "meaning": "Type dispatch on a negative status slot."
+    },
+    {
+      "at": "00F8AC",
+      "width": 2,
+      "bank": "00",
+      "target": "00F8C9",
+      "use": "00DC56",
+      "meaning": "Type $04 selects the fifth word at $00:F8A4 + 2 * $04. The dispatcher assumes a valid type."
+    },
+    {
+      "at": "00F8CA",
+      "width": 3,
+      "bank": "01",
+      "target": "018671",
+      "use": "00F8C9",
+      "meaning": "Long bridge for effect type $04."
+    },
+    {
+      "at": "0186CA",
+      "width": 2,
+      "bank": "01",
+      "target": "0186D0",
+      "use": "0186C7",
+      "meaning": "Phase offset $00, formation."
+    },
+    {
+      "at": "0186CC",
+      "width": 2,
+      "bank": "01",
+      "target": "0186F8",
+      "use": "0186C7",
+      "meaning": "Phase offset $02, normal barrier."
+    },
+    {
+      "at": "0186CE",
+      "width": 2,
+      "bank": "01",
+      "target": "018717",
+      "use": "0186C7",
+      "meaning": "Phase offset $04, enhanced barrier. The controller writes only these three offsets."
+    },
+    {
+      "at": "01869E",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "01869D",
+      "meaning": "Set formation selector zero."
+    },
+    {
+      "at": "0186E2",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "0186E1",
+      "meaning": "Select normal animation."
+    },
+    {
+      "at": "0186EE",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "0186ED",
+      "meaning": "Select enhanced animation."
+    },
+    {
+      "at": "0186F2",
+      "width": 2,
+      "bank": "01",
+      "target": "01872C",
+      "use": "0186F1",
+      "meaning": "Formation follow and animation update."
+    },
+    {
+      "at": "018708",
+      "width": 2,
+      "bank": "01",
+      "target": "01872C",
+      "use": "018707",
+      "meaning": "Shared active follow and animation update."
+    },
+    {
+      "at": "018739",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "018738",
+      "meaning": "Advance the current animation."
+    },
+    {
+      "at": "018729",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "018728",
+      "meaning": "Tail transfer for slot cleanup."
+    },
+    {
+      "at": "0186F5",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "0186F4",
+      "meaning": "Formation display submission."
+    },
+    {
+      "at": "018714",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "018713",
+      "meaning": "Intermittent active display submission."
+    }
+  ],
+  "gaps": [
+    "The existing controlled fixture has 1,524 rows and matches its capture-manifest digest. Its four cases enter the slot at step 21 and leave formation at step 29 with lifetime 300. Normal consumption at step 80 was forced by clearing a request bit. Other cases expire at step 329. This evidence does not reproduce natural hit acceptance or prove damage arithmetic dynamically.",
+    "Both paths through the shared damage helper and pool-exhaustion handling are static findings. No new emulator run was performed. The alternate caller does not reject high-bit input here, and its attainable input range remains unverified.",
+    "The reviewed recovery sites do not establish every possible caller or the meaning of all player transition flags. Unknown low bits of $1FFF are outside the barrier model. Display submission is distinct from proving final pixels or visibility."
+  ]
+}

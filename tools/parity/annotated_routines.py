@@ -1,0 +1,468 @@
+"""Decode reviewed 65C816 blocks and verify structure references and pointer values.
+
+The entry widths, block boundaries, program/data banks and annotations come from
+review. Do not infer code by walking through a table or following unbounded jumps.
+"""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path, PurePosixPath
+import re
+from typing import NamedTuple
+
+from audit_research_symbols import REVISIONS, ROOT
+
+SOURCE = Path(__file__).resolve().with_name("native_notes")
+DEST = ROOT / "docs/parity/native-code"
+TERMINATORS = {"RTS", "RTL", "RTI", "BRK", "COP", "JMP", "JML", "BRA", "BRL", "STP", "XCE", "PLP"}
+
+
+def opcode_table():
+    source = (ROOT / "EnemyExtractor/Cpu65816.cs").read_text(encoding="utf-8-sig")
+    rows = source.split("string[] Rows =", 1)[-1].split("];", 1)[0]
+    table = re.findall(r"\b([A-Z]{3}):([a-zA-Z]+)\b", rows)
+    if len(table) != 256:
+        raise ValueError("Expected all opcodes in EnemyExtractor/Cpu65816.cs")
+    return table
+
+
+# Both loaders at $00:801A copy words into bank $7E before installing
+# interrupt handlers. Only the verified source interval is relocated.
+COPY_END = {"X2": 0x0885DE, "X3": 0x088624}
+
+
+def runtime(game, bus):
+    if 0x088000 <= bus < COPY_END.get(game, 0):
+        return bus - 0x088000 + 0x7E2000
+    return bus
+
+
+def storage(game, pc):
+    src = pc - 0x7E2000 + 0x088000
+    return src if 0x088000 <= src < COPY_END.get(game, 0) else pc
+
+
+OPCODES = opcode_table()
+OPERANDS = {
+    "i": "", "a": "A", "m": "#{}", "x": "#{}", "b": "#{}",
+    "ix": "({},X)", "iy": "({}),Y", "di": "({})", "I": "({})",
+    "il": "[{}]", "K": "[{}]", "ily": "[{}],Y", "s": "{},S", "sy": "({},S),Y",
+    "J": "({},X)", "dx": "{},X", "wx": "{},X", "lx": "{},X", "dy": "{},Y", "wy": "{},Y",
+}
+
+
+def load_game(game):
+    key = "XSHARP_TEST_ROM_" + game
+    if not os.environ.get(key):
+        raise ValueError(f"Set {key} to the headerless USA image")
+    image = Path(os.environ[key]).read_bytes()
+    if hashlib.sha1(image).hexdigest() != REVISIONS[game]:
+        raise ValueError(f"Unexpected {game} revision. Expected SHA-1 {REVISIONS[game]}")
+    return image
+
+
+def address(value):
+    if not isinstance(value, str) or not re.fullmatch(r"[0-9A-Fa-f]{6}", value):
+        raise ValueError(f"Expected a six-digit bus address, got {value!r}")
+    return int(value, 16)
+
+
+def label(bus):
+    return f"{bus >> 16:02X}:{bus & 0xffff:04X}"
+
+
+def offset(bus):
+    if not 0 <= bus <= 0xFFFFFF or bus >> 16 in (0x7E, 0x7F) or not bus & 0x8000:
+        raise ValueError(f"Not a mapped LoROM address {bus:06X}")
+    return (bus >> 16 & 0x7F) * 0x8000 + (bus & 0x7FFF)
+
+
+def read(image, bus, size):
+    start = offset(bus)
+    if size < 1 or (bus & 0xFFFF) + size > 0x10000 or start + size > len(image):
+        raise ValueError(f"Out of range or crossing a bank at {label(bus)} + {size}")
+    return image[start:start + size]
+
+
+class Instruction(NamedTuple):
+    bus: int
+    raw: bytes
+    mnemonic: str
+    operand: str
+    m: int
+    x: int
+    comment: str
+
+
+def decode(image, bus, m, x, comment=""):
+    if m not in (8, 16) or x not in (8, 16):
+        raise ValueError("M and X must each specify 8 or 16 bits")
+    op, mode = OPCODES[read(image, bus, 1)[0]]
+    if mode in ("m", "x"):
+        length = 1 + (m if mode == "m" else x) // 8
+    elif mode in ("i", "a"):
+        length = 1
+    elif mode in ("w", "wx", "wy", "I", "J", "K", "R", "v"):
+        length = 3
+    elif mode in ("l", "lx"):
+        length = 4
+    else:
+        length = 2
+    raw = read(image, bus, length)
+    number = int.from_bytes(raw[1:], "little")
+    if mode in ("r", "R"):
+        delta = int.from_bytes(raw[1:], "little", signed=True)
+        dest = (bus & 0xFF0000) | ((bus + length + delta) & 0xFFFF)
+        operand = "$" + label(dest)
+    elif mode == "v":
+        # MVN and MVP store the destination bank before the source bank.
+        operand = "$%02X,$%02X" % (raw[2], raw[1])
+    else:
+        text = "$" + format(number, f"0{(length - 1) * 2}X")
+        operand = OPERANDS.get(mode, "{}").format(text)
+    return Instruction(bus, raw, op, operand, m, x, comment)
+
+
+def walk(image, bus, count, m, x, notes):
+    if type(count) is not int or not 1 <= count <= 160:
+        raise ValueError("Expected 1 to 160 instructions per reviewed block")
+    parsed = {address(k): text(v) for k, v in notes.items()}
+    if len(parsed) != len(notes):
+        raise ValueError("Duplicate comment address")
+    notes = parsed
+    for pos in range(count):
+        item = decode(image, bus, m, x, notes.pop(bus, ""))
+        yield item
+        if item.mnemonic in TERMINATORS and pos + 1 < count:
+            raise ValueError(f"Split block after {label(bus)} {item.mnemonic}")
+        if item.mnemonic in ("REP", "SEP"):
+            width = 8 if item.mnemonic == "SEP" else 16
+            if item.raw[1] & 0x20:
+                m = width
+            if item.raw[1] & 0x10:
+                x = width
+        bus += len(item.raw)
+        if not bus & 0xffff and pos + 1 < count:
+            raise ValueError("Block crosses a program bank")
+    if notes:
+        raise ValueError("Comment outside instruction starts " + ", ".join(map(label, notes)))
+
+
+def text(value):
+    if not isinstance(value, str) or not value.strip() or "\n" in value or "\r" in value:
+        raise ValueError(f"Expected one line of text, got {value!r}")
+    return value.strip()
+
+
+def cell(value):
+    return text(value).replace("|", r"\|")
+
+
+def nonempty(rows):
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("Expected a nonempty list")
+    return rows
+
+
+def receipt(image, bus, size):
+    raw = read(image, bus, size)
+    return {"address": label(bus), "length": size, "sha256": hashlib.sha256(raw).hexdigest()}
+
+
+def pointer(image, row):
+    source = address(row["at"])
+    width = row["width"]
+    if type(width) is not int or width not in (2, 3):
+        raise ValueError("Pointer width must be two or three bytes")
+    raw = read(image, source, width)
+    target = int.from_bytes(raw, "little")
+    if width == 2:
+        bank = row["bank"]
+        if not isinstance(bank, str) or not re.fullmatch(r"[0-9a-fA-F]{2}", bank):
+            raise ValueError("A short pointer requires an explicit bank")
+        target |= int(bank, 16) << 16
+    if target != address(row["target"]):
+        raise ValueError(f"Pointer at {label(source)} resolves to {label(target)}")
+    return source, raw, target
+
+
+def destination(game, item):
+    """Resolve only statically encoded control transfers, preserving the runtime bank."""
+    mode = OPCODES[item.raw[0]][1]
+    pc = runtime(game, item.bus)
+    operand = item.raw[1:]
+    if mode in ("r", "R") and item.mnemonic != "PER":
+        delta = int.from_bytes(operand, "little", signed=True)
+        return (pc & 0xff0000) | ((pc + len(item.raw) + delta) & 0xffff)
+    if item.mnemonic in ("JSR", "JMP") and mode == "w":
+        return (pc & 0xff0000) | int.from_bytes(operand, "little")
+    if item.mnemonic in ("JSL", "JML"):
+        return int.from_bytes(operand, "little")
+    return None
+
+
+class Review:
+    """Deduplicate source locations and reject contradictory instruction boundaries."""
+
+    def __init__(self, game):
+        self.game = game
+        self.code = {}
+        self.owners = {}
+        self.covered = {}
+        self.pointer_sites = set()
+        self.fields = 0
+
+    def add(self, note, instructions):
+        key = note["id"]
+        for bus, item in instructions.items():
+            start = offset(bus)
+            if start in self.code and item.raw != self.code[start].raw:
+                raise ValueError(f"Conflicting instruction width at {label(bus)}")
+            for byte in range(start, start + len(item.raw)):
+                if self.covered.setdefault(byte, start) != start:
+                    earlier = self.covered[byte]
+                    raise ValueError(f"Instruction at {label(bus)} overlaps {self.owners[earlier]}")
+            self.code.setdefault(start, item)
+            self.owners.setdefault(start, set()).add(key)
+        self.fields += len(note["fields"])
+        self.pointer_sites.update(offset(address(row["at"])) for row in note["pointers"])
+
+    def summary(self):
+        return (f"{len(self.code):,} distinct instruction addresses covering {len(self.covered):,} bytes, "
+                f"{len(self.pointer_sites):,} pointer locations and {self.fields:,} field descriptions. "
+                "Descriptions can refer to the same field in different contexts.")
+
+    def index(self):
+        calls = {}
+        for site, item in self.code.items():
+            target = destination(self.game, item)
+            if target is None:
+                continue
+            src = storage(self.game, target)
+            if src >> 16 in (0x7e, 0x7f) or not src & 0x8000:
+                pos = None
+            else:
+                pos = offset(src)
+                if pos in self.covered and pos not in self.code:
+                    raise ValueError(f"{label(item.bus)} targets an operand at {label(target)}")
+            if item.mnemonic in ("JSR", "JSL", "JML", "JMP"):
+                calls.setdefault((target, pos), set()).add(site)
+
+        def link(key, title):
+            return f"[{title}]({self.game.lower()}/{key}.md)"
+
+        lines = [f"# {self.game} direct calls and jumps", "", self.summary(), "",
+                 "The first column gives the runtime destination. The middle column links to the "
+                 "review that contains the destination, when available. The final column links to "
+                 "the source instruction in one of its reviews. Addresses in RAM are mapped to their "
+                 "ROM source only for the interrupt copy established by the reset code.", "",
+                 "The counts fold LoROM mirrors and overlapping reviews. An instruction reached with "
+                 "different register widths counts once when its bytes agree. The table covers direct "
+                 "JSR, JSL, JMP and JML instructions. Relative branches are checked for landing inside "
+                 "a known operand but omitted from this index. See each routine's pointer table for "
+                 "reviewed indirect calls. A destination outside this index can still be covered in "
+                 "a separate study.", ""]
+        for covered, heading in [(True, "Targets with a listing"), (False, "Targets without a listing")]:
+            group = [(key, entries) for key, entries in calls.items() if (key[1] in self.owners) == covered]
+            lines += [f"## {heading} ({len(group)})", "", "| Target | Reviews | Sites |",
+                      "| --- | --- | --- |"]
+            for (target, pos), sites in sorted(group, key=lambda row: (-len(row[1]), row[0][0])):
+                matches = ", ".join(link(k, k) for k in sorted(self.owners.get(pos, ()))) or "—"
+                entries = ", ".join(link(min(self.owners[site]), label(self.code[site].bus)) for site in sorted(sites))
+                lines.append(f"| `{label(target)}` | {matches} | {entries} |")
+            lines.append("")
+        return "\n".join(lines)
+
+
+def render_note(note, image, revision, review=None):
+    game = note["game"]
+    instructions = {}
+    occupied = set()
+    ranges = []
+    assembly = []
+    for block in nonempty(note["blocks"]):
+        start = address(block["at"])
+        if not block["notes"]:
+            raise ValueError(f"Missing commentary for {label(start)}")
+        decoded = list(walk(image, start, block["count"], block["m"], block["x"], block["notes"]))
+        pc = runtime(game, start)
+        if runtime(game, decoded[-1].bus) != pc + decoded[-1].bus - start:
+            raise ValueError("Split the block at the boundary of the relocated code")
+        heading = "; Source    M   X   Instruction       Interpretation"
+        assembly += [f"### {label(start)}", "", text(block["role"]), ""]
+        if pc != start:
+            assembly += [f"Executed from `{label(pc)}` after the boot copy. "
+                         "Relative targets in the listing use source addresses.", ""]
+            heading = "; Source   Runtime  M   X   Instruction       Interpretation"
+        assembly += ["```asm", heading]
+        length = 0
+        for item in decoded:
+            positions = range(item.bus, item.bus + len(item.raw))
+            if not occupied.isdisjoint(positions):
+                raise ValueError(f"Overlapping instructions at {label(item.bus)}")
+            occupied.update(positions)
+            length += len(item.raw)
+            instructions[item.bus] = item
+            op = f"{item.mnemonic} {item.operand}".rstrip()
+            meaning = f"; {item.comment}" if item.comment else ""
+            location = label(item.bus)
+            if pc != start:
+                location += "  " + label(runtime(game, item.bus))
+            assembly.append(f"{location}  {item.m:2}  {item.x:2}   {op:<18}{meaning}".rstrip())
+        assembly += ["```", ""]
+        ranges.append(receipt(image, start, length))
+
+    def ref(bus):
+        value = address(bus)
+        if value not in instructions:
+            raise ValueError(f"Reference {bus} must point to an instruction in this note")
+        return f"`{label(value)}`"
+
+    fields = ["| Base | Offset | Bytes | Interpretation | Instructions |",
+              "| --- | --- | ---: | --- | --- |"]
+    for field in nonempty(note["fields"]):
+        if type(field["size"]) is not int or field["size"] <= 0:
+            raise ValueError(f"Invalid field size {field['size']!r}")
+        refs = ", ".join(ref(a) for a in nonempty(field["refs"]))
+        fields.append(f"| {cell(field['base'])} | {cell(field['offset'])} | {field['size']} "
+                      f"| {cell(field['meaning'])} | {refs} |")
+
+    pointers = ["| Storage | Little-endian bytes | Bank | Target | Used at | Interpretation |",
+                "| --- | --- | --- | --- | --- | --- |"]
+    for row in nonempty(note["pointers"]):
+        start, raw, dest = pointer(image, row)
+        bank = "encoded" if len(raw) == 3 else f"`{dest >> 16:02X}`"
+        pointers.append(f"| `{label(start)}` | `{raw.hex(' ').upper()}` | {bank} | `{label(dest)}` "
+                        f"| {ref(row['use'])} | {cell(row['meaning'])} |")
+        if start in occupied:
+            previous = instructions.get(start - 1)
+            if not previous or previous.raw[1:] != raw:
+                raise ValueError(f"Pointer inside a partial instruction at {label(start)}")
+        else:
+            if any(at in occupied for at in range(start + 1, start + len(raw))):
+                raise ValueError(f"Pointer crosses into code at {label(start)}")
+            ranges.append(receipt(image, start, len(raw)))
+    if review is not None:
+        review.add(note, instructions)
+
+    sources = ["- `" + text(source) + "`" for source in nonempty(note["sources"])]
+    gaps = ["- " + text(gap) for gap in nonempty(note["gaps"])]
+    lines = [
+        f"# {game} — {text(note['title'])}", "", text(note["summary"]), "",
+        f"USA revision with SHA-1 `{revision}`. [Review index](../README.md).", "",
+        "## Structures and working memory", "", *fields, "",
+        "## Pointers", "", *pointers, "",
+        "## Annotated 65C816 instructions", "",
+        "M and X give the accumulator and index widths in bits before each instruction. "
+        "Each block starts with the indicated widths.", "",
+        *assembly, "## Sources", "", *sources, "", "## Open questions", "", *gaps, ""
+    ]
+    return "\n".join(lines), ranges, len(instructions)
+
+
+def reject_duplicates(pairs):
+    row = {}
+    for key, val in pairs:
+        if key in row:
+            raise ValueError(f"Duplicate key {key!r}")
+        row[key] = val
+    return row
+
+
+def read_note(path):
+    return json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=reject_duplicates)
+
+
+def compile_notes(paths, images):
+    files = {}
+    evidence = []
+    summaries = {}
+    seen = set()
+    reviews = {}
+    for path in sorted(paths, key=lambda path: path.name):
+        try:
+            note = read_note(path)
+            key = note["id"]
+            if key in seen or not re.fullmatch("[a-z0-9]+(?:-[a-z0-9]+)*", key):
+                raise ValueError(f"Invalid or duplicate note ID {key!r}")
+            seen.add(key)
+            game = note["game"]
+            if path.stem != key or not key.startswith(game.lower() + "-"):
+                raise ValueError("Note ID must match the file stem and start with its game")
+            for source in nonempty(note["sources"]):
+                path_ref = PurePosixPath(text(source))
+                if path_ref.is_absolute() or ".." in path_ref.parts or ":" in source or "\\" in source:
+                    raise ValueError(f"Expected repository-relative source {source!r}")
+                if not (ROOT / path_ref).is_file():
+                    raise ValueError(f"Missing source {source!r}")
+            review = reviews.setdefault(game, Review(game))
+            content, spans, count = render_note(note, images[game], REVISIONS[game], review)
+            name = f"{game.lower()}/{key}.md"
+            files[name] = content
+            evidence.append({"game": game, "romSha1": REVISIONS[game], "document": name, "ranges": spans})
+            details = summaries.setdefault(game, [])
+            details.append((name, note["title"], count, len(note["fields"]), len(note["pointers"])))
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ValueError(f"{path}: {exc}") from exc
+    if not files:
+        raise ValueError("No research notes found")
+    files["ranges.json"] = json.dumps({"entries": evidence}, indent=2) + "\n"
+    index = [
+        "# Annotated ROM routines", "",
+        "See [checkpoint tables and relative pointers](../native-checkpoints/README.md). "
+        "Use each game's call index to find the callers of a routine and the unreviewed destinations.", "",
+        "Each review links the control flow to fields and pointers used by that code. "
+        "The tables identify the instruction that reads or consumes each pointer and the bank assumed for a short address. "
+        "The instruction listings retain the CPU address and the width of both register groups.", "",
+        "The local ROM verifies the instructions and pointer values. Field names and branch meanings are "
+        "reviewed interpretations. See the open questions in each entry before using it as a behavioral reference.", "",
+        "Run `python -B tools/parity/annotated_routines.py` from XSharp with the three "
+        "`XSHARP_TEST_ROM_X1`, `XSHARP_TEST_ROM_X2` and `XSHARP_TEST_ROM_X3` paths set. "
+        "To refresh the documentation after editing `tools/parity/native_notes`, add `--write`. "
+        "The [source ranges](ranges.json) include hashes of the reviewed blocks and pointer storage. "
+        "The [coverage audit](../../reverse-engineering-coverage.md) counts each file offset once per revision.", ""
+    ]
+    for game, rows in sorted(summaries.items()):
+        review = reviews[game]
+        calls = f"{game.lower()}-calls.md"
+        files[calls] = review.index()
+        index.extend([f"## {game}", "", f"[Call index]({calls}). {review.summary()}", "",
+                      "| Review | Instructions | Fields | Pointers |",
+                      "| --- | ---: | ---: | ---: |"])
+        for name, title, count, fields, pointers in sorted(rows, key=lambda r: r[1].casefold()):
+            index.append(f"| [{cell(title)}]({name}) | {count} | {fields} | {pointers} |")
+        index.append("")
+    files["README.md"] = "\n".join(index)
+    return files
+
+
+def verify(files, destination, write=False):
+    stale = []
+    for name, content in files.items():
+        path = destination / name
+        if path.is_file() and path.read_text(encoding="utf-8-sig") == content:
+            continue
+        if write:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(content, encoding="utf-8", newline="\n")
+        else:
+            stale.append(name)
+    obsolete = [p.relative_to(destination).as_posix() for p in destination.glob("x[123]/*.md")
+                if p.relative_to(destination).as_posix() not in files]
+    if stale or obsolete:
+        raise ValueError(f"Stale documentation {stale}, orphaned reviews {obsolete}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--write", action="store_true", help="update generated notes and span hashes")
+    args = parser.parse_args()
+    files = compile_notes(SOURCE.glob("*.json"), {game: load_game(game) for game in REVISIONS})
+    verify(files, DEST, args.write)
+    total = sum(1 for name in files if "/" in name)
+    print(f"{total} annotated routines checked against the three USA images.")
+
+
+if __name__ == "__main__":
+    main()

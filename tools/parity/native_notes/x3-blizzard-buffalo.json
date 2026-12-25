@@ -1,0 +1,867 @@
+{
+  "id": "x3-blizzard-buffalo",
+  "game": "X3",
+  "title": "Blizzard Buffalo grab, wall priority and contact damage after a slam",
+  "summary": "Static US X3 event $52 review. Action $0A dispatches six grab substates. A nonzero player HP byte and overlap at the moved origin bypass wall correction. During a hold, anchoring and escape precede terrain, so a simultaneous wall overrides escape. The four-count slam timer controls the substate. At expiry it branches past the damage reset used by the released run. Byte-wide action and marker operations use M8/X8 as supported by one-byte immediates, two-byte table offsets and paired REP/SEP. Positions and speed use M16 or X16 where marked. Absolute arena tables use the bank $06 data mapping from the existing X3 review.",
+  "sources": [
+    "docs/bosses/review/X3-BlizzardBuffalo.md",
+    "docs/bosses/review/X3-BlizzardBuffalo-details.md",
+    "XSharp.Bosses.X3/Controllers/BlizzardBuffaloControl.cs",
+    "XSharp.Bosses.X3/Controllers/BlizzardBuffaloContact.cs",
+    "XSharp.Bosses.X3/BlizzardBuffalo.cs",
+    "XSharp.Tests/X3BlizzardBuffaloControlTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "03CA08",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Run the selected action before weapon and player contact.",
+      "notes": {
+        "03CA08": "Use the action byte as an offset in the eight-word program-bank table.",
+        "03CA0A": "Offset $0A selects $03:CC1E. Its tail jumps eventually return here.",
+        "03CA0D": "Submit the post-action body to the weapon scan.",
+        "03CA11": "Negative result enters defeat handling at $03:CA34.",
+        "03CA13": "Zero continues into the ordinary contact gates.",
+        "03CA15": "A surviving accepted hit takes the reaction path.",
+        "03CA18": "Skip ordinary contact and publish updated states."
+      }
+    },
+    {
+      "at": "03CA1A",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Gate passive damage using the updated carry bit.",
+      "notes": {
+        "03CA1C": "Zero body HP enters defeat handling.",
+        "03CA20": "Suppress passive contact while $3B bit 7 remains set, including the released run.",
+        "03CA27": "Player state $74 suppresses this pass.",
+        "03CA2C": "A nonzero $0A43 also suppresses it.",
+        "03CA2E": "Only now can the common player collision routine run.",
+        "03CA32": "Continue at state publication."
+      }
+    },
+    {
+      "at": "03CAEA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the chosen attack by even offset.",
+      "notes": {
+        "03CAEA": "Offset $04 in the six-word table selects grab setup. The resulting action is $0A."
+      }
+    },
+    {
+      "at": "03CEC1",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the grab run without resetting either escape counter.",
+      "notes": {
+        "03CEC1": "Switch Y to 16 bits to load the entire signed horizontal speed.",
+        "03CECA": "Keep $FD00 for left. Bit 6 set selects $0300 for right.",
+        "03CECF": "Store -3 or +3 pixels per update in signed 8.8 format.",
+        "03CED1": "Restore byte indexes before selector setup.",
+        "03CED5": "Start selector $07.",
+        "03CEDB": "Choose grab action $0A.",
+        "03CEDD": "Start at substate zero. Neither $39 nor $3A is written here."
+      }
+    },
+    {
+      "at": "03CC1E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch six grab substates.",
+      "notes": {
+        "03CC1E": "Read a byte offset without multiplying by two.",
+        "03CC20": "Jump through program-bank words at $03:CC23. No local range guard."
+      }
+    },
+    {
+      "at": "03CC2F",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the startup marker.",
+      "notes": {
+        "03CC31": "Return while marker bit 7 is clear.",
+        "03CC35": "Select the running substate $02.",
+        "03CC39": "Set helper flag bit 1 without clearing other bits.",
+        "03CC3D": "Select animation $08."
+      }
+    },
+    {
+      "at": "03CC42",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Try the player before the wall at the proposed position.",
+      "notes": {
+        "03CC42": "Apply stored velocity.",
+        "03CC46": "Run the movement effect helper.",
+        "03CC49": "Test the raw HP byte without a low-seven-bit mask.",
+        "03CC4C": "Zero goes directly to the wall probe.",
+        "03CC4E": "Use a 16-bit index for the player slot.",
+        "03CC53": "Test body against $09D8 directly, bypassing the ordinary player damage gates.",
+        "03CC57": "Restore byte indexes. SEP #$10 preserves the overlap carry.",
+        "03CC59": "Carry clear sends a miss to terrain correction.",
+        "03CC5D": "Set the high bit to suppress ordinary damage.",
+        "03CC5F": "Request the captured player state.",
+        "03CC63": "Tail jump to the facing decision. Success skips this update's wall probe."
+      }
+    },
+    {
+      "at": "03CC67",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve terrain on a failed grab.",
+      "notes": {
+        "03CC67": "Probe the moved body.",
+        "03CC6F": "Neither low contact bit set means continue running.",
+        "03CC73": "A side hit starts recovery without a slam.",
+        "03CC77": "Clear the two low helper flags.",
+        "03CC7B": "Select animation $09."
+      }
+    },
+    {
+      "at": "03CC80",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve held movement with wall contact taking precedence over escape.",
+      "notes": {
+        "03CC80": "Advance the body before positioning the player.",
+        "03CC84": "Update the movement effect.",
+        "03CC87": "Write the held anchor before wall correction.",
+        "03CC8A": "Sample escape. This can set $03 to $06 and request release.",
+        "03CC8D": "Run terrain correction even if escape succeeded.",
+        "03CC95": "No side bit preserves whichever substate the escape helper left.",
+        "03CC97": "Wall impact calls release, potentially twice in this dispatch.",
+        "03CC9D": "Clear bit 7 so a later passive contact check is possible.",
+        "03CCA1": "Set nominal body damage to 5. This does not subtract player HP.",
+        "03CCA5": "Load the four-count slam pause.",
+        "03CCA9": "Set $08, overriding $06 on simultaneous escape."
+      }
+    },
+    {
+      "at": "03CCAC",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "After escape, keep running until a wall, then restore damage.",
+      "notes": {
+        "03CCAC": "Move without anchoring the player.",
+        "03CCB0": "Update the movement effect.",
+        "03CCB3": "Resolve terrain.",
+        "03CCBB": "Return via $03:CCAB while neither side bit is set.",
+        "03CCBF": "Only at the wall does this path clear the carry gate.",
+        "03CCC3": "Write 3 to $26 on released-run impact. Slam expiry skips this store.",
+        "03CCC5": "Shared recovery starts here, after the damage write.",
+        "03CCC7": "Select recovery substate $0A.",
+        "03CCCB": "Clear helper flags 0 and 1.",
+        "03CCCF": "Install selector $09. The selector helper at $04:B967..B9B1 does not write $26."
+      }
+    },
+    {
+      "at": "03CCD4",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "End the slam without the released-run damage write.",
+      "notes": {
+        "03CCD4": "Decrement the four-count pause on subsequent updates.",
+        "03CCD6": "At zero branch to $03:CCC5, skipping the load at $03:CCC1 and store at $03:CCC3.",
+        "03CCD8": "Remain in slam while nonzero."
+      }
+    },
+    {
+      "at": "03CCD9",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the recovery marker before returning to the action delay.",
+      "notes": {
+        "03CCDB": "Bit 7 clear keeps the recovery pose.",
+        "03CCDF": "Install selector zero.",
+        "03CCE5": "Start a 30-update wait.",
+        "03CCE9": "Action $02 dispatches to $03:CAF9.",
+        "03CCEB": "Reset the substate. This path contains no store to $26."
+      }
+    },
+    {
+      "at": "03CAF9",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Check for a suspended wait.",
+      "notes": {
+        "03CAFE": "Player state other than $74 goes to the delay countdown.",
+        "03CB02": "The first suspended dispatch clears damage at $03:CB13.",
+        "03CB05": "If the substate was not one, skip the selector change.",
+        "03CB07": "Advance from one to two.",
+        "03CB0B": "Return to selector zero.",
+        "03CB0F": "Skip the countdown."
+      }
+    },
+    {
+      "at": "03CB11",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Clear contact damage on the first suspended dispatch.",
+      "notes": {
+        "03CB11": "Remember the first suspended step.",
+        "03CB13": "Write zero to contact damage.",
+        "03CB17": "Install selector $0E.",
+        "03CB1B": "Skip the countdown."
+      }
+    },
+    {
+      "at": "03CB1D",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Restore contact damage when a normal wait expires.",
+      "notes": {
+        "03CB1D": "Decrement the delay.",
+        "03CB1F": "While nonzero, skip the damage write and action reset.",
+        "03CB23": "Explicitly restore 3 at normal wait expiry.",
+        "03CB25": "Return to action selection.",
+        "03CB27": "Reset substate.",
+        "03CB29": "Run the shared facing helper."
+      }
+    },
+    {
+      "at": "03CF4D",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the room midpoint and evaluate rightward capture.",
+      "notes": {
+        "03CF54": "Stage $0C selects byte offset 2. All other stages use offset 0.",
+        "03CF5C": "Switch A to word width without disturbing the facing test.",
+        "03CF5E": "Facing left uses the complementary test at $03:CF69.",
+        "03CF62": "Compare integer X against $06:EAA1 or $06:EAA3, containing $1800 and $0E00.",
+        "03CF65": "For arena coordinates, at or right of the midpoint turns a right-facing grab.",
+        "03CF67": "Otherwise preserve facing and timer."
+      }
+    },
+    {
+      "at": "03CF69",
+      "count": 15,
+      "m": 16,
+      "x": 8,
+      "role": "Evaluate leftward capture and reverse both actors if needed.",
+      "notes": {
+        "03CF6B": "Use the same midpoint table for left-facing capture.",
+        "03CF6E": "Equality keeps leftward motion. Only a negative difference enters reversal here.",
+        "03CF76": "Store two's complement of the full velocity word.",
+        "03CF7E": "Toggle the body's horizontal facing bit.",
+        "03CF85": "Toggle the player's matching bit.",
+        "03CF88": "Only reversal clears the timer. The struggle count is untouched."
+      }
+    },
+    {
+      "at": "03CF8A",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Install the initial player anchor and enter the carry.",
+      "notes": {
+        "03CF8A": "SEP normalizes M to 8. The no-turn branch arrives with M16 and the turn falls through with M8.",
+        "03CF8C": "Anchor immediately on capture.",
+        "03CF91": "Enter held substate $04."
+      }
+    },
+    {
+      "at": "03CF94",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Write player integer coordinates from the pre-correction body.",
+      "notes": {
+        "03CF9A": "Facing left uses offset zero. Right selects offset two.",
+        "03CF9E": "REP #$21 clears carry and widens A for position arithmetic.",
+        "03CFA2": "Read signed words -24 and +24 at $06:EA9D and $06:EA9F.",
+        "03CFA5": "Store player integer X without touching the fractional byte.",
+        "03CFAB": "Subtract 6 from integer body Y.",
+        "03CFAE": "Store player integer Y.",
+        "03CFB1": "Restore byte A."
+      }
+    },
+    {
+      "at": "03CFB4",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Sample jump edges before testing the escape window.",
+      "notes": {
+        "03CFB9": "Skip the increment if the mapped jump edge is absent.",
+        "03CFBB": "Credit this update before evaluating the threshold.",
+        "03CFBD": "Increment the byte timer on every carry update.",
+        "03CFC3": "BMI uses the sign of the 8-bit difference. In the normal window, values below 30 return.",
+        "03CFC9": "Within the normal range, five or more credits trigger escape.",
+        "03CFCB": "Reset the window only on failure here.",
+        "03CFCD": "Clear previous credit after a failed window."
+      }
+    },
+    {
+      "at": "03CFD0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Request release while retaining the body contact gate.",
+      "notes": {
+        "03CFD0": "Two increments change $04 to $06.",
+        "03CFD4": "Call the player release helper. This branch does not clear $3B bit 7."
+      }
+    },
+    {
+      "at": "04D034",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the player capture request.",
+      "notes": {
+        "04D035": "Force byte A and indexes inside the saved status.",
+        "04D039": "Write 8 to the first player control byte.",
+        "04D03C": "Write the same value to the next byte.",
+        "04D03F": "Clear the immunity byte tested by passive contact.",
+        "04D044": "Write request $96.",
+        "04D049": "Clear only bit 7 of the player request flags.",
+        "04D04C": "Restore caller status."
+      }
+    },
+    {
+      "at": "04D04D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from capture setup.",
+      "notes": {
+        "04D04D": "Return to $03:CC63 with the grab caller's M8/X8."
+      }
+    },
+    {
+      "at": "04D0C0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Conditionally post release without subtracting HP.",
+      "notes": {
+        "04D0C1": "Use byte registers under saved status.",
+        "04D0C8": "Bit 4 set skips every write in this helper.",
+        "04D0CA": "Clear the second control byte.",
+        "04D0CF": "Write request $88.",
+        "04D0D4": "Clear flag bit 7, retaining other bits.",
+        "04D0D7": "Restore caller status."
+      }
+    },
+    {
+      "at": "04D0D8",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the release request.",
+      "notes": {
+        "04D0D8": "Both reviewed grab callers enter with byte registers."
+      }
+    },
+    {
+      "at": "04CB31",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the common contact path.",
+      "notes": {
+        "04CB31": "Use 16-bit indexes for target slots.",
+        "04CB35": "Only a nonzero body HP byte proceeds to visibility.",
+        "04CB37": "Zero HP takes the common alternate path."
+      }
+    },
+    {
+      "at": "04CB3A",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Check ordinary player eligibility and direct overlap.",
+      "notes": {
+        "04CB3C": "A zero visibility byte skips the target.",
+        "04CB41": "A nonzero global gate also skips it.",
+        "04CB46": "A nonzero $0A62 redirects to the alternate target path.",
+        "04CB4B": "A nonzero immunity byte redirects there too.",
+        "04CB50": "Use the same overlap helper as the grab, now after eligibility gates.",
+        "04CB54": "No overlap returns without direct damage.",
+        "04CB56": "Direct overlap dispatches the normal damage path."
+      }
+    },
+    {
+      "at": "04CD6A",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Read the current nominal damage for a direct hit.",
+      "notes": {
+        "04CD6E": "Read $26 after the body action.",
+        "04CD70": "Reject zero.",
+        "04CD72": "Reject values with bit 7 set.",
+        "04CD74": "Increment the player control byte.",
+        "04CD77": "Increment the player contact gate.",
+        "04CD7C": "Copy positive damage to scratch for subsequent adjustments.",
+        "04CD7F": "Clear the neighboring scratch byte. Final HP processing is outside this block."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Buffalo direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even action offset. $0A is the grab sequence and $02 is waiting.",
+      "refs": [
+        "03CA08",
+        "03CEDB",
+        "03CCE9"
+      ]
+    },
+    {
+      "base": "Buffalo direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even grab substate offset from $00 through $0A. The wait action reuses it as a step counter.",
+      "refs": [
+        "03CC1E",
+        "03CC35",
+        "03CF91",
+        "03CFD0",
+        "03CFD2",
+        "03CCA9",
+        "03CCC7",
+        "03CCEB"
+      ]
+    },
+    {
+      "base": "Buffalo direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer world X used for midpoint comparison and player anchoring.",
+      "refs": [
+        "03CF60",
+        "03CF69",
+        "03CFA0"
+      ]
+    },
+    {
+      "base": "Buffalo direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer world Y before terrain correction.",
+      "refs": [
+        "03CFA8"
+      ]
+    },
+    {
+      "base": "Buffalo direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation marker. Bit 7 permits transition out of startup or recovery.",
+      "refs": [
+        "03CC2F",
+        "03CCD9"
+      ]
+    },
+    {
+      "base": "Buffalo direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 selects rightward speed and the positive anchor. Reversal toggles the bit.",
+      "refs": [
+        "03CEC6",
+        "03CF58",
+        "03CF7E",
+        "03CF96"
+      ]
+    },
+    {
+      "base": "Buffalo direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal speed, negated as a full word on reversal.",
+      "refs": [
+        "03CECF",
+        "03CF70",
+        "03CF76"
+      ]
+    },
+    {
+      "base": "Buffalo direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Nominal contact damage. A slam writes 5, an escaped-run wall writes 3, and slam expiry jumps past that store.",
+      "refs": [
+        "03CCA1",
+        "03CCC3",
+        "03CB13",
+        "03CB23",
+        "04CD6E"
+      ]
+    },
+    {
+      "base": "Buffalo direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Either low side-contact bit is sufficient for a wall transition.",
+      "refs": [
+        "03CC6B",
+        "03CC91",
+        "03CCB7"
+      ]
+    },
+    {
+      "base": "Buffalo direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Shared byte timer. Counts up during carry, down from 4 during slam and down from 30 while waiting.",
+      "refs": [
+        "03CF88",
+        "03CFBD",
+        "03CFCB",
+        "03CCA5",
+        "03CCD4",
+        "03CCE5",
+        "03CB1D"
+      ]
+    },
+    {
+      "base": "Buffalo direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Reused escape credit, incremented on an edge. Failed windows clear it. Capture itself does not initialize it.",
+      "refs": [
+        "03CFBB",
+        "03CFC5",
+        "03CFCD"
+      ]
+    },
+    {
+      "base": "Buffalo direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Bit 7 suppresses passive contact during carry and the released run until a side hit.",
+      "refs": [
+        "03CC5D",
+        "03CA1E",
+        "03CC9D",
+        "03CCBF"
+      ]
+    },
+    {
+      "base": "Buffalo direct page",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Bit 1 set on run startup. Bits 0 and 1 cleared on recovery.",
+      "refs": [
+        "03CC39",
+        "03CC77",
+        "03CCCB"
+      ]
+    },
+    {
+      "base": "Player slot $09D8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer world X written at $09DD.",
+      "refs": [
+        "03CFA5"
+      ]
+    },
+    {
+      "base": "Player slot $09D8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer world Y written at $09E0.",
+      "refs": [
+        "03CFAE"
+      ]
+    },
+    {
+      "base": "Player slot $09D8",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Horizontal facing at $09E9, toggled along with the body on reversal.",
+      "refs": [
+        "03CF80",
+        "03CF85"
+      ]
+    },
+    {
+      "base": "Player slot $09D8",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Raw HP byte at $09FF. Zero bypasses the capture attempt.",
+      "refs": [
+        "03CC49"
+      ]
+    },
+    {
+      "base": "Player slot $09D8",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Control byte at $0A08 written by capture, conditional release and the common hit path.",
+      "refs": [
+        "04D03C",
+        "04D0CA",
+        "04CD74"
+      ]
+    },
+    {
+      "base": "Player slot $09D8",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Mapped input edges at $0A13. Bit 7 counts toward escape once per held update.",
+      "refs": [
+        "03CFB4"
+      ]
+    },
+    {
+      "base": "Player slot $09D8",
+      "offset": "+$88",
+      "size": 1,
+      "meaning": "Immunity byte at $0A60 cleared by capture and tested for passive damage.",
+      "refs": [
+        "04D03F",
+        "04CB48"
+      ]
+    },
+    {
+      "base": "Player slot $09D8",
+      "offset": "+$A3",
+      "size": 1,
+      "meaning": "Player request at $0A7B. Capture writes $96, permitted release writes $88.",
+      "refs": [
+        "04D044",
+        "04D0CF"
+      ]
+    },
+    {
+      "base": "Player slot $09D8",
+      "offset": "+$A5",
+      "size": 1,
+      "meaning": "Request flags at $0A7D. Bit 4 blocks release writes. Both request paths clear bit 7 when writing.",
+      "refs": [
+        "04D049",
+        "04D0C3",
+        "04D0D4"
+      ]
+    },
+    {
+      "base": "ROM $06:EA9D",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Signed leftward anchor of -24 pixels. Facing supplies byte index 0.",
+      "refs": [
+        "03CFA2"
+      ]
+    },
+    {
+      "base": "ROM $06:EA9D",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Signed rightward anchor of +24 pixels. Facing supplies byte index 2.",
+      "refs": [
+        "03CFA2"
+      ]
+    },
+    {
+      "base": "ROM $06:EAA1",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "World X midpoint $1800 for the regular arena.",
+      "refs": [
+        "03CF62",
+        "03CF6B"
+      ]
+    },
+    {
+      "base": "ROM $06:EAA1",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "World X midpoint $0E00 for stage $0C.",
+      "refs": [
+        "03CF62",
+        "03CF6B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03CAF1",
+      "width": 2,
+      "bank": "03",
+      "target": "03CEC1",
+      "use": "03CAEA",
+      "meaning": "Choice $04 among six program-bank words, byte offsets $00..$0A."
+    },
+    {
+      "at": "03CA99",
+      "width": 2,
+      "bank": "03",
+      "target": "03CAF9",
+      "use": "03CA0A",
+      "meaning": "Action $02 among eight program-bank words at $03:CA97."
+    },
+    {
+      "at": "03CAA1",
+      "width": 2,
+      "bank": "03",
+      "target": "03CC1E",
+      "use": "03CA0A",
+      "meaning": "Action $0A among eight program-bank words at $03:CA97."
+    },
+    {
+      "at": "03CC23",
+      "width": 2,
+      "bank": "03",
+      "target": "03CC2F",
+      "use": "03CC20",
+      "meaning": "Substate $00 selects startup. Program-bank word at stride two, offsets $00..$0A."
+    },
+    {
+      "at": "03CC25",
+      "width": 2,
+      "bank": "03",
+      "target": "03CC42",
+      "use": "03CC20",
+      "meaning": "Substate $02 selects grab run. Program-bank word at stride two, offsets $00..$0A."
+    },
+    {
+      "at": "03CC27",
+      "width": 2,
+      "bank": "03",
+      "target": "03CC80",
+      "use": "03CC20",
+      "meaning": "Substate $04 selects carrying. Program-bank word at stride two, offsets $00..$0A."
+    },
+    {
+      "at": "03CC29",
+      "width": 2,
+      "bank": "03",
+      "target": "03CCAC",
+      "use": "03CC20",
+      "meaning": "Substate $06 selects released run. Program-bank word at stride two, offsets $00..$0A."
+    },
+    {
+      "at": "03CC2B",
+      "width": 2,
+      "bank": "03",
+      "target": "03CCD4",
+      "use": "03CC20",
+      "meaning": "Substate $08 selects slam. Program-bank word at stride two, offsets $00..$0A."
+    },
+    {
+      "at": "03CC2D",
+      "width": 2,
+      "bank": "03",
+      "target": "03CCD9",
+      "use": "03CC20",
+      "meaning": "Substate $0A selects recovery. Program-bank word at stride two, offsets $00..$0A."
+    },
+    {
+      "at": "03CC54",
+      "width": 3,
+      "bank": "04",
+      "target": "04CC5C",
+      "use": "03CC53",
+      "meaning": "Direct overlap before terrain correction."
+    },
+    {
+      "at": "03CC60",
+      "width": 3,
+      "bank": "04",
+      "target": "04D034",
+      "use": "03CC5F",
+      "meaning": "Player capture request."
+    },
+    {
+      "at": "03CC64",
+      "width": 2,
+      "bank": "03",
+      "target": "03CF4D",
+      "use": "03CC63",
+      "meaning": "Program-bank tail jump on capture."
+    },
+    {
+      "at": "03CC88",
+      "width": 2,
+      "bank": "03",
+      "target": "03CF94",
+      "use": "03CC87",
+      "meaning": "Position the held player."
+    },
+    {
+      "at": "03CC8B",
+      "width": 2,
+      "bank": "03",
+      "target": "03CFB4",
+      "use": "03CC8A",
+      "meaning": "Check escape before testing the wall."
+    },
+    {
+      "at": "03CC8E",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "03CC8D",
+      "meaning": "Terrain correction and collision flags for the held run."
+    },
+    {
+      "at": "03CC98",
+      "width": 3,
+      "bank": "04",
+      "target": "04D0C0",
+      "use": "03CC97",
+      "meaning": "Release request on slam."
+    },
+    {
+      "at": "03CFD5",
+      "width": 3,
+      "bank": "04",
+      "target": "04D0C0",
+      "use": "03CFD4",
+      "meaning": "Release request on escape."
+    },
+    {
+      "at": "03CA2F",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB31",
+      "use": "03CA2E",
+      "meaning": "Normal passive contact eligibility."
+    },
+    {
+      "at": "04CB51",
+      "width": 3,
+      "bank": "04",
+      "target": "04CC5C",
+      "use": "04CB50",
+      "meaning": "The normal pass reuses the direct overlap helper."
+    },
+    {
+      "at": "04CB57",
+      "width": 2,
+      "bank": "04",
+      "target": "04CD6A",
+      "use": "04CB56",
+      "meaning": "Program-bank jump into the player damage path."
+    }
+  ],
+  "gaps": [
+    "BlizzardBuffaloControl.Advance calls RecoverGrab() for both ReleasedRun impact and Slam expiry. RecoverGrab sets ContactDamage = 3. X3BlizzardBuffaloControlTests.cs lines 253-258 also expect 3 after four updates. The ROM branches from $03:CCD6 to $03:CCC5 past the store at $03:CCC3. Recovery at $03:CCD9 enters the wait without writing $26, whereas managed Wait() also assigns 3. This qualifies the prior review's damage timing claim. Trace $26 on slam expiry, recovery completion, suspended wait and normal wait expiry.",
+    "Retaining a nominal damage byte does not establish another hit or a 5 HP loss. Visibility, immunity, weapon results, alternate targets and subsequent damage processing can change the outcome. The alternate path at $04:CB59 is outside this review.",
+    "Player release can skip its writes when $0A7D bit 4 is set. The source of that bit and player-side consumption timing are unresolved. No emulator, managed test or fight replay ran."
+  ]
+}

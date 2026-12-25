@@ -1,0 +1,916 @@
+{
+  "id": "x1-camera-scroll",
+  "game": "X1",
+  "title": "Foreground camera follow, player clipping and four delayed scroll limits",
+  "summary": "Static review of X1 SHA-1 449a00631208fbcc8d58209e66d0d488674b7fb1. At $80:DDF1 the foreground controller selects a phase, applies optional pulses, updates effective bounds and publishes the scroll. Phase 2 follows the integer player coordinates outside configurable screen bands, limits each displacement to eight pixels by default, then clips against the old effective rectangle. Limit changes use an independent two-pixel step plus directional player movement when opening away from focus. The carry from the focus subtraction narrows the ordinary immediate-release interval to offsets -2 through 0. Camera.cs models this interval for pinned horizontal releases. The addresses below belong to this specific image and differ from some source comments.",
+  "sources": [
+    "XSharp/Engine/Entities/Camera.cs",
+    "XSharp.Tests/X1HorizontalCameraTests.cs",
+    "docs/parity/x1-intro/camera-locks.md"
+  ],
+  "blocks": [
+    {
+      "at": "818208",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Player-side setup of the four screen-space thresholds. The preceding REP #$20 at $81:81EE and the subsequent SEP #$20 frame word stores. Index width does not affect these eight instructions.",
+      "notes": {
+        "818211": "Set the lower Y threshold to 128 pixels.",
+        "818217": "Set the left X threshold to 128 pixels.",
+        "81820B": "Set the upper Y follow threshold to 96 pixels.",
+        "81821D": "Set the right X threshold to the same value, giving a single horizontal focus point."
+      }
+    },
+    {
+      "at": "80DDF1",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Foreground camera entry. PHP and PHD protect the caller. REP forces 16-bit calculations. The phase initializer consumes a single-byte index immediate, establishing 8-bit indexes for this path.",
+      "notes": {
+        "80DDF3": "Use a word accumulator while retaining the incoming index width.",
+        "80DDF8": "Direct-page offsets now refer to the record at $1E48.",
+        "80DDF9": "Use the phase byte as an unscaled offset.",
+        "80DDFB": "Dispatch through three consecutive little-endian words before the first handler. No range check here.",
+        "80DE03": "Skip horizontal pulse when bit 0 is clear.",
+        "80DE05": "Apply horizontal pulse after the phase returns.",
+        "80DE0D": "Skip vertical pulse when bit 1 is clear.",
+        "80DE0F": "Apply vertical pulse to the clamped Y coordinate.",
+        "80DE12": "Advance the four effective limits using the resulting scroll for the next follow.",
+        "80DE17": "A zero control byte bypasses the extra call.",
+        "80DE19": "Optional foreground processing precedes publication. Its effects are outside this trace.",
+        "80DE1E": "Publish current X at $00B4.",
+        "80DE23": "Publish current Y at $00B6.",
+        "80DE27": "Restore caller widths and flags."
+      }
+    },
+    {
+      "at": "80DE28",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return with caller status restored.",
+      "notes": {
+        "80DE28": "RTS does not depend on the restored widths."
+      }
+    },
+    {
+      "at": "80DE2F",
+      "count": 18,
+      "m": 16,
+      "x": 8,
+      "role": "Phase zero seeds the position history and copies effective limits into the request words.",
+      "notes": {
+        "80DE31": "Snapshot X.",
+        "80DE35": "Snapshot Y.",
+        "80DE39": "Seed the right request.",
+        "80DE3D": "Seed the left request.",
+        "80DE41": "Seed the bottom request.",
+        "80DE45": "Seed the top request.",
+        "80DE4A": "Set the bound convergence step to 2.",
+        "80DE4F": "Set the per-axis follow cap to 8.",
+        "80DE51": "The following STX opcode establishes the end of this one-byte immediate.",
+        "80DE53": "Select phase 2 on the next call."
+      }
+    },
+    {
+      "at": "80DE55",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Shared return and phase 4 target.",
+      "notes": {
+        "80DE55": "Phase 4 skips follow. Pulse, bound and publication code still runs in the caller."
+      }
+    },
+    {
+      "at": "80DE56",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Phase 2 saves the previous scroll, computes targets, then limits displacement before the world bounds test.",
+      "notes": {
+        "80DE58": "Store starting X, including any pulse carried from the previous update.",
+        "80DE5C": "Store starting Y.",
+        "80DE64": "Store the two's complement of the positive step cap.",
+        "80DE66": "Resolve vertical focus.",
+        "80DE69": "Resolve horizontal focus.",
+        "80DE6C": "Limit horizontal displacement.",
+        "80DE6F": "Limit vertical displacement.",
+        "80DE72": "Tail jump to world limits and player clipping. RTS there returns to $80:DDFE."
+      }
+    },
+    {
+      "at": "80DE75",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Nonnegative Y displacement.",
+      "notes": {
+        "80DE7A": "Use the negative cap when target Y is above saved Y.",
+        "80DE7E": "Keep smaller positive deltas.",
+        "80DE85": "Commit saved Y plus at most the cap."
+      }
+    },
+    {
+      "at": "80DE88",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Negative Y displacement.",
+      "notes": {
+        "80DE8A": "A delta at least as large as the negative cap survives.",
+        "80DE91": "Reconstruct Y from the saved position and bounded delta."
+      }
+    },
+    {
+      "at": "80DE94",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Nonnegative X displacement.",
+      "notes": {
+        "80DE99": "Use the negative cap for leftward motion.",
+        "80DE9D": "Keep smaller positive deltas.",
+        "80DEA4": "Commit saved X plus at most the cap."
+      }
+    },
+    {
+      "at": "80DEA7",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Negative X displacement.",
+      "notes": {
+        "80DEA9": "Retain a delta no more negative than the cap.",
+        "80DEB0": "Reconstruct X from the saved position and bounded delta."
+      }
+    },
+    {
+      "at": "80DEB3",
+      "count": 14,
+      "m": 16,
+      "x": 8,
+      "role": "Horizontal band test in integer pixels.",
+      "notes": {
+        "80DEB3": "Read player X.",
+        "80DEBC": "A negative left-edge excess moves the view left.",
+        "80DEC7": "Exact equality at the right threshold leaves the view unchanged.",
+        "80DEC9": "A positive right-edge excess moves the view right."
+      }
+    },
+    {
+      "at": "80DECC",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Move the tentative X origin.",
+      "notes": {
+        "80DECF": "Adding the signed excess makes target X equal player X minus the crossed threshold."
+      }
+    },
+    {
+      "at": "80DED2",
+      "count": 14,
+      "m": 16,
+      "x": 8,
+      "role": "Vertical band test in integer pixels.",
+      "notes": {
+        "80DED2": "Read player Y.",
+        "80DEDB": "Move up for a negative excess over the upper threshold.",
+        "80DEE6": "Equality at the lower threshold is still inside.",
+        "80DEE8": "Move down for a positive excess over the lower threshold."
+      }
+    },
+    {
+      "at": "80DEEB",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Move the tentative Y origin.",
+      "notes": {
+        "80DEEE": "Write player Y minus the crossed threshold before the step cap."
+      }
+    },
+    {
+      "at": "80E0F4",
+      "count": 16,
+      "m": 16,
+      "x": 8,
+      "role": "Right limit and right-side player clipping.",
+      "notes": {
+        "80E0F8": "Skip when maximum X is greater than or equal to the tentative origin. Equality alone does not enter right clipping.",
+        "80E0FA": "Clamp the foreground origin to maximum X.",
+        "80E100": "Save the exclusive right edge, maximum X plus 256.",
+        "80E10D": "Skip player clipping when player X plus 8 remains inside.",
+        "80E115": "Write only the integer X word as maximum X plus 248. Fraction and speed are untouched here."
+      }
+    },
+    {
+      "at": "80E118",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Left limit and left-side player clipping.",
+      "notes": {
+        "80E11C": "Skip only when the minimum is strictly smaller than the current origin. This path includes equality.",
+        "80E11E": "Set origin X to minimum X.",
+        "80E129": "Skip the correction when player X minus 8 is at or beyond the minimum.",
+        "80E131": "Write only the integer X word as minimum X plus 8."
+      }
+    },
+    {
+      "at": "80E134",
+      "count": 18,
+      "m": 16,
+      "x": 8,
+      "role": "Bottom scroll clamp and off-screen damage gate.",
+      "notes": {
+        "80E138": "If maximum Y is at least the tentative origin, continue with the top limit.",
+        "80E13A": "Clamp to maximum origin Y.",
+        "80E140": "The lower viewport edge is maximum Y plus 224.",
+        "80E14D": "When player Y minus 32 is below that numeric threshold, return directly. The damage threshold is maximum Y plus 256.",
+        "80E155": "Return without damage if the low seven health bits are zero.",
+        "80E159": "Supply damage amount $7F as one byte.",
+        "80E15C": "The damage helper saves and restores status around its 8-bit operations."
+      }
+    },
+    {
+      "at": "80E160",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Top limit and common return.",
+      "notes": {
+        "80E164": "A smaller minimum leaves the scroll alone.",
+        "80E166": "Otherwise raise the numeric Y origin to the minimum.",
+        "80E168": "Return from the phase-2 tail jump."
+      }
+    },
+    {
+      "at": "80E169",
+      "count": 20,
+      "m": 16,
+      "x": 8,
+      "role": "Post-follow X pulse.",
+      "notes": {
+        "80E169": "Use byte counters and phase flags.",
+        "80E16D": "A decrement to zero disables horizontal pulses.",
+        "80E171": "A nonzero countdown keeps the current phase.",
+        "80E177": "Toggle bit 7 of the phase byte.",
+        "80E17B": "Reload the countdown from its period.",
+        "80E17F": "Skip the addition during the negative-sign phase.",
+        "80E183": "Stage the unsigned amplitude.",
+        "80E189": "Return to word arithmetic and clear carry.",
+        "80E190": "Increase X after world clipping."
+      }
+    },
+    {
+      "at": "80E193",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "End or bypass the X pulse.",
+      "notes": {
+        "80E195": "Clear only bit 0 on expiry.",
+        "80E197": "Restore word mode for both exits."
+      }
+    },
+    {
+      "at": "80E19A",
+      "count": 20,
+      "m": 16,
+      "x": 8,
+      "role": "Post-follow Y pulse.",
+      "notes": {
+        "80E19A": "Use byte counters and phase flags.",
+        "80E19E": "A decrement to zero disables vertical pulses.",
+        "80E1A2": "A nonzero countdown keeps the current phase.",
+        "80E1A8": "Toggle bit 7 of the phase byte.",
+        "80E1AC": "Reload the countdown from its period.",
+        "80E1B0": "Skip the addition during the negative-sign phase.",
+        "80E1B4": "Stage the unsigned amplitude.",
+        "80E1BA": "Return to word arithmetic and clear carry.",
+        "80E1C1": "The next update snapshots this pulse as part of its origin if no other writer intervenes."
+      }
+    },
+    {
+      "at": "80E1C4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "End or bypass the Y pulse.",
+      "notes": {
+        "80E1C6": "Clear only bit 1 on expiry.",
+        "80E1C8": "Restore word mode for both exits."
+      }
+    },
+    {
+      "at": "80E1CB",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Left request at or to the right of the current scroll.",
+      "notes": {
+        "80E1CF": "An unchanged left bound needs no update.",
+        "80E1D3": "A request to the left of the view uses the focus test.",
+        "80E1DC": "Keep current X plus step if still short of the request.",
+        "80E1DE": "Otherwise use the request."
+      }
+    },
+    {
+      "at": "80E1E0",
+      "count": 21,
+      "m": 16,
+      "x": 8,
+      "role": "Left request beyond the visible origin.",
+      "notes": {
+        "80E1E7": "Subtract the left focus threshold from player screen X. This subtraction also supplies carry to ADC.",
+        "80E1E9": "For ordinary nonnegative screen X, a negative excess gets +2 and a nonnegative excess gets +3.",
+        "80E1EF": "Unsigned result below 4 selects the full request. Excess -2, -1 and 0 qualify. Excess +1 does not.",
+        "80E1F5": "Compute integer X movement using the earlier player sample.",
+        "80E1F8": "Keep only leftward movement.",
+        "80E205": "Keep current X plus negative movement minus step when at least the requested minimum.",
+        "80E207": "Select requested left directly.",
+        "80E209": "Publish the effective left for the next update."
+      }
+    },
+    {
+      "at": "80E20B",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Right request to the left of the current scroll.",
+      "notes": {
+        "80E20F": "An unchanged right bound needs no update.",
+        "80E213": "A request at or beyond the view uses the focus test.",
+        "80E21C": "Keep X minus step when still at or beyond the request.",
+        "80E21E": "Otherwise select the request."
+      }
+    },
+    {
+      "at": "80E220",
+      "count": 21,
+      "m": 16,
+      "x": 8,
+      "role": "Right request at or beyond the visible origin.",
+      "notes": {
+        "80E227": "Subtract the right focus threshold. Carry feeds ADC as on the left.",
+        "80E22F": "A result below 4 selects the requested maximum immediately.",
+        "80E235": "Compute integer X movement after clipping.",
+        "80E238": "Retain only nonnegative movement.",
+        "80E245": "Keep X plus positive movement plus step if below the request.",
+        "80E247": "Select requested right directly.",
+        "80E249": "Publish the effective right."
+      }
+    },
+    {
+      "at": "80E24B",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Top request at or below the current view in world space.",
+      "notes": {
+        "80E24F": "An unchanged top needs no update.",
+        "80E253": "A request above the view uses the focus test.",
+        "80E25C": "Keep Y plus step if below the requested numeric minimum.",
+        "80E25E": "Otherwise use the requested top."
+      }
+    },
+    {
+      "at": "80E260",
+      "count": 22,
+      "m": 16,
+      "x": 8,
+      "role": "Top request above the visible origin.",
+      "notes": {
+        "80E267": "Compute screen Y excess relative to the upper threshold.",
+        "80E269": "Save the signed excess without changing carry.",
+        "80E272": "A carry-adjusted result below 4 immediately accepts the request.",
+        "80E278": "Read the earlier player Y sample.",
+        "80E27B": "Keep only upward movement.",
+        "80E288": "Keep Y plus negative movement minus step when at least the requested minimum.",
+        "80E28A": "Select requested top directly.",
+        "80E28C": "Publish the effective top."
+      }
+    },
+    {
+      "at": "80E28E",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Bottom request numerically smaller than the current scroll.",
+      "notes": {
+        "80E292": "An unchanged bottom needs no update.",
+        "80E296": "A request at or beyond the origin uses the lower focus threshold.",
+        "80E29F": "Keep Y minus step while at least the requested maximum.",
+        "80E2A1": "Otherwise select the request."
+      }
+    },
+    {
+      "at": "80E2A3",
+      "count": 23,
+      "m": 16,
+      "x": 8,
+      "role": "Bottom request at or beyond the visible origin.",
+      "notes": {
+        "80E2AA": "Compute screen Y excess relative to the lower threshold.",
+        "80E2AC": "The scratch write preserves carry for ADC.",
+        "80E2B5": "Accept the full request when the adjusted result is below 4.",
+        "80E2BB": "Compute integer Y movement.",
+        "80E2BE": "Keep only nonnegative movement.",
+        "80E2CB": "Keep Y plus positive movement plus step when short of the request.",
+        "80E2CD": "Select requested bottom directly.",
+        "80E2CF": "Publish the effective bottom.",
+        "80E2D1": "Return to the optional processing and publication path."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Foreground camera DP $1E48",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero enables the additional foreground call before publication.",
+      "refs": [
+        "80DE15"
+      ]
+    },
+    {
+      "base": "Foreground camera DP $1E48",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Unscaled even byte offset into the phase table. Observed entries are 0 for setup, 2 for follow and 4 for an immediate return.",
+      "refs": [
+        "80DDF9",
+        "80DE53"
+      ]
+    },
+    {
+      "base": "Foreground camera DP $1E48",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "World X of the left edge in whole pixels at $1E4D. Used first as a tentative target, then a bounded origin and finally a pulsed origin.",
+      "refs": [
+        "80DE56",
+        "80DECF",
+        "80DEA4",
+        "80E0FA",
+        "80E11E",
+        "80E190",
+        "80DE1C"
+      ]
+    },
+    {
+      "base": "Foreground camera DP $1E48",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "World Y of the top edge in whole pixels at $1E50. A positive pulse can be carried into the next follow.",
+      "refs": [
+        "80DE5A",
+        "80DEEE",
+        "80DE85",
+        "80E13A",
+        "80E166",
+        "80E1C1",
+        "80DE21"
+      ]
+    },
+    {
+      "base": "Foreground camera DP $1E48",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Step for moving effective limits toward requests. Defaults to 2 pixels per update.",
+      "refs": [
+        "80DE4A",
+        "80E1D8",
+        "80E218",
+        "80E258",
+        "80E29B"
+      ]
+    },
+    {
+      "base": "Foreground camera DP $1E48",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Positive per-axis cap on the change in tentative scroll, initially 8 pixels. World clipping and pulses execute later.",
+      "refs": [
+        "80DE4F",
+        "80DE5E",
+        "80DE7C",
+        "80DE9B"
+      ]
+    },
+    {
+      "base": "Foreground camera DP $1E48",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "Effective minimum origin X at $1E56.",
+      "refs": [
+        "80E118",
+        "80E209"
+      ]
+    },
+    {
+      "base": "Foreground camera DP $1E48",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Effective maximum origin X at $1E58.",
+      "refs": [
+        "80E0F4",
+        "80E249"
+      ]
+    },
+    {
+      "base": "Foreground camera DP $1E48",
+      "offset": "+$12",
+      "size": 2,
+      "meaning": "Effective minimum origin Y at $1E5A.",
+      "refs": [
+        "80E160",
+        "80E28C"
+      ]
+    },
+    {
+      "base": "Foreground camera DP $1E48",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Effective maximum origin Y at $1E5C.",
+      "refs": [
+        "80E134",
+        "80E2CF"
+      ]
+    },
+    {
+      "base": "Foreground camera DP $1E48",
+      "offset": "+$16",
+      "size": 2,
+      "meaning": "Requested minimum X at $1E5E.",
+      "refs": [
+        "80DE3D",
+        "80E1CB",
+        "80E207"
+      ]
+    },
+    {
+      "base": "Foreground camera DP $1E48",
+      "offset": "+$18",
+      "size": 2,
+      "meaning": "Requested maximum X at $1E60.",
+      "refs": [
+        "80DE39",
+        "80E20B",
+        "80E247"
+      ]
+    },
+    {
+      "base": "Foreground camera DP $1E48",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Negative scroll cap, recomputed each normal update.",
+      "refs": [
+        "80DE64",
+        "80DE88",
+        "80DEA7"
+      ]
+    },
+    {
+      "base": "Foreground camera DP $1E48",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Requested minimum Y at $1E68.",
+      "refs": [
+        "80DE45",
+        "80E24B",
+        "80E28A"
+      ]
+    },
+    {
+      "base": "Foreground camera DP $1E48",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Saved left edge before resolving the current X target.",
+      "refs": [
+        "80DE58",
+        "80DE97",
+        "80DEAE"
+      ]
+    },
+    {
+      "base": "Foreground camera DP $1E48",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Saved top edge before resolving the current Y target.",
+      "refs": [
+        "80DE5C",
+        "80DE78",
+        "80DE8F"
+      ]
+    },
+    {
+      "base": "Foreground camera DP $1E48",
+      "offset": "+$26",
+      "size": 2,
+      "meaning": "Requested maximum Y at $1E6E.",
+      "refs": [
+        "80DE41",
+        "80E28E",
+        "80E2CD"
+      ]
+    },
+    {
+      "base": "Foreground camera DP $1E48",
+      "offset": "+$28",
+      "size": 2,
+      "meaning": "Top focus threshold in screen pixels at $1E70. Setup writes 96.",
+      "refs": [
+        "81820B",
+        "80DED9",
+        "80E267"
+      ]
+    },
+    {
+      "base": "Foreground camera DP $1E48",
+      "offset": "+$2A",
+      "size": 2,
+      "meaning": "Bottom focus threshold at $1E72. Setup writes 128.",
+      "refs": [
+        "818211",
+        "80DEE4",
+        "80E2AA"
+      ]
+    },
+    {
+      "base": "Foreground camera DP $1E48",
+      "offset": "+$2C",
+      "size": 2,
+      "meaning": "Left focus threshold at $1E74. Setup writes 128.",
+      "refs": [
+        "818217",
+        "80DEBA",
+        "80E1E7"
+      ]
+    },
+    {
+      "base": "Foreground camera DP $1E48",
+      "offset": "+$2E",
+      "size": 2,
+      "meaning": "Right focus threshold at $1E76. Setup writes 128.",
+      "refs": [
+        "81821D",
+        "80DEC5",
+        "80E227"
+      ]
+    },
+    {
+      "base": "Foreground camera DP $1E48",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Pulse enables at $1E78. Bit 0 controls X and bit 1 controls Y. The dispatcher reads a word but tests only these two low bits.",
+      "refs": [
+        "80DDFE",
+        "80DE08",
+        "80E195",
+        "80E1C6"
+      ]
+    },
+    {
+      "base": "Foreground camera DP $1E48",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Two byte timers, X then Y. Each decrements before the active pulse is applied. Reaching zero clears the corresponding enable.",
+      "refs": [
+        "80E16B",
+        "80E19C"
+      ]
+    },
+    {
+      "base": "Foreground camera DP $1E48",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Two byte reload periods, X then Y.",
+      "refs": [
+        "80E179",
+        "80E1AA"
+      ]
+    },
+    {
+      "base": "Foreground camera DP $1E48",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Two byte countdowns, X then Y. Reaching zero toggles the phase sign bit and reloads the relevant period.",
+      "refs": [
+        "80E16F",
+        "80E17B",
+        "80E1A0",
+        "80E1AC"
+      ]
+    },
+    {
+      "base": "Foreground camera DP $1E48",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Two unsigned byte amplitudes, X then Y, measured in pixels.",
+      "refs": [
+        "80E181",
+        "80E1B2"
+      ]
+    },
+    {
+      "base": "Foreground camera DP $1E48",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Two phase bytes, X then Y. Bit 7 set suppresses addition for that axis.",
+      "refs": [
+        "80E177",
+        "80E17D",
+        "80E1A8",
+        "80E1AE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Integer player X used for follow and corrected on horizontal overflow. These stores leave the adjacent fraction byte untouched.",
+      "refs": [
+        "80DEB3",
+        "80E115",
+        "80E131",
+        "80E231"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Integer player Y used for vertical follow and the fall threshold.",
+      "refs": [
+        "80DED2",
+        "80E143",
+        "80E2B7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BCA",
+      "size": 2,
+      "meaning": "Reference X subtracted from current player X to obtain signed horizontal displacement.",
+      "refs": [
+        "80E1F5",
+        "80E235"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BCC",
+      "size": 2,
+      "meaning": "Reference Y subtracted from current player Y to obtain signed vertical displacement.",
+      "refs": [
+        "80E278",
+        "80E2BB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BCE",
+      "size": 1,
+      "meaning": "Damage amount byte set to 127 for the fall path.",
+      "refs": [
+        "80E159"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BCF",
+      "size": 1,
+      "meaning": "Health byte. The fall gate tests only the low seven bits of the accumulator word.",
+      "refs": [
+        "80E14F",
+        "80E152"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B4",
+      "size": 4,
+      "meaning": "Published foreground scroll words, X followed by Y. The consumer and display timing are independent questions.",
+      "refs": [
+        "80DE1E",
+        "80DE23"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80DE29",
+      "width": 2,
+      "bank": "80",
+      "target": "80DE2F",
+      "use": "80DDFB",
+      "meaning": "Phase offset 0 initializes the camera record. The table stride is two bytes in the current program bank."
+    },
+    {
+      "at": "80DE2B",
+      "width": 2,
+      "bank": "80",
+      "target": "80DE56",
+      "use": "80DDFB",
+      "meaning": "Phase offset 2 selects normal follow. Setup writes this offset directly."
+    },
+    {
+      "at": "80DE2D",
+      "width": 2,
+      "bank": "80",
+      "target": "80DE55",
+      "use": "80DDFB",
+      "meaning": "Phase offset 4 selects the shared RTS at the end of setup."
+    },
+    {
+      "at": "80DE06",
+      "width": 2,
+      "bank": "80",
+      "target": "80E169",
+      "use": "80DE05",
+      "meaning": "Apply the enabled X pulse after phase dispatch."
+    },
+    {
+      "at": "80DE10",
+      "width": 2,
+      "bank": "80",
+      "target": "80E19A",
+      "use": "80DE0F",
+      "meaning": "Apply the enabled Y pulse after phase dispatch."
+    },
+    {
+      "at": "80DE13",
+      "width": 2,
+      "bank": "80",
+      "target": "80E1CB",
+      "use": "80DE12",
+      "meaning": "Advance the four scroll limits after pulse processing."
+    },
+    {
+      "at": "80DE1A",
+      "width": 2,
+      "bank": "80",
+      "target": "80B5E6",
+      "use": "80DE19",
+      "meaning": "Optional processing guarded by camera byte zero."
+    },
+    {
+      "at": "80DE67",
+      "width": 2,
+      "bank": "80",
+      "target": "80DED2",
+      "use": "80DE66",
+      "meaning": "Vertical focus calculation."
+    },
+    {
+      "at": "80DE6A",
+      "width": 2,
+      "bank": "80",
+      "target": "80DEB3",
+      "use": "80DE69",
+      "meaning": "Horizontal focus calculation."
+    },
+    {
+      "at": "80DE6D",
+      "width": 2,
+      "bank": "80",
+      "target": "80DE94",
+      "use": "80DE6C",
+      "meaning": "Horizontal step limiter."
+    },
+    {
+      "at": "80DE70",
+      "width": 2,
+      "bank": "80",
+      "target": "80DE75",
+      "use": "80DE6F",
+      "meaning": "Vertical step limiter."
+    },
+    {
+      "at": "80DE73",
+      "width": 2,
+      "bank": "80",
+      "target": "80E0F4",
+      "use": "80DE72",
+      "meaning": "Tail jump into world limits. The common return uses the phase call's return address."
+    },
+    {
+      "at": "80E15D",
+      "width": 3,
+      "bank": "84",
+      "target": "849F2A",
+      "use": "80E15C",
+      "meaning": "Long call to the player damage routine after the off-screen test."
+    }
+  ],
+  "gaps": [
+    "This static analysis does not establish which lock requests or camera phases are reached on a given frame. The Intro lock notes identify a different SHA-1. Verify addresses before reusing their traces.",
+    "The player initialization stores describe one setup. Other sequences can change the screen bands or skip normal follow. The optional $80:B5E6 call, lock-event writers and hardware display timing are outside this review.",
+    "Signed comparisons use the 16-bit result sign without overflow correction. The simplified formulas assume ordinary stage coordinates, ordered bounds, positive focus thresholds and no wrapping. Previous player samples are interpreted from the subtraction and the managed controller. Their upstream capture timing was not traced."
+  ]
+}

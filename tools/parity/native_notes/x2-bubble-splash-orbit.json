@@ -1,0 +1,508 @@
+{
+  "id": "x2-bubble-splash-orbit",
+  "game": "X2",
+  "title": "Bubble Splash orbit, visibility and receiver contacts",
+  "summary": "A charged child follows its emitter before it can enter the draw queue. The receiver checks its own visibility before scanning the nine weapon slots. The child already has a hit descriptor and an open collision gate during the wait. The 8-bit dispatch entries and local REP/SEP transitions determine the decoded widths. Bank $06 supplies the short data references.",
+  "sources": [
+    "docs/parity/x2-bubble-splash/README.md",
+    "XSharp/Engine/Entities/Weapons/X2BubbleSplashWeapon.cs"
+  ],
+  "blocks": [
+    {
+      "at": "01A01A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Use the byte offset directly. The dispatch starts on the LDX after the preceding long jump.",
+      "notes": {
+        "01A01A": "Read the child state as an even byte offset.",
+        "01A01C": "Enter the handler through a word in bank $01."
+      }
+    },
+    {
+      "at": "01A02B",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare a charged bubble. Its collision descriptor and script are installed before the first wait update.",
+      "notes": {
+        "01A02D": "Enable the emitter-follow path for the next update.",
+        "01A033": "A zero gate permits collision. The emitter uses a different value.",
+        "01A03A": "Retain the middle three bits of the source flags.",
+        "01A042": "The descriptor at $06:B83D has two zero offsets and half extents 7 by 7.",
+        "01A045": "Make the descriptor available to the shared contact routine.",
+        "01A04A": "Install the short graphics directory offset.",
+        "01A04E": "Read the one-based child slot.",
+        "01A051": "Multiply the zero-based slot by two to select a script pointer.",
+        "01A053": "Fetch the low byte of the selected pointer.",
+        "01A058": "Fetch its high byte separately.",
+        "01A05D": "Consume the first row before the wait begins.",
+        "01A062": "Select assembly $44.",
+        "01A067": "Index one animation selector per slot.",
+        "01A06A": "Tail-call the animation initializer."
+      }
+    },
+    {
+      "at": "01A06E",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the parent displacement in integer pixels with both register groups wide. Return to byte indices for substate dispatch.",
+      "notes": {
+        "01A070": "Read the emitter record address.",
+        "01A076": "Calculate the emitter X delta since its saved center.",
+        "01A07C": "Keep the subpixel fraction of the child unchanged.",
+        "01A082": "Calculate the Y delta independently.",
+        "01A088": "The waiting child follows the emitter on both axes.",
+        "01A08C": "Load the child substate as an offset.",
+        "01A08E": "Resolve the wait or active orbit handler."
+      }
+    },
+    {
+      "at": "01A095",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "An initial countdown of zero takes 256 updates to reach zero again.",
+      "notes": {
+        "01A095": "Decrement in eight bits. Starting at zero wraps to $FF.",
+        "01A097": "Keep waiting on every nonzero result.",
+        "01A09B": "Select the orbit for the next update.",
+        "01A09D": "Both paths return before movement and drawing."
+      }
+    },
+    {
+      "at": "01A09E",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Advance an active orbit. The first row has already been consumed during initialization.",
+      "notes": {
+        "01A09E": "Decrement the remaining row duration before moving.",
+        "01A0A2": "Read a new row only on expiry.",
+        "01A0A5": "A valid row leaves a nonzero result for the script in this revision.",
+        "01A0A9": "Mark for retirement when the table terminator is read.",
+        "01A0AB": "Apply the current velocities on this pass.",
+        "01A0AF": "Advance the animation.",
+        "01A0B3": "Prepare the selected image.",
+        "01A0B7": "Submit to the draw routine."
+      }
+    },
+    {
+      "at": "01A0FE",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "A row is six bytes. A zero first byte returns without advancing the pointer or reading the remaining fields.",
+      "notes": {
+        "01A0FE": "Read the duration through the child cursor.",
+        "01A100": "Stop on the single zero terminator.",
+        "01A102": "Store the delay until the next row.",
+        "01A108": "Queue 2 or 4 controls the relative order.",
+        "01A10F": "Store signed horizontal speed.",
+        "01A115": "Store signed vertical speed. Positive values mean upward travel.",
+        "01A11A": "Advance by one complete row.",
+        "01A11D": "Update the word cursor in the child.",
+        "01A121": "Return to the caller with A back in byte mode."
+      }
+    },
+    {
+      "at": "08D79A",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Check receiver eligibility, then inspect a weapon record. REP clears the index-width and overflow flags at entry.",
+      "notes": {
+        "08D79E": "Strip the top bit of the receiver value.",
+        "08D7A2": "Exit if the remaining value is zero.",
+        "08D7A6": "Skip a receiver with a nonzero collision gate.",
+        "08D7A8": "This is the receiver field. The weapon slot index has not been loaded yet.",
+        "08D7AC": "Start at the first weapon slot.",
+        "08D7B1": "Skip empty slots.",
+        "08D7B6": "Check the weapon gate without testing the weapon visibility field.",
+        "08D7BB": "Compare the descriptors for a candidate contact.",
+        "08D7BF": "Try the next record on a miss.",
+        "08D7C1": "Dispatch the accepted contact."
+      }
+    },
+    {
+      "at": "08D7C4",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "The loop covers $10D8 through $12D8 inclusive. The taken branch returns through SEP at $08:D7AF.",
+      "notes": {
+        "08D7C4": "Clear carry and widen A for pointer arithmetic.",
+        "08D7C7": "Step to the next 64-byte record.",
+        "08D7CB": "The upper bound is exclusive.",
+        "08D7CE": "Continue only while the record base is below $1318."
+      }
+    },
+    {
+      "at": "08D865",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "The receiver descriptor is a required word pointer.",
+      "notes": {
+        "08D866": "Read the receiver descriptor through direct page.",
+        "08D868": "Continue with a nonzero descriptor.",
+        "08D86B": "A missing descriptor rejects the candidate."
+      }
+    },
+    {
+      "at": "08D86D",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Apply the same null test to the weapon descriptor.",
+      "notes": {
+        "08D86D": "X still points at the current weapon record.",
+        "08D870": "Proceed to coordinate setup with both descriptors present.",
+        "08D873": "Reject a missing weapon descriptor."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Child DP",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset into the main state table. $00 installs the child, $02 follows the parent and $0A schedules retirement.",
+      "refs": [
+        "01A01A",
+        "01A02D",
+        "01A0A9"
+      ]
+    },
+    {
+      "base": "Child DP",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Substate offset. $00 waits and $02 advances the orbit.",
+      "refs": [
+        "01A08C",
+        "01A09B"
+      ]
+    },
+    {
+      "base": "Child DP",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "One-based slot in the seven-entry animation and trajectory tables.",
+      "refs": [
+        "01A04E",
+        "01A064"
+      ]
+    },
+    {
+      "base": "Child DP",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Address of the parent emitter record in low memory.",
+      "refs": [
+        "01A070"
+      ]
+    },
+    {
+      "base": "Emitter + X index",
+      "offset": "+$22, +$24",
+      "size": 2,
+      "meaning": "Previous integer X and Y, one word each. Current values are read from +$05 and +$08.",
+      "refs": [
+        "01A072",
+        "01A076",
+        "01A07E",
+        "01A082"
+      ]
+    },
+    {
+      "base": "Child DP",
+      "offset": "+$05, +$08",
+      "size": 2,
+      "meaning": "World X and Y integer parts, one word each. The preceding fractional bytes are untouched by parent tracking.",
+      "refs": [
+        "01A07C",
+        "01A088"
+      ]
+    },
+    {
+      "base": "Child DP",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Hit descriptor offset in the current data bank.",
+      "refs": [
+        "01A045",
+        "08D86D"
+      ]
+    },
+    {
+      "base": "Child DP",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Zero permits the receiver to test this weapon slot.",
+      "refs": [
+        "01A033",
+        "08D7B6"
+      ]
+    },
+    {
+      "base": "Child DP",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Initial wait in updates. Decrement before testing for zero.",
+      "refs": [
+        "01A095",
+        "01A097"
+      ]
+    },
+    {
+      "base": "Child DP",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Script cursor in bank $06. The word advances six bytes per nonempty row.",
+      "refs": [
+        "01A056",
+        "01A05B",
+        "01A0FE",
+        "01A11D"
+      ]
+    },
+    {
+      "base": "Child DP",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Row countdown decremented on each active update.",
+      "refs": [
+        "01A09E",
+        "01A102"
+      ]
+    },
+    {
+      "base": "Orbit row",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Duration copied into the countdown. Zero terminates the script.",
+      "refs": [
+        "01A0FE",
+        "01A100"
+      ]
+    },
+    {
+      "base": "Orbit row",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Draw queue copied into the child at +$12.",
+      "refs": [
+        "01A106",
+        "01A108"
+      ]
+    },
+    {
+      "base": "Orbit row",
+      "offset": "+$02, +$04",
+      "size": 2,
+      "meaning": "Signed horizontal and vertical Q8.8 velocities, one word each, copied to +$1A and +$1C. The first pair is $0680 and $0180, yielding +6.5 and -1.5 pixels in screen coordinates.",
+      "refs": [
+        "01A10D",
+        "01A10F",
+        "01A113",
+        "01A115"
+      ]
+    },
+    {
+      "base": "Receiver DP",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Receiver visibility gate before the weapon scan.",
+      "refs": [
+        "08D7A8",
+        "08D7AA"
+      ]
+    },
+    {
+      "base": "Receiver DP",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Null rejects the contact independently of the weapon descriptor.",
+      "refs": [
+        "08D866",
+        "08D86B"
+      ]
+    },
+    {
+      "base": "Weapon array",
+      "offset": "$10D8 + $40 * i",
+      "size": 64,
+      "meaning": "Nine slots. Skip records with zero at +$00 or nonzero at +$30.",
+      "refs": [
+        "08D7AC",
+        "08D7B1",
+        "08D7B6",
+        "08D7C7",
+        "08D7CB"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01A01F",
+      "width": 2,
+      "bank": "01",
+      "target": "01A02B",
+      "use": "01A01C",
+      "meaning": "Initial handler in the child table."
+    },
+    {
+      "at": "01A021",
+      "width": 2,
+      "bank": "01",
+      "target": "01A06E",
+      "use": "01A01C",
+      "meaning": "Common update for waiting and moving children."
+    },
+    {
+      "at": "01A043",
+      "width": 2,
+      "bank": "06",
+      "target": "06B83D",
+      "use": "01A042",
+      "meaning": "Immediate offset of the seven-pixel half-extent contact descriptor. Data bank $06."
+    },
+    {
+      "at": "01A048",
+      "width": 2,
+      "bank": "05",
+      "target": "059D7A",
+      "use": "01A047",
+      "meaning": "Graphics directory offset stored at +$31. The graphics reader uses bank $05."
+    },
+    {
+      "at": "06B84F",
+      "width": 2,
+      "bank": "06",
+      "target": "06B85D",
+      "use": "01A053",
+      "meaning": "Script pointer for slot 1. High byte read at $01:A058."
+    },
+    {
+      "at": "06B851",
+      "width": 2,
+      "bank": "06",
+      "target": "06B85D",
+      "use": "01A053",
+      "meaning": "Script pointer for slot 2. High byte read at $01:A058."
+    },
+    {
+      "at": "06B853",
+      "width": 2,
+      "bank": "06",
+      "target": "06B85D",
+      "use": "01A053",
+      "meaning": "Script pointer for slot 3. High byte read at $01:A058."
+    },
+    {
+      "at": "06B855",
+      "width": 2,
+      "bank": "06",
+      "target": "06B85D",
+      "use": "01A053",
+      "meaning": "Script pointer for slot 4. High byte read at $01:A058."
+    },
+    {
+      "at": "06B857",
+      "width": 2,
+      "bank": "06",
+      "target": "06B85D",
+      "use": "01A053",
+      "meaning": "Script pointer for slot 5. High byte read at $01:A058."
+    },
+    {
+      "at": "06B859",
+      "width": 2,
+      "bank": "06",
+      "target": "06B85D",
+      "use": "01A053",
+      "meaning": "Script pointer for slot 6. High byte read at $01:A058."
+    },
+    {
+      "at": "06B85B",
+      "width": 2,
+      "bank": "06",
+      "target": "06B85D",
+      "use": "01A053",
+      "meaning": "Script pointer for slot 7. High byte read at $01:A058."
+    },
+    {
+      "at": "01A05E",
+      "width": 2,
+      "bank": "01",
+      "target": "01A0FE",
+      "use": "01A05D",
+      "meaning": "Prime the row cursor before selecting the animation."
+    },
+    {
+      "at": "01A091",
+      "width": 2,
+      "bank": "01",
+      "target": "01A095",
+      "use": "01A08E",
+      "meaning": "Wait substate at offset zero."
+    },
+    {
+      "at": "01A093",
+      "width": 2,
+      "bank": "01",
+      "target": "01A09E",
+      "use": "01A08E",
+      "meaning": "Active orbit at offset two."
+    },
+    {
+      "at": "01A0A3",
+      "width": 2,
+      "bank": "01",
+      "target": "01A0FE",
+      "use": "01A0A2",
+      "meaning": "Reload a row on countdown expiry."
+    },
+    {
+      "at": "01A0AC",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "01A0AB",
+      "meaning": "Move using the current velocity."
+    },
+    {
+      "at": "01A0B0",
+      "width": 3,
+      "target": "08C673",
+      "use": "01A0AF",
+      "meaning": "Advance animation."
+    },
+    {
+      "at": "01A0B4",
+      "width": 3,
+      "target": "08C9B8",
+      "use": "01A0B3",
+      "meaning": "Prepare graphics."
+    },
+    {
+      "at": "01A0B8",
+      "width": 3,
+      "target": "00D859",
+      "use": "01A0B7",
+      "meaning": "Tail-call the draw routine."
+    },
+    {
+      "at": "08D7BC",
+      "width": 3,
+      "target": "08D865",
+      "use": "08D7BB",
+      "meaning": "Validate the two descriptors before comparing coordinates."
+    }
+  ],
+  "gaps": [
+    "The shared comparison after $08:D875 and the damage handler at $08:DA9B need separate reviews.",
+    "The static gate permits a hidden contact. Original per-frame object ordering and the exact last update of a retiring child need capture evidence."
+  ]
+}

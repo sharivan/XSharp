@@ -1,0 +1,1112 @@
+{
+  "id": "x1-boss-door",
+  "game": "X1",
+  "title": "Vertical boss door from contact through scroll equality and release",
+  "summary": "Static review of the pinned X1 USA 1.0 item $07 controller. Contact writes $FF to keep the door active during the restricted item pass. An opening update consumes the sole low-bit command marker on call 42 ($AF:B047) and reaches the endpoint on call 52 ($AF:B050), counting the first state $04 call as one. That endpoint installs speed and both scroll limits. Each subsequent state $06 call integrates player X before comparing scroll, including the equality call that selects closing. The closing endpoint arrives on state $08 call 84 ($AF:B088). Counts sum the delay bytes preceding the first record with bit 7 of its flags set. On release the controller restores incoming VX and displaces the door by $0400. At unchanged target scroll the ordinary bounds check then retires the door on the same dispatch. These are handler calls, independent of display rate or movie indexing.",
+  "sources": [
+    "docs/levels/native-boss-doors.md",
+    "docs/levels/native-boss-doors-source.json",
+    "docs/parity/penguin-stage-ending/README.md",
+    "XSharp/Engine/Entities/Objects/BossDoor.cs",
+    "XSharp/Engine/Entities/Objects/BossDoorSprite.cs",
+    "XSharp.Audio.Tests/NativeBossDoorSoundTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D2F4",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary item loop scans sixteen slots at stride $30 and rechecks the freeze flag after each one. REP and SEP establish all operand widths used by the dispatcher.",
+      "notes": {
+        "80D2F6": "First slot base is $1628.",
+        "80D2F9": "Use the slot as direct page.",
+        "80D2FA": "Force 8-bit A, X and Y before each item call.",
+        "80D2FE": "Skip inactive slots.",
+        "80D300": "Ordinary dispatch includes the position snapshots.",
+        "80D306": "When the door has set $1F16, use frozen processing for the remaining slots in this pass.",
+        "80D308": "Clear carry and widen A for the next direct page.",
+        "80D30B": "Advance by the $30-byte item stride.",
+        "80D311": "Continue below the exclusive upper bound $1928.",
+        "80D313": "Normalize widths before return."
+      }
+    },
+    {
+      "at": "80D316",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Frozen item loop processes negative status bytes, including the door after contact.",
+      "notes": {
+        "80D318": "Restart at the first slot on entry from the outer scheduler.",
+        "80D31B": "Select the next slot as direct page.",
+        "80D31C": "Select byte register widths.",
+        "80D320": "Status zero skips the slot.",
+        "80D322": "Nonzero status values with bit 7 clear use the display-only branch.",
+        "80D324": "The door status $FF selects item dispatch without position snapshots.",
+        "80D327": "Recheck the flag after the item call."
+      }
+    },
+    {
+      "at": "80D329",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "The frozen pass switches back to ordinary dispatch as soon as the hold clears.",
+      "notes": {
+        "80D32B": "Skip display when bit 7 of +$0E is clear.",
+        "80D32D": "Submit an existing pose without invoking the item state handler.",
+        "80D334": "If the closing endpoint cleared $1F16, resume the ordinary stride path immediately.",
+        "80D336": "Widen A and clear carry.",
+        "80D339": "Advance one item slot.",
+        "80D33F": "Keep frozen processing while the new slot address remains below $1928.",
+        "80D341": "Restore 8-bit A and indices before returning."
+      }
+    },
+    {
+      "at": "80D344",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Standard item dispatch saves the current slot position and selects a two-byte code pointer.",
+      "notes": {
+        "80D348": "Snapshot horizontal position in +$22.",
+        "80D34C": "Snapshot vertical position in +$24.",
+        "80D34E": "Select byte A. Frozen processing can enter here directly.",
+        "80D352": "Clear the top bit of +$0E before invoking the item handler.",
+        "80D354": "Read the item ID.",
+        "80D356": "Double the ID to index two-byte entries.",
+        "80D358": "ID $07 gives $0E and selects the word at $80:F344."
+      }
+    },
+    {
+      "at": "80F37F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Item $07 crosses from the scheduler bank to the door code.",
+      "notes": {
+        "80F37F": "Use the bank-$81 controller for item $07.",
+        "80F383": "Return to the scheduler through its original short call."
+      }
+    },
+    {
+      "at": "81E6B5",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch one door state, then test the updated slot position. The handlers use byte state and immediate loads, with REP/SEP pairs for wider operations.",
+      "notes": {
+        "81E6B5": "Use the byte substate directly as a displacement. The five assignments span $00 to $08 in steps of two.",
+        "81E6B7": "Call the word selected in the current code bank. No bounds check here.",
+        "81E6BA": "Test the door coordinates after the selected handler returns, including any final repositioning.",
+        "81E6BE": "Carry clear keeps this slot inside the active window.",
+        "81E6C0": "Carry set transfers control to the common out-of-window path."
+      }
+    },
+    {
+      "at": "81E6C4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the caller for an in-range slot.",
+      "notes": {
+        "81E6C4": "Long return bypasses the five pointer words that follow."
+      }
+    },
+    {
+      "at": "81E6CF",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "State $00 initializes the fixed anchor and selects animation zero.",
+      "notes": {
+        "81E6D1": "Wait for contact on the next dispatch.",
+        "81E6D7": "Copy the first resource byte from $7F8219.",
+        "81E6DF": "Preserve the second resource byte with bit 5 forced on.",
+        "81E6E3": "Initialize slot byte $12 to four.",
+        "81E6E5": "Widen the accumulator only for the two words below.",
+        "81E6E9": "Save the original world X independently of the movable slot X.",
+        "81E6EE": "Set the door slot word at $20 to $D8C7. Its consumer is outside this block.",
+        "81E6F4": "Select animation group $1B.",
+        "81E6F8": "Initialize sequence zero with A equal to zero."
+      }
+    },
+    {
+      "at": "81E6FD",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "State $02 filters the player flags before testing contact.",
+      "notes": {
+        "81E700": "When $0BD8 is zero proceed directly to the contact check.",
+        "81E705": "Reject this update only for nonzero $0BD8 with zero $0C13.",
+        "81E707": "Use a 16-bit X register for the player slot address.",
+        "81E70C": "Test against the player slot at $0BA8.",
+        "81E710": "Restore byte indices while preserving the returned carry.",
+        "81E712": "Carry set accepts contact. Carry clear leaves the door waiting."
+      }
+    },
+    {
+      "at": "81E715",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Accept contact, save horizontal velocity and prepare the open foreground.",
+      "notes": {
+        "81E715": "Enter the player hold helper before sampling speed.",
+        "81E71E": "Keep the complete incoming horizontal speed word for the release path.",
+        "81E720": "Switch both widths to 16 for the following Y argument.",
+        "81E72A": "Pass Y equal to the word at $0BDB plus $0100, modulo 65536.",
+        "81E72E": "Restore 8-bit accumulator and indices.",
+        "81E732": "Set only bit zero in $0BB6.",
+        "81E735": "Write one to all six bytes from $1F13 through $1F18. Closing clears the same range.",
+        "81E747": "First of four preparation calls under the six flags.",
+        "81E74B": "Second preparation call.",
+        "81E74F": "Third preparation call.",
+        "81E753": "Last preparation call before updating this slot.",
+        "81E759": "Set the slot status to $FF.",
+        "81E75D": "Enter opening state $04.",
+        "81E75F": "Apply the open maps before any state $04 animation update.",
+        "81E762": "Submit the slot to the shared display routine."
+      }
+    },
+    {
+      "at": "81E767",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "State $04 tests a new-frame flag separately from the open endpoint.",
+      "notes": {
+        "81E767": "Advance the door animation.",
+        "81E76D": "Skip the one-shot test if bit 7 of $17 is clear.",
+        "81E771": "Consume the high bit while retaining bits 0 through 6.",
+        "81E777": "Skip the command for a zero low-seven-bit frame value.",
+        "81E77B": "Request command $40 on a qualifying new frame.",
+        "81E781": "The high bit of $0F ends opening independently of the command gate.",
+        "81E783": "Keep drawing the door while waiting."
+      }
+    },
+    {
+      "at": "81E788",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Open endpoint installs speed and camera limits. Motion waits for the next door dispatch.",
+      "notes": {
+        "81E788": "Restore the saved player state and invoke the RNG helper on this endpoint.",
+        "81E78C": "Request player state $1C for traversal.",
+        "81E790": "Reveal the foreground a second time immediately before state $06.",
+        "81E795": "Select the scroll wait state. This path returns without invoking player motion.",
+        "81E797": "Switch to 16-bit A for velocity and camera words.",
+        "81E79C": "Write $0074, or 116/256 pixel per horizontal integration.",
+        "81E7A2": "The camera target uses the original door anchor plus eight pixels.",
+        "81E7A5": "Set the requested maximum horizontal scroll.",
+        "81E7A8": "Set the requested minimum to the same left-edge coordinate."
+      }
+    },
+    {
+      "at": "81E7AE",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "State $06 integrates player X before testing scroll equality, even on the transition to closing.",
+      "notes": {
+        "81E7AE": "Save the door direct page.",
+        "81E7B2": "Temporarily point direct page at player $0BA8.",
+        "81E7B3": "Accumulate horizontal speed into the player once, including the equality update.",
+        "81E7B7": "Restore the door direct page before reading any slot fields.",
+        "81E7B8": "Compare full horizontal coordinates.",
+        "81E7BD": "Compare the current left scroll against the requested maximum, not the player position.",
+        "81E7C0": "Return to byte A while preserving Z from CMP.",
+        "81E7C2": "Any inequality, including overshoot, exits without requesting closure.",
+        "81E7C6": "Start group $1B sequence one on equality.",
+        "81E7CC": "The next dispatch runs the closing timer.",
+        "81E7D6": "Set live door X to saved anchor plus 16 pixels. Leave the anchor intact.",
+        "81E7DA": "Restore the pre-traversal player state.",
+        "81E7DE": "Immediately enter player state $1E and reset its substate.",
+        "81E7E4": "Bit 7 clear chooses the ordinary command at $81:E7ED.",
+        "81E7E8": "Bit 7 set requests the second-door command $41.",
+        "81E7EC": "Shared return for the unequal-scroll and second-door paths."
+      }
+    },
+    {
+      "at": "81E7ED",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "First-door closure command.",
+      "notes": {
+        "81E7EF": "Send $40 for closing when the high bit of the parameter is clear."
+      }
+    },
+    {
+      "at": "81E7F4",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "State $08 advances the closing sequence until its endpoint.",
+      "notes": {
+        "81E7F4": "Decrement the animation timer and advance a record on expiry.",
+        "81E7FA": "A negative frame flag transfers immediately to completion.",
+        "81E7FC": "Otherwise submit the current door pose."
+      }
+    },
+    {
+      "at": "81E801",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the closed map and player, then put the door outside the live window.",
+      "notes": {
+        "81E801": "Write closed maps using the fixed anchor before displacing the door.",
+        "81E804": "Reset player state, substate and the companion byte.",
+        "81E808": "Clear all six bytes set at contact, beginning at $1F13.",
+        "81E817": "Last byte of that range.",
+        "81E81A": "Restore the 16-bit incoming horizontal speed, then update the live X word.",
+        "81E81E": "The saved $1C word replaces the forced $0074 value.",
+        "81E824": "Add $0400 pixels to live X, which had already moved right by $0010.",
+        "81E827": "At the equality scroll this puts the slot 1032 pixels to the right of the left edge.",
+        "81E82B": "Return to the bounds check without writing a sixth dispatch state."
+      }
+    },
+    {
+      "at": "81E82C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Close helper prefix computes the stage-dependent record address and recovers the original anchor.",
+      "notes": {
+        "81E82E": "Load the stage word and keep its low byte.",
+        "81E835": "Temporarily store twice the stage index.",
+        "81E838": "Add the doubled index to four times the index. The masked input prevents a carry from the shift.",
+        "81E83B": "Select one six-byte stage record from $D8CB in the data bank.",
+        "81E83E": "Install its 16-bit pointer.",
+        "81E840": "Read the top map word.",
+        "81E842": "Store the map ID in absolute scratch.",
+        "81E847": "Select the original column, independent of current door X."
+      }
+    },
+    {
+      "at": "81E8CB",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Open helper prefix uses the low seven event bits to address a twelve-byte record.",
+      "notes": {
+        "81E8CF": "Discard the command-select bit and the adjacent byte.",
+        "81E8D4": "Save four times the masked subtype.",
+        "81E8D8": "Add four times the subtype to eight times the subtype. The preceding shift cannot overflow.",
+        "81E8DC": "Add the record offset to $D913 in the current data bank.",
+        "81E8DF": "Install the address in the door slot.",
+        "81E8E1": "Read the first map word through the computed address.",
+        "81E8E3": "Store the word in absolute scratch.",
+        "81E8E8": "Begin at the fixed anchor."
+      }
+    },
+    {
+      "at": "82806E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "The common visibility test uses unsigned 16-bit biased differences.",
+      "notes": {
+        "828073": "Subtract current left scroll from slot X.",
+        "828077": "Bias by 64 before comparing, modulo 65536.",
+        "828082": "Repeat relative to the current top scroll for Y.",
+        "828089": "The vertical interval is -64 through 287 inclusive.",
+        "82807D": "Reject X outside the inclusive relative interval -64 through 319. On rejection carry remains set.",
+        "82808C": "Return to byte A without changing carry."
+      }
+    },
+    {
+      "at": "82823E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Player horizontal motion with D equal to $0BA8. The low word comprises the fraction and the low pixel byte.",
+      "notes": {
+        "828243": "Add the 8.8 velocity word to the low 16 bits of horizontal position.",
+        "828245": "Keep the resulting fractional part in player byte +$04.",
+        "828249": "Test the velocity sign without disturbing carry from the low word.",
+        "828251": "Complete the 24-bit position write.",
+        "828253": "Recover the caller widths from the saved status.",
+        "82823F": "Set 16-bit A and clear carry.",
+        "82824B": "Negative horizontal speed takes the sign-extension path. Door speed $0074 takes the fallthrough.",
+        "82824F": "Add carry from the low word to the high pixel byte."
+      }
+    },
+    {
+      "at": "828254",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return for nonnegative player velocity.",
+      "notes": {
+        "828254": "Normal exit to $81:E7B7 for speed $0074."
+      }
+    },
+    {
+      "at": "828255",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Signed extension for the general negative-speed path.",
+      "notes": {
+        "828257": "Add $FF plus the low-word carry to the high byte.",
+        "828259": "Store the new high pixel byte.",
+        "82825B": "Restore the caller status before returning."
+      }
+    },
+    {
+      "at": "82825C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return for negative player velocity.",
+      "notes": {
+        "82825C": "Caller status restored on this path too."
+      }
+    },
+    {
+      "at": "828387",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "The carry-set exit clears a linked byte when present and retires the slot.",
+      "notes": {
+        "828389": "Use 16-bit X to read the slot link.",
+        "828393": "Set DB to $7E while preserving the old bank on the stack.",
+        "828394": "Clear a single byte at $7E:0000 plus X.",
+        "828397": "Restore DB before clearing direct-page fields.",
+        "828398": "Each following clear covers a word.",
+        "82838D": "A zero link skips the indirect clear.",
+        "82839A": "Clear status and dispatch state together.",
+        "82839C": "Clear the next two slot bytes.",
+        "82839E": "Clear the word covering the animation flag at +$0F.",
+        "8283A2": "Return directly to the outer caller, with 16-bit indices."
+      }
+    },
+    {
+      "at": "848EEA",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Tick a door animation under saved status and bank. The next record starts three bytes after the current one.",
+      "notes": {
+        "848EEC": "Force byte A, X and Y.",
+        "848EEE": "Decrement the timer once per call.",
+        "848EF0": "Skip loading a new record if time remains. The bank and status restore is shared with initialization.",
+        "848EF5": "Use data bank $AF for animation records.",
+        "848EF6": "Clear carry and use a 16-bit record address.",
+        "848EFA": "Add the three-byte record stride.",
+        "848EFF": "If the old record has bit 7 clear, use the next record directly. Both door states consume an endpoint as soon as it loads.",
+        "848F01": "Generic endpoint continuation stores the address of a relative word.",
+        "848F03": "Apply the word at the new address to form the next pointer.",
+        "848F05": "Join the common record loader."
+      }
+    },
+    {
+      "at": "848F07",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the animation pointer from an indexed long base and a relative sequence word.",
+      "notes": {
+        "848F09": "Select 16-bit A and indices for table math.",
+        "848F0B": "Save the requested sequence. Only the low byte is used.",
+        "848F10": "Discard the adjacent direct-page byte before multiplying the group by three.",
+        "848F13": "Save the byte-sized group in a scratch word.",
+        "848F18": "Add one copy to the doubled group to obtain the long-pointer byte offset.",
+        "848F1C": "For group $1B the index is $51. Fetch the base word from $AF:A051.",
+        "848F20": "Temporarily store the group base.",
+        "848F24": "Read the third byte of the same entry as the data bank.",
+        "848F29": "Set DB to $AF for this group.",
+        "848F2F": "Keep the low sequence byte and double it to index 16-bit offsets.",
+        "848F34": "Read the little-endian offset at $AF:B01C plus twice the sequence. The two offsets are $0004 and $0039.",
+        "848F36": "Add the group base to the relative offset. The preceding ASL of a masked byte left carry clear."
+      }
+    },
+    {
+      "at": "848F38",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Load the record at A. X is 16 on initialization and 8 on an advance. Neither path indexes data before SEP normalizes both widths.",
+      "notes": {
+        "848F38": "Install the current record address. Group $1B starts at $AF:B020 for opening and $AF:B055 for closing.",
+        "848F3A": "Select byte widths for all three record fields.",
+        "848F3C": "The first byte sets the delay until the next advance.",
+        "848F3E": "Reload the countdown.",
+        "848F42": "Read the second byte as animation flags.",
+        "848F44": "Both door states test this byte immediately after the call.",
+        "848F47": "Read the pose byte at offset two.",
+        "848F49": "Store the new pose.",
+        "848F4D": "Force bit 7 high as a fresh-record indication."
+      }
+    },
+    {
+      "at": "848F4F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Shared exit from the animation helpers.",
+      "notes": {
+        "848F4F": "Restore the original data bank.",
+        "848F50": "Restore the caller widths and flags."
+      }
+    },
+    {
+      "at": "848F51",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the byte-width door caller.",
+      "notes": {
+        "848F51": "Long return after PLP."
+      }
+    },
+    {
+      "at": "849F85",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Entry to the player hold helper. Analysis stops at the state change.",
+      "notes": {
+        "849F8A": "State $18 is already held. Skip saving it over the prior state.",
+        "849F8C": "Preserve the pre-hold state for the opening endpoint.",
+        "849F8F": "Mirror the state in the companion byte.",
+        "849F94": "Put the player in state $18."
+      }
+    },
+    {
+      "at": "849FAC",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "The existing hold guard returns directly to the accepting door handler.",
+      "notes": {
+        "849FAC": "Return without replacing the saved state when the entry state was already $18."
+      }
+    },
+    {
+      "at": "849FAD",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Leave the opening hold. Follow the helper only through its RNG call.",
+      "notes": {
+        "849FB0": "Restore the state from $0C12.",
+        "849FB3": "Clear the companion byte before entering the traversal helper.",
+        "849FB6": "The RNG call is on the transition from opening to traversal, before the first movement dispatch."
+      }
+    },
+    {
+      "at": "849FC9",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Select traversal state unless already active.",
+      "notes": {
+        "849FCE": "An existing $1C leaves the saved state unchanged.",
+        "849FD0": "Store the state to be restored on scroll equality.",
+        "849FD3": "Copy it to the companion byte.",
+        "849FD8": "Set the traversal state."
+      }
+    },
+    {
+      "at": "849FDC",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Transient restoration at scroll equality.",
+      "notes": {
+        "849FDF": "Restore the state saved at entry to $1C.",
+        "849FE2": "Clear the companion byte."
+      }
+    },
+    {
+      "at": "849FE6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Select state $1E immediately after restoration.",
+      "notes": {
+        "849FE8": "Enter player state $1E.",
+        "849FEB": "Reset the player substate.",
+        "849FEE": "Write $1E to the companion byte as well."
+      }
+    },
+    {
+      "at": "849FFE",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the closing hold.",
+      "notes": {
+        "849FFE": "Reset the main player state to zero.",
+        "84A001": "Reset the substate to zero.",
+        "84A004": "Reset the companion byte to zero."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Door slot direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status byte. Contact writes $FF and the out-of-window clear resets it along with the state.",
+      "refs": [
+        "81E759",
+        "82839A",
+        "80D31E",
+        "80D322"
+      ]
+    },
+    {
+      "base": "Door slot direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Byte displacement into the five-word table at $81:E6C5. Values $00, $02, $04, $06, $08 select initialization, contact, opening, traversal and closing.",
+      "refs": [
+        "81E6B5",
+        "81E6D1",
+        "81E75D",
+        "81E795",
+        "81E7CC",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Door slot direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Live horizontal pixel coordinate. Closing starts at anchor +16 and completion adds 1024 before the same-dispatch bounds check.",
+      "refs": [
+        "81E6E7",
+        "81E7D6",
+        "81E821",
+        "81E827",
+        "828071"
+      ]
+    },
+    {
+      "base": "Door slot direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Vertical pixel coordinate used by the post-dispatch bounds check.",
+      "refs": [
+        "828080"
+      ]
+    },
+    {
+      "base": "Door slot direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Event parameter. Bit 7 selects the second-door closing command. The open-map helper uses the low seven bits as the record index.",
+      "refs": [
+        "81E7E2",
+        "81E7E4",
+        "81E8CD",
+        "81E8CF"
+      ]
+    },
+    {
+      "base": "Door slot direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional link into bank $7E. Retirement clears the linked byte only if this offset is nonzero.",
+      "refs": [
+        "82838B",
+        "82838D",
+        "828394"
+      ]
+    },
+    {
+      "base": "Door slot direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Current record flags. Bit 7 marks a sequence endpoint. In state $04 any nonzero low seven bits can request a command for a newly loaded record.",
+      "refs": [
+        "848F44",
+        "81E773",
+        "81E77F",
+        "81E7F8"
+      ]
+    },
+    {
+      "base": "Door slot direct page",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Remaining animation calls before advancing. On the call that reaches zero the next record loads and its flags take effect at once.",
+      "refs": [
+        "848EEE",
+        "848EF0",
+        "848F3E"
+      ]
+    },
+    {
+      "base": "Door slot direct page",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Bank-local animation cursor. Initialization briefly stores the group base, then selects a three-byte record. Later ticks advance by three on the nonterminal path.",
+      "refs": [
+        "848F20",
+        "848F34",
+        "848F38",
+        "848EF8",
+        "848EFA"
+      ]
+    },
+    {
+      "base": "Door slot direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Animation group $1B, multiplied by three for the long-pointer lookup.",
+      "refs": [
+        "81E6F4",
+        "848F0E",
+        "848F1C"
+      ]
+    },
+    {
+      "base": "Door slot direct page",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Third animation byte with bit 7 set by the loader as a fresh-record marker. Opening consumes that bit before testing command flags.",
+      "refs": [
+        "848F49",
+        "848F4D",
+        "81E76B",
+        "81E771"
+      ]
+    },
+    {
+      "base": "Door slot direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Fixed horizontal pixel anchor copied from live X only at initialization. Used for both camera limits and the closing position.",
+      "refs": [
+        "81E6E9",
+        "81E79F",
+        "81E7D0"
+      ]
+    },
+    {
+      "base": "Door slot direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Entry horizontal velocity word copied from the player on acceptance and read back at the closing endpoint.",
+      "refs": [
+        "81E71E",
+        "81E81C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAA",
+      "size": 1,
+      "meaning": "Player state. The ordinary path holds in $18, traverses in $1C, closes in $1E and ends in $00. Restoration calls interleave these writes.",
+      "refs": [
+        "849F94",
+        "849FB0",
+        "849FD8",
+        "849FDF",
+        "849FE8",
+        "849FFE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAB",
+      "size": 1,
+      "meaning": "Player substate. Cleared when starting and finishing the closing hold.",
+      "refs": [
+        "849FEB",
+        "84A001"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C12",
+      "size": 1,
+      "meaning": "Backup for the entry to player hold $18.",
+      "refs": [
+        "849F8C",
+        "849FAD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C15",
+      "size": 1,
+      "meaning": "Separate backup for the entry to player traversal $1C.",
+      "refs": [
+        "849FD0",
+        "849FDC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C16",
+      "size": 1,
+      "meaning": "Companion player byte. It mirrors the prior state on the first two state changes, holds $1E during closure and clears on release.",
+      "refs": [
+        "849F8F",
+        "849FB3",
+        "849FD3",
+        "849FE2",
+        "849FEE",
+        "84A004"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAC",
+      "size": 3,
+      "meaning": "Player horizontal position at direct page $0BA8 plus four. One fractional byte precedes the two integer pixel bytes.",
+      "refs": [
+        "81E7AF",
+        "828241",
+        "828245",
+        "828251",
+        "828259"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BC2",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in 1/256 pixel per integration. The movement helper reads it as +$1A only while D is $0BA8.",
+      "refs": [
+        "81E71B",
+        "81E79C",
+        "828243",
+        "828249",
+        "81E81E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Current horizontal scroll in whole pixels. State $06 requires exact equality with $1E60 after the motion call.",
+      "refs": [
+        "81E7BA",
+        "81E7BD",
+        "828073"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5E",
+      "size": 2,
+      "meaning": "Requested minimum horizontal scroll, set to the saved anchor plus eight pixels.",
+      "refs": [
+        "81E7A8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Requested maximum horizontal scroll. The compare uses this live register on each traversal update.",
+      "refs": [
+        "81E7A5",
+        "81E7BD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F13",
+      "size": 6,
+      "meaning": "Six individual bytes. Contact writes one to each and the closing endpoint clears them in the same order. The separate consumers are outside this trace.",
+      "refs": [
+        "81E735",
+        "81E744",
+        "81E808",
+        "81E817"
+      ]
+    },
+    {
+      "base": "Animation directory in bank $AF",
+      "offset": "$B01C",
+      "size": 4,
+      "meaning": "Two little-endian offsets relative to the group base. Sequence zero starts at $B020 and sequence one at $B055.",
+      "refs": [
+        "848F34",
+        "848F36"
+      ]
+    },
+    {
+      "base": "Group $1B record in bank $AF",
+      "offset": "+$00",
+      "size": 3,
+      "meaning": "Countdown, flags, pose in that order. A record carrying flag $80 ends the door phase on load, before any of its countdown is consumed.",
+      "refs": [
+        "848EFA",
+        "848F3C",
+        "848F42",
+        "848F47"
+      ]
+    },
+    {
+      "base": "Door slot direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Item ID. Value $07 selects this controller through the indexed jump in the item scheduler.",
+      "refs": [
+        "80D354",
+        "80D358"
+      ]
+    },
+    {
+      "base": "Door slot direct page",
+      "offset": "+$27",
+      "size": 2,
+      "meaning": "Bank-local map cursor. The first open map is at $D913 + 12 * (parameter & $7F), the first closed map at $D8CB + 6 * stage. Both indirect reads rely on the caller data bank.",
+      "refs": [
+        "81E83E",
+        "81E840",
+        "81E8DF",
+        "81E8E1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F16",
+      "size": 1,
+      "meaning": "One of the six hold bytes. Nonzero selects restricted item updates. The scheduler rechecks after each active slot so both transitions can affect later slots in the same pass.",
+      "refs": [
+        "81E73E",
+        "80D303",
+        "80D331",
+        "81E811"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D301",
+      "width": 2,
+      "bank": "80",
+      "target": "80D344",
+      "use": "80D300",
+      "meaning": "Normal item call saves the prior position before the ID lookup."
+    },
+    {
+      "at": "80D325",
+      "width": 2,
+      "bank": "80",
+      "target": "80D34E",
+      "use": "80D324",
+      "meaning": "Frozen item call for a negative status byte starts after both position snapshots."
+    },
+    {
+      "at": "80F344",
+      "width": 2,
+      "bank": "80",
+      "target": "80F37F",
+      "use": "80D358",
+      "meaning": "Item $07 indexes the bank-$80 dispatch table at $F336 + 2 * 7."
+    },
+    {
+      "at": "80F380",
+      "width": 3,
+      "bank": "81",
+      "target": "81E6B5",
+      "use": "80F37F",
+      "meaning": "The item trampoline calls the bank-$81 door controller."
+    },
+    {
+      "at": "81E6BB",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "81E6BA",
+      "meaning": "Post-dispatch bounds test shared by the five states."
+    },
+    {
+      "at": "81E6C1",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "81E6C0",
+      "meaning": "Out-of-window tail transfer with no local return."
+    },
+    {
+      "at": "81E6C5",
+      "width": 2,
+      "bank": "81",
+      "target": "81E6CF",
+      "use": "81E6B7",
+      "meaning": "State $00 selects the handler to initialize. The offset is measured in bytes within program bank $81."
+    },
+    {
+      "at": "81E6C7",
+      "width": 2,
+      "bank": "81",
+      "target": "81E6FD",
+      "use": "81E6B7",
+      "meaning": "State $02 selects the handler to wait for contact. The offset is measured in bytes within program bank $81."
+    },
+    {
+      "at": "81E6C9",
+      "width": 2,
+      "bank": "81",
+      "target": "81E767",
+      "use": "81E6B7",
+      "meaning": "State $04 selects the handler to open. The offset is measured in bytes within program bank $81."
+    },
+    {
+      "at": "81E6CB",
+      "width": 2,
+      "bank": "81",
+      "target": "81E7AE",
+      "use": "81E6B7",
+      "meaning": "State $06 selects the handler to advance the player and wait for the camera. The offset is measured in bytes within program bank $81."
+    },
+    {
+      "at": "81E6CD",
+      "width": 2,
+      "bank": "81",
+      "target": "81E7F4",
+      "use": "81E6B7",
+      "meaning": "State $08 selects the handler to close. The offset is measured in bytes within program bank $81."
+    },
+    {
+      "at": "81E6F9",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81E6F8",
+      "meaning": "Animation initialization for the opening sequence."
+    },
+    {
+      "at": "81E70D",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "81E70C",
+      "meaning": "Contact predicate, with the player slot address in X."
+    },
+    {
+      "at": "81E716",
+      "width": 3,
+      "bank": "84",
+      "target": "849F85",
+      "use": "81E715",
+      "meaning": "Save player state for the opening hold."
+    },
+    {
+      "at": "81E760",
+      "width": 2,
+      "bank": "81",
+      "target": "81E8CB",
+      "use": "81E75F",
+      "meaning": "First reveal call on accepted contact in program bank $81."
+    },
+    {
+      "at": "81E789",
+      "width": 3,
+      "bank": "84",
+      "target": "849FAD",
+      "use": "81E788",
+      "meaning": "Restore the held state and consume an RNG value."
+    },
+    {
+      "at": "81E78D",
+      "width": 3,
+      "bank": "84",
+      "target": "849FC9",
+      "use": "81E78C",
+      "meaning": "Select the player traversal state."
+    },
+    {
+      "at": "81E791",
+      "width": 2,
+      "bank": "81",
+      "target": "81E8CB",
+      "use": "81E790",
+      "meaning": "Second call to the open-map writer in program bank $81."
+    },
+    {
+      "at": "81E7B4",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "use": "81E7B3",
+      "meaning": "Player X integration under a temporary direct page."
+    },
+    {
+      "at": "81E7C7",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "81E7C6",
+      "meaning": "Select the closing sequence."
+    },
+    {
+      "at": "81E7DB",
+      "width": 3,
+      "bank": "84",
+      "target": "849FDC",
+      "use": "81E7DA",
+      "meaning": "Restore the state saved before traversal."
+    },
+    {
+      "at": "81E7DF",
+      "width": 3,
+      "bank": "84",
+      "target": "849FE6",
+      "use": "81E7DE",
+      "meaning": "Enter the player landing state."
+    },
+    {
+      "at": "81E7F5",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "81E7F4",
+      "meaning": "Advance the closing frame timer."
+    },
+    {
+      "at": "81E802",
+      "width": 2,
+      "bank": "81",
+      "target": "81E82C",
+      "use": "81E801",
+      "meaning": "Restore the closed foreground from the stage record in program bank $81."
+    },
+    {
+      "at": "81E805",
+      "width": 3,
+      "bank": "84",
+      "target": "849FFE",
+      "use": "81E804",
+      "meaning": "Clear player state on release."
+    },
+    {
+      "at": "849FB7",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "849FB6",
+      "meaning": "RNG advance on exit from the opening hold."
+    },
+    {
+      "at": "AFA051",
+      "width": 3,
+      "bank": "AF",
+      "target": "AFB01C",
+      "use": "848F1C",
+      "meaning": "Entry $1B in the three-byte animation directory. The word load reads $B01C and $84:8F24 reads bank $AF. Sequence offsets are relative to this base."
+    }
+  ],
+  "gaps": [
+    "The ROM inspection is static. No live capture or controller parity run was performed. The existing Penguin movie notes use USA Rev 1 addresses and timing observations.",
+    "XSharp BossDoor.OnOpening checks frameCounter == 44. Compare the origin of that counter with native call 42 before inferring a timing discrepancy. NativeBossDoorSoundTests checks the command count and values without asserting the update index.",
+    "Compare the placement of the first and last horizontal integration in the XSharp player and door update order, especially when the camera already equals the target. This trace does not determine the number of scrolling updates.",
+    "The map helpers are traced through the first cell lookup only. Their indirect reads assume the bank $86 layout identified in native-boss-doors-source.json. Bank setup, contact geometry, the other five hold consumers, remaining effects of the preparation calls and boss admission are outside this trace."
+  ]
+}

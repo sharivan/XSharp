@@ -1,0 +1,1045 @@
+{
+  "id": "x1-water-surface",
+  "game": "X1",
+  "title": "Player submersion, surface marker edges and bubble allocation",
+  "summary": "The X1 player samples the full material byte at integer (X,Y+8) before the controller dispatch. Only $0E with nonzero +$27 latches the marker. A rising edge attempts one splash. The sign of the 16-bit Y difference selects exit, with equality treated as entry. Entry starts a 32-tick spray timer decremented immediately. A separate, later collision pass writes the submerged bit and movement values via ceiling and floor tables indexed by the low six material bits. Both $0D and $0E select wet handlers. Wet writes vertical acceleration $21 only at +$1E. Dry sets it to $40 and clears the independent horizontal acceleration byte at +$1F. The breath routine tests the whole +$70 byte and +$27, then clears its 60-tick counter even if the pool is full. Compare the order and failed allocation case with PlayerWaterEffects.cs, where the call follows movement and a failed breath allocation leaves the counter ready to retry. This is a static comparison on the pinned X1 image.",
+  "sources": [
+    "XSharp/Engine/Entities/PlayerWaterEffects.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp.Tests/PlayerWaterEffectTests.cs",
+    "MegaEDXCore/Research/mmx1-slope-contact.json"
+  ],
+  "blocks": [
+    {
+      "at": "80D209",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Position snapshot after REP #$20 and SEP #$10.",
+      "notes": {
+        "80D20C": "Nonzero $1F19 skips both position snapshots.",
+        "80D211": "Copy the integer player X to +$22.",
+        "80D217": "Copy integer Y to +$24 before the player call.",
+        "80D21A": "Resume byte accumulator operations."
+      }
+    },
+    {
+      "at": "80D22C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Player call following the selected $1F15 path.",
+      "notes": {
+        "80D22C": "Runs marker and spray, then controller dispatch and later breath."
+      }
+    },
+    {
+      "at": "81812E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Set the player direct page and run water routines in order.",
+      "notes": {
+        "818130": "Force byte accumulator and indexes.",
+        "818132": "Push the fixed player base.",
+        "818135": "D becomes $0BA8.",
+        "818136": "Obtain the value stored at +$65.",
+        "818140": "Preserve combined +$2B and +$2C state.",
+        "818149": "Store the combined controller flags.",
+        "81814B": "Probe the marker before controller dispatch.",
+        "81814E": "Consume the first spray tick immediately on successful entry."
+      }
+    },
+    {
+      "at": "818160",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Controller entry follows the surface calls.",
+      "notes": {
+        "818160": "Use the byte at +$01 as a table offset.",
+        "818162": "Dispatch by program-bank word from $81:819A."
+      }
+    },
+    {
+      "at": "818182",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Breath is requested later in this player update.",
+      "notes": {
+        "818182": "The subsequent collision pass at $80:D274 has yet to run."
+      }
+    },
+    {
+      "at": "819AC2",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Advance marker history and test the leading edge.",
+      "notes": {
+        "819AC2": "Shift the previous accepted probe into bit 1 and clear bit 0.",
+        "819AC4": "Probe directly below the integer player X.",
+        "819AC8": "Use a positive eight-pixel Y offset.",
+        "819ACA": "Call with byte indexes. The side probe at $81:9CF8 reaches the same wrapper with 16-bit indexes.",
+        "819ACD": "Compare the full byte with $0E. No low-six-bit mask here.",
+        "819ACF": "A mismatch skips allocation with bit 0 already clear.",
+        "819AD3": "A zero +$27 also prevents the new marker from being latched.",
+        "819AD7": "Latch bit 0 before testing the previous sample or reserving a slot.",
+        "819ADD": "Bit 1 suppresses repeated splashes, including retries after a failed allocation.",
+        "819ADF": "Search the small effect pool. The routine returns M8 and X16."
+      }
+    },
+    {
+      "at": "819D70",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Terrain wrapper shown at M8/X8 for the marker caller. The side probe uses M8/X16.",
+      "notes": {
+        "819D74": "Set bit 4 selects the forced-zero path.",
+        "819D76": "Pass the signed offsets to the actor-relative sampler. The wrapper does not force an index width."
+      }
+    },
+    {
+      "at": "819D7B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Suppressed sample shown at the marker caller widths.",
+      "notes": {
+        "819D7B": "Zero cannot match marker $0E."
+      }
+    },
+    {
+      "at": "819AE3",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Use the returned slot index and classify the splash.",
+      "notes": {
+        "819AE3": "Z clear means the pool is exhausted. Skip the cue, effect and entry timer.",
+        "819AE7": "Submit command $2E after a slot has been found.",
+        "819AEB": "Activate the selected slot by incrementing its first byte.",
+        "819AF0": "Write effect family $0C.",
+        "819AF3": "Default to selector 1 with a 16-bit Y register.",
+        "819AFB": "Subtract saved integer Y from current Y using 16-bit arithmetic.",
+        "819AFD": "Changing M leaves N and Z from the word subtraction intact.",
+        "819AFF": "An unchanged integer Y counts as entry.",
+        "819B01": "A negative result keeps exit selector 1 and leaves any previous spray timer intact.",
+        "819B05": "Entry sets the spray countdown to 32.",
+        "819B07": "Convert selector 1 to 0 on entry.",
+        "819B09": "Write the chosen selector as a byte.",
+        "819B0C": "REP clears M and carry, preparing the Y addition.",
+        "819B10": "Copy only the integer X word.",
+        "819B15": "Keep the low byte of the Y offset.",
+        "819B1A": "Snap Y+8 down to the 16-pixel tile boundary.",
+        "819B1D": "Store the integer surface Y without writing the fractional byte."
+      }
+    },
+    {
+      "at": "819B20",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Common return shown at successful fall-through widths.",
+      "notes": {
+        "819B20": "Early exits may arrive in M8 with either index width. SEP normalizes all returns to 8/8."
+      }
+    },
+    {
+      "at": "819B23",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Countdown and up to three spray particles per eligible tick.",
+      "notes": {
+        "819B23": "Switch to 16-bit indexes for the pool and loop count.",
+        "819B27": "Do nothing at zero on entry.",
+        "819B2A": "Save the decremented timer before testing cadence.",
+        "819B2E": "Run only for multiples of four after decrement, including zero.",
+        "819B30": "Attempt up to three allocations.",
+        "819B33": "Find a slot before either random draw.",
+        "819B37": "Stop this batch on the first failure. The timer is already advanced.",
+        "819B39": "Make this slot unavailable to the next iteration.",
+        "819B3E": "Store family $0C.",
+        "819B43": "Store spray selector 2.",
+        "819B46": "Set 16-bit accumulator and clear carry before the random helper, which saves and restores status.",
+        "819B48": "Take the first random value.",
+        "819B55": "Integer X is player X plus the low nibble minus eight.",
+        "819B58": "Take the second random value.",
+        "819B66": "Integer Y is player Y plus eight through fifteen.",
+        "819B69": "Reenter the loop with an 8-bit accumulator.",
+        "819B6C": "Repeat until three successes or an allocation failure.",
+        "819B6E": "Restore byte indexes before return."
+      }
+    },
+    {
+      "at": "819B71",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Count qualified breath updates.",
+      "notes": {
+        "819B73": "A zero +$70 pauses the timer without clearing it. This loads the full byte.",
+        "819B77": "A zero +$27 also pauses the timer.",
+        "819B79": "Increment the byte counter once per qualifying call.",
+        "819B7F": "Below 60, leave the incremented value for the next update.",
+        "819B81": "At or above 60, request one effect slot. Returns M8 and X16."
+      }
+    },
+    {
+      "at": "819B85",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Breath selector and carry-dependent offsets.",
+      "notes": {
+        "819B85": "Allocation failure branches directly to the timer-reset epilogue.",
+        "819B87": "Activate the effect slot.",
+        "819B8C": "Write family $0C.",
+        "819B91": "Write breath selector 3.",
+        "819B99": "A word BIT on +$68 tests bit 6 of +$69 via V.",
+        "819B9B": "Keep +7 when V is set. Otherwise load -7.",
+        "819BA3": "Save mouth X. The prior addition leaves carry for the next ADC.",
+        "819BA8": "Y equals integer player Y minus six plus carry from the X addition.",
+        "819BAB": "Store the resulting integer Y."
+      }
+    },
+    {
+      "at": "819BAE",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Reset the counter after a successful or failed attempt.",
+      "notes": {
+        "819BAE": "The failure branch arrives in M8. Success arrives in M16.",
+        "819BB0": "Both paths reset +$71. PlayerWaterEffects.cs currently resets only on success.",
+        "819BB2": "Short-circuit paths also return with byte accumulator and indexes."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Pool scan shown with the first splash caller's index width.",
+      "notes": {
+        "8282D3": "Force word accumulator and indexes, including when entered with X16.",
+        "8282D5": "Start at the first effect record.",
+        "8282D8": "Test the whole leading word for zero.",
+        "8282DB": "A free slot exits with the record address in X.",
+        "8282DF": "Advance one 32-byte record.",
+        "8282E6": "Exclusive end $1D08 gives 31 records from $1928.",
+        "8282E8": "Return an 8-bit accumulator, keeping 16-bit indexes.",
+        "8282EA": "A=1 clears Z, signaling failure."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Free record found.",
+      "notes": {
+        "82833B": "Set M and Z. The caller must mark the record active."
+      }
+    },
+    {
+      "at": "80D274",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Enable state-changing player collision after the player update.",
+      "notes": {
+        "80D276": "Set $1F1C to $80 during this pass. This gate can be active before water is encountered.",
+        "80D27C": "Nonzero $1F19 bypasses the call.",
+        "80D27E": "Check the player collision guard and process terrain.",
+        "80D282": "Clear the gate on both paths."
+      }
+    },
+    {
+      "at": "819D5D",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Run collision from the player direct page.",
+      "notes": {
+        "819D63": "Select $0BA8 as the direct page.",
+        "819D68": "Skip collision when +$64 is nonzero.",
+        "819D6A": "Handle actor terrain with player writes enabled on the $80:D27E path.",
+        "819D6E": "Restore the caller's direct page."
+      }
+    },
+    {
+      "at": "8491BE",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Select the actor by X, with D zero for collision scratch.",
+      "notes": {
+        "8491C0": "Use 16-bit accumulator and indexes for actor addresses.",
+        "8491C4": "A null +$20 skips the probes.",
+        "8491C7": "Transfer the former direct-page address to X.",
+        "8491CB": "Use direct page zero for scratch fields.",
+        "8491CC": "Clear the scratch flag at $14.",
+        "8491D3": "Clear +$2B while preserving +$2C.",
+        "8491D5": "Run horizontal collision first.",
+        "8491D8": "Select vertical probes using current and saved integer Y.",
+        "8491DC": "Restore caller status before RTL."
+      }
+    },
+    {
+      "at": "8491ED",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Select the direction of vertical probes.",
+      "notes": {
+        "8491EF": "Compare current integer Y to saved integer Y.",
+        "8491F1": "At equality inspect vertical speed via $84:91E5.",
+        "8491F3": "With unequal Y and N clear, select the floor path.",
+        "8491F5": "Ceiling probe preparation uses M8 and X16."
+      }
+    },
+    {
+      "at": "8491E5",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Direction at unchanged integer height.",
+      "notes": {
+        "8491E7": "Zero velocity takes the separate $84:91DE path.",
+        "8491E9": "Positive upward velocity selects ceiling probes.",
+        "8491EB": "Negative upward velocity selects floor probes."
+      }
+    },
+    {
+      "at": "84920E",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "First ceiling sample after the probe offsets are prepared.",
+      "notes": {
+        "849211": "A solid hit skips the remaining ceiling samples.",
+        "84920E": "Probe material through the ceiling directory."
+      }
+    },
+    {
+      "at": "849242",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Reach selection on the floor path.",
+      "notes": {
+        "849242": "Force M8 with 16-bit Y.",
+        "849251": "Zero +$2F preserves the chosen reach.",
+        "849253": "Nonzero +$2F overrides reach to zero.",
+        "849259": "Store reach with bit 7 set for the first sample.",
+        "84924A": "A zero player gate keeps the starting reach of four pixels.",
+        "84924C": "A nonzero $1F1C selects six pixels irrespective of +$70."
+      }
+    },
+    {
+      "at": "849272",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "First floor sample after setting the probe offsets.",
+      "notes": {
+        "849272": "Call the floor material dispatcher.",
+        "849275": "Stop sampling if the handler reported support."
+      }
+    },
+    {
+      "at": "849473",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Ceiling material lookup.",
+      "notes": {
+        "849477": "Clear ceiling contact bit 3.",
+        "849479": "Sample the material for this offset pair.",
+        "849484": "Store the original material byte.",
+        "849486": "Save the actor before replacing X with the table offset.",
+        "849488": "Use only six low material bits.",
+        "849490": "Call one of 64 in-bank targets through $94A9.",
+        "849493": "Dry and wet handlers both return zero, bypassing solid contact.",
+        "84948A": "Two-byte entries. XBA, LDA #$00 and XBA clear the high byte."
+      }
+    },
+    {
+      "at": "8495C4",
+      "count": 35,
+      "m": 8,
+      "x": 16,
+      "role": "Floor material lookup.",
+      "notes": {
+        "849600": "Call the handler in the program bank through $961C.",
+        "849603": "Dry and wet handlers return zero, bypassing floor contact.",
+        "8495C6": "Save the original vertical offset.",
+        "8495CE": "Add the low seven reach bits to the probe offset.",
+        "8495D0": "Read the material at this point.",
+        "8495D3": "Keep the unmasked material in the actor.",
+        "8495D7": "Limit the material index to 0 through 63.",
+        "8495D9": "Double and zero-extend the byte index for the pointer table.",
+        "8495DF": "Save the byte offset in scratch $28.",
+        "8495E1": "Save the actor index.",
+        "8495E4": "Restore the original probe offset.",
+        "8495EC": "Clear floor contact bit 2.",
+        "8495FE": "Reload the two-byte table offset."
+      }
+    },
+    {
+      "at": "849529",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Dry ceiling material.",
+      "notes": {
+        "849530": "Clear just bit 0 in player +$70.",
+        "849536": "Store $0040 across two fields. Vertical acceleration becomes $40 and horizontal acceleration becomes zero.",
+        "84952C": "Skip state changes if the player gate is clear.",
+        "84953C": "Restore the signed fall limit $FA80. This handler leaves +$61 untouched.",
+        "84953F": "No solid ceiling."
+      }
+    },
+    {
+      "at": "849557",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Wet ceiling material.",
+      "notes": {
+        "849563": "Set vertical acceleration to $21. Horizontal acceleration at +$1F is unchanged.",
+        "849569": "Set the signed fall limit to $FD40.",
+        "849572": "Return zero for no solid ceiling.",
+        "84955A": "Skip state changes outside the enabled pass.",
+        "84955E": "Set bit 0 of player +$70 without touching other bits.",
+        "84956F": "Store the slide speed word $FF00."
+      }
+    },
+    {
+      "at": "84969C",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Dry floor material.",
+      "notes": {
+        "84969F": "Skip state changes outside the enabled pass.",
+        "8496A3": "Clear player water bit 0.",
+        "8496A9": "The $0040 word sets vertical acceleration to $40 and clears horizontal acceleration.",
+        "8496AF": "Restore the signed fall limit $FA80 without changing +$61.",
+        "8496B2": "No solid floor."
+      }
+    },
+    {
+      "at": "84987E",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Wet floor material.",
+      "notes": {
+        "849881": "Require nonzero $1F1C to modify the player.",
+        "849885": "Set player water bit 0.",
+        "849890": "Set the signed fall limit to $FD40.",
+        "849896": "Store slide speed $FF00.",
+        "849899": "Return zero for no solid floor.",
+        "84988A": "Set vertical acceleration to $21 without changing horizontal acceleration at +$1F."
+      }
+    },
+    {
+      "at": "8185CE",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Downward speed limit in the 16-bit arithmetic section following $81:85C7.",
+      "notes": {
+        "8185CE": "Read the signed bound last set at +$5F.",
+        "8185D2": "If the word difference bound minus vertical speed is negative, keep the speed.",
+        "8185D4": "Otherwise clamp +$1C to the bound.",
+        "8185D6": "Apply the two independently masked acceleration bytes to the signed velocity words."
+      }
+    },
+    {
+      "at": "8188EB",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Wall slide velocity transfer.",
+      "notes": {
+        "818901": "Continue to the wall effect gate.",
+        "8188EB": "Read the low byte from +$61.",
+        "8188F1": "Copy its high byte into vertical speed as well.",
+        "8188F5": "No delay permits the loaded speed to reach movement.",
+        "8188F7": "Otherwise consume one delay tick.",
+        "8188FB": "Both speed bytes are zero during the delayed step.",
+        "8188FD": "Move with the selected speed."
+      }
+    },
+    {
+      "at": "819BB5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Wall effect uses a narrower test than breath.",
+      "notes": {
+        "819BB7": "Test only the low water bit.",
+        "819BB9": "Water suppresses this effect."
+      }
+    },
+    {
+      "at": "828174",
+      "count": 17,
+      "m": 16,
+      "x": 8,
+      "role": "Movement helper shown at the fall clamp call widths. REP forces word arithmetic.",
+      "notes": {
+        "828174": "Save the caller status.",
+        "828178": "Read +$1E and its neighbor as a word.",
+        "82817A": "Isolate unsigned vertical acceleration.",
+        "828183": "Negating acceleration minus velocity yields old upward speed minus vertical acceleration.",
+        "828186": "Read a separate word beginning at +$1F.",
+        "828188": "Isolate unsigned horizontal acceleration. The following pointer byte does not contribute.",
+        "828191": "Store old horizontal speed minus horizontal acceleration.",
+        "828193": "Continue to the common movement path."
+      }
+    },
+    {
+      "at": "819CD3",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate side-probe caller establishes M8 and X16 before invoking the same terrain wrapper.",
+      "notes": {
+        "819CD3": "Force a byte accumulator.",
+        "819CD5": "Clear the index-width bit and carry.",
+        "819CD7": "Load the 16-bit bounds pointer.",
+        "819CE0": "When V is set, keep the positive offset.",
+        "819CE9": "Save the side-probe X offset.",
+        "819CF6": "Save the side-probe Y offset.",
+        "819CF8": "The same terrain wrapper now receives 16-bit indexes.",
+        "819CFB": "This caller compares against $3C rather than the water marker.",
+        "819CFD": "Restore byte indexes after the comparison."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels. The splash copies this word, spray offsets it and breath adds a signed horizontal offset.",
+      "refs": [
+        "819B0E",
+        "819B4F",
+        "819BA1"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels, sampled before the main controller dispatch for marker classification.",
+      "refs": [
+        "80D214",
+        "819AF8",
+        "819B18",
+        "819B60",
+        "819BA6",
+        "8491ED"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Saved integer Y at $0BCC. Used by both splash subtraction and vertical probe selection.",
+      "refs": [
+        "80D217",
+        "819AFB",
+        "8491EF"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Nonzero player status required for marker acceptance and breath counting.",
+      "refs": [
+        "819AD1",
+        "819B75"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Two signed pixel offsets for the material sampler, X then Y. The marker path requests (0,+8).",
+      "refs": [
+        "819AC4",
+        "819AC8",
+        "819B13"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$7E",
+      "size": 1,
+      "meaning": "Bit 4 forces a zero result at the marker sampler wrapper.",
+      "refs": [
+        "819D70",
+        "819D72"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$70",
+      "size": 1,
+      "meaning": "Bit 0 records water state. The vertical handlers preserve all other bits. Breath uses any nonzero value, whereas the wall effect checks bit 0.",
+      "refs": [
+        "849530",
+        "84955E",
+        "8496A3",
+        "849885",
+        "819B71",
+        "819BB5"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$71",
+      "size": 1,
+      "meaning": "Breath tick count. Paused while disqualified and cleared after an attempt, including failure.",
+      "refs": [
+        "819B79",
+        "819B7D",
+        "819BB0"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$72",
+      "size": 1,
+      "meaning": "Marker sample history shifted once per call. Bit 0 is the current accepted sample and bit 1 the preceding one.",
+      "refs": [
+        "819AC2",
+        "819AD7",
+        "819ADB"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$74",
+      "size": 1,
+      "meaning": "Entry spray countdown. Starts at 32 and dispatches at 28, 24, 20, 16, 12, 8, 4 and 0 after decrement.",
+      "refs": [
+        "819B05",
+        "819B25",
+        "819B2A",
+        "819B2C"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$69",
+      "size": 1,
+      "meaning": "Facing bit 6 becomes the overflow flag when BIT reads the word starting at +$68.",
+      "refs": [
+        "819B99",
+        "819B9B"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Vertical acceleration at $0BC6. Dry writes set $40 and wet writes set $21. The movement helper masks this byte and subtracts it from upward-positive velocity.",
+      "refs": [
+        "849536",
+        "849563",
+        "8496A9",
+        "84988A",
+        "828178",
+        "82817A"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Horizontal acceleration at $0BC7. The dry word stores clear it. Wet byte stores at +$1E leave it unchanged. The illustrated movement helper subtracts this unsigned byte from horizontal velocity.",
+      "refs": [
+        "849536",
+        "8496A9",
+        "828186",
+        "828188"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$5F",
+      "size": 2,
+      "meaning": "Fall bound at $0C07 in upward-positive velocity units. $FA80 and $FD40 are -1408 and -704 as signed words.",
+      "refs": [
+        "84953C",
+        "849569",
+        "8496AF",
+        "849890",
+        "8185CE"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$61",
+      "size": 2,
+      "meaning": "Wall slide speed at $0C09. Wet writes $FF00 (-256). The shown dry handlers do not restore this word.",
+      "refs": [
+        "84956F",
+        "849896",
+        "8188EB",
+        "8188EF"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical velocity, positive upward. A slide delay can override the copied speed.",
+      "refs": [
+        "8185D0",
+        "8185D4",
+        "8188ED",
+        "8188F1",
+        "8188F9",
+        "8188FB",
+        "8491E5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1C",
+      "size": 1,
+      "meaning": "Gate active during the player collision pass. It allows water-state writes and selects probe reach even when the prior water bit is clear.",
+      "refs": [
+        "80D276",
+        "80D282",
+        "849247",
+        "849529",
+        "849557",
+        "84969C",
+        "84987E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F19",
+      "size": 1,
+      "meaning": "A nonzero value skips the snapshot and the collision call at the shown sites.",
+      "refs": [
+        "80D209",
+        "80D279"
+      ]
+    },
+    {
+      "base": "Effect slot addressed by X",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Free when the entire word is zero. Water callers increment just the first byte to claim it.",
+      "refs": [
+        "8282D8",
+        "819AEB",
+        "819B39",
+        "819B87"
+      ]
+    },
+    {
+      "base": "Effect slot addressed by X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer spawn X. None of these writes initializes the preceding fractional byte.",
+      "refs": [
+        "819B10",
+        "819B55",
+        "819BA3"
+      ]
+    },
+    {
+      "base": "Effect slot addressed by X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer spawn Y, tile-aligned only for the marker splash.",
+      "refs": [
+        "819B1D",
+        "819B66",
+        "819BAB"
+      ]
+    },
+    {
+      "base": "Effect slot addressed by X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Effect family $0C for all three producers.",
+      "refs": [
+        "819AF0",
+        "819B3E",
+        "819B8C"
+      ]
+    },
+    {
+      "base": "Effect slot addressed by X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Selector 0 for entry, 1 for exit, 2 for spray, 3 for breath.",
+      "refs": [
+        "819B09",
+        "819B43",
+        "819B91"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D22D",
+      "width": 3,
+      "target": "81812E",
+      "use": "80D22C",
+      "meaning": "Player update on the $80:D203 path."
+    },
+    {
+      "at": "81814C",
+      "width": 2,
+      "bank": "81",
+      "target": "819AC2",
+      "use": "81814B",
+      "meaning": "Surface latch and splash request."
+    },
+    {
+      "at": "81814F",
+      "width": 2,
+      "bank": "81",
+      "target": "819B23",
+      "use": "81814E",
+      "meaning": "Post-decrement spray scheduler."
+    },
+    {
+      "at": "81819A",
+      "width": 2,
+      "bank": "81",
+      "target": "81819E",
+      "use": "818162",
+      "meaning": "Entry for offset $00 at the two-byte player dispatch table."
+    },
+    {
+      "at": "81819C",
+      "width": 2,
+      "bank": "81",
+      "target": "818258",
+      "use": "818162",
+      "meaning": "Entry for offset $02. No upper-bound test at this call site."
+    },
+    {
+      "at": "818183",
+      "width": 2,
+      "bank": "81",
+      "target": "819B71",
+      "use": "818182",
+      "meaning": "Submerged breath timer and allocation."
+    },
+    {
+      "at": "819ACB",
+      "width": 2,
+      "bank": "81",
+      "target": "819D70",
+      "use": "819ACA",
+      "meaning": "Conditional terrain probe."
+    },
+    {
+      "at": "819AE0",
+      "width": 3,
+      "target": "8282D3",
+      "use": "819ADF",
+      "meaning": "First free 32-byte slot in the effects pool."
+    },
+    {
+      "at": "819D77",
+      "width": 3,
+      "target": "8490A0",
+      "use": "819D76",
+      "meaning": "Actor-relative terrain sampler, returning the material byte."
+    },
+    {
+      "at": "819AE8",
+      "width": 3,
+      "target": "8088CD",
+      "use": "819AE7",
+      "meaning": "Queue the splash command with the selected slot preserved."
+    },
+    {
+      "at": "819B34",
+      "width": 3,
+      "target": "8282D3",
+      "use": "819B33",
+      "meaning": "A fresh slot is required for each spray particle."
+    },
+    {
+      "at": "819B49",
+      "width": 3,
+      "target": "849086",
+      "use": "819B48",
+      "meaning": "Status-preserving random update for X displacement."
+    },
+    {
+      "at": "819B59",
+      "width": 3,
+      "target": "849086",
+      "use": "819B58",
+      "meaning": "Second random update for Y displacement."
+    },
+    {
+      "at": "819B82",
+      "width": 3,
+      "target": "8282D3",
+      "use": "819B81",
+      "meaning": "Single breath allocation attempt."
+    },
+    {
+      "at": "80D27F",
+      "width": 3,
+      "target": "819D5D",
+      "use": "80D27E",
+      "meaning": "Set player direct page for the collision pass."
+    },
+    {
+      "at": "819D6B",
+      "width": 3,
+      "target": "8491BE",
+      "use": "819D6A",
+      "meaning": "Actor collision entry."
+    },
+    {
+      "at": "8491D9",
+      "width": 2,
+      "bank": "84",
+      "target": "8491ED",
+      "use": "8491D8",
+      "meaning": "Vertical collision chooses ceiling or floor."
+    },
+    {
+      "at": "84920F",
+      "width": 2,
+      "bank": "84",
+      "target": "849473",
+      "use": "84920E",
+      "meaning": "Ceiling material dispatch."
+    },
+    {
+      "at": "849273",
+      "width": 2,
+      "bank": "84",
+      "target": "8495C4",
+      "use": "849272",
+      "meaning": "Floor material dispatch."
+    },
+    {
+      "at": "8494A9",
+      "width": 2,
+      "bank": "84",
+      "target": "849529",
+      "use": "849490",
+      "meaning": "Ceiling material $00 selects the dry-state writes."
+    },
+    {
+      "at": "8494C3",
+      "width": 2,
+      "bank": "84",
+      "target": "849557",
+      "use": "849490",
+      "meaning": "Ceiling material $0D selects the submerged-state writes."
+    },
+    {
+      "at": "8494C5",
+      "width": 2,
+      "bank": "84",
+      "target": "849557",
+      "use": "849490",
+      "meaning": "Ceiling material $0E selects the submerged-state writes."
+    },
+    {
+      "at": "8494C7",
+      "width": 2,
+      "bank": "84",
+      "target": "849529",
+      "use": "849490",
+      "meaning": "Ceiling material $0F selects the dry-state writes."
+    },
+    {
+      "at": "8494C9",
+      "width": 2,
+      "bank": "84",
+      "target": "849529",
+      "use": "849490",
+      "meaning": "Ceiling material $10 selects the dry-state writes."
+    },
+    {
+      "at": "84961C",
+      "width": 2,
+      "bank": "84",
+      "target": "84969C",
+      "use": "849600",
+      "meaning": "Floor material $00 selects the dry-state writes."
+    },
+    {
+      "at": "849636",
+      "width": 2,
+      "bank": "84",
+      "target": "84987E",
+      "use": "849600",
+      "meaning": "Floor material $0D selects the submerged-state writes."
+    },
+    {
+      "at": "849638",
+      "width": 2,
+      "bank": "84",
+      "target": "84987E",
+      "use": "849600",
+      "meaning": "Floor material $0E selects the submerged-state writes."
+    },
+    {
+      "at": "84963A",
+      "width": 2,
+      "bank": "84",
+      "target": "84969C",
+      "use": "849600",
+      "meaning": "Floor material $0F selects the dry-state writes."
+    },
+    {
+      "at": "84963C",
+      "width": 2,
+      "bank": "84",
+      "target": "84969C",
+      "use": "849600",
+      "meaning": "Floor material $10 selects the dry-state writes."
+    },
+    {
+      "at": "8185D7",
+      "width": 3,
+      "target": "828174",
+      "use": "8185D6",
+      "meaning": "Separate vertical and horizontal acceleration reads before movement."
+    },
+    {
+      "at": "819CF9",
+      "width": 2,
+      "bank": "81",
+      "target": "819D70",
+      "use": "819CF8",
+      "meaning": "Alternate caller of the terrain wrapper with 16-bit indexes."
+    }
+  ],
+  "gaps": [
+    "The inspected $80:D203 path can snapshot Y before the marker check. Other calls to the player entry and intervening movement can affect the sign. A live trace is needed to establish when an upward exit is selected and whether XSharp differs frame by frame.",
+    "No emulator run or new regression test. Pool saturation, partial spray, death and mixed-material probes need dedicated comparisons. The precedence of multiple probes in specific scenes has not been measured.",
+    "The movement fields are reported as stored words or bytes. Consumers beyond the shown clamp and slide loads, alternate water writers, level-specific terrain setup and effect lifetimes are outside this review."
+  ]
+}

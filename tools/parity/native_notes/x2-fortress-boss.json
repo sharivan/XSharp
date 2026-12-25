@@ -1,0 +1,925 @@
+{
+  "id": "x2-fortress-boss",
+  "game": "X2",
+  "title": "Roaming X-Hunter selection, child allocation and shared room setup",
+  "summary": "X2 USA type 3 actor $36 selects the first matching low nibble of $1FD6..$1FD8, loads a stage-dependent resource set, then selects again after $0040 clears. Agile keeps the slot. Serges and Violen require a free slot and leave the original actor polling its address. Model a deferred retry on exhaustion. All three bodies use the same stage-indexed coordinate reset, including fortress Violen. The actor loop sets 8-bit A and indexes at $00D1C7. The allocator returns 8-bit A and 16-bit X. Absolute ROM table examples assume DBR $06 as set at $008038..$00803B. The $00 dispatch table aliases bank $80 in this LoROM image.",
+  "sources": [
+    "docs/bosses/X2.md",
+    "EnemyExtractor/RomImage.cs",
+    "docs/bosses/review/X2-OverdriveRocket.md"
+  ],
+  "blocks": [
+    {
+      "at": "00D1C7",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Step through active type 3 slots with the current slot in D.",
+      "notes": {
+        "00D1C7": "Select byte accumulator and indexes before dispatch.",
+        "00D1CB": "Ignore inactive entries, testing the first byte only.",
+        "00D1CD": "Dispatch this slot by ID.",
+        "00D1D3": "A nonzero global selects another path.",
+        "00D1D5": "Clear carry and widen A for the slot step.",
+        "00D1D8": "Advance D by one $40-byte record.",
+        "00D1DE": "Loop through $10D8 exclusive via TCD at $00D1C6."
+      }
+    },
+    {
+      "at": "00D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot coordinates and dispatch type 3 ID.",
+      "notes": {
+        "00D215": "Save integer X.",
+        "00D219": "Save integer Y.",
+        "00D21F": "Clear bit 7 of +$0E.",
+        "00D221": "Read the ID from the slot selected by D.",
+        "00D225": "Use the doubled ID as a byte offset into program-bank words."
+      }
+    },
+    {
+      "at": "00FD68",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Roaming selector and Agile entry for ID $36.",
+      "notes": {
+        "00FD68": "Call the controller with D still selecting the actor."
+      }
+    },
+    {
+      "at": "00FE08",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Serges entry for ID $56.",
+      "notes": {
+        "00FE08": "Call the controller with D still selecting the actor."
+      }
+    },
+    {
+      "at": "00FE1C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Violen entry for ID $5A.",
+      "notes": {
+        "00FE1C": "Call the controller with D still selecting the actor."
+      }
+    },
+    {
+      "at": "04B793",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Separate the roaming placement from other roles.",
+      "notes": {
+        "04B795": "Zero enters the normal controller.",
+        "04B797": "A different role leaves the body path."
+      }
+    },
+    {
+      "at": "04B79A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the parent phase.",
+      "notes": {
+        "04B79C": "Byte offsets $00 and $08 select initialization and child polling."
+      }
+    },
+    {
+      "at": "04B7A9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the initialization step.",
+      "notes": {
+        "04B7AB": "Use the even substate directly as a word-table byte offset."
+      }
+    },
+    {
+      "at": "04B7C0",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Record the previous resource selector and check Hunter availability.",
+      "notes": {
+        "04B7C2": "Enter step $02 before checking availability.",
+        "04B7C4": "Invoke shared setup before even the no-match path.",
+        "04B7CB": "Preserve the previous $1F18 in this slot.",
+        "04B7CD": "Read the first matching Hunter index.",
+        "04B7D1": "Save the byte to absolute scratch, preserving the sign flag.",
+        "04B7D4": "Indexes 0 through 2 proceed to the loader.",
+        "04B7D6": "The negative sentinel retires this slot."
+      }
+    },
+    {
+      "at": "04BE69",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Match low nibbles in Agile, Serges, Violen order.",
+      "notes": {
+        "04BE69": "Start with selector zero.",
+        "04BE6E": "Discard the high nibble, including any high ownership bits.",
+        "04BE73": "First match wins even on duplicate stage values.",
+        "04BE75": "Advance to Serges.",
+        "04BE7E": "Return one if the second stage matches.",
+        "04BE80": "Advance to Violen.",
+        "04BE89": "Return two if the third stage matches.",
+        "04BE8B": "No match sets the negative sentinel.",
+        "04BE8D": "Transfer selector to A and refresh N and Z."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Retire a placement with no Hunter.",
+      "notes": {
+        "00DB5E": "Clear both the active byte and phase.",
+        "00DB60": "Clear the next two state bytes.",
+        "00DB62": "Clear the pair at +$0E."
+      }
+    },
+    {
+      "at": "04B7DA",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Select a resource set for the stage and Hunter.",
+      "notes": {
+        "04B7DD": "Read one base byte per stage. With DBR $06, stage 1 yields $10.",
+        "04B7E1": "Add the first lookup result with carry cleared.",
+        "04B7E4": "Publish the resulting selector.",
+        "04B7E7": "Tail-call the loader. The slot remains in step $02."
+      }
+    },
+    {
+      "at": "00AD18",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the long loader call to its local helper.",
+      "notes": {
+        "00AD18": "Run the setup routine and then return to the actor stub."
+      }
+    },
+    {
+      "at": "00AD1C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Start the pending operation while preserving the actor direct page.",
+      "notes": {
+        "00AD22": "The helper requests 8-bit indexes.",
+        "00AD27": "Switch D to zero.",
+        "00AD28": "Prepare the address of $00AD38.",
+        "00AD2D": "Set the busy byte to $10.",
+        "00AD30": "Pass control to the common request helper.",
+        "00AD33": "Recover D before restoring processor flags."
+      }
+    },
+    {
+      "at": "00AD35",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the indexes after PLP.",
+      "notes": {
+        "00AD35": "Pull Y under the caller widths saved at $00AD1E."
+      }
+    },
+    {
+      "at": "04B7EB",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for a clear busy byte and choose the actor again.",
+      "notes": {
+        "04B7EE": "Return while busy, leaving the step unchanged.",
+        "04B7F0": "Re-read assignments, independent of the first lookup.",
+        "04B7F4": "Double the returned byte. No sentinel check here.",
+        "04B7F6": "Selectors 0, 1 and 2 use three consecutive words."
+      }
+    },
+    {
+      "at": "04B7FF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Retain the original slot for Agile.",
+      "notes": {
+        "04B801": "Advance to step $04 without allocating."
+      }
+    },
+    {
+      "at": "04B804",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Choose Serges.",
+      "notes": {
+        "04B806": "Set the child ID to $56.",
+        "04B809": "Join the same allocation path as Violen."
+      }
+    },
+    {
+      "at": "04B80B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Choose Violen or enter the shared request at $04B810.",
+      "notes": {
+        "04B80D": "Set the child ID to $5A.",
+        "04B810": "Seek a slot. Both exits keep X wide."
+      }
+    },
+    {
+      "at": "00DAE5",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Scan fifteen $40-byte records for a zero leading word.",
+      "notes": {
+        "00DAE5": "Widen A and indexes.",
+        "00DAE7": "First candidate is $0D18.",
+        "00DAEA": "Both the active byte and the following phase byte must be zero.",
+        "00DAED": "A free slot retains its base in X.",
+        "00DAF1": "Skip one record.",
+        "00DAF8": "Stop at $10D8 exclusive.",
+        "00DAFC": "No slot sets A to one and clears Z."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return a free slot with Z set.",
+      "notes": {
+        "00DAFF": "Set M and Z, preserving the 16-bit index width."
+      }
+    },
+    {
+      "at": "04B814",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Activate the child and retain its address only on success.",
+      "notes": {
+        "04B814": "Failure skips all writes. The parent can retry on another update.",
+        "04B816": "Increment the free slot active byte from zero.",
+        "04B81C": "Copy the selected ID to the new slot.",
+        "04B81F": "Choose role zero.",
+        "04B822": "Store the entire 16-bit child address in the parent.",
+        "04B826": "Switch the parent to phase $08.",
+        "04B828": "Restore byte indexes on both allocation exits.",
+        "04B82A": "Also the direct return for a busy loader."
+      }
+    },
+    {
+      "at": "04BC15",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Poll the child until its active byte clears.",
+      "notes": {
+        "04BC17": "Read the saved 16-bit slot base.",
+        "04BC19": "Check only the active byte. No identity comparison.",
+        "04BC1E": "Stay in this phase while that byte is nonzero.",
+        "04BC22": "When inactive, enter phase $04.",
+        "04BC26": "Select step $0A.",
+        "04BC2A": "Seed +$33 with one."
+      }
+    },
+    {
+      "at": "04B82B",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize Agile in the placement slot.",
+      "notes": {
+        "04B82B": "Apply the common type 3 defaults.",
+        "04B82F": "Override the common phase.",
+        "04B833": "Select step $06.",
+        "04B837": "Set +$12 to two.",
+        "04B83F": "Replace the default +$28 with seven.",
+        "04B848": "Write the 16-bit value $CF63.",
+        "04B84A": "Place this slot from the common stage row.",
+        "04B850": "Run the first local setup helper.",
+        "04B853": "Run the second local setup helper.",
+        "04B85A": "Initialize +$33 to $14.",
+        "04B85E": "Initialize +$26 to three.",
+        "04B862": "Invoke the local helper with A zero.",
+        "04B867": "Pass $62 to the shared service.",
+        "04B86D": "Exit through the shared service with A equal to $1B."
+      }
+    },
+    {
+      "at": "299ADB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch Serges by role.",
+      "notes": {
+        "299ADD": "The parent explicitly initialized the child role to zero."
+      }
+    },
+    {
+      "at": "299AE6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the Serges phase.",
+      "notes": {
+        "299AE8": "The free leading word supplied phase zero."
+      }
+    },
+    {
+      "at": "299AF3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the Serges initialization step.",
+      "notes": {
+        "299AF5": "Step zero starts the body. The parent does not itself clear +$02."
+      }
+    },
+    {
+      "at": "299B04",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the Serges body in its own slot.",
+      "notes": {
+        "299B04": "Apply the common type 3 defaults.",
+        "299B08": "Return to phase zero.",
+        "299B0C": "Advance to step $02.",
+        "299B18": "Write nine at +$28.",
+        "299B20": "Write $40 at +$37 in the child.",
+        "299B24": "Set +$26 to three.",
+        "299B2B": "Write the word $D8C5.",
+        "299B30": "Write the word $A4C9.",
+        "299B32": "Call the shared placement routine with 16-bit A.",
+        "299B39": "Override the freshly cleared +$1C word with $F800.",
+        "299B3D": "Run the first local helper after narrowing A.",
+        "299B42": "Run the second local helper with A zero.",
+        "299B47": "Pass $61 to the shared service.",
+        "299B4D": "Exit through the same service as Agile with A equal to $1B."
+      }
+    },
+    {
+      "at": "29A295",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Separate Violen body and other roles.",
+      "notes": {
+        "29A297": "Role zero admits the body.",
+        "29A299": "Nonzero roles use a separate controller."
+      }
+    },
+    {
+      "at": "29A29C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the Violen phase.",
+      "notes": {
+        "29A29E": "Phase zero selects the introduction."
+      }
+    },
+    {
+      "at": "29A2AD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the Violen introduction step.",
+      "notes": {
+        "29A2AF": "Step zero runs initialization."
+      }
+    },
+    {
+      "at": "29A2BE",
+      "count": 36,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize roaming or fortress Violen and distinguish stage 9.",
+      "notes": {
+        "29A2BE": "Apply common type 3 defaults.",
+        "29A2C2": "Invoke the shared setup also called by the selector.",
+        "29A2C6": "Return to phase zero.",
+        "29A2CA": "Advance to step $02.",
+        "29A2D4": "Clear one byte at +$38 in this body.",
+        "29A2DA": "Set +$3C to $FF.",
+        "29A2DC": "Run Violen-specific setup.",
+        "29A2E3": "Set +$26 to three.",
+        "29A2E7": "Write $1E into +$33.",
+        "29A2EE": "Write the word $DA05.",
+        "29A2F0": "Call the same room placement used by Agile and Serges.",
+        "29A2F6": "Run the first local setup helper.",
+        "29A2F9": "Run the next local setup helper.",
+        "29A2FE": "Pass three to the final local helper.",
+        "29A303": "Pass $60 to the shared service.",
+        "29A309": "Compare the stage byte with fortress stage $09.",
+        "29A30E": "Other stages retain the $1B argument.",
+        "29A310": "Stage $09 substitutes $26.",
+        "29A312": "Exit with the stage-dependent argument."
+      }
+    },
+    {
+      "at": "04BE0B",
+      "count": 22,
+      "m": 16,
+      "x": 8,
+      "role": "Publish the active body and read the two stage coordinates.",
+      "notes": {
+        "04BE0B": "Take the direct page address of the current body.",
+        "04BE0C": "Publish that slot as a word.",
+        "04BE12": "Keep only the stage byte of the word read from $1FAD.",
+        "04BE17": "Use four bytes per stage. X is an 8-bit offset.",
+        "04BE18": "Read the first little-endian word of this row.",
+        "04BE1B": "Copy the row X origin to both global locations.",
+        "04BE22": "Add $D0 with carry clear.",
+        "04BE25": "Store the resulting integer X.",
+        "04BE27": "Read the second word, two bytes into the same row.",
+        "04BE2A": "Copy the row Y origin to both global locations.",
+        "04BE30": "Store unadjusted integer Y.",
+        "04BE32": "Reset the first motion word.",
+        "04BE34": "Reset the second motion word before any caller override.",
+        "04BE39": "Seed the third word with $0040.",
+        "04BE3B": "Return with A still wide."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 slot",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Activity byte and phase. The allocator requires both zero, while the actor loop and parent poll activity alone.",
+      "refs": [
+        "00D1C9",
+        "00DAEA",
+        "04B816",
+        "04BC19",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Actor ID. $36 selects the roaming route. $56 and $5A are the child body IDs.",
+      "refs": [
+        "00D221",
+        "04B81C"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Role byte. The parent explicitly clears it on successful allocation.",
+      "refs": [
+        "04B793",
+        "04B81F",
+        "299ADB",
+        "29A295"
+      ]
+    },
+    {
+      "base": "Roaming selector direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase as a byte offset into bank $04 words. $08 waits for a child and $04 follows deactivation.",
+      "refs": [
+        "04B79A",
+        "04B826",
+        "04BC22"
+      ]
+    },
+    {
+      "base": "Roaming selector direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Step offset. The initial write sets $02 for loading and retries. Agile advances through $04 and $06.",
+      "refs": [
+        "04B7A9",
+        "04B7C2",
+        "04B801",
+        "04B833"
+      ]
+    },
+    {
+      "base": "Roaming selector direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Previous resource selector saved before the first Hunter lookup.",
+      "refs": [
+        "04B7CB"
+      ]
+    },
+    {
+      "base": "Roaming selector direct page",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Little-endian child slot base in low RAM. The parent later checks its first byte.",
+      "refs": [
+        "04B822",
+        "04BC17"
+      ]
+    },
+    {
+      "base": "Absolute low RAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Temporary first selector, then reused to hold the requested child ID. Absolute addressing distinguishes this from slot +$00.",
+      "refs": [
+        "04B7D1",
+        "04B7E1",
+        "04B806",
+        "04B80D",
+        "04B819"
+      ]
+    },
+    {
+      "base": "Absolute low RAM",
+      "offset": "$0040",
+      "size": 1,
+      "meaning": "Busy byte set to $10 during request setup. Any nonzero value stalls the second selection.",
+      "refs": [
+        "00AD2D",
+        "04B7EB"
+      ]
+    },
+    {
+      "base": "Absolute low RAM",
+      "offset": "$1F18",
+      "size": 1,
+      "meaning": "Resource selector resulting from the stage base plus the first Hunter index.",
+      "refs": [
+        "04B7C8",
+        "04B7E4"
+      ]
+    },
+    {
+      "base": "Absolute low RAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Stage number used directly for assignment comparison and base lookup. The coordinate table uses four times this number.",
+      "refs": [
+        "04BE70",
+        "04BE7B",
+        "04BE86",
+        "04B7DA",
+        "04BE0F",
+        "29A309"
+      ]
+    },
+    {
+      "base": "Absolute low RAM",
+      "offset": "$1FD6",
+      "size": 3,
+      "meaning": "Three consecutive placement bytes for Agile, Serges and Violen. Only bits 0 through 3 enter each comparison.",
+      "refs": [
+        "04BE6B",
+        "04BE76",
+        "04BE81"
+      ]
+    },
+    {
+      "base": "Absolute low RAM",
+      "offset": "$1F1F",
+      "size": 2,
+      "meaning": "Direct page base of the actor that ran shared placement. This is the child for a delegated encounter.",
+      "refs": [
+        "04BE0C"
+      ]
+    },
+    {
+      "base": "ROM with DBR $06",
+      "offset": "$D010 + stage",
+      "size": 1,
+      "meaning": "Base resource selector. Stages 1 to 8 read $10, $09, $09, $06, $09, $09, $05 and $03. A row alone does not establish a placement.",
+      "refs": [
+        "04B7DD"
+      ]
+    },
+    {
+      "base": "ROM with DBR $06",
+      "offset": "$CF71 + 4 * stage",
+      "size": 4,
+      "meaning": "Two little-endian words per stage, X origin followed by Y. For stage 9 the row is $0A00 and $0000, producing body X $0AD0 and Y $0000.",
+      "refs": [
+        "04BE18",
+        "04BE27"
+      ]
+    },
+    {
+      "base": "Absolute low RAM",
+      "offset": "$1E6E",
+      "size": 4,
+      "meaning": "Two copies of the X origin before the body adjustment.",
+      "refs": [
+        "04BE1B",
+        "04BE1E"
+      ]
+    },
+    {
+      "base": "Absolute low RAM",
+      "offset": "$1E78",
+      "size": 2,
+      "meaning": "First global Y origin copy.",
+      "refs": [
+        "04BE2A"
+      ]
+    },
+    {
+      "base": "Absolute low RAM",
+      "offset": "$1E7E",
+      "size": 2,
+      "meaning": "Second global Y origin copy.",
+      "refs": [
+        "04BE2D"
+      ]
+    },
+    {
+      "base": "Active Hunter body direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X initialized to the stage X origin plus $D0.",
+      "refs": [
+        "04BE25"
+      ]
+    },
+    {
+      "base": "Active Hunter body direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y initialized to the second word of the stage row.",
+      "refs": [
+        "04BE30"
+      ]
+    },
+    {
+      "base": "Active Hunter body direct page",
+      "offset": "+$1A",
+      "size": 6,
+      "meaning": "Consecutive motion words initialized to zero, zero and $0040. Serges immediately replaces the middle word with $F800.",
+      "refs": [
+        "04BE32",
+        "04BE34",
+        "04BE39",
+        "299B39"
+      ]
+    },
+    {
+      "base": "Active Hunter body direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Per-body word set to $CF63, $D8C5 or $DA05 respectively for Agile, Serges and Violen. Its consumer remains unreviewed.",
+      "refs": [
+        "04B848",
+        "299B2B",
+        "29A2EE"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00D1CE",
+      "width": 2,
+      "bank": "00",
+      "target": "00D211",
+      "use": "00D1CD",
+      "meaning": "Near call from the ordinary type 3 slot loop."
+    },
+    {
+      "at": "00FBFA",
+      "width": 2,
+      "bank": "00",
+      "target": "00FD68",
+      "use": "00D225",
+      "meaning": "Program-bank dispatch at $FB8E + 2 times ID $36."
+    },
+    {
+      "at": "00FD69",
+      "width": 3,
+      "bank": "04",
+      "target": "04B793",
+      "use": "00FD68",
+      "meaning": "Roaming selector and Agile long call from the dispatch stub."
+    },
+    {
+      "at": "00FC3A",
+      "width": 2,
+      "bank": "00",
+      "target": "00FE08",
+      "use": "00D225",
+      "meaning": "Program-bank dispatch at $FB8E + 2 times ID $56."
+    },
+    {
+      "at": "00FE09",
+      "width": 3,
+      "bank": "29",
+      "target": "299ADB",
+      "use": "00FE08",
+      "meaning": "Serges long call from the dispatch stub."
+    },
+    {
+      "at": "00FC42",
+      "width": 2,
+      "bank": "00",
+      "target": "00FE1C",
+      "use": "00D225",
+      "meaning": "Program-bank dispatch at $FB8E + 2 times ID $5A."
+    },
+    {
+      "at": "00FE1D",
+      "width": 3,
+      "bank": "29",
+      "target": "29A295",
+      "use": "00FE1C",
+      "meaning": "Violen long call from the dispatch stub."
+    },
+    {
+      "at": "04B79F",
+      "width": 2,
+      "bank": "04",
+      "target": "04B7A9",
+      "use": "04B79C",
+      "meaning": "Phase $00 enters the introduction table."
+    },
+    {
+      "at": "04B7A7",
+      "width": 2,
+      "bank": "04",
+      "target": "04BC15",
+      "use": "04B79C",
+      "meaning": "Phase $08 watches the child slot."
+    },
+    {
+      "at": "04B7AE",
+      "width": 2,
+      "bank": "04",
+      "target": "04B7C0",
+      "use": "04B7AB",
+      "meaning": "Initial step $00."
+    },
+    {
+      "at": "04B7B0",
+      "width": 2,
+      "bank": "04",
+      "target": "04B7EB",
+      "use": "04B7AB",
+      "meaning": "Step $02 waits for loading."
+    },
+    {
+      "at": "04B7B2",
+      "width": 2,
+      "bank": "04",
+      "target": "04B82B",
+      "use": "04B7AB",
+      "meaning": "Step $04 starts Agile in place."
+    },
+    {
+      "at": "04B7CE",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE69",
+      "use": "04B7CD",
+      "meaning": "First stage lookup."
+    },
+    {
+      "at": "04B7D7",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "04B7D6",
+      "meaning": "No matching Hunter, clear this actor."
+    },
+    {
+      "at": "04B7E8",
+      "width": 3,
+      "bank": "00",
+      "target": "00AD18",
+      "use": "04B7E7",
+      "meaning": "Loading entry used by the roaming placement."
+    },
+    {
+      "at": "04B7F1",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE69",
+      "use": "04B7F0",
+      "meaning": "Repeat selection when loading has finished."
+    },
+    {
+      "at": "04B7F9",
+      "width": 2,
+      "bank": "04",
+      "target": "04B7FF",
+      "use": "04B7F6",
+      "meaning": "Agile after the second stage lookup."
+    },
+    {
+      "at": "04B7FB",
+      "width": 2,
+      "bank": "04",
+      "target": "04B804",
+      "use": "04B7F6",
+      "meaning": "Serges after the second stage lookup."
+    },
+    {
+      "at": "04B7FD",
+      "width": 2,
+      "bank": "04",
+      "target": "04B80B",
+      "use": "04B7F6",
+      "meaning": "Violen after the second stage lookup."
+    },
+    {
+      "at": "04B811",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAE5",
+      "use": "04B810",
+      "meaning": "Reserve a candidate by scanning type 3 slots."
+    },
+    {
+      "at": "299AE0",
+      "width": 2,
+      "bank": "29",
+      "target": "299AE6",
+      "use": "299ADD",
+      "meaning": "Serges role zero."
+    },
+    {
+      "at": "299AEB",
+      "width": 2,
+      "bank": "29",
+      "target": "299AF3",
+      "use": "299AE8",
+      "meaning": "Serges phase zero."
+    },
+    {
+      "at": "299AF8",
+      "width": 2,
+      "bank": "29",
+      "target": "299B04",
+      "use": "299AF5",
+      "meaning": "Serges initialization step zero."
+    },
+    {
+      "at": "29A2A1",
+      "width": 2,
+      "bank": "29",
+      "target": "29A2AD",
+      "use": "29A29E",
+      "meaning": "Violen phase zero."
+    },
+    {
+      "at": "29A2B2",
+      "width": 2,
+      "bank": "29",
+      "target": "29A2BE",
+      "use": "29A2AF",
+      "meaning": "Violen initialization step zero."
+    },
+    {
+      "at": "04B84B",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE0B",
+      "use": "04B84A",
+      "meaning": "Agile long call to the shared placement routine."
+    },
+    {
+      "at": "299B33",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE0B",
+      "use": "299B32",
+      "meaning": "Serges long call to the shared placement routine."
+    },
+    {
+      "at": "29A2F1",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE0B",
+      "use": "29A2F0",
+      "meaning": "Violen long call to the shared placement routine."
+    }
+  ],
+  "gaps": [
+    "Static decoding only. The loader callback, stage assignment writers, award paths and fight timing need independent checks. No live trace proves data bank or selector stability on every update.",
+    "The second lookup lacks a no-match guard. A changed assignment could supply $FF and index beyond the three jump words. Reachability is unverified. Preserve both reads when testing admission.",
+    "Non-body roles, subsequent combat states and the parent's phase $04 after the child retires are outside this slice. Slot reuse could affect the byte-only completion test."
+  ]
+}

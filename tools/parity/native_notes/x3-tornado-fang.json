@@ -1,0 +1,591 @@
+{
+  "id": "x3-tornado-fang",
+  "game": "X3",
+  "title": "Charged Tornado Fang attachment, wall probe and collision records",
+  "summary": "X3 USA actor $17 dispatches on an even byte offset. The immediate byte operands, prior charged listing and the explicit REP/SEP pairs support M8/X8 at entry. During sustain the held-input and energy gate precedes aging. The periodic debit precedes the $CE45 word test and image lookup. Player images $2D and $2E become $A8 and $A9 before indexing, selecting wall-specific rows $36 and $39. Only the second can reach the contact probe. Initialization skips this image rewrite, ignores the lookup carry and finally installs a fixed $BAEE record. A later successful attachment recomputes the record from the final image instead. These are static distinctions relevant when comparing the host gun and collision state.",
+  "sources": [
+    "docs/parity/x3-tornado-fang/README.md",
+    "docs/parity/x3-tornado-fang/charged.asm",
+    "XSharp/Engine/Players/X3TornadoFangControl.cs",
+    "XSharp/Engine/Players/X3TornadoFangData.g.cs",
+    "XSharp.Tests/X3TornadoFangTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "01BE58",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the charged actor using the program bank.",
+      "notes": {
+        "01BE58": "Load the unscaled byte offset. An adjacent substate byte must not enter X.",
+        "01BE5A": "Six little-endian words at $01:BE5D. No bounds check here."
+      },
+      "count": 2
+    },
+    {
+      "at": "01BE69",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize and project once, without the sustain rejection paths.",
+      "notes": {
+        "01BE6B": "Schedule routine $02 for subsequent updates.",
+        "01BE7F": "Set sheet $13 before assigning an image directly.",
+        "01BE81": "Reset the upload counter.",
+        "01BE83": "Reset the wall contact count.",
+        "01BE85": "Clear the sustain age.",
+        "01BE87": "Copy player facing and try the current image directly.",
+        "01BE8A": "Run the wall test even if the lookup returned carry set.",
+        "01BE94": "Replace attributes with ($09E9 & $70) | $06.",
+        "01BE96": "Increment $0A55 and then $1F35 for this attachment.",
+        "01BE9E": "Request cue $44.",
+        "01BEA4": "Store the low byte of the initial collision record.",
+        "01BEA8": "Complete $BAEE even if the wall test temporarily selected $BB06.",
+        "01BEAA": "Transfer to the shared camera and drawing path."
+      },
+      "count": 30
+    },
+    {
+      "at": "01BEAE",
+      "m": 8,
+      "x": 8,
+      "role": "Both response states fall back into the sustained update.",
+      "notes": {
+        "01BEAE": "States $06 and $08 both clear this byte.",
+        "01BEB2": "Reset routine to $02 before testing sustain."
+      },
+      "count": 3
+    },
+    {
+      "at": "01BEB4",
+      "m": 8,
+      "x": 8,
+      "role": "Gate continued attachment, then debit and normalize the player image.",
+      "notes": {
+        "01BEB4": "Check player state, energy and the held Shot bit before changing age.",
+        "01BEB8": "Carry set retires without a debit.",
+        "01BEBA": "Increment the eight-bit age first.",
+        "01BEC0": "Skip the debit except on multiples of 64, including wrap to zero.",
+        "01BEC4": "Request charged kind $04. The argument is not an energy count.",
+        "01BECA": "Read both bytes of the player word with M16.",
+        "01BED2": "Any value other than $CE45 retires after the possible debit.",
+        "01BED7": "Use only the low seven image bits.",
+        "01BEDB": "Image $2D goes to the same rewrite as $2E.",
+        "01BEDF": "Leave all other images alone and attempt the lookup.",
+        "01BEE6": "Store $A8 or $A9 in the player image, setting bit 7 even when previously clear.",
+        "01BEE9": "Project from the resulting image. Failure has already copied facing.",
+        "01BEEC": "Only carry clear continues the attachment.",
+        "01BEF0": "Schedule routine $0A and return. This does not launch the routine $04 arc."
+      },
+      "count": 28
+    },
+    {
+      "at": "01BEF3",
+      "m": 8,
+      "x": 8,
+      "role": "Refresh the player firing state and choose the final contact record.",
+      "notes": {
+        "01BEF5": "Write $10 only on a successful sustained attachment.",
+        "01BEF8": "May replace drill image $8E with $8F.",
+        "01BEFB": "Compute the collision record after the wall test and before the upload logic."
+      },
+      "count": 4
+    },
+    {
+      "at": "01BF62",
+      "m": 8,
+      "x": 8,
+      "role": "Copy facing and look up the byte offset for the current player image.",
+      "notes": {
+        "01BF66": "Clear bit 6 only in the drill attributes.",
+        "01BF6B": "Copy bit 6 from $09E9 before any lookup failure.",
+        "01BF6D": "Both registers become 16-bit. The next two word reads discard their high bytes.",
+        "01BF72": "Remove the image flag and adjacent byte. There is no comparison against $64.",
+        "01BF76": "Long indexed read from the image map. The low byte is already an offset into $39:9104.",
+        "01BF7E": "Use nonzero offsets directly, without multiplying by three.",
+        "01BF80": "A zero entry sets carry and skips both position stores and the image store.",
+        "01BF81": "Join the width restore without disturbing carry."
+      },
+      "count": 15
+    },
+    {
+      "at": "01BF83",
+      "m": 16,
+      "x": 16,
+      "role": "Apply signed vertical and horizontal pixel offsets to integer coordinates.",
+      "notes": {
+        "01BF83": "Row byte 0 is dy. Mask off the second byte fetched by the word load.",
+        "01BF8D": "Skip sign extension for nonnegative dy.",
+        "01BF96": "Write integer Y only. The fraction at +$07 survives.",
+        "01BF98": "Row byte 1 is dx.",
+        "01BFA2": "Skip sign extension for nonnegative dx.",
+        "01BFA7": "M16 BIT takes V from bit 14 of the word, bit 6 of $09E9.",
+        "01BFAA": "Keep dx as stored when that bit is clear.",
+        "01BFAC": "Complement and increment to negate the signed word when facing right.",
+        "01BFB4": "Write integer X only. The fraction at +$04 survives.",
+        "01BFB6": "Return to byte loads with the 16-bit row index still intact."
+      },
+      "count": 21
+    },
+    {
+      "at": "01BFB8",
+      "m": 8,
+      "x": 16,
+      "role": "Set the drill image directly.",
+      "notes": {
+        "01BFB8": "Read row byte 2, an image number.",
+        "01BFBE": "Store the image with bit 7 set.",
+        "01BFC0": "Signal successful projection."
+      },
+      "count": 4
+    },
+    {
+      "at": "01BFC1",
+      "m": 8,
+      "x": 16,
+      "role": "Restore byte widths for both return paths.",
+      "notes": {
+        "01BFC1": "SEP #$30 restores M8/X8 and preserves carry. The failed path arrives M16/X16."
+      },
+      "count": 2
+    },
+    {
+      "at": "01BFC4",
+      "m": 8,
+      "x": 8,
+      "role": "Test terrain and a secondary collision only for pose $0E.",
+      "notes": {
+        "01BFCA": "All other poses go directly to the flag clear.",
+        "01BFCE": "Sign the horizontal probe using bit 6 of the drill attributes.",
+        "01BFD2": "Probe X offset is +8 with the bit clear, -8 with it set.",
+        "01BFD6": "Store -16 as the vertical probe offset.",
+        "01BFD8": "Read a map attribute at the offset location.",
+        "01BFDE": "BPL tests the sign of the eight-bit subtraction. Values $33 through $B2 go directly to contact.",
+        "01BFE0": "Other values try the secondary collision record.",
+        "01BFE3": "Carry clear rejects contact.",
+        "01BFE5": "Increment the player-side contact byte.",
+        "01BFEA": "Replace $8E with $8F before collision record selection.",
+        "01BFEC": "Increment the contact count. A miss does not clear it here.",
+        "01BFF2": "Skip debris unless the low nibble just became zero.",
+        "01BFF4": "Attempt debris allocation every sixteenth contact."
+      },
+      "count": 23
+    },
+    {
+      "at": "01BFF8",
+      "m": 8,
+      "x": 8,
+      "role": "Clear one player-side flag on a miss or ineligible pose.",
+      "notes": {
+        "01BFFA": "TRB clears only bit 3 of $0A84. The drill contact count is unchanged."
+      },
+      "count": 3
+    },
+    {
+      "at": "01BFFE",
+      "m": 8,
+      "x": 8,
+      "role": "Probe a candidate object with a separate narrow contact box.",
+      "notes": {
+        "01C003": "Install $BB06 temporarily. Bank $06 data gives center (+8,-16) before mirroring and half extents (1,1).",
+        "01C005": "Load X with $0D18 once. The loop back edge skips this load.",
+        "01C00D": "Skip the overlap call for an inactive record.",
+        "01C012": "Also skip it unless bit 7 of the X-indexed +$2C byte is set.",
+        "01C014": "Compare the drill and candidate records using their +$20 words.",
+        "01C018": "Carry set takes the success return.",
+        "01C01C": "The loop copies Y, not X, to A. No Y initialization occurs in this helper.",
+        "01C01E": "Advance the copied value by $40 in 16-bit arithmetic.",
+        "01C024": "Unsigned result at or above $10D8 exits with carry clear.",
+        "01C026": "Write back to Y. The record loads at $C00A and $C00F still index by X.",
+        "01C027": "Repeat at the M8 switch, not at the LDX."
+      },
+      "count": 19
+    },
+    {
+      "at": "01C029",
+      "m": 16,
+      "x": 16,
+      "role": "Return a secondary miss.",
+      "notes": {
+        "01C029": "Restore both widths, then clear carry."
+      },
+      "count": 3
+    },
+    {
+      "at": "01C02D",
+      "m": 8,
+      "x": 16,
+      "role": "Return a secondary hit.",
+      "notes": {
+        "01C02D": "SEP #$31 restores M8/X8 and sets carry together."
+      },
+      "count": 2
+    },
+    {
+      "at": "01C030",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the sustained pose to a four-byte collision record.",
+      "notes": {
+        "01C034": "Keep the seven-bit drill image and discard the adjacent byte.",
+        "01C038": "Subtract the first charged pose $0C.",
+        "01C03B": "Two shifts give four bytes per pose, with no bounds check.",
+        "01C03E": "Add the base $BAEE. Pose $0E produces $BAF6 and pose $0F produces $BAFA.",
+        "01C041": "Replace the temporary pointer. The contact pose record at $06:BAFA contains four zero bytes.",
+        "01C043": "Restore the caller accumulator width."
+      },
+      "count": 12
+    }
+  ],
+  "fields": [
+    {
+      "base": "Charged drill direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even dispatch offset. $02 sustains and $0A requests cleanup.",
+      "refs": [
+        "01BE58",
+        "01BE6B",
+        "01BEB2",
+        "01BEF0"
+      ]
+    },
+    {
+      "base": "Charged drill direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer world X in pixels, separate from the fraction at +$04.",
+      "refs": [
+        "01BFB4"
+      ]
+    },
+    {
+      "base": "Charged drill direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer world Y in pixels, separate from the fraction at +$07.",
+      "refs": [
+        "01BF96"
+      ]
+    },
+    {
+      "base": "Charged drill direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 follows the player on every projection attempt. Other bits survive the sustained update.",
+      "refs": [
+        "01BF66",
+        "01BF6B",
+        "01BE94"
+      ]
+    },
+    {
+      "base": "Charged drill direct page",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Direct image with bit 7 set. The wall check and box selection mask this flag off.",
+      "refs": [
+        "01BFBE",
+        "01BFC4",
+        "01BFEA",
+        "01C032"
+      ]
+    },
+    {
+      "base": "Charged drill direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Little-endian collision record offset. In the X3 bank $06 layout, rows contain signed center X, signed center Y, half width and half height. $BB06 is the auxiliary probe.",
+      "refs": [
+        "01BEA4",
+        "01BEA8",
+        "01C003",
+        "01C041"
+      ]
+    },
+    {
+      "base": "Charged drill direct page",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Two signed byte offsets, horizontal then vertical, for the map probe.",
+      "refs": [
+        "01BFD2",
+        "01BFD6",
+        "01BFD8"
+      ]
+    },
+    {
+      "base": "Charged drill direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Sustain age modulo 256. The low six bits schedule the debit.",
+      "refs": [
+        "01BE85",
+        "01BEBA",
+        "01BEBC"
+      ]
+    },
+    {
+      "base": "Charged drill direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Contact count modulo 256. Low nibble zero requests debris after increment.",
+      "refs": [
+        "01BE83",
+        "01BFEC",
+        "01BFEE"
+      ]
+    },
+    {
+      "base": "Player WRAM",
+      "offset": "$09EF",
+      "size": 1,
+      "meaning": "Flagged image. The sustained rewrite maps $2D to $A8 and $2E to $A9, ignoring the prior high bit.",
+      "refs": [
+        "01BED4",
+        "01BEE6",
+        "01BF6F"
+      ]
+    },
+    {
+      "base": "Player WRAM",
+      "offset": "$09E9",
+      "size": 1,
+      "meaning": "Bit 6 is copied into the drill and also controls the sign of the horizontal displacement through a word BIT starting at $09E8.",
+      "refs": [
+        "01BF68",
+        "01BFA7",
+        "01BE8D"
+      ]
+    },
+    {
+      "base": "Player WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Integer player X in pixels. Add the oriented horizontal offset.",
+      "refs": [
+        "01BFB1"
+      ]
+    },
+    {
+      "base": "Player WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Integer player Y in pixels. Add the signed vertical offset.",
+      "refs": [
+        "01BF93"
+      ]
+    },
+    {
+      "base": "Player WRAM",
+      "offset": "$0A09",
+      "size": 2,
+      "meaning": "Word required to equal $CE45 on continued attachment.",
+      "refs": [
+        "01BECA"
+      ]
+    },
+    {
+      "base": "ROM $39",
+      "offset": "$90A0",
+      "size": 100,
+      "meaning": "Image-to-row offsets. The first 100 bytes before $9104 contain 30 nonzero entries, multiples of three from $03 through $5A. Zero rejects projection.",
+      "refs": [
+        "01BF76"
+      ]
+    },
+    {
+      "base": "ROM $39",
+      "offset": "$9104",
+      "size": 93,
+      "meaning": "Reserved zero triplet followed by 30 (dy, dx, image) triplets. Row offset $36 gives (-21,+7,$0D) and $39 gives (-16,+9,$0E), before facing correction.",
+      "refs": [
+        "01BF83",
+        "01BF98",
+        "01BFB8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01BE5D",
+      "width": 2,
+      "bank": "01",
+      "target": "01BE69",
+      "use": "01BE5A",
+      "meaning": "Program-bank word table indexed by an even byte offset. $00 initializes."
+    },
+    {
+      "at": "01BE5F",
+      "width": 2,
+      "bank": "01",
+      "target": "01BEB4",
+      "use": "01BE5A",
+      "meaning": "Program-bank word table indexed by an even byte offset. $02 gates sustained attachment."
+    },
+    {
+      "at": "01BE61",
+      "width": 2,
+      "bank": "01",
+      "target": "01BF1B",
+      "use": "01BE5A",
+      "meaning": "Program-bank word table indexed by an even byte offset. $04 selects the separate launch routine."
+    },
+    {
+      "at": "01BE63",
+      "width": 2,
+      "bank": "01",
+      "target": "01BEAE",
+      "use": "01BE5A",
+      "meaning": "Program-bank word table indexed by an even byte offset. $06 clears the response byte and resumes."
+    },
+    {
+      "at": "01BE65",
+      "width": 2,
+      "bank": "01",
+      "target": "01BEAE",
+      "use": "01BE5A",
+      "meaning": "Program-bank word table indexed by an even byte offset. $08 aliases the same response handler."
+    },
+    {
+      "at": "01BE67",
+      "width": 2,
+      "bank": "01",
+      "target": "01BF52",
+      "use": "01BE5A",
+      "meaning": "Program-bank word table indexed by an even byte offset. $0A performs cleanup."
+    },
+    {
+      "at": "01BE88",
+      "width": 2,
+      "bank": "01",
+      "target": "01BF62",
+      "use": "01BE87",
+      "meaning": "First projection ignores carry."
+    },
+    {
+      "at": "01BE8B",
+      "width": 2,
+      "bank": "01",
+      "target": "01BFC4",
+      "use": "01BE8A",
+      "meaning": "First wall probe precedes the fixed record write."
+    },
+    {
+      "at": "01BEB5",
+      "width": 3,
+      "bank": "01",
+      "target": "01AF4A",
+      "use": "01BEB4",
+      "meaning": "Long call to the sustain guard."
+    },
+    {
+      "at": "01BEC5",
+      "width": 3,
+      "bank": "04",
+      "target": "04A556",
+      "use": "01BEC4",
+      "meaning": "Long call with request kind $04."
+    },
+    {
+      "at": "01BEEA",
+      "width": 2,
+      "bank": "01",
+      "target": "01BF62",
+      "use": "01BEE9",
+      "meaning": "Sustained projection branches on the returned carry."
+    },
+    {
+      "at": "01BEF9",
+      "width": 2,
+      "bank": "01",
+      "target": "01BFC4",
+      "use": "01BEF8",
+      "meaning": "Reevaluate wall contact before choosing a collision box."
+    },
+    {
+      "at": "01BEFC",
+      "width": 2,
+      "bank": "01",
+      "target": "01C030",
+      "use": "01BEFB",
+      "meaning": "Recompute the sustained collision record from the final pose."
+    },
+    {
+      "at": "01BF77",
+      "width": 3,
+      "bank": "39",
+      "target": "3990A0",
+      "use": "01BF76",
+      "meaning": "Long indexed operand addresses the start of the image map. The index is the masked player image."
+    },
+    {
+      "at": "01BF84",
+      "width": 3,
+      "bank": "39",
+      "target": "399104",
+      "use": "01BF83",
+      "meaning": "Long indexed operand selects the first column of the signed offset triplets."
+    },
+    {
+      "at": "01BF99",
+      "width": 3,
+      "bank": "39",
+      "target": "399105",
+      "use": "01BF98",
+      "meaning": "Long indexed operand selects the horizontal column using the same byte offset."
+    },
+    {
+      "at": "01BFB9",
+      "width": 3,
+      "bank": "39",
+      "target": "399106",
+      "use": "01BFB8",
+      "meaning": "Long indexed operand selects the image column."
+    },
+    {
+      "at": "01BFCF",
+      "width": 3,
+      "bank": "01",
+      "target": "018CA4",
+      "use": "01BFCE",
+      "meaning": "Sign the horizontal map offset."
+    },
+    {
+      "at": "01BFD9",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE4F",
+      "use": "01BFD8",
+      "meaning": "Probe the map using the signed offsets."
+    },
+    {
+      "at": "01BFE1",
+      "width": 2,
+      "bank": "01",
+      "target": "01BFFE",
+      "use": "01BFE0",
+      "meaning": "Secondary overlap check for eligible poses when terrain alone did not suffice."
+    },
+    {
+      "at": "01BFF5",
+      "width": 2,
+      "bank": "01",
+      "target": "01C046",
+      "use": "01BFF4",
+      "meaning": "Attempt contact debris allocation."
+    },
+    {
+      "at": "01C015",
+      "width": 3,
+      "bank": "04",
+      "target": "04CC5C",
+      "use": "01C014",
+      "meaning": "Compare collision records for the drill and X-indexed candidate."
+    }
+  ],
+  "gaps": [
+    "The fallback loop tests an X-indexed record but advances Y. The initial Y and the runtime hit sequence are unresolved. Do not infer a scan of fifteen different slots from the bound alone.",
+    "The host guards image keys at 100. The native routine masks to seven bits without that range check. No evidence here establishes that keys $64 through $7F occur in play or that failed lookup is reachable on spawn.",
+    "The source of the $CE45 value, the caller that selects routine $04, the full receiver policy and rendered frame timing remain outside this static review. No emulator run or gameplay parity claim."
+  ]
+}

@@ -1,0 +1,1052 @@
+{
+  "id": "x2-wheel-gator",
+  "game": "X2",
+  "title": "Wheel Gator arena, player switch latch and wave timing",
+  "summary": "On the normal X2 USA update path, the player runs before the event pool. Player direct page $09D8 makes +$AB the same byte as $0A83 checked by event $45. A nonzero byte is decremented and the player switch routine returns, including on 1 to 0. The later arena service may therefore read zero and suppress the wave again on that very update. With no other writers, one player call followed by one active arena call per update, and mapped $30 edges on updates 0 and 4, native suppression occurs on both. WheelGatorArena.OnThink tests its local switchDelay before decrementing, which misses the second edge under those inputs. A skipped wave step still permits player correction. The latch is counted in player calls and can outlive four room calls when the player is skipped. The arena independently runs a profile-driven oscillator, publishing two samples per movement step. This is a static prediction for a targeted regression. No live trace was taken.",
+  "sources": [
+    "docs/bosses/review/wheel-gator/Arena.md",
+    "docs/bosses/review/wheel-gator/Timing.md",
+    "MegaEDXCore/Research/mmx2-wheel-gator.json",
+    "XSharp.Bosses.X2/WheelGatorArena.cs",
+    "XSharp.Bosses.X2/Controllers/WheelGatorControl.cs",
+    "XSharp.Tests/X2WheelGatorControlTests.cs",
+    "XSharp.Tests/X2WheelGatorArenaTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "008036",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Establish the default data bank.",
+      "notes": {
+        "008036": "Force eight-bit A and indexes before pushing a single byte.",
+        "00803B": "PLB takes $06. This is the data-bank assumption for the absolute profile loads in bank $05."
+      }
+    },
+    {
+      "at": "00CE9F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Player admission in the ordinary scheduler. SEP #$10 at $00:CE77 and SEP #$20 at $00:CE8A give byte register widths.",
+      "notes": {
+        "00CE9F": "Test the player skip flag.",
+        "00CEA2": "A nonzero flag bypasses the player call and its switch countdown.",
+        "00CEA4": "Player processing precedes the event loop below.",
+        "00CEA8": "Clear the player support byte after the call, before any new support from the room.",
+        "00CEAE": "A nonzero flag jumps to $CECA. The other path processes two more pools and rejoins there."
+      }
+    },
+    {
+      "at": "00CEE4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the event pool path after the intervening services.",
+      "notes": {
+        "00CEE7": "A clear $1F27 selects the normal scan.",
+        "00CEE9": "The alternate scan retains a separate activity test.",
+        "00CEEC": "Skip the ordinary scan after the alternate call."
+      }
+    },
+    {
+      "at": "00CEEE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Run the ordinary event pool.",
+      "notes": {
+        "00CEEE": "Event $45 is serviced here if present in an active slot."
+      }
+    },
+    {
+      "at": "089428",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Establish the player direct page.",
+      "notes": {
+        "089428": "Save incoming flags and direct page.",
+        "08942A": "Use byte accumulator and indexes.",
+        "08942C": "Push a 16-bit direct-page base.",
+        "08942F": "Set D to $09D8. The later +$AB read aliases the arena latch.",
+        "089430": "Call the player helper before input preparation."
+      }
+    },
+    {
+      "at": "08944E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the two input words, then call the switch handler.",
+      "notes": {
+        "08944E": "Use word-width A to update both bytes of each input field.",
+        "089452": "Keep a copy of the incoming pressed word.",
+        "08945B": "Skip removal of bit $4000 when neither forced input word requests it.",
+        "08945F": "TRB removes the selected bit from the current pressed word.",
+        "089461": "The saved copy is cleared for that bit as well.",
+        "089465": "Merge forced held buttons.",
+        "089469": "Merge forced presses into the word whose low byte is $0A12.",
+        "08946B": "Return A to byte width before the latch test.",
+        "08946D": "Call the player switch routine before the subsequent player state dispatch."
+      }
+    },
+    {
+      "at": "0895B0",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "A separate player setup path clears the latch.",
+      "notes": {
+        "0895B0": "The preceding word stores end here.",
+        "0895BE": "Reset the same byte that the arena writes. Four player calls are required only without a reset or another writer.",
+        "0895C8": "Continue player setup outside this review."
+      }
+    },
+    {
+      "at": "08BECB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Shared early return for switch eligibility failures.",
+      "notes": {
+        "08BECB": "Several checks below branch to this RTS."
+      }
+    },
+    {
+      "at": "08BECC",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Consume one count before testing other player switch conditions.",
+      "notes": {
+        "08BECC": "Direct-page +$AB reads $09D8 + $AB = $0A83.",
+        "08BECE": "Zero on entry opens the normal switch checks.",
+        "08BED0": "Decrement a nonzero byte exactly once, even when another switch condition would fail.",
+        "08BED2": "Return unconditionally after the decrement. An incoming 1 gives a zero visible to the later arena check."
+      }
+    },
+    {
+      "at": "08BED3",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Only a zero latch reaches the player eligibility tests.",
+      "notes": {
+        "08BED6": "Reject when $1F36 is nonzero.",
+        "08BEDA": "Reject a nonzero player +$6E.",
+        "08BEDE": "Reject a nonzero player +$35.",
+        "08BEE3": "Reject bit 0 of +$7E.",
+        "08BEE8": "Reject a nonzero $1F45.",
+        "08BEEE": "Reject player substate $18.",
+        "08BEF2": "Also reject $42.",
+        "08BEFA": "If both high-byte bits are not present, continue to the ordinary low-byte switch checks.",
+        "08BF01": "Without bit 2 of $1FD0 use ordinary switching.",
+        "08BF05": "This special input writes weapon selector $12.",
+        "08BF07": "Join the selection tail."
+      }
+    },
+    {
+      "at": "08BF09",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Test the same switch mask as event $45 and walk lower weapon selectors.",
+      "notes": {
+        "08BF0B": "Test $30 in the pressed byte. BIT leaves A intact.",
+        "08BF0D": "If clear, skip the both-held check.",
+        "08BF15": "A switch edge with both switches held selects zero.",
+        "08BF1B": "Without bit $20, test the opposite switch.",
+        "08BF1F": "Wrap from selector zero to $14.",
+        "08BF23": "From two the next lower choice is zero.",
+        "08BF25": "Two decrements step back one word in the ownership array.",
+        "08BF2B": "BIT uses bit 6 of the indexed entry to set V.",
+        "08BF2E": "An available entry joins the selection tail.",
+        "08BF30": "Otherwise try the next lower selector."
+      }
+    },
+    {
+      "at": "08BF32",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Wrap reverse selection.",
+      "notes": {
+        "08BF34": "Write the highest even offset.",
+        "08BF36": "Check this entry before decrementing."
+      }
+    },
+    {
+      "at": "08BF38",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the base weapon.",
+      "notes": {
+        "08BF38": "Clear the player weapon selector.",
+        "08BF3C": "Write four to $1F23, a separate byte from the room latch.",
+        "08BF3F": "Join the base weapon path."
+      }
+    },
+    {
+      "at": "08BF41",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Walk higher weapon selectors.",
+      "notes": {
+        "08BF43": "Return if bit $10 was also clear.",
+        "08BF49": "Wrap $14 to zero.",
+        "08BF4B": "Two increments advance by one word.",
+        "08BF51": "Check ownership at the new even offset.",
+        "08BF54": "Repeat while bit 6 is clear. Otherwise continue to $BF56."
+      }
+    },
+    {
+      "at": "08BFAC",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Exit without a switch edge.",
+      "notes": {
+        "08BFAC": "Return to the player update."
+      }
+    },
+    {
+      "at": "00D1C1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Normal event scan, up to 15 slots of 64 bytes.",
+      "notes": {
+        "00D1C3": "Begin at $0D18.",
+        "00D1C6": "The event slot becomes the direct page.",
+        "00D1C7": "Byte A and indexes govern the slot and event dispatch.",
+        "00D1CB": "An empty slot skips its handler.",
+        "00D1CD": "Call through the slot snapshot and dispatch path.",
+        "00D1D3": "A change of mode transfers control to the alternate loop tail.",
+        "00D1D5": "Use a 16-bit accumulator and clear carry before calculating the next slot.",
+        "00D1D8": "Advance by $40 bytes.",
+        "00D1DE": "Continue while the next base is below $10D8."
+      }
+    },
+    {
+      "at": "00D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot the slot and dispatch its event ID.",
+      "notes": {
+        "00D215": "Preserve integer X before ordinary processing.",
+        "00D219": "Preserve integer Y before ordinary processing.",
+        "00D21B": "Resume byte A for activity and event ID. The pool set X to byte width.",
+        "00D21F": "Clear bit 7 of slot +$0E.",
+        "00D221": "The arena has ID $45.",
+        "00D223": "Double in byte width to index 16-bit pointers.",
+        "00D225": "Program-bank indirect jump at $FB8E + $8A reads $00:FC18. The stub RTS returns to the original caller."
+      }
+    },
+    {
+      "at": "00FDB3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Arena stub in the event dispatch bank.",
+      "notes": {
+        "00FDB3": "Call the arena with the event slot as direct page and A/X both eight-bit.",
+        "00FDB7": "Return to the pool."
+      }
+    },
+    {
+      "at": "058639",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Select a wave phase and independently correct the player.",
+      "notes": {
+        "058639": "The phase byte is already a byte offset into the word table.",
+        "05863B": "Always dispatch initialization, irrespective of the input latch.",
+        "05863D": "Read the post-player value of the shared latch.",
+        "058640": "Nonzero allows wave movement even if a switch was pressed.",
+        "058645": "Check either switch bit of the pressed byte.",
+        "058647": "On a new eligible edge, write the latch instead of calling a phase.",
+        "058649": "Use one of eleven even offsets from $00 through $14. There is no range check here.",
+        "05864C": "The suppressed and dispatched paths share this capture test.",
+        "05864F": "Capture skips the correction.",
+        "058651": "Otherwise correct the player using the current ring."
+      }
+    },
+    {
+      "at": "058655",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Delay a single wave movement.",
+      "notes": {
+        "058657": "Seed the player countdown with four.",
+        "05865A": "Rejoin the capture check without changing the phase or publishing a sample."
+      }
+    },
+    {
+      "at": "058672",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize event $45.",
+      "notes": {
+        "058672": "Seed the oscillator and reset the ring cursor.",
+        "058675": "Two direct-page increments select offset $02.",
+        "058679": "Clear the wave request.",
+        "05867C": "Clear the capture gate."
+      }
+    },
+    {
+      "at": "058680",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Idle profile entry, outward load and movement.",
+      "notes": {
+        "058682": "Select idle profile 5.",
+        "058684": "Both increments use absolute $0001, outside the event direct page.",
+        "058687": "This second scratch increment also leaves phase +$01 unchanged.",
+        "05868A": "Load outward data and advance phase by two. Starting at $02 therefore yields $04, which loads again next time unless the threshold was crossed.",
+        "05868D": "Move once immediately. Offset $06 enters directly here."
+      }
+    },
+    {
+      "at": "058691",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Idle return and request test.",
+      "notes": {
+        "058691": "Install return data. Offset $0A skips this call.",
+        "058694": "Return carry reports whether integer height has reached the reference.",
+        "058697": "Below the reference, finish without changing phase.",
+        "05869C": "Only a pending request starts the pulse sequence.",
+        "0586A0": "Return to outward reload at $04."
+      }
+    },
+    {
+      "at": "0586A3",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Admit a pending wave.",
+      "notes": {
+        "0586A5": "Select pulse setup at offset $0C.",
+        "0586A7": "Start at profile zero."
+      }
+    },
+    {
+      "at": "0586AA",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Load repeats, outward speed and first pulse sample.",
+      "notes": {
+        "0586AC": "Read one repeat byte per profile from assumed DBR $06.",
+        "0586AF": "Store the number of full cycles remaining.",
+        "0586B1": "Advance twice to $0E before falling through.",
+        "0586B5": "Offset $0E reloads speed while preserving the current repeat count.",
+        "0586B8": "Offset $10 enters here for subsequent outward updates."
+      }
+    },
+    {
+      "at": "0586BC",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Return from a pulse.",
+      "notes": {
+        "0586BC": "Offset $12 loads the return velocity.",
+        "0586BF": "Offset $14 steps with the existing velocity.",
+        "0586C2": "Wait for the baseline before consuming a repetition.",
+        "0586C4": "Count a full outward and return cycle.",
+        "0586C6": "Zero advances the profile.",
+        "0586CA": "With repetitions left, resume at $0E to avoid resetting the counter."
+      }
+    },
+    {
+      "at": "0586CD",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the pulse profile.",
+      "notes": {
+        "0586CD": "Increment the profile number.",
+        "0586D5": "Reaching five completes all pulse profiles.",
+        "0586D9": "Otherwise start the next repeat group."
+      }
+    },
+    {
+      "at": "0586DC",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Acknowledge the completed wave.",
+      "notes": {
+        "0586DE": "Schedule the idle setup for the next call.",
+        "0586E0": "Clear the shared request after all seven cycles."
+      }
+    },
+    {
+      "at": "0586E4",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Load the outward half.",
+      "notes": {
+        "0586E6": "Use the first four bytes of the current record.",
+        "0586E9": "Advance the direct-page phase by two bytes."
+      }
+    },
+    {
+      "at": "0586EE",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Execute one outward step.",
+      "notes": {
+        "0586EE": "Subtract acceleration and one extra unit, then integrate.",
+        "0586F1": "Publish before checking the threshold.",
+        "0586F4": "Compare integer height as an unsigned word.",
+        "0586FC": "Stay in the current phase at or above the reference.",
+        "0586FE": "Below the reference advance to the return loader."
+      }
+    },
+    {
+      "at": "058703",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Load the return half.",
+      "notes": {
+        "058705": "Use the second four bytes of the current record.",
+        "058708": "Advance by two to the return movement entry."
+      }
+    },
+    {
+      "at": "05870D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Execute one return step.",
+      "notes": {
+        "05870D": "Add acceleration and integrate.",
+        "058710": "Publish the new sample pair.",
+        "058717": "Set carry for integer height at or above the reference.",
+        "058719": "Restore byte A without disturbing comparison carry."
+      }
+    },
+    {
+      "at": "05871C",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Reset reference, integer height and ring cursor.",
+      "notes": {
+        "05871C": "Start ring cursor at zero.",
+        "058721": "Store reference word $0100.",
+        "058725": "Store the integer height word $0100. The fractional byte +$07 is not reset here.",
+        "05872B": "Set the shared wave service flag.",
+        "05872E": "Increment the pending update byte."
+      }
+    },
+    {
+      "at": "058732",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Prepend two identical samples.",
+      "notes": {
+        "058732": "Two loop iterations per movement call.",
+        "058737": "Use the low byte of the integer height.",
+        "058739": "Predecrement the eight-bit index.",
+        "05873C": "Only $FF requires a wrap to $7F.",
+        "058740": "Write the sample at the new cursor.",
+        "058744": "Repeat exactly once.",
+        "058746": "Keep the second write position as the new head.",
+        "058749": "Publish the sample value.",
+        "05874C": "Publish the head index separately.",
+        "05874F": "Increment the pending service byte once per pair."
+      }
+    },
+    {
+      "at": "058753",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Select return data.",
+      "notes": {
+        "058753": "Multiply the profile by eight.",
+        "058756": "Set bit 2 for the second half.",
+        "058758": "Share the record reader."
+      }
+    },
+    {
+      "at": "05875A",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Select outward data and read either four-byte half.",
+      "notes": {
+        "05875A": "Multiply profile by eight, keeping bit 2 clear.",
+        "05875D": "The return path joins here with byte offset 8p + 4.",
+        "05875E": "Load a little-endian 24-bit velocity in three byte accesses, assuming DBR $06.",
+        "058761": "Store the fractional velocity byte.",
+        "058766": "Store the low integer velocity byte.",
+        "05876B": "Store the high integer velocity byte.",
+        "05876D": "The fourth byte is the unsigned magnitude of acceleration.",
+        "058770": "Keep that magnitude separate from velocity."
+      }
+    },
+    {
+      "at": "058773",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Accelerate the return leg.",
+      "notes": {
+        "058773": "Begin addition with zero carry.",
+        "058776": "Add the acceleration to the fractional byte.",
+        "05877C": "Propagate carry to the middle byte.",
+        "058782": "Propagate carry to the high byte.",
+        "058786": "Integrate the updated value."
+      }
+    },
+    {
+      "at": "058788",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Accelerate the outward leg.",
+      "notes": {
+        "058788": "Clear carry supplies an initial borrow for SBC.",
+        "05878B": "Velocity decreases by acceleration plus one unit of 1/256 pixel per update.",
+        "058791": "Continue the subtraction through the middle byte.",
+        "058797": "Propagate any remaining borrow to the high byte."
+      }
+    },
+    {
+      "at": "05879B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate the updated 24-bit velocity.",
+      "notes": {
+        "05879B": "Discard the velocity calculation carry.",
+        "0587A0": "Store the new fractional height.",
+        "0587A6": "Store the integer byte used for ring samples.",
+        "0587AC": "Store the upper integer byte used for the threshold check."
+      }
+    },
+    {
+      "at": "0587AF",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Correct only strictly submerged player probes.",
+      "notes": {
+        "0587AF": "Take the low byte of integer player X.",
+        "0587B6": "Compute the player probe as low Y plus 20 modulo 256.",
+        "0587B9": "Compare surface against the probe.",
+        "0587BC": "Carry set covers equality and larger surface coordinates. Leave player Y unchanged.",
+        "0587BE": "LDA preserves the clear carry from the failed comparison.",
+        "0587C1": "With that incoming borrow, subtract $10 in total.",
+        "0587C3": "Replace only integer Y low, preserving fraction and upper byte.",
+        "0587C8": "Write the whole support byte as $04."
+      }
+    },
+    {
+      "at": "0587CC",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Read the circular surface and return unsigned comparison carry.",
+      "notes": {
+        "0587CC": "Keep the probe in absolute scratch.",
+        "0587D0": "One sample per two horizontal pixels.",
+        "0587D2": "Add the head after discarding the shifted-out bit.",
+        "0587D5": "Wrap into 128 entries.",
+        "0587D9": "Read the selected wave sample.",
+        "0587DC": "Add 208 modulo 256.",
+        "0587DE": "Save the resulting surface in absolute scratch.",
+        "0587E1": "Set carry to exclude borrow from the unsigned comparison.",
+        "0587E2": "Carry clear indicates surface strictly less than probe."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$AB ($0A83)",
+      "size": 1,
+      "meaning": "Countdown shared by the player switch routine and room suppression. Four is written by an eligible room edge. Every nonzero call to the player handler subtracts one and returns immediately.",
+      "refs": [
+        "0895BE",
+        "08BECC",
+        "08BED0",
+        "05863D",
+        "058657"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$3A ($0A12)",
+      "size": 2,
+      "meaning": "Mapped pressed buttons after forced inputs. Bits 4 and 5 in the low byte are independently tested by the player and room.",
+      "refs": [
+        "089450",
+        "089469",
+        "08BF09",
+        "058642"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$36 ($0A0E)",
+      "size": 2,
+      "meaning": "Current held input. With a switch edge, holding both masked bits takes the base weapon path.",
+      "refs": [
+        "089465",
+        "08BF0F"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Even weapon array offset. The reviewed switch paths step in twos from zero through $14.",
+      "refs": [
+        "08BF05",
+        "08BF25",
+        "08BF38",
+        "08BF4B"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$05 ($09DD)",
+      "size": 1,
+      "meaning": "Low integer X byte used for the horizontal sample lookup.",
+      "refs": [
+        "0587AF"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$08 ($09E0)",
+      "size": 1,
+      "meaning": "Low integer Y byte. Correcting the surface retains the adjacent fraction and high byte.",
+      "refs": [
+        "0587B3",
+        "0587C3"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$2C ($0A04)",
+      "size": 1,
+      "meaning": "Support byte cleared after the player call, then written as $04 on successful arena correction.",
+      "refs": [
+        "00CEA8",
+        "0587C8"
+      ]
+    },
+    {
+      "base": "Absolute low memory",
+      "offset": "$1F24",
+      "size": 1,
+      "meaning": "A nonzero value skips the player call at this scheduler site.",
+      "refs": [
+        "00CE9F"
+      ]
+    },
+    {
+      "base": "Absolute low memory",
+      "offset": "$1F27",
+      "size": 1,
+      "meaning": "Event service mode. Zero runs the ordinary active slot scan.",
+      "refs": [
+        "00CEE4",
+        "00D1D0"
+      ]
+    },
+    {
+      "base": "Arena event $45 direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $45 selects offset $8A in the bank-zero event table.",
+      "refs": [
+        "00D221"
+      ]
+    },
+    {
+      "base": "Arena event $45 direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset from $00 to $14 into the phase table. Absolute $0001 is separate scratch.",
+      "refs": [
+        "058639",
+        "058675",
+        "0586A5",
+        "0586CA",
+        "0586DE",
+        "0586E9"
+      ]
+    },
+    {
+      "base": "Arena event $45 direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Height in 1/256 units, low byte first. Only the integer word is initialized here. The high integer byte participates in phase comparisons but is omitted from the ring.",
+      "refs": [
+        "058725",
+        "0586F6",
+        "058737",
+        "0587A0",
+        "0587A6",
+        "0587AC"
+      ]
+    },
+    {
+      "base": "Arena event $45 direct page",
+      "offset": "+$33",
+      "size": 3,
+      "meaning": "Signed little-endian velocity in 1/256 units per movement call. Each movement updates velocity before height.",
+      "refs": [
+        "058761",
+        "058766",
+        "05876B",
+        "058778",
+        "05878D",
+        "05879E"
+      ]
+    },
+    {
+      "base": "Arena event $45 direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Unsigned acceleration magnitude. The outward leg subtracts one extra unit because carry starts clear.",
+      "refs": [
+        "058770",
+        "058776",
+        "05878B"
+      ]
+    },
+    {
+      "base": "Arena event $45 direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Profile number. Idle is 5, pulse profiles run from 0 to 4.",
+      "refs": [
+        "058682",
+        "0586A7",
+        "0586AA",
+        "0586CD",
+        "0586E4"
+      ]
+    },
+    {
+      "base": "Arena event $45 direct page",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Unsigned integer reference height $0100, compared with the integer word at +$08.",
+      "refs": [
+        "058721",
+        "058723",
+        "0586F8",
+        "058717"
+      ]
+    },
+    {
+      "base": "Arena event $45 direct page",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Remaining full cycles of this pulse profile. Reload only after a profile transition.",
+      "refs": [
+        "0586AF",
+        "0586C4"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$D591",
+      "size": 48,
+      "meaning": "Six eight-byte profiles. Each holds outward then return data, each a signed 24-bit velocity and one unsigned acceleration. Outward speeds in profile order are 128, 448, 256, 384, 128, 48. Return speeds are their negatives. Accelerations are 4, 32, 16, 24, 4, 2 for both legs.",
+      "refs": [
+        "058756",
+        "05875E",
+        "058763",
+        "058768",
+        "05876D"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$D5C1",
+      "size": 5,
+      "meaning": "One byte per non-idle profile. Repeat counts 1, 2, 1, 2, 1 total seven cycles.",
+      "refs": [
+        "0586AC"
+      ]
+    },
+    {
+      "base": "Absolute low memory",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "Pending wave request consumed on an idle return and cleared on the final pulse return.",
+      "refs": [
+        "058679",
+        "058699",
+        "0586E0"
+      ]
+    },
+    {
+      "base": "Absolute low memory",
+      "offset": "$1F54",
+      "size": 1,
+      "meaning": "Capture flag. Nonzero bypasses correction independently of wave movement.",
+      "refs": [
+        "05864C",
+        "05867C"
+      ]
+    },
+    {
+      "base": "Absolute low memory",
+      "offset": "$1F57",
+      "size": 1,
+      "meaning": "Circular buffer head. Each published pair moves it back by two modulo 128.",
+      "refs": [
+        "05871C",
+        "058734",
+        "058746",
+        "0587D2"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$6B00",
+      "size": 128,
+      "meaning": "Byte samples indexed by head plus half the low player X, masked to seven bits.",
+      "refs": [
+        "058740",
+        "0587D9"
+      ]
+    },
+    {
+      "base": "Absolute low memory",
+      "offset": "$1F6C",
+      "size": 1,
+      "meaning": "Update request incremented once on reset and once per sample pair.",
+      "refs": [
+        "05872E",
+        "05874F"
+      ]
+    },
+    {
+      "base": "Absolute low memory",
+      "offset": "$1F6D",
+      "size": 2,
+      "meaning": "Two distinct byte parameters. The first is the sample value and the second is the new ring head.",
+      "refs": [
+        "058749",
+        "05874C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FC18",
+      "width": 2,
+      "bank": "00",
+      "target": "00FDB3",
+      "use": "00D225",
+      "meaning": "Event $45 reads the word at $FB8E + 2 * $45 in program bank $00."
+    },
+    {
+      "at": "05865C",
+      "width": 2,
+      "bank": "05",
+      "target": "058672",
+      "use": "058649",
+      "meaning": "Arena phase $00, word indexed by byte offset in program bank $05. Initialize the arena."
+    },
+    {
+      "at": "05865E",
+      "width": 2,
+      "bank": "05",
+      "target": "058680",
+      "use": "058649",
+      "meaning": "Arena phase $02, word indexed by byte offset in program bank $05. Start idle profile 5."
+    },
+    {
+      "at": "058660",
+      "width": 2,
+      "bank": "05",
+      "target": "05868A",
+      "use": "058649",
+      "meaning": "Arena phase $04, word indexed by byte offset in program bank $05. Reload idle outward speed."
+    },
+    {
+      "at": "058662",
+      "width": 2,
+      "bank": "05",
+      "target": "05868D",
+      "use": "058649",
+      "meaning": "Arena phase $06, word indexed by byte offset in program bank $05. Continue idle outward movement."
+    },
+    {
+      "at": "058664",
+      "width": 2,
+      "bank": "05",
+      "target": "058691",
+      "use": "058649",
+      "meaning": "Arena phase $08, word indexed by byte offset in program bank $05. Start idle return."
+    },
+    {
+      "at": "058666",
+      "width": 2,
+      "bank": "05",
+      "target": "058694",
+      "use": "058649",
+      "meaning": "Arena phase $0A, word indexed by byte offset in program bank $05. Continue idle return."
+    },
+    {
+      "at": "058668",
+      "width": 2,
+      "bank": "05",
+      "target": "0586AA",
+      "use": "058649",
+      "meaning": "Arena phase $0C, word indexed by byte offset in program bank $05. Load pulse repetitions."
+    },
+    {
+      "at": "05866A",
+      "width": 2,
+      "bank": "05",
+      "target": "0586B5",
+      "use": "058649",
+      "meaning": "Arena phase $0E, word indexed by byte offset in program bank $05. Reload pulse outward speed."
+    },
+    {
+      "at": "05866C",
+      "width": 2,
+      "bank": "05",
+      "target": "0586B8",
+      "use": "058649",
+      "meaning": "Arena phase $10, word indexed by byte offset in program bank $05. Continue pulse outward movement."
+    },
+    {
+      "at": "05866E",
+      "width": 2,
+      "bank": "05",
+      "target": "0586BC",
+      "use": "058649",
+      "meaning": "Arena phase $12, word indexed by byte offset in program bank $05. Start pulse return."
+    },
+    {
+      "at": "058670",
+      "width": 2,
+      "bank": "05",
+      "target": "0586BF",
+      "use": "058649",
+      "meaning": "Arena phase $14, word indexed by byte offset in program bank $05. Continue pulse return."
+    },
+    {
+      "at": "00CEA5",
+      "width": 3,
+      "bank": "08",
+      "target": "089428",
+      "use": "00CEA4",
+      "meaning": "Long player call before the event scan."
+    },
+    {
+      "at": "00CEEF",
+      "width": 2,
+      "bank": "00",
+      "target": "00D1C1",
+      "use": "00CEEE",
+      "meaning": "Normal event pool."
+    },
+    {
+      "at": "00D1CE",
+      "width": 2,
+      "bank": "00",
+      "target": "00D211",
+      "use": "00D1CD",
+      "meaning": "Ordinary slot processing."
+    },
+    {
+      "at": "00FDB4",
+      "width": 3,
+      "bank": "05",
+      "target": "058639",
+      "use": "00FDB3",
+      "meaning": "Long call into the room service."
+    },
+    {
+      "at": "08946E",
+      "width": 2,
+      "bank": "08",
+      "target": "08BECC",
+      "use": "08946D",
+      "meaning": "Player switch handling and latch decrement."
+    },
+    {
+      "at": "058652",
+      "width": 2,
+      "bank": "05",
+      "target": "0587AF",
+      "use": "058651",
+      "meaning": "Correction after phase dispatch or suppression."
+    },
+    {
+      "at": "0587BA",
+      "width": 2,
+      "bank": "05",
+      "target": "0587CC",
+      "use": "0587B9",
+      "meaning": "Return probe comparison in carry."
+    },
+    {
+      "at": "058673",
+      "width": 2,
+      "bank": "05",
+      "target": "05871C",
+      "use": "058672",
+      "meaning": "Initialize oscillator reference and ring."
+    },
+    {
+      "at": "0586EF",
+      "width": 2,
+      "bank": "05",
+      "target": "058788",
+      "use": "0586EE",
+      "meaning": "Outward acceleration."
+    },
+    {
+      "at": "05870E",
+      "width": 2,
+      "bank": "05",
+      "target": "058773",
+      "use": "05870D",
+      "meaning": "Return acceleration."
+    },
+    {
+      "at": "058711",
+      "width": 2,
+      "bank": "05",
+      "target": "058732",
+      "use": "058710",
+      "meaning": "Publish the return sample pair."
+    }
+  ],
+  "gaps": [
+    "Verify player and event call counts, post-merge pressed bits, $0A83, $1F57 and corrected Y on updates 0 through 5. Include an edge on update 4, a held switch without a new edge, and a skipped player call. The original result depends on the mask surviving intervening player code.",
+    "The normal scheduler path establishes relative order. Alternate entry points, event allocation order between body and arena, pauses, and the lifetime of player input across every state have not been traced. No emulator or complete scene comparison was performed.",
+    "Profile lookups assume the normal data bank $06 established at $00:803B and retained or restored by intervening code. The Cx4 transfer, rendering, and display latency are outside this review."
+  ]
+}

@@ -1,0 +1,1326 @@
+{
+  "id": "x3-boss-door",
+  "game": "X3",
+  "title": "Boss and intermediate doors share a deferred player handoff",
+  "summary": "Static review of the X3 USA image. Item $07 and intermediate item $11 enter the same transition. Both item passes establish eight-bit widths, with REP and SEP controlling word operations. The ordinary player pass precedes the item pass. Door helpers share a single pending player action. At opening completion $9C normally replaces the approach request immediately. At scroll equality $9E replaces the crossing backup only if masked HP is nonzero and flag $10 is clear. The player action $1C handler itself only conditionally advances animation. The door moves X before checking scroll, including the equality update. In XSharp test pending and active actions separately, including blocked requests, wait release, and mode $0A retirement without the offscreen pointer clear.",
+  "sources": [
+    "docs/bosses/review/x3-room-doors/Timing.md",
+    "docs/bosses/review/x3-room-doors/Rooms.md",
+    "docs/levels/native-boss-doors.md",
+    "docs/parity/x3-player-wait.md",
+    "docs/parity/x3-hyper-chip.md",
+    "MegaEDXCore/Research/mmx3-room-doors.json",
+    "XSharp/Engine/Entities/Objects/BossDoor.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00D986",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule the player ahead of door items.",
+      "notes": {
+        "00D989": "A nonzero $1F24 skips player processing.",
+        "00D98B": "Run the player before selecting the item pass at $00:D9BE."
+      }
+    },
+    {
+      "at": "00D9BE",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the item pass.",
+      "notes": {
+        "00D9C1": "Zero $1F28 takes the ordinary pass.",
+        "00D9C3": "While the door mask is active use the restricted pass.",
+        "00D9C6": "Continue with the remaining object pools."
+      }
+    },
+    {
+      "at": "00D9C8",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary item pass.",
+      "notes": {
+        "00D9C8": "Visit active items through the ordinary entry."
+      }
+    },
+    {
+      "at": "00DAA0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Start a normal item scan.",
+      "notes": {
+        "00DAA2": "First direct page is $1518.",
+        "00DAA6": "Set both register widths to eight bits.",
+        "00DAAA": "Skip empty slots.",
+        "00DAAC": "Take a position snapshot before dispatch."
+      }
+    },
+    {
+      "at": "00DAC2",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Start a restricted item scan.",
+      "notes": {
+        "00DAC7": "Use the same slot base as the ordinary pass.",
+        "00DAC8": "Set byte widths before inspecting slot activity.",
+        "00DACC": "Skip empty slots.",
+        "00DACE": "Positive slots bypass the ordinary handler.",
+        "00DAD0": "A negative active byte, including door $FF, takes the no-snapshot entry.",
+        "00DAD3": "Continue at the mask check."
+      }
+    },
+    {
+      "at": "00DAF0",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve integer coordinates on ordinary entry and normalize dispatch widths.",
+      "notes": {
+        "00DAF4": "Store previous X.",
+        "00DAF8": "Store previous Y.",
+        "00DAFA": "The restricted entry joins here with M already eight.",
+        "00DAFE": "Clear bit 7 before item dispatch."
+      }
+    },
+    {
+      "at": "00DB00",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the item handler from a program-bank word table.",
+      "notes": {
+        "00DB00": "Read the item ID from the current direct page.",
+        "00DB02": "Double the ID to form a byte offset.",
+        "00DB04": "Transfer control to the local stub for that ID."
+      }
+    },
+    {
+      "at": "00F4EB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Item $07 enters the common door controller.",
+      "notes": {
+        "00F4EB": "Call the vertical door routines in bank $01."
+      }
+    },
+    {
+      "at": "00F50E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Item $11 takes a separate stub to the same controller.",
+      "notes": {
+        "00F50E": "Use the same mode table for intermediate doors."
+      }
+    },
+    {
+      "at": "01E037",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Run one door mode and then check the resulting mode before considering removal.",
+      "notes": {
+        "01E037": "Mode is already an even byte offset.",
+        "01E039": "Select one of seven local words at $01:E057. No bounds check here.",
+        "01E040": "A mode change to $0A on this very call takes the retirement jump.",
+        "01E046": "Exactly parameter $87 skips the secondary test.",
+        "01E048": "Check whether the panel lies outside the camera margins.",
+        "01E04C": "Carry clear returns without transferring to $02:D917.",
+        "01E04E": "Carry set takes the additional pointer-clear path."
+      }
+    },
+    {
+      "at": "01E052",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the item stub.",
+      "notes": {
+        "01E052": "The stub finishes with RTS."
+      }
+    },
+    {
+      "at": "01E053",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retirement path.",
+      "notes": {
+        "01E053": "On completion the post-dispatch branch reaches this jump directly, bypassing $02:D917."
+      }
+    },
+    {
+      "at": "01E065",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the two door families and select the overlap record.",
+      "notes": {
+        "01E067": "Advance mode to $02.",
+        "01E069": "Default resource index $19 and assembly $1B.",
+        "01E071": "Item $07 retains the defaults.",
+        "01E073": "Other callers, including item $11, select $56 and $4C.",
+        "01E077": "Save the assembly selector.",
+        "01E079": "Read resource-specific values from matching WRAM indices.",
+        "01E08F": "Save the original integer X before the sprite can shift.",
+        "01E099": "Test the complete parameter byte for $11, independently of item ID.",
+        "01E09B": "Select the alternative descriptor at $06:D59B.",
+        "01E09E": "Join the common descriptor store."
+      }
+    },
+    {
+      "at": "01E0A0",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Select the normal trigger and start script zero.",
+      "notes": {
+        "01E0A0": "Use the centered descriptor at $06:D597.",
+        "01E0A3": "Install the 16-bit offset in the item.",
+        "01E0A9": "Initialize the animation selector to zero."
+      }
+    },
+    {
+      "at": "01E0AE",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Test player conditions and vertical position before overlap.",
+      "notes": {
+        "01E0B3": "Bit 0 denies entry.",
+        "01E0BA": "Reject player action $58.",
+        "01E0BE": "Reject action $12.",
+        "01E0C5": "Reject player flag $10.",
+        "01E0CA": "No hurt byte permits the position check.",
+        "01E0CF": "With hurt active, require the blink byte to be nonzero.",
+        "01E0D6": "Calculate integer door Y minus eight.",
+        "01E0DC": "Test the negative flag of the 16-bit comparison against player Y. In map range equality fails and player Y one pixel below passes."
+      }
+    },
+    {
+      "at": "01E0E1",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Test overlap against the player object.",
+      "notes": {
+        "01E0E5": "X is 16-bit for the player base $09D8.",
+        "01E0E8": "Check collision descriptors.",
+        "01E0EE": "Carry set admits the crossing after restoring eight-bit indexes."
+      }
+    },
+    {
+      "at": "01E0F1",
+      "count": 45,
+      "m": 8,
+      "x": 8,
+      "role": "Request the held action, preserve horizontal speed and suspend other updates.",
+      "notes": {
+        "01E0F1": "Ask the player helper to save the approach and request action $18.",
+        "01E0F7": "Set bit 7 without disturbing other flags.",
+        "01E0FF": "Save both bytes of horizontal velocity in the door slot.",
+        "01E103": "Call with 16-bit A and indexes. PHP and PLP preserve status at $04:B6D0..B6D4.",
+        "01E10B": "Set player flag bit 0.",
+        "01E10E": "Write one to the update masks, initially skipping $1F27.",
+        "01E11D": "The local helper returns one with Z clear.",
+        "01E120": "This revision always reaches the $1F27 store.",
+        "01E125": "Run the first of three cleanup calls.",
+        "01E129": "Continue cleanup before making this slot active under suspension.",
+        "01E12D": "Last cleanup call in this path.",
+        "01E133": "Set the active byte to $FF, including bit 7.",
+        "01E137": "Schedule opening mode $04.",
+        "01E13D": "Bit 6 skips the initial reveal and the following optional call.",
+        "01E13F": "Write the open foreground.",
+        "01E148": "Skip the next call if the low five parameter bits are $11.",
+        "01E14A": "Run the common display helper.",
+        "01E150": "Only bit 7 selects the two extra commands.",
+        "01E156": "Issue command $F6.",
+        "01E15C": "Follow with $F1.",
+        "01E162": "Both parameter paths issue command $36 on activation."
+      }
+    },
+    {
+      "at": "01E167",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the opening marker unless bit 6 bypasses the wait.",
+      "notes": {
+        "01E16B": "Bit 6 jumps directly to the crossing handoff.",
+        "01E16D": "Advance animation before inspecting its marker.",
+        "01E173": "A negative marker completes opening.",
+        "01E17B": "Suppress the display helper for low five bits $11.",
+        "01E17D": "Ordinary nonterminal opening step."
+      }
+    },
+    {
+      "at": "01E182",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Queue a return and then a crossing request in the same update.",
+      "notes": {
+        "01E182": "Queue the saved approach action.",
+        "01E186": "Usually overwrite that pending request with $9C immediately. No player pass separates these calls.",
+        "01E18A": "Run the reveal helper even after bit 6 bypassed the wait.",
+        "01E18F": "Next mode is $06.",
+        "01E196": "Store +116/256 pixel per update before any crossing integration.",
+        "01E19C": "Add eight pixels to the original door X.",
+        "01E19F": "Write the horizontal target to both requested limits.",
+        "01E1A7": "Read the constant-one helper again.",
+        "01E1AA": "Always branch to RTS in this image, skipping $01:E1AC..E1BA."
+      }
+    },
+    {
+      "at": "01E1BB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the opening update.",
+      "notes": {
+        "01E1BB": "No horizontal displacement in this branch."
+      }
+    },
+    {
+      "at": "01E1BC",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Move the player once, then wait for exact camera equality.",
+      "notes": {
+        "01E1BC": "Save the door direct page.",
+        "01E1C0": "Switch D to player base $09D8.",
+        "01E1C1": "Integrate horizontal position once, including the equality update.",
+        "01E1C5": "Restore the door direct page.",
+        "01E1CB": "Compare actual camera X against the requested limit as words.",
+        "01E1D0": "Changing M leaves Z from CMP intact. Any unequal value stays in mode $06.",
+        "01E1D4": "Select closing script one.",
+        "01E1DA": "Advance to mode $08.",
+        "01E1E4": "Place the visible panel 16 pixels right of its saved X.",
+        "01E1E8": "First queue the action saved by crossing entry.",
+        "01E1EC": "If eligible, replace the pending action with $9E before a player pass.",
+        "01E1F2": "Bit 7 clear takes the $36 command branch.",
+        "01E1F6": "Bit 7 set issues command $37."
+      }
+    },
+    {
+      "at": "01E1FB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary closing command.",
+      "notes": {
+        "01E1FD": "Issue $36 when bit 7 is clear."
+      }
+    },
+    {
+      "at": "01E202",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the closing animation.",
+      "notes": {
+        "01E202": "Update the animation before testing bit 7.",
+        "01E208": "The marker takes the completion path.",
+        "01E210": "Skip the display call for low five bits $11.",
+        "01E212": "Ordinary nonterminal closing step."
+      }
+    },
+    {
+      "at": "01E217",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Separate complete release from the special intermediate exit.",
+      "notes": {
+        "01E21D": "Low five bits $11 skip the foreground rewrite and proceed to ordinary release.",
+        "01E21F": "Restore closed foreground at saved X.",
+        "01E226": "Only item ID $11 can defer release here.",
+        "01E22C": "Require the full parameter $0A. Leave $1F25..$1F27 and the player release to a different controller.",
+        "01E22E": "Ordinary release calls the conditional wait-exit routine.",
+        "01E232": "Clear the first three masks independent of the helper outcome.",
+        "01E23B": "Both exits clear $1F29, $1F28 and $1F2A.",
+        "01E248": "Both exits restore the saved horizontal velocity.",
+        "01E251": "Shift current panel X by another $0400, keeping the saved coordinate intact.",
+        "01E255": "Clear three global bytes before finishing.",
+        "01E260": "Reset player flag bit 2.",
+        "01E265": "Set mode $0A for the immediate post-dispatch test."
+      }
+    },
+    {
+      "at": "01E268",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Spare mode $0C.",
+      "notes": {
+        "01E268": "Return to the shared post-dispatch checks."
+      }
+    },
+    {
+      "at": "01E3DD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return a constant to both door tests.",
+      "notes": {
+        "01E3DD": "A = 1 forces Z clear for the following BEQ or BNE."
+      }
+    },
+    {
+      "at": "02D58A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Check the current panel position relative to the camera.",
+      "notes": {
+        "02D596": "Using wrapping words, reject relative X outside [-64,320) in ordinary coordinates.",
+        "02D599": "Carry set bypasses the Y test.",
+        "02D5A5": "Accept relative Y in [-64,288), again using wrapping word arithmetic.",
+        "02D5A8": "Restore byte A without changing carry."
+      }
+    },
+    {
+      "at": "02D7F3",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate the low word and propagate its carry for nonnegative velocity.",
+      "notes": {
+        "02D7F4": "REP clears M and carry together.",
+        "02D7F8": "Add the signed Q8 speed to the fraction and low integer byte.",
+        "02D7FA": "Save the low 16 position bits.",
+        "02D800": "Test the speed sign without changing carry from the addition.",
+        "02D804": "For $0074 only the carry reaches the high position byte.",
+        "02D808": "Restore caller status."
+      }
+    },
+    {
+      "at": "02D809",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from nonnegative integration.",
+      "notes": {
+        "02D809": "Resume with the player direct page still selected."
+      }
+    },
+    {
+      "at": "02D80A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Sign-extend a negative velocity.",
+      "notes": {
+        "02D80C": "Add $FF and the carry to the high integer byte.",
+        "02D810": "Restore the caller widths."
+      }
+    },
+    {
+      "at": "02D811",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from negative integration.",
+      "notes": {
+        "02D811": "This branch is unnecessary for the ordinary positive crossing speed."
+      }
+    },
+    {
+      "at": "02D917",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Out-of-range path additionally clears an optional WRAM byte.",
+      "notes": {
+        "02D91B": "Fetch the item word at +$0C.",
+        "02D91D": "A null offset skips the indexed store.",
+        "02D923": "Select data bank $7E temporarily.",
+        "02D924": "Clear one byte at $7E plus the supplied offset.",
+        "02D927": "Restore DB before falling through to the slot reset."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Reset the slot after mode $0A or the out-of-range path.",
+      "notes": {
+        "02D92A": "Clear activity and mode in one word.",
+        "02D92C": "Clear the next pair of slot bytes.",
+        "02D92E": "Clear +$0E and the animation marker.",
+        "02D932": "X is eight bits on direct retirement and sixteen after $02:D917. This tail uses no index-width dependent operand."
+      }
+    },
+    {
+      "at": "048000",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Select the player direct page.",
+      "notes": {
+        "048002": "Set A and indexes to eight bits.",
+        "048007": "Set D to $09D8 for the player routines."
+      }
+    },
+    {
+      "at": "048054",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the current player mode.",
+      "notes": {
+        "048054": "Read player mode at +$01.",
+        "048056": "Mode $02 reaches $04:81D0 through a program-bank word."
+      }
+    },
+    {
+      "at": "0481D0",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Route the ordinary player pass.",
+      "notes": {
+        "0481D3": "Zero status proceeds toward the request consumer.",
+        "0481D5": "Negative status does too.",
+        "0481DB": "Action $1A bypasses the HP branch.",
+        "0481DF": "Zero HP also bypasses this diversion.",
+        "0481E1": "Take the separate handler for remaining cases."
+      }
+    },
+    {
+      "at": "048213",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Consume one pending request in the player pass with D = $09D8.",
+      "notes": {
+        "048215": "If bit 7 is clear, go directly to normal action dispatch preparation.",
+        "048217": "Check the current action against the pending request.",
+        "04821A": "Z set leaves the pending byte intact on this path.",
+        "048220": "Except for $EC, process ordinary actions through $04:8227.",
+        "048222": "Dedicated path for $EC, outside this door sequence."
+      }
+    },
+    {
+      "at": "048225",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Join request clearing after the special case.",
+      "notes": {
+        "048225": "Skip the ordinary action writer."
+      }
+    },
+    {
+      "at": "048227",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Commit the action, optionally restore a substate, then dispatch.",
+      "notes": {
+        "048229": "Remove the pending bit.",
+        "04822B": "Store action and reset substate.",
+        "048230": "Only player flag bit 7 reinstates the saved substate.",
+        "048234": "Clear this flag after consuming it.",
+        "048238": "Restore the saved substate from player +$A6.",
+        "04823A": "Clear the consumed request byte.",
+        "04823C": "Run the common pre-dispatch helper.",
+        "048241": "Use the active action as the byte offset into bank $04 words.",
+        "048246": "Clear bits $29 after the handler.",
+        "048248": "Resume ordinary player processing."
+      }
+    },
+    {
+      "at": "049364",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Player action $18.",
+      "notes": {
+        "049364": "Immediate return. The held action contributes no movement."
+      }
+    },
+    {
+      "at": "049365",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Player action $1C.",
+      "notes": {
+        "049367": "Nonzero +$2F returns via the held-action RTS.",
+        "049369": "Otherwise only the animation helper runs here. Horizontal integration is in the door pass."
+      }
+    },
+    {
+      "at": "04936E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Player action $1E.",
+      "notes": {
+        "04936E": "Use the active player substate as an even byte offset.",
+        "049370": "Select wait initialization, airborne or grounded handling via $04:9373."
+      }
+    },
+    {
+      "at": "04A6D4",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Check whether a pending request may be consumed.",
+      "notes": {
+        "04A6D8": "Action $0C returns with Z set, suppressing consumption.",
+        "04A6DC": "Other actions except $58 return with Z clear.",
+        "04A6E2": "For $58, only request $8C is accepted.",
+        "04A6E4": "With any other request return Z set."
+      }
+    },
+    {
+      "at": "04A6E7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Accept the $58 to $0C exception.",
+      "notes": {
+        "04A6E7": "Force Z clear for the caller."
+      }
+    },
+    {
+      "at": "04B900",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Commit a normal pending action.",
+      "notes": {
+        "04B900": "Replace current action.",
+        "04B902": "Start in substate zero unless the caller restores a saved substate."
+      }
+    },
+    {
+      "at": "04D0E8",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the held-action request while preserving processor status.",
+      "notes": {
+        "04D0E9": "Force eight-bit A and indexes.",
+        "04D0F0": "Already in action $18 skips saving and clears the pending bit.",
+        "04D0F4": "Action $5C takes the zero-save path.",
+        "04D0F8": "Action $5E does the same. Others check the pending action.",
+        "04D0FA": "Save zero action and zero substate.",
+        "04D100": "Join the common request writer."
+      }
+    },
+    {
+      "at": "04D102",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Prefer an existing pending action when bit 7 is set.",
+      "notes": {
+        "04D105": "With no pending request, save the active action and substate.",
+        "04D107": "A saved pending request gets substate zero.",
+        "04D10A": "Store all eight request bits.",
+        "04D10D": "Continue with the new hold request."
+      }
+    },
+    {
+      "at": "04D10F",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Save the active pair, then request action $18.",
+      "notes": {
+        "04D10F": "Save the current action.",
+        "04D115": "Save the current substate.",
+        "04D11A": "Set the player control byte to one.",
+        "04D11F": "Store $98 in the single pending-action byte.",
+        "04D124": "Clear the optional substate-restore flag.",
+        "04D127": "Restore caller status."
+      }
+    },
+    {
+      "at": "04D128",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the accepted door update.",
+      "notes": {
+        "04D128": "No write to the active action here."
+      }
+    },
+    {
+      "at": "04D129",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Handle a repeated hold request.",
+      "notes": {
+        "04D12B": "Clear pending bit 7 while preserving the low seven bits.",
+        "04D12E": "Restore caller status."
+      }
+    },
+    {
+      "at": "04D12F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "End repeated hold handling.",
+      "notes": {
+        "04D12F": "Return without replacing the saved pair."
+      }
+    },
+    {
+      "at": "04D130",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Queue the saved approach and decide whether to reinstate its substate.",
+      "notes": {
+        "04D131": "Force byte mode until PLP.",
+        "04D138": "Write saved action OR $80 to the pending byte.",
+        "04D13F": "For $0E, $14 or $20, restore the saved substate if the request survives.",
+        "04D14B": "Also select restoration for $54 and $56.",
+        "04D153": "After masking to seven bits, all remaining values below $54 clear this flag.",
+        "04D157": "Set the substate-restore bit.",
+        "04D15A": "Join the control-byte reset."
+      }
+    },
+    {
+      "at": "04D15C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the restore bit for the other actions and drop the hold.",
+      "notes": {
+        "04D15E": "Clear bit 7 only.",
+        "04D161": "Both paths clear $0A46 and $1F4F.",
+        "04D167": "Restore caller status."
+      }
+    },
+    {
+      "at": "04D168",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the crossing request.",
+      "notes": {
+        "04D168": "The door calls $04:D19E next."
+      }
+    },
+    {
+      "at": "04D19E",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Request crossing from the active action, independent of the pending approach.",
+      "notes": {
+        "04D1A3": "Already in $1C returns without replacing the prior request.",
+        "04D1A5": "Save the active action, not the queued approach.",
+        "04D1A8": "Copy the active value into the control byte too.",
+        "04D1AB": "Zero $0A60.",
+        "04D1B0": "Queue $9C over the previous request.",
+        "04D1B5": "Cancel any substate restoration left by $04:D130."
+      }
+    },
+    {
+      "at": "04D1B9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "At scroll equality, request the action held at crossing entry.",
+      "notes": {
+        "04D1BE": "Write the saved action with bit 7 set.",
+        "04D1C3": "Disable substate restoration.",
+        "04D1C6": "Clear the player control byte."
+      }
+    },
+    {
+      "at": "04D1CA",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Replace that request with wait only when eligible.",
+      "notes": {
+        "04D1CF": "Zero low seven HP bits leave the preceding request unchanged.",
+        "04D1D6": "Player flag $10 redirects to a bit-set without requesting wait.",
+        "04D1DA": "Queue $9E, which selects action $1E.",
+        "04D1DF": "Disable substate restoration.",
+        "04D1E2": "Store $80 in the control byte.",
+        "04D1E5": "Clear the hurt byte."
+      }
+    },
+    {
+      "at": "04D1E9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Record the alternative wait condition.",
+      "notes": {
+        "04D1EB": "Set bit 5, preserving the earlier pending action.",
+        "04D1EE": "The zero-HP path returns directly here."
+      }
+    },
+    {
+      "at": "04D1EF",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Guard release by the active action.",
+      "notes": {
+        "04D1F4": "Proceed only when action $1E is current. A pending $9E alone is insufficient."
+      }
+    },
+    {
+      "at": "04D1F7",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Release an ordinary active wait.",
+      "notes": {
+        "04D1FC": "If flag $10 is set, use a separate exit.",
+        "04D200": "Queue $80 for action zero.",
+        "04D205": "Clear the substate-restore flag.",
+        "04D208": "Clear the control byte.",
+        "04D20D": "Clear the alternate wait bit."
+      }
+    },
+    {
+      "at": "04D211",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Signal an alternate exit without queuing action zero.",
+      "notes": {
+        "04D213": "Set bit 6 of $0A84 only."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Door item direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Slot activity. The door sets $FF to remain eligible when the scheduler restricts items by bit 7.",
+      "refs": [
+        "01E133"
+      ]
+    },
+    {
+      "base": "Door item direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset $00..$0C into seven mode words. The normal path finishes at $0A.",
+      "refs": [
+        "01E037",
+        "01E067",
+        "01E137",
+        "01E18F",
+        "01E1DA",
+        "01E265"
+      ]
+    },
+    {
+      "base": "Door item direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X used for the visible panel and later retirement.",
+      "refs": [
+        "01E08D",
+        "01E1E4",
+        "01E251"
+      ]
+    },
+    {
+      "base": "Door item direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. The threshold uses the sign of (Y - 8) minus player Y.",
+      "refs": [
+        "01E0D3",
+        "01E0D6",
+        "01E0D9"
+      ]
+    },
+    {
+      "base": "Door item direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Item ID. $07 retains the default resource pair. $11 also participates in the special release test.",
+      "refs": [
+        "00DB00",
+        "01E06D",
+        "01E222"
+      ]
+    },
+    {
+      "base": "Door item direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter. The $11 trigger test and $0A delay test use all eight bits. Display filtering uses five low bits, bit 6 skips opening work and bit 7 changes the command path.",
+      "refs": [
+        "01E091",
+        "01E13B",
+        "01E144",
+        "01E150",
+        "01E169",
+        "01E1F0",
+        "01E22A"
+      ]
+    },
+    {
+      "base": "Door item direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation marker. Bit 7 ends the current opening or closing wait.",
+      "refs": [
+        "01E171",
+        "01E206"
+      ]
+    },
+    {
+      "base": "Door item direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Original integer X retained through the panel movement. Camera targets this plus eight pixels.",
+      "refs": [
+        "01E08F",
+        "01E199",
+        "01E1DE"
+      ]
+    },
+    {
+      "base": "Door item direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Approach horizontal speed, signed Q8, restored even on delayed release.",
+      "refs": [
+        "01E0FF",
+        "01E246"
+      ]
+    },
+    {
+      "base": "Door item direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Overlap descriptor offset. Data bank $06 is assumed, as in the existing X3 room notes.",
+      "refs": [
+        "01E0A3",
+        "01E0E8"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Active action $09DA. Distinct from the pending byte used for the two paired calls.",
+      "refs": [
+        "04D19E",
+        "04D1EF",
+        "04B900",
+        "04823F"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Active substate $09DB. Reset on ordinary action selection, optionally copied from +$A6.",
+      "refs": [
+        "04D112",
+        "04B902",
+        "048238",
+        "04936E"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Little-endian Q8 horizontal position. The first word receives the speed, then carry propagates into byte +$06.",
+      "refs": [
+        "02D7F6",
+        "02D7FA",
+        "02D806",
+        "02D80E"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed Q8 horizontal speed at $09F2. The player and door use separate direct pages for the same offset.",
+      "refs": [
+        "01E0FC",
+        "01E196",
+        "01E248",
+        "02D7F8"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Player HP at $09FF. The closing wait tests only bits 0..6.",
+      "refs": [
+        "04D1CA",
+        "04D1CD"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$6A",
+      "size": 1,
+      "meaning": "Saved approach action at $0A42. May include the old pending bit.",
+      "refs": [
+        "04D0FA",
+        "04D10A",
+        "04D10F",
+        "04D133"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$6D",
+      "size": 1,
+      "meaning": "Crossing backup $0A45. Saves the active action, even if a different action is pending.",
+      "refs": [
+        "04D1A5",
+        "04D1B9"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$6E",
+      "size": 1,
+      "meaning": "Control byte $0A46. Receives one for hold, the previous action for crossing and $80 on ordinary wait entry.",
+      "refs": [
+        "04D11A",
+        "04D161",
+        "04D1A8",
+        "04D1C6",
+        "04D1E2",
+        "04D208"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$A3",
+      "size": 1,
+      "meaning": "Pending byte $0A7B. Bit 7 marks a request, bits 0..6 select an action. Ordinary consumption clears the entire byte.",
+      "refs": [
+        "04D11F",
+        "04D138",
+        "04D1B0",
+        "04D1BE",
+        "04D1DA",
+        "04D200",
+        "048213",
+        "04823A"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$A5",
+      "size": 1,
+      "meaning": "Flags $0A7D. Bit 7 enables saved-substate restoration. Bit 4 changes admission and wait handling. Bit 5 signals the alternate wait condition.",
+      "refs": [
+        "01E0C0",
+        "04D157",
+        "04D1B5",
+        "04D1D4",
+        "04D1EB",
+        "04D20D",
+        "048230"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$A6",
+      "size": 1,
+      "meaning": "Saved substate at $0A7E, read on flagged restoration.",
+      "refs": [
+        "04D107",
+        "04D115",
+        "048236"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Actual horizontal camera scroll, in pixels. Compared after moving the player.",
+      "refs": [
+        "01E1C8"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1E6E",
+      "size": 4,
+      "meaning": "Two consecutive horizontal limits in pixels. Both receive original X plus eight. The equality test reads the second word.",
+      "refs": [
+        "01E19F",
+        "01E1A2",
+        "01E1CB"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F25",
+      "size": 6,
+      "meaning": "Six byte update masks. The $11/$0A case skips clearing the first three on closure.",
+      "refs": [
+        "01E10E",
+        "01E11A",
+        "01E122",
+        "01E232",
+        "01E238",
+        "01E23B",
+        "01E241"
+      ]
+    },
+    {
+      "base": "Door item direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional $7E offset. Only the out-of-range path clears the pointed-to byte. Direct completion skips this step.",
+      "refs": [
+        "02D91B",
+        "02D924",
+        "01E053"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00F4A9",
+      "width": 2,
+      "bank": "00",
+      "target": "00F4EB",
+      "use": "00DB04",
+      "meaning": "Word at $F49B + 2 * $07 for regular doors."
+    },
+    {
+      "at": "00F4BD",
+      "width": 2,
+      "bank": "00",
+      "target": "00F50E",
+      "use": "00DB04",
+      "meaning": "Word at $F49B + 2 * $11 for intermediate doors."
+    },
+    {
+      "at": "00F4EC",
+      "width": 3,
+      "bank": "01",
+      "target": "01E037",
+      "use": "00F4EB",
+      "meaning": "Long call for item $07."
+    },
+    {
+      "at": "00F50F",
+      "width": 3,
+      "bank": "01",
+      "target": "01E037",
+      "use": "00F50E",
+      "meaning": "Long call for item $11."
+    },
+    {
+      "at": "01E057",
+      "width": 2,
+      "bank": "01",
+      "target": "01E065",
+      "use": "01E039",
+      "meaning": "Initialize. Word at table offset $00."
+    },
+    {
+      "at": "01E059",
+      "width": 2,
+      "bank": "01",
+      "target": "01E0AE",
+      "use": "01E039",
+      "meaning": "Test admission. Word at table offset $02."
+    },
+    {
+      "at": "01E05B",
+      "width": 2,
+      "bank": "01",
+      "target": "01E167",
+      "use": "01E039",
+      "meaning": "Advance opening. Word at table offset $04."
+    },
+    {
+      "at": "01E05D",
+      "width": 2,
+      "bank": "01",
+      "target": "01E1BC",
+      "use": "01E039",
+      "meaning": "Cross and compare scroll. Word at table offset $06."
+    },
+    {
+      "at": "01E05F",
+      "width": 2,
+      "bank": "01",
+      "target": "01E202",
+      "use": "01E039",
+      "meaning": "Advance closing. Word at table offset $08."
+    },
+    {
+      "at": "01E061",
+      "width": 2,
+      "bank": "01",
+      "target": "01E053",
+      "use": "01E039",
+      "meaning": "Retire. Word at table offset $0A."
+    },
+    {
+      "at": "01E063",
+      "width": 2,
+      "bank": "01",
+      "target": "01E268",
+      "use": "01E039",
+      "meaning": "Return immediately. Word at table offset $0C."
+    },
+    {
+      "at": "01E09C",
+      "width": 2,
+      "bank": "06",
+      "target": "06D59B",
+      "use": "01E09B",
+      "meaning": "Immediate offset for parameter $11. Assumes the normal data bank $06."
+    },
+    {
+      "at": "01E0A1",
+      "width": 2,
+      "bank": "06",
+      "target": "06D597",
+      "use": "01E0A0",
+      "meaning": "Default immediate descriptor offset. Assumes the normal data bank $06."
+    },
+    {
+      "at": "048263",
+      "width": 2,
+      "bank": "04",
+      "target": "049364",
+      "use": "048241",
+      "meaning": "Action $18 points to an immediate return."
+    },
+    {
+      "at": "048267",
+      "width": 2,
+      "bank": "04",
+      "target": "049365",
+      "use": "048241",
+      "meaning": "Action $1C selects conditional animation."
+    },
+    {
+      "at": "048269",
+      "width": 2,
+      "bank": "04",
+      "target": "04936E",
+      "use": "048241",
+      "meaning": "Action $1E dispatches wait substates."
+    },
+    {
+      "at": "049373",
+      "width": 2,
+      "bank": "04",
+      "target": "049379",
+      "use": "049370",
+      "meaning": "Wait substate $00 initializes the wait."
+    },
+    {
+      "at": "049375",
+      "width": 2,
+      "bank": "04",
+      "target": "0493A4",
+      "use": "049370",
+      "meaning": "Wait substate $02 handles air."
+    },
+    {
+      "at": "049377",
+      "width": 2,
+      "bank": "04",
+      "target": "0493C8",
+      "use": "049370",
+      "meaning": "Wait substate $04 handles ground."
+    },
+    {
+      "at": "0480C1",
+      "width": 2,
+      "bank": "04",
+      "target": "0481D0",
+      "use": "048056",
+      "meaning": "Player mode $02 enters the update containing the pending-action consumer."
+    },
+    {
+      "at": "01E0F2",
+      "width": 3,
+      "bank": "04",
+      "target": "04D0E8",
+      "use": "01E0F1",
+      "meaning": "Long call requesting the opening hold."
+    },
+    {
+      "at": "01E183",
+      "width": 3,
+      "bank": "04",
+      "target": "04D130",
+      "use": "01E182",
+      "meaning": "Long call restoring the approach request."
+    },
+    {
+      "at": "01E187",
+      "width": 3,
+      "bank": "04",
+      "target": "04D19E",
+      "use": "01E186",
+      "meaning": "Adjacent call requesting crossing."
+    },
+    {
+      "at": "01E1C2",
+      "width": 3,
+      "bank": "02",
+      "target": "02D7F3",
+      "use": "01E1C1",
+      "meaning": "Long call integrating horizontal movement on the player direct page."
+    },
+    {
+      "at": "01E1E9",
+      "width": 3,
+      "bank": "04",
+      "target": "04D1B9",
+      "use": "01E1E8",
+      "meaning": "Long call requesting the saved action on crossing completion."
+    },
+    {
+      "at": "01E1ED",
+      "width": 3,
+      "bank": "04",
+      "target": "04D1CA",
+      "use": "01E1EC",
+      "meaning": "Adjacent call attempting to replace that request with wait."
+    },
+    {
+      "at": "01E22F",
+      "width": 3,
+      "bank": "04",
+      "target": "04D1EF",
+      "use": "01E22E",
+      "meaning": "Long call releasing an active wait on ordinary closure."
+    }
+  ],
+  "gaps": [
+    "Static reachability does not establish which exceptional player states or parameter combinations occur in ordinary gameplay. No emulator or runtime comparison was performed.",
+    "The $11/$0A deferred exit is visible in the door logic. Timing of the external release, camera convergence, foreground rendering and full encounter admission are outside this trace.",
+    "Descriptor addresses assume the normal data bank $06. The initialization at $00:8038 establishes that value, but this review does not trace every intervening bank change."
+  ]
+}

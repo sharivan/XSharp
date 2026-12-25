@@ -1,0 +1,1006 @@
+{
+  "id": "x2-crystal-hunter",
+  "game": "X2",
+  "title": "Crystal Hunter hit admission, retained enemy and frozen platform",
+  "summary": "X2 USA actor $07 stores a receiver pointer before looking up the damage response. On the ordinary positive-damage path a surviving receiver puts the projectile in main routine $08, substate $00. Only the next weapon dispatch checks receiver ID $35 and, for other IDs, changes that receiver to routine $06 and substate $00 in a single word store. The script marker commits formation before the next floor probe, using the saved contact bit. The falling and bouncing paths copy integer coordinates back only after free motion. A floor contact returns before that copy and the shatter test. All addresses are from a static, SHA1-checked LoROM decode. The bank-$06 response and collision records use the data bank assumed by the existing extraction.",
+  "sources": [
+    "docs/parity/x2-crystal-hunter/README.md",
+    "docs/parity/x2-crystal-hunter/contact-source.json",
+    "docs/parity/x2-crystal-hunter/source.json",
+    "tools/parity/extract_crystal_hunter_contact_source.py",
+    "XSharpShared/Engine/Players/X2/X2CrystalHunterControl.cs"
+  ],
+  "blocks": [
+    {
+      "at": "08D79A",
+      "m": 8,
+      "x": 8,
+      "role": "Scan enemy contacts with M8, as required by the one-byte mask. REP widens indexes and clears overflow.",
+      "notes": {
+        "08D79A": "Use word indexes for weapon-slot addresses. The initial index width is immaterial after this instruction.",
+        "08D7A0": "Strip the high health flag and store the low seven bits even on a later rejection.",
+        "08D7A2": "Reject zero remaining health.",
+        "08D7A6": "A nonzero receiver +$30 prevents the scan.",
+        "08D7AA": "Require nonzero receiver +$0E.",
+        "08D7AC": "Start at weapon slot $10D8.",
+        "08D7AF": "Each iteration restores byte data after the word stride calculation.",
+        "08D7B4": "Skip an inactive slot.",
+        "08D7B9": "Skip a weapon with nonzero +$30.",
+        "08D7BB": "Test overlap with the receiver still in D and the weapon address in X.",
+        "08D7BF": "No overlap advances to the next slot.",
+        "08D7C1": "The first overlap tail-jumps to the receiver, keeping M8 and X16."
+      },
+      "count": 18
+    },
+    {
+      "at": "08D7C4",
+      "m": 8,
+      "x": 16,
+      "role": "Advance by one weapon record or finish with no result.",
+      "notes": {
+        "08D7C4": "Select word arithmetic and clear carry before adding the stride.",
+        "08D7C7": "The nine candidate slots have a $40-byte stride.",
+        "08D7CE": "Loop below exclusive bound $1318. Return in byte mode on exhaustion or rejection.",
+        "08D7D2": "Return zero without selecting a hit."
+      },
+      "count": 9
+    },
+    {
+      "at": "08DA9B",
+      "m": 8,
+      "x": 16,
+      "role": "Write the Crystal Hunter target and classify the response.",
+      "notes": {
+        "08DA9D": "Store the weapon address as a word.",
+        "08DAA6": "Save the zero-extended projectile ID for the response column.",
+        "08DAAC": "Only ID $07 performs this target-pointer write.",
+        "08DAAE": "D holds the receiver record, independent of the projectile record in X.",
+        "08DAAF": "Save D into weapon +$38 before any rejection, deflection or HP debit.",
+        "08DAB7": "Double receiver +$28 for a word offset in the row directory.",
+        "08DAB9": "For rows 1, 2 and 3 read relative offsets $0066, $00FE and $0124 from the table at $06:F3A4.",
+        "08DABD": "Add the zero-extended projectile ID to the row offset. This is a byte column.",
+        "08DAC3": "Clear the special-result byte before classifying the response.",
+        "08DAC9": "Keep the projectile ID across scratch reuse.",
+        "08DACE": "Set the provisional result to one.",
+        "08DAD3": "Zero the hidden high accumulator byte before later transferring the byte selector to a word index.",
+        "08DAD4": "Column $07 reads $01 at $06:F411 and $80 at both $06:F4A9 and $06:F4CF.",
+        "08DAD7": "A clear sign bit goes to ordinary damage handling.",
+        "08DAD9": "Save the projectile pointer while X becomes a dispatch offset.",
+        "08DADC": "Mask bit 7. The remainder is already a byte offset.",
+        "08DADF": "Response $80 selects the first program-bank word at $08:DB79.",
+        "08DAE2": "Restore the original weapon address after the special handler.",
+        "08DAE5": "Bypass HP subtraction and the hit-flag write."
+      },
+      "count": 33
+    },
+    {
+      "at": "08DAE7",
+      "m": 8,
+      "x": 16,
+      "role": "For ordinary responses, debit HP before assigning the capture routine.",
+      "notes": {
+        "08DAE7": "Nonzero response keeps the preliminary result byte.",
+        "08DAE9": "Zero response clears the result but rejoins the HP calculation.",
+        "08DAF1": "ID $19 takes a separate cue path.",
+        "08DAF5": "ID $07 skips that path along with other IDs outside $19 and $1A.",
+        "08DAF9": "Issue the separate $34 request for IDs $19 or $1A.",
+        "08DAFF": "Mask the previous high bit before the subtraction.",
+        "08DB02": "Subtract the selected byte from the low seven HP bits.",
+        "08DB05": "A negative result goes to the lethal branch.",
+        "08DB07": "Exact zero is lethal as well. Row 1 with one HP cannot form a crystal here.",
+        "08DB09": "Store the positive remainder.",
+        "08DB0D": "Request $20 at accepted contact, before formation.",
+        "08DB13": "Set weapon main routine $08. Actor $07 resolves it through $01:8D29.",
+        "08DB16": "Initialize the capture substate to zero.",
+        "08DB19": "Also clear the nested state byte.",
+        "08DB21": "ID $0F skips the weapon gate increment.",
+        "08DB23": "Actor $07 increments +$30 to exclude this slot from the next contact scan.",
+        "08DB26": "Join the receiver hit-flag update."
+      },
+      "count": 27
+    },
+    {
+      "at": "08DB28",
+      "m": 8,
+      "x": 16,
+      "role": "Separate lethal hits from routine $08 and mark ordinary contact.",
+      "notes": {
+        "08DB28": "Discard the low HP bits.",
+        "08DB2C": "Set the result to $FF.",
+        "08DB31": "Use weapon main routine $06 for a lethal result, distinct from receiver routine $06 during attachment.",
+        "08DB36": "Set the high bit on both ordinary branches, including the zero-HP result."
+      },
+      "count": 7
+    },
+    {
+      "at": "08DB7D",
+      "m": 8,
+      "x": 16,
+      "role": "Handle response $80 without assigning the capture substate.",
+      "notes": {
+        "08DB7D": "Retrieve the weapon address saved before dispatch.",
+        "08DB82": "Main routine $04 selects reversal on actor $07.",
+        "08DB85": "Reset the weapon substate.",
+        "08DB8D": "ID $04 skips the increment.",
+        "08DB91": "ID $0F also skips it.",
+        "08DB93": "Block another contact for actor $07.",
+        "08DB96": "Clear the ordinary result.",
+        "08DB99": "Set the special-result byte by incrementing the cleared scratch slot.",
+        "08DB9E": "Request $2A and return to the special-response caller."
+      },
+      "count": 15
+    },
+    {
+      "at": "00D0A6",
+      "m": 16,
+      "x": 8,
+      "role": "Ordinary weapon-slot entry after TCD.",
+      "notes": {
+        "00D0A6": "Establish M8 and X8 before reading the slot.",
+        "00D0AA": "Skip inactive slots.",
+        "00D0AC": "Dispatch a live weapon in its own direct page."
+      },
+      "count": 4
+    },
+    {
+      "at": "00D0F0",
+      "m": 8,
+      "x": 8,
+      "role": "Save previous integer position before selecting the actor.",
+      "notes": {
+        "00D0F4": "Save X as a word.",
+        "00D0F8": "Save Y as a word.",
+        "00D0FE": "Clear bit 7 of the drawing byte, preserving the other bits.",
+        "00D102": "Double the one-byte actor ID for the word directory.",
+        "00D104": "Actor $07 selects entry $00:F91B."
+      },
+      "count": 12
+    },
+    {
+      "at": "00F97C",
+      "m": 8,
+      "x": 8,
+      "role": "Actor $07 trampoline.",
+      "notes": {
+        "00F97C": "Enter bank $01 with M8 and X8."
+      },
+      "count": 2
+    },
+    {
+      "at": "018D1C",
+      "m": 8,
+      "x": 8,
+      "role": "Index the main routine with the already-even state byte.",
+      "notes": {
+        "018D1C": "Read only the weapon main state.",
+        "018D1E": "Main states $04, $06, $08 and $0A select reflection, lethal cleanup, the crystal controller and deferred cleanup."
+      },
+      "count": 2
+    },
+    {
+      "at": "018D8E",
+      "m": 8,
+      "x": 8,
+      "role": "Return a reflected shot to flight.",
+      "notes": {
+        "018D96": "Store two's-complement negative horizontal velocity.",
+        "018D9C": "Set main state $02 for flight.",
+        "018DA0": "Set +$30 to 30, immediately falling into the shared decrement.",
+        "018DA4": "Zero skips the decrement.",
+        "018DA6": "The reflection update itself leaves 29 in the gate."
+      },
+      "count": 13
+    },
+    {
+      "at": "018DAE",
+      "m": 8,
+      "x": 8,
+      "role": "Remove the ordinary projectile after a lethal hit.",
+      "notes": {
+        "018DAE": "Request the impact effect via the shared helper.",
+        "018DB2": "Release the outgoing count.",
+        "018DB5": "Release the total count.",
+        "018DB8": "Clear the weapon through the shared tail."
+      },
+      "count": 4
+    },
+    {
+      "at": "018DD4",
+      "m": 8,
+      "x": 8,
+      "role": "Run the capture substate before testing the resulting substate and draw status.",
+      "notes": {
+        "018DD4": "Use the current substate as a byte offset.",
+        "018DD6": "Call one of six bank-$01 handlers.",
+        "018DD9": "Read the potentially changed substate after the handler returns.",
+        "018DDD": "Substates below $04 always reach the presentation tail.",
+        "018DE1": "For $04 and above, a nonzero draw byte also reaches that tail."
+      },
+      "count": 7
+    },
+    {
+      "at": "018DE3",
+      "m": 8,
+      "x": 8,
+      "role": "Release the retained enemy when the post-handler draw byte is zero.",
+      "notes": {
+        "018DE5": "Load the word pointer retained in the weapon.",
+        "018DE7": "Clear receiver +$00 and +$01 together.",
+        "018DEA": "Clear receiver +$02 and +$03.",
+        "018DED": "Clear receiver +$0E and +$0F.",
+        "018DF0": "Read the optional receiver link before testing whether it exists.",
+        "018DF6": "Skip the secondary write on a null link.",
+        "018DF8": "Push bank values so the first PLB selects $7E and the second restores $06.",
+        "018DFC": "Clear a single byte at the linked WRAM offset.",
+        "018DFF": "Restore data bank $06 from the other stacked byte.",
+        "018E00": "Release the count incremented when the receiver was attached.",
+        "018E03": "Release the total actor count. Formation has already released the outgoing count.",
+        "018E06": "Tail-jump to weapon cleanup with X still 16-bit."
+      },
+      "count": 16
+    },
+    {
+      "at": "018E0A",
+      "m": 8,
+      "x": 8,
+      "role": "Presentation path entered from the byte-mode branches at $01:8DDD and $01:8DE1.",
+      "notes": {
+        "018E0A": "Run the common presentation helper.",
+        "018E0E": "Tail-jump to the draw and visibility routine."
+      },
+      "count": 2
+    },
+    {
+      "at": "018E1E",
+      "m": 8,
+      "x": 8,
+      "role": "Exclude receiver ID $35 on the first capture dispatch.",
+      "notes": {
+        "018E20": "Advance the substate to $02 before the exception test.",
+        "018E24": "Load receiver record address with a word index.",
+        "018E26": "Read its ID as a byte.",
+        "018E2D": "Any other ID takes the retained-body path.",
+        "018E31": "ID $35 changes weapon main state to $0A for removal on the next dispatch.",
+        "018E33": "Request the impact effect and return without changing the receiver to state $06."
+      },
+      "count": 12
+    },
+    {
+      "at": "018E38",
+      "m": 8,
+      "x": 8,
+      "role": "Attach the receiver and initialize formation.",
+      "notes": {
+        "018E38": "Count the retained crystal only after the ID exception.",
+        "018E3D": "Reload the word pointer after the earlier byte-index reset.",
+        "018E42": "Set integer X from the receiver. Weapon +$04 retains its own fraction.",
+        "018E47": "Set integer Y without overwriting weapon +$07.",
+        "018E4C": "The word $0006 sets receiver main state $06 and clears its substate in one write.",
+        "018E52": "Install the $06:B69C body box.",
+        "018E54": "Clear vertical velocity. Horizontal velocity is cleared later on the marker.",
+        "018E58": "Default to no countdown.",
+        "018E5D": "A zero scene byte skips the limited lifetime.",
+        "018E61": "Seed 240 settled updates.",
+        "018E65": "Select script 2 and return before the formation floor probe."
+      },
+      "count": 21
+    },
+    {
+      "at": "018E6A",
+      "m": 8,
+      "x": 8,
+      "role": "Use the existing animation marker and saved ground contact before refreshing either.",
+      "notes": {
+        "018E6C": "A clear bit 7 bypasses the transition but still probes the floor and advances animation.",
+        "018E70": "Provisionally select settled substate $08.",
+        "018E72": "Release only the outgoing weapon count.",
+        "018E77": "Request formation cue $43.",
+        "018E7D": "Select script 3.",
+        "018E83": "Clear horizontal speed as a word.",
+        "018E85": "Clear vertical speed as a word.",
+        "018E8A": "Write gravity $0040.",
+        "018E92": "The old ground bit retains $08. The fresh probe has not yet run.",
+        "018E96": "Without saved support, choose falling substate $04.",
+        "018E98": "Refresh floor contact, including on an unmarked formation update.",
+        "018E9C": "Advance the current animation after probing."
+      },
+      "count": 23
+    },
+    {
+      "at": "018EA1",
+      "m": 8,
+      "x": 8,
+      "role": "On first floor contact, bounce and return before copying the position.",
+      "notes": {
+        "018EA1": "Probe before applying gravity.",
+        "018EA9": "No support takes the free-motion path.",
+        "018EAD": "Select bounce substate $06.",
+        "018EB1": "Invoke the landing helper with $1E.",
+        "018EB9": "Begin negating the signed native vertical word.",
+        "018EBD": "Logical shift halves the negated word, dropping its low bit.",
+        "018EBE": "Store bounce velocity and return before follow, break and solid-contact helpers."
+      },
+      "count": 16
+    },
+    {
+      "at": "018EC3",
+      "m": 8,
+      "x": 8,
+      "role": "Move a freely falling crystal.",
+      "notes": {
+        "018EC3": "Apply gravity and integrate position.",
+        "018ECB": "Branch on the sign of $FB minus the current high velocity byte.",
+        "018ECD": "Clamp only the high byte. The low byte survives.",
+        "018ECF": "Copy integer coordinates to the receiver after integration.",
+        "018ED2": "Check for player-induced shattering.",
+        "018ED5": "Continue with the player contact routine."
+      },
+      "count": 8
+    },
+    {
+      "at": "018ED8",
+      "m": 8,
+      "x": 8,
+      "role": "Settle on the second landing, otherwise integrate and follow.",
+      "notes": {
+        "018ED8": "Refresh the floor bit.",
+        "018EE0": "Branch to movement when the floor bit is clear.",
+        "018EE4": "Select settled state and return before copying the coordinates."
+      },
+      "count": 7
+    },
+    {
+      "at": "018EE7",
+      "m": 8,
+      "x": 8,
+      "role": "Continue free motion in the bounce substate.",
+      "notes": {
+        "018EE7": "Apply gravity and integrate while airborne.",
+        "018EEF": "Use the same high-byte comparison as free fall.",
+        "018EF1": "Replace only the high byte when the branch falls through.",
+        "018EF3": "Copy the new integer position.",
+        "018EF6": "Check the alternate break rectangle.",
+        "018EF9": "Tail-jump to player contact."
+      },
+      "count": 8
+    },
+    {
+      "at": "018EFC",
+      "m": 8,
+      "x": 8,
+      "role": "Tick the lifetime only on a settled dispatch.",
+      "notes": {
+        "018EFE": "Zero disables expiry.",
+        "018F00": "Decrement the remaining settled updates.",
+        "018F02": "A nonzero remainder skips the transition.",
+        "018F06": "Select shatter state $0A for the next subdispatch.",
+        "018F08": "Reset its nested state.",
+        "018F0A": "Advance animation even on the expiry update.",
+        "018F0E": "Perform the break test.",
+        "018F11": "Continue with player contact without a follow copy."
+      },
+      "count": 10
+    },
+    {
+      "at": "018F6D",
+      "m": 8,
+      "x": 8,
+      "role": "Deferred main-state cleanup for the ID $35 exception.",
+      "notes": {
+        "018F6D": "Release the outgoing count.",
+        "018F70": "Release the total count without touching $1F45.",
+        "018F73": "Clear this weapon slot."
+      },
+      "count": 3
+    },
+    {
+      "at": "018FA0",
+      "m": 8,
+      "x": 8,
+      "role": "Write integer positions to the captive after free movement.",
+      "notes": {
+        "018FA2": "Resolve the retained enemy pointer.",
+        "018FA6": "Copy integer X, leaving receiver +$04 untouched.",
+        "018FAB": "Copy integer Y, leaving receiver +$07 untouched.",
+        "018FAE": "Restore both byte widths for the break helper."
+      },
+      "count": 8
+    },
+    {
+      "at": "018FB1",
+      "m": 8,
+      "x": 8,
+      "role": "Temporarily replace the collision box to test shattering.",
+      "notes": {
+        "018FB6": "Install the break rectangle from $06:B698.",
+        "018FB8": "Use player record $09D8 as the other participant.",
+        "018FBB": "Check overlap against the alternate rectangle.",
+        "018FBF": "No overlap goes directly to restoring the original rectangle.",
+        "018FC1": "Read only the high byte of the player's horizontal velocity.",
+        "018FC4": "A nonnegative byte needs no negation.",
+        "018FC6": "The byte at $01:8FC7 is the immediate operand of this complement.",
+        "018FCB": "Magnitudes below three bypass shattering.",
+        "018FCF": "Queue substate $0A.",
+        "018FD1": "Reset the nested shatter state.",
+        "018FD6": "All exit paths restore the $06:B69C body rectangle.",
+        "018FD8": "Restore byte indexes."
+      },
+      "count": 19
+    },
+    {
+      "at": "018F14",
+      "m": 8,
+      "x": 8,
+      "role": "Shatter the crystal, then trigger the outer zero-draw cleanup.",
+      "notes": {
+        "018F16": "Mark nested state $02.",
+        "018F18": "Request the impact effect.",
+        "018F1E": "Count down from seven for up to eight allocations.",
+        "018F21": "Try to reserve an effect slot.",
+        "018F25": "Stop on the first allocation failure and continue to the common end.",
+        "018F27": "Activate the slot.",
+        "018F2A": "Increment the shared count for each success.",
+        "018F2F": "Write effect ID $08.",
+        "018F32": "Request a random byte for the variant.",
+        "018F3D": "Store $A5 or $A6, including bit 7.",
+        "018F40": "Request a second byte for bit 6.",
+        "018F48": "Merge that bit with the parent flags.",
+        "018F4F": "Set the fragment integer X.",
+        "018F54": "Set the fragment integer Y.",
+        "018F5A": "Repeat while the decremented index remains nonnegative.",
+        "018F60": "Request $2C even on early exit.",
+        "018F66": "Pass row $08 to the item helper.",
+        "018F6A": "Clear +$0E so the post-handler check retires both records on this dispatch."
+      },
+      "count": 36
+    },
+    {
+      "at": "018F77",
+      "m": 8,
+      "x": 8,
+      "role": "Player contact tail shared by free motion and the settled handler.",
+      "notes": {
+        "018F79": "Initialize +$2C to $80.",
+        "018F7B": "Read the player's +$02 byte.",
+        "018F80": "Skip contact for player state $24.",
+        "018F84": "Skip state $26.",
+        "018F88": "Skip state $28.",
+        "018F8C": "Skip state $2A.",
+        "018F8E": "Request the initial player displacement.",
+        "018F92": "Call the second contact helper.",
+        "018F99": "Skip the final helper when bit 0 of +$2C was clear.",
+        "018F9B": "Run the additional contact handler when bit 0 was set."
+      },
+      "count": 18
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor $07 weapon record",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero slot status permits scanning. Slots begin at $10D8 and repeat every $40 bytes through $12D8.",
+      "refs": [
+        "08D7B1",
+        "08D7C7",
+        "08D7CB"
+      ]
+    },
+    {
+      "base": "Actor $07 weapon record",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main dispatch byte. $04 reflects, $06 removes a lethal shot, $08 runs the crystal and $0A removes an excluded shot.",
+      "refs": [
+        "018D1C",
+        "08DB82",
+        "08DB31",
+        "08DB13",
+        "018E31"
+      ]
+    },
+    {
+      "base": "Actor $07 weapon record",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even substate offset. $00 attaches, $02 forms, $04 falls, $06 bounces, $08 rests and $0A breaks.",
+      "refs": [
+        "08DB16",
+        "018DD4",
+        "018E20",
+        "018E96",
+        "018EAD",
+        "018EE4",
+        "018F06"
+      ]
+    },
+    {
+      "base": "Actor $07 weapon record",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Nested state cleared for capture or shatter and set to $02 on shatter entry.",
+      "refs": [
+        "08DB19",
+        "018F08",
+        "018FD1",
+        "018F16"
+      ]
+    },
+    {
+      "base": "Actor $07 weapon record",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels. The independent fractional byte at +$04 is outside both word copies.",
+      "refs": [
+        "018E42",
+        "018FA4"
+      ]
+    },
+    {
+      "base": "Actor $07 weapon record",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels. The independent fractional byte at +$07 is outside both word copies.",
+      "refs": [
+        "018E47",
+        "018FA9"
+      ]
+    },
+    {
+      "base": "Actor $07 weapon record",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Actor ID. The receiver masks the word load to eight bits and uses ID $07 as the response column.",
+      "refs": [
+        "00D100",
+        "08DAA0",
+        "08DAA3",
+        "08DAA9"
+      ]
+    },
+    {
+      "base": "Actor $07 weapon record",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Drawing byte. The post-dispatch test considers zero for substates $04 and higher. Shatter explicitly clears it.",
+      "refs": [
+        "00D0FE",
+        "018DDF",
+        "018F6A"
+      ]
+    },
+    {
+      "base": "Actor $07 weapon record",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit 7 marks the formation transition and is checked before advancing the animation.",
+      "refs": [
+        "018E6A",
+        "018E6C",
+        "018E9C"
+      ]
+    },
+    {
+      "base": "Actor $07 weapon record",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in native subpixels per update. Reversal negates the word and the formation marker clears it.",
+      "refs": [
+        "018D96",
+        "018E83"
+      ]
+    },
+    {
+      "base": "Actor $07 weapon record",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical velocity, positive upward. The first landing stores the logical half of its two's-complement negative.",
+      "refs": [
+        "018E54",
+        "018E85",
+        "018EBE",
+        "018ECD",
+        "018EF1"
+      ]
+    },
+    {
+      "base": "Actor $07 weapon record",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Gravity word initialized to $0040 when formation completes. The low byte supplies the movement decrement.",
+      "refs": [
+        "018E8A",
+        "018EC3"
+      ]
+    },
+    {
+      "base": "Actor $07 weapon record",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bank-$06 box address. The four bytes encode offsets and half-extents in pixels. The normal box at $B69C is (0,0,16,21), the temporary break box at $B698 is (0,6,16,15).",
+      "refs": [
+        "018E52",
+        "018FB6",
+        "018FD6"
+      ]
+    },
+    {
+      "base": "Actor $07 weapon record",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Floor contact in bit 2. Formation reads the prior result, while falling and bouncing read immediately after probing.",
+      "refs": [
+        "018E8E",
+        "018E98",
+        "018EA5",
+        "018EDC"
+      ]
+    },
+    {
+      "base": "Actor $07 weapon record",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Player contact flags seeded with $80. Bit 0 controls an extra helper after contact resolution.",
+      "refs": [
+        "018F79",
+        "018F96",
+        "018F99"
+      ]
+    },
+    {
+      "base": "Actor $07 weapon record",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Nonzero value excludes the slot from the common scan. Reversal sets 30 before decrementing on the same dispatch.",
+      "refs": [
+        "08D7B6",
+        "08DB23",
+        "08DB93",
+        "018DA0",
+        "018DA6"
+      ]
+    },
+    {
+      "base": "Actor $07 weapon record",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Low WRAM receiver address copied from D before the response lookup. Meaningful for follow and cleanup only once attachment has succeeded.",
+      "refs": [
+        "08DAAE",
+        "08DAAF",
+        "018E24",
+        "018DE5",
+        "018FA2"
+      ]
+    },
+    {
+      "base": "Actor $07 weapon record",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Remaining settled dispatches. A zero initial value disables the countdown. Only the transition from one to zero requests shattering.",
+      "refs": [
+        "018E58",
+        "018E61",
+        "018EFC",
+        "018F00"
+      ]
+    },
+    {
+      "base": "Receiver record",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Adjacent main state and substate bytes. Little-endian $0006 writes $06 then $00, leaving status and +$03 intact.",
+      "refs": [
+        "018E49",
+        "018E4C"
+      ]
+    },
+    {
+      "base": "Receiver record",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. Initial attachment reads the receiver and free movement writes it back.",
+      "refs": [
+        "018E3F",
+        "018FA6"
+      ]
+    },
+    {
+      "base": "Receiver record",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. A floor snap alone does not trigger this follow write.",
+      "refs": [
+        "018E44",
+        "018FAB"
+      ]
+    },
+    {
+      "base": "Receiver record",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $35 skips attachment even after a surviving ordinary hit.",
+      "refs": [
+        "018E26",
+        "018E29"
+      ]
+    },
+    {
+      "base": "Receiver record",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional WRAM offset. A nonzero word leads to one byte being cleared in bank $7E.",
+      "refs": [
+        "018DF0",
+        "018DF6",
+        "018DFC"
+      ]
+    },
+    {
+      "base": "Receiver record",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Nonzero value required for the illustrated hit scan. Retirement clears the word beginning here.",
+      "refs": [
+        "08D7A8",
+        "018DED"
+      ]
+    },
+    {
+      "base": "Receiver record",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health in bits 0 through 6. The scan clears bit 7 and ordinary hits set it after deciding survival.",
+      "refs": [
+        "08D79C",
+        "08D7A0",
+        "08DB09",
+        "08DB28",
+        "08DB36"
+      ]
+    },
+    {
+      "base": "Receiver record",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Response row number. Multiply by two for a little-endian relative offset, then add the projectile ID as a byte column.",
+      "refs": [
+        "08DAB2",
+        "08DAB7",
+        "08DAB9",
+        "08DABD",
+        "08DAD4"
+      ]
+    },
+    {
+      "base": "Receiver record",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "The common scan exits if this receiver gate is nonzero before checking any weapon.",
+      "refs": [
+        "08D7A4",
+        "08D7A6"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$09F3",
+      "size": 1,
+      "meaning": "High byte of player horizontal speed, in integer pixels per update. Its byte magnitude must be at least three after overlap.",
+      "refs": [
+        "018FC1",
+        "018FC6",
+        "018FC9"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0A0D",
+      "size": 1,
+      "meaning": "Shared outgoing count decremented at formation or an earlier removal. Successful fragment reservations also increment it.",
+      "refs": [
+        "018E72",
+        "018DB2",
+        "018F6D",
+        "018F2A"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0A82",
+      "size": 1,
+      "meaning": "Total ordinary Crystal Hunter count. Retained through formation, released on removal.",
+      "refs": [
+        "018E03",
+        "018DB5",
+        "018F70"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F45",
+      "size": 1,
+      "meaning": "Shared count incremented on retained attachment and decremented on retained cleanup. ID $35 bypasses both operations.",
+      "refs": [
+        "018E38",
+        "018E00"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F72",
+      "size": 1,
+      "meaning": "Nonzero scene value seeds a $F0 lifetime at attachment.",
+      "refs": [
+        "018E5A",
+        "018E5D",
+        "018E61"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08D7C2",
+      "width": 2,
+      "bank": "08",
+      "target": "08DA9B",
+      "use": "08D7C1",
+      "meaning": "Program-bank jump from a successful overlap to receiver classification."
+    },
+    {
+      "at": "08DB79",
+      "width": 2,
+      "bank": "08",
+      "target": "08DB7D",
+      "use": "08DADF",
+      "meaning": "Response $80 masks to byte offset zero in the bank-$08 special-handler directory."
+    },
+    {
+      "at": "00F91B",
+      "width": 2,
+      "bank": "00",
+      "target": "00F97C",
+      "use": "00D104",
+      "meaning": "Word at $F90D + 2 times $07 selects the weapon trampoline."
+    },
+    {
+      "at": "00F97D",
+      "width": 3,
+      "target": "018D1C",
+      "use": "00F97C",
+      "meaning": "Long-call operand for ordinary Crystal Hunter."
+    },
+    {
+      "at": "018D25",
+      "width": 2,
+      "bank": "01",
+      "target": "018D8E",
+      "use": "018D1E",
+      "meaning": "Bank-$01 main directory at $8D21 plus even byte offset $04 reflection."
+    },
+    {
+      "at": "018D27",
+      "width": 2,
+      "bank": "01",
+      "target": "018DAE",
+      "use": "018D1E",
+      "meaning": "Bank-$01 main directory at $8D21 plus even byte offset $06 lethal-hit removal."
+    },
+    {
+      "at": "018D29",
+      "width": 2,
+      "bank": "01",
+      "target": "018DD4",
+      "use": "018D1E",
+      "meaning": "Bank-$01 main directory at $8D21 plus even byte offset $08 crystal controller."
+    },
+    {
+      "at": "018D2B",
+      "width": 2,
+      "bank": "01",
+      "target": "018F6D",
+      "use": "018D1E",
+      "meaning": "Bank-$01 main directory at $8D21 plus even byte offset $0A exception cleanup."
+    },
+    {
+      "at": "018E12",
+      "width": 2,
+      "bank": "01",
+      "target": "018E1E",
+      "use": "018DD6",
+      "meaning": "Bank-$01 subroutine directory at $8E12 plus even byte offset $00 attach."
+    },
+    {
+      "at": "018E14",
+      "width": 2,
+      "bank": "01",
+      "target": "018E6A",
+      "use": "018DD6",
+      "meaning": "Bank-$01 subroutine directory at $8E12 plus even byte offset $02 form."
+    },
+    {
+      "at": "018E16",
+      "width": 2,
+      "bank": "01",
+      "target": "018EA1",
+      "use": "018DD6",
+      "meaning": "Bank-$01 subroutine directory at $8E12 plus even byte offset $04 fall."
+    },
+    {
+      "at": "018E18",
+      "width": 2,
+      "bank": "01",
+      "target": "018ED8",
+      "use": "018DD6",
+      "meaning": "Bank-$01 subroutine directory at $8E12 plus even byte offset $06 bounce."
+    },
+    {
+      "at": "018E1A",
+      "width": 2,
+      "bank": "01",
+      "target": "018EFC",
+      "use": "018DD6",
+      "meaning": "Bank-$01 subroutine directory at $8E12 plus even byte offset $08 settle."
+    },
+    {
+      "at": "018E1C",
+      "width": 2,
+      "bank": "01",
+      "target": "018F14",
+      "use": "018DD6",
+      "meaning": "Bank-$01 subroutine directory at $8E12 plus even byte offset $0A shatter."
+    },
+    {
+      "at": "018E50",
+      "width": 2,
+      "bank": "06",
+      "target": "06B69C",
+      "use": "018E4F",
+      "meaning": "Immediate word loaded for weapon +$20. Interpreted in data bank $06 as the body collision rectangle."
+    },
+    {
+      "at": "018FB4",
+      "width": 2,
+      "bank": "06",
+      "target": "06B698",
+      "use": "018FB3",
+      "meaning": "Immediate word installed for the overlap check only, using the same bank-$06 box layout."
+    },
+    {
+      "at": "018ED0",
+      "width": 2,
+      "bank": "01",
+      "target": "018FA0",
+      "use": "018ECF",
+      "meaning": "First free-motion path copies the new integer position."
+    },
+    {
+      "at": "018EF4",
+      "width": 2,
+      "bank": "01",
+      "target": "018FA0",
+      "use": "018EF3",
+      "meaning": "Second free-motion path calls the same retained-body copy."
+    },
+    {
+      "at": "018E99",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "018E98",
+      "meaning": "Long-call operand for the floor probe on every formation tick after attachment."
+    },
+    {
+      "at": "018FBC",
+      "width": 3,
+      "target": "08D865",
+      "use": "018FBB",
+      "meaning": "Long-call operand for the alternate player overlap test."
+    }
+  ],
+  "gaps": [
+    "Static control flow does not establish the ordering of every enemy callback, live collisions, rendering, or all resistance rows. A nonzero target pointer alone proves neither an accepted hit nor a capture.",
+    "The existing contact extractor labels $01:8FC7 for 20 bytes as the follow routine. That address is the operand of EOR at $01:8FC6. The complete integer follow routine spans $01:8FA0 through $01:8FB0, 17 bytes. The $01:8E1E formation receipt also ends inside the call at $01:8E9C. Through its RTS the two handlers occupy $83 bytes.",
+    "The admitted-hit scan shown here is the path through $08:D79A. Other callers may use different admission logic. This review does not assign a meaning to every special response or the optional WRAM link at receiver +$0C.",
+    "Test the first landing and second landing separately from the free-motion frames when comparing target attachment, player contact and shattering. The static early returns alone do not establish a host discrepancy."
+  ]
+}

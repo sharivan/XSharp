@@ -1,0 +1,1071 @@
+{
+  "id": "x3-triad-thunder",
+  "game": "X3",
+  "title": "Triad Thunder arc dispatch, link loss and launch",
+  "summary": "On the SHA1-checked X3 USA image, the weapon loop enters actor $1B with 8-bit A and indexes. Its routine and phase are already even byte offsets. A nonzero upper subtype nibble chooses outgoing initialization. Phases 0, 2 and 4 check three fixed link bytes before advancing. Phase 6 no longer checks them. The outgoing path sets velocity but leaves the record's contact pointer untouched until the first phase-4 update. The update that stores phase 6 still follows the player. Only the next dispatch can move by velocity. Selector 8 reaches flag $B4 with remaining counts 2 and 1 on updates 16 and 17, selecting $B964 and $BA18 respectively. This timing is derived from script data and agrees with the XSharp test expectations. No gameplay or test execution is implied.",
+  "sources": [
+    "docs/parity/x3-triad-thunder/README.md",
+    "EnemyExtractor/PlayerWeaponExtractor.TriadThunder.cs",
+    "XSharp/Engine/Players/X3TriadArc.cs",
+    "XSharp.Tests/TriadThunderArcTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DB9F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Normal weapon loop initializes the first slot and tests occupancy.",
+      "notes": {
+        "80DB9F": "Force A to 16 bits for the direct-page base. Entry widths here represent the normal byte-mode caller.",
+        "80DBA4": "Set direct page to the first weapon record at $10D8. Later iterations return to $DBA5.",
+        "80DBA5": "Force 8-bit accumulator and index registers for the slot test and dispatch.",
+        "80DBA9": "Skip empty records.",
+        "80DBAB": "Visit a nonzero slot through the position-saving entry."
+      }
+    },
+    {
+      "at": "80DBEF",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve integer coordinates and index the weapon directory.",
+      "notes": {
+        "80DBF3": "Save the current integer X word.",
+        "80DBF7": "Save the current integer Y word.",
+        "80DBF9": "Restore byte-wide A. The alternate loop enters here without saving coordinates.",
+        "80DBFD": "Clear only bit 7. A previous in-bounds value of $81 becomes $01.",
+        "80DBFF": "Read the weapon actor ID. The arc uses $1B.",
+        "80DC01": "Double the ID for a two-byte directory entry.",
+        "80DC03": "Program bank $80 supplies the target bank. Offset $36 selects $80:F7DE."
+      }
+    },
+    {
+      "at": "80F87B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $1B wrapper.",
+      "notes": {
+        "80F87B": "Long call into bank $01 with M8/X8 still in effect.",
+        "80F87F": "Return to the original short-call slot loop."
+      }
+    },
+    {
+      "at": "019B3C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary node requests a connecting arc.",
+      "notes": {
+        "019B3C": "Widen indexes for the child allocation.",
+        "019B40": "Pass actor $1B in absolute scratch byte $0000.",
+        "019B43": "Use the node index as the child subtype.",
+        "019B45": "Attempt the allocation. The caller continues without testing carry."
+      }
+    },
+    {
+      "at": "019B7E",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary node requests outgoing lightning.",
+      "notes": {
+        "019B7E": "Broken-link entry clears the node's link byte. Normal expiry enters at $9B80.",
+        "019B82": "Request the same actor $1B.",
+        "019B87": "Add bit 4 to the node index for the outbound form.",
+        "019B89": "Pass that subtype to the same child allocation helper."
+      }
+    },
+    {
+      "at": "019AA1",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Child creation shared by both arc forms.",
+      "notes": {
+        "019AA1": "Shown with the outgoing caller's widths. The connecting caller has X16 already. PHP and the following width changes support both.",
+        "019AA6": "Save the subtype in scratch byte $0001.",
+        "019AA9": "Request a free weapon record.",
+        "019AAD": "On failure skip all child writes and go to the carry-set return.",
+        "019AAF": "Increment the outstanding weapon count only on success.",
+        "019AB4": "Initialize the occupied slot byte to $48.",
+        "019ABA": "Copy the requested actor ID into child +$0A.",
+        "019ABF": "Copy the node's orientation byte.",
+        "019AC5": "Store the saved subtype in child +$0B.",
+        "019AC8": "Set the child routine to zero for the first dispatch.",
+        "019ACB": "Restore the caller's saved status."
+      }
+    },
+    {
+      "at": "019CD3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Primary actor dispatch.",
+      "notes": {
+        "019CD3": "Read the routine as a byte offset with no scaling.",
+        "019CD5": "Jump through six program-bank words. There is no local range check."
+      }
+    },
+    {
+      "at": "019CE4",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Common initialization and connecting box choice.",
+      "notes": {
+        "019CE6": "Install routine 2, the phase dispatcher.",
+        "019CEA": "Initialize +$10 to $FF.",
+        "019CEC": "Initialize +$27 to the same byte.",
+        "019CEE": "Clear +$18.",
+        "019CF0": "Clear +$12 for the common display service.",
+        "019CF4": "Use assembly $0B.",
+        "019CFB": "Store the word $E076. Its consumer is outside this review.",
+        "019CFF": "Keep only the subtype's high nibble, excluding the adjacent byte.",
+        "019D02": "Any nonzero high nibble takes the outgoing path with M16/X8.",
+        "019D0B": "Nonzero connecting node indexes use $B944.",
+        "019D0D": "Node zero selects $B940.",
+        "019D10": "Join the connecting box write."
+      }
+    },
+    {
+      "at": "019D12",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Initialize a connecting arc and follow immediately.",
+      "notes": {
+        "019D12": "Use the other connecting box for nodes 1 and 2.",
+        "019D15": "Write the contact word only on the connecting path.",
+        "019D1B": "Start phase zero.",
+        "019D1D": "Initialize the phase copy to zero as well.",
+        "019D21": "Queue request $3D.",
+        "019D27": "Seed 30 updates.",
+        "019D29": "Increment the contact inhibition byte. This is an increment, not an assignment.",
+        "019D2B": "Clear the arc's own link byte.",
+        "019D2F": "Clear the horizontal mirror bit.",
+        "019D33": "Read selectors $83, $05, $03 for node indexes 0 through 2 in the expected data bank $06.",
+        "019D36": "A clear high bit skips mirroring.",
+        "019D3F": "Toggle bit 6 after stripping selector bit 7.",
+        "019D42": "Start the selected animation.",
+        "019D46": "Enter placement without decrementing the counter or checking links."
+      }
+    },
+    {
+      "at": "019D48",
+      "count": 44,
+      "m": 16,
+      "x": 8,
+      "role": "Initialize outgoing lightning and calculate stored velocities.",
+      "notes": {
+        "019D48": "Force M8/X8 on entry from the high-nibble branch.",
+        "019D4C": "Queue request $3E.",
+        "019D52": "Select attached outgoing phase 4.",
+        "019D54": "Copy phase 4 to +$39.",
+        "019D56": "Clear the arc link byte.",
+        "019D58": "Clear contact inhibition.",
+        "019D5C": "Clear mirror bit 6 before decoding the selector.",
+        "019D63": "Index selectors $07, $88, $08 by the low nibble. Absolute data reads assume DBR=$06.",
+        "019D66": "Only a negative selector requests horizontal mirroring.",
+        "019D6D": "Set mirror bit 6 and pass a seven-bit selector.",
+        "019D70": "Start the outgoing animation.",
+        "019D76": "Clear the inherited vertical flip bit.",
+        "019D78": "Mask bit 7 from absolute $10E9, the first node slot's +$11.",
+        "019D7D": "Merge that shared flip into the arc. Other bits come from the arc itself.",
+        "019D84": "Read direction indexes $00, $15, $0B from the explicit bank-$06 table. Multiply by four for the word pair.",
+        "019D8D": "Fetch the signed X component.",
+        "019D93": "Store four times the component without applying the selector's mirror bit.",
+        "019D95": "Fetch the signed vertical component.",
+        "019D9B": "Apply the shared vertical flip to the scaled component.",
+        "019D9F": "Store Y velocity. The displacement service subtracts this word.",
+        "019DA1": "Go straight to placement with M16/X8. No +$20 store or contact calculation precedes it on this path."
+      }
+    },
+    {
+      "at": "019DA4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Secondary dispatch for routine 2.",
+      "notes": {
+        "019DA4": "Read the phase byte without doubling it.",
+        "019DA6": "Dispatch through four bank-$01 words at offsets 0, 2, 4 and 6."
+      }
+    },
+    {
+      "at": "019C8B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Test all three fixed node slots.",
+      "notes": {
+        "019C8D": "Check bit 7 of the first +$3A byte.",
+        "019C90": "A clear bit fails immediately.",
+        "019C92": "Check the corresponding byte one $40-byte slot later.",
+        "019C95": "A clear second bit also fails.",
+        "019C97": "Test the third slot.",
+        "019C9A": "Only the third bit being set after the other two reaches success.",
+        "019C9C": "Return carry set to request interruption."
+      }
+    },
+    {
+      "at": "019C9E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "All links present.",
+      "notes": {
+        "019C9E": "Return carry clear."
+      }
+    },
+    {
+      "at": "019DB1",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Phase 0 checks links before animation.",
+      "notes": {
+        "019DB1": "Read the three fixed link flags.",
+        "019DB4": "Carry clear continues into this phase's normal work.",
+        "019DB6": "A failed check transfers directly to scatter and scheduled retirement."
+      }
+    },
+    {
+      "at": "019E0C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Phase 2 checks links before animation.",
+      "notes": {
+        "019E0C": "Read the three fixed link flags.",
+        "019E0F": "Carry clear continues into this phase's normal work.",
+        "019E11": "A failed check transfers directly to scatter and scheduled retirement."
+      }
+    },
+    {
+      "at": "019E2D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Phase 4 checks links before animation.",
+      "notes": {
+        "019E2D": "Read the three fixed link flags.",
+        "019E30": "Carry clear continues into this phase's normal work.",
+        "019E32": "A failed check transfers directly to scatter and scheduled retirement."
+      }
+    },
+    {
+      "at": "019DB9",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Phase 0 contact gate and countdown.",
+      "notes": {
+        "019DBB": "A zero flag skips the contact change.",
+        "019DBD": "A nonzero pre-advance flag clears inhibition.",
+        "019DBF": "Decrement the 30-update counter.",
+        "019DC1": "On expiry change selectors immediately instead of advancing the old one.",
+        "019DC3": "Advance the current animation before placement."
+      }
+    },
+    {
+      "at": "019DC7",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Shared placement for connecting phases.",
+      "notes": {
+        "019DCA": "Scale the connecting subtype by four for two signed words per record.",
+        "019DCE": "Read X offsets -16, 0, +16 with DBR=$06.",
+        "019DD5": "Write player X plus offset, preserving the fraction at +$04.",
+        "019DD7": "Read Y offsets -8, +24, -8.",
+        "019DDA": "Negate the offset if the arc's vertical flip bit is set.",
+        "019DE2": "Write player Y plus offset, preserving +$07.",
+        "019DE4": "Tail-call the shared bounds and display service."
+      }
+    },
+    {
+      "at": "019DE8",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Switch to the closing connecting animation.",
+      "notes": {
+        "019DEA": "The two increments change phase 0 to 2.",
+        "019DEE": "Copy the resulting phase.",
+        "019DF2": "Clear the previous horizontal mirror.",
+        "019DF9": "Use closing selectors $84, $06, $04 with DBR=$06.",
+        "019DFC": "Skip the mirror work for a nonnegative selector.",
+        "019E03": "Set bit 6 for a negative selector and use its low seven bits.",
+        "019E06": "Start the closing script.",
+        "019E0A": "Follow the player on the transition update."
+      }
+    },
+    {
+      "at": "019E14",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Phase 2 gates contact before advancing and tests completion afterward.",
+      "notes": {
+        "019E16": "A zero pre-advance flag leaves inhibition untouched.",
+        "019E18": "Increment inhibition for every nonzero flag update.",
+        "019E1A": "Advance the closing animation.",
+        "019E20": "Keep following unless the new flag has bit 7.",
+        "019E26": "A marker only finishes when its remaining count equals one.",
+        "019E2A": "Schedule routine $0A without invoking the interruption path."
+      }
+    },
+    {
+      "at": "019E35",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Phase 4 computes contact and arms free flight.",
+      "notes": {
+        "019E35": "Advance before choosing the contact record.",
+        "019E39": "Calculate the pointer from the new flags and countdown.",
+        "019E3E": "No marker means the arc remains attached.",
+        "019E44": "Wait for the marked entry to have one update remaining.",
+        "019E48": "Two increments install phase 6.",
+        "019E4C": "Copy phase 6 and fall through to player-relative placement one last time."
+      }
+    },
+    {
+      "at": "019E4E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Outgoing placement used on spawn and through the marker update.",
+      "notes": {
+        "019E4E": "Phase 4 normally enters M8/X8. Initialization jumps here M16/X8. REP normalizes both to M16/X16.",
+        "019E52": "Use four bytes per low-nibble index.",
+        "019E58": "With DBR=$06 the X offsets are 0, -32 and +32.",
+        "019E5F": "Replace integer X with player X plus the selected offset.",
+        "019E61": "The corresponding Y offsets are -40, +24 and +24.",
+        "019E64": "Apply vertical flip to the offset.",
+        "019E6C": "Replace integer Y, leaving both position fractions unchanged.",
+        "019E6E": "Check bounds without applying velocity here."
+      }
+    },
+    {
+      "at": "019E72",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Phase 6 free flight.",
+      "notes": {
+        "019E72": "Advance animation without consulting link flags.",
+        "019E76": "Refresh contact before the visibility test.",
+        "019E7B": "If +$0E is zero, retire before moving.",
+        "019E7D": "Apply the stored X velocity by addition and Y velocity by subtraction.",
+        "019E81": "Recheck bounds after movement."
+      }
+    },
+    {
+      "at": "019E85",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Detached retirement.",
+      "notes": {
+        "019E87": "Select routine $0A and return without movement or scatter."
+      }
+    },
+    {
+      "at": "019E8A",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Outgoing hitbox for node zero.",
+      "notes": {
+        "019E8A": "Preserve the caller's M8/X8 status for the return.",
+        "019E92": "Nonzero low nibble means a diagonal path.",
+        "019E96": "Retain seven flag bits, excluding the marker.",
+        "019E9C": "Node zero uses $B968 plus four times the masked flags.",
+        "019E9F": "Join the common pointer write."
+      }
+    },
+    {
+      "at": "019EA1",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Diagonal default hitbox.",
+      "notes": {
+        "019EA6": "Even remaining counts can take the alternate path.",
+        "019EAA": "Odd counts retain all seven low flag bits, including bits 4 and 5.",
+        "019EB0": "Add four times the flags to $B948. Masked $34 therefore selects $BA18.",
+        "019EB3": "Skip the alternate calculation."
+      }
+    },
+    {
+      "at": "019EB5",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Diagonal even-count override.",
+      "notes": {
+        "019EB7": "Isolate bits 4 and 5.",
+        "019EBA": "When both are clear, return to the default diagonal formula.",
+        "019EBD": "Subtract $10 before shifting right twice.",
+        "019EC3": "The three alternate words are $B95C, $B960 and $B964."
+      }
+    },
+    {
+      "at": "019EC6",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Commit the computed box.",
+      "notes": {
+        "019EC6": "Write the word to +$20.",
+        "019EC8": "Restore the entry status."
+      }
+    },
+    {
+      "at": "019EC9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the phase caller.",
+      "notes": {
+        "019EC9": "Both callers use M8/X8 after the restored status."
+      }
+    },
+    {
+      "at": "019ECA",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Primary routine 6 re-enters active processing.",
+      "notes": {
+        "019ECC": "Reset only +$01 to 2.",
+        "019ECE": "Dispatch the current +$02 in the same update. This route does not reload +$39."
+      }
+    },
+    {
+      "at": "019ED1",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Shared interruption handler for routines 4 and 8 and failed link checks.",
+      "notes": {
+        "019ED5": "Schedule retirement before processing any fragments.",
+        "019EDB": "Strip the image update bit.",
+        "019EDF": "Subtract ten from the image number. No range test precedes the lookup.",
+        "019EE3": "Fetch the relative offset byte from the image directory.",
+        "019EEA": "Keep the zero-extended cursor in +$3B.",
+        "019EEE": "Read the next record's direction byte using the same base.",
+        "019EF8": "Stop on $FF.",
+        "019EFA": "Request a fragment for the current triple.",
+        "019F01": "Three increments advance to the next direction and offset pair.",
+        "019F03": "Continue until the sentinel."
+      }
+    },
+    {
+      "at": "019F05",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "End of fragment run.",
+      "notes": {
+        "019F05": "Restore byte accumulator width before returning."
+      }
+    },
+    {
+      "at": "019F97",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Routine $0A retirement.",
+      "notes": {
+        "019F97": "Clear the subtype.",
+        "019F99": "Decrement the outstanding weapon count.",
+        "019F9C": "Tail-call the common release service."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor $1B direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary byte offset. Values $00, $02, $04, $06, $08 and $0A select six bank-$01 handlers.",
+      "refs": [
+        "019CD3",
+        "019CE6",
+        "019E2A",
+        "019E87",
+        "019ECC",
+        "019ED5"
+      ]
+    },
+    {
+      "base": "Actor $1B direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Phase byte offset. Connecting phases use 0 and 2. Outgoing phases use 4 while attached and 6 in flight.",
+      "refs": [
+        "019DA4",
+        "019D1B",
+        "019D52",
+        "019DEA",
+        "019E48"
+      ]
+    },
+    {
+      "base": "Actor $1B direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. Both placement paths leave the preceding fractional byte alone.",
+      "refs": [
+        "019DD5",
+        "019E5F"
+      ]
+    },
+    {
+      "base": "Actor $1B direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. The offset is signed and can be inverted before adding player Y.",
+      "refs": [
+        "019DE2",
+        "019E6C"
+      ]
+    },
+    {
+      "base": "Actor $1B direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Actor ID $1B is doubled by the shared directory dispatch.",
+      "refs": [
+        "80DBFF",
+        "80DC01",
+        "019ABA"
+      ]
+    },
+    {
+      "base": "Actor $1B direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype. The producer supplies node 0, 1 or 2 and ORs $10 for outgoing arcs. The consumer tests the whole upper nibble.",
+      "refs": [
+        "019B87",
+        "019AC5",
+        "019CFD",
+        "019D31",
+        "019D5E",
+        "019E50"
+      ]
+    },
+    {
+      "base": "Actor $1B direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Display state. Dispatch clears bit 7 first. Phase 6 tests the entire remaining byte for zero before movement.",
+      "refs": [
+        "80DBFD",
+        "019E79",
+        "019E7B"
+      ]
+    },
+    {
+      "base": "Actor $1B direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation flags. Connecting phases gate contact on any nonzero byte before advancement. Marker checks use bit 7 afterward. Contact formulas use the low seven bits or bits 4 and 5.",
+      "refs": [
+        "019DB9",
+        "019E14",
+        "019E3C",
+        "019E94",
+        "019EA8",
+        "019EB5"
+      ]
+    },
+    {
+      "base": "Actor $1B direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 mirrors horizontally. Bit 7 is the vertical flip. Outgoing initialization obtains bit 7 from absolute $10E9.",
+      "refs": [
+        "019D2F",
+        "019D3F",
+        "019D6D",
+        "019D76",
+        "019D7D"
+      ]
+    },
+    {
+      "base": "Actor $1B direct page",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Remaining animation count. One on a marked entry completes phase 2 or 4. Parity also selects the diagonal contact path.",
+      "refs": [
+        "019E22",
+        "019E40",
+        "019EA1"
+      ]
+    },
+    {
+      "base": "Actor $1B direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Animation assembly ID $0B.",
+      "refs": [
+        "019CF4"
+      ]
+    },
+    {
+      "base": "Actor $1B direct page",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "The low seven image bits index the scatter directory after subtracting ten.",
+      "refs": [
+        "019ED9",
+        "019EDB",
+        "019EDF"
+      ]
+    },
+    {
+      "base": "Actor $1B direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed X speed word. The three node values are 0, -1636 and +1636 in units of 1/256 pixel per movement update.",
+      "refs": [
+        "019D8D",
+        "019D93",
+        "019E7D"
+      ]
+    },
+    {
+      "base": "Actor $1B direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed Y speed word. Before flip the values are +2048, -1228 and -1228. Subtracting this word gives the screen-space displacement.",
+      "refs": [
+        "019D95",
+        "019D9B",
+        "019D9F",
+        "019E7D"
+      ]
+    },
+    {
+      "base": "Actor $1B direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Contact record address in the expected bank $06. Connecting initialization assigns it immediately. Outgoing placement skips this write until the first phase-4 update.",
+      "refs": [
+        "019D15",
+        "019DA1",
+        "019E39",
+        "019EC6"
+      ]
+    },
+    {
+      "base": "Actor $1B direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Contact inhibition counter. Connecting initialization increments it. A nonzero phase-0 flag clears it, while a nonzero phase-2 flag increments it again. Outgoing initialization clears it.",
+      "refs": [
+        "019D29",
+        "019D58",
+        "019DBD",
+        "019E18"
+      ]
+    },
+    {
+      "base": "Actor $1B direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Connecting countdown. Begin at 30, decrement once per successful phase-0 update and switch animation on the zero result.",
+      "refs": [
+        "019D27",
+        "019DBF",
+        "019DC1"
+      ]
+    },
+    {
+      "base": "Actor $1B direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Copy of the selected phase at initialization and transitions. Primary routine 6 dispatches +$02 directly.",
+      "refs": [
+        "019D1D",
+        "019D54",
+        "019DEE",
+        "019E4C",
+        "019ECE"
+      ]
+    },
+    {
+      "base": "Actor $1B direct page",
+      "offset": "+$3B",
+      "size": 2,
+      "meaning": "Scatter cursor. The initial directory byte is zero extended. Each attempted record advances by three.",
+      "refs": [
+        "019EEA",
+        "019EEC",
+        "019EFD",
+        "019EFF",
+        "019F01"
+      ]
+    },
+    {
+      "base": "Fixed node records at $10D8, $1118 and $1158",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Bit 7 must be set in all three slots. These absolute checks do not test actor IDs.",
+      "refs": [
+        "019C8D",
+        "019C92",
+        "019C97"
+      ]
+    },
+    {
+      "base": "First node record at $10D8",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 7 supplies the outgoing arc vertical flip independently of the allocating node.",
+      "refs": [
+        "019D78"
+      ]
+    },
+    {
+      "base": "Weapon count",
+      "offset": "$0A0D",
+      "size": 1,
+      "meaning": "Increment on successful allocation and decrement on the shared retirement path.",
+      "refs": [
+        "019AAF",
+        "019F99"
+      ]
+    },
+    {
+      "base": "Direction table at $06:E18E",
+      "offset": "+4 * direction",
+      "size": 4,
+      "meaning": "Each entry is two signed little-endian words, X followed by Y. The direction indices for arcs come from $06:B980 and the two components are scaled by four.",
+      "refs": [
+        "019D84",
+        "019D8D",
+        "019D95"
+      ]
+    },
+    {
+      "base": "Outgoing position table at $06:B9B0",
+      "offset": "+4 * node",
+      "size": 4,
+      "meaning": "Signed integer X and Y offsets. In node order these pairs are (0,-40), (-32,24), (+32,24) before vertical flip.",
+      "refs": [
+        "019E58",
+        "019E61"
+      ]
+    },
+    {
+      "base": "Scatter directory and records at $01:9FA0",
+      "offset": "+image - 10",
+      "size": 1,
+      "meaning": "For images 10 through 39 the directory contains offsets relative to its own base. Each run consists of three-byte records and ends with $FF.",
+      "refs": [
+        "019EE3",
+        "019EEE",
+        "019EF5",
+        "019EFA"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "019DB2",
+      "width": 2,
+      "target": "019C8B",
+      "use": "019DB1",
+      "meaning": "Check all three links before phase 0.",
+      "bank": "01"
+    },
+    {
+      "at": "019DB7",
+      "width": 2,
+      "target": "019ED1",
+      "use": "019DB6",
+      "meaning": "Phase 0 failure jumps to scatter.",
+      "bank": "01"
+    },
+    {
+      "at": "019E0D",
+      "width": 2,
+      "target": "019C8B",
+      "use": "019E0C",
+      "meaning": "Check all three links before phase 2.",
+      "bank": "01"
+    },
+    {
+      "at": "019E12",
+      "width": 2,
+      "target": "019ED1",
+      "use": "019E11",
+      "meaning": "Phase 2 failure jumps to scatter.",
+      "bank": "01"
+    },
+    {
+      "at": "019E2E",
+      "width": 2,
+      "target": "019C8B",
+      "use": "019E2D",
+      "meaning": "Check all three links before phase 4.",
+      "bank": "01"
+    },
+    {
+      "at": "019E33",
+      "width": 2,
+      "target": "019ED1",
+      "use": "019E32",
+      "meaning": "Phase 4 failure jumps to scatter.",
+      "bank": "01"
+    },
+    {
+      "at": "80F7DE",
+      "width": 2,
+      "target": "80F87B",
+      "use": "80DC03",
+      "meaning": "Actor $1B at byte offset $36 in the program-bank weapon directory.",
+      "bank": "80"
+    },
+    {
+      "at": "019CD8",
+      "width": 2,
+      "target": "019CE4",
+      "use": "019CD5",
+      "meaning": "Routine $00, initialize.",
+      "bank": "01"
+    },
+    {
+      "at": "019CDA",
+      "width": 2,
+      "target": "019DA4",
+      "use": "019CD5",
+      "meaning": "Routine $02, dispatch phase.",
+      "bank": "01"
+    },
+    {
+      "at": "019CDC",
+      "width": 2,
+      "target": "019ED1",
+      "use": "019CD5",
+      "meaning": "Routine $04, scatter.",
+      "bank": "01"
+    },
+    {
+      "at": "019CDE",
+      "width": 2,
+      "target": "019ECA",
+      "use": "019CD5",
+      "meaning": "Routine $06, resume current phase.",
+      "bank": "01"
+    },
+    {
+      "at": "019CE0",
+      "width": 2,
+      "target": "019ED1",
+      "use": "019CD5",
+      "meaning": "Routine $08, scatter through the same entry as routine 4.",
+      "bank": "01"
+    },
+    {
+      "at": "019CE2",
+      "width": 2,
+      "target": "019F97",
+      "use": "019CD5",
+      "meaning": "Routine $0A, retire.",
+      "bank": "01"
+    },
+    {
+      "at": "019DA9",
+      "width": 2,
+      "target": "019DB1",
+      "use": "019DA6",
+      "meaning": "Phase 0, connecting countdown.",
+      "bank": "01"
+    },
+    {
+      "at": "019DAB",
+      "width": 2,
+      "target": "019E0C",
+      "use": "019DA6",
+      "meaning": "Phase 2, closing connection.",
+      "bank": "01"
+    },
+    {
+      "at": "019DAD",
+      "width": 2,
+      "target": "019E2D",
+      "use": "019DA6",
+      "meaning": "Phase 4, attached outgoing lightning.",
+      "bank": "01"
+    },
+    {
+      "at": "019DAF",
+      "width": 2,
+      "target": "019E72",
+      "use": "019DA6",
+      "meaning": "Phase 6, detached flight.",
+      "bank": "01"
+    },
+    {
+      "at": "80DBAC",
+      "width": 2,
+      "target": "80DBEF",
+      "use": "80DBAB",
+      "meaning": "Normal slot dispatch.",
+      "bank": "80"
+    },
+    {
+      "at": "80F87C",
+      "width": 3,
+      "target": "019CD3",
+      "use": "80F87B",
+      "meaning": "Arc actor entry."
+    },
+    {
+      "at": "019B46",
+      "width": 2,
+      "target": "019AA1",
+      "use": "019B45",
+      "meaning": "Allocate connecting arc.",
+      "bank": "01"
+    },
+    {
+      "at": "019B8A",
+      "width": 2,
+      "target": "019AA1",
+      "use": "019B89",
+      "meaning": "Allocate outgoing arc.",
+      "bank": "01"
+    },
+    {
+      "at": "019AAA",
+      "width": 3,
+      "target": "02D8C4",
+      "use": "019AA9",
+      "meaning": "Weapon slot allocator."
+    },
+    {
+      "at": "019D43",
+      "width": 3,
+      "target": "04B967",
+      "use": "019D42",
+      "meaning": "Select connecting animation."
+    },
+    {
+      "at": "019D71",
+      "width": 3,
+      "target": "04B967",
+      "use": "019D70",
+      "meaning": "Select outgoing animation."
+    },
+    {
+      "at": "019D9C",
+      "width": 3,
+      "target": "018CB3",
+      "use": "019D9B",
+      "meaning": "Apply vertical sign to stored velocity."
+    },
+    {
+      "at": "019DA2",
+      "width": 2,
+      "target": "019E4E",
+      "use": "019DA1",
+      "meaning": "Initial outgoing placement bypasses the contact calculation.",
+      "bank": "01"
+    },
+    {
+      "at": "019E07",
+      "width": 3,
+      "target": "04B967",
+      "use": "019E06",
+      "meaning": "Select closing animation."
+    },
+    {
+      "at": "019E36",
+      "width": 3,
+      "target": "04B94A",
+      "use": "019E35",
+      "meaning": "Advance the attached outgoing script."
+    },
+    {
+      "at": "019E3A",
+      "width": 2,
+      "target": "019E8A",
+      "use": "019E39",
+      "meaning": "First and subsequent attached contact updates.",
+      "bank": "01"
+    },
+    {
+      "at": "019E65",
+      "width": 3,
+      "target": "018CB3",
+      "use": "019E64",
+      "meaning": "Apply vertical sign to the outgoing placement offset."
+    },
+    {
+      "at": "019E73",
+      "width": 3,
+      "target": "04B94A",
+      "use": "019E72",
+      "meaning": "Advance in free flight."
+    },
+    {
+      "at": "019E77",
+      "width": 2,
+      "target": "019E8A",
+      "use": "019E76",
+      "meaning": "Refresh the detached hitbox.",
+      "bank": "01"
+    },
+    {
+      "at": "019E7E",
+      "width": 3,
+      "target": "02D78E",
+      "use": "019E7D",
+      "meaning": "Apply velocity."
+    },
+    {
+      "at": "019E82",
+      "width": 3,
+      "target": "02D636",
+      "use": "019E81",
+      "meaning": "Post-movement bounds service."
+    },
+    {
+      "at": "019ECF",
+      "width": 2,
+      "target": "019DA4",
+      "use": "019ECE",
+      "meaning": "Resume phase dispatch immediately.",
+      "bank": "01"
+    },
+    {
+      "at": "019EFB",
+      "width": 2,
+      "target": "019F08",
+      "use": "019EFA",
+      "meaning": "Request one scatter fragment.",
+      "bank": "01"
+    },
+    {
+      "at": "019F9D",
+      "width": 3,
+      "target": "02D933",
+      "use": "019F9C",
+      "meaning": "Release this weapon record."
+    }
+  ],
+  "gaps": [
+    "Absolute indexed reads of $B9xx assume DBR=$06, consistent with the local bank-$06 tables and the XSharp extractor. The bank setup upstream of the slot loop is outside these blocks.",
+    "The fixed-slot link and flip checks do not establish how a fragmented allocation with unrelated occupants should map to a linked entity model. The code shown also does not establish the external causes of primary routines 4, 6 or 8.",
+    "This is a static review of one revision. The contact consumer, fragment allocation success, release side effects, bounds behavior in other modes and exact frame parity in gameplay remain outside the result."
+  ]
+}

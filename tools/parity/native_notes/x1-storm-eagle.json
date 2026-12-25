@@ -1,0 +1,701 @@
+{
+  "id": "x1-storm-eagle",
+  "game": "X1",
+  "title": "Storm Eagle flight, repeat targeting and return",
+  "summary": "Static X1 USA analysis. The combat caller indexes the dive handler with offset 2. Byte immediates at $87:D99A and $87:DB44 and the adjacent LDX/STX pairs at $87:DC61 establish M8/X8 at entry and X8 across REP #$20. The climb moves before testing its integer height. A repeat resets only integer Y to camera top minus 48, consumes one pending pass at the next entry and moves up 1.5 again on the following climb before sampling a fresh target. Thus the new aim uses top minus 50 for a retained fraction below one half or top minus 49 otherwise, assuming a fixed camera. For every possible retained fraction this repeat takes 81 diagonal updates to reach the lower threshold. A dive starting at exactly top minus 48 takes 80. The diagonal adds X and subtracts Y velocity, whereas the final return updates Y alone. The controller models these phases and keeps stored horizontal speed through the return.",
+  "sources": [
+    "docs/bosses/review/X1-StormEagle.md",
+    "docs/bosses/encounters/X1-StormEagle.md",
+    "MegaEDXCore/Research/mmx1-storm-eagle.json",
+    "XSharp.Bosses.X1/Controllers/StormEagleControl.cs",
+    "XSharp.Tests/X1StormEagleControlTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "87D85C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the high-level body update.",
+      "notes": {
+        "87D85C": "Read a byte offset from the body slot.",
+        "87D85E": "Use a word from the program bank. Offset 4 enters combat."
+      }
+    },
+    {
+      "at": "87D992",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Transfer from the introductory delay into combat.",
+      "notes": {
+        "87D992": "Count down the release delay.",
+        "87D994": "Keep the current body state until expiration.",
+        "87D996": "Call the release helper before changing state.",
+        "87D99C": "Select combat for the next body dispatch.",
+        "87D99E": "Select action zero, initially wind."
+      }
+    },
+    {
+      "at": "87D9A1",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Call one attack handler before checking animation cues.",
+      "notes": {
+        "87D9A3": "Merge the saved mask into the slot flags before the action.",
+        "87D9A5": "Read an even action offset, with 2 identifying the dive.",
+        "87D9A7": "Call the word selected from four entries at $87:DA22.",
+        "87D9AA": "The selected handler returns here for cue processing.",
+        "87D9AD": "Start the subsequent damage pass with row 7. The cooldown check lies outside this slice."
+      }
+    },
+    {
+      "at": "87DB33",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch one of six dive phases.",
+      "notes": {
+        "87DB33": "Use the substate as a byte offset without scaling.",
+        "87DB35": "Jump through a program-bank word. Each phase returns to the outer combat caller."
+      }
+    },
+    {
+      "at": "87DB44",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Enter flight and decide how many passes remain.",
+      "notes": {
+        "87DB46": "Set phase 2 now. Its first movement occurs on the next dispatch.",
+        "87DB4A": "An already airborne actor skips the selector reset and still sets the climb speed.",
+        "87DB4E": "Mirror selector 5 in the slot.",
+        "87DB50": "Initialize the flight pose.",
+        "87DB56": "Mark the actor airborne with $FF.",
+        "87DB5D": "Store +$0180. The vertical integrator subtracts this value to climb 1.5 pixels.",
+        "87DB63": "A nonzero remainder bypasses both length draws and consumes one pending pass.",
+        "87DB65": "Draw once for a single pass versus a batch.",
+        "87DB6D": "Values 0 through 3 of the low nibble leave the zero remainder untouched.",
+        "87DB6F": "Only values 4 through 15 trigger a second draw.",
+        "87DB78": "Store 6 through 9 total passes before accounting for the current one.",
+        "87DB7A": "Subtract the pass being started, leaving 5 through 8 on a newly drawn batch."
+      }
+    },
+    {
+      "at": "87DB7D",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Climb first, test integer height and set up the positive-X path.",
+      "notes": {
+        "87DB7D": "Advance the current animation before climbing.",
+        "87DB81": "Subtract vertical speed from the fixed-point Y coordinate even on repeated passes.",
+        "87DB8D": "A negative camera-top minus actor-Y difference skips targeting.",
+        "87DB92": "Also skip targeting if the nonnegative difference is below 48. There is no snap here.",
+        "87DB9A": "Save integer player Y minus post-step actor Y in the shared scratch word.",
+        "87DB9D": "Draw a direction with the accumulator wide. The random helper preserves the caller flags.",
+        "87DBA2": "A zero low bit takes the negative-X branch.",
+        "87DBAB": "Odd draw places the integer X at player X minus the saved height. Fraction +$04 survives.",
+        "87DBB0": "Join the velocity write with +4 pixels per update."
+      }
+    },
+    {
+      "at": "87DBB2",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Set up the negative-X path.",
+      "notes": {
+        "87DBB6": "Add the sampled height to player X.",
+        "87DBB9": "Replace just the integer X word.",
+        "87DBBB": "Select -4 pixels per update."
+      }
+    },
+    {
+      "at": "87DBBE",
+      "count": 16,
+      "m": 16,
+      "x": 8,
+      "role": "Arm the diagonal motion and switch assembly and selector.",
+      "notes": {
+        "87DBBE": "Store the signed horizontal speed from the chosen branch.",
+        "87DBC3": "Store -$0400 for Y. Subtraction moves the actor down four pixels.",
+        "87DBC9": "The next dispatch enters diagonal movement, phase 4.",
+        "87DBCD": "Switch to assembly $8A.",
+        "87DBD1": "Clear flag bit 0 while leaving other bits intact.",
+        "87DBD5": "Set selector 2.",
+        "87DBD7": "Start the dive animation.",
+        "87DBDB": "Call the frame transfer service for the changed assembly.",
+        "87DBE1": "Request cue $0E on entry."
+      }
+    },
+    {
+      "at": "87DBE5",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Common climb exit after either threshold result.",
+      "notes": {
+        "87DBE5": "Both the wide comparison exits and the narrow setup path converge on SEP. Decode from the wide incoming edge.",
+        "87DBE7": "Refresh facing from integer positions after any X displacement."
+      }
+    },
+    {
+      "at": "87DBEC",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate a diagonal step and test for the bottom limit.",
+      "notes": {
+        "87DBEC": "Advance the dive pose.",
+        "87DBF0": "Apply both speed words. No floor probe occurs in this handler.",
+        "87DBFC": "A negative integer actor-Y minus camera-top difference continues the dive.",
+        "87DC01": "Continue for heights below 272. Equality enters the wait without snapping Y."
+      }
+    },
+    {
+      "at": "87DC03",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Begin a forty-update wait below the camera.",
+      "notes": {
+        "87DC07": "Select phase 6.",
+        "87DC0B": "Set the shared timer to 40. Decrement starts at the next dispatch."
+      }
+    },
+    {
+      "at": "87DC0D",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Finish the diagonal update.",
+      "notes": {
+        "87DC0D": "Normalize both the 16-bit comparison exit and the 8-bit transition exit to M8."
+      }
+    },
+    {
+      "at": "87DC10",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Wait below the camera, then reposition or start another pass.",
+      "notes": {
+        "87DC10": "The wait performs no position integration.",
+        "87DC12": "While nonzero, return via the common RTS.",
+        "87DC1D": "Replace integer Y with camera top minus 48. Preserve +$07 and all of X.",
+        "87DC23": "Restore flag bit 0.",
+        "87DC27": "Restore assembly $89.",
+        "87DC2B": "Restore selector 5 even when another pass is pending.",
+        "87DC2D": "Initialize the restored flight pose.",
+        "87DC33": "A zero remainder enters the vertical return setup.",
+        "87DC35": "A remaining pass restarts at phase zero. That entry, then a separate climb update, precedes the next aim."
+      }
+    },
+    {
+      "at": "87DC38",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Set up a vertical return with the last horizontal speed retained.",
+      "notes": {
+        "87DC3D": "Store -$0100. The Y-only integrator descends one pixel per update.",
+        "87DC43": "Select phase 8 without touching horizontal speed.",
+        "87DC45": "Also serves as the early return for a nonzero wait timer."
+      }
+    },
+    {
+      "at": "87DC46",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Descend until reaching the hover height.",
+      "notes": {
+        "87DC46": "Update Y only. The stored X velocity remains unused.",
+        "87DC4A": "Advance animation after movement on this phase.",
+        "87DC4E": "Face the player before the height test.",
+        "87DC5A": "Keep descending while the signed difference is negative.",
+        "87DC5F": "A nonnegative difference below 64 also continues the return.",
+        "87DC63": "Store phase $0A using the byte index register even though A is wide.",
+        "87DC67": "Set 24 hover updates without resetting either velocity word."
+      }
+    },
+    {
+      "at": "87DC69",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Exit the vertical return phase.",
+      "notes": {
+        "87DC69": "Restore the byte accumulator for the combat caller."
+      }
+    },
+    {
+      "at": "87DC6C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Hold position, update facing and choose the next action.",
+      "notes": {
+        "87DC6C": "Advance animation with no motion integration.",
+        "87DC70": "Refresh facing on each hover update.",
+        "87DC74": "Decrement the 24-update timer.",
+        "87DC76": "Keep hovering when time remains.",
+        "87DC78": "On expiration choose the next attack, leaving execution of its first handler for a later dispatch."
+      }
+    },
+    {
+      "at": "87DE1F",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Choose a successor action using a descending row scan.",
+      "notes": {
+        "87DE23": "Compute the last index of a four-byte row as twice the action offset plus 3. Dive starts at index 7.",
+        "87DE28": "Draw once and use the low five bits.",
+        "87DE2F": "With DBR $86 as in the encounter catalog, the dive row at $86:D41F is 4, 2, 10, 16 in forward order.",
+        "87DE32": "Unsigned borrow selects this action. From dive the first interval is egg, draws 0 through 15.",
+        "87DE36": "Try tornado for 16 through 25 and dive for 26 through 27. Reaching Y zero selects wind for 28 through 31 without reading the weight at row index 0.",
+        "87DE3A": "Store twice the selected ordinal, the byte offset for the outer table.",
+        "87DE3C": "Reset the substate for the next action."
+      }
+    },
+    {
+      "at": "82825D",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Apply signed Y velocity to the three-byte coordinate.",
+      "notes": {
+        "82825D": "Preserve the incoming processor status.",
+        "828263": "Subtract the speed from fraction and low integer byte together.",
+        "828265": "Save the low two bytes without losing the subtraction carry.",
+        "82826B": "A negative speed needs an extension byte of $FF.",
+        "82826F": "Propagate the borrow with a zero extension for nonnegative speed.",
+        "828271": "Finish the high integer byte.",
+        "828273": "Restore M and X from the caller."
+      }
+    },
+    {
+      "at": "828274",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from a nonnegative Y step.",
+      "notes": {
+        "828274": "The climb invokes this helper in byte mode."
+      }
+    },
+    {
+      "at": "828275",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Propagate the borrow for negative Y speed.",
+      "notes": {
+        "828277": "Subtract the negative sign extension with the carry from the low subtraction.",
+        "828279": "Commit the high integer byte.",
+        "82827B": "Restore caller status."
+      }
+    },
+    {
+      "at": "82827C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from a negative Y step.",
+      "notes": {
+        "82827C": "The return phase calls with byte registers."
+      }
+    },
+    {
+      "at": "82820A",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate the diagonal step with independent carry chains.",
+      "notes": {
+        "82820B": "Widen A and clear carry for X addition.",
+        "82820F": "Add horizontal speed to fraction and low X byte.",
+        "828211": "Commit the low X word.",
+        "828219": "Use zero extension for nonnegative X speed, otherwise decrement zero to $FF.",
+        "82821E": "Commit the high X byte after adding sign extension and carry.",
+        "828225": "Subtract Y speed with a fresh carry.",
+        "828227": "Save the low Y word.",
+        "82822B": "Reuse the low scratch byte for the sign extension.",
+        "828230": "Negative Y speeds set scratch to $FF by decrementing zero.",
+        "82823A": "Save the high Y byte after subtracting the extension and borrow.",
+        "82823C": "Restore the caller status."
+      }
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from a diagonal step.",
+      "notes": {
+        "82823D": "Dive calls this service in byte mode."
+      }
+    },
+    {
+      "at": "84AC9B",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Set facing from unsigned integer X comparison.",
+      "notes": {
+        "84ACA0": "Clear bit 6 without changing the other slot flags.",
+        "84ACA8": "Player X minus actor X leaves carry set at equality or when the player is farther right.",
+        "84ACAE": "Rotate the comparison carry into bit 7 of a zero byte.",
+        "84ACB0": "After the shift, set bit 6 for right-facing, including equality.",
+        "84ACB2": "Restore caller status."
+      }
+    },
+    {
+      "at": "84ACB3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after setting facing.",
+      "notes": {
+        "84ACB3": "All three reviewed flight callers enter in byte mode."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Storm Eagle direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Body dispatch byte offset. Value 4 selects combat.",
+      "refs": [
+        "87D85C",
+        "87D99C"
+      ]
+    },
+    {
+      "base": "Storm Eagle direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Attack table byte offset. Values 0, 2, 4 and 6 select wind, dive, tornado and egg.",
+      "refs": [
+        "87D99E",
+        "87D9A5",
+        "87DE1F",
+        "87DE3A"
+      ]
+    },
+    {
+      "base": "Storm Eagle direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Dive phase offset. The sequence is entry, climb, diagonal, wait, vertical return and hover at even offsets 0 through 10 decimal.",
+      "refs": [
+        "87DB33",
+        "87DB46",
+        "87DBC9",
+        "87DC07",
+        "87DC35",
+        "87DC43",
+        "87DC63",
+        "87DE3C"
+      ]
+    },
+    {
+      "base": "Storm Eagle direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Horizontal position with fraction first, followed by a little-endian integer word at +$05. Targeting writes only that integer.",
+      "refs": [
+        "87DBAB",
+        "87DBB9",
+        "82820D",
+        "828211",
+        "82821E",
+        "84ACA8"
+      ]
+    },
+    {
+      "base": "Storm Eagle direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Vertical position with fraction first, followed by an integer word at +$08. Camera tests and integer resets ignore the fraction.",
+      "refs": [
+        "87DB8B",
+        "87DB98",
+        "87DBF6",
+        "87DC1D",
+        "87DC54",
+        "828265",
+        "828279",
+        "828227"
+      ]
+    },
+    {
+      "base": "Storm Eagle direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 0 is cleared entering the dive and restored after the wait. Bit 6 is set when integer player X is at least actor X.",
+      "refs": [
+        "87DBD1",
+        "87DC23",
+        "84ACA0",
+        "84ACB0"
+      ]
+    },
+    {
+      "base": "Storm Eagle direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Assembly identifier, $8A for the diagonal and $89 on repositioning.",
+      "refs": [
+        "87DBCD",
+        "87DC27"
+      ]
+    },
+    {
+      "base": "Storm Eagle direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in 1/256 pixel per update, added only in the diagonal phase here.",
+      "refs": [
+        "87DBBE",
+        "82820F",
+        "828217"
+      ]
+    },
+    {
+      "base": "Storm Eagle direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical velocity in 1/256 pixel per update, subtracted from position. XSharp stores the opposite Y sign.",
+      "refs": [
+        "87DB5D",
+        "87DBC3",
+        "87DC3D",
+        "828263",
+        "828225"
+      ]
+    },
+    {
+      "base": "Storm Eagle direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Airborne marker. Zero on entry selects the initial pose setup and is replaced with $FF.",
+      "refs": [
+        "87DB48",
+        "87DB56"
+      ]
+    },
+    {
+      "base": "Storm Eagle direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Shared countdown in actor updates. Loaded with 40 below the screen or 24 at hover height.",
+      "refs": [
+        "87DC0B",
+        "87DC10",
+        "87DC67",
+        "87DC74"
+      ]
+    },
+    {
+      "base": "Storm Eagle direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Passes still pending after the active pass is consumed. A single pass leaves zero. A new batch leaves 5 through 8.",
+      "refs": [
+        "87DB61",
+        "87DB78",
+        "87DB7A",
+        "87DC31"
+      ]
+    },
+    {
+      "base": "Storm Eagle direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Pose selector mirror. Value 5 accompanies climb and return, value 2 accompanies the dive.",
+      "refs": [
+        "87DB4E",
+        "87DBD5",
+        "87DC2B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Temporary signed height difference in integer pixels for aiming. Later the diagonal integrator reuses the low byte for sign extension.",
+      "refs": [
+        "87DB9A",
+        "87DBA8",
+        "87DBB6",
+        "82822B",
+        "828232",
+        "828237"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Integer player X at targeting and subsequent facing checks.",
+      "refs": [
+        "87DBA4",
+        "87DBB2",
+        "84ACA4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Integer player Y sampled once when a climb qualifies for dive entry.",
+      "refs": [
+        "87DB94"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E50",
+      "size": 2,
+      "meaning": "Camera top in integer pixels, sampled separately for the climb, dive, wait exit and return.",
+      "refs": [
+        "87DB87",
+        "87DBF9",
+        "87DC16",
+        "87DC57"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "87D865",
+      "width": 2,
+      "bank": "87",
+      "target": "87D9A1",
+      "use": "87D85E",
+      "meaning": "Body state 4 in the four-word table at $87:D861."
+    },
+    {
+      "at": "87DA24",
+      "width": 2,
+      "bank": "87",
+      "target": "87DB33",
+      "use": "87D9A7",
+      "meaning": "Attack offset 2 in the four-word program-bank call table at $87:DA22."
+    },
+    {
+      "at": "87DB38",
+      "width": 2,
+      "bank": "87",
+      "target": "87DB44",
+      "use": "87DB35",
+      "meaning": "Dive table at $87:DB38, byte offset 0 of six words, selects entry."
+    },
+    {
+      "at": "87DB3A",
+      "width": 2,
+      "bank": "87",
+      "target": "87DB7D",
+      "use": "87DB35",
+      "meaning": "Dive table at $87:DB38, byte offset 2 of six words, selects climb."
+    },
+    {
+      "at": "87DB3C",
+      "width": 2,
+      "bank": "87",
+      "target": "87DBEC",
+      "use": "87DB35",
+      "meaning": "Dive table at $87:DB38, byte offset 4 of six words, selects diagonal movement."
+    },
+    {
+      "at": "87DB3E",
+      "width": 2,
+      "bank": "87",
+      "target": "87DC10",
+      "use": "87DB35",
+      "meaning": "Dive table at $87:DB38, byte offset 6 of six words, selects offscreen wait."
+    },
+    {
+      "at": "87DB40",
+      "width": 2,
+      "bank": "87",
+      "target": "87DC46",
+      "use": "87DB35",
+      "meaning": "Dive table at $87:DB38, byte offset 8 of six words, selects vertical return."
+    },
+    {
+      "at": "87DB42",
+      "width": 2,
+      "bank": "87",
+      "target": "87DC6C",
+      "use": "87DB35",
+      "meaning": "Dive table at $87:DB38, byte offset 10 of six words, selects hover."
+    },
+    {
+      "at": "87DC79",
+      "width": 2,
+      "bank": "87",
+      "target": "87DE1F",
+      "use": "87DC78",
+      "meaning": "Direct near call when the hover countdown reaches zero."
+    },
+    {
+      "at": "87DB82",
+      "width": 3,
+      "bank": "82",
+      "target": "82825D",
+      "use": "87DB81",
+      "meaning": "Long call for vertical climb."
+    },
+    {
+      "at": "87DBF1",
+      "width": 3,
+      "bank": "82",
+      "target": "82820A",
+      "use": "87DBF0",
+      "meaning": "Long call for diagonal integration."
+    },
+    {
+      "at": "87DC47",
+      "width": 3,
+      "bank": "82",
+      "target": "82825D",
+      "use": "87DC46",
+      "meaning": "Long call for vertical descent."
+    },
+    {
+      "at": "87DBE8",
+      "width": 3,
+      "bank": "84",
+      "target": "84AC9B",
+      "use": "87DBE7",
+      "meaning": "Long call for climb and target facing."
+    },
+    {
+      "at": "87DC4F",
+      "width": 3,
+      "bank": "84",
+      "target": "84AC9B",
+      "use": "87DC4E",
+      "meaning": "Long call for return facing."
+    },
+    {
+      "at": "87DC71",
+      "width": 3,
+      "bank": "84",
+      "target": "84AC9B",
+      "use": "87DC70",
+      "meaning": "Long call for hover facing."
+    }
+  ],
+  "gaps": [
+    "This is a static review. Camera changes, slot scheduling, concurrent random draws and whole-scene timing have not been tested in an emulator.",
+    "The encounter catalog supplies the data-bank assumption for the weights. The handler itself uses absolute indexed reads and does not establish DBR. Animation, transfer, audio and collision services are outside this review.",
+    "The repeat test stops after re-entry. A useful further check would exercise the following aim at fractions below and at one half and compare the start X, direction draw and subsequent bottom threshold."
+  ]
+}

@@ -1,0 +1,1290 @@
+{
+  "id": "x1-sting-chameleon",
+  "game": "X1",
+  "title": "Sting Chameleon cloak, reveal gates and scanline transfer",
+  "summary": "X1 USA SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Combat dispatch updates the action before testing +$37. Cloaking masks combat immediately, waits 32 updates, darkens on 32 odd ticks and spends 60 updates hidden before travel. Three reveal routes share a 32-step palette routine. When an exit clears +$37 the combat wrapper explicitly zeroes +$30 before the weapon helper reads it. A previous hidden value alone cannot delay this scan. This conflicts with the wasHidden guard in StingChameleonControl.Step and the test Column1BWaitsUntilTheUpdateAfterReveal. Independent gates still apply. The distortion path uses seven 32-line indirect HDMA entries, a copied table and a repeated 32-word displacement period. Entry M/X are 8/8 from the byte-sized state dispatch, table strides and adjacent immediate loads. Explicit REP, SEP and status saves delimit wider operations. Hardware service snippets assume D = 0 and the low WRAM and I/O mirrors. This is a static review.",
+  "sources": [
+    "docs/bosses/review/X1-StingChameleon.md",
+    "docs/bosses/encounters/X1-StingChameleon.md",
+    "MegaEDXCore/Research/mmx1-sting-chameleon.json",
+    "XSharp.Bosses.X1/Controllers/StingChameleonControl.cs",
+    "XSharp.Bosses.X1/Chameleon.cs",
+    "XSharp.Tests/X1StingChameleonControlTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "88853E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Main state table in the program bank.",
+      "notes": {
+        "88853E": "Load the even state offset from the actor direct page.",
+        "888540": "Four little-endian addresses follow the jump. No index bounds check here."
+      }
+    },
+    {
+      "at": "8885B5",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare an initially black working palette and reserve the effect descriptor.",
+      "notes": {
+        "8885B5": "Eight-bit X starts on the last of 32 bytes.",
+        "8885B7": "Clear each byte in the working palette.",
+        "8885BB": "Loop until X wraps below zero.",
+        "8885BD": "Request a palette transfer.",
+        "8885C2": "Store the actor attribute byte.",
+        "8885C6": "Select script 3.",
+        "8885CA": "Set phase to zero before the initial table build.",
+        "8885CC": "Clear the saved descriptor offset.",
+        "8885CE": "Find a free seven-byte record and store its byte offset.",
+        "8885D1": "First build advances the phase from zero to one.",
+        "8885D6": "Main-screen mask $15.",
+        "8885DB": "Subscreen mask $02 enables BG2.",
+        "8885E0": "Set the color-math operation mask to $10.",
+        "8885E5": "Set color-math source selection to $02.",
+        "8885EA": "Start the 30-update entry timer.",
+        "8885EC": "Return via the common actor service."
+      }
+    },
+    {
+      "at": "8885F0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh distortion before every entrance substate.",
+      "notes": {
+        "8885F0": "Advance phase and rebuild the working table.",
+        "8885F3": "Entrance uses +$02 as its own even substate offset.",
+        "8885F5": "Indirect call through the entrance table.",
+        "8885F8": "Hand off to the common actor service."
+      }
+    },
+    {
+      "at": "88863D",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Initial appearance advances color on odd ticks but consumes time every update.",
+      "notes": {
+        "88863D": "Fetch the global counter.",
+        "888641": "Skip brightening on an even tick.",
+        "888643": "Saturate components toward the reference colors.",
+        "888646": "Always decrement the entrance timer.",
+        "888648": "Remain in appearance until the countdown reaches zero.",
+        "88864C": "Advance to the entry fall.",
+        "88864E": "Remove BG2 from the subscreen.",
+        "888653": "Clear the vertical velocity word.",
+        "888655": "Clear the horizontal velocity word.",
+        "88865A": "Install the movement rectangle.",
+        "88865C": "Restore byte operations.",
+        "888660": "Set the acceleration byte.",
+        "888664": "Select fall script $11."
+      }
+    },
+    {
+      "at": "88870A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Check the current cloak gate only after the action returns.",
+      "notes": {
+        "88870C": "Restore the saved bits in the actor flags.",
+        "88870E": "Select the combat action by byte offset.",
+        "888710": "JSR pushes a return to the gate test. The selected action may change +$37.",
+        "888713": "This load sees the value after a reveal handler returns.",
+        "888715": "Zero permits immediate setup of the body box and weapon scan.",
+        "888717": "A nonzero gate bypasses the weapon call and reaches the common recovery path."
+      }
+    },
+    {
+      "at": "88871A",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the current combat box and clear the old suppression byte before checking weapons.",
+      "notes": {
+        "88871C": "Strip the high bit of the current frame code.",
+        "88871F": "Read the frame-to-box index from the data bank.",
+        "888724": "Widen A after multiplying by four. Keep only the low byte of the result.",
+        "88872A": "Add the box table base to the byte displacement.",
+        "88872D": "Store the two-byte live combat rectangle pointer.",
+        "888735": "With no hit timer, keep row 6. Otherwise use row 5.",
+        "888739": "Commit the damage row before checking eligibility.",
+        "88873B": "Clear the actor suppression byte unconditionally, including on a reveal exit.",
+        "888740": "Keep only the low seven bits of the player status byte.",
+        "888742": "Zero skips the weapon service.",
+        "888744": "The helper tests the now-cleared +$30 in this same direct page.",
+        "888748": "A zero result joins recovery processing.",
+        "88874A": "A positive result reaches the nonlethal path. Negative falls through to defeat."
+      }
+    },
+    {
+      "at": "88874C",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Defeat releases the effect slot.",
+      "notes": {
+        "88874E": "Main state $06 handles defeat.",
+        "888750": "Clear the action.",
+        "888752": "Clear its substate.",
+        "888756": "Select defeat script $15.",
+        "88875A": "Clear suppression.",
+        "88875C": "Disable the subscreen contribution.",
+        "888765": "Restore the saved global byte.",
+        "888768": "Recover the descriptor offset saved by the allocation routine.",
+        "88876A": "Free the descriptor by clearing its active byte. Ordinary reveal only changes the screen mask.",
+        "88876F": "Request cue $13.",
+        "888773": "Call the orientation helper.",
+        "888777": "Hand off to the common actor service."
+      }
+    },
+    {
+      "at": "88879A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Handle recovery, possible contact and the end-of-update suppression mirror.",
+      "notes": {
+        "88879C": "A zero timer goes straight to the current cloak check.",
+        "88879F": "Store the decremented recovery timer.",
+        "8887A3": "During recovery a nonzero gate bypasses body contact.",
+        "8887A7": "With recovery active, only decremented multiples of four continue to contact.",
+        "8887AB": "Clear bits $0E of the flags on this path.",
+        "8887AF": "A cloaked actor skips the body service.",
+        "8887B1": "Request player contact testing. Other service conditions may reject it.",
+        "8887B7": "Mirror the current gate into +$30 at the end of this pass.",
+        "8887B9": "End through the common actor service."
+      }
+    },
+    {
+      "at": "849B43",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Shared weapon scan reached directly from the boss. The direct page is unchanged.",
+      "notes": {
+        "849B43": "Widen X and Y for full object addresses.",
+        "849B47": "Mask off the high HP bit.",
+        "849B49": "Store the masked HP before checking for zero.",
+        "849B4B": "Zero HP skips the scan.",
+        "849B4D": "Read the actor field explicitly zeroed at $88:873B.",
+        "849B4F": "Only a nonzero value would reject this actor here.",
+        "849B53": "A zero actor +$0E also rejects the scan.",
+        "849B55": "First candidate object base.",
+        "849B58": "The loop normalizes A to eight bits each pass.",
+        "849B5D": "Skip an inactive candidate.",
+        "849B5F": "This is the weapon slot suppression flag, distinct from the actor direct page.",
+        "849B62": "Skip a suppressed candidate.",
+        "849B64": "Test the two rectangles.",
+        "849B68": "No overlap advances to the next slot.",
+        "849B6A": "Transfer a successful pair to the damage handler."
+      }
+    },
+    {
+      "at": "849B6D",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Iterate eight $40-byte weapon slots and return zero on failure.",
+      "notes": {
+        "849B6D": "Widen A and clear carry. X remains 16-bit from the scan entry.",
+        "849B70": "Advance by one candidate stride.",
+        "849B77": "Repeat below exclusive address $1428.",
+        "849B79": "Restore eight-bit accumulator and index registers for the caller.",
+        "849B7B": "Return no hit."
+      }
+    },
+    {
+      "at": "8888FF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Cloak action wrapper.",
+      "notes": {
+        "8888FF": "Advance the effect phase on every cloak update, including waiting and even fade ticks.",
+        "888902": "Use the current cloak substate as a byte offset.",
+        "888904": "Jump through the four-word table in bank $88."
+      }
+    },
+    {
+      "at": "88890F",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Start suppression before any darkening occurs.",
+      "notes": {
+        "888911": "Move to the initial wait.",
+        "888915": "Seed 32 updates.",
+        "888919": "Enable subscreen BG2.",
+        "88891C": "Increment the current cloak gate. Combat processing observes the change immediately.",
+        "888920": "Request cue $76."
+      }
+    },
+    {
+      "at": "888925",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Wait before starting the odd-tick palette countdown.",
+      "notes": {
+        "888925": "Decrement the initial delay once per update.",
+        "888927": "Return while it remains nonzero.",
+        "88892B": "Select fade substate $04.",
+        "88892F": "Seed 32 actual darkening steps."
+      }
+    },
+    {
+      "at": "888932",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Consume one fade count per odd global tick.",
+      "notes": {
+        "888932": "Read the low byte of the global clock.",
+        "888936": "Even ticks skip both palette work and the timer decrement.",
+        "888938": "Darken the entire palette by one component step.",
+        "88893B": "Count a processed palette step.",
+        "88893D": "Remain in the fade until the last step.",
+        "888941": "Advance to the hidden wait.",
+        "888945": "Seed 60 updates."
+      }
+    },
+    {
+      "at": "888948",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Leave the cloak action while preserving suppression.",
+      "notes": {
+        "88894A": "Return until the wait expires.",
+        "88894E": "Enter travel action $04.",
+        "888950": "Start the route chooser at zero.",
+        "888954": "Select script 3 without clearing +$37."
+      }
+    },
+    {
+      "at": "888959",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch travel and shared reveal paths.",
+      "notes": {
+        "888959": "The travel substate is already a byte displacement.",
+        "88895B": "The three entries at offsets $04, $0A and $0E alias the same handler."
+      }
+    },
+    {
+      "at": "888A44",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Brighten on every update for all three reveal routes.",
+      "notes": {
+        "888A44": "Update the scanline table.",
+        "888A47": "Restore colors without a parity test.",
+        "888A4C": "Return if more reveal steps remain.",
+        "888A4E": "Advance the substate by two bytes across this increment and the next.",
+        "888A52": "Reload 32 even though the fallback exit does not consume this delay.",
+        "888A54": "Store the second interval."
+      }
+    },
+    {
+      "at": "888A57",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Volley exit waits another 32 updates before releasing suppression.",
+      "notes": {
+        "888A57": "Keep the effect moving throughout this interval.",
+        "888A5C": "Do not leave the wait early.",
+        "888A60": "Select volley action $08.",
+        "888A62": "Reset the action substate.",
+        "888A64": "Clear the subscreen mask.",
+        "888A67": "Clear the current combat gate before returning to $88:8713."
+      }
+    },
+    {
+      "at": "888AC0",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Tongue exit continues both effect and color updates while waiting.",
+      "notes": {
+        "888AC0": "Advance the distortion.",
+        "888AC3": "Unlike the volley wait, continue clamped color restoration.",
+        "888AC8": "Remain here until the second interval expires.",
+        "888ACA": "Retest the tongue direction on the final update.",
+        "888ACD": "Preserve the previous direction on a zero result.",
+        "888ACF": "Replace it on success.",
+        "888AD3": "Select tongue action $0A.",
+        "888AD5": "Reset the action substate.",
+        "888AD7": "Disable subscreen BG2.",
+        "888ADA": "Release combat suppression before returning."
+      }
+    },
+    {
+      "at": "888ADD",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Fallback exits on the next dispatch with no second countdown.",
+      "notes": {
+        "888ADD": "Return to the ordinary movement action immediately.",
+        "888ADF": "Reset its substate.",
+        "888AE1": "Clear the subscreen mask.",
+        "888AE4": "Restore combat eligibility. No decrement or palette call occurs here."
+      }
+    },
+    {
+      "at": "888D2F",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Build a moving seven-entry indirect HDMA list.",
+      "notes": {
+        "888D2F": "$A0 combines bit 7 with a run length of 32 scanlines.",
+        "888D31": "First header at $0B22. Repeat at a stride of three bytes.",
+        "888D43": "Seventh header. Seven runs of 32 cover 224 lines.",
+        "888D46": "Terminate the list at $0B37.",
+        "888D49": "Read the previous phase.",
+        "888D4C": "Check the incremented phase against 32.",
+        "888D4E": "Values below 32 are kept. Otherwise wrap to zero.",
+        "888D52": "Store the new phase before using it.",
+        "888D54": "Double it for two-byte samples.",
+        "888D55": "Widen A and clear carry, retaining byte-sized indexes.",
+        "888D57": "Zero-extend the phase displacement.",
+        "888D5B": "Add the displacement to the low word of the bank $86 wave base.",
+        "888D5E": "Write the same indirect address after each header.",
+        "888D70": "Last active pointer at $0B35.",
+        "888D73": "Also write a word after the zero terminator. It is not an eighth active run.",
+        "888D76": "Restore byte-sized A."
+      }
+    },
+    {
+      "at": "888D79",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Search the global HDMA descriptors for a free slot.",
+      "notes": {
+        "888D79": "Start with the descriptor that maps to channel seven.",
+        "888D7B": "Test its first byte.",
+        "888D7E": "Zero selects this descriptor.",
+        "888D82": "Advance by seven bytes. No explicit full-list guard in this loop.",
+        "888D85": "Recheck the next entry."
+      }
+    },
+    {
+      "at": "888D87",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Install BG2 horizontal scroll as the indirect HDMA destination.",
+      "notes": {
+        "888D87": "Mark the free slot active.",
+        "888D8C": "DMAP $42 uses indirect addressing with transfer mode 2.",
+        "888D91": "BBAD $0F selects the BG2 horizontal scroll port at $210F.",
+        "888D96": "Low byte of the active table address.",
+        "888D9B": "High byte completes $0AD2.",
+        "888DA0": "Bank $00 selects the active WRAM mirror.",
+        "888DA5": "Bank $86 supplies each indirect two-byte displacement.",
+        "888DA8": "Retain the descriptor byte offset on the actor for release."
+      }
+    },
+    {
+      "at": "888DAB",
+      "count": 46,
+      "m": 8,
+      "x": 8,
+      "role": "Recover sixteen BGR555 words by clamping the three channels independently.",
+      "notes": {
+        "888DAB": "Save the caller status before changing widths.",
+        "888DAC": "Preserve the actor direct page.",
+        "888DAD": "Switch A to 16 bits for colors and the direct-page base.",
+        "888DAF": "Keep the palette index byte-sized.",
+        "888DB4": "Set D to zero for scratch storage.",
+        "888DB5": "Iterate from word 15 down to word zero.",
+        "888DBD": "Save the red limit from the reference palette.",
+        "888DC5": "Save the green limit.",
+        "888DCD": "Save the blue limit.",
+        "888DD8": "Below the red limit, keep the incremented component.",
+        "888DDA": "Otherwise clamp to its reference value.",
+        "888DDC": "Start assembling the output word.",
+        "888DE5": "Add one aligned green unit.",
+        "888DEA": "Keep the candidate only if below the green limit.",
+        "888DEE": "Merge green with the accumulated red value.",
+        "888DF7": "Add one aligned blue unit.",
+        "888DFC": "Clamp blue on reaching its reference value.",
+        "888E02": "Commit the rebuilt working color.",
+        "888E07": "Index advances backward by two. Continue while nonnegative.",
+        "888E09": "This increment is 16-bit even though the palette DMA gate reads a byte.",
+        "888E0C": "Restore the actor direct page.",
+        "888E0D": "Restore the saved M and X flags."
+      }
+    },
+    {
+      "at": "888E0E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to a byte-mode caller after PLP.",
+      "notes": {
+        "888E0E": "Status was restored from the calling cloak or entrance routine."
+      }
+    },
+    {
+      "at": "888E0F",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Darken all sixteen working colors without underflow across channel boundaries.",
+      "notes": {
+        "888E0F": "Save flags.",
+        "888E10": "Save the actor direct page.",
+        "888E11": "Select 16-bit color operations.",
+        "888E13": "Use byte indexing.",
+        "888E18": "Point D at zero-page scratch.",
+        "888E19": "Begin on the last color.",
+        "888E21": "Skip decrement for a zero red component.",
+        "888E24": "Save the red result.",
+        "888E2C": "Skip subtraction for zero green.",
+        "888E2F": "Subtract one aligned green unit.",
+        "888E32": "Merge green.",
+        "888E3A": "Skip subtraction for zero blue.",
+        "888E3D": "Subtract one aligned blue unit.",
+        "888E42": "Replace the working word with the merged result.",
+        "888E47": "Process each lower even byte offset through zero.",
+        "888E49": "Increment the transfer request with 16-bit A.",
+        "888E4C": "Restore the actor direct page.",
+        "888E4D": "Restore the caller status."
+      }
+    },
+    {
+      "at": "888E4E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the byte-sized cloak caller.",
+      "notes": {
+        "888E4E": "PLP restored the caller state before this return."
+      }
+    },
+    {
+      "at": "808207",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Palette update condition inside the display service.",
+      "notes": {
+        "808207": "The low byte of the request is tested. REP #$10 at $80:81E3 widened the indexes.",
+        "808209": "A zero request skips this DMA.",
+        "80820B": "Reset the CGRAM address.",
+        "808210": "Send to $2122.",
+        "808216": "Set the source low word to $0300.",
+        "80821C": "Copy $0200 bytes, including the working palette.",
+        "808221": "Launch the transfer on channel zero.",
+        "808224": "Clear only the request byte."
+      }
+    },
+    {
+      "at": "808262",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Apply the color-math shadow registers.",
+      "notes": {
+        "808262": "Load the source selection written by the boss. The same display service still has 16-bit indexes.",
+        "808264": "Write CGWSEL.",
+        "808267": "Load the color operation mask.",
+        "808269": "Write CGADSUB."
+      }
+    },
+    {
+      "at": "808281",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Start the HDMA descriptor pass with channel seven.",
+      "notes": {
+        "808281": "Force both widths to eight bits for the descriptor loop.",
+        "808283": "Clear the channel mask.",
+        "808287": "Offset $70 selects channel seven.",
+        "808289": "Load the active byte for the current descriptor.",
+        "80828C": "Active slots program the channel.",
+        "80828E": "Inactive slots contribute a zero bit.",
+        "80828F": "Skip register writes for this slot."
+      }
+    },
+    {
+      "at": "808291",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Map seven descriptors to channels seven through one and build the enable mask.",
+      "notes": {
+        "808294": "Write the transfer mode.",
+        "80829A": "Write the destination port.",
+        "8082A0": "Install the table low byte.",
+        "8082A6": "Install the table high byte.",
+        "8082AC": "Install its source bank.",
+        "8082B2": "Install the indirect data bank.",
+        "8082B5": "An active slot contributes a set bit.",
+        "8082B6": "Shift the active flag into the mask.",
+        "8082BA": "Advance one seven-byte source record.",
+        "8082BF": "Move down one hardware channel.",
+        "8082C2": "Loop until the next channel would be zero.",
+        "8082C5": "Shift in zero for channel zero, which is reserved by this pass."
+      }
+    },
+    {
+      "at": "8083D9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Select the display update path.",
+      "notes": {
+        "8083D9": "Default to selector four with eight-bit index registers.",
+        "8083DE": "If the override byte is nonzero retain selector four.",
+        "8083E2": "Apply the interrupt enable shadow.",
+        "8083E5": "Otherwise use the current display selector.",
+        "8083E8": "Dispatch by even byte offset into three program-bank words."
+      }
+    },
+    {
+      "at": "8083F1",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "In display mode zero, enable configured HDMA channels and copy the working list.",
+      "notes": {
+        "8083F1": "Reset the display phase byte.",
+        "8083F6": "Initialize the horizontal timing register.",
+        "8083F9": "Initialize the vertical timing register.",
+        "808402": "If either gate is nonzero bypass descriptor programming and list copying.",
+        "808404": "The display service applies color registers and configures HDMA descriptors.",
+        "808407": "Run the general graphics transfer service.",
+        "80840A": "Read the completed mask.",
+        "80840C": "Write HDMAEN.",
+        "80840F": "No enabled channels means no table copy.",
+        "808411": "Widen registers for the block move.",
+        "808413": "Start at the working list.",
+        "808416": "Target the address installed in the descriptor.",
+        "808419": "MVN copies A plus one, so $004F means 80 bytes.",
+        "80841C": "Copy bank $00 to bank $00. The Chameleon list occupies only the first part.",
+        "80841F": "Return to eight-bit widths.",
+        "808423": "Restore the display brightness shadow.",
+        "808426": "Continue with the main and subscreen masks."
+      }
+    },
+    {
+      "at": "80844D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Commit the main and subscreen masks.",
+      "notes": {
+        "80844F": "Main-screen bits go to TM.",
+        "808452": "Read the mask switched between $02 and $00 by the boss.",
+        "808454": "Write TS. This is separate from descriptor allocation and release."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Sting Chameleon direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main state as an even byte offset. Combat is $04 and defeat is $06.",
+      "refs": [
+        "88853E",
+        "88874E"
+      ]
+    },
+    {
+      "base": "Sting Chameleon direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offset in combat. Use $02 for cloaking, $04 for hidden travel, $08 for volleys and $0A for the tongue. The entrance reuses it with a different table.",
+      "refs": [
+        "8885F3",
+        "88870E",
+        "88894E",
+        "888A60",
+        "888AD3",
+        "888ADD"
+      ]
+    },
+    {
+      "base": "Sting Chameleon direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Substate already scaled for a table of little-endian words. During travel three aliases reach the same reveal code, then adding two selects different exits.",
+      "refs": [
+        "888902",
+        "888911",
+        "88892B",
+        "888941",
+        "888959",
+        "888A4E",
+        "888A50"
+      ]
+    },
+    {
+      "base": "Sting Chameleon direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "A zero value blocks the shared weapon scan independently of the cloak gate. Its broader meaning is outside this review.",
+      "refs": [
+        "849B51",
+        "849B53"
+      ]
+    },
+    {
+      "base": "Sting Chameleon direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Little-endian low word of the current rectangle pointer. The movement box is replaced by a frame-specific combat box before scanning.",
+      "refs": [
+        "88865A",
+        "88872D"
+      ]
+    },
+    {
+      "base": "Sting Chameleon direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Low seven bits hold HP at the weapon service. It clears bit 7 and rejects zero remaining HP.",
+      "refs": [
+        "849B45",
+        "849B49"
+      ]
+    },
+    {
+      "base": "Sting Chameleon direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Damage row selector. Six normally, five while the recovery timer is active.",
+      "refs": [
+        "888731",
+        "888737",
+        "888739"
+      ]
+    },
+    {
+      "base": "Sting Chameleon direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Shared collision suppression. The end of the update mirrors the current gate here, but the next eligible scan first clears this byte.",
+      "refs": [
+        "88873B",
+        "849B4D",
+        "8887B7"
+      ]
+    },
+    {
+      "base": "Sting Chameleon direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Hit recovery timer. The decremented low two bits affect whether the body-contact call is reached.",
+      "refs": [
+        "888733",
+        "88879A",
+        "88879F",
+        "8887A5"
+      ]
+    },
+    {
+      "base": "Sting Chameleon direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Reused byte countdown. The initial appearance consumes each update, the cloak fade only odd global ticks. Reaching zero on a shared reveal reloads 32 even when its next handler ignores the timer.",
+      "refs": [
+        "888646",
+        "888915",
+        "888925",
+        "88892F",
+        "88893B",
+        "888945",
+        "888948",
+        "888A4A",
+        "888A54",
+        "888A5A",
+        "888AC6"
+      ]
+    },
+    {
+      "base": "Sting Chameleon direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Byte offset of the allocated HDMA descriptor. Zero is the first legal slot. Defeat clears the corresponding active byte.",
+      "refs": [
+        "8885CC",
+        "888DA8",
+        "888768",
+        "88876A"
+      ]
+    },
+    {
+      "base": "Sting Chameleon direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Scanline phase from zero to 31. Each table build increments it before selecting the sample. The first build uses one.",
+      "refs": [
+        "8885CA",
+        "888D49",
+        "888D52",
+        "888D54"
+      ]
+    },
+    {
+      "base": "Sting Chameleon direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Current combat suppression gate. Nonzero skips weapon setup and body testing. Reveal exits reset it before the action returns.",
+      "refs": [
+        "88891C",
+        "888A67",
+        "888ADA",
+        "888AE4",
+        "888713",
+        "8887AD",
+        "8887B5"
+      ]
+    },
+    {
+      "base": "Sting Chameleon direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Previous successful tongue direction. The final retest only overwrites it on a nonzero result.",
+      "refs": [
+        "888ACD",
+        "888ACF"
+      ]
+    },
+    {
+      "base": "Weapon slot at $1228 + n * $40",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Candidate suppression is separate from actor +$30. Only active candidates with zero suppression reach overlap testing. The scan covers n from zero through seven.",
+      "refs": [
+        "849B55",
+        "849B5A",
+        "849B5F",
+        "849B62",
+        "849B70",
+        "849B74"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$00A1",
+      "size": 1,
+      "meaning": "Palette transfer request byte. The two component loops increment the word starting here with M = 16. The display service tests and clears the low byte only.",
+      "refs": [
+        "8885BD",
+        "888E09",
+        "888E49",
+        "808207",
+        "808224"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$00C0",
+      "size": 2,
+      "meaning": "Adjacent main and subscreen masks copied separately to $212C and $212D. Entrance stores $15 and $02. Revealing switches the second byte to zero.",
+      "refs": [
+        "8885D6",
+        "8885DB",
+        "888919",
+        "888A64",
+        "888AD7",
+        "888AE1",
+        "80844D",
+        "80844F",
+        "808452",
+        "808454"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$00C3",
+      "size": 1,
+      "meaning": "HDMA enable mask assembled from the seven active flags. First descriptor maps to bit 7, last to bit 1. Bit 0 is cleared.",
+      "refs": [
+        "808283",
+        "8082B6",
+        "8082C5",
+        "80840A",
+        "80840C"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$00C9",
+      "size": 2,
+      "meaning": "CGWSEL and CGADSUB shadow bytes written individually. Entry initializes them to $02 and $10.",
+      "refs": [
+        "8885E5",
+        "8885E0",
+        "808262",
+        "808264",
+        "808267",
+        "808269"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0480",
+      "size": 32,
+      "meaning": "Sixteen reference color words. Each supplies independent five-bit channel limits for brightening.",
+      "refs": [
+        "888DB7",
+        "888DBF",
+        "888DC7"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$04A0",
+      "size": 32,
+      "meaning": "Working palette of sixteen little-endian BGR555 words. Entry clears its bytes, and the color loops visit offsets $1E through zero in steps of two.",
+      "refs": [
+        "8885B7",
+        "888DCF",
+        "888E02",
+        "888E1B",
+        "888E42"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0AA1",
+      "size": 49,
+      "meaning": "Seven descriptors with seven bytes each, ordered from channel seven down to one. The boss searches for a zero active byte. There is no explicit upper limit in its allocation loop.",
+      "refs": [
+        "888D7B",
+        "888D82",
+        "888D87",
+        "808289",
+        "8082BA",
+        "8082BF",
+        "8082C2"
+      ]
+    },
+    {
+      "base": "HDMA record at $0AA1 + saved offset",
+      "offset": "+$01",
+      "size": 6,
+      "meaning": "DMAP, BBAD, table address low, high and bank, then indirect bank. Boss values select mode $42, destination $0F, table $00:0AD2 and indirect bank $86.",
+      "refs": [
+        "888D8C",
+        "888D91",
+        "888D96",
+        "888D9B",
+        "888DA0",
+        "888DA5",
+        "808294",
+        "80829A",
+        "8082A0",
+        "8082A6",
+        "8082AC",
+        "8082B2"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0AD2",
+      "size": 80,
+      "meaning": "Display list copied from $0B22 with MVN. This is the address installed in the HDMA descriptor, distinct from the builder output.",
+      "refs": [
+        "888D96",
+        "888D9B",
+        "888DA0",
+        "808416",
+        "808419",
+        "80841C"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0B22",
+      "size": 24,
+      "meaning": "Working list prefix. Seven three-byte records use $A0 followed by the same little-endian wave offset. The zero at $0B37 ends the list. The following word is also written but is beyond that terminator.",
+      "refs": [
+        "888D31",
+        "888D43",
+        "888D46",
+        "888D5E",
+        "888D70",
+        "888D73",
+        "808413"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Global parity source. Bit 0 is shifted into carry. A clear carry bypasses the palette operation.",
+      "refs": [
+        "88863D",
+        "888640",
+        "888641",
+        "888932",
+        "888935",
+        "888936"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0BCF",
+      "size": 1,
+      "meaning": "Player status byte. A zero low-seven-bit result skips the weapon helper even when the boss has just released suppression.",
+      "refs": [
+        "88873D",
+        "888740",
+        "888742"
+      ]
+    },
+    {
+      "base": "Indirect data bank $86",
+      "offset": "$C7AF",
+      "size": 128,
+      "meaning": "Two identical runs of 32 signed little-endian words, each ranging from -2 through +2. The second copy lets a 32-line read begin at any phase up to 31 without an intra-run wrap branch. Each header restarts at the same address.",
+      "refs": [
+        "888D54",
+        "888D5B",
+        "888D5E",
+        "888DA5"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "888543",
+      "width": 2,
+      "target": "88854B",
+      "use": "888540",
+      "meaning": "Byte offset $00. Admission.",
+      "bank": "88"
+    },
+    {
+      "at": "888545",
+      "width": 2,
+      "target": "8885F0",
+      "use": "888540",
+      "meaning": "Byte offset $02. Entrance update.",
+      "bank": "88"
+    },
+    {
+      "at": "888547",
+      "width": 2,
+      "target": "88870A",
+      "use": "888540",
+      "meaning": "Byte offset $04. Combat wrapper.",
+      "bank": "88"
+    },
+    {
+      "at": "888549",
+      "width": 2,
+      "target": "888CF3",
+      "use": "888540",
+      "meaning": "Byte offset $06. Defeat state.",
+      "bank": "88"
+    },
+    {
+      "at": "888600",
+      "width": 2,
+      "target": "88863D",
+      "use": "8885F5",
+      "meaning": "Entrance offset $04 selects odd-tick initial appearance.",
+      "bank": "88"
+    },
+    {
+      "at": "8887BD",
+      "width": 2,
+      "target": "8887CB",
+      "use": "888710",
+      "meaning": "Byte offset $00. Movement.",
+      "bank": "88"
+    },
+    {
+      "at": "8887BF",
+      "width": 2,
+      "target": "8888FF",
+      "use": "888710",
+      "meaning": "Byte offset $02. Cloak.",
+      "bank": "88"
+    },
+    {
+      "at": "8887C1",
+      "width": 2,
+      "target": "888959",
+      "use": "888710",
+      "meaning": "Byte offset $04. Hidden route.",
+      "bank": "88"
+    },
+    {
+      "at": "8887C3",
+      "width": 2,
+      "target": "888AE7",
+      "use": "888710",
+      "meaning": "Byte offset $06. Rain.",
+      "bank": "88"
+    },
+    {
+      "at": "8887C5",
+      "width": 2,
+      "target": "888B5F",
+      "use": "888710",
+      "meaning": "Byte offset $08. Volley.",
+      "bank": "88"
+    },
+    {
+      "at": "8887C7",
+      "width": 2,
+      "target": "888BCF",
+      "use": "888710",
+      "meaning": "Byte offset $0A. Tongue.",
+      "bank": "88"
+    },
+    {
+      "at": "8887C9",
+      "width": 2,
+      "target": "888C8F",
+      "use": "888710",
+      "meaning": "Byte offset $0C. Recoil.",
+      "bank": "88"
+    },
+    {
+      "at": "888907",
+      "width": 2,
+      "target": "88890F",
+      "use": "888904",
+      "meaning": "Byte offset $00. Start cloak.",
+      "bank": "88"
+    },
+    {
+      "at": "888909",
+      "width": 2,
+      "target": "888925",
+      "use": "888904",
+      "meaning": "Byte offset $02. Delay.",
+      "bank": "88"
+    },
+    {
+      "at": "88890B",
+      "width": 2,
+      "target": "888932",
+      "use": "888904",
+      "meaning": "Byte offset $04. Odd-tick fade.",
+      "bank": "88"
+    },
+    {
+      "at": "88890D",
+      "width": 2,
+      "target": "888948",
+      "use": "888904",
+      "meaning": "Byte offset $06. Hidden wait.",
+      "bank": "88"
+    },
+    {
+      "at": "88895E",
+      "width": 2,
+      "target": "888972",
+      "use": "88895B",
+      "meaning": "Byte offset $00. Choose the route.",
+      "bank": "88"
+    },
+    {
+      "at": "888960",
+      "width": 2,
+      "target": "888A18",
+      "use": "88895B",
+      "meaning": "Byte offset $02. Diagonal travel.",
+      "bank": "88"
+    },
+    {
+      "at": "888962",
+      "width": 2,
+      "target": "888A44",
+      "use": "88895B",
+      "meaning": "Byte offset $04. Brighten toward volley.",
+      "bank": "88"
+    },
+    {
+      "at": "888964",
+      "width": 2,
+      "target": "888A57",
+      "use": "88895B",
+      "meaning": "Byte offset $06. Volley hold and exit.",
+      "bank": "88"
+    },
+    {
+      "at": "888966",
+      "width": 2,
+      "target": "888A77",
+      "use": "88895B",
+      "meaning": "Byte offset $08. Pursuit.",
+      "bank": "88"
+    },
+    {
+      "at": "888968",
+      "width": 2,
+      "target": "888A44",
+      "use": "88895B",
+      "meaning": "Byte offset $0A. Brighten toward tongue.",
+      "bank": "88"
+    },
+    {
+      "at": "88896A",
+      "width": 2,
+      "target": "888AC0",
+      "use": "88895B",
+      "meaning": "Byte offset $0C. Tongue hold and final aim.",
+      "bank": "88"
+    },
+    {
+      "at": "88896C",
+      "width": 2,
+      "target": "888A44",
+      "use": "88895B",
+      "meaning": "Byte offset $0E. Brighten toward fallback.",
+      "bank": "88"
+    },
+    {
+      "at": "88896E",
+      "width": 2,
+      "target": "888ADD",
+      "use": "88895B",
+      "meaning": "Byte offset $10. Immediate fallback exit.",
+      "bank": "88"
+    },
+    {
+      "at": "888970",
+      "width": 2,
+      "target": "888A6A",
+      "use": "88895B",
+      "meaning": "Byte offset $12. Pursuit wait.",
+      "bank": "88"
+    },
+    {
+      "at": "8083EB",
+      "width": 2,
+      "target": "8083F1",
+      "use": "8083E8",
+      "meaning": "Display path zero programs the descriptors and copies the working list when enabled.",
+      "bank": "80"
+    },
+    {
+      "at": "8885CF",
+      "width": 2,
+      "target": "888D79",
+      "use": "8885CE",
+      "meaning": "Allocate an HDMA descriptor.",
+      "bank": "88"
+    },
+    {
+      "at": "8885D2",
+      "width": 2,
+      "target": "888D2F",
+      "use": "8885D1",
+      "meaning": "Prime the indirect list.",
+      "bank": "88"
+    },
+    {
+      "at": "888644",
+      "width": 2,
+      "target": "888DAB",
+      "use": "888643",
+      "meaning": "Restore entry colors on odd ticks.",
+      "bank": "88"
+    },
+    {
+      "at": "888745",
+      "width": 3,
+      "target": "849B43",
+      "use": "888744",
+      "meaning": "Shared weapon scan in bank $84."
+    },
+    {
+      "at": "8887B2",
+      "width": 3,
+      "target": "849B03",
+      "use": "8887B1",
+      "meaning": "Shared player contact test."
+    },
+    {
+      "at": "888900",
+      "width": 2,
+      "target": "888D2F",
+      "use": "8888FF",
+      "meaning": "Refresh cloak phase.",
+      "bank": "88"
+    },
+    {
+      "at": "888939",
+      "width": 2,
+      "target": "888E0F",
+      "use": "888938",
+      "meaning": "Darken one step.",
+      "bank": "88"
+    },
+    {
+      "at": "888A45",
+      "width": 2,
+      "target": "888D2F",
+      "use": "888A44",
+      "meaning": "Refresh reveal phase.",
+      "bank": "88"
+    },
+    {
+      "at": "888A48",
+      "width": 2,
+      "target": "888DAB",
+      "use": "888A47",
+      "meaning": "Brighten one step.",
+      "bank": "88"
+    },
+    {
+      "at": "888AC4",
+      "width": 2,
+      "target": "888DAB",
+      "use": "888AC3",
+      "meaning": "Maintain the reference colors during the tongue hold.",
+      "bank": "88"
+    },
+    {
+      "at": "888ACB",
+      "width": 2,
+      "target": "888E4F",
+      "use": "888ACA",
+      "meaning": "Retest attack direction.",
+      "bank": "88"
+    },
+    {
+      "at": "849B65",
+      "width": 3,
+      "target": "849C0E",
+      "use": "849B64",
+      "meaning": "Actor and candidate rectangle overlap test."
+    },
+    {
+      "at": "808405",
+      "width": 2,
+      "target": "8081E3",
+      "use": "808404",
+      "meaning": "Program display state and HDMA descriptors.",
+      "bank": "80"
+    }
+  ],
+  "gaps": [
+    "A consecutive-frame trace must test a live overlapping weapon on each reveal exit, including column $1B. Static control flow proves scan eligibility, not a hit, damage or the update on which an external weapon becomes active.",
+    "The source review and existing test describe a one-update delay. Compare candidate availability, +$0E, +$27, +$30, +$37 and the actual calls to $84:9B43 and $84:9B03 before changing an existing gameplay regression. The hit-timer path can separately skip body contact.",
+    "The mapping from the working HDMA list to the registers is static. Actual PPU timing, rendering, channel contention, a depleted descriptor list, layer composition and the two rooms have not been measured. No emulator or full-scene comparison was run.",
+    "Hidden travel motion, damage resolution after an overlap, the full animation scripts and external code that may change palette or layer state are outside these blocks."
+  ]
+}

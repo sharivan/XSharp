@@ -1,0 +1,1661 @@
+{
+  "id": "x3-tunnel-rhino",
+  "game": "X3",
+  "title": "Tunnel Rhino charge, drill allocation and impact velocity",
+  "summary": "Static analysis of the supplied X3 revision B226F7EC59283B05C1E276E2F433893F45027CAC. The body integrates a charge before choosing wall contact or a world-X bit test. Braking reaches zero one update before the follow-up decision. Projectile $26 uses two distinct three-slot policies. Staggered shots reserve three before firing and attempt each slot independently. Spread shots stop on the first failed allocation and then reserve three regardless. Preserve byte-sized launch corrections, subpixel carry and signed rounding in XSharp. Body and drill state dispatches use 8-bit A and index registers as evidenced by immediate operands, state-byte loads and two-byte table strides. REP widens the allocator index or the arithmetic accumulator locally. SEP restores the byte widths on return. The external data references use bank $86 as identified in the existing review and checked against the local table contents.",
+  "sources": [
+    "docs/bosses/review/X3-TunnelRhino.md",
+    "EnemyExtractor/Cpu65816.cs"
+  ],
+  "blocks": [
+    {
+      "at": "3FE85D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the body charge.",
+      "notes": {
+        "3FE85D": "Use the stored byte offset directly.",
+        "3FE85F": "Read one of five bank-$3F words at $E862."
+      }
+    },
+    {
+      "at": "3FE86C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Choose a heading and start the windup.",
+      "notes": {
+        "3FE86C": "Calculate signed speed and whether this run can brake.",
+        "3FE871": "Continue at offset $02.",
+        "3FE875": "Select animation 1."
+      }
+    },
+    {
+      "at": "3FE87A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the windup marker.",
+      "notes": {
+        "3FE87C": "Bit 7 clear keeps the current substate.",
+        "3FE880": "Advance to offset $04.",
+        "3FE884": "Select animation 2."
+      }
+    },
+    {
+      "at": "3FE889",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Move first, then choose a brake test or contact query.",
+      "notes": {
+        "3FE889": "Advance X only. The vertical speed is untouched.",
+        "3FE88D": "Run the shared local charge helper before branching.",
+        "3FE892": "A nonzero override forces contact handling.",
+        "3FE896": "A pending brake bypasses this wall query.",
+        "3FE898": "Refresh contact flags.",
+        "3FE8A0": "Return unless at least one of the two low bits is set.",
+        "3FE8A4": "Arm 60 decrements.",
+        "3FE8AC": "Invoke the impact helper with A=$32, X=2 and Y=1.",
+        "3FE8B2": "Submit the impact cue.",
+        "3FE8B6": "Clear the override.",
+        "3FE8BA": "Enter wall recovery."
+      }
+    },
+    {
+      "at": "3FE8BD",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Test the velocity sign against the current X low byte.",
+      "notes": {
+        "3FE8BF": "A nonnegative X speed uses the opposite test.",
+        "3FE8C3": "Leftward travel continues while bit 7 of X is set.",
+        "3FE8C5": "Start braking once the bit clears."
+      }
+    },
+    {
+      "at": "3FE8C7",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Begin braking on the far half of the X low-byte range.",
+      "notes": {
+        "3FE8C9": "Rightward travel continues until bit 7 is set.",
+        "3FE8CD": "Select animation 5.",
+        "3FE8D3": "Submit the transition cue.",
+        "3FE8D9": "Offset $06 enters deceleration on the next dispatch."
+      }
+    },
+    {
+      "at": "3FE8DC",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate at the old speed, then reduce its magnitude.",
+      "notes": {
+        "3FE8DC": "Advance X before the zero test.",
+        "3FE8E0": "Reuse the running helper.",
+        "3FE8E3": "Widen A to read both speed bytes.",
+        "3FE8E7": "Only a speed already equal to zero selects the follow-up.",
+        "3FE8E9": "Negative values must increase toward zero.",
+        "3FE8EC": "Subtract 64 units of 1/256 pixel.",
+        "3FE8F1": "Restore byte width without rechecking the new speed."
+      }
+    },
+    {
+      "at": "3FE8F3",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Apply the negative-speed step and restore A.",
+      "notes": {
+        "3FE8F4": "Add 64 subpixels per update to a negative velocity.",
+        "3FE8F9": "Both signs converge on this width reset."
+      }
+    },
+    {
+      "at": "3FE8FC",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Choose the follow-up at rest.",
+      "notes": {
+        "3FE8FC": "The zero branch arrives with a word accumulator.",
+        "3FE900": "A zero reservation count allows the action change.",
+        "3FE902": "Clear the timer before calling the shared decision path.",
+        "3FE904": "Tail-jump with outstanding drill reservations."
+      }
+    },
+    {
+      "at": "3FE907",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the staggered drill action.",
+      "notes": {
+        "3FE909": "Write action offset $06.",
+        "3FE90B": "Restart its local state at zero.",
+        "3FE90D": "Discard prior contact bits."
+      }
+    },
+    {
+      "at": "3FE910",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Decrement the wall delay and process recovery.",
+      "notes": {
+        "3FE912": "Any nonzero remainder uses the waiting path.",
+        "3FE916": "Skip the conditional helper when the flag is clear.",
+        "3FE91A": "Call after clearing the flag.",
+        "3FE920": "Transfer to the common decision routine."
+      }
+    },
+    {
+      "at": "3FE923",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Continue wall recovery.",
+      "notes": {
+        "3FE923": "Take the separate nonzero-timer path."
+      }
+    },
+    {
+      "at": "3FEB27",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve facing on wall contact.",
+      "notes": {
+        "3FEB2B": "No lateral contact delegates facing to the shared helper.",
+        "3FEB30": "Compare shifted facing bit 6 with world X bit 7.",
+        "3FEB32": "Different bits keep the current heading.",
+        "3FEB38": "Matching bits invert facing.",
+        "3FEB3A": "Proceed directly to speed selection."
+      }
+    },
+    {
+      "at": "3FEB3C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the positive speed branch.",
+      "notes": {
+        "3FEB3C": "Resolve the heading without wall contact.",
+        "3FEB40": "Clear the fractional velocity byte.",
+        "3FEB46": "A clear facing bit selects the negative speed.",
+        "3FEB4A": "Use high byte $04 for +4 pixels per update."
+      }
+    },
+    {
+      "at": "3FEB4C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Gate a random brake by starting half and prior latch.",
+      "notes": {
+        "3FEB4C": "High byte $FC encodes -4 pixels per update.",
+        "3FEB4E": "Both headings write the integral velocity byte.",
+        "3FEB54": "Different speed-sign and X bit 7 clear the brake latch.",
+        "3FEB58": "An existing latch also prevents a new draw.",
+        "3FEB5A": "Draw only on the eligible starting half.",
+        "3FEB60": "Store only the low bit of the result."
+      }
+    },
+    {
+      "at": "3FEB63",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Disable the brake on the ineligible path.",
+      "notes": {
+        "3FEB63": "Clear the latch before returning."
+      }
+    },
+    {
+      "at": "3FE9F4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch staggered fire by its local state.",
+      "notes": {
+        "3FE9F6": "Six words at $E9F9 are indexed by even state values."
+      }
+    },
+    {
+      "at": "3FEA05",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Reserve the entire staggered volley before firing.",
+      "notes": {
+        "3FEA05": "Resolve facing.",
+        "3FEA0B": "Set the first drill ordinal to three.",
+        "3FEA0D": "Reserve all three counts before any slot request.",
+        "3FEA11": "Enter the windup wait.",
+        "3FEA15": "Select animation 6."
+      }
+    },
+    {
+      "at": "3FEA1A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Advance to the firing animation.",
+      "notes": {
+        "3FEA1C": "Wait for bit 7 of the marker.",
+        "3FEA20": "Set the state for the first fire marker.",
+        "3FEA24": "Select animation 7."
+      }
+    },
+    {
+      "at": "3FEA29",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt the middle drill on the first fire marker.",
+      "notes": {
+        "3FEA2D": "Without marker bit 6, return.",
+        "3FEA2F": "Attempt ordinal 3 once.",
+        "3FEA32": "Decrease the ordinal even if no slot was available.",
+        "3FEA36": "Wait for the end marker."
+      }
+    },
+    {
+      "at": "3FEA39",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Separate the two fire markers.",
+      "notes": {
+        "3FEA3B": "Remain here until bit 7 is set.",
+        "3FEA3F": "Enable the paired shots."
+      }
+    },
+    {
+      "at": "3FEA42",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt the two outer drills on one marker.",
+      "notes": {
+        "3FEA46": "Require marker bit 6.",
+        "3FEA48": "Attempt ordinal 2.",
+        "3FEA4B": "Advance to ordinal 1 even on failure.",
+        "3FEA4D": "Attempt the last slot independently.",
+        "3FEA52": "Enter the completion wait."
+      }
+    },
+    {
+      "at": "3FEA55",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Release the firing action.",
+      "notes": {
+        "3FEA57": "Stay in this state while marker bit 7 is clear.",
+        "3FEA59": "Set up forced wall handling for the next charge.",
+        "3FEA5B": "Remove the brake request.",
+        "3FEA5F": "Reset the body action after clearing its substate."
+      }
+    },
+    {
+      "at": "3FEA62",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch spread fire.",
+      "notes": {
+        "3FEA64": "The spread uses a different three-word table."
+      }
+    },
+    {
+      "at": "3FEA6D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the spread ordinal.",
+      "notes": {
+        "3FEA6D": "Resolve heading.",
+        "3FEA73": "Start the descending allocation loop at three.",
+        "3FEA77": "Wait for the fire marker."
+      }
+    },
+    {
+      "at": "3FEA7A",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt the spread and reserve three on return.",
+      "notes": {
+        "3FEA7E": "Wait for marker bit 6.",
+        "3FEA80": "Try the entire descending sequence in one call.",
+        "3FEA85": "Always write three regardless of how many attempts succeeded.",
+        "3FEA89": "Submit the spread cue.",
+        "3FEA8F": "Enter the final wait."
+      }
+    },
+    {
+      "at": "3FEA92",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for spread completion.",
+      "notes": {
+        "3FEA94": "A nonnegative marker branches to the return.",
+        "3FEA96": "Bit 7 transfers to the shared decision path."
+      }
+    },
+    {
+      "at": "3FEA99",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return while waiting.",
+      "notes": {
+        "3FEA99": "No change to the reservation count."
+      }
+    },
+    {
+      "at": "3FEC02",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate one staggered shot.",
+      "notes": {
+        "3FEC02": "Widen X for the returned slot address.",
+        "3FEC04": "Request a free projectile.",
+        "3FEC08": "Failure returns through the shared width reset.",
+        "3FEC0A": "Copy owner data into the slot.",
+        "3FEC0D": "Mode zero selects staggered flight.",
+        "3FEC12": "Copy the current ordinal to the child.",
+        "3FEC15": "Leave decrementing the ordinal to the caller."
+      }
+    },
+    {
+      "at": "3FEC1A",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate one spread child before deciding whether to loop.",
+      "notes": {
+        "3FEC1A": "Enable word index registers.",
+        "3FEC1C": "Request a free slot.",
+        "3FEC20": "Exit the loop at the first failure.",
+        "3FEC22": "Initialize the common fields.",
+        "3FEC29": "Facing clear uses the negative launch correction.",
+        "3FEC2D": "Facing set uses +4."
+      }
+    },
+    {
+      "at": "3FEC2F",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Apply the spawn correction and advance the spread loop.",
+      "notes": {
+        "3FEC2F": "Use $FC for a -4 correction.",
+        "3FEC32": "Only the low byte of integer X participates. Carry is discarded.",
+        "3FEC3A": "Mode $04 selects spread motion.",
+        "3FEC3F": "Save the ordinal before decrementing.",
+        "3FEC42": "Only a successful allocation consumes an ordinal here.",
+        "3FEC44": "Retry for the remaining ordinals.",
+        "3FEC46": "Route success through the same width reset as failure."
+      }
+    },
+    {
+      "at": "3FEBFF",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Restore byte-width registers for the body.",
+      "notes": {
+        "3FEBFF": "Both allocator paths use SEP #$30. The unrelated carry path can also enter with M=16."
+      }
+    },
+    {
+      "at": "3FEC48",
+      "count": 24,
+      "m": 8,
+      "x": 16,
+      "role": "Seed the common projectile slot while preserving the owner direct page.",
+      "notes": {
+        "3FEC48": "Keep the slot index wide.",
+        "3FEC4C": "Install the slot header byte $41.",
+        "3FEC51": "Identify projectile $26.",
+        "3FEC54": "Initialization is deferred to the projectile dispatcher.",
+        "3FEC59": "Copy the owner byte at +$18.",
+        "3FEC5E": "Copy the owner byte at +$16.",
+        "3FEC63": "Combine the owner flags with its +$38 byte.",
+        "3FEC67": "Store the combined byte after adding two modulo 256.",
+        "3FEC6A": "Use word loads for integer coordinates and the link.",
+        "3FEC6E": "Copy integer X without the fractional byte.",
+        "3FEC73": "Copy integer Y.",
+        "3FEC76": "Transfer the owner direct-page register to A.",
+        "3FEC77": "Store the 16-bit owner address in the child.",
+        "3FEC7A": "Restore byte A while retaining the word slot index."
+      }
+    },
+    {
+      "at": "00F9F7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge from the projectile dispatch stub to the bank-$08 implementation.",
+      "notes": {
+        "00F9F7": "The projectile $26 entry calls the drill routine long and returns near."
+      }
+    },
+    {
+      "at": "08AB9B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the current projectile lifecycle phase.",
+      "notes": {
+        "08AB9B": "Load the even phase byte.",
+        "08AB9D": "Use the bank-$08 word table at $ABA0."
+      }
+    },
+    {
+      "at": "08ABAC",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize without executing any movement.",
+      "notes": {
+        "08ABAE": "Select active processing on the next dispatch.",
+        "08ABB0": "Clear the local action.",
+        "08ABB2": "Start movement at substate zero.",
+        "08ABB6": "Install the initial +$28 value."
+      }
+    },
+    {
+      "at": "08ABCF",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Check the global teardown condition before mode dispatch.",
+      "notes": {
+        "08ABD4": "Values other than four permit normal dispatch.",
+        "08ABD6": "Reuse the compared value as the retirement phase.",
+        "08ABDA": "Write special mode six without indexing the three-entry mode table.",
+        "08ABDC": "Jump directly to retirement."
+      }
+    },
+    {
+      "at": "08ABDF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the projectile family.",
+      "notes": {
+        "08ABE1": "Use the mode as an even byte displacement."
+      }
+    },
+    {
+      "at": "08ABEA",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch staggered motion before testing for removal.",
+      "notes": {
+        "08ABEC": "Call the substate at offset 0, 2, 4 or 6.",
+        "08ABEF": "Test removal after the movement routine returns.",
+        "08ABF3": "Negative result enters owner release.",
+        "08ABF5": "Run the first shared post-motion helper.",
+        "08ABF9": "Run the second shared helper.",
+        "08ABFD": "Tail-call the animation update."
+      }
+    },
+    {
+      "at": "08AC01",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Release a staggered child on the negative helper result.",
+      "notes": {
+        "08AC01": "Notify the owner first.",
+        "08AC04": "Continue into shared cleanup."
+      }
+    },
+    {
+      "at": "08AC10",
+      "count": 39,
+      "m": 8,
+      "x": 8,
+      "role": "Place a staggered drill and load its ordinal-dependent counters.",
+      "notes": {
+        "08AC10": "Widen A only. Index registers remain bytes.",
+        "08AC12": "Zero both horizontal velocity bytes.",
+        "08AC14": "Zero both vertical velocity bytes.",
+        "08AC19": "Install the $EFC2 word.",
+        "08AC22": "Choose displacement index zero when facing is clear.",
+        "08AC24": "Otherwise skip one word.",
+        "08AC26": "$86:EFDA holds -46 and +46 pixels.",
+        "08AC2C": "Write full integer X, preserving carry across its low byte.",
+        "08AC2E": "Switch to byte operations for the Y displacement and tables.",
+        "08AC35": "Subtract eight from integer Y low only, without propagating borrow.",
+        "08AC39": "Ordinals 1, 2 and 3 map to indices 0, 1 and 2.",
+        "08AC3B": "$86:EFDE supplies 16, 16 and 0 separation updates.",
+        "08AC40": "$86:EFE1 supplies 96, 96 and 160 wait updates.",
+        "08AC45": "$86:EFE4 contains $FF, $01 and $00.",
+        "08AC48": "Set the signed high byte of positive-up vertical velocity.",
+        "08AC4C": "Enable separation and delay.",
+        "08AC50": "Initialize the three consecutive parameters to $04, $12 and $0D.",
+        "08AC5C": "Select animation $0F."
+      }
+    },
+    {
+      "at": "08AC61",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Move for each remaining separation update.",
+      "notes": {
+        "08AC63": "A zero counter starts the wait on this update.",
+        "08AC65": "Decrease the separation counter before integrating.",
+        "08AC67": "Apply X and positive-up Y velocities, including on the final decrement.",
+        "08AC6B": "Skip the wait decrement on each moving update."
+      }
+    },
+    {
+      "at": "08AC6D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Start acceleration on expiration of the wait.",
+      "notes": {
+        "08AC6F": "Remain stationary while the decremented byte is nonzero.",
+        "08AC75": "Facing clear selects negative acceleration.",
+        "08AC79": "Facing set selects +64 subpixels per update squared."
+      }
+    },
+    {
+      "at": "08AC7B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Store acceleration without integrating on this update.",
+      "notes": {
+        "08AC7B": "$C0 represents -64 when sign extended.",
+        "08AC7D": "Store the signed acceleration byte.",
+        "08AC7F": "Stop vertical separation.",
+        "08AC83": "Enable accelerated motion on the following update.",
+        "08AC87": "Select animation $0C."
+      }
+    },
+    {
+      "at": "08AC8C",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Accelerate to an exact speed endpoint before moving and checking contact.",
+      "notes": {
+        "08AC93": "At exactly +1024 skip the acceleration.",
+        "08AC98": "Exactly -1024 also skips it. There is no general clamp.",
+        "08AC9C": "Discard the unrelated adjacent byte fetched with the acceleration.",
+        "08ACA2": "Skip sign extension for a nonnegative byte.",
+        "08ACA4": "Set the high byte for a negative acceleration.",
+        "08ACAA": "Write the new speed before integrating.",
+        "08ACAC": "Integrate X with a word accumulator on entry.",
+        "08ACB0": "Restore byte A for the contact test.",
+        "08ACB2": "Refresh the contact byte.",
+        "08ACB8": "Any nonzero bit triggers impact, unlike the body mask.",
+        "08ACBC": "Both signs use the same low byte $50.",
+        "08ACC2": "Facing clear needs high byte $FF.",
+        "08ACC4": "Facing set gives $0050, or +80 subpixels.",
+        "08ACC6": "Proceed to set the post-impact state."
+      }
+    },
+    {
+      "at": "08ACC8",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the drift transition.",
+      "notes": {
+        "08ACCA": "$FF50 represents -176 subpixels, asymmetric with +80.",
+        "08ACCE": "Both headings enter offset six.",
+        "08ACD0": "Reuse the delay byte as the periodic counter."
+      }
+    },
+    {
+      "at": "08ACD3",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Continue moving after staggered contact.",
+      "notes": {
+        "08ACD3": "Advance X with the stored drift velocity.",
+        "08ACD9": "A nonzero +$0E takes the periodic path.",
+        "08ACDB": "Otherwise tail-jump to release."
+      }
+    },
+    {
+      "at": "08ACDE",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Process the staggered post-contact counter.",
+      "notes": {
+        "08ACE2": "Skip the cue when the low five bits are nonzero.",
+        "08ACE6": "Request the cue at counter zero and every 32 updates thereafter.",
+        "08ACEA": "Increment after the test."
+      }
+    },
+    {
+      "at": "08AD4C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch spread movement.",
+      "notes": {
+        "08AD4E": "Call one of the three spread handlers.",
+        "08AD51": "Test removal after the handler.",
+        "08AD55": "Negative result selects owner release.",
+        "08AD57": "Run the first shared post-motion helper.",
+        "08AD5B": "Run the second shared helper.",
+        "08AD5F": "Tail-call the animation update."
+      }
+    },
+    {
+      "at": "08AD63",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Notify the owner before cleanup.",
+      "notes": {
+        "08AD63": "Release a reservation.",
+        "08AD66": "Transfer to common cleanup."
+      }
+    },
+    {
+      "at": "08AD70",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Select the horizontal drill row.",
+      "notes": {
+        "08AD72": "Subtract one from the ordinal.",
+        "08AD73": "Ordinals two and three retain their own diagonal rows.",
+        "08AD77": "Write $EFC2 as a low and high byte pair.",
+        "08AD81": "Facing set retains row zero.",
+        "08AD83": "Facing clear remaps the horizontal row to three.",
+        "08AD85": "Join the velocity lookup."
+      }
+    },
+    {
+      "at": "08AD87",
+      "count": 40,
+      "m": 8,
+      "x": 8,
+      "role": "Derive velocity and spawn position from two different table indices.",
+      "notes": {
+        "08AD89": "The diagonal pair receives $EFB8.",
+        "08AD91": "Clear facing bit 6 for both diagonal rows.",
+        "08AD93": "Map rows 0..3 to byte offsets $20, $10, $70 and $60.",
+        "08AD96": "X keeps the byte offset for the velocity pair.",
+        "08AD9A": "Y holds four times the row number for the displacement pair.",
+        "08AD9B": "Widen A for the signed words. X and Y stay bytes.",
+        "08AD9D": "Horizontal components are 512, 361, -361 and -512 subpixels.",
+        "08ADA2": "Positive-up components are 0, 361, 361 and 0.",
+        "08ADA7": "The four X displacements are +40, +14, -18 and -40 pixels.",
+        "08ADAD": "Add to the already corrected launch X.",
+        "08ADAF": "Y displacements are -8, -24, -24 and -8 pixels.",
+        "08ADB5": "Apply a full word Y correction.",
+        "08ADB7": "Restore byte A.",
+        "08ADBB": "Initialize the consecutive parameters to $04, $10 and $0D.",
+        "08ADC7": "Advance to flight.",
+        "08ADCB": "Choose animation from the original ordinal, independent of the row remap.",
+        "08ADD0": "Select $0C, $0D or $0E."
+      }
+    },
+    {
+      "at": "08ADD5",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the spread until contact.",
+      "notes": {
+        "08ADD5": "Integrate both axes before contact.",
+        "08ADD9": "Refresh contact.",
+        "08ADDF": "Return when the entire contact byte is zero.",
+        "08ADE1": "Reconstruct and quarter the launch velocity.",
+        "08ADE6": "Enter drift.",
+        "08ADE8": "Restart the periodic counter."
+      }
+    },
+    {
+      "at": "08ADEB",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Continue two-axis drift.",
+      "notes": {
+        "08ADEB": "Integrate both axes with reduced velocity.",
+        "08ADF1": "Zero +$0E branches to owner release.",
+        "08ADF7": "Only multiples of 32 run the cue path.",
+        "08ADFB": "Request the periodic cue.",
+        "08ADFF": "Increment the counter after the test."
+      }
+    },
+    {
+      "at": "08AE02",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Release an owner reservation without underflow.",
+      "notes": {
+        "08AE02": "Use word-sized X for the saved owner address.",
+        "08AE04": "Load the original owner direct page.",
+        "08AE09": "A zero count bypasses the decrement.",
+        "08AE0B": "Decrement the linked body byte, not the local slot.",
+        "08AE0E": "Restore byte X.",
+        "08AE12": "Enter retirement even if the counter was already zero."
+      }
+    },
+    {
+      "at": "08AE15",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Retire a drill.",
+      "notes": {
+        "08AE19": "Special mode six forces the cleanup call.",
+        "08AE20": "Other modes skip it unless the global byte is four.",
+        "08AE22": "Run shared cleanup.",
+        "08AE26": "Tail-call the shared slot retirement path."
+      }
+    },
+    {
+      "at": "08AE2A",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Reload the launch vector before dividing the X component by four.",
+      "notes": {
+        "08AE2D": "Diagonal ordinals keep rows one and two.",
+        "08AE33": "For ordinal one retain row zero when facing is set.",
+        "08AE35": "Otherwise use row three.",
+        "08AE37": "Recompute the velocity offset, independent of the current speed.",
+        "08AE3B": "Read full signed words into A.",
+        "08AE40": "Replace the old X velocity.",
+        "08AE45": "Replace the old positive-up Y velocity.",
+        "08AE4B": "Skip sign restoration for nonnegative X.",
+        "08AE4F": "Restore both sign bits after two logical shifts. -361 yields -91.",
+        "08AE52": "Join the nonnegative path at the word store."
+      }
+    },
+    {
+      "at": "08AE54",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Finish the X quotient and handle negative Y.",
+      "notes": {
+        "08AE54": "Positive components use two plain right shifts.",
+        "08AE56": "The four resulting X values are 128, 90, -91 and -128.",
+        "08AE5A": "Nonnegative Y takes the logical-shift path for all four observed rows.",
+        "08AE5E": "The negative path also restores the two high bits.",
+        "08AE61": "Join the common Y store."
+      }
+    },
+    {
+      "at": "08AE63",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Store the signed positive-up Y quotient.",
+      "notes": {
+        "08AE65": "Store Y as 0, 90, 90 or 0 before conversion to screen displacement.",
+        "08AE67": "Restore byte A before returning."
+      }
+    },
+    {
+      "at": "02D78E",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Apply a signed two-axis displacement in the shared movement helper.",
+      "notes": {
+        "02D78E": "Save caller status before changing accumulator width.",
+        "02D78F": "Widen A and clear carry before X addition.",
+        "02D793": "Add horizontal velocity to the fractional and low integer bytes.",
+        "02D79D": "For negative velocity the extension byte becomes $FF.",
+        "02D7A0": "Propagate the low-word carry into the high X byte.",
+        "02D7A6": "Start Y subtraction with no borrow.",
+        "02D7A9": "Subtract positive-up velocity from screen Y.",
+        "02D7AF": "Initialize the temporary extension byte.",
+        "02D7B4": "A nonnegative Y velocity leaves the extension zero.",
+        "02D7BB": "Subtract the sign extension with the low-word borrow.",
+        "02D7C0": "Restore caller flags and widths."
+      }
+    },
+    {
+      "at": "02D7C1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from two-axis integration.",
+      "notes": {
+        "02D7C1": "Return with the caller status restored. Both reviewed drill callers enter with byte A and byte indices."
+      }
+    },
+    {
+      "at": "02D7F3",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Apply horizontal movement without updating Y.",
+      "notes": {
+        "02D7F3": "Save caller status. The body enters with byte A, while accelerated drills enter with word A.",
+        "02D7F4": "Force word A and clear carry regardless of caller.",
+        "02D7F8": "Add the full signed velocity to fractional X and the integer low byte.",
+        "02D800": "Branch on the speed sign without disturbing the carry.",
+        "02D804": "Propagate carry for a nonnegative speed.",
+        "02D808": "Restore the saved caller status."
+      }
+    },
+    {
+      "at": "02D809",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from nonnegative horizontal integration.",
+      "notes": {
+        "02D809": "Return with restored width. The body caller is shown."
+      }
+    },
+    {
+      "at": "02D80A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Extend negative X velocity onto the high coordinate byte.",
+      "notes": {
+        "02D80C": "Add $FF with the carry from the low word.",
+        "02D810": "Restore the caller status."
+      }
+    },
+    {
+      "at": "02D811",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from negative horizontal integration.",
+      "notes": {
+        "02D811": "Return with restored width. The body caller is shown."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Tunnel Rhino direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even byte offset in the active action table. The same byte indexes distinct charge and firing tables.",
+      "refs": [
+        "3FE85D",
+        "3FE8BA",
+        "3FE8D9",
+        "3FEA11",
+        "3FEA8F"
+      ]
+    },
+    {
+      "base": "Tunnel Rhino direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer world X. Its low-byte bit 7 is the braking threshold, independent of the high byte.",
+      "refs": [
+        "3FE8C1",
+        "3FE8C7",
+        "3FEB30",
+        "3FEB50",
+        "3FEC6C"
+      ]
+    },
+    {
+      "base": "Tunnel Rhino direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed X velocity in 1/256 pixel per update. The charge starts at +1024 or -1024 and loses 64 units on each nonzero braking step.",
+      "refs": [
+        "3FEB40",
+        "3FEB4E",
+        "3FE8E5",
+        "3FE8EF",
+        "3FE8F7"
+      ]
+    },
+    {
+      "base": "Tunnel Rhino direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Contact bits. The body tests only mask $03 when charging or choosing a heading.",
+      "refs": [
+        "3FE89C",
+        "3FEB27",
+        "3FE90D"
+      ]
+    },
+    {
+      "base": "Tunnel Rhino direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Nonzero bypasses the brake latch and forces the contact test. Staggered fire completion increments it, wall impact clears it.",
+      "refs": [
+        "3FE890",
+        "3FE8B6",
+        "3FEA59"
+      ]
+    },
+    {
+      "base": "Tunnel Rhino direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Wall delay in action updates. Initialized to 60, decremented before testing for zero.",
+      "refs": [
+        "3FE8A4",
+        "3FE910",
+        "3FE902"
+      ]
+    },
+    {
+      "base": "Tunnel Rhino direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Optional brake latch from the low random bit. Reset on ineligible starts and after staggered fire.",
+      "refs": [
+        "3FEB60",
+        "3FEB63",
+        "3FE894",
+        "3FEA5B"
+      ]
+    },
+    {
+      "base": "Tunnel Rhino direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation marker. Bit 7 completes a phase and bit 6 enables firing. A new substate prevents repeated firing on the same marker.",
+      "refs": [
+        "3FE87A",
+        "3FEA29",
+        "3FEA39",
+        "3FEA42",
+        "3FEA7A"
+      ]
+    },
+    {
+      "base": "Tunnel Rhino direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Descending projectile ordinal. Independent attempts consume the ordinal after the first two calls. The spread loop consumes it only on successful initialization.",
+      "refs": [
+        "3FEA0B",
+        "3FEA32",
+        "3FEA4B",
+        "3FEA73",
+        "3FEC10",
+        "3FEC42"
+      ]
+    },
+    {
+      "base": "Tunnel Rhino direct page",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Outstanding reservation count. Staggered fire writes three on preparation. Spread fire writes three after the loop. Child release decrements a nonzero count through its owner link.",
+      "refs": [
+        "3FEA0D",
+        "3FEA85",
+        "3FE8FE",
+        "08AE06",
+        "08AE0B"
+      ]
+    },
+    {
+      "base": "Drill slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Projectile identifier $26. The dispatch stub calls bank $08.",
+      "refs": [
+        "3FEC51"
+      ]
+    },
+    {
+      "base": "Drill slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Ordinal from 3 down to 1. Subtract one before indexing the launch tables.",
+      "refs": [
+        "3FEC12",
+        "3FEC3F",
+        "08AC37",
+        "08AD70"
+      ]
+    },
+    {
+      "base": "Drill slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Initial flags are (owner[+$11] OR owner[+$38]) + 2 modulo 256. Bit 6 controls directional offsets.",
+      "refs": [
+        "3FEC67",
+        "08AC1D",
+        "08AD7D",
+        "08AD91"
+      ]
+    },
+    {
+      "base": "Drill slot",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Address of the owner direct page captured with TDC. Release loads it as a 16-bit index to access owner +$3D.",
+      "refs": [
+        "3FEC76",
+        "3FEC77",
+        "08AE04",
+        "08AE0B"
+      ]
+    },
+    {
+      "base": "Drill slot",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Even byte offset of the drill mode. Zero selects staggered, two carry and four spread. The special teardown value six bypasses the table.",
+      "refs": [
+        "3FEC0D",
+        "3FEC3A",
+        "08ABDA",
+        "08ABDF"
+      ]
+    },
+    {
+      "base": "Drill direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifecycle offset. New slots use zero, initialized slots use two, and owner release writes four.",
+      "refs": [
+        "3FEC54",
+        "08AB9B",
+        "08ABAE",
+        "08AE12"
+      ]
+    },
+    {
+      "base": "Drill direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even byte offset into the active mode subroutine table. The same offset can have different meanings in each mode.",
+      "refs": [
+        "08ABB2",
+        "08ABEA",
+        "08AC4C",
+        "08AC83",
+        "08ACCE",
+        "08AD4C",
+        "08ADC7",
+        "08ADE6"
+      ]
+    },
+    {
+      "base": "Drill direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. The spread launch correction wraps the low byte alone. Its later spread displacement and the staggered launch displacement are full word additions.",
+      "refs": [
+        "3FEC35",
+        "08AC2C",
+        "08ADAD"
+      ]
+    },
+    {
+      "base": "Drill direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. The staggered launch subtracts eight in byte arithmetic while the spread adds its signed displacement in word arithmetic.",
+      "refs": [
+        "08AC35",
+        "08ADB5"
+      ]
+    },
+    {
+      "base": "Drill direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in 1/256 pixel per update. Staggered drift uses $0050 or $FF50. Spread impact replaces the full word.",
+      "refs": [
+        "08AC12",
+        "08ACAA",
+        "08ACBC",
+        "08ACC4",
+        "08ACCA",
+        "08ADA0",
+        "08AE56"
+      ]
+    },
+    {
+      "base": "Drill direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical velocity in 1/256 pixel per update with positive values upward. The staggered high byte is cleared on transition to flight.",
+      "refs": [
+        "08AC14",
+        "08AC48",
+        "08AC7F",
+        "08ADA5",
+        "08AE65"
+      ]
+    },
+    {
+      "base": "Drill direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Signed staggered acceleration. The word read masks out the adjacent byte, then explicitly sign extends the remaining byte.",
+      "refs": [
+        "08AC7D",
+        "08AC9A",
+        "08AC9C",
+        "08ACA4"
+      ]
+    },
+    {
+      "base": "Drill direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Ordinary launch delay, then a wrapping post-impact counter. Set to zero on contact in both movement modes.",
+      "refs": [
+        "08AC43",
+        "08AC6D",
+        "08ACD0",
+        "08ACEA",
+        "08ADE8",
+        "08ADFF"
+      ]
+    },
+    {
+      "base": "Drill direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Number of remaining vertical separation updates. The middle drill starts at zero.",
+      "refs": [
+        "08AC3E",
+        "08AC61",
+        "08AC65"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "+$EFDA",
+      "size": 4,
+      "meaning": "Pair of signed little-endian horizontal pixel offsets -46 and +46 indexed by zero or two from facing bit 6.",
+      "refs": [
+        "08AC26"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "+$EFDE",
+      "size": 3,
+      "meaning": "Separation ticks per ordinal minus one, in order 16, 16, 0.",
+      "refs": [
+        "08AC3B"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "+$EFE1",
+      "size": 3,
+      "meaning": "Stationary ticks per ordinal minus one, in order 96, 96, 160.",
+      "refs": [
+        "08AC40"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "+$EFE4",
+      "size": 3,
+      "meaning": "Signed whole-pixel upward velocities by ordinal minus one, in order -1, +1, 0.",
+      "refs": [
+        "08AC45"
+      ]
+    },
+    {
+      "base": "Drill direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "A zero value after drift integration routes either mode into owner release. The origin of this flag is outside the reviewed code.",
+      "refs": [
+        "08ACD7",
+        "08ADEF"
+      ]
+    },
+    {
+      "base": "Drill direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Both drill modes test the full byte for nonzero contact after integration.",
+      "refs": [
+        "08ACB6",
+        "08ADDD"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "+$EFD6",
+      "size": 4,
+      "meaning": "Byte offsets $20, $10, $70, $60 into the velocity table. Rows zero and three are the two headings of ordinal one. Ordinals two and three select rows one and two.",
+      "refs": [
+        "08AD93",
+        "08AE37"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "+$EFE7",
+      "size": 16,
+      "meaning": "Four signed (X,Y) integer displacement pairs with four-byte stride. In order these are (40,-8), (14,-24), (-18,-24), (-40,-8). The Y component is at row +2.",
+      "refs": [
+        "08ADA7",
+        "08ADAF"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "+$E1AE",
+      "size": 4,
+      "meaning": "Signed little-endian velocity pair (512, 0) in 1/256 pixel per update. The second word uses positive-up Y. Launch and contact both fetch this row from $E18E plus the selected byte offset.",
+      "refs": [
+        "08AD9D",
+        "08ADA2",
+        "08AE3D",
+        "08AE42"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "+$E19E",
+      "size": 4,
+      "meaning": "Signed little-endian velocity pair (361, 361) in 1/256 pixel per update. The second word uses positive-up Y. Launch and contact both fetch this row from $E18E plus the selected byte offset.",
+      "refs": [
+        "08AD9D",
+        "08ADA2",
+        "08AE3D",
+        "08AE42"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "+$E1FE",
+      "size": 4,
+      "meaning": "Signed little-endian velocity pair (-361, 361) in 1/256 pixel per update. The second word uses positive-up Y. Launch and contact both fetch this row from $E18E plus the selected byte offset.",
+      "refs": [
+        "08AD9D",
+        "08ADA2",
+        "08AE3D",
+        "08AE42"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "+$E1EE",
+      "size": 4,
+      "meaning": "Signed little-endian velocity pair (-512, 0) in 1/256 pixel per update. The second word uses positive-up Y. Launch and contact both fetch this row from $E18E plus the selected byte offset.",
+      "refs": [
+        "08AD9D",
+        "08ADA2",
+        "08AE3D",
+        "08AE42"
+      ]
+    },
+    {
+      "base": "Moving actor direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "World X with the fractional byte first, followed by the little-endian integer word. The horizontal helper updates the low word and propagates sign and carry to byte three.",
+      "refs": [
+        "02D7F6",
+        "02D7FA",
+        "02D802",
+        "02D806",
+        "02D80A",
+        "02D80E"
+      ]
+    },
+    {
+      "base": "Moving actor direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "World Y with one fractional byte and two integer bytes. The integrator subtracts positive-up velocity and propagates the borrow.",
+      "refs": [
+        "02D7A7",
+        "02D7AB",
+        "02D7B9",
+        "02D7BE"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "3FE862",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE86C",
+      "use": "3FE85F",
+      "meaning": "Offset $00 in the program-bank word table selects charge setup."
+    },
+    {
+      "at": "3FE864",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE87A",
+      "use": "3FE85F",
+      "meaning": "Offset $02 in the program-bank word table selects windup completion."
+    },
+    {
+      "at": "3FE866",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE889",
+      "use": "3FE85F",
+      "meaning": "Offset $04 in the program-bank word table selects horizontal charge."
+    },
+    {
+      "at": "3FE868",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE8DC",
+      "use": "3FE85F",
+      "meaning": "Offset $06 in the program-bank word table selects braking."
+    },
+    {
+      "at": "3FE86A",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE910",
+      "use": "3FE85F",
+      "meaning": "Offset $08 in the program-bank word table selects wall recovery."
+    },
+    {
+      "at": "3FE86D",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEB27",
+      "use": "3FE86C",
+      "meaning": "Same-bank setup helper used by charge entry."
+    },
+    {
+      "at": "3FE88A",
+      "width": 3,
+      "bank": "02",
+      "target": "02D7F3",
+      "use": "3FE889",
+      "meaning": "Long call to the horizontal fixed-point integrator."
+    },
+    {
+      "at": "3FE9F9",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEA05",
+      "use": "3FE9F6",
+      "meaning": "Offset $00 in the program-bank word table selects preparation."
+    },
+    {
+      "at": "3FE9FB",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEA1A",
+      "use": "3FE9F6",
+      "meaning": "Offset $02 in the program-bank word table selects windup end."
+    },
+    {
+      "at": "3FE9FD",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEA29",
+      "use": "3FE9F6",
+      "meaning": "Offset $04 in the program-bank word table selects the first shot."
+    },
+    {
+      "at": "3FE9FF",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEA39",
+      "use": "3FE9F6",
+      "meaning": "Offset $06 in the program-bank word table selects the first end marker."
+    },
+    {
+      "at": "3FEA01",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEA42",
+      "use": "3FE9F6",
+      "meaning": "Offset $08 in the program-bank word table selects the paired shots."
+    },
+    {
+      "at": "3FEA03",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEA55",
+      "use": "3FE9F6",
+      "meaning": "Offset $0A in the program-bank word table selects the final end marker."
+    },
+    {
+      "at": "3FEA67",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEA6D",
+      "use": "3FEA64",
+      "meaning": "Offset $00 in the program-bank word table selects spread setup."
+    },
+    {
+      "at": "3FEA69",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEA7A",
+      "use": "3FEA64",
+      "meaning": "Offset $02 in the program-bank word table selects the spread fire marker."
+    },
+    {
+      "at": "3FEA6B",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEA92",
+      "use": "3FEA64",
+      "meaning": "Offset $04 in the program-bank word table selects the spread completion wait."
+    },
+    {
+      "at": "3FEA30",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEC02",
+      "use": "3FEA2F",
+      "meaning": "Attempt a single staggered drill through a same-bank call."
+    },
+    {
+      "at": "3FEA81",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEC1A",
+      "use": "3FEA80",
+      "meaning": "Enter the same-bank spread allocator loop."
+    },
+    {
+      "at": "3FEC1D",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "3FEC1C",
+      "meaning": "Projectile slot allocation with a 16-bit returned X."
+    },
+    {
+      "at": "3FEC23",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FEC48",
+      "use": "3FEC22",
+      "meaning": "Initialize the slot selected by X while D still denotes the body."
+    },
+    {
+      "at": "00F9F8",
+      "width": 3,
+      "bank": "08",
+      "target": "08AB9B",
+      "use": "00F9F7",
+      "meaning": "Bank-$08 projectile dispatch reached by the $26 stub."
+    },
+    {
+      "at": "08ABA0",
+      "width": 2,
+      "bank": "08",
+      "target": "08ABAC",
+      "use": "08AB9D",
+      "meaning": "Offset $00 in the program-bank word table selects initialization."
+    },
+    {
+      "at": "08ABA2",
+      "width": 2,
+      "bank": "08",
+      "target": "08ABCF",
+      "use": "08AB9D",
+      "meaning": "Offset $02 in the program-bank word table selects active movement."
+    },
+    {
+      "at": "08ABA4",
+      "width": 2,
+      "bank": "08",
+      "target": "08AE15",
+      "use": "08AB9D",
+      "meaning": "Offset $04 in the program-bank word table selects retirement."
+    },
+    {
+      "at": "08ABE4",
+      "width": 2,
+      "bank": "08",
+      "target": "08ABEA",
+      "use": "08ABE1",
+      "meaning": "Offset $00 in the program-bank word table selects staggered drills."
+    },
+    {
+      "at": "08ABE6",
+      "width": 2,
+      "bank": "08",
+      "target": "08ACED",
+      "use": "08ABE1",
+      "meaning": "Offset $02 in the program-bank word table selects the carry drill."
+    },
+    {
+      "at": "08ABE8",
+      "width": 2,
+      "bank": "08",
+      "target": "08AD4C",
+      "use": "08ABE1",
+      "meaning": "Offset $04 in the program-bank word table selects the spread."
+    },
+    {
+      "at": "08AC08",
+      "width": 2,
+      "bank": "08",
+      "target": "08AC10",
+      "use": "08ABEC",
+      "meaning": "Offset $00 in the program-bank word table selects staggered launch."
+    },
+    {
+      "at": "08AC0A",
+      "width": 2,
+      "bank": "08",
+      "target": "08AC61",
+      "use": "08ABEC",
+      "meaning": "Offset $02 in the program-bank word table selects separation and delay."
+    },
+    {
+      "at": "08AC0C",
+      "width": 2,
+      "bank": "08",
+      "target": "08AC8C",
+      "use": "08ABEC",
+      "meaning": "Offset $04 in the program-bank word table selects accelerated flight."
+    },
+    {
+      "at": "08AC0E",
+      "width": 2,
+      "bank": "08",
+      "target": "08ACD3",
+      "use": "08ABEC",
+      "meaning": "Offset $06 in the program-bank word table selects post-contact drift."
+    },
+    {
+      "at": "08AC68",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "08AC67",
+      "meaning": "Long call to the two-axis fixed-point integrator during separation."
+    },
+    {
+      "at": "08ACAD",
+      "width": 3,
+      "bank": "02",
+      "target": "02D7F3",
+      "use": "08ACAC",
+      "meaning": "Long call to the X-only integrator after acceleration."
+    },
+    {
+      "at": "08AD6A",
+      "width": 2,
+      "bank": "08",
+      "target": "08AD70",
+      "use": "08AD4E",
+      "meaning": "Offset $00 in the program-bank word table selects spread launch."
+    },
+    {
+      "at": "08AD6C",
+      "width": 2,
+      "bank": "08",
+      "target": "08ADD5",
+      "use": "08AD4E",
+      "meaning": "Offset $02 in the program-bank word table selects spread flight."
+    },
+    {
+      "at": "08AD6E",
+      "width": 2,
+      "bank": "08",
+      "target": "08ADEB",
+      "use": "08AD4E",
+      "meaning": "Offset $04 in the program-bank word table selects spread drift."
+    },
+    {
+      "at": "08ADE2",
+      "width": 2,
+      "bank": "08",
+      "target": "08AE2A",
+      "use": "08ADE1",
+      "meaning": "The first contact reloads the vector and quarters it before drift."
+    },
+    {
+      "at": "08AD64",
+      "width": 2,
+      "bank": "08",
+      "target": "08AE02",
+      "use": "08AD63",
+      "meaning": "Spread removal uses the same reservation release as staggered removal."
+    },
+    {
+      "at": "08AC02",
+      "width": 2,
+      "bank": "08",
+      "target": "08AE02",
+      "use": "08AC01",
+      "meaning": "Staggered removal accesses the shared owner release routine."
+    }
+  ],
+  "gaps": [
+    "The live data-bank value, upstream attack selection and caller scheduling were not measured. The decoded word tables for control flow are relative to the program bank.",
+    "The shared allocation, contact and visibility helpers are treated by their observed call sites. This note does not establish pool exhaustion frequency, room clipping thresholds or all possible changes to the owner count.",
+    "The carry drill, audio effects and alternate teardown triggered by $1F54 are outside the movement analysis. No emulator replay or XSharp runtime comparison was performed."
+  ]
+}

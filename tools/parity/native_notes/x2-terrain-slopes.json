@@ -1,0 +1,1319 @@
+{
+  "id": "x2-terrain-slopes",
+  "game": "X2",
+  "title": "X2 floor sampling, twelve ramp profiles and material-driven horizontal motion",
+  "summary": "Static review of the supplied X2 revision 637079014421563283CDED6AEAA0604597B2E33C. The actor collision entry saves P and D, forces 16-bit registers and uses D=0 with X holding the actor base. The floor path then uses 8-bit A and 16-bit indexes. Its center probe can look 0, 4 or 6 pixels below the nominal foot. Only the center accepts low-six-bit materials $01..$0C. With u=(sampleX & 15)+1 and v=(sampleY & 15)+1, a slope accepts v > h(u). For ordinary nonwrapping coordinates it writes integer actor Y = aligned sample tile top + h - 1 - signed nominal foot offset. The one-based coordinate and twelve h values agree with the existing SnesSlopeSurface height formulas. Additional effects depend on raw material bits 7 and 6. In particular bit 6 adds a signed 24-bit fixed-point X displacement, then repeats the lateral probe before publishing floor contact. These effects and the exact probe order merit separate adapter tests beyond the existing Spin Wheel ramp traversal cases.",
+  "sources": [
+    "docs/enemies/native/review/X2-WeatherSeed.md",
+    "docs/parity/x2-spin-wheel/README.md",
+    "XSharpShared/Engine/Collision/SnesSlopeSurface.cs",
+    "XSharp/Engine/Entities/Weapons/X2SpinWheelWeapon.cs",
+    "XSharp.Tests/SpinWheelSlopeIntegrationTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "07859C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Spin Wheel tests for a floor without lookahead.",
+      "notes": {
+        "07859E": "Select zero extra depth for this call.",
+        "0785A0": "Run actor terrain collision.",
+        "0785A8": "Take the contact branch when bit 2 is set."
+      }
+    },
+    {
+      "at": "078672",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Spin Wheel permits lookahead and checks the lateral result first.",
+      "notes": {
+        "078672": "Clear the depth override for this call.",
+        "078674": "Use the same terrain entry as the earlier test.",
+        "07867C": "Either side flag branches away before the floor test.",
+        "07867E": "Test bit 2 only if neither side was flagged."
+      }
+    },
+    {
+      "at": "02C0AC",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Released Weather Seed reads the same contact byte.",
+      "notes": {
+        "02C0AC": "Run collision after vertical integration.",
+        "02C0B4": "Skip the impact path when contact bit 2 is clear."
+      }
+    },
+    {
+      "at": "08CD5E",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Enter with D at the actor record. Save caller state and establish global scratch.",
+      "notes": {
+        "08CD60": "Force 16-bit A, X and Y regardless of caller.",
+        "08CD64": "A null terrain descriptor skips both passes.",
+        "08CD67": "Keep the original direct-page base in X.",
+        "08CD6B": "Set D to zero for scratch access.",
+        "08CD6C": "Initialize the coordinate restore control word to zero.",
+        "08CD73": "Clear the actor contact byte and preserve its neighbor.",
+        "08CD75": "Run the lateral pass first.",
+        "08CD78": "Select a vertical pass using the current and saved Y words.",
+        "08CD7C": "Restore caller status after restoring D."
+      }
+    },
+    {
+      "at": "08CD7D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return in the illustrated caller mode.",
+      "notes": {
+        "08CD7D": "PLP has restored the original widths."
+      }
+    },
+    {
+      "at": "08CD7E",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Stationary fallback.",
+      "notes": {
+        "08CD80": "A zero scratch word still selects the floor pass.",
+        "08CD82": "The other case exits with narrow registers before caller restoration."
+      }
+    },
+    {
+      "at": "08CD85",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "When integer Y did not change, consult the vertical speed.",
+      "notes": {
+        "08CD87": "Use the stationary fallback for zero speed.",
+        "08CD89": "Positive upward speed tests the upper probes.",
+        "08CD8B": "Negative speed selects the floor."
+      }
+    },
+    {
+      "at": "08CD8D",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Vertical pass selector after the lateral routine returns wide.",
+      "notes": {
+        "08CD8F": "Compare integer actor Y with the saved Y word.",
+        "08CD91": "Resolve ties using speed.",
+        "08CD93": "A nonnegative difference after excluding equality selects the floor. A negative difference falls through to the upper probes."
+      }
+    },
+    {
+      "at": "08CDE2",
+      "count": 50,
+      "m": 16,
+      "x": 16,
+      "role": "Schedule center, left and right probes with a common nominal Y offset.",
+      "notes": {
+        "08CDE2": "Narrow A only. The following immediate LDY instructions retain two-byte operands.",
+        "08CDEA": "Keep a four-pixel lookahead if $1F2E is zero. Otherwise load six.",
+        "08CDF1": "A nonzero actor +$2F replaces either depth with zero.",
+        "08CDF9": "Store depth in the low bits and mark the center with bit 7.",
+        "08CDFB": "Read the terrain descriptor through the actor pointer.",
+        "08CE04": "Nominal foot offset is descriptor[6] + descriptor[8] in byte arithmetic.",
+        "08CE0B": "Negate the horizontal center when actor +$11 bit 6 is set.",
+        "08CE10": "Install the signed center offset.",
+        "08CE12": "Probe the center first.",
+        "08CE15": "A nonzero result finishes the floor pass.",
+        "08CE1B": "Clear the center marker for both remaining probes.",
+        "08CE24": "Apply the same horizontal mirror before subtracting the radius.",
+        "08CE2D": "Install center minus descriptor[7].",
+        "08CE2F": "Try the left foot.",
+        "08CE32": "Skip the right foot on success.",
+        "08CE3B": "Mirror the center before adding the radius.",
+        "08CE44": "Install center plus descriptor[7].",
+        "08CE46": "Try the right foot last.",
+        "08CE49": "Restore both wide modes."
+      }
+    },
+    {
+      "at": "08CEA8",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Conditional rollback of integer actor coordinates.",
+      "notes": {
+        "08CEAA": "Return directly if the low restore byte is zero.",
+        "08CEAE": "Otherwise restore the saved X word.",
+        "08CEB2": "Restore the saved Y word as well."
+      }
+    },
+    {
+      "at": "08CB6F",
+      "count": 47,
+      "m": 8,
+      "x": 16,
+      "role": "Form signed world probes, retain one-based local coordinates and load the raw material.",
+      "notes": {
+        "08CB72": "The sampler explicitly forces byte A and word indexes.",
+        "08CB7A": "Sign-extend horizontal offset through scratch $01.",
+        "08CB87": "Finish integer sample X including carry from its low byte.",
+        "08CB8D": "Sign-extend vertical offset through scratch $03.",
+        "08CB98": "Keep the aligned low byte of the sampled tile top.",
+        "08CBA0": "Complete the tile top with the signed high-byte sum.",
+        "08CBA7": "Store u = (sampleX & 15) + 1, including 16 at the right edge.",
+        "08CBAE": "Store v = (sampleY & 15) + 1.",
+        "08CBB2": "Produce a word-table byte index from the two sample coordinates.",
+        "08CBB5": "Read the map word at $7E:2800 + X. This becomes an unscaled material byte index in Y.",
+        "08CBBD": "Copy the material table address from $09C2.",
+        "08CBC2": "The low byte of this word supplies the indirect bank at $12.",
+        "08CBC4": "Read a word via the long pointer plus Y, keeping its low byte.",
+        "08CBC9": "Recover the entry widths before restoring X."
+      }
+    },
+    {
+      "at": "08CBCA",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Return to the byte material caller.",
+      "notes": {
+        "08CBCA": "Restore the actor index. PLD and RTS leave the sampled accumulator intact."
+      }
+    },
+    {
+      "at": "08CC3C",
+      "count": 38,
+      "m": 16,
+      "x": 16,
+      "role": "Translate a probe to a word-table offset through the WRAM scene directory.",
+      "notes": {
+        "08CC3F": "Install the low word of the scene directory address.",
+        "08CC44": "Complete the long pointer to $7E:E800.",
+        "08CC4C": "Row within the scene contributes (sampleY & $F0) * 2 bytes.",
+        "08CC5C": "Add two bytes per column within the 16 by 16 tile scene.",
+        "08CC64": "Keep the five scene-column bits from the high X byte.",
+        "08CC71": "Index the scene directory by ((sampleY >> 8) & 31) * 32 + ((sampleX >> 8) & 31).",
+        "08CC72": "Fetch the scene number. The next mask keeps its low byte.",
+        "08CC79": "After XBA, doubling scales each scene by 512 bytes.",
+        "08CC7D": "Return the 16-bit byte offset for the map word in X."
+      }
+    },
+    {
+      "at": "08D14E",
+      "count": 45,
+      "m": 8,
+      "x": 16,
+      "role": "Sample at the extended depth, restore nominal geometry, dispatch by low six material bits and publish a hit.",
+      "notes": {
+        "08D150": "Save the original vertical probe offset.",
+        "08D158": "Temporarily add the low seven depth bits to the actor probe.",
+        "08D15A": "Sample the material and local coordinates.",
+        "08D15D": "Keep the raw material on the actor even before acceptance.",
+        "08D15F": "Keep a second copy for the attribute tests in the slope handlers.",
+        "08D161": "Mask to a geometry index in 0..63.",
+        "08D168": "XBA around the byte clear zero-extends the doubled index into Y.",
+        "08D169": "Save the even byte offset.",
+        "08D16B": "Save the actor base independently of the dispatch index.",
+        "08D16E": "Restore the nominal foot offset before correction.",
+        "08D176": "Clear only floor bit 2 for this attempt.",
+        "08D178": "Zero the high byte for subsequent word reads of the height term.",
+        "08D180": "A negative byte offset needs a high byte of $FF.",
+        "08D186": "Save integer X.",
+        "08D18A": "Save integer Y.",
+        "08D18E": "Select one of 64 little-endian near handler addresses in program bank $08.",
+        "08D191": "A zero result takes the miss epilogue.",
+        "08D199": "Set floor bit 2 while retaining the other contact bits.",
+        "08D19B": "Apply the extra sign-gated clears.",
+        "08D19E": "Honor coordinate rollback before returning success.",
+        "08D1A1": "Return nonzero explicitly."
+      }
+    },
+    {
+      "at": "08D1A4",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Miss epilogue.",
+      "notes": {
+        "08D1A4": "Restore X to the actor base.",
+        "08D1A6": "The normal zero restore control also leaves Z set for the next probe decision."
+      }
+    },
+    {
+      "at": "08D5A9",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Post-contact mode check.",
+      "notes": {
+        "08D5AC": "Skip the pair of clears when $1F2E bit 7 is clear.",
+        "08D5AE": "Clear $0A51.",
+        "08D5B1": "Clear the adjacent byte."
+      }
+    },
+    {
+      "at": "08D242",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Flat response used by several material numbers, including $13 and $33.",
+      "notes": {
+        "08D246": "Use the full one-based local Y depth.",
+        "08D252": "Only nonzero mode clears the extra actor word.",
+        "08D254": "Clear actor +$A7 as a word.",
+        "08D25F": "Subtract v from integer actor Y plus lookahead.",
+        "08D261": "Write the integer position. Unlike ramp handlers, this path has no center-marker requirement.",
+        "08D265": "Clear the depth override on this accepted flat contact.",
+        "08D267": "Report success."
+      }
+    },
+    {
+      "at": "08D26A",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Material $01 center guard.",
+      "notes": {
+        "08D26C": "Only the center has a negative mode byte.",
+        "08D26E": "Reject a corner immediately."
+      }
+    },
+    {
+      "at": "08D271",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Material $01 has h = 16 - (u >> 1).",
+      "notes": {
+        "08D274": "Keep the subtracted half-step term.",
+        "08D27D": "Accept strictly when h < v.",
+        "08D27F": "Equality and larger h miss."
+      }
+    },
+    {
+      "at": "08D282",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Material $02 center guard.",
+      "notes": {
+        "08D284": "Enter the profile only for the center probe.",
+        "08D286": "Reject either corner."
+      }
+    },
+    {
+      "at": "08D289",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Material $02 has h = 8 - (u >> 1).",
+      "notes": {
+        "08D28F": "Store 8 + (u >> 1) as the term subtracted from 16.",
+        "08D298": "Branch to the common correction only for h < v.",
+        "08D29A": "Return zero otherwise."
+      }
+    },
+    {
+      "at": "08D29D",
+      "count": 22,
+      "m": 8,
+      "x": 16,
+      "role": "Correct the $01 and $02 half ramps and handle material bit 7 in enabled modes.",
+      "notes": {
+        "08D29D": "Widen A and clear carry. X and Y remain wide.",
+        "08D2A7": "Tile top plus 15 minus the stored term gives the last pixel above the surface.",
+        "08D2AA": "Subtract the original signed foot offset, excluding lookahead.",
+        "08D2AC": "Write only the integer Y word.",
+        "08D2B4": "Zero $1F2E skips the extra word update.",
+        "08D2B6": "Word BIT sees raw material $18 as the high byte of $17..$18.",
+        "08D2B8": "Clear the extra word when material bit 7 is clear.",
+        "08D2C0": "Compare the wrapped sum with $FC00 after adding -$0400.",
+        "08D2C3": "Keep the sum if the subtraction result has N clear. Otherwise use $FC00.",
+        "08D2C8": "Store the selected actor word.",
+        "08D2CA": "Continue to the independent bit 6 test."
+      }
+    },
+    {
+      "at": "08D2CC",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Apply negative half-ramp drift only for material bit 6.",
+      "notes": {
+        "08D2CC": "Clear the word on the enabled bit-7-clear path.",
+        "08D2D0": "V clear skips drift regardless of the mode gate above.",
+        "08D2D8": "Add $FEE0 to the fraction and low integer X bytes.",
+        "08D2E0": "Propagate carry and $FF through the high integer byte, completing -$0120 in 1/256-pixel units.",
+        "08D2E2": "Recheck the lateral probes with the changed X. This call returns wide."
+      }
+    },
+    {
+      "at": "08D2E5",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Complete the first half-ramp pair.",
+      "notes": {
+        "08D2E5": "Return to byte A after either wide predecessor.",
+        "08D2E7": "Report success."
+      }
+    },
+    {
+      "at": "08D2EA",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Material $03 has h = 8 + (u >> 1).",
+      "notes": {
+        "08D2EC": "Reject corners.",
+        "08D2F4": "Save the height itself.",
+        "08D2F8": "Reject h >= v.",
+        "08D2FA": "Use the positive-profile correction."
+      }
+    },
+    {
+      "at": "08D2FC",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Material $04 has h = u >> 1.",
+      "notes": {
+        "08D2FE": "Reject corners.",
+        "08D303": "Save the shifted value directly.",
+        "08D307": "Reject h >= v."
+      }
+    },
+    {
+      "at": "08D309",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Correct $03 and $04 and process the positive bit-7 adjustment.",
+      "notes": {
+        "08D309": "REP clears carry and widens A.",
+        "08D311": "No SEC follows the height addition. With no carry out, SBC subtracts one extra pixel.",
+        "08D313": "Replace integer Y without touching its fraction.",
+        "08D31B": "Skip the extra word update for zero mode.",
+        "08D31F": "Clear that word for unflagged material in the enabled mode.",
+        "08D324": "Add $0400 for bit 7.",
+        "08D32A": "Keep the sum if the comparison with $0400 has N set. Otherwise use $0400.",
+        "08D32F": "Write actor +$A7.",
+        "08D331": "Proceed to bit 6."
+      }
+    },
+    {
+      "at": "08D333",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Positive half-ramp drift.",
+      "notes": {
+        "08D333": "Clear the word for the enabled bit-7-clear path.",
+        "08D337": "Skip horizontal motion when material bit 6 is clear.",
+        "08D33F": "Add $0120 to the low word of the fixed-point X coordinate.",
+        "08D347": "Propagate carry through the high byte for a net +1.125 pixels.",
+        "08D349": "Re-run the lateral pass, returning wide."
+      }
+    },
+    {
+      "at": "08D34C",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Complete the second half-ramp pair.",
+      "notes": {
+        "08D34C": "Narrow A after the wide paths.",
+        "08D34E": "Return success."
+      }
+    },
+    {
+      "at": "08D351",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Common miss for $01..$08.",
+      "notes": {
+        "08D351": "Return zero and set Z."
+      }
+    },
+    {
+      "at": "08D354",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Material $05 starts at 16.",
+      "notes": {
+        "08D356": "Pass 16 to the decreasing quarter profile."
+      }
+    },
+    {
+      "at": "08D358",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Material $06 starts at 12.",
+      "notes": {
+        "08D35A": "Pass 12 to the decreasing quarter profile."
+      }
+    },
+    {
+      "at": "08D35C",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Material $07 starts at 8.",
+      "notes": {
+        "08D35E": "Pass 8 to the decreasing quarter profile."
+      }
+    },
+    {
+      "at": "08D360",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Material $08 starts at 4.",
+      "notes": {
+        "08D360": "Fall through with a base of 4."
+      }
+    },
+    {
+      "at": "08D362",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Compute h = base - (u >> 2) for $05..$08.",
+      "notes": {
+        "08D362": "Keep the selected base.",
+        "08D364": "Zero-extend it for word arithmetic.",
+        "08D368": "Reject the left and right probes.",
+        "08D36E": "Save the quarter-step term.",
+        "08D377": "Reject h >= v."
+      }
+    },
+    {
+      "at": "08D379",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Correct decreasing quarter ramps and handle bit 7.",
+      "notes": {
+        "08D379": "Use word A with clear carry.",
+        "08D381": "Subtract the quarter term and the borrow left by a nonwrapping addition.",
+        "08D384": "Subtract the nominal foot offset with carry preset.",
+        "08D386": "Replace integer Y.",
+        "08D38E": "Skip the word adjustment for zero mode.",
+        "08D392": "Clear the extra word if material bit 7 is clear.",
+        "08D397": "Apply the same -$0400 increment as the first half pair.",
+        "08D39D": "Keep the sum on N clear after comparison with $FC00.",
+        "08D3A2": "Store the selected word.",
+        "08D3A4": "Proceed to material bit 6."
+      }
+    },
+    {
+      "at": "08D3A6",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Negative quarter-ramp drift.",
+      "notes": {
+        "08D3A6": "Clear the extra word on the enabled unflagged path.",
+        "08D3AA": "Skip drift if material bit 6 is clear.",
+        "08D3B2": "Add $FF00 to the low fixed-point word.",
+        "08D3BA": "The sign extension and carry complete a one-pixel left displacement.",
+        "08D3BC": "Run the lateral pass again and return wide."
+      }
+    },
+    {
+      "at": "08D3BF",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Complete the decreasing quarter profiles.",
+      "notes": {
+        "08D3BF": "Return to byte A.",
+        "08D3C1": "Report success."
+      }
+    },
+    {
+      "at": "08D3C4",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Material $09 starts at 12.",
+      "notes": {
+        "08D3C6": "Pass 12 to the increasing quarter profile."
+      }
+    },
+    {
+      "at": "08D3C8",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Material $0A starts at 8.",
+      "notes": {
+        "08D3CA": "Pass 8 to the increasing quarter profile."
+      }
+    },
+    {
+      "at": "08D3CC",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Material $0B starts at 4.",
+      "notes": {
+        "08D3CE": "Pass 4 to the increasing quarter profile."
+      }
+    },
+    {
+      "at": "08D3D0",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Material $0C starts at zero.",
+      "notes": {
+        "08D3D0": "Fall through with a zero base."
+      }
+    },
+    {
+      "at": "08D3D2",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Compute h = base + (u >> 2) for $09..$0C.",
+      "notes": {
+        "08D3D2": "Keep the selected base.",
+        "08D3D4": "Zero-extend it.",
+        "08D3D8": "Reject corners.",
+        "08D3E1": "Save the complete height.",
+        "08D3E5": "Reject h >= v."
+      }
+    },
+    {
+      "at": "08D3E7",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Correct increasing quarter ramps and handle bit 7.",
+      "notes": {
+        "08D3E7": "Widen A and clear carry.",
+        "08D3EF": "Subtract the offset and the borrow following a nonwrapping tile-top plus height addition.",
+        "08D3F1": "Write integer Y.",
+        "08D3F9": "Skip the extra word update for zero mode.",
+        "08D3FD": "Clear the word if material bit 7 is clear.",
+        "08D402": "Apply the positive $0400 adjustment.",
+        "08D408": "Keep the sum on N set after comparison with $0400.",
+        "08D40D": "Store the selected word.",
+        "08D40F": "Proceed to material bit 6."
+      }
+    },
+    {
+      "at": "08D411",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Positive quarter-ramp drift.",
+      "notes": {
+        "08D411": "Clear the extra word on the enabled bit-7-clear path.",
+        "08D415": "Skip drift if material bit 6 is clear.",
+        "08D41D": "Add $0100 to the fixed-point low word.",
+        "08D425": "Propagate carry for one pixel to the right.",
+        "08D427": "Run the lateral pass again and return wide."
+      }
+    },
+    {
+      "at": "08D42A",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Complete the increasing quarter profiles.",
+      "notes": {
+        "08D42A": "Restore byte A.",
+        "08D42C": "Return success."
+      }
+    },
+    {
+      "at": "08D42F",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Miss for the increasing quarter profiles.",
+      "notes": {
+        "08D42F": "Return zero and set Z."
+      }
+    },
+    {
+      "at": "08CE4C",
+      "count": 18,
+      "m": 16,
+      "x": 16,
+      "role": "Lateral pass reached at entry and after flagged ramp displacement.",
+      "notes": {
+        "08CE4C": "Force both widths to 16. Drift callers enter with byte A and word indexes, while the initial pass already has both wide.",
+        "08CE53": "Store integer X minus the saved X word.",
+        "08CE57": "Equal integer positions skip all lateral probes.",
+        "08CE59": "Read the descriptor for the leading probe.",
+        "08CE60": "Mirror the center if actor bit 6 is set.",
+        "08CE65": "The sign test here reads the low byte of the displacement.",
+        "08CE67": "Select the right radius when bit 7 is clear.",
+        "08CE6D": "Take the left probe with radius subtracted."
+      }
+    },
+    {
+      "at": "08CE6F",
+      "count": 26,
+      "m": 8,
+      "x": 16,
+      "role": "Try center height, upper inset and lower inset along the selected side.",
+      "notes": {
+        "08CE70": "Add the horizontal radius for the right probe.",
+        "08CE73": "Store the side offset.",
+        "08CE78": "Start at the descriptor center Y.",
+        "08CE7A": "Run the side-material response.",
+        "08CE7D": "A hit finishes this pass.",
+        "08CE8C": "Upper sample uses center minus radius plus inset.",
+        "08CE8E": "Try the upper position.",
+        "08CE91": "A hit suppresses the last sample.",
+        "08CEA0": "Lower sample uses center plus radius minus inset. All three Y offsets coincide for the Spin Wheel record where radius and inset are both 8.",
+        "08CEA2": "Try the lower position.",
+        "08CEA5": "Return with both register widths at 16."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor record",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Horizontal position, fractional byte at +$04 followed by the integer word at +$05. Flagged slope drift adds to this coordinate with carry into the high byte.",
+      "refs": [
+        "08D2D8",
+        "08D2E0",
+        "08D33F",
+        "08D347",
+        "08D3B2",
+        "08D3BA",
+        "08D41D",
+        "08D425"
+      ]
+    },
+    {
+      "base": "Actor record",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer vertical position in pixels. The ramp stores target these two bytes, leaving the preceding fraction at +$07 untouched.",
+      "refs": [
+        "08D2AC",
+        "08D313",
+        "08D386",
+        "08D3F1"
+      ]
+    },
+    {
+      "base": "Actor record",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 mirrors descriptor center X before applying the left or right radius.",
+      "refs": [
+        "08CE09",
+        "08CE22",
+        "08CE39"
+      ]
+    },
+    {
+      "base": "Actor record",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical speed word consulted for an unchanged integer Y. Negative values choose floor sampling.",
+      "refs": [
+        "08CD85",
+        "08CD89",
+        "08CD8B"
+      ]
+    },
+    {
+      "base": "Actor record",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Terrain descriptor address loaded into Y for data-bank-relative reads. Zero disables the entire collision pass.",
+      "refs": [
+        "08CD62",
+        "08CDFB",
+        "08CE1D",
+        "08CE34"
+      ]
+    },
+    {
+      "base": "Actor record",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Saved integer X used by the lateral recheck.",
+      "refs": [
+        "08CE51"
+      ]
+    },
+    {
+      "base": "Actor record",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Saved integer Y used to choose the vertical pass.",
+      "refs": [
+        "08CD8F"
+      ]
+    },
+    {
+      "base": "Actor record",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Signed horizontal offset for the active probe, in pixels.",
+      "refs": [
+        "08CE10",
+        "08CE2D",
+        "08CE44",
+        "08CB78"
+      ]
+    },
+    {
+      "base": "Actor record",
+      "offset": "+$2A",
+      "size": 1,
+      "meaning": "Signed vertical offset in pixels. Temporarily includes lookahead during the map read.",
+      "refs": [
+        "08CE04",
+        "08D158",
+        "08D16E",
+        "08CB8B"
+      ]
+    },
+    {
+      "base": "Actor record",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Result flags. Low two bits indicate sides and bit 2 indicates accepted floor contact.",
+      "refs": [
+        "08CD73",
+        "08D176",
+        "08D199",
+        "07867A",
+        "02C0B2"
+      ]
+    },
+    {
+      "base": "Actor record",
+      "offset": "+$2E",
+      "size": 1,
+      "meaning": "Material of the latest floor sample, including the two attribute bits. Written even when the ramp subsequently rejects a corner.",
+      "refs": [
+        "08D15D"
+      ]
+    },
+    {
+      "base": "Actor record",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Nonzero suppresses lookahead. The reviewed flat response clears this byte on success.",
+      "refs": [
+        "07859E",
+        "078672",
+        "08CDEF",
+        "08D265"
+      ]
+    },
+    {
+      "base": "Actor record",
+      "offset": "+$A7",
+      "size": 2,
+      "meaning": "Additional signed actor quantity accessed only in the gated paths shown. Direction determines the $0400 or $FC00 adjustment. Its downstream units remain open.",
+      "refs": [
+        "08D2C8",
+        "08D32F",
+        "08D3A2",
+        "08D40D"
+      ]
+    },
+    {
+      "base": "Terrain descriptor addressed by actor +$20",
+      "offset": "+$05",
+      "size": 1,
+      "meaning": "Horizontal center offset in pixels before mirroring.",
+      "refs": [
+        "08CE06",
+        "08CE1F",
+        "08CE36"
+      ]
+    },
+    {
+      "base": "Terrain descriptor addressed by actor +$20",
+      "offset": "+$06",
+      "size": 1,
+      "meaning": "Vertical center offset in pixels.",
+      "refs": [
+        "08CDFD",
+        "08CE75"
+      ]
+    },
+    {
+      "base": "Terrain descriptor addressed by actor +$20",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Horizontal radius for the outer probes.",
+      "refs": [
+        "08CE2A",
+        "08CE41"
+      ]
+    },
+    {
+      "base": "Terrain descriptor addressed by actor +$20",
+      "offset": "+$08",
+      "size": 1,
+      "meaning": "Vertical radius added at the foot. Weather Seed uses 9 and Spin Wheel uses 8.",
+      "refs": [
+        "08CE01",
+        "08CE85",
+        "08CE99"
+      ]
+    },
+    {
+      "base": "Terrain descriptor addressed by actor +$20",
+      "offset": "+$09",
+      "size": 1,
+      "meaning": "Inset from top and bottom for the lateral pass.",
+      "refs": [
+        "08CE89",
+        "08CE9D"
+      ]
+    },
+    {
+      "base": "Scratch direct page D=0",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Reused scratch. Initially sample X, then the zero-extended height or subtracted term for the active ramp.",
+      "refs": [
+        "08CB81",
+        "08CB87",
+        "08D178",
+        "08D274",
+        "08D2F4",
+        "08D36E",
+        "08D3E1"
+      ]
+    },
+    {
+      "base": "Scratch direct page D=0",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Initially sample Y, later the sign-extended nominal Y offset for correction.",
+      "refs": [
+        "08CB94",
+        "08CB9E",
+        "08D17E",
+        "08D182",
+        "08D2AA"
+      ]
+    },
+    {
+      "base": "Scratch direct page D=0",
+      "offset": "+$06",
+      "size": 2,
+      "meaning": "Reused first for the within-scene byte offset, then for a quarter-ramp base.",
+      "refs": [
+        "08CC5C",
+        "08D362",
+        "08D3D2"
+      ]
+    },
+    {
+      "base": "Scratch direct page D=0",
+      "offset": "+$08",
+      "size": 1,
+      "meaning": "Bit 7 permits ramps only at center. Low seven bits hold 0, 4 or 6 pixels of extra sample depth.",
+      "refs": [
+        "08CDF9",
+        "08CE1B",
+        "08D153",
+        "08D26A",
+        "08D366"
+      ]
+    },
+    {
+      "base": "Scratch direct page D=0",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Y coordinate of the sampled tile top, aligned down to 16 pixels.",
+      "refs": [
+        "08CB98",
+        "08CBA0",
+        "08D2A1",
+        "08D30D",
+        "08D37D",
+        "08D3EB"
+      ]
+    },
+    {
+      "base": "Scratch direct page D=0",
+      "offset": "+$0C",
+      "size": 1,
+      "meaning": "Horizontal coordinate inside a 16-pixel tile, one-based.",
+      "refs": [
+        "08CBA7",
+        "08D271",
+        "08D36A"
+      ]
+    },
+    {
+      "base": "Scratch direct page D=0",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Vertical coordinate inside the sampled tile, one-based. A match requires v strictly greater than h.",
+      "refs": [
+        "08CBAE",
+        "08D27B",
+        "08D2F6",
+        "08D375",
+        "08D3E3"
+      ]
+    },
+    {
+      "base": "Scratch direct page D=0",
+      "offset": "+$10",
+      "size": 4,
+      "meaning": "Temporary long pointer at $10..$12 for scene and material reads. Reused as two saved actor coordinate words after sampling.",
+      "refs": [
+        "08CC3F",
+        "08CC44",
+        "08CBBD",
+        "08CBC2",
+        "08D186",
+        "08D18A",
+        "08CEAC",
+        "08CEB0"
+      ]
+    },
+    {
+      "base": "Scratch direct page D=0",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Restore control initialized to zero. The stationary test reads a word and the coordinate rollback helper checks its low byte.",
+      "refs": [
+        "08CD6C",
+        "08CD7E",
+        "08CEA8"
+      ]
+    },
+    {
+      "base": "Scratch direct page D=0",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Raw material copy. Word BIT at $17 reads bits 7 and 6 of this high byte into N and V independently of A.",
+      "refs": [
+        "08D15F",
+        "08D2B6",
+        "08D2CE",
+        "08D335",
+        "08D3A8",
+        "08D413"
+      ]
+    },
+    {
+      "base": "Scratch direct page D=0",
+      "offset": "+$28",
+      "size": 2,
+      "meaning": "Zero-extended handler byte offset 2 * (material & $3F).",
+      "refs": [
+        "08D169",
+        "08D18C"
+      ]
+    },
+    {
+      "base": "Scratch direct page D=0",
+      "offset": "+$2C",
+      "size": 2,
+      "meaning": "Saved actor base while X holds a dispatch offset.",
+      "refs": [
+        "08D16B",
+        "08D193",
+        "08D29F"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "+$09C2",
+      "size": 3,
+      "meaning": "Little-endian long base of the material table copied to scratch. The fourth copied byte does not participate in the long address.",
+      "refs": [
+        "08CBBA",
+        "08CBBF",
+        "08CBC4"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "+$1F2E",
+      "size": 1,
+      "meaning": "Zero allows a default depth of 4. Nonzero selects 6 and enables actor +$A7 updates. Bit 7 also gates two clears after contact.",
+      "refs": [
+        "08CDE7",
+        "08D2AE",
+        "08D5A9"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08D1AC",
+      "width": 2,
+      "bank": "08",
+      "target": "08D26A",
+      "use": "08D18E",
+      "meaning": "Material $01 in the 64-entry floor table, stride two in program bank $08. Height is 16 - (u >> 1)."
+    },
+    {
+      "at": "08D1AE",
+      "width": 2,
+      "bank": "08",
+      "target": "08D282",
+      "use": "08D18E",
+      "meaning": "Material $02 in the 64-entry floor table, stride two in program bank $08. Height is 8 - (u >> 1)."
+    },
+    {
+      "at": "08D1B0",
+      "width": 2,
+      "bank": "08",
+      "target": "08D2EA",
+      "use": "08D18E",
+      "meaning": "Material $03 in the 64-entry floor table, stride two in program bank $08. Height is 8 + (u >> 1)."
+    },
+    {
+      "at": "08D1B2",
+      "width": 2,
+      "bank": "08",
+      "target": "08D2FC",
+      "use": "08D18E",
+      "meaning": "Material $04 in the 64-entry floor table, stride two in program bank $08. Height is u >> 1."
+    },
+    {
+      "at": "08D1B4",
+      "width": 2,
+      "bank": "08",
+      "target": "08D354",
+      "use": "08D18E",
+      "meaning": "Material $05 in the 64-entry floor table, stride two in program bank $08. Height is 16 - (u >> 2)."
+    },
+    {
+      "at": "08D1B6",
+      "width": 2,
+      "bank": "08",
+      "target": "08D358",
+      "use": "08D18E",
+      "meaning": "Material $06 in the 64-entry floor table, stride two in program bank $08. Height is 12 - (u >> 2)."
+    },
+    {
+      "at": "08D1B8",
+      "width": 2,
+      "bank": "08",
+      "target": "08D35C",
+      "use": "08D18E",
+      "meaning": "Material $07 in the 64-entry floor table, stride two in program bank $08. Height is 8 - (u >> 2)."
+    },
+    {
+      "at": "08D1BA",
+      "width": 2,
+      "bank": "08",
+      "target": "08D360",
+      "use": "08D18E",
+      "meaning": "Material $08 in the 64-entry floor table, stride two in program bank $08. Height is 4 - (u >> 2)."
+    },
+    {
+      "at": "08D1BC",
+      "width": 2,
+      "bank": "08",
+      "target": "08D3C4",
+      "use": "08D18E",
+      "meaning": "Material $09 in the 64-entry floor table, stride two in program bank $08. Height is 12 + (u >> 2)."
+    },
+    {
+      "at": "08D1BE",
+      "width": 2,
+      "bank": "08",
+      "target": "08D3C8",
+      "use": "08D18E",
+      "meaning": "Material $0A in the 64-entry floor table, stride two in program bank $08. Height is 8 + (u >> 2)."
+    },
+    {
+      "at": "08D1C0",
+      "width": 2,
+      "bank": "08",
+      "target": "08D3CC",
+      "use": "08D18E",
+      "meaning": "Material $0B in the 64-entry floor table, stride two in program bank $08. Height is 4 + (u >> 2)."
+    },
+    {
+      "at": "08D1C2",
+      "width": 2,
+      "bank": "08",
+      "target": "08D3D0",
+      "use": "08D18E",
+      "meaning": "Material $0C in the 64-entry floor table, stride two in program bank $08. Height is u >> 2."
+    },
+    {
+      "at": "08D1D0",
+      "width": 2,
+      "bank": "08",
+      "target": "08D242",
+      "use": "08D18E",
+      "meaning": "Material $13 uses the flat response."
+    },
+    {
+      "at": "08D210",
+      "width": 2,
+      "bank": "08",
+      "target": "08D242",
+      "use": "08D18E",
+      "meaning": "Material $33 shares the flat response."
+    },
+    {
+      "at": "0785A1",
+      "width": 3,
+      "bank": "08",
+      "target": "08CD5E",
+      "use": "0785A0",
+      "meaning": "Spin Wheel with zero probe depth."
+    },
+    {
+      "at": "078675",
+      "width": 3,
+      "bank": "08",
+      "target": "08CD5E",
+      "use": "078674",
+      "meaning": "Spin Wheel with depth enabled."
+    },
+    {
+      "at": "02C0AD",
+      "width": 3,
+      "bank": "08",
+      "target": "08CD5E",
+      "use": "02C0AC",
+      "meaning": "Weather Seed impact test."
+    },
+    {
+      "at": "08CD76",
+      "width": 2,
+      "bank": "08",
+      "target": "08CE4C",
+      "use": "08CD75",
+      "meaning": "Initial lateral pass."
+    },
+    {
+      "at": "08CD79",
+      "width": 2,
+      "bank": "08",
+      "target": "08CD8D",
+      "use": "08CD78",
+      "meaning": "Select the vertical direction."
+    },
+    {
+      "at": "08CE13",
+      "width": 2,
+      "bank": "08",
+      "target": "08D14E",
+      "use": "08CE12",
+      "meaning": "Center floor probe."
+    },
+    {
+      "at": "08CE30",
+      "width": 2,
+      "bank": "08",
+      "target": "08D14E",
+      "use": "08CE2F",
+      "meaning": "Left floor probe."
+    },
+    {
+      "at": "08CE47",
+      "width": 2,
+      "bank": "08",
+      "target": "08D14E",
+      "use": "08CE46",
+      "meaning": "Right floor probe."
+    },
+    {
+      "at": "08D15B",
+      "width": 2,
+      "bank": "08",
+      "target": "08CB6F",
+      "use": "08D15A",
+      "meaning": "Material sampler."
+    },
+    {
+      "at": "08CBB3",
+      "width": 2,
+      "bank": "08",
+      "target": "08CC3C",
+      "use": "08CBB2",
+      "meaning": "Scene and map lookup."
+    },
+    {
+      "at": "08D19C",
+      "width": 2,
+      "bank": "08",
+      "target": "08D5A9",
+      "use": "08D19B",
+      "meaning": "Post-hit mode check."
+    },
+    {
+      "at": "08D19F",
+      "width": 2,
+      "bank": "08",
+      "target": "08CEA8",
+      "use": "08D19E",
+      "meaning": "Coordinate restore on hit."
+    },
+    {
+      "at": "08D1A7",
+      "width": 2,
+      "bank": "08",
+      "target": "08CEA8",
+      "use": "08D1A6",
+      "meaning": "Coordinate restore on miss."
+    },
+    {
+      "at": "08D2E3",
+      "width": 2,
+      "bank": "08",
+      "target": "08CE4C",
+      "use": "08D2E2",
+      "meaning": "Side recheck after negative half-ramp drift."
+    },
+    {
+      "at": "08D34A",
+      "width": 2,
+      "bank": "08",
+      "target": "08CE4C",
+      "use": "08D349",
+      "meaning": "Side recheck after positive half-ramp drift."
+    },
+    {
+      "at": "08D3BD",
+      "width": 2,
+      "bank": "08",
+      "target": "08CE4C",
+      "use": "08D3BC",
+      "meaning": "Side recheck after negative quarter-ramp drift."
+    },
+    {
+      "at": "08D428",
+      "width": 2,
+      "bank": "08",
+      "target": "08CE4C",
+      "use": "08D427",
+      "meaning": "Side recheck after positive quarter-ramp drift."
+    }
+  ],
+  "gaps": [
+    "Static code and table review only. No emulator, gameplay or frame comparison. M8/X8 at the example callers follows their byte-oriented actor dispatch convention. The collision entry resets both widths before its first data read. Descriptor addressing assumes the data bank maps the documented bank $06 records and low RAM.",
+    "The caller-specific meaning and production of $1F2E, the quantity at actor +$A7 and the full behavior of the lateral, overhead and special-material handlers remain outside this review. A material bit causing drift does not by itself establish a particular named conveyor in a stage.",
+    "The ordinary snap formulas assume no 16-bit carry out of tile top plus height. Several positive-profile and quarter-profile paths deliberately feed ADC carry into SBC. Preserve the instruction sequence for wrapping coordinates. Scratch $14 can restore saved coordinates in other modes.",
+    "For a future regression, compare equal and one-pixel-deeper one-based Y at column 15, corner-only intersections, $2F set and clear, and flagged versus plain material. Compare stored +$2E, X fraction, integer Y, floor and wall flags after lateral rechecks. The Spin Wheel host currently samples material at its resolved foot and masks bit 7. That observation alone does not establish a gameplay discrepancy."
+  ]
+}

@@ -1,0 +1,918 @@
+{
+  "id": "x3-capsule",
+  "game": "X3",
+  "title": "Capsule admission, chip refusals and reward selection",
+  "summary": "Static review of the pinned X3 USA revision. The active object loop dispatches $4D to the capsule body and $4E to its separate reward overlay. The body chooses a stage reward, removes duplicate or ineligible Hyper Chip capsules, and keeps ordinary refusals visible with reason 1 or 2. Missing base equipment takes precedence over a different installed chip. The overlay receives the reward index, applies the matching bit mask and shares a resource update between arm chip and Hyper Chip. The body checks a saved slot address for overlay completion. In XSharp, distinguish admission, refusal, visual direction and delivery. Code uses DB $06 for the data tables as in the extraction receipts, equivalent to $86 in this LoROM image. The loop sets 8-bit accumulator and indexes before dispatch. The allocator returns 8-bit A with 16-bit indexes.",
+  "sources": [
+    "docs/parity/armor-capsules.md",
+    "docs/parity/x3-hyper-chip.md",
+    "tools/parity/extract_armor_capsule_source.py",
+    "tools/parity/extract_x3_capsule_world.py",
+    "docs/parity/x3-capsule-overlay-source.json"
+  ],
+  "blocks": [
+    {
+      "at": "00DCC6",
+      "m": 8,
+      "x": 8,
+      "role": "Set byte widths at the active-slot call site.",
+      "notes": {
+        "00DCC6": "Set both M and X before checking this direct-page actor.",
+        "00DCC8": "Read the current slot status byte.",
+        "00DCCA": "Skip the handler for a zero status.",
+        "00DCCC": "Call the common actor dispatcher with this slot in D."
+      },
+      "count": 4
+    },
+    {
+      "at": "00DD10",
+      "m": 8,
+      "x": 8,
+      "role": "Save the last integer position and dispatch through program bank $00.",
+      "notes": {
+        "00DD10": "Use words for the two position copies.",
+        "00DD14": "Save the previous X coordinate.",
+        "00DD18": "Save the previous Y coordinate.",
+        "00DD1A": "Restore 8-bit A. The alternate entry also starts here.",
+        "00DD1E": "Clear bit 7 in the actor flag byte.",
+        "00DD20": "Read the type ID. The body and reward overlay use adjacent entries.",
+        "00DD22": "Convert the ID to a byte offset for word entries.",
+        "00DD24": "Use $FA2F plus twice the ID to select a bank-local trampoline."
+      },
+      "count": 12
+    },
+    {
+      "at": "00FC88",
+      "m": 8,
+      "x": 8,
+      "role": "Body trampoline.",
+      "notes": {
+        "00FC88": "Call the bank $13 capsule state machine for ID $4D."
+      },
+      "count": 1
+    },
+    {
+      "at": "00FC8C",
+      "m": 16,
+      "x": 8,
+      "role": "Return from the initialization path.",
+      "notes": {
+        "00FC8C": "Shown with 16-bit A after successful initialization. A suppressed spawn returns with 8-bit A. RTS does not depend on either width."
+      },
+      "count": 1
+    },
+    {
+      "at": "00FC8D",
+      "m": 8,
+      "x": 8,
+      "role": "Reward overlay trampoline.",
+      "notes": {
+        "00FC8D": "Actor $4E runs a different controller in bank $05.",
+        "00FC91": "Return to the actor loop."
+      },
+      "count": 2
+    },
+    {
+      "at": "13C000",
+      "m": 8,
+      "x": 8,
+      "role": "Capsule body dispatch.",
+      "notes": {
+        "13C000": "The state byte already holds a byte offset.",
+        "13C002": "Three local words handle initialization, active updates and retirement."
+      },
+      "count": 2
+    },
+    {
+      "at": "13C00B",
+      "m": 8,
+      "x": 8,
+      "role": "Reset the refusal reason and test the hidden reward prerequisites once.",
+      "notes": {
+        "13C00D": "Clear the prior reason before testing this spawn.",
+        "13C011": "Read the current stage byte.",
+        "13C016": "Only stage $0A has the extra gate.",
+        "13C018": "Load the combined armor and sub-tank flags.",
+        "13C01B": "Intersect with heart ownership. Equality to $FF requires both inputs to be $FF.",
+        "13C020": "Any missing bit selects retirement.",
+        "13C022": "Read ride-model and chip flags together.",
+        "13C027": "Require exactly $0F, with all four lower bits and no upper bits.",
+        "13C029": "Read current HP.",
+        "13C02F": "Require byte equality with maximum HP. A greater value also fails."
+      },
+      "count": 15
+    },
+    {
+      "at": "13C031",
+      "m": 8,
+      "x": 8,
+      "role": "Map stage to reward and test ordinary parts.",
+      "notes": {
+        "13C031": "Stage is a byte index into the placement table.",
+        "13C034": "Read the reward ID from the stage row.",
+        "13C037": "Read the corresponding ownership mask.",
+        "13C03A": "Test its high nibble without modifying A.",
+        "13C03C": "Chip masks, including $F0, follow the chip policy.",
+        "13C03E": "Intersect an ordinary part mask with acquired parts.",
+        "13C041": "Unowned normal part can initialize immediately.",
+        "13C043": "Already owned normal part goes to deletion."
+      },
+      "count": 8
+    },
+    {
+      "at": "13C045",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve duplicate, missing prerequisite and competing chip in order.",
+      "notes": {
+        "13C045": "Intersect the high-nibble reward mask with chip ownership.",
+        "13C048": "Any matching bit removes this capsule before refusal tests.",
+        "13C04A": "Reload the original mask, since AND destroyed it.",
+        "13C04D": "Four shifts move the chip bits to the corresponding ordinary part bits.",
+        "13C051": "Test the resulting prerequisite against base ownership.",
+        "13C054": "No base bit sets reason 1, even when a different chip exists.",
+        "13C056": "Read all installed chips after the prerequisite passes.",
+        "13C059": "Exclude ride-model bits.",
+        "13C05B": "No competing chip, so accept with the cleared reason.",
+        "13C05F": "Record reason 2 for a competing chip.",
+        "13C063": "Continue into normal body setup with a refusal."
+      },
+      "count": 15
+    },
+    {
+      "at": "13C065",
+      "m": 8,
+      "x": 8,
+      "role": "Store the missing-part refusal.",
+      "notes": {
+        "13C067": "Set reason 1. This leaves the capsule present.",
+        "13C06B": "Use the same setup as an accepted capsule."
+      },
+      "count": 3
+    },
+    {
+      "at": "13C06D",
+      "m": 8,
+      "x": 8,
+      "role": "Terminate a suppressed spawn.",
+      "notes": {
+        "13C06D": "Tail-call the slot clearing routine. No body is initialized."
+      },
+      "count": 1
+    },
+    {
+      "at": "02D928",
+      "m": 8,
+      "x": 8,
+      "role": "Check the precise extent of retirement.",
+      "notes": {
+        "02D928": "Clear three words without disturbing index width.",
+        "02D92A": "Clear status and state together.",
+        "02D92C": "Clear both nested state bytes.",
+        "02D92E": "Clear the pair of actor flags at $0E and $0F.",
+        "02D930": "Leave the accumulator in byte mode."
+      },
+      "count": 6
+    },
+    {
+      "at": "13C071",
+      "m": 8,
+      "x": 8,
+      "role": "Join the accepted and visibly refused cases.",
+      "notes": {
+        "13C071": "Initialize active actor fields. The shared helper ends with SEP #$30 at $02:E1A9."
+      },
+      "count": 1
+    },
+    {
+      "at": "13C093",
+      "m": 8,
+      "x": 8,
+      "role": "Take stage-specific coordinates rather than the original event coordinates.",
+      "notes": {
+        "13C093": "Load position words using 16-bit A and byte indexes.",
+        "13C098": "Discard the high byte of the stage word read.",
+        "13C09B": "Multiply by four for two words per stage.",
+        "13C09E": "First word of the selected placement record.",
+        "13C0A1": "Replace the integer X coordinate.",
+        "13C0A3": "Second word of that same record.",
+        "13C0A6": "Replace the integer Y coordinate.",
+        "13C0AB": "Install the initial contact record address $CC96 in the actor.",
+        "13C0AF": "This initialization path returns with 16-bit A."
+      },
+      "count": 15
+    },
+    {
+      "at": "13C0F9",
+      "m": 16,
+      "x": 8,
+      "role": "Dispatch active capsule updates after the collision pass.",
+      "notes": {
+        "13C0F9": "Restore the byte accumulator before reading the nested state.",
+        "13C0FB": "Read the active phase as a byte offset.",
+        "13C0FD": "Use the local five-word table to call the handler for this phase."
+      },
+      "count": 3
+    },
+    {
+      "at": "13C214",
+      "m": 8,
+      "x": 8,
+      "role": "Route the first open-capsule update for a refusal.",
+      "notes": {
+        "13C214": "Check the open-state phase.",
+        "13C216": "A repeat update uses the later entry gate.",
+        "13C218": "Read the reason saved during initialization.",
+        "13C21C": "Zero continues to the normal contact wait.",
+        "13C220": "Select the acquisition state $08.",
+        "13C224": "Enter its final $10 phase immediately on refusal.",
+        "13C228": "Request animation 2.",
+        "13C22C": "Skip the normal player gate and dispatch the final phase."
+      },
+      "count": 11
+    },
+    {
+      "at": "13C261",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch an acquisition substate by even byte offset.",
+      "notes": {
+        "13C261": "Load the phase as an existing byte offset.",
+        "13C263": "Index the nine local words from $C266 through $C277."
+      },
+      "count": 2
+    },
+    {
+      "at": "13C45C",
+      "m": 8,
+      "x": 8,
+      "role": "Final open phase shared by the refused and completed paths.",
+      "notes": {
+        "13C45C": "Check the actor exit condition.",
+        "13C460": "When carry is clear, retain the current state.",
+        "13C464": "Schedule retirement through main state $04.",
+        "13C466": "Run the animation update."
+      },
+      "count": 6
+    },
+    {
+      "at": "13C46B",
+      "m": 8,
+      "x": 8,
+      "role": "Retirement after the final phase.",
+      "notes": {
+        "13C46B": "Use the same status-clearing path as a suppressed spawn."
+      },
+      "count": 1
+    },
+    {
+      "at": "13C342",
+      "m": 8,
+      "x": 8,
+      "role": "Request the inbound reward overlay at the timer threshold.",
+      "notes": {
+        "13C342": "Observe the remaining timer after decrement.",
+        "13C346": "Create the overlay only at $14 remaining.",
+        "13C348": "Direction 0 is inbound.",
+        "13C34A": "Pass the direction in A and let the helper select the reward.",
+        "13C34F": "Tail-call the pulse palette helper."
+      },
+      "count": 7
+    },
+    {
+      "at": "13C357",
+      "m": 8,
+      "x": 8,
+      "role": "Test the saved overlay slot during phase $06.",
+      "notes": {
+        "13C357": "Widen both registers to recover the complete slot address.",
+        "13C359": "Recover the recorded object offset in the low RAM mirror.",
+        "13C35E": "Keep the index wide while examining byte fields.",
+        "13C360": "Check whether the selected slot is still occupied.",
+        "13C363": "A free slot finishes the wait.",
+        "13C365": "Read the overlay main state without testing its type ID.",
+        "13C36A": "Keep waiting only for an occupied slot in state $02.",
+        "13C36E": "Advance to phase $08 on either completion condition.",
+        "13C372": "Start a $1E-update wait for the next phase."
+      },
+      "count": 13
+    },
+    {
+      "at": "13C3A2",
+      "m": 8,
+      "x": 8,
+      "role": "Skip only the outbound overlay for the Hyper Chip.",
+      "notes": {
+        "13C3A2": "Decrement the phase timer.",
+        "13C3A4": "Return until the timer expires.",
+        "13C3A8": "Advance to the next phase before making the reward comparison.",
+        "13C3AC": "Reload the timer with $1E on both paths.",
+        "13C3B1": "Read the stage reward again.",
+        "13C3B6": "Reward $08 skips this second overlay call.",
+        "13C3B8": "All ordinary rewards request direction 1.",
+        "13C3BA": "Create the outbound overlay."
+      },
+      "count": 13
+    },
+    {
+      "at": "13C4F3",
+      "m": 8,
+      "x": 8,
+      "role": "Save the overlay direction and call the slot search.",
+      "notes": {
+        "13C4F3": "Preserve the byte parameter in absolute scratch RAM.",
+        "13C4F6": "The search returns Z for success and X at 16-bit width."
+      },
+      "count": 2
+    },
+    {
+      "at": "02D8A7",
+      "m": 8,
+      "x": 8,
+      "role": "Scan the fifteen possible slots for a free status word.",
+      "notes": {
+        "02D8A7": "Widen A and indexes before reading slot headers.",
+        "02D8A9": "Start at $0D18.",
+        "02D8AC": "Read both status and main state in a single word.",
+        "02D8AF": "Both bytes must be zero to use this slot.",
+        "02D8B3": "Advance by the $40-byte record stride.",
+        "02D8B7": "The upper boundary $10D8 is exclusive.",
+        "02D8BA": "Try the next record while below the boundary.",
+        "02D8BC": "Restore 8-bit A but leave X wide.",
+        "02D8BE": "Return a nonzero result when the pool is full."
+      },
+      "count": 13
+    },
+    {
+      "at": "02D8C1",
+      "m": 16,
+      "x": 16,
+      "role": "Return a free slot in X.",
+      "notes": {
+        "02D8C1": "Set M and Z explicitly and preserve the 16-bit index from the search."
+      },
+      "count": 2
+    },
+    {
+      "at": "13C4FA",
+      "m": 8,
+      "x": 16,
+      "role": "Publish the reward overlay with a copied stage reward ID.",
+      "notes": {
+        "13C4FA": "On failure skip all child writes, including the saved pointer.",
+        "13C4FC": "Mark the free slot occupied.",
+        "13C501": "Assign type $4E.",
+        "13C507": "Copy direction into the overlay phase.",
+        "13C50A": "Read the stage again at allocation time.",
+        "13C510": "Fetch its reward using Y as the stage index.",
+        "13C513": "Store the reward ID, distinct from the direction and refusal code.",
+        "13C516": "Use 16-bit A for the slot pointer.",
+        "13C519": "Save the entire offset for the phase $06 wait."
+      },
+      "count": 14
+    },
+    {
+      "at": "13C51D",
+      "m": 16,
+      "x": 16,
+      "role": "Restore byte widths for either allocation outcome.",
+      "notes": {
+        "13C51D": "Success enters with 16-bit A, failure with 8-bit A. Both return with M and X set."
+      },
+      "count": 2
+    },
+    {
+      "at": "05C794",
+      "m": 8,
+      "x": 8,
+      "role": "Select the reward handler only when the animation exposes bit 6.",
+      "notes": {
+        "05C794": "BIT copies flag bit 6 to overflow.",
+        "05C796": "Without the flag, return without a reward dispatch.",
+        "05C79A": "Request the palette before applying the reward.",
+        "05C79E": "Tail-dispatch with the overlay as current direct page."
+      },
+      "count": 5
+    },
+    {
+      "at": "05C7C0",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the overlay's reward ID through nine local words.",
+      "notes": {
+        "05C7C0": "Load the copied ID from this overlay.",
+        "05C7C2": "Scale by two for the handler address table.",
+        "05C7C4": "IDs 0 through 8 map to four part paths and two shared chip paths."
+      },
+      "count": 4
+    },
+    {
+      "at": "05C81B",
+      "m": 8,
+      "x": 8,
+      "role": "Common tail after the four ordinary part handlers.",
+      "notes": {
+        "05C81B": "Index with the original ID, without word scaling.",
+        "05C81D": "Read the corresponding ordinary low-nibble mask.",
+        "05C820": "OR the selected bit into part ownership, preserving sub-tank flags."
+      },
+      "count": 4
+    },
+    {
+      "at": "05C824",
+      "m": 8,
+      "x": 8,
+      "role": "Select the resource update and merge acquired chip bits.",
+      "notes": {
+        "05C826": "Arm and Hyper Chip set every bit of the Hyper Charge high byte.",
+        "05C82B": "Additionally set bit 1 of $0A84 without touching the other bits.",
+        "05C82E": "All chip paths use the original ID to select their mask.",
+        "05C830": "IDs 4 through 7 select a single bit and 8 selects $F0.",
+        "05C833": "Accumulate chip bits without rewriting the ride-model nibble."
+      },
+      "count": 8
+    }
+  ],
+  "fields": [
+    {
+      "base": "Active actor direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero status enters the active dispatcher. The allocator tests the combined status and state word.",
+      "refs": [
+        "00DCC8",
+        "02D8AC",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Active actor direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type code used as an unsigned word-table index. Body $4D and overlay $4E occupy adjacent entries.",
+      "refs": [
+        "00DD20",
+        "13C501"
+      ]
+    },
+    {
+      "base": "Capsule body direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even main-state offset. $00 initializes, $02 updates and $04 retires.",
+      "refs": [
+        "13C000",
+        "13C464"
+      ]
+    },
+    {
+      "base": "Capsule body direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Nested state. An open refusal selects acquisition state $08.",
+      "refs": [
+        "13C0FB",
+        "13C220"
+      ]
+    },
+    {
+      "base": "Capsule body direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Phase byte reused by individual states. Under state $08 this is an even table offset and $10 is final.",
+      "refs": [
+        "13C214",
+        "13C224",
+        "13C261",
+        "13C36E",
+        "13C3A8"
+      ]
+    },
+    {
+      "base": "Capsule body direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Remaining count in actor updates. The inbound threshold is $14 and the phase $08 timer starts at $1E.",
+      "refs": [
+        "13C342",
+        "13C372",
+        "13C3A2",
+        "13C3AC"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Stage index. Both admission and overlay construction perform their own stage lookup.",
+      "refs": [
+        "13C011",
+        "13C031",
+        "13C095",
+        "13C3AE",
+        "13C50A"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$CCFA",
+      "size": 15,
+      "meaning": "One byte per stage. Stages 1 to 8 select IDs 4, 3, 5, 7, 2, 6, 0 and 1. Stage $0A selects 8. The remaining entries are $FF.",
+      "refs": [
+        "13C034",
+        "13C3B1",
+        "13C510"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$BBFD",
+      "size": 9,
+      "meaning": "One mask per ID. Helmet, arms, body and legs use bits 0 through 3 for parts and bits 4 through 7 for chips. ID 8 has all four upper bits.",
+      "refs": [
+        "13C037",
+        "13C04A",
+        "05C81D",
+        "05C830"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$CCBE",
+      "size": 60,
+      "meaning": "Fifteen records at four bytes per stage. Each contains little-endian integer X and Y words, including $0E30 and $0692 at stage $0A.",
+      "refs": [
+        "13C09E",
+        "13C0A3"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$1FD1",
+      "size": 1,
+      "meaning": "Base part ownership in the low nibble and sub-tank flags in the high nibble. The hidden capsule requires the entire byte.",
+      "refs": [
+        "13C018",
+        "13C03E",
+        "13C051",
+        "05C820"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$1FD4",
+      "size": 1,
+      "meaning": "Heart ownership flags, all eight required for the hidden capsule.",
+      "refs": [
+        "13C01B"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$1FD7",
+      "size": 1,
+      "meaning": "Ride-model bits 0 to 3 and chip bits 4 to 7. Only the hidden capsule compares the entire byte with $0F.",
+      "refs": [
+        "13C022",
+        "13C045",
+        "13C056",
+        "05C833"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "Current HP used by the hidden capsule's strict equality test.",
+      "refs": [
+        "13C029"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$1FD2",
+      "size": 1,
+      "meaning": "Maximum HP compared with the current byte.",
+      "refs": [
+        "13C02C"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CFFF",
+      "size": 1,
+      "meaning": "Admission reason. Zero allows contact, 1 signals missing base part, 2 signals another installed chip. Removal is a control-flow outcome rather than a reason code.",
+      "refs": [
+        "13C00D",
+        "13C05F",
+        "13C067",
+        "13C218"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CFFC",
+      "size": 2,
+      "meaning": "Saved little-endian low-RAM address of the allocated overlay. Used as X to read status at +0 and main state at +1.",
+      "refs": [
+        "13C519",
+        "13C359",
+        "13C360",
+        "13C365"
+      ]
+    },
+    {
+      "base": "Reward overlay slot",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Direction copied from the body request. Zero is inbound and one is outbound.",
+      "refs": [
+        "13C348",
+        "13C3B8",
+        "13C507"
+      ]
+    },
+    {
+      "base": "Reward overlay slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Stage reward ID. Multiplied by two for dispatch but used unchanged for ownership masks.",
+      "refs": [
+        "13C513",
+        "05C7C0",
+        "05C81B",
+        "05C82E"
+      ]
+    },
+    {
+      "base": "Reward overlay slot",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation flags. Bit 6 permits the ownership dispatch.",
+      "refs": [
+        "05C794"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$1FCC",
+      "size": 1,
+      "meaning": "High byte of the Hyper Charge resource, set to $FF for IDs 5 and 8.",
+      "refs": [
+        "05C826"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$0A84",
+      "size": 1,
+      "meaning": "The shared arm-chip and Hyper Chip handler sets bit 1. Its consumers are outside this review.",
+      "refs": [
+        "05C82B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00DCCD",
+      "width": 2,
+      "bank": "00",
+      "target": "00DD10",
+      "use": "00DCCC",
+      "meaning": "The active actor loop calls the dispatch helper in bank $00."
+    },
+    {
+      "at": "00FAC9",
+      "width": 2,
+      "bank": "00",
+      "target": "00FC88",
+      "use": "00DD24",
+      "meaning": "Type $4D at $FA2F + 2 times $4D calls the capsule wrapper."
+    },
+    {
+      "at": "00FACB",
+      "width": 2,
+      "bank": "00",
+      "target": "00FC8D",
+      "use": "00DD24",
+      "meaning": "The next type, $4E, selects the overlay wrapper."
+    },
+    {
+      "at": "00FC89",
+      "width": 3,
+      "target": "13C000",
+      "use": "00FC88",
+      "meaning": "Long call to the capsule main state dispatch."
+    },
+    {
+      "at": "00FC8E",
+      "width": 3,
+      "target": "05C6C7",
+      "use": "00FC8D",
+      "meaning": "Long call to the reward overlay state dispatch."
+    },
+    {
+      "at": "13C005",
+      "width": 2,
+      "bank": "13",
+      "target": "13C00B",
+      "use": "13C002",
+      "meaning": "Main offset $00 initializes the capsule."
+    },
+    {
+      "at": "13C007",
+      "width": 2,
+      "bank": "13",
+      "target": "13C0B2",
+      "use": "13C002",
+      "meaning": "Main offset $02 selects active processing."
+    },
+    {
+      "at": "13C009",
+      "width": 2,
+      "bank": "13",
+      "target": "13C46B",
+      "use": "13C002",
+      "meaning": "Main offset $04 selects retirement."
+    },
+    {
+      "at": "13C06E",
+      "width": 3,
+      "target": "02D928",
+      "use": "13C06D",
+      "meaning": "Suppressed admission jumps to the slot-clear routine."
+    },
+    {
+      "at": "13C072",
+      "width": 3,
+      "target": "02E15C",
+      "use": "13C071",
+      "meaning": "Initialize the actor for both accepted and refused placements."
+    },
+    {
+      "at": "13C22D",
+      "width": 2,
+      "bank": "13",
+      "target": "13C261",
+      "use": "13C22C",
+      "meaning": "A refusal jumps directly into the acquisition substate switch."
+    },
+    {
+      "at": "13C26A",
+      "width": 2,
+      "bank": "13",
+      "target": "13C330",
+      "use": "13C263",
+      "meaning": "Phase $04 charges the beam and can request the inbound overlay."
+    },
+    {
+      "at": "13C26C",
+      "width": 2,
+      "bank": "13",
+      "target": "13C352",
+      "use": "13C263",
+      "meaning": "Phase $06 handles recession and waits on the recorded slot."
+    },
+    {
+      "at": "13C26E",
+      "width": 2,
+      "bank": "13",
+      "target": "13C3A2",
+      "use": "13C263",
+      "meaning": "Phase $08 runs the outbound countdown."
+    },
+    {
+      "at": "13C276",
+      "width": 2,
+      "bank": "13",
+      "target": "13C45C",
+      "use": "13C263",
+      "meaning": "Phase $10 bypasses the reward phases on refusal."
+    },
+    {
+      "at": "13C34B",
+      "width": 2,
+      "bank": "13",
+      "target": "13C4F3",
+      "use": "13C34A",
+      "meaning": "Inbound request passes zero as direction."
+    },
+    {
+      "at": "13C3BB",
+      "width": 2,
+      "bank": "13",
+      "target": "13C4F3",
+      "use": "13C3BA",
+      "meaning": "Outbound request passes one, skipped for the Hyper Chip."
+    },
+    {
+      "at": "13C4F7",
+      "width": 3,
+      "target": "02D8A7",
+      "use": "13C4F6",
+      "meaning": "Allocate the child from the $40-byte-stride actor pool."
+    },
+    {
+      "at": "05C79F",
+      "width": 2,
+      "bank": "05",
+      "target": "05C7C0",
+      "use": "05C79E",
+      "meaning": "Tail jump from the flag-gated path into the reward table."
+    },
+    {
+      "at": "05C7C7",
+      "width": 2,
+      "bank": "05",
+      "target": "05C7D9",
+      "use": "05C7C4",
+      "meaning": "Reward 0 selects Helmet. Part-specific setup branches or falls through to the common ownership write."
+    },
+    {
+      "at": "05C7C9",
+      "width": 2,
+      "bank": "05",
+      "target": "05C7E0",
+      "use": "05C7C4",
+      "meaning": "Reward 1 selects Arms. Part-specific setup branches or falls through to the common ownership write."
+    },
+    {
+      "at": "05C7CB",
+      "width": 2,
+      "bank": "05",
+      "target": "05C7F3",
+      "use": "05C7C4",
+      "meaning": "Reward 2 selects Body. Part-specific setup branches or falls through to the common ownership write."
+    },
+    {
+      "at": "05C7CD",
+      "width": 2,
+      "bank": "05",
+      "target": "05C808",
+      "use": "05C7C4",
+      "meaning": "Reward 3 selects Legs. Part-specific setup branches or falls through to the common ownership write."
+    },
+    {
+      "at": "05C7CF",
+      "width": 2,
+      "bank": "05",
+      "target": "05C82E",
+      "use": "05C7C4",
+      "meaning": "Reward 4 selects Helmet chip. Only the chip ownership tail runs."
+    },
+    {
+      "at": "05C7D1",
+      "width": 2,
+      "bank": "05",
+      "target": "05C824",
+      "use": "05C7C4",
+      "meaning": "Reward 5 selects Arm chip. Resource update followed by chip ownership."
+    },
+    {
+      "at": "05C7D3",
+      "width": 2,
+      "bank": "05",
+      "target": "05C82E",
+      "use": "05C7C4",
+      "meaning": "Reward 6 selects Body chip. Only the chip ownership tail runs."
+    },
+    {
+      "at": "05C7D5",
+      "width": 2,
+      "bank": "05",
+      "target": "05C82E",
+      "use": "05C7C4",
+      "meaning": "Reward 7 selects Leg chip. Only the chip ownership tail runs."
+    },
+    {
+      "at": "05C7D7",
+      "width": 2,
+      "bank": "05",
+      "target": "05C824",
+      "use": "05C7C4",
+      "meaning": "Reward 8 selects Hyper Chip. Resource update followed by chip ownership."
+    },
+    {
+      "at": "13C10A",
+      "width": 2,
+      "bank": "13",
+      "target": "13C214",
+      "use": "13C0FD",
+      "meaning": "Offset $06 handles the open body and checks for a refusal."
+    },
+    {
+      "at": "13C10C",
+      "width": 2,
+      "bank": "13",
+      "target": "13C261",
+      "use": "13C0FD",
+      "meaning": "Offset $08 runs the acquisition substate machine on subsequent updates."
+    }
+  ],
+  "gaps": [
+    "Static CPU and table inspection only. No original scheduler timing, player route, display or host equivalence was tested.",
+    "The installed DB register is inferred from existing source receipts and matching data, without tracing its setup. The $FF entries for stages 0, 9 and $0B through $0E are outside the supported placement set. The lookup itself has no range check.",
+    "The allocation failure branch leaves the saved overlay address untouched. The later check reads status and state only. Prior initialization of this address, slot reuse and failure behavior in a live scene remain unverified.",
+    "Resource conversion, the effects of the post-walkout helpers, and changes to unrelated player fields require their own traces."
+  ]
+}

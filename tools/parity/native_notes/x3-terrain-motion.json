@@ -1,0 +1,581 @@
+{
+  "id": "x3-terrain-motion",
+  "game": "X3",
+  "title": "Player ice carry and half-pixel floor conveyors",
+  "summary": "Static X3 USA review. The player pass selects D=$09D8 and byte registers. It decays and applies slope drift before measuring integer X for flat ice. The subtraction carry survives the sign checks. With equal integer X, positive flat drift loses 15 subpixels and negative drift gains 17, each clamped at zero. PlayerTerrainMotion.cs and its release test currently use 16 for the negative case. This is a conditional arithmetic difference. The floor path keeps 16-bit indexes, uses the low six material bits for dispatch and tests the full material for ice. Flat belts apply a signed half pixel directly to X and call the side check.",
+  "sources": [
+    "XSharp/Engine/Entities/PlayerTerrainMotion.cs",
+    "XSharp.Tests/PlayerTerrainMotionTests.cs",
+    "XSharpShared/Engine/Collision/CollisionData.cs",
+    "docs/parity/x3-frost-shield/README.md"
+  ],
+  "blocks": [
+    {
+      "at": "048002",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Player direct page and byte registers. Incoming widths are immaterial to SEP.",
+      "notes": {
+        "048002": "Force 8-bit accumulator and indexes before the player pass.",
+        "048004": "Push the 16-bit player base $09D8.",
+        "048007": "Load D from that constant."
+      }
+    },
+    {
+      "at": "04805C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Ice gate after the action dispatcher. The immediate comparisons use an 8-bit accumulator.",
+      "notes": {
+        "04805E": "A nonzero +$6E bypasses both decays and both position additions.",
+        "048060": "Read the current action byte.",
+        "048064": "Action $6E skips the four calls.",
+        "048068": "Action $70 also skips them.",
+        "04806C": "Action $72 is the last exclusion.",
+        "04806E": "Decay the slope term first.",
+        "048071": "Add its remainder to X before measuring integer displacement.",
+        "048074": "Decay the flat ice term with the updated integer coordinate.",
+        "048077": "Integrate the remaining flat ice term."
+      }
+    },
+    {
+      "at": "04B876",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Positive slope drift loses eight subpixels.",
+      "notes": {
+        "04B876": "Select a word accumulator and clear carry for either ADC.",
+        "04B87A": "Zero already needs no adjustment.",
+        "04B87C": "A negative term uses the opposite adjustment.",
+        "04B87E": "Subtract eight in binary arithmetic.",
+        "04B881": "Keep a nonnegative result.",
+        "04B883": "Crossing zero clamps to rest."
+      }
+    },
+    {
+      "at": "04B885",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Negative slope drift approaches zero at the same rate.",
+      "notes": {
+        "04B885": "The entry REP also cleared carry for this branch.",
+        "04B888": "Keep the new value only while it is negative.",
+        "04B88A": "Clamp at zero.",
+        "04B88D": "Store the remaining slope drift.",
+        "04B88F": "Restore byte accumulator."
+      }
+    },
+    {
+      "at": "04B892",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate signed slope drift into the 24-bit X coordinate.",
+      "notes": {
+        "04B894": "Initialize absolute scratch with the positive sign extension.",
+        "04B899": "Keep zero on nonnegative drift.",
+        "04B89B": "Use $FFFF for negative drift. DEC preserves carry.",
+        "04B89E": "Add the low word including the X fraction.",
+        "04B8A0": "Write fraction and low pixel byte.",
+        "04B8A6": "Propagate low-word carry and the sign extension.",
+        "04B8A9": "Write the high pixel byte."
+      }
+    },
+    {
+      "at": "04B8AC",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Flat ice compares integer X and retains the unsigned no-borrow flag for either sign.",
+      "notes": {
+        "04B8AE": "Read the integer word after slope integration.",
+        "04B8B1": "Compute current minus reference X. C is one if current >= reference as unsigned words.",
+        "04B8B3": "Save the wrapped delta. STA and subsequent loads preserve C.",
+        "04B8B8": "Zero drift exits.",
+        "04B8BA": "Negative drift follows a separate BIT test.",
+        "04B8BF": "Zero integer delta still decays. Here C is one.",
+        "04B8C1": "A nonzero nonnegative delta cancels positive drift.",
+        "04B8C5": "Add -16 + C. Equal X loses 15 subpixels. An ordinary decrease loses 16.",
+        "04B8C8": "Keep nonnegative drift.",
+        "04B8CA": "Clamp a sign crossing to zero."
+      }
+    },
+    {
+      "at": "04B8CC",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Flat ice negative drift also consumes the carry left by SBC.",
+      "notes": {
+        "04B8CC": "BIT copies the stored delta sign to N and leaves A and C intact.",
+        "04B8CF": "A negative wrapped delta cancels negative drift.",
+        "04B8D1": "Add 16 + C. Equal X, or an ordinary increase, adds 17. For example $FF00 becomes $FF11.",
+        "04B8D4": "Keep a negative result.",
+        "04B8D6": "Same-direction cancellation and zero crossings share this reset.",
+        "04B8D9": "Commit flat ice drift.",
+        "04B8DB": "Return to byte mode."
+      }
+    },
+    {
+      "at": "04B8DE",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Add the signed flat ice remainder separately from horizontal velocity.",
+      "notes": {
+        "04B8E2": "Accumulate the drift into the low coordinate word with C initially clear.",
+        "04B8E4": "Store fraction and low pixel byte.",
+        "04B8EA": "Test the high drift byte without changing the carry from the addition.",
+        "04B8EC": "Keep a zero sign extension for positive values and zero.",
+        "04B8EE": "Use $FF for negative drift.",
+        "04B8EF": "Propagate the low-word carry into integer X high.",
+        "04B8F1": "Store the high pixel byte."
+      }
+    },
+    {
+      "at": "04C17B",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Floor preparation keeps 16-bit indexes. LDY immediate occupies three bytes.",
+      "notes": {
+        "04C17B": "The floor path narrows only A.",
+        "04C17D": "Start with four extra pixels.",
+        "04C183": "A zero $1F2E keeps the default.",
+        "04C185": "Otherwise use six.",
+        "04C18A": "A zero +$2F keeps that extension.",
+        "04C18C": "A nonzero +$2F overrides the reach with zero.",
+        "04C190": "Set bit 7 for the first probe.",
+        "04C192": "Record reach and the probe marker."
+      }
+    },
+    {
+      "at": "04C4F7",
+      "count": 37,
+      "m": 8,
+      "x": 16,
+      "role": "Map the raw floor byte to one of 64 little-endian handlers.",
+      "notes": {
+        "04C4F9": "Save the original vertical offset.",
+        "04C4FC": "Use the reach without the probe marker.",
+        "04C501": "Temporarily extend the offset.",
+        "04C503": "Look up the floor byte at the shifted probe.",
+        "04C506": "Save the full byte in the actor.",
+        "04C508": "Keep both material flags in scratch.",
+        "04C50A": "Only the low six bits select the handler.",
+        "04C50C": "Multiply by two for a word table.",
+        "04C50D": "The pair of XBA instructions clears the hidden high byte through LDA #0.",
+        "04C512": "Save the zero-extended table offset.",
+        "04C514": "Preserve the actor index while X becomes a table offset.",
+        "04C517": "Restore the original vertical offset.",
+        "04C51F": "Clear contact bit 2 before dispatch.",
+        "04C521": "Zero the high byte of scratch $00.",
+        "04C523": "Start the high byte of the signed vertical offset at zero.",
+        "04C527": "Save its low byte.",
+        "04C529": "Nonnegative probe offsets need no sign extension.",
+        "04C52B": "Negative offsets need $FF in the high byte.",
+        "04C52F": "Save integer X.",
+        "04C533": "Save integer Y.",
+        "04C535": "Load the even byte offset, $00 through $7E.",
+        "04C537": "Program-bank indirect call through $04:C553 + 2 * (material & $3F).",
+        "04C53A": "A zero result takes the no-contact path."
+      }
+    },
+    {
+      "at": "04C5EB",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Flat contact captures existing momentum when $1F2E enables the drift update.",
+      "notes": {
+        "04C5EB": "Recover the actor index.",
+        "04C5EF": "Copy the vertical sample for correction.",
+        "04C5F1": "Zero-extend the sample.",
+        "04C5F3": "Switch to a word accumulator.",
+        "04C5FB": "A zero low byte skips all changes to the two drift words.",
+        "04C5FD": "Word BIT at $17 reads bit 7 of $18 into N.",
+        "04C5FF": "A clear material bit 7 clears both drift words.",
+        "04C603": "An existing flat term wins over slope drift and current velocity.",
+        "04C607": "Prefer nonzero slope drift when flat drift is zero.",
+        "04C609": "Otherwise use the current horizontal velocity.",
+        "04C60B": "Seed flat drift.",
+        "04C60D": "Proceed to clear the old slope term."
+      }
+    },
+    {
+      "at": "04C60F",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Reset slope state and correct only the integer Y coordinate.",
+      "notes": {
+        "04C60F": "Non-slippery flat material clears the flat term when enabled.",
+        "04C611": "Clear slope drift after transfer or reset.",
+        "04C615": "Strip the first-probe bit.",
+        "04C61C": "Subtract the zero-extended sample from integer Y plus reach.",
+        "04C61E": "Leave the fraction at +$07 untouched.",
+        "04C622": "Clear the reach override.",
+        "04C624": "Signal successful contact to the caller."
+      }
+    },
+    {
+      "at": "04C92A",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Flat material $38 pushes right.",
+      "notes": {
+        "04C92A": "Perform flat contact first.",
+        "04C92D": "The zero result bypasses the push. The reviewed flat path returns one.",
+        "04C92F": "Choose a word and clear carry.",
+        "04C931": "Prepare +128 subpixels.",
+        "04C934": "Reuse scratch $18 as a zero sign extension.",
+        "04C936": "Join the common position addition."
+      }
+    },
+    {
+      "at": "04C938",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Flat material $37 pushes left.",
+      "notes": {
+        "04C938": "Perform the same flat contact first.",
+        "04C93B": "Skip the push if the result is zero.",
+        "04C93D": "Choose a word and clear carry.",
+        "04C93F": "Prepare -128 subpixels.",
+        "04C942": "Clear the sign extension word.",
+        "04C944": "Decrement to $FFFF without disturbing carry."
+      }
+    },
+    {
+      "at": "04C946",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Both belt directions modify X directly before testing the side.",
+      "notes": {
+        "04C946": "Recover the actor index.",
+        "04C948": "Add the signed half-pixel displacement to fraction and low pixel byte.",
+        "04C94A": "Store the low coordinate word.",
+        "04C950": "Add sign extension and the carry to the high byte.",
+        "04C952": "Write the new high byte.",
+        "04C954": "Run the moving-side check on the displaced position."
+      }
+    },
+    {
+      "at": "04C957",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Return from the side check in word mode and report contact.",
+      "notes": {
+        "04C957": "The side-check epilogue selects word mode. Narrow A again.",
+        "04C959": "Report support even after the side check.",
+        "04C95B": "The zero-result bypasses also reach this RTS directly in byte mode."
+      }
+    },
+    {
+      "at": "04C1E5",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Side check begins with a whole-pixel comparison.",
+      "notes": {
+        "04C1E5": "Select 16-bit indexes and accumulator.",
+        "04C1EA": "Subtract reference integer X from the new integer X.",
+        "04C1EC": "Save the sign and size of the integer difference.",
+        "04C1F0": "A fractional move that leaves the integer coordinate equal to the reference exits early."
+      }
+    },
+    {
+      "at": "04C23E",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Side-check exit.",
+      "notes": {
+        "04C23E": "Return with 16-bit accumulator and index registers."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action code. Values $6E, $70 and $72 bypass the ice calls.",
+      "refs": [
+        "048060"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$6E",
+      "size": 1,
+      "meaning": "A nonzero byte suppresses both ice terms for this pass.",
+      "refs": [
+        "04805C"
+      ]
+    },
+    {
+      "base": "Actor record (X during floor handling, D during player integration)",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Little-endian X in units of 1/256 pixel. The fraction is first and +$05 holds the integer word.",
+      "refs": [
+        "04B89E",
+        "04B8A0",
+        "04B8A9",
+        "04B8AE",
+        "04B8E4",
+        "04B8F1",
+        "04C94A",
+        "04C952"
+      ]
+    },
+    {
+      "base": "Actor record (X during floor handling, D during player integration)",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y corrected separately from the fractional byte at +$07.",
+      "refs": [
+        "04C619",
+        "04C61E"
+      ]
+    },
+    {
+      "base": "Actor record (X during floor handling, D during player integration)",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity used only as the fallback initial flat drift here.",
+      "refs": [
+        "04C609"
+      ]
+    },
+    {
+      "base": "Actor record (X during floor handling, D during player integration)",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Reference integer X for both the wrapped drift comparison and the side test.",
+      "refs": [
+        "04B8B1",
+        "04C1EA"
+      ]
+    },
+    {
+      "base": "Actor record (X during floor handling, D during player integration)",
+      "offset": "+$2E",
+      "size": 1,
+      "meaning": "Unmasked floor material. Low six bits select the floor handler.",
+      "refs": [
+        "04C506"
+      ]
+    },
+    {
+      "base": "Actor record (X during floor handling, D during player integration)",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Nonzero suppresses extra vertical reach. Flat contact resets it.",
+      "refs": [
+        "04C188",
+        "04C622"
+      ]
+    },
+    {
+      "base": "Actor record (X during floor handling, D during player integration)",
+      "offset": "+$A7",
+      "size": 2,
+      "meaning": "Signed slope drift in subpixels. Decay by eight toward zero before adding it to X.",
+      "refs": [
+        "04B878",
+        "04B88D",
+        "04B897",
+        "04C605",
+        "04C611"
+      ]
+    },
+    {
+      "base": "Actor record (X during floor handling, D during player integration)",
+      "offset": "+$B4",
+      "size": 2,
+      "meaning": "Signed flat drift in subpixels. Its high byte supplies the sign extension.",
+      "refs": [
+        "04C601",
+        "04C60B",
+        "04C60F",
+        "04B8B6",
+        "04B8D9",
+        "04B8E2",
+        "04B8EA"
+      ]
+    },
+    {
+      "base": "Absolute RAM",
+      "offset": "$1F2E",
+      "size": 1,
+      "meaning": "Nonzero selects six pixels of default reach and enables the flat contact drift update.",
+      "refs": [
+        "04C180",
+        "04C5F5"
+      ]
+    },
+    {
+      "base": "Absolute scratch",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Temporary sign extension for slope addition, then the wrapped difference of integer X words.",
+      "refs": [
+        "04B894",
+        "04B89B",
+        "04B8A6",
+        "04B8B3",
+        "04B8CC"
+      ]
+    },
+    {
+      "base": "Floor scratch",
+      "offset": "$08",
+      "size": 1,
+      "meaning": "Vertical reach in bits 0 through 6, first-probe marker in bit 7.",
+      "refs": [
+        "04C192",
+        "04C4FA",
+        "04C613"
+      ]
+    },
+    {
+      "base": "Floor scratch",
+      "offset": "$18",
+      "size": 1,
+      "meaning": "Raw material. Word BIT at $17 tests bit 7 here. Belt code later reuses this location for the high extension of the push.",
+      "refs": [
+        "04C508",
+        "04C5FD",
+        "04C934",
+        "04C944",
+        "04C950"
+      ]
+    },
+    {
+      "base": "Floor scratch",
+      "offset": "$28",
+      "size": 2,
+      "meaning": "Even byte offset into the 64-word floor table.",
+      "refs": [
+        "04C512",
+        "04C535"
+      ]
+    },
+    {
+      "base": "Floor scratch",
+      "offset": "$2C",
+      "size": 2,
+      "meaning": "Saved actor index for handlers that temporarily repurpose X.",
+      "refs": [
+        "04C514",
+        "04C5EB",
+        "04C946"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04806F",
+      "width": 2,
+      "bank": "04",
+      "target": "04B876",
+      "use": "04806E",
+      "meaning": "Slope decay called with the player direct page."
+    },
+    {
+      "at": "048072",
+      "width": 2,
+      "bank": "04",
+      "target": "04B892",
+      "use": "048071",
+      "meaning": "Slope integration called with the player direct page."
+    },
+    {
+      "at": "048075",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8AC",
+      "use": "048074",
+      "meaning": "Flat ice decay called with the player direct page."
+    },
+    {
+      "at": "048078",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8DE",
+      "use": "048077",
+      "meaning": "Flat ice integration called with the player direct page."
+    },
+    {
+      "at": "04C5C1",
+      "width": 2,
+      "bank": "04",
+      "target": "04C938",
+      "use": "04C537",
+      "meaning": "Floor row $37 of 64. Left half-pixel belt."
+    },
+    {
+      "at": "04C5C3",
+      "width": 2,
+      "bank": "04",
+      "target": "04C92A",
+      "use": "04C537",
+      "meaning": "Floor row $38 of 64. Right half-pixel belt."
+    },
+    {
+      "at": "04C5C9",
+      "width": 2,
+      "bank": "04",
+      "target": "04C5EB",
+      "use": "04C537",
+      "meaning": "Floor row $3B of 64. Flat support for $3B and slippery border $BB."
+    },
+    {
+      "at": "04C504",
+      "width": 2,
+      "bank": "04",
+      "target": "04BE62",
+      "use": "04C503",
+      "meaning": "Probe lookup via a bank-local subroutine call."
+    },
+    {
+      "at": "04C92B",
+      "width": 2,
+      "bank": "04",
+      "target": "04C5EB",
+      "use": "04C92A",
+      "meaning": "Right belt flat contact via a bank-local subroutine call."
+    },
+    {
+      "at": "04C939",
+      "width": 2,
+      "bank": "04",
+      "target": "04C5EB",
+      "use": "04C938",
+      "meaning": "Left belt flat contact via a bank-local subroutine call."
+    },
+    {
+      "at": "04C955",
+      "width": 2,
+      "bank": "04",
+      "target": "04C1E5",
+      "use": "04C954",
+      "meaning": "Belt side check via a bank-local subroutine call."
+    }
+  ],
+  "gaps": [
+    "The negative example assumes binary mode, a nonzero flat term and equal integer X at the subtraction. A live release trace is needed to establish the reference word and term over consecutive updates. No emulator or gameplay test was run.",
+    "The reviewed flat ice table entry is $BB. Material $BE, sloped belt handlers, the writer of $1F2E and the full side correction are outside these blocks. The requested half-pixel push can be altered by collision.",
+    "The player caller uses byte indexes as selected at entry. The four drift helpers themselves do not index memory. Other action handlers and their register preservation were not exhaustively traced."
+  ]
+}

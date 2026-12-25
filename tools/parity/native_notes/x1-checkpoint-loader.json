@@ -1,0 +1,1371 @@
+{
+  "id": "x1-checkpoint-loader",
+  "game": "X1",
+  "title": "Checkpoint directory, camera preload and player handoff",
+  "summary": "The X1 loader resolves the same two-level directory separately for resource selectors, camera setup and player placement. Both directory levels store displacements from $86:A780. Stage $05 checkpoint 1 reads list offset $003A at $86:A78A, adds $0002 and reads $025F at $86:A7BC to reach $86:A9DF. Its 29-byte record and the next record both select the $10 scroll program. The loader tests the live object selector before adding $0100 to background X on this stage. The entry path advances camera Y through equality and installs the player only on a later positive difference. XSharp should distinguish raw checkpoint coordinates, temporary preload writes and the eventual spawn. These are static observations for the pinned revision. All 41 nativeRecord values packaged across X1/00 through X1/12 match their ROM counterparts byte for byte. The directory also holds stage 00 points 2 and 3 and stage 05 point 2. Stage 00 event $0E selects point 2 at player X >= 7008. The explicit stage-zero setup selects point 3. Stage 05 actor $48 can select point 2 when its contact latch is nonzero. This explains why counting only ordinary checkpoint markers and fortress gates misses three physical entries.",
+  "sources": [
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "MegaEDXCore/Research/mmx1-checkpoint-spawn.json",
+    "docs/levels/native-spatial-triggers.md",
+    "XSharp.LevelSandbox/Assets/Levels/X1/00.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X1/05.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X1/09.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "809976",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the entry phase with an 8-bit even offset.",
+      "notes": {
+        "809976": "Use the phase byte. Zero selects the first of seven local words before $80:9989.",
+        "809978": "Read the target from the program bank. The loader advances $D3 to $02 only after installing the spawn."
+      }
+    },
+    {
+      "at": "809989",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Separate the first visit from later preload visits.",
+      "notes": {
+        "809989": "Read the phase-local latch.",
+        "80998B": "A nonzero latch bypasses initialization and resumes the camera advance at $80:99D7.",
+        "80998D": "Mark the preload active before the intervening setup calls."
+      }
+    },
+    {
+      "at": "8099AF",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Retain the target Y and start the camera one 256-pixel row above it.",
+      "notes": {
+        "8099AF": "Check the existing load flag after the setup calls.",
+        "8099B2": "Skip the preliminary call when the flag is already set.",
+        "8099B4": "Conditionally call $DB70 before the common loader.",
+        "8099B7": "Load the selected checkpoint. The common path reaches the camera initializer at $80:9E0B.",
+        "8099BC": "Set the load flag to one.",
+        "8099BF": "Subsequent camera arithmetic is 16-bit. The immediate $0100 confirms the word width.",
+        "8099C4": "Keep the original camera Y as the preload target.",
+        "8099CA": "Set camera Y to target minus $0100, wrapping as a word.",
+        "8099D1": "Initialize the companion word another $0020 above that starting value.",
+        "8099D4": "Return to byte operations for the next update."
+      }
+    },
+    {
+      "at": "8099D7",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Advance camera Y and route exact equality through the refill path.",
+      "notes": {
+        "8099D7": "Clear carry and widen A for a word addition.",
+        "8099DC": "Advance by 32 pixels on this visit.",
+        "8099DF": "Store before testing the target.",
+        "8099E4": "Equality takes the tail jump as well. It does not yet place the player.",
+        "8099E6": "After excluding equality, branch on a clear negative flag in the 16-bit difference. This is not a carry test.",
+        "8099EA": "Continue at $80:DC4C with an 8-bit accumulator."
+      }
+    },
+    {
+      "at": "8099ED",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Clamp an overshoot, scope the player direct page and advance the entry phase.",
+      "notes": {
+        "8099ED": "The taken branch bypasses SEP at $80:99E8. A remains 16-bit here.",
+        "8099EF": "Restore the exact target Y after overshoot.",
+        "8099F2": "Synchronize the second Y word.",
+        "8099F7": "Save the outer direct page.",
+        "8099F8": "Push the player base $0BA8.",
+        "8099FB": "Install that page for the record consumer.",
+        "8099FC": "Read the same stage and checkpoint indices again to seed the player.",
+        "809A00": "Restore the outer direct page before touching the phase state.",
+        "809A03": "Select the next entry phase with byte offset $02.",
+        "809A05": "Clear its local latch."
+      }
+    },
+    {
+      "at": "809DB4",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Read the three one-byte resource selectors before camera setup.",
+      "notes": {
+        "809DB4": "The caller supplies an 8-bit accumulator. Widen X and Y to index the full record area.",
+        "809DB6": "Clear $0BA1 before lookup.",
+        "809DB9": "Resolve the record offset in X. The resolver returns with M set.",
+        "809DBC": "Fetch the object selector at record +$00.",
+        "809DBF": "Store the selector also tested by the stage $05 special case.",
+        "809DC2": "Fetch the tile selector at +$01.",
+        "809DC5": "Store the tile selector separately.",
+        "809DC8": "Fetch the palette selector at +$02.",
+        "809DCB": "Store the palette selector separately.",
+        "809DCE": "Restore 8-bit index operations."
+      }
+    },
+    {
+      "at": "809E0B",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Install camera data and test for an extra stage $05 background update.",
+      "notes": {
+        "809E0B": "Initialize the camera, limits, background and scroll program from the record.",
+        "809E0E": "Call the first post-setup helper.",
+        "809E11": "Call $B58D before testing for a second pass.",
+        "809E14": "Call $8100 before reading the current stage.",
+        "809E1C": "Skip the extra pass unless the stage is $05.",
+        "809E1E": "Test the live object selector. The three directory entries start it at $00, $04 and $07.",
+        "809E21": "Skip when the selector is zero. There is no comparison against the checkpoint number here.",
+        "809E23": "Clear carry and widen the accumulator.",
+        "809E28": "Add one 256-pixel row to the current horizontal background word.",
+        "809E2B": "Only $1E8D changes in this instruction. Later helpers may update its copies.",
+        "809E30": "Repeat $B58D with the adjusted word.",
+        "809E33": "Repeat $8100 before joining the common continuation."
+      }
+    },
+    {
+      "at": "80E60D",
+      "count": 44,
+      "m": 8,
+      "x": 8,
+      "role": "Seed camera and background coordinates, bounds, control words and the follow program.",
+      "notes": {
+        "80E60D": "Save caller flags. The following SEP and REP independently establish byte A and 16-bit indices.",
+        "80E614": "Default the background state to $02 before any program writes.",
+        "80E617": "Resolve the current record again in X.",
+        "80E61A": "Read little-endian words at the odd record offsets.",
+        "80E61C": "Read camera X from +$07.",
+        "80E61F": "Seed camera X. The next two stores duplicate it into $1E6A and $00B4.",
+        "80E628": "Read camera Y from +$09.",
+        "80E62B": "Seed camera Y and copy to $1E6C and $00B6.",
+        "80E634": "Read background X from +$0B.",
+        "80E637": "Seed background X and copy to $1EAA and $00B8.",
+        "80E640": "Read background Y from +$0D.",
+        "80E643": "Seed background Y and copy to $1EAC and $00BA.",
+        "80E64C": "Read minimum X from +$0F.",
+        "80E64F": "Write the minimum to $1E56 and $1E5E.",
+        "80E655": "Read maximum X from +$11.",
+        "80E658": "Write to $1E58 and $1E60 without adding the viewport width.",
+        "80E65E": "Read minimum Y from +$13.",
+        "80E661": "Write the minimum to $1E5A and $1E68.",
+        "80E667": "Read maximum Y from +$15.",
+        "80E66A": "Write to $1E5C and $1E6E without adding the viewport height.",
+        "80E670": "Read the word named forceX by the importer.",
+        "80E673": "Copy unchanged to $1E92.",
+        "80E676": "Read the word named forceY by the importer.",
+        "80E679": "Copy unchanged to $1E94.",
+        "80E67C": "Read both trailing bytes together. The high byte is the independent teleport delay.",
+        "80E67F": "Keep only the scroll byte from +$1B.",
+        "80E682": "Pass this byte as an already scaled table offset in Y.",
+        "80E683": "Run the selected write program with the default state already installed.",
+        "80E687": "Restore saved flags before the short return."
+      }
+    },
+    {
+      "at": "80E688",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the stage loader with caller widths restored.",
+      "notes": {
+        "80E688": "The $80:9E0B path resumes with byte A and byte indices."
+      }
+    },
+    {
+      "at": "80E689",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Seed the player from the checkpoint using the direct page selected by the caller.",
+      "notes": {
+        "80E689": "Preserve caller widths. The reviewed $80:99FC path enters with both registers narrow.",
+        "80E68A": "Use byte A for the delay.",
+        "80E68C": "Use 16-bit indices for lookup.",
+        "80E68E": "The resolver uses absolute scratch $0000, independent of the current direct page.",
+        "80E691": "Read the final byte at record +$1C.",
+        "80E694": "Write the teleport collision countdown to $0C0C with D=$0BA8.",
+        "80E696": "Widen A for both position words.",
+        "80E698": "Read world X from +$03.",
+        "80E69B": "Set $0BAD without touching the preceding fractional byte.",
+        "80E69D": "Read world Y from +$05.",
+        "80E6A0": "Set $0BB0 without touching the preceding fractional byte.",
+        "80E6A2": "Restore the saved processor flags."
+      }
+    },
+    {
+      "at": "80E6A3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the direct-page owner.",
+      "notes": {
+        "80E6A3": "The caller restores D at $80:9A00."
+      }
+    },
+    {
+      "at": "80E6A4",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve two successive relative offsets under DBR $86.",
+      "notes": {
+        "80E6A4": "All three callers explicitly clear the index-width flag. Widen A for table words.",
+        "80E6A6": "The word read overlaps $1F82. The mask isolates the checkpoint byte.",
+        "80E6AC": "Convert the checkpoint index to a byte offset into its stage list.",
+        "80E6AD": "Save that offset in absolute low RAM, even when D points at the player.",
+        "80E6B0": "Read the stage and discard the adjacent byte with the following mask.",
+        "80E6B6": "Each stage directory entry occupies two bytes.",
+        "80E6B8": "Read a list offset relative to $86:A780. The game establishes DBR $86 with PHA and PLB at $80:801B-$80:801E.",
+        "80E6BC": "Add twice the checkpoint index. No bounds check appears in this helper.",
+        "80E6C0": "Read the record offset from the same base plus the computed list index.",
+        "80E6C3": "Return the relative displacement in X. Callers add the base and field offset through absolute indexed addressing.",
+        "80E6C4": "Return with A narrowed and X still wide."
+      }
+    },
+    {
+      "at": "8180E3",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Bridge the long camera call to a local program interpreter.",
+      "notes": {
+        "8180E3": "The camera supplies zero-extended Y. The interpreter saves and restores P and D.",
+        "8180E6": "Return to the camera initialization path."
+      }
+    },
+    {
+      "at": "8180E7",
+      "count": 34,
+      "m": 16,
+      "x": 16,
+      "role": "Read the selected program, then copy address and payload records in groups.",
+      "notes": {
+        "8180E7": "Preserve the caller direct page.",
+        "8180E8": "Preserve the caller widths.",
+        "8180EE": "Set D to zero for scratch and indirect pointers.",
+        "8180EF": "Read program bytes using 8-bit A, X and Y.",
+        "8180F1": "Fetch the low byte of the word at DBR:$A6DE + Y. No doubling occurs here.",
+        "8180F4": "Install the low source address byte.",
+        "8180F6": "Fetch the high address byte from the adjacent slot.",
+        "8180F9": "Complete the source pointer. Indirect reads use the same data bank.",
+        "8180FB": "Reset Y to a byte cursor within the chosen program.",
+        "8180FD": "Read the group record count.",
+        "8180FF": "A zero count ends the program, including the default one-byte program.",
+        "818102": "Save the number of destination records in this group.",
+        "818104": "Read the shared byte width of each write.",
+        "818107": "Save the width to reload for each record.",
+        "818109": "Read the little-endian destination low byte.",
+        "81810C": "Install the destination low byte.",
+        "81810E": "Read its high byte.",
+        "818111": "Complete the indirect destination in $14-$15.",
+        "818113": "Reload the per-record byte count.",
+        "818115": "Read the next payload byte and advance Y.",
+        "818118": "Write one byte through the current destination pointer. Checkpoint programs use the low-RAM mirror at $1E89.",
+        "81811B": "After the final byte, advance to the next record or group.",
+        "81811F": "Increment both destination bytes as one word when more data remains.",
+        "818123": "Resume copying with byte A."
+      }
+    },
+    {
+      "at": "818125",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Finish one write and choose the next program element.",
+      "notes": {
+        "818125": "Consume a record from the group.",
+        "818127": "If records remain, read another destination and reuse the existing width.",
+        "818129": "Otherwise read a new group count or the zero terminator."
+      }
+    },
+    {
+      "at": "81812B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the interpreter caller flags.",
+      "notes": {
+        "81812B": "Recover 16-bit A and indices for this checkpoint caller."
+      }
+    },
+    {
+      "at": "81812C",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Leave the interpreter with the previous direct page.",
+      "notes": {
+        "81812C": "Restore D before returning to the long-call bridge."
+      }
+    },
+    {
+      "at": "809C13",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose one of two explicit checkpoint routes after the preceding gate.",
+      "notes": {
+        "809C13": "Read the route byte once this branch of the larger sequence is active.",
+        "809C18": "Values other than four continue at the secondary test.",
+        "809C1A": "The value four goes to the stage-zero setup, independently of the checkpoint markers."
+      }
+    },
+    {
+      "at": "809C1D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Permit a separate stage $09 setup once while bit 6 is clear.",
+      "notes": {
+        "809C1D": "BIT copies memory bit 6 into V.",
+        "809C20": "When the bit was already set, take the alternate exit at $80:9C0E.",
+        "809C24": "Select stage $09 for this route.",
+        "809C29": "Set the tested bit without clearing the other bits.",
+        "809C2C": "Clear the current object selector before intervening setup calls."
+      }
+    },
+    {
+      "at": "809C5E",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Use checkpoint 3 explicitly after the stage $09 setup.",
+      "notes": {
+        "809C60": "Write checkpoint $03 directly. Stage $09 list slot $86:A7D8 holds $03F5, giving record $86:AB75.",
+        "809C63": "Call the same service used during stage preparation.",
+        "809C66": "Build the event index.",
+        "809C69": "Run the same loader used by $80:99B7.",
+        "809C6C": "Prepare a new phase value of $04."
+      }
+    },
+    {
+      "at": "809C8F",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Select the stage-zero route and set two nested dispatch offsets.",
+      "notes": {
+        "809C8F": "Call the preceding setup routine before changing the selectors.",
+        "809C94": "Set the nonzero flag tested at $80:9960.",
+        "809C97": "Select stage zero.",
+        "809C9C": "Offset $02 at $80:9544 points to $80:9579.",
+        "809CA0": "Offset $16 at $80:958E points to $80:991B."
+      }
+    },
+    {
+      "at": "80953F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch on the major phase byte.",
+      "notes": {
+        "80953F": "Read an even byte offset using the outer direct page.",
+        "809541": "Offsets $02 and $04 select the setup and preload dispatchers respectively."
+      }
+    },
+    {
+      "at": "809579",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Mirror vertical coordinates before dispatching setup.",
+      "notes": {
+        "809579": "Read and write full words before loading a byte index.",
+        "80957E": "Refresh the camera Y copy.",
+        "809584": "Refresh the background Y copy.",
+        "809589": "Read the setup offset from the same location used by the later preload dispatcher.",
+        "80958B": "The last of twelve words points to the stage setup at $80:991B."
+      }
+    },
+    {
+      "at": "80991B",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the selected stage on the setup offset $16 path.",
+      "notes": {
+        "80991D": "Initialize the display mode for setup.",
+        "809922": "Set the long-addressed byte to one.",
+        "809928": "First $8B90 call uses X zero.",
+        "80992D": "Second $8B90 call uses X one.",
+        "809930": "Call the first common initialization helper.",
+        "809933": "Invoke the preliminary event setup before $DB70 in the later load phase.",
+        "809936": "Continue the common initialization sequence.",
+        "809939": "Call the last helper before selecting resources.",
+        "80993E": "Pass Y = $12 to the long service.",
+        "809942": "Perform the interposed service call.",
+        "809947": "Revisit $8B90 with X one.",
+        "80994C": "Pass Y = $20 to the local service.",
+        "80994F": "Return from $8100 before reading the stage index.",
+        "809952": "Read the current stage byte.",
+        "809957": "Build a byte index of twice the stage plus four.",
+        "80995A": "Call $B301 with that index and fall through to checkpoint selection."
+      }
+    },
+    {
+      "at": "80995D",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Set the checkpoint explicitly before entering the preload dispatcher.",
+      "notes": {
+        "80995D": "Default to point zero.",
+        "809960": "The stage-zero path at $80:9C94 set this byte to one.",
+        "809963": "A zero flag retains point zero.",
+        "809967": "Otherwise select point three. For stage zero the list word $00C9 at $86:A7A0 resolves to $86:A849.",
+        "80996A": "The helper scans words at $1F87 + X before returning in byte mode.",
+        "80996F": "Offset $04 selects $80:9976 in the outer dispatcher.",
+        "809971": "Initialize the new phase at offset zero.",
+        "809973": "Select the first preload visit."
+      }
+    },
+    {
+      "at": "80F62D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Handle type 2 event $0B through the local dispatch veneer.",
+      "notes": {
+        "80F62D": "The event loop at $80:D3C1 uses table $80:F5B0 + 2 * ID. Its $0B word at $80:F5C6 leads here in byte mode.",
+        "80F631": "The waiting path returns with byte indices. The release path can return with wide indices. RTS uses neither width."
+      }
+    },
+    {
+      "at": "81FF12",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Admit a marker only if its point exceeds the current index on the first visit.",
+      "notes": {
+        "81FF12": "Read the initialization latch in this event record.",
+        "81FF14": "A waiting marker skips the progression test on subsequent visits.",
+        "81FF16": "Mark initialization complete before checking the candidate.",
+        "81FF1A": "The low six parameter bits form the point index. The stage $05 marker at $85:9350 uses $01.",
+        "81FF1F": "Equality takes the release path.",
+        "81FF21": "Only a strictly greater unsigned point reaches axis selection. Smaller values fall through to release.",
+        "81FF23": "Release the placement and event slot through the shared routine."
+      }
+    },
+    {
+      "at": "81FF27",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Latch the comparison axis and compare X for a horizontal marker.",
+      "notes": {
+        "81FF29": "Bit 6 selects the vertical test.",
+        "81FF2B": "Store the axis mask for later visits.",
+        "81FF2D": "Widen A alone for integer coordinate comparisons.",
+        "81FF31": "A nonzero axis mask compares Y instead.",
+        "81FF35": "Compare marker X against player X. Carry is set on equality or a greater marker coordinate.",
+        "81FF38": "Carry survives the branch into the common direction test."
+      }
+    },
+    {
+      "at": "81FF3A",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Compare Y if selected, then evaluate the required side using carry.",
+      "notes": {
+        "81FF3C": "Compare marker Y against player Y with the same operand order.",
+        "81FF3F": "Narrow A while preserving coordinate carry.",
+        "81FF43": "Rotate the comparison carry into bit 7 of a zero byte.",
+        "81FF44": "XOR with the parameter. Clear bit 7 admits player greater than marker, set bit 7 admits player less than or equal to marker.",
+        "81FF48": "A mismatch leaves the marker waiting, subject to camera retention.",
+        "81FF4C": "Discard both control bits.",
+        "81FF4E": "Commit the index without another progression check. No camera or spawn initialization occurs in this handler.",
+        "81FF51": "Rearm the placement and clear the slot after selection."
+      }
+    },
+    {
+      "at": "81FF55",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Check camera retention only after a failed side test.",
+      "notes": {
+        "81FF55": "Test the marker against the camera-relative retention band.",
+        "81FF59": "Carry clear retains the event.",
+        "81FF5B": "Otherwise release the placement for potential reactivation."
+      }
+    },
+    {
+      "at": "81FF5F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return with the marker waiting.",
+      "notes": {
+        "81FF5F": "The next scheduled visit reuses the latched axis."
+      }
+    },
+    {
+      "at": "80D3BD",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select a type 2 event by its ID after the active-slot test.",
+      "notes": {
+        "80D3BD": "SEP at $80:D3B7 selects byte A and X. The live event ID comes from +$0A.",
+        "80D3BF": "Double the byte to index program-bank words.",
+        "80D3C1": "ID $0B and ID $0E reach different writers of the same checkpoint byte."
+      }
+    },
+    {
+      "at": "80F63C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Call the stage 00 event $0E handler.",
+      "notes": {
+        "80F63C": "Stage 00 includes the type 2 ID $0E record at $85:858B with X = 6848, Y = 384. Its handler uses a different fixed X threshold."
+      }
+    },
+    {
+      "at": "82FB2F",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Select physical stage 00 point 2 on an inclusive player threshold.",
+      "notes": {
+        "82FB2F": "Read the primary event state as a byte.",
+        "82FB31": "Later visits branch past this checkpoint write.",
+        "82FB33": "Only A widens. STX below still writes a single byte.",
+        "82FB38": "Compare integer player X against $1B60 (7008).",
+        "82FB3B": "Below the threshold return without changing the index. Equality is accepted.",
+        "82FB40": "Write $1B40 to the lower horizontal target.",
+        "82FB46": "Write $1D00 to the upper horizontal target.",
+        "82FB4B": "Select index two. At stage zero $86:A79E contains $00AC, selecting $86:A82C.",
+        "82FB4E": "A remains wide, so the increment covers the two bytes starting at +$01.",
+        "82FB50": "On this path return with A wide. Other paths share this width-independent return."
+      }
+    },
+    {
+      "at": "80D550",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve actor $48 on the ordinary actor dispatch path.",
+      "notes": {
+        "80D550": "Use a byte accumulator. The surrounding actor loop establishes byte indices.",
+        "80D554": "Clear the mask bit before selection.",
+        "80D556": "The stage 05 type 3 record at $85:948E has ID $48, parameter zero and coordinates (5632, 208).",
+        "80D55A": "Twice $48 selects the program word at $80:F983."
+      }
+    },
+    {
+      "at": "80FB2F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the controller for actor $48.",
+      "notes": {
+        "80FB2F": "The actor has its own state dispatch. Checkpoint selection occurs on a contact path."
+      }
+    },
+    {
+      "at": "87C07A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the primary actor phase.",
+      "notes": {
+        "87C07A": "Read the actor state as a byte offset.",
+        "87C07C": "Offset $02 reaches the phase that refreshes the contact latch."
+      }
+    },
+    {
+      "at": "87C0AE",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Recompute contact before dispatching the secondary phase.",
+      "notes": {
+        "87C0AE": "Clear the contact latch each visit.",
+        "87C0B0": "The helper restores status and can set bit 0 at +$2C through $82:D82E.",
+        "87C0B4": "Read the secondary byte offset after contact resolution.",
+        "87C0B6": "Offset zero enters the checkpoint branch."
+      }
+    },
+    {
+      "at": "82D823",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Identify a contact helper write to the actor latch.",
+      "notes": {
+        "82D823": "The helper enters this vertical path from the comparison at $82:D7F9 with 16-bit A and indices.",
+        "82D826": "Inspect the sign of the word at absolute scratch $0002.",
+        "82D829": "A nonnegative word bypasses the latch write.",
+        "82D82E": "TSB with $0001 sets bit 0 of the actor word at +$2C. The actor reads its low byte."
+      }
+    },
+    {
+      "at": "87C0D6",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Select the physical stage 05 point 2 on the nonzero contact branch.",
+      "notes": {
+        "87C0D6": "Use the latch computed earlier on this visit.",
+        "87C0D8": "Zero skips both the state change and checkpoint selection.",
+        "87C0DC": "Advance to secondary phase $02 before writing the point.",
+        "87C0DE": "Write $02 to the same player byte addressed as D+$64 by the spawn initializer. Its role in this actor sequence is not established here.",
+        "87C0E3": "Write $02 to $1F81. At stage $05 the word at $86:A7BE is $027C, selecting physical record $86:A9FC."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low RAM",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Unsigned stage index. The first directory has 13 words for indices $00 through $0C on this revision.",
+      "refs": [
+        "80E6B0",
+        "809E17",
+        "809C97",
+        "809C24",
+        "809952"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F81",
+      "size": 1,
+      "meaning": "Unsigned checkpoint index within the selected stage. The adjacent load flag at $1F82 is masked out before indexing.",
+      "refs": [
+        "80E6A6",
+        "80E6A9",
+        "80995D",
+        "809967",
+        "809C60",
+        "81FF1C",
+        "81FF4E",
+        "82FB4B",
+        "87C0E3"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Twice the checkpoint byte during the resolver. Absolute addressing keeps this scratch outside the player direct page.",
+      "refs": [
+        "80E6AD",
+        "80E6BC"
+      ]
+    },
+    {
+      "base": "ROM $86:A780",
+      "offset": "+$00",
+      "size": 26,
+      "meaning": "Thirteen little-endian stage-list offsets relative to $86:A780. The first is $001A. All advance by twice the count of entries in the corresponding list.",
+      "refs": [
+        "80E6B8",
+        "80E6BC"
+      ]
+    },
+    {
+      "base": "ROM $86:A780",
+      "offset": "+$1A",
+      "size": 88,
+      "meaning": "Forty-four relative record offsets. Physical list lengths in stage order are 4, 3, 3, 3, 3, 3, 3, 3, 3, 5, 4, 6 and 1. The final list ends at the start of record zero. These lengths describe storage, not which indices an event selects.",
+      "refs": [
+        "80E6BC",
+        "80E6C0",
+        "80E6C3"
+      ]
+    },
+    {
+      "base": "Checkpoint record at $86:A780 + X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Object selector copied to $1F08. The stage $05 second pass reads this live byte.",
+      "refs": [
+        "809DBC",
+        "809DBF",
+        "809E1E"
+      ]
+    },
+    {
+      "base": "Checkpoint record at $86:A780 + X",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Tile selector copied to $1F09.",
+      "refs": [
+        "809DC2",
+        "809DC5"
+      ]
+    },
+    {
+      "base": "Checkpoint record at $86:A780 + X",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Palette selector copied to $1F0A.",
+      "refs": [
+        "809DC8",
+        "809DCB"
+      ]
+    },
+    {
+      "base": "Checkpoint record at $86:A780 + X",
+      "offset": "+$03",
+      "size": 2,
+      "meaning": "Player world X in integer pixels, written to D+$05.",
+      "refs": [
+        "80E698",
+        "80E69B"
+      ]
+    },
+    {
+      "base": "Checkpoint record at $86:A780 + X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Player world Y in integer pixels, written to D+$08.",
+      "refs": [
+        "80E69D",
+        "80E6A0"
+      ]
+    },
+    {
+      "base": "Checkpoint record at $86:A780 + X",
+      "offset": "+$07",
+      "size": 2,
+      "meaning": "Initial camera X in pixels. Copies go to $1E4D, $1E6A and $00B4.",
+      "refs": [
+        "80E61C",
+        "80E61F",
+        "80E622",
+        "80E625"
+      ]
+    },
+    {
+      "base": "Checkpoint record at $86:A780 + X",
+      "offset": "+$09",
+      "size": 2,
+      "meaning": "Initial camera Y in pixels. Copies go to $1E50, $1E6C and $00B6 before preload.",
+      "refs": [
+        "80E628",
+        "80E62B",
+        "80E62E",
+        "80E631"
+      ]
+    },
+    {
+      "base": "Checkpoint record at $86:A780 + X",
+      "offset": "+$0B",
+      "size": 2,
+      "meaning": "Initial background X copied to $1E8D, $1EAA and $00B8.",
+      "refs": [
+        "80E634",
+        "80E637",
+        "80E63A",
+        "80E63D"
+      ]
+    },
+    {
+      "base": "Checkpoint record at $86:A780 + X",
+      "offset": "+$0D",
+      "size": 2,
+      "meaning": "Initial background Y copied to $1E90, $1EAC and $00BA.",
+      "refs": [
+        "80E640",
+        "80E643",
+        "80E646",
+        "80E649"
+      ]
+    },
+    {
+      "base": "Checkpoint record at $86:A780 + X",
+      "offset": "+$0F",
+      "size": 2,
+      "meaning": "Minimum camera X copied to $1E56 and $1E5E.",
+      "refs": [
+        "80E64C",
+        "80E64F",
+        "80E652"
+      ]
+    },
+    {
+      "base": "Checkpoint record at $86:A780 + X",
+      "offset": "+$11",
+      "size": 2,
+      "meaning": "Maximum camera X copied to $1E58 and $1E60. MMXCore adds its viewport width when returning a world edge.",
+      "refs": [
+        "80E655",
+        "80E658",
+        "80E65B"
+      ]
+    },
+    {
+      "base": "Checkpoint record at $86:A780 + X",
+      "offset": "+$13",
+      "size": 2,
+      "meaning": "Minimum camera Y copied to $1E5A and $1E68.",
+      "refs": [
+        "80E65E",
+        "80E661",
+        "80E664"
+      ]
+    },
+    {
+      "base": "Checkpoint record at $86:A780 + X",
+      "offset": "+$15",
+      "size": 2,
+      "meaning": "Maximum camera Y copied to $1E5C and $1E6E. MMXCore adds its viewport height when returning a world edge.",
+      "refs": [
+        "80E667",
+        "80E66A",
+        "80E66D"
+      ]
+    },
+    {
+      "base": "Checkpoint record at $86:A780 + X",
+      "offset": "+$17",
+      "size": 2,
+      "meaning": "Importer forceX, copied verbatim to $1E92. Its later arithmetic is outside this routine.",
+      "refs": [
+        "80E670",
+        "80E673"
+      ]
+    },
+    {
+      "base": "Checkpoint record at $86:A780 + X",
+      "offset": "+$19",
+      "size": 2,
+      "meaning": "Importer forceY, copied verbatim to $1E94.",
+      "refs": [
+        "80E676",
+        "80E679"
+      ]
+    },
+    {
+      "base": "Checkpoint record at $86:A780 + X",
+      "offset": "+$1B",
+      "size": 1,
+      "meaning": "Byte offset into the $86:A6DE program directory. All 44 records select $00, $0C, $0E or $10. Stage $05 checkpoints 1 and 2 both contain $10.",
+      "refs": [
+        "80E67C",
+        "80E67F",
+        "8180F1",
+        "8180F6"
+      ]
+    },
+    {
+      "base": "Checkpoint record at $86:A780 + X",
+      "offset": "+$1C",
+      "size": 1,
+      "meaning": "Teleport collision delay in countdown ticks. Stored at D+$64. The separate camera read masks off this byte.",
+      "refs": [
+        "80E67C",
+        "80E67F",
+        "80E691",
+        "80E694"
+      ]
+    },
+    {
+      "base": "Entry direct page",
+      "offset": "+$D3",
+      "size": 1,
+      "meaning": "Even phase offset. The zero entry initializes the checkpoint. The spawn handoff selects $02.",
+      "refs": [
+        "809976",
+        "809978",
+        "809A03",
+        "809589",
+        "809CA0",
+        "809971"
+      ]
+    },
+    {
+      "base": "Entry direct page",
+      "offset": "+$D4",
+      "size": 1,
+      "meaning": "Phase-local preload latch. Nonzero routes directly to the incremental visit.",
+      "refs": [
+        "809989",
+        "80998B",
+        "80998D",
+        "809A05"
+      ]
+    },
+    {
+      "base": "Entry direct page",
+      "offset": "+$D7",
+      "size": 2,
+      "meaning": "Target camera Y in pixels. Subtract $0100 to start and advance $0020 on each visit. For an undisturbed target, equality occurs on visit eight. The ninth advance takes the clamp path.",
+      "refs": [
+        "8099C4",
+        "8099CA",
+        "8099DC",
+        "8099E2",
+        "8099ED"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1E89",
+      "size": 1,
+      "meaning": "Background mode. It starts at $02. The three nonempty programs used by physical checkpoint records replace it with $0E, $04 or $0C.",
+      "refs": [
+        "80E614",
+        "80E683",
+        "818118"
+      ]
+    },
+    {
+      "base": "Program direct page D=$0000",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Indirect source address, with bank supplied by DBR. The byte cursor Y begins at zero after the table lookup.",
+      "refs": [
+        "8180F4",
+        "8180F9",
+        "8180FB",
+        "8180FD"
+      ]
+    },
+    {
+      "base": "Program direct page D=$0000",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Little-endian indirect destination address. Only multi-byte writes advance this word.",
+      "refs": [
+        "81810C",
+        "818111",
+        "818118",
+        "81811F"
+      ]
+    },
+    {
+      "base": "Write group",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Destination record count, with zero terminating the entire program.",
+      "refs": [
+        "8180FD",
+        "8180FF",
+        "818102",
+        "818125"
+      ]
+    },
+    {
+      "base": "Write group",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Bytes copied per destination. Each record consists of two address bytes followed by this many data bytes. The interpreter reloads X from this field for each destination.",
+      "refs": [
+        "818104",
+        "818107",
+        "818113",
+        "818115"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F7B",
+      "size": 1,
+      "meaning": "A comparison against four selects the stage-zero route in this branch. No broader gameplay label is assumed.",
+      "refs": [
+        "809C13",
+        "809C16",
+        "809C18"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F7C",
+      "size": 1,
+      "meaning": "Bit 6 suppresses another stage $09 setup on the reviewed path after it has been set.",
+      "refs": [
+        "809C1D",
+        "809C20",
+        "809C29"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F7F",
+      "size": 1,
+      "meaning": "Selecting the stage-zero route sets this byte to one. Setup selects point three when the byte is nonzero.",
+      "refs": [
+        "809C94",
+        "809960",
+        "809963",
+        "809967"
+      ]
+    },
+    {
+      "base": "Entry direct page",
+      "offset": "+$D2",
+      "size": 1,
+      "meaning": "Even offset into $80:9544. Values $02 and $04 change which pointer table interprets +$D3.",
+      "refs": [
+        "80953F",
+        "809541",
+        "809C9C",
+        "80996F"
+      ]
+    },
+    {
+      "base": "Checkpoint event direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero requires the initial point comparison. A nonzero value bypasses it on later visits.",
+      "refs": [
+        "81FF12",
+        "81FF14",
+        "81FF16"
+      ]
+    },
+    {
+      "base": "Checkpoint event direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Axis latch, zero for X and $40 for Y.",
+      "refs": [
+        "81FF2B",
+        "81FF2F",
+        "81FF31"
+      ]
+    },
+    {
+      "base": "Checkpoint event direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Marker world X, compared against player integer X at $0BAD.",
+      "refs": [
+        "81FF33",
+        "81FF35"
+      ]
+    },
+    {
+      "base": "Checkpoint event direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Marker world Y, compared against player integer Y at $0BB0.",
+      "refs": [
+        "81FF3A",
+        "81FF3C"
+      ]
+    },
+    {
+      "base": "Checkpoint event direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Bits 0 through 5 give the point, bit 6 selects Y and bit 7 selects the less-than-or-equal side. The stage $05 marker selects point one when player X exceeds 3424.",
+      "refs": [
+        "81FF18",
+        "81FF1A",
+        "81FF29",
+        "81FF44",
+        "81FF4E"
+      ]
+    },
+    {
+      "base": "Stage 00 event $0E direct page",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "An 8-bit load tests the primary state before the threshold. The successful path increments a 16-bit word here.",
+      "refs": [
+        "82FB2F",
+        "82FB4E"
+      ]
+    },
+    {
+      "base": "Actor $48 direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary byte offset. Value two selects the contact update.",
+      "refs": [
+        "87C07A",
+        "87C07C"
+      ]
+    },
+    {
+      "base": "Actor $48 direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Secondary byte offset. The zero handler tests the latch and advances to two on a qualifying visit.",
+      "refs": [
+        "87C0B4",
+        "87C0B6",
+        "87C0DC"
+      ]
+    },
+    {
+      "base": "Actor $48 direct page",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Low contact byte. The controller clears it before collision and checks it before changing the checkpoint.",
+      "refs": [
+        "87C0AE",
+        "82D82E",
+        "87C0D6"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80997B",
+      "width": 2,
+      "bank": "80",
+      "target": "809989",
+      "use": "809978",
+      "meaning": "Entry phase $00. The seven local handler words are selected by the phase byte in X."
+    },
+    {
+      "at": "8099B8",
+      "width": 2,
+      "bank": "80",
+      "target": "809DB4",
+      "use": "8099B7",
+      "meaning": "Common preload routine in the program bank."
+    },
+    {
+      "at": "8099FD",
+      "width": 3,
+      "bank": "80",
+      "target": "80E689",
+      "use": "8099FC",
+      "meaning": "Player initialization call after camera preload."
+    },
+    {
+      "at": "809DBA",
+      "width": 2,
+      "bank": "80",
+      "target": "80E6A4",
+      "use": "809DB9",
+      "meaning": "Resource-selector lookup."
+    },
+    {
+      "at": "809E0C",
+      "width": 2,
+      "bank": "80",
+      "target": "80E60D",
+      "use": "809E0B",
+      "meaning": "Camera initialization call in the stage loader."
+    },
+    {
+      "at": "80E618",
+      "width": 2,
+      "bank": "80",
+      "target": "80E6A4",
+      "use": "80E617",
+      "meaning": "Camera record lookup."
+    },
+    {
+      "at": "80E68F",
+      "width": 2,
+      "bank": "80",
+      "target": "80E6A4",
+      "use": "80E68E",
+      "meaning": "Player record lookup."
+    },
+    {
+      "at": "80E684",
+      "width": 3,
+      "bank": "81",
+      "target": "8180E3",
+      "use": "80E683",
+      "meaning": "Long call selecting the scroll write program by Y."
+    },
+    {
+      "at": "8180E4",
+      "width": 2,
+      "bank": "81",
+      "target": "8180E7",
+      "use": "8180E3",
+      "meaning": "Short call from the long-call bridge to the interpreter."
+    },
+    {
+      "at": "86A6DE",
+      "width": 2,
+      "bank": "86",
+      "target": "86A6F0",
+      "use": "8180F1",
+      "meaning": "Offset $00 selects only a terminator, preserving $1E89 = $02. The high byte is read at $81:80F6 for every entry."
+    },
+    {
+      "at": "86A6EA",
+      "width": 2,
+      "bank": "86",
+      "target": "86A76E",
+      "use": "8180F1",
+      "meaning": "Offset $0C selects one byte write of $0E to $1E89."
+    },
+    {
+      "at": "86A6EC",
+      "width": 2,
+      "bank": "86",
+      "target": "86A774",
+      "use": "8180F1",
+      "meaning": "Offset $0E selects one byte write of $04 to $1E89."
+    },
+    {
+      "at": "86A6EE",
+      "width": 2,
+      "bank": "86",
+      "target": "86A77A",
+      "use": "8180F1",
+      "meaning": "Offset $10 selects one byte write of $0C to $1E89."
+    },
+    {
+      "at": "809C1B",
+      "width": 2,
+      "bank": "80",
+      "target": "809C8F",
+      "use": "809C1A",
+      "meaning": "Stage-zero setup branch for the value four."
+    },
+    {
+      "at": "809C6A",
+      "width": 2,
+      "bank": "80",
+      "target": "809DB4",
+      "use": "809C69",
+      "meaning": "Alternate loader call with an explicit checkpoint index."
+    },
+    {
+      "at": "809546",
+      "width": 2,
+      "bank": "80",
+      "target": "809579",
+      "use": "809541",
+      "meaning": "Major phase offset $02 selects setup."
+    },
+    {
+      "at": "809548",
+      "width": 2,
+      "bank": "80",
+      "target": "809976",
+      "use": "809541",
+      "meaning": "Major phase offset $04 selects preload."
+    },
+    {
+      "at": "8095A4",
+      "width": 2,
+      "bank": "80",
+      "target": "80991B",
+      "use": "80958B",
+      "meaning": "Setup phase offset $16 selects stage preparation."
+    },
+    {
+      "at": "80F62E",
+      "width": 3,
+      "bank": "81",
+      "target": "81FF12",
+      "use": "80F62D",
+      "meaning": "Long call to the checkpoint marker controller."
+    },
+    {
+      "at": "81FF24",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "81FF23",
+      "meaning": "Release a rejected candidate."
+    },
+    {
+      "at": "81FF52",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "81FF51",
+      "meaning": "Release after selecting the checkpoint."
+    },
+    {
+      "at": "81FF56",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "81FF55",
+      "meaning": "Test camera retention only while the side condition is false."
+    },
+    {
+      "at": "81FF5C",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "81FF5B",
+      "meaning": "Release an out-of-range marker."
+    },
+    {
+      "at": "80F5C6",
+      "width": 2,
+      "bank": "80",
+      "target": "80F62D",
+      "use": "80D3C1",
+      "meaning": "Type 2 event $0B. Entry offset $16 in the program-bank table."
+    },
+    {
+      "at": "80F5CC",
+      "width": 2,
+      "bank": "80",
+      "target": "80F63C",
+      "use": "80D3C1",
+      "meaning": "Type 2 event $0E. Entry offset $1C in the same table."
+    },
+    {
+      "at": "80F63D",
+      "width": 3,
+      "bank": "82",
+      "target": "82FB2F",
+      "use": "80F63C",
+      "meaning": "Stage zero threshold controller."
+    },
+    {
+      "at": "80F983",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB2F",
+      "use": "80D55A",
+      "meaning": "Actor $48. Entry offset $90 from $80:F8F3."
+    },
+    {
+      "at": "80FB30",
+      "width": 3,
+      "bank": "87",
+      "target": "87C07A",
+      "use": "80FB2F",
+      "meaning": "Actor $48 controller."
+    },
+    {
+      "at": "87C081",
+      "width": 2,
+      "bank": "87",
+      "target": "87C0AE",
+      "use": "87C07C",
+      "meaning": "Primary phase $02. The contact latch is refreshed before secondary dispatch."
+    },
+    {
+      "at": "87C0B1",
+      "width": 3,
+      "bank": "82",
+      "target": "82D7D0",
+      "use": "87C0B0",
+      "meaning": "Shared contact routine with a word write to the actor latch."
+    },
+    {
+      "at": "87C0D0",
+      "width": 2,
+      "bank": "87",
+      "target": "87C0D6",
+      "use": "87C0B6",
+      "meaning": "Secondary phase zero. Contact enters the checkpoint write path."
+    }
+  ],
+  "gaps": [
+    "Physical directory lengths follow adjacent offsets. Stage 00 point 3 has a direct setup path under the observed dispatch conventions. The conditions reaching that sequence, all intervening helper effects, expanded ROM layouts and invalid indices were not tested in play.",
+    "The entry path assumes the usual data bank $86 and the setup helpers preserve the caller convention. The intervening work of $80:DC4C, $80:B58D and $80:8100 was not traced. The visit count assumes no intervening writes to the target or camera. It is not a measured frame count.",
+    "The extra stage $05 addition applies to the current $1E8D word. Its persistence after the helper calls and the exact displayed position need independent observation.",
+    "The stage 05 event stream at $85:91A8 has only one type 2 ID $0B marker, at $85:9350 with parameter $01 and position (3424, 640). The packaged stage contains points 0 and 1. The separate actor $48 condition is a static path to point 2. Contact geometry, live scheduling, persistence through death and the actual respawn sequence for these additional points were not measured."
+  ]
+}

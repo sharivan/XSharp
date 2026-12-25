@@ -1,0 +1,505 @@
+{
+  "id": "x1-boot-scheduler",
+  "game": "X1",
+  "title": "Reset vector, register stream and first task",
+  "summary": "On X1 USA 1.0 the hardware reset word at $00:FFFC is $8000. Reset begins in emulation mode with 8-bit registers, clears carry before XCE, then jumps to the high-bank mirror in native mode. The startup parser consumes nine records from $86:8000, issuing 75 byte writes to 61 register addresses. A separate low-WRAM clear precedes seven task stack initializers and the registration of a single entry at $80:852C. XSharp startup comparisons must distinguish live stack state from the per-task stack tops and the register stream from a flat register image.",
+  "sources": [
+    "docs/parity/x1-snes9x-start/README.md",
+    "EnemyExtractor/Cpu65816.cs"
+  ],
+  "blocks": [
+    {
+      "at": "008000",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Enter native mode from the reset vector.",
+      "notes": {
+        "008000": "Mask IRQ during initialization. The hardware reset vector supplies this address without executing a ROM call instruction.",
+        "008001": "Set C to zero so the following exchange clears E.",
+        "008002": "Enter native mode. M and X retain the 8-bit widths from emulation."
+      }
+    },
+    {
+      "at": "008003",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Select the high-bank execution mirror.",
+      "notes": {
+        "008003": "Change the program bank to $80. The data bank is still zero."
+      }
+    },
+    {
+      "at": "808007",
+      "count": 36,
+      "m": 8,
+      "x": 8,
+      "role": "Disable interrupts and DMA, then interpret the register initialization stream.",
+      "notes": {
+        "808007": "Disable NMI, timer IRQ and automatic controller reads during setup.",
+        "808012": "Clear just the last byte of WRAM bank $7E by long addressing.",
+        "808018": "Set MEMSEL to one for fast ROM access.",
+        "808021": "Begin at DBR:X = $86:8000.",
+        "808024": "Read a header byte without advancing the cursor.",
+        "808027": "A zero header at $86:8066 terminates the stream before the next table.",
+        "808029": "Carry captures the double-write flag. Bits 7..1 give the number of successive register addresses.",
+        "808030": "Store the little-endian destination low byte in direct-page scratch.",
+        "808036": "Complete the destination word. DBR supplies the bank when writing through this pointer.",
+        "808039": "Fetch the next payload byte at $86:0000 + X.",
+        "808044": "With carry set, write another payload byte to the same register before incrementing the address.",
+        "808047": "Read the full destination pointer using 16-bit Y.",
+        "808050": "Fetch the following header at the current X.",
+        "80800A": "Clear the HDMA enable mask.",
+        "80800D": "Write an empty DMA channel mask.",
+        "80801E": "Load DBR with $86. The indexed reads fetch ROM and the indirect stores reach the I/O mirror in this bank.",
+        "80801F": "Widen X and Y while retaining byte loads, stores and decrements.",
+        "80802A": "Save the register count as a byte. None of the nine records has a zero count.",
+        "80803C": "Write that byte through the current 16-bit register pointer.",
+        "80803F": "When the header is even, skip the second write. Loads, stores, increments and DEC preserve the carry from LSR throughout the record.",
+        "80804A": "Advance the pointer by one register in both formats.",
+        "80804E": "Repeat for each remaining register in this record."
+      }
+    },
+    {
+      "at": "808052",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Clear low WRAM, assign stack tops and register the first task.",
+      "notes": {
+        "808052": "The zero header reaches this point with 16-bit indexes. Widen A for word stores.",
+        "808054": "The first low-WRAM word begins at odd offset $1F9F.",
+        "808057": "Clear a pair of bytes with D = 0. The loop writes $0001 through $1FA0 inclusive, excluding the already exhausted count at $0000.",
+        "808060": "Set the scheduler stack pointer to $02FF.",
+        "808061": "Keep A at 16 bits but use byte indexes to walk the two tables.",
+        "808066": "Read seven little-endian stack tops from $86:8067 through $86:8074, increasing by $40 from $013F to $02BF.",
+        "808069": "Write one word at offset +$06 in each 16-byte task record.",
+        "808075": "Stop at X = $70 after indices $00 through $60.",
+        "808082": "Register the task. This callee restores the incoming status with PLP.",
+        "808085": "Reset display state. The callee returns with both register widths set to eight bits.",
+        "80805B": "Two decrements step from $0001 to $FFFF on the last iteration.",
+        "80806F": "Advance the destination index by a whole task record while Y advances by two.",
+        "80807A": "Initialize the WRAM word at $0BA6 to $0D37. Its later interpretation is outside this path.",
+        "80807D": "Choose the first task record.",
+        "80807F": "Load the 16-bit entry address used by the fresh-task jump in program bank $80."
+      }
+    },
+    {
+      "at": "808088",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the interrupt sources and transfer control to the scheduler.",
+      "notes": {
+        "808088": "The SEP at $80:88FA makes this an 8-bit immediate.",
+        "808090": "Write $B1 to NMITIMEN, enabling NMI, combined horizontal and vertical timer IRQ, and automatic controller reads.",
+        "808093": "Clear the CPU IRQ mask after configuring the hardware.",
+        "808094": "Enter the scheduler at $80:8099. This jump skips the default vector loop.",
+        "80808A": "Seed the byte at $B3 with $80.",
+        "80808E": "Retain a copy of the interrupt-control value at $C2."
+      }
+    },
+    {
+      "at": "808097",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Handle the common unused-vector destination.",
+      "notes": {
+        "808097": "Branch to this instruction indefinitely. This branch has a fixed size regardless of interrupted register widths."
+      }
+    },
+    {
+      "at": "8080DA",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch a fresh task with byte indexes and the initialized stack.",
+      "notes": {
+        "8080DA": "Record the task offset in $A0 when the scheduler selects a slot in state one.",
+        "8080DE": "Mark the selected slot with state three before entering the task.",
+        "8080E0": "Load the high byte of the initial stack pointer first.",
+        "8080E2": "Place it in the hidden high byte of the accumulator.",
+        "8080E3": "Complete the stack word from the low byte at record offset +$06.",
+        "8080E5": "TCS transfers the full accumulator to S in native mode, even with M set.",
+        "8080E6": "Indirect jump via the slot entry word in the program-bank WRAM mirror. Slot zero initially resolves to $80:852C."
+      }
+    },
+    {
+      "at": "80813B",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Install an entry word and initialize the slot state.",
+      "notes": {
+        "808143": "Write $01 to the slot state and $01 to its neighboring counter with one word store.",
+        "808145": "Restore the original widths, which here are M16 and X8.",
+        "80813B": "Preserve the caller's status. This instance is the $80:8082 call with X = 0.",
+        "80813C": "Force word stores independent of the caller's accumulator width.",
+        "80813E": "Install the program-bank-relative task entry word."
+      }
+    },
+    {
+      "at": "808146",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return to the display setup call.",
+      "notes": {
+        "808146": "The reset caller continues at $80:8085."
+      }
+    },
+    {
+      "at": "8088EC",
+      "count": 21,
+      "m": 16,
+      "x": 8,
+      "role": "Reset six WRAM words and explicitly restore byte-width operation.",
+      "notes": {
+        "808903": "Begin the three background screen base writes with $51, $59 and $0A.",
+        "808912": "Set BG12NBA to $11.",
+        "808917": "Clear BG34NBA.",
+        "8088EC": "The reset caller uses a 16-bit accumulator, and the callee explicitly enforces that width.",
+        "8088EE": "Clear the first of six adjacent words at $B4 through $BF.",
+        "8088F8": "The final word covers $BE and $BF.",
+        "8088FA": "Set both register widths to eight bits. The new widths persist across RTS.",
+        "8088FE": "Write $09 to BGMODE.",
+        "80891A": "Return to the two-byte immediate load at $80:8088."
+      }
+    },
+    {
+      "at": "00FFA4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the native NMI vector trampoline.",
+      "notes": {
+        "00FFA4": "The native vector at $00:FFEA supplies $FFA4. JML fixes the target bank regardless of the interrupted widths."
+      }
+    },
+    {
+      "at": "00FFA8",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the native IRQ vector trampoline.",
+      "notes": {
+        "00FFA8": "The native vector at $00:FFEE supplies $FFA8. This long jump has no M/X-dependent operands."
+      }
+    },
+    {
+      "at": "00FFAC",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the shared fallback vector trampoline.",
+      "notes": {
+        "00FFAC": "The native COP, BRK and ABORT vectors point here, as do the emulation COP, ABORT, NMI and IRQ/BRK vectors. The jump leads to a permanent self-branch."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Register record at $86:8000 + cursor",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "A zero byte ends the stream. For each actual record, the upper seven bits count consecutive registers and bit 0 selects one or two writes per register. Record size is 3 + (header >> 1) * (1 + (header & 1)) bytes.",
+      "refs": [
+        "808024",
+        "808027",
+        "808029",
+        "80803F"
+      ]
+    },
+    {
+      "base": "Register record at $86:8000 + cursor",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Little-endian register address. The high-bank WRAM and hardware mirror is selected by DBR = $86. The decoder increments the address once for each group of one or two writes.",
+      "refs": [
+        "80802D",
+        "808033",
+        "808036",
+        "80803C",
+        "80804A"
+      ]
+    },
+    {
+      "base": "Register record at $86:8000 + cursor",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "First payload byte. For odd headers the next byte goes to the same register. The records at $86:8012 and $86:802F use this format for eight and six registers respectively.",
+      "refs": [
+        "808039",
+        "80803C",
+        "808041",
+        "808044"
+      ]
+    },
+    {
+      "base": "Direct page at $00:0000",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Temporary remaining register count. It reaches zero before the terminating header and lies immediately below the word-clear loop's lowest byte.",
+      "refs": [
+        "80802A",
+        "80804C",
+        "808057"
+      ]
+    },
+    {
+      "base": "Direct page at $00:0000",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Temporary destination pointer used by indirect byte stores. The 16-bit LDY, INY and STY sequence advances the entire word.",
+      "refs": [
+        "808030",
+        "808036",
+        "80803C",
+        "808044",
+        "808047",
+        "80804A"
+      ]
+    },
+    {
+      "base": "Stack top table at $86:8067",
+      "offset": "+$00",
+      "size": 14,
+      "meaning": "Seven little-endian words, two bytes apart. Entry i initializes the stack at $013F + $40 * i for i = 0 through 6.",
+      "refs": [
+        "808066",
+        "808069",
+        "808075"
+      ]
+    },
+    {
+      "base": "Task record at $00:0030 + 16 * slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "State byte. Registration writes one, and fresh dispatch replaces it with three before changing the stack.",
+      "refs": [
+        "808143",
+        "8080DE"
+      ]
+    },
+    {
+      "base": "Task record at $00:0030 + 16 * slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Adjacent counter byte initialized to one by the high half of the registration store.",
+      "refs": [
+        "808143"
+      ]
+    },
+    {
+      "base": "Task record at $00:0030 + 16 * slot",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Entry address within program bank $80. The first registered task stores $852C here for JMP ($0032,X).",
+      "refs": [
+        "80807F",
+        "80813E",
+        "8080E6"
+      ]
+    },
+    {
+      "base": "Task record at $00:0030 + 16 * slot",
+      "offset": "+$06",
+      "size": 2,
+      "meaning": "Initial stack pointer. Low and high bytes are loaded separately on fresh dispatch and TCS consumes the combined 16-bit value.",
+      "refs": [
+        "808069",
+        "8080E0",
+        "8080E3",
+        "8080E5"
+      ]
+    },
+    {
+      "base": "Direct page at $00:0000",
+      "offset": "+$A0",
+      "size": 1,
+      "meaning": "Current task's byte offset in the seven-slot array, in units of $10 bytes.",
+      "refs": [
+        "8080DA"
+      ]
+    },
+    {
+      "base": "Direct page at $00:0000",
+      "offset": "+$B4",
+      "size": 12,
+      "meaning": "Six contiguous words cleared after registering the first task and before the explicit PPU writes.",
+      "refs": [
+        "8088EE",
+        "8088F0",
+        "8088F2",
+        "8088F4",
+        "8088F6",
+        "8088F8"
+      ]
+    },
+    {
+      "base": "Direct page at $00:0000",
+      "offset": "+$C2",
+      "size": 1,
+      "meaning": "WRAM copy of the interrupt-control byte, initialized to $B1 at the same time as NMITIMEN.",
+      "refs": [
+        "80808E",
+        "808090"
+      ]
+    },
+    {
+      "base": "CPU I/O mirror",
+      "offset": "$4200",
+      "size": 1,
+      "meaning": "NMITIMEN. The reset code first disables all sources and later sets bits 7, 5, 4 and 0 before CLI.",
+      "refs": [
+        "808007",
+        "808090"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "008004",
+      "width": 3,
+      "bank": "80",
+      "target": "808007",
+      "use": "008003",
+      "meaning": "Long jump selecting the high-bank reset continuation."
+    },
+    {
+      "at": "00FFA5",
+      "width": 3,
+      "bank": "80",
+      "target": "808168",
+      "use": "00FFA4",
+      "meaning": "Native NMI handler entered through the bank-zero trampoline."
+    },
+    {
+      "at": "00FFA9",
+      "width": 3,
+      "bank": "80",
+      "target": "8084A1",
+      "use": "00FFA8",
+      "meaning": "Native IRQ handler entered through the bank-zero trampoline."
+    },
+    {
+      "at": "00FFAD",
+      "width": 3,
+      "bank": "80",
+      "target": "808097",
+      "use": "00FFAC",
+      "meaning": "Fallback vector destination, a branch to itself."
+    },
+    {
+      "at": "808080",
+      "width": 2,
+      "bank": "80",
+      "target": "80852C",
+      "use": "8080E6",
+      "meaning": "The immediate word at $80:807F is installed via $80:813E into slot zero and consumed by JMP ($0032,X) with X = 0."
+    },
+    {
+      "at": "808083",
+      "width": 2,
+      "bank": "80",
+      "target": "80813B",
+      "use": "808082",
+      "meaning": "Program-bank-relative task registration call."
+    },
+    {
+      "at": "808086",
+      "width": 2,
+      "bank": "80",
+      "target": "8088EC",
+      "use": "808085",
+      "meaning": "Program-bank-relative display setup call returning with byte widths."
+    },
+    {
+      "at": "808095",
+      "width": 2,
+      "bank": "80",
+      "target": "808099",
+      "use": "808094",
+      "meaning": "Enter the scheduler after enabling interrupts."
+    },
+    {
+      "at": "868001",
+      "width": 2,
+      "bank": "86",
+      "target": "862100",
+      "use": "80803C",
+      "meaning": "DBR-relative hardware register pointer loaded through $10..$11. The record covers 4 registers with one byte per address."
+    },
+    {
+      "at": "868008",
+      "width": 2,
+      "bank": "86",
+      "target": "862105",
+      "use": "80803C",
+      "meaning": "DBR-relative hardware register pointer loaded through $10..$11. The record covers 8 registers with one byte per address."
+    },
+    {
+      "at": "868013",
+      "width": 2,
+      "bank": "86",
+      "target": "86210D",
+      "use": "80803C",
+      "meaning": "DBR-relative hardware register pointer loaded through $10..$11. The record covers 8 registers with two consecutive writes per address."
+    },
+    {
+      "at": "868026",
+      "width": 2,
+      "bank": "86",
+      "target": "862115",
+      "use": "80803C",
+      "meaning": "DBR-relative hardware register pointer loaded through $10..$11. The record covers 3 registers with one byte per address."
+    },
+    {
+      "at": "86802C",
+      "width": 2,
+      "bank": "86",
+      "target": "86211A",
+      "use": "80803C",
+      "meaning": "DBR-relative hardware register pointer loaded through $10..$11. The record covers 1 register with one byte per address."
+    },
+    {
+      "at": "868030",
+      "width": 2,
+      "bank": "86",
+      "target": "86211B",
+      "use": "80803C",
+      "meaning": "DBR-relative hardware register pointer loaded through $10..$11. The record covers 6 registers with two consecutive writes per address."
+    },
+    {
+      "at": "86803F",
+      "width": 2,
+      "bank": "86",
+      "target": "862121",
+      "use": "80803C",
+      "meaning": "DBR-relative hardware register pointer loaded through $10..$11. The record covers 1 register with one byte per address."
+    },
+    {
+      "at": "868043",
+      "width": 2,
+      "bank": "86",
+      "target": "862123",
+      "use": "80803C",
+      "meaning": "DBR-relative hardware register pointer loaded through $10..$11. The record covers 17 registers with one byte per address."
+    },
+    {
+      "at": "868057",
+      "width": 2,
+      "bank": "86",
+      "target": "864200",
+      "use": "80803C",
+      "meaning": "DBR-relative hardware register pointer loaded through $10..$11. The record covers 13 registers with one byte per address."
+    }
+  ],
+  "gaps": [
+    "This is a static startup path for USA 1.0. It does not establish the first interrupt time, first displayed frame, READY timing or a complete save-state import.",
+    "The M8/X8 labels on vector trampolines and the self-branch are representative. These instructions have fixed lengths for all incoming widths. No interrupted status is assumed.",
+    "Only the fresh-task path is covered here. A suspended task can use a different saved stack and register widths. Later consumers of $0BA6 and $B3 are outside this review."
+  ]
+}

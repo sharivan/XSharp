@@ -1,0 +1,1854 @@
+{
+  "id": "x2-buster-storage",
+  "game": "X2",
+  "title": "Arm upgrade, independent Buster stocks and release routing",
+  "summary": "Static review of the SHA-1-pinned X2 USA image. In phase $06, held fire with arms bit $02 sets two level-one stocks at counter $8C. Phase $08 raises both to level two at $C8. A first release on the wall requests $02 or $08 depending on the phase. A new second-shot edge requests $06 with auxiliary byte $08 on the wall. Ground and air routes instead enter $4A/$4C or $4E/$50 and spend stock in the projectile initializer after a successful allocation. The two lookup tables give first types $01/$03 and second type $1D at either level. Model the held button, new edge, stock bytes and airborne emission markers independently. The player paths use eight-bit A and indexes, consistent with their immediate operands and explicit SEP #$30 in the state setters. The slot search explicitly widens both and returns with eight-bit A and sixteen-bit indexes. The display reset saves and restores the incoming X width.",
+  "sources": [
+    "tools/parity/extract_armor_source.py",
+    "docs/parity/player-armor-source.json",
+    "docs/parity/x2-neon-dash-release.md",
+    "XSharp/Engine/Players/SnesBusterChargeControl.cs",
+    "XSharp/Engine/Entities/PlayerArmFiring.cs",
+    "XSharp/Engine/PlayerX2ArmBuster.cs",
+    "XSharp/Engine/Players/SnesArmFiringControl.cs",
+    "XSharp.Tests/PlayerWallArmFiringTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return a free weapon slot.",
+      "notes": {
+        "00DAFF": "SEP #$22 sets Z and restores eight-bit A while keeping sixteen-bit indexes and X pointing at the zero word."
+      }
+    },
+    {
+      "at": "00DB02",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Search nine 64-byte weapon slots for a zero leading word.",
+      "notes": {
+        "00DB02": "Widen A and the indexes.",
+        "00DB04": "Begin at $10D8.",
+        "00DB07": "The first two bytes must both be zero.",
+        "00DB0A": "Success branches to the narrow-accumulator return.",
+        "00DB0E": "Advance by $40 bytes.",
+        "00DB15": "Continue below the exclusive end $1318.",
+        "00DB17": "Failure also returns with A eight-bit and X sixteen-bit.",
+        "00DB19": "A value of one clears Z, bypassing stock consumption."
+      }
+    },
+    {
+      "at": "08962F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by the incoming player state after the update gates.",
+      "notes": {
+        "089631": "Index the word table in program bank $08. Four adjacent entries cover the two stored shots on ground and in air.",
+        "08962F": "Read the state as an even byte offset."
+      }
+    },
+    {
+      "at": "089BA6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Wall-slide state $12 dispatch.",
+      "notes": {
+        "089BA6": "Use the substate as a byte offset.",
+        "089BA8": "Entry $00 initializes the wall slide. Entry $02 starts at the request test."
+      }
+    },
+    {
+      "at": "089BAF",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize wall-slide substate zero and fall through to the generic request test.",
+      "notes": {
+        "089BB1": "Select substate two for subsequent wall updates.",
+        "089BB5": "Submit command $12.",
+        "089BB9": "Use the standard motion initializer.",
+        "089BBE": "Initialize +$77 to eight.",
+        "089BC2": "Save the incoming direction byte.",
+        "089BC4": "Reset the stored horizontal speed.",
+        "089BC7": "Use a word for vertical speed and the next clears.",
+        "089BCB": "Copy the vertical speed.",
+        "089BCD": "Clear a word at +$79.",
+        "089BCF": "Restore byte accumulator width.",
+        "089BD4": "Add the pose adjustment to the wall animation base $18.",
+        "089BD6": "Select the animation, then continue to $9BD9."
+      }
+    },
+    {
+      "at": "089BD9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Wall firing checks a pending generic request before a fresh edge.",
+      "notes": {
+        "089BD9": "Read the same request byte written by the air fallback.",
+        "089BDB": "Nonzero request branches to the wall shot call without requiring a new shot press.",
+        "089BE1": "With no request or press, skip this call.",
+        "089BE3": "Pass the wall animation base $18.",
+        "089BE5": "Invoke generic admission, independently of the earlier stock conversion."
+      }
+    },
+    {
+      "at": "08A7BA",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "First ground entry records the new fire edge before substate dispatch.",
+      "notes": {
+        "08A7BE": "A fresh fire edge sets the buffer even before the first substate runs.",
+        "08A7C2": "Set bit $02 without changing the remaining flags.",
+        "08A7C6": "Use the even substate as a byte offset into three bank-local words."
+      }
+    },
+    {
+      "at": "08A7FD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Ground first-shot emission gate.",
+      "notes": {
+        "08A7FD": "BIT copies animation flag $40 into V.",
+        "08A7FF": "No emission when the flag is clear.",
+        "08A801": "The allocator returns with eight-bit A and sixteen-bit X."
+      }
+    },
+    {
+      "at": "08A805",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "First ground shot after the slot search.",
+      "notes": {
+        "08A805": "A failed search skips the stock-consuming helper.",
+        "08A807": "Populate the first projectile in the free slot at X.",
+        "08A80C": "Write gun-offset index $52.",
+        "08A80F": "Mirror that index to $1F44.",
+        "08A812": "Narrow the indexes after successful placement."
+      }
+    },
+    {
+      "at": "08A834",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Second ground substate selector.",
+      "notes": {
+        "08A836": "Dispatch through the second three-word ground table."
+      }
+    },
+    {
+      "at": "08A878",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Ground second-shot emission gate.",
+      "notes": {
+        "08A87A": "Require animation flag $40.",
+        "08A87C": "Search the same weapon pool."
+      }
+    },
+    {
+      "at": "08A880",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Second ground shot after the slot search.",
+      "notes": {
+        "08A880": "Skip emission on failure.",
+        "08A882": "Consume the second stock through the purple-shot initializer.",
+        "08A887": "Write gun-offset index $5E.",
+        "08A88A": "Mirror the gun index.",
+        "08A88D": "Restore eight-bit indexes on success."
+      }
+    },
+    {
+      "at": "08ADAC",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "First airborne entry also buffers a new fire edge.",
+      "notes": {
+        "08ADB0": "No edge skips the flag write.",
+        "08ADB4": "Set the same buffer bit $02 as on the ground.",
+        "08ADB8": "Dispatch through the first airborne substate table."
+      }
+    },
+    {
+      "at": "08AE8C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "First airborne script checks side contact before the emission gate.",
+      "notes": {
+        "08AE8E": "Retain only held left and right bits.",
+        "08AE90": "Check overlap with the contact byte.",
+        "08AE92": "No matching side proceeds to normal airborne emission.",
+        "08AE98": "Value $36 at +$2D also skips the wall transition. Otherwise execution reaches the fallback at $AE9A."
+      }
+    },
+    {
+      "at": "08AE9A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "First airborne side contact converts pending stock before entering the wall slide.",
+      "notes": {
+        "08AE9A": "Convert outstanding first stock if marker $02 is clear.",
+        "08AE9D": "Call the common flag clear.",
+        "08AEA0": "Tail-call the transition at $BA57."
+      }
+    },
+    {
+      "at": "08AEA3",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Airborne first-shot emission gate.",
+      "notes": {
+        "08AEA5": "Only animation flag $40 triggers a slot search.",
+        "08AEA7": "Request a free weapon slot."
+      }
+    },
+    {
+      "at": "08AEAB",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "First air shot after the slot search.",
+      "notes": {
+        "08AEAB": "Skip the emission bookkeeping on failure.",
+        "08AEAD": "Initialize the first projectile.",
+        "08AEB2": "Set the first-shot marker $02.",
+        "08AEB6": "Write gun-offset index $78.",
+        "08AEB9": "Mirror this gun index.",
+        "08AEBC": "Narrow the indexes."
+      }
+    },
+    {
+      "at": "08AEFC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Second airborne substate selector.",
+      "notes": {
+        "08AEFE": "Dispatch through the second airborne substate table."
+      }
+    },
+    {
+      "at": "08AFDE",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Second airborne script uses the same side contact gate.",
+      "notes": {
+        "08AFE0": "Retain only the two direction bits.",
+        "08AFE2": "Compare with contact bits.",
+        "08AFE4": "No overlap reaches the second air emission gate.",
+        "08AFEA": "The $36 exception also reaches that gate. Other matching contacts continue at $AFEC."
+      }
+    },
+    {
+      "at": "08AFEC",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Second airborne side contact converts pending stock before entering the wall slide.",
+      "notes": {
+        "08AFEC": "Convert outstanding second stock if marker $08 is clear.",
+        "08AFEF": "Call the common flag clear.",
+        "08AFF2": "Transfer to the same transition."
+      }
+    },
+    {
+      "at": "08AFF5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Airborne second-shot emission gate.",
+      "notes": {
+        "08AFF7": "Skip the search when the animation lacks flag $40.",
+        "08AFF9": "Request a free weapon slot."
+      }
+    },
+    {
+      "at": "08AFFD",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Second air shot after the slot search.",
+      "notes": {
+        "08AFFD": "Skip the stock-consuming helper on failure.",
+        "08AFFF": "Initialize the second projectile.",
+        "08B004": "Set the second-shot marker $08.",
+        "08B008": "Write gun-offset index $84, beyond a 128-byte offset table.",
+        "08B00B": "Mirror this gun index.",
+        "08B00E": "Restore eight-bit indexes on success."
+      }
+    },
+    {
+      "at": "08B034",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "First-shot fallback before an air-state exit.",
+      "notes": {
+        "08B038": "Bypass if the first air shot was already marked.",
+        "08B03C": "Require surviving first stock.",
+        "08B040": "Set request $08 for any nonzero first level on this fallback.",
+        "08B042": "Clear first stock.",
+        "08B044": "Clear the auxiliary request."
+      }
+    },
+    {
+      "at": "08B047",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Second-shot fallback before an air-state exit.",
+      "notes": {
+        "08B04B": "Bypass when the second-shot marker is set.",
+        "08B04F": "Require surviving second stock.",
+        "08B053": "Set request $06.",
+        "08B055": "Clear second stock.",
+        "08B059": "Set the auxiliary request to $08.",
+        "08B05B": "Tail-call the charge display reset."
+      }
+    },
+    {
+      "at": "08B05E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Skip the second fallback.",
+      "notes": {
+        "08B05E": "Return without changing the request."
+      }
+    },
+    {
+      "at": "08B05F",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve first stock to a projectile type.",
+      "notes": {
+        "08B05F": "Read the first stock value as a byte.",
+        "08B063": "A successful search loaded a zero word, so the hidden high accumulator byte is zero when copied to sixteen-bit Y.",
+        "08B064": "DB $06 table at $AFF4 maps stock $00/$01/$02 to $00/$01/$03.",
+        "08B067": "Set the weapon type.",
+        "08B06B": "Store the type plus one in the global byte.",
+        "08B06E": "Consume only the first slot.",
+        "08B070": "Initialize weapon offset $18 to zero.",
+        "08B073": "Initialize weapon offset $12 to zero.",
+        "08B076": "Join common activation without the second-shot display reset."
+      }
+    },
+    {
+      "at": "08B078",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve second stock independently of first stock.",
+      "notes": {
+        "08B07A": "Set weapon offset $18 to eight.",
+        "08B07D": "Clear the player pose offset.",
+        "08B081": "Set weapon offset $12 to four.",
+        "08B084": "Read only the second stock.",
+        "08B088": "Copy the stock to Y with the high byte still zero from the successful slot search.",
+        "08B089": "DB $06 table at $AFF7 maps $00/$01/$02 to $00/$1D/$1D.",
+        "08B08C": "Store the purple weapon type for either nonzero stock level.",
+        "08B090": "Record the weapon type plus one.",
+        "08B093": "Consume only the second stock.",
+        "08B095": "Clear the charge display. The helper preserves sixteen-bit X on this call."
+      }
+    },
+    {
+      "at": "08B098",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Activate the allocated slot after either initializer.",
+      "notes": {
+        "08B09A": "Submit shared command $06.",
+        "08B09E": "Increment the weapon active byte.",
+        "08B0A1": "Increment the player weapon count.",
+        "08B0A3": "Clear the subtype for the root projectile."
+      }
+    },
+    {
+      "at": "08B0A7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Common exit flag adjustment.",
+      "notes": {
+        "08B0A9": "Clear bit zero in player offset $7E."
+      }
+    },
+    {
+      "at": "08B6E7",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Generic Buster admission for a wall request.",
+      "notes": {
+        "08B6E7": "Save the supplied animation base.",
+        "08B6EE": "Reject at the active weapon limit.",
+        "08B6F3": "Reject if $1F1E is already nonzero.",
+        "08B6F7": "Buster selection jumps to allocation."
+      }
+    },
+    {
+      "at": "08B711",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request a weapon slot.",
+      "notes": {
+        "08B711": "The allocator returns with eight-bit A and sixteen-bit X."
+      }
+    },
+    {
+      "at": "08B715",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Map the request only after successful allocation.",
+      "notes": {
+        "08B715": "A failed search skips mapping.",
+        "08B717": "Pass the free slot in X.",
+        "08B71A": "The common emitter has an additional result check."
+      }
+    },
+    {
+      "at": "08B837",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Handle the Buster path of the generic request converter.",
+      "notes": {
+        "08B839": "Zero requests also enter the common mapping path.",
+        "08B83D": "Request one shares that path.",
+        "08B841": "With the Buster selected, both fallback requests branch to $B856."
+      }
+    },
+    {
+      "at": "08B856",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Skip the selection-specific check for the Buster.",
+      "notes": {
+        "08B85A": "Selection zero branches to the indexed request converter."
+      }
+    },
+    {
+      "at": "08B862",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Look up the initial weapon type for a generic Buster request.",
+      "notes": {
+        "08B862": "Preserve the slot in Y.",
+        "08B865": "Shift the request right once to obtain the byte index.",
+        "08B866": "On the successful Buster path the high accumulator byte is still zero from the slot search.",
+        "08B867": "DB $06 table $AF22 maps request $08 via index four to type $03 and request $06 via index three to type $1D.",
+        "08B86A": "Write this type at weapon offset $0A.",
+        "08B86D": "Both nonzero types skip the alternate zero-type handling."
+      }
+    },
+    {
+      "at": "08BA57",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Both accepted side contacts select the wall state without calling an emitter.",
+      "notes": {
+        "08BA57": "Establish byte widths.",
+        "08BA59": "Clear +$55.",
+        "08BA5B": "Clear +$2F.",
+        "08BA5D": "Clear +$6C.",
+        "08BA61": "Pass $12 to the common state setter, which resets +$03 and returns."
+      }
+    },
+    {
+      "at": "08BAA4",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "First ground state.",
+      "notes": {
+        "08BAA4": "Force eight-bit A and indexes.",
+        "08BAA8": "Write state $4A via the common setter."
+      }
+    },
+    {
+      "at": "08BAAB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Second ground state.",
+      "notes": {
+        "08BAAB": "Force eight-bit A and indexes.",
+        "08BAAF": "Write state $4C via the common setter."
+      }
+    },
+    {
+      "at": "08BAB2",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "First air state.",
+      "notes": {
+        "08BAB2": "Force eight-bit A and indexes.",
+        "08BAB6": "Write state $4E via the common setter."
+      }
+    },
+    {
+      "at": "08BAB9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Second air state.",
+      "notes": {
+        "08BAB9": "Force eight-bit A and indexes.",
+        "08BABD": "Write state $50 via the common setter."
+      }
+    },
+    {
+      "at": "08BBD0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Exit common charge processing.",
+      "notes": {
+        "08BBD0": "The early guards branch here."
+      }
+    },
+    {
+      "at": "08BBD1",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Check second stock and display before consulting the charged-projectile count.",
+      "notes": {
+        "08BBD1": "Process the new shot edge before the charge-phase dispatcher.",
+        "08BBD4": "Update the charge display after the second-shot check.",
+        "08BBD9": "An active charge projectile can stop ordinary charge processing after both checks."
+      }
+    },
+    {
+      "at": "08BC04",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Index the phase table after the common guards.",
+      "notes": {
+        "08BC06": "Skip phase dispatch while locked.",
+        "08BC08": "Read an even byte offset, with no scaling or bounds check here.",
+        "08BC0A": "Program-bank table $08:BC0D contains six words for offsets $00 through $0A."
+      }
+    },
+    {
+      "at": "08BC8C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Start phase $06.",
+      "notes": {
+        "08BC8C": "This path reads held input, unlike the second-stock check.",
+        "08BC90": "Holding $40 advances the counter. Ordinary release is outside this review."
+      }
+    },
+    {
+      "at": "08BCAB",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Upgrade a held full charge into two level-one stocks.",
+      "notes": {
+        "08BCAB": "Increment the byte counter before testing it.",
+        "08BCB1": "Leave phase $06 unchanged below $8C (140).",
+        "08BCB8": "Require arms bit $02 in the armor byte.",
+        "08BCBC": "Advance to phase $08.",
+        "08BCC0": "Set display level one.",
+        "08BCC2": "Set display timer one.",
+        "08BCC6": "Start with display index four.",
+        "08BCCA": "Store level one in the first slot.",
+        "08BCCC": "Store level one in the second slot."
+      }
+    },
+    {
+      "at": "08BCCF",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Release phase $08 or continue to the higher stock tier.",
+      "notes": {
+        "08BCD3": "Held $40 diverts to the $C8 threshold test.",
+        "08BCD5": "Clear the active charge indication and restore the selection palette.",
+        "08BCD8": "Process nonzero weapon selections separately.",
+        "08BCDB": "A handled special weapon skips Buster routing.",
+        "08BCDD": "Use the common state classifier.",
+        "08BCE0": "Check airborne eligibility when Z is clear.",
+        "08BCE2": "For ground states use the first ground setter.",
+        "08BCE6": "Phase $08 on the wall requests $02, distinct from phase $0A request $08.",
+        "08BCE8": "Clear the auxiliary request byte.",
+        "08BCEA": "Consume first stock on this path."
+      }
+    },
+    {
+      "at": "08BCEC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Start the first ground script at level one.",
+      "notes": {
+        "08BCEC": "Select state $4A.",
+        "08BCEF": "Proceed to charge-phase reset without clearing stock."
+      }
+    },
+    {
+      "at": "08BCF1",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Start the first air script at level one if permitted.",
+      "notes": {
+        "08BCF1": "Read the airborne whitelist.",
+        "08BCF4": "An unlisted state discards first stock.",
+        "08BCF6": "Select state $4E.",
+        "08BCF9": "Bypass first-stock clearing."
+      }
+    },
+    {
+      "at": "08BCFB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "End phase $08 release.",
+      "notes": {
+        "08BCFB": "Discard first stock on wall conversion or rejected air classification.",
+        "08BCFD": "Clear the charge phase on every Buster route."
+      }
+    },
+    {
+      "at": "08BD00",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Upgrade both stocks on the held counter reaching $C8.",
+      "notes": {
+        "08BD00": "Increment the charge counter once.",
+        "08BD06": "Return below $C8 (200).",
+        "08BD0A": "Enter phase $0A without resetting the counter or the display here.",
+        "08BD0E": "Set first stock to two.",
+        "08BD10": "Set second stock to two."
+      }
+    },
+    {
+      "at": "08BD13",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Maximum stock waits for release.",
+      "notes": {
+        "08BD17": "Return while held without another counter increment.",
+        "08BD19": "Perform the release cleanup.",
+        "08BD1C": "Test for a nonzero weapon selection.",
+        "08BD1F": "A handled special weapon skips the Buster classification at $BD21."
+      }
+    },
+    {
+      "at": "08BD21",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Classify the level-two first Buster release and route wall states to the ordinary request channel.",
+      "notes": {
+        "08BD21": "The classifier returns Z for ground or wall and V specifically for wall.",
+        "08BD24": "Z clear requires the separate airborne whitelist.",
+        "08BD26": "Z set with V clear selects the first ground state.",
+        "08BD2A": "Wall release writes request $08.",
+        "08BD2C": "Clear the auxiliary request byte for the first wall shot.",
+        "08BD2E": "The wall path clears first stock immediately."
+      }
+    },
+    {
+      "at": "08BD30",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the first ground firing state.",
+      "notes": {
+        "08BD30": "Call the ground state setter. Stock remains available to the firing script.",
+        "08BD33": "Reset only the charge phase here."
+      }
+    },
+    {
+      "at": "08BD35",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Check the non-ground first release.",
+      "notes": {
+        "08BD35": "Accept only the six explicit airborne states.",
+        "08BD38": "On rejection discard first stock while retaining second stock in this path.",
+        "08BD3A": "Request the first air state.",
+        "08BD3D": "Skip the first-stock clear after successful state selection."
+      }
+    },
+    {
+      "at": "08BD3F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Finish first release.",
+      "notes": {
+        "08BD3F": "Clear first stock on a wall request or rejected air classification.",
+        "08BD41": "All first-release exits reset charge phase."
+      }
+    },
+    {
+      "at": "08BD44",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "End the charge indication.",
+      "notes": {
+        "08BD46": "Clear bit $40 only.",
+        "08BD4A": "Submit command $03.",
+        "08BD4E": "Tail-call the selection palette helper."
+      }
+    },
+    {
+      "at": "08BD51",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the charge display while preserving the incoming status and X.",
+      "notes": {
+        "08BD51": "Preserve the index used by the caller.",
+        "08BD53": "Clear the display level.",
+        "08BD55": "Clear the display timer.",
+        "08BD57": "Call the shared reset helper.",
+        "08BD5A": "Restore the saved status including register widths."
+      }
+    },
+    {
+      "at": "08BD5B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return with the original index width.",
+      "notes": {
+        "08BD5B": "Pull X with the width restored by PLP, eight bits on the wall path."
+      }
+    },
+    {
+      "at": "08BD9A",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Classify ground, wall and remaining states by Z and V.",
+      "notes": {
+        "08BD9A": "Read the player state on entry.",
+        "08BD9C": "State $00 returns with Z set.",
+        "08BDA8": "States $02, $04 and $0A share the ground return.",
+        "08BDAC": "State $10 uses the wall return.",
+        "08BDB0": "State $12 also uses the wall return.",
+        "08BDB4": "Include ground dash $14.",
+        "08BDB8": "Include dash recovery $20.",
+        "08BDBC": "Air dash $54 also takes the ground firing route.",
+        "08BDBE": "Recovery $56 falls through with Z set. Other remaining states fall through with Z clear.",
+        "08BDC0": "REP #$40 clears V alone, preserving Z and both register widths."
+      }
+    },
+    {
+      "at": "08BDC3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return the distinct wall result.",
+      "notes": {
+        "08BDC3": "SEP #$40 sets V alone. Equality from the incoming comparison still sets Z."
+      }
+    },
+    {
+      "at": "08BDC6",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Return Z set only for explicitly accepted airborne states.",
+      "notes": {
+        "08BDC6": "Re-read the player state.",
+        "08BDCA": "Match $06.",
+        "08BDCE": "Match $08.",
+        "08BDD2": "Match $24.",
+        "08BDD6": "Match $26.",
+        "08BDDA": "Match $28.",
+        "08BDDC": "The final comparison admits $2A or returns Z clear."
+      }
+    },
+    {
+      "at": "08BDDF",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Gate the second stock on arm ownership, an unlocked fresh fire edge and the equipped Buster.",
+      "notes": {
+        "08BDDF": "Load the armor byte.",
+        "08BDE4": "Arms mask $02 must be present.",
+        "08BDE8": "Any nonzero control lock bypasses the request.",
+        "08BDEC": "Test mask $40 against the new-button byte.",
+        "08BDEE": "Held fire alone does not request the second shot.",
+        "08BDF2": "Require nonzero second stock. This helper never checks first stock.",
+        "08BDF6": "Only weapon selection zero is eligible.",
+        "08BDF8": "Reuse the first-release Z/V classification.",
+        "08BDFB": "Remaining states require a second test for air admission.",
+        "08BDFD": "Ground route branches directly to its setter.",
+        "08BE01": "Wall route writes request $06.",
+        "08BE05": "The auxiliary request byte is $08 for the second wall shot.",
+        "08BE07": "Consume second stock immediately on this wall route.",
+        "08BE09": "Tail-call the display reset and return to the caller."
+      }
+    },
+    {
+      "at": "08BE0C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request the second ground state.",
+      "notes": {
+        "08BE0C": "Tail-call the ground setter with stock still intact."
+      }
+    },
+    {
+      "at": "08BE0F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Accept a second airborne request only for a listed state.",
+      "notes": {
+        "08BE0F": "Reuse the six-state airborne test.",
+        "08BE12": "Reject other states without consuming stock here.",
+        "08BE14": "Tail-call the second air setter."
+      }
+    },
+    {
+      "at": "08BE17",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from any rejected second request.",
+      "notes": {
+        "08BE17": "No request or stock writes on this exit."
+      }
+    },
+    {
+      "at": "08BE58",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Check retained-shot notification independently of the fire edge.",
+      "notes": {
+        "08BE5C": "The display level must equal one.",
+        "08BE60": "Suppress while first stock remains.",
+        "08BE64": "Require second stock.",
+        "08BE69": "Inspect the low four bits of the global counter.",
+        "08BE6B": "Skip the notification for nonzero residues.",
+        "08BE6F": "Submit command $07. No stock is consumed."
+      }
+    },
+    {
+      "at": "08C400",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the selection palette and return to eight-bit registers.",
+      "notes": {
+        "08C400": "Clear carry and widen both registers.",
+        "08C404": "Retain only the low byte of the weapon selection.",
+        "08C407": "The palette selector is $0100 plus the selected weapon byte.",
+        "08C40B": "Pass the resulting Y value to the long helper.",
+        "08C40F": "Both registers return to eight bits.",
+        "08C411": "Clear the byte at $00A1.",
+        "08C414": "Increment $00A2."
+      }
+    },
+    {
+      "at": "08C664",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Commit the new player state.",
+      "notes": {
+        "08C664": "Update the main state byte from A.",
+        "08C666": "Reset the substate to zero. Neither stock is touched."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Main state as a byte offset into the bank $08 player dispatch table. $4A/$4C choose ground first/second, $4E/$50 choose air first/second.",
+      "refs": [
+        "08962F",
+        "08C664",
+        "08BD9A",
+        "08BDC6"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Substate byte offset, reset by the common state setter.",
+      "refs": [
+        "08C666",
+        "08A7C4",
+        "08A834",
+        "08ADB6",
+        "08AEFC",
+        "089BA6"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation flags. BIT copies bit $40 to V for the emission gate.",
+      "refs": [
+        "08A7FD",
+        "08A878",
+        "08AEA3",
+        "08AFF5"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Equipped weapon selection. Zero is the Buster.",
+      "refs": [
+        "08BDF4",
+        "08C402",
+        "08B6F5",
+        "08B83F",
+        "08B856"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Weapon count incremented after initialization.",
+      "refs": [
+        "08B0A1",
+        "08B6EA"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Held input. Mask $40 advances or holds the upgraded charge phases.",
+      "refs": [
+        "08BC8C",
+        "08BCCF",
+        "08BD13",
+        "08AE8C",
+        "08AFDE"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Newly pressed input. Bit $40 requests a stored shot or buffers fire in the first script.",
+      "refs": [
+        "08BDEC",
+        "08A7BA",
+        "08ADAC"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$57",
+      "size": 1,
+      "meaning": "One-byte charge counter incremented before the $8C and $C8 comparisons.",
+      "refs": [
+        "08BCAB",
+        "08BCAD",
+        "08BD00",
+        "08BD02"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$58",
+      "size": 1,
+      "meaning": "Even charge phase used as the byte offset in the six-entry dispatch table at $08:BC0D.",
+      "refs": [
+        "08BC08",
+        "08BCBC",
+        "08BD0A",
+        "08BCFD",
+        "08BD41"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$59",
+      "size": 1,
+      "meaning": "Generic shot request. The level-one and level-two first wall releases write $02 and $08. Second wall and second fallback write $06.",
+      "refs": [
+        "08BCE6",
+        "08BD2A",
+        "08BE01",
+        "08B040",
+        "08B053",
+        "089BD9",
+        "08B837",
+        "08B863"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$5A",
+      "size": 1,
+      "meaning": "Display timer initialized to one when the first pair is stored and reset in the cleanup helper.",
+      "refs": [
+        "08BCC2",
+        "08BD55"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$5B",
+      "size": 1,
+      "meaning": "Display level. Level one permits the retained-shot notification.",
+      "refs": [
+        "08BCC0",
+        "08BD53",
+        "08BE58"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$6E",
+      "size": 1,
+      "meaning": "Nonzero lock blocks the new shot edge and phase dispatch.",
+      "refs": [
+        "08BDE6",
+        "08BC04"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$7D",
+      "size": 1,
+      "meaning": "Charged-projectile gate checked after the second-press handler and display call.",
+      "refs": [
+        "08BBD7"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$82",
+      "size": 1,
+      "meaning": "Charge display index set to four at the first upgraded threshold.",
+      "refs": [
+        "08BCC6"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$87",
+      "size": 1,
+      "meaning": "Bit $02 buffers a new fire press on the first script. Bit $40 is cleared during charge release.",
+      "refs": [
+        "08A7C2",
+        "08ADB4",
+        "08BD46"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$8E",
+      "size": 1,
+      "meaning": "First stock as an unscaled byte index. Level one selects type $01 and level two selects type $03 at DB $06:$AFF4.",
+      "refs": [
+        "08BCCA",
+        "08BD0E",
+        "08B05F",
+        "08B06E",
+        "08BCFB",
+        "08BD3F",
+        "08B042",
+        "08BE5E"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$8F",
+      "size": 1,
+      "meaning": "Second stock as an unscaled byte index. Levels one and two both select type $1D at DB $06:$AFF7.",
+      "refs": [
+        "08BCCC",
+        "08BD10",
+        "08BDF0",
+        "08BE07",
+        "08B084",
+        "08B093",
+        "08B055",
+        "08BE62"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$90",
+      "size": 1,
+      "meaning": "Cleared during second projectile initialization. The extent of its pose adjustment is outside these blocks.",
+      "refs": [
+        "08B07D"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$A5",
+      "size": 1,
+      "meaning": "First and second air emission markers occupy bits $02 and $08. Fallback helpers test them independently before converting stock.",
+      "refs": [
+        "08AEB2",
+        "08B004",
+        "08B034",
+        "08B047"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$A9",
+      "size": 1,
+      "meaning": "Auxiliary generic request byte. Zero for first wall/fallback conversion, eight for second.",
+      "refs": [
+        "08BCE8",
+        "08BD2C",
+        "08BE05",
+        "08B044",
+        "08B059"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD0",
+      "size": 1,
+      "meaning": "Equipment flags, including arm upgrade bit $02.",
+      "refs": [
+        "08BCB3",
+        "08BDDF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Counter whose low nibble must be zero to submit the retained-stock command.",
+      "refs": [
+        "08BE66"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1E",
+      "size": 1,
+      "meaning": "Projectile type plus one on either stored emission.",
+      "refs": [
+        "08B06B",
+        "08B090",
+        "08B6F0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F44",
+      "size": 1,
+      "meaning": "Mirror of the projectile gun-offset index.",
+      "refs": [
+        "08A80F",
+        "08A88A",
+        "08AEB9",
+        "08B00B"
+      ]
+    },
+    {
+      "base": "Weapon pool at $10D8, stride $40",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "The search tests a full zero word at the start of each of nine slots. Common activation increments its low byte.",
+      "refs": [
+        "00DB04",
+        "00DB07",
+        "00DB0E",
+        "00DB12",
+        "08B09E"
+      ]
+    },
+    {
+      "base": "Allocated weapon slot at X or Y",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Weapon type from the stock tables at X or the generic request table at Y.",
+      "refs": [
+        "08B067",
+        "08B08C",
+        "08B86A"
+      ]
+    },
+    {
+      "base": "Allocated weapon slot at X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Root subtype initialized to zero.",
+      "refs": [
+        "08B0A3"
+      ]
+    },
+    {
+      "base": "Allocated weapon slot at X",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Zero for first emission, four for second.",
+      "refs": [
+        "08B073",
+        "08B081"
+      ]
+    },
+    {
+      "base": "Allocated weapon slot at X",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Zero for first emission, eight for second.",
+      "refs": [
+        "08B070",
+        "08B07A"
+      ]
+    },
+    {
+      "base": "Allocated weapon slot at X",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Gun-offset byte index. The ground pair uses $52/$5E and the air pair uses $78/$84.",
+      "refs": [
+        "08A80C",
+        "08A887",
+        "08AEB6",
+        "08B008"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$AFF4",
+      "size": 3,
+      "meaning": "First-stock table with one-byte entries $00, $01, $03 at indexes zero through two.",
+      "refs": [
+        "08B064"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$AFF7",
+      "size": 3,
+      "meaning": "Second-stock table with one-byte entries $00, $1D, $1D at indexes zero through two.",
+      "refs": [
+        "08B089"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$2D",
+      "size": 1,
+      "meaning": "Value $36 suppresses these two air-to-wall transitions even with a matching held side. The classification of this field is left open.",
+      "refs": [
+        "08AE94",
+        "08AFE6"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Low two side-contact bits compared against held left and right before the normal airborne emission gate.",
+      "refs": [
+        "08AE90",
+        "08AFE2"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$AF22",
+      "size": 6,
+      "meaning": "Generic request table of byte-sized types indexed by request shifted right once. The reviewed fallback entries are index three ($1D) and index four ($03).",
+      "refs": [
+        "08B867"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "089646",
+      "width": 2,
+      "bank": "08",
+      "target": "089BA6",
+      "use": "089631",
+      "meaning": "State $12 wall-slide dispatch."
+    },
+    {
+      "at": "08967E",
+      "width": 2,
+      "bank": "08",
+      "target": "08A7BA",
+      "use": "089631",
+      "meaning": "State $4A first ground shot."
+    },
+    {
+      "at": "089680",
+      "width": 2,
+      "bank": "08",
+      "target": "08A834",
+      "use": "089631",
+      "meaning": "State $4C second ground shot."
+    },
+    {
+      "at": "089682",
+      "width": 2,
+      "bank": "08",
+      "target": "08ADAC",
+      "use": "089631",
+      "meaning": "State $4E first air shot."
+    },
+    {
+      "at": "089684",
+      "width": 2,
+      "bank": "08",
+      "target": "08AEFC",
+      "use": "089631",
+      "meaning": "State $50 second air shot."
+    },
+    {
+      "at": "089BAB",
+      "width": 2,
+      "bank": "08",
+      "target": "089BAF",
+      "use": "089BA8",
+      "meaning": "Wall substate zero initializes the slide."
+    },
+    {
+      "at": "089BAD",
+      "width": 2,
+      "bank": "08",
+      "target": "089BD9",
+      "use": "089BA8",
+      "meaning": "Wall substate two reads the pending request."
+    },
+    {
+      "at": "089BB6",
+      "width": 3,
+      "bank": "00",
+      "target": "008549",
+      "use": "089BB5",
+      "meaning": "Wall entry command."
+    },
+    {
+      "at": "089BBA",
+      "width": 2,
+      "bank": "08",
+      "target": "08BE74",
+      "use": "089BB9",
+      "meaning": "Wall motion initialization."
+    },
+    {
+      "at": "089BC5",
+      "width": 2,
+      "bank": "08",
+      "target": "08C669",
+      "use": "089BC4",
+      "meaning": "Reset stored horizontal speed."
+    },
+    {
+      "at": "089BD7",
+      "width": 2,
+      "bank": "08",
+      "target": "08C65A",
+      "use": "089BD6",
+      "meaning": "Wall animation selector."
+    },
+    {
+      "at": "089BE6",
+      "width": 2,
+      "bank": "08",
+      "target": "08B6E7",
+      "use": "089BE5",
+      "meaning": "Wall request uses generic admission."
+    },
+    {
+      "at": "08A7CB",
+      "width": 2,
+      "bank": "08",
+      "target": "08A7E1",
+      "use": "08A7C6",
+      "meaning": "First ground substate $02."
+    },
+    {
+      "at": "08A802",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB02",
+      "use": "08A801",
+      "meaning": "First ground allocation."
+    },
+    {
+      "at": "08A808",
+      "width": 2,
+      "bank": "08",
+      "target": "08B05F",
+      "use": "08A807",
+      "meaning": "Ground first initializer."
+    },
+    {
+      "at": "08A83B",
+      "width": 2,
+      "bank": "08",
+      "target": "08A85C",
+      "use": "08A836",
+      "meaning": "Second ground substate $02."
+    },
+    {
+      "at": "08A87D",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB02",
+      "use": "08A87C",
+      "meaning": "Second ground allocation."
+    },
+    {
+      "at": "08A883",
+      "width": 2,
+      "bank": "08",
+      "target": "08B078",
+      "use": "08A882",
+      "meaning": "Ground second initializer."
+    },
+    {
+      "at": "08ADBD",
+      "width": 2,
+      "bank": "08",
+      "target": "08ADDD",
+      "use": "08ADB8",
+      "meaning": "First air substate $02."
+    },
+    {
+      "at": "08AE9B",
+      "width": 2,
+      "bank": "08",
+      "target": "08B034",
+      "use": "08AE9A",
+      "meaning": "First-air exit fallback."
+    },
+    {
+      "at": "08AE9E",
+      "width": 2,
+      "bank": "08",
+      "target": "08B0A7",
+      "use": "08AE9D",
+      "meaning": "First-air flag clear."
+    },
+    {
+      "at": "08AEA1",
+      "width": 2,
+      "bank": "08",
+      "target": "08BA57",
+      "use": "08AEA0",
+      "meaning": "First-air transition to wall state."
+    },
+    {
+      "at": "08AEA8",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB02",
+      "use": "08AEA7",
+      "meaning": "First air allocation."
+    },
+    {
+      "at": "08AEAE",
+      "width": 2,
+      "bank": "08",
+      "target": "08B05F",
+      "use": "08AEAD",
+      "meaning": "Air first initializer."
+    },
+    {
+      "at": "08AF03",
+      "width": 2,
+      "bank": "08",
+      "target": "08AF2F",
+      "use": "08AEFE",
+      "meaning": "Second air substate $02."
+    },
+    {
+      "at": "08AFED",
+      "width": 2,
+      "bank": "08",
+      "target": "08B047",
+      "use": "08AFEC",
+      "meaning": "Second-air exit fallback."
+    },
+    {
+      "at": "08AFF0",
+      "width": 2,
+      "bank": "08",
+      "target": "08B0A7",
+      "use": "08AFEF",
+      "meaning": "Second-air flag clear."
+    },
+    {
+      "at": "08AFF3",
+      "width": 2,
+      "bank": "08",
+      "target": "08BA57",
+      "use": "08AFF2",
+      "meaning": "Second-air transition to wall state."
+    },
+    {
+      "at": "08AFFA",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB02",
+      "use": "08AFF9",
+      "meaning": "Second air allocation."
+    },
+    {
+      "at": "08B000",
+      "width": 2,
+      "bank": "08",
+      "target": "08B078",
+      "use": "08AFFF",
+      "meaning": "Air second initializer."
+    },
+    {
+      "at": "08B05C",
+      "width": 2,
+      "bank": "08",
+      "target": "08BD51",
+      "use": "08B05B",
+      "meaning": "Second fallback display reset."
+    },
+    {
+      "at": "08B096",
+      "width": 2,
+      "bank": "08",
+      "target": "08BD51",
+      "use": "08B095",
+      "meaning": "Second-shot display reset with X preserved."
+    },
+    {
+      "at": "08B09B",
+      "width": 3,
+      "bank": "00",
+      "target": "008549",
+      "use": "08B09A",
+      "meaning": "Submit a common command."
+    },
+    {
+      "at": "08B712",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB02",
+      "use": "08B711",
+      "meaning": "Generic wall allocation."
+    },
+    {
+      "at": "08B718",
+      "width": 2,
+      "bank": "08",
+      "target": "08B837",
+      "use": "08B717",
+      "meaning": "Generic request converter."
+    },
+    {
+      "at": "08BA62",
+      "width": 2,
+      "bank": "08",
+      "target": "08C664",
+      "use": "08BA61",
+      "meaning": "Commit state $12 and substate $00."
+    },
+    {
+      "at": "08BAA9",
+      "width": 2,
+      "bank": "08",
+      "target": "08C664",
+      "use": "08BAA8",
+      "meaning": "Commit $4A."
+    },
+    {
+      "at": "08BAB0",
+      "width": 2,
+      "bank": "08",
+      "target": "08C664",
+      "use": "08BAAF",
+      "meaning": "Commit $4C."
+    },
+    {
+      "at": "08BAB7",
+      "width": 2,
+      "bank": "08",
+      "target": "08C664",
+      "use": "08BAB6",
+      "meaning": "Commit $4E."
+    },
+    {
+      "at": "08BABE",
+      "width": 2,
+      "bank": "08",
+      "target": "08C664",
+      "use": "08BABD",
+      "meaning": "Commit $50."
+    },
+    {
+      "at": "08BBD2",
+      "width": 2,
+      "bank": "08",
+      "target": "08BDDF",
+      "use": "08BBD1",
+      "meaning": "New shot edge before ordinary charge."
+    },
+    {
+      "at": "08BBD5",
+      "width": 2,
+      "bank": "08",
+      "target": "08BE18",
+      "use": "08BBD4",
+      "meaning": "Charge display and retained-shot command."
+    },
+    {
+      "at": "08BC13",
+      "width": 2,
+      "bank": "08",
+      "target": "08BC8C",
+      "use": "08BC0A",
+      "meaning": "Program-bank dispatch for charge phase $06. Byte offset in the six-word table at $08:BC0D."
+    },
+    {
+      "at": "08BC15",
+      "width": 2,
+      "bank": "08",
+      "target": "08BCCF",
+      "use": "08BC0A",
+      "meaning": "Program-bank dispatch for charge phase $08. Byte offset in the six-word table at $08:BC0D."
+    },
+    {
+      "at": "08BC17",
+      "width": 2,
+      "bank": "08",
+      "target": "08BD13",
+      "use": "08BC0A",
+      "meaning": "Program-bank dispatch for charge phase $0A. Byte offset in the six-word table at $08:BC0D."
+    },
+    {
+      "at": "08BCD6",
+      "width": 2,
+      "bank": "08",
+      "target": "08BD44",
+      "use": "08BCD5",
+      "meaning": "Phase $08 release cleanup."
+    },
+    {
+      "at": "08BCD9",
+      "width": 2,
+      "bank": "08",
+      "target": "08BD5D",
+      "use": "08BCD8",
+      "meaning": "Special-weapon selector guard."
+    },
+    {
+      "at": "08BCDE",
+      "width": 2,
+      "bank": "08",
+      "target": "08BD9A",
+      "use": "08BCDD",
+      "meaning": "Level-one Buster classifier."
+    },
+    {
+      "at": "08BCED",
+      "width": 2,
+      "bank": "08",
+      "target": "08BAA4",
+      "use": "08BCEC",
+      "meaning": "First ground request for level one."
+    },
+    {
+      "at": "08BCF2",
+      "width": 2,
+      "bank": "08",
+      "target": "08BDC6",
+      "use": "08BCF1",
+      "meaning": "Level-one air eligibility."
+    },
+    {
+      "at": "08BCF7",
+      "width": 2,
+      "bank": "08",
+      "target": "08BAB2",
+      "use": "08BCF6",
+      "meaning": "First air request for level one."
+    },
+    {
+      "at": "08BD1A",
+      "width": 2,
+      "bank": "08",
+      "target": "08BD44",
+      "use": "08BD19",
+      "meaning": "Phase $0A release cleanup."
+    },
+    {
+      "at": "08BD1D",
+      "width": 2,
+      "bank": "08",
+      "target": "08BD5D",
+      "use": "08BD1C",
+      "meaning": "Special-weapon selector guard at maximum stock."
+    },
+    {
+      "at": "08BD22",
+      "width": 2,
+      "bank": "08",
+      "target": "08BD9A",
+      "use": "08BD21",
+      "meaning": "First release state classifier."
+    },
+    {
+      "at": "08BD31",
+      "width": 2,
+      "bank": "08",
+      "target": "08BAA4",
+      "use": "08BD30",
+      "meaning": "First ground request."
+    },
+    {
+      "at": "08BD36",
+      "width": 2,
+      "bank": "08",
+      "target": "08BDC6",
+      "use": "08BD35",
+      "meaning": "First air eligibility."
+    },
+    {
+      "at": "08BD3B",
+      "width": 2,
+      "bank": "08",
+      "target": "08BAB2",
+      "use": "08BD3A",
+      "meaning": "First air request."
+    },
+    {
+      "at": "08BD4B",
+      "width": 3,
+      "bank": "00",
+      "target": "008549",
+      "use": "08BD4A",
+      "meaning": "Long command call for release."
+    },
+    {
+      "at": "08BD4F",
+      "width": 2,
+      "bank": "08",
+      "target": "08C400",
+      "use": "08BD4E",
+      "meaning": "Restore selection palette."
+    },
+    {
+      "at": "08BD58",
+      "width": 2,
+      "bank": "08",
+      "target": "08C400",
+      "use": "08BD57",
+      "meaning": "Shared helper called with display level and timer cleared."
+    },
+    {
+      "at": "08BDF9",
+      "width": 2,
+      "bank": "08",
+      "target": "08BD9A",
+      "use": "08BDF8",
+      "meaning": "Second press uses the same state classifier."
+    },
+    {
+      "at": "08BE0A",
+      "width": 2,
+      "bank": "08",
+      "target": "08BD51",
+      "use": "08BE09",
+      "meaning": "Wall second-shot cleanup."
+    },
+    {
+      "at": "08BE0D",
+      "width": 2,
+      "bank": "08",
+      "target": "08BAAB",
+      "use": "08BE0C",
+      "meaning": "Second ground request."
+    },
+    {
+      "at": "08BE10",
+      "width": 2,
+      "bank": "08",
+      "target": "08BDC6",
+      "use": "08BE0F",
+      "meaning": "Second air eligibility."
+    },
+    {
+      "at": "08BE15",
+      "width": 2,
+      "bank": "08",
+      "target": "08BAB9",
+      "use": "08BE14",
+      "meaning": "Second air request."
+    },
+    {
+      "at": "08BE70",
+      "width": 3,
+      "bank": "00",
+      "target": "008549",
+      "use": "08BE6F",
+      "meaning": "Long call to submit command $07."
+    },
+    {
+      "at": "08C40C",
+      "width": 3,
+      "bank": "01",
+      "target": "018011",
+      "use": "08C40B",
+      "meaning": "Long palette helper receives Y."
+    }
+  ],
+  "gaps": [
+    "No emulator, movie or host execution was performed. The local checks cover instruction boundaries, field references and pointer bytes, not per-frame equivalence.",
+    "The review excludes ordinary charge release, most special-weapon and animation logic, and subsequent frame scheduling. Allocation failure proves only the immediate branch outcome.",
+    "The data-bank $06 mapping for the indexed weapon-type reads follows the retained player armor evidence. These fragments do not establish the caller’s DBR setup or every upstream invariant for the two stock bytes.",
+    "The display cleanup is shared between eight-bit wall callers and sixteen-bit allocator callers. The listed PHX and PLX widths describe the wall path. PHP and PLP preserve the actual incoming widths on the other path.",
+    "Air-to-wall parity lead. At $08:AE9A and $08:AFEC before normal emission, a clear marker and nonzero stock convert the first or second shot into +$59/+$A9 values $08/$00 or $06/$08 and immediately clear the corresponding stock. Both transitions select state $12 through $BA57. The separate wall handler at $9BD9 tests +$59 and calls generic admission. In PlayerArmFiring.cs, AdvanceNativeArmFiring instead calls EmitNativeArmShot before cancelling the script and setting WALL_SLIDE. The host consumes stock only if FireX2StoredArmShot succeeds.",
+    "Concrete comparison to capture. If a level-one first stock reaches this transition and request $08 persists through generic Buster admission, $06:AF22 maps it to type $03. FireX2StoredArmShot directly selects type $01 for level one. Also compare second stock, occupied slots, pose, direction and the update on which the weapon appears. The reviewed wall-shot fixture starts on the wall. It does not establish airborne-transition timing or request survival. No gameplay discrepancy or fixed frame delay has been demonstrated."
+  ]
+}

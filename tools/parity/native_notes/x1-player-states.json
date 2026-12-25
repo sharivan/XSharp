@@ -1,0 +1,917 @@
+{
+  "id": "x1-player-states",
+  "game": "X1",
+  "title": "Player phase dispatch, retained floor contact and landing priority",
+  "summary": "The X1 ROM with SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1 selects direct page $0BA8, combines two contact bytes before phase dispatch, and uses byte offsets at +$01, +$02 and +$03 for bank $81 word tables. Here the action table starts at $81:82A1. The Intro notes describe another revision and supply behavioral context only. The wrapper forces 8-bit A and index registers at $81:8130. Byte immediates and the request helpers support that convention at controller boundaries, with local word writes bracketed by REP and SEP. A missing floor bit requests fall and returns on the traced grounded paths. A set floor bit in fall can chain through landing into walk in one call. A blocked walking direction wins over lost support at the side test. A neutral stop with support instead arms a ten-count resume window. XSharp comparisons should distinguish the requested action from the controller that actually initialized and ran during that update.",
+  "sources": [
+    "docs/parity/x1-collision-regression/source.json",
+    "docs/parity/x1-intro/player-request.md",
+    "docs/parity/x1-intro/player-air.md",
+    "docs/parity/x1-intro/README.md"
+  ],
+  "blocks": [
+    {
+      "at": "818130",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Select player RAM and snapshot the two contact bytes.",
+      "notes": {
+        "818130": "Force 8-bit accumulator and index registers. The incoming widths do not affect SEP.",
+        "818132": "Push the literal $0BA8 for the direct-page register.",
+        "818135": "D now addresses the player. For example +$5E is $0C06.",
+        "818136": "Call the helper at $84:9ACD before combining contacts.",
+        "81813A": "Save its byte result separately from the contact mask.",
+        "81813C": "Read the first contact source.",
+        "81813E": "Combine the second source by bitwise OR. Either can set the floor bit.",
+        "818140": "Latch the combined mask before any controller dispatch.",
+        "818149": "The independent OR of $1F0C, +$30 and +$89 goes to +$8A."
+      }
+    },
+    {
+      "at": "81814B",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Finish input preparation, call one player phase and clear the transient contact source.",
+      "notes": {
+        "81814B": "Three bank-local helpers run after the snapshot and before the phase selection.",
+        "818154": "Check the current action before combining held inputs.",
+        "818158": "Only action $40 clears the previous contents of +$37 here.",
+        "81815A": "Clear held bits for that case.",
+        "81815E": "OR +$8C into +$37, including after the clear.",
+        "818160": "Use the phase as an unscaled byte index.",
+        "818162": "Indirect JSR through two adjacent program-bank words. An action reached by tail jumps returns here.",
+        "818165": "Clear +$2C after the selected phase returns. This store does not touch +$2B or +$5E."
+      }
+    },
+    {
+      "at": "8181C3",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Initialization selects the active phase and the first action.",
+      "notes": {
+        "8181C5": "Install phase $02 for a later dispatch.",
+        "8181C9": "Default to action $22.",
+        "8181CE": "Keep $22 if the absolute byte $1F7F is zero.",
+        "8181D2": "Otherwise select $44. Neither path is an immediate jump to the action."
+      }
+    },
+    {
+      "at": "818258",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Active phase has a conditional exit before the action table.",
+      "notes": {
+        "81825B": "Zero bypasses the special path.",
+        "81825D": "A negative byte also bypasses it.",
+        "818263": "Action $1A bypasses it even for a positive byte.",
+        "818267": "Zero at +$27 bypasses it too.",
+        "818269": "The remaining case tail-jumps outside ordinary action selection."
+      }
+    },
+    {
+      "at": "81826C",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Update counters and select the action in the active phase.",
+      "notes": {
+        "81826E": "Skip the alternating flag when +$6B is zero.",
+        "818275": "Copy the low bit of $0B9C to +$0E.",
+        "81827B": "Action $18 skips the decrement.",
+        "81827D": "Otherwise count down the nonzero byte.",
+        "81827F": "Only the zero transition forces +$0E to one and clears +$30.",
+        "818289": "Skip the second decrement when +$56 is zero.",
+        "81828D": "Run five bank-local calls before sampling +$02.",
+        "818299": "The last helper can change the idle variant before dispatch.",
+        "81829C": "Read the action as an even byte offset. There is no multiply or range check here.",
+        "81829E": "Use little-endian words in bank $81. The $48 bytes before idle fit 36 entries at offsets $00 through $46."
+      }
+    },
+    {
+      "at": "8182E9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Idle substate dispatch.",
+      "notes": {
+        "8182E9": "Read +$03 directly as a byte offset.",
+        "8182EB": "Jump through $81:82EE plus X. The two words select entry ($00) or continuation ($02)."
+      }
+    },
+    {
+      "at": "81831B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Idle tests the latched floor before handling direction.",
+      "notes": {
+        "81831B": "Run the idle helper before testing support.",
+        "81831E": "Read the player snapshot, not a new terrain sample.",
+        "818322": "Bit 2 set continues idle processing at $81:8327.",
+        "818324": "Bit 2 clear requests fall through the shared return path."
+      }
+    },
+    {
+      "at": "818348",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Idle can request pre-walk or resume walking directly.",
+      "notes": {
+        "81834A": "Zero has no countdown remaining.",
+        "81834C": "Decrement before the test that chooses a walking resume.",
+        "81834E": "Test horizontal input and update the desired facing.",
+        "818351": "No direction continues the idle path.",
+        "818353": "Test obstruction before the action write.",
+        "818357": "Carry set leaves the current action in place here.",
+        "81835B": "Request pre-walk first.",
+        "81835D": "Reset the substate for the chosen action.",
+        "818361": "If the decremented window is zero, keep pre-walk and continue at $81:8368.",
+        "818365": "A still-live window replaces pre-walk with walk.",
+        "818367": "Return without executing the walking initializer."
+      }
+    },
+    {
+      "at": "818398",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Pre-walk substate dispatch.",
+      "notes": {
+        "818398": "Read +$03 directly as a byte offset.",
+        "81839A": "Jump through $81:839D plus X. The two words select entry ($00) or continuation ($02)."
+      }
+    },
+    {
+      "at": "8183A1",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Pre-walk entry sets up a five-count delay.",
+      "notes": {
+        "8183A3": "Select continuation on the next dispatch.",
+        "8183A5": "Run the action-dependent motion helper.",
+        "8183AA": "Initialize +$4E to five.",
+        "8183B1": "Select script $1C plus the modifier and fall through into the continuation."
+      }
+    },
+    {
+      "at": "8183D3",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Pre-walk checks directed side contact first.",
+      "notes": {
+        "8183D5": "Keep only the low two directional bits.",
+        "8183D7": "Test whether any held direction matches a latched contact bit.",
+        "8183D9": "No overlap reaches the floor test.",
+        "8183DB": "An overlap requests idle, even if support is absent."
+      }
+    },
+    {
+      "at": "8183DE",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Pre-walk checks support after the side test.",
+      "notes": {
+        "8183E2": "Bit 2 set reaches the direction helper.",
+        "8183E4": "A clear bit requests fall before advancing the timer."
+      }
+    },
+    {
+      "at": "8183E7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Pre-walk requires continued direction.",
+      "notes": {
+        "8183E7": "Set facing and return Z according to the horizontal input.",
+        "8183EA": "A held direction reaches the countdown.",
+        "8183EC": "Otherwise request idle."
+      }
+    },
+    {
+      "at": "8183EF",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Pre-walk completion requests walk without dispatching its entry.",
+      "notes": {
+        "8183EF": "Decrement the delay only after the three preceding tests pass.",
+        "8183F1": "Nonzero continues the pre-walk work at $81:83FA.",
+        "8183F5": "Write action $04 on expiration.",
+        "8183F7": "Request the initial walking substate.",
+        "8183F9": "The action changes before the walking initializer runs."
+      }
+    },
+    {
+      "at": "818403",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Walk substate dispatch.",
+      "notes": {
+        "818403": "Read +$03 directly as a byte offset.",
+        "818405": "Jump through $81:8408 plus X. The two words select entry ($00) or continuation ($02)."
+      }
+    },
+    {
+      "at": "81840C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Walking entry is also reachable directly from landing.",
+      "notes": {
+        "81840E": "Select continuation.",
+        "818410": "Use a word for the +$5C assignment.",
+        "818415": "Set the same $0178 word used by landing.",
+        "818417": "Restore an 8-bit accumulator.",
+        "818419": "Call the action-dependent motion helper.",
+        "818421": "Select script $09 plus the modifier and continue at $81:8425."
+      }
+    },
+    {
+      "at": "818446",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Walking checks direction-matched side contact before support.",
+      "notes": {
+        "818448": "Mask held input to bits 0 and 1.",
+        "81844A": "Intersect with the contact snapshot.",
+        "81844C": "No matching side contact proceeds to the floor test.",
+        "81844E": "A blocked direction clears the resume window.",
+        "818450": "Request idle immediately, skipping the floor test."
+      }
+    },
+    {
+      "at": "818453",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Walking loses support before a neutral-input stop can arm the resume window.",
+      "notes": {
+        "818457": "Bit 2 set reaches the direction test.",
+        "818459": "Missing support requests fall, leaving +$4F alone here."
+      }
+    },
+    {
+      "at": "81845C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Walking release opens a different idle transition from a blocked stop.",
+      "notes": {
+        "81845C": "Check held direction.",
+        "81845F": "A held direction reaches $81:8468.",
+        "818463": "Release initializes +$4F to ten. Eligible idle passes decrement before testing it.",
+        "818465": "Request idle without calling its initializer."
+      }
+    },
+    {
+      "at": "81851D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Fall substate dispatch.",
+      "notes": {
+        "81851D": "Read +$03 directly as a byte offset.",
+        "81851F": "Jump through $81:8522 plus X. The two words select entry ($00) or continuation ($02)."
+      }
+    },
+    {
+      "at": "818561",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Fall can enter landing on the same controller pass.",
+      "notes": {
+        "818561": "Use the same combined contact byte as the ground controllers.",
+        "818565": "A clear floor bit continues airborne handling outside this block.",
+        "818567": "With support, request $0A/$00 and return locally.",
+        "81856A": "Jump straight to the landing dispatch. Its initialization does not wait for another phase call."
+      }
+    },
+    {
+      "at": "8185F6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Landing substate dispatch.",
+      "notes": {
+        "8185F6": "Read +$03 directly as a byte offset.",
+        "8185F8": "Jump through $81:85FB plus X. The two words select entry ($00) or continuation ($02)."
+      }
+    },
+    {
+      "at": "8185FF",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Landing entry sets a four-count timer and falls straight into its first tick.",
+      "notes": {
+        "818601": "Set +$03 to $02 for later calls.",
+        "818603": "Widen A for one word assignment.",
+        "818608": "Write $0178 to +$5C.",
+        "81860A": "Restore byte operations.",
+        "81860E": "Initialize +$4E to four.",
+        "818612": "Call the bank $80 helper with A equal to seven.",
+        "81861B": "Select script $07 plus the modifier. Execution continues into $81:861F."
+      }
+    },
+    {
+      "at": "81861F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Landing expiration takes priority over the jump and walk tests below.",
+      "notes": {
+        "818621": "A nonzero +$59 enters the optional call directly.",
+        "818627": "Otherwise skip it if bit 6 of +$3B is clear.",
+        "81862B": "Call the shared action helper with selector $07.",
+        "81862E": "Decrement on the entry pass too. Four becomes three before input selection.",
+        "818630": "Only a nonzero remainder reaches the next input tests.",
+        "818632": "On expiration clear the walk resume window.",
+        "818634": "Return through the idle request helper."
+      }
+    },
+    {
+      "at": "818637",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Landing checks the jump input first while its timer remains live.",
+      "notes": {
+        "81863B": "Bit 7 clear proceeds to horizontal input.",
+        "81863D": "Bit 7 set takes the jump request path instead."
+      }
+    },
+    {
+      "at": "818640",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Landing with horizontal input enters walk during this pass.",
+      "notes": {
+        "818644": "Neither direction held reaches the landing presentation path.",
+        "818646": "Request walk with substate zero directly, skipping pre-walk.",
+        "818649": "Tail-jump to the walking dispatcher immediately."
+      }
+    },
+    {
+      "at": "81864C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Landing with no selected input continues its pose.",
+      "notes": {
+        "81864E": "Pass $29 to the shared pose update."
+      }
+    },
+    {
+      "at": "819576",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Direction helper gives bit 1 priority.",
+      "notes": {
+        "81957A": "If bit 1 is clear, inspect bit 0 instead.",
+        "81957C": "Set desired facing to zero. STZ leaves the nonzero BIT result in Z."
+      }
+    },
+    {
+      "at": "81957F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Direction helper returns Z set when both bits were clear.",
+      "notes": {
+        "819581": "No direction returns Z set without writing the facing byte.",
+        "819585": "Bit 0 alone selects $40 and returns Z clear."
+      }
+    },
+    {
+      "at": "8195CC",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Common idle request.",
+      "notes": {
+        "8195CC": "Set both register widths to eight bits.",
+        "8195CE": "Clear +$55 and +$2F before writing the idle pair.",
+        "8195D2": "Action zero requests idle.",
+        "8195D4": "Substate zero selects entry. This helper does not write +$4F."
+      }
+    },
+    {
+      "at": "8195D7",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Direct walking request used by landing.",
+      "notes": {
+        "8195D7": "Set both register widths to eight bits.",
+        "8195D9": "Clear +$55.",
+        "8195DD": "Select action $04.",
+        "8195DF": "Set initial substate before returning to the explicit jump."
+      }
+    },
+    {
+      "at": "819658",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Common loss-of-support request.",
+      "notes": {
+        "819658": "Force byte operations.",
+        "81965C": "Set action $08.",
+        "81965E": "Reset substate to zero.",
+        "819662": "Write $08 to +$2F.",
+        "819664": "Return to the caller of the player phase on the three ground tail-jump paths. No fall initializer runs here."
+      }
+    },
+    {
+      "at": "819665",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Landing request called from the fall controller.",
+      "notes": {
+        "819665": "Force byte operations.",
+        "81966A": "Skip the absolute clear when bit 7 is clear.",
+        "81966C": "Conditionally clear $1F81. Its broader purpose is outside this review.",
+        "81966F": "Clear +$55 and +$6C.",
+        "819675": "Select action $0A.",
+        "819677": "Reset the substate.",
+        "819679": "Clear +$2F before returning to the fall controller."
+      }
+    },
+    {
+      "at": "819A66",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "The final pre-dispatch helper computes an idle modifier threshold.",
+      "notes": {
+        "819A6A": "Compare the unsigned quarter of the byte at $1F9A with +$27.",
+        "819A6D": "If +$27 exceeds the quarter value, take the modifier removal path.",
+        "819A71": "Otherwise write $1D to +$73 and return."
+      }
+    },
+    {
+      "at": "819A74",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Removing a nonzero modifier can restart a substate before action dispatch.",
+      "notes": {
+        "819A76": "A zero modifier has nothing to remove.",
+        "819A7A": "Idle goes directly to the substate reset.",
+        "819A7E": "Actions other than $00 or $18 keep their substates.",
+        "819A82": "Action $18 resets its substate only if +$6A is zero.",
+        "819A84": "Force the entry substate before the caller samples the action.",
+        "819A86": "Clear the modifier on all removal paths."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Player phase. Byte offsets $00 and $02 address the two phase words at $81:819A. Initialization installs $02.",
+      "refs": [
+        "818160",
+        "8181C5"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action byte offset into $81:82A1. The reviewed locomotion entries are $00 idle, $02 pre-walk, $04 walk, $06 jump, $08 fall and $0A landing.",
+      "refs": [
+        "81829C",
+        "81835B",
+        "8183F5",
+        "8195D2",
+        "8195DD",
+        "81965C",
+        "819675"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Substate byte offset into the table for the current action. $00 enters, $02 continues on the reviewed two-word tables.",
+      "refs": [
+        "8182E9",
+        "818398",
+        "818403",
+        "81851D",
+        "8185F6",
+        "818601",
+        "8195D4",
+        "8195DF",
+        "81965E",
+        "819677",
+        "819A84"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "First source of the contact mask. The snapshot ORs this byte with +$2C before either dispatch.",
+      "refs": [
+        "81813C"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Second contact source. The player wrapper clears this byte after the indirect phase call returns.",
+      "refs": [
+        "81813E",
+        "818165"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Snapshot of +$2B OR +$2C. Bits 0 and 1 are tested against held directions. Bit 2 indicates support. Falling consumes the same bit with opposite branch sense to the grounded controllers.",
+      "refs": [
+        "818140",
+        "81831E",
+        "8183D7",
+        "8183DE",
+        "81844A",
+        "818453",
+        "818561"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Held input. Bits 0 and 1 select horizontal motion and intersect the side mask. The facing helper prefers bit 1 if both are set.",
+      "refs": [
+        "81815A",
+        "81815E",
+        "8183D3",
+        "818446",
+        "818640",
+        "819576"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Input events used on landing. Bit 6 can request the optional helper and bit 7 selects the jump request before horizontal input.",
+      "refs": [
+        "818623",
+        "818637"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$4E",
+      "size": 1,
+      "meaning": "Action-local countdown in controller updates. Pre-walk starts at five and landing starts at four. Landing decrements this value during initialization by falling through to the continuation.",
+      "refs": [
+        "8183AA",
+        "8183EF",
+        "81860E",
+        "81862E"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$4F",
+      "size": 1,
+      "meaning": "Walk resume window on these paths. Releasing direction while supported writes ten. Blocked walking and landing expiration clear it. Eligible idle passes decrement before deciding whether to bypass pre-walk.",
+      "refs": [
+        "818348",
+        "81834C",
+        "81835F",
+        "81844E",
+        "818463",
+        "818632"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$5C",
+      "size": 2,
+      "meaning": "Word initialized to $0178 on the walk and landing entry paths. Physical units are not derived here.",
+      "refs": [
+        "818415",
+        "818608"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Action-related byte set to $08 by the fall request and cleared by idle and landing requests. Its other uses are outside this trace.",
+      "refs": [
+        "8195D0",
+        "819662",
+        "819679"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$69",
+      "size": 1,
+      "meaning": "Facing value requested by the horizontal direction helper. Bit 1 of +$37 selects $00, bit 0 alone selects $40.",
+      "refs": [
+        "81957C",
+        "819585"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$73",
+      "size": 1,
+      "meaning": "Variant modifier. The quarter-threshold helper sets $1D or clears a previously active value, sometimes also resetting the substate.",
+      "refs": [
+        "819A71",
+        "819A74",
+        "819A86"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "81819A",
+      "width": 2,
+      "bank": "81",
+      "target": "81819E",
+      "use": "818162",
+      "meaning": "Player phase $00 selects initialization."
+    },
+    {
+      "at": "81819C",
+      "width": 2,
+      "bank": "81",
+      "target": "818258",
+      "use": "818162",
+      "meaning": "Player phase $02 selects the active controller."
+    },
+    {
+      "at": "81829A",
+      "width": 2,
+      "bank": "81",
+      "target": "819A66",
+      "use": "818299",
+      "meaning": "Update the idle variant before action selection."
+    },
+    {
+      "at": "8182A1",
+      "width": 2,
+      "bank": "81",
+      "target": "8182E9",
+      "use": "81829E",
+      "meaning": "Action $00 selects idle."
+    },
+    {
+      "at": "8182A3",
+      "width": 2,
+      "bank": "81",
+      "target": "818398",
+      "use": "81829E",
+      "meaning": "Action $02 selects pre-walk."
+    },
+    {
+      "at": "8182A5",
+      "width": 2,
+      "bank": "81",
+      "target": "818403",
+      "use": "81829E",
+      "meaning": "Action $04 selects walk."
+    },
+    {
+      "at": "8182A7",
+      "width": 2,
+      "bank": "81",
+      "target": "818481",
+      "use": "81829E",
+      "meaning": "Action $06 selects jump."
+    },
+    {
+      "at": "8182A9",
+      "width": 2,
+      "bank": "81",
+      "target": "81851D",
+      "use": "81829E",
+      "meaning": "Action $08 selects fall."
+    },
+    {
+      "at": "8182AB",
+      "width": 2,
+      "bank": "81",
+      "target": "8185F6",
+      "use": "81829E",
+      "meaning": "Action $0A selects landing."
+    },
+    {
+      "at": "8182C3",
+      "width": 2,
+      "bank": "81",
+      "target": "8189F0",
+      "use": "81829E",
+      "meaning": "Action $22 selects the default initialization choice."
+    },
+    {
+      "at": "8182E5",
+      "width": 2,
+      "bank": "81",
+      "target": "819051",
+      "use": "81829E",
+      "meaning": "Action $44 selects the alternate initialization choice."
+    },
+    {
+      "at": "8182EE",
+      "width": 2,
+      "bank": "81",
+      "target": "8182F2",
+      "use": "8182EB",
+      "meaning": "Idle entry ($00)."
+    },
+    {
+      "at": "8182F0",
+      "width": 2,
+      "bank": "81",
+      "target": "81831B",
+      "use": "8182EB",
+      "meaning": "Idle continuation ($02)."
+    },
+    {
+      "at": "818325",
+      "width": 2,
+      "bank": "81",
+      "target": "819658",
+      "use": "818324",
+      "meaning": "Idle support loss."
+    },
+    {
+      "at": "81839D",
+      "width": 2,
+      "bank": "81",
+      "target": "8183A1",
+      "use": "81839A",
+      "meaning": "Pre-walk entry ($00)."
+    },
+    {
+      "at": "81839F",
+      "width": 2,
+      "bank": "81",
+      "target": "8183B5",
+      "use": "81839A",
+      "meaning": "Pre-walk continuation ($02)."
+    },
+    {
+      "at": "8183E5",
+      "width": 2,
+      "bank": "81",
+      "target": "819658",
+      "use": "8183E4",
+      "meaning": "Pre-walk support loss."
+    },
+    {
+      "at": "818408",
+      "width": 2,
+      "bank": "81",
+      "target": "81840C",
+      "use": "818405",
+      "meaning": "Walk entry ($00)."
+    },
+    {
+      "at": "81840A",
+      "width": 2,
+      "bank": "81",
+      "target": "818425",
+      "use": "818405",
+      "meaning": "Walk continuation ($02)."
+    },
+    {
+      "at": "818451",
+      "width": 2,
+      "bank": "81",
+      "target": "8195CC",
+      "use": "818450",
+      "meaning": "Blocked walking requests idle."
+    },
+    {
+      "at": "81845A",
+      "width": 2,
+      "bank": "81",
+      "target": "819658",
+      "use": "818459",
+      "meaning": "Walking support loss."
+    },
+    {
+      "at": "81845D",
+      "width": 2,
+      "bank": "81",
+      "target": "819576",
+      "use": "81845C",
+      "meaning": "Sample the held direction before the release decision."
+    },
+    {
+      "at": "818466",
+      "width": 2,
+      "bank": "81",
+      "target": "8195CC",
+      "use": "818465",
+      "meaning": "Released walking requests idle."
+    },
+    {
+      "at": "818522",
+      "width": 2,
+      "bank": "81",
+      "target": "818526",
+      "use": "81851F",
+      "meaning": "Fall entry ($00)."
+    },
+    {
+      "at": "818524",
+      "width": 2,
+      "bank": "81",
+      "target": "818552",
+      "use": "81851F",
+      "meaning": "Fall continuation ($02)."
+    },
+    {
+      "at": "818568",
+      "width": 2,
+      "bank": "81",
+      "target": "819665",
+      "use": "818567",
+      "meaning": "Call landing request locally."
+    },
+    {
+      "at": "81856B",
+      "width": 2,
+      "bank": "81",
+      "target": "8185F6",
+      "use": "81856A",
+      "meaning": "Enter landing now."
+    },
+    {
+      "at": "8185FB",
+      "width": 2,
+      "bank": "81",
+      "target": "8185FF",
+      "use": "8185F8",
+      "meaning": "Landing entry ($00)."
+    },
+    {
+      "at": "8185FD",
+      "width": 2,
+      "bank": "81",
+      "target": "81861F",
+      "use": "8185F8",
+      "meaning": "Landing continuation ($02)."
+    },
+    {
+      "at": "818635",
+      "width": 2,
+      "bank": "81",
+      "target": "8195CC",
+      "use": "818634",
+      "meaning": "Expired landing requests idle."
+    },
+    {
+      "at": "818647",
+      "width": 2,
+      "bank": "81",
+      "target": "8195D7",
+      "use": "818646",
+      "meaning": "Call walking request locally."
+    },
+    {
+      "at": "81864A",
+      "width": 2,
+      "bank": "81",
+      "target": "818403",
+      "use": "818649",
+      "meaning": "Enter walking now."
+    }
+  ],
+  "gaps": [
+    "Static analysis only. No emulator, controller replay or XSharp execution was performed. The complete set of producers of +$2B and +$2C and their timing relative to collision sampling require a separate trace.",
+    "Only selected action words are classified. $00 through $46 is the physical extent up to idle code, not a claim that every even value is reachable. The call sites assume the normal byte-width return convention for helpers outside these blocks.",
+    "Side and floor priority applies after earlier branches have reached the indicated tests. Shot handling, jumping, animation internals, special phases and absolute-byte side effects outside the documented path were not exhaustively followed."
+  ]
+}

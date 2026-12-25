@@ -1,0 +1,719 @@
+{
+  "id": "x2-morph-moth",
+  "game": "X2",
+  "title": "Morph Moth transformation and actor slot handoff",
+  "summary": "Static X2 USA analysis. Cocoon event $3B changes to major state $04 and indexes a six-word substate table by even byte offset. The landing thread, both shell fragments and event $4B use three different first-free searches. Each tests a two-byte header, returns X at the first zero word and leaves Z set. On exhaustion Z is clear and X equals the exclusive upper bound. None of these four requests checks the result before touching the returned index. This distinguishes normal allocation from the untested full-pool case. The handoff transfers integer position words and current HP, then clears selected words of the old actor. XSharp models both lifetimes with one controller and explicitly clears position fractions. The native copy alone does not prove initial values for those fractions. Entry widths are 8-bit A and X as indicated by byte comparisons and adjacent state writes. REP and SEP switch to word coordinates and 16-bit slot indices locally.",
+  "sources": [
+    "MegaEDXCore/Research/mmx2-morph-moth.json",
+    "docs/bosses/review/X2-MorphMoth.md",
+    "docs/bosses/review/morph-moth/Terrain.md",
+    "XSharp.Bosses.X2/Controllers/MorphMothControl.cs"
+  ],
+  "blocks": [
+    {
+      "at": "03AA8D",
+      "m": 8,
+      "x": 8,
+      "role": "Select the major routine for event $3B.",
+      "notes": {
+        "03AA8D": "Byte +$01 selects a word at offsets $00, $02 or $04.",
+        "03AA8F": "JMP uses the program bank. The third entry leads to the transformation dispatcher."
+      },
+      "count": 2
+    },
+    {
+      "at": "03ABB4",
+      "m": 8,
+      "x": 8,
+      "role": "Check transformation thresholds before the normal attack path.",
+      "notes": {
+        "03ABB6": "Compare unsigned HP with 12.",
+        "03ABB8": "Below 12 goes straight to the change request.",
+        "03ABBE": "Compare the whole scale word against $0A10.",
+        "03ABC3": "SEP changed the accumulator width without disturbing carry. Equality on both checks permits the normal action path."
+      },
+      "count": 8
+    },
+    {
+      "at": "03ABEE",
+      "m": 8,
+      "x": 8,
+      "role": "Request the change and conditionally clear a linked record.",
+      "notes": {
+        "03ABEE": "Clear the actor byte at +$28 before invoking the local helper.",
+        "03ABF0": "Call the shared local routine. Its effects are outside this excerpt.",
+        "03ABF7": "Only previous action $04 enters the linked-record cleanup.",
+        "03ABFB": "Read a 16-bit slot offset from $1F5C.",
+        "03ABFE": "Clear the first two words of the selected record.",
+        "03AC08": "Enter major state $04.",
+        "03AC0A": "Start the new substate at zero and clear the next byte.",
+        "03AC0E": "Return to the caller. The substate dispatcher runs on a subsequent call."
+      },
+      "count": 15
+    },
+    {
+      "at": "03B02A",
+      "m": 8,
+      "x": 8,
+      "role": "Call the change substate and continue with the common postlude.",
+      "notes": {
+        "03B02C": "Set the bits specified by +$33 in +$11.",
+        "03B02E": "Call the first shared actor service.",
+        "03B032": "Call the second shared actor service before reading +$02.",
+        "03B036": "Use the byte as an offset. There is no scaling or bounds check here.",
+        "03B038": "Six program-bank addresses follow the postlude. JSR returns to $03:B03B even from the replacement routine.",
+        "03B040": "Skip the mask clear on even values of $09CC.",
+        "03B044": "Clear bits 1 through 3 of +$11 on odd values.",
+        "03B046": "Run the local cocoon graphics helper.",
+        "03B049": "Advance the animation service regardless of which substate returned.",
+        "03B04D": "Tail jump to the common actor routine."
+      },
+      "count": 14
+    },
+    {
+      "at": "03B05D",
+      "m": 8,
+      "x": 8,
+      "role": "Apply the transformation HP floor and request the base selector.",
+      "notes": {
+        "03B05F": "Compare 12 against current HP, in that order.",
+        "03B061": "If HP exceeds 12, preserve the higher value.",
+        "03B063": "Store 12 for HP in the range 0 through 12.",
+        "03B067": "Merge +$33 into the attribute byte.",
+        "03B06B": "Select script zero. Release-vector setup follows outside this block."
+      },
+      "count": 8
+    },
+    {
+      "at": "03B0A8",
+      "m": 8,
+      "x": 8,
+      "role": "Finish release setup by scheduling the fall.",
+      "notes": {
+        "03B0AA": "Next substate is $02."
+      },
+      "count": 3
+    },
+    {
+      "at": "03B0AD",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the fall and request a thread only after floor contact.",
+      "notes": {
+        "03B0AD": "Run the motion routine before the contact service.",
+        "03B0B1": "Resolve contact and use the new bits at +$2B.",
+        "03B0B9": "Without a side hit skip the horizontal response. The floor test still runs.",
+        "03B0BD": "Request the horizontal response with argument $10.",
+        "03B0C3": "Issue cue $22 for side contact.",
+        "03B0C7": "Clear both bytes of horizontal velocity.",
+        "03B0CF": "Return unless bit 2 indicates landing.",
+        "03B0D3": "Request the vertical response with argument $10.",
+        "03B0D9": "The floor path also issues cue $22, independently of side contact.",
+        "03B0DF": "Ask for a $30-byte slot. The following INC is unconditional.",
+        "03B0E3": "Increment the low header byte at X immediately, including on a nonzero search result.",
+        "03B0E8": "Write type $13, variant zero.",
+        "03B0EE": "Clear major state as a byte and the next two state bytes as a word.",
+        "03B0F8": "Copy the integer X word from the cocoon.",
+        "03B0FD": "Copy the integer Y word from the cocoon.",
+        "03B102": "Clear the thread-ready byte before entering the wait state.",
+        "03B107": "Switch to substate $04."
+      },
+      "count": 36
+    },
+    {
+      "at": "03B10A",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize ascent after the thread service signals readiness.",
+      "notes": {
+        "03B10D": "A zero signal leaves the cocoon waiting.",
+        "03B114": "Set upward velocity to $0200 and horizontal velocity to zero.",
+        "03B11A": "Reset the link table byte offset.",
+        "03B11E": "Start the $80 countdown.",
+        "03B122": "Schedule substate $06."
+      },
+      "count": 13
+    },
+    {
+      "at": "03B125",
+      "m": 8,
+      "x": 8,
+      "role": "Move and conditionally remove links on the ascent.",
+      "notes": {
+        "03B127": "The zero case skips motion, giving 127 motion calls from the $80 countdown.",
+        "03B129": "Apply the current velocity.",
+        "03B130": "Bit 7 of the remaining link value suppresses further removals.",
+        "03B136": "Only nonzero countdown values divisible by four can remove a link.",
+        "03B13C": "Isolate the byte offset even though the accumulator is now 16 bits.",
+        "03B140": "Fetch a little-endian slot offset from long address $7F:BE00 plus the even index.",
+        "03B145": "Clear the first two words of the indexed record.",
+        "03B14D": "Advance by two bytes for the next word.",
+        "03B151": "Zero is eligible for one removal and then wraps to $FF, inhibiting the next removal."
+      },
+      "count": 21
+    },
+    {
+      "at": "03B155",
+      "m": 8,
+      "x": 8,
+      "role": "Set the first roof delay and choose the stage-specific offset.",
+      "notes": {
+        "03B155": "Repurpose the link byte offset as a pair counter.",
+        "03B159": "First pair is due after one call to substate $08.",
+        "03B15B": "Default to table offset zero.",
+        "03B15D": "Compare the stage byte to decimal 12.",
+        "03B161": "Nonmatching stages retain the zero offset.",
+        "03B165": "Stage 12 selects offset eight.",
+        "03B169": "Schedule roof processing."
+      },
+      "count": 11
+    },
+    {
+      "at": "08E2DF",
+      "m": 8,
+      "x": 8,
+      "role": "Return Z set only for stage $0C.",
+      "notes": {
+        "08E2E2": "Compare the stage at $1FAD as a byte. RTL preserves the comparison flags."
+      },
+      "count": 3
+    },
+    {
+      "at": "03B16C",
+      "m": 8,
+      "x": 8,
+      "role": "Gate the roof writer by the remaining delay.",
+      "notes": {
+        "03B16E": "Zero after decrement enters the paired roof writes. Otherwise return."
+      },
+      "count": 3
+    },
+    {
+      "at": "03B171",
+      "m": 8,
+      "x": 8,
+      "role": "Reload the interval for later roof pairs.",
+      "notes": {
+        "03B173": "Reload four for later pairs. The command writer is omitted."
+      },
+      "count": 2
+    },
+    {
+      "at": "03B218",
+      "m": 8,
+      "x": 8,
+      "role": "Check whether the last pair should trigger splitting now.",
+      "notes": {
+        "03B21A": "Issue cue $23 after both writes.",
+        "03B221": "Store the incremented pair count.",
+        "03B225": "A count of eight or more branches directly to splitting in this call."
+      },
+      "count": 8
+    },
+    {
+      "at": "03B228",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize two shell fragments and start the replacement delay.",
+      "notes": {
+        "03B22F": "Seed the first fragment speed at -$0080 in signed 8.8 units.",
+        "03B235": "Use the pair counter as a two-pass loop count.",
+        "03B239": "Clear the orientation bit for the first fragment.",
+        "03B23B": "Search the $20-byte pool independently on each pass. The caller never branches on Z.",
+        "03B23F": "Activate via the returned index even when it is the exclusive end of the scan.",
+        "03B244": "Store object type $37.",
+        "03B249": "Store variant $02.",
+        "03B250": "Copy parent attributes with bits 1 through 3 cleared.",
+        "03B255": "Toggle bit 6 in the masked value and store it back to the parent for the next pass.",
+        "03B257": "Set +$1E..+$1F of the new record to $0008.",
+        "03B25F": "Clear byte +$01 and then the word at +$02.",
+        "03B269": "Copy the parent's current velocity into this fragment.",
+        "03B270": "Complement and increment for a 16-bit negation. The second velocity is +$0080 and the parent's final value is -$0080.",
+        "03B272": "Clear the words at fragment +$1C and +$0C.",
+        "03B27A": "Copy integer X.",
+        "03B27F": "Copy integer Y.",
+        "03B286": "Repeat while the two-pass counter is nonzero. X remains 16 bits.",
+        "03B28C": "Select script $04 on the cocoon.",
+        "03B292": "Store $78 for a 120-call delay.",
+        "03B296": "Set substate to $0A."
+      },
+      "count": 48
+    },
+    {
+      "at": "03B299",
+      "m": 8,
+      "x": 8,
+      "role": "Count down to cocoon replacement.",
+      "notes": {
+        "03B29B": "Return until decrement reaches zero. The handoff occurs on the 120th call."
+      },
+      "count": 3
+    },
+    {
+      "at": "03B29E",
+      "m": 8,
+      "x": 8,
+      "role": "Search for the adult and transfer the current state.",
+      "notes": {
+        "03B2A0": "Search the $40-byte pool with a 16-bit index. The caller consumes X without testing Z.",
+        "03B2A4": "Increment the low header byte at X.",
+        "03B2A9": "Store adult type $4B and zero variant.",
+        "03B2B1": "Transfer current HP, which need not equal 12.",
+        "03B2B4": "Zero the new actor's major state.",
+        "03B2B9": "Replace only the low integer X byte of the source with $80. The high integer byte survives.",
+        "03B2BD": "Clear two further state bytes in the new actor.",
+        "03B2C2": "Copy the adjusted X word. Fraction byte +$04 is outside the store.",
+        "03B2C7": "Copy Y as a word. Fraction byte +$07 is outside the store.",
+        "03B2CC": "Clear selected words on the current direct page after initializing the destination.",
+        "03B2D0": "Return to the common postlude at $03:B03B."
+      },
+      "count": 20
+    },
+    {
+      "at": "00DA7D",
+      "m": 8,
+      "x": 16,
+      "role": "Scan 16 possible thread records.",
+      "notes": {
+        "00DA7D": "Use word loads and 16-bit indices throughout the search.",
+        "00DA7F": "Begin at $1518.",
+        "00DA82": "Test both header bytes, not only the low active flag.",
+        "00DA85": "A zero header branches to the shared successful return.",
+        "00DA89": "Advance by $30 bytes.",
+        "00DA8D": "Compare the next index to exclusive bound $1818.",
+        "00DA90": "Repeat below the bound.",
+        "00DA94": "Failure returns A low = 1, Z clear and X = $1818."
+      },
+      "count": 13
+    },
+    {
+      "at": "00DA97",
+      "m": 8,
+      "x": 16,
+      "role": "Scan 40 possible fragment records.",
+      "notes": {
+        "00DA97": "Use word loads and 16-bit indices throughout the search.",
+        "00DA99": "Begin at $1818.",
+        "00DA9C": "Test both header bytes, not only the low active flag.",
+        "00DA9F": "A zero header branches to the shared successful return.",
+        "00DAA3": "Advance by $20 bytes.",
+        "00DAA7": "Compare the next index to exclusive bound $1D18.",
+        "00DAAA": "Repeat below the bound.",
+        "00DAAE": "Failure returns A low = 1, Z clear and X = $1D18."
+      },
+      "count": 13
+    },
+    {
+      "at": "00DAE5",
+      "m": 8,
+      "x": 16,
+      "role": "Scan 15 possible adult records.",
+      "notes": {
+        "00DAE5": "Use word loads and 16-bit indices throughout the search.",
+        "00DAE7": "Begin at $0D18.",
+        "00DAEA": "Test both header bytes, not only the low active flag.",
+        "00DAED": "A zero header branches to the shared successful return.",
+        "00DAF1": "Advance by $40 bytes.",
+        "00DAF5": "Compare the next index to exclusive bound $10D8.",
+        "00DAF8": "Repeat below the bound.",
+        "00DAFC": "Failure returns A low = 1, Z clear and X = $10D8."
+      },
+      "count": 13
+    },
+    {
+      "at": "00DAFF",
+      "m": 16,
+      "x": 16,
+      "role": "Return the free slot with the zero flag set.",
+      "notes": {
+        "00DAFF": "Set M and Z while retaining a 16-bit X. The preceding zero word load left A low equal to zero."
+      },
+      "count": 2
+    },
+    {
+      "at": "00DB5C",
+      "m": 8,
+      "x": 8,
+      "role": "Clear only selected words of the retiring actor.",
+      "notes": {
+        "00DB5E": "Clear both header bytes.",
+        "00DB60": "Clear +$02 and +$03.",
+        "00DB62": "Clear +$0E and +$0F. Coordinates and HP survive this routine."
+      },
+      "count": 6
+    }
+  ],
+  "fields": [
+    {
+      "base": "Cocoon direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Major routine byte offset. Value $04 dispatches to the transformation routine.",
+      "refs": [
+        "03AA8D",
+        "03AC08"
+      ]
+    },
+    {
+      "base": "Cocoon direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even byte offset in the six-word transformation table. Values $00, $02, $04, $06, $08 and $0A select setup, fall, wait, ascent, roof and replacement respectively.",
+      "refs": [
+        "03AC0A",
+        "03B036",
+        "03B0AA",
+        "03B107",
+        "03B122",
+        "03B169",
+        "03B296"
+      ]
+    },
+    {
+      "base": "Cocoon direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Unsigned HP. Below 12 requests a change, setup enforces the floor and the handoff reads the current value.",
+      "refs": [
+        "03ABB4",
+        "03B05F",
+        "03B063",
+        "03B2AF"
+      ]
+    },
+    {
+      "base": "Cocoon direct page",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Unsigned scale word compared against $0A10 before the normal action path.",
+      "refs": [
+        "03ABBC",
+        "03ABBE"
+      ]
+    },
+    {
+      "base": "Cocoon direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Contact bits. Bits 0 and 1 select the side response, bit 2 selects landing. Both tests run in one call.",
+      "refs": [
+        "03B0B5",
+        "03B0B7",
+        "03B0CB",
+        "03B0CD"
+      ]
+    },
+    {
+      "base": "Cocoon direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute byte. For the two fragments, clear bits 1 through 3 and alternate bit 6, starting with bit 6 clear.",
+      "refs": [
+        "03B239",
+        "03B24C",
+        "03B255"
+      ]
+    },
+    {
+      "base": "Cocoon direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal speed. Zeroed for the lift and reused as the sign-alternating shell speed.",
+      "refs": [
+        "03B116",
+        "03B22F",
+        "03B267",
+        "03B270"
+      ]
+    },
+    {
+      "base": "Cocoon direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 upward velocity set to two pixels per motion call for the ascent.",
+      "refs": [
+        "03B114"
+      ]
+    },
+    {
+      "base": "Cocoon direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Countdown in scheduled calls. Predecrement gates lift termination, roof cadence and replacement.",
+      "refs": [
+        "03B11E",
+        "03B125",
+        "03B159",
+        "03B16C",
+        "03B173",
+        "03B292",
+        "03B299"
+      ]
+    },
+    {
+      "base": "Cocoon direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Reused as a byte offset in the link list, a roof pair index, then a two-pass loop counter.",
+      "refs": [
+        "03B11A",
+        "03B13A",
+        "03B14D",
+        "03B14F",
+        "03B155",
+        "03B221",
+        "03B235",
+        "03B284"
+      ]
+    },
+    {
+      "base": "Cocoon direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Little-endian integer X. The handoff replaces only the low byte before copying the word.",
+      "refs": [
+        "03B0F6",
+        "03B278",
+        "03B2B9",
+        "03B2C0"
+      ]
+    },
+    {
+      "base": "Cocoon direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Little-endian integer Y copied to all three kinds of child records.",
+      "refs": [
+        "03B0FB",
+        "03B27D",
+        "03B2C5"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$1F55",
+      "size": 1,
+      "meaning": "Thread ready flag. Cleared after the thread request and polled for any nonzero value.",
+      "refs": [
+        "03B102",
+        "03B10A"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$1F56",
+      "size": 1,
+      "meaning": "Remaining link value tested for bit 7 before decrement. Value zero still permits one removal.",
+      "refs": [
+        "03B12D",
+        "03B151"
+      ]
+    },
+    {
+      "base": "WRAM link list",
+      "offset": "$7FBE00 + offset",
+      "size": 2,
+      "meaning": "Each little-endian word supplies an absolute low-RAM record offset. The byte index at +$36 advances by two per removal.",
+      "refs": [
+        "03B140",
+        "03B144",
+        "03B145",
+        "03B148"
+      ]
+    },
+    {
+      "base": "Slot at X",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Every search requires both bytes zero. Allocation increments the low byte and explicitly clears the major state byte at +$01.",
+      "refs": [
+        "00DA82",
+        "00DA9C",
+        "00DAEA",
+        "03B0E3",
+        "03B0EE",
+        "03B23F",
+        "03B25F",
+        "03B2A4",
+        "03B2B4"
+      ]
+    },
+    {
+      "base": "Slot at X",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Two following state bytes are zeroed on every spawn.",
+      "refs": [
+        "03B0F3",
+        "03B264",
+        "03B2BD"
+      ]
+    },
+    {
+      "base": "Slot at X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Object type. The thread, shell fragment and adult receive $13, $37 and $4B respectively.",
+      "refs": [
+        "03B0E8",
+        "03B244",
+        "03B2A9"
+      ]
+    },
+    {
+      "base": "Slot at X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Variant zero for the thread and adult, $02 for each fragment.",
+      "refs": [
+        "03B0EB",
+        "03B249",
+        "03B2AC"
+      ]
+    },
+    {
+      "base": "Slot at X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Destination integer X. The preceding byte is not included in the copy.",
+      "refs": [
+        "03B0F8",
+        "03B27A",
+        "03B2C2"
+      ]
+    },
+    {
+      "base": "Slot at X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Destination integer Y. The preceding byte is not included in the copy.",
+      "refs": [
+        "03B0FD",
+        "03B27F",
+        "03B2C7"
+      ]
+    },
+    {
+      "base": "Fragment slot at X",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal velocity copied before negation, first -128 then +128 in raw units.",
+      "refs": [
+        "03B269",
+        "03B270"
+      ]
+    },
+    {
+      "base": "Adult slot at X",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP byte copied directly from the cocoon, without a fresh refill in this transfer.",
+      "refs": [
+        "03B2B1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03AA96",
+      "width": 2,
+      "bank": "03",
+      "target": "03B02A",
+      "use": "03AA8F",
+      "meaning": "Third program-bank word at $AA92 + $04 for transformation."
+    },
+    {
+      "at": "03B051",
+      "width": 2,
+      "bank": "03",
+      "target": "03B05D",
+      "use": "03B038",
+      "meaning": "Program-bank word at $B051 + $00. Initialize the change."
+    },
+    {
+      "at": "03B053",
+      "width": 2,
+      "bank": "03",
+      "target": "03B0AD",
+      "use": "03B038",
+      "meaning": "Program-bank word at $B051 + $02. Fall and request a thread."
+    },
+    {
+      "at": "03B055",
+      "width": 2,
+      "bank": "03",
+      "target": "03B10A",
+      "use": "03B038",
+      "meaning": "Program-bank word at $B051 + $04. Wait for the thread."
+    },
+    {
+      "at": "03B057",
+      "width": 2,
+      "bank": "03",
+      "target": "03B125",
+      "use": "03B038",
+      "meaning": "Program-bank word at $B051 + $06. Ascend and remove links."
+    },
+    {
+      "at": "03B059",
+      "width": 2,
+      "bank": "03",
+      "target": "03B16C",
+      "use": "03B038",
+      "meaning": "Program-bank word at $B051 + $08. Open the roof and split on the last pair."
+    },
+    {
+      "at": "03B05B",
+      "width": 2,
+      "bank": "03",
+      "target": "03B299",
+      "use": "03B038",
+      "meaning": "Program-bank word at $B051 + $0A. Wait for the adult handoff."
+    },
+    {
+      "at": "03B0E0",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA7D",
+      "use": "03B0DF",
+      "meaning": "Search 16 thread-sized records at stride $30."
+    },
+    {
+      "at": "03B15E",
+      "width": 3,
+      "bank": "08",
+      "target": "08E2DF",
+      "use": "03B15D",
+      "meaning": "Compare the current stage with $0C."
+    },
+    {
+      "at": "03B23C",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "03B23B",
+      "meaning": "Search 40 small records at stride $20 once per fragment."
+    },
+    {
+      "at": "03B2A1",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAE5",
+      "use": "03B2A0",
+      "meaning": "Search 15 actor records at stride $40."
+    },
+    {
+      "at": "03B2CD",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "03B2CC",
+      "meaning": "Clear the retiring record on the current direct page."
+    }
+  ],
+  "gaps": [
+    "No emulator run or evidence that any of these pools can actually fill during the encounter. The unchecked end indices describe instruction behavior only. No attribution of visible effects or adjacent actor damage is possible from this trace.",
+    "The roof command body, shared contact helpers, animation service, CX4 work and first update of the new adult are outside these excerpts. The +$04 and +$07 fraction bytes are absent from the adult copy. Establish their values from slot history and initialization before comparing subpixel positions.",
+    "Elapsed counts refer to calls of each scheduled substate. Actor ordering, spawned-actor eligibility in the same update and absolute frame timing need a runtime trace."
+  ]
+}

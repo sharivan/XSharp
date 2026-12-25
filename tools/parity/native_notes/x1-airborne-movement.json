@@ -1,0 +1,928 @@
+{
+  "id": "x1-airborne-movement",
+  "game": "X1",
+  "title": "Air control, jump exits and the fall-speed limit",
+  "summary": "X1 USA 1.0 stores upward-positive signed VY in 1/256 pixel units. Held Jump is checked against the incoming sign, before gravity. With the standard $0553 impulse, constant $40 gravity and no interruptions, integrator call 21 leaves $0013 and call 22 moves down $2D subpixels while still in jump. On update 23 the negative sign triggers immediate fall initialization, discarding that remainder before the next $40 downward step. Releasing Jump also dispatches fall immediately. Ordinary ceiling contact only queues fall and returns. The falling path compares VY with $FA80 before subtracting gravity, so its ordinary limiting displacement is $05C0 downward. These are arithmetic consequences of the local instructions. XSharp uses downward-positive vertical velocity, so comparisons should invert the velocity sign and distinguish the prepared action from the first active update.",
+  "sources": [
+    "docs/parity/iceless/ground-jump-source.json",
+    "docs/parity/iceless/ground-jump-fix/README.md",
+    "docs/parity/iceless/ceiling-source.json",
+    "docs/parity/iceless/landing-source.json",
+    "docs/parity/iceless/ladder-source.json",
+    "docs/parity/x1-intro/player-air.md",
+    "XSharp.Physics/VerticalPhysics.cs",
+    "XSharpShared/Engine/StrictMegaManXPhysicsProfile.cs"
+  ],
+  "blocks": [
+    {
+      "at": "818130",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Set byte widths and assemble the contact snapshot for the player.",
+      "notes": {
+        "818130": "SEP selects eight-bit accumulator and index registers for controller dispatch.",
+        "818132": "Push the player base $0BA8.",
+        "818135": "PLD installs that base as D.",
+        "818136": "Sample the helper result for +$65 before merging contacts.",
+        "818140": "Save their OR for the upcoming action tests.",
+        "81813A": "Save the returned byte separately from the collision bits.",
+        "81813C": "Read the first contact byte.",
+        "81813E": "Include the second contact source."
+      }
+    },
+    {
+      "at": "8181F4",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Seed horizontal adjustment, collision record and pre-gravity fall threshold during player setup.",
+      "notes": {
+        "818201": "Record $A552, the collision record offset in the documented player data bank.",
+        "818203": "Signed $FA80 represents -1408 subpixels per update in the upward-positive velocity convention.",
+        "818206": "Store the threshold used before the falling integrator.",
+        "8181F4": "Clear the full signed horizontal correction. REP #$20 at $81:81EE precedes the intervening long call, and subsequent word immediates confirm M=16.",
+        "8181F8": "Copy the integer X coordinate.",
+        "8181FC": "Copy the integer Y coordinate."
+      }
+    },
+    {
+      "at": "81829C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the player action by an unscaled byte offset.",
+      "notes": {
+        "81829C": "Load +$02 directly into the eight-bit X register.",
+        "81829E": "Read the little-endian handler address from the program bank. Offsets $06 and $08 choose jump and fall."
+      }
+    },
+    {
+      "at": "818440",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the jump controller on the walking request update.",
+      "notes": {
+        "818440": "Call the launch request to select the vector and write $06/$00.",
+        "818443": "Enter jump dispatch immediately after the request returns."
+      }
+    },
+    {
+      "at": "818481",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the three reviewed jump substates.",
+      "notes": {
+        "818481": "Use +$03 as a byte offset into the jump table.",
+        "818483": "Select initialization, active jump or the short ceiling wait at offsets $00, $02 or $04."
+      }
+    },
+    {
+      "at": "81848C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Start the jump and continue into the active body.",
+      "notes": {
+        "818490": "Apply direction to the stored air speed.",
+        "818495": "Issue the jump cue using argument $06.",
+        "81848E": "Select substate $02 before processing any motion.",
+        "81849C": "Add the current pose offset to the base index $01.",
+        "81849E": "Select the jump script. Execution continues at $81:84A2 on this same update."
+      }
+    },
+    {
+      "at": "8184A2",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the gravity override if selected, then handle prior ceiling contact before testing Jump.",
+      "notes": {
+        "8184A5": "Nonnegative values leave the current gravity byte alone.",
+        "8184A9": "A set low bit also skips the override.",
+        "8184AB": "Copy the entire negative even byte into the unsigned gravity field.",
+        "8184AF": "A nonzero +$59 takes the auxiliary action path.",
+        "8184B5": "Otherwise bypass it when bit 6 of +$3B is clear.",
+        "8184B9": "Run the auxiliary helper with jump argument $01.",
+        "8184C0": "No ceiling flag in the saved contacts means ordinary air control.",
+        "8184C2": "Test the special ceiling interaction.",
+        "8184C5": "A zero result goes to the request-only fall exit.",
+        "8184C9": "For the other result select jump substate $04.",
+        "8184CD": "Start a two-dispatch countdown.",
+        "8184D1": "Call the ceiling interaction helper with argument $0F.",
+        "8184D5": "Return without normal jump movement."
+      }
+    },
+    {
+      "at": "8184D6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare fall after ordinary ceiling contact.",
+      "notes": {
+        "8184D6": "Tail-jump to the request routine. Its RTS returns to the controller caller without dispatching the new fall state."
+      }
+    },
+    {
+      "at": "8184D9",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Rebuild horizontal movement and test the incoming vertical sign.",
+      "notes": {
+        "8184D9": "Clear the low byte of VX.",
+        "8184DB": "Clear the high byte as well.",
+        "8184DD": "Clear the horizontal acceleration term.",
+        "8184DF": "Select signed VX from held input and the air-speed word.",
+        "8184E2": "Read VY high before applying this update's gravity.",
+        "8184E4": "Zero and positive VY continue to the held-button test.",
+        "8184E6": "Negative incoming VY requests $08/$00.",
+        "8184E9": "Dispatch fall immediately, before running the jump integrator."
+      }
+    },
+    {
+      "at": "8184EC",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Test held Jump on the nonnegative branch.",
+      "notes": {
+        "8184EC": "Use held buttons at +$37.",
+        "8184F0": "Bit 7 set permits continued ascent control.",
+        "8184F2": "Releasing Jump requests $08/$00 even with positive VY.",
+        "8184F5": "Continue into the fall initializer on the release update."
+      }
+    },
+    {
+      "at": "8184F8",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Check the upward ladder request before jump motion.",
+      "notes": {
+        "818503": "Write $2A to the auxiliary state byte.",
+        "818505": "Request $24/$00 before applying jump velocity.",
+        "8184FA": "Skip the probe unless Up is held in the still-live button byte.",
+        "8184FC": "Probe three horizontal samples for type $12.",
+        "8184FF": "No matching sample resumes ordinary jump movement."
+      }
+    },
+    {
+      "at": "818508",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate an uninterrupted jump update.",
+      "notes": {
+        "818508": "Apply gravity, update both signed velocities, then move X and Y.",
+        "818511": "Tail-call the pose update with jump base $23.",
+        "81850C": "Apply the separate signed horizontal adjustment after movement."
+      }
+    },
+    {
+      "at": "818514",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Spend two updates in the ceiling interaction substate.",
+      "notes": {
+        "818514": "Decrement the counter set to two at $81:84CD.",
+        "818516": "Keep substate $04 while the counter is nonzero.",
+        "81851A": "Restore substate $02 at zero.",
+        "81851C": "Even on expiration this dispatch returns without integrating motion."
+      }
+    },
+    {
+      "at": "81851D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch prepared or active fall.",
+      "notes": {
+        "81851D": "Load the saved substate as a byte offset.",
+        "81851F": "Use the two program-bank words at $8522 and $8524. The initialization entry reaches $8542 after a bookkeeping branch."
+      }
+    },
+    {
+      "at": "818542",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize fall once and test prior support before ordinary descent.",
+      "notes": {
+        "818544": "Mark the fall active. Later $08/$02 updates start directly at $8552.",
+        "818546": "Reload action $08's vector, clearing VX and VY and restoring gravity $40.",
+        "818554": "A nonzero +$59 selects the auxiliary fall path.",
+        "818565": "If saved floor contact is absent, continue to the airborne action checks.",
+        "818567": "Request landing.",
+        "81854C": "Add the pose offset to fall base $04.",
+        "81854E": "Select the fall script before the active body.",
+        "81855A": "With +$59 clear, skip it when bit 6 of +$3B is clear.",
+        "81855E": "Run the auxiliary helper with fall argument $04.",
+        "81856A": "Run landing dispatch on the same update."
+      }
+    },
+    {
+      "at": "81856D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Choose whether to examine fresh Jump during descent.",
+      "notes": {
+        "818571": "With no new Jump, branch directly to the lateral contact check. The intervening wall and jump paths are separate.",
+        "81856D": "Read the button edge byte, distinct from the held input."
+      }
+    },
+    {
+      "at": "8185B4",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Check held lateral contact before integrating descent.",
+      "notes": {
+        "8185B6": "Keep the two horizontal direction bits.",
+        "8185BA": "Skip the state request if neither aligns with the saved contact bits.",
+        "8185C0": "Type $36 also bypasses that request.",
+        "8185C2": "Call the lateral-contact state request. Control returns to the movement path."
+      }
+    },
+    {
+      "at": "8185C5",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Limit incoming downward speed before gravity, then move.",
+      "notes": {
+        "8185C5": "Clear the horizontal acceleration byte.",
+        "8185C7": "Switch to word operations for the speed reset and comparison.",
+        "8185C9": "Clear VX so no direction produces zero ordinary horizontal speed.",
+        "8185CB": "Rebuild VX. PHP/PLP in the helper restores M=16 here.",
+        "8185CE": "Fetch the pre-gravity VY threshold, initialized to $FA80.",
+        "8185D0": "Compute flags for threshold minus VY, without changing either word.",
+        "8185D2": "Skip replacement if bit 15 of that difference is set. This is BMI, with no signed overflow correction.",
+        "8185D4": "Replace VY with the threshold before gravity. With $40 gravity this allows $FA40 after integration.",
+        "8185D6": "Integrate with M=16 at entry, in contrast to the M=8 jump call.",
+        "8185DA": "Apply the separate X correction. The helper returns with M=8."
+      }
+    },
+    {
+      "at": "8185DD",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Probe for a ladder after fall movement.",
+      "notes": {
+        "8185DD": "Explicitly select byte operations again.",
+        "8185E3": "Without Up, finish the normal fall pose.",
+        "8185E5": "Probe after moving. The jump path probes before moving.",
+        "8185E8": "No match goes to the normal pose tail.",
+        "8185EC": "Save $2A in the same byte used by the jumping path.",
+        "8185EE": "Request $24/$00 after this update's displacement."
+      }
+    },
+    {
+      "at": "8185F1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Finish an uninterrupted fall.",
+      "notes": {
+        "8185F3": "Tail-call the shared pose helper with fall base $26."
+      }
+    },
+    {
+      "at": "819576",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Give held Left priority in the direction test.",
+      "notes": {
+        "819578": "BIT immediate tests bit 1 without modifying A.",
+        "81957A": "Test Right only if Left was absent.",
+        "81957C": "Clear the direction byte. STZ leaves Z clear from the successful bit test.",
+        "81957E": "Return with Z clear, including when both direction bits were held."
+      }
+    },
+    {
+      "at": "81957F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Test Right after the Left test failed.",
+      "notes": {
+        "819581": "No horizontal input returns with Z set and leaves facing untouched.",
+        "819585": "Record $40 for the positive direction. The preceding load also leaves Z clear."
+      }
+    },
+    {
+      "at": "8195E2",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare a ground jump, distinguishing full walking from the standard and dash-speed cases.",
+      "notes": {
+        "819600": "Store horizontal magnitude $0178. The following bookkeeping returns at $9613.",
+        "8195E2": "Force byte operands before reading the current action.",
+        "8195E6": "Set the air value $08 at +$2F.",
+        "8195EC": "A current action of $04 takes the walking-speed route before the dash test.",
+        "8195F0": "A nonzero +$55 uses the dash-speed route.",
+        "8195F4": "Select jump action $06.",
+        "8195F6": "Leave the substate at initialization.",
+        "8195F8": "Load the standard jump vector without applying displacement."
+      }
+    },
+    {
+      "at": "819614",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve the magnitude of walking VX and select exceptional impulses.",
+      "notes": {
+        "819616": "Select action $06.",
+        "819618": "Clear its substate.",
+        "819624": "Retain the absolute walking speed as the new air-speed magnitude.",
+        "819629": "Magnitude $01C8 selects upward impulse $0621.",
+        "819632": "For other walking speeds use the normal vector loader in byte mode.",
+        "81961E": "Skip two's complement for nonnegative VX.",
+        "81962E": "Magnitude $0198 selects upward impulse $05C9."
+      }
+    },
+    {
+      "at": "819635",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Choose the larger walking impulse.",
+      "notes": {
+        "819635": "The branch from $9629 arrives with M=16.",
+        "819638": "Join the common impulse write with $0621."
+      }
+    },
+    {
+      "at": "81963A",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Write the exceptional walking impulse and gravity.",
+      "notes": {
+        "819643": "Set the gravity byte to $40.",
+        "81963A": "The branch from $962E arrives with M=16 and selects $05C9.",
+        "81963D": "Write VY directly for both exceptional magnitudes, bypassing the ordinary vector load."
+      }
+    },
+    {
+      "at": "819646",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare a dash-speed jump.",
+      "notes": {
+        "819648": "Select jump.",
+        "819651": "Set air-speed magnitude to $0375.",
+        "819655": "Load the same action $06 vector as the standard jump.",
+        "81964A": "Defer initialization until jump dispatch."
+      }
+    },
+    {
+      "at": "819658",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Request fall without modifying velocity or position.",
+      "notes": {
+        "819658": "Select byte operands regardless of the caller.",
+        "819662": "Set +$2F to the air value $08.",
+        "819664": "The caller determines whether initialization happens immediately.",
+        "81965C": "Switch action to $08.",
+        "81965E": "Queue fall initialization."
+      }
+    },
+    {
+      "at": "8196E5",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Select the shared ladder entry action.",
+      "notes": {
+        "8196E9": "Write action $24 after a successful Up probe.",
+        "8196EB": "Queue substate zero."
+      }
+    },
+    {
+      "at": "81992A",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Load action-dependent motion from the six-byte records in data bank $86.",
+      "notes": {
+        "819931": "Form three times the action by adding it to its double.",
+        "819934": "The even action numbers $06 and $08 yield byte offsets $12 and $18.",
+        "819937": "Read the VX word at DB:$B9B1+X. Both reviewed rows contain zero.",
+        "819942": "Store signed VX.",
+        "819944": "Read VY at row offset two, $0553 for jump and $0000 for fall.",
+        "819947": "Write VY without sign reversal.",
+        "819949": "Return to byte reads.",
+        "81992C": "Save the action byte to absolute scratch.",
+        "81993C": "Keep the word when bit 6 of +$69 is set, otherwise negate it.",
+        "81994B": "Read row offset four. Both rows give $40.",
+        "81994E": "Write gravity. Offset five is not read by these instructions."
+      }
+    },
+    {
+      "at": "819978",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Set signed VX from the stored air-speed magnitude.",
+      "notes": {
+        "819978": "Save status for both the M=8 jump and M=16 fall callers. The listing shows the jump entry.",
+        "819979": "Use byte control inputs.",
+        "819980": "Load the entire magnitude as a word.",
+        "819984": "Word BIT at +$68 puts bit 6 of +$69 into V.",
+        "819986": "Right keeps the positive magnitude.",
+        "819988": "For Left, complement then increment.",
+        "81997B": "Resolve Left before Right and return Z for neither.",
+        "81997E": "With neither direction, go straight to PLP. The caller's existing VX is retained.",
+        "81998C": "Write the signed word to VX."
+      }
+    },
+    {
+      "at": "81998E",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Restore the caller's operand widths.",
+      "notes": {
+        "81998E": "The write path arrives with M=16, while the no-input path arrives with M=8. PLP restores the saved status in either case."
+      }
+    },
+    {
+      "at": "81998F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to air control.",
+      "notes": {
+        "81998F": "RTS has no immediate operand. Jump resumes with M=8 and fall with M=16."
+      }
+    },
+    {
+      "at": "819D00",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Apply a second signed horizontal displacement after the main movement.",
+      "notes": {
+        "819D00": "REP clears M and carry. The jump entry is shown. Fall also calls this routine with M already clear.",
+        "819D02": "Zero the sign-extension scratch word.",
+        "819D05": "Read the extra horizontal displacement.",
+        "819D07": "Nonnegative values need no sign extension.",
+        "819D09": "For negative corrections prepare an all-ones extension.",
+        "819D0C": "Add to the fractional and low integer X bytes.",
+        "819D0E": "Commit the low word.",
+        "819D10": "Return to byte operations while preserving carry.",
+        "819D14": "Include both the signed extension and the carry.",
+        "819D17": "Commit the high X byte independently of stored VX."
+      }
+    },
+    {
+      "at": "819FB1",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Test up to three samples for the ladder type.",
+      "notes": {
+        "819FB1": "Clear the vertical sample offset.",
+        "819FB3": "Start at horizontal offset zero.",
+        "819FB5": "Read the first sample.",
+        "819FBA": "A type $12 match skips the remaining probes.",
+        "819FBE": "Set horizontal offset +8.",
+        "819FC0": "Read the second sample.",
+        "819FC5": "Stop on a type $12 match.",
+        "819FC9": "Set horizontal offset -8.",
+        "819FCB": "Read the third sample.",
+        "819FCE": "The final comparison also supplies Z on a full miss.",
+        "819FD0": "Preserve the comparison flags across the offset copy.",
+        "819FD3": "Save the last attempted offset even on a miss.",
+        "819FD5": "Restore the comparison result for the caller's BNE."
+      }
+    },
+    {
+      "at": "819FD6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return the saved probe status.",
+      "notes": {
+        "819FD6": "All three probe paths use the byte-mode input flags restored by PLP."
+      }
+    },
+    {
+      "at": "828174",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Subtract byte accelerations from the signed 8.8 velocities before movement.",
+      "notes": {
+        "828174": "Save caller status. The jump call enters in byte mode and the falling call enters with M=16.",
+        "828175": "Perform arithmetic in words.",
+        "828183": "Store the new upward-positive VY before position changes.",
+        "828188": "Keep only the unsigned horizontal term at +$1F.",
+        "828191": "Store VX minus the horizontal term. Ordinary air control cleared that term.",
+        "828193": "Continue at the shared signed position integrator.",
+        "82817A": "Isolate unsigned gravity by masking away +$1F.",
+        "82817D": "Form gravity minus incoming VY with carry set.",
+        "82817F": "Complement and increment to obtain VY minus gravity.",
+        "82818B": "Form horizontal term minus VX, then negate."
+      }
+    },
+    {
+      "at": "82820B",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Integrate two 24-bit positions from the newly stored 16-bit velocities.",
+      "notes": {
+        "828211": "Write the low X word.",
+        "828217": "Read the VX sign while preserving the carry from ADC.",
+        "828219": "Nonnegative VX uses zero extension, negative VX uses $FF.",
+        "828222": "Start the Y subtraction with no borrow.",
+        "828225": "Subtract VY because the stored position increases downward.",
+        "828227": "Write fractional and low integer Y bytes.",
+        "828230": "Use zero for nonnegative VY and $FF for negative VY.",
+        "828237": "Subtract the extension with the borrow retained from the low word.",
+        "82820B": "Select word operations and clear carry.",
+        "82820F": "Add VX to the low X word including the fractional byte.",
+        "82821C": "Add high X, sign extension and low-word carry.",
+        "82821E": "Store high X.",
+        "82822B": "Initialize a zero extension in absolute scratch.",
+        "82823A": "Write the high integer Y byte.",
+        "82823C": "Restore the status saved at the integrator entry."
+      }
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to jump or fall movement.",
+      "notes": {
+        "82823D": "RTL returns in the original caller width, shown for jump."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action byte. Even offsets $06, $08 and $24 select jump, fall and the Up-probe transition respectively.",
+      "refs": [
+        "81829C",
+        "8195F4",
+        "81965C",
+        "8196E9",
+        "81992A"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Substate byte used directly as an offset in a program-bank word table. Jump uses $00/$02/$04 and fall uses $00/$02.",
+      "refs": [
+        "818481",
+        "81848E",
+        "8184C9",
+        "81851A",
+        "81851D",
+        "818544",
+        "81965E"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Little-endian 16.8 X position, fraction first. Receives both integrated VX and the separate signed correction.",
+      "refs": [
+        "828211",
+        "82821E",
+        "819D0E",
+        "819D17"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Little-endian 16.8 Y position, fraction first. A positive VY subtracts from this downward-increasing position.",
+      "refs": [
+        "828225",
+        "828227",
+        "82823A"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal velocity. Air callers clear it before reapplying held direction. Positive is right.",
+      "refs": [
+        "8184D9",
+        "8184DB",
+        "8185C9",
+        "81998C",
+        "828191",
+        "82820F"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 vertical velocity. The high byte at +$1D supplies the sign before jump gravity. Positive is upward.",
+      "refs": [
+        "8184E2",
+        "8185D0",
+        "8185D4",
+        "81963D",
+        "819947",
+        "828183",
+        "828225"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned acceleration subtracted from VY each integration in 1/256 pixel per update squared. Standard jump and fall load $40. The jump body has a conditional override.",
+      "refs": [
+        "8184AB",
+        "819643",
+        "81994E",
+        "828178"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Unsigned amount subtracted from VX by the selected integrator. Both ordinary air paths zero this byte.",
+      "refs": [
+        "8184DD",
+        "8185C5",
+        "828186"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Air request value $08 written on entry to jump and fall. Its use by collision code lies outside this movement path.",
+      "refs": [
+        "8195E6",
+        "819662"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Held controls. This path consumes $80 Jump, $08 Up, $02 Left and $01 Right. Left is tested first.",
+      "refs": [
+        "8184EC",
+        "8185B4",
+        "8185DF",
+        "819576"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Button edges, including $80 for a fresh Jump while falling. Bit $40 also participates in the auxiliary action test.",
+      "refs": [
+        "8184B1",
+        "818556",
+        "81856D"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$5C",
+      "size": 2,
+      "meaning": "Air-speed magnitude in 1/256 pixels per update. Standard $0178, dash $0375 or the absolute value of walking VX.",
+      "refs": [
+        "819600",
+        "819624",
+        "819651",
+        "819982"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Saved OR of +$2B and +$2C. The jump uses ceiling bit $08 and descent tests floor bit $04 and lateral bits $03.",
+      "refs": [
+        "818140",
+        "8184BC",
+        "818561",
+        "8185B8"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$5F",
+      "size": 2,
+      "meaning": "Signed VY threshold initialized to $FA80. It limits the incoming velocity before subtraction of the current gravity byte.",
+      "refs": [
+        "818206",
+        "8185CE"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$69",
+      "size": 1,
+      "meaning": "Direction byte. $00 selects negative VX and $40 positive VX. Word BIT starting one byte earlier reads bit 6 here into overflow.",
+      "refs": [
+        "81957C",
+        "819585",
+        "819984"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$79",
+      "size": 2,
+      "meaning": "Additional signed 8.8 displacement added after ordinary X motion without changing VX. Cleared during setup.",
+      "refs": [
+        "8181F4",
+        "819D05"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$84",
+      "size": 1,
+      "meaning": "Countdown in jump substate $04. Starts at two and returns to $02 on the second decrement.",
+      "refs": [
+        "8184CD",
+        "818514"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$86",
+      "size": 1,
+      "meaning": "Last attempted horizontal probe offset. The comparison result is returned separately via Z.",
+      "refs": [
+        "819FD3"
+      ]
+    },
+    {
+      "base": "Motion record at DB:$B9B1 + 3 * action",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Little-endian horizontal velocity before direction selection. Action times three selects the row. $06 maps to $86:B9C3 and $08 to $86:B9C9.",
+      "refs": [
+        "819934",
+        "819937"
+      ]
+    },
+    {
+      "base": "Motion record at DB:$B9B1 + 3 * action",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Little-endian vertical word. $86:B9C5 contains $0553 and $86:B9CB contains $0000.",
+      "refs": [
+        "819944"
+      ]
+    },
+    {
+      "base": "Motion record at DB:$B9B1 + 3 * action",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "Gravity byte. $86:B9C7 and $86:B9CD both contain $40. The sixth byte is outside the reviewed loader's reads.",
+      "refs": [
+        "81994B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8182A7",
+      "width": 2,
+      "bank": "81",
+      "target": "818481",
+      "use": "81829E",
+      "meaning": "Action table $82A1 plus byte offset $06 selects jump dispatch."
+    },
+    {
+      "at": "8182A9",
+      "width": 2,
+      "bank": "81",
+      "target": "81851D",
+      "use": "81829E",
+      "meaning": "Action table $82A1 plus byte offset $08 selects fall dispatch."
+    },
+    {
+      "at": "818486",
+      "width": 2,
+      "bank": "81",
+      "target": "81848C",
+      "use": "818483",
+      "meaning": "Jump table word at byte offset zero initializes action $06."
+    },
+    {
+      "at": "818488",
+      "width": 2,
+      "bank": "81",
+      "target": "8184A2",
+      "use": "818483",
+      "meaning": "Jump table word at byte offset two enters the active body."
+    },
+    {
+      "at": "81848A",
+      "width": 2,
+      "bank": "81",
+      "target": "818514",
+      "use": "818483",
+      "meaning": "Jump table word at byte offset four enters the ceiling wait."
+    },
+    {
+      "at": "818522",
+      "width": 2,
+      "bank": "81",
+      "target": "818526",
+      "use": "81851F",
+      "meaning": "Fall table word at byte offset zero enters bookkeeping that rejoins at $8542."
+    },
+    {
+      "at": "818524",
+      "width": 2,
+      "bank": "81",
+      "target": "818552",
+      "use": "81851F",
+      "meaning": "Fall table word at byte offset two skips the vector reset."
+    },
+    {
+      "at": "8184D7",
+      "width": 2,
+      "bank": "81",
+      "target": "819658",
+      "use": "8184D6",
+      "meaning": "Tail request on the ordinary ceiling exit."
+    },
+    {
+      "at": "8184F3",
+      "width": 2,
+      "bank": "81",
+      "target": "819658",
+      "use": "8184F2",
+      "meaning": "Subroutine request on release. The return path dispatches fall immediately."
+    },
+    {
+      "at": "818547",
+      "width": 2,
+      "bank": "81",
+      "target": "81992A",
+      "use": "818546",
+      "meaning": "Fall initializer uses the same vector loader as a standard launch."
+    },
+    {
+      "at": "818509",
+      "width": 3,
+      "bank": "82",
+      "target": "828174",
+      "use": "818508",
+      "meaning": "Long call to the subtraction integrator from jump."
+    },
+    {
+      "at": "8185D7",
+      "width": 3,
+      "bank": "82",
+      "target": "828174",
+      "use": "8185D6",
+      "meaning": "Long call to the same integrator after the pre-gravity comparison."
+    },
+    {
+      "at": "8185DB",
+      "width": 2,
+      "bank": "81",
+      "target": "819D00",
+      "use": "8185DA",
+      "meaning": "Post-integration signed X correction from fall."
+    }
+  ],
+  "gaps": [
+    "Static review of the pinned USA 1.0 image only. No emulator trace or running XSharp comparison was made. The Intro presentation note supplies context for poses on the relocated Rev 1 build.",
+    "The motion records assume DB=$86 as in the ground-jump receipt. Their bytes were checked locally. Establishing DB on every possible caller and determining the sixth byte's purpose remain open.",
+    "The fall entry at $81:8526 branches through bookkeeping before $81:8542. This note leaves its runtime result, the source of gravity overrides, external forces and changes to the threshold unmodeled.",
+    "Fresh Jump during descent can divert to other actions. Helmet behavior, wall actions, the full ladder transition, collision resolution and animation timing require separate review. The arithmetic example assumes those paths do not intervene."
+  ]
+}

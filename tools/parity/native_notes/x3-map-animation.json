@@ -1,0 +1,771 @@
+{
+  "id": "x3-map-animation",
+  "game": "X3",
+  "title": "Small effect $33 admission, palette clock and banked word copy",
+  "summary": "In X3 US the first dispatch checks inventory and other slots. It returns in state 2 without reading a script. The first successful player test enters state 4 and writes immediately, even if $1F2C is nonzero. Later writes require the same gate, $1F2C clear and an expiring clock. Preserve selector identity in XSharp. Selectors $00 and $11 share a script, but their activation rectangles and stage $02 inventory tests differ. Static inspection of the 104 directory words found 77 distinct headers. Of these, 71 contain 435 timed records in total and each loops back to its first frame. Six headers begin with the zero marker. These counts describe the directory, not the number of programs placed in levels.",
+  "sources": [
+    "docs/levels/native-level-animation.md",
+    "ROMExporter/NativePalettePrograms.cs",
+    "XSharp/Engine/Demos/MoviePaletteImport.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00DB07",
+      "m": 8,
+      "x": 8,
+      "role": "Visit active small effects. REP forces 16-bit A before loading D, then SEP sets 8-bit A and indexes for dispatch.",
+      "notes": {
+        "00DB09": "Begin at the first 32-byte slot.",
+        "00DB0C": "Select the current slot as the direct page.",
+        "00DB11": "A zero activity byte skips the handler.",
+        "00DB15": "Clear bit 7 of the slot byte at +$0E.",
+        "00DB17": "Double the effect ID to index program-bank words.",
+        "00DB1B": "ID $33 selects the word at $00:F58D."
+      },
+      "count": 12
+    },
+    {
+      "at": "00DB1E",
+      "m": 8,
+      "x": 8,
+      "role": "Advance after the ordinary state-2 wait or successful palette update. Cleanup can return with 16-bit indexes, unused here before SEP.",
+      "notes": {
+        "00DB1E": "Clear carry and widen A for slot address arithmetic.",
+        "00DB21": "Step by $20 bytes.",
+        "00DB27": "Repeat below $1D18 for a total of 40 slots."
+      },
+      "count": 7
+    },
+    {
+      "at": "00F6A4",
+      "m": 8,
+      "x": 8,
+      "role": "Call the palette actor from its effect-table wrapper.",
+      "notes": {
+        "00F6A4": "The long return goes back to $00:F6A8."
+      },
+      "count": 1
+    },
+    {
+      "at": "00F6A8",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the small-effect pass. RTS has no width-dependent operand.",
+      "notes": {
+        "00F6A8": "Return to $00:DB1E on the ordinary pass."
+      },
+      "count": 1
+    },
+    {
+      "at": "02FE6C",
+      "m": 8,
+      "x": 8,
+      "role": "Use the 8-bit indexes supplied by the small-effect pass.",
+      "notes": {
+        "02FE6C": "The state is already a byte offset into three words.",
+        "02FE6E": "Jump in bank $02 without pushing another return address."
+      },
+      "count": 2
+    },
+    {
+      "at": "02FE77",
+      "m": 8,
+      "x": 8,
+      "role": "Apply the stage $02 inventory rule before searching for duplicates.",
+      "notes": {
+        "02FE7E": "All other stages bypass the inventory filter.",
+        "02FE80": "BIT copies bit 6 of the Triad Thunder ownership byte into V.",
+        "02FE83": "Take the acquired path when V is set.",
+        "02FE89": "Without the weapon, selectors below $11 pass.",
+        "02FE8D": "Selectors from $58 upward fail this path.",
+        "02FE91": "Accept $20 through $57. The remaining $11 through $1F fall through to rejection.",
+        "02FE93": "Reject this placement using the $87 marker path."
+      },
+      "count": 14
+    },
+    {
+      "at": "02FE97",
+      "m": 8,
+      "x": 8,
+      "role": "Check the acquired-weapon branch.",
+      "notes": {
+        "02FE9B": "Reject selectors below $11. All other values enter the scan."
+      },
+      "count": 3
+    },
+    {
+      "at": "02FE9D",
+      "m": 8,
+      "x": 8,
+      "role": "Compare ID and selector as a word in other occupied slots.",
+      "notes": {
+        "02FE9D": "Use 16-bit A and indexes for the full scan.",
+        "02FEA2": "Read both activity and state from the candidate.",
+        "02FEA5": "Skip a zero word.",
+        "02FEA8": "Save the current direct-page address for CPX.",
+        "02FEAE": "Skip this actor's own address.",
+        "02FEB0": "Read the candidate ID and selector, irrespective of its coordinates.",
+        "02FEB5": "A different key continues the scan.",
+        "02FEB7": "A matching key uses the zero marker path."
+      },
+      "count": 12
+    },
+    {
+      "at": "02FEBB",
+      "m": 16,
+      "x": 16,
+      "role": "Finish admission without initializing the clock.",
+      "notes": {
+        "02FEBD": "Advance to the next 32-byte effect.",
+        "02FEC4": "Continue until the exclusive end at $1D18.",
+        "02FECA": "Set activity bit 7 while preserving the other bits.",
+        "02FECE": "State 2 waits for player eligibility on a later dispatch.",
+        "02FED0": "No header or frame has been read yet."
+      },
+      "count": 12
+    },
+    {
+      "at": "02D902",
+      "m": 8,
+      "x": 8,
+      "role": "Handle inventory rejection for a placement with an optional event marker.",
+      "notes": {
+        "02D906": "Read the slot's 16-bit event marker offset.",
+        "02D908": "Skip the marker write for a null offset.",
+        "02D90E": "Use bank $7E while addressing the marker.",
+        "02D911": "Write $87 at $7E:0000 plus the offset.",
+        "02D915": "Continue to shared slot cleanup."
+      },
+      "count": 12
+    },
+    {
+      "at": "02D917",
+      "m": 16,
+      "x": 16,
+      "role": "Handle a duplicate from the 16-bit scan.",
+      "notes": {
+        "02D91B": "Read the same optional marker offset.",
+        "02D91D": "A null offset goes straight to cleanup.",
+        "02D923": "Select WRAM bank $7E.",
+        "02D924": "Clear the marker byte for the duplicate.",
+        "02D927": "Restore the incoming data bank."
+      },
+      "count": 10
+    },
+    {
+      "at": "02D928",
+      "m": 8,
+      "x": 16,
+      "role": "Release only selected slot words on either rejection path.",
+      "notes": {
+        "02D92A": "Clear activity and state.",
+        "02D92C": "Clear the word at +$02.",
+        "02D92E": "Clear +$0E and +$0F. The timer and script pointer survive as stale bytes.",
+        "02D932": "Return with 8-bit A and 16-bit indexes."
+      },
+      "count": 6
+    },
+    {
+      "at": "02FED1",
+      "m": 8,
+      "x": 8,
+      "role": "Test for the first eligible write.",
+      "notes": {
+        "02FED1": "Call the player gate, which returns carry and restores 8-bit A and indexes.",
+        "02FED4": "Carry set admits this placement to state 4.",
+        "02FED6": "Keep waiting without consuming a frame."
+      },
+      "count": 3
+    },
+    {
+      "at": "02FED7",
+      "m": 8,
+      "x": 8,
+      "role": "Start the program on the successful waiting update.",
+      "notes": {
+        "02FED9": "Set state 4 before loading the header.",
+        "02FEDB": "Pass the selector in A.",
+        "02FEDD": "Tail-call initialization, bypassing the running clock and $1F2C test."
+      },
+      "count": 4
+    },
+    {
+      "at": "02FEE1",
+      "m": 8,
+      "x": 8,
+      "role": "Recheck the same conditions on every running dispatch.",
+      "notes": {
+        "02FEE1": "Test health, the global bit and position again.",
+        "02FEE4": "On failure, preserve the timer and current instruction.",
+        "02FEE6": "Only eligible updates reach the decrement path."
+      },
+      "count": 3
+    },
+    {
+      "at": "02FEEA",
+      "m": 8,
+      "x": 8,
+      "role": "Return from a failed running gate.",
+      "notes": {
+        "02FEEA": "Leave state 4 intact."
+      },
+      "count": 1
+    },
+    {
+      "at": "02FEEF",
+      "m": 8,
+      "x": 8,
+      "role": "Test player eligibility and the selector's unsigned half-open rectangle. Absolute table reads assume DB=$06.",
+      "notes": {
+        "02FEF4": "Ignore the high bit when testing player health.",
+        "02FEF6": "Zero health fails the gate.",
+        "02FEFB": "Bit 7 of $1F5F also suppresses the writer.",
+        "02FF01": "Keep only the selector despite the 16-bit read.",
+        "02FF07": "Multiply by eight for four little-endian boundary words.",
+        "02FF0E": "Reject player X below the left edge.",
+        "02FF13": "Reject X at or beyond the right edge.",
+        "02FF1B": "Reject player Y above the top edge.",
+        "02FF20": "Reject Y at or beyond the bottom edge.",
+        "02FF22": "Set carry and return both register widths to eight bits."
+      },
+      "count": 25
+    },
+    {
+      "at": "02FF25",
+      "m": 8,
+      "x": 8,
+      "role": "Fail the gate. Coordinate failures enter with both widths at 16 bits and the same SEP normalizes either path.",
+      "notes": {
+        "02FF25": "Restore 8-bit A and indexes for the caller.",
+        "02FF27": "Clear carry without changing either width."
+      },
+      "count": 3
+    },
+    {
+      "at": "04BC02",
+      "m": 8,
+      "x": 8,
+      "role": "Advance an active program only on an eligible expiration.",
+      "notes": {
+        "04BC05": "Read the inhibit byte before touching the timer.",
+        "04BC08": "Nonzero takes the shared status restore without changing DB.",
+        "04BC0A": "Decrement the byte with wraparound.",
+        "04BC0C": "A nonzero result holds the current frame without rewriting its words.",
+        "04BC0E": "Push $06 then $05. The first PLB selects the script bank and the second later sets DB to $06.",
+        "04BC12": "Clear carry and widen only A.",
+        "04BC16": "Skip the previous duration and 16-bit color pointer.",
+        "04BC19": "Save the candidate instruction address.",
+        "04BC1B": "Read through the slot pointer in bank $05.",
+        "04BC20": "A nonzero low byte is a duration. Go directly to the writer.",
+        "04BC22": "Move from the zero marker to the first displacement byte.",
+        "04BC27": "Add the stored displacement modulo $10000 to its own address. In selector $35 the word $FFF6 at $05:8470 leads to $05:8466.",
+        "04BC29": "Replace the cursor with the loop target.",
+        "04BC2B": "Use that target immediately without another zero test."
+      },
+      "count": 21
+    },
+    {
+      "at": "04BC00",
+      "m": 8,
+      "x": 8,
+      "role": "Restore saved flags when inhibited or when holding a frame.",
+      "notes": {
+        "04BC00": "Pop the status saved at $04:BC02."
+      },
+      "count": 1
+    },
+    {
+      "at": "04BC01",
+      "m": 8,
+      "x": 8,
+      "role": "Resume the effect wrapper with its original widths.",
+      "notes": {
+        "04BC01": "No script bank was selected on this exit."
+      },
+      "count": 1
+    },
+    {
+      "at": "04BC2D",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize from the selector supplied at $02:FEDB.",
+      "notes": {
+        "04BC2E": "Arrange $05 for script reads and $06 for exit.",
+        "04BC31": "Select DB=$05.",
+        "04BC34": "Ignore the hidden high byte of A after widening.",
+        "04BC37": "Each directory entry takes two bytes.",
+        "04BC39": "Read the header address from $05:8000 plus selector times two.",
+        "04BC3C": "Keep the header pointer in the effect slot.",
+        "04BC40": "Read the destination as a byte, not a color index.",
+        "04BC42": "Store the offset from $0300.",
+        "04BC49": "Advance by one byte to the word count.",
+        "04BC4D": "Read an unsigned count of colors.",
+        "04BC4F": "Cache the count for subsequent writes.",
+        "04BC56": "Header plus two points to the first frame. Fall straight into its write."
+      },
+      "count": 23
+    },
+    {
+      "at": "04BC58",
+      "m": 16,
+      "x": 16,
+      "role": "Copy a frame on initialization or expiration. Advance arrives with 8-bit indexes and initialization with 16-bit indexes. SEP normalizes both.",
+      "notes": {
+        "04BC58": "Narrow A and both indexes.",
+        "04BC5A": "The current instruction starts with a duration, unconditionally read even on initialization.",
+        "04BC5C": "Reload the remaining count in the slot.",
+        "04BC62": "Read the 16-bit source offset one byte after the duration.",
+        "04BC64": "Set the low word of the global source pointer.",
+        "04BC6A": "Set source bank $0C and zero the adjacent byte.",
+        "04BC6F": "Only the low byte of the slot count participates.",
+        "04BC72": "Set a 16-bit loop counter.",
+        "04BC75": "X is an 8-bit byte offset from the palette base.",
+        "04BC79": "Save the actor's direct page.",
+        "04BC7D": "D becomes zero so [$10] uses the global scratch pointer.",
+        "04BC7E": "Read a 16-bit color from bank $0C at source plus Y.",
+        "04BC80": "Write one word at $0300 plus X in low RAM.",
+        "04BC83": "Increment X twice for the next output word.",
+        "04BC85": "Increment Y twice for the next input word.",
+        "04BC87": "Decrement after the copy.",
+        "04BC8A": "Repeat until the word count reaches zero.",
+        "04BC8C": "Restore the effect slot as D.",
+        "04BC8F": "Increment the request byte once per completed copy.",
+        "04BC92": "Load the remaining stacked byte, $06, into DB.",
+        "04BC93": "Restore the entry status."
+      },
+      "count": 30
+    },
+    {
+      "at": "04BC94",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the wrapper after a completed write.",
+      "notes": {
+        "04BC94": "The palette actor itself used a long jump into this routine."
+      },
+      "count": 1
+    }
+  ],
+  "fields": [
+    {
+      "base": "Small effect slot at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte. A zero byte skips ordinary dispatch. Successful admission sets bit 7. The duplicate scan tests the entire word starting here.",
+      "refs": [
+        "00DB0F",
+        "02FEA2",
+        "02FECA",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Small effect slot at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Byte offset for the state table. Values $00, $02 and $04 select admission, waiting and running.",
+      "refs": [
+        "02FE6C",
+        "02FECE",
+        "02FED9"
+      ]
+    },
+    {
+      "base": "Small effect slot at D",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID in the low byte and selector in the high byte. The scan checks both, so equal script pointers need not mean duplicate placements.",
+      "refs": [
+        "00DB17",
+        "02FEB0",
+        "02FEB3"
+      ]
+    },
+    {
+      "base": "Small effect slot at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Selector indexing two independent tables. The rectangle stride is eight bytes and the program directory stride is two.",
+      "refs": [
+        "02FE85",
+        "02FE97",
+        "02FEDB",
+        "02FEFF",
+        "02FF07",
+        "04BC37"
+      ]
+    },
+    {
+      "base": "Small effect slot at D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional 16-bit offset of an event marker in bank $7E. Inventory rejection writes $87 and duplicate rejection writes zero.",
+      "refs": [
+        "02D906",
+        "02D911",
+        "02D91B",
+        "02D924"
+      ]
+    },
+    {
+      "base": "Small effect slot at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Destination byte offset relative to $0300. Selector $35 starts at offset $58, equivalent to color index 44.",
+      "refs": [
+        "04BC42",
+        "04BC75"
+      ]
+    },
+    {
+      "base": "Small effect slot at D",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Remaining eligible advances. No decrement on a failed player gate or while $1F2C is set.",
+      "refs": [
+        "02FEE4",
+        "04BC08",
+        "04BC0A",
+        "04BC5C"
+      ]
+    },
+    {
+      "base": "Small effect slot at D",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Bank $05 cursor. While running it points to the current duration byte, not the next record. Each ordinary instruction is three bytes.",
+      "refs": [
+        "04BC3C",
+        "04BC56",
+        "04BC19",
+        "04BC29",
+        "04BC5A",
+        "04BC62"
+      ]
+    },
+    {
+      "base": "Small effect slot at D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Color count in words, zero-extended for the copy loop.",
+      "refs": [
+        "04BC4F",
+        "04BC6D",
+        "04BC6F",
+        "04BC72"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Stage selector. Only value $02 activates the inventory filter here.",
+      "refs": [
+        "02FE79",
+        "02FE7C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FC0",
+      "size": 1,
+      "meaning": "Bit 6 indicates Triad Thunder ownership for stage $02. The other bits do not affect the branch.",
+      "refs": [
+        "02FE80",
+        "02FE83"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "Player health in bits 0 through 6 for this gate.",
+      "refs": [
+        "02FEF1",
+        "02FEF4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F5F",
+      "size": 1,
+      "meaning": "Bit 7 suppresses both waiting and running writes before either coordinate is tested.",
+      "refs": [
+        "02FEF8",
+        "02FEFB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X in pixels, compared as an unsigned word.",
+      "refs": [
+        "02FF08",
+        "02FF0B",
+        "02FF10"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player integer Y in pixels, compared as an unsigned word.",
+      "refs": [
+        "02FF15",
+        "02FF18",
+        "02FF1D"
+      ]
+    },
+    {
+      "base": "$06:DBE1 + selector * 8",
+      "offset": "+$00",
+      "size": 8,
+      "meaning": "Left, right, top and bottom in unsigned pixel words. Selector $00 covers X [$0100,$0580) and Y [$0700,$0900). Selector $11 uses X [$0600,$0BFF) and Y [$0100,$037F) despite its shared header.",
+      "refs": [
+        "02FF0B",
+        "02FF10",
+        "02FF18",
+        "02FF1D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2C",
+      "size": 1,
+      "meaning": "Any nonzero value inhibits the running clock. Initial writes do not read it.",
+      "refs": [
+        "04BC05",
+        "04BC08",
+        "02FEDD"
+      ]
+    },
+    {
+      "base": "$05:8000 + selector * 2",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Little-endian script header offset in bank $05. The reviewed directory has selectors $00 through $67. The code itself has no bounds check.",
+      "refs": [
+        "04BC37",
+        "04BC39"
+      ]
+    },
+    {
+      "base": "Program header in bank $05",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Destination byte offset followed by color count in words. The next byte begins the frame sequence.",
+      "refs": [
+        "04BC40",
+        "04BC4D",
+        "04BC56"
+      ]
+    },
+    {
+      "base": "Frame in bank $05",
+      "offset": "+$00",
+      "size": 3,
+      "meaning": "Duration byte and a little-endian source offset in bank $0C. On advance only, a zero duration makes the following word a relative displacement based at that word.",
+      "refs": [
+        "04BC1B",
+        "04BC20",
+        "04BC22",
+        "04BC27",
+        "04BC62"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0010",
+      "size": 3,
+      "meaning": "Temporary 24-bit color pointer. The 16-bit store at $0012 also clears $0013, outside the pointer.",
+      "refs": [
+        "04BC64",
+        "04BC6A",
+        "04BC7E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Scratch word count for the copy. Both source and destination advance two bytes per iteration.",
+      "refs": [
+        "04BC72",
+        "04BC87",
+        "04BC8A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0300",
+      "size": 256,
+      "meaning": "Palette buffer range addressed by these programs using an eight-bit byte offset and aligned word stores.",
+      "refs": [
+        "04BC75",
+        "04BC80"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A1",
+      "size": 1,
+      "meaning": "Request byte incremented after the copy. The actual transfer occurs outside this routine.",
+      "refs": [
+        "04BC8F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00F58D",
+      "width": 2,
+      "bank": "00",
+      "target": "00F6A4",
+      "use": "00DB1B",
+      "meaning": "Effect $33 indexes the program-bank words at $00:F527 by $66 bytes."
+    },
+    {
+      "at": "00F6A5",
+      "width": 3,
+      "bank": "02",
+      "target": "02FE6C",
+      "use": "00F6A4",
+      "meaning": "Long call from the wrapper to the palette actor."
+    },
+    {
+      "at": "02FE71",
+      "width": 2,
+      "bank": "02",
+      "target": "02FE77",
+      "use": "02FE6E",
+      "meaning": "State $00 starts the inventory and duplicate checks."
+    },
+    {
+      "at": "02FE73",
+      "width": 2,
+      "bank": "02",
+      "target": "02FED1",
+      "use": "02FE6E",
+      "meaning": "State $02 waits for the player gate."
+    },
+    {
+      "at": "02FE75",
+      "width": 2,
+      "bank": "02",
+      "target": "02FEE1",
+      "use": "02FE6E",
+      "meaning": "State $04 retests the gate before stepping."
+    },
+    {
+      "at": "02FE94",
+      "width": 3,
+      "bank": "02",
+      "target": "02D902",
+      "use": "02FE93",
+      "meaning": "Inventory rejection stores the $87 event marker when present."
+    },
+    {
+      "at": "02FEB8",
+      "width": 3,
+      "bank": "02",
+      "target": "02D917",
+      "use": "02FEB7",
+      "meaning": "Duplicate rejection clears the marker when present."
+    },
+    {
+      "at": "02FED2",
+      "width": 2,
+      "bank": "02",
+      "target": "02FEEF",
+      "use": "02FED1",
+      "meaning": "Near call to test first-write eligibility."
+    },
+    {
+      "at": "02FEE2",
+      "width": 2,
+      "bank": "02",
+      "target": "02FEEF",
+      "use": "02FEE1",
+      "meaning": "Near call to test continued eligibility."
+    },
+    {
+      "at": "02FEDE",
+      "width": 3,
+      "bank": "04",
+      "target": "04BC2D",
+      "use": "02FEDD",
+      "meaning": "Long jump into program initialization."
+    },
+    {
+      "at": "02FEE7",
+      "width": 3,
+      "bank": "04",
+      "target": "04BC02",
+      "use": "02FEE6",
+      "meaning": "Long jump into the active countdown."
+    },
+    {
+      "at": "058000",
+      "width": 2,
+      "bank": "05",
+      "target": "058371",
+      "use": "04BC39",
+      "meaning": "Selector $00 reads a header with a byte offset of $B4 and a count of six words."
+    },
+    {
+      "at": "058022",
+      "width": 2,
+      "bank": "05",
+      "target": "058371",
+      "use": "04BC39",
+      "meaning": "Selector $11 aliases selector $00 in the directory but has a different rectangle."
+    },
+    {
+      "at": "05806A",
+      "width": 2,
+      "bank": "05",
+      "target": "058464",
+      "use": "04BC39",
+      "meaning": "Selector $35 has three four-tick frames and loops via the displacement at $05:8470."
+    },
+    {
+      "at": "05806C",
+      "width": 2,
+      "bank": "05",
+      "target": "058495",
+      "use": "04BC39",
+      "meaning": "Selector $36 has four durations of 4, 4, 4 and 63. The fourth starts at $05:84A0."
+    },
+    {
+      "at": "05807E",
+      "width": 2,
+      "bank": "05",
+      "target": "058570",
+      "use": "04BC39",
+      "meaning": "Selector $3F is a directory example whose first duration is zero. Gameplay use is unconfirmed."
+    },
+    {
+      "at": "058467",
+      "width": 2,
+      "bank": "0C",
+      "target": "0CD0DC",
+      "use": "04BC62",
+      "meaning": "Selector $35 frame zero supplies this source offset. The writer supplies bank $0C separately."
+    },
+    {
+      "at": "0584A1",
+      "width": 2,
+      "bank": "0C",
+      "target": "0CD166",
+      "use": "04BC62",
+      "meaning": "Selector $36 frame three supplies the offset for a 16-word copy."
+    }
+  ],
+  "gaps": [
+    "Static decoding only. No live checks of dispatch cadence, competing palette writers, hardware uploads or visible timing.",
+    "The spatial comparisons assume DB=$06, consistent with the bank setup at $00:8036 and the address used in NativePalettePrograms.Bounds. The full call chain was not traced for every caller.",
+    "Selectors $3F, $40, $41, $46, $47 and $5A through $5C have no ordinary first frame. Their initial duration is zero and their following word is $FFFF. NativePalettePrograms.Read would reject the self-target before any frame is recorded. This does not establish whether those selectors reach the native writer in gameplay.",
+    "The meaning of the global inhibit bits beyond the tested conditions and the later consumer of $00A1 remain open."
+  ]
+}

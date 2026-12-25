@@ -1,0 +1,745 @@
+{
+  "id": "x2-dynamic-trigger",
+  "game": "X2",
+  "title": "Palette crossings and ordered partial row updates",
+  "summary": "On the local X2 US ROM, type 2 events $17 and $1A compare player X and Y respectively with the event marker. They change the palette only when the remembered side changes. The backward side selects the high nibble and equality belongs to the low-nibble side. The crossing call clears the extra directory displacement and visits just the chosen list, copying sixteen words per entry in order. Other rows retain their previous values in this pass. This differs from MMXCore.LoadPaletteDynamic rebuilding a palette cache through all selectors up to PalLoad. A static walk of stage IDs $00 through $0C using the LoadEvents layout found 26 markers of ID $17 and 32 of ID $1A. Both directions together select 56 distinct stage and selector pairs. The lists contain one to eight entries each. Stage $0B selector 2 demonstrates why the order of writes matters. No emulator trace was taken.",
+  "sources": [
+    "docs/levels/native-spatial-triggers.md",
+    "docs/levels/native-spatial-triggers-source.json",
+    "MegaEDXCore/MegaEDX/MMXCore.cs"
+  ],
+  "blocks": [
+    {
+      "at": "008036",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Establish the normal data bank after the startup word-copy loop.",
+      "notes": {
+        "008036": "Set both widths to eight bits before pushing the bank.",
+        "00803B": "Pull $06 into DBR. The palette list reader restores this bank after every row."
+      }
+    },
+    {
+      "at": "00D064",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Regular type 2 slot pass with D at the current record. Widths shown on a repeated iteration.",
+      "notes": {
+        "00D064": "Force M8 and X8 for the event dispatch.",
+        "00D068": "An empty slot bypasses the handler.",
+        "00D06A": "Use the event number as an unsigned byte.",
+        "00D06E": "Index the program-bank word table by twice the event number. The two palette cases have separate stubs.",
+        "00D066": "Test the active byte of the current event."
+      }
+    },
+    {
+      "at": "00F8E9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 2 event $17 stub.",
+      "notes": {
+        "00F8E9": "Use the common line handler with the current direct page."
+      }
+    },
+    {
+      "at": "00F8F8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 2 event $1A stub.",
+      "notes": {
+        "00F8F8": "Use the same handler. The axis comes from a table indexed by event ID."
+      }
+    },
+    {
+      "at": "01FD1F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Save status and dispatch the main state.",
+      "notes": {
+        "01FD20": "Enable word loads and subtraction for the coordinate test.",
+        "01FD22": "Use byte indices even when loading a word from the event record.",
+        "01FD24": "State is already a byte offset into a word table.",
+        "01FD26": "Call initialization or the active side check. A palette change returns with M8, while no change leaves M16."
+      }
+    },
+    {
+      "at": "01FD29",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Test retention after processing the line. Entry widths describe the palette-changing path.",
+      "notes": {
+        "01FD29": "Run the position test after the side check. Its first REP also accepts the unchanged M16 path.",
+        "01FD2D": "Carry clear keeps the record.",
+        "01FD2F": "Outside the window, release the record. This path reaches PLP with X16."
+      }
+    },
+    {
+      "at": "01FD33",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Restore saved status. Widths here show the release path.",
+      "notes": {
+        "01FD33": "Restore the status saved on entry, including caller widths. The retained path has X8."
+      }
+    },
+    {
+      "at": "01FD34",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after restoring dispatcher status.",
+      "notes": {
+        "01FD34": "Return to the selected bank-zero stub."
+      }
+    },
+    {
+      "at": "01FD39",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Initialize the main state and record a negative side when necessary.",
+      "notes": {
+        "01FD3B": "Set the active state to byte offset 2.",
+        "01FD3D": "Read the side through the same comparison used for active updates.",
+        "01FD40": "If nonnegative, rely on a fresh zero side byte and proceed directly to its check.",
+        "01FD44": "On the negative side seed the latch with 2. The fall-through check sees the same position."
+      }
+    },
+    {
+      "at": "01FD46",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Choose the branch for the previously observed side.",
+      "notes": {
+        "01FD46": "Use byte offset 0 or 2.",
+        "01FD48": "The selected routine returns directly to the wrapper."
+      }
+    },
+    {
+      "at": "01FD4F",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Transition from nonnegative to negative.",
+      "notes": {
+        "01FD4F": "Compare the current coordinate again.",
+        "01FD52": "Nonnegative leaves the old side unchanged and skips loading.",
+        "01FD56": "Latch the negative side before dispatch.",
+        "01FD58": "This word includes the subtype in its high byte. TAX keeps only the low byte after subtraction and doubling.",
+        "01FD60": "Index the backward table by twice the event number minus twice $15. For $17 and $1A select the high nibble."
+      }
+    },
+    {
+      "at": "01FD63",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the side handler.",
+      "notes": {
+        "01FD63": "The palette call leaves M8. The unchanged-side branch reaches this same return with M16."
+      }
+    },
+    {
+      "at": "01FD64",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Transition from negative to nonnegative.",
+      "notes": {
+        "01FD64": "Compare the coordinate selected by the axis table.",
+        "01FD67": "Remain on the negative side while the result has bit 15 set.",
+        "01FD69": "A word clear resets the side and the neighboring byte at +$03. Equality reaches this path.",
+        "01FD73": "The forward table selects the low nibble for both palette events."
+      }
+    },
+    {
+      "at": "01FD76",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the side handler.",
+      "notes": {
+        "01FD76": "The palette call leaves M8. The unchanged-side branch reaches this same return with M16."
+      }
+    },
+    {
+      "at": "01FD77",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Choose the axis and compare two integer words.",
+      "notes": {
+        "01FD7A": "Subtract the first line ID. The 8-bit TAX discards the high byte.",
+        "01FD7E": "Read a word in bank $06, taking only its low byte as the coordinate offset. Entries $06:F1BA and $06:F1BD supply 5 and 8.",
+        "01FD82": "Read player integer X at $09DD or Y at $09E0.",
+        "01FD85": "Compare against the same offset in the current event. Callers use N from the 16-bit difference, with no overflow correction."
+      }
+    },
+    {
+      "at": "01FD88",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Unpack the backward selector.",
+      "notes": {
+        "01FD88": "Read only the subtype byte.",
+        "01FD8A": "Mask away the forward selector before four logical shifts."
+      }
+    },
+    {
+      "at": "01FDDF",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Handle a backward palette crossing.",
+      "notes": {
+        "01FDDF": "Reduce the accumulator to a byte before extracting the selector.",
+        "01FDE1": "Extract the upper nibble.",
+        "01FDE4": "Join the common palette write."
+      }
+    },
+    {
+      "at": "01FDE6",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Handle a forward palette crossing.",
+      "notes": {
+        "01FDE6": "Set byte widths before accessing +$0B.",
+        "01FDEA": "Select the low nibble, including the equality case."
+      }
+    },
+    {
+      "at": "01FDEC",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Store the requested selector and invoke its loader.",
+      "notes": {
+        "01FDEC": "Overwrite the stage palette selector without checking its old value.",
+        "01FDEF": "Load this selector's list immediately. There is no loop through earlier selectors at this call site."
+      }
+    },
+    {
+      "at": "00B1A8",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Switch from an event direct page to the global scratch area.",
+      "notes": {
+        "00B1A8": "Preserve the current slot base.",
+        "00B1AC": "Set D to zero from the immediate word on the stack.",
+        "00B1AD": "Call the shared palette routine.",
+        "00B1B0": "Restore D before returning to the event."
+      }
+    },
+    {
+      "at": "00B1B2",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Begin the crossing-specific directory lookup.",
+      "notes": {
+        "00B1B3": "Use 16-bit accumulator and indices for offsets and word copies.",
+        "00B1B5": "Set the extra byte displacement to zero.",
+        "00B1B7": "Skip the intervening conditional displacement logic entirely on this entry."
+      }
+    },
+    {
+      "at": "00B1DF",
+      "count": 16,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve a selector through two tables of byte offsets relative to $06:9DD1.",
+      "notes": {
+        "00B1DF": "Mask to the byte at $1F1A. A subtype supplies values 0 through 15 with no further index guard here.",
+        "00B1E7": "Add the extra displacement to the doubled selector, zero extra on this path.",
+        "00B1E9": "Save the selector's byte displacement.",
+        "00B1EB": "The stage index also comes from the low byte of a word read.",
+        "00B1F3": "Read the directory displacement at base plus twice the stage. Stage $0B reads $0088 at $06:9DE7.",
+        "00B1F7": "Add twice the selector. Stage $0B and selector 2 give index $008C.",
+        "00B1FA": "Read the list displacement at the combined index. For this example $06:9E5D contains $034E, resolving to $06:A11F.",
+        "00B1FD": "Y now addresses the first entry relative to the same table base."
+      }
+    },
+    {
+      "at": "00B1FE",
+      "count": 16,
+      "m": 16,
+      "x": 16,
+      "role": "Read one three-byte list entry and prepare one 32-byte transfer.",
+      "notes": {
+        "00B1FE": "Read the source address at the entry head.",
+        "00B204": "The $FFFF word ends the list without consuming a destination byte.",
+        "00B206": "Save the source address in the global direct page.",
+        "00B20B": "Store the word $0005 at $12. The following short indirect load uses DBR, set independently by PLB.",
+        "00B20D": "Only the low byte at entry offset 2 gives the starting color index.",
+        "00B213": "Convert the color index to a byte index.",
+        "00B215": "Push $06 then $05. The two separate bank pulls bracket one copy.",
+        "00B218": "Set DBR to $05 for the source and the low WRAM mirror.",
+        "00B219": "Save the current list index while Y counts source bytes.",
+        "00B21D": "Initialize the count to sixteen words.",
+        "00B21F": "Begin at the first source byte."
+      }
+    },
+    {
+      "at": "00B222",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "Copy one row, advance the cursor and return to the entry test.",
+      "notes": {
+        "00B222": "Load one word from bank $05 using the source address in scratch and Y.",
+        "00B224": "Write it to the low WRAM mirror beginning at $0300 plus twice the destination index.",
+        "00B22B": "Both indices advance by two bytes per word. Decrement the 16-bit remaining count.",
+        "00B22D": "Repeat for sixteen words total.",
+        "00B22F": "Restore the list displacement.",
+        "00B230": "The three increments skip a source word and a destination byte.",
+        "00B233": "Pull $06 to access the next directory record.",
+        "00B234": "Continue in source order, even if a later entry overwrites a previous row."
+      }
+    },
+    {
+      "at": "00B236",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Signal completion once per list.",
+      "notes": {
+        "00B236": "Increment the 16-bit word at $00A1, including when the first entry was already a terminator.",
+        "00B239": "Restore the caller's M8 and X8 status for this crossing."
+      }
+    },
+    {
+      "at": "00B23A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after status restoration.",
+      "notes": {
+        "00B23A": "Return to the direct-page restoration in the wrapper."
+      }
+    },
+    {
+      "at": "00D813",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Check the marker against the camera after a palette change.",
+      "notes": {
+        "00D813": "Enable 16-bit arithmetic regardless of which side routine returned.",
+        "00D818": "Subtract foreground scroll X from the marker X.",
+        "00D822": "An unsigned biased distance of at least $0180 rejects X outside [-64, 320) for ordinary stage positions.",
+        "00D827": "Subtract foreground scroll Y from the marker Y.",
+        "00D82E": "The Y window is [-64, 288). The comparison leaves carry set on rejection.",
+        "00D831": "Restore M8 without changing carry."
+      }
+    },
+    {
+      "at": "00DB4B",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Release the camera marker and reset the side latch.",
+      "notes": {
+        "00DB4D": "Use a word index for the optional WRAM link.",
+        "00DB51": "No link skips the external byte clear.",
+        "00DB57": "Select WRAM bank $7E while saving and restoring the prior DBR.",
+        "00DB58": "Clear the linked byte at $7E:0000 plus the offset.",
+        "00DB5C": "Enable word stores for clearing the slot.",
+        "00DB5E": "Clear availability and main state together.",
+        "00DB60": "Clear the side and its adjacent byte before reuse.",
+        "00DB62": "Also reset the final word of this 16-byte slot.",
+        "00DB64": "Leave M8 and X16. The wrapper restores the saved status."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 direct page, 16-byte record",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active flag. Zero skips the record. The release word store clears this byte and the main state.",
+      "refs": [
+        "00D066",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Type 2 direct page, 16-byte record",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main state, expressed as byte offset 0 for initialization and 2 for active processing.",
+      "refs": [
+        "01FD24",
+        "01FD3B",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Type 2 direct page, 16-byte record",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Observed side. Offset 0 selects the nonnegative check and 2 the negative check. A forward crossing also clears +$03 because STZ uses a word.",
+      "refs": [
+        "01FD44",
+        "01FD46",
+        "01FD56",
+        "01FD69",
+        "00DB60"
+      ]
+    },
+    {
+      "base": "Type 2 direct page, 16-byte record",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X of the marker in pixels, compared with the player for event $17. Both event IDs use this coordinate for retention.",
+      "refs": [
+        "01FD85",
+        "00D816"
+      ]
+    },
+    {
+      "base": "Type 2 direct page, 16-byte record",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y of the marker in pixels, compared with the player for event $1A and used for vertical retention.",
+      "refs": [
+        "01FD85",
+        "00D825"
+      ]
+    },
+    {
+      "base": "Type 2 direct page, 16-byte record",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Event ID. It selects the outer handler and then the axis and directional subtable slots relative to ID $15.",
+      "refs": [
+        "00D06A",
+        "01FD58",
+        "01FD6B",
+        "01FD77"
+      ]
+    },
+    {
+      "base": "Type 2 direct page, 16-byte record",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "High nibble selects the palette upon crossing to the negative side. Low nibble selects it upon crossing to the nonnegative side. The stage 0 marker at $29:D457 has ID $17, subtype $01 and integer position (4384, 640).",
+      "refs": [
+        "01FD88",
+        "01FD8A",
+        "01FDE8",
+        "01FDEA"
+      ]
+    },
+    {
+      "base": "Type 2 direct page, 16-byte record",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional offset of a byte in $7E WRAM that is cleared on release. Zero omits this write.",
+      "refs": [
+        "00DB4F",
+        "00DB58"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$F1B8 + (event ID - $15)",
+      "size": 1,
+      "meaning": "Coordinate displacement used for both the event and the player. The 16-bit read is narrowed by TAX with X8.",
+      "refs": [
+        "01FD7E",
+        "01FD81",
+        "01FD82",
+        "01FD85"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1A",
+      "size": 1,
+      "meaning": "Palette selector written on each transition and read as the low byte of a word. The handler does not suppress repeated selector values.",
+      "refs": [
+        "01FDEC",
+        "00B1DF",
+        "00B1E2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Stage index. Doubling the masked byte addresses a word entry relative to bank $06 offset $9DD1.",
+      "refs": [
+        "00B1EB",
+        "00B1EE",
+        "00B1F1"
+      ]
+    },
+    {
+      "base": "Bank $06, base $9DD1",
+      "offset": "2 * stage",
+      "size": 2,
+      "meaning": "Little-endian displacement to this stage's selector directory, in bytes from the base. Stage $0B gives $0088, locating its directory at $06:9E59.",
+      "refs": [
+        "00B1F3",
+        "00B1F7"
+      ]
+    },
+    {
+      "base": "Bank $06, base $9DD1",
+      "offset": "stage displacement + 2 * selector",
+      "size": 2,
+      "meaning": "Byte displacement to the selected list, relative to the original base again. The crossing path adds no variant displacement.",
+      "refs": [
+        "00B1E7",
+        "00B1F7",
+        "00B1FA"
+      ]
+    },
+    {
+      "base": "Palette list entry, 3-byte stride",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Source address in bank $05, or $FFFF to terminate the list. A valid entry reads exactly 32 source bytes.",
+      "refs": [
+        "00B1FE",
+        "00B201",
+        "00B206",
+        "00B222"
+      ]
+    },
+    {
+      "base": "Palette list entry, 3-byte stride",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Starting destination color index. In the 56 observed stage and selector pairs the starts are multiples of 16, ranging from 0 to 112. These are data observations, with no such guard in this loader.",
+      "refs": [
+        "00B20D",
+        "00B210",
+        "00B213",
+        "00B224"
+      ]
+    },
+    {
+      "base": "Global direct page, D = 0",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Starts as the additional directory displacement, cleared for crossings. Reused as a descending word count initialized to 16 for each row.",
+      "refs": [
+        "00B1B5",
+        "00B1E7",
+        "00B21D",
+        "00B22B"
+      ]
+    },
+    {
+      "base": "Global direct page, D = 0",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Source address used by short direct-page indirect indexed addressing. The active DBR supplies the bank.",
+      "refs": [
+        "00B206",
+        "00B218",
+        "00B222"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0300 + 2 * starting color index",
+      "size": 32,
+      "meaning": "One row of sixteen words. Stage $0B selector 2 writes color starts $20, $40, $60, $20, $30 in that order. The $05:E934 row replaces the earlier $05:FB2E row at $0340. The two $1A markers at $29:FC80 and $29:FC87 can select this list in opposite directions.",
+      "refs": [
+        "00B224",
+        "00B227",
+        "00B228",
+        "00B234"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A1",
+      "size": 2,
+      "meaning": "Word incremented once at list termination while M16 is active. The later consumer is outside this review.",
+      "refs": [
+        "00B236"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00F866",
+      "width": 2,
+      "bank": "00",
+      "target": "00F8E9",
+      "use": "00D06E",
+      "meaning": "Type 2 word table at $00:F838, entry $17. X is twice the event ID."
+    },
+    {
+      "at": "00F86C",
+      "width": 2,
+      "bank": "00",
+      "target": "00F8F8",
+      "use": "00D06E",
+      "meaning": "Entry $1A in the same table."
+    },
+    {
+      "at": "00F8EA",
+      "width": 3,
+      "bank": "01",
+      "target": "01FD1F",
+      "use": "00F8E9",
+      "meaning": "Long-call operand for the X-coordinate event."
+    },
+    {
+      "at": "00F8F9",
+      "width": 3,
+      "bank": "01",
+      "target": "01FD1F",
+      "use": "00F8F8",
+      "meaning": "Long-call operand for the Y-coordinate event."
+    },
+    {
+      "at": "01FD35",
+      "width": 2,
+      "bank": "01",
+      "target": "01FD39",
+      "use": "01FD26",
+      "meaning": "Initialization entry, indexed by main state 0."
+    },
+    {
+      "at": "01FD37",
+      "width": 2,
+      "bank": "01",
+      "target": "01FD46",
+      "use": "01FD26",
+      "meaning": "Active entry, indexed by main state 2."
+    },
+    {
+      "at": "01FD4B",
+      "width": 2,
+      "bank": "01",
+      "target": "01FD4F",
+      "use": "01FD48",
+      "meaning": "Previous nonnegative side, offset 0."
+    },
+    {
+      "at": "01FD4D",
+      "width": 2,
+      "bank": "01",
+      "target": "01FD64",
+      "use": "01FD48",
+      "meaning": "Previous negative side, offset 2."
+    },
+    {
+      "at": "01FD3E",
+      "width": 2,
+      "bank": "01",
+      "target": "01FD77",
+      "use": "01FD3D",
+      "meaning": "Initial side comparison using the shared axis table."
+    },
+    {
+      "at": "01FD95",
+      "width": 2,
+      "bank": "01",
+      "target": "01FDDF",
+      "use": "01FD60",
+      "meaning": "Backward word table, ID $17 at displacement 4."
+    },
+    {
+      "at": "01FD9B",
+      "width": 2,
+      "bank": "01",
+      "target": "01FDDF",
+      "use": "01FD60",
+      "meaning": "Backward word table, ID $1A at displacement 10 decimal."
+    },
+    {
+      "at": "01FDA7",
+      "width": 2,
+      "bank": "01",
+      "target": "01FDE6",
+      "use": "01FD73",
+      "meaning": "Forward word table, ID $17 at displacement 4."
+    },
+    {
+      "at": "01FDAD",
+      "width": 2,
+      "bank": "01",
+      "target": "01FDE6",
+      "use": "01FD73",
+      "meaning": "Forward word table, ID $1A at displacement 10 decimal."
+    },
+    {
+      "at": "01FDE2",
+      "width": 2,
+      "bank": "01",
+      "target": "01FD88",
+      "use": "01FDE1",
+      "meaning": "Extract the upper nibble in M8."
+    },
+    {
+      "at": "01FDF0",
+      "width": 3,
+      "bank": "00",
+      "target": "00B1A8",
+      "use": "01FDEF",
+      "meaning": "Preserve the current event direct page around the palette load."
+    },
+    {
+      "at": "00B1AE",
+      "width": 2,
+      "bank": "00",
+      "target": "00B1B2",
+      "use": "00B1AD",
+      "meaning": "Call the palette list reader with direct page zero."
+    },
+    {
+      "at": "06A11F",
+      "width": 2,
+      "bank": "05",
+      "target": "05FB2E",
+      "use": "00B1FE",
+      "meaning": "First source word for stage $0B selector 2. At $00:B218 the bank becomes $05 before $00:B222 reads it. Destination index $20."
+    },
+    {
+      "at": "06A128",
+      "width": 2,
+      "bank": "05",
+      "target": "05E934",
+      "use": "00B1FE",
+      "meaning": "Fourth source in the same list. It also targets index $20, replacing the first row."
+    },
+    {
+      "at": "01FD2A",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "01FD29",
+      "meaning": "Check the camera after dispatch."
+    },
+    {
+      "at": "01FD30",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "01FD2F",
+      "meaning": "Release an out-of-range slot."
+    }
+  ],
+  "gaps": [
+    "The data bank is assumed to be $06 on ordinary entry, consistent with startup, the palette loop's explicit restoration and the matching X2 table in MMXCore. The entire call chain was not audited for every bank change.",
+    "This describes the CPU buffer writes only. Display transfer timing, the consumer of $00A1, interactions with palette animation and complete routes through these markers remain unverified.",
+    "Object and background graphics use other branch targets. The alternative code between $00B1B9 and $00B1DE is skipped by this entry and is not interpreted here."
+  ]
+}

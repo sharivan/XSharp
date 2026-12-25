@@ -1,0 +1,794 @@
+{
+  "id": "x2-sea-canthller",
+  "game": "X2",
+  "title": "Sea Canthller gate timing and stage 03 foreground writes",
+  "summary": "On the X2 USA revision, active route opcode $02 at offsets $05 and $3D takes a gate number and an inclusive last cell. The controller advances the stream before waiting four updates per write. It opens gate 0 upwards with eight map-4 cells at x=296, y=1272 through 1160 and gate 1 leftwards with fourteen map-6 cells at y=1352, x=1112 through 904. The $5D request follows each write. The final write sets the next velocity before the same update integrates it. XSharp should keep the gate number, map selector and directory byte offset separate. The body fixture records gate 0 on logic ticks 74, 78, 82, 86, 90, 94, 98 and 102, with raw X velocity 256 on the last tick. This is a static decode plus an existing fixture check.",
+  "sources": [
+    "docs/enemies/native/sea-canthller-source.json",
+    "XSharp.Enemies.X2/Enemies/Functional/SeaCanthllerRoute.cs",
+    "MegaEDXCore/MegaEDX/Mmx2SeaCanthllerGateMaps.cs",
+    "MegaEDXCore/MegaEDX/Mmx2SlidameExitMaps.cs",
+    "XSharp.Tests/Fixtures/Enemies/sea-canthller-body.csv"
+  ],
+  "blocks": [
+    {
+      "at": "07D762",
+      "role": "Select the body phase using even offsets in program bank $07.",
+      "notes": {
+        "07D762": "Load the phase byte. Active phase $02 uses the entry at $07:D769.",
+        "07D764": "Jump through the phase table. The active path enters at $07:D80E."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "07D800",
+      "role": "Finish initialization in 8-bit accumulator and index mode.",
+      "notes": {
+        "07D800": "SEP forces both registers to byte mode after word initialization.",
+        "07D804": "Select phase $02.",
+        "07D806": "Read the first stream opcode using the route data bank, assumed $06 from the matched receipt.",
+        "07D809": "Initialize the current operation.",
+        "07D80B": "Prepare substate zero."
+      },
+      "m": 16,
+      "x": 16,
+      "count": 7
+    },
+    {
+      "at": "07D80E",
+      "role": "Call the active route operation before the velocity integrator.",
+      "notes": {
+        "07D80E": "Read the surviving-part count in the body direct page.",
+        "07D810": "Zero enters teardown before the command can run.",
+        "07D812": "A negative byte also exits through $07:D833.",
+        "07D814": "Update the attack command first. The gate routine clears it again.",
+        "07D817": "Use the current operation as an even byte offset.",
+        "07D819": "Table $07:D84A has seven words. Offset $02 calls $07:D918.",
+        "07D81E": "A negative substate requests teardown instead of movement.",
+        "07D820": "Update the next movement magnitude.",
+        "07D823": "Integrate current velocity, including a new value set on the last gate write.",
+        "07D829": "Store $01 in the body before the final helper calls.",
+        "07D82B": "Continue with the body update after motion.",
+        "07D82F": "Tail transfer to the common handler."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 14
+    },
+    {
+      "at": "07D918",
+      "role": "Dispatch the three gate substates from route opcode $02.",
+      "notes": {
+        "07D918": "Clear the attack command every invocation, including timer-only updates.",
+        "07D91A": "Read the substate as a byte offset, $00, $02 or $04.",
+        "07D91C": "Jump through three program-bank words. Each handler returns to the caller of $07:D819."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 3
+    },
+    {
+      "at": "07D925",
+      "role": "Read the three-byte route record and advance the cursor before opening.",
+      "notes": {
+        "07D927": "Zero both bytes of X velocity.",
+        "07D929": "Zero both bytes of Y velocity.",
+        "07D92D": "Use 16-bit indexes for the route cursor while loading byte fields.",
+        "07D92F": "Read the offset from $06:CB7D. Entries at $05 and $3D are the two opening commands.",
+        "07D931": "Record byte 2 is $07 or $0D, the inclusive last cell.",
+        "07D934": "Keep the current cell separately from the route cursor.",
+        "07D936": "Record byte 1 selects gate 0 or 1.",
+        "07D939": "Save the unscaled gate number for the offset axis and motion table.",
+        "07D93B": "Only zero invokes the first-gate setup helper.",
+        "07D93D": "Call with 16-bit indexes. The helper does not change X.",
+        "07D944": "Commit cursor + 3 now, giving $0008 or $0040 before the first wait.",
+        "07D946": "Return to byte indexes.",
+        "07D94A": "Wait four active updates before the first write.",
+        "07D94E": "Select substate $02."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 22
+    },
+    {
+      "at": "07D951",
+      "role": "Count down to the next cell.",
+      "notes": {
+        "07D951": "Decrement the byte timer once per gate invocation.",
+        "07D953": "Branch to the write at $07:D956 when the counter reaches zero.",
+        "07D955": "Return without a map or cue on intermediate ticks."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 3
+    },
+    {
+      "at": "07D956",
+      "role": "Convert the cell into pixel offsets and request one map change and one cue.",
+      "notes": {
+        "07D958": "The word includes the neighboring cursor byte at +$35. The shift and mask remove it.",
+        "07D95E": "Retain (cell * 16) & $FF, so only the low nibble of the cell contributes.",
+        "07D961": "Default to a horizontal displacement.",
+        "07D964": "Set the Y displacement to zero.",
+        "07D96D": "Gate numbers at least 1 keep the horizontal displacement.",
+        "07D974": "Gate 0 copies the displacement into the Y word.",
+        "07D97A": "Gate 0 also clears the X word. A still holds the gate number.",
+        "07D97F": "Double the gate number, selecting even directory entries 0 and 2. The decoder scales this again for word indexing.",
+        "07D980": "Read the stage recipe and write the map cell before requesting the cue.",
+        "07D986": "Request $5D at the body. This is a command, with no assumption about audible output.",
+        "07D98C": "Reload four ticks. A terminal cell replaces this with a motion duration.",
+        "07D98E": "Count from the supplied last cell through zero inclusive.",
+        "07D990": "Negative after decrement enters motion setup immediately.",
+        "07D992": "Return while more cells remain."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 28
+    },
+    {
+      "at": "07D993",
+      "role": "Load post-gate motion from a five-byte record during the final write.",
+      "notes": {
+        "07D998": "Compute 5 times the original gate number, independent of the doubled recipe selector.",
+        "07D99C": "Clear the previous high accumulator byte before the table lookup.",
+        "07D9A0": "Read signed 8.8 X velocity from $06:CB66 + 5*g.",
+        "07D9A3": "Gate 0 sets +$0100 and gate 1 sets zero.",
+        "07D9A5": "Read signed 8.8 Y velocity from the next word.",
+        "07D9A8": "Gate 0 sets zero. Gate 1 sets $FF00, which moves the actor down when subtracted from Y.",
+        "07D9AC": "The duration byte is $C0 for gate 0 and $50 for gate 1.",
+        "07D9AF": "Start the motion countdown immediately.",
+        "07D9B3": "Select substate $04."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 18
+    },
+    {
+      "at": "07D9B6",
+      "role": "Count down the movement interval.",
+      "notes": {
+        "07D9B6": "The first decrement occurs on the update after the final map write.",
+        "07D9B8": "On zero, clear velocity before the active caller integrates movement again."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 3
+    },
+    {
+      "at": "07D9BB",
+      "role": "Stop movement and check the special gate branch.",
+      "notes": {
+        "07D9BB": "Clear the X low byte.",
+        "07D9BD": "Clear the X high byte.",
+        "07D9BF": "Clear the Y low byte.",
+        "07D9C1": "Clear the Y high byte.",
+        "07D9C7": "Both opening records branch to the ordinary resume path. Gate number 2 would take the special path.",
+        "07D9CB": "Force command $0A in the special path.",
+        "07D9CD": "Reset its substate."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 11
+    },
+    {
+      "at": "07D9D0",
+      "role": "Resume from the previously advanced route cursor.",
+      "notes": {
+        "07D9D2": "Reload the 16-bit next-command offset.",
+        "07D9D4": "Read the opcode at the new offset. Both opening records lead to waypoints.",
+        "07D9D7": "Store the operation for the next active update.",
+        "07D9D9": "Select its initial substate.",
+        "07D9DF": "Gate 1 skips the paired cleanup.",
+        "07D9E1": "Gate 0 invokes the matching release helper.",
+        "07D9E5": "Clear the shared byte at $1F5C after the release."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 11
+    },
+    {
+      "at": "2AA811",
+      "role": "Resolve the foreground recipe from the stage directory and the caller's selector.",
+      "notes": {
+        "2AA811": "Preserve caller flags for the return to the gate routine.",
+        "2AA812": "Force byte widths before clearing the hidden accumulator byte and doubling the selector.",
+        "2AA818": "Convert selector 0 or 2 to byte offset 0 or 4.",
+        "2AA81A": "Save the body direct page.",
+        "2AA81B": "Save the route data bank.",
+        "2AA81F": "Install data bank $04 for the directory, recipe and map words.",
+        "2AA823": "Install direct page zero so +$2C and +$2E name global displacement words.",
+        "2AA824": "Use word widths and clear carry. The subsequent masked stage shift also leaves carry clear.",
+        "2AA826": "Read the stage and adjacent byte, retaining just the low stage byte.",
+        "2AA82C": "Index the first directory in words. Stage 03 contributes $0006.",
+        "2AA82F": "Add the stage-relative offset at $04:DE2A ($0060) to the selector byte offset in A.",
+        "2AA833": "Read the absolute recipe address from $04:DE84 or $04:DE88 for the two active gates.",
+        "2AA836": "Store its low word. The pointer reads use the installed data bank.",
+        "2AA83B": "Seed the first layer parameter with $5000.",
+        "2AA841": "Copy the word at $09C5 as its companion parameter.",
+        "2AA847": "Read header and first control together. Both gate records have low byte $01.",
+        "2AA849": "A nonzero word continues to the layer test.",
+        "2AA84B": "An empty word takes the common return."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 32
+    },
+    {
+      "at": "2AA84E",
+      "role": "Select the foreground path for a header with bit 0 set.",
+      "notes": {
+        "2AA84E": "Shift the header bit into carry.",
+        "2AA84F": "Both opening records branch with X still zero, skipping the alternate layer."
+      },
+      "m": 16,
+      "x": 16,
+      "count": 2
+    },
+    {
+      "at": "2AA860",
+      "role": "Decode each strip, combine its coordinates with the caller's offsets and resolve its map source.",
+      "notes": {
+        "2AA860": "Save the foreground layer offset, zero for these writes.",
+        "2AA862": "The first strip starts one byte after the header.",
+        "2AA867": "Reset the per-strip first-cell latch.",
+        "2AA86A": "Reset the count tested at the end of the strip.",
+        "2AA870": "Default to updating the X coordinate.",
+        "2AA873": "Read the control byte and its neighbor as a word.",
+        "2AA875": "Ignore bit 7 and the neighbor for the length and axis tests.",
+        "2AA878": "Zero ends the strip list. Both recipes terminate at +8.",
+        "2AA87A": "Bits 1 through 6 give the cell count. Bit 0 selects the increment axis.",
+        "2AA87B": "Gate 1 control $82 keeps the horizontal path. Gate 0 control $83 takes the vertical path. Each supplies one cell.",
+        "2AA883": "The two increments select coordinate word +$02 for vertical strips.",
+        "2AA886": "Store the direction-dependent parameter $0001 or $0020.",
+        "2AA888": "Keep one cell for either opening recipe.",
+        "2AA88F": "Save bits 7 and 0 separately for downstream processing.",
+        "2AA893": "Read the strip X base, 296 or 904.",
+        "2AA896": "Add the displacement set in the body routine.",
+        "2AA898": "Store the resulting X pixel coordinate.",
+        "2AA89C": "Read the strip Y base, 1160 or 1352.",
+        "2AA89F": "Add its Y displacement independently.",
+        "2AA8A1": "Store the resulting Y pixel coordinate.",
+        "2AA8A5": "Read the relative map offset at recipe +6, $0075 or $0067.",
+        "2AA8A8": "Add the recipe base within data bank $04. The resulting addresses are $04:E305 and $04:E309.",
+        "2AA8AA": "Store the calculated map pointer, separate from the recipe pointer.",
+        "2AA8AE": "Save the cursor of the next control byte across coordinate lookup.",
+        "2AA8B1": "A nonzero layer offset would take the alternate helper. Gate recipes stay on the foreground path.",
+        "2AA8B3": "Convert the pixel pair to a foreground map byte offset.",
+        "2AA8B7": "Skip the alternate layer helper."
+      },
+      "m": 16,
+      "x": 16,
+      "count": 44
+    },
+    {
+      "at": "2AA8BD",
+      "role": "Commit the map word to WRAM before any per-cell display helper.",
+      "notes": {
+        "2AA8BD": "Recover the next strip position.",
+        "2AA8BF": "Apply the layer bias to the coordinate result, zero on the foreground path.",
+        "2AA8C2": "Dereference the calculated map pointer in bank $04, obtaining $0004 or $0006.",
+        "2AA8C4": "Write the foreground word at $7E:2800 plus the resolved byte index.",
+        "2AA8C8": "Call the per-cell helper after the WRAM write. Its result cannot skip that write.",
+        "2AA8CD": "Advance the map source by a word across the two increments.",
+        "2AA8D0": "Select which coordinate to advance, 0 for X or 2 for Y.",
+        "2AA8D9": "Store the selected coordinate plus 16 pixels.",
+        "2AA8DC": "Decrement the strip length.",
+        "2AA8DE": "Repeat for a longer strip. Each gate call consumes exactly one cell.",
+        "2AA8E3": "Skip the trailing helper if the strip count stayed zero.",
+        "2AA8E5": "Run the trailing helper conditionally.",
+        "2AA8E8": "Read the next seven-byte strip or its terminator."
+      },
+      "m": 16,
+      "x": 16,
+      "count": 22
+    },
+    {
+      "at": "2AA8EB",
+      "role": "Restore the body context after the terminator.",
+      "notes": {
+        "2AA8EB": "Restore the route data bank.",
+        "2AA8EC": "Restore the body direct page.",
+        "2AA8ED": "Restore the saved width flags, both byte-sized at the gate caller."
+      },
+      "m": 16,
+      "x": 16,
+      "count": 3
+    },
+    {
+      "at": "2AA8EE",
+      "role": "Return to the body with the saved widths.",
+      "notes": {
+        "2AA8EE": "Resume at $07:D984 for the opening cue."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 1
+    },
+    {
+      "at": "08CC28",
+      "role": "Enter the foreground address calculation with word registers.",
+      "notes": {
+        "08CC28": "Start the foreground layout lookup.",
+        "08CC2B": "Return the byte offset in A as well as X."
+      },
+      "m": 16,
+      "x": 16,
+      "count": 2
+    },
+    {
+      "at": "08CC3C",
+      "role": "Convert pixels to a word-aligned byte offset using the stage layout in WRAM.",
+      "notes": {
+        "08CC3F": "Low word of the foreground layout base.",
+        "08CC44": "Set its bank byte to $7E via a word store.",
+        "08CC4C": "The local Y cell row contributes (Y & $F0) << 1, a 32-byte row stride.",
+        "08CC56": "The local X cell column contributes ((X & $FF) >> 3) & $FE.",
+        "08CC5C": "Save the sum, the byte offset within a 16 by 16 cell scene.",
+        "08CC61": "Mask the high X byte to a five-bit scene column.",
+        "08CC64": "Reuse scratch +$04 for the scene column.",
+        "08CC68": "Select the five-bit scene row and shift it down three places for a 32-column layout.",
+        "08CC6F": "Add the scene column. Gate 0 uses layout index $81. Gate 1 crosses from $A4 to $A3.",
+        "08CC72": "Read the layout word at $7E:E800 plus the scene index.",
+        "08CC74": "Only the low byte supplies the scene ID.",
+        "08CC79": "After XBA the shift multiplies the ID by $0200 in a 16-bit accumulator.",
+        "08CC7B": "Add the within-scene byte offset. The actual scene ID depends on loaded WRAM.",
+        "08CC7D": "Return the result in X and A."
+      },
+      "m": 16,
+      "x": 16,
+      "count": 38
+    }
+  ],
+  "fields": [
+    {
+      "base": "Sea Canthller body direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase byte, value $02 selects active travel.",
+      "refs": [
+        "07D762",
+        "07D804"
+      ]
+    },
+    {
+      "base": "Sea Canthller body direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even operation offset. Value $02 dispatches the gate handler, independently of the phase field.",
+      "refs": [
+        "07D809",
+        "07D817",
+        "07D9CB",
+        "07D9D7"
+      ]
+    },
+    {
+      "base": "Sea Canthller body direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Gate phase offsets $00, $02 and $04 select preparation, cell updates and motion. The caller also checks bit 7 for exit.",
+      "refs": [
+        "07D80B",
+        "07D81C",
+        "07D91A",
+        "07D94E",
+        "07D9B3",
+        "07D9D9"
+      ]
+    },
+    {
+      "base": "Sea Canthller body direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity, in units of 1/256 pixel per update. The last gate-0 write starts rightward travel.",
+      "refs": [
+        "07D927",
+        "07D9A3",
+        "07D9BB",
+        "07D9BD"
+      ]
+    },
+    {
+      "base": "Sea Canthller body direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed native vertical velocity. Gate 1 sets $FF00. Subtracting that signed word adds one pixel per update to screen Y.",
+      "refs": [
+        "07D929",
+        "07D9A8",
+        "07D9BF",
+        "07D9C1"
+      ]
+    },
+    {
+      "base": "Sea Canthller body direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Unscaled gate number. Zero displaces Y and the other opening command displaces X. Double it to obtain the map selector.",
+      "refs": [
+        "07D939",
+        "07D969",
+        "07D993",
+        "07D998",
+        "07D9C3",
+        "07D9DD"
+      ]
+    },
+    {
+      "base": "Sea Canthller body direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Countdown in active body updates. Four per cell, then 192 or 80 for post-gate movement.",
+      "refs": [
+        "07D94A",
+        "07D951",
+        "07D98C",
+        "07D9AF",
+        "07D9B6"
+      ]
+    },
+    {
+      "base": "Sea Canthller body direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Inclusive descending cell index, $07 or $0D initially. Decrementing zero to $FF starts motion in the same update.",
+      "refs": [
+        "07D934",
+        "07D958",
+        "07D98E"
+      ]
+    },
+    {
+      "base": "Sea Canthller body direct page",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Byte offset from $06:CB7D. Advances by three during preparation, before any map changes.",
+      "refs": [
+        "07D92F",
+        "07D944",
+        "07D9D2"
+      ]
+    },
+    {
+      "base": "Sea Canthller body direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Attack command. The gate routine suppresses the value produced by the earlier attack update on every gate tick.",
+      "refs": [
+        "07D918"
+      ]
+    },
+    {
+      "base": "Route record in $06:CB7D + cursor",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Gate number $00 at command $06:CB82 and $01 at command $06:CBBA.",
+      "refs": [
+        "07D936"
+      ]
+    },
+    {
+      "base": "Route record in $06:CB7D + cursor",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Last cell index, 7 and 13 respectively. Both records are three bytes including opcode $02.",
+      "refs": [
+        "07D931"
+      ]
+    },
+    {
+      "base": "Motion record in $06:CB66 + 5 * gate number",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Signed X velocity word. The two opening records supply $0100 and $0000.",
+      "refs": [
+        "07D9A0"
+      ]
+    },
+    {
+      "base": "Motion record in $06:CB66 + 5 * gate number",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Signed Y velocity word. The two opening records supply $0000 and $FF00.",
+      "refs": [
+        "07D9A5"
+      ]
+    },
+    {
+      "base": "Motion record in $06:CB66 + 5 * gate number",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "Post-write movement duration in updates, $C0 or $50.",
+      "refs": [
+        "07D9AC"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Stage ID. The decoder masks away the upper byte and doubles the ID to address a relative directory word.",
+      "refs": [
+        "2AA826",
+        "2AA829",
+        "2AA82C"
+      ]
+    },
+    {
+      "base": "Stage directory at $04:DE24",
+      "offset": "+$06",
+      "size": 2,
+      "meaning": "Stage 03 relative byte offset $0060. Add this to the directory base and then add two bytes per selector.",
+      "refs": [
+        "2AA82F",
+        "2AA833"
+      ]
+    },
+    {
+      "base": "Map helper direct page $0000",
+      "offset": "+$2C",
+      "size": 2,
+      "meaning": "Horizontal displacement in pixels. Set before the helper changes the direct page, read with D zero.",
+      "refs": [
+        "07D961",
+        "07D971",
+        "07D97A",
+        "2AA896"
+      ]
+    },
+    {
+      "base": "Map helper direct page $0000",
+      "offset": "+$2E",
+      "size": 2,
+      "meaning": "Vertical displacement in pixels. Set explicitly to zero for the second gate.",
+      "refs": [
+        "07D964",
+        "07D974",
+        "2AA89F"
+      ]
+    },
+    {
+      "base": "Map helper direct page $0000",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Absolute recipe address within data bank $04. Also the origin of the relative map data offsets.",
+      "refs": [
+        "2AA836",
+        "2AA847",
+        "2AA873",
+        "2AA8A8"
+      ]
+    },
+    {
+      "base": "Bank $04 gate recipe",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Header with bit 0 set for foreground.",
+      "refs": [
+        "2AA847",
+        "2AA84E",
+        "2AA84F"
+      ]
+    },
+    {
+      "base": "Bank $04 gate recipe",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Control $83 or $82. Bit 0 selects the axis and bits 1 through 6 encode a one-cell strip. A zero low seven-bit value at +$08 ends the recipe.",
+      "refs": [
+        "2AA873",
+        "2AA875",
+        "2AA878",
+        "2AA87A",
+        "2AA88F"
+      ]
+    },
+    {
+      "base": "Bank $04 gate recipe",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Unsigned base X in pixels, 296 for gate 0 or 904 for gate 1.",
+      "refs": [
+        "2AA893"
+      ]
+    },
+    {
+      "base": "Bank $04 gate recipe",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Unsigned base Y in pixels, 1160 for gate 0 or 1352 for gate 1.",
+      "refs": [
+        "2AA89C"
+      ]
+    },
+    {
+      "base": "Bank $04 gate recipe",
+      "offset": "+$06",
+      "size": 2,
+      "meaning": "Offset relative to the recipe header. $0075 at $04:E296 resolves to $04:E305. $0067 at $04:E2A8 resolves to $04:E309.",
+      "refs": [
+        "2AA8A5",
+        "2AA8A8"
+      ]
+    },
+    {
+      "base": "Map helper direct page $0000",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Constructed map pointer in bank $04. Advance by two after each cell.",
+      "refs": [
+        "2AA8AA",
+        "2AA8C2",
+        "2AA8CB",
+        "2AA8CD"
+      ]
+    },
+    {
+      "base": "Map helper direct page $0000",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Computed X coordinate in pixels, later used for local column and scene column.",
+      "refs": [
+        "2AA898",
+        "08CC4E",
+        "08CC5E"
+      ]
+    },
+    {
+      "base": "Map helper direct page $0000",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Computed Y coordinate in pixels, later used for local row and scene row.",
+      "refs": [
+        "2AA8A1",
+        "08CC46",
+        "08CC66"
+      ]
+    },
+    {
+      "base": "Map helper direct page $0000",
+      "offset": "+$10",
+      "size": 3,
+      "meaning": "Long foreground layout pointer $7E:E800. The bank is set by a word write which also zeros the following byte.",
+      "refs": [
+        "08CC3F",
+        "08CC44",
+        "08CC72"
+      ]
+    },
+    {
+      "base": "Map helper direct page $0000",
+      "offset": "+$06",
+      "size": 2,
+      "meaning": "Byte offset within a scene. A scene has 16 rows of 16 little-endian cell words.",
+      "refs": [
+        "08CC5C",
+        "08CC7B"
+      ]
+    },
+    {
+      "base": "WRAM foreground scene data",
+      "offset": "$7E:2800 + X",
+      "size": 2,
+      "meaning": "Map ID word, 4 or 6 here. The byte offset X uses the runtime layout ID times $0200 plus the within-scene offset, with 16-bit arithmetic.",
+      "refs": [
+        "08CC7B",
+        "2AA8C1",
+        "2AA8C4"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07D769",
+      "width": 2,
+      "bank": "07",
+      "target": "07D80E",
+      "use": "07D764",
+      "meaning": "Active body phase at byte offset $02 of the program-bank phase table."
+    },
+    {
+      "at": "07D84C",
+      "width": 2,
+      "bank": "07",
+      "target": "07D918",
+      "use": "07D819",
+      "meaning": "Gate command $02 in the seven-entry active operation table at $07:D84A."
+    },
+    {
+      "at": "07D91F",
+      "width": 2,
+      "bank": "07",
+      "target": "07D925",
+      "use": "07D91C",
+      "meaning": "Gate substate $00 prepares the three-byte record."
+    },
+    {
+      "at": "07D921",
+      "width": 2,
+      "bank": "07",
+      "target": "07D951",
+      "use": "07D91C",
+      "meaning": "Gate substate $02 waits and writes a single cell when due."
+    },
+    {
+      "at": "07D923",
+      "width": 2,
+      "bank": "07",
+      "target": "07D9B6",
+      "use": "07D91C",
+      "meaning": "Gate substate $04 counts down motion before resuming the route."
+    },
+    {
+      "at": "07D93E",
+      "width": 3,
+      "bank": "08",
+      "target": "08DCDD",
+      "use": "07D93D",
+      "meaning": "First-gate setup with the 16-bit route index live."
+    },
+    {
+      "at": "07D981",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AA811",
+      "use": "07D980",
+      "meaning": "Common map decoder called with an already doubled gate number."
+    },
+    {
+      "at": "07D987",
+      "width": 3,
+      "bank": "00",
+      "target": "00851E",
+      "use": "07D986",
+      "meaning": "Body-relative request for command $5D after every gate write."
+    },
+    {
+      "at": "07D9E2",
+      "width": 3,
+      "bank": "08",
+      "target": "08DD02",
+      "use": "07D9E1",
+      "meaning": "First-gate release after the motion countdown."
+    },
+    {
+      "at": "04DE84",
+      "width": 2,
+      "bank": "04",
+      "target": "04E290",
+      "use": "2AA833",
+      "meaning": "Stage 03 selector 0 in a directory of two-byte recipe addresses. Data bank $04 is installed at $2A:A81F."
+    },
+    {
+      "at": "04DE88",
+      "width": 2,
+      "bank": "04",
+      "target": "04E2A2",
+      "use": "2AA833",
+      "meaning": "Stage 03 selector 2, four bytes past the first recipe pointer. The intervening selector 1 is skipped."
+    },
+    {
+      "at": "2AA8B4",
+      "width": 3,
+      "bank": "08",
+      "target": "08CC28",
+      "use": "2AA8B3",
+      "meaning": "Foreground coordinate lookup with both widths set to 16 bits."
+    },
+    {
+      "at": "08CC29",
+      "width": 2,
+      "bank": "08",
+      "target": "08CC3C",
+      "use": "08CC28",
+      "meaning": "Select the foreground layout pointer and run the common pixel calculation."
+    }
+  ],
+  "gaps": [
+    "The stream and motion reads assume data bank $06, consistent with the pinned receipt and the two gate records. The outer bank setup and the general actor scheduler are outside these blocks. The startup SEP, byte operands and local REP/SEP pairs support 8-bit actor entry widths.",
+    "The special gate number 2 path exists in code. Neither opening record selects it. The early-exit restoration sequence and the final silent write use a separate exit handler and are outside this review.",
+    "The loaded scene IDs at $7E:E881, $7E:E8A4 and $7E:E8A3 determine the final WRAM addresses. These were not sampled. The conditional display helpers, actual screen updates, cue playback and full-scene timing have not been validated here."
+  ]
+}

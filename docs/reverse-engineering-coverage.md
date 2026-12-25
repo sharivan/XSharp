@@ -1,5 +1,35 @@
 # Reverse engineering coverage
 
+## First annotated routines, December 25
+
+The [routine index](parity/native-code/README.md) links the decoded
+65C816 instructions, register widths, comments, fields and pointer tables.
+The three call indexes distinguish direct calls and jumps from dynamic
+dispatch. The interrupt routines in X2 and X3 show both the ROM address
+and the execution address in bank $7E. The [checkpoint report](parity/native-checkpoints/README.md)
+resolves 160 physical records and checks 123 default Sandbox records
+against the images, including the signed background coordinates.
+
+The table below counts verified image bytes as of the first 101 reviews
+on top of `08becaa4`. The previous column uses the same local scope
+before adding the reviews. The gain can be smaller than the instruction
+listings because earlier assertions and catalog symbols overlap the new
+notes. The last column uses the full unheadered image size.
+
+| Game | Documentation | All local before | All local after | Gain | Share |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| X1 | 83,692 | 97,932 | 106,851 | 8,919 | 6.793% |
+| X2 | 83,282 | 116,680 | 126,133 | 9,453 | 8.019% |
+| X3 | 66,952 | 82,189 | 95,763 | 13,574 | 4.566% |
+| Total | 233,926 | 296,801 | 328,747 | 31,946 | 6.270% |
+
+Reproduce the local union with `python -B tools/parity/audit_research_symbols.py --all-local`.
+Regenerate and check each report using the commands in its index. The
+audit counts tracked files, including staged additions. Treat numbers in
+older sections as snapshots. Neither an instruction address nor a
+verified range proves that every dynamic path is understood. Whole-scene
+replay validation remains separate.
+
 ## XSharp alone, 2026-12-24
 
 Run `python -B tools/parity/audit_research_symbols.py --xsharp-only`

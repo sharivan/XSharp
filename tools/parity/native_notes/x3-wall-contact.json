@@ -1,0 +1,1051 @@
+{
+  "id": "x3-wall-contact",
+  "game": "X3",
+  "title": "Wall slide, kick preparation and airborne pose handoff",
+  "summary": "Static X3 USA review. The player entry at $04:8002 selects 8-bit A and indices, then loads D=$09D8. The byte at +$02 indexes a bank-$04 word table at $824B via $04:8241. Offsets $10 and $12 point to $8837 and $8958. Each reads +$03 as an even byte offset with no local bounds check. Local REP/SEP pairs cover 16-bit speed arithmetic. A slide request returns to the falling update, while an active slide tests fresh Jump before floor or side loss. Animation flag $40 changes facing without overwriting the stored wall side. Kick entry falls through to its first countdown. The underflow update assigns velocity without moving and the next phase can request another kick before integration. A held Jump at phase expiry resumes action $06 at substate $02 with a new pose. These distinctions matter when comparing XSharp action, pose, stored velocity and displacement on successive updates.",
+  "sources": [
+    "docs/parity/x3-presentation-checks.md",
+    "docs/parity/x3-player-wait.md",
+    "docs/parity/x3-player-wait-source.json",
+    "docs/development/player-armors.md"
+  ],
+  "blocks": [
+    {
+      "at": "048573",
+      "m": 8,
+      "x": 8,
+      "role": "Admit wall slide during ordinary fall.",
+      "notes": {
+        "048573": "Nonzero +$B8 skips the request.",
+        "048579": "Keep held horizontal bits. BIT requires overlap with the contact mask.",
+        "048581": "Contact code $36 excludes sliding even with a matching side.",
+        "048585": "Request action $12 through a returning call. Execution continues at $8588 in the same fall update.",
+        "04857D": "No matching side goes straight to the remainder of the fall update."
+      },
+      "count": 10
+    },
+    {
+      "at": "048837",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch action $10 by kick substate.",
+      "notes": {
+        "048837": "Use +$03 as a byte displacement, with four word entries at offsets $00,$02,$04,$06.",
+        "048839": "The indirect jump stays in the program bank."
+      },
+      "count": 2
+    },
+    {
+      "at": "048844",
+      "m": 8,
+      "x": 8,
+      "role": "Latch the kick direction and establish the first pose.",
+      "notes": {
+        "048846": "Select preparation phase $02.",
+        "048852": "Call the shared service with command $08.",
+        "048858": "Copy the retained wall side into current facing.",
+        "048862": "Seed the fast-kick eligibility counter with $10 when the bit was set.",
+        "048864": "Clear the two adjacent bytes +$79 and +$7A.",
+        "048868": "Prepare the player animation set using the current variant.",
+        "048873": "Try the secondary slot setup. Its return path restores 8-bit registers.",
+        "048879": "Add the pose-family bias to $22.",
+        "04884A": "Set bit 0 without clearing other bits in +$C2.",
+        "04884E": "Start the countdown at four. This same update reaches DEC at $887E.",
+        "04885E": "If +$36 bit 7 is clear, preserve the existing +$56 counter.",
+        "04886F": "Rebuild the upper orientation bits from +$69 while preserving the low six bits.",
+        "04887B": "Select the kick script, then fall through into its preparation tick."
+      },
+      "count": 27
+    },
+    {
+      "at": "04887E",
+      "m": 8,
+      "x": 8,
+      "role": "Count down preparation and service the kick pose.",
+      "notes": {
+        "048880": "Underflow bypasses both the shot and pose servicing below.",
+        "048884": "Nonzero +$59 also enters the shot helper.",
+        "048888": "Only the $40 shot bit of +$3B is checked in this phase.",
+        "048893": "Tail-call the pose service with fallback $72. This phase never probes Jump or calls the motion integrator.",
+        "04887E": "Decrement first. Values 3,2,1,0 stay here, then $FF launches.",
+        "04888E": "Use the preparation-specific shot routine with base $22."
+      },
+      "count": 11
+    },
+    {
+      "at": "048896",
+      "m": 8,
+      "x": 8,
+      "role": "Install launch speed with a temporary reversal of facing.",
+      "notes": {
+        "048898": "Select active kick phase $04.",
+        "04889C": "Initialize eight active visits.",
+        "04889E": "Toggle +$69 bit 6 so the horizontal impulse points away from the wall.",
+        "0488A1": "Load the action $10 motion record. Under DB=$06, $B272 + 3*$10 = $B2A2 supplies X=$0178, Y=$0553 and gravity $40.",
+        "0488A4": "Widen A only. The following LDX and STX are byte operations.",
+        "0488AB": "A zero +$56 keeps the ordinary $0178 magnitude.",
+        "0488AF": "Nonzero +$6C also suppresses the faster impulse.",
+        "0488B3": "On the fast branch, write byte $10 to +$55 and choose $0375.",
+        "0488B8": "Store unsigned magnitude before applying direction.",
+        "0488BA": "16-bit BIT uses bit 14 of +$68..+$69, namely bit 6 of +$69.",
+        "0488BC": "Set V keeps the positive value. Otherwise complement and increment to negate.",
+        "0488C2": "Commit signed Q8 horizontal velocity.",
+        "0488C6": "Restore facing via the same toggle and return without integration."
+      },
+      "count": 23
+    },
+    {
+      "at": "0488C9",
+      "m": 8,
+      "x": 8,
+      "role": "Check shot and ceiling before another kick.",
+      "notes": {
+        "0488CB": "Retained shot state also enters the shot path.",
+        "0488D1": "Skip shooting if neither +$59 nor fresh Shot is present.",
+        "0488D5": "Use the active-shot helper with base $22.",
+        "0488DA": "Test ceiling bit $08 of the combined contact byte.",
+        "0488DE": "Ceiling contact requests fall before any fresh Jump test."
+      },
+      "count": 11
+    },
+    {
+      "at": "0488E1",
+      "m": 8,
+      "x": 8,
+      "role": "Handle a fresh Jump against a latched contact.",
+      "notes": {
+        "0488E3": "Fresh Jump is tested only in active phase $04 here.",
+        "0488E5": "Without an edge, proceed to the active countdown.",
+        "0488E9": "A clear sign bit routes through the geometric probes.",
+        "0488EB": "Otherwise isolate the direction bit into Y.",
+        "0488EE": "Clear then increment +$81 to one.",
+        "0488F2": "Request another kick without decrementing +$4E."
+      },
+      "count": 10
+    },
+    {
+      "at": "0488F5",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve headroom, side contact and exceptional tile results.",
+      "notes": {
+        "048903": "Code $3E has its own response when +$8A is zero.",
+        "048907": "Code $3F has a second exceptional response.",
+        "048909": "The branch displacement is zero. Either overflow result reaches the same JMP.",
+        "0488F5": "Check headroom. Carry set skips the side probe.",
+        "0488FB": "Probe the two sides. Carry clear keeps the current kick running.",
+        "04890B": "Accept the probe direction in Y and request another kick."
+      },
+      "count": 10
+    },
+    {
+      "at": "04890E",
+      "m": 8,
+      "x": 8,
+      "role": "Route active kick contact $3E.",
+      "notes": {
+        "048910": "Nonzero +$8A falls back to the ordinary kick request.",
+        "048914": "Write response value $02 before calling the special handler.",
+        "048916": "Run the $3E handler and return without the normal kick tick."
+      },
+      "count": 6
+    },
+    {
+      "at": "04891B",
+      "m": 8,
+      "x": 8,
+      "role": "Route active kick contact $3F.",
+      "notes": {
+        "04891D": "Nonzero +$8A again selects the ordinary kick request.",
+        "04891F": "Otherwise transfer to the branch selecting action $0C."
+      },
+      "count": 3
+    },
+    {
+      "at": "048922",
+      "m": 8,
+      "x": 8,
+      "role": "Expire the active kick or continue airborne with held Jump.",
+      "notes": {
+        "048922": "Only the ordinary path consumes an active tick.",
+        "048924": "Nonzero remainder selects movement at $8940.",
+        "048928": "Check held Jump, distinct from the fresh edge at $88E1.",
+        "048932": "Enter substate $02, skipping the air action initializer.",
+        "048937": "Choose selector $03 plus the current pose-family bias.",
+        "048939": "Install the new airborne script. This expiry path returns without integration.",
+        "04892A": "A released Jump exits to fall.",
+        "04892E": "Write action $06 directly, bypassing the usual substate reset."
+      },
+      "count": 14
+    },
+    {
+      "at": "04893D",
+      "m": 8,
+      "x": 8,
+      "role": "Release into falling action.",
+      "notes": {
+        "04893D": "The fall helper selects action $08, clears +$03 and sets +$2F to $08."
+      },
+      "count": 1
+    },
+    {
+      "at": "048940",
+      "m": 8,
+      "x": 8,
+      "role": "Advance an uninterrupted active kick.",
+      "notes": {
+        "048940": "Integrate through the gravity-aware motion wrapper. From a timer of eight, only remainders seven through one reach this call.",
+        "048945": "Service the pose with fallback base $72 after moving."
+      },
+      "count": 3
+    },
+    {
+      "at": "048948",
+      "m": 8,
+      "x": 8,
+      "role": "Handle optional kick delay phase $06.",
+      "notes": {
+        "048948": "Decrement the separate +$84 countdown.",
+        "04894A": "Stay in phase $06 until the result is zero.",
+        "04894E": "Return to active phase $04 on zero without moving here."
+      },
+      "count": 5
+    },
+    {
+      "at": "048951",
+      "m": 8,
+      "x": 8,
+      "role": "Toggle the direction bit used to sign the launch velocity.",
+      "notes": {
+        "048953": "Invert only bit 6.",
+        "048955": "Two invocations around the speed setup restore the original +$69."
+      },
+      "count": 4
+    },
+    {
+      "at": "048958",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch action $12 by slide substate.",
+      "notes": {
+        "048958": "Load +$03. The table has two word entries at displacements $00 and $02.",
+        "04895A": "Jump within bank $04 to setup or continued contact."
+      },
+      "count": 2
+    },
+    {
+      "at": "048961",
+      "m": 8,
+      "x": 8,
+      "role": "Cache slide speed and select the first slide pose.",
+      "notes": {
+        "048963": "Set continued slide phase $02.",
+        "048967": "Set bit 0 of +$C2, also set on kick entry.",
+        "048974": "Arm eight visits with suppressed vertical speed.",
+        "048978": "Store the original wall side in +$4E before animation can change facing.",
+        "048981": "Save signed vertical velocity at +$61..+$62.",
+        "048983": "Clear +$79..+$7A together.",
+        "048987": "Prepare the player animation set.",
+        "04896B": "Call the shared service with command $12.",
+        "04896F": "The action $12 record at DB=$06, $B272+3*$12=$B2A8 supplies X magnitude $0100, Y=$FE00 and gravity zero.",
+        "04897A": "Restore the ordinary $0178 magnitude at +$5C.",
+        "04897D": "The speed copy and the following zero store both span two bytes.",
+        "04898D": "Add the pose-family bias to base $1F.",
+        "04898F": "Install the slide script, then immediately run its first continued tick."
+      },
+      "count": 22
+    },
+    {
+      "at": "048992",
+      "m": 8,
+      "x": 8,
+      "role": "Advance slide animation before deriving facing and evaluating Jump.",
+      "notes": {
+        "048994": "A retained shot request also selects the shooting path.",
+        "04899A": "Otherwise require the fresh Shot bit.",
+        "04899E": "Offer the slide base $1F to the active-shot helper.",
+        "0489A3": "Service the animation first with fallback base $6F.",
+        "0489A8": "Extract only bit 6 of the updated animation flags.",
+        "0489AA": "Save the marker temporarily in absolute scratch $0000.",
+        "0489AF": "XOR the marker with the retained wall side, independent of previous facing.",
+        "0489B2": "Write the new logical facing without changing +$4E.",
+        "0489BA": "Mirror it into the orientation bits while retaining the lower six bits.",
+        "0489BE": "Fresh Jump has priority over floor and side-loss checks below.",
+        "0489C0": "Without Jump, proceed to ordinary contact checks.",
+        "0489C4": "Write the original side before calling the side probe.",
+        "0489C6": "Probe contact. This path does not branch on its returned carry.",
+        "0489CE": "If neither low contact bit is present, leave +$81 untouched.",
+        "0489D2": "Otherwise set +$81 to one.",
+        "0489D6": "Prepare Y as stored side XOR $40. The receiving helper inverts it again.",
+        "0489D9": "Request kick action $10 without running the slide movement tail."
+      },
+      "count": 34
+    },
+    {
+      "at": "0489DC",
+      "m": 8,
+      "x": 8,
+      "role": "Exit on floor contact when Jump did not intervene.",
+      "notes": {
+        "0489DE": "Floor bit $04 precedes the horizontal contact test.",
+        "0489E2": "Route to the grounded reset path."
+      },
+      "count": 4
+    },
+    {
+      "at": "0489E5",
+      "m": 8,
+      "x": 8,
+      "role": "Require sustained side contact.",
+      "notes": {
+        "0489E7": "Keep held horizontal bits only.",
+        "0489EB": "No overlap with contact bits requests fall.",
+        "0489F1": "A matching side still fails for contact code $36.",
+        "0489F3": "Exit via the falling action helper."
+      },
+      "count": 8
+    },
+    {
+      "at": "0489F6",
+      "m": 8,
+      "x": 8,
+      "role": "Check special wall material $3E.",
+      "notes": {
+        "0489F8": "Nonzero +$8A bypasses both special material checks.",
+        "0489FA": "Sample the wall-side location using the +$4F direction test.",
+        "0489FF": "Other results continue to the $3F comparison.",
+        "048A03": "Set response byte $26 to $02.",
+        "048A05": "Call the special response and return without normal integration."
+      },
+      "count": 9
+    },
+    {
+      "at": "048A0A",
+      "m": 8,
+      "x": 8,
+      "role": "Check special wall material $3F.",
+      "notes": {
+        "048A0C": "Any other result proceeds to ordinary movement.",
+        "048A0E": "Transfer to the special action $0C request."
+      },
+      "count": 3
+    },
+    {
+      "at": "048A11",
+      "m": 8,
+      "x": 8,
+      "role": "Restore the cached vertical speed and impose the initial slide delay.",
+      "notes": {
+        "048A13": "Restore low velocity byte.",
+        "048A17": "Restore high velocity byte.",
+        "048A1B": "A zero counter keeps the restored velocity.",
+        "048A1D": "If positive on entry, consume a tick and clear both velocity bytes even when the decrement reaches zero.",
+        "048A21": "The ninth uninterrupted normal slide visit is the first retaining $FE00, or two pixels downward in positive-up Q8.",
+        "048A23": "Integrate stored velocity through $02:D78E. Only the vertical component was suppressed.",
+        "048A26": "Transfer to the secondary effect checks after integration."
+      },
+      "count": 11
+    },
+    {
+      "at": "04A5D9",
+      "m": 8,
+      "x": 8,
+      "role": "Return a moving slide or active kick to the matching fallback frame.",
+      "notes": {
+        "04A5D9": "Save the fallback selector base, $6F for slide or $72 for kick.",
+        "04A5DE": "Negative +$50 skips the countdown and keeps the current script.",
+        "04A5E2": "Skip replacement while the decremented value remains nonnegative.",
+        "04A5E6": "On underflow, restore the default pose-family bias $50.",
+        "04A5EA": "Save the current duration counter.",
+        "04A5EF": "Use the low four marker bits as the phase within the pose sequence.",
+        "04A5F2": "Add that phase to the saved fallback selector base.",
+        "04A5F5": "Install the matching fallback script entry.",
+        "04A5FB": "Restore the old duration, avoiding a restart of this frame.",
+        "04A5FD": "Advance once after preserving or replacing the active script."
+      },
+      "count": 17
+    },
+    {
+      "at": "04A617",
+      "m": 8,
+      "x": 8,
+      "role": "Handle kick preparation pose expiry separately.",
+      "notes": {
+        "04A619": "A negative counter goes to the ordinary tick path.",
+        "04A61D": "A nonnegative result after decrement also goes to that path.",
+        "04A61F": "On underflow use the supplied selector $72 directly, without adding a phase.",
+        "04A624": "Restore the $50 bias, then return without the ordinary animation tick."
+      },
+      "count": 8
+    },
+    {
+      "at": "04A627",
+      "m": 8,
+      "x": 8,
+      "role": "Continue the usual preparation pose tick.",
+      "notes": {
+        "04A627": "All other preparation visits advance through the shared animation tick."
+      },
+      "count": 1
+    },
+    {
+      "at": "04A77D",
+      "m": 8,
+      "x": 8,
+      "role": "Request a kick and retain its direction.",
+      "notes": {
+        "04A77D": "Normalize A and indices to eight bits.",
+        "04A77F": "Clear +$55 and +$6C before setting the next action.",
+        "04A784": "Convert the low byte of Y to the stored wall direction by toggling bit 6.",
+        "04A786": "Retain that direction in +$4F.",
+        "04A78A": "The common setter writes $10 to +$02, zeroes +$03 and returns."
+      },
+      "count": 8
+    },
+    {
+      "at": "04A78D",
+      "m": 8,
+      "x": 8,
+      "role": "Request a wall slide.",
+      "notes": {
+        "04A78D": "Normalize A and indices to eight bits.",
+        "04A78F": "Clear +$55, +$2F and +$6C.",
+        "04A797": "The common setter writes action $12 and substate zero, returning to the caller."
+      },
+      "count": 6
+    },
+    {
+      "at": "04B8F4",
+      "m": 8,
+      "x": 8,
+      "role": "Record and initialize a selector.",
+      "notes": {
+        "04B8F4": "Keep the chosen selector in +$AD.",
+        "04B8F6": "Initialize its pose pointer, duration, marker and image."
+      },
+      "count": 3
+    },
+    {
+      "at": "04B8FB",
+      "m": 8,
+      "x": 8,
+      "role": "Advance the selected script.",
+      "notes": {
+        "04B8FB": "Use the player animation countdown service."
+      },
+      "count": 2
+    },
+    {
+      "at": "04B94A",
+      "m": 8,
+      "x": 8,
+      "role": "Tick the current pose and follow the end marker when present.",
+      "notes": {
+        "04B94A": "Save status and DB for the common epilogue.",
+        "04B94E": "Decrement the byte duration before testing it.",
+        "04B950": "A nonzero result leaves the marker and image unchanged.",
+        "04B955": "Use bank $3F for subsequent indirect reads.",
+        "04B956": "Set 16-bit A and clear carry. The index registers remain 8-bit.",
+        "04B95A": "A normal entry is three bytes long.",
+        "04B95F": "If bit 7 of the old flags is clear, read the next entry directly.",
+        "04B961": "Otherwise store the address immediately after the entry.",
+        "04B963": "Add the little-endian relative displacement found there, with the carry from the preceding addition. The reviewed rows do not wrap before this read.",
+        "04B965": "Rejoin the common entry loader with the resolved address in A."
+      },
+      "count": 16
+    },
+    {
+      "at": "04B967",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the pose-family pointer and load a duration, marker and image.",
+      "notes": {
+        "04B969": "Set A and index widths to 16 bits for the table arithmetic.",
+        "04B96B": "Preserve the selector. Only its low byte is used below.",
+        "04B970": "Use the low byte of +$16 as a zero-extended animation set index.",
+        "04B978": "Form three times the set index for a table of 24-bit pointers.",
+        "04B97C": "Read the word of the selected set pointer. Sets $00 and $18 share $3F:CB64, while set $4A uses $3F:CC74.",
+        "04B980": "Temporarily store that set base in +$14.",
+        "04B984": "Load the separate bank byte from the same three-byte entry.",
+        "04B989": "Install that bank as DB for the indirect reads.",
+        "04B98F": "The low selector byte is doubled for a little-endian displacement table.",
+        "04B994": "Fetch the relative displacement. At $3F:CB64, selectors $1F and $22 resolve to $3F:D033 and $3F:D02B. Selectors $6F and $72 resolve to $3F:D020 and $3F:D018.",
+        "04B996": "Add the set base. ASL of a zero-extended byte left carry clear.",
+        "04B998": "Commit the resolved script address. The tick path also enters here with 16-bit A but 8-bit indices.",
+        "04B99A": "Normalize both register widths before reading a row.",
+        "04B99E": "Row byte zero supplies the duration countdown.",
+        "04B9A4": "Row byte one supplies the marker. Both slide families carry $00, $41, $C2, changing facing after the first entry.",
+        "04B9A9": "Row byte two supplies the image index.",
+        "04B9AD": "Mark the image by setting its high bit.",
+        "04B9AF": "Restore the saved DB, then the caller's status."
+      },
+      "count": 38
+    },
+    {
+      "at": "04B9B1",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the pose service wrapper.",
+      "notes": {
+        "04B9B1": "After PLP, the two byte-mode wrappers resume with their incoming widths."
+      },
+      "count": 1
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Player action, also a byte offset in the main action table. $10 is wall kick, $12 slide and $06 airborne continuation.",
+      "refs": [
+        "04892E",
+        "04A78A",
+        "04A797"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even substate displacement. Kick uses $00,$02,$04,$06 and slide uses $00,$02.",
+      "refs": [
+        "048837",
+        "048846",
+        "048898",
+        "048932",
+        "04894E",
+        "048958",
+        "048963"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Pose flags. Low nibble carries the phase used on pose fallback, bit 6 reverses slide facing and bit 7 selects relative advancement.",
+      "refs": [
+        "0489A6",
+        "04A5ED",
+        "04B95D",
+        "04B9A4"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Orientation and other flags. Both wall paths retain bits 0 through 5 and combine the result with current facing.",
+      "refs": [
+        "04886B",
+        "048871",
+        "0489B4",
+        "0489BA"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Pose duration in animation ticks. The moving fallback path preserves its remainder, while a new entry reloads it.",
+      "refs": [
+        "04A5E8",
+        "04A5FB",
+        "04B94E",
+        "04B99E"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Little-endian animation pointer, first the set base and then the selected entry. DB supplies the bank. The advance routine uses bank $3F.",
+      "refs": [
+        "04B958",
+        "04B961",
+        "04B980",
+        "04B994",
+        "04B998"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Animation set index. Three bytes per pointer at $3F:8000. The player set helper selects $00, $18 or $4A on the reviewed paths.",
+      "refs": [
+        "04B96E",
+        "04B97C",
+        "04B984"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Current pose image with bit 7 set after loading the row.",
+      "refs": [
+        "04B9A9",
+        "04B9AD"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in Q8 pixels per movement update. The stored wall direction is temporarily reversed when signing the kick impulse.",
+      "refs": [
+        "0488C2"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed positive-up Q8 vertical velocity. The slide entry saves it and ordinary continued ticks restore both bytes before applying the delay.",
+      "refs": [
+        "04897F",
+        "048A13",
+        "048A17",
+        "048A1F",
+        "048A21"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Response byte set to two for an enabled $3E contact.",
+      "refs": [
+        "048914",
+        "048A03"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Secondary contact flags. Active kick uses sign and direction bit 6, while slide checks the low two bits after probing.",
+      "refs": [
+        "0488E7",
+        "0489CA"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$2D",
+      "size": 1,
+      "meaning": "Contact code. Value $36 suppresses both slide admission and continued side support.",
+      "refs": [
+        "04857F",
+        "0489ED"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Bit 7 seeds the +$56 fast-kick counter at entry. The existing counter survives when the bit is clear.",
+      "refs": [
+        "04885A",
+        "04885C"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Held controls. Bits 0 and 1 overlap the side contact bits. Bit 7 distinguishes held Jump from release at kick expiry.",
+      "refs": [
+        "048577",
+        "048926",
+        "0489E5"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "New button edges. Bit 6 is Shot and bit 7 is Jump. Preparation reads the Shot bit only.",
+      "refs": [
+        "048886",
+        "0488CD",
+        "0488E1",
+        "048996",
+        "0489BC"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$4E",
+      "size": 1,
+      "meaning": "Action-local byte. Slide stores the fixed wall side. Kick repurposes it for a four-to-underflow preparation count and then eight-to-zero active count.",
+      "refs": [
+        "04884E",
+        "04887E",
+        "04889C",
+        "048922",
+        "048978",
+        "0489AD",
+        "0489D4"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$4F",
+      "size": 1,
+      "meaning": "Retained wall direction with bit 6 encoding the side. The kick request writes Y XOR $40 and initialization copies it to +$69.",
+      "refs": [
+        "048856",
+        "0489C4",
+        "04A786"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$50",
+      "size": 1,
+      "meaning": "Signed pose countdown. Negative values bypass decrement. Crossing from zero to $FF triggers the alternate selector path.",
+      "refs": [
+        "04A5DC",
+        "04A5E0",
+        "04A617",
+        "04A61B"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$55",
+      "size": 1,
+      "meaning": "Cleared by both wall requests. The fast launch path writes $10 with an 8-bit index register.",
+      "refs": [
+        "0488B3",
+        "04A77F",
+        "04A78F"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$56",
+      "size": 1,
+      "meaning": "Nonzero enables the faster $0375 impulse when +$6C is also zero. The general controller decrements nonzero values at $04:81FE.",
+      "refs": [
+        "048862",
+        "0488A9"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$59",
+      "size": 1,
+      "meaning": "A nonzero value also enters the shot helper without requiring a new Shot edge. Further checks remain inside that helper.",
+      "refs": [
+        "048882",
+        "0488C9",
+        "048992"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$5C",
+      "size": 2,
+      "meaning": "Unsigned horizontal speed magnitude used before direction is applied.",
+      "refs": [
+        "0488B8"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Combined contact mask. The player entry combines +$2B and +$2C at $04:800E. Bits 0 and 1 encode sides, bit 2 floor and bit 3 ceiling.",
+      "refs": [
+        "04857B",
+        "0488D8",
+        "0489DC",
+        "0489E9"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$61",
+      "size": 2,
+      "meaning": "Saved slide Y speed, the word $FE00 on the reviewed action $12 path under DB=$06.",
+      "refs": [
+        "048981",
+        "048A11",
+        "048A15"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$69",
+      "size": 1,
+      "meaning": "Current direction. Bit 6 is also the overflow bit when testing a 16-bit word at +$68.",
+      "refs": [
+        "048858",
+        "0488BA",
+        "048951",
+        "048955",
+        "048976",
+        "0489B2"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$6C",
+      "size": 1,
+      "meaning": "A nonzero value inhibits the fast kick launch. Both wall entry requests clear it.",
+      "refs": [
+        "0488AD",
+        "04A781",
+        "04A793"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$6F",
+      "size": 1,
+      "meaning": "Pose-family selector bias. The $50 fallback maps slide base $1F to $6F and kick base $22 to $72.",
+      "refs": [
+        "048879",
+        "048937",
+        "04898D",
+        "04A5E6",
+        "04A624"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$77",
+      "size": 1,
+      "meaning": "Vertical slide hold counter initialized to eight. Nonzero on entry suppresses vertical motion for this visit, including the one reaching zero.",
+      "refs": [
+        "048974",
+        "048A19",
+        "048A1D"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$79",
+      "size": 2,
+      "meaning": "Two adjacent bytes cleared by separate byte stores on kick and a single word store on slide. Their wider role is unresolved.",
+      "refs": [
+        "048864",
+        "048866",
+        "048983"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$81",
+      "size": 1,
+      "meaning": "Set to one on specific contact-assisted kick paths. No normalization on the other paths is implied.",
+      "refs": [
+        "0488EE",
+        "0488F0",
+        "0489D2"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$84",
+      "size": 1,
+      "meaning": "Delay in kick substate $06, decremented until zero.",
+      "refs": [
+        "048948"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$8A",
+      "size": 1,
+      "meaning": "Nonzero bypasses exceptional wall code responses on the reviewed paths.",
+      "refs": [
+        "04890E",
+        "04891B",
+        "0489F6"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$AD",
+      "size": 1,
+      "meaning": "Last selector submitted to the initializer, separate from the current script row.",
+      "refs": [
+        "04B8F4"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$B8",
+      "size": 1,
+      "meaning": "A nonzero value prevents ordinary fall from requesting a wall slide here.",
+      "refs": [
+        "048573"
+      ]
+    },
+    {
+      "base": "Player direct page (D=$09D8)",
+      "offset": "+$C2",
+      "size": 1,
+      "meaning": "Bit 0 is set on both wall action initializations. Other bits are preserved by TSB.",
+      "refs": [
+        "04884A",
+        "048967"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04883C",
+      "width": 2,
+      "bank": "04",
+      "target": "048844",
+      "use": "048839",
+      "meaning": "Kick displacement $00 selects initialization, then falls through into preparation."
+    },
+    {
+      "at": "04883E",
+      "width": 2,
+      "bank": "04",
+      "target": "04887E",
+      "use": "048839",
+      "meaning": "Kick displacement $02 selects countdown and preparation pose service."
+    },
+    {
+      "at": "048840",
+      "width": 2,
+      "bank": "04",
+      "target": "0488C9",
+      "use": "048839",
+      "meaning": "Kick displacement $04 selects the active phase with ceiling and Jump checks."
+    },
+    {
+      "at": "048842",
+      "width": 2,
+      "bank": "04",
+      "target": "048948",
+      "use": "048839",
+      "meaning": "Kick displacement $06 selects the optional delay handler."
+    },
+    {
+      "at": "04895D",
+      "width": 2,
+      "bank": "04",
+      "target": "048961",
+      "use": "04895A",
+      "meaning": "Slide displacement $00 selects initialization and the first normal visit."
+    },
+    {
+      "at": "04895F",
+      "width": 2,
+      "bank": "04",
+      "target": "048992",
+      "use": "04895A",
+      "meaning": "Slide displacement $02 selects continued slide processing."
+    },
+    {
+      "at": "048586",
+      "width": 2,
+      "bank": "04",
+      "target": "04A78D",
+      "use": "048585",
+      "meaning": "Returning call to request a slide from the ordinary falling handler."
+    },
+    {
+      "at": "04889F",
+      "width": 2,
+      "bank": "04",
+      "target": "048951",
+      "use": "04889E",
+      "meaning": "First direction toggle before motion initialization."
+    },
+    {
+      "at": "0488C7",
+      "width": 2,
+      "bank": "04",
+      "target": "048951",
+      "use": "0488C6",
+      "meaning": "Tail transfer to the matching direction toggle after storing signed velocity."
+    },
+    {
+      "at": "0489A4",
+      "width": 2,
+      "bank": "04",
+      "target": "04A5D9",
+      "use": "0489A3",
+      "meaning": "Service the moving pose before reading slide marker bit 6."
+    },
+    {
+      "at": "0489DA",
+      "width": 2,
+      "bank": "04",
+      "target": "04A77D",
+      "use": "0489D9",
+      "meaning": "Slide-to-kick request passes the opposite side in Y."
+    },
+    {
+      "at": "04A78B",
+      "width": 2,
+      "bank": "04",
+      "target": "04B900",
+      "use": "04A78A",
+      "meaning": "Common action setter for a kick request."
+    },
+    {
+      "at": "04A798",
+      "width": 2,
+      "bank": "04",
+      "target": "04B900",
+      "use": "04A797",
+      "meaning": "Same action setter for a slide request."
+    },
+    {
+      "at": "04B8F7",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "04B8F6",
+      "meaning": "Long call to the selector initializer."
+    },
+    {
+      "at": "04B8FC",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "04B8FB",
+      "meaning": "Long call to the pose tick service."
+    },
+    {
+      "at": "3F8000",
+      "width": 3,
+      "bank": "3F",
+      "target": "3FCB64",
+      "use": "04B97C",
+      "meaning": "Animation set $00, first three-byte entry. The word is read at +0 and the bank byte separately at +2 by $04:B984."
+    },
+    {
+      "at": "3F8048",
+      "width": 3,
+      "bank": "3F",
+      "target": "3FCB64",
+      "use": "04B97C",
+      "meaning": "Animation set $18 has the same set base as $00. The index stride is three bytes."
+    },
+    {
+      "at": "3F80DE",
+      "width": 3,
+      "bank": "3F",
+      "target": "3FCC74",
+      "use": "04B97C",
+      "meaning": "Animation set $4A uses another base. Its relative selectors $1F, $22, $6F and $72 still reach the same wall rows as set $00."
+    }
+  ],
+  "gaps": [
+    "Static control flow on the SHA-checked USA revision only. No new emulator trace, frame timing measurement or XSharp runtime comparison. Counts refer to uninterrupted visits to the indicated handler, excluding pauses and external state changes.",
+    "The motion records use the player data-bank convention DB=$06 from the X3 wait receipt. This note does not trace every caller setting DB, all collision probe geometry, effects, shot eligibility, the special $3E/$3F responses or every writer of the flags.",
+    "The handler for substate $06 is in the dispatch table. Its external activation and the reason for its delay remain open. The two stored wall directions have bit $40 clear or set on the traced path. No general contract for other bits or input remapping is assumed."
+  ]
+}

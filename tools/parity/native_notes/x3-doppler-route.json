@@ -1,0 +1,794 @@
+{
+  "id": "x3-doppler-route",
+  "game": "X3",
+  "title": "Vile fortress access, pilot outcomes and Doppler II selection",
+  "summary": "Static X3 USA review. Event $1A outside stage $09 requires two through seven acquired weapons and neither bit in $1FD8 & $30. The pilot resolves the finishing column to a byte at +$3C. A zero byte selects withdrawal only in stage $09. Two seven-word tables share the initial handler but give the same substate different meanings. The destruction path sets $10 only in stage $09, then both fortress outcomes set $20 at the exit. The stage-select $FF entry reads only $10 to keep $0B or substitute $0E for Doppler II. Preserve both bits separately in XSharp. M and X are normally 8-bit here, supported by the immediate widths, adjacent actor fields, X countdown from $0E and one-byte stage comparisons. Local REP and SEP switch word storage or index widths explicitly.",
+  "sources": [
+    "docs/levels/native-stage-variants.md",
+    "docs/bosses/encounters/X3-VileFortress.md",
+    "docs/bosses/encounters/X3-VileMkII.md"
+  ],
+  "blocks": [
+    {
+      "at": "01ECEC",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the Vile pad to its initialization or active state.",
+      "notes": {
+        "01ECEC": "Read the event state with an 8-bit index.",
+        "01ECEE": "An initialized pad uses the secondary dispatcher at $01:ECF3.",
+        "01ECF0": "Enter the common initializer at $01:EBBC for state zero."
+      },
+      "count": 3
+    },
+    {
+      "at": "01EBBC",
+      "m": 8,
+      "x": 8,
+      "role": "Admit an inbound transporter only while the fortress is available.",
+      "notes": {
+        "01EBBC": "Advance the state before evaluating the admission conditions.",
+        "01EBC3": "Store the word $D846 at +$20, then restore 8-bit A.",
+        "01EBCB": "Other event IDs follow a separate test at $01:EBF3.",
+        "01EBD2": "Stage $09 is the return side. It skips both the weapon count and the encounter flags.",
+        "01EBD4": "The counter returns A in the range 0 through 8.",
+        "01EBD9": "With that bound, a negative result of CMP #$02 means zero or one.",
+        "01EBDD": "Exactly eight also rejects the pad.",
+        "01EBE2": "Test bits 4 and 5 together, preserving the remaining progress bits.",
+        "01EBE4": "Only a zero mask admits the inbound pad.",
+        "01EBE6": "Tail transfer to object removal on rejection."
+      },
+      "count": 20
+    },
+    {
+      "at": "01EBEA",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize an admitted pad on either side.",
+      "notes": {
+        "01EBEC": "Clear bit 1 of $1F5D without modifying its other bits.",
+        "01EBEF": "Request the associated effect from the local helper."
+      },
+      "count": 4
+    },
+    {
+      "at": "01F0E6",
+      "m": 8,
+      "x": 8,
+      "role": "Count weapon ownership with eight bit-6 probes.",
+      "notes": {
+        "01F0E8": "Start at byte offset $0E, the last of eight two-byte records.",
+        "01F0EA": "BIT absolute,X copies bit 6 into V with 8-bit A. The zero accumulator does not suppress this test.",
+        "01F0ED": "Skip the increment when V is clear.",
+        "01F0F0": "Subtract two from X per iteration.",
+        "01F0F2": "Loop through offset zero, then stop when X underflows to $FE."
+      },
+      "count": 9
+    },
+    {
+      "at": "05A44C",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the pilot state by byte offset.",
+      "notes": {
+        "05A44E": "The word at $05:A455 is the state $04 entry for the two defeat paths."
+      },
+      "count": 2
+    },
+    {
+      "at": "05A52D",
+      "m": 8,
+      "x": 8,
+      "role": "Identify the branch into finishing-column selection.",
+      "notes": {
+        "05A52D": "Call the combat status helper after the attack handler.",
+        "05A531": "N set on return branches to $05:A553. Other statuses bypass this classification."
+      },
+      "count": 2
+    },
+    {
+      "at": "05A553",
+      "m": 8,
+      "x": 8,
+      "role": "Classify the finishing weapon column.",
+      "notes": {
+        "05A553": "Read the single finishing column used for all five comparisons.",
+        "05A558": "Column $0A takes the increment path.",
+        "05A55C": "Column $13 also matches.",
+        "05A560": "Column $0B also matches.",
+        "05A564": "Column $14 also matches.",
+        "05A568": "Column $1C is the last match.",
+        "05A56A": "All other columns clear the selector.",
+        "05A56C": "Skip the increment and enter the common state reset."
+      },
+      "count": 13
+    },
+    {
+      "at": "05A56E",
+      "m": 8,
+      "x": 8,
+      "role": "Reset the pilot to defeat state $04 and substate zero.",
+      "notes": {
+        "05A56E": "Increment the selector as a byte for a recognized column.",
+        "05A572": "Select entry +$04 of the main pilot table.",
+        "05A578": "Reset the defeat substate shared by both tables.",
+        "05A57E": "Clear both motion words with 16-bit A.",
+        "05A582": "Return to byte A before the immediate command.",
+        "05A588": "Issue the common command before either defeat branch.",
+        "05A58C": "Call the shared state helper. The outcome flags have not been set by this classifier."
+      },
+      "count": 15
+    },
+    {
+      "at": "05A895",
+      "m": 8,
+      "x": 8,
+      "role": "Choose the withdrawal table only for a zero selector in the fortress.",
+      "notes": {
+        "05A895": "Read the byte selected at defeat.",
+        "05A897": "Nonzero skips the stage check and selects destruction.",
+        "05A89E": "A zero selector outside stage $09 still selects destruction.",
+        "05A8A2": "Index the seven withdrawal words by +$3A directly. No scaling or bounds check occurs here."
+      },
+      "count": 7
+    },
+    {
+      "at": "05A8A5",
+      "m": 8,
+      "x": 8,
+      "role": "Select the second table for destruction.",
+      "notes": {
+        "05A8A7": "Jump through seven words in bank $05 with the same even substate offsets as withdrawal."
+      },
+      "count": 2
+    },
+    {
+      "at": "05A8C6",
+      "m": 8,
+      "x": 8,
+      "role": "Hold initial setup until the motion condition allows it.",
+      "notes": {
+        "05A8C8": "A zero +$2F bypasses the two movement calls.",
+        "05A8CA": "First movement helper for a nonzero +$2F.",
+        "05A8CE": "Refresh movement status before sampling +$2B.",
+        "05A8D6": "Bit 2 set proceeds to clear +$2F.",
+        "05A8D8": "Otherwise use the shared tail without advancing +$3A."
+      },
+      "count": 8
+    },
+    {
+      "at": "05A8DB",
+      "m": 8,
+      "x": 8,
+      "role": "Set the common delay and advance to the first distinct table entry.",
+      "notes": {
+        "05A8DB": "Clear the active motion marker.",
+        "05A8DF": "Request selector zero.",
+        "05A8E5": "Initialize +$39 to $1E before the two tables diverge.",
+        "05A8E9": "Merge the saved mask into +$11.",
+        "05A8F3": "Clear player bit 6 before refreshing the actor orientation.",
+        "05A8F6": "Run the shared facing helper.",
+        "05A903": "Set bit 6 of $0A41 from the inverted actor bit.",
+        "05A908": "Both paths now dispatch at offset $02.",
+        "05A90A": "Return through the shared tail."
+      },
+      "count": 20
+    },
+    {
+      "at": "05A90C",
+      "m": 8,
+      "x": 8,
+      "role": "Advance withdrawal delays into offset $06.",
+      "notes": {
+        "05A90E": "The shared countdown must reach zero.",
+        "05A912": "Select substate $04.",
+        "05A916": "Load $50, then fall directly into its first decrement.",
+        "05A91A": "Stay in $04 while the second counter remains nonzero.",
+        "05A91E": "Substate $06 now selects withdrawal initialization."
+      },
+      "count": 11
+    },
+    {
+      "at": "05A922",
+      "m": 8,
+      "x": 8,
+      "role": "Start the destruction dialogue after the common delay.",
+      "notes": {
+        "05A924": "Wait until the first countdown reaches zero.",
+        "05A928": "Advance to offset $04 in the destruction table.",
+        "05A92A": "Mirror that substate to $1F56.",
+        "05A92F": "Supply message $1B in the shared argument byte.",
+        "05A932": "Run the message helper before the waiting state."
+      },
+      "count": 9
+    },
+    {
+      "at": "05A938",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the message status to clear its sign bit.",
+      "notes": {
+        "05A93B": "A negative status takes the helper path without advancing.",
+        "05A93F": "Otherwise offset $06 is the destruction flag handler."
+      },
+      "count": 5
+    },
+    {
+      "at": "05A943",
+      "m": 8,
+      "x": 8,
+      "role": "Service the pending message state.",
+      "notes": {
+        "05A945": "Set the first argument to zero.",
+        "05A94A": "Set the second argument to one.",
+        "05A94D": "Call the helper without changing the substate here."
+      },
+      "count": 6
+    },
+    {
+      "at": "05A953",
+      "m": 8,
+      "x": 8,
+      "role": "Commit the destruction outcome before the exit opens.",
+      "notes": {
+        "05A953": "Clear three consecutive bytes at $00CB through $00CD.",
+        "05A961": "Only stage $09 may set the destruction bit in this handler.",
+        "05A965": "OR $10 into $1FD8 without disturbing any existing officer or completion bits.",
+        "05A96A": "Select offset $08 in the destruction table.",
+        "05A96C": "Tail shared with setup, waits and dialogue states."
+      },
+      "count": 11
+    },
+    {
+      "at": "05A970",
+      "m": 8,
+      "x": 8,
+      "role": "Drain the existing effect timer if it is nonzero.",
+      "notes": {
+        "05A972": "A zero timer permits the effect update.",
+        "05A974": "Otherwise decrement once before leaving."
+      },
+      "count": 4
+    },
+    {
+      "at": "05A978",
+      "m": 8,
+      "x": 8,
+      "role": "Update the defeat effect and inspect its completion marker.",
+      "notes": {
+        "05A978": "Invoke the effect helper.",
+        "05A97E": "Advance only on bit 7 of +$34."
+      },
+      "count": 4
+    },
+    {
+      "at": "05A981",
+      "m": 8,
+      "x": 8,
+      "role": "Start the last destruction delay.",
+      "notes": {
+        "05A983": "Select offset $0A.",
+        "05A987": "Install a $1E countdown before progressing."
+      },
+      "count": 5
+    },
+    {
+      "at": "05A98A",
+      "m": 8,
+      "x": 8,
+      "role": "Advance Doppler progress outside the fortress.",
+      "notes": {
+        "05A98C": "While the countdown is nonzero return via the preceding RTL.",
+        "05A993": "The stage $09 case bypasses this progress write.",
+        "05A997": "Write progression index $02 after the later pilot fight.",
+        "05A99A": "Increment the transition byte before removal.",
+        "05A99D": "Leave through the removal helper without opening the fortress exit."
+      },
+      "count": 9
+    },
+    {
+      "at": "05A9A1",
+      "m": 8,
+      "x": 8,
+      "role": "Converge the stage $09 destruction path with withdrawal.",
+      "notes": {
+        "05A9A1": "Use 16-bit X and Y for this call only.",
+        "05A9A9": "Pass X = $00A0 and Y = $001C.",
+        "05A9AD": "Restore 8-bit indexes before entering the shared exit.",
+        "05A9AF": "Jump to the same exit used by withdrawal offset $0A."
+      },
+      "count": 6
+    },
+    {
+      "at": "05A9B2",
+      "m": 8,
+      "x": 8,
+      "role": "Repurpose the withdrawal selector as the upper byte of the excursion word.",
+      "notes": {
+        "05A9B7": "Write $0001 across +$3B and +$3C, leaving the selector zero.",
+        "05A9BB": "Save the current Y word as the motion origin.",
+        "05A9C1": "Initialize a byte step of one.",
+        "05A9C5": "Substate $08 updates withdrawal movement.",
+        "05A9C7": "Tail transfer after setup."
+      },
+      "count": 11
+    },
+    {
+      "at": "05A9CB",
+      "m": 8,
+      "x": 8,
+      "role": "Increase excursion on odd counter values.",
+      "notes": {
+        "05A9D0": "Skip step doubling unless the low three counter bits are zero.",
+        "05A9D4": "Move the original counter parity into carry.",
+        "05A9D7": "Even values take the subtracting path with 16-bit A.",
+        "05A9DB": "Mask out the adjacent substate byte before adding the step.",
+        "05A9E1": "Store the enlarged excursion, including its high byte at +$3C.",
+        "05A9E6": "Set Y to saved origin plus excursion.",
+        "05A9E8": "Skip the exit threshold test on this update."
+      },
+      "count": 16
+    },
+    {
+      "at": "05A9EA",
+      "m": 16,
+      "x": 8,
+      "role": "Check the withdrawal limit only on the subtracting half of the motion.",
+      "notes": {
+        "05A9ED": "Subtract the excursion from the saved Y.",
+        "05A9EF": "Write the resulting Y back to the actor.",
+        "05A9F5": "Compare Y plus $30 against $1E60 as unsigned words.",
+        "05A9F8": "Carry set skips advancement, including at equality."
+      },
+      "count": 8
+    },
+    {
+      "at": "05A9FA",
+      "m": 16,
+      "x": 8,
+      "role": "Advance withdrawal to the exit state on a strict less-than result.",
+      "notes": {
+        "05A9FA": "Use the byte accumulator for the new substate.",
+        "05A9FE": "Offset $0A selects $05:AA06 in the withdrawal table."
+      },
+      "count": 3
+    },
+    {
+      "at": "05AA00",
+      "m": 8,
+      "x": 8,
+      "role": "Normalize accumulator width at the withdrawal join.",
+      "notes": {
+        "05AA00": "SEP forces 8-bit A. Branches from $05:A9E8 and $05:A9F8 arrive with 16-bit A, fallthrough arrives with 8-bit A.",
+        "05AA02": "Tail transfer with the normalized width."
+      },
+      "count": 2
+    },
+    {
+      "at": "05AA06",
+      "m": 8,
+      "x": 8,
+      "role": "Record completion on both fortress exits.",
+      "notes": {
+        "05AA06": "Call the fortress passage helper before recording completion.",
+        "05AA0B": "OR $20 into $1FD8, preserving the independent $10 destruction bit.",
+        "05AA10": "Clear mask $81 in $1F5F.",
+        "05AA13": "Reset $1F2C.",
+        "05AA18": "Both substate tables resolve $0C to the same cleanup.",
+        "05AA1C": "Supply $03 at $1F18 before the tail transfer.",
+        "05AA1F": "Continue in bank $00."
+      },
+      "count": 11
+    },
+    {
+      "at": "05AA23",
+      "m": 8,
+      "x": 8,
+      "role": "Wait at the common cleanup state.",
+      "notes": {
+        "05AA26": "Proceed with cleanup only when $0040 is zero."
+      },
+      "count": 3
+    },
+    {
+      "at": "05AA29",
+      "m": 8,
+      "x": 8,
+      "role": "Finish the fortress exit.",
+      "notes": {
+        "05AA2B": "Pass command $2C to the shared command handler.",
+        "05AA2F": "Call the release helper before removal.",
+        "05AA33": "Remove the pilot through the long tail transfer."
+      },
+      "count": 4
+    },
+    {
+      "at": "00C4AD",
+      "m": 8,
+      "x": 8,
+      "role": "Separate direct stage choices from special entries.",
+      "notes": {
+        "00C4AF": "Read a byte indexed by the current selection.",
+        "00C4B2": "Only entries with bit 7 set take the special branch.",
+        "00C4B4": "A nonnegative entry directly sets the stage ID.",
+        "00C4B9": "Mark the direct choice with $01.",
+        "00C4BC": "Skip the Doppler remapping code."
+      },
+      "count": 7
+    },
+    {
+      "at": "00C4BE",
+      "m": 8,
+      "x": 8,
+      "role": "Recognize the $FF entry.",
+      "notes": {
+        "00C4C0": "Only $FF consults the Doppler progression byte.",
+        "00C4C6": "Other negative entries toggle +$2B and return after a command.",
+        "00C4CA": "Issue command $1F without choosing a stage on this branch."
+      },
+      "count": 8
+    },
+    {
+      "at": "00C4CF",
+      "m": 8,
+      "x": 8,
+      "role": "Handle the exceptional progress range.",
+      "notes": {
+        "00C4D1": "Mark the special choice with $FF.",
+        "00C4D4": "Read the unsigned progression byte.",
+        "00C4D9": "Values below four use the additive mapping.",
+        "00C4DB": "For values at least four, load literal stage $05.",
+        "00C4DD": "Skip the addition."
+      },
+      "count": 7
+    },
+    {
+      "at": "00C4DF",
+      "m": 8,
+      "x": 8,
+      "role": "Substitute the Vile-alive stream only for the second Doppler stage.",
+      "notes": {
+        "00C4E0": "Map indexes 0 through 3 to stage IDs $0A through $0D.",
+        "00C4E2": "Store the primary ID before testing for a replacement.",
+        "00C4E7": "All IDs except $0B skip the Vile bit test.",
+        "00C4EC": "Only destruction bit $10 matters. Completion bit $20 is ignored.",
+        "00C4EE": "A set bit keeps $0B for Volt Kurageil.",
+        "00C4F2": "A clear bit substitutes $0E for Vile Mk-II, including a completed retreat.",
+        "00C4F7": "Advance the menu state to $0C and clear its two subordinate bytes.",
+        "00C4FF": "Retain the selected menu index separately from the resolved stage.",
+        "00C504": "Issue command $1D after the selection."
+      },
+      "count": 19
+    }
+  ],
+  "fields": [
+    {
+      "base": "Transporter direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "The common initializer uses $1A to select the Vile pad admission rule.",
+      "refs": [
+        "01EBC7",
+        "01EBC9"
+      ]
+    },
+    {
+      "base": "Weapon records",
+      "offset": "$1FBC + 2*i",
+      "size": 2,
+      "meaning": "For i = 0 through 7, bit 6 of the first byte contributes one owned weapon. Only that byte is read here.",
+      "refs": [
+        "01F0E8",
+        "01F0EA",
+        "01F0F0",
+        "01F0F1"
+      ]
+    },
+    {
+      "base": "Stage state",
+      "offset": "$1F5D",
+      "size": 1,
+      "meaning": "Bit 1 is reset when a pad is admitted, including on the return side.",
+      "refs": [
+        "01EBEC"
+      ]
+    },
+    {
+      "base": "Pilot direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main state, used directly as a byte offset in the pilot jump table. $04 dispatches to the outcome selector.",
+      "refs": [
+        "05A44C",
+        "05A44E",
+        "05A572"
+      ]
+    },
+    {
+      "base": "Combat state",
+      "offset": "$1F2F",
+      "size": 1,
+      "meaning": "Finishing weapon column. The comparisons match $0A, $13, $0B, $14 and $1C.",
+      "refs": [
+        "05A553",
+        "05A556",
+        "05A55A",
+        "05A55E",
+        "05A562",
+        "05A566"
+      ]
+    },
+    {
+      "base": "Pilot direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Even byte offset $00 through $0C into one of two seven-entry program-bank tables. Each index directly selects a word.",
+      "refs": [
+        "05A578",
+        "05A8A0",
+        "05A8A5",
+        "05A908",
+        "05A91E",
+        "05A93F",
+        "05A96A",
+        "05A983",
+        "05A9C5",
+        "05A9FE",
+        "05AA18"
+      ]
+    },
+    {
+      "base": "Pilot direct page",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Zero selects withdrawal on stage $09. Nonzero selects destruction. The retreat word at +$3B overlaps this byte, so the selector is read again from live storage.",
+      "refs": [
+        "05A56A",
+        "05A56E",
+        "05A895",
+        "05A9B7",
+        "05A9E1"
+      ]
+    },
+    {
+      "base": "Pilot direct page",
+      "offset": "+$3B",
+      "size": 2,
+      "meaning": "Withdrawal excursion in whole Y units. Starts at one and increases by the masked step on odd updates. The high byte aliases +$3C.",
+      "refs": [
+        "05A9B7",
+        "05A9DF",
+        "05A9E1",
+        "05A9ED"
+      ]
+    },
+    {
+      "base": "Pilot direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Countdown for shared setup and destruction. Withdrawal reuses it as a doubling byte step and reads it with an explicit $00FF mask.",
+      "refs": [
+        "05A8E5",
+        "05A916",
+        "05A922",
+        "05A987",
+        "05A98A",
+        "05A9C1",
+        "05A9D2",
+        "05A9D9",
+        "05A9DB"
+      ]
+    },
+    {
+      "base": "Pilot direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Motion word cleared during defeat and reused as the saved Y origin during withdrawal.",
+      "refs": [
+        "05A580",
+        "05A9BB",
+        "05A9E4",
+        "05A9EA"
+      ]
+    },
+    {
+      "base": "Progress flags",
+      "offset": "$1FD8",
+      "size": 1,
+      "meaning": "Mask $10 marks destruction of Vile in the fortress. Mask $20 marks completion by either outcome. The transporter tests $30 while the Doppler II choice tests only $10. TSB preserves the other bits.",
+      "refs": [
+        "01EBDF",
+        "01EBE2",
+        "05A965",
+        "05AA0B",
+        "00C4E9",
+        "00C4EC"
+      ]
+    },
+    {
+      "base": "Stage state",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Current or selected stage ID. $09 is the fortress. The stage-select special case first writes $0B and may replace it with $0E.",
+      "refs": [
+        "01EBCD",
+        "05A899",
+        "05A95C",
+        "05A98E",
+        "00C4B4",
+        "00C4E2",
+        "00C4F2"
+      ]
+    },
+    {
+      "base": "Progress state",
+      "offset": "$1FAF",
+      "size": 1,
+      "meaning": "Doppler progression index consulted for the $FF choice. A value of one reaches the Vile condition. After a later non-fortress defeat the pilot handler writes two.",
+      "refs": [
+        "05A997",
+        "00C4D4"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01ECF1",
+      "width": 2,
+      "bank": "01",
+      "target": "01EBBC",
+      "use": "01ECF0",
+      "meaning": "Local JMP operand for initial state zero in program bank $01."
+    },
+    {
+      "at": "01EBD5",
+      "width": 2,
+      "bank": "01",
+      "target": "01F0E6",
+      "use": "01EBD4",
+      "meaning": "JSR operand for the ownership counter, used only outside stage $09 on this path."
+    },
+    {
+      "at": "05A455",
+      "width": 2,
+      "bank": "05",
+      "target": "05A895",
+      "use": "05A44E",
+      "meaning": "Pilot state $04 in the two-byte entry table starting at $05:A451. The classifier writes this offset at $05:A572."
+    },
+    {
+      "at": "05A8AA",
+      "width": 2,
+      "bank": "05",
+      "target": "05A8C6",
+      "use": "05A8A2",
+      "meaning": "Withdrawal substate $00 at a two-byte stride. Shared setup."
+    },
+    {
+      "at": "05A8AC",
+      "width": 2,
+      "bank": "05",
+      "target": "05A90C",
+      "use": "05A8A2",
+      "meaning": "Withdrawal substate $02 at a two-byte stride. First delay."
+    },
+    {
+      "at": "05A8AE",
+      "width": 2,
+      "bank": "05",
+      "target": "05A918",
+      "use": "05A8A2",
+      "meaning": "Withdrawal substate $04 at a two-byte stride. Second delay."
+    },
+    {
+      "at": "05A8B0",
+      "width": 2,
+      "bank": "05",
+      "target": "05A9B2",
+      "use": "05A8A2",
+      "meaning": "Withdrawal substate $06 at a two-byte stride. Initialize the retreat."
+    },
+    {
+      "at": "05A8B2",
+      "width": 2,
+      "bank": "05",
+      "target": "05A9CB",
+      "use": "05A8A2",
+      "meaning": "Withdrawal substate $08 at a two-byte stride. Move about the stored origin."
+    },
+    {
+      "at": "05A8B4",
+      "width": 2,
+      "bank": "05",
+      "target": "05AA06",
+      "use": "05A8A2",
+      "meaning": "Withdrawal substate $0A at a two-byte stride. Complete the fortress exit."
+    },
+    {
+      "at": "05A8B6",
+      "width": 2,
+      "bank": "05",
+      "target": "05AA23",
+      "use": "05A8A2",
+      "meaning": "Withdrawal substate $0C at a two-byte stride. Shared cleanup."
+    },
+    {
+      "at": "05A8B8",
+      "width": 2,
+      "bank": "05",
+      "target": "05A8C6",
+      "use": "05A8A7",
+      "meaning": "Destruction substate $00 at a two-byte stride. Shared setup."
+    },
+    {
+      "at": "05A8BA",
+      "width": 2,
+      "bank": "05",
+      "target": "05A922",
+      "use": "05A8A7",
+      "meaning": "Destruction substate $02 at a two-byte stride. Delay then request message $1B."
+    },
+    {
+      "at": "05A8BC",
+      "width": 2,
+      "bank": "05",
+      "target": "05A938",
+      "use": "05A8A7",
+      "meaning": "Destruction substate $04 at a two-byte stride. Wait on the message status."
+    },
+    {
+      "at": "05A8BE",
+      "width": 2,
+      "bank": "05",
+      "target": "05A953",
+      "use": "05A8A7",
+      "meaning": "Destruction substate $06 at a two-byte stride. Set the fortress-only destruction bit."
+    },
+    {
+      "at": "05A8C0",
+      "width": 2,
+      "bank": "05",
+      "target": "05A970",
+      "use": "05A8A7",
+      "meaning": "Destruction substate $08 at a two-byte stride. Wait for the effect."
+    },
+    {
+      "at": "05A8C2",
+      "width": 2,
+      "bank": "05",
+      "target": "05A98A",
+      "use": "05A8A7",
+      "meaning": "Destruction substate $0A at a two-byte stride. Choose fortress exit or later stage progression."
+    },
+    {
+      "at": "05A8C4",
+      "width": 2,
+      "bank": "05",
+      "target": "05AA23",
+      "use": "05A8A7",
+      "meaning": "Destruction substate $0C at a two-byte stride. Shared cleanup."
+    },
+    {
+      "at": "05A9B0",
+      "width": 2,
+      "bank": "05",
+      "target": "05AA06",
+      "use": "05A9AF",
+      "meaning": "Near JMP operand for the stage $09 destruction path. The withdrawal table reaches this address directly."
+    },
+    {
+      "at": "05AA07",
+      "width": 2,
+      "bank": "05",
+      "target": "05AAD1",
+      "use": "05AA06",
+      "meaning": "Near JSR operand for the passage helper common to both stage $09 endings."
+    }
+  ],
+  "gaps": [
+    "Static branch and operand analysis of the supplied revision. No emulator trace or timing comparison. Incoming direct page and data bank follow the documented object and stage conventions.",
+    "The upstream damage calculation and the initial value of +$3C before INC were not traced. The routine increments the stored byte on a match. It does not unconditionally store one.",
+    "The defeat effects and map changes inside the called routines, other transporter IDs, manual route overrides, imported progress and layer directory selection are outside this trace.",
+    "Withdrawal arithmetic reuses +$3C as a high byte. The range reached under actual counter phase and camera positions has not been measured. The stage-select fallback to $05 is a literal branch, with no claim about its reachability."
+  ]
+}

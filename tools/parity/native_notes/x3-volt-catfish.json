@@ -1,0 +1,1046 @@
+{
+  "id": "x3-volt-catfish",
+  "game": "X3",
+  "title": "Volt Catfish charge, pulse groups and wall recovery",
+  "summary": "The X3 USA combat dispatcher reaches action $08 after the decision timer underflows with player state other than $74 and HP below 16 in the normal 0..32 range. Charge uses nine even substate offsets. The windup end marker immediately enters the first terrain-tested jump step. After landing, two separate 20-update delays surround the wind marker and attached-pair request. Eight groups of 40 countdown updates plus one boundary update give 24 pulse attempts over 328 uninterrupted dispatches. Failures consume attempts. The last boundary leaves the timer at 40, and the subsequent dash setup changes damage before the first displacement. XSharp can represent the two parts of substate $0A with ChargeWind and ChargePause. Entry uses byte loads of adjacent state fields and byte literals for A, X and Y. REP and SEP bracket wider arithmetic and slot indexing. All references are static.",
+  "sources": [
+    "docs/bosses/review/X3-VoltCatfish.md",
+    "docs/bosses/review/volt-catfish/Timing.md",
+    "docs/bosses/review/volt-catfish/Terrain.md",
+    "docs/bosses/review/volt-catfish/Projectile.md",
+    "XSharp.Bosses.X3/Controllers/VoltCatfishControl.cs"
+  ],
+  "blocks": [
+    {
+      "at": "13EBF4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select a combat action before the weapon result check.",
+      "notes": {
+        "13EBF4": "Read the byte offset independently of the following substate.",
+        "13EBF6": "Call the selected bank $13 action using a word entry at $EC8E + X. Control returns to $EBF9."
+      }
+    },
+    {
+      "at": "13ECAC",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Handle decision wait expiry and the player-state exception.",
+      "notes": {
+        "13ECAC": "Decrement the decision timer as a byte.",
+        "13ECAE": "Nonnegative values, including zero, go directly to the return at $ECCA.",
+        "13ECB5": "Only player states other than $74 reach the HP gate.",
+        "13ECB7": "Restart action zero.",
+        "13ECB9": "Reset the substate as well."
+      }
+    },
+    {
+      "at": "13ECBC",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the low-health path.",
+      "notes": {
+        "13ECBC": "Start the next action at offset zero.",
+        "13ECBE": "Clear the previous child signals.",
+        "13ECC0": "Read current HP.",
+        "13ECC4": "BPL uses the sign of HP minus $10. Within 0..32 HP this takes the ordinary jump for 16 or above.",
+        "13ECC8": "Store action $08 and return. Charge setup needs the next action dispatch."
+      }
+    },
+    {
+      "at": "13ECCB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Keep the ordinary jump as the comparison case.",
+      "notes": {
+        "13ECCD": "Choose action $02 on the upper side of the threshold."
+      }
+    },
+    {
+      "at": "13EEBF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the nine charge substates.",
+      "notes": {
+        "13EEBF": "Read an even offset from $00 to $10 for the reviewed states.",
+        "13EEC1": "Jump through bank $13 words at $EEC4 + X. There is no range check here."
+      }
+    },
+    {
+      "at": "13EED6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Orient from the low byte of world X.",
+      "notes": {
+        "13EED8": "If bit 7 is set, take the left-facing path. The camera-relative distance has yet to be computed.",
+        "13EEDC": "Set bit 6 without overwriting other attributes.",
+        "13EEDE": "Join the speed calculation."
+      }
+    },
+    {
+      "at": "13EEE0",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Compute the center jump and select windup.",
+      "notes": {
+        "13EEE2": "Clear facing bit 6 for the upper half of the low X byte.",
+        "13EEE4": "Select 16-bit A and clear carry for the addition. X and Y stay 8-bit.",
+        "13EEE6": "Read the integer camera left edge.",
+        "13EEED": "Subtract integer actor X from camera left plus 128.",
+        "13EEEF": "Save the signed word difference in absolute scratch RAM.",
+        "13EEF5": "Add the saved difference to four times itself, modulo 65536.",
+        "13EEF8": "Store horizontal speed in units of 1/256 pixel per update.",
+        "13EEFD": "Initialize upward speed to seven pixels per update.",
+        "13EEFF": "Restore byte A for gravity, substate and selector.",
+        "13EF03": "Set the vertical decrement to $40, one quarter pixel per update squared.",
+        "13EF07": "Wait in substate $02.",
+        "13EF0B": "Select script 3 without stepping the jump here."
+      }
+    },
+    {
+      "at": "13EF10",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the windup marker.",
+      "notes": {
+        "13EF12": "Bit 7 of the current script flags admits the first jump update. Otherwise return."
+      }
+    },
+    {
+      "at": "13EF15",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Fall through from the marker into motion.",
+      "notes": {
+        "13EF15": "Clear the falling-pose latch.",
+        "13EF19": "Subsequent updates enter $EF21 directly.",
+        "13EF1D": "Select script 4 and continue in the same dispatch."
+      }
+    },
+    {
+      "at": "13EF21",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the airborne phase and accept only a floor flag.",
+      "notes": {
+        "13EF23": "Mark airborne before terrain resolution.",
+        "13EF27": "Skip the pose test after the first downward transition.",
+        "13EF2B": "Inspect the sign of stored vertical speed before acceleration. Zero still skips the falling pose.",
+        "13EF2D": "Latch the first negative speed.",
+        "13EF31": "Select script 5.",
+        "13EF35": "Apply acceleration and integrate both axes, including on the marker update.",
+        "13EF39": "Resolve terrain before sampling collision bits.",
+        "13EF41": "Without bit 2, return even if a side bit was set.",
+        "13EF49": "Request the landing shake with A=$0A, X=$01 and Y=$01. The immediate index operands establish 8-bit X and Y.",
+        "13EF4F": "Enter landing substate $06.",
+        "13EF51": "Release the falling-pose latch.",
+        "13EF55": "Select landing script 7."
+      }
+    },
+    {
+      "at": "13EF5A",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Begin the first delay at the landing marker.",
+      "notes": {
+        "13EF5C": "Wait while the terminal bit is clear.",
+        "13EF60": "Enter $08 before effect allocation.",
+        "13EF62": "Try to spawn the charge effect. The following timer write is unconditional.",
+        "13EF67": "Seed 20 ticks. The first decrement is on the next dispatch.",
+        "13EF6B": "Request cue $74.",
+        "13EF71": "Select script $0C."
+      }
+    },
+    {
+      "at": "13EF76",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Activate the alternate receiver when the first delay expires.",
+      "notes": {
+        "13EF76": "Decrement before comparing with zero.",
+        "13EF78": "Keep waiting while nonzero.",
+        "13EF7C": "Request cue $70.",
+        "13EF82": "Enter substate $0A.",
+        "13EF86": "Set receiver $0D on the body.",
+        "13EF88": "Mirror the same receiver into absolute $1F57.",
+        "13EF8B": "Arm the once-only pair request.",
+        "13EF8F": "Select wind script $0E."
+      }
+    },
+    {
+      "at": "13EF94",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the wind marker and issue a single pair request.",
+      "notes": {
+        "13EF94": "Refresh packed attributes before checking the latch.",
+        "13EF99": "Once latched, enter the second countdown at $EFA9.",
+        "13EF9D": "Stay in the wind phase until flag bit 7 is set.",
+        "13EFA1": "Reload 20 ticks for the independent pause.",
+        "13EFA3": "Commit the latch before attempting either allocation.",
+        "13EFA5": "Request up to two attached children. Even zero allocations consume the marker."
+      }
+    },
+    {
+      "at": "13EFA9",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the first pulse group.",
+      "notes": {
+        "13EFA9": "Count down only on later visits to $0A.",
+        "13EFAB": "Reuse the return at $EFA8 until zero.",
+        "13EFAF": "Request cue $71.",
+        "13EFB5": "Select group processing at substate $0C.",
+        "13EFB9": "Start eight groups.",
+        "13EFBD": "Load 40 countdown ticks for the first group.",
+        "13EFC5": "Request shake with A=$28, X=$03 and Y=$01.",
+        "13EFCB": "Select script $0F."
+      }
+    },
+    {
+      "at": "13EFD0",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Recognize a separate boundary update after the zero pulse.",
+      "notes": {
+        "13EFD0": "Rebuild the attributes even on a boundary.",
+        "13EFD5": "A nonzero timer enters the decrement path. Entry at zero proceeds to the boundary.",
+        "13EFD9": "Request cue $48 on all eight boundaries.",
+        "13EFDF": "Reload 40 even on boundary eight.",
+        "13EFE1": "Consume exactly one group.",
+        "13EFE3": "The last boundary skips the next shake and schedules dash setup.",
+        "13EFEB": "Repeat the group shake for each of the seven remaining groups."
+      }
+    },
+    {
+      "at": "13EFF0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Issue three pulse attempts per group.",
+      "notes": {
+        "13EFF0": "Decrement a nonzero timer before the mask test.",
+        "13EFF4": "Select multiples of 16 in 39..0.",
+        "13EFF6": "Return for all other values.",
+        "13EFF8": "Request one pulse at remaining counts 32, 16 and 0, on local updates 8, 24 and 40."
+      }
+    },
+    {
+      "at": "13EFFC",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Defer dash setup.",
+      "notes": {
+        "13EFFE": "Select $0E and return without moving."
+      }
+    },
+    {
+      "at": "13F001",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the dash direction.",
+      "notes": {
+        "13F001": "Retain the charge attribute cycle.",
+        "13F004": "Compare player and body integer X. The helper sets bit 6 on equality in the room coordinate range.",
+        "13F00C": "A clear bit takes the negative three path.",
+        "13F010": "Positive three joins the common speed write."
+      }
+    },
+    {
+      "at": "13F012",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Install integer dash velocity and contact damage.",
+      "notes": {
+        "13F012": "Use signed high byte $FD for leftward motion.",
+        "13F014": "Write the high byte selected by the facing test.",
+        "13F016": "Clear only the fractional velocity byte. Stored Y speed is untouched.",
+        "13F01A": "Select moving substate $10.",
+        "13F01E": "Raise body contact damage to six.",
+        "13F022": "Select script $11. The first X step occurs on the next dispatch."
+      }
+    },
+    {
+      "at": "13F027",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Move only X and restore normal combat on a side hit.",
+      "notes": {
+        "13F027": "Refresh charge attributes before motion.",
+        "13F02A": "Apply horizontal speed alone.",
+        "13F02E": "Resolve terrain before inspecting either side bit.",
+        "13F036": "No side contact keeps the dash active. Floor alone cannot end it.",
+        "13F03E": "Replace the charge attributes with ($11 & $40) OR $38.",
+        "13F042": "Restore contact damage two.",
+        "13F046": "Restore the ordinary receiver $16.",
+        "13F048": "Update its mirror before returning to the combat handler.",
+        "13F04B": "Return to decision action zero.",
+        "13F04D": "Reset the substate to zero.",
+        "13F051": "Select script zero."
+      }
+    },
+    {
+      "at": "13F0FE",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Rebuild the packed body attributes on every dispatch from $0A through $10.",
+      "notes": {
+        "13F101": "Isolate bit 1 of absolute $09CC.",
+        "13F109": "Store $2D or $2F in the low scratch byte.",
+        "13F10E": "Keep only facing bit 6.",
+        "13F114": "Store one of $2D, $2F, $6D or $6F. Dash setup can then change facing."
+      }
+    },
+    {
+      "at": "13F117",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate the two attached children in order.",
+      "notes": {
+        "13F117": "Use 16-bit slot indexes and retain byte A.",
+        "13F119": "Scan the projectile pool for a free slot.",
+        "13F11D": "A full pool ends the pair before either child is made.",
+        "13F11F": "Initialize a projectile in the returned slot.",
+        "13F124": "Select form $0A.",
+        "13F127": "The first child has index zero.",
+        "13F12A": "Scan again after the first slot is active.",
+        "13F12E": "Failure leaves child zero active without a retry.",
+        "13F130": "Initialize the second projectile.",
+        "13F135": "Use form $0A again.",
+        "13F13A": "The second child carries index one.",
+        "13F13D": "Join the common width restoration."
+      }
+    },
+    {
+      "at": "13F13F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Try one independent pulse allocation.",
+      "notes": {
+        "13F13F": "Widen the slot indexes.",
+        "13F141": "Query the same pool as the attached pair.",
+        "13F145": "Skip only this pulse if no slot is free.",
+        "13F147": "Initialize the allocated child.",
+        "13F14C": "Set form $08. There is no pair-index store on this path.",
+        "13F14F": "Leave through the common exit."
+      }
+    },
+    {
+      "at": "13F17E",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Return to the byte-width body code.",
+      "notes": {
+        "13F17E": "Restore both byte A and byte indexes after either success or failure."
+      }
+    },
+    {
+      "at": "13F1BF",
+      "count": 26,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize a projectile using the owner direct page and 16-bit X slot address.",
+      "notes": {
+        "13F1C1": "Make the zero slot header active.",
+        "13F1C6": "Assign projectile ID $27.",
+        "13F1C9": "Clear the child state byte.",
+        "13F1CE": "Replace the allocator default with receiver $16 even while the owner uses $0D.",
+        "13F1D3": "Copy owner byte $18.",
+        "13F1D9": "Copy owner $16 plus one.",
+        "13F1E3": "Set child attributes to (owner $11 OR owner $38) plus two.",
+        "13F1E6": "Widen A for coordinate and address words.",
+        "13F1EA": "Copy integer X, leaving the fractional byte outside this write.",
+        "13F1EF": "Copy integer Y in the same way.",
+        "13F1F2": "Transfer the owner direct-page register to A.",
+        "13F1F3": "Write the owner address at child +$3E.",
+        "13F1F6": "Restore byte A while retaining the slot index width."
+      }
+    },
+    {
+      "at": "13F1F9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt the landing effect independently of the projectile pair.",
+      "notes": {
+        "13F1F9": "Use word slot indexes.",
+        "13F1FB": "Search the effect pool.",
+        "13F1FF": "On failure skip both initialization and the form store.",
+        "13F201": "Initialize the selected effect slot.",
+        "13F204": "Choose effect form zero.",
+        "13F207": "Restore 8-bit indexes on either result."
+      }
+    },
+    {
+      "at": "13F20A",
+      "count": 22,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the effect with a different owner-pointer layout.",
+      "notes": {
+        "13F20E": "Activate the effect slot.",
+        "13F213": "Assign effect ID $0D.",
+        "13F21D": "Use the same attribute arithmetic as the projectile constructor.",
+        "13F223": "Store owner byte $16 plus one.",
+        "13F226": "Use word A for integer X, Y and the owner reference.",
+        "13F22A": "Copy integer X.",
+        "13F22F": "Copy integer Y.",
+        "13F232": "Read the direct-page base of the actor.",
+        "13F233": "The effect keeps its owner address at +$1E, unlike the projectile at +$3E.",
+        "13F236": "Return byte A and word indexes to the effect wrapper."
+      }
+    },
+    {
+      "at": "02D8DE",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve projectile slot pressure for charge children.",
+      "notes": {
+        "02D8DE": "Use word A and word indexes for the header scan.",
+        "02D8E0": "Start at absolute $1318.",
+        "02D8E6": "The complete word at slot +$00 must be zero.",
+        "02D8EA": "Advance by $40 bytes per occupied slot.",
+        "02D8F1": "Stop at exclusive $1518. Exactly eight candidate bases are visited on failure.",
+        "02D8F5": "Return byte one with Z clear and X still wide."
+      }
+    },
+    {
+      "at": "02D8F8",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Return the first available projectile slot.",
+      "notes": {
+        "02D8F8": "The taken branch arrives with word A and X. Restore byte A.",
+        "02D8FC": "Seed receiver $03, replaced by $16 at $13:F1CE.",
+        "02D8FF": "Force Z set with SEP. The caller tests Z even though A contains $03."
+      }
+    },
+    {
+      "at": "02E13F",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Select the dash facing using integer positions.",
+      "notes": {
+        "02E13F": "Save caller widths and flags.",
+        "02E142": "Load the player X word.",
+        "02E146": "Compute player X minus owner X.",
+        "02E14A": "Branch using the sign of the word subtraction after restoring byte A. A zero difference also goes right.",
+        "02E14E": "Clear facing bit 6 when X is to the left.",
+        "02E150": "Join the state restoration."
+      }
+    },
+    {
+      "at": "02E152",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Complete the facing test.",
+      "notes": {
+        "02E154": "Set facing bit 6 for a nonnegative difference.",
+        "02E156": "Restore the saved status before the long return."
+      }
+    },
+    {
+      "at": "02E157",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the facing helper.",
+      "notes": {
+        "02E157": "Resume the charge caller with its original widths."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Volt Catfish direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Combat action byte offset. Value $08 selects the charge tree. Side contact resets it to zero.",
+      "refs": [
+        "13EBF4",
+        "13ECC8",
+        "13F04B"
+      ]
+    },
+    {
+      "base": "Volt Catfish direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Charge substate in two-byte steps from $00 to $10. The marker latch separates both halves of $0A.",
+      "refs": [
+        "13ECBC",
+        "13EEBF",
+        "13EF07",
+        "13EF19",
+        "13EF4F",
+        "13EF60",
+        "13EF82",
+        "13EFB5",
+        "13EFFE",
+        "13F01A",
+        "13F04D"
+      ]
+    },
+    {
+      "base": "Volt Catfish direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "World X in integer pixels. Entry orientation uses only bit 7 of the low byte. The speed calculation and dash comparison use the full word.",
+      "refs": [
+        "13EED6",
+        "13EEED",
+        "02E146",
+        "13F1E8"
+      ]
+    },
+    {
+      "base": "Volt Catfish direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "World Y in integer pixels, copied to children separately from the fraction.",
+      "refs": [
+        "13F1ED",
+        "13F22D"
+      ]
+    },
+    {
+      "base": "Volt Catfish direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script flags. Bit 7 gates takeoff, the landing effect and the once-only pair.",
+      "refs": [
+        "13EF10",
+        "13EF5A",
+        "13EF9B"
+      ]
+    },
+    {
+      "base": "Volt Catfish direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Packed attributes. Bit 6 selects rightward motion when set. The repeated helper rebuilds other bits during charge.",
+      "refs": [
+        "13EEDC",
+        "13EEE2",
+        "13F008",
+        "13F03E",
+        "13F114",
+        "02E14E",
+        "02E154"
+      ]
+    },
+    {
+      "base": "Volt Catfish direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in 1/256 pixel units. The dash writes the integer and fraction separately.",
+      "refs": [
+        "13EEF8",
+        "13F014",
+        "13F016"
+      ]
+    },
+    {
+      "base": "Volt Catfish direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Stored vertical speed in 1/256 pixel units, positive upward. The high byte is sampled before acceleration.",
+      "refs": [
+        "13EEFD",
+        "13EF29"
+      ]
+    },
+    {
+      "base": "Volt Catfish direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Vertical speed decrement of $40 subpixels per update during the jump.",
+      "refs": [
+        "13EF03"
+      ]
+    },
+    {
+      "base": "Volt Catfish direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Body contact damage changes from two to six at dash setup and back to two at side contact.",
+      "refs": [
+        "13F01E",
+        "13F042"
+      ]
+    },
+    {
+      "base": "Volt Catfish direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP byte compared with $10 at decision expiry.",
+      "refs": [
+        "13ECC0"
+      ]
+    },
+    {
+      "base": "Volt Catfish direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver row $0D after the first delay and $16 after wall contact.",
+      "refs": [
+        "13EF86",
+        "13F046"
+      ]
+    },
+    {
+      "base": "Volt Catfish direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain result. Mask $04 admits landing and mask $03 admits dash exit.",
+      "refs": [
+        "13EF3D",
+        "13F032"
+      ]
+    },
+    {
+      "base": "Volt Catfish direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Airborne marker written before each charge jump probe.",
+      "refs": [
+        "13EF23"
+      ]
+    },
+    {
+      "base": "Volt Catfish direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Attribute mask merged on wall recovery and when constructing child attributes.",
+      "refs": [
+        "13F03C",
+        "13F1DE",
+        "13F218"
+      ]
+    },
+    {
+      "base": "Volt Catfish direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Reusable timer. The decision uses signed underflow. Each delay tests zero after decrement. Pulses test zero before decrement for the separate boundary.",
+      "refs": [
+        "13ECAC",
+        "13EF67",
+        "13EF76",
+        "13EFA1",
+        "13EFA9",
+        "13EFBD",
+        "13EFD3",
+        "13EFDF",
+        "13EFF0"
+      ]
+    },
+    {
+      "base": "Volt Catfish direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Groups remaining, initialized to eight and decremented only on boundary dispatches.",
+      "refs": [
+        "13EFB9",
+        "13EFE1"
+      ]
+    },
+    {
+      "base": "Volt Catfish direct page",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Prior child signals cleared before selecting a new action.",
+      "refs": [
+        "13ECBE"
+      ]
+    },
+    {
+      "base": "Volt Catfish direct page",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "One-time latch reused for selecting the falling pose and later for consuming the charge pair request.",
+      "refs": [
+        "13EF15",
+        "13EF25",
+        "13EF2D",
+        "13EF51",
+        "13EF8B",
+        "13EF97",
+        "13EFA3"
+      ]
+    },
+    {
+      "base": "Absolute RAM",
+      "offset": "$1F57",
+      "size": 1,
+      "meaning": "Absolute mirror of the active receiver row.",
+      "refs": [
+        "13EF88",
+        "13F048"
+      ]
+    },
+    {
+      "base": "Absolute RAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Bit 1 supplies the alternating portion of the packed charge attributes.",
+      "refs": [
+        "13F0FE"
+      ]
+    },
+    {
+      "base": "Absolute RAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera left in integer pixels, used to aim the jump at camera left plus 128.",
+      "refs": [
+        "13EEE6"
+      ]
+    },
+    {
+      "base": "Projectile slot at X",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "A zero header word marks an available slot. The initializer increments the low byte and clears the high byte.",
+      "refs": [
+        "02D8E3",
+        "13F1C1",
+        "13F1C9"
+      ]
+    },
+    {
+      "base": "Projectile slot at X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Child kind $27 for both forms.",
+      "refs": [
+        "13F1C6"
+      ]
+    },
+    {
+      "base": "Projectile slot at X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Form $0A for each attached column and $08 for a pulse.",
+      "refs": [
+        "13F124",
+        "13F135",
+        "13F14C"
+      ]
+    },
+    {
+      "base": "Projectile slot at X",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver initialized to $03 on allocation and then overwritten with $16.",
+      "refs": [
+        "02D8FC",
+        "13F1CE"
+      ]
+    },
+    {
+      "base": "Projectile slot at X",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Attached column index in creation order, zero then one.",
+      "refs": [
+        "13F127",
+        "13F13A"
+      ]
+    },
+    {
+      "base": "Projectile slot at X",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Runtime owner pointer copied from register D by TDC. This is a direct-page base with no stored bank.",
+      "refs": [
+        "13F1F2",
+        "13F1F3"
+      ]
+    },
+    {
+      "base": "Charge effect slot at X",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Runtime owner pointer copied from D for the separate effect record.",
+      "refs": [
+        "13F232",
+        "13F233"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "13EC96",
+      "width": 2,
+      "bank": "13",
+      "target": "13EEBF",
+      "use": "13EBF6",
+      "meaning": "Action $08 calls the charge dispatcher via the word at $EC8E + $08 in the program bank."
+    },
+    {
+      "at": "13EEC4",
+      "width": 2,
+      "bank": "13",
+      "target": "13EED6",
+      "use": "13EEC1",
+      "meaning": "Charge offset $00 selects the handler to compute center jump."
+    },
+    {
+      "at": "13EEC6",
+      "width": 2,
+      "bank": "13",
+      "target": "13EF10",
+      "use": "13EEC1",
+      "meaning": "Charge offset $02 selects the handler to wait for windup."
+    },
+    {
+      "at": "13EEC8",
+      "width": 2,
+      "bank": "13",
+      "target": "13EF21",
+      "use": "13EEC1",
+      "meaning": "Charge offset $04 selects the handler to integrate jump and probe terrain."
+    },
+    {
+      "at": "13EECA",
+      "width": 2,
+      "bank": "13",
+      "target": "13EF5A",
+      "use": "13EEC1",
+      "meaning": "Charge offset $06 selects the handler to wait for landing marker."
+    },
+    {
+      "at": "13EECC",
+      "width": 2,
+      "bank": "13",
+      "target": "13EF76",
+      "use": "13EEC1",
+      "meaning": "Charge offset $08 selects the handler to delay the receiver switch."
+    },
+    {
+      "at": "13EECE",
+      "width": 2,
+      "bank": "13",
+      "target": "13EF94",
+      "use": "13EEC1",
+      "meaning": "Charge offset $0A selects the handler to request the pair and pause."
+    },
+    {
+      "at": "13EED0",
+      "width": 2,
+      "bank": "13",
+      "target": "13EFD0",
+      "use": "13EEC1",
+      "meaning": "Charge offset $0C selects the handler to count pulses and groups."
+    },
+    {
+      "at": "13EED2",
+      "width": 2,
+      "bank": "13",
+      "target": "13F001",
+      "use": "13EEC1",
+      "meaning": "Charge offset $0E selects the handler to set dash direction and damage."
+    },
+    {
+      "at": "13EED4",
+      "width": 2,
+      "bank": "13",
+      "target": "13F027",
+      "use": "13EEC1",
+      "meaning": "Charge offset $10 selects the handler to move to a wall."
+    },
+    {
+      "at": "13EF36",
+      "width": 3,
+      "bank": "02",
+      "target": "02D6F8",
+      "use": "13EF35",
+      "meaning": "Accelerate and integrate the charge jump."
+    },
+    {
+      "at": "13EF3A",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "13EF39",
+      "meaning": "Resolve jump terrain."
+    },
+    {
+      "at": "13EF63",
+      "width": 2,
+      "bank": "13",
+      "target": "13F1F9",
+      "use": "13EF62",
+      "meaning": "Try one charge effect."
+    },
+    {
+      "at": "13EF95",
+      "width": 2,
+      "bank": "13",
+      "target": "13F0FE",
+      "use": "13EF94",
+      "meaning": "Update attributes before the pair or pause."
+    },
+    {
+      "at": "13EFA6",
+      "width": 2,
+      "bank": "13",
+      "target": "13F117",
+      "use": "13EFA5",
+      "meaning": "Request attached columns."
+    },
+    {
+      "at": "13EFD1",
+      "width": 2,
+      "bank": "13",
+      "target": "13F0FE",
+      "use": "13EFD0",
+      "meaning": "Update attributes during all group dispatches."
+    },
+    {
+      "at": "13EFF9",
+      "width": 2,
+      "bank": "13",
+      "target": "13F13F",
+      "use": "13EFF8",
+      "meaning": "Attempt a single pulse."
+    },
+    {
+      "at": "13F002",
+      "width": 2,
+      "bank": "13",
+      "target": "13F0FE",
+      "use": "13F001",
+      "meaning": "Refresh attributes immediately before choosing direction."
+    },
+    {
+      "at": "13F005",
+      "width": 3,
+      "bank": "02",
+      "target": "02E13F",
+      "use": "13F004",
+      "meaning": "Set facing from the player position."
+    },
+    {
+      "at": "13F028",
+      "width": 2,
+      "bank": "13",
+      "target": "13F0FE",
+      "use": "13F027",
+      "meaning": "Refresh attributes during the moving dash."
+    },
+    {
+      "at": "13F02B",
+      "width": 3,
+      "bank": "02",
+      "target": "02D7F3",
+      "use": "13F02A",
+      "meaning": "Integrate X alone."
+    },
+    {
+      "at": "13F02F",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "13F02E",
+      "meaning": "Resolve dash terrain."
+    },
+    {
+      "at": "13F11A",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "13F119",
+      "meaning": "Find the first column slot."
+    },
+    {
+      "at": "13F120",
+      "width": 2,
+      "bank": "13",
+      "target": "13F1BF",
+      "use": "13F11F",
+      "meaning": "Initialize column zero."
+    },
+    {
+      "at": "13F12B",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "13F12A",
+      "meaning": "Find a second independent column slot."
+    },
+    {
+      "at": "13F131",
+      "width": 2,
+      "bank": "13",
+      "target": "13F1BF",
+      "use": "13F130",
+      "meaning": "Initialize column one."
+    },
+    {
+      "at": "13F142",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "13F141",
+      "meaning": "Find a pulse slot."
+    },
+    {
+      "at": "13F148",
+      "width": 2,
+      "bank": "13",
+      "target": "13F1BF",
+      "use": "13F147",
+      "meaning": "Initialize the pulse."
+    },
+    {
+      "at": "13F1FC",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "13F1FB",
+      "meaning": "Search the effect pool separately."
+    },
+    {
+      "at": "13F202",
+      "width": 2,
+      "bank": "13",
+      "target": "13F20A",
+      "use": "13F201",
+      "meaning": "Initialize the charge effect."
+    }
+  ],
+  "gaps": [
+    "No original-game trace was run. Interruptions from damage, death or a room transition can shorten the uninterrupted schedule.",
+    "Terrain, animation advancement and effect lifetimes are outside this path. Calls identify requests only. The meaning of each packed attribute bit and the origin of the horizontal acceleration byte remain open.",
+    "The projectile scan proves candidate order and occupancy checks. Actual slot pressure, slot clearing, any stale fractional position bytes and child lifetimes require separate evidence."
+  ]
+}

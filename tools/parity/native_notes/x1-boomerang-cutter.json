@@ -1,0 +1,732 @@
+{
+  "id": "x1-boomerang-cutter",
+  "game": "X1",
+  "title": "Boomerang Cutter flight phases and vector commits",
+  "summary": "X1 US 1.0, weapon $0E. Count active motion calls after setup. Ordinary actor $0D enters phase 2 after movement 17. Its first turn changes the heading and scratch words only. Movement 18 remains horizontal, and movement 19 uses the first committed correction. Charged actor $16 moves ten times on its launch vector, then changes heading before each of 28 movements. Its phase 4 reuses the last vector from movement 38. The two controllers share the integrator but use different phase tables and velocity scales. Entry M8/X8 follows the recovered weapon dispatch convention, byte immediates and byte-sized fields. REP, SEP and saved status govern local width changes. The indexed vector reads assume DBR $86 as identified by the local source receipt. The first ordinary catch test occurs on movement 18, one call after the phase byte changes. XSharp checks Returning after Step and may therefore test overlap on movement 17.",
+  "sources": [
+    "docs/parity/x1-boomerang-cutter/README.md",
+    "docs/parity/x1-boomerang-cutter/native/source.json",
+    "docs/parity/x1-boomerang-cutter/native/ordinary.asm",
+    "docs/parity/x1-boomerang-cutter/native/charged.asm",
+    "XSharp/Engine/Players/X1BoomerangCutterControl.cs",
+    "XSharp.Tests/BoomerangCutterTests.cs",
+    "XSharp/Engine/Entities/Weapons/X1BoomerangCutterWeapon.cs",
+    "EnemyExtractor/PlayerWeaponExtractor.BoomerangCutter.cs"
+  ],
+  "blocks": [
+    {
+      "at": "82820A",
+      "m": 8,
+      "x": 8,
+      "role": "Apply one movement to a 16.8 position using signed 8.8 components.",
+      "notes": {
+        "828211": "Write the low word of X.",
+        "828219": "If the horizontal speed is negative use $FF for the high-byte extension.",
+        "828222": "Start the vertical subtraction with no borrow.",
+        "828225": "Subtract the vertical component so positive values move upward.",
+        "828227": "Write the low word of Y.",
+        "828230": "Skip the decrement for a nonnegative vertical component.",
+        "828232": "Use $FF for negative velocity.",
+        "828237": "Propagate the borrow through the high integer byte.",
+        "82820A": "Save caller status before changing widths.",
+        "82820B": "Select the 16-bit accumulator and clear carry.",
+        "82820F": "Add horizontal velocity to the fraction and low integer byte.",
+        "82821C": "Propagate the addition carry with sign extension.",
+        "82821E": "Write the high integer byte of X.",
+        "82822B": "Reuse scratch byte zero for the sign extension. A previous scratch result is not persistent.",
+        "82823A": "Finish Y.",
+        "82823C": "Restore the saved status, including the caller widths."
+      },
+      "count": 26
+    },
+    {
+      "at": "82823D",
+      "m": 8,
+      "x": 8,
+      "role": "Return from movement with the caller status restored.",
+      "notes": {
+        "82823D": "Both reviewed blade paths enter the movement helper with M8/X8."
+      },
+      "count": 1
+    },
+    {
+      "at": "8283B0",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary actor state dispatch.",
+      "notes": {
+        "8283B0": "Read the lifecycle byte. The flight phase uses a separate byte at +$02.",
+        "8283B2": "Five program-bank words start at $82:83B5. The state is already a byte offset."
+      },
+      "count": 2
+    },
+    {
+      "at": "8283BF",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the ordinary blade without advancing motion.",
+      "notes": {
+        "828403": "Copy integer player Y, leaving +$07 alone.",
+        "828411": "Store signed horizontal speed +$0480 or -$0480 in units of 1/256 pixel.",
+        "828413": "Launch with no vertical motion.",
+        "828419": "Initialize animation 1.",
+        "8283C1": "Select the active lifecycle handler for the next dispatch.",
+        "8283CD": "Keep player bits 4 through 6 and set bits 1 and 2.",
+        "8283CF": "Initialize +$30 to zero.",
+        "8283D1": "Allow a later refund.",
+        "8283D3": "Start without an attached item.",
+        "8283E1": "Seed the outbound countdown with $11, or 17 active calls.",
+        "8283E9": "Carry holds bit 6 of +$11 after two shifts. Set selects heading 8, clear selects 24.",
+        "8283ED": "Save the horizontal heading in units of one thirty-second turn.",
+        "8283EF": "Use 16-bit words for the data offsets, integer coordinates and velocities.",
+        "8283F4": "Select the ordinary collision data at $86:BF68.",
+        "8283F9": "Store the ordinary transfer offset.",
+        "8283FE": "Copy integer player X. The fractional byte at +$04 is outside this store.",
+        "82840C": "The two word shifts read the same bit 6 of +$11 in the upper byte.",
+        "82841D": "Enter common display handling without calling the motion integrator."
+      },
+      "count": 45
+    },
+    {
+      "at": "828421",
+      "m": 8,
+      "x": 8,
+      "role": "Resume flight after lifecycle state 6 or enter directly at $82:8429 for state 2.",
+      "notes": {
+        "828421": "Clear +$30 on the lifecycle 6 path. The exact producer of this byte was not reviewed.",
+        "828425": "Resume lifecycle state 2 with the current flight phase intact.",
+        "828427": "Increment the byte that blocks the refund when nonzero.",
+        "828429": "Read the even flight offset for the active call.",
+        "82842B": "Dispatch either outbound or returning motion.",
+        "82842E": "The item handler runs after the motion subroutine returns."
+      },
+      "count": 7
+    },
+    {
+      "at": "828456",
+      "m": 8,
+      "x": 8,
+      "role": "Move before decrementing the outbound timer.",
+      "notes": {
+        "828456": "Take the current step on the launch vector.",
+        "828460": "Advance to phase 2 after taking the step.",
+        "828464": "The first target-directed update is two active calls away.",
+        "82845A": "Count this movement.",
+        "82845C": "Return immediately unless the outbound timer expires. Expiry still returns through $82:8478, so even movement 17 cannot test capture.",
+        "82846A": "Headings $10 through $1F take the increment path.",
+        "82846C": "Bias rightward launch heading 8 to 7.",
+        "82846D": "Skip the increment."
+      },
+      "count": 12
+    },
+    {
+      "at": "82846F",
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the opposite launch bias.",
+      "notes": {
+        "82846F": "Bias leftward launch heading 24 to 25."
+      },
+      "count": 1
+    },
+    {
+      "at": "828470",
+      "m": 8,
+      "x": 8,
+      "role": "Record the first turn without replacing velocity.",
+      "notes": {
+        "828470": "Wrap the heading to five bits.",
+        "828472": "Only the actor heading changes here.",
+        "828474": "Compute both scaled components in scratch. This path returns without copying them to +$1A or +$1C.",
+        "828478": "Return to the caller for item processing."
+      },
+      "count": 4
+    },
+    {
+      "at": "828479",
+      "m": 8,
+      "x": 8,
+      "role": "Choose a steering direction on alternate return calls.",
+      "notes": {
+        "828479": "The first returning call changes 2 to 1.",
+        "828481": "Quantize the direction to the player from the current integer coordinates before movement.",
+        "828486": "Subtract the stored heading from the target with carry set.",
+        "828488": "Reduce the difference modulo 32.",
+        "828490": "Rejoin the heading wrap and vector commit.",
+        "82847B": "While the timer is nonzero, go straight to movement using the existing vector.",
+        "82847F": "Reload 2 before computing a new vector.",
+        "82848C": "Differences 0 through 15 increment, including exact alignment.",
+        "82848E": "Differences 16 through 31 decrement, including an exact half-turn."
+      },
+      "count": 12
+    },
+    {
+      "at": "828492",
+      "m": 8,
+      "x": 8,
+      "role": "Commit both velocity words before moving and entering the return checks.",
+      "notes": {
+        "828492": "Increment for the low half of the modular difference.",
+        "828496": "Wrap both steering paths modulo 32.",
+        "828498": "Publish the corrected heading.",
+        "82849A": "Recompute scratch from this heading.",
+        "82849E": "Transfer both signed components as 16-bit words.",
+        "8284A3": "Commit horizontal speed from absolute $0000.",
+        "8284A8": "Commit the upward-positive vertical component from absolute $0002.",
+        "8284AC": "Take exactly one step whether steering ran or the countdown skipped it. Movement 19 is the first with corrected velocity.",
+        "8284B0": "The first player gate is reached on movement 18. The load starts at $82:84B0. $82:84B1 is its low operand byte.",
+        "8284B5": "Skip the catch if the low seven bits at $0BCF are zero.",
+        "8284B9": "An attached item also bypasses the player overlap check."
+      },
+      "count": 17
+    },
+    {
+      "at": "8284BB",
+      "m": 8,
+      "x": 8,
+      "role": "End the ordinary return by displacing the blade on overlap.",
+      "notes": {
+        "8284BD": "Select the player slot at $0BA8 using a 16-bit index.",
+        "8284C0": "Test the blade against the player.",
+        "8284C6": "Carry clear means no overlap. The successful path retains carry set.",
+        "8284CC": "REP #$20 and LDA do not clear carry. In binary mode this adds $2001 to integer Y, modulo 65536.",
+        "8284CF": "Displace the blade before checking the refund condition.",
+        "8284D5": "A nonzero contact counter suppresses the refund but leaves the displacement in place.",
+        "8284D7": "Increment the low-level ammunition byte.",
+        "8284DC": "Set bit 7 in the same byte.",
+        "8284DF": "Return through the ordinary post-motion path, including the item handler."
+      },
+      "count": 16
+    },
+    {
+      "at": "8284F2",
+      "m": 8,
+      "x": 8,
+      "role": "Convert a heading into two signed ordinary velocity components.",
+      "notes": {
+        "828502": "Save its sign bit.",
+        "828504": "Read the adjacent vertical component.",
+        "828510": "Keep twice the horizontal component in scratch +$04.",
+        "828516": "Reinsert the sign after the first logical shift.",
+        "828519": "Reinsert it again to implement an arithmetic right shift by two.",
+        "828524": "Keep twice the vertical component in scratch +$06.",
+        "828532": "Publish the vertical result in scratch.",
+        "828534": "Restore the actor direct page before returning.",
+        "828535": "Return to an 8-bit accumulator.",
+        "8284F4": "X indexes one of 32 four-byte pairs. Maximum offset is $7C.",
+        "8284F5": "Preserve the current actor direct page.",
+        "8284F9": "Set D to zero so +$00 and +$02 now address scratch words.",
+        "8284FC": "Read the first component at $86:EE37 + 4 times heading, assuming DBR $86.",
+        "82850A": "Save its sign bit independently.",
+        "82851E": "Store 2v + floor(v/4). For table words 457 and -457 the results are 1028 and -1029.",
+        "82852D": "Apply the same sign extension to the second component."
+      },
+      "count": 38
+    },
+    {
+      "at": "83A1DB",
+      "m": 8,
+      "x": 8,
+      "role": "Charged actor state dispatch.",
+      "notes": {
+        "83A1DB": "Read the lifecycle offset of actor $16.",
+        "83A1DD": "Five program-bank words select setup, active, resume and the two cleanup paths."
+      },
+      "count": 2
+    },
+    {
+      "at": "83A20A",
+      "m": 8,
+      "x": 8,
+      "role": "Seed the individual charged blade.",
+      "notes": {
+        "83A20C": "Initialize the outbound timer to ten active calls.",
+        "83A214": "Facing bit 6 selects the base heading 8 or 24.",
+        "83A219": "Add this blade slot offset to its base heading with carry clear.",
+        "83A21D": "Store the result modulo 32.",
+        "83A221": "Index the 32-entry vector table at four bytes per pair.",
+        "83A222": "Read 16-bit signed components.",
+        "83A224": "Load horizontal speed from the common vector table.",
+        "83A229": "Store four times the horizontal component. A cardinal component of $0200 becomes $0800, or 8 pixels per movement.",
+        "83A22B": "Load the upward-positive component of the same pair.",
+        "83A230": "Store four times the vertical component."
+      },
+      "count": 24
+    },
+    {
+      "at": "83A25A",
+      "m": 8,
+      "x": 8,
+      "role": "Only the zero-offset blade requests additional blades.",
+      "notes": {
+        "83A25A": "Test the per-blade offset following animation setup.",
+        "83A25C": "A nonzero offset skips the sibling allocation loop and goes to the trail request."
+      },
+      "count": 2
+    },
+    {
+      "at": "83A27B",
+      "m": 8,
+      "x": 8,
+      "role": "Seed the sibling offset and request a weapon slot.",
+      "notes": {
+        "83A27D": "Seed the allocation loop with heading offset 24.",
+        "83A27F": "The weapon slot search switches X to 16 bits and returns with M8/X16. The loop can revisit this JSL with X already 16-bit."
+      },
+      "count": 3
+    },
+    {
+      "at": "83A283",
+      "m": 8,
+      "x": 16,
+      "role": "Initialize successful sibling slots at quarter turns.",
+      "notes": {
+        "83A283": "A nonzero result terminates sibling allocation early.",
+        "83A285": "Account for one more live shot.",
+        "83A288": "Activate the slot returned in X.",
+        "83A28D": "Install charged actor $16.",
+        "83A292": "Write the offset into the sibling slot, leaving the parent heading unchanged.",
+        "83A296": "Subtract eight headings per allocation.",
+        "83A298": "The next requested offsets are 16 and 8.",
+        "83A29A": "Stop when the offset reaches zero. The parent already has offset zero."
+      },
+      "count": 11
+    },
+    {
+      "at": "83A2BB",
+      "m": 8,
+      "x": 8,
+      "role": "Resume or dispatch the charged flight phase.",
+      "notes": {
+        "83A2BB": "The lifecycle 6 path clears +$30.",
+        "83A2BF": "Resume lifecycle 2 without resetting heading, phase or timer.",
+        "83A2C1": "Lifecycle 2 enters here and reads the independent flight phase.",
+        "83A2C3": "Use the phase byte directly as a byte displacement into the three-word table."
+      },
+      "count": 5
+    },
+    {
+      "at": "83A34D",
+      "m": 8,
+      "x": 8,
+      "role": "Finish straight launch and share its integrator with the final phase.",
+      "notes": {
+        "83A34D": "Decrement before the outbound movement.",
+        "83A34F": "If any launch steps remain, go straight to movement.",
+        "83A353": "Select phase 2 on the tenth active call.",
+        "83A357": "Set the rotation budget to 28 steps without re-entering the phase dispatcher.",
+        "83A359": "Take a step with the stored velocity. Phase 4 enters directly here, bypassing all countdown and heading changes.",
+        "83A35D": "Return to the common charged history update."
+      },
+      "count": 8
+    },
+    {
+      "at": "83A35E",
+      "m": 8,
+      "x": 8,
+      "role": "Rotate first, then integrate the updated vector even on the final turn.",
+      "notes": {
+        "83A360": "Advance one heading on every rotating movement, starting with movement 11.",
+        "83A361": "Wrap 31 to zero.",
+        "83A363": "Save the new heading.",
+        "83A367": "Convert the heading to a byte offset using stride four.",
+        "83A368": "Switch to 16-bit components.",
+        "83A36A": "Read the selected horizontal component.",
+        "83A36F": "Commit four times that component.",
+        "83A371": "Read the vertical component from the adjacent word.",
+        "83A376": "Commit the scaled vertical component.",
+        "83A378": "Restore the 8-bit accumulator for a byte countdown.",
+        "83A37A": "Consume one rotation after computing the new velocity.",
+        "83A37C": "All nonfinal turns continue directly to movement.",
+        "83A380": "Movement 38 switches to phase 4 with timer zero and heading (launch + 28) modulo 32.",
+        "83A382": "Apply this last rotated vector immediately. Movement 39 will reuse it through $83:A359.",
+        "83A386": "Return to the caller for history and lifetime processing."
+      },
+      "count": 23
+    }
+  ],
+  "fields": [
+    {
+      "base": "Blade direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifecycle byte. Offsets 0 and 2 select initialization and active update. Offset 6 resumes activity and leaves +$02 intact. Offsets 4 and 8 share a cleanup target for each actor.",
+      "refs": [
+        "8283B0",
+        "8283C1",
+        "828425",
+        "83A1DB",
+        "83A2BF"
+      ]
+    },
+    {
+      "base": "Blade direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Independent even offset into the flight table. Both actors use 0 for launch. Value 2 means ordinary steering or charged rotation. Only the charged table has a final straight phase 4.",
+      "refs": [
+        "828429",
+        "828460",
+        "83A2C1",
+        "83A353",
+        "83A380"
+      ]
+    },
+    {
+      "base": "Blade direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X in 16.8 pixels, fraction at +$04 and integer at +$05. A movement adds the signed velocity at +$1A.",
+      "refs": [
+        "8283FE",
+        "828211",
+        "82821E"
+      ]
+    },
+    {
+      "base": "Blade direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y in 16.8 pixels, fraction at +$07 and integer at +$08. A movement subtracts the signed value at +$1C. On successful return the separate displacement affects only the integer.",
+      "refs": [
+        "828403",
+        "828227",
+        "82823A",
+        "8284CF"
+      ]
+    },
+    {
+      "base": "Blade direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 selects the initial heading and ordinary speed sign. The ordinary setup copies bits 4 to 6 of player flags and forces the low mask $06.",
+      "refs": [
+        "8283CD",
+        "8283E3",
+        "828405",
+        "83A20E"
+      ]
+    },
+    {
+      "base": "Blade direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal 8.8 speed in pixels per active call. The ordinary first-turn helper never writes this field.",
+      "refs": [
+        "828411",
+        "8284A3",
+        "83A229",
+        "83A36F",
+        "82820F"
+      ]
+    },
+    {
+      "base": "Blade direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward-positive vertical speed in 8.8 pixels per call, initially zero for ordinary launch.",
+      "refs": [
+        "828413",
+        "8284A8",
+        "83A230",
+        "83A376",
+        "828225"
+      ]
+    },
+    {
+      "base": "Blade direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Unsigned countdown in active calls. Ordinary starts at 17 then resets to 2. Charged starts at 10 then resets to 28 and stops at zero in phase 4.",
+      "refs": [
+        "8283E1",
+        "82845A",
+        "828464",
+        "828479",
+        "82847F",
+        "83A20C",
+        "83A34D",
+        "83A357",
+        "83A37A"
+      ]
+    },
+    {
+      "base": "Blade direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Heading index modulo 32. Cardinal headings 0, 8, 16 and 24 mean up, right, down and left. A heading change may precede an ordinary velocity change.",
+      "refs": [
+        "8283ED",
+        "828472",
+        "828486",
+        "828498",
+        "83A21D",
+        "83A363"
+      ]
+    },
+    {
+      "base": "Ordinary blade direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Refund suppression counter. Starts clear. Lifecycle 6 increments it. Only zero permits a refund after catch.",
+      "refs": [
+        "8283D1",
+        "828427",
+        "8284D3"
+      ]
+    },
+    {
+      "base": "Ordinary blade direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Nonzero means an attached item and prevents checking player overlap for the ordinary return.",
+      "refs": [
+        "8283D3",
+        "8284B7"
+      ]
+    },
+    {
+      "base": "Charged blade direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Per-blade heading offset. The leader uses zero and requests siblings in order 24, 16, 8. Each nonzero offset bypasses sibling allocation.",
+      "refs": [
+        "83A219",
+        "83A25A",
+        "83A292"
+      ]
+    },
+    {
+      "base": "Charged blade direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Sibling allocation countdown in heading steps. The same offset has a different meaning on ordinary blades.",
+      "refs": [
+        "83A27D",
+        "83A290",
+        "83A298"
+      ]
+    },
+    {
+      "base": "Zero-page scratch, D = $0000 in $82:84F2",
+      "offset": "+$00",
+      "size": 4,
+      "meaning": "Two temporary signed words at $00 and $02. Each holds a sign mask before becoming a scaled component. The movement helper later reuses the low byte.",
+      "refs": [
+        "828502",
+        "82850A",
+        "82851E",
+        "828532",
+        "8284A0",
+        "8284A5",
+        "82822B"
+      ]
+    },
+    {
+      "base": "X1 vector table, assumed DBR $86",
+      "offset": "$EE37 + 4 * heading",
+      "size": 4,
+      "meaning": "32 pairs of signed 16-bit words. Horizontal comes first, positive-up vertical second. Ordinary scaling is 2v + floor(v/4), charged scaling is 4v.",
+      "refs": [
+        "8284FC",
+        "828504",
+        "83A224",
+        "83A22B",
+        "83A36A",
+        "83A371"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8283B5",
+      "width": 2,
+      "bank": "82",
+      "target": "8283BF",
+      "use": "8283B2",
+      "meaning": "Offset 0 in the 5-word program-bank table. Initialize the actor."
+    },
+    {
+      "at": "8283B7",
+      "width": 2,
+      "bank": "82",
+      "target": "828429",
+      "use": "8283B2",
+      "meaning": "Offset 2 in the 5-word program-bank table. Update the current flight phase."
+    },
+    {
+      "at": "8283B9",
+      "width": 2,
+      "bank": "82",
+      "target": "8284E0",
+      "use": "8283B2",
+      "meaning": "Offset 4 in the 5-word program-bank table. Cleanup."
+    },
+    {
+      "at": "8283BB",
+      "width": 2,
+      "bank": "82",
+      "target": "828421",
+      "use": "8283B2",
+      "meaning": "Offset 6 in the 5-word program-bank table. Resume active flight after clearing +$30."
+    },
+    {
+      "at": "8283BD",
+      "width": 2,
+      "bank": "82",
+      "target": "8284E0",
+      "use": "8283B2",
+      "meaning": "Offset 8 in the 5-word program-bank table. Alias of the cleanup entry."
+    },
+    {
+      "at": "828452",
+      "width": 2,
+      "bank": "82",
+      "target": "828456",
+      "use": "82842B",
+      "meaning": "Offset 0 in the 2-word program-bank table. Move first and prepare the outbound turn."
+    },
+    {
+      "at": "828454",
+      "width": 2,
+      "bank": "82",
+      "target": "828479",
+      "use": "82842B",
+      "meaning": "Offset 2 in the 2-word program-bank table. Steer on alternate calls and then test return eligibility."
+    },
+    {
+      "at": "83A1E0",
+      "width": 2,
+      "bank": "83",
+      "target": "83A1EA",
+      "use": "83A1DD",
+      "meaning": "Offset 0 in the 5-word program-bank table. Initialize the actor."
+    },
+    {
+      "at": "83A1E2",
+      "width": 2,
+      "bank": "83",
+      "target": "83A2C1",
+      "use": "83A1DD",
+      "meaning": "Offset 2 in the 5-word program-bank table. Update the current flight phase."
+    },
+    {
+      "at": "83A1E4",
+      "width": 2,
+      "bank": "83",
+      "target": "83A387",
+      "use": "83A1DD",
+      "meaning": "Offset 4 in the 5-word program-bank table. Cleanup."
+    },
+    {
+      "at": "83A1E6",
+      "width": 2,
+      "bank": "83",
+      "target": "83A2BB",
+      "use": "83A1DD",
+      "meaning": "Offset 6 in the 5-word program-bank table. Resume active flight after clearing +$30."
+    },
+    {
+      "at": "83A1E8",
+      "width": 2,
+      "bank": "83",
+      "target": "83A387",
+      "use": "83A1DD",
+      "meaning": "Offset 8 in the 5-word program-bank table. Alias of the cleanup entry."
+    },
+    {
+      "at": "83A347",
+      "width": 2,
+      "bank": "83",
+      "target": "83A34D",
+      "use": "83A2C3",
+      "meaning": "Offset 0 in the 3-word program-bank table. Launch timer and straight movement."
+    },
+    {
+      "at": "83A349",
+      "width": 2,
+      "bank": "83",
+      "target": "83A35E",
+      "use": "83A2C3",
+      "meaning": "Offset 2 in the 3-word program-bank table. Advance one heading before movement."
+    },
+    {
+      "at": "83A34B",
+      "width": 2,
+      "bank": "83",
+      "target": "83A359",
+      "use": "83A2C3",
+      "meaning": "Offset 4 in the 3-word program-bank table. Enter the launch handler at its movement call, skipping the countdown."
+    },
+    {
+      "at": "828475",
+      "width": 3,
+      "bank": "82",
+      "target": "8284F2",
+      "use": "828474",
+      "meaning": "Compute the initial biased vector in scratch only."
+    },
+    {
+      "at": "828482",
+      "width": 3,
+      "bank": "84",
+      "target": "84A07C",
+      "use": "828481",
+      "meaning": "Read integer blade and player coordinates and quantize the player direction."
+    },
+    {
+      "at": "82849B",
+      "width": 3,
+      "bank": "82",
+      "target": "8284F2",
+      "use": "82849A",
+      "meaning": "Compute a vector for the two following word stores."
+    },
+    {
+      "at": "828457",
+      "width": 3,
+      "bank": "82",
+      "target": "82820A",
+      "use": "828456",
+      "meaning": "Outbound movement before timer expiry."
+    },
+    {
+      "at": "8284AD",
+      "width": 3,
+      "bank": "82",
+      "target": "82820A",
+      "use": "8284AC",
+      "meaning": "Ordinary movement after the optional correction."
+    },
+    {
+      "at": "83A35A",
+      "width": 3,
+      "bank": "82",
+      "target": "82820A",
+      "use": "83A359",
+      "meaning": "Shared charged straight movement for phases 0 and 4."
+    },
+    {
+      "at": "83A383",
+      "width": 3,
+      "bank": "82",
+      "target": "82820A",
+      "use": "83A382",
+      "meaning": "Charged movement after one turn."
+    },
+    {
+      "at": "83A280",
+      "width": 3,
+      "bank": "82",
+      "target": "82833E",
+      "use": "83A27F",
+      "meaning": "Search the weapon slot pool for one sibling at a time."
+    }
+  ],
+  "gaps": [
+    "Static review assumes a live actor beginning with zero phase and no interruptions. Slot exhaustion, player capture, item attachment, hit handling and offscreen disposal can truncate these sequences.",
+    "The comparisons to XSharp source and test cases are static. No game execution, frame comparison or test run was performed. The data bank for absolute indexed vector reads was taken from the X1 receipt, not traced through the outer scheduler.",
+    "Isolate the transition by forcing player overlap with an empty blade on movements 17 and 18. With a zero-fraction right launch at X = 0 the blade reaches X = 76.5 then 81. The ROM reaches the catch test only on the latter call. X1BoomerangCutterWeapon.OnThink evaluates the updated phase on both. The reachability of this overlap during normal play is unverified.",
+    "Two additional steering cases can be checked on movement 19. With the blade at (81, 0) and heading 7, player positions (89, -2) and (73, 2) select headings 7 and 23 via the X1 octant table. The corrected headings are 8 and 6 respectively. These are derived boundary cases, not measured trajectories."
+  ]
+}

@@ -608,8 +608,11 @@ a palette upload through $A1 but writes no colors for these requests.
 
 ## X1 inventory-dependent base palettes
 
-At $00:B4FD, X1 tests bit 6 of $1F95 (Shotgun Ice) for stage 04 or $1F8F
-(Storm Tornado) for stage 06. Ownership adds ten bytes to the selector
+X1 saves processor status at $80:B4FD. REP #$30 at $80:B4FE selects a
+16-bit accumulator. For stage 04, BIT $1F95 at $80:B51E and the following
+BVC test bit 14 of the word, or bit 6 of $1F96 (Shotgun Ice). Stage 06
+uses BIT $1F8F at $80:B512 and tests bit 6 of $1F90 (Storm Tornado).
+Ownership adds ten bytes to the selector
 offset in the $86:A260 directory. The original selector still ranges from
 0 to 4. The second set of five lists supplies 16-color writes from bank
 $85. The analogous X2 and X3 code branches past these checks at $00:B1B7

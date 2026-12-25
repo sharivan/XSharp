@@ -1,0 +1,1447 @@
+{
+  "id": "x2-air-dash",
+  "game": "X2",
+  "title": "Air dash admission, release and the grounded recovery fork",
+  "summary": "X2 USA, local SHA-1 637079014421563283cded6aeaa0604597b2e33c. The command and button routes share the boots, state, air speed and two-point probe gates. Origin changes the held-input test. A blocked side or lost input ends $54 before the step. Timer underflow ends it after step 17. Every exit uses +$5E bit $04 to choose $20 on support or $56 in air. State $56 waits until its first dispatch to clear velocity. It integrates at most seven gravity steps before entering $08. For XSharp, keep stored velocity, displacement and the recovery request distinct, and check support when routing the transition. The local horizontal and release fixtures exercise the airborne route. Static review only.",
+  "sources": [
+    "docs/parity/player-armor-source.json",
+    "docs/parity/command-dash/README.md",
+    "docs/parity/x2-neon-dash-release.md",
+    "XSharp/Engine/Players/ArmorAirDashControl.cs",
+    "XSharp.Tests/ArmorAirDashTests.cs",
+    "XSharp.Tests/Fixtures/Armor/x2-air-dash.csv",
+    "XSharp/Engine/Entities/PlayerArmorDash.cs",
+    "XSharp/Engine/Entities/Player.cs"
+  ],
+  "blocks": [
+    {
+      "at": "089602",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Input order and state dispatch. Byte immediates at $961C and $9625, byte state and substate at +$02 and +$03, and SEP #$30 in the request paths establish M8/X8.",
+      "notes": {
+        "089602": "Run the buster handler before either dash parser and movement dispatch.",
+        "089605": "Intervening call. Its other effects are outside this review.",
+        "089608": "Check the double-tap route first.",
+        "08960B": "Check the fresh Dash button next, reading the then-current state.",
+        "08960E": "A further handler still runs before state dispatch.",
+        "089613": "No pending high bit goes straight to dispatch.",
+        "089615": "Gate a queued override using the current player state.",
+        "089618": "A zero return bypasses the override.",
+        "08961E": "Install the pending low seven bits as a state and clear its substate.",
+        "089623": "Skip the substate override unless +$A5 has bit 7 set.",
+        "089627": "Consume the substate override flag.",
+        "08962B": "Copy the requested substate from +$A6.",
+        "08962D": "Clear the consumed pending request.",
+        "08962F": "Read an even byte offset directly, with no shift or local bounds check.",
+        "089631": "The program bank supplies the bank byte for each little-endian word at $08:9634 + X."
+      }
+    },
+    {
+      "at": "08BAE7",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Command parser dispatch.",
+      "notes": {
+        "08BAEA": "An input lock exits to the RTS at $BA8D.",
+        "08BAEC": "Read parser offset $00 or $02.",
+        "08BAEE": "Index two bank-$08 words by the raw parser byte."
+      }
+    },
+    {
+      "at": "08BAF5",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Record the first horizontal edge.",
+      "notes": {
+        "08BAF7": "Only fresh Right ($01) and Left ($02) survive.",
+        "08BAF9": "Ignore updates with neither edge.",
+        "08BAFB": "Record the direction mask.",
+        "08BAFF": "Switch the parser to the waiting entry.",
+        "08BB03": "Start a twelve-update window."
+      }
+    },
+    {
+      "at": "08BB06",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Check for a repeated direction before reducing the window.",
+      "notes": {
+        "08BB08": "Any intersection with the saved mask counts as a repeated edge.",
+        "08BB0A": "No repeat advances the timeout.",
+        "08BB10": "Walking and falling run the additional wall check.",
+        "08BB14": "Other states proceed to ground admission.",
+        "08BB18": "A negative +$2C bypasses the wall helper and loads the kick buffer.",
+        "08BB1A": "Check for a wall before attempting the dash.",
+        "08BB1E": "Clear carry skips the buffer write.",
+        "08BB22": "Load ten updates into the separate wall buffer.",
+        "08BB24": "Ground admission runs first.",
+        "08BB27": "Any rejection proceeds to the airborne gate.",
+        "08BB29": "Choose facing from held directions.",
+        "08BB2E": "Clear the button-origin bit for a command dash.",
+        "08BB30": "Request a ground dash."
+      }
+    },
+    {
+      "at": "08BB33",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Accepted airborne command.",
+      "notes": {
+        "08BB33": "Apply the same airborne gate as button admission.",
+        "08BB36": "Rejection consumes one parser tick.",
+        "08BB38": "Update facing after the geometry query.",
+        "08BB3D": "Clear bit $40, making held forward the continuation condition.",
+        "08BB3F": "Request $54 without reducing the parser window."
+      }
+    },
+    {
+      "at": "08BB42",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Command timeout.",
+      "notes": {
+        "08BB42": "Decrement only on a missed or rejected request.",
+        "08BB44": "Stay armed while time remains.",
+        "08BB46": "Reset the parser to entry $00."
+      }
+    },
+    {
+      "at": "08BB49",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Ground gate only accepts states $00, $02, $04 and $0A for probing.",
+      "notes": {
+        "08BB4B": "Idle reaches the probe.",
+        "08BB4F": "State $02 also reaches the probe.",
+        "08BB53": "State $04 also reaches the probe.",
+        "08BB57": "State $0A is the last accepted case.",
+        "08BB59": "Other states, including $06 and $08, return nonzero."
+      }
+    },
+    {
+      "at": "08BB5C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Ground probe result.",
+      "notes": {
+        "08BB5C": "Use the same obstruction probe as airborne admission.",
+        "08BB60": "Carry set returns failure.",
+        "08BB62": "A zero return authorizes the ground dash."
+      }
+    },
+    {
+      "at": "08BB65",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Shared airborne eligibility.",
+      "notes": {
+        "08BB65": "Read the equipment byte.",
+        "08BB6A": "Boots bit $08 is mandatory.",
+        "08BB70": "Jump $06 qualifies.",
+        "08BB74": "Fall $08 qualifies.",
+        "08BB76": "Reject with A=1 and Z clear.",
+        "08BB78": "The button parser also branches directly to this return."
+      }
+    },
+    {
+      "at": "08BB79",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Check the stored air speed and probe clearance.",
+      "notes": {
+        "08BB79": "Widen A for the whole speed word.",
+        "08BB7D": "Compare +$5C, independent of the sign or current value of +$1A.",
+        "08BB82": "Reject exactly $0375. SEP restored byte width while preserving Z.",
+        "08BB84": "Probe the current shape before the command route updates +$69.",
+        "08BB88": "Either sample at or above the unsigned threshold rejects.",
+        "08BB8A": "A=0 authorizes the air dash."
+      }
+    },
+    {
+      "at": "08BB8D",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Fresh button path and wall buffer.",
+      "notes": {
+        "08BB90": "Input lock exits via the preceding RTS.",
+        "08BB96": "A fresh +$3A bit $80 is required.",
+        "08BB9C": "State $02 checks the wall buffer.",
+        "08BBA0": "State $08 checks it too.",
+        "08BBA4": "State $10 checks it too.",
+        "08BBA8": "Skip the check outside $02, $08, $10 and $12.",
+        "08BBAC": "Negative +$2C arms the buffer directly.",
+        "08BBAE": "Otherwise test for a wall.",
+        "08BBB2": "Clear carry skips buffering.",
+        "08BBB6": "Arm the independent ten-update wall buffer.",
+        "08BBB8": "Try ground admission first.",
+        "08BBBB": "A nonzero return permits the airborne test.",
+        "08BBBF": "Set the button-origin bit for the ground route.",
+        "08BBC1": "Request ground dash."
+      }
+    },
+    {
+      "at": "08BBC4",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Accepted airborne button.",
+      "notes": {
+        "08BBC4": "Boots, $06/$08, air-speed and geometry gate.",
+        "08BBC7": "A rejected button request returns immediately.",
+        "08BBCB": "Set +$7E bit $40. This path skips the command facing helper.",
+        "08BBCD": "Both origins install state $54."
+      }
+    },
+    {
+      "at": "08B96A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Command facing, Left wins when both are held.",
+      "notes": {
+        "08B96C": "Check held Left first.",
+        "08B96E": "Only its absence permits the Right check.",
+        "08B970": "Zero means facing left."
+      }
+    },
+    {
+      "at": "08B973",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Command facing, Right or neither.",
+      "notes": {
+        "08B975": "Neither held preserves facing.",
+        "08B979": "Set facing bit $40 for Right."
+      }
+    },
+    {
+      "at": "08D60C",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Two-point obstruction test. REP #$11 clears carry and widens X only. Offsets in this probe are byte arithmetic, with shape reads through DB:X.",
+      "notes": {
+        "08D60E": "Load the current shape offset from the player before the dash changes it.",
+        "08D610": "Read shape byte 7 and add one.",
+        "08D616": "When +$11 bit $40 is set keep the positive offset, otherwise negate it.",
+        "08D61B": "Add shape byte 5 with the carry cleared by REP.",
+        "08D61E": "Keep the horizontal probe coordinate in +$29.",
+        "08D62B": "First vertical offset is shape[6] + shape[8] - shape[9] modulo 256.",
+        "08D62D": "Query the first sample.",
+        "08D630": "Strip the top two result bits.",
+        "08D634": "A masked value of $33 through $3F exits immediately with carry set.",
+        "08D636": "Reload the active shape offset for the second sample.",
+        "08D643": "Second vertical offset is shape[6] - shape[8] + shape[9] modulo 256.",
+        "08D645": "Repeat the query at the second vertical coordinate.",
+        "08D64A": "Compare the second six-bit result with the same threshold.",
+        "08D64C": "The branch target equals fall-through. Carry from CMP is the return value.",
+        "08D64E": "Restore X8 without changing carry."
+      }
+    },
+    {
+      "at": "08BA6B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Install the airborne state.",
+      "notes": {
+        "08BA6B": "Force both registers to byte width.",
+        "08BA6F": "Tail call the shared writer with $54."
+      }
+    },
+    {
+      "at": "08C664",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Request a state for dispatch.",
+      "notes": {
+        "08C664": "Store the state byte.",
+        "08C666": "Clear the adjacent substate byte. This writer performs no movement or velocity reset."
+      }
+    },
+    {
+      "at": "089D04",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "State $54 initialization. First dispatch falls through to the held-input and collision checks.",
+      "notes": {
+        "089D06": "An initialized dash skips the setup writes.",
+        "089D08": "Advance the zero entry substate to one.",
+        "089D0C": "Replace only the high byte of native VY. The low byte survives.",
+        "089D0E": "Clear the byte at +$75. Its broader purpose is unresolved.",
+        "089D12": "Issue request $0A through the common long call.",
+        "089D16": "Run the equipment-dependent setup helper.",
+        "089D1C": "Add the animation offset to base $13.",
+        "089D1E": "Apply the entry animation selector.",
+        "089D23": "Seed +$55 independently of the timer decremented here.",
+        "089D27": "Seed the movement timer with $10, decimal 16.",
+        "089D29": "Widen A, leaving indexes at eight bits.",
+        "089D2E": "Store the unsigned air-speed magnitude for admission checks.",
+        "089D30": "BIT on the word at +$68 puts +$69 bit 6 in V.",
+        "089D32": "Keep positive speed when facing right.",
+        "089D34": "Otherwise use the signed negative of $0375.",
+        "089D37": "Write signed VX, 885 subpixels per update in the chosen direction.",
+        "089D3C": "Install shape offset $B045.",
+        "089D41": "Store the separate word $9609 at +$31. No bank is inferred.",
+        "089D43": "Restore byte accumulator for the shared body."
+      }
+    },
+    {
+      "at": "089D45",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Admission to the current horizontal step.",
+      "notes": {
+        "089D47": "BIT $04 reads the direct-page byte at +$04. This is a memory mask, distinct from the immediate #$04 used by the later exit fork.",
+        "089D49": "Skip clearing +$2F if (+$5E AND +$04) is zero.",
+        "089D4B": "Clear +$2F on an intersection.",
+        "089D4F": "A pending +$59 request takes the shot helper.",
+        "089D55": "Otherwise skip the helper if fresh Shot is absent.",
+        "089D59": "Handle the shot using animation base $13 before motion.",
+        "089D60": "Right uses contact mask $01, left uses $02.",
+        "089D66": "A facing-side contact exits without the held-input test, motion or timer decrement.",
+        "089D68": "Return continuation in Z using the command or button rule.",
+        "089D6B": "Z clear authorizes a movement update.",
+        "089D6D": "Release, obstruction and signed timeout share the support fork."
+      }
+    },
+    {
+      "at": "089D70",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Successful horizontal step and timeout.",
+      "notes": {
+        "089D70": "Integrate only the horizontal position.",
+        "089D73": "Decrement after displacement. Zero still permits one more step.",
+        "089D75": "The $00 to $FF change requests recovery after the seventeenth step.",
+        "089D79": "Skip the secondary request if animation bit $40 is clear.",
+        "089D7D": "Request the auxiliary effect with A=$02 only while the dash continues.",
+        "089D82": "Continue via the animation tail with selector $5C."
+      }
+    },
+    {
+      "at": "08C2ED",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Command-origin continuation returns BIT flags to the caller.",
+      "notes": {
+        "08C2EF": "If +$7E bit 6 is set use the button route instead.",
+        "08C2F5": "Right selects $01. Left selects $02.",
+        "08C2F9": "Return Z clear only with the forward direction held. This path does not read Dash or reject the opposite bit separately."
+      }
+    },
+    {
+      "at": "08C2FC",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Button-origin continuation.",
+      "notes": {
+        "08C300": "Facing right tests Left ($02). Facing left tests Right ($01).",
+        "08C306": "An opposite input forces failure even when Dash is held.",
+        "08C30A": "Otherwise return Z clear only for held Dash, +$36 bit 7."
+      }
+    },
+    {
+      "at": "08C30D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Opposite direction veto.",
+      "notes": {
+        "08C30D": "Force Z set for the branch at $9D6B."
+      }
+    },
+    {
+      "at": "08C610",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal movement call.",
+      "notes": {
+        "08C610": "Long call to the X-only integrator with status saved there."
+      }
+    },
+    {
+      "at": "00D9E3",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Add VX to the low word of a three-byte X coordinate.",
+      "notes": {
+        "00D9E3": "Save the caller status, M8/X8 on this path.",
+        "00D9E4": "Enter A16 with carry cleared.",
+        "00D9EA": "Store fraction and integer low byte together. Preserve carry for the high byte.",
+        "00D9F0": "Negative VX requires a sign-extension byte of $FF.",
+        "00D9F4": "Add the low-word carry to the high coordinate byte.",
+        "00D9F6": "Store the high byte for nonnegative VX.",
+        "00D9F8": "Restore the status saved on entry."
+      }
+    },
+    {
+      "at": "00D9F9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Nonnegative VX return after PLP.",
+      "notes": {
+        "00D9F9": "Return to $08:C614 with caller M8/X8."
+      }
+    },
+    {
+      "at": "00D9FA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Negative VX high byte.",
+      "notes": {
+        "00D9FC": "Add the carry and $FF to sign-extend negative VX.",
+        "00D9FE": "Store the high coordinate byte.",
+        "00DA00": "Restore entry status."
+      }
+    },
+    {
+      "at": "00DA01",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Negative VX return after PLP.",
+      "notes": {
+        "00DA01": "Return with caller M8/X8."
+      }
+    },
+    {
+      "at": "08BA79",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Choose recovery using the support bit on every exit from state $54.",
+      "notes": {
+        "08BA7B": "Read the contact byte again at the common exit.",
+        "08BA7D": "Test literal mask $04 for support.",
+        "08BA7F": "Support redirects the dash exit to ground recovery.",
+        "08BA83": "Without support, install $56 and clear its substate. Velocity is still retained here."
+      }
+    },
+    {
+      "at": "08BA72",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Grounded recovery request.",
+      "notes": {
+        "08BA76": "Install $20 with substate zero through the same writer."
+      }
+    },
+    {
+      "at": "089D85",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Ground recovery entry and expiry.",
+      "notes": {
+        "089D87": "Initialized ground recovery skips the speed reset.",
+        "089D89": "Mark the first $20 dispatch complete.",
+        "089D8B": "Reset +$5C to $0178 on the ground route.",
+        "089D93": "Select the same $A153 shape as airborne recovery.",
+        "089D99": "Load the eight-update recovery timer.",
+        "089DA0": "Apply animation base $17 plus +$6F.",
+        "089DA5": "A pending shot invokes the common recovery shot helper.",
+        "089DAB": "Skip that helper without a fresh or pending request.",
+        "089DAF": "Handle recovery shooting using base $17.",
+        "089DB2": "Decrement before fresh Jump or held direction is examined.",
+        "089DB4": "Only a nonexpired recovery accepts input here.",
+        "089DB6": "Clear +$4F on timeout.",
+        "089DB8": "Select idle through $B9B4."
+      }
+    },
+    {
+      "at": "089DBB",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Ground recovery jump priority.",
+      "notes": {
+        "089DBF": "No fresh Jump leaves the horizontal test available.",
+        "089DC1": "A fresh Jump takes the jump path before the held-direction test."
+      }
+    },
+    {
+      "at": "089DC4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Ground recovery horizontal check.",
+      "notes": {
+        "089DC8": "No horizontal input continues the recovery pose.",
+        "089DCA": "Left or Right routes to the state $04 writer."
+      }
+    },
+    {
+      "at": "089DCD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Ground recovery continuation.",
+      "notes": {
+        "089DCF": "Tail call the recovery animation helper with selector $50."
+      }
+    },
+    {
+      "at": "08C669",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Ground recovery air-speed reset.",
+      "notes": {
+        "08C669": "Widen A for the speed word.",
+        "08C66E": "Restore the default $0178 speed, 376 subpixels per update.",
+        "08C670": "Restore A8."
+      }
+    },
+    {
+      "at": "08B9B4",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Ground recovery timeout destination.",
+      "notes": {
+        "08B9B6": "Clear the separate dash byte.",
+        "08B9B8": "Clear +$2F.",
+        "08B9BA": "Install idle $00.",
+        "08B9BC": "Reset its substate."
+      }
+    },
+    {
+      "at": "08B9BF",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Ground recovery directional destination.",
+      "notes": {
+        "08B9C1": "Clear the separate dash byte.",
+        "08B9C5": "Request $04 through the shared writer."
+      }
+    },
+    {
+      "at": "089DD2",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Airborne recovery initialization.",
+      "notes": {
+        "089DD4": "Skip this reset after the first recovery dispatch.",
+        "089DD6": "Advance +$03 to one.",
+        "089DD8": "Set A16 for three word stores.",
+        "089DDD": "Select shape offset $A153.",
+        "089DDF": "Clear both bytes of VX.",
+        "089DE1": "Clear both bytes of VY. The partial entry write no longer matters.",
+        "089DE3": "Restore A8 for the acceleration and timer bytes.",
+        "089DE5": "Zero horizontal deceleration.",
+        "089DE9": "Set downward acceleration to $40, 64 subpixels per update squared.",
+        "089DED": "Load eight and immediately run the first timer check.",
+        "089DF4": "Apply selector $17 plus the current animation offset."
+      }
+    },
+    {
+      "at": "089DF7",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Recovery shooting, timeout and the shared airborne exit.",
+      "notes": {
+        "089DF9": "Pending shot takes the helper.",
+        "089DFF": "Otherwise skip it when fresh Shot is absent.",
+        "089E03": "Handle shooting with base $17 before checking the timer.",
+        "089E06": "Predecrement the recovery counter.",
+        "089E08": "Only nonzero remaining time can advance gravity.",
+        "089E0A": "Clear +$4F for both timeout and steering exits.",
+        "089E0E": "Set bit $04 so the fall entry bypasses default velocity setup.",
+        "089E10": "Request fall with no further integration in this handler."
+      }
+    },
+    {
+      "at": "089E13",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Steering can end airborne recovery before a gravity step.",
+      "notes": {
+        "089E17": "Either direction held goes directly to the fall request.",
+        "089E19": "Run the general acceleration and movement routine with VX and horizontal acceleration zero.",
+        "089E1E": "Tail call the animation handler with selector $50."
+      }
+    },
+    {
+      "at": "08C61A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Recovery movement call.",
+      "notes": {
+        "08C61A": "This helper updates both axes. The recovery entry values suppress X displacement."
+      }
+    },
+    {
+      "at": "00D919",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Update native velocity using byte magnitudes and word arithmetic.",
+      "notes": {
+        "00D919": "Save M8/X8 before widening A.",
+        "00D91F": "Extract just the low byte of the acceleration pair.",
+        "00D922": "Form gravity minus VY, then negate by complement and increment.",
+        "00D928": "Store VY minus gravity. A first recovery step from zero produces $FFC0.",
+        "00D92D": "Mask off the adjacent shape byte.",
+        "00D936": "Store VX minus +$1F, zero for a normal recovery.",
+        "00D938": "Continue into the common integrator with A16 and saved flags still stacked."
+      }
+    },
+    {
+      "at": "00D9B0",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Integrate the newly stored velocities into two three-byte positions.",
+      "notes": {
+        "00D9B0": "Clear carry and keep A16.",
+        "00D9B6": "Add native VX to the low X word.",
+        "00D9BE": "Use $00 for the positive sign extension and $FF for negative.",
+        "00D9C3": "Commit the high X byte including carry.",
+        "00D9CA": "Subtract native VY, so a negative VY increases downward screen Y.",
+        "00D9CC": "Store the low Y word and retain borrow.",
+        "00D9D0": "Prepare an absolute scratch byte for the high subtraction.",
+        "00D9D5": "Negative VY sets the scratch byte to $FF via decrement.",
+        "00D9DC": "Subtract sign extension and the borrow from the low word.",
+        "00D9DF": "Store the high Y byte.",
+        "00D9E1": "Restore caller status from $00:D919."
+      }
+    },
+    {
+      "at": "00D9E2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Recovery return after PLP.",
+      "notes": {
+        "00D9E2": "Return with the original M8/X8 to $08:C61E."
+      }
+    },
+    {
+      "at": "08BA25",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Fall request from airborne recovery.",
+      "notes": {
+        "08BA29": "Request $08 and clear the substate.",
+        "08BA2E": "Set +$2F to $08 independently of the new state byte."
+      }
+    },
+    {
+      "at": "0898A2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Fall substate dispatch.",
+      "notes": {
+        "0898A2": "Read the substate byte reset by the writer.",
+        "0898A4": "Use raw byte offsets $00 and $02 into the bank-$08 word table."
+      }
+    },
+    {
+      "at": "0898AB",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Fall entry normally loads motion parameters.",
+      "notes": {
+        "0898AD": "Set the subsequent substate to $02.",
+        "0898B3": "A set +$87 bit $04 diverts recovery away from default initialization.",
+        "0898B5": "The ordinary branch reads new velocities and acceleration.",
+        "0898B8": "Continue with the ordinary fall selector."
+      }
+    },
+    {
+      "at": "0898BA",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "One-shot fall entry after recovery.",
+      "notes": {
+        "0898BC": "Consume only +$87 bit $04.",
+        "0898C0": "Request the fixed selector $4F.",
+        "0898C3": "Join the fall body without the normal velocity reload."
+      }
+    },
+    {
+      "at": "0898C5",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary fall animation selection.",
+      "notes": {
+        "0898C8": "Add +$6F to base $04.",
+        "0898CA": "Request the normal selector and fall through to the same body."
+      }
+    },
+    {
+      "at": "08BE74",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Velocity setup skipped after airborne recovery. The effective data bank is inherited, so the absolute table operands do not assert a ROM bank.",
+      "notes": {
+        "08BE76": "Save the raw state to absolute scratch.",
+        "08BE7B": "Compute three times the even state offset, giving a six-byte stride.",
+        "08BE81": "Take the horizontal word at DB:$AE5D + X.",
+        "08BE86": "Keep positive speed for right-facing motion, otherwise negate.",
+        "08BE8C": "Reload VX.",
+        "08BE91": "Reload VY from the next word.",
+        "08BE98": "Reload the one-byte gravity value at DB:$AE61 + X."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even byte offset into the primary player-state word table. $06 and $08 are candidates for $54. Exit selects $20 or $56, and $56 requests $08.",
+      "refs": [
+        "08962F",
+        "08BB6C",
+        "08C664"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Entry substate cleared by the state writer. Dash and both recovery handlers advance it from zero to one. Fall advances it to two.",
+      "refs": [
+        "08C666",
+        "089D04",
+        "089D08",
+        "089D89",
+        "089DD6",
+        "0898A2",
+        "0898AD"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X coordinate in 1/256 pixel units, fraction first. The first byte also acts as a memory mask for BIT $04 at $9D47.",
+      "refs": [
+        "089D47",
+        "00D9EA",
+        "00D9F6",
+        "00D9FE",
+        "00D9B6",
+        "00D9C3"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y coordinate in 1/256 pixel units, increasing downward. The recovery integrator subtracts signed native VY.",
+      "refs": [
+        "00D9CC",
+        "00D9DF"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation flags. Bit $40 enables the conditional auxiliary request after a nonterminal dash step.",
+      "refs": [
+        "089D77"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit $40 signs the front probe offset before the command route refreshes facing at +$69.",
+      "refs": [
+        "08D614"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in subpixels per update. The sign follows +$69 bit $40. The air recovery request retains it until entry.",
+      "refs": [
+        "089D37",
+        "00D9E8",
+        "089DDF",
+        "00D936",
+        "08BE8C"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical velocity, positive upward. Dash entry writes only the high byte. Recovery clears the word, then subtracts $40 each integrated update.",
+      "refs": [
+        "089D0C",
+        "089DE1",
+        "00D928",
+        "00D9CA",
+        "08BE91"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Downward acceleration magnitude in subpixels per update squared, $40 in airborne recovery.",
+      "refs": [
+        "089DE9",
+        "00D91D",
+        "08BE98"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Horizontal velocity subtraction magnitude in the selected integrator. Cleared on airborne recovery entry.",
+      "refs": [
+        "089DE5",
+        "00D92B"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Shape offset consumed as a 16-bit X index for DB-relative probe reads. Dash selects $B045 and both recovery handlers select $A153.",
+      "refs": [
+        "08D60E",
+        "08D636",
+        "089D3C",
+        "089D93",
+        "089DDD"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Horizontal probe offset. Byte 5 plus the signed quantity derived from byte 7 plus one.",
+      "refs": [
+        "08D61E"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$2A",
+      "size": 1,
+      "meaning": "Vertical probe offset formed from shape bytes 6, 8 and 9 in opposite combinations.",
+      "refs": [
+        "08D62B",
+        "08D643"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Cleared conditionally during dash and on ground timeout, set to $08 on the fall request. Other uses are outside this trace.",
+      "refs": [
+        "089D4B",
+        "08B9B8",
+        "08BA2E"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Entry word $9609 for state $54. Its consumer is not traced here.",
+      "refs": [
+        "089D41"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Held action byte. Bit $80 is Dash for the button path.",
+      "refs": [
+        "08C30A"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Held directional bits, Right $01 and Left $02. Either ends recovery. The command continuation tests the forward bit while button continuation vetoes the opposite bit.",
+      "refs": [
+        "08B96A",
+        "08C2F9",
+        "08C304",
+        "089DC4",
+        "089E13"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Fresh action byte. Bit $80 requests a button dash.",
+      "refs": [
+        "08BB92"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Fresh inputs. Right $01 and Left $02 feed the command parser, Shot $40 feeds the dash helpers and Jump $80 can interrupt ground recovery.",
+      "refs": [
+        "08BAF5",
+        "08BB08",
+        "089D51",
+        "089DFB",
+        "089DBB"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$4E",
+      "size": 1,
+      "meaning": "Recovery counter for both paths. Loaded with eight and decremented before input checks.",
+      "refs": [
+        "089D99",
+        "089DB2",
+        "089DED",
+        "089E06"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$4F",
+      "size": 1,
+      "meaning": "Cleared on either airborne exit and on ground timeout. The wider purpose is unresolved.",
+      "refs": [
+        "089DB6",
+        "089E0A"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$51",
+      "size": 1,
+      "meaning": "Command window in admitted parser updates. The first edge loads twelve. The repeated edge is evaluated before decrement.",
+      "refs": [
+        "08BB03",
+        "08BB42"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$52",
+      "size": 1,
+      "meaning": "Horizontal dash movement timer. Only successful steps decrement it. Signed underflow from $00 to $FF ends the dash.",
+      "refs": [
+        "089D27",
+        "089D73"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$53",
+      "size": 1,
+      "meaning": "First fresh direction mask retained for the repeat test.",
+      "refs": [
+        "08BAFB",
+        "08BB06"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$54",
+      "size": 1,
+      "meaning": "Command parser offset $00 or $02, independent of the primary state value $54.",
+      "refs": [
+        "08BAEC",
+        "08BAFF",
+        "08BB46"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$55",
+      "size": 1,
+      "meaning": "Separate byte initialized to $10 on entry. Ground timeout or steering clears it. Motion decrements +$52 instead.",
+      "refs": [
+        "089D23",
+        "08B9B6",
+        "08B9C1"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$56",
+      "size": 1,
+      "meaning": "Independent wall buffer seeded with ten on qualifying command and button requests.",
+      "refs": [
+        "08BB22",
+        "08BBB6"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$59",
+      "size": 1,
+      "meaning": "A nonzero pending action invokes the shot helper even without a fresh Shot edge.",
+      "refs": [
+        "089D4D",
+        "089DA3",
+        "089DF7"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$5C",
+      "size": 2,
+      "meaning": "Air speed magnitude. Exactly $0375 rejects a new air dash. Ground recovery restores $0178. The airborne recovery entry does not reset it.",
+      "refs": [
+        "08BB7B",
+        "089D2E",
+        "08C66E"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Contact flags. $01 right and $02 left block horizontal steps when facing that side. $04 selects ground recovery at the common exit.",
+      "refs": [
+        "089D45",
+        "089D64",
+        "08BA7B"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$69",
+      "size": 1,
+      "meaning": "Facing bit $40, set for right. A 16-bit BIT at +$68 reads this bit into V.",
+      "refs": [
+        "08B970",
+        "08B979",
+        "089D30",
+        "089D5E",
+        "08C2F3",
+        "08C2FE",
+        "08BE84"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$6F",
+      "size": 1,
+      "meaning": "Additive selector offset for dash, recovery and ordinary fall animation entry. The special fall route uses fixed $4F.",
+      "refs": [
+        "089D1C",
+        "089D9E",
+        "089DF2",
+        "0898C8"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$7E",
+      "size": 1,
+      "meaning": "Bit $40 tracks the origin of a dash. Clear for a directional command and set for the button route.",
+      "refs": [
+        "08BB3D",
+        "08BBCB",
+        "08C2ED"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$87",
+      "size": 1,
+      "meaning": "Bit $04 carries the airborne recovery exit into fall entry, where it suppresses default velocity setup and is consumed.",
+      "refs": [
+        "089E0E",
+        "0898B1",
+        "0898BC"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$A3",
+      "size": 1,
+      "meaning": "Pending state override tested before dispatch. Bit 7 marks a pending request and the lower seven bits supply the state.",
+      "refs": [
+        "089611",
+        "08961A",
+        "08962D"
+      ]
+    },
+    {
+      "base": "Absolute, current data bank",
+      "offset": "$1FD0",
+      "size": 1,
+      "meaning": "Equipment. Bit $08 is the boots requirement for airborne admission.",
+      "refs": [
+        "08BB65"
+      ]
+    },
+    {
+      "base": "Absolute, current data bank",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "A nonzero control lock bypasses both dash input paths.",
+      "refs": [
+        "08BAE7",
+        "08BB8D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08963C",
+      "width": 2,
+      "bank": "08",
+      "target": "0898A2",
+      "use": "089631",
+      "meaning": "Fall after airborne recovery, state $08."
+    },
+    {
+      "at": "089654",
+      "width": 2,
+      "bank": "08",
+      "target": "089D85",
+      "use": "089631",
+      "meaning": "Ground recovery, state $20."
+    },
+    {
+      "at": "089688",
+      "width": 2,
+      "bank": "08",
+      "target": "089D04",
+      "use": "089631",
+      "meaning": "Horizontal air dash, state $54."
+    },
+    {
+      "at": "08968A",
+      "width": 2,
+      "bank": "08",
+      "target": "089DD2",
+      "use": "089631",
+      "meaning": "Airborne recovery, state $56."
+    },
+    {
+      "at": "08BAF1",
+      "width": 2,
+      "bank": "08",
+      "target": "08BAF5",
+      "use": "08BAEE",
+      "meaning": "Offset $00 records the first direction."
+    },
+    {
+      "at": "08BAF3",
+      "width": 2,
+      "bank": "08",
+      "target": "08BB06",
+      "use": "08BAEE",
+      "meaning": "Offset $02 waits for the matching edge."
+    },
+    {
+      "at": "0898A7",
+      "width": 2,
+      "bank": "08",
+      "target": "0898AB",
+      "use": "0898A4",
+      "meaning": "Substate $00 initializes fall."
+    },
+    {
+      "at": "0898A9",
+      "width": 2,
+      "bank": "08",
+      "target": "0898CD",
+      "use": "0898A4",
+      "meaning": "Substate $02 resumes the fall body."
+    },
+    {
+      "at": "089603",
+      "width": 2,
+      "bank": "08",
+      "target": "08BBD1",
+      "use": "089602",
+      "meaning": "The buster handler is called before dash admission."
+    },
+    {
+      "at": "089609",
+      "width": 2,
+      "bank": "08",
+      "target": "08BAE7",
+      "use": "089608",
+      "meaning": "Command parser before the button parser."
+    },
+    {
+      "at": "08960C",
+      "width": 2,
+      "bank": "08",
+      "target": "08BB8D",
+      "use": "08960B",
+      "meaning": "Fresh Dash button parser."
+    },
+    {
+      "at": "08961F",
+      "width": 2,
+      "bank": "08",
+      "target": "08C664",
+      "use": "08961E",
+      "meaning": "A queued state can overwrite the earlier candidate."
+    },
+    {
+      "at": "08BB34",
+      "width": 2,
+      "bank": "08",
+      "target": "08BB65",
+      "use": "08BB33",
+      "meaning": "Command admission calls the shared airborne gate."
+    },
+    {
+      "at": "08BB39",
+      "width": 2,
+      "bank": "08",
+      "target": "08B96A",
+      "use": "08BB38",
+      "meaning": "The command route updates facing after clearance."
+    },
+    {
+      "at": "08BB40",
+      "width": 2,
+      "bank": "08",
+      "target": "08BA6B",
+      "use": "08BB3F",
+      "meaning": "Command entry to state $54."
+    },
+    {
+      "at": "08BBC5",
+      "width": 2,
+      "bank": "08",
+      "target": "08BB65",
+      "use": "08BBC4",
+      "meaning": "Physical Dash uses the same gate."
+    },
+    {
+      "at": "08BBCE",
+      "width": 2,
+      "bank": "08",
+      "target": "08BA6B",
+      "use": "08BBCD",
+      "meaning": "Button entry to state $54."
+    },
+    {
+      "at": "08BB85",
+      "width": 3,
+      "bank": "08",
+      "target": "08D60C",
+      "use": "08BB84",
+      "meaning": "Airborne clearance probe."
+    },
+    {
+      "at": "08D62E",
+      "width": 2,
+      "bank": "08",
+      "target": "08CB60",
+      "use": "08D62D",
+      "meaning": "First sample at the computed offsets."
+    },
+    {
+      "at": "08D646",
+      "width": 2,
+      "bank": "08",
+      "target": "08CB60",
+      "use": "08D645",
+      "meaning": "Second sample only when the first passes."
+    },
+    {
+      "at": "08BA70",
+      "width": 2,
+      "bank": "08",
+      "target": "08C664",
+      "use": "08BA6F",
+      "meaning": "Write $54 and clear the substate."
+    },
+    {
+      "at": "089D5A",
+      "width": 2,
+      "bank": "08",
+      "target": "08B6E7",
+      "use": "089D59",
+      "meaning": "Dash shot handler."
+    },
+    {
+      "at": "089D69",
+      "width": 2,
+      "bank": "08",
+      "target": "08C2ED",
+      "use": "089D68",
+      "meaning": "Select the continuation test by origin."
+    },
+    {
+      "at": "089D6E",
+      "width": 2,
+      "bank": "08",
+      "target": "08BA79",
+      "use": "089D6D",
+      "meaning": "Shared release, blockage and timeout target."
+    },
+    {
+      "at": "089D71",
+      "width": 2,
+      "bank": "08",
+      "target": "08C610",
+      "use": "089D70",
+      "meaning": "Move X before the decrement."
+    },
+    {
+      "at": "08C611",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9E3",
+      "use": "08C610",
+      "meaning": "Three-byte X update without a Y step."
+    },
+    {
+      "at": "08BA77",
+      "width": 2,
+      "bank": "08",
+      "target": "08C664",
+      "use": "08BA76",
+      "meaning": "Request ground recovery $20."
+    },
+    {
+      "at": "08BA84",
+      "width": 2,
+      "bank": "08",
+      "target": "08C664",
+      "use": "08BA83",
+      "meaning": "Request air recovery $56."
+    },
+    {
+      "at": "089D8C",
+      "width": 2,
+      "bank": "08",
+      "target": "08C669",
+      "use": "089D8B",
+      "meaning": "Ground-only air-speed restoration."
+    },
+    {
+      "at": "089DB9",
+      "width": 2,
+      "bank": "08",
+      "target": "08B9B4",
+      "use": "089DB8",
+      "meaning": "Timeout to idle."
+    },
+    {
+      "at": "089DC2",
+      "width": 2,
+      "bank": "08",
+      "target": "08B9C8",
+      "use": "089DC1",
+      "meaning": "Ground jump path."
+    },
+    {
+      "at": "089DCB",
+      "width": 2,
+      "bank": "08",
+      "target": "08B9BF",
+      "use": "089DCA",
+      "meaning": "Ground horizontal-input path."
+    },
+    {
+      "at": "089E04",
+      "width": 2,
+      "bank": "08",
+      "target": "08B79A",
+      "use": "089E03",
+      "meaning": "Recovery shot handler."
+    },
+    {
+      "at": "089E11",
+      "width": 2,
+      "bank": "08",
+      "target": "08BA25",
+      "use": "089E10",
+      "meaning": "Both airborne exits request fall."
+    },
+    {
+      "at": "089E1A",
+      "width": 2,
+      "bank": "08",
+      "target": "08C61A",
+      "use": "089E19",
+      "meaning": "Integrate on nonterminal recovery updates."
+    },
+    {
+      "at": "08C61B",
+      "width": 3,
+      "bank": "00",
+      "target": "00D919",
+      "use": "08C61A",
+      "meaning": "Subtract acceleration and apply both velocities."
+    },
+    {
+      "at": "08BA2A",
+      "width": 2,
+      "bank": "08",
+      "target": "08C664",
+      "use": "08BA29",
+      "meaning": "Request fall $08."
+    },
+    {
+      "at": "0898B6",
+      "width": 2,
+      "bank": "08",
+      "target": "08BE74",
+      "use": "0898B5",
+      "meaning": "Ordinary fall velocity reload skipped by recovery."
+    }
+  ],
+  "gaps": [
+    "Supported exit is a potential managed discrepancy. At $08:9D47 the direct-page BIT $04 uses the current X fraction as a dynamic mask on +$5E and controls only the +$2F clear at $08:9D4B. The actual support check is immediate BIT #$04 at $08:BA7D. Release and blockage reach $08:9D6D before motion, timeout after motion at $08:9D75. With support, $08:BA7F branches to $08:BA72 and installs $20/00 instead of $56/00. Ground recovery restores +$5C at $08:9D8B and tests fresh Jump at $08:9DBB before horizontal steering.",
+    "ArmorAirDashControl.cs lines 48-52, 118-125 and 147-153 expose only $56 for X2 horizontal recovery after input loss, side obstruction or timeout. Advance receives no support flag. PlayerArmorDash.cs lines 29-42 reset usage and cancel when Landed is true before calling Advance. Lines 62-73 project accepted updates as FALL. This path has no explicit handoff to POST_DASH.",
+    "Player.cs lines 1946-1952 consume floor contact before UpdateArmorAirDash. OnLanded can choose LAND at lines 1419-1436. The grounded release and side-contact branches at lines 2670-2686 and 2711-2719 require Dashing, defined at line 619 as PRE_DASH or DASH. The air controller uses FALL. Landed at lines 990-991 can depend on deferred contact. The timing of this property relative to native +$5E remains unverified.",
+    "The X2 air dash fixture has 36 rows in $54 and 24 in $56, all with contacts zero, and no $20 rows. A future matched capture should distinguish support alone while still holding forward from support plus release, side contact or timeout. Check the incoming contact byte, displacement, next state and first recovery input. This comparison uses static source and existing fixtures only. No emulator or builds were run.",
+    "The probe offsets and unsigned result threshold are verified. This review does not resolve DB for every shape, the terrain code lookup inside $CB60, the producers of the contact bits, or synchronization of +$11 and +$69.",
+    "The trace ends at the join into the fall body. Weapon-triggered overrides, animation internals, auxiliary effects and other callers can alter the wider update. No claim of complete gameplay parity is made."
+  ]
+}

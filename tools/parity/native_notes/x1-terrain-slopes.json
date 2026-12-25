@@ -1,0 +1,1190 @@
+{
+  "id": "x1-terrain-slopes",
+  "game": "X1",
+  "title": "Floor sampling, slope resolution and center resampling",
+  "summary": "Static X1 USA analysis on the SHA-1 pinned by romlab. The normal path checks the center before either edge. A material selects a bank-local handler by its low six bits. For codes $01 through $0C the integer surface height H uses the one-based horizontal sample. Contact requires the center flag and local Y strictly greater than H. Ordinary nonwrapping snaps write cellTop + H - 1 - footOffset into integer Y. The minus one is explicit for $01 and $02 and comes from the carry into SBC for the other ten shapes. Material bit 6 can additionally request a fixed-point X displacement and a fresh horizontal collision check. A center probe on a slope base redispatches the upper cell with synthetic local Y. SnesSlopeSurface implements the height function. Probe admission, the carry chain and nested dispatch are separate behaviors to test.",
+  "sources": [
+    "MegaEDXCore/Research/mmx1-slope-contact.json",
+    "docs/parity/penguin-stage-begin/slope-fix/README.md",
+    "XSharpShared/Engine/Collision/SnesSlopeSurface.cs",
+    "XSharp/Engine/Entities/PlayerSlopeContact.cs"
+  ],
+  "blocks": [
+    {
+      "at": "8491CE",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Shared collision entry after the REP #$30 and direct-page setup in either wrapper.",
+      "notes": {
+        "8491CE": "X identifies the entity. The wrappers have moved the entity direct-page address into X and set D to zero.",
+        "8491D0": "Preserve the high byte of the word while clearing previous contact bits at +$2B.",
+        "8491D5": "Resolve horizontal movement first. The return at $9305 selects 16-bit A and indexes.",
+        "8491D8": "Route vertical contact using integer Y and the prior comparison word.",
+        "8491DC": "Restore caller status. The following return belongs to the caller mode."
+      }
+    },
+    {
+      "at": "8491ED",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Branch to a floor or ceiling probe from the 16-bit vertical comparison.",
+      "notes": {
+        "8491EF": "Compare integer Y with +$24, ignoring the fractional coordinate.",
+        "8491F1": "Equal integer positions use the separate +$1C test.",
+        "8491F3": "For unequal words take the floor path when the subtraction has N clear. N set falls through to ceiling checks at $91F5."
+      }
+    },
+    {
+      "at": "8491E5",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Select a vertical direction on equal integer positions.",
+      "notes": {
+        "8491E5": "Read the whole +$1C word while M is still 16.",
+        "8491E7": "Zero tests scratch $14.",
+        "8491E9": "A nonzero word with bit 15 clear selects ceiling probes.",
+        "8491EB": "Bit 15 set selects floor probes."
+      }
+    },
+    {
+      "at": "8491DE",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Zero movement fallback.",
+      "notes": {
+        "8491E0": "The ordinary zero scratch word selects the floor even at rest.",
+        "8491E2": "The other path changes both widths before the long return. Its caller contract is unresolved."
+      }
+    },
+    {
+      "at": "849242",
+      "count": 50,
+      "m": 16,
+      "x": 16,
+      "role": "Probe the center, then the left and right edges in that order.",
+      "notes": {
+        "849242": "Only A narrows. The immediate LDY instructions use two-byte operands.",
+        "849244": "Start with four pixels of extra depth.",
+        "84924A": "A nonzero $1F1C selects six pixels.",
+        "849251": "A nonzero +$2F overrides either choice and reduces reach to zero.",
+        "849257": "Set bit 7 for the center and keep the reach in the low bits.",
+        "84925B": "Load the probe shape address from the entity. Absolute indexed reads use the current data bank.",
+        "849264": "Foot offset is shape byte 6 plus byte 8, before extra reach.",
+        "84926B": "BIT copies entity flag bit 6 to V. Negate the shape X center only when that bit is set.",
+        "849270": "Save the signed horizontal offset for the center.",
+        "849272": "Sample and dispatch the center.",
+        "849275": "A successful ordinary center check skips both edges.",
+        "849279": "Strip center eligibility before the remaining checks. Keep the depth.",
+        "849284": "Apply the same orientation to the center before subtracting the half width.",
+        "84928D": "Use the left offset first regardless of orientation.",
+        "84928F": "Check the left edge.",
+        "849292": "Skip the right edge on an ordinary hit.",
+        "84929D": "Negate the center on the mirrored path.",
+        "8492A4": "The right edge uses the oriented center plus the half width.",
+        "8492A6": "Last floor attempt. The dispatcher publishes contact bit 2.",
+        "8492A9": "Both A and indexes return to 16 bits."
+      }
+    },
+    {
+      "at": "8490B3",
+      "count": 47,
+      "m": 8,
+      "x": 16,
+      "role": "Convert signed offsets to a cell index and obtain a material byte for the floor caller.",
+      "notes": {
+        "8490B4": "Preserve the 16-bit entity index. The floor caller supplies M8 and X16.",
+        "8490BE": "Negative X offsets extend through $01 = $FF.",
+        "8490C5": "The low-byte addition supplies carry for the high byte at $90C9.",
+        "8490D1": "Negative Y offsets extend through $03 = $FF.",
+        "8490D8": "Store the low byte of the world probe Y.",
+        "8490DC": "Clear the low nibble for the 16-pixel cell origin. AND preserves carry.",
+        "8490E4": "High byte of the sampled cell top.",
+        "8490EB": "Store u = (worldX & 15) + 1, from 1 through 16.",
+        "8490F2": "Store v = (worldY & 15) + 1, from 1 through 16.",
+        "8490F6": "Both widths are 16 for the spatial index helper.",
+        "8490F9": "Read a little-endian cell word at $7E2000 plus the computed byte offset.",
+        "849101": "Start rebuilding the material pointer from $0B92 through $0B94.",
+        "849106": "The low byte of this word supplies the bank. The following direct-page long operand uses only three pointer bytes.",
+        "849108": "Use the cell word in Y as the byte offset, with no extra scale.",
+        "84910A": "Discard the high byte of the indexed read.",
+        "84910D": "Restore M8 and X16 for this caller."
+      }
+    },
+    {
+      "at": "84910E",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Complete the sampler return under the restored floor-caller widths.",
+      "notes": {
+        "84910E": "Restore entity X after using it as a byte offset.",
+        "84910F": "Restore the saved direct page."
+      }
+    },
+    {
+      "at": "84916A",
+      "count": 38,
+      "m": 16,
+      "x": 16,
+      "role": "Index the foreground scene grid and its 16 by 16 cells.",
+      "notes": {
+        "84916D": "Build the low word of the direct-page long pointer.",
+        "849172": "Set bank $7E, giving $7EE800 for this entry.",
+        "84917A": "Each row of 16 cell words occupies 32 bytes.",
+        "849184": "The three shifts and mask give twice the cell column within this scene.",
+        "84918A": "Save the even local byte offset, from 0 through $1FE.",
+        "849192": "Scene column uses bits 8 through 12 of world X.",
+        "84919D": "Scene row times 32 plus column gives an index from 0 through 1023.",
+        "8491A0": "Read from [$10],Y. Only the low byte of this word is a scene selector.",
+        "8491A7": "XBA followed by ASL scales the selector by $200 bytes in 16-bit arithmetic.",
+        "8491A9": "CLC before ADC discards any overflow from the shift.",
+        "8491AB": "Return the resulting byte offset in X for $90F9."
+      }
+    },
+    {
+      "at": "8495C4",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Sample the extended foot, then restore the original foot offset before dispatch.",
+      "notes": {
+        "8495C6": "Save the unextended byte on the stack.",
+        "8495CE": "Add only the low seven reach bits to the signed sample offset.",
+        "8495D0": "Return the raw collision byte through A.",
+        "8495D3": "Record the raw sample on the entity even before a handler accepts it.",
+        "8495D5": "Preserve both attribute bits in scratch.",
+        "8495D7": "Mask to 64 materials. ASL doubles the code for two-byte entries.",
+        "8495DB": "Clear the hidden accumulator byte via the two XBA instructions before the 16-bit transfer.",
+        "8495DF": "Save an even byte index in the range $00 through $7E.",
+        "8495E1": "Keep the entity index while X is reused by the indirect call.",
+        "8495E4": "Restore the original foot offset. Reach has already affected the sampled tile."
+      }
+    },
+    {
+      "at": "8495E6",
+      "count": 23,
+      "m": 8,
+      "x": 16,
+      "role": "Dispatch either the first sample or a resampled center cell.",
+      "notes": {
+        "8495E6": "The nested path from $9878 enters here after installing a different table index.",
+        "8495EC": "Clear contact bit 2 for this attempt and preserve other bits.",
+        "8495EE": "Zero the high byte for the later height term at $00.",
+        "8495F2": "Copy the unextended foot offset to $02. The next store zero extends it for the height calculation.",
+        "8495F8": "Save the current integer X in scratch previously used for the material pointer.",
+        "8495FC": "Save the current integer Y. A nested attempt replaces this snapshot.",
+        "8495FE": "Set X to the byte offset in the floor directory.",
+        "849600": "Program-bank indexed indirect call through 64 little-endian words at $84961C.",
+        "849603": "A handler returning Z set bypasses contact publication.",
+        "84960B": "Set bit 2 on the entity after a successful handler.",
+        "84960D": "Run the conditional clearing of two absolute bytes.",
+        "849610": "Apply optional restoration before forcing a nonzero return.",
+        "849613": "Explicit success lets the caller skip subsequent probes."
+      }
+    },
+    {
+      "at": "849616",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Return from a rejected material.",
+      "notes": {
+        "849616": "Restore X even when the handler left the table offset there.",
+        "849618": "The ordinary $14 = 0 path returns Z set from $9308. There is no unconditional load of zero after this call."
+      }
+    },
+    {
+      "at": "849308",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Optionally restore the integer coordinate words.",
+      "notes": {
+        "84930A": "When $14 is zero retain changes and return with Z set.",
+        "84930E": "Write the saved integer X. The fraction at +$04 is outside this store.",
+        "849312": "Write the saved integer Y. This path leaves flags from the preceding LDY."
+      }
+    },
+    {
+      "at": "84994C",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Conditional post-contact side effects.",
+      "notes": {
+        "84994F": "Skip the two stores when bit 7 of $1F1C is clear.",
+        "849951": "Clear one byte at $0C21.",
+        "849954": "Clear the adjacent byte at $0C22. Their wider gameplay purpose was not established."
+      }
+    },
+    {
+      "at": "8496D3",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Rising half slope code 01.",
+      "notes": {
+        "8496D5": "Only a center sample can take the height path.",
+        "8496D7": "Reject an edge through the common zero return."
+      }
+    },
+    {
+      "at": "8496DA",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Compare half rise 01 with penetration.",
+      "notes": {
+        "8496DC": "Unsigned shift computes u divided by two with truncation.",
+        "8496DD": "Keep the subtrahend for the common height calculation.",
+        "8496E2": "H = 16 minus the saved subtrahend.",
+        "8496E6": "BCC means H < v. Equality is a miss.",
+        "8496E8": "No contact on or above the threshold."
+      }
+    },
+    {
+      "at": "8496EB",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Rising half slope code 02.",
+      "notes": {
+        "8496ED": "Only a center sample can take the height path.",
+        "8496EF": "Reject an edge through the common zero return."
+      }
+    },
+    {
+      "at": "8496F2",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Compare half rise 02 with penetration.",
+      "notes": {
+        "8496F4": "Unsigned shift computes u divided by two with truncation.",
+        "8496F8": "Keep the subtrahend for the common height calculation.",
+        "8496FD": "H = 16 minus the saved subtrahend.",
+        "849701": "BCC means H < v. Equality is a miss.",
+        "849703": "No contact on or above the threshold.",
+        "8496F6": "Increase the subtrahend by eight for the upper segment."
+      }
+    },
+    {
+      "at": "849706",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Snap the rising half slopes and optionally displace X to the left.",
+      "notes": {
+        "849706": "Clear M and carry together. The next addition starts with no carry.",
+        "84970C": "Start with cellTop + 15. Both subtractions below have an explicit SEC.",
+        "849715": "Integer Y = cellTop + H - 1 - footOffset. Leave the fraction at +$07 intact.",
+        "849717": "A 16-bit BIT at $17 copies bit 6 of the high byte $18 into V.",
+        "849719": "Skip displacement for an unflagged material.",
+        "84971E": "Add the low 16 bits of -$0120 in units of 1/256 pixel.",
+        "849721": "Update the fractional and low integer bytes of X.",
+        "849727": "Sign-extend through the high byte, including carry from the low word.",
+        "849729": "Finish the -1.125 pixel request before any horizontal correction.",
+        "84972B": "Check horizontal collision again. $9305 restores both widths to 16."
+      }
+    },
+    {
+      "at": "84972E",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Return a successful rising half slope.",
+      "notes": {
+        "84972E": "Both the direct branch and the side check arrive with a 16-bit accumulator. Narrow it before returning one."
+      }
+    },
+    {
+      "at": "849733",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Descending half slope for code $03.",
+      "notes": {
+        "849735": "Edges fail the center test.",
+        "84973B": "H = 8 + (u >> 1).",
+        "84973D": "Keep H in $00 for the snap.",
+        "849741": "Reject H >= v. At u = 16 the height is 16, which no normal v exceeds.",
+        "849743": "Use the shared descending calculation."
+      }
+    },
+    {
+      "at": "849745",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Descending half slope for code $04.",
+      "notes": {
+        "849747": "Only the center proceeds.",
+        "84974C": "Store H = u >> 1.",
+        "849750": "Reject H >= v, including equality."
+      }
+    },
+    {
+      "at": "849752",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve descending half slopes and optionally displace X to the right.",
+      "notes": {
+        "849752": "Clear carry and select a 16-bit accumulator.",
+        "849758": "Add H to the aligned cell top.",
+        "84975A": "SBC consumes carry from ADC. Without a wrap at $FFFF it subtracts the foot offset and one extra pixel.",
+        "84975C": "Write only the integer Y word.",
+        "849760": "BIT $17 in word mode tests material bit 6 through V. Skip the shift when clear.",
+        "849765": "Add $0120 to the low fixed-point word for a +1.125 pixel request.",
+        "849768": "Store the low word including fraction.",
+        "849770": "Propagate carry into the most significant X byte.",
+        "849772": "Recheck the horizontal side after the shift."
+      }
+    },
+    {
+      "at": "849775",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Return a successful descending half slope.",
+      "notes": {
+        "849775": "Restore M8 for the dispatcher and return one."
+      }
+    },
+    {
+      "at": "84977A",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Shared rejection.",
+      "notes": {
+        "84977A": "Return zero with Z set, without snapping the entity."
+      }
+    },
+    {
+      "at": "84977D",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Quarter slope segment 05.",
+      "notes": {
+        "84977D": "Select base 16 for material code 05.",
+        "84977F": "Share the center check and height computation with the other segments."
+      }
+    },
+    {
+      "at": "849781",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Quarter slope segment 06.",
+      "notes": {
+        "849781": "Select base 12 for material code 06.",
+        "849783": "Share the center check and height computation with the other segments."
+      }
+    },
+    {
+      "at": "849785",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Quarter slope segment 07.",
+      "notes": {
+        "849785": "Select base 8 for material code 07.",
+        "849787": "Share the center check and height computation with the other segments."
+      }
+    },
+    {
+      "at": "849789",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Quarter slope segment 08.",
+      "notes": {
+        "849789": "Select base 4 for material code 08."
+      }
+    },
+    {
+      "at": "8497CD",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Quarter slope segment 09.",
+      "notes": {
+        "8497CD": "Select base 12 for material code 09.",
+        "8497CF": "Share the center check and height computation with the other segments."
+      }
+    },
+    {
+      "at": "8497D1",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Quarter slope segment 0A.",
+      "notes": {
+        "8497D1": "Select base 8 for material code 0A.",
+        "8497D3": "Share the center check and height computation with the other segments."
+      }
+    },
+    {
+      "at": "8497D5",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Quarter slope segment 0B.",
+      "notes": {
+        "8497D5": "Select base 4 for material code 0B.",
+        "8497D7": "Share the center check and height computation with the other segments."
+      }
+    },
+    {
+      "at": "8497D9",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Quarter slope segment 0C.",
+      "notes": {
+        "8497D9": "Select base 0 for material code 0C."
+      }
+    },
+    {
+      "at": "84978B",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Rising quarter slope admission for codes $05 through $08.",
+      "notes": {
+        "84978B": "Store the selected segment base.",
+        "84978D": "Zero-extend the base for the later 16-bit addition.",
+        "849791": "Reject either edge.",
+        "849797": "Two shifts produce t = u >> 2. The final pixel reaches four.",
+        "84979C": "H = base - t.",
+        "8497A0": "Reject H >= v."
+      }
+    },
+    {
+      "at": "8497A2",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Snap the rising quarter slope and apply any left displacement.",
+      "notes": {
+        "8497A2": "Clear carry and select word arithmetic.",
+        "8497A8": "Add the segment base to the cell top.",
+        "8497AA": "Use carry from ADC for the subtraction of t. When the sum fits, SBC supplies the extra minus one.",
+        "8497AC": "Reset carry so the final subtraction takes only the original foot offset.",
+        "8497AF": "Update integer Y and preserve the fraction.",
+        "8497B3": "Skip the shift if raw material bit 6 is clear.",
+        "8497B8": "Add -$0100 in the low word for a one-pixel left request.",
+        "8497BB": "Store the low two X bytes.",
+        "8497C3": "Write the sign extension with propagated carry.",
+        "8497C5": "Check horizontal contact again after displacement."
+      }
+    },
+    {
+      "at": "8497C8",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Return a successful rising quarter slope.",
+      "notes": {
+        "8497C8": "Restore M8 and return one."
+      }
+    },
+    {
+      "at": "8497DB",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Descending quarter slope admission for codes $09 through $0C.",
+      "notes": {
+        "8497DB": "Store the selected base byte.",
+        "8497DF": "Reject an edge.",
+        "8497E6": "H = base + (u >> 2).",
+        "8497E8": "Save H for the shared snap.",
+        "8497EC": "Reject H >= v."
+      }
+    },
+    {
+      "at": "8497EE",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Snap the descending quarter slope and apply any right displacement.",
+      "notes": {
+        "8497EE": "Clear carry before adding H to the cell top.",
+        "8497F6": "Consume the carry from ADC. A nonwrapping addition leads to subtraction of footOffset + 1.",
+        "8497F8": "Update only integer Y.",
+        "8497FC": "Skip the shift if material bit 6 is clear.",
+        "849801": "Add $0100 for a one-pixel right request.",
+        "849804": "Store the low two X bytes.",
+        "84980C": "Write back the high byte with propagated carry.",
+        "84980E": "Check horizontal contact again after displacement."
+      }
+    },
+    {
+      "at": "849811",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Return a successful descending quarter slope.",
+      "notes": {
+        "849811": "Restore M8 and return one."
+      }
+    },
+    {
+      "at": "849874",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Center continuation of the $39 and $3A base handlers after the upper cell has been sampled.",
+      "notes": {
+        "849876": "Replace normal local Y with $80, larger than all twelve slope thresholds.",
+        "849878": "Redispatch using the new index through $95E6, bypassing the initial reach addition and sampler. The center bit remains set.",
+        "84987B": "Force one even if the inner handler rejected the upper material. A successful inner handler and its outer caller both run the contact publication path."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Entity indexed by X with D = 0",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X in units of 1/256 pixel. Byte +$04 is the fraction and +$05 holds the integer word. The optional slope shift updates all three bytes.",
+      "refs": [
+        "8490C3",
+        "849721",
+        "849729",
+        "849768",
+        "849770",
+        "8497BB",
+        "8497C3",
+        "849804",
+        "84980C"
+      ]
+    },
+    {
+      "base": "Entity indexed by X with D = 0",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels. Slope snaps leave the preceding fractional byte intact.",
+      "refs": [
+        "8491ED",
+        "849715",
+        "84975C",
+        "8497AF",
+        "8497F8"
+      ]
+    },
+    {
+      "base": "Entity indexed by X with D = 0",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 mirrors the center X offset before either edge is calculated.",
+      "refs": [
+        "849269",
+        "849282",
+        "84929B"
+      ]
+    },
+    {
+      "base": "Entity indexed by X with D = 0",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "When integer Y equals +$24 the sign and zero tests of this word select the vertical path.",
+      "refs": [
+        "8491E5"
+      ]
+    },
+    {
+      "base": "Entity indexed by X with D = 0",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Address of the probe shape in the current data bank. The floor script reads bytes 5 through 8.",
+      "refs": [
+        "84925B",
+        "84927D",
+        "849294"
+      ]
+    },
+    {
+      "base": "Entity indexed by X with D = 0",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Integer Y comparison word used to choose floor, ceiling or the stationary fallback.",
+      "refs": [
+        "8491EF"
+      ]
+    },
+    {
+      "base": "Entity indexed by X with D = 0",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Signed horizontal sample offset in pixels. The order is center, center minus half width and center plus half width.",
+      "refs": [
+        "849270",
+        "84928D",
+        "8492A4",
+        "8490BC"
+      ]
+    },
+    {
+      "base": "Entity indexed by X with D = 0",
+      "offset": "+$2A",
+      "size": 1,
+      "meaning": "Signed Y offset for the sampler. The dispatcher temporarily adds reach, then restores the original byte.",
+      "refs": [
+        "849264",
+        "8495CE",
+        "8490CF",
+        "8495E4"
+      ]
+    },
+    {
+      "base": "Entity indexed by X with D = 0",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Contact flags. Each floor attempt clears bit 2 before calling the material handler and sets it on success.",
+      "refs": [
+        "8495EC",
+        "84960B"
+      ]
+    },
+    {
+      "base": "Entity indexed by X with D = 0",
+      "offset": "+$2E",
+      "size": 1,
+      "meaning": "Last raw floor sample, including attribute bits. A sample need not be accepted to update this byte.",
+      "refs": [
+        "8495D3"
+      ]
+    },
+    {
+      "base": "Entity indexed by X with D = 0",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Any nonzero value suppresses additional vertical reach, including the six-pixel case.",
+      "refs": [
+        "84924F"
+      ]
+    },
+    {
+      "base": "Current data bank at the address from entity +$20",
+      "offset": "+$05",
+      "size": 1,
+      "meaning": "Horizontal center offset in pixels, negated on a mirrored probe.",
+      "refs": [
+        "849266",
+        "84927F",
+        "849296"
+      ]
+    },
+    {
+      "base": "Current data bank at the address from entity +$20",
+      "offset": "+$06",
+      "size": 1,
+      "meaning": "Vertical center offset in pixels, added to half height.",
+      "refs": [
+        "84925D"
+      ]
+    },
+    {
+      "base": "Current data bank at the address from entity +$20",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Half width in pixels used by the left and right edges.",
+      "refs": [
+        "84928A",
+        "8492A1"
+      ]
+    },
+    {
+      "base": "Current data bank at the address from entity +$20",
+      "offset": "+$08",
+      "size": 1,
+      "meaning": "Half height in pixels used to construct the bottom probe.",
+      "refs": [
+        "849261"
+      ]
+    },
+    {
+      "base": "Scratch direct page at zero",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "World X during sampling. Reused for the zero-extended slope height or subtrahend at dispatch.",
+      "refs": [
+        "8490C5",
+        "8490CB",
+        "8495EE",
+        "8496DD",
+        "84973D",
+        "849797",
+        "8497E8"
+      ]
+    },
+    {
+      "base": "Scratch direct page at zero",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "World Y during sampling. Overwritten with the original foot offset with a zero high byte for the integer correction.",
+      "refs": [
+        "8490D8",
+        "8490E2",
+        "8495F2",
+        "8495F4",
+        "849713",
+        "84975A",
+        "8497AD",
+        "8497F6"
+      ]
+    },
+    {
+      "base": "Scratch direct page at zero",
+      "offset": "+$06",
+      "size": 2,
+      "meaning": "Even byte index inside the scene during mapping. Later stores the base word for rising quarters or the base byte for descending quarters.",
+      "refs": [
+        "84918A",
+        "8491A9",
+        "84978B",
+        "84978D",
+        "8497DB"
+      ]
+    },
+    {
+      "base": "Scratch direct page at zero",
+      "offset": "+$08",
+      "size": 1,
+      "meaning": "Bit 7 grants slope eligibility only to the center. Bits 0 through 6 encode extra reach in pixels.",
+      "refs": [
+        "849259",
+        "84927B",
+        "8495C7",
+        "8496D3",
+        "84978F",
+        "8497DD"
+      ]
+    },
+    {
+      "base": "Scratch direct page at zero",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Integer cell top aligned down to 16 pixels at the actual sampled Y.",
+      "refs": [
+        "8490DC",
+        "8490E4",
+        "84970A",
+        "849756",
+        "8497A6",
+        "8497F2"
+      ]
+    },
+    {
+      "base": "Scratch direct page at zero",
+      "offset": "+$0C",
+      "size": 1,
+      "meaning": "Horizontal sample u in 1 through 16. It reaches 16 before any shifts.",
+      "refs": [
+        "8490EB",
+        "8496DA",
+        "849737",
+        "849793",
+        "8497E1"
+      ]
+    },
+    {
+      "base": "Scratch direct page at zero",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Vertical sample v in 1 through 16. Center base resampling replaces it with $80.",
+      "refs": [
+        "8490F2",
+        "8496E4",
+        "84973F",
+        "84979E",
+        "8497EA",
+        "849876"
+      ]
+    },
+    {
+      "base": "Scratch direct page at zero",
+      "offset": "+$10",
+      "size": 3,
+      "meaning": "Temporary long pointer. Built from immediate words for $7EE800, then rebuilt from $0B92 through $0B94 for the material lookup. Both reads use a byte offset in Y.",
+      "refs": [
+        "84916D",
+        "849172",
+        "8491A0",
+        "849101",
+        "849106",
+        "849108"
+      ]
+    },
+    {
+      "base": "Scratch direct page at zero",
+      "offset": "+$10",
+      "size": 4,
+      "meaning": "During dispatch this storage holds two integer words for optional restoration, X then Y. The earlier long pointer no longer occupies this storage.",
+      "refs": [
+        "8495F8",
+        "8495FC",
+        "84930C",
+        "849310"
+      ]
+    },
+    {
+      "base": "Scratch direct page at zero",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "The stationary path tests the whole word. The restoration helper reads only the low byte.",
+      "refs": [
+        "8491DE",
+        "849308"
+      ]
+    },
+    {
+      "base": "Scratch direct page at zero",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Raw material. Bits 0 through 5 select geometry. Word BIT at $17 puts bit 6 into V for the horizontal adjustment.",
+      "refs": [
+        "8495D5",
+        "8495D7",
+        "849717",
+        "84975E",
+        "8497B1",
+        "8497FA"
+      ]
+    },
+    {
+      "base": "Scratch direct page at zero",
+      "offset": "+$28",
+      "size": 2,
+      "meaning": "Even floor table offset from twice the masked material code.",
+      "refs": [
+        "8495DF",
+        "8495FE"
+      ]
+    },
+    {
+      "base": "Scratch direct page at zero",
+      "offset": "+$2C",
+      "size": 2,
+      "meaning": "Saved entity index for the handler and its caller while X is used for indirect dispatch.",
+      "refs": [
+        "8495E1",
+        "8495E6",
+        "849605",
+        "849616",
+        "849708"
+      ]
+    },
+    {
+      "base": "Absolute data bank",
+      "offset": "$1F1C",
+      "size": 1,
+      "meaning": "Nonzero selects the six-pixel reach before the +$2F override. Bit 7 additionally enables two post-contact clears.",
+      "refs": [
+        "849247",
+        "84994C"
+      ]
+    },
+    {
+      "base": "Absolute data bank",
+      "offset": "$0B92",
+      "size": 3,
+      "meaning": "Runtime address of the material table. Two word reads copy its address word and bank byte into the long pointer used by the sampler.",
+      "refs": [
+        "8490FE",
+        "849103",
+        "849108"
+      ]
+    },
+    {
+      "base": "Foreground scene grid in WRAM",
+      "offset": "$7EE800",
+      "size": 1024,
+      "meaning": "32 rows of 32 selector bytes. The index uses five high coordinate bits per axis. A word read is masked to one selector.",
+      "refs": [
+        "84916A",
+        "84916F",
+        "84919D",
+        "8491A0",
+        "8491A2"
+      ]
+    },
+    {
+      "base": "Foreground cell words in WRAM",
+      "offset": "$7E2000",
+      "size": 2,
+      "meaning": "Each scene uses a $200-byte stride. The word at the computed offset gives the byte index into the material table.",
+      "refs": [
+        "8491A7",
+        "8491A9",
+        "8490F9",
+        "8490FD",
+        "849108"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "84961E",
+      "width": 2,
+      "bank": "84",
+      "target": "8496D3",
+      "use": "849600",
+      "meaning": "Floor code 01, H = 16 - (u >> 1). Indexed by twice the six-bit code in bank $84."
+    },
+    {
+      "at": "849620",
+      "width": 2,
+      "bank": "84",
+      "target": "8496EB",
+      "use": "849600",
+      "meaning": "Floor code 02, H = 8 - (u >> 1). Indexed by twice the six-bit code in bank $84."
+    },
+    {
+      "at": "849622",
+      "width": 2,
+      "bank": "84",
+      "target": "849733",
+      "use": "849600",
+      "meaning": "Floor code 03, H = 8 + (u >> 1). Indexed by twice the six-bit code in bank $84."
+    },
+    {
+      "at": "849624",
+      "width": 2,
+      "bank": "84",
+      "target": "849745",
+      "use": "849600",
+      "meaning": "Floor code 04, H = u >> 1. Indexed by twice the six-bit code in bank $84."
+    },
+    {
+      "at": "849626",
+      "width": 2,
+      "bank": "84",
+      "target": "84977D",
+      "use": "849600",
+      "meaning": "Floor code 05, H = 16 - (u >> 2). Indexed by twice the six-bit code in bank $84."
+    },
+    {
+      "at": "849628",
+      "width": 2,
+      "bank": "84",
+      "target": "849781",
+      "use": "849600",
+      "meaning": "Floor code 06, H = 12 - (u >> 2). Indexed by twice the six-bit code in bank $84."
+    },
+    {
+      "at": "84962A",
+      "width": 2,
+      "bank": "84",
+      "target": "849785",
+      "use": "849600",
+      "meaning": "Floor code 07, H = 8 - (u >> 2). Indexed by twice the six-bit code in bank $84."
+    },
+    {
+      "at": "84962C",
+      "width": 2,
+      "bank": "84",
+      "target": "849789",
+      "use": "849600",
+      "meaning": "Floor code 08, H = 4 - (u >> 2). Indexed by twice the six-bit code in bank $84."
+    },
+    {
+      "at": "84962E",
+      "width": 2,
+      "bank": "84",
+      "target": "8497CD",
+      "use": "849600",
+      "meaning": "Floor code 09, H = 12 + (u >> 2). Indexed by twice the six-bit code in bank $84."
+    },
+    {
+      "at": "849630",
+      "width": 2,
+      "bank": "84",
+      "target": "8497D1",
+      "use": "849600",
+      "meaning": "Floor code 0A, H = 8 + (u >> 2). Indexed by twice the six-bit code in bank $84."
+    },
+    {
+      "at": "849632",
+      "width": 2,
+      "bank": "84",
+      "target": "8497D5",
+      "use": "849600",
+      "meaning": "Floor code 0B, H = 4 + (u >> 2). Indexed by twice the six-bit code in bank $84."
+    },
+    {
+      "at": "849634",
+      "width": 2,
+      "bank": "84",
+      "target": "8497D9",
+      "use": "849600",
+      "meaning": "Floor code 0C, H = u >> 2. Indexed by twice the six-bit code in bank $84."
+    },
+    {
+      "at": "84968A",
+      "width": 2,
+      "bank": "84",
+      "target": "849908",
+      "use": "849600",
+      "meaning": "Floor code 37. Flat snap then negative half-pixel shift."
+    },
+    {
+      "at": "84968C",
+      "width": 2,
+      "bank": "84",
+      "target": "8498FA",
+      "use": "849600",
+      "meaning": "Floor code 38. Flat snap then positive half-pixel shift."
+    },
+    {
+      "at": "84968E",
+      "width": 2,
+      "bank": "84",
+      "target": "849816",
+      "use": "849600",
+      "meaning": "Floor code 39. Slope base with upper-cell resampling."
+    },
+    {
+      "at": "849690",
+      "width": 2,
+      "bank": "84",
+      "target": "849816",
+      "use": "849600",
+      "meaning": "Floor code 3A. Second slope base sharing the resampling path."
+    },
+    {
+      "at": "8491D6",
+      "width": 2,
+      "bank": "84",
+      "target": "8492AC",
+      "use": "8491D5",
+      "meaning": "Initial horizontal check."
+    },
+    {
+      "at": "8491D9",
+      "width": 2,
+      "bank": "84",
+      "target": "8491ED",
+      "use": "8491D8",
+      "meaning": "Select the vertical direction."
+    },
+    {
+      "at": "849273",
+      "width": 2,
+      "bank": "84",
+      "target": "8495C4",
+      "use": "849272",
+      "meaning": "Center floor probe."
+    },
+    {
+      "at": "849290",
+      "width": 2,
+      "bank": "84",
+      "target": "8495C4",
+      "use": "84928F",
+      "meaning": "Left floor probe."
+    },
+    {
+      "at": "8492A7",
+      "width": 2,
+      "bank": "84",
+      "target": "8495C4",
+      "use": "8492A6",
+      "meaning": "Right floor probe."
+    },
+    {
+      "at": "8495D1",
+      "width": 2,
+      "bank": "84",
+      "target": "8490B3",
+      "use": "8495D0",
+      "meaning": "Sample the map using signed offsets."
+    },
+    {
+      "at": "8490F7",
+      "width": 2,
+      "bank": "84",
+      "target": "84916A",
+      "use": "8490F6",
+      "meaning": "Construct the foreground cell index."
+    },
+    {
+      "at": "84960E",
+      "width": 2,
+      "bank": "84",
+      "target": "84994C",
+      "use": "84960D",
+      "meaning": "Conditional post-contact clears."
+    },
+    {
+      "at": "849611",
+      "width": 2,
+      "bank": "84",
+      "target": "849308",
+      "use": "849610",
+      "meaning": "Optional restoration after a hit."
+    },
+    {
+      "at": "849619",
+      "width": 2,
+      "bank": "84",
+      "target": "849308",
+      "use": "849618",
+      "meaning": "Optional restoration after a miss."
+    },
+    {
+      "at": "849879",
+      "width": 2,
+      "bank": "84",
+      "target": "8495E6",
+      "use": "849878",
+      "meaning": "Nested dispatch of the upper material."
+    },
+    {
+      "at": "84972C",
+      "width": 2,
+      "bank": "84",
+      "target": "8492AC",
+      "use": "84972B",
+      "meaning": "Recheck horizontal contact after the optional slope shift."
+    },
+    {
+      "at": "849773",
+      "width": 2,
+      "bank": "84",
+      "target": "8492AC",
+      "use": "849772",
+      "meaning": "Recheck horizontal contact after the optional slope shift."
+    },
+    {
+      "at": "8497C6",
+      "width": 2,
+      "bank": "84",
+      "target": "8492AC",
+      "use": "8497C5",
+      "meaning": "Recheck horizontal contact after the optional slope shift."
+    },
+    {
+      "at": "84980F",
+      "width": 2,
+      "bank": "84",
+      "target": "8492AC",
+      "use": "84980E",
+      "meaning": "Recheck horizontal contact after the optional slope shift."
+    }
+  ],
+  "gaps": [
+    "Static instruction and table review only. No live trajectories or full-controller equivalence were measured. The arithmetic descriptions assume native binary mode and ordinary in-range world coordinates.",
+    "The $91DE exceptional exit with nonzero scratch $14 and the upstream writers of +$1C, +$2F and $1F1C need caller-specific review. Do not generalize the ordinary miss condition to a path that restores coordinates.",
+    "The slope-base setup and edge paths at $9816 through $9873, plus the flat and conveyor handlers and horizontal recheck, are treated separately in x1_world-5. The valid stage combinations for stacked bases or a nonslope upper cell were not established.",
+    "The managed TrySampleSlope also checks the absolute correction against reach. The reviewed native slope branches test penetration directly. Test deep overlap, flagged slopes, stationary probes and base-to-slope seams before inferring a gameplay difference."
+  ]
+}

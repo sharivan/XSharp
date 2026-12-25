@@ -1,0 +1,1688 @@
+{
+  "id": "x2-boss-damage",
+  "game": "X2",
+  "title": "Weapon collision, resistance lookup and Wire Sponge defeat",
+  "sources": [
+    "docs/parity/x2-buster-damage-source.json",
+    "docs/bosses/review/wire-sponge/Contact.md",
+    "MegaEDXCore/Research/mmx2-wire-sponge.json",
+    "docs/bosses/review/X2-WireSponge.md",
+    "docs/bosses/review/wire-sponge/Timing.md",
+    "docs/bosses/review/flame-stag/Contact.md",
+    "XSharp.Bosses.X2/Controllers/WireSpongeControl.cs",
+    "XSharp.Bosses.X2/Controllers/WireSpongeContact.cs",
+    "XSharp.Bosses.X2/Controllers/WireSpongeSplit.cs"
+  ],
+  "blocks": [
+    {
+      "at": "0081A0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Store the task word and enable the slot.",
+      "notes": {
+        "0081A1": "Expose the full task address by restoring the 16-bit accumulator width.",
+        "0081A3": "For X=$20 write $93A8 to $0052.",
+        "0081A8": "Initialize the two leading task bytes at $0050 with $0101.",
+        "0081AA": "Restore A8 and X8 from the saved caller flags."
+      }
+    },
+    {
+      "at": "0081AB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the direct-page wrapper.",
+      "notes": {
+        "0081AB": "Resume at the direct-page restoration."
+      }
+    },
+    {
+      "at": "0081AC",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Register the constructed task address with direct page temporarily zero.",
+      "notes": {
+        "0081AC": "Save the defeated boss direct page.",
+        "0081B0": "Set direct page to zero for the indexed stores.",
+        "0081B1": "Register using X=$20 and the two-byte accumulator contents.",
+        "0081B4": "Restore the boss direct page."
+      }
+    },
+    {
+      "at": "0093A8",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize external status on task execution.",
+      "notes": {
+        "0093A8": "Clear $0058 at task entry, distinct from the registration writes."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate by testing the two leading bytes of each small slot.",
+      "notes": {
+        "00DA97": "Force 16-bit A and indexes, including when the caller enters in byte mode.",
+        "00DA99": "Start at $1818.",
+        "00DA9C": "A free slot has a zero leading word.",
+        "00DA9F": "Return its address in X with Z set.",
+        "00DAA3": "Try the next $20-byte slot.",
+        "00DAAA": "The upper limit $1D18 is exclusive, so the pool has forty slots.",
+        "00DAAC": "Narrow A but retain X16.",
+        "00DAAE": "Signal failure with A=1 and Z clear."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Report a free small slot.",
+      "notes": {
+        "00DAFF": "Force A8 and Z set. The caller remains responsible for claiming the slot in X."
+      }
+    },
+    {
+      "at": "049A29",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch Wire Sponge by an even primary state offset.",
+      "notes": {
+        "049A29": "The boss convention uses byte-sized state indexes. The combat handler and the defeat handlers return in byte mode.",
+        "049A2B": "State $02 enters combat. State $04 enters defeat."
+      }
+    },
+    {
+      "at": "049CBF",
+      "count": 53,
+      "m": 8,
+      "x": 8,
+      "role": "Run the selected action and player contact before selecting weapon resistance.",
+      "notes": {
+        "049CC1": "Run the current action using +$02 as a byte offset.",
+        "049CC4": "Player contact runs before the weapon scan.",
+        "049CCB": "A nonzero raw player health byte skips this local suppression write.",
+        "049CCF": "Inhibit weapon scanning if the raw player byte was zero.",
+        "049CD5": "Action $0A preserves the row installed by the action.",
+        "049CDB": "When the flash counter is zero retain row 9, otherwise select row 5.",
+        "049CDF": "Publish the resistance selector before testing overlaps.",
+        "049CE3": "Clear the shared response byte for this update.",
+        "049CE7": "Call the weapon scanner, which returns with byte accumulator and indexes.",
+        "049CEB": "Zero result skips all boss hit reactions, even if a zero cell changed the weapon.",
+        "049CEF": "Request service $21 on any accepted hit.",
+        "049CF6": "Save the winning column for later use by the defeat routine.",
+        "049CFC": "Only a zero shared phase allows the low-health transition.",
+        "049D04": "Skip the phase change for ten or more remaining HP.",
+        "049D08": "Set shared phase three before checking for defeat.",
+        "049D10": "Ignore the hit flag. Zero remaining HP selects defeat before checking weaknesses.",
+        "049D14": "Start a 60-count flash.",
+        "049D1B": "Column $0B requests recoil on a surviving hit.",
+        "049D1F": "Column $14 also requests recoil. Other columns go directly to the flash update.",
+        "049D23": "Remove old facing.",
+        "049D28": "Apply the resolver direction mask.",
+        "049D2C": "Publish the recoil indication.",
+        "049D32": "Set the action offset to $0C.",
+        "049D34": "Reset the action substate.",
+        "049D36": "Advance flash on this very update, including when the counter was just set.",
+        "049D39": "Call the common update before returning."
+      }
+    },
+    {
+      "at": "049D3E",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare a clean defeat dispatch on the next boss update.",
+      "notes": {
+        "049D40": "Clear bit 6 of facing.",
+        "049D45": "Merge the hit direction.",
+        "049D49": "Primary state becomes $04.",
+        "049D4B": "Reset +$02 for use by the shared defeat sequence.",
+        "049D4D": "Reset its nested substate.",
+        "049D4F": "Begin local defeat at offset zero.",
+        "049D51": "Begin the optional split path at offset zero.",
+        "049D55": "Set the shared flag at $1F1D.",
+        "049D58": "Call the common update and return without running the defeat dispatcher yet."
+      }
+    },
+    {
+      "at": "04A4F0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch charge action by substate.",
+      "notes": {
+        "04A4F0": "Read the action substate after entering action $0A.",
+        "04A4F2": "Select the charge phase from bank $04."
+      }
+    },
+    {
+      "at": "04A501",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Install the reflecting row on charge initialization.",
+      "notes": {
+        "04A503": "Advance the charge substate.",
+        "04A505": "Clear +$2F.",
+        "04A507": "Install row zero. All 38 reviewed cells at $06:F456 contain control $80.",
+        "04A50B": "Request selector $10. The rest of charge setup is outside this slice."
+      }
+    },
+    {
+      "at": "04A6E5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the local defeat path.",
+      "notes": {
+        "04A6E5": "Read +$3B as an even table offset.",
+        "04A6E7": "Choose initialization, ordinary wait, completion or split."
+      }
+    },
+    {
+      "at": "04A6F3",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize defeat and choose the special branch only for column $0B.",
+      "notes": {
+        "04A6F3": "Clear the shared completion field.",
+        "04A6F5": "Reset the split substate.",
+        "04A6F7": "Clear the first of three adjacent shared bytes.",
+        "04A6FA": "Clear the second byte.",
+        "04A6FD": "Clear the third byte.",
+        "04A702": "Set the shared phase to one.",
+        "04A708": "Set the related response byte to one.",
+        "04A70C": "Use the persisted column, independent of subsequent global scratch changes.",
+        "04A710": "Every other lethal column, including $14, follows the ordinary sequence.",
+        "04A714": "Select the split dispatcher for a future update."
+      }
+    },
+    {
+      "at": "04A717",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize ordinary defeat.",
+      "notes": {
+        "04A719": "Select the ordinary wait handler.",
+        "04A71D": "Request animation selector $12."
+      }
+    },
+    {
+      "at": "04A722",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Poll completion before advancing ordinary defeat.",
+      "notes": {
+        "04A724": "Bit 7 of +$33 permits completion. The shared helper is skipped on that update.",
+        "04A726": "Advance shared boss defeat.",
+        "04A72A": "Advance the animation script.",
+        "04A730": "Copy display byte +$0E to the shared phase location."
+      }
+    },
+    {
+      "at": "04A735",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Complete the ordinary encounter or branch to the rematch exit.",
+      "notes": {
+        "04A737": "Store completion state $04. The split path can enter directly at $A739.",
+        "04A739": "Compare the current stage to $0C.",
+        "04A73D": "Stage $0C uses the rematch branch.",
+        "04A741": "Set the normal reward byte to $FF.",
+        "04A744": "Increment the shared completion byte.",
+        "04A747": "Both routes call the same cleanup service."
+      }
+    },
+    {
+      "at": "04A74C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Record the rematch clear bit.",
+      "notes": {
+        "04A74C": "Run the rematch helper before modifying the bitset.",
+        "04A752": "Set bit 1 without clearing the other victories.",
+        "04A755": "Rejoin cleanup without normal reward writes."
+      }
+    },
+    {
+      "at": "04A757",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select a split phase using the local offset at +$3C.",
+      "notes": {
+        "04A757": "The lethal transition clears this state before selecting the split.",
+        "04A759": "Jump through the seven contiguous bank $04 addresses."
+      }
+    },
+    {
+      "at": "04A76A",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Reverse the incoming velocity and share the ordinary opening wait.",
+      "notes": {
+        "04A76C": "Select the wait phase and continue into its first call.",
+        "04A770": "Request selector $12.",
+        "04A77C": "Negate the complete horizontal velocity word.",
+        "04A77E": "Clear the vertical velocity word.",
+        "04A782": "Clear the high byte of the acceleration.",
+        "04A786": "Set acceleration to $0040.",
+        "04A78A": "Raise the shared flag.",
+        "04A78F": "While the shared phase is zero, call the shared opening sequence and return.",
+        "04A793": "Move to local phase four once shared +$02 is nonzero.",
+        "04A797": "Raise the flag again.",
+        "04A79A": "Branch directly into the first falling step on this invocation."
+      }
+    },
+    {
+      "at": "04A79C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Advance only the shared opening phase.",
+      "notes": {
+        "04A79C": "The call which changes +$02 to two returns before the first falling step."
+      }
+    },
+    {
+      "at": "04A7A1",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Apply gravity and terrain response before testing the landing hold.",
+      "notes": {
+        "04A7A3": "Set the probe byte to $FF.",
+        "04A7A5": "Advance position with gravity.",
+        "04A7A9": "Update terrain contact flags.",
+        "04A7B1": "Without floor contact skip landing setup.",
+        "04A7B3": "Clear low vertical velocity.",
+        "04A7B5": "Clear high vertical velocity.",
+        "04A7B9": "Select the landing hold.",
+        "04A7BD": "Request selector zero.",
+        "04A7C3": "Start the 30-count landing hold.",
+        "04A7C9": "Only wall contact clears horizontal velocity.",
+        "04A7CB": "Clear low horizontal velocity.",
+        "04A7CD": "Clear high horizontal velocity.",
+        "04A7CF": "Advance animation.",
+        "04A7D3": "Run the common update."
+      }
+    },
+    {
+      "at": "04A7D8",
+      "count": 52,
+      "m": 8,
+      "x": 8,
+      "role": "Count down the landing hold and independently request the two debris slots.",
+      "notes": {
+        "04A7D8": "Decrement +$39. On expiry the byte is zero.",
+        "04A7DA": "During the hold skip both requests and take the common update.",
+        "04A7DE": "Select phase eight.",
+        "04A7E2": "Request selector $18.",
+        "04A7E6": "Widen X/Y before requesting the first slot.",
+        "04A7E8": "Find the first free small slot.",
+        "04A7EC": "A failed first request still reaches the second call.",
+        "04A7EE": "Claim the first slot.",
+        "04A7F3": "Set type $2B.",
+        "04A7F8": "Set variant $52.",
+        "04A7FF": "Copy integer X.",
+        "04A804": "Copy integer Y.",
+        "04A807": "Start with zero horizontal velocity.",
+        "04A80A": "Start with zero vertical velocity.",
+        "04A80F": "Clear acceleration high byte.",
+        "04A814": "Set acceleration low byte to $40.",
+        "04A819": "Copy body flags.",
+        "04A81C": "Clear child +$0C.",
+        "04A81F": "Try for a second free slot independently.",
+        "04A823": "Skip the second initialization on failure.",
+        "04A825": "Claim this slot.",
+        "04A82A": "Set type $2B.",
+        "04A82F": "Set variant $53.",
+        "04A836": "Copy integer X.",
+        "04A83B": "Copy integer Y.",
+        "04A83E": "Clear horizontal velocity.",
+        "04A841": "Clear vertical velocity.",
+        "04A846": "Clear acceleration high byte.",
+        "04A84B": "Set acceleration low byte to $40.",
+        "04A850": "Copy body flags.",
+        "04A853": "Clear child +$0C.",
+        "04A856": "Return to byte indexes, including on the hold path where they were already bytes.",
+        "04A858": "Run the common update."
+      }
+    },
+    {
+      "at": "04A85D",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Start the separating motion when the animation end bit is set.",
+      "notes": {
+        "04A85F": "While the sign bit is clear jump to the animation update.",
+        "04A863": "Commit the next phase before requesting a fragment slot.",
+        "04A867": "Request selector $1A.",
+        "04A86D": "Clear vertical velocity.",
+        "04A872": "A 16-bit BIT on +$10 takes V from bit 6 of +$11.",
+        "04A874": "Keep +$0010 for a clear facing bit, otherwise choose -$0010.",
+        "04A879": "Store horizontal speed in units of 1/256 pixel per update.",
+        "04A87D": "Allocate a small slot. The helper leaves indexes 16-bit on both returns."
+      }
+    },
+    {
+      "at": "04A881",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the detached half and reload drift time only on success.",
+      "notes": {
+        "04A881": "Failure bypasses the $3C timer load even though the phase has already advanced.",
+        "04A883": "Claim the slot.",
+        "04A888": "Set actor type $1F.",
+        "04A88D": "Set variant $0E.",
+        "04A894": "Copy integer X.",
+        "04A899": "Copy integer Y.",
+        "04A8A0": "Copy body flags.",
+        "04A8A5": "Store 60 into the body timer only when the fragment was allocated.",
+        "04A8A7": "Restore byte indexes before advancing animation."
+      }
+    },
+    {
+      "at": "04A8A9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Advance animation regardless of fragment allocation.",
+      "notes": {
+        "04A8A9": "Run the script advance.",
+        "04A8AD": "Run the common update."
+      }
+    },
+    {
+      "at": "04A8B2",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Drift until the byte timer decrements to zero.",
+      "notes": {
+        "04A8B2": "If the previous zero survives a failed allocation, decrement wraps to $FF and expiry takes 256 calls.",
+        "04A8B4": "Nonzero continues movement without changing state.",
+        "04A8B8": "Request selector $1B at zero.",
+        "04A8BE": "Clear the shared byte used by the detached half.",
+        "04A8C4": "Select the final local phase.",
+        "04A8C6": "Integrate without gravity, including on expiry.",
+        "04A8CA": "Advance the animation script.",
+        "04A8CE": "Run the common update."
+      }
+    },
+    {
+      "at": "04A8D3",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Poll the same completion field before the shared call.",
+      "notes": {
+        "04A8D5": "While bit 7 is clear continue the effect.",
+        "04A8D7": "A negative completion byte jumps directly to the normal versus rematch decision."
+      }
+    },
+    {
+      "at": "04A8DA",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Resume the shared task and retain the drift.",
+      "notes": {
+        "04A8DA": "The shared phase is already two after the opening pause. Resume at task registration.",
+        "04A8E0": "Mirror shared status +$33 to $7F:CD94.",
+        "04A8E4": "Continue horizontal motion.",
+        "04A8E8": "Advance the animation."
+      }
+    },
+    {
+      "at": "04A8ED",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Sample flash before decrementing and restore the saved bits at zero.",
+      "notes": {
+        "04A8EF": "Return if inactive.",
+        "04A8F3": "Merge saved bits into +$11.",
+        "04A8FA": "Test bit 1 of the shared counter.",
+        "04A8FE": "Clear bits 1 through 3 when that counter bit was set.",
+        "04A900": "A just-loaded $3C becomes $3B.",
+        "04A902": "Return while any flash remains.",
+        "04A906": "Restore saved bits at expiration."
+      }
+    },
+    {
+      "at": "08D79A",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the previous hit flag and tail-call damage on the first weapon overlap.",
+      "notes": {
+        "08D79A": "The boss calls with 8-bit A and indexes. Clear V and widen X/Y for slot addresses.",
+        "08D7A0": "Write the low seven bits of receiver HP even if the scan is about to be rejected.",
+        "08D7A2": "Reject zero HP.",
+        "08D7A6": "Reject when the receiver scan inhibit byte is nonzero.",
+        "08D7AA": "Require a nonzero receiver +$0E.",
+        "08D7AC": "Start with the first of nine slots at $10D8.",
+        "08D7AF": "Loop back here with A still wide after the stride comparison. Narrow before slot reads.",
+        "08D7B4": "Skip empty slots.",
+        "08D7B9": "Skip a weapon whose own +$30 is nonzero.",
+        "08D7BB": "Test the candidate against the current receiver, with a 16-bit slot index.",
+        "08D7BF": "Carry clear resumes the scan.",
+        "08D7C1": "A carry-set overlap jumps directly to the resolver. Its RTL returns to the boss even for zero damage."
+      }
+    },
+    {
+      "at": "08D7C4",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Advance X by one 64-byte weapon slot.",
+      "notes": {
+        "08D7C4": "Widen A and clear carry before adding the stride.",
+        "08D7CB": "$1318 is exclusive. The final candidate starts at $12D8.",
+        "08D7CE": "Repeat only below the upper bound."
+      }
+    },
+    {
+      "at": "08D7D0",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Return a zero result on rejection or exhaustion.",
+      "notes": {
+        "08D7D0": "Early branches arrive with A8, exhaustion with A16. Force both widths to eight.",
+        "08D7D2": "The caller consumes the resulting Z flag."
+      }
+    },
+    {
+      "at": "08DA9B",
+      "count": 33,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve the weapon column through the receiver row and dispatch signed control values.",
+      "notes": {
+        "08DA9B": "Widen the accumulator. X and Y are still 16-bit from the scan.",
+        "08DA9D": "Retain the selected weapon slot address.",
+        "08DAA0": "Read a word and keep only the weapon column byte.",
+        "08DAA6": "Temporarily save the zero-extended column for the row addition.",
+        "08DAAC": "Only column $07 records the receiver direct page in the weapon.",
+        "08DAAF": "Store the full receiver address, not its resistance selector.",
+        "08DAB2": "Zero-extend receiver +$28 and double it to address a word entry.",
+        "08DAB9": "Read a byte displacement relative to $F3A4, assuming DBR $06. Entries +$12 and +$0A give $01BC and $008C.",
+        "08DABD": "Add the unscaled column to that displacement. The indexed byte read uses the same base again.",
+        "08DAC1": "Narrow only A. Y still holds the complete relative index.",
+        "08DAC3": "Clear secondary result.",
+        "08DAC9": "Publish the weapon column before changing scratch storage.",
+        "08DACE": "Default to primary result one.",
+        "08DAD3": "Clear the hidden accumulator high byte for the later 16-bit TAX.",
+        "08DAD4": "Use DBR $06. Selector 9 yields $06:F560 and selector 5 yields $06:F430 before adding the column.",
+        "08DAD7": "Bit 7 clear takes the numeric path, including zero.",
+        "08DAD9": "Reuse the column scratch word for X across the indirect call.",
+        "08DADC": "The low seven bits are already a byte offset into the handler table.",
+        "08DADF": "Read the handler address from program bank $08. Both reviewed rows use $80 at column $07.",
+        "08DAE2": "Restore the weapon index after the handler.",
+        "08DAE5": "Skip numeric HP subtraction and the common HP flag write."
+      }
+    },
+    {
+      "at": "08DAE7",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Handle nonnegative cells, distinguishing the hit result from the projectile response.",
+      "notes": {
+        "08DAE7": "A nonzero value keeps the default hit result.",
+        "08DAE9": "A zero cell suppresses the primary result but still runs subtraction and the projectile writes below.",
+        "08DAF1": "Column $19 requests the extra service.",
+        "08DAF5": "Column $1A shares this path. Other columns skip the call.",
+        "08DAF9": "Request service $34 before applying damage.",
+        "08DAFF": "Remove the receiver flag before subtracting.",
+        "08DB02": "Subtract the numeric table cell from the seven-bit HP.",
+        "08DB05": "Negative remainder enters the lethal path.",
+        "08DB07": "Exact exhaustion also enters the lethal path.",
+        "08DB09": "Save the positive remainder.",
+        "08DB0D": "Request service $20 on the surviving path, including a zero cell.",
+        "08DB13": "Set weapon state $08 even if the table cell was zero.",
+        "08DB16": "Clear weapon +$02.",
+        "08DB19": "Clear weapon +$03.",
+        "08DB21": "Weapon $0F skips the slot inhibit increment.",
+        "08DB23": "Inhibit a subsequent scan of this weapon.",
+        "08DB26": "Join the numeric hit flag update."
+      }
+    },
+    {
+      "at": "08DB28",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Mark lethal damage, then choose the direction from signed weapon velocity.",
+      "notes": {
+        "08DB28": "Clamp remaining HP to zero.",
+        "08DB2C": "Set primary result to $FF.",
+        "08DB31": "Set weapon state $06. The surviving path writes to +$02 and +$03 are bypassed.",
+        "08DB36": "Both numeric outcomes set bit 7. A lethal hit leaves raw HP $80.",
+        "08DB3A": "Start with direction mask zero.",
+        "08DB3D": "Read the full signed horizontal velocity.",
+        "08DB40": "Zero velocity falls back to position.",
+        "08DB42": "Positive velocity keeps the cleared mask."
+      }
+    },
+    {
+      "at": "08DB44",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Select the other direction.",
+      "notes": {
+        "08DB46": "Store bit 6 on negative velocity or a stationary weapon at or to the right of the receiver.",
+        "08DB49": "Join the result path."
+      }
+    },
+    {
+      "at": "08DB4B",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve zero horizontal velocity by comparing X coordinates.",
+      "notes": {
+        "08DB4B": "Read weapon integer X.",
+        "08DB4E": "Compare against receiver integer X as unsigned words.",
+        "08DB50": "A smaller weapon X keeps mask zero.",
+        "08DB52": "Equality also selects $40."
+      }
+    },
+    {
+      "at": "08DB54",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Preserve the result while computing and storing two weapon words.",
+      "notes": {
+        "08DB57": "Save the primary status byte before the helper overwrites scratch.",
+        "08DB5B": "Save the secondary status separately.",
+        "08DB5D": "Call the contact helper with X preserved on the stack.",
+        "08DB67": "Copy the first output word to the weapon.",
+        "08DB6D": "Copy the second output word to the weapon.",
+        "08DB70": "Restore byte widths for the calling boss.",
+        "08DB73": "A zero secondary status skips the explicit overflow set.",
+        "08DB75": "Force V when the secondary status is nonzero.",
+        "08DB77": "Restore the primary result last so the caller can branch on Z."
+      }
+    },
+    {
+      "at": "08DB7D",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Handle response $80 without subtracting HP.",
+      "notes": {
+        "08DB7D": "Reload the weapon slot because X was the dispatch offset.",
+        "08DB82": "Set weapon state $04.",
+        "08DB85": "Reset its first substate.",
+        "08DB8D": "Column $04 bypasses the inhibit increment.",
+        "08DB91": "Column $0F also bypasses it.",
+        "08DB93": "Increment +$30 for other weapon columns.",
+        "08DB96": "Clear the result seen by the boss.",
+        "08DB99": "Set the secondary indication used by the return path.",
+        "08DB9E": "Request service $2A before returning to the resolver."
+      }
+    },
+    {
+      "at": "08E2DF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Compare the current stage to the rematch stage.",
+      "notes": {
+        "08E2DF": "Read the stage byte.",
+        "08E2E2": "Return Z set only for stage $0C."
+      }
+    },
+    {
+      "at": "08E2F1",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the rematch return.",
+      "notes": {
+        "08E2F4": "Pass the byte at DBR:$8846 to the service.",
+        "08E2FA": "Write one to $1FB4.",
+        "08E2FF": "Replace $1F36 with $80 on this route."
+      }
+    },
+    {
+      "at": "2ABFCB",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Enter shared boss defeat with byte-sized states from the caller.",
+      "notes": {
+        "2ABFCD": "Write $7F on every invocation.",
+        "2ABFD0": "The defeated boss lends its action byte to this dispatcher.",
+        "2ABFD2": "Use offsets zero, two or four in the bank $2A word table."
+      }
+    },
+    {
+      "at": "2ABFDB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the opening phase and then join the common tail.",
+      "notes": {
+        "2ABFDB": "Substate zero initializes, two counts.",
+        "2ABFDD": "Use the two program-bank destinations at $BFE3.",
+        "2ABFE0": "After either subroutine continue through the common tail."
+      }
+    },
+    {
+      "at": "2ABFE7",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the first 60-count wait.",
+      "notes": {
+        "2ABFE7": "Enter shared defeat setup.",
+        "2ABFEF": "Request the service with A=$F6 and Y=3.",
+        "2ABFF5": "Load the counter with 60. No decrement on this call.",
+        "2ABFF9": "Set opening substate two."
+      }
+    },
+    {
+      "at": "2ABFFC",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Count down the initial pause.",
+      "notes": {
+        "2ABFFC": "Decrement once on each call.",
+        "2ABFFE": "Return to the common tail while the counter is nonzero.",
+        "2AC000": "Run the release helper on expiration.",
+        "2AC006": "Advance the outer state to two.",
+        "2AC008": "Reset the nested state so the task starts on the next shared call."
+      }
+    },
+    {
+      "at": "2AC00B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch task start, status polling and finish.",
+      "notes": {
+        "2AC00B": "Index by even substate in +$03.",
+        "2AC00D": "Use the three adjacent program-bank words."
+      }
+    },
+    {
+      "at": "2AC016",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Start the external task and prime the auxiliary counter.",
+      "notes": {
+        "2AC018": "Preserve $93 in the accumulator high byte.",
+        "2AC019": "Complete the constructed address $93A8.",
+        "2AC01D": "Request task slot $20 with the constructed address.",
+        "2AC023": "Enter status polling.",
+        "2AC027": "The first eligible countdown expires immediately on decrement.",
+        "2AC029": "Join the shared tail."
+      }
+    },
+    {
+      "at": "2AC02C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for status exactly five before signaling the intermediate phase.",
+      "notes": {
+        "2AC031": "Other values take the auxiliary effects path.",
+        "2AC036": "When $1EAA is zero leave the flag at $00C1 untouched.",
+        "2AC03A": "Clear bit 1 conditionally.",
+        "2AC03F": "Publish positive status one. This does not satisfy the local sign-bit completion test.",
+        "2AC043": "Start waiting for a negative external status.",
+        "2AC047": "Tail-call service $29."
+      }
+    },
+    {
+      "at": "2AC04B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Conditionally request a secondary effect while status differs from five.",
+      "notes": {
+        "2AC04D": "Statuses three and above skip the small-slot request.",
+        "2AC04F": "Below three, check the shared clock and free-slot availability.",
+        "2AC052": "Advance the auxiliary countdown."
+      }
+    },
+    {
+      "at": "2AC055",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the external status sign bit.",
+      "notes": {
+        "2AC058": "Return immediately while bit 7 is clear.",
+        "2AC05C": "Start a separate 60-count wait.",
+        "2AC060": "Move to final outer state four.",
+        "2AC062": "Clear the nested phase."
+      }
+    },
+    {
+      "at": "2AC065",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Signal final completion even when the player health test fails.",
+      "notes": {
+        "2AC065": "Decrement the second 60-count wait.",
+        "2AC067": "Do nothing else until it expires.",
+        "2AC06C": "Test only the low seven player health bits.",
+        "2AC06E": "Zero player HP skips the two word copies, but still reaches the completion store.",
+        "2AC075": "Copy $1E5D to $1E70 as a word.",
+        "2AC078": "Also copy it to $1E6E.",
+        "2AC07F": "Write $FF to the receiver completion field. A pre-call check sees it on the next update."
+      }
+    },
+    {
+      "at": "2AC0DC",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Gate the shared effect request by the low two clock bits.",
+      "notes": {
+        "2AC0DF": "The call occurs only at external statuses below three.",
+        "2AC0E1": "If the clock is not divisible by four, skip allocation and both draws.",
+        "2AC0E3": "The small-slot helper returns with 16-bit indexes and A8."
+      }
+    },
+    {
+      "at": "2AC0E7",
+      "count": 30,
+      "m": 8,
+      "x": 16,
+      "role": "Spawn an auxiliary actor and consume two draws only if a slot exists.",
+      "notes": {
+        "2AC0E7": "On failure restore byte mode without consuming the draws.",
+        "2AC0E9": "Claim the slot by incrementing its first byte.",
+        "2AC0EE": "Write actor type $09.",
+        "2AC0F3": "Write variant $80.",
+        "2AC0FA": "Copy only facing bit 6.",
+        "2AC0FF": "Draw once for X. The helper preserves the caller widths.",
+        "2AC107": "Bit zero chooses the sign. Bits 1 through 4 yield magnitude zero through fifteen.",
+        "2AC110": "Store receiver integer X plus the signed offset.",
+        "2AC113": "Use a separate draw for Y.",
+        "2AC11B": "Bit zero chooses sign. Bits 1 through 3 give magnitude zero through seven.",
+        "2AC124": "Store receiver integer Y plus that offset.",
+        "2AC127": "Normalize widths after either allocation outcome."
+      }
+    },
+    {
+      "at": "2AC12A",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Advance an auxiliary interval and feed the status-indexed effect data.",
+      "notes": {
+        "2AC12C": "Continue at the common tail until the byte reaches zero.",
+        "2AC12E": "Call the preparation helper before resampling status.",
+        "2AC132": "Index by the external status, with no local bounds check.",
+        "2AC135": "Assuming DBR $06 and statuses 0 through 4, read 10, 9, 8, 7 or 7.",
+        "2AC138": "Reload the interval in calls.",
+        "2AC13D": "Use four bytes per status for the paired word table.",
+        "2AC140": "Read the first word from DBR:$B56D plus four times the status.",
+        "2AC143": "Copy the first word.",
+        "2AC146": "Duplicate it in the next scratch word.",
+        "2AC149": "Fetch the second word of the pair.",
+        "2AC14C": "Copy it into the third scratch word.",
+        "2AC14F": "Duplicate it in the fourth scratch word.",
+        "2AC154": "Consume the prepared values.",
+        "2AC15B": "When $1F72 is nonzero, return directly.",
+        "2AC160": "When $1EAA is zero take the alternate service.",
+        "2AC162": "Otherwise tail-call the primary service."
+      }
+    },
+    {
+      "at": "2AC166",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate common return service.",
+      "notes": {
+        "2AC166": "Tail-call the same helper used by the boss update."
+      }
+    },
+    {
+      "at": "2AC16A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Direct shared return.",
+      "notes": {
+        "2AC16A": "Skip both common services."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Receiver direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Nonzero inhibits the entire weapon scan. This is distinct from the Wire Sponge flash timer at +$37.",
+      "refs": [
+        "08D7A4"
+      ]
+    },
+    {
+      "base": "Receiver direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "The weapon scan requires a nonzero value.",
+      "refs": [
+        "08D7A8"
+      ]
+    },
+    {
+      "base": "Weapon array at $10D8",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero marks a candidate slot. Base advances by $40 bytes, ending before $1318.",
+      "refs": [
+        "08D7B1",
+        "08D7C7",
+        "08D7CB"
+      ]
+    },
+    {
+      "base": "Weapon array at $10D8",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Zero permits testing. A surviving numeric hit increments this field except on weapon $0F. The $80 handler also exempts $04.",
+      "refs": [
+        "08D7B6",
+        "08DB23",
+        "08DB93"
+      ]
+    },
+    {
+      "base": "Weapon slot indexed by X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Column byte. It is added without scaling to the word selected by the receiver. Neither index is range checked here.",
+      "refs": [
+        "08DAA0",
+        "08DABD",
+        "08DB1C"
+      ]
+    },
+    {
+      "base": "Weapon slot indexed by X",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "For column $07 only, receives the current receiver direct-page address before row lookup.",
+      "refs": [
+        "08DAAE",
+        "08DAAF"
+      ]
+    },
+    {
+      "base": "Weapon slot indexed by X",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Response state. Numeric survivor writes $08, lethal writes $06 and control $80 writes $04.",
+      "refs": [
+        "08DB13",
+        "08DB31",
+        "08DB82"
+      ]
+    },
+    {
+      "base": "Shared scratch",
+      "offset": "$0004",
+      "size": 1,
+      "meaning": "Primary return byte. Zero for a zero numeric cell or control $80, one for positive surviving damage and $FF on lethal subtraction.",
+      "refs": [
+        "08DACE",
+        "08DAE9",
+        "08DB2C",
+        "08DB96",
+        "08DB54",
+        "08DB77"
+      ]
+    },
+    {
+      "base": "Shared scratch",
+      "offset": "$0005",
+      "size": 1,
+      "meaning": "Secondary status, initially zero and incremented by control $80. Nonzero explicitly sets V before returning.",
+      "refs": [
+        "08DAC3",
+        "08DB99",
+        "08DB58",
+        "08DB75"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1F2D",
+      "size": 1,
+      "meaning": "Facing mask. Set to $40 if weapon X velocity is negative, or zero with weapon X at least receiver X. Otherwise zero.",
+      "refs": [
+        "08DB3A",
+        "08DB46",
+        "049D25",
+        "049D42"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1F2F",
+      "size": 1,
+      "meaning": "Published weapon column, later copied by the boss on a nonzero result.",
+      "refs": [
+        "08DAC9",
+        "049CF3",
+        "049D16"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1F30",
+      "size": 2,
+      "meaning": "Address of the selected weapon slot.",
+      "refs": [
+        "08DA9D"
+      ]
+    },
+    {
+      "base": "Receiver direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Bits 0 to 6 hold HP. The scan clears bit 7 before testing. Numeric hits set bit 7 even on a zero cell, while $80 response bypasses that write.",
+      "refs": [
+        "08D79C",
+        "08D7A0",
+        "08DAFD",
+        "08DB09",
+        "08DB28",
+        "08DB36",
+        "049D0C"
+      ]
+    },
+    {
+      "base": "Damage table at $06:F3A4",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Selector 5 displacement $008C leads to $06:F430. Columns $0B and $14 are zero, $04 is eight and $07 is control $80.",
+      "refs": [
+        "08DAB9",
+        "08DAD4",
+        "08DB02"
+      ]
+    },
+    {
+      "base": "Damage table at $06:F3A4",
+      "offset": "+$12",
+      "size": 2,
+      "meaning": "Selector 9 displacement $01BC leads to $06:F560. Columns $0B and $14 give 2 and 5, $04 gives 16 and $07 is control $80.",
+      "refs": [
+        "08DAB9",
+        "08DAD4",
+        "08DB02"
+      ]
+    },
+    {
+      "base": "Wire Sponge direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary byte offset. Setting $04 on the lethal update admits the defeat handler on the next dispatch.",
+      "refs": [
+        "049A29",
+        "049D49"
+      ]
+    },
+    {
+      "base": "Wire Sponge direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver selector, normally nine, or five during flash. Action $0A bypasses this rewrite.",
+      "refs": [
+        "049CD5",
+        "049CDF",
+        "08DAB2"
+      ]
+    },
+    {
+      "base": "Wire Sponge direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Flash count. Read before the scan, then decremented on surviving updates. A new hit stores 60 and ends the same update at 59.",
+      "refs": [
+        "049CD9",
+        "049D14",
+        "04A900"
+      ]
+    },
+    {
+      "base": "Wire Sponge direct page",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Last accepted weapon column. Lethal $0B alone selects the split path.",
+      "refs": [
+        "049CF6",
+        "04A70C"
+      ]
+    },
+    {
+      "base": "Wire Sponge direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Even byte offset into the local defeat table. Zero initializes, two waits, four completes and six dispatches the split.",
+      "refs": [
+        "049D4F",
+        "04A6E5",
+        "04A714",
+        "04A719",
+        "04A737"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Stage byte. Equality to $0C selects rematch completion.",
+      "refs": [
+        "08E2DF",
+        "08E2E2"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1FC5",
+      "size": 1,
+      "meaning": "Ordinary Wire Sponge reward byte, overwritten with $FF on normal completion.",
+      "refs": [
+        "04A741"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1FD9",
+      "size": 1,
+      "meaning": "The rematch branch sets bit 1 while preserving all other bits.",
+      "refs": [
+        "04A752"
+      ]
+    },
+    {
+      "base": "Wire Sponge direct page",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Even byte offset into the seven split handlers. The state becomes $0A before the optional fragment allocation.",
+      "refs": [
+        "049D51",
+        "04A757",
+        "04A76C",
+        "04A793",
+        "04A7B9",
+        "04A7DE",
+        "04A863",
+        "04A8C4"
+      ]
+    },
+    {
+      "base": "Wire Sponge direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Landing and drift countdown. Landing consumes 30 decrements. Fragment success reloads 60. Failure leaves the prior value for the next byte decrement.",
+      "refs": [
+        "04A7C3",
+        "04A7D8",
+        "04A8A5",
+        "04A8B2"
+      ]
+    },
+    {
+      "base": "Wire Sponge direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity, negated on split entry and later set to plus or minus 16 subpixels.",
+      "refs": [
+        "04A776",
+        "04A77C",
+        "04A879"
+      ]
+    },
+    {
+      "base": "Defeated boss direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even outer offset into $2A:BFD5. Zero runs the opening wait, two manages the external task and four waits before completion.",
+      "refs": [
+        "049D4B",
+        "2ABFD0",
+        "2AC006",
+        "2AC060"
+      ]
+    },
+    {
+      "base": "Defeated boss direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Nested byte offset. The opening table has two entries, the task table three. Reset on either outer transition.",
+      "refs": [
+        "049D4D",
+        "2ABFDB",
+        "2ABFF9",
+        "2AC008",
+        "2AC00B",
+        "2AC023",
+        "2AC043",
+        "2AC062"
+      ]
+    },
+    {
+      "base": "Defeated boss direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Completion status cleared on Wire Sponge defeat. One marks external status five. The terminal value $FF is set only after the final countdown.",
+      "refs": [
+        "04A6F3",
+        "04A722",
+        "2AC03F",
+        "2AC07F",
+        "04A8D3"
+      ]
+    },
+    {
+      "base": "Defeated boss direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Separate 60-count waits reuse this field, initially on entry and again when external status bit 7 appears.",
+      "refs": [
+        "2ABFF5",
+        "2ABFFC",
+        "2AC05C",
+        "2AC065"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$0058",
+      "size": 1,
+      "meaning": "External task status. The polling state waits for exactly five, then a separate state requires bit 7.",
+      "refs": [
+        "2AC02C",
+        "2AC02F",
+        "2AC055"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "Raw player health. The final countdown masks the status bit before deciding whether to perform the word copies.",
+      "refs": [
+        "049CC8",
+        "2AC069",
+        "2AC06C"
+      ]
+    },
+    {
+      "base": "Damage table at $06:F3A4",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Selector zero uses relative displacement $00B2. All 38 native cells at $06:F456 select handler $80.",
+      "refs": [
+        "04A507",
+        "08DAB9",
+        "08DAD4"
+      ]
+    },
+    {
+      "base": "Defeated boss direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Auxiliary effect countdown, initialized to one and reloaded using external status.",
+      "refs": [
+        "2AC027",
+        "2AC12A",
+        "2AC138"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Low two bits must be clear for the shared effect to attempt a small-slot allocation.",
+      "refs": [
+        "2AC0DC",
+        "2AC0DF",
+        "2AC0E1"
+      ]
+    },
+    {
+      "base": "Small slots starting at $1818",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "The allocation test reads a word every $20 bytes. The caller increments the first byte to claim a free entry.",
+      "refs": [
+        "00DA9C",
+        "00DAA3",
+        "00DAA7",
+        "2AC0E9"
+      ]
+    },
+    {
+      "base": "Effect data in bank $06",
+      "offset": "$B581",
+      "size": 5,
+      "meaning": "For status 0 through 4 the sampled countdown reloads are 10, 9, 8, 7 and 7. This assumes DBR $06.",
+      "refs": [
+        "2AC132",
+        "2AC135",
+        "2AC138"
+      ]
+    },
+    {
+      "base": "Effect data in bank $06",
+      "offset": "$B56D",
+      "size": 20,
+      "meaning": "Five pairs of little-endian words. The code duplicates each word to scratch in turn. This assumes DBR $06 and status below five.",
+      "refs": [
+        "2AC140",
+        "2AC149"
+      ]
+    },
+    {
+      "base": "Task slot with direct page zero",
+      "offset": "$0052",
+      "size": 2,
+      "meaning": "Constructed task offset $93A8. The store uses $32 plus the task index $20. The low and high bytes are separate immediate operands.",
+      "refs": [
+        "2AC016",
+        "2AC018",
+        "2AC019",
+        "2AC01B",
+        "0081A3"
+      ]
+    },
+    {
+      "base": "Task slot with direct page zero",
+      "offset": "$0050",
+      "size": 2,
+      "meaning": "Two initial task bytes written as $0101 at $30 plus the task index $20.",
+      "refs": [
+        "0081A5",
+        "0081A8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0081B2",
+      "width": 2,
+      "bank": "00",
+      "target": "0081A0",
+      "use": "0081B1",
+      "meaning": "Same-bank registration call with direct page temporarily zero."
+    },
+    {
+      "at": "049A31",
+      "width": 2,
+      "bank": "04",
+      "target": "049C8C",
+      "use": "049A2B",
+      "meaning": "Offset $02 of the primary dispatch table selects the combat routine."
+    },
+    {
+      "at": "049A33",
+      "width": 2,
+      "bank": "04",
+      "target": "04A6E5",
+      "use": "049A2B",
+      "meaning": "Offset $04 selects the local defeat dispatcher."
+    },
+    {
+      "at": "049CE8",
+      "width": 3,
+      "bank": "08",
+      "target": "08D79A",
+      "use": "049CE7",
+      "meaning": "Long call to the shared weapon scan."
+    },
+    {
+      "at": "049D37",
+      "width": 2,
+      "bank": "04",
+      "target": "04A8ED",
+      "use": "049D36",
+      "meaning": "Flash update after resolution."
+    },
+    {
+      "at": "049D67",
+      "width": 2,
+      "bank": "04",
+      "target": "04A4F0",
+      "use": "049CC1",
+      "meaning": "Action offset $0A selects the charge dispatcher."
+    },
+    {
+      "at": "04A4F5",
+      "width": 2,
+      "bank": "04",
+      "target": "04A501",
+      "use": "04A4F2",
+      "meaning": "Offset zero installs resistance row zero."
+    },
+    {
+      "at": "04A6EB",
+      "width": 2,
+      "bank": "04",
+      "target": "04A6F3",
+      "use": "04A6E7",
+      "meaning": "Local defeat offset zero initializes the route."
+    },
+    {
+      "at": "04A6ED",
+      "width": 2,
+      "bank": "04",
+      "target": "04A722",
+      "use": "04A6E7",
+      "meaning": "Offset two polls ordinary defeat."
+    },
+    {
+      "at": "04A6EF",
+      "width": 2,
+      "bank": "04",
+      "target": "04A739",
+      "use": "04A6E7",
+      "meaning": "Offset four enters completion after the state write."
+    },
+    {
+      "at": "04A6F1",
+      "width": 2,
+      "bank": "04",
+      "target": "04A757",
+      "use": "04A6E7",
+      "meaning": "Offset six invokes the split dispatcher."
+    },
+    {
+      "at": "04A727",
+      "width": 3,
+      "bank": "2A",
+      "target": "2ABFCB",
+      "use": "04A726",
+      "meaning": "Long call to the shared defeat service."
+    },
+    {
+      "at": "04A73A",
+      "width": 3,
+      "bank": "08",
+      "target": "08E2DF",
+      "use": "04A739",
+      "meaning": "Long call distinguishing a rematch by stage number."
+    },
+    {
+      "at": "04A74D",
+      "width": 3,
+      "bank": "08",
+      "target": "08E2F1",
+      "use": "04A74C",
+      "meaning": "Long call preparing the rematch exit."
+    },
+    {
+      "at": "04A75C",
+      "width": 2,
+      "bank": "04",
+      "target": "04A76A",
+      "use": "04A759",
+      "meaning": "Offset zero initializes the split."
+    },
+    {
+      "at": "04A75E",
+      "width": 2,
+      "bank": "04",
+      "target": "04A78D",
+      "use": "04A759",
+      "meaning": "Offset two polls the shared opening phase."
+    },
+    {
+      "at": "04A760",
+      "width": 2,
+      "bank": "04",
+      "target": "04A7A1",
+      "use": "04A759",
+      "meaning": "Offset four applies gravity and terrain response."
+    },
+    {
+      "at": "04A762",
+      "width": 2,
+      "bank": "04",
+      "target": "04A7D8",
+      "use": "04A759",
+      "meaning": "Offset six holds the landing and requests debris."
+    },
+    {
+      "at": "04A764",
+      "width": 2,
+      "bank": "04",
+      "target": "04A85D",
+      "use": "04A759",
+      "meaning": "Offset eight waits for the animation end and requests the detached actor."
+    },
+    {
+      "at": "04A766",
+      "width": 2,
+      "bank": "04",
+      "target": "04A8B2",
+      "use": "04A759",
+      "meaning": "Offset $0A decrements the drift timer."
+    },
+    {
+      "at": "04A768",
+      "width": 2,
+      "bank": "04",
+      "target": "04A8D3",
+      "use": "04A759",
+      "meaning": "Offset $0C waits for final completion."
+    },
+    {
+      "at": "04A79D",
+      "width": 3,
+      "bank": "2A",
+      "target": "2ABFCB",
+      "use": "04A79C",
+      "meaning": "Long call to the shared opening phase."
+    },
+    {
+      "at": "04A87E",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "04A87D",
+      "meaning": "The small-slot result controls whether the drift timer is written."
+    },
+    {
+      "at": "04A8D8",
+      "width": 2,
+      "bank": "04",
+      "target": "04A739",
+      "use": "04A8D7",
+      "meaning": "Direct transition to the final stage test without passing through the ordinary offset store."
+    },
+    {
+      "at": "04A8DB",
+      "width": 3,
+      "bank": "2A",
+      "target": "2ABFCB",
+      "use": "04A8DA",
+      "meaning": "Long call to resume shared defeat after separation."
+    },
+    {
+      "at": "08D7BC",
+      "width": 3,
+      "bank": "08",
+      "target": "08D865",
+      "use": "08D7BB",
+      "meaning": "Long call to the overlap test. Carry controls slot acceptance."
+    },
+    {
+      "at": "08D7C2",
+      "width": 2,
+      "bank": "08",
+      "target": "08DA9B",
+      "use": "08D7C1",
+      "meaning": "Same-bank jump to the resolver with X still selecting this weapon."
+    },
+    {
+      "at": "08DB5E",
+      "width": 3,
+      "bank": "08",
+      "target": "08E191",
+      "use": "08DB5D",
+      "meaning": "Long call after the direction and result have been prepared."
+    },
+    {
+      "at": "08DB79",
+      "width": 2,
+      "bank": "08",
+      "target": "08DB7D",
+      "use": "08DADF",
+      "meaning": "Program-bank handler for $80. Masking leaves byte offset zero in the two-byte entry table."
+    },
+    {
+      "at": "2ABFD5",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ABFDB",
+      "use": "2ABFD2",
+      "meaning": "Outer offset zero starts the opening phase."
+    },
+    {
+      "at": "2ABFD7",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC00B",
+      "use": "2ABFD2",
+      "meaning": "Outer offset two enters the external task phase."
+    },
+    {
+      "at": "2ABFD9",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC065",
+      "use": "2ABFD2",
+      "meaning": "Outer offset four selects final countdown."
+    },
+    {
+      "at": "2ABFE3",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ABFE7",
+      "use": "2ABFDD",
+      "meaning": "Opening substate zero sets up the first wait."
+    },
+    {
+      "at": "2ABFE5",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ABFFC",
+      "use": "2ABFDD",
+      "meaning": "Opening substate two decrements the counter."
+    },
+    {
+      "at": "2AC010",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC016",
+      "use": "2AC00D",
+      "meaning": "Task substate zero constructs the address and launches the task."
+    },
+    {
+      "at": "2AC012",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC02C",
+      "use": "2AC00D",
+      "meaning": "Task substate two polls for status five."
+    },
+    {
+      "at": "2AC014",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC055",
+      "use": "2AC00D",
+      "meaning": "Task substate four checks bit 7."
+    },
+    {
+      "at": "2AC01E",
+      "width": 3,
+      "bank": "00",
+      "target": "0081AC",
+      "use": "2AC01D",
+      "meaning": "Long call to register the task in slot $20. The address in A is assembled separately."
+    },
+    {
+      "at": "2AC050",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC0DC",
+      "use": "2AC04F",
+      "meaning": "Same-bank call for statuses below three."
+    },
+    {
+      "at": "2AC053",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AC12A",
+      "use": "2AC052",
+      "meaning": "Same-bank jump to the auxiliary counter."
+    },
+    {
+      "at": "2AC0E4",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "2AC0E3",
+      "meaning": "Long call testing for a small actor slot."
+    },
+    {
+      "at": "2AC100",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "2AC0FF",
+      "meaning": "First draw after successful allocation, used for horizontal spread."
+    },
+    {
+      "at": "2AC114",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "2AC113",
+      "meaning": "Second draw, used for vertical spread."
+    }
+  ],
+  "gaps": [
+    "The lookup and effect data use DBR $06 as in the local source receipts. The DBR establishment, general collision algorithm, contact point computation and unobserved control values are outside this review. The three reviewed rows use only $80 among negative cells.",
+    "The external task is followed through registration and its initial status clear. Its scheduling, intermediate status timing, visual effects and the completion of other bosses are not measured here. Only callers that enter this shared dispatcher are covered.",
+    "WireSpongeSplit.Advance has a separate Release return. The native transition at $04:A79A branches into the fall step immediately. Check the host call cadence before inferring a one-update discrepancy. A failed detached-slot request also skips the 60-count timer load. A 256-call drift follows if the prior zero is preserved, which needs a slot-exhaustion trace.",
+    "No emulator or game playback was used. The findings do not establish full fight parity."
+  ],
+  "summary": "Static X2 USA review, SHA-1 637079014421563283cded6aeaa0604597b2e33c. The first overlapping weapon ends the nine-slot scan, even on immunity. A zero numeric cell writes weapon state $08 and receiver bit 7 while returning zero. A control $80 cell instead writes weapon state $04 and bypasses the HP write. Wire Sponge accepts only nonzero results, uses masked HP to identify defeat, and saves the weapon column. Only lethal $0B takes the split route. Both routes share the $2A:BFCB phase machine and complete on the next poll after +$33 becomes $FF. The two 60-count waits surround an externally scheduled task. XSharp should distinguish the accepted-hit callback from the projectile side effects, and supply DefeatComplete only at the final poll."
+}

@@ -1,0 +1,1072 @@
+{
+  "id": "x2-stage-select",
+  "game": "X2",
+  "title": "Stage Select cursor, map movement and stage handoff",
+  "summary": "X2 USA uses a byte offset into ten nine-byte records. A two-row cursor wraps by row or column. A confirmation mask wins over directions. Eight bit-6 weapon flags change the initial offset, access to the lower middle slot and the map transition. The upper middle slot toggles a flag. The lower middle converts the variant to a stage. Map and cursor controllers run before input, so reproducing the order matters for XSharp. Static decode with the usual low WRAM mirrors, decimal mode clear and DBR $06 as set at $00:803B. The active path uses M8/X8, reinforced by SEP in the cursor wrappers and the two outcomes of the final helper. No live comparison.",
+  "sources": [
+    "MegaEDXCore/Research/mmx2-usa-runtime.json",
+    "docs/native-pause-menus.md",
+    "docs/x2-runtime-research.md"
+  ],
+  "blocks": [
+    {
+      "at": "008036",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Establish the data bank used to interpret the selector records.",
+      "notes": {
+        "008036": "SEP makes both immediate loads and the accumulator stack push byte-sized.",
+        "00803B": "PLB takes $06. Later indexed absolute data accesses assume this convention. Program-bank jump tables remain separate."
+      }
+    },
+    {
+      "at": "0096AE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select a game mode with DP zero.",
+      "notes": {
+        "0096AE": "Read the even mode offset.",
+        "0096B0": "Mode $00 enters the selector gate. Mode $02 goes to $96F5 after the exit."
+      }
+    },
+    {
+      "at": "0096BF",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Gate entry into Stage Select.",
+      "notes": {
+        "0096BF": "Inspect the mode substate.",
+        "0096C1": "A nonzero substate skips the setup helpers and continues to the selector.",
+        "0096C3": "Mark the first pass before the four setup calls.",
+        "0096D1": "Test the post-setup gate.",
+        "0096D4": "Nonzero takes the selector jump. Zero starts the separate stage-zero path.",
+        "0096D6": "Clear the current stage on that alternate path."
+      }
+    },
+    {
+      "at": "0096F2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Tail-call Stage Select.",
+      "notes": {
+        "0096F2": "Both selector branches use this jump."
+      }
+    },
+    {
+      "at": "00BC69",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Install the Stage Select direct page.",
+      "notes": {
+        "00BC6A": "Stack the selector base $1E58.",
+        "00BC6D": "Direct offset $01 now means $1E59.",
+        "00BC6E": "Use the phase byte directly as a word-table offset.",
+        "00BC70": "Seven handlers occupy offsets $00 through $0C. Calls return to the common cleanup.",
+        "00BC73": "Restore the prior direct page."
+      }
+    },
+    {
+      "at": "00BD20",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Restore a saved cursor unless all eight flags are set.",
+      "notes": {
+        "00BD20": "Fetch the previous record offset, not the stage ID.",
+        "00BD23": "Install the cursor in $1E81.",
+        "00BD25": "Return with Z set only for a count of eight.",
+        "00BD29": "Override the cursor when all flags are set.",
+        "00BD2D": "Call the setup helper with $1D.",
+        "00BD31": "Join the initialization at $BD3D."
+      }
+    },
+    {
+      "at": "00BD33",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Set the alternate initial cursor and force the first comparison to differ.",
+      "notes": {
+        "00BD33": "$3F is the lower row center record.",
+        "00BD35": "Replace the restored offset.",
+        "00BD39": "Use the other setup request, $23.",
+        "00BD3F": "$FF cannot be one of the ten offsets.",
+        "00BD41": "Reset local byte $2E.",
+        "00BD43": "Start the upper center toggle at zero."
+      }
+    },
+    {
+      "at": "2AABA2",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Count the eight acquisition bits once during initialization.",
+      "notes": {
+        "2AABA2": "Force byte registers.",
+        "2AABA6": "Start at offset $0E and step backwards in twos.",
+        "2AABA8": "Memory BIT puts bit 6 of the slot byte into V.",
+        "2AABAB": "Skip the increment if this bit is clear.",
+        "2AABB0": "Include offset zero before underflow.",
+        "2AABB2": "Cache the count in $1E84.",
+        "2AABB4": "Return equality for all eight without changing A."
+      }
+    },
+    {
+      "at": "00BEA4",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Move from the preceding wait into active input.",
+      "notes": {
+        "00BEA4": "Decrement the local delay.",
+        "00BEA6": "Remain in this phase until zero.",
+        "00BEAA": "Write one to both $1F57 and $1F58.",
+        "00BEB2": "Select the $BF11 handler for the next dispatch.",
+        "00BEB4": "Clear both secondary states."
+      }
+    },
+    {
+      "at": "00BF11",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Run the map components before reading input and filtering the new offset.",
+      "notes": {
+        "00BF11": "Select an eight-bit accumulator. The first cursor helper selects eight-bit indices too.",
+        "00BF13": "Update the grid cursor.",
+        "00BF17": "Process the conditional map marker.",
+        "00BF1B": "Update map travel and the $00B7 shadow before polling.",
+        "00BF1F": "Call the $0D98 component.",
+        "00BF23": "Call the $0DD8 component.",
+        "00BF27": "Service the $0E18 component. Its handlers return with byte indices on this path.",
+        "00BF2B": "Poll $00AD. Z distinguishes movement or idle from confirmation.",
+        "00BF2F": "Z clear enters the confirmation path before any cursor filtering.",
+        "00BF35": "An unchanged cursor still updates both downstream copies.",
+        "00BF3B": "With all eight flags, movement instead arms a map transition.",
+        "00BF41": "Before eight, only offset $3F needs to be skipped.",
+        "00BF43": "Compare against the previous numeric offset. This also handles a vertical arrival.",
+        "00BF45": "If the previous value was smaller or equal, add one slot.",
+        "00BF48": "Otherwise back up by one slot.",
+        "00BF4A": "Store the adjusted destination."
+      }
+    },
+    {
+      "at": "00BF4C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Complete the forward skip or store the backward skip.",
+      "notes": {
+        "00BF4D": "Advance from $3F to $48.",
+        "00BF4F": "Commit $36 or $48 in place of $3F.",
+        "00BF51": "Share the cursor-change bookkeeping."
+      }
+    },
+    {
+      "at": "00BF53",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the map state after an all-eight movement.",
+      "notes": {
+        "00BF55": "Compare the destination with the lower center.",
+        "00BF57": "All other destinations request state $04.",
+        "00BF59": "The lower center requests $02.",
+        "00BF5B": "Share the write at $BF5F."
+      }
+    },
+    {
+      "at": "00BF5D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Reset the transition latch when appropriate and publish the cursor.",
+      "notes": {
+        "00BF5F": "Write the map subcontroller state at $1E98 + 1.",
+        "00BF62": "Clear the latch so the next all-eight confirmation can set it.",
+        "00BF65": "Changed or newly latched selections reset the local timer.",
+        "00BF69": "Remember the accepted offset for the next comparison.",
+        "00BF6B": "Copy the cursor into the $0D98 component at +$33.",
+        "00BF6E": "Copy it into the $0DD8 component at +$35."
+      }
+    },
+    {
+      "at": "00BF72",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Test whether confirmation must first latch the selected side of the map.",
+      "notes": {
+        "00BF76": "Any count below eight bypasses the latch test.",
+        "00BF7B": "An existing nonzero latch permits immediate decoding.",
+        "00BF81": "Unlatched lower center chooses $FF.",
+        "00BF83": "Other unlatched positions choose $01.",
+        "00BF85": "Join the latch write without decoding a stage."
+      }
+    },
+    {
+      "at": "00BF87",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Latch a map endpoint without committing a stage.",
+      "notes": {
+        "00BF89": "Write $FF for lower center or $01 elsewhere.",
+        "00BF8C": "Clear the map motion flag.",
+        "00BF8F": "Return through the cursor-copy path. This confirmation does not write $1FAD."
+      }
+    },
+    {
+      "at": "00BF91",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Read the ninth byte of the current record.",
+      "notes": {
+        "00BF91": "X is one of $00,$09,...,$51.",
+        "00BF93": "Under DBR $06, read $990D + X + 8. Entries in row order are $02,$01,$80,$04,$05 then $07,$03,$FF,$08,$06.",
+        "00BF96": "The two negative selectors have separate behavior.",
+        "00BF98": "A nonnegative selector becomes the stage ID unchanged.",
+        "00BF9D": "Latch the regular endpoint.",
+        "00BFA0": "Proceed to the shared exit."
+      }
+    },
+    {
+      "at": "00BFA2",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish the two negative selectors.",
+      "notes": {
+        "00BFA4": "$FF follows the variant path.",
+        "00BFA8": "The other negative selector, $80, complements every bit.",
+        "00BFAA": "Store the toggle with no stage write and no phase change.",
+        "00BFAE": "Queue request $1F and return to the selector."
+      }
+    },
+    {
+      "at": "00BFB3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Translate the lower center selector using the variant byte.",
+      "notes": {
+        "00BFB5": "Latch the negative endpoint.",
+        "00BFB8": "Load variant, distinct from checkpoint $1FB4.",
+        "00BFBD": "Values 0 through 3 become stages 9 through 12.",
+        "00BFBF": "Values at or above 4 choose stage 5.",
+        "00BFC1": "Skip the addition."
+      }
+    },
+    {
+      "at": "00BFC3",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Select the variant stage or finish either valid stage choice.",
+      "notes": {
+        "00BFC4": "Add nine to the unsigned low variant.",
+        "00BFC6": "Write the resulting stage.",
+        "00BFCB": "Both valid paths enter phase $0C.",
+        "00BFCD": "Clear the two substate bytes at $1E5A and $1E5B.",
+        "00BFD3": "Preserve the cursor offset separately from $1FAD.",
+        "00BFD8": "Queue request $1D."
+      }
+    },
+    {
+      "at": "2AAB3F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Test the confirmation bits first.",
+      "notes": {
+        "2AAB3F": "Absolute access to $00AD even though direct page is $1E58.",
+        "2AAB42": "Mask $D0 has priority over all four directional bits.",
+        "2AAB44": "Only a zero intersection continues to movement.",
+        "2AAB46": "Return with Z clear to the caller at $00:BF2F."
+      }
+    },
+    {
+      "at": "2AAB47",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Move up by one row.",
+      "notes": {
+        "2AAB4A": "Bit $08 is first among the directions.",
+        "2AAB4C": "Try down if clear.",
+        "2AAB51": "Subtract five nine-byte records.",
+        "2AAB53": "A nonnegative result is already in range.",
+        "2AAB56": "Add the full $5A span to wrap underflow.",
+        "2AAB58": "Commit the result."
+      }
+    },
+    {
+      "at": "2AAB5A",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Move down by one row.",
+      "notes": {
+        "2AAB5C": "Try left when bit $04 is clear.",
+        "2AAB61": "Add five record strides.",
+        "2AAB65": "Use the new offset directly below $5A.",
+        "2AAB67": "Carry from CMP is set, so subtract exactly $5A.",
+        "2AAB69": "Join the common store."
+      }
+    },
+    {
+      "at": "2AAB6B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Move left within the same row.",
+      "notes": {
+        "2AAB6D": "Try right when bit $02 is clear.",
+        "2AAB71": "The first top-row slot wraps.",
+        "2AAB75": "The first bottom-row slot also wraps.",
+        "2AAB78": "Otherwise move left by one record.",
+        "2AAB7A": "Commit the destination."
+      }
+    },
+    {
+      "at": "2AAB7C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Wrap a first column to the last.",
+      "notes": {
+        "2AAB7D": "Add four strides, $00 to $24 or $2D to $51.",
+        "2AAB7F": "Store the wrapped offset."
+      }
+    },
+    {
+      "at": "2AAB81",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Move right within the same row.",
+      "notes": {
+        "2AAB83": "No bit $01 means idle. Skip the write and request.",
+        "2AAB89": "The last top-row slot wraps.",
+        "2AAB8D": "The last bottom-row slot wraps.",
+        "2AAB90": "Otherwise add one stride.",
+        "2AAB92": "Commit the destination."
+      }
+    },
+    {
+      "at": "2AAB94",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Wrap the final column or publish any accepted movement.",
+      "notes": {
+        "2AAB95": "Subtract four strides from the last slot of the row.",
+        "2AAB97": "Write the candidate offset. The bank-zero caller may still skip $3F.",
+        "2AAB9B": "Queue request $1C for directional input.",
+        "2AAB9F": "SEP #$02 sets only Z, returning the same status for idle and movement."
+      }
+    },
+    {
+      "at": "2AAD62",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the grid cursor with its own direct page.",
+      "notes": {
+        "2AAD62": "Set M and X to eight bits.",
+        "2AAD68": "Use $0D18 as the local base.",
+        "2AAD6B": "Handler offset $02 applies the first coordinate pair.",
+        "2AAD6E": "Restore the selector base."
+      }
+    },
+    {
+      "at": "2AAD8B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Position the grid cursor from the first pair of words.",
+      "notes": {
+        "2AAD8B": "Load the byte offset before widening only the accumulator.",
+        "2AAD90": "Read the grid X word from the start of a record in bank $06.",
+        "2AAD93": "Write it at $0D1D.",
+        "2AAD95": "Read grid Y from record +2.",
+        "2AAD98": "Write it at $0D20.",
+        "2AAD9C": "Service the positioned component in byte mode.",
+        "2AADA0": "Finish its update."
+      }
+    },
+    {
+      "at": "2AADA5",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Gate the second marker on the map latch.",
+      "notes": {
+        "2AADA5": "Force both widths to eight.",
+        "2AADAB": "Use direct page $0D58.",
+        "2AADAF": "A clear latch bypasses this component entirely.",
+        "2AADB3": "Offset $02 selects the coordinate update.",
+        "2AADB6": "Restore direct page."
+      }
+    },
+    {
+      "at": "2AADD3",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Position the second marker only on ordinary stage records.",
+      "notes": {
+        "2AADD3": "Use the same record byte offset as the grid.",
+        "2AADD6": "Inspect record byte eight first.",
+        "2AADD9": "Either negative selector returns without applying a map position.",
+        "2AADDD": "Read the second X word, record +4.",
+        "2AADE0": "Store at $0D5D.",
+        "2AADE2": "Read the second Y word, record +6.",
+        "2AADE5": "Store at $0D60.",
+        "2AADE9": "Call the same component helper as the grid.",
+        "2AADED": "Finish the marker update."
+      }
+    },
+    {
+      "at": "2AADF2",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the map transition and publish the low nine bits.",
+      "notes": {
+        "2AADF6": "The map uses DP $1E98, so +$27 aliases the selector latch at $1EBF.",
+        "2AADF9": "A zero latch retains the phase selected by cursor movement.",
+        "2AADFD": "Either nonzero sign forces phase $08.",
+        "2AAE01": "Index the five-entry table by even state.",
+        "2AAE06": "Read the word at $1EA0.",
+        "2AAE08": "Wrap $0200 to zero in the shadow, preserving the full local value.",
+        "2AAE0B": "Store a word at $00B7.",
+        "2AAE10": "Restore selector DP."
+      }
+    },
+    {
+      "at": "2AAE1C",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the map endpoint and local state.",
+      "notes": {
+        "2AAE1E": "Clear the shadow and local +5 word.",
+        "2AAE26": "Seed the internal value to $0200.",
+        "2AAE2C": "Default to the positive latch.",
+        "2AAE2E": "Clear motion and the two threshold bytes.",
+        "2AAE34": "Read the count through its absolute address.",
+        "2AAE39": "Leave the default for fewer than eight.",
+        "2AAE3D": "Use the negative latch with all eight.",
+        "2AAE41": "Choose state $02."
+      }
+    },
+    {
+      "at": "2AAE44",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Wait until the cursor points to lower center.",
+      "notes": {
+        "2AAE49": "Only offset $3F advances to the decreasing path."
+      }
+    },
+    {
+      "at": "2AAE4C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Begin travel toward $0100.",
+      "notes": {
+        "2AAE4E": "Select state $04 for the next dispatch."
+      }
+    },
+    {
+      "at": "2AAE51",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Move toward the lower center endpoint.",
+      "notes": {
+        "2AAE53": "Mark movement in progress.",
+        "2AAE57": "Save the preceding threshold index.",
+        "2AAE5E": "If the cursor left lower center, reverse to state $06.",
+        "2AAE67": "At $0100 stop without another subtraction.",
+        "2AAE69": "Decrement twice, in 16-bit mode.",
+        "2AAE6B": "Write back the new value.",
+        "2AAE6F": "Tail-call the threshold calculation."
+      }
+    },
+    {
+      "at": "2AAE72",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Finish the decreasing transition.",
+      "notes": {
+        "2AAE74": "Clear motion.",
+        "2AAE78": "A negative latch will force $0100 on the next update."
+      }
+    },
+    {
+      "at": "2AAE7B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Reverse direction after leaving the center.",
+      "notes": {
+        "2AAE7D": "Request state $06."
+      }
+    },
+    {
+      "at": "2AAE80",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Move back toward the regular endpoint.",
+      "notes": {
+        "2AAE82": "Mark movement in progress.",
+        "2AAE86": "Remember the preceding threshold index.",
+        "2AAE8D": "Selecting lower center again reverses direction.",
+        "2AAE96": "At $0200 finish without incrementing.",
+        "2AAE98": "Increment twice as a word.",
+        "2AAE9A": "Save the new value.",
+        "2AAE9E": "Tail-call the shared threshold calculation."
+      }
+    },
+    {
+      "at": "2AAEA1",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Finish the increasing transition.",
+      "notes": {
+        "2AAEA3": "Clear motion.",
+        "2AAEA7": "A positive latch forces $0200.",
+        "2AAEAB": "Return the local phase to $02."
+      }
+    },
+    {
+      "at": "2AAEAE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Reverse direction after entering lower center.",
+      "notes": {
+        "2AAEB0": "Select the decreasing phase."
+      }
+    },
+    {
+      "at": "2AAEB3",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Force one endpoint based on latch sign.",
+      "notes": {
+        "2AAEB5": "Force the previous threshold byte to $FF.",
+        "2AAEB7": "Set N from the byte latch before widening A.",
+        "2AAEBB": "REP #$20 leaves N intact. Negative goes to the $0100 endpoint.",
+        "2AAEC0": "The positive latch writes $0200.",
+        "2AAEC2": "Return to byte mode before computing thresholds."
+      }
+    },
+    {
+      "at": "2AAEC4",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Force the alternate endpoint and rejoin the common calculation.",
+      "notes": {
+        "2AAEC7": "Write $0100 for a negative latch.",
+        "2AAECB": "Both paths jump to $AECE."
+      }
+    },
+    {
+      "at": "2AAECE",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Quantize the distance from $0100 into five bands.",
+      "notes": {
+        "2AAED3": "Subtract the lower endpoint as a word.",
+        "2AAED6": "Halve the nonnegative difference before switching to byte mode.",
+        "2AAED9": "Start at band zero.",
+        "2AAEDD": "Stop at zero if the halved distance is at least $50.",
+        "2AAEE3": "Stop at one for $40 through $4F.",
+        "2AAEE9": "Stop at two for $30 through $3F.",
+        "2AAEEF": "Stop at three for $20 through $2F. Lower values reach four.",
+        "2AAEF7": "A changed band takes the downstream path at $AEFA. Equal bands return."
+      }
+    },
+    {
+      "at": "00BFE4",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the exit phase after servicing the remaining components.",
+      "notes": {
+        "00BFE4": "Keep the first and second markers active.",
+        "00BFEC": "Continue processing the map latch.",
+        "00BFF0": "Service the $0D98 component.",
+        "00BFF4": "Service the $0E18 component.",
+        "00BFF8": "Load the phase-local substate.",
+        "00BFFA": "The final entry at offset $06 leads to the countdown."
+      }
+    },
+    {
+      "at": "00C05F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Throttle the final step.",
+      "notes": {
+        "00C05F": "Decrement the local timer.",
+        "00C061": "Only zero advances the step."
+      }
+    },
+    {
+      "at": "00C064",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the last transition value before decrementing.",
+      "notes": {
+        "00C066": "Reload two for the next delay.",
+        "00C06A": "Copy the current value to $00B4 before changing it.",
+        "00C06E": "Store the decremented byte.",
+        "00C070": "A negative result, including $00 wrapping to $FF, exits."
+      }
+    },
+    {
+      "at": "00C073",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Clear eight pointed records and advance the main mode.",
+      "notes": {
+        "00C073": "Use 16-bit A and index registers.",
+        "00C075": "Visit word offsets $0E through $00.",
+        "00C078": "Load each dynamic pointer from WRAM, not a ROM jump table.",
+        "00C080": "Zero two words at the pointed address and +2.",
+        "00C088": "Loop until X underflows.",
+        "00C08A": "Restore both widths to eight bits.",
+        "00C08C": "Two increments advance the selector mode from zero to two.",
+        "00C092": "Reset the next four substate bytes.",
+        "00C0A0": "Write $51 to the BG1 screen configuration register."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "WRAM",
+      "offset": "$00AD",
+      "size": 1,
+      "meaning": "Selector input masks in priority order are $D0 for confirmation, then $08 up, $04 down, $02 left and $01 right. No repeat logic appears in this reader.",
+      "refs": [
+        "2AAB3F",
+        "2AAB47"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$00D1",
+      "size": 1,
+      "meaning": "Even mode offset, incremented twice on exit from Stage Select.",
+      "refs": [
+        "0096AE",
+        "00C08C",
+        "00C08F"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$00D2",
+      "size": 1,
+      "meaning": "Mode substate. Nonzero skips initial setup. Cleared by the exit routine.",
+      "refs": [
+        "0096BF",
+        "0096C3",
+        "00C092"
+      ]
+    },
+    {
+      "base": "Selector DP $1E58",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase as even offset in the $00:BC8E word table. $0A processes input and $0C leaves the selector.",
+      "refs": [
+        "00BC6E",
+        "00BEB2",
+        "00BFCB"
+      ]
+    },
+    {
+      "base": "Selector DP $1E58",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Two separate byte substates, both reset on a phase change. The first indexes the exit table.",
+      "refs": [
+        "00BEB4",
+        "00BEB6",
+        "00BFCD",
+        "00BFCF",
+        "00BFF8"
+      ]
+    },
+    {
+      "base": "Selector DP $1E58",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Cursor offset at $1E81. Five columns in each of two rows, nine bytes per column and $2D per row. Offsets range from $00 to $51.",
+      "refs": [
+        "00BD23",
+        "2AAB97",
+        "00BF4F",
+        "00BF91",
+        "2AAD8B",
+        "2AADD3"
+      ]
+    },
+    {
+      "base": "Selector DP $1E58",
+      "offset": "+$2A",
+      "size": 1,
+      "meaning": "Previous accepted offset at $1E82. Initialized to $FF, then updated when the cursor changes or a confirmation latches an endpoint.",
+      "refs": [
+        "00BD3F",
+        "00BF33",
+        "00BF43",
+        "00BF69"
+      ]
+    },
+    {
+      "base": "Selector DP $1E58",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Toggle at $1E83. Selector $80 complements this byte between $00 and $FF from its initialized state.",
+      "refs": [
+        "00BD43",
+        "00BFA6",
+        "00BFAA"
+      ]
+    },
+    {
+      "base": "Selector DP $1E58",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Cached count of acquired weapon flags at $1E84, from zero through eight.",
+      "refs": [
+        "2AABB2",
+        "00BF37",
+        "00BF72",
+        "2AAE34"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1FBB + 2*i",
+      "size": 1,
+      "meaning": "For i=0..7 the counter tests bit 6 of each weapon slot high byte. Other bits do not contribute.",
+      "refs": [
+        "2AABA8",
+        "2AABAB"
+      ]
+    },
+    {
+      "base": "ROM DBR $06",
+      "offset": "$990D + 9*i",
+      "size": 9,
+      "meaning": "Ten records, i=0..9. Little-endian grid X and Y at +0 and +2, second marker X and Y at +4 and +6, selector byte at +8. Grid X starts at $20 and advances by $30, grid Y is $28 or $B8.",
+      "refs": [
+        "2AAD90",
+        "2AAD95",
+        "2AADDD",
+        "2AADE2",
+        "2AADD6",
+        "00BF93"
+      ]
+    },
+    {
+      "base": "Map DP $1E98",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Map phase at $1E99. Even offsets $00..$08 select initialization, wait, decrease, increase or forced endpoint.",
+      "refs": [
+        "00BF5F",
+        "2AADFD",
+        "2AADFF",
+        "2AAE7D",
+        "2AAEB0"
+      ]
+    },
+    {
+      "base": "Map DP $1E98",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Local map position at $1EA0. Moves by two per active update between $0100 and $0200. The shadow only takes bits 0..8.",
+      "refs": [
+        "2AAE06",
+        "2AAE26",
+        "2AAE6B",
+        "2AAE9A",
+        "2AAEC0",
+        "2AAEC7"
+      ]
+    },
+    {
+      "base": "Map DP $1E98",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Latch at $1EBF. Zero permits travel, $01 forces $0200 and $FF forces $0100. The selector also uses it to gate confirmation and the second marker.",
+      "refs": [
+        "00BF62",
+        "00BF78",
+        "00BF89",
+        "2AADAC",
+        "2AADF7",
+        "2AAEB7"
+      ]
+    },
+    {
+      "base": "Map DP $1E98",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Motion flag at $1EC1. Moving states set one. Arrival or a new latch clears it.",
+      "refs": [
+        "00BF8C",
+        "2AAE53",
+        "2AAE74",
+        "2AAE82",
+        "2AAEA3"
+      ]
+    },
+    {
+      "base": "Map DP $1E98",
+      "offset": "+$2A",
+      "size": 2,
+      "meaning": "Current and previous one-byte threshold bands at $1EC2 and $1EC3. Forcing the endpoint sets the previous byte to $FF.",
+      "refs": [
+        "2AAE55",
+        "2AAE57",
+        "2AAEB5",
+        "2AAED9",
+        "2AAEF5"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$00B7",
+      "size": 2,
+      "meaning": "Map position shadow holding the internal position modulo $0200.",
+      "refs": [
+        "2AAE0B",
+        "2AAE1E"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Selected stage ID. Ordinary entries supply it directly. The lower middle entry derives it from the variant.",
+      "refs": [
+        "00BF98",
+        "00BFC6"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Unsigned variant, separate from checkpoint. The $FF record maps 0..3 to stages 9..12 and higher values to stage 5.",
+      "refs": [
+        "00BFB8"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1FD5",
+      "size": 1,
+      "meaning": "Saved cursor offset, carried between selections independently of the stage ID.",
+      "refs": [
+        "00BD20",
+        "00BFD3"
+      ]
+    },
+    {
+      "base": "WRAM $7F",
+      "offset": "$CD70 + 2*i",
+      "size": 2,
+      "meaning": "Dynamic pointer words for eight transient records. Exit clears the first four bytes of each target using DBR-relative indexed stores.",
+      "refs": [
+        "00C078",
+        "00C080",
+        "00C083"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0096B3",
+      "width": 2,
+      "bank": "00",
+      "target": "0096BF",
+      "use": "0096B0",
+      "meaning": "Mode $00 gate in the program-bank word table."
+    },
+    {
+      "at": "0096B5",
+      "width": 2,
+      "bank": "00",
+      "target": "0096F5",
+      "use": "0096B0",
+      "meaning": "Mode $02, the next dispatch after a normal selector exit."
+    },
+    {
+      "at": "0096F3",
+      "width": 2,
+      "bank": "00",
+      "target": "00BC69",
+      "use": "0096F2",
+      "meaning": "Direct selector entry jump."
+    },
+    {
+      "at": "00BC8E",
+      "width": 2,
+      "bank": "00",
+      "target": "00BC9C",
+      "use": "00BC70",
+      "meaning": "Initial setup containing the saved-offset restoration."
+    },
+    {
+      "at": "00BC98",
+      "width": 2,
+      "bank": "00",
+      "target": "00BF11",
+      "use": "00BC70",
+      "meaning": "Phase $0A handles map input."
+    },
+    {
+      "at": "00BC9A",
+      "width": 2,
+      "bank": "00",
+      "target": "00BFE4",
+      "use": "00BC70",
+      "meaning": "Phase $0C handles the transition out."
+    },
+    {
+      "at": "00BD26",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AABA2",
+      "use": "00BD25",
+      "meaning": "Long call to the eight-slot counter."
+    },
+    {
+      "at": "00BF14",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AAD62",
+      "use": "00BF13",
+      "meaning": "Long call to grid cursor processing."
+    },
+    {
+      "at": "00BF18",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AADA5",
+      "use": "00BF17",
+      "meaning": "Long call to the conditional map marker."
+    },
+    {
+      "at": "00BF1C",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AADF2",
+      "use": "00BF1B",
+      "meaning": "Long call to the map transition dispatcher."
+    },
+    {
+      "at": "00BF2C",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AAB3F",
+      "use": "00BF2B",
+      "meaning": "Long call to the priority input reader."
+    },
+    {
+      "at": "2AAD72",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AAD8B",
+      "use": "2AAD6B",
+      "meaning": "Grid position handler for phase $02."
+    },
+    {
+      "at": "2AADBA",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AADD3",
+      "use": "2AADB3",
+      "meaning": "Second marker position handler for phase $02."
+    },
+    {
+      "at": "2AAE12",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AAE1C",
+      "use": "2AAE01",
+      "meaning": "Map phase $00 initializes the latch."
+    },
+    {
+      "at": "2AAE14",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AAE44",
+      "use": "2AAE01",
+      "meaning": "Map phase $02 waits for lower center."
+    },
+    {
+      "at": "2AAE16",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AAE51",
+      "use": "2AAE01",
+      "meaning": "Map phase $04 moves toward $0100 or reverses."
+    },
+    {
+      "at": "2AAE18",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AAE80",
+      "use": "2AAE01",
+      "meaning": "Map phase $06 moves toward $0200 or reverses."
+    },
+    {
+      "at": "2AAE1A",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AAEB3",
+      "use": "2AAE01",
+      "meaning": "Map phase $08 forces a latched endpoint."
+    },
+    {
+      "at": "00C003",
+      "width": 2,
+      "bank": "00",
+      "target": "00C05F",
+      "use": "00BFFA",
+      "meaning": "Exit substate $06 in the four-word program-bank table."
+    }
+  ],
+  "gaps": [
+    "No emulator trace. Confirm the input latch origin, button edge or repeat semantics and DBR at runtime. The decoded routine consumes masks in $00AD.",
+    "The map scroll register shadow, coordinate pairs and queue calls are documented by their data flow. Screen composition, timing against the display and downstream processing are unverified.",
+    "The menu setup, fade phases and next mode are only partly covered. No claim about a complete route through progression or the conditions that produce every variant."
+  ]
+}

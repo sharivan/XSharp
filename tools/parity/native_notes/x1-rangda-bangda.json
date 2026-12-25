@@ -1,0 +1,883 @@
+{
+  "id": "x1-rangda-bangda",
+  "game": "X1",
+  "title": "Rangda Bangda wall travel, player bounds and contact flags",
+  "summary": "X1 USA v1.0, static review of enemy $60. An active wall runs its motion command, clamps the integer player X even at equality, then tests a wider descriptor against the updated player position. The clamp considers only X and sets a low side bit. The independent overlap test considers both axes and updates the high bits. The dispatcher uses 8-bit indices after SEP #$30. The wall switches explicitly to word coordinates and to 16-bit descriptor indices. Data reads assume the normal $86 data bank, consistent with the $80:801B load and the checked wall table hashes. RangdaWall.OnThink uses strict inequalities and a fixed distance of 16, so its explicit clamp misses the equality and one-pixel cases. Inspect player flags as well as position in future comparisons.",
+  "sources": [
+    "docs/bosses/encounters/X1-Rangda.md",
+    "MegaEDXCore/Research/mmx1-rangda-bangda.json",
+    "XSharp.Bosses.X1/RangdaWall.cs",
+    "XSharp.Bosses.X1/RangdaRoom.cs",
+    "XSharp.Tests/X1RangdaTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D523",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "One enemy-loop path enters the dispatcher with byte registers.",
+      "notes": {
+        "80D523": "Set M and X to 8 before inspecting this slot.",
+        "80D527": "Skip a zero status.",
+        "80D529": "A positive status takes another path.",
+        "80D52B": "Negative status enters the common dispatch directly.",
+        "80D52E": "Continue to the next slot."
+      }
+    },
+    {
+      "at": "80D550",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Double the enemy type for a program-bank word table.",
+      "notes": {
+        "80D550": "Force an 8-bit accumulator.",
+        "80D554": "Clear bit 7 of the slot flags at +$0E.",
+        "80D556": "Read the type, $60 for a moving Rangda wall.",
+        "80D55A": "Type $60 uses byte offset $C0 from $80:F8F3."
+      }
+    },
+    {
+      "at": "80FBA7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Wall type trampoline.",
+      "notes": {
+        "80FBA7": "Enter the wall with the actor still in direct page."
+      }
+    },
+    {
+      "at": "88B452",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Wall lifecycle dispatch.",
+      "notes": {
+        "88B452": "Use the lifecycle byte directly, without scaling.",
+        "88B454": "Word entries at offsets $00, $02 and $04."
+      }
+    },
+    {
+      "at": "88B45D",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the wall and its ordinary descriptor.",
+      "notes": {
+        "88B45D": "The shared initializer writes $02 to +$01 at $82:827F.",
+        "88B465": "West keeps $2F, east substitutes $6F.",
+        "88B469": "The sides differ in bit 6.",
+        "88B46B": "Clear the shared completion byte.",
+        "88B470": "Initialize +$12 to four.",
+        "88B472": "Set +$30 from the same accumulator.",
+        "88B476": "Low byte of the ordinary descriptor address.",
+        "88B47A": "High byte completes $D575.",
+        "88B47E": "Initialize +$16 to $9B.",
+        "88B482": "Pass selector $0E to the shared routine."
+      }
+    },
+    {
+      "at": "88B487",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Order of action, horizontal correction and contact probe.",
+      "notes": {
+        "88B487": "Read the command as a byte offset.",
+        "88B489": "Call the motion routine. Its RTS returns here even on a setup or final tick.",
+        "88B48C": "Correct player X before testing the contact boxes.",
+        "88B48F": "Run the independent wider probe, including when the clamp made no write.",
+        "88B492": "Tail-call the common actor routine."
+      }
+    },
+    {
+      "at": "88B51A",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Command $02 sets up inward travel without spending a movement tick.",
+      "notes": {
+        "88B51C": "Nonzero phase skips initialization and moves.",
+        "88B51E": "Mark the next call as a movement update.",
+        "88B524": "Index a four-byte coordinate pair by side.",
+        "88B527": "Read west $1408 or east $14F6.",
+        "88B52A": "Write the integer X word.",
+        "88B52C": "Both rows have Y = $0067.",
+        "88B52F": "Store the integer Y word.",
+        "88B533": "Halve the coordinate offset for the two-byte velocity table.",
+        "88B534": "Signed velocities are $0100 west and $FF00 east.",
+        "88B537": "Install horizontal velocity.",
+        "88B53F": "West keeps $41 ticks. East takes $3F.",
+        "88B543": "Store the movement countdown.",
+        "88B547": "Clear bit 4 of the wall flags."
+      }
+    },
+    {
+      "at": "88B54A",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Close one step and choose the final command or an intermediate column.",
+      "notes": {
+        "88B54A": "Add the signed velocity to the horizontal position.",
+        "88B54E": "Count a completed movement tick.",
+        "88B550": "Only a nonterminal tick tests for a column boundary.",
+        "88B554": "Schedule lifecycle offset $04 for the next dispatch.",
+        "88B558": "Issue map command $03 on the terminal tick."
+      }
+    },
+    {
+      "at": "88B55D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Nonterminal inward step.",
+      "notes": {
+        "88B55F": "Tail-call the column test with map command zero."
+      }
+    },
+    {
+      "at": "88B562",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Command $04 uses different starting coordinates for outward travel.",
+      "notes": {
+        "88B564": "After setup, move via $88:B590.",
+        "88B566": "Mark setup complete.",
+        "88B56C": "Index the outward coordinate pairs by four times the side.",
+        "88B56F": "Read west $1448 or east $14B7.",
+        "88B572": "Store integer X.",
+        "88B574": "Read Y = $0067 for either side.",
+        "88B577": "Store integer Y.",
+        "88B57C": "Read $FF00 west or $0100 east at twice the side index.",
+        "88B57F": "Set the outward velocity.",
+        "88B585": "Start restoration at command $04.",
+        "88B589": "Both sides run $40 movement ticks.",
+        "88B58D": "Set flag bit 4."
+      }
+    },
+    {
+      "at": "88B590",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Restore before stepping outward.",
+      "notes": {
+        "88B590": "Check the current X before moving.",
+        "88B593": "Apply horizontal velocity.",
+        "88B597": "Spend one movement tick.",
+        "88B599": "Leave the lifecycle unchanged until the counter expires.",
+        "88B59D": "Select terminal lifecycle $04."
+      }
+    },
+    {
+      "at": "88B5A0",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Signal wall completion.",
+      "notes": {
+        "88B5A2": "Write $80 to the shared room byte on this wall dispatch.",
+        "88B5A5": "Tail-call the common retirement routine."
+      }
+    },
+    {
+      "at": "88B5A9",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Temporarily substitute the contact box and set high player flags.",
+      "notes": {
+        "88B5A9": "Use 16-bit X and Y for descriptor and object pointers.",
+        "88B5AB": "Save the current descriptor, normally $D575.",
+        "88B5B1": "Install $D579 for this call only. Its bytes describe zero offsets and extents 22 and 88.",
+        "88B5B3": "X addresses the player slot.",
+        "88B5B6": "Carry reports two-axis overlap. Scratch word $0000 gives the signed horizontal result.",
+        "88B5BA": "A miss preserves all player bits here, even if a low side bit was set earlier.",
+        "88B5BE": "Latch bit 7 on overlap.",
+        "88B5C3": "Initially set bit 6 as well.",
+        "88B5C6": "Read a word, so bit 15 determines the sign.",
+        "88B5C9": "Keep bit 6 for a nonnegative horizontal result.",
+        "88B5CD": "A negative result clears only bit 6.",
+        "88B5D1": "Restore the saved descriptor on both paths.",
+        "88B5D3": "Restore byte indices."
+      }
+    },
+    {
+      "at": "88B5D6",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Issue a column stamp only at the side-specific inward alignment.",
+      "notes": {
+        "88B5D6": "Save the byte command in absolute scratch.",
+        "88B5E0": "West keeps eight, east uses seven.",
+        "88B5E5": "Store the required low nibble as a word.",
+        "88B5F0": "Skip the stamp unless X modulo 16 matches.",
+        "88B5F4": "Pass the current integer X to the map routine.",
+        "88B5FD": "Pass Y minus 80.",
+        "88B604": "Set flag bit 4.",
+        "88B606": "Reload the original map command.",
+        "88B609": "Call the position-based map entry."
+      }
+    },
+    {
+      "at": "88B60D",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Restore byte width and return.",
+      "notes": {
+        "88B60D": "Restore an 8-bit accumulator after either the unaligned 16-bit path or the map call."
+      }
+    },
+    {
+      "at": "88B610",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "West bound compares unsigned word coordinates and accepts equality.",
+      "notes": {
+        "88B610": "Use a 16-bit accumulator. Indices stay 8-bit.",
+        "88B614": "Nonzero side selects the east calculation with M still 16.",
+        "88B619": "West limiting coordinate L = wall X + 16.",
+        "88B61F": "Skip only if L is below player X. Equality enters the write path.",
+        "88B621": "Save L in absolute scratch.",
+        "88B627": "Test bit 2 of the low byte at $0BD3.",
+        "88B62A": "A set bit keeps L unchanged.",
+        "88B62C": "A clear bit chooses L minus one.",
+        "88B632": "Overwrite the player integer X word, leaving the fraction at $0BAC untouched.",
+        "88B639": "OR $02 into the player contact byte."
+      }
+    },
+    {
+      "at": "88B63D",
+      "count": 16,
+      "m": 16,
+      "x": 8,
+      "role": "East bound mirrors the correction and shares the no-write return.",
+      "notes": {
+        "88B640": "East limiting coordinate R = wall X minus 16.",
+        "88B646": "Equality explicitly enters the write path.",
+        "88B648": "With equality excluded, skip only when R exceeds player X.",
+        "88B64A": "Save R in scratch.",
+        "88B650": "Use the same bit 2 as on the west side.",
+        "88B653": "A set bit preserves R.",
+        "88B655": "A clear bit chooses R plus one.",
+        "88B65B": "Commit the integer X only.",
+        "88B662": "OR $01 into the contact byte."
+      }
+    },
+    {
+      "at": "88B665",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Restore byte width and return.",
+      "notes": {
+        "88B665": "Both skipped writes enter with M = 16. The east write falls through with M already 8."
+      }
+    },
+    {
+      "at": "88B668",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Restore one command when pre-move X ends in seven.",
+      "notes": {
+        "88B66F": "Compare the low nibble with seven on either side.",
+        "88B674": "Skip unaligned pre-move coordinates.",
+        "88B678": "Dispatch the current command.",
+        "88B680": "Only command seven changes the wall flag.",
+        "88B684": "Clear bit 4 at the last restoration.",
+        "88B686": "Increment the command after use."
+      }
+    },
+    {
+      "at": "849C0E",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Probe requires a nonzero current descriptor.",
+      "notes": {
+        "849C0F": "Read the wall descriptor from direct page with a 16-bit index.",
+        "849C11": "Continue only for a nonzero pointer.",
+        "849C14": "A missing wall box returns carry clear."
+      }
+    },
+    {
+      "at": "849C16",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Require the target descriptor as well.",
+      "notes": {
+        "849C16": "Read the descriptor word at target +$20.",
+        "849C19": "Both actors have descriptors.",
+        "849C1C": "Otherwise return no contact."
+      }
+    },
+    {
+      "at": "849C1E",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Stage coordinates and object flags before borrowing direct page.",
+      "notes": {
+        "849C24": "Save target X.",
+        "849C2A": "Save target Y.",
+        "849C2F": "Save wall X.",
+        "849C34": "Save wall Y.",
+        "849C3C": "Save the target flags at $0008.",
+        "849C41": "Save the wall flags at $0009.",
+        "849C44": "Y now points at the target descriptor.",
+        "849C47": "X now points at the wall descriptor.",
+        "849C49": "Preserve the actor direct page.",
+        "849C4D": "Use direct page zero for scratch variables until $84:9D03."
+      }
+    },
+    {
+      "at": "849C4E",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Add descriptor extents in byte arithmetic.",
+      "notes": {
+        "849C52": "Sum the two horizontal extents from descriptor byte 2.",
+        "849C55": "Store the low byte, discarding any carry.",
+        "849C57": "Zero-extend to a word.",
+        "849C5D": "Repeat with vertical extents at byte 3.",
+        "849C60": "Store their low-byte sum.",
+        "849C62": "Zero-extend the vertical sum.",
+        "849C64": "Select a word accumulator and clear carry before coordinate arithmetic."
+      }
+    },
+    {
+      "at": "849C66",
+      "count": 20,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve the signed, optionally reflected horizontal origin offsets.",
+      "notes": {
+        "849C6F": "Skip sign extension if target byte 0 is nonnegative.",
+        "849C74": "With M = 16, bit 14 of the word at $07 is target flag bit 6.",
+        "849C76": "If clear, leave the target offset unchanged. Otherwise negate it.",
+        "849C7C": "Save the adjusted target offset.",
+        "849C7E": "Clear the word that will record the sign of the center difference.",
+        "849C89": "Apply the same sign extension to the wall offset.",
+        "849C8E": "This word includes wall flag bit 6.",
+        "849C90": "Only a set bit reflects the wall offset. The temporary wall descriptor has zero X offset."
+      }
+    },
+    {
+      "at": "849C96",
+      "count": 21,
+      "m": 16,
+      "x": 16,
+      "role": "Return the signed horizontal penetration in scratch and reject separated X intervals.",
+      "notes": {
+        "849C96": "Add wall X to its adjusted offset with carry still clear from $84:9C64.",
+        "849C9C": "After both subtractions, A = adjusted wall X minus adjusted target X.",
+        "849C9E": "For a nonnegative difference, keep sign marker zero.",
+        "849CA0": "For a negative difference, mark $0010 as $FFFF and take the absolute value.",
+        "849CA6": "Save absolute center separation.",
+        "849CAB": "Subtract separation from summed extents. Carry stays set for equality.",
+        "849CAD": "Increment the result without changing carry, so a touching pair has magnitude one.",
+        "849CAE": "Save the unsigned result before applying direction.",
+        "849CB0": "The high byte of this word is the low byte of the marker at $10.",
+        "849CB2": "A wall left of the target keeps the positive magnitude. Otherwise negate it.",
+        "849CB8": "Store signed horizontal correction for the caller.",
+        "849CBA": "A horizontal miss exits immediately with carry clear."
+      }
+    },
+    {
+      "at": "849CBC",
+      "count": 33,
+      "m": 16,
+      "x": 16,
+      "role": "Require vertical overlap and preserve its carry for the caller.",
+      "notes": {
+        "849CC5": "Sign-extend the target Y offset when needed.",
+        "849CCA": "Save the target Y offset.",
+        "849CCC": "Reset the sign marker for the Y axis.",
+        "849CD7": "Sign-extend wall Y offset when needed.",
+        "849CE3": "Finish adjusted wall Y minus adjusted player Y.",
+        "849CE5": "Positive or zero keeps the marker clear.",
+        "849CE7": "Negative difference marks the sign before taking the magnitude.",
+        "849CED": "Save absolute vertical separation.",
+        "849CF2": "Carry is set exactly when the summed Y extents cover the separation, including equality.",
+        "849CF4": "Convert touching edges to magnitude one without altering carry.",
+        "849CF5": "Save the unsigned vertical result.",
+        "849CF9": "The sign marker selects the sign of the output word.",
+        "849CFF": "Store the vertical result. The wall caller only reads the horizontal one."
+      }
+    },
+    {
+      "at": "849D01",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Restore the caller context while preserving carry.",
+      "notes": {
+        "849D01": "Return with M = 8. The index registers remain 16-bit.",
+        "849D03": "Restore the original actor direct page.",
+        "849D06": "Carry survived the restores and indicates whether both axes passed."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Enemy type byte. $60 selects the moving-wall trampoline.",
+      "refs": [
+        "80D556"
+      ]
+    },
+    {
+      "base": "Wall actor direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifecycle table offset in bytes. $00 initializes, $02 updates and $04 publishes completion.",
+      "refs": [
+        "88B452",
+        "88B554",
+        "88B59D"
+      ]
+    },
+    {
+      "base": "Wall actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Motion table offset in bytes. $00 is an alternate sequence, $02 closes and $04 reopens.",
+      "refs": [
+        "88B487"
+      ]
+    },
+    {
+      "base": "Wall actor direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Zero means initialize this command. Nonzero selects movement.",
+      "refs": [
+        "88B51A",
+        "88B51E",
+        "88B562",
+        "88B566"
+      ]
+    },
+    {
+      "base": "Wall actor direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer world X in pixels. Horizontal bounds and column alignment use this word.",
+      "refs": [
+        "88B52A",
+        "88B572",
+        "88B5E8",
+        "88B616",
+        "88B63D",
+        "88B66A"
+      ]
+    },
+    {
+      "base": "Wall actor direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer world Y in pixels. Both travel tables use $0067.",
+      "refs": [
+        "88B52F",
+        "88B577",
+        "88B5F7"
+      ]
+    },
+    {
+      "base": "Wall actor direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Side byte. Zero selects west and one selects east in the paired coordinate tables.",
+      "refs": [
+        "88B520",
+        "88B568",
+        "88B5DE",
+        "88B612"
+      ]
+    },
+    {
+      "base": "Wall actor direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Initial flags $2F west and $6F east. Bit 6 reflects the X offset of the contact descriptor. Map steps also change bit 4.",
+      "refs": [
+        "88B469",
+        "88B547",
+        "88B58D",
+        "88B604",
+        "88B684",
+        "849C3F"
+      ]
+    },
+    {
+      "base": "Wall actor direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal velocity. $0100 is one pixel right per movement update and $FF00 one left.",
+      "refs": [
+        "88B537",
+        "88B57F"
+      ]
+    },
+    {
+      "base": "Wall actor direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor address in the data bank. The caller saves the current word, temporarily installs $D579 and restores the saved value on hit or miss.",
+      "refs": [
+        "88B476",
+        "88B47A",
+        "88B5AB",
+        "88B5B1",
+        "88B5D1",
+        "849C47"
+      ]
+    },
+    {
+      "base": "Wall actor direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Remaining movement ticks. West closes for 65 and east for 63. Both reopen for 64.",
+      "refs": [
+        "88B543",
+        "88B54E",
+        "88B589",
+        "88B597"
+      ]
+    },
+    {
+      "base": "Wall actor direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Restoration command byte. Starts at four and increments only on aligned pre-move X.",
+      "refs": [
+        "88B585",
+        "88B676",
+        "88B686"
+      ]
+    },
+    {
+      "base": "Player slot at $0BA8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Player integer X at $0BAD. West writes at or below the limit, east at or above it. The separate probe reads the result afterward.",
+      "refs": [
+        "88B61C",
+        "88B632",
+        "88B643",
+        "88B65B",
+        "849C21"
+      ]
+    },
+    {
+      "base": "Player slot at $0BA8",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Player contact descriptor word at $0BC8. A null word forces a probe miss without undoing horizontal correction.",
+      "refs": [
+        "849C16",
+        "849C44"
+      ]
+    },
+    {
+      "base": "Player slot at $0BA8",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Bit 2 of $0BD3 is tested with a word mask of $0004. When clear, the position is adjusted one pixel toward the wall. Other bits are irrelevant to this test.",
+      "refs": [
+        "88B624",
+        "88B627",
+        "88B64D",
+        "88B650"
+      ]
+    },
+    {
+      "base": "Player slot at $0BA8",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "$0BD4 bits 1 and 0 are set by west and east clamps respectively. The box probe separately sets bit 7 on overlap. It sets bit 6 for a wall center left of the adjusted player center and clears it otherwise. A miss leaves bits 7 and 6 alone.",
+      "refs": [
+        "88B639",
+        "88B662",
+        "88B5BE",
+        "88B5C3",
+        "88B5CD"
+      ]
+    },
+    {
+      "base": "Room WRAM",
+      "offset": "$1F42",
+      "size": 1,
+      "meaning": "Each wall clears this byte during initialization and writes $80 on terminal dispatch.",
+      "refs": [
+        "88B46B",
+        "88B5A2"
+      ]
+    },
+    {
+      "base": "Scratch at $0000",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "First a temporary bound, then the horizontal extent sum, then the signed horizontal result. Only valid as a contact correction when carry is set.",
+      "refs": [
+        "88B621",
+        "88B64A",
+        "849C55",
+        "849CB8",
+        "88B5C6"
+      ]
+    },
+    {
+      "base": "Scratch at $0000",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Vertical extent sum and later signed vertical result for the probe.",
+      "refs": [
+        "849C60",
+        "849CEF",
+        "849CFF"
+      ]
+    },
+    {
+      "base": "Scratch at $0000",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Zero or $FFFF according to the signed center difference on the current axis. BIT at $0F uses the low byte of this marker as its high byte.",
+      "refs": [
+        "849C7E",
+        "849CA0",
+        "849CB0",
+        "849CCC",
+        "849CE7",
+        "849CF7"
+      ]
+    },
+    {
+      "base": "Four-byte contact descriptor",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Signed X offset, reflected when bit 6 of the corresponding actor flags is set.",
+      "refs": [
+        "849C66",
+        "849C74",
+        "849C80",
+        "849C8E"
+      ]
+    },
+    {
+      "base": "Four-byte contact descriptor",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Signed Y offset. Neither actor applies the X reflection rule to this byte.",
+      "refs": [
+        "849CBC",
+        "849CCE"
+      ]
+    },
+    {
+      "base": "Four-byte contact descriptor",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Horizontal extent in pixels. The normal wall descriptor uses 14 and the temporary one uses 22.",
+      "refs": [
+        "849C4E",
+        "849C52"
+      ]
+    },
+    {
+      "base": "Four-byte contact descriptor",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Vertical extent in pixels. The normal wall descriptor uses 80 and the temporary one uses 88.",
+      "refs": [
+        "849C59",
+        "849C5D"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$D57D",
+      "size": 8,
+      "meaning": "Inward starts. Two rows indexed by side, each containing little-endian X then Y.",
+      "refs": [
+        "88B527",
+        "88B52C"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$D585",
+      "size": 4,
+      "meaning": "Two inward velocities, west then east. Each is a signed word.",
+      "refs": [
+        "88B534"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$D589",
+      "size": 8,
+      "meaning": "Outward starts. Two rows indexed by side in the same four-byte layout.",
+      "refs": [
+        "88B56F",
+        "88B574"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$D591",
+      "size": 4,
+      "meaning": "Two outward velocities, west then east. Each is a signed word.",
+      "refs": [
+        "88B57C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F9B3",
+      "width": 2,
+      "bank": "80",
+      "target": "80FBA7",
+      "use": "80D55A",
+      "meaning": "Enemy directory $80:F8F3 plus twice $60. The entry uses the program bank."
+    },
+    {
+      "at": "80FBA8",
+      "width": 3,
+      "bank": "88",
+      "target": "88B452",
+      "use": "80FBA7",
+      "meaning": "Long call to the moving-wall lifecycle dispatch."
+    },
+    {
+      "at": "88B457",
+      "width": 2,
+      "bank": "88",
+      "target": "88B45D",
+      "use": "88B454",
+      "meaning": "Lifecycle offset zero initializes the wall."
+    },
+    {
+      "at": "88B459",
+      "width": 2,
+      "bank": "88",
+      "target": "88B487",
+      "use": "88B454",
+      "meaning": "Lifecycle offset two executes the active wall."
+    },
+    {
+      "at": "88B45B",
+      "width": 2,
+      "bank": "88",
+      "target": "88B5A0",
+      "use": "88B454",
+      "meaning": "Lifecycle offset four signals completion."
+    },
+    {
+      "at": "88B496",
+      "width": 2,
+      "bank": "88",
+      "target": "88B49C",
+      "use": "88B489",
+      "meaning": "Motion offset zero selects the alternate sequence."
+    },
+    {
+      "at": "88B498",
+      "width": 2,
+      "bank": "88",
+      "target": "88B51A",
+      "use": "88B489",
+      "meaning": "Motion offset two starts inward travel."
+    },
+    {
+      "at": "88B49A",
+      "width": 2,
+      "bank": "88",
+      "target": "88B562",
+      "use": "88B489",
+      "meaning": "Motion offset four starts outward travel."
+    },
+    {
+      "at": "88B48D",
+      "width": 2,
+      "bank": "88",
+      "target": "88B610",
+      "use": "88B48C",
+      "meaning": "Same-bank call to the X-only clamp."
+    },
+    {
+      "at": "88B490",
+      "width": 2,
+      "bank": "88",
+      "target": "88B5A9",
+      "use": "88B48F",
+      "meaning": "Same-bank call to the wider contact probe."
+    },
+    {
+      "at": "88B5AF",
+      "width": 2,
+      "bank": "86",
+      "target": "86D579",
+      "use": "88B5AE",
+      "meaning": "Immediate word installed as the contact descriptor at +$20. Absolute indexed reads in the helper use the data bank."
+    },
+    {
+      "at": "88B5B7",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "88B5B6",
+      "meaning": "Shared two-axis contact routine with target X = $0BA8."
+    },
+    {
+      "at": "88B54B",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "use": "88B54A",
+      "meaning": "Apply the inward velocity before testing a new column."
+    },
+    {
+      "at": "88B560",
+      "width": 2,
+      "bank": "88",
+      "target": "88B5D6",
+      "use": "88B55F",
+      "meaning": "Nonterminal step tests for a map stamp."
+    },
+    {
+      "at": "88B591",
+      "width": 2,
+      "bank": "88",
+      "target": "88B668",
+      "use": "88B590",
+      "meaning": "Test restoration before the outward movement."
+    },
+    {
+      "at": "88B594",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "use": "88B593",
+      "meaning": "Apply outward velocity after any restoration."
+    }
+  ],
+  "gaps": [
+    "Static code and ROM data only. No emulator trace or full encounter parity. The normal data bank is assumed at dispatch. No continuous trace of all DBR changes was made.",
+    "The meaning of player $0BD3 bit 2, the consumers and reset timing of $0BD4, and the active player descriptor for each pose remain unverified. Compare at equality and one pixel either side, with bit 2 clear and set, and separately test an out-of-range Y.",
+    "Command $00 has a different motion cycle. Its internals, map interpreter effects and exact actor scheduling around the shared completion byte are outside this review. The presence of a completion byte alone does not establish which wall the room observes first."
+  ]
+}

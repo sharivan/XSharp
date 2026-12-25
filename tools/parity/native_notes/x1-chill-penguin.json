@@ -1,0 +1,1194 @@
+{
+  "id": "x1-chill-penguin",
+  "game": "X1",
+  "title": "Chill Penguin attack selection, recovery and hit overrides",
+  "summary": "On X1 SHA-1 449a00631208fbcc8d58209e66d0d488674b7fb1, enemy $02 reaches combat at $81:B61F. This revision calls the selector at $81:C00F. The previous action is already twice its row number. Multiplication by eight gives a 16-byte stride. In output order ice, lever, slide, jump, breath, counts among the 16 nibble values are [1,2,7,2,4], [2,1,2,7,4], [4,2,1,2,7], [7,4,2,1,2] and [4,7,2,2,1]. Each row contains its own action once. Actual frequencies depend on the incoming seed sequence. The slide draws at 30 to 29. Ice, lever, jump and breath draw at 1 to 0. Recoil clears the action before drawing, so it uses the ice row. A rejected breath returns to ice without a draw. The attack runs before hit checks, which can replace its choice without undoing the RNG advance. XSharp SelectAttack and StepSlide model the table and unusual slide branch. Static arithmetic checks matched all 80 selector bytes to the XSharp threshold rows and all 65,536 input seeds to the RNG formulas in binary mode. Both enemy sweeps force byte widths. The restricted sweep additionally requires slot bit 7 and omits the coordinate snapshot. The RNG saves and restores P. The $86 data bank is consistent with bank setup at $80:801B and the ROM table used by the existing exhaustive test.",
+  "sources": [
+    "MegaEDXCore/Research/mmx1-penguin-rematch.json",
+    "docs/bosses/encounters/X1-PenguinRematch.md",
+    "XSharp/Engine/Entities/Enemies/Bosses/ChillPenguin/ChillPenguin.cs",
+    "XSharp.Tests/ChillPenguinAttackTests.cs",
+    "docs/parity/penguin-fight/README.md",
+    "XSharp/Engine/RNG.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D267",
+      "m": 8,
+      "x": 8,
+      "role": "Choose the enemy pass.",
+      "notes": {
+        "80D267": "Test the enemy-update gate.",
+        "80D26A": "Zero selects the full sweep.",
+        "80D26C": "Otherwise use the restricted pass.",
+        "80D26F": "Skip the full sweep when the restricted pass returns."
+      },
+      "count": 4
+    },
+    {
+      "at": "80D271",
+      "m": 8,
+      "x": 8,
+      "role": "Schedule the full enemy sweep.",
+      "notes": {
+        "80D271": "Call the ordinary loop for a zero gate."
+      },
+      "count": 1
+    },
+    {
+      "at": "80D500",
+      "m": 8,
+      "x": 8,
+      "role": "Process all occupied enemy records on the ordinary pass.",
+      "notes": {
+        "80D502": "Start the direct page at the first enemy.",
+        "80D506": "Set both accumulator and index widths to eight.",
+        "80D50A": "Only empty slots are skipped here.",
+        "80D50C": "Save current integer coordinates and dispatch by enemy ID.",
+        "80D50F": "Choose word A and clear carry.",
+        "80D512": "Advance the direct page by one record.",
+        "80D518": "Continue through $11E8, excluding $1228.",
+        "80D51A": "Restore byte widths."
+      },
+      "count": 14
+    },
+    {
+      "at": "80D51D",
+      "m": 8,
+      "x": 8,
+      "role": "Only update high-bit enemy records on the restricted pass.",
+      "notes": {
+        "80D51F": "Seed the direct page with the first enemy record.",
+        "80D522": "TCD also receives each subsequent record address from the loop tail.",
+        "80D523": "Force byte accumulator and byte indices before reading the active flag.",
+        "80D527": "Skip an empty record.",
+        "80D529": "Other positive records skip ID dispatch, regardless of +$0A.",
+        "80D52B": "Bit 7 set selects normal enemy dispatch.",
+        "80D52E": "Continue to the next record after its handler returns."
+      },
+      "count": 9
+    },
+    {
+      "at": "80D538",
+      "m": 8,
+      "x": 8,
+      "role": "Advance through 15 enemy records.",
+      "notes": {
+        "80D538": "Clear carry and select a word accumulator.",
+        "80D53B": "Add a $40-byte stride to the current direct page.",
+        "80D541": "Install the next base only below exclusive end $1228.",
+        "80D543": "Leave both widths at eight."
+      },
+      "count": 7
+    },
+    {
+      "at": "80D546",
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot integer position only on the ordinary pass.",
+      "notes": {
+        "80D54A": "Store the current integer X before dispatch.",
+        "80D54E": "Store the current integer Y before dispatch."
+      },
+      "count": 5
+    },
+    {
+      "at": "80D550",
+      "m": 16,
+      "x": 8,
+      "role": "Resolve the enemy ID in program bank $80.",
+      "notes": {
+        "80D550": "The ordinary pass falls through with word A. The restricted pass calls this SEP with byte A. Both paths leave byte A and byte indexes.",
+        "80D554": "Clear bit 7 of the slot flag before its handler.",
+        "80D556": "Read the enemy ID.",
+        "80D558": "Double the byte ID for a word table.",
+        "80D55A": "ID $02 selects $F8F7 in this program bank."
+      },
+      "count": 7
+    },
+    {
+      "at": "80F9D1",
+      "m": 8,
+      "x": 8,
+      "role": "Bridge an RTS-based dispatcher to a long-call handler.",
+      "notes": {
+        "80F9D1": "Select the Penguin controller in bank $81.",
+        "80F9D5": "Finish the near call from the actor loop."
+      },
+      "count": 2
+    },
+    {
+      "at": "81B50C",
+      "m": 8,
+      "x": 8,
+      "role": "Select a life-cycle phase.",
+      "notes": {
+        "81B50C": "Use +$01 as a byte displacement.",
+        "81B50E": "Offsets $00, $02, $04 and $06 select entry, introduction, combat and defeat."
+      },
+      "count": 2
+    },
+    {
+      "at": "81B577",
+      "m": 8,
+      "x": 8,
+      "role": "Select the final handoff from the introduction.",
+      "notes": {
+        "81B577": "During phase $02, +$02 is still an introduction substate.",
+        "81B579": "Offset $08 leads to the opening attack setup.",
+        "81B57C": "Tail-call the shared update after returning from the introduction step."
+      },
+      "count": 3
+    },
+    {
+      "at": "81B614",
+      "m": 8,
+      "x": 8,
+      "role": "Enter combat without spending a random draw.",
+      "notes": {
+        "81B616": "Write phase $04 for the next dispatch.",
+        "81B618": "Set action $00 for the opening volley. This code does not write +$03.",
+        "81B61A": "Call the common handoff routine, then return to $81:B57C."
+      },
+      "count": 5
+    },
+    {
+      "at": "81B61F",
+      "m": 8,
+      "x": 8,
+      "role": "Run the selected action before applying the damage response.",
+      "notes": {
+        "81B621": "Merge the mask from +$33 into the slot flags.",
+        "81B628": "Install the initial word pointer before running the action.",
+        "81B62A": "Return to a byte accumulator. X is still eight bits from the enemy loop.",
+        "81B62C": "Read the current even byte offset.",
+        "81B62E": "Near-call the action. A draw inside this call updates +$02 and +$03 before the hit test.",
+        "81B635": "Use $09 when the hit timer is clear, otherwise $05.",
+        "81B639": "Store the provisional response value.",
+        "81B63D": "Retain this value when +$39 is clear.",
+        "81B63F": "A nonzero gate forces zero before the collision call.",
+        "81B646": "Index the image-to-box map with the low seven bits of +$17.",
+        "81B64D": "Limit the scaled index to one byte after the width change.",
+        "81B654": "Set the pointer to $C437 plus the low byte of four times the image-map value.",
+        "81B658": "Run the shared player-weapon test after the action.",
+        "81B65C": "Zero result bypasses the local reaction.",
+        "81B660": "An existing hit timer also bypasses the local reaction.",
+        "81B664": "Start the $46 hit timer. A surviving actor decrements it later on this same pass.",
+        "81B668": "A clear gate skips ordinary recoil but still reaches both special comparisons.",
+        "81B66C": "Clear the facing bit before merging the hit mask.",
+        "81B671": "OR the bits from $1F1B into the flags.",
+        "81B675": "Override the selected attack with recoil.",
+        "81B677": "Start ordinary recoil at substate zero.",
+        "81B67E": "Value $0A takes the special response.",
+        "81B682": "Only $13 joins $0A here. Other values keep the current action and substate.",
+        "81B686": "Force recoil even if the ordinary gate was clear.",
+        "81B68A": "Select the longer recoil entry.",
+        "81B68E": "Issue command $4A.",
+        "81B692": "Rejoin the HP test."
+      },
+      "count": 55
+    },
+    {
+      "at": "81B694",
+      "m": 8,
+      "x": 8,
+      "role": "Finish the hit and select defeat if HP reached zero.",
+      "notes": {
+        "81B696": "Issue command $13 only on the ordinary branch.",
+        "81B69A": "Special and ordinary responses meet here.",
+        "81B69E": "Any remaining HP in bits 0..6 keeps combat active.",
+        "81B6A2": "Select defeat instead of continuing recoil.",
+        "81B6A4": "Clear the selected action.",
+        "81B6A6": "Clear the selected substate.",
+        "81B6AA": "Set $0BD8 to one.",
+        "81B6B2": "Request script $04.",
+        "81B6B6": "Leave combat through the shared actor update.",
+        "81B6AD": "Set $1F0C to one as well."
+      },
+      "count": 15
+    },
+    {
+      "at": "81B6BA",
+      "m": 8,
+      "x": 8,
+      "role": "Apply the post-hit counter and common return path.",
+      "notes": {
+        "81B6BC": "A zero timer bypasses decrement and flashing.",
+        "81B6BE": "The newly initialized $46 becomes $45 on a nonfatal hit.",
+        "81B6C4": "Other actions go directly to the timer-bit test.",
+        "81B6CA": "Recoil substates $08 and $0A skip the flag clear.",
+        "81B6D0": "Two shifts test bit 1 of the decremented timer.",
+        "81B6D4": "Clear flag bits 1 through 3 when this bit is set.",
+        "81B6D6": "Call the shared contact routine.",
+        "81B6DF": "If the low seven bits of player HP are nonzero, skip the write.",
+        "81B6E3": "Set +$30 when player HP is zero.",
+        "81B6E5": "Tail-call the shared actor update."
+      },
+      "count": 22
+    },
+    {
+      "at": "81B6F5",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the ice action.",
+      "notes": {
+        "81B6F7": "The third word selects final volley recovery."
+      },
+      "count": 2
+    },
+    {
+      "at": "81B761",
+      "m": 8,
+      "x": 8,
+      "role": "Arm ice recovery after the volley.",
+      "notes": {
+        "81B763": "Wait for the high marker in +$0F.",
+        "81B765": "Face the player at this marker.",
+        "81B76B": "Do not enter recovery while attempts remain.",
+        "81B76F": "Set the recovery offset to $04.",
+        "81B773": "Select idle script zero.",
+        "81B779": "Set 120 recovery updates."
+      },
+      "count": 12
+    },
+    {
+      "at": "81B77C",
+      "m": 8,
+      "x": 8,
+      "role": "Track the player during ice recovery.",
+      "notes": {
+        "81B77C": "Advance the script.",
+        "81B780": "Refresh facing before the timer test.",
+        "81B784": "Count down once per update.",
+        "81B786": "Defer the draw until the decrement reaches zero.",
+        "81B788": "Draw from the ice row."
+      },
+      "count": 6
+    },
+    {
+      "at": "81B78C",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the lever action.",
+      "notes": {
+        "81B78E": "The sixth word selects final recovery."
+      },
+      "count": 2
+    },
+    {
+      "at": "81B861",
+      "m": 8,
+      "x": 8,
+      "role": "Arm lever recovery.",
+      "notes": {
+        "81B861": "Step the current animation.",
+        "81B867": "Wait for the high marker.",
+        "81B86B": "Advance to offset $0A.",
+        "81B86F": "Select idle script zero.",
+        "81B875": "Arm a 30-update countdown."
+      },
+      "count": 10
+    },
+    {
+      "at": "81B878",
+      "m": 8,
+      "x": 8,
+      "role": "Leave the lever action.",
+      "notes": {
+        "81B878": "Advance animation first.",
+        "81B87C": "Count down once per update.",
+        "81B87E": "Skip the draw while nonzero.",
+        "81B880": "Draw from the lever row."
+      },
+      "count": 5
+    },
+    {
+      "at": "81B884",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the slide.",
+      "notes": {
+        "81B886": "Offsets $00, $02, $04 and $06 select preparation, marker wait, movement and recovery."
+      },
+      "count": 2
+    },
+    {
+      "at": "81B8E7",
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish a stopped slide from a wall bounce.",
+      "notes": {
+        "81B8E7": "One directional movement path. The other rejoins at $81:B8EB.",
+        "81B8EB": "Update arena contact before deciding whether to reverse.",
+        "81B8F1": "Load the complete horizontal velocity word.",
+        "81B8F5": "SEP changed the width but preserved Z. A stopped slide goes to recovery before the wall test.",
+        "81B8FB": "Neither side contacted. Return without touching speed or facing.",
+        "81B905": "Negate the saved speed in 16-bit arithmetic.",
+        "81B90D": "Toggle facing bit 6 after reversing."
+      },
+      "count": 19
+    },
+    {
+      "at": "81B910",
+      "m": 8,
+      "x": 8,
+      "role": "Enter the short slide recovery.",
+      "notes": {
+        "81B912": "Choose recovery offset $06.",
+        "81B916": "Select idle script zero.",
+        "81B91C": "Re-enable ordinary recoil.",
+        "81B920": "Store 30, like the other short recoveries.",
+        "81B922": "Remove the forced-zero gate on +$28."
+      },
+      "count": 10
+    },
+    {
+      "at": "81B925",
+      "m": 8,
+      "x": 8,
+      "role": "Apply the inverted slide condition.",
+      "notes": {
+        "81B925": "Advance the idle script.",
+        "81B929": "The ordinary first update decrements $1E to $1D.",
+        "81B92B": "Only zero skips selection, the opposite of the other recoveries.",
+        "81B92D": "Draw immediately from the slide row on the normal path."
+      },
+      "count": 5
+    },
+    {
+      "at": "81B931",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the jump.",
+      "notes": {
+        "81B933": "Offset $0A selects recovery."
+      },
+      "count": 2
+    },
+    {
+      "at": "81B9CF",
+      "m": 8,
+      "x": 8,
+      "role": "Arm jump recovery.",
+      "notes": {
+        "81B9CF": "Advance the script.",
+        "81B9D5": "Wait for the high marker.",
+        "81B9D9": "Select offset $0A.",
+        "81B9DD": "Select idle script zero.",
+        "81B9E3": "Set the countdown to 30."
+      },
+      "count": 10
+    },
+    {
+      "at": "81B9E6",
+      "m": 8,
+      "x": 8,
+      "role": "Leave the jump.",
+      "notes": {
+        "81B9E6": "Advance the script.",
+        "81B9EA": "Count down once per update.",
+        "81B9EC": "A nonzero remainder defers selection.",
+        "81B9EE": "Draw from the jump row."
+      },
+      "count": 5
+    },
+    {
+      "at": "81B9F2",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch breath.",
+      "notes": {
+        "81B9F4": "The first word selects an object scan. The fifth selects recovery."
+      },
+      "count": 2
+    },
+    {
+      "at": "81BA01",
+      "m": 8,
+      "x": 8,
+      "role": "Reject breath when a matching sculpture is already active.",
+      "notes": {
+        "81BA01": "Face the player before testing any slots.",
+        "81BA05": "Suppress ordinary recoil during the scan.",
+        "81BA07": "Use word indices to reach the object pool.",
+        "81BA09": "Start at the first record.",
+        "81BA0C": "Read byte fields while retaining the 16-bit index.",
+        "81BA11": "Skip empty slots.",
+        "81BA18": "Require object ID $1A.",
+        "81BA1D": "Skip subtype zero.",
+        "81BA1F": "Restore byte indices before the early return.",
+        "81BA21": "Force ice without calling the random selector.",
+        "81BA23": "Start ice at its entry point on the next dispatch.",
+        "81BA27": "Allow ordinary recoil again."
+      },
+      "count": 18
+    },
+    {
+      "at": "81BA2A",
+      "m": 8,
+      "x": 16,
+      "role": "Try the next object slot or admit breath.",
+      "notes": {
+        "81BA2A": "Switch to a word accumulator for the address arithmetic.",
+        "81BA2E": "Advance by $40, without modifying the object.",
+        "81BA35": "Continue below $1628. The eight visited addresses end at $15E8.",
+        "81BA37": "Restore byte accumulator and index widths on exhaustion.",
+        "81BA3B": "Request script $01.",
+        "81BA41": "No matching sculpture was found. Continue breath at offset $02."
+      },
+      "count": 13
+    },
+    {
+      "at": "81BA8B",
+      "m": 8,
+      "x": 8,
+      "role": "Arm breath recovery.",
+      "notes": {
+        "81BA8B": "Advance animation.",
+        "81BA8F": "Run the breath effect helper before ticking the phase timer.",
+        "81BA92": "Consume one phase tick.",
+        "81BA94": "A nonzero result stays in this phase.",
+        "81BA98": "Select offset $08.",
+        "81BA9C": "Replace the expired phase timer with 30 recovery ticks.",
+        "81BAA0": "Select idle script zero.",
+        "81BAA6": "Allow ordinary recoil again."
+      },
+      "count": 13
+    },
+    {
+      "at": "81BAA9",
+      "m": 8,
+      "x": 8,
+      "role": "Leave breath.",
+      "notes": {
+        "81BAA9": "Advance the script.",
+        "81BAAD": "Count down once per update.",
+        "81BAAF": "A nonzero remainder defers selection.",
+        "81BAB1": "Draw from the breath row."
+      },
+      "count": 5
+    },
+    {
+      "at": "81BAB5",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch two recoil variants.",
+      "notes": {
+        "81BAB7": "Offsets zero and two have separate setup. Offsets four and eight share airborne code, six and ten share grounded code."
+      },
+      "count": 2
+    },
+    {
+      "at": "81BAC6",
+      "m": 8,
+      "x": 8,
+      "role": "Set ordinary recoil duration.",
+      "notes": {
+        "81BAC8": "Advance to airborne offset $04.",
+        "81BACC": "Initialize a 20-count timer.",
+        "81BAD0": "Join the common setup with script $04."
+      },
+      "count": 6
+    },
+    {
+      "at": "81BAD2",
+      "m": 8,
+      "x": 8,
+      "role": "Set extended recoil duration and initialize both variants.",
+      "notes": {
+        "81BAD4": "Advance to airborne offset $08.",
+        "81BAD8": "Initialize a 60-count timer.",
+        "81BADC": "Select script $0D for extended recoil, or $04 from the ordinary branch.",
+        "81BAE9": "Bit 6 clear preserves positive horizontal speed.",
+        "81BAEE": "Store +$0100 or -$0100.",
+        "81BAF3": "Set the vertical word to $0221.",
+        "81BAF9": "Set the vertical increment byte to $40.",
+        "81BAFD": "Write $FF to the movement flag."
+      },
+      "count": 22
+    },
+    {
+      "at": "81BB00",
+      "m": 8,
+      "x": 8,
+      "role": "Count down in the air and change substates on support.",
+      "notes": {
+        "81BB00": "Apply the airborne update.",
+        "81BB04": "Advance the selected animation.",
+        "81BB08": "Refresh arena contacts.",
+        "81BB10": "Without bit 2, skip the landing transition.",
+        "81BB12": "Two increments take $04 to $06 or $08 to $0A.",
+        "81BB1D": "Shift the speed word right.",
+        "81BB1F": "Reinsert bit 15 so negative speed is halved arithmetically.",
+        "81BB25": "Do not underflow a timer that expired while airborne.",
+        "81BB27": "Consume a tick even on the landing update."
+      },
+      "count": 18
+    },
+    {
+      "at": "81BB2A",
+      "m": 8,
+      "x": 8,
+      "role": "Wait until a grounded update starts with a zero timer.",
+      "notes": {
+        "81BB2A": "Apply grounded motion before testing the timer.",
+        "81BB2E": "Advance animation.",
+        "81BB32": "Refresh arena contacts.",
+        "81BB38": "Nonzero takes the decrement-only return, even when it falls to zero.",
+        "81BB3A": "Erase action $0A. It would otherwise index past the five valid rows.",
+        "81BB3C": "Draw using row zero, then keep the drawn action.",
+        "81BB41": "Select script zero after the draw.",
+        "81BB45": "Face the player before returning."
+      },
+      "count": 11
+    },
+    {
+      "at": "81BB4A",
+      "m": 8,
+      "x": 8,
+      "role": "Finish a timed grounded recoil update.",
+      "notes": {
+        "81BB4A": "Decrement and return without drawing on this update."
+      },
+      "count": 2
+    },
+    {
+      "at": "81C00F",
+      "m": 8,
+      "x": 8,
+      "role": "Select the next attack using a 5 by 16 byte matrix.",
+      "notes": {
+        "81C00F": "Read one of $00, $02, $04, $06 or $08. No bounds check is present.",
+        "81C013": "The third shift produces row starts $00, $10, $20, $30 and $40.",
+        "81C014": "Save the byte offset in absolute scratch, independent of the actor direct page.",
+        "81C017": "Advance the shared RNG once and receive its low byte in A.",
+        "81C01B": "Reduce the new low byte to an index from zero through fifteen.",
+        "81C01E": "Add the saved row with carry cleared. The maximum effective index is $4F.",
+        "81C022": "Read one action byte from DBR:$C45B..$C4AA. The next byte begins the image-to-box map.",
+        "81C025": "Store the even byte offset for the next dispatch.",
+        "81C027": "Restart the substate even for a repeated attack."
+      },
+      "count": 14
+    },
+    {
+      "at": "849086",
+      "m": 8,
+      "x": 8,
+      "role": "Compute the byte used by the selector.",
+      "notes": {
+        "849086": "Save flags, including the caller width bits.",
+        "849089": "Load the old little-endian seed as a word.",
+        "849091": "XBA exposes the high byte of the product in A. The low byte of the product remains in B, distinct from the new high seed byte.",
+        "849094": "Overwrite only the high byte of the seed with this value.",
+        "849098": "Add the old low byte to the new high byte with no incoming carry.",
+        "84908E": "With carry cleared, compute three times the original seed modulo $10000.",
+        "84909B": "Store the new low byte modulo 256. This byte remains in A.",
+        "84909E": "Restore the saved status. This caller entered with both widths at eight."
+      },
+      "count": 13
+    },
+    {
+      "at": "84909F",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the selector with restored widths.",
+      "notes": {
+        "84909F": "RTL returns to the nibble mask at $81:C01B."
+      },
+      "count": 1
+    }
+  ],
+  "fields": [
+    {
+      "base": "Penguin direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Slot state. Nonzero enables ordinary dispatch. The restricted pass additionally requires bit 7 set.",
+      "refs": [
+        "80D508",
+        "80D525",
+        "80D529"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte displacement into the phase table. Introduction $02 hands off to combat $04, then a fatal hit selects $06.",
+      "refs": [
+        "81B50C",
+        "81B616",
+        "81B6A2"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Introduction substate during phase $02. During phase $04 this is ice $00, lever $02, slide $04, jump $06, breath $08 or recoil $0A. Only the first five have random-choice rows.",
+      "refs": [
+        "81B577",
+        "81B618",
+        "81B62C",
+        "81B675",
+        "81B686",
+        "81BA21",
+        "81BB3A",
+        "81C00F",
+        "81C025"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even byte displacement into the selected action subtable. Cleared on each random draw and breath rejection. Extended recoil writes $02 directly.",
+      "refs": [
+        "81B677",
+        "81B68A",
+        "81B886",
+        "81BA23",
+        "81BB12",
+        "81C027"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Enemy ID. Value $02 indexes the Penguin long-call stub after multiplication by two.",
+      "refs": [
+        "80D556"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation marker byte. A set high bit ends the wait in the lever and jump recovery transitions.",
+      "refs": [
+        "81B761",
+        "81B865",
+        "81B9D3"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 is facing. The slide toggles it on a bounce and recoil uses it to choose a velocity sign. Bits 1 through 3 are conditionally cleared during flashing.",
+      "refs": [
+        "81B66C",
+        "81B671",
+        "81B6D4",
+        "81B909",
+        "81B90D",
+        "81BAE0"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Image marker and index. Bits 0 through 6 select a byte from the image-to-box map.",
+      "refs": [
+        "81B641"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity. Slide reversal negates the word. Recoil landing halves it while restoring the sign bit.",
+      "refs": [
+        "81B8F1",
+        "81B905",
+        "81BAEE",
+        "81BB1D",
+        "81BB1F"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Short data pointer. Combat stages $C42D, then writes $C437 plus the scaled image-map value before the weapon test.",
+      "refs": [
+        "81B628",
+        "81B654"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Remaining HP in bits 0 through 6. Zero selects defeat even after a recoil substate was written.",
+      "refs": [
+        "81B69A",
+        "81B69C"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Response byte written after the action. It becomes $09 or $05 according to +$35, then zero if +$39 is nonzero.",
+      "refs": [
+        "81B639",
+        "81B63F"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Post-motion contact flags. Bits 0 and 1 gate horizontal rebound. Bit 2 advances the airborne recoil substate.",
+      "refs": [
+        "81B8F7",
+        "81BB0C"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Action-local countdown in updates. Ice loads 120. Lever, slide, jump and breath load 30. Slide draws while the decremented value is nonzero.",
+      "refs": [
+        "81B779",
+        "81B875",
+        "81B920",
+        "81B929",
+        "81B9E3",
+        "81BA9C"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Hit timer. When nonzero, blocks local hit processing after the common helper. A nonfatal accepted hit starts at $46 and ends that update at $45.",
+      "refs": [
+        "81B633",
+        "81B65E",
+        "81B664",
+        "81B6BE"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Recoil timer in updates. The two setups use 20 and 60. Expiry in the air waits until the grounded handler is reached.",
+      "refs": [
+        "81BACC",
+        "81BAD8",
+        "81BB23",
+        "81BB27",
+        "81BB36",
+        "81BB4A"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Ordinary recoil enable byte. A zero skips the normal override, leaving the special comparisons active.",
+      "refs": [
+        "81B666",
+        "81B91C",
+        "81BA05",
+        "81BA27",
+        "81BAA6"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Nonzero forces response byte +$28 to zero. Slide completion clears this gate.",
+      "refs": [
+        "81B63B",
+        "81B922"
+      ]
+    },
+    {
+      "base": "Object pool $1428, stride $40",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero slot activity required by the breath veto. The scan stops before $1628.",
+      "refs": [
+        "81BA09",
+        "81BA0E",
+        "81BA2E",
+        "81BA32"
+      ]
+    },
+    {
+      "base": "Object pool $1428, stride $40",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Only ID $1A qualifies for the veto.",
+      "refs": [
+        "81BA13",
+        "81BA16"
+      ]
+    },
+    {
+      "base": "Object pool $1428, stride $40",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "A nonzero subtype of an active $1A forces the next ice dispatch.",
+      "refs": [
+        "81BA1A",
+        "81BA1D"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Absolute temporary row offset preserved across the RNG call.",
+      "refs": [
+        "81C014",
+        "81C01E"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0BA6",
+      "size": 2,
+      "meaning": "Little-endian shared RNG state. The high byte becomes high(3 times old word modulo 65536). Add that byte to the old low byte modulo 256 to obtain the returned low byte.",
+      "refs": [
+        "849089",
+        "84908E",
+        "849094",
+        "849098",
+        "84909B"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F1D",
+      "size": 1,
+      "meaning": "Hit classification. Values $0A and $13 force extended recoil regardless of the ordinary gate.",
+      "refs": [
+        "81B679",
+        "81B67C",
+        "81B680"
+      ]
+    },
+    {
+      "base": "ROM data bank $86",
+      "offset": "$C45B",
+      "size": 80,
+      "meaning": "Five rows of sixteen byte offsets into the action dispatch. Index is eight times the previous action plus the low nibble of the new RNG state.",
+      "refs": [
+        "81C022"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F15",
+      "size": 1,
+      "meaning": "Zero selects the full enemy sweep. Nonzero selects the restricted sweep, which calls the ID dispatcher only on high-bit active slots.",
+      "refs": [
+        "80D267"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D26D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D51D",
+      "use": "80D26C",
+      "meaning": "Restricted pass."
+    },
+    {
+      "at": "80D272",
+      "width": 2,
+      "bank": "80",
+      "target": "80D500",
+      "use": "80D271",
+      "meaning": "Ordinary pass."
+    },
+    {
+      "at": "80D50D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Snapshot position before ID dispatch."
+    },
+    {
+      "at": "80D52C",
+      "width": 2,
+      "bank": "80",
+      "target": "80D550",
+      "use": "80D52B",
+      "meaning": "Restricted pass directly enters the ID dispatcher without snapshotting integer coordinates."
+    },
+    {
+      "at": "80F8F7",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9D1",
+      "use": "80D55A",
+      "meaning": "Enemy ID $02, offset four in the program-bank word table."
+    },
+    {
+      "at": "80F9D2",
+      "width": 3,
+      "bank": "81",
+      "target": "81B50C",
+      "use": "80F9D1",
+      "meaning": "Long call to the Penguin phase dispatcher."
+    },
+    {
+      "at": "81B513",
+      "width": 2,
+      "bank": "81",
+      "target": "81B577",
+      "use": "81B50E",
+      "meaning": "Introduction phase $02."
+    },
+    {
+      "at": "81B515",
+      "width": 2,
+      "bank": "81",
+      "target": "81B61F",
+      "use": "81B50E",
+      "meaning": "Combat phase $04."
+    },
+    {
+      "at": "81B517",
+      "width": 2,
+      "bank": "81",
+      "target": "81BB4D",
+      "use": "81B50E",
+      "meaning": "Defeat phase $06."
+    },
+    {
+      "at": "81B588",
+      "width": 2,
+      "bank": "81",
+      "target": "81B614",
+      "use": "81B579",
+      "meaning": "Substate $08 ends the introduction."
+    },
+    {
+      "at": "81B6E9",
+      "width": 2,
+      "bank": "81",
+      "target": "81B6F5",
+      "use": "81B62E",
+      "meaning": "Action $00 selects ice. Each target dispatches by +$03."
+    },
+    {
+      "at": "81B6EB",
+      "width": 2,
+      "bank": "81",
+      "target": "81B78C",
+      "use": "81B62E",
+      "meaning": "Action $02 selects lever. Each target dispatches by +$03."
+    },
+    {
+      "at": "81B6ED",
+      "width": 2,
+      "bank": "81",
+      "target": "81B884",
+      "use": "81B62E",
+      "meaning": "Action $04 selects slide. Each target dispatches by +$03."
+    },
+    {
+      "at": "81B6EF",
+      "width": 2,
+      "bank": "81",
+      "target": "81B931",
+      "use": "81B62E",
+      "meaning": "Action $06 selects jump. Each target dispatches by +$03."
+    },
+    {
+      "at": "81B6F1",
+      "width": 2,
+      "bank": "81",
+      "target": "81B9F2",
+      "use": "81B62E",
+      "meaning": "Action $08 selects breath. Each target dispatches by +$03."
+    },
+    {
+      "at": "81B6F3",
+      "width": 2,
+      "bank": "81",
+      "target": "81BAB5",
+      "use": "81B62E",
+      "meaning": "Action $0A selects recoil. Each target dispatches by +$03."
+    },
+    {
+      "at": "81B6FE",
+      "width": 2,
+      "bank": "81",
+      "target": "81B77C",
+      "use": "81B6F7",
+      "meaning": "Ice recovery entry indexed by the even substate offset."
+    },
+    {
+      "at": "81B79B",
+      "width": 2,
+      "bank": "81",
+      "target": "81B878",
+      "use": "81B78E",
+      "meaning": "Lever recovery entry indexed by the even substate offset."
+    },
+    {
+      "at": "81B88F",
+      "width": 2,
+      "bank": "81",
+      "target": "81B925",
+      "use": "81B886",
+      "meaning": "Slide recovery entry indexed by the even substate offset."
+    },
+    {
+      "at": "81B940",
+      "width": 2,
+      "bank": "81",
+      "target": "81B9E6",
+      "use": "81B933",
+      "meaning": "Jump recovery entry indexed by the even substate offset."
+    },
+    {
+      "at": "81B9FF",
+      "width": 2,
+      "bank": "81",
+      "target": "81BAA9",
+      "use": "81B9F4",
+      "meaning": "Breath recovery entry indexed by the even substate offset."
+    },
+    {
+      "at": "81B9F7",
+      "width": 2,
+      "bank": "81",
+      "target": "81BA01",
+      "use": "81B9F4",
+      "meaning": "First breath substate scans object slots."
+    },
+    {
+      "at": "81BABA",
+      "width": 2,
+      "bank": "81",
+      "target": "81BAC6",
+      "use": "81BAB7",
+      "meaning": "Ordinary setup."
+    },
+    {
+      "at": "81BABC",
+      "width": 2,
+      "bank": "81",
+      "target": "81BAD2",
+      "use": "81BAB7",
+      "meaning": "Extended setup."
+    },
+    {
+      "at": "81BABE",
+      "width": 2,
+      "bank": "81",
+      "target": "81BB00",
+      "use": "81BAB7",
+      "meaning": "Ordinary airborne recoil."
+    },
+    {
+      "at": "81BAC0",
+      "width": 2,
+      "bank": "81",
+      "target": "81BB2A",
+      "use": "81BAB7",
+      "meaning": "Ordinary grounded recoil."
+    },
+    {
+      "at": "81BAC2",
+      "width": 2,
+      "bank": "81",
+      "target": "81BB00",
+      "use": "81BAB7",
+      "meaning": "Extended airborne recoil shares the motion path."
+    },
+    {
+      "at": "81BAC4",
+      "width": 2,
+      "bank": "81",
+      "target": "81BB2A",
+      "use": "81BAB7",
+      "meaning": "Extended grounded recoil shares the return to row zero."
+    },
+    {
+      "at": "81B789",
+      "width": 2,
+      "bank": "81",
+      "target": "81C00F",
+      "use": "81B788",
+      "meaning": "Ice calls the same selector."
+    },
+    {
+      "at": "81B881",
+      "width": 2,
+      "bank": "81",
+      "target": "81C00F",
+      "use": "81B880",
+      "meaning": "Lever calls the same selector."
+    },
+    {
+      "at": "81B92E",
+      "width": 2,
+      "bank": "81",
+      "target": "81C00F",
+      "use": "81B92D",
+      "meaning": "Slide calls the same selector."
+    },
+    {
+      "at": "81B9EF",
+      "width": 2,
+      "bank": "81",
+      "target": "81C00F",
+      "use": "81B9EE",
+      "meaning": "Jump calls the same selector."
+    },
+    {
+      "at": "81BAB2",
+      "width": 2,
+      "bank": "81",
+      "target": "81C00F",
+      "use": "81BAB1",
+      "meaning": "Breath calls the same selector."
+    },
+    {
+      "at": "81BB3D",
+      "width": 2,
+      "bank": "81",
+      "target": "81C00F",
+      "use": "81BB3C",
+      "meaning": "Recoil calls the same selector."
+    },
+    {
+      "at": "81C018",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "81C017",
+      "meaning": "Long call that advances the shared word seed."
+    },
+    {
+      "at": "81B659",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "81B658",
+      "meaning": "Long call to the shared player-weapon scan."
+    }
+  ],
+  "gaps": [
+    "The local rematch catalog and the fight write-up label their revisions differently. Use the pinned bytes for addresses. In particular, $81:C019 lies inside the RNG call operand on this image.",
+    "DBR $86 during combat is an assumption supported by initialization and data layout. No live register trace was collected. The opcode for reading $C45B,X does not itself encode the bank.",
+    "The common collision helpers, timing of script markers, and actual player-hit sequences need separate review. The matrix alone does not verify frame-by-frame RNG consumption or XSharp parity. The formula checks did not execute the C# engine."
+  ]
+}

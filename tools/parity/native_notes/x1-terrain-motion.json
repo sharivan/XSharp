@@ -1,0 +1,750 @@
+{
+  "id": "x1-terrain-motion",
+  "game": "X1",
+  "title": "Conveyor floor correction and horizontal collision recheck",
+  "summary": "X1 USA v1.0. The floor dispatcher at $84:9600 uses byte A and 16-bit indexes, as established by the $9242 probe setup, the byte mask at $95D7 and the word index at $95FE. Entries $37 and $38 snap integer Y, then subtract or add 128 subpixels to the 24-bit X coordinate. Base entries $39 and $3A can reach the same paths from an edge probe using bit 6 of the original material. The recheck compares updated integer X with the previous integer X. XSharpShared X1EnemyTerrain.Flow and Horizontal model this distinction. I checked all 24 retained flat-belt floor trials against the signed half-step, contact, airborne state and subsequent side sample count and X positions. Trial 57 moves from 408 to 408.5 without a side sample. Trial 1081 moves from 384.25 to 384.75 on a rightward belt yet samples the left side at X=366 because previous X was 385.",
+  "sources": [
+    "MegaEDXCore/Research/mmx1-flame-mammoth.json",
+    "MegaEDXCore/Research/mmx1-slope-contact.json",
+    "docs/bosses/review/flame-mammoth/README.md",
+    "XSharp/Engine/Entities/PlayerTerrainMotion.cs",
+    "XSharpShared/Engine/Enemies/X1/X1EnemyTerrain.cs",
+    "XSharp.Tests/X1EnemyTerrainTests.cs",
+    "docs/enemies/native/captures/amenhopper-terrain-branches-inputs.csv",
+    "docs/enemies/native/captures/amenhopper-terrain-branches-probes.csv",
+    "docs/enemies/native/captures/amenhopper-terrain-branches-results.csv"
+  ],
+  "blocks": [
+    {
+      "at": "849816",
+      "count": 26,
+      "m": 8,
+      "x": 16,
+      "role": "Resample the cell above a slope base for floor indices $39 and $3A.",
+      "notes": {
+        "849816": "Take the floor reach from the low seven bits of the probe descriptor.",
+        "849820": "Recover the entity index saved by the floor dispatcher.",
+        "849830": "Keep the original unmasked material in $1A before sampling again.",
+        "849832": "Read the cell one tile above the initial sample with the restored entity probe offset.",
+        "849835": "Store the new raw material in the entity below byte.",
+        "849837": "Replace the current material in direct-page scratch.",
+        "849839": "Convert the six-bit index of the new sample to an even byte offset.",
+        "849841": "Save that zero-extended word for a possible nested floor dispatch.",
+        "849845": "A center probe takes $9874 for nested floor handling. The edge path below tests the saved base material.",
+        "84981C": "Zero-extend the reach in direct-page scratch $00..01.",
+        "84981E": "Select 16-bit A and clear carry before adding the reach.",
+        "84982A": "Temporarily shift integer Y by reach minus 16. Leave fractional Y untouched."
+      }
+    },
+    {
+      "at": "849847",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Restore edge-probe Y and select rightward base carry.",
+      "notes": {
+        "849849": "Remove the probe tag before undoing the temporary displacement.",
+        "849861": "With bit 6 clear, use ordinary floor correction only.",
+        "849867": "The original low six bits distinguish $3A from $39.",
+        "849869": "The other base index in this dispatch pair takes the negative half-step.",
+        "84984F": "Clear carry and restore 16-bit A.",
+        "84985B": "Undo the Y shift before handing off to the flat snap.",
+        "84985F": "Use bit 6 of the original base byte, independent of the replacement in $18.",
+        "84986B": "Tail-call rightward carry for flagged base $3A."
+      }
+    },
+    {
+      "at": "84986E",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Flagged $39 edge.",
+      "notes": {
+        "84986E": "Tail-call leftward carry even if the second sample has a different index."
+      }
+    },
+    {
+      "at": "849871",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Unflagged base edge.",
+      "notes": {
+        "849871": "Tail-call the ordinary integer floor snap with the resampled local Y."
+      }
+    },
+    {
+      "at": "8496B5",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Shared flat floor snap before the horizontal push.",
+      "notes": {
+        "8496B5": "Restore the entity index from direct-page scratch.",
+        "8496B7": "Read one-based local sample Y from the terrain lookup.",
+        "8496BB": "Zero-extend the local Y into $00..01.",
+        "8496BD": "Select 16-bit arithmetic to keep the high coordinate byte.",
+        "8496BF": "Only bits 0 through 6 contribute to the reach.",
+        "8496CA": "Write integer Y plus reach minus local Y. Fractional Y at +$07 survives.",
+        "8496CE": "Clear the entity airborne byte after the snap.",
+        "8496D0": "Return one with Z clear for both direct conveyor callers."
+      }
+    },
+    {
+      "at": "8498FA",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Floor index $38 or flagged right base edge.",
+      "notes": {
+        "849901": "Load +128 subpixels, or one half pixel.",
+        "849904": "Zero the high extension and the next scratch byte as a word.",
+        "849906": "Share the 24-bit coordinate update with the negative path.",
+        "8498FA": "Snap Y to the flat surface first.",
+        "8498FD": "Exit on zero. The inspected $96B5 path always returns one.",
+        "8498FF": "Widen A and clear carry for the shared X addition."
+      }
+    },
+    {
+      "at": "849908",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Floor index $37 or flagged left base edge.",
+      "notes": {
+        "849908": "Run the same flat correction before any horizontal movement.",
+        "849912": "Initialize a 16-bit scratch word at $18.",
+        "849914": "Decrement it to $FFFF, supplying $FF for the high byte. Carry remains clear.",
+        "84990B": "Zero would bypass the addition. The inspected snap sets Z clear.",
+        "84990D": "Widen A and clear carry.",
+        "84990F": "Load the low word of minus 128 subpixels."
+      }
+    },
+    {
+      "at": "849916",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Apply the signed half-step to the coordinate and recheck the leading side.",
+      "notes": {
+        "849916": "Recover the slot index. Both incoming paths leave carry clear.",
+        "849918": "Add to fractional X and the low byte of integer X in one word.",
+        "849920": "Include the sign extension and the carry out of the low word.",
+        "849922": "Commit the high byte of X without changing stored velocity.",
+        "849924": "Run the side probes against previous integer X. The service returns with A and indexes wide.",
+        "849927": "Restore byte A for the floor dispatcher.",
+        "849929": "Report support independently of the side result.",
+        "84991A": "Write the low 16 bits of X, preserving carry for the top byte.",
+        "84991C": "Narrow A while retaining the carry and 16-bit indexes.",
+        "84992B": "Return to the floor caller."
+      }
+    },
+    {
+      "at": "8492AC",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Decide whether a side recheck is needed and form the left offset.",
+      "notes": {
+        "8492AC": "Called from $9924 with byte A. Widen A and both indexes.",
+        "8492B1": "Subtract the entity previous integer X from its updated integer X.",
+        "8492B3": "Save the full displacement word in direct-page scratch.",
+        "8492B5": "Narrow A. The zero flag still describes the word subtraction.",
+        "8492B7": "Skip every side sample when the total integer displacement is zero.",
+        "8492B9": "The collider pointer is a word. Its fields are read with absolute,Y in the active data bank.",
+        "8492BE": "Read entity bit 6 into V to decide whether to negate the horizontal center offset.",
+        "8492C0": "Skip negation of the byte when the mirror bit is clear.",
+        "8492C5": "N now reflects bit 7 of the low displacement byte, even for a nonzero multiple of 256.",
+        "8492C7": "Choose the positive half-width for a nonnegative low byte.",
+        "8492CA": "On the negative branch subtract the collider half-width.",
+        "8492CD": "Use the same vertical probes for either edge."
+      }
+    },
+    {
+      "at": "8492CF",
+      "count": 26,
+      "m": 8,
+      "x": 16,
+      "role": "Check the middle, then each inset formula in order. An inset larger than the half-height reverses their spatial order.",
+      "notes": {
+        "849300": "Last offset equals center Y plus half-height minus inset.",
+        "849302": "Dispatch the third sample using the addition formula.",
+        "849305": "Return with wide accumulator and indexes, including the zero-displacement exit.",
+        "8492D0": "Add the collider half-width when moving toward the positive side.",
+        "8492D3": "Save the resulting horizontal probe offset for all three heights.",
+        "8492D8": "Start with the vertical center offset.",
+        "8492DA": "Dispatch the first side sample.",
+        "8492DD": "A nonzero result stops testing even if its handler cleared the contact bit.",
+        "8492DF": "Reload the collider pointer after the dispatch.",
+        "8492EC": "Second offset equals center Y minus half-height plus inset.",
+        "8492EE": "Dispatch the second sample using the subtraction formula.",
+        "8492F1": "Stop if the second sample resolves the side."
+      }
+    },
+    {
+      "at": "849308",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Conditionally restore the integer coordinates saved before material dispatch.",
+      "notes": {
+        "849308": "Read the restoration flag in direct-page scratch.",
+        "849312": "Restore integer Y. The coordinate fractions are outside both writes.",
+        "84930A": "A zero flag keeps the current correction.",
+        "84930E": "Restore just the integer X word saved for this sample."
+      }
+    },
+    {
+      "at": "849315",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Dispatch a side sample by its low six material bits and choose a contact mask.",
+      "notes": {
+        "849315": "Get the raw map material for the current probe.",
+        "849320": "Store the latest raw side sample in the entity.",
+        "849322": "Retain the entity index while X selects the handler.",
+        "849324": "Mask flags off to select one of 64 side handlers.",
+        "849326": "Scale by the two-byte stride. The XBA pair clears the hidden accumulator high byte before TAX.",
+        "849330": "Restore the entity index.",
+        "849334": "Derive the mask from the actual probe X offset sign.",
+        "849336": "Nonnegative uses bit 0. Negative uses bit 1.",
+        "84931A": "Save the current integer X word for $9308.",
+        "84931E": "Save integer Y in the next word.",
+        "84932C": "Use a 16-bit little-endian target fetched from the program-bank table at $84:935D.",
+        "84932F": "Save the returned status, especially Z and N.",
+        "84933A": "Restore handler flags and its M8/X16 widths before the result branches."
+      }
+    },
+    {
+      "at": "84933B",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Choose contact behavior from the restored handler flags.",
+      "notes": {
+        "849341": "Positive results set the selected side bit while retaining other contact flags.",
+        "849343": "Check the integer-position restore flag on both nonzero paths.",
+        "849346": "Signal that no additional side heights should be tried.",
+        "84933B": "A zero result clears this side bit and permits more samples.",
+        "84933D": "A negative result clears the same bit but stops probing."
+      }
+    },
+    {
+      "at": "849349",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "No side contact.",
+      "notes": {
+        "849352": "Return zero so the caller may try another height.",
+        "84934D": "Clear only the selected side bit.",
+        "84934F": "Apply the same optional integer restore as on a hit."
+      }
+    },
+    {
+      "at": "849355",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Negative handler result.",
+      "notes": {
+        "849359": "Clear the chosen bit even though the sample stops the search.",
+        "84935B": "Join the nonzero exit at the optional restore."
+      }
+    },
+    {
+      "at": "8493DD",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve ordinary solid sides including both conveyor materials.",
+      "notes": {
+        "8493DD": "Recover the entity index from direct-page scratch.",
+        "8493DF": "Prepare a zero sign extension for a positive correction.",
+        "8493E4": "Compute 17 minus the one-based local column for a negative probe offset.",
+        "8493E8": "The left side keeps this positive shift toward the next cell.",
+        "8493EA": "For a right-side probe set the high correction byte to $FF.",
+        "8493EE": "Negate the one-based column so the probing point moves just outside the tile.",
+        "8493F4": "Write the low byte of integer X.",
+        "8493F8": "Propagate carry with the signed high correction byte.",
+        "8493FA": "Write the high byte of integer X. The half-pixel fraction remains unchanged.",
+        "8493FC": "Return positive so the dispatcher sets the contact bit."
+      }
+    },
+    {
+      "at": "8493FF",
+      "count": 22,
+      "m": 8,
+      "x": 16,
+      "role": "Side index $11 illustrates the negative return that stops the search without setting contact.",
+      "notes": {
+        "849408": "Compare previous and current integer X as unsigned words.",
+        "849412": "Form the low 16 bits of previous X plus current X.",
+        "849414": "Shift right once, moving the discarded low bit to carry.",
+        "849415": "Only an odd sum needs the conditional rounding step.",
+        "849421": "Skip the extra flag write when the context word is zero.",
+        "849425": "Set bit 3 of $0C26 in the nonzero context.",
+        "849428": "Return $FF, so $933D branches to the clear-and-stop exit.",
+        "8493FF": "Use 16-bit arithmetic for the integer midpoint.",
+        "84940A": "If previous X is greater or equal, retain the odd-sum increment of one.",
+        "84940F": "Save the conditional rounding increment as a word.",
+        "84941A": "Write the midpoint to integer X, preserving the fraction.",
+        "84941C": "Switch A back to byte mode. X remains wide.",
+        "84941E": "Test the full context word at $1F1C via X."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Terrain entity slot",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Little-endian X in units of 1/256 pixel. Byte +$04 is the fraction and +$05..06 the integer. Carry crosses the low word into +$06. Side correction writes only the integer.",
+      "refs": [
+        "849918",
+        "84991A",
+        "84991E",
+        "849922",
+        "8492AE",
+        "8493F4",
+        "8493FA"
+      ]
+    },
+    {
+      "base": "Terrain entity slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels. Both the base lookup and flat correction preserve the separate fraction at +$07.",
+      "refs": [
+        "849822",
+        "84982A",
+        "849853",
+        "84985B",
+        "8496C5",
+        "8496CA"
+      ]
+    },
+    {
+      "base": "Terrain entity slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 mirrors the collider horizontal center offset before adding the signed half-width.",
+      "refs": [
+        "8492BE"
+      ]
+    },
+    {
+      "base": "Terrain entity slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Little-endian offset of the collider descriptor for absolute,Y reads. The caller supplies the data bank.",
+      "refs": [
+        "8492B9",
+        "8492DF",
+        "8492F3"
+      ]
+    },
+    {
+      "base": "Terrain entity slot",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Previous integer X in pixels. The comparison includes any earlier movement in this update.",
+      "refs": [
+        "8492B1",
+        "849406"
+      ]
+    },
+    {
+      "base": "Terrain entity slot",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Signed X sample offset in pixels. Its sign chooses the contact bit and the correction side.",
+      "refs": [
+        "8492D3",
+        "849334",
+        "8493E6"
+      ]
+    },
+    {
+      "base": "Terrain entity slot",
+      "offset": "+$2A",
+      "size": 1,
+      "meaning": "Signed Y sample offset in pixels, overwritten in probe order.",
+      "refs": [
+        "8492D8",
+        "8492EC",
+        "849300"
+      ]
+    },
+    {
+      "base": "Terrain entity slot",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Contact byte. The side mask is $01 for a nonnegative X probe and $02 for a negative one. Other bits survive these updates.",
+      "refs": [
+        "84933F",
+        "849341",
+        "84934D",
+        "849359"
+      ]
+    },
+    {
+      "base": "Terrain entity slot",
+      "offset": "+$2D",
+      "size": 1,
+      "meaning": "Raw material from the most recent side sample, including high flag bits. A zero displacement skips this write.",
+      "refs": [
+        "849320"
+      ]
+    },
+    {
+      "base": "Terrain entity slot",
+      "offset": "+$2E",
+      "size": 1,
+      "meaning": "Below material replaced by the second sample during base handling. This can differ from the byte that selected the belt.",
+      "refs": [
+        "849835"
+      ]
+    },
+    {
+      "base": "Terrain entity slot",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Airborne byte cleared by the common flat snap.",
+      "refs": [
+        "8496CE"
+      ]
+    },
+    {
+      "base": "Collider in current data bank via slot +$20",
+      "offset": "+$05",
+      "size": 1,
+      "meaning": "Signed horizontal center in pixels, negated modulo 256 when mirrored.",
+      "refs": [
+        "8492BB"
+      ]
+    },
+    {
+      "base": "Collider in current data bank via slot +$20",
+      "offset": "+$06",
+      "size": 1,
+      "meaning": "Vertical center in pixels, reused as the basis of both inset probes.",
+      "refs": [
+        "8492D5",
+        "8492E1",
+        "8492F5"
+      ]
+    },
+    {
+      "base": "Collider in current data bank via slot +$20",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Half-width in pixels, added or subtracted according to the low displacement byte.",
+      "refs": [
+        "8492CA",
+        "8492D0"
+      ]
+    },
+    {
+      "base": "Collider in current data bank via slot +$20",
+      "offset": "+$08",
+      "size": 1,
+      "meaning": "Half-height in pixels.",
+      "refs": [
+        "8492E5",
+        "8492F9"
+      ]
+    },
+    {
+      "base": "Collider in current data bank via slot +$20",
+      "offset": "+$09",
+      "size": 1,
+      "meaning": "Vertical inset in pixels. The retained Amenhopper descriptor uses 12 with half-height 10, placing the second probe two pixels below the center and the last two above it.",
+      "refs": [
+        "8492E9",
+        "8492FD"
+      ]
+    },
+    {
+      "base": "Terrain direct-page scratch",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Scratch word reused for reach, one-based local Y and the signed integer displacement. The side branch uses the whole subtraction for zero and its low byte for direction.",
+      "refs": [
+        "84981A",
+        "8496B9",
+        "8492B3",
+        "8492C5"
+      ]
+    },
+    {
+      "base": "Terrain direct-page scratch",
+      "offset": "+$08",
+      "size": 1,
+      "meaning": "Floor probe reach in pixels in bits 0 through 6. Bit 7 identifies a center probe.",
+      "refs": [
+        "849816",
+        "849843",
+        "8496BF"
+      ]
+    },
+    {
+      "base": "Terrain direct-page scratch",
+      "offset": "+$0C",
+      "size": 1,
+      "meaning": "One-based horizontal sample coordinate in the tile, from 1 through 16.",
+      "refs": [
+        "8493E4",
+        "8493EC"
+      ]
+    },
+    {
+      "base": "Terrain direct-page scratch",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "One-based local Y for an ordinary sample. The nested center path can supply a sentinel instead.",
+      "refs": [
+        "8496B7"
+      ]
+    },
+    {
+      "base": "Terrain direct-page scratch",
+      "offset": "+$10",
+      "size": 4,
+      "meaning": "Two saved integer words, X then Y, available for conditional restoration after side material handling.",
+      "refs": [
+        "84931A",
+        "84931E",
+        "84930C",
+        "849310"
+      ]
+    },
+    {
+      "base": "Terrain direct-page scratch",
+      "offset": "+$14",
+      "size": 1,
+      "meaning": "Nonzero requests restoration of the saved integer words. Its producer is outside these blocks.",
+      "refs": [
+        "849308"
+      ]
+    },
+    {
+      "base": "Terrain direct-page scratch",
+      "offset": "+$18",
+      "size": 2,
+      "meaning": "The low byte first holds the current raw floor material. The conveyor replaces this word with $0000 or $FFFF and uses its low byte for sign extension.",
+      "refs": [
+        "84982E",
+        "849837",
+        "849904",
+        "849912",
+        "849914",
+        "849920"
+      ]
+    },
+    {
+      "base": "Terrain direct-page scratch",
+      "offset": "+$1A",
+      "size": 1,
+      "meaning": "Original raw slope-base material retained across resampling. Bit 6 enables edge carry and the low six bits pick its sign.",
+      "refs": [
+        "849830",
+        "84985F",
+        "849863"
+      ]
+    },
+    {
+      "base": "Terrain direct-page scratch",
+      "offset": "+$28",
+      "size": 2,
+      "meaning": "Even byte offset into the floor table, (resampled material & $3F) times two.",
+      "refs": [
+        "849841"
+      ]
+    },
+    {
+      "base": "Terrain direct-page scratch",
+      "offset": "+$2C",
+      "size": 2,
+      "meaning": "Saved entity index, allowing the handler table to use X as a byte offset.",
+      "refs": [
+        "849820",
+        "8496B5",
+        "849916",
+        "849322",
+        "849330",
+        "8493DD"
+      ]
+    },
+    {
+      "base": "Absolute data-bank addresses",
+      "offset": "$1F1C",
+      "size": 2,
+      "meaning": "Context word for the $11 side handler. A nonzero value enables the additional flag update.",
+      "refs": [
+        "84941E"
+      ]
+    },
+    {
+      "base": "Absolute data-bank addresses",
+      "offset": "$0C26",
+      "size": 1,
+      "meaning": "Bit 3 is set on the nonzero-context $11 side path.",
+      "refs": [
+        "849425"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "849833",
+      "width": 2,
+      "bank": "84",
+      "target": "8490B3",
+      "use": "849832",
+      "meaning": "Near call to the material sampler after moving up one tile."
+    },
+    {
+      "at": "84986C",
+      "width": 2,
+      "bank": "84",
+      "target": "8498FA",
+      "use": "84986B",
+      "meaning": "Program-bank jump from the flagged $3A edge to the positive conveyor."
+    },
+    {
+      "at": "84986F",
+      "width": 2,
+      "bank": "84",
+      "target": "849908",
+      "use": "84986E",
+      "meaning": "Program-bank jump from the flagged $39 edge to the negative conveyor."
+    },
+    {
+      "at": "849872",
+      "width": 2,
+      "bank": "84",
+      "target": "8496B5",
+      "use": "849871",
+      "meaning": "Unflagged edge jumps directly to the common floor snap."
+    },
+    {
+      "at": "8498FB",
+      "width": 2,
+      "bank": "84",
+      "target": "8496B5",
+      "use": "8498FA",
+      "meaning": "Rightward conveyor calls the shared snap."
+    },
+    {
+      "at": "849909",
+      "width": 2,
+      "bank": "84",
+      "target": "8496B5",
+      "use": "849908",
+      "meaning": "Leftward conveyor calls the same snap."
+    },
+    {
+      "at": "849925",
+      "width": 2,
+      "bank": "84",
+      "target": "8492AC",
+      "use": "849924",
+      "meaning": "Recheck the leading side after both directions of carry."
+    },
+    {
+      "at": "8492DB",
+      "width": 2,
+      "bank": "84",
+      "target": "849315",
+      "use": "8492DA",
+      "meaning": "Center-height side probe."
+    },
+    {
+      "at": "8492EF",
+      "width": 2,
+      "bank": "84",
+      "target": "849315",
+      "use": "8492EE",
+      "meaning": "Second probe after a zero result, at center Y minus half-height plus inset."
+    },
+    {
+      "at": "849303",
+      "width": 2,
+      "bank": "84",
+      "target": "849315",
+      "use": "849302",
+      "meaning": "Third probe after two zero results, at center Y plus half-height minus inset."
+    },
+    {
+      "at": "849316",
+      "width": 2,
+      "bank": "84",
+      "target": "8490B3",
+      "use": "849315",
+      "meaning": "Read raw material and one-based tile coordinates."
+    },
+    {
+      "at": "849344",
+      "width": 2,
+      "bank": "84",
+      "target": "849308",
+      "use": "849343",
+      "meaning": "Optional restoration on the nonzero paths."
+    },
+    {
+      "at": "849350",
+      "width": 2,
+      "bank": "84",
+      "target": "849308",
+      "use": "84934F",
+      "meaning": "Optional restoration on the zero path."
+    },
+    {
+      "at": "84937F",
+      "width": 2,
+      "bank": "84",
+      "target": "8493FF",
+      "use": "84932C",
+      "meaning": "Side table entry $11 at $935D plus twice $11. This handler clears contact while stopping further probes."
+    },
+    {
+      "at": "8493CB",
+      "width": 2,
+      "bank": "84",
+      "target": "8493DD",
+      "use": "84932C",
+      "meaning": "Side table entry $37 at $935D plus twice $37. A leftward conveyor is solid from the side."
+    },
+    {
+      "at": "8493CD",
+      "width": 2,
+      "bank": "84",
+      "target": "8493DD",
+      "use": "84932C",
+      "meaning": "Side table entry $38 shares the solid handler. Its floor direction has no effect on this choice."
+    },
+    {
+      "at": "8493CF",
+      "width": 2,
+      "bank": "84",
+      "target": "8493DD",
+      "use": "84932C",
+      "meaning": "Side table entry $39 for one of the base materials."
+    },
+    {
+      "at": "8493D1",
+      "width": 2,
+      "bank": "84",
+      "target": "8493DD",
+      "use": "84932C",
+      "meaning": "Side table entry $3A for the other base material."
+    }
+  ],
+  "gaps": [
+    "Static review and checks of retained non-player capture rows only. No new emulator run or live player comparison was made.",
+    "The retained center samples do not test the off-center flagged base transitions. The center branch at $84:9874 and the wider floor dispatcher are covered separately.",
+    "The calling context selects the data bank and the position-restore flag. Other material-specific side effects, level ice and stage strip changes are outside this review."
+  ]
+}

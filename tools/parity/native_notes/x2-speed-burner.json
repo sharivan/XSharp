@@ -1,0 +1,778 @@
+{
+  "id": "x2-speed-burner",
+  "game": "X2",
+  "title": "Speed Burner charged displacement and preemption",
+  "summary": "Static analysis of the pinned US X2 ROM. Action $5C seeds 48, action $5E seeds 24. Each accepted update adds signed VX to the entire 24-bit X position before testing the decremented byte for a negative result. With no interruptions and constant facing this gives 49 or 25 steps of 1141 subpixels, respectively 218 + 101/256 or 111 + 109/256 pixels in magnitude. The source retains the low VY byte with high byte $FF and does not integrate it in this step. Ground jump admission precedes the support test. Airborne +$2F clearing uses the intersection of contacts and the X fraction. A post-step actor request in either action depends on a script flag. These distinctions matter when comparing controller state as well as displacement.",
+  "sources": [
+    "docs/parity/x2-speed-burner/README.md",
+    "EnemyExtractor/PlayerWeaponExtractor.SpeedBurner.cs",
+    "XSharpShared/Engine/Players/X2/X2SpeedBurnerDashControl.cs",
+    "XSharp/Engine/Entities/PlayerSpeedBurner.cs",
+    "XSharp.Tests/X2SpeedBurnerTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "08962F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the player action using an even byte offset.",
+      "notes": {
+        "08962F": "Load +$02. Byte indices agree with the adjacent action and substate and the immediate byte loads in the selected routines, including LDX #$00 at $08:B97C.",
+        "089631": "Use a little-endian word in the current program bank. Offsets $5C and $5E select the two charged runs."
+      }
+    },
+    {
+      "at": "08AC7E",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Enter action $5C once and offer a jump before checking support.",
+      "notes": {
+        "08AC80": "Skip initialization on subsequent updates. Both paths reach the pre-step call at $ACA8.",
+        "08AC82": "Mark entry complete.",
+        "08AC86": "Overwrite only the high byte of native VY. +$1C survives.",
+        "08AC88": "Clear +$64 at startup.",
+        "08AC8A": "Reset the count used by $C1D0.",
+        "08AC8E": "Issue command $3A once.",
+        "08AC92": "Set up the player sprite selection before the animation call.",
+        "08AC98": "Form the animation selector $13 + offset +$6F.",
+        "08AC9A": "Initialize the selected animation via $C690.",
+        "08AC9F": "Store $10. The jump dispatcher tests this byte before choosing the dash jump.",
+        "08ACA3": "Seed 48. The first decrement occurs on this same pass if movement is admitted.",
+        "08ACA5": "Install signed VX, unsigned speed and the charged configuration.",
+        "08ACA8": "Run the conditional actor $31 request before jump and support checks.",
+        "08ACAF": "Skip jump admission when the newly pressed mask lacks $80.",
+        "08ACB1": "Test candidate clearance at up to three horizontal offsets.",
+        "08ACB5": "Carry set rejects the jump and resumes the support test.",
+        "08ACB7": "Restore descriptor word $A153.",
+        "08ACBA": "Clear +$30 before transferring control.",
+        "08ACBC": "Jump takes priority. This path bypasses both X integration and timer decrement."
+      }
+    },
+    {
+      "at": "08ACBF",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Check support after a skipped or rejected jump.",
+      "notes": {
+        "08ACC3": "Contact bit 2 set continues the run. Otherwise take the unsupported exit.",
+        "08ACC5": "Restore descriptor word $A153.",
+        "08ACC8": "Clear +$30 before leaving.",
+        "08ACCA": "Request $08 with +$2F = 8. No burn step is consumed."
+      }
+    },
+    {
+      "at": "08ACCD",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Use facing to select the wall mask and then the opposite held direction.",
+      "notes": {
+        "08ACD1": "BIT copies +$69 bit 6 to V. Right keeps $01, left loads $02.",
+        "08ACD7": "A nonzero intersection with the facing contact mask cancels before motion.",
+        "08ACDD": "Right keeps $02 for the opposite input. Left substitutes $01.",
+        "08ACE3": "An unheld opposite direction admits the step. Holding it reaches the early exit.",
+        "08ACE5": "Clear +$30 here on either early cancellation or post-step expiry.",
+        "08ACE7": "Request $20 and reset the substate, leaving velocity and +$5C untouched here."
+      }
+    },
+    {
+      "at": "08ACEA",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Perform the grounded X step before expiring or advancing animation.",
+      "notes": {
+        "08ACEA": "Integrate signed VX into X through the thin $C610 wrapper.",
+        "08ACED": "Decrement one byte after motion. Zero still permits the next step.",
+        "08ACEF": "Negative after decrement exits, including the 49th step from normal entry.",
+        "08ACF3": "Skip the optional actor when current script flags lack bit 6.",
+        "08ACF7": "Request actor $0B with variant $01.",
+        "08ACFA": "Advance the animation after the request."
+      }
+    },
+    {
+      "at": "08ACFD",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "Enter action $5E and check cancellation without the grounded jump path.",
+      "notes": {
+        "08ACFF": "Subsequent updates enter at $AD27, after the three-byte JSR at $AD24.",
+        "08AD01": "Mark airborne entry complete.",
+        "08AD05": "Set only the high byte of VY to $FF.",
+        "08AD07": "Clear +$64 once.",
+        "08AD09": "Clear +$75 once.",
+        "08AD0D": "Issue command $3A.",
+        "08AD11": "Select the player sprite as on ground.",
+        "08AD17": "Use $13 + offset +$6F for animation selection.",
+        "08AD19": "Initialize the animation.",
+        "08AD1E": "Store the same $10 mode as ground.",
+        "08AD22": "Seed 24. No support gate is required for this action to move.",
+        "08AD24": "Use the same signed speed setup as $5C.",
+        "08AD27": "Load contact bits.",
+        "08AD29": "Opcode $24 is direct-page BIT. Test A against the X fraction at +$04, unlike the immediate mask at $ACC1.",
+        "08AD2B": "Skip clearing +$2F when the contact byte and fractional X share no set bit.",
+        "08AD2D": "Clear +$2F on nonzero intersection before testing for interruption.",
+        "08AD33": "Facing right selects contact mask $01. Left selects $02.",
+        "08AD39": "Facing-wall contact cancels before displacement.",
+        "08AD3F": "Right selects opposite input $02. Left selects $01.",
+        "08AD45": "Advance only if the opposite input is clear. No jump button read occurs on this path.",
+        "08AD47": "Clear +$30 on early exit or expiry.",
+        "08AD49": "Choose recovery from contact bit 2 at exit."
+      }
+    },
+    {
+      "at": "08AD4C",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Perform the airborne X step and check for expiration.",
+      "notes": {
+        "08AD4C": "Integrate X only.",
+        "08AD4F": "Decrement the byte after motion.",
+        "08AD51": "Branch on a negative result. From 24, the 25th move takes this exit.",
+        "08AD55": "BIT +$0F supplies V from animation flag bit 6. Clear skips the actor request.",
+        "08AD59": "Request actor $0B with variant $02. The controlling test here uses the animation flag.",
+        "08AD5C": "Advance the animation on a surviving update."
+      }
+    },
+    {
+      "at": "08AD8F",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Set both velocity conventions and the charged configuration.",
+      "notes": {
+        "08AD8F": "Widen the accumulator only. Index registers remain byte sized.",
+        "08AD94": "Store the unsigned base speed $0475 = 1141 in units of 1/256 pixel per update.",
+        "08AD96": "In word mode V receives bit 14, the same flag as +$69 bit 6 in byte mode.",
+        "08AD98": "Right keeps positive $0475. Otherwise load the two's complement $FB8B.",
+        "08AD9D": "Save the signed velocity used by the X integrator.",
+        "08ADA2": "Set descriptor offset $B045, later indexed through +$20 in jump admission.",
+        "08ADA7": "Store $9609 at +$31..+$32. Its interpretation is outside this trace.",
+        "08ADA9": "Restore byte accumulator for the caller."
+      }
+    },
+    {
+      "at": "08C610",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the local calls to the cross-bank X integrator.",
+      "notes": {
+        "08C610": "JSL passes the current player direct page to $00:D9E3. Its PHP and PLP preserve the entry widths."
+      }
+    },
+    {
+      "at": "00D9E3",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Add the low word and propagate carry for nonnegative VX.",
+      "notes": {
+        "00D9E3": "Save processor flags so the caller resumes in its original mode.",
+        "00D9E4": "REP #$21 clears carry and selects a word accumulator.",
+        "00D9E6": "Read X fraction and low integer byte together.",
+        "00D9E8": "Add the two-byte signed velocity as a raw word.",
+        "00D9EA": "Write the low 16 bits of the sum.",
+        "00D9EC": "Return to byte arithmetic without losing carry.",
+        "00D9EE": "BIT tests the sign of the VX high byte and preserves carry.",
+        "00D9F0": "Negative velocity requires sign extension by $FF.",
+        "00D9F4": "Nonnegative velocity increments the X high byte only on carry.",
+        "00D9F6": "Store the high byte. No Y coordinate is read or written.",
+        "00D9F8": "Restore entry status after completing positive integration."
+      }
+    },
+    {
+      "at": "00D9F9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the charged movement wrapper.",
+      "notes": {
+        "00D9F9": "Return after PLP restored the byte-mode caller."
+      }
+    },
+    {
+      "at": "00D9FA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Propagate a borrow for negative VX.",
+      "notes": {
+        "00D9FC": "Add $FF plus carry from the low word. Without carry the high byte decreases by one, otherwise it is unchanged modulo 256.",
+        "00D9FE": "Store the high byte of the 24-bit X coordinate.",
+        "00DA00": "Restore flags and widths."
+      }
+    },
+    {
+      "at": "00DA01",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return on the negative velocity path.",
+      "notes": {
+        "00DA01": "The wrapper resumes at $08:C614."
+      }
+    },
+    {
+      "at": "08D5B5",
+      "count": 40,
+      "m": 8,
+      "x": 8,
+      "role": "Evaluate the grounded jump clearance gate before any burner displacement.",
+      "notes": {
+        "08D5B5": "Widen index registers for descriptor access while keeping byte arithmetic.",
+        "08D5B7": "Load the offset from +$20 into X. Indexed absolute accesses use the current data bank.",
+        "08D5C3": "Store probe Y as byte [+6] minus [+8] minus 2 from the descriptor.",
+        "08D5C8": "Start with X at descriptor byte [+5].",
+        "08D5CA": "Query the probe at the current +$29 and +$2A.",
+        "08D5CD": "Classify the low six bits.",
+        "08D5D1": "A result at least $33 immediately selects the high-class handling path.",
+        "08D5DC": "Next use descriptor [+5] plus [+7].",
+        "08D5DE": "Query the second probe with the same Y.",
+        "08D5E5": "Early high-class results stop the remaining probes.",
+        "08D5F0": "Last use descriptor [+5] minus [+7].",
+        "08D5F2": "Query the third probe.",
+        "08D5F7": "Compare the masked result with $33. Carry feeds the common decision.",
+        "08D5F9": "Restore byte indexes without changing carry.",
+        "08D5FB": "A below-threshold third result returns with carry clear, permitting the jump.",
+        "08D5FF": "High-class values other than $3C set carry and deny the jump.",
+        "08D606": "Class $3C requires bit 0 at $1FD0. A zero bit rejects the jump.",
+        "08D608": "The exception returns clear immediately, including when a later candidate was never probed."
+      }
+    },
+    {
+      "at": "08D60A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return the clearance result in carry.",
+      "notes": {
+        "08D60A": "Set carry for denial. The low-class branch reaches RTL directly.",
+        "08D60B": "The $ACB5 branch tests carry, not the returned accumulator."
+      }
+    },
+    {
+      "at": "08C3BF",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Replace the charged descriptor on a ground jump or support loss.",
+      "notes": {
+        "08C3C4": "Write the word $A153 to +$20, replacing $B045.",
+        "08C3C6": "Restore the byte accumulator before returning."
+      }
+    },
+    {
+      "at": "08BA25",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Take the support-loss transition.",
+      "notes": {
+        "08BA29": "Request action $08 and clear the substate.",
+        "08BA2E": "Set +$2F to 8. This handler does not move X or replace +$5C."
+      }
+    },
+    {
+      "at": "08BA72",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Request grounded recovery.",
+      "notes": {
+        "08BA76": "Tail-call the state writer with action $20."
+      }
+    },
+    {
+      "at": "08BA79",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Select grounded or aerial recovery from $5E.",
+      "notes": {
+        "08BA7D": "Immediate BIT #$04 tests support here. This differs from the direct-page operand at $AD29.",
+        "08BA7F": "Supported exits use the ground recovery handler.",
+        "08BA83": "Otherwise request $56 through the state writer."
+      }
+    },
+    {
+      "at": "08C664",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Write the next action without touching movement registers.",
+      "notes": {
+        "08C664": "Store the action byte.",
+        "08C666": "Clear its substate to force initialization on the next dispatch."
+      }
+    },
+    {
+      "at": "08C232",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Save the post-motion variant and try to allocate an actor.",
+      "notes": {
+        "08C232": "Save variant $01 for ground or $02 for air in absolute scratch $0000.",
+        "08C235": "Allocate via $00:DA97. It returns with byte accumulator and word X via $00:DAAC or $00:DAFF."
+      }
+    },
+    {
+      "at": "08C239",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize an optional actor only when the allocation succeeded.",
+      "notes": {
+        "08C239": "Nonzero means no slot was found. Skip all actor writes and restore byte indexes.",
+        "08C23B": "Increment the free slot's first byte.",
+        "08C240": "Set actor ID $0B at slot +$0A.",
+        "08C247": "Save the bitwise union of player +$A2 and +$69 at slot +$11.",
+        "08C24D": "Store the saved ground or air variant at slot +$0B.",
+        "08C250": "Restore byte indexes before returning."
+      }
+    },
+    {
+      "at": "08C6C3",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Identify the script source of the post-step flag on the animation initialization path.",
+      "notes": {
+        "08C6C3": "The $C690 initialization entry used REP #$30. The advance path also joins here with byte indexes. SEP #$30 makes both widths byte sized.",
+        "08C6C7": "Load the duration from byte zero of the current animation record.",
+        "08C6CB": "Read byte one with Y = 1 through the animation pointer at +$14.",
+        "08C6CD": "Write that script byte to +$0F. Both charged runs use its bit 6.",
+        "08C6D2": "Store byte two of the record.",
+        "08C6D6": "Set its high bit.",
+        "08C6D8": "Restore the prior data bank.",
+        "08C6D9": "Restore the entry processor status."
+      }
+    },
+    {
+      "at": "08C6DA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the animation routine.",
+      "notes": {
+        "08C6DA": "On the charged setup path the saved entry flags select byte accumulator and indexes."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action and even byte index into the bank $08 dispatch table. $5C is the grounded run and $5E is the airborne run.",
+      "refs": [
+        "08962F",
+        "08C664"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Entry substate. Zero initializes, nonzero resumes, state changes clear the byte.",
+      "refs": [
+        "08AC7E",
+        "08AC82",
+        "08ACFD",
+        "08AD01",
+        "08C666"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X with one fractional byte at +$04 and a little-endian integer at +$05..+$06. The fraction is also the mask operand in an airborne test.",
+      "refs": [
+        "00D9E6",
+        "00D9EA",
+        "00D9F6",
+        "00D9FE",
+        "08AD29"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation record byte one. Bit 6 enables the variant-specific actor request on a surviving move.",
+      "refs": [
+        "08C6CD",
+        "08ACF1",
+        "08AD53"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Animation record offset in the active animation data bank. Byte one becomes +$0F.",
+      "refs": [
+        "08C6C5",
+        "08C6CB",
+        "08C6D0"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed little-endian horizontal velocity in 1/256 pixel units. Right is $0475 and left is $FB8B.",
+      "refs": [
+        "08AD9D",
+        "00D9E8",
+        "00D9EE"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Stored vertical velocity. Only +$1D is overwritten with $FF at entry. Neither byte contributes to the charged X step.",
+      "refs": [
+        "08AC86",
+        "08AD05"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor offset loaded into X by the clearance test. Absolute indexed accesses use DBR. The routine replaces $B045 with $A153 on direct jump or support loss.",
+      "refs": [
+        "08ADA2",
+        "08D5B7",
+        "08C3C4"
+      ]
+    },
+    {
+      "base": "Descriptor in DBR indexed by the word from player +$20",
+      "offset": "+$05",
+      "size": 4,
+      "meaning": "Relative bytes +5 and +6 supply the probe center. +7 offsets X in each direction. +8 is subtracted from Y before the extra two-pixel adjustment.",
+      "refs": [
+        "08D5B9",
+        "08D5BD",
+        "08D5C5",
+        "08D5D9",
+        "08D5ED"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Byte X and Y offsets used by the three clearance queries, in that order.",
+      "refs": [
+        "08D5C3",
+        "08D5C8",
+        "08D5DC",
+        "08D5F0"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Set to 8 by support loss. Airborne action $5E clears it when +$5E AND +$04 is nonzero. Other uses are outside this review.",
+      "refs": [
+        "08BA2E",
+        "08AD2D"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Cleared before ground jump, support loss and both direct and timed recovery exits.",
+      "refs": [
+        "08ACBA",
+        "08ACC8",
+        "08ACE5",
+        "08AD47"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Held direction bits. Opposite input is $02 while facing right or $01 while facing left.",
+      "refs": [
+        "08ACE1",
+        "08AD43"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "New input byte containing the grounded jump trigger in bit 7.",
+      "refs": [
+        "08ACAB",
+        "08ACAD"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$52",
+      "size": 1,
+      "meaning": "Remaining counter seeded with $30 or $18. A negative byte after a successful step ends the run.",
+      "refs": [
+        "08ACA3",
+        "08AD22",
+        "08ACED",
+        "08AD4F"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$55",
+      "size": 1,
+      "meaning": "Mode byte set to $10 on entry to either charged run.",
+      "refs": [
+        "08AC9F",
+        "08AD1E"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$5C",
+      "size": 2,
+      "meaning": "Unsigned horizontal speed in 1/256 pixel units, retained by the immediate recovery state writer.",
+      "refs": [
+        "08AD94"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Contact masks $01 for right, $02 for left and $04 for support. The separate air-state intersection uses all eight bits.",
+      "refs": [
+        "08ACBF",
+        "08ACD5",
+        "08AD27",
+        "08AD37",
+        "08BA7B"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$69",
+      "size": 1,
+      "meaning": "Bit 6 is set facing right. The word read from +$68 sees it at bit 14, which is copied into V by BIT.",
+      "refs": [
+        "08AD96",
+        "08ACCF",
+        "08ACDB",
+        "08AD31",
+        "08AD3D"
+      ]
+    },
+    {
+      "base": "Optional actor indexed by X on allocator success",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID $0B followed by the requested ground ($01) or air ($02) variant.",
+      "refs": [
+        "08C240",
+        "08C24D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "089690",
+      "width": 2,
+      "bank": "08",
+      "target": "08AC7E",
+      "use": "089631",
+      "meaning": "Word at $9634 + $5C in the program bank for ground movement. The selector is a byte offset, with stride two between neighboring entries."
+    },
+    {
+      "at": "089692",
+      "width": 2,
+      "bank": "08",
+      "target": "08ACFD",
+      "use": "089631",
+      "meaning": "Word at $9634 + $5E in the same bank for air movement. No bounds check occurs in the indirect jump."
+    },
+    {
+      "at": "08ACA6",
+      "width": 2,
+      "bank": "08",
+      "target": "08AD8F",
+      "use": "08ACA5",
+      "meaning": "Set charged ground velocity."
+    },
+    {
+      "at": "08AD25",
+      "width": 2,
+      "bank": "08",
+      "target": "08AD8F",
+      "use": "08AD24",
+      "meaning": "Set charged airborne velocity."
+    },
+    {
+      "at": "08ACB2",
+      "width": 3,
+      "bank": "08",
+      "target": "08D5B5",
+      "use": "08ACB1",
+      "meaning": "Check clearance before admitting the fresh grounded jump."
+    },
+    {
+      "at": "08ACB8",
+      "width": 2,
+      "bank": "08",
+      "target": "08C3BF",
+      "use": "08ACB7",
+      "meaning": "Restore the descriptor before the jump."
+    },
+    {
+      "at": "08ACC6",
+      "width": 2,
+      "bank": "08",
+      "target": "08C3BF",
+      "use": "08ACC5",
+      "meaning": "Restore the descriptor before support loss."
+    },
+    {
+      "at": "08ACBD",
+      "width": 2,
+      "bank": "08",
+      "target": "08B9C8",
+      "use": "08ACBC",
+      "meaning": "Transfer to the shared jump handler."
+    },
+    {
+      "at": "08ACCB",
+      "width": 2,
+      "bank": "08",
+      "target": "08BA25",
+      "use": "08ACCA",
+      "meaning": "Transfer to the support-loss action."
+    },
+    {
+      "at": "08ACEB",
+      "width": 2,
+      "bank": "08",
+      "target": "08C610",
+      "use": "08ACEA",
+      "meaning": "Ground X-only integration."
+    },
+    {
+      "at": "08AD4D",
+      "width": 2,
+      "bank": "08",
+      "target": "08C610",
+      "use": "08AD4C",
+      "meaning": "Air X-only integration."
+    },
+    {
+      "at": "08C611",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9E3",
+      "use": "08C610",
+      "meaning": "Long call to the signed X integrator. The operand includes the bank byte."
+    },
+    {
+      "at": "08ACE8",
+      "width": 2,
+      "bank": "08",
+      "target": "08BA72",
+      "use": "08ACE7",
+      "meaning": "Ground interruption or expiry."
+    },
+    {
+      "at": "08AD4A",
+      "width": 2,
+      "bank": "08",
+      "target": "08BA79",
+      "use": "08AD49",
+      "meaning": "Air interruption or expiry."
+    },
+    {
+      "at": "08BA77",
+      "width": 2,
+      "bank": "08",
+      "target": "08C664",
+      "use": "08BA76",
+      "meaning": "Request action $20."
+    },
+    {
+      "at": "08BA84",
+      "width": 2,
+      "bank": "08",
+      "target": "08C664",
+      "use": "08BA83",
+      "meaning": "Request action $56."
+    },
+    {
+      "at": "08ACF8",
+      "width": 2,
+      "bank": "08",
+      "target": "08C232",
+      "use": "08ACF7",
+      "meaning": "Ground post-step actor request."
+    },
+    {
+      "at": "08AD5A",
+      "width": 2,
+      "bank": "08",
+      "target": "08C232",
+      "use": "08AD59",
+      "meaning": "Air post-step actor request."
+    },
+    {
+      "at": "08C236",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "08C235",
+      "meaning": "Find an available actor slot."
+    },
+    {
+      "at": "08D5CB",
+      "width": 2,
+      "bank": "08",
+      "target": "08CB60",
+      "use": "08D5CA",
+      "meaning": "First jump clearance sample."
+    },
+    {
+      "at": "08D5DF",
+      "width": 2,
+      "bank": "08",
+      "target": "08CB60",
+      "use": "08D5DE",
+      "meaning": "Second jump clearance sample."
+    },
+    {
+      "at": "08D5F3",
+      "width": 2,
+      "bank": "08",
+      "target": "08CB60",
+      "use": "08D5F2",
+      "meaning": "Third jump clearance sample."
+    }
+  ],
+  "gaps": [
+    "Static analysis only. Distances assume binary arithmetic and no external position correction, collision response or state change. No emulator or gameplay test was run.",
+    "An update reaching $AD29 with contact $04 and X fraction $00 skips the clear. The same contact with fraction $04 performs it. Whether this affects a particular movie or was intended is unresolved.",
+    "The actor $0B request here is gated by script bit 6. The airborne code reviewed here contains no fresh-jump test. Other sources of jump effects and the actor's later behavior are outside the review.",
+    "Descriptor accesses depend on DBR. The current bank value, meanings of individual probe classes, $9609 configuration word and later recovery updates are not established by this slice."
+  ]
+}

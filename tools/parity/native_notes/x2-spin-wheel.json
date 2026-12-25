@@ -1,0 +1,1248 @@
+{
+  "id": "x2-spin-wheel",
+  "game": "X2",
+  "title": "Spin Wheel ground probes and the reference height at a ledge",
+  "summary": "In the X2 USA ordinary weapon pass, the scheduler copies the integer coordinates to slot +$22 and +$24 before dispatch. Rolling sets +$2F to zero. With $1F2E clear the bottom probes then sample four pixels beyond the eight-pixel foot. Falling sets +$2F to one and probes the foot itself. Only the center probe carries the slope enable bit. Slopes $01 through $0C require a one-based local Y strictly greater than their threshold. The integer snap leaves the Y fraction intact. Material dispatch uses the low six bits of the sampled byte, but the full byte remains in the slot. On loss of support without a wall, the wheel sets its upward velocity from the saved integer Y minus the current integer Y, scaled by 256 with byte wrap. X2SpinWheelWeapon.Resolve supplies requested.Y.Floor() as ReferenceY, which can differ from the saved pre-motion Y. The alternative dispatch entry skips the coordinate copy. This is a static comparison, with no original-game trace.",
+  "sources": [
+    "docs/parity/x2-spin-wheel/README.md",
+    "docs/parity/x2-spin-wheel/source.json",
+    "XSharpShared/Engine/Players/X2/X2SpinWheelControl.cs",
+    "XSharp/Engine/Entities/Weapons/X2SpinWheelWeapon.cs",
+    "XSharp.Tests/SpinWheelSlopeIntegrationTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00CEB0",
+      "m": 8,
+      "x": 8,
+      "role": "Select the weapon scan in the early scheduling path. Both registers are narrow after $00:CE77 and $00:CE8A.",
+      "notes": {
+        "00CEB0": "Read the scan selector. The later scheduling path at $00:CEF6 makes the same choice.",
+        "00CEB3": "Zero enters the scan that saves coordinates.",
+        "00CEB5": "Nonzero selects the alternate path, with no coordinate copy here.",
+        "00CEB8": "Skip the normal call."
+      },
+      "count": 4
+    },
+    {
+      "at": "00CEBA",
+      "m": 8,
+      "x": 8,
+      "role": "Run the ordinary weapon scan.",
+      "notes": {
+        "00CEBA": "Enter the $10D8 pool with 8-bit A and index registers."
+      },
+      "count": 1
+    },
+    {
+      "at": "00CF10",
+      "m": 8,
+      "x": 8,
+      "role": "Identify a separate user of the global collision mode after the weapon scans.",
+      "notes": {
+        "00CF12": "Select the high-bit mode only here in this sequence.",
+        "00CF18": "A disabled call still runs the clear.",
+        "00CF1A": "Call with $1F2E set to $80.",
+        "00CF1E": "Clear the mode again."
+      },
+      "count": 6
+    },
+    {
+      "at": "00D0A0",
+      "m": 8,
+      "x": 8,
+      "role": "Walk active 64-byte weapon slots via D, the direct-page register.",
+      "notes": {
+        "00D0A2": "First slot is at $10D8.",
+        "00D0A5": "D becomes the base of this slot.",
+        "00D0A6": "Narrow A and both index registers for the slot test.",
+        "00D0AA": "A zero active byte skips dispatch.",
+        "00D0AC": "The ordinary entry snapshots the integer coordinates.",
+        "00D0B2": "Recheck the scan selector before advancing.",
+        "00D0B4": "Widen A and clear carry before the slot stride.",
+        "00D0B7": "Advance by $40 bytes.",
+        "00D0BD": "Continue below the exclusive limit $1318, for nine slots total."
+      },
+      "count": 16
+    },
+    {
+      "at": "00D0C2",
+      "m": 8,
+      "x": 8,
+      "role": "Alternate entry for the same pool.",
+      "notes": {
+        "00D0C7": "Use the slot as direct page.",
+        "00D0CC": "Skip empty slots.",
+        "00D0CE": "A positive active byte takes the separate draw check.",
+        "00D0D0": "Negative active byte dispatches after the coordinate stores.",
+        "00D0D3": "Go to the alternate loop continuation."
+      },
+      "count": 9
+    },
+    {
+      "at": "00D0F0",
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot integer coordinates, then dispatch by weapon ID.",
+      "notes": {
+        "00D0F0": "The ordinary entry widens A. Index registers remain 8-bit.",
+        "00D0F4": "Save integer X before any wheel motion.",
+        "00D0F8": "Save integer Y before the controller runs. The fractional byte +$07 is excluded.",
+        "00D0FA": "The alternate entry starts here with no new saved X or Y.",
+        "00D0FE": "Clear bit 7 of the slot flags at +$0E.",
+        "00D100": "Use the weapon ID as an unsigned byte.",
+        "00D102": "Each program-bank table entry occupies two bytes.",
+        "00D104": "ID $0A reads $F90D + $14 and jumps to $00:F98B."
+      },
+      "count": 12
+    },
+    {
+      "at": "00F98B",
+      "m": 8,
+      "x": 8,
+      "role": "Call the ordinary Spin Wheel entry.",
+      "notes": {
+        "00F98B": "The selected trampoline calls the wheel with D still pointing at its slot.",
+        "00F98F": "Return to the weapon scan."
+      },
+      "count": 2
+    },
+    {
+      "at": "0784DC",
+      "m": 16,
+      "x": 8,
+      "role": "Bind the ordinary wheel collision descriptor. REP #$20 at $07:84D5 selects a word.",
+      "notes": {
+        "0784DC": "Use $B754 in the documented descriptor bank $06. Bytes +5 through +9 are 0, 0, 8, 8, 8.",
+        "0784DF": "Store the descriptor word for shared collision code."
+      },
+      "count": 2
+    },
+    {
+      "at": "078599",
+      "m": 8,
+      "x": 8,
+      "role": "Falling wheel selects the unextended floor test.",
+      "notes": {
+        "078599": "Integrate and clamp through $07:8937, which leaves A narrow.",
+        "07859E": "Select falling mode before collision.",
+        "0785A0": "The service preserves the caller status and direct page.",
+        "0785A6": "Test only floor bit 2 here.",
+        "0785A8": "Contact enters landing. A miss continues to the separate stage check."
+      },
+      "count": 7
+    },
+    {
+      "at": "07866C",
+      "m": 8,
+      "x": 8,
+      "role": "Rolling wheel prioritizes a wall over floor contact.",
+      "notes": {
+        "078672": "Allow an extended floor probe.",
+        "078674": "Resolve sides before the vertical probes.",
+        "078680": "No floor and no wall enters the saved-height calculation.",
+        "078682": "Clear low velocity byte on supported ground.",
+        "078684": "Clear high velocity byte as well.",
+        "07866C": "Apply direction to horizontal speed. $07:889E restores narrow A and indexes.",
+        "07866F": "Integrate before terrain resolution.",
+        "07867C": "Either side bit selects the stalled state, including simultaneous floor contact."
+      },
+      "count": 12
+    },
+    {
+      "at": "078687",
+      "m": 8,
+      "x": 8,
+      "role": "Loss of support without a wall sets upward velocity from the scheduler snapshot.",
+      "notes": {
+        "078687": "Widen A for word subtraction.",
+        "078689": "Read the scheduler snapshot, not the requested post-motion height.",
+        "078692": "Write signed upward speed in units of 1/256 pixel per update.",
+        "078694": "Restore the byte accumulator before the airborne transition.",
+        "07868C": "Subtract the current integer Y with carry set.",
+        "07868E": "Exchange accumulator bytes. The mask retains the low byte of the difference as the new high byte."
+      },
+      "count": 8
+    },
+    {
+      "at": "0786A3",
+      "m": 8,
+      "x": 8,
+      "role": "Consume side contact in the rolling state.",
+      "notes": {
+        "0786A5": "Set the normal phase to stalled ($06).",
+        "0786A7": "Restart at subphase zero."
+      },
+      "count": 4
+    },
+    {
+      "at": "08CD5E",
+      "m": 8,
+      "x": 8,
+      "role": "Enter from the wheel with D at the slot. Save status and D, switch to wide registers and address the slot through X.",
+      "notes": {
+        "08CD60": "Both A and indexes become 16-bit.",
+        "08CD64": "A null descriptor returns without clearing the previous contact flags.",
+        "08CD67": "X keeps the slot address after the following change of D.",
+        "08CD6B": "Set D to zero for the service scratch area. Unindexed $08 is now distinct from slot +$08.",
+        "08CD6C": "Zero the position restoration switch and its high byte.",
+        "08CD70": "Retain +$2C while clearing the contact byte at +$2B.",
+        "08CD73": "Commit the masked word.",
+        "08CD75": "Resolve sides first. The side service returns with REP #$30 at $08:CEA5.",
+        "08CD78": "Choose floor or ceiling using the resulting position and saved height.",
+        "08CD7B": "Restore the caller slot as direct page.",
+        "08CD7C": "Restore caller widths before the long return."
+      },
+      "count": 17
+    },
+    {
+      "at": "08CD7D",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the wheel after PLP.",
+      "notes": {
+        "08CD7D": "The wheel resumes with byte A and indexes."
+      },
+      "count": 1
+    },
+    {
+      "at": "08CD8D",
+      "m": 16,
+      "x": 16,
+      "role": "Choose the vertical direction after side resolution.",
+      "notes": {
+        "08CD8D": "Read current integer Y.",
+        "08CD8F": "Compare against saved Y using a 16-bit subtraction.",
+        "08CD91": "When the integer Y has not changed, inspect vertical speed.",
+        "08CD93": "A nonnegative nonzero difference selects floor. A negative difference falls through to ceiling at $CD95."
+      },
+      "count": 4
+    },
+    {
+      "at": "08CD85",
+      "m": 16,
+      "x": 16,
+      "role": "Resolve the equal-height case from signed vertical velocity.",
+      "notes": {
+        "08CD85": "Positive velocity moves upward because integration subtracts it from Y.",
+        "08CD87": "Zero velocity uses the scratch switch.",
+        "08CD89": "Positive velocity selects ceiling.",
+        "08CD8B": "Negative velocity selects floor."
+      },
+      "count": 4
+    },
+    {
+      "at": "08CD7E",
+      "m": 16,
+      "x": 16,
+      "role": "Resolve equal Y and zero velocity.",
+      "notes": {
+        "08CD80": "The switch was cleared on entry. Zero still tests the floor.",
+        "08CD82": "Nonzero skips the vertical test and narrows the registers."
+      },
+      "count": 4
+    },
+    {
+      "at": "08CDE2",
+      "m": 16,
+      "x": 16,
+      "role": "Construct center, left and right floor probes in that order. The descriptor offsets are byte quantities and Y indexes the descriptor as a word.",
+      "notes": {
+        "08CDE2": "Narrow A only, keeping X and Y wide.",
+        "08CDE4": "Default to four pixels beyond the bottom.",
+        "08CDEA": "Retain four if the global mode is zero.",
+        "08CDEC": "Otherwise start with six.",
+        "08CDF1": "Only zero slot mode keeps the extra distance.",
+        "08CDF3": "Override either default with zero for the falling wheel.",
+        "08CDF7": "Mark the center sample with bit 7.",
+        "08CDF9": "Store the marker and distance outside the slot.",
+        "08CDFB": "Read the descriptor address from the slot.",
+        "08CE01": "Add half-height to the descriptor Y offset.",
+        "08CE04": "The ordinary wheel stores +8 as the unextended bottom offset.",
+        "08CE0B": "Facing bit 6 clear leaves the X offset alone. Otherwise negate it.",
+        "08CE10": "The ordinary descriptor has zero X bias in either direction.",
+        "08CE12": "Test center first.",
+        "08CE15": "A nonzero result skips both corners.",
+        "08CE19": "Clear only bit 7, keeping the search distance for both corner calls.",
+        "08CE1B": "Subsequent samples cannot satisfy the center-only slope checks.",
+        "08CE24": "Negate the center bias only when facing bit 6 is set.",
+        "08CE2A": "Subtract half-width from signed center bias.",
+        "08CE2D": "Left offset is -8 on this wheel.",
+        "08CE2F": "Test the left corner.",
+        "08CE32": "A left hit skips the right corner.",
+        "08CE39": "Read the same facing bit for the right corner.",
+        "08CE3B": "A clear bit skips the two's complement adjustment.",
+        "08CE41": "Add half-width.",
+        "08CE44": "Right offset is +8.",
+        "08CE46": "Last sample also replaces the raw material byte, even on a miss.",
+        "08CE49": "Restore both widths to 16 bits for the enclosing routine."
+      },
+      "count": 50
+    },
+    {
+      "at": "08CB6F",
+      "m": 8,
+      "x": 16,
+      "role": "Build a pixel sample, one-based local coordinates and a material lookup from the current probe offsets.",
+      "notes": {
+        "08CB71": "Save the 8-bit A and 16-bit index mode used by the floor probe.",
+        "08CB74": "Ensure both indexes are wide.",
+        "08CB76": "Start the signed X extension at zero.",
+        "08CB7A": "A negative byte needs high byte $FF.",
+        "08CB7F": "Add signed displacement to the integer X. Its fractional byte is excluded.",
+        "08CB81": "Store the low sample coordinate.",
+        "08CB87": "Finish the word with carry and sign extension.",
+        "08CB89": "Repeat for Y.",
+        "08CB8D": "A nonnegative Y displacement needs no extension.",
+        "08CB92": "Add the temporarily extended foot to the integer Y.",
+        "08CB94": "Store low sample Y.",
+        "08CB98": "Retain the tile-aligned low byte, leaving the addition carry intact.",
+        "08CB9E": "Complete the sample Y word.",
+        "08CBA0": "Complete the aligned tile-top Y word.",
+        "08CBA7": "Local X is (sample X & 15) + 1, ranging from 1 through 16.",
+        "08CBAE": "Local Y is (sample Y & 15) + 1.",
+        "08CBB0": "Widen A for map and material-table reads.",
+        "08CBB2": "Convert the sample coordinates into a map word offset.",
+        "08CBB5": "Use the map word at $7E:2800 + X as the material-table byte offset.",
+        "08CBBD": "Copy the low word of the material-table address.",
+        "08CBC2": "The low byte of this second word supplies the bank for [$10].",
+        "08CBC4": "Read through the 24-bit base with the map word in Y.",
+        "08CBC6": "Return only the low byte, including the two upper material flags.",
+        "08CBC9": "Restore the caller's widths before popping X."
+      },
+      "count": 47
+    },
+    {
+      "at": "08CBCA",
+      "m": 8,
+      "x": 16,
+      "role": "Return from the material lookup in the floor caller's mode.",
+      "notes": {
+        "08CBCA": "Restore the full slot address in X.",
+        "08CBCB": "Restore D, which is zero for this caller."
+      },
+      "count": 3
+    },
+    {
+      "at": "08D14E",
+      "m": 8,
+      "x": 16,
+      "role": "Temporarily extend the probe, restore its geometry, then dispatch through a 64-entry material table.",
+      "notes": {
+        "08D150": "Preserve the base bottom offset on the stack.",
+        "08D153": "Exclude the center marker from the distance.",
+        "08D158": "Only the material sample uses this extended offset.",
+        "08D15A": "Obtain the full material byte and local coordinates.",
+        "08D15D": "Overwrite the last vertical sample in the slot.",
+        "08D15F": "Keep the full material for later flag tests.",
+        "08D161": "Only six low bits select a handler.",
+        "08D163": "Double the class for a table with two-byte entries.",
+        "08D164": "The XBA, zero load and second XBA clear the upper accumulator byte before the 16-bit transfer.",
+        "08D169": "Save the zero-extended byte offset, from $00 to $7E.",
+        "08D16B": "Save the slot base before using X as the table index.",
+        "08D16E": "Restore the unextended geometric offset before resolving the sample.",
+        "08D176": "Clear floor bit 2 while retaining the side results.",
+        "08D17E": "Replace sample Y scratch with the base bottom offset.",
+        "08D180": "Sign-extend the displacement into $03 if negative.",
+        "08D186": "Save integer X over the now-consumed material pointer.",
+        "08D18A": "Save integer Y for optional restoration.",
+        "08D18C": "Load the even handler index.",
+        "08D18E": "Call the program-bank word at $08:D1AA + 2 * (material & $3F).",
+        "08D191": "A zero result takes the miss path.",
+        "08D199": "On success set bit 2 of slot +$2B.",
+        "08D19B": "Run the shared success hook. Its additional stores require negative $1F2E.",
+        "08D19E": "Restore pre-handler coordinates only if scratch $14 requests it.",
+        "08D1A1": "Report success so the caller skips later samples."
+      },
+      "count": 45
+    },
+    {
+      "at": "08D1A4",
+      "m": 8,
+      "x": 16,
+      "role": "Restore the slot pointer on a floor miss.",
+      "notes": {
+        "08D1A4": "Recover the slot base on the miss path.",
+        "08D1A6": "A zero restoration switch leaves the zero flag set, so sampling can continue."
+      },
+      "count": 3
+    },
+    {
+      "at": "08CEA8",
+      "m": 8,
+      "x": 16,
+      "role": "Conditional restoration of the two integer coordinates.",
+      "notes": {
+        "08CEAA": "With the switch clear, return without changing either coordinate.",
+        "08CEAE": "Otherwise restore saved X.",
+        "08CEB2": "Restore saved Y."
+      },
+      "count": 7
+    },
+    {
+      "at": "08D5A9",
+      "m": 8,
+      "x": 16,
+      "role": "Shared success hook.",
+      "notes": {
+        "08D5AC": "Skip both clears unless mode bit 7 is set.",
+        "08D5AE": "Clear the low byte at $0A51.",
+        "08D5B1": "Clear its adjacent high byte."
+      },
+      "count": 5
+    },
+    {
+      "at": "08D242",
+      "m": 8,
+      "x": 16,
+      "role": "Ordinary solid floor handler. Resolve with the sampled local Y and the configured extension.",
+      "notes": {
+        "08D242": "Recover the slot address.",
+        "08D246": "Use the one-based tile Y as an unsigned penetration count.",
+        "08D248": "Clear the high byte for word subtraction.",
+        "08D24A": "Widen A and clear carry.",
+        "08D252": "Skip the additional mode-specific write when the low byte of $1F2E is zero.",
+        "08D254": "Clear a word at slot-relative $A7 only in that additional mode.",
+        "08D258": "Remove the center marker and any high byte from the distance.",
+        "08D25C": "Add the search depth to the current integer origin.",
+        "08D25F": "Subtract one-based local Y. This places the original bottom one pixel above the sampled tile.",
+        "08D261": "Write only integer Y, preserving the slot's fractional byte.",
+        "08D265": "Clear the slot's override on this successful solid-floor path.",
+        "08D267": "Return a nonzero floor result."
+      },
+      "count": 20
+    },
+    {
+      "at": "08D26A",
+      "m": 8,
+      "x": 16,
+      "role": "Class $01 accepts only the center sample.",
+      "notes": {
+        "08D26C": "The marker selects the class $01 height calculation.",
+        "08D26E": "Corners report zero."
+      },
+      "count": 3
+    },
+    {
+      "at": "08D271",
+      "m": 8,
+      "x": 16,
+      "role": "Class $01 uses H = 16 - floor(localX / 2) with one-based coordinates.",
+      "notes": {
+        "08D274": "Use half the one-based X as the subtrahend.",
+        "08D27B": "Compare the height threshold with one-based local Y.",
+        "08D27D": "Carry clear means local Y is strictly greater than H, so snap.",
+        "08D27F": "Equality is a miss."
+      },
+      "count": 9
+    },
+    {
+      "at": "08D282",
+      "m": 8,
+      "x": 16,
+      "role": "Class $02 also requires the center sample.",
+      "notes": {
+        "08D284": "Only the marked center reaches the height check.",
+        "08D286": "A corner cannot support this slope."
+      },
+      "count": 3
+    },
+    {
+      "at": "08D289",
+      "m": 8,
+      "x": 16,
+      "role": "Class $02 uses H = 8 - floor(localX / 2).",
+      "notes": {
+        "08D28C": "Increase the subtrahend by eight relative to class $01.",
+        "08D28F": "Keep it in scratch for the shared snap.",
+        "08D298": "Accept only local Y greater than H.",
+        "08D29A": "Return zero for a sample on or above the threshold."
+      },
+      "count": 11
+    },
+    {
+      "at": "08D29D",
+      "m": 8,
+      "x": 16,
+      "role": "Commit the integer Y for classes $01 and $02 before any material-specific secondary effects.",
+      "notes": {
+        "08D29D": "REP clears carry and widens A.",
+        "08D2A1": "Start from the sampled tile top.",
+        "08D2A7": "Subtract the class-specific subtrahend from tile top + 15.",
+        "08D2AA": "Subtract the unextended geometric bottom displacement.",
+        "08D2AC": "Store tile top + H - 1 - bottom. No fractional write occurs here."
+      },
+      "count": 9
+    },
+    {
+      "at": "08D2EA",
+      "m": 8,
+      "x": 16,
+      "role": "Class $03 uses H = 8 + floor(localX / 2).",
+      "notes": {
+        "08D2EC": "Reject corner probes.",
+        "08D2F4": "Store the threshold directly.",
+        "08D2F8": "Reject local Y less than or equal to H.",
+        "08D2FA": "Use the common increasing-height snap."
+      },
+      "count": 10
+    },
+    {
+      "at": "08D2FC",
+      "m": 8,
+      "x": 16,
+      "role": "Class $04 uses H = floor(localX / 2).",
+      "notes": {
+        "08D2FE": "Reject corner probes.",
+        "08D303": "Store the halved one-based X without the extra eight.",
+        "08D307": "Only a strictly deeper local Y falls through."
+      },
+      "count": 7
+    },
+    {
+      "at": "08D309",
+      "m": 8,
+      "x": 16,
+      "role": "Commit the integer Y for classes $03 and $04.",
+      "notes": {
+        "08D309": "Widen A and clear carry.",
+        "08D30F": "Add the threshold to the aligned tile top.",
+        "08D311": "Use the preceding ADC carry directly. Without carry out, SBC subtracts one additional pixel.",
+        "08D313": "Store the integer result before later material-specific effects."
+      },
+      "count": 6
+    },
+    {
+      "at": "08D351",
+      "m": 8,
+      "x": 16,
+      "role": "Common rejection for classes $01 through $08 and several table entries.",
+      "notes": {
+        "08D351": "A zero return lets the caller try the next probe."
+      },
+      "count": 2
+    },
+    {
+      "at": "08D354",
+      "m": 8,
+      "x": 16,
+      "role": "Class $05 threshold base.",
+      "notes": {
+        "08D354": "Start at 16.",
+        "08D356": "Use the decreasing quarter-slope routine."
+      },
+      "count": 2
+    },
+    {
+      "at": "08D358",
+      "m": 8,
+      "x": 16,
+      "role": "Class $06 threshold base.",
+      "notes": {
+        "08D358": "Start at 12.",
+        "08D35A": "Join the same quarter-slope routine."
+      },
+      "count": 2
+    },
+    {
+      "at": "08D35C",
+      "m": 8,
+      "x": 16,
+      "role": "Class $07 threshold base.",
+      "notes": {
+        "08D35C": "Start at 8.",
+        "08D35E": "Join the same quarter-slope routine."
+      },
+      "count": 2
+    },
+    {
+      "at": "08D360",
+      "m": 8,
+      "x": 16,
+      "role": "Class $08 threshold base.",
+      "notes": {
+        "08D360": "Start at 4 and fall through."
+      },
+      "count": 1
+    },
+    {
+      "at": "08D362",
+      "m": 8,
+      "x": 16,
+      "role": "Classes $05 through $08 use H = base - floor(localX / 4).",
+      "notes": {
+        "08D362": "Save the selected base with zero extension.",
+        "08D368": "A corner lacks the center marker and cannot snap.",
+        "08D36E": "Two shifts divide one-based local X by four.",
+        "08D373": "Compute the threshold in pixels.",
+        "08D377": "Reject local Y at or above the surface, including equality.",
+        "08D379": "Clear carry and widen A for the integer coordinate.",
+        "08D37F": "Add the base to the aligned tile top.",
+        "08D381": "Subtract the quarter term using the carry from the addition. A clear carry subtracts one more pixel.",
+        "08D384": "Subtract the geometric bottom with carry explicitly set.",
+        "08D386": "Commit the integer origin before the secondary material path."
+      },
+      "count": 21
+    },
+    {
+      "at": "08D3C4",
+      "m": 8,
+      "x": 16,
+      "role": "Class $09 threshold base.",
+      "notes": {
+        "08D3C4": "Start at 12.",
+        "08D3C6": "Use the increasing quarter-slope routine."
+      },
+      "count": 2
+    },
+    {
+      "at": "08D3C8",
+      "m": 8,
+      "x": 16,
+      "role": "Class $0A threshold base.",
+      "notes": {
+        "08D3C8": "Start at 8.",
+        "08D3CA": "Join the same quarter-slope routine."
+      },
+      "count": 2
+    },
+    {
+      "at": "08D3CC",
+      "m": 8,
+      "x": 16,
+      "role": "Class $0B threshold base.",
+      "notes": {
+        "08D3CC": "Start at 4.",
+        "08D3CE": "Join the same quarter-slope routine."
+      },
+      "count": 2
+    },
+    {
+      "at": "08D3D0",
+      "m": 8,
+      "x": 16,
+      "role": "Class $0C threshold base.",
+      "notes": {
+        "08D3D0": "Start at zero and fall through."
+      },
+      "count": 1
+    },
+    {
+      "at": "08D3D2",
+      "m": 8,
+      "x": 16,
+      "role": "Classes $09 through $0C use H = base + floor(localX / 4).",
+      "notes": {
+        "08D3D2": "Save the selected base as a word.",
+        "08D3D8": "Reject corners. Only the center sets the marker in scratch $08.",
+        "08D3DF": "Add the base to the quarter term.",
+        "08D3E1": "Keep H for the snap.",
+        "08D3E5": "Require one-based local Y greater than H.",
+        "08D3E7": "Widen A and clear carry.",
+        "08D3ED": "Add H to tile top.",
+        "08D3EF": "Subtract the unextended geometric bottom and the inverse carry from the previous addition.",
+        "08D3F1": "Commit integer Y without changing the fraction."
+      },
+      "count": 18
+    },
+    {
+      "at": "08D42F",
+      "m": 8,
+      "x": 16,
+      "role": "Reject the second group of quarter slopes.",
+      "notes": {
+        "08D42F": "Return zero so a later probe can run."
+      },
+      "count": 2
+    }
+  ],
+  "fields": [
+    {
+      "base": "Weapon slot, direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Slot activity. Zero is skipped by both scans. Only a negative value dispatches in the alternate scan.",
+      "refs": [
+        "00D0A8",
+        "00D0CA",
+        "00D0CE"
+      ]
+    },
+    {
+      "base": "Weapon slot, direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Weapon ID. The ordinary wheel is $0A. Its index is doubled for the word table.",
+      "refs": [
+        "00D100",
+        "00D102",
+        "00D104"
+      ]
+    },
+    {
+      "base": "Weapon slot, direct page",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Integer X snapshot before ordinary dispatch, in pixels.",
+      "refs": [
+        "00D0F4"
+      ]
+    },
+    {
+      "base": "Weapon slot, direct page",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Integer Y snapshot before ordinary dispatch, in pixels. The alternate entry skips the store.",
+      "refs": [
+        "00D0F8",
+        "078689"
+      ]
+    },
+    {
+      "base": "Weapon slot, direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity with eight fractional bits. On support loss only the wrapped low byte of saved Y minus current Y survives as the integer component.",
+      "refs": [
+        "078682",
+        "078684",
+        "078692"
+      ]
+    },
+    {
+      "base": "Weapon slot, direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor address in the assumed $06 data bank. A zero word bypasses the service before it clears contact bits.",
+      "refs": [
+        "0784DF",
+        "08CD62",
+        "08CDFB"
+      ]
+    },
+    {
+      "base": "Weapon slot, direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Zero permits the extra floor search distance. Nonzero suppresses it. The ordinary solid handler clears the mode on contact.",
+      "refs": [
+        "07859E",
+        "078672",
+        "08CDEF",
+        "08D265"
+      ]
+    },
+    {
+      "base": "Global low RAM",
+      "offset": "$1F2E",
+      "size": 1,
+      "meaning": "Shared collision mode. A nonzero value selects six instead of four extra pixels unless the slot overrides the distance.",
+      "refs": [
+        "00CF12",
+        "00CF1E",
+        "08CDE7"
+      ]
+    },
+    {
+      "base": "Weapon slot indexed by X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels. The lookup adds signed +$29 without the fraction at +$04.",
+      "refs": [
+        "08CB7F",
+        "08CB83",
+        "08D184",
+        "08CEAE"
+      ]
+    },
+    {
+      "base": "Weapon slot indexed by X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels. This is compared to the previous sample and adjusted by contact handlers. Fractional +$07 is separate.",
+      "refs": [
+        "08CD8D",
+        "08CB92",
+        "08CB9A",
+        "08D188",
+        "08CEB2",
+        "08D261",
+        "08D2AC",
+        "08D313",
+        "08D386",
+        "08D3F1"
+      ]
+    },
+    {
+      "base": "Weapon slot indexed by X",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Signed horizontal probe displacement in pixels. The wheel's bottom probes use 0, -8, then +8.",
+      "refs": [
+        "08CE10",
+        "08CE2D",
+        "08CE44",
+        "08CB78"
+      ]
+    },
+    {
+      "base": "Weapon slot indexed by X",
+      "offset": "+$2A",
+      "size": 1,
+      "meaning": "Signed vertical probe displacement. Base +8 is temporarily extended for material lookup only.",
+      "refs": [
+        "08CE04",
+        "08D158",
+        "08CB8B",
+        "08D16E"
+      ]
+    },
+    {
+      "base": "Weapon slot indexed by X",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Bits 0 and 1 denote side contact and bit 2 denotes floor contact. The entry masks the word to preserve adjacent +$2C.",
+      "refs": [
+        "08CD6E",
+        "08CD73",
+        "08D176",
+        "08D199",
+        "078678",
+        "07867A",
+        "07867E"
+      ]
+    },
+    {
+      "base": "Weapon slot indexed by X",
+      "offset": "+$2E",
+      "size": 1,
+      "meaning": "Raw last vertical material sampled. Each attempted bottom probe replaces it before masking for dispatch.",
+      "refs": [
+        "08D15D",
+        "08D161"
+      ]
+    },
+    {
+      "base": "Descriptor at DB:$B754",
+      "offset": "+$05",
+      "size": 4,
+      "meaning": "Signed X and Y center offsets followed by horizontal and vertical half-extents in pixels. The wheel uses 0, 0, 8 and 8.",
+      "refs": [
+        "08CDFD",
+        "08CE01",
+        "08CE06",
+        "08CE2A",
+        "08CE41"
+      ]
+    },
+    {
+      "base": "Service scratch, D = 0",
+      "offset": "$08",
+      "size": 1,
+      "meaning": "Bit 7 enables center slope tests. Bits 0 through 6 hold additional search depth in pixels.",
+      "refs": [
+        "08CDF9",
+        "08CE1B",
+        "08D151",
+        "08D153",
+        "08D256",
+        "08D26A",
+        "08D282",
+        "08D2EA",
+        "08D2FC",
+        "08D366",
+        "08D3D6"
+      ]
+    },
+    {
+      "base": "Service scratch, D = 0",
+      "offset": "$02",
+      "size": 2,
+      "meaning": "First the two-byte sample Y, then the signed geometric foot offset without the extra search depth.",
+      "refs": [
+        "08CB94",
+        "08CB9E",
+        "08D17A",
+        "08D17E",
+        "08D182"
+      ]
+    },
+    {
+      "base": "Service scratch, D = 0",
+      "offset": "$0A",
+      "size": 2,
+      "meaning": "Y pixel coordinate of the top of the sampled 16-pixel tile.",
+      "refs": [
+        "08CB98",
+        "08CBA0",
+        "08D2A1",
+        "08D30D",
+        "08D37D",
+        "08D3EB"
+      ]
+    },
+    {
+      "base": "Service scratch, D = 0",
+      "offset": "$0C",
+      "size": 1,
+      "meaning": "One-based horizontal coordinate within a 16-pixel tile.",
+      "refs": [
+        "08CBA7",
+        "08D271",
+        "08D289",
+        "08D2EE",
+        "08D300",
+        "08D36A",
+        "08D3DA"
+      ]
+    },
+    {
+      "base": "Service scratch, D = 0",
+      "offset": "$0E",
+      "size": 1,
+      "meaning": "One-based vertical coordinate within a 16-pixel tile, after adding the search depth.",
+      "refs": [
+        "08CBAE",
+        "08D244",
+        "08D27B",
+        "08D296",
+        "08D2F6",
+        "08D305",
+        "08D375",
+        "08D3E3"
+      ]
+    },
+    {
+      "base": "Service scratch, D = 0",
+      "offset": "$10",
+      "size": 4,
+      "meaning": "Temporary long material base in bytes $10 through $12, then overwritten with word X and word Y for conditional restoration. This differs from the scheduler snapshot in the slot.",
+      "refs": [
+        "08CBBD",
+        "08CBC2",
+        "08CBC4",
+        "08D186",
+        "08D18A",
+        "08CEAC",
+        "08CEB0"
+      ]
+    },
+    {
+      "base": "Service scratch, D = 0",
+      "offset": "$14",
+      "size": 1,
+      "meaning": "Coordinate restoration switch. The entry clears the word, while the helper tests its low byte.",
+      "refs": [
+        "08CD6C",
+        "08CEA8"
+      ]
+    },
+    {
+      "base": "Service scratch, D = 0",
+      "offset": "$18",
+      "size": 1,
+      "meaning": "Full sampled material, retained separately from the six-bit table class.",
+      "refs": [
+        "08D15F"
+      ]
+    },
+    {
+      "base": "Service scratch, D = 0",
+      "offset": "$28",
+      "size": 2,
+      "meaning": "Even byte offset into a table of 64 program-bank pointers.",
+      "refs": [
+        "08D169",
+        "08D18C",
+        "08D18E"
+      ]
+    },
+    {
+      "base": "Service scratch, D = 0",
+      "offset": "$2C",
+      "size": 2,
+      "meaning": "Slot address retained while X carries the handler index.",
+      "refs": [
+        "08D16B",
+        "08D193",
+        "08D1A4"
+      ]
+    },
+    {
+      "base": "Service scratch, D = 0",
+      "offset": "$00",
+      "size": 2,
+      "meaning": "Reused after material lookup for the solid penetration count or slope threshold term. The caller clears the high byte before the slope dispatch.",
+      "refs": [
+        "08D178",
+        "08D246",
+        "08D274",
+        "08D28F",
+        "08D2F4",
+        "08D303",
+        "08D36E",
+        "08D3E1"
+      ]
+    },
+    {
+      "base": "Service scratch, D = 0",
+      "offset": "$06",
+      "size": 2,
+      "meaning": "Zero-extended threshold base for the quarter slopes, in pixels.",
+      "refs": [
+        "08D362",
+        "08D364",
+        "08D3D2",
+        "08D3D4"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00CEBB",
+      "width": 2,
+      "bank": "00",
+      "target": "00D0A0",
+      "use": "00CEBA",
+      "meaning": "Ordinary pool scan selected when $1F25 is zero."
+    },
+    {
+      "at": "00D0AD",
+      "width": 2,
+      "bank": "00",
+      "target": "00D0F0",
+      "use": "00D0AC",
+      "meaning": "Subroutine entry before the two word snapshots."
+    },
+    {
+      "at": "00D0D1",
+      "width": 2,
+      "bank": "00",
+      "target": "00D0FA",
+      "use": "00D0D0",
+      "meaning": "Alternate subroutine entry past those snapshots."
+    },
+    {
+      "at": "00F921",
+      "width": 2,
+      "bank": "00",
+      "target": "00F98B",
+      "use": "00D104",
+      "meaning": "Program-bank weapon table $F90D, two-byte entries, ID $0A at byte offset $14."
+    },
+    {
+      "at": "00F98C",
+      "width": 3,
+      "bank": "07",
+      "target": "07848D",
+      "use": "00F98B",
+      "meaning": "Long operand names the ordinary wheel controller."
+    },
+    {
+      "at": "0784DD",
+      "width": 2,
+      "bank": "06",
+      "target": "06B754",
+      "use": "0784DC",
+      "meaning": "Immediate descriptor word later used via slot +$20. The bank is supplied by DB, not the immediate."
+    },
+    {
+      "at": "0785A1",
+      "width": 3,
+      "bank": "08",
+      "target": "08CD5E",
+      "use": "0785A0",
+      "meaning": "Long terrain call with the falling override set."
+    },
+    {
+      "at": "078675",
+      "width": 3,
+      "bank": "08",
+      "target": "08CD5E",
+      "use": "078674",
+      "meaning": "Long terrain call with the rolling override clear."
+    },
+    {
+      "at": "08CD76",
+      "width": 2,
+      "bank": "08",
+      "target": "08CE4C",
+      "use": "08CD75",
+      "meaning": "Side resolution runs before direction selection."
+    },
+    {
+      "at": "08CD79",
+      "width": 2,
+      "bank": "08",
+      "target": "08CD8D",
+      "use": "08CD78",
+      "meaning": "Select the vertical branch using integer Y and its snapshot."
+    },
+    {
+      "at": "08CE13",
+      "width": 2,
+      "bank": "08",
+      "target": "08D14E",
+      "use": "08CE12",
+      "meaning": "Center probe passes the marker in scratch $08."
+    },
+    {
+      "at": "08CE30",
+      "width": 2,
+      "bank": "08",
+      "target": "08D14E",
+      "use": "08CE2F",
+      "meaning": "Left probe reuses the floor routine without the marker."
+    },
+    {
+      "at": "08CE47",
+      "width": 2,
+      "bank": "08",
+      "target": "08D14E",
+      "use": "08CE46",
+      "meaning": "Right probe follows two misses."
+    },
+    {
+      "at": "08D15B",
+      "width": 2,
+      "bank": "08",
+      "target": "08CB6F",
+      "use": "08D15A",
+      "meaning": "Compute the sampled position and material with D already zero."
+    },
+    {
+      "at": "08CBB3",
+      "width": 2,
+      "bank": "08",
+      "target": "08CC3C",
+      "use": "08CBB2",
+      "meaning": "Translate scratch coordinates into a WRAM map offset."
+    },
+    {
+      "at": "08D19F",
+      "width": 2,
+      "bank": "08",
+      "target": "08CEA8",
+      "use": "08D19E",
+      "meaning": "Shared conditional position restoration on success."
+    },
+    {
+      "at": "08D19C",
+      "width": 2,
+      "bank": "08",
+      "target": "08D5A9",
+      "use": "08D19B",
+      "meaning": "Conditionally clear a pair of bytes after floor contact."
+    },
+    {
+      "at": "08D210",
+      "width": 2,
+      "bank": "08",
+      "target": "08D242",
+      "use": "08D18E",
+      "meaning": "Class $33 uses the ordinary solid floor handler, as do $13, $34 through $36 and $3B through $3D."
+    },
+    {
+      "at": "08D1AC",
+      "width": 2,
+      "bank": "08",
+      "target": "08D26A",
+      "use": "08D18E",
+      "meaning": "Class $01 is a center-only half slope. Table base $08:D1AA, two-byte program-bank entries indexed by the masked class times two."
+    },
+    {
+      "at": "08D1AE",
+      "width": 2,
+      "bank": "08",
+      "target": "08D282",
+      "use": "08D18E",
+      "meaning": "Class $02 is a center-only half slope. Table base $08:D1AA, two-byte program-bank entries indexed by the masked class times two."
+    },
+    {
+      "at": "08D1B0",
+      "width": 2,
+      "bank": "08",
+      "target": "08D2EA",
+      "use": "08D18E",
+      "meaning": "Class $03 is a center-only half slope. Table base $08:D1AA, two-byte program-bank entries indexed by the masked class times two."
+    },
+    {
+      "at": "08D1B2",
+      "width": 2,
+      "bank": "08",
+      "target": "08D2FC",
+      "use": "08D18E",
+      "meaning": "Class $04 is a center-only half slope. Table base $08:D1AA, two-byte program-bank entries indexed by the masked class times two."
+    },
+    {
+      "at": "08D1B4",
+      "width": 2,
+      "bank": "08",
+      "target": "08D354",
+      "use": "08D18E",
+      "meaning": "Class $05 is a center-only quarter slope. Table base $08:D1AA, two-byte program-bank entries indexed by the masked class times two."
+    },
+    {
+      "at": "08D1B6",
+      "width": 2,
+      "bank": "08",
+      "target": "08D358",
+      "use": "08D18E",
+      "meaning": "Class $06 is a center-only quarter slope. Table base $08:D1AA, two-byte program-bank entries indexed by the masked class times two."
+    },
+    {
+      "at": "08D1B8",
+      "width": 2,
+      "bank": "08",
+      "target": "08D35C",
+      "use": "08D18E",
+      "meaning": "Class $07 is a center-only quarter slope. Table base $08:D1AA, two-byte program-bank entries indexed by the masked class times two."
+    },
+    {
+      "at": "08D1BA",
+      "width": 2,
+      "bank": "08",
+      "target": "08D360",
+      "use": "08D18E",
+      "meaning": "Class $08 is a center-only quarter slope. Table base $08:D1AA, two-byte program-bank entries indexed by the masked class times two."
+    },
+    {
+      "at": "08D1BC",
+      "width": 2,
+      "bank": "08",
+      "target": "08D3C4",
+      "use": "08D18E",
+      "meaning": "Class $09 is a center-only quarter slope. Table base $08:D1AA, two-byte program-bank entries indexed by the masked class times two."
+    },
+    {
+      "at": "08D1BE",
+      "width": 2,
+      "bank": "08",
+      "target": "08D3C8",
+      "use": "08D18E",
+      "meaning": "Class $0A is a center-only quarter slope. Table base $08:D1AA, two-byte program-bank entries indexed by the masked class times two."
+    },
+    {
+      "at": "08D1C0",
+      "width": 2,
+      "bank": "08",
+      "target": "08D3CC",
+      "use": "08D18E",
+      "meaning": "Class $0B is a center-only quarter slope. Table base $08:D1AA, two-byte program-bank entries indexed by the masked class times two."
+    },
+    {
+      "at": "08D1C2",
+      "width": 2,
+      "bank": "08",
+      "target": "08D3D0",
+      "use": "08D18E",
+      "meaning": "Class $0C is a center-only quarter slope. Table base $08:D1AA, two-byte program-bank entries indexed by the masked class times two."
+    }
+  ],
+  "gaps": [
+    "The alternate scan dispatches through $00:D0FA only for negative active bytes. Whether that entry is reachable for this wheel and when stale coordinates persist need a slot trace.",
+    "The scheduler sets $1F2E around $08:C314 after the weapon scans and clears it again. The six-pixel variant is a shared service option. No evidence here shows the wheel taking it.",
+    "The descriptor address assumes the documented data bank $06. The side and ceiling resolvers, special floor materials, material-dependent post-snap pushes and stage $0E override are outside the floor arithmetic reviewed here.",
+    "Compare a rolling wheel over a ledge with a fractional Y that crosses an integer boundary, recording +$08, +$24, +$1C, +$2B, +$2E and +$2F before and after collision. Existing host slope tests do not establish this native sequence."
+  ]
+}

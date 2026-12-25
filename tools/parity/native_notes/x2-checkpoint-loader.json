@@ -1,0 +1,852 @@
+{
+  "id": "x2-checkpoint-loader",
+  "game": "X2",
+  "title": "Checkpoint lookup, camera limits and teleport handoff",
+  "summary": "The X2 USA loader resolves two little-endian offsets relative to $06:A4C5. It reads the first four bytes as load selectors, copies geometry and runs an optional write list. The camera starts with both minimum Y words equal to camera Y. Teleport substate $04 tests player +$0F bit 7 before applying the separate minimum from +$14. These words differ in 14 of 63 stored records. For stage $04 checkpoint 0, $06:A7C9 gives $09D0 initially and $0800 later. Checkpoint 2 instead gives $0100 for both, hiding the distinction. XSharp can use the first case to test the handoff. Absolute indexed loads assume DBR $06, consistent with the bank setup at $00:8038-$803B and the $86 LoROM mirror used by MMXCore. The calls use 8-bit A and index registers at the illustrated outer entries. The loader expands the index registers before resolving a record and widens A for word copies. The resolver returns with A narrowed.",
+  "sources": [
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "MegaEDXCore/Research/mmx2-usa-runtime.json",
+    "MegaEDXCore/Research/mmx2-flame-stag.json",
+    "EnemyExtractor/Cpu65816.cs"
+  ],
+  "blocks": [
+    {
+      "at": "009D67",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the checkpoint for the four load selectors.",
+      "notes": {
+        "009D67": "Widen index registers. The immediate at $9D69 is one byte.",
+        "009D75": "Clear the byte at $09D1 before the lookup.",
+        "009D78": "Return the offset to the current record in 16-bit X.",
+        "009D7B": "Read +$00, the object load set.",
+        "009D7E": "Publish the selected object set at $1F18.",
+        "009D84": "Copy +$01 to the tile selector.",
+        "009D8A": "Copy +$02 to the palette selector.",
+        "009D90": "Copy +$03 separately without interpreting its bits.",
+        "009D93": "Restore 8-bit index operations.",
+        "009D95": "Clear the next byte independently of record contents."
+      }
+    },
+    {
+      "at": "009E7A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Enter camera setup from the stage load sequence.",
+      "notes": {
+        "009E7A": "The one-byte LDX operand establishes the narrow index width here.",
+        "009E7C": "Pass X = 0 to the preceding setup helper.",
+        "009E7F": "Call the setup service at $00:815F before entering the camera loader.",
+        "009E82": "Invoke camera setup, which saves its incoming status."
+      }
+    },
+    {
+      "at": "00E690",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve the stage directory and then the checkpoint record.",
+      "notes": {
+        "00E690": "Use A16 for both offsets. X16 is a caller requirement.",
+        "00E692": "Read a word at the checkpoint byte.",
+        "00E695": "Discard the neighboring high byte before doubling.",
+        "00E699": "Save twice the checkpoint number in absolute scratch RAM, independent of D.",
+        "00E69C": "Read the stage byte and its neighbor.",
+        "00E69F": "Keep the low byte only. ASL converts the stage number to a word offset.",
+        "00E6A4": "Load the byte offset of this stage's list, relative to $06:A4C5.",
+        "00E6A7": "Clear carry for the sum.",
+        "00E6A8": "Add twice the checkpoint number to the list offset.",
+        "00E6AC": "Read the record offset at that sum. Both lookups use the same base.",
+        "00E6AF": "Return the full offset in X. Stage $04 checkpoint 2 yields $0342.",
+        "00E6B0": "Restore A8 while retaining X16.",
+        "00E6B2": "Return within program bank $00."
+      }
+    },
+    {
+      "at": "00E5E2",
+      "count": 43,
+      "m": 8,
+      "x": 8,
+      "role": "Install scroll origins and provisional bounds, then apply a write list.",
+      "notes": {
+        "00E5E2": "Save the caller's widths and flags.",
+        "00E5E5": "Prepare X16 for resolution and Y16 for the later selector.",
+        "00E5E9": "Default scroll control to $02 before processing any list.",
+        "00E5EC": "Resolve the active record.",
+        "00E5EF": "Switch to word loads and stores.",
+        "00E5F1": "Read camera X at record +$08.",
+        "00E5F4": "Seed camera X, then its copies at $1E7A and $00B5.",
+        "00E5FD": "Read camera Y at +$0A.",
+        "00E600": "Seed camera Y, then $1E7C and $00B7.",
+        "00E609": "Use this same Y as the effective minimum during entry.",
+        "00E60C": "Use this same Y as the requested minimum too.",
+        "00E60F": "Read background X at +$0C.",
+        "00E612": "Copy the X origin to $1E9D, $1EBA and $00B9.",
+        "00E61B": "Read background Y at +$0E.",
+        "00E61E": "Copy the Y origin to $1EA0, $1EBC and $00BB.",
+        "00E627": "Read +$10, the minimum X.",
+        "00E62A": "Install the effective minimum X.",
+        "00E62D": "Match its requested value.",
+        "00E630": "Read +$12, the maximum X.",
+        "00E633": "Install the effective maximum X.",
+        "00E636": "Match its requested value.",
+        "00E639": "Skip +$14 here. Read maximum Y from +$16.",
+        "00E63C": "Install the effective maximum Y.",
+        "00E63F": "Match its requested value.",
+        "00E642": "Read the word labeled forceX by MMXCore.",
+        "00E645": "Copy it to $1EA2.",
+        "00E648": "Read forceY.",
+        "00E64B": "Copy it to $1EA4.",
+        "00E64E": "The word read overlaps the delay at +$1D.",
+        "00E651": "Keep only the write-list selector at +$1C.",
+        "00E654": "Pass this byte offset directly in Y.",
+        "00E655": "Apply the selected list with D temporarily set to zero.",
+        "00E659": "Restore the saved outer status."
+      }
+    },
+    {
+      "at": "00E65A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the illustrated narrow caller.",
+      "notes": {
+        "00E65A": "The saved flags came from $00:9E82 on this path."
+      }
+    },
+    {
+      "at": "009CBF",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Bind direct page to the player for one spawn call.",
+      "notes": {
+        "009CBF": "Narrow A before binding the direct page.",
+        "009CC1": "Save D.",
+        "009CC2": "Push the player base $09D8.",
+        "009CC5": "Install it as D for the long call.",
+        "009CC6": "Read coordinates and two tail bytes into this player.",
+        "009CCA": "Restore the previous D."
+      }
+    },
+    {
+      "at": "00E65B",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Install checkpoint coordinates and teleport parameters.",
+      "notes": {
+        "00E65B": "Save status so the same routine can also accept a wider caller.",
+        "00E65E": "Require 16-bit indices.",
+        "00E660": "Resolve the current checkpoint again.",
+        "00E663": "Read the delay byte at +$1D. Stage $04 checkpoint 2 gives $12.",
+        "00E666": "Write the delay to player +$64.",
+        "00E668": "Read the last byte at +$1E.",
+        "00E66B": "Write the final byte to player +$69.",
+        "00E66D": "Use word copies for integer positions.",
+        "00E66F": "Read player X at +$04.",
+        "00E672": "Set the X integer at D+$05 without changing its preceding fraction.",
+        "00E674": "Read player Y at +$06.",
+        "00E677": "Set the Y integer at D+$08.",
+        "00E679": "Restore the caller's status."
+      }
+    },
+    {
+      "at": "00E67A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the player copy.",
+      "notes": {
+        "00E67A": "Return to $00:9CCA on the illustrated path."
+      }
+    },
+    {
+      "at": "08A5DC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select a teleport handler by substate byte.",
+      "notes": {
+        "08A5DC": "Read the player's even substate offset.",
+        "08A5DE": "Dispatch via the three program-bank words at $08:A5E1."
+      }
+    },
+    {
+      "at": "08A5E7",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Start descent.",
+      "notes": {
+        "08A5E9": "Select descent substate $02 for the next dispatch.",
+        "08A5EB": "Clear +$2B and +$2C separately.",
+        "08A5EF": "Switch to 16-bit velocity writes.",
+        "08A5F1": "Zero horizontal velocity.",
+        "08A5F6": "Store $F800 as signed 8.8 upward velocity, equivalent to eight pixels downward per update.",
+        "08A5F8": "Resume byte operations.",
+        "08A5FD": "A nonzero $1FB2 skips the optional request.",
+        "08A601": "Submit the optional $10 request.",
+        "08A607": "Select the $6F action through the common helper."
+      }
+    },
+    {
+      "at": "08A60A",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Count down during descent and transition on contact.",
+      "notes": {
+        "08A60A": "Read the checkpoint delay.",
+        "08A60C": "Skip the decrement at zero.",
+        "08A60E": "Reduce a positive delay by one.",
+        "08A612": "Test bit 2 of contact flags.",
+        "08A614": "If clear, follow the normal continuation at $08:A621.",
+        "08A618": "Contact selects substate $04.",
+        "08A61A": "Discard any remaining delay.",
+        "08A61E": "Select action $70 through the common helper."
+      }
+    },
+    {
+      "at": "08A621",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the descent path.",
+      "notes": {
+        "08A621": "Tail-call the continuation without reloading the camera limit."
+      }
+    },
+    {
+      "at": "08A624",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose when to apply the stored minimum Y.",
+      "notes": {
+        "08A624": "Read the current player marker byte.",
+        "08A626": "Wait while its high bit is clear.",
+        "08A628": "With bit 7 set, load the separate minimum Y.",
+        "08A62C": "Continue at the player handler $08:B9B4."
+      }
+    },
+    {
+      "at": "00CF10",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Gate the player collision pass before the camera update.",
+      "notes": {
+        "00CF10": "The frame path sets X8 at $00:CE77 and A8 at $00:CE8A. The immediate here is one byte.",
+        "00CF12": "Set $1F2E to $80 for this pass.",
+        "00CF15": "Test the player processing gate.",
+        "00CF18": "A nonzero byte skips the player collision call.",
+        "00CF1A": "Check whether the current teleport delay allows world collision.",
+        "00CF1E": "Clear $1F2E on both paths.",
+        "00CF21": "Reread the gate independently of the checkpoint delay.",
+        "00CF24": "A nonzero byte also bypasses this camera update group.",
+        "00CF26": "Enter the foreground camera update when the gate is clear."
+      }
+    },
+    {
+      "at": "08C314",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Test the checkpoint delay with D explicitly set to the player.",
+      "notes": {
+        "08C314": "Save the direct page for both exits.",
+        "08C315": "Widen A before loading the player address.",
+        "08C31A": "Set D to $09D8.",
+        "08C31B": "Narrow A so the delay test reads only one byte.",
+        "08C31D": "Read the delay loaded from record +$1D.",
+        "08C31F": "A nonzero delay skips the actor collision solver.",
+        "08C321": "Run the solver when the delay is zero.",
+        "08C325": "Restore the original D.",
+        "08C326": "Return to the common clear at $00:CF1E."
+      }
+    },
+    {
+      "at": "08A62F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the substate marker.",
+      "notes": {
+        "08A62F": "Tail-call the regular continuation while the high bit is clear."
+      }
+    },
+    {
+      "at": "00E67B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Replace the provisional minimum without rewriting camera Y.",
+      "notes": {
+        "00E67B": "Save the caller's status.",
+        "00E67E": "Use 16-bit indices for another lookup.",
+        "00E680": "Resolve using the current stage and checkpoint bytes.",
+        "00E683": "Read the result as a word.",
+        "00E685": "Read the deferred minimum Y at record +$14.",
+        "00E688": "Replace the effective minimum Y.",
+        "00E68B": "Replace the requested minimum Y.",
+        "00E68E": "Restore the caller's status."
+      }
+    },
+    {
+      "at": "00E68F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after updating the two limits.",
+      "notes": {
+        "00E68F": "Return to $08:A62C on the marked path."
+      }
+    },
+    {
+      "at": "01820B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Bridge the camera call to the local list interpreter.",
+      "notes": {
+        "01820B": "Enter with A16 and Y16. The interpreter saves and restores the widths.",
+        "01820E": "Return to the camera setup routine."
+      }
+    },
+    {
+      "at": "01820F",
+      "count": 34,
+      "m": 16,
+      "x": 16,
+      "role": "Read groups of fixed-width writes until a zero group count.",
+      "notes": {
+        "01820F": "Save D before using scratch addresses in page zero.",
+        "018210": "Save flags and register widths.",
+        "018216": "Set D to zero.",
+        "018217": "Use 8-bit counters, stream offsets and data writes.",
+        "018219": "Y is already a byte offset into the word table at $06:A423.",
+        "01821C": "Copy the low pointer byte.",
+        "018221": "Copy the high pointer byte. Indirection retains DBR $06.",
+        "018223": "Restart Y at the start of this list.",
+        "018225": "Read the number of destinations in this group.",
+        "018227": "Zero terminates the entire list.",
+        "01822A": "Store the remaining destination count.",
+        "01822C": "Read the shared number of bytes per destination.",
+        "01822F": "Cache this count for each destination in the group.",
+        "018231": "Read a little-endian destination address.",
+        "018239": "Finish building the indirect write pointer.",
+        "01823B": "Reload the per-destination length.",
+        "01823D": "Read one payload byte.",
+        "018240": "Write to the selected destination. The checkpoint lists target $1E99.",
+        "018243": "After the final byte skip the pointer increment.",
+        "018245": "Use A16 for a word-sized pointer increment.",
+        "018247": "Advance the indirect destination by one.",
+        "01824B": "Continue copying this destination's remaining bytes."
+      }
+    },
+    {
+      "at": "01824D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Consume another destination or the next group.",
+      "notes": {
+        "01824D": "Consume one destination in the current group.",
+        "01824F": "More destinations reuse the current width.",
+        "018251": "Read another group count."
+      }
+    },
+    {
+      "at": "018253",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the status saved at interpreter entry.",
+      "notes": {
+        "018253": "On this camera entry path both widths return to 16 bits."
+      }
+    },
+    {
+      "at": "018254",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return from the local interpreter.",
+      "notes": {
+        "018254": "Restore the caller's direct page.",
+        "018255": "Return to the long-call bridge."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "WRAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Stage index. Only the low byte of the word load participates.",
+      "refs": [
+        "00E69C",
+        "00E69F"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1FB4",
+      "size": 1,
+      "meaning": "Checkpoint index within the stage's own list.",
+      "refs": [
+        "00E692",
+        "00E695"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Temporary byte displacement equal to twice the checkpoint index. This is absolute scratch space even with D at the player.",
+      "refs": [
+        "00E699",
+        "00E6A8"
+      ]
+    },
+    {
+      "base": "Checkpoint tables at $06:A4C5",
+      "offset": "+$00",
+      "size": 26,
+      "meaning": "Thirteen little-endian word offsets, each relative to $06:A4C5. Stage $03 uses $003C and stage $04 uses $0036, so stage order does not imply list order.",
+      "refs": [
+        "00E6A4"
+      ]
+    },
+    {
+      "base": "Checkpoint tables at $06:A4C5",
+      "offset": "+$1A",
+      "size": 126,
+      "meaning": "The 63 word entries from +$1A to +$97 resolve to all 31-byte records starting at +$98, one per offset. Stage $04 uses +$36, +$38 and +$3A. Its third entry is $0342, giving $06:A807. Neither level is an absolute CPU pointer.",
+      "refs": [
+        "00E6A8",
+        "00E6AC",
+        "00E6AF"
+      ]
+    },
+    {
+      "base": "X2 checkpoint record at $06:A4C5 + X",
+      "offset": "+$00",
+      "size": 4,
+      "meaning": "Object, tile, palette and fourth selector bytes copied in order to $1F18-$1F1B. MMXCore calls the fourth byte byte0.",
+      "refs": [
+        "009D7B",
+        "009D7E",
+        "009D84",
+        "009D8A",
+        "009D90"
+      ]
+    },
+    {
+      "base": "X2 checkpoint record at $06:A4C5 + X",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Initial integer player X in pixels. Stage $04 checkpoint 2 uses $0C80.",
+      "refs": [
+        "00E66F",
+        "00E672"
+      ]
+    },
+    {
+      "base": "X2 checkpoint record at $06:A4C5 + X",
+      "offset": "+$06",
+      "size": 2,
+      "meaning": "Initial integer player Y in pixels. Stage $04 checkpoint 2 uses $0100.",
+      "refs": [
+        "00E674",
+        "00E677"
+      ]
+    },
+    {
+      "base": "X2 checkpoint record at $06:A4C5 + X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Initial camera X in pixels. Copied to $1E5D, $1E7A and $00B5.",
+      "refs": [
+        "00E5F1",
+        "00E5F4",
+        "00E5F7",
+        "00E5FA"
+      ]
+    },
+    {
+      "base": "X2 checkpoint record at $06:A4C5 + X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Initial camera Y in pixels. Also used for both minimum Y words before the player transition.",
+      "refs": [
+        "00E5FD",
+        "00E600",
+        "00E609",
+        "00E60C"
+      ]
+    },
+    {
+      "base": "X2 checkpoint record at $06:A4C5 + X",
+      "offset": "+$0C",
+      "size": 4,
+      "meaning": "Two little-endian background origin words in X then Y order, each copied to three RAM locations.",
+      "refs": [
+        "00E60F",
+        "00E612",
+        "00E61B",
+        "00E61E"
+      ]
+    },
+    {
+      "base": "X2 checkpoint record at $06:A4C5 + X",
+      "offset": "+$10",
+      "size": 4,
+      "meaning": "Minimum and maximum X in pixels. Each word seeds both the effective and requested bounds.",
+      "refs": [
+        "00E627",
+        "00E62A",
+        "00E62D",
+        "00E630",
+        "00E633",
+        "00E636"
+      ]
+    },
+    {
+      "base": "X2 checkpoint record at $06:A4C5 + X",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Deferred minimum Y in pixels. Stage $08 checkpoint 2 at $06:AA92 has camera Y $0220 and minimum Y $0100.",
+      "refs": [
+        "00E685",
+        "00E688",
+        "00E68B"
+      ]
+    },
+    {
+      "base": "X2 checkpoint record at $06:A4C5 + X",
+      "offset": "+$16",
+      "size": 2,
+      "meaning": "Maximum Y in pixels, installed during the initial copy.",
+      "refs": [
+        "00E639",
+        "00E63C",
+        "00E63F"
+      ]
+    },
+    {
+      "base": "X2 checkpoint record at $06:A4C5 + X",
+      "offset": "+$18",
+      "size": 4,
+      "meaning": "Two parameter words copied to $1EA2 and $1EA4. The importer labels these forceX and forceY.",
+      "refs": [
+        "00E642",
+        "00E645",
+        "00E648",
+        "00E64B"
+      ]
+    },
+    {
+      "base": "X2 checkpoint record at $06:A4C5 + X",
+      "offset": "+$1C",
+      "size": 1,
+      "meaning": "Byte offset into the word table at $06:A423. Across the 63 records, 44 select $00, eight select $0E and eleven select $10. These leave $1E99 at $02 or replace it with $04 or $0C respectively.",
+      "refs": [
+        "00E64E",
+        "00E651",
+        "00E654",
+        "00E655",
+        "018219"
+      ]
+    },
+    {
+      "base": "X2 checkpoint record at $06:A4C5 + X",
+      "offset": "+$1D",
+      "size": 1,
+      "meaning": "Teleport collision delay written to player +$64. Substate $02 decrements it if positive and clears it on contact.",
+      "refs": [
+        "00E663",
+        "00E666",
+        "08A60A",
+        "08A60E",
+        "08A61A",
+        "08C31D",
+        "08C31F"
+      ]
+    },
+    {
+      "base": "X2 checkpoint record at $06:A4C5 + X",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Final byte copied to player +$69, including $40 for stage $04 checkpoint 2.",
+      "refs": [
+        "00E668",
+        "00E66B"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E6A",
+      "size": 2,
+      "meaning": "Effective minimum camera Y, first from +$0A then from +$14.",
+      "refs": [
+        "00E609",
+        "00E688"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E78",
+      "size": 2,
+      "meaning": "Requested minimum camera Y, changed at the same two sites as the effective value.",
+      "refs": [
+        "00E60C",
+        "00E68B"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E99",
+      "size": 1,
+      "meaning": "Scroll control initialized to $02. The selected nonempty lists each contain a single one-byte assignment to this address.",
+      "refs": [
+        "00E5E9",
+        "018240"
+      ]
+    },
+    {
+      "base": "Player direct page at $09D8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Byte offset into the three teleport state pointers, progressing from 0 to 2 to 4.",
+      "refs": [
+        "08A5DC",
+        "08A5E9",
+        "08A618"
+      ]
+    },
+    {
+      "base": "Player direct page at $09D8",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit 7 admits the minimum Y reload in teleport substate $04.",
+      "refs": [
+        "08A624",
+        "08A626",
+        "08A628"
+      ]
+    },
+    {
+      "base": "Player direct page at $09D8",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Bit 2 selects the transition out of descent.",
+      "refs": [
+        "08A610",
+        "08A612",
+        "08A614"
+      ]
+    },
+    {
+      "base": "Write-list interpreter, D = $0000",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Indirect list pointer in the current data bank, loaded from the two table bytes selected by Y. Each group starts with a destination count and a byte width. Each destination contributes a little-endian address followed by that many payload bytes. A zero destination count ends the list.",
+      "refs": [
+        "018219",
+        "01821C",
+        "01821E",
+        "018221",
+        "018225",
+        "01822C"
+      ]
+    },
+    {
+      "base": "Write-list interpreter, D = $0000",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Indirect output address. Incremented as a full word between payload bytes for one destination.",
+      "refs": [
+        "018234",
+        "018239",
+        "018240",
+        "018247"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F2B",
+      "size": 1,
+      "meaning": "A nonzero value skips this player collision pass and is checked again before the camera update group.",
+      "refs": [
+        "00CF15",
+        "00CF18",
+        "00CF21",
+        "00CF24"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F2E",
+      "size": 1,
+      "meaning": "Set to $80 across the player collision gate, then cleared regardless of the teleport delay.",
+      "refs": [
+        "00CF12",
+        "00CF1E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "009D79",
+      "width": 2,
+      "bank": "00",
+      "target": "00E690",
+      "use": "009D78",
+      "meaning": "Resolve the current checkpoint as an offset in X16."
+    },
+    {
+      "at": "00E5ED",
+      "width": 2,
+      "bank": "00",
+      "target": "00E690",
+      "use": "00E5EC",
+      "meaning": "Resolve the current checkpoint as an offset in X16."
+    },
+    {
+      "at": "00E661",
+      "width": 2,
+      "bank": "00",
+      "target": "00E690",
+      "use": "00E660",
+      "meaning": "Resolve the current checkpoint as an offset in X16."
+    },
+    {
+      "at": "00E681",
+      "width": 2,
+      "bank": "00",
+      "target": "00E690",
+      "use": "00E680",
+      "meaning": "Resolve the current checkpoint as an offset in X16."
+    },
+    {
+      "at": "009E83",
+      "width": 2,
+      "bank": "00",
+      "target": "00E5E2",
+      "use": "009E82",
+      "meaning": "Install initial camera state from the selected record."
+    },
+    {
+      "at": "009CC7",
+      "width": 3,
+      "bank": "00",
+      "target": "00E65B",
+      "use": "009CC6",
+      "meaning": "Load the player's record fields with direct page $09D8."
+    },
+    {
+      "at": "08A629",
+      "width": 3,
+      "bank": "00",
+      "target": "00E67B",
+      "use": "08A628",
+      "meaning": "Resolve and write the deferred minimum Y."
+    },
+    {
+      "at": "08A5E1",
+      "width": 2,
+      "bank": "08",
+      "target": "08A5E7",
+      "use": "08A5DE",
+      "meaning": "Teleport entry at byte offset 0."
+    },
+    {
+      "at": "08A5E3",
+      "width": 2,
+      "bank": "08",
+      "target": "08A60A",
+      "use": "08A5DE",
+      "meaning": "Descent at byte offset 2."
+    },
+    {
+      "at": "08A5E5",
+      "width": 2,
+      "bank": "08",
+      "target": "08A624",
+      "use": "08A5DE",
+      "meaning": "Wait for the high bit of player +$0F at byte offset 4."
+    },
+    {
+      "at": "00E656",
+      "width": 3,
+      "bank": "01",
+      "target": "01820B",
+      "use": "00E655",
+      "meaning": "Invoke the selected checkpoint write list."
+    },
+    {
+      "at": "01820C",
+      "width": 2,
+      "bank": "01",
+      "target": "01820F",
+      "use": "01820B",
+      "meaning": "Local interpreter called from the long-call wrapper."
+    },
+    {
+      "at": "06A423",
+      "width": 2,
+      "bank": "06",
+      "target": "06A435",
+      "use": "018219",
+      "meaning": "Selector $00. Both pointer bytes are loaded separately at $01:8219 and $01:821E. A zero group count ends the list immediately."
+    },
+    {
+      "at": "06A431",
+      "width": 2,
+      "bank": "06",
+      "target": "06A4B9",
+      "use": "018219",
+      "meaning": "Selector $0E. One one-byte output to $1E99 sets $04, followed by a zero group count."
+    },
+    {
+      "at": "06A433",
+      "width": 2,
+      "bank": "06",
+      "target": "06A4BF",
+      "use": "018219",
+      "meaning": "Selector $10. One one-byte output to $1E99 sets $0C, followed by a zero group count."
+    },
+    {
+      "at": "00CF1B",
+      "width": 3,
+      "bank": "08",
+      "target": "08C314",
+      "use": "00CF1A",
+      "meaning": "Read the current delay from the player direct page."
+    },
+    {
+      "at": "08C322",
+      "width": 3,
+      "bank": "08",
+      "target": "08CD5E",
+      "use": "08C321",
+      "meaning": "Invoke the actor collision solver at zero delay."
+    },
+    {
+      "at": "00CF27",
+      "width": 2,
+      "bank": "00",
+      "target": "00DDDC",
+      "use": "00CF26",
+      "meaning": "Follow the separate player gate into foreground camera processing."
+    }
+  ],
+  "gaps": [
+    "The 13 stage offsets and 63 record references describe the local table layout. No index bounds checks appear in the resolver. Physically present records need not all be reachable through ordinary play.",
+    "The fourth selector, player +$69 and the downstream meaning of the scroll control values require separate consumer traces. The static calls establish the order of writes on these paths, without measuring update timing or proving scene parity."
+  ]
+}

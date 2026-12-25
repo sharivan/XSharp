@@ -1,0 +1,896 @@
+{
+  "id": "x1-buster-charge",
+  "game": "X1",
+  "title": "Buster countdown, release requests and weapon slot admission",
+  "summary": "In the local X1 image the player calls $81:97C8 at $81:8290 before action dispatch. With Shot continuously held and all gates open, update 1 seeds 180. Update 31 decrements twice to 149. Update 101 compares the old 80 and saves 79. Update 179 detects the new 1 only with the arm upgrade. Releasing after these milestones requests $02, $08 or $04 respectively, mapped by the base Buster to actor $01, $03 or $02. A request can still fail action, ownership, quota or physical slot checks. Model these stages separately in XSharp. The allocator returns Z set with a nonzero 16-bit slot address and the mapper returns Z clear on success even for projectile ID zero. The optional $1D secondary allocation comes after the main slot is active. Byte-sized player logic follows SEP #$30 and direct page $0BA8 at player entry. Data reads use the bank $86 layout, mirrored by $06, while indexed jump targets use the program bank.",
+  "sources": [
+    "docs/parity/x1-charge-admission.md",
+    "docs/parity/x1-charge-admission-source.json",
+    "docs/parity/x1-arm-buster-source.json",
+    "XSharpShared/Engine/Players/X1/X1BusterChargeControl.cs",
+    "XSharp.Tests/X1BusterChargeTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D21C",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Clear the per-pass firing marker.",
+      "notes": {
+        "80D21C": "Clear this before the player call later in the same update."
+      }
+    },
+    {
+      "at": "80D22C",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Enter the player routine.",
+      "notes": {
+        "80D22C": "Use the long call into bank $81."
+      }
+    },
+    {
+      "at": "81812E",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Establish the player entry mode.",
+      "notes": {
+        "818130": "Set 8-bit accumulator and indexes.",
+        "818132": "Push the player base address as a word.",
+        "818135": "Use $0BA8 for subsequent player-relative fields.",
+        "81812E": "Preserve caller flags and direct page."
+      }
+    },
+    {
+      "at": "818160",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Dispatch the player initialization or live update.",
+      "notes": {
+        "818160": "Use the player state directly as a byte offset.",
+        "818162": "The word at $81:819C selects the ordinary update for state $02."
+      }
+    },
+    {
+      "at": "818235",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Set the initial active shot limit.",
+      "notes": {
+        "818237": "Initialize the quota to three. Weapon selection can rewrite this field."
+      }
+    },
+    {
+      "at": "819A3F",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Refresh the weapon quota.",
+      "notes": {
+        "819A41": "Convert the selected even weapon value to a byte index.",
+        "819A43": "The first byte at $86:BAB8 is $03 for the Buster.",
+        "819A46": "Replace the current quota."
+      }
+    },
+    {
+      "at": "818290",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Advance charging before selecting the movement action.",
+      "notes": {
+        "818290": "Call the charge routine at $81:97C8 on this revision.",
+        "81829C": "Read action after the intervening helpers.",
+        "81829E": "Action $04 selects $81:8403. Stop decoding at the inline table."
+      }
+    },
+    {
+      "at": "8197C8",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Separate the early freeze from cancellation.",
+      "notes": {
+        "8197CA": "Any outstanding charged ownership returns with all clocks untouched.",
+        "8197CE": "Zero health returns before cancellation or palette processing.",
+        "8197D5": "Arm upgrade bit set bypasses the non-Buster weapon check.",
+        "8197D9": "Without arms, a nonzero weapon selector cancels charging.",
+        "8197DD": "A nonzero +$7C also cancels.",
+        "8197E2": "With $1F23 clear, continue to the palette clock. Otherwise cancel.",
+        "8197E6": "Skip the stop request if bit 6 of +$87 is clear.",
+        "8197EA": "Clear the charge cue flag.",
+        "8197EE": "Send command $17 to the shared cue handler.",
+        "8197F2": "Reset the dispatch phase but leave +$57 untouched.",
+        "8197F4": "Discard the level.",
+        "8197F6": "Clear the palette timer."
+      }
+    },
+    {
+      "at": "8197F9",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Advance the palette countdown before the input lock.",
+      "notes": {
+        "819801": "Decrement the byte timer when eligible.",
+        "819803": "Only expiry refreshes the palette.",
+        "819807": "Reload two for subsequent alternations.",
+        "819809": "Fetch the byte offset before widening both registers.",
+        "819810": "Zero entries request the selected weapon palette instead.",
+        "819815": "Apply the nonzero entry using X=$0010.",
+        "819819": "Both paths join at the mode reset.",
+        "8197FB": "No palette tick at level zero.",
+        "8197FF": "A hidden player skips this tick.",
+        "81980D": "Read a word from $86:BAD2 plus offset 0, 2, 4 or 6."
+      }
+    },
+    {
+      "at": "81981B",
+      "m": 16,
+      "x": 16,
+      "count": 6,
+      "role": "Build the ordinary palette selector.",
+      "notes": {
+        "819821": "Add $0100 to the zero-extended selector.",
+        "819825": "Apply via the ordinary palette routine.",
+        "81981D": "Keep only the weapon byte from the wide read."
+      }
+    },
+    {
+      "at": "819829",
+      "m": 16,
+      "x": 16,
+      "count": 8,
+      "role": "Toggle the palette selector and dispatch the phase.",
+      "notes": {
+        "819829": "Restore byte-sized A, X and Y after either palette path.",
+        "819833": "A nonzero lock returns after the palette work and before the phase tick.",
+        "819835": "Read phase 0, 2 or 4.",
+        "819837": "Jump through three 16-bit entries. X is already a byte offset.",
+        "81982D": "Toggle bit 1 to alternate within the selected pair.",
+        "81982F": "Store the next byte offset."
+      }
+    },
+    {
+      "at": "819840",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Start from held Shot without requiring a press edge.",
+      "notes": {
+        "819842": "Test bit 6 of held input.",
+        "819844": "Leave idle unchanged when clear.",
+        "819848": "Select phase 2.",
+        "81984C": "Seed 180 without decrement on the first eligible held update."
+      }
+    },
+    {
+      "at": "81984F",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Handle a release before the first charge tier.",
+      "notes": {
+        "819853": "Held input branches to the warmup countdown.",
+        "819855": "Clear the phase without producing a release request.",
+        "819857": "Restore the ordinary palette.",
+        "81985A": "Clear level and timer."
+      }
+    },
+    {
+      "at": "81985F",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Enter the first charge tier.",
+      "notes": {
+        "819865": "Return unless the new value equals 150 on eligible held update 31.",
+        "819869": "Enter phase 4.",
+        "819871": "Issue command $03.",
+        "819877": "Level 3 identifies the semi-charged request.",
+        "819879": "Set the first palette interval to three.",
+        "81985F": "Decrement before comparing.",
+        "81986D": "Set the active cue flag.",
+        "81987B": "Begin with palette offset zero.",
+        "81987D": "Try to start the charge effect. Return falls directly into the phase 4 handler for another decrement."
+      }
+    },
+    {
+      "at": "819880",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Handle phase 4 input and translate release into a request.",
+      "notes": {
+        "819884": "Held input skips the release logic.",
+        "819888": "Clear the active cue flag.",
+        "819890": "Compare the action against the release exclusion list.",
+        "819893": "A match skips request creation but still resets charge.",
+        "819897": "Normally +$7D was zero at entry. If still zero, retain the current level.",
+        "81988C": "Issue the stop command.",
+        "81989B": "The alternate nonzero ownership branch substitutes level 4.",
+        "81989F": "Use the level directly as a byte index into $86:BA71.",
+        "8198A2": "Write a player request, not a weapon slot ID.",
+        "8198A4": "Reset phase on both accepted and rejected releases.",
+        "8198A6": "Restore the selected weapon palette.",
+        "8198A9": "Discard the charge level.",
+        "8198AB": "Discard the timer."
+      }
+    },
+    {
+      "at": "8198AE",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Distinguish pre-decrement and post-decrement thresholds.",
+      "notes": {
+        "8198B0": "Stop at zero to avoid wrapping back to $FF.",
+        "8198B2": "Decrement memory while A still holds the previous count.",
+        "8198B8": "Compare the old value to 80. On update 101 the stored value is already 79.",
+        "8198BA": "Use level 2 and palette offset zero when equal.",
+        "8198C1": "Without arms no additional tier is available.",
+        "8198C7": "Reload the decremented value for the arm tier.",
+        "8198CB": "Update 179 reaches 1 and selects level 1 with palette offset 4."
+      }
+    },
+    {
+      "at": "8198CE",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Commit the new tier.",
+      "notes": {
+        "8198CE": "Store the selected level.",
+        "8198D0": "Start this tier with a timer equal to its level.",
+        "8198D2": "Select the first entry in the palette pair."
+      }
+    },
+    {
+      "at": "8198D5",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Return the action comparison in the zero flag.",
+      "notes": {
+        "8198D5": "Read the current player action.",
+        "8198D9": "The early returns preserve Z on a match with $0E, $16, $18, $22, $2E or $36.",
+        "8198E5": "This also excludes action $22 from release request generation.",
+        "8198EF": "Compare $42 last. RTS preserves the result even without another branch."
+      }
+    },
+    {
+      "at": "819E85",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Restore the ordinary palette after release.",
+      "notes": {
+        "819E85": "Widen A and indexes and clear carry.",
+        "819E8C": "Construct $0100 plus the selected weapon byte.",
+        "819E90": "Request the normal palette.",
+        "819E94": "Return in byte mode."
+      }
+    },
+    {
+      "at": "818403",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Dispatch action $04 by its substate.",
+      "notes": {
+        "818405": "Substate 2 selects $81:8425 through the second inline word."
+      }
+    },
+    {
+      "at": "818425",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Example action accepting either a request or a fresh press.",
+      "notes": {
+        "818427": "Any pending charge request skips the new-press check.",
+        "818431": "Pass pose base $09 to this firing path.",
+        "81842B": "Otherwise inspect bit 6 of the press byte.",
+        "81842D": "Skip firing if the bit is clear."
+      }
+    },
+    {
+      "at": "8193A8",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Check player quota and search for a candidate projectile slot.",
+      "notes": {
+        "8193A8": "Save the pose base for later use.",
+        "8193AF": "Reject when the unsigned active count reaches or exceeds the selected limit.",
+        "8193B4": "Reject a second attempt while $1F0D is nonzero.",
+        "8193BA": "The base Buster skips the selector-$08 exception.",
+        "8193BE": "Selector $08 has an extra charged-ownership guard.",
+        "8193C0": "Search the shared weapon slots. Both exits leave A 8-bit and indexes 16-bit."
+      }
+    },
+    {
+      "at": "82833E",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Find the first unused weapon record.",
+      "notes": {
+        "828340": "Begin at $1228.",
+        "828343": "Read the first two bytes together. Either nonzero byte disqualifies this record.",
+        "828346": "A zero word branches to the shared successful exit with X pointing at the candidate.",
+        "828351": "Try the next record only below the bound.",
+        "828353": "Narrow A only on exhaustion.",
+        "828355": "Return 1 with Z clear and X still 16-bit.",
+        "82833E": "Shown for the primary caller in byte mode. The secondary caller enters with X already wide. REP makes both paths M16/X16.",
+        "82834A": "Advance by $40 bytes.",
+        "82834E": "The exclusive bound $1428 yields eight candidates ending at $13E8."
+      }
+    },
+    {
+      "at": "82833B",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Return success from the shared slot scan.",
+      "notes": {
+        "82833B": "SEP #$22 selects byte A and sets Z. X remains wide. The successful zero word read also left the hidden accumulator high byte zero."
+      }
+    },
+    {
+      "at": "8193C4",
+      "m": 8,
+      "x": 16,
+      "count": 19,
+      "role": "Map the candidate, then commit slot ownership.",
+      "notes": {
+        "8193C4": "A failed search has Z clear. Exit through the common request cleanup.",
+        "8193C6": "Map the request with X holding a free slot address.",
+        "8193C9": "A rejected request returns Z set. Successful mapping restores the slot to X with Z clear.",
+        "8193CB": "Increment the returned projectile ID to form a nonzero marker.",
+        "8193CC": "Write the marker before testing +$3D.",
+        "8193CF": "The cue selector preserves the 16-bit candidate X.",
+        "8193D4": "Skip the stop command when bit 6 is clear.",
+        "8193D8": "Clear the charge cue latch.",
+        "8193DC": "Issue command $17.",
+        "8193E0": "Consume the request.",
+        "8193E4": "A nonzero +$3D exits before either count is incremented.",
+        "8193E6": "Increase total player ownership once.",
+        "8193E8": "Activate the candidate by incrementing its low header byte.",
+        "8193EB": "Clear the slot variant.",
+        "8193EE": "Attempt the extra actor only after this slot has been activated."
+      }
+    },
+    {
+      "at": "819426",
+      "m": 8,
+      "x": 16,
+      "count": 3,
+      "role": "Finish a firing attempt.",
+      "notes": {
+        "819426": "Shown with X wide after allocation. Earlier byte-index exits join this same width reset.",
+        "819428": "Clear the request even when allocation or mapping failed."
+      }
+    },
+    {
+      "at": "8194A5",
+      "m": 8,
+      "x": 16,
+      "count": 8,
+      "role": "Reject blocked charged requests.",
+      "notes": {
+        "8194A7": "Request zero bypasses the charged count check.",
+        "8194AB": "Request one also bypasses it.",
+        "8194AF": "Higher requests can proceed only with zero charged ownership.",
+        "8194B1": "Return A zero and Z set on rejection."
+      }
+    },
+    {
+      "at": "8194B4",
+      "m": 8,
+      "x": 16,
+      "count": 15,
+      "role": "Convert the request to the Buster projectile ID.",
+      "notes": {
+        "8194B4": "Preserve the wide candidate address in Y.",
+        "8194B7": "Halve the unsigned request with truncation.",
+        "8194B8": "The slot scan read a zero word on success, so B is zero when TAX transfers the full accumulator to X.",
+        "8194B9": "Read $86:BA76 at index 0 through 4 for the documented requests.",
+        "8194BC": "Write the mapped actor into the inactive candidate.",
+        "8194BF": "Only actor zero can take the override.",
+        "8194C3": "The override requires +$55 nonzero.",
+        "8194C7": "It also requires +$63 zero.",
+        "8194CB": "Substitute actor $06 when both conditions hold.",
+        "8194D0": "The Buster jumps straight to the success return. Nonzero selectors enter the separate ammunition path."
+      }
+    },
+    {
+      "at": "81952F",
+      "m": 8,
+      "x": 16,
+      "count": 4,
+      "role": "Return the mapped actor and the restored slot index.",
+      "notes": {
+        "819532": "TYX updates Z from the nonzero slot address. Actor $00 therefore succeeds.",
+        "819533": "Ensure byte A without modifying the comparison result.",
+        "81952F": "Return the slot actor byte in A."
+      }
+    },
+    {
+      "at": "819D3D",
+      "m": 8,
+      "x": 16,
+      "count": 13,
+      "role": "Attempt an independent secondary allocation for the upgraded wave.",
+      "notes": {
+        "819D3F": "Skip non-Buster selectors.",
+        "819D46": "Only actor $02 qualifies.",
+        "819D48": "Save the original 16-bit weapon index.",
+        "819D49": "Rescan the same eight records with the primary slot already occupied.",
+        "819D4D": "Failure bypasses secondary activation and does not undo the primary.",
+        "819D4F": "Activate a second record without another increment of player +$35 here.",
+        "819D54": "Assign actor $1D to the secondary slot.",
+        "819D57": "Restore X to the primary slot on both paths."
+      }
+    },
+    {
+      "at": "81A2DC",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Account for a semi-charged projectile at initialization.",
+      "notes": {
+        "81A2DC": "Initialize the shot through the common gun helper.",
+        "81A2DF": "Increment player +$7D only at projectile initialization."
+      }
+    },
+    {
+      "at": "81A3FD",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Retire a semi-charged projectile.",
+      "notes": {
+        "81A3FD": "Decrease total ownership.",
+        "81A400": "Decrease charged ownership.",
+        "81A403": "Release the actor record."
+      }
+    },
+    {
+      "at": "838C4E",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Account for an ordinary full charge.",
+      "notes": {
+        "838C50": "Advance the projectile state to 2.",
+        "838C54": "Increment the same charged ownership byte as the semi-charged shot."
+      }
+    },
+    {
+      "at": "838D29",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Retire an ordinary full charge.",
+      "notes": {
+        "838D29": "Decrease total ownership.",
+        "838D2C": "Decrease charged ownership.",
+        "838D2F": "Release the actor record."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action byte. The exclusion routine compares seven values against this byte before creating a release request.",
+      "refs": [
+        "81829C",
+        "8198D5"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility gate. Zero skips the palette tick but still reaches the input lock.",
+      "refs": [
+        "8197FD"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health byte. Zero freezes the entire charge routine.",
+      "refs": [
+        "8197CC"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Weapon selector. Zero is the base Buster. The even value divided by two indexes the quota table.",
+      "refs": [
+        "8197D7",
+        "8194CE",
+        "819A3F"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Total player projectile ownership at $0BDD. Compared against +$67, separately from +$7D.",
+      "refs": [
+        "8193AB",
+        "8193E6",
+        "81A3FD",
+        "838D29"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Current player input. Bit 6 is held Shot for all three phases.",
+      "refs": [
+        "819840",
+        "81984F",
+        "819880"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "New press flags in the example firing action. Bit 6 can fire when there is no pending request.",
+      "refs": [
+        "818429"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "A nonzero byte suppresses activation after writing the marker but before incrementing player ownership.",
+      "refs": [
+        "8193E2"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$57",
+      "size": 1,
+      "meaning": "Unsigned countdown at $0BFF. Starts at 180. Phase 4 saturates at zero.",
+      "refs": [
+        "81984C",
+        "81985F",
+        "8198AE",
+        "8198B2",
+        "8198C7"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$58",
+      "size": 1,
+      "meaning": "Phase byte at $0C00. Offsets 0, 2 and 4 select the idle, warmup and active handlers.",
+      "refs": [
+        "819835",
+        "819848",
+        "819869",
+        "8198A4"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$59",
+      "size": 1,
+      "meaning": "Pending shot request. The firing path consumes it even on allocation failure.",
+      "refs": [
+        "8198A2",
+        "818425",
+        "8194A5",
+        "819428"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$5A",
+      "size": 1,
+      "meaning": "Palette countdown. Initialized from the tier and reloaded to two on expiry.",
+      "refs": [
+        "819801",
+        "819807",
+        "819879",
+        "8198D0"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$5B",
+      "size": 1,
+      "meaning": "Release level and palette enable. Values 3, 2 and 1 select semi, ordinary full and upgraded charge.",
+      "refs": [
+        "8197F9",
+        "819877",
+        "81989D",
+        "8198CE"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$67",
+      "size": 1,
+      "meaning": "Active projectile quota. Initial value three. Can be refreshed from the weapon table.",
+      "refs": [
+        "818237",
+        "819A46",
+        "8193AD"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$6E",
+      "size": 1,
+      "meaning": "Nonzero blocks the phase handler after the palette tick.",
+      "refs": [
+        "819831"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$7C",
+      "size": 1,
+      "meaning": "Nonzero cancels charge if the earlier ownership and health gates permit entry.",
+      "refs": [
+        "8197DB"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$7D",
+      "size": 1,
+      "meaning": "Charged ownership at $0C25. Any nonzero value freezes charging and blocks requests above one in the mapper.",
+      "refs": [
+        "8197C8",
+        "8194AD",
+        "81A2DF",
+        "81A400",
+        "838C54",
+        "838D2C"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$82",
+      "size": 1,
+      "meaning": "Palette pair offset in bytes. Toggle bit 1 to alternate 0 and 2 or 4 and 6.",
+      "refs": [
+        "819809",
+        "81982F",
+        "81987B",
+        "8198D2"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$87",
+      "size": 1,
+      "meaning": "Bit 6 marks an active charge cue.",
+      "refs": [
+        "8197EA",
+        "81986D",
+        "819888"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F0D",
+      "size": 1,
+      "meaning": "Firing marker. Cleared before the player call and set to actor ID plus one after mapping.",
+      "refs": [
+        "80D21C",
+        "8193B1",
+        "8193CC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F99",
+      "size": 1,
+      "meaning": "Upgrade flags. Bit 1 allows non-Buster charging and the final held tier.",
+      "refs": [
+        "8197D0",
+        "8198BC"
+      ]
+    },
+    {
+      "base": "Weapon slot $1228 + $40 * i",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "The allocator tests a zero word across offsets 0 and 1 for each of eight slots. Activation increments only the low byte.",
+      "refs": [
+        "828343",
+        "8193E8",
+        "819D4F"
+      ]
+    },
+    {
+      "base": "Weapon slot $1228 + $40 * i",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Candidate projectile identity. Mapping writes this before the slot is active. The independent secondary uses $1D.",
+      "refs": [
+        "8194BC",
+        "8194CB",
+        "81952F",
+        "819D54"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$BA71",
+      "size": 5,
+      "meaning": "Level-to-request lookup, one byte per entry. Levels 0 through 4 map to $00, $04, $08, $02, $01.",
+      "refs": [
+        "81989F"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$BA76",
+      "size": 5,
+      "meaning": "First five actor IDs indexed by request shifted right once. Entries $00, $01, $02, $02, $03. No bounds guard here.",
+      "refs": [
+        "8194B9"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$BAD2",
+      "size": 8,
+      "meaning": "Four little-endian palette selector words $0136, $0000, $0138 and $0000. A zero word requests the weapon palette.",
+      "refs": [
+        "81980D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D22D",
+      "width": 3,
+      "bank": "81",
+      "target": "81812E",
+      "use": "80D22C",
+      "meaning": "Long player update call after clearing the firing marker."
+    },
+    {
+      "at": "81819C",
+      "width": 2,
+      "bank": "81",
+      "target": "818258",
+      "use": "818162",
+      "meaning": "Second word in the two-entry player dispatch table at $819A. The live state uses byte offset 2."
+    },
+    {
+      "at": "818291",
+      "width": 2,
+      "bank": "81",
+      "target": "8197C8",
+      "use": "818290",
+      "meaning": "Near call before dispatching the current action."
+    },
+    {
+      "at": "8182A5",
+      "width": 2,
+      "bank": "81",
+      "target": "818403",
+      "use": "81829E",
+      "meaning": "Action $04 indexes the third little-endian word at $82A1."
+    },
+    {
+      "at": "81840A",
+      "width": 2,
+      "bank": "81",
+      "target": "818425",
+      "use": "818405",
+      "meaning": "Substate 2 selects the second word at $8408."
+    },
+    {
+      "at": "818432",
+      "width": 2,
+      "bank": "81",
+      "target": "8193A8",
+      "use": "818431",
+      "meaning": "Example firing path for action $04."
+    },
+    {
+      "at": "81983A",
+      "width": 2,
+      "bank": "81",
+      "target": "819840",
+      "use": "819837",
+      "meaning": "Phase 0. First of three little-endian words spaced two bytes apart."
+    },
+    {
+      "at": "81983C",
+      "width": 2,
+      "bank": "81",
+      "target": "81984F",
+      "use": "819837",
+      "meaning": "Phase 2. Warmup."
+    },
+    {
+      "at": "81983E",
+      "width": 2,
+      "bank": "81",
+      "target": "819880",
+      "use": "819837",
+      "meaning": "Phase 4. Held or release processing."
+    },
+    {
+      "at": "819891",
+      "width": 2,
+      "bank": "81",
+      "target": "8198D5",
+      "use": "819890",
+      "meaning": "Near call returning the release exclusion predicate in Z."
+    },
+    {
+      "at": "8198A7",
+      "width": 2,
+      "bank": "81",
+      "target": "819E85",
+      "use": "8198A6",
+      "meaning": "Restore the ordinary palette after release."
+    },
+    {
+      "at": "8193C1",
+      "width": 3,
+      "bank": "82",
+      "target": "82833E",
+      "use": "8193C0",
+      "meaning": "Long call to the eight-slot weapon scan."
+    },
+    {
+      "at": "8193C7",
+      "width": 2,
+      "bank": "81",
+      "target": "8194A5",
+      "use": "8193C6",
+      "meaning": "Near call to check charged ownership and map the request."
+    },
+    {
+      "at": "8193EF",
+      "width": 2,
+      "bank": "81",
+      "target": "819D3D",
+      "use": "8193EE",
+      "meaning": "Conditional allocation helper after the primary actor is active."
+    },
+    {
+      "at": "819D4A",
+      "width": 3,
+      "bank": "82",
+      "target": "82833E",
+      "use": "819D49",
+      "meaning": "Second call to the same weapon scan for the optional $1D actor."
+    }
+  ],
+  "gaps": [
+    "Static analysis of the SHA-1 pinned local ROM only. The later teleport section of docs/parity/x1-charge-admission.md uses different addresses. Its $81:8295 and $81:97D2 are not the call and entry on this image.",
+    "Thresholds count eligible held updates from idle, excluding pauses and cancellations. No emulator observations, live timing, all-action admission checks or XSharp runtime validation were performed.",
+    "The selected firing path is $81:93A8. Other poses, non-Buster ammunition, the meaning of +$3D, the source of +$55 and +$63, and the reachability of the level-4 fallback are outside this review.",
+    "Data-bank $86 follows the existing player data layout and local table bytes. No complete trace of data-bank changes across interrupts or called helpers was performed. The additional $1D allocation does not establish its later lifetime or all ownership updates of wave children."
+  ]
+}

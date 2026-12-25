@@ -1,0 +1,898 @@
+{
+  "id": "x1-spark-mandrill",
+  "game": "X1",
+  "title": "Spark Mandrill attack decisions and post-action interrupts",
+  "summary": "X1 USA revision 1.0. The enemy sweep sets byte accumulator and index widths at $80:D506. Type $31 enters the body through $80:F955. A 30-update release delay ends in a two-bit uniform mapping over four attacks. All six combat exits instead use one low-five-bit sample and three descending comparisons. The first weight in each four-byte row is implicit in the remainder. Recoil and freeze enter through hit processing and both use equal weights on exit. Since the chooser returns to the post-action hit test, a freeze can replace a freshly drawn action without undoing the seed step. Arithmetic checks against the six XSharp threshold rows cover 1536 previous-action and sample pairs. The two seed formulas agree for all 65536 input words. No live frames or engine tests were run.",
+  "sources": [
+    "docs/bosses/review/X1-SparkMandrill.md",
+    "MegaEDXCore/Research/mmx1-spark-mandrill.json",
+    "XSharp.Bosses.X1/Controllers/SparkMandrillControl.cs",
+    "XSharp.Bosses.X1/Mandrill.cs",
+    "XSharp/Engine/RNG.cs",
+    "XSharp.Tests/X1SparkMandrillControlTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Visit the fifteen enemy records in the normal sweep.",
+      "notes": {
+        "80D500": "The first REP forces a word accumulator before the slot address. Entry widths here are conventional and overwritten before their first width-dependent uses.",
+        "80D502": "Start at the first enemy record, $0E68.",
+        "80D505": "Make the current record the direct page.",
+        "80D506": "Force 8-bit accumulator and indices on each slot. The dispatch stub and Mandrill entry inherit these widths.",
+        "80D50A": "A zero first byte skips this record.",
+        "80D50C": "The nonempty record follows the event directory through the local dispatcher.",
+        "80D50F": "Clear carry and widen A for the next record address.",
+        "80D512": "The stride is $40 bytes.",
+        "80D518": "Continue below the exclusive limit $1228. The final record begins at $11E8.",
+        "80D51A": "Restore byte widths for the outer caller."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the current record and dispatch by its type byte.",
+      "notes": {
+        "80D54A": "Save the two bytes at +$05 before movement.",
+        "80D54E": "Save the two bytes at +$08 before movement.",
+        "80D550": "Restore byte A while the index width stays at eight bits.",
+        "80D554": "Clear flag bit 7 before the handler runs.",
+        "80D556": "Read event type. Spark Mandrill uses $31.",
+        "80D558": "Double in eight bits to get a word table offset. There is no explicit bounds check here.",
+        "80D55A": "Program bank $80 supplies the directory and target. Type $31 selects the word at $F955."
+      }
+    },
+    {
+      "at": "80FABC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the short directory dispatch to the long body call.",
+      "notes": {
+        "80FABC": "Call the body in bank $88 without changing D or the operand widths.",
+        "80FAC0": "Return to the sweep after the long body call completes."
+      }
+    },
+    {
+      "at": "889BE1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch an even phase offset.",
+      "notes": {
+        "889BE1": "Read phase from the active direct page.",
+        "889BE3": "The four words in program bank $88 select entry, introduction, combat and defeat."
+      }
+    },
+    {
+      "at": "889C5C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Use the introduction table while phase is $02.",
+      "notes": {
+        "889C5C": "The same byte later used for attacks still holds an introduction offset.",
+        "889C5E": "Offsets $0A and $0C select health fill and the opening countdown."
+      }
+    },
+    {
+      "at": "889D15",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the meter and schedule the opening decision.",
+      "notes": {
+        "889D18": "Move bit zero of $0B9C into carry.",
+        "889D19": "Even samples skip the increment.",
+        "889D1D": "Issue the fill request with selector $0C.",
+        "889D23": "Strip the flag before incrementing the count.",
+        "889D26": "Write the next amount before testing the threshold.",
+        "889D2A": "Below 32, keep filling.",
+        "889D2E": "At or above 32, switch the introduction offset to $0C.",
+        "889D32": "Load 30 updates. The first decrement is in a different handler.",
+        "889D36": "Set the high bit on both increment and skip paths.",
+        "889D38": "Leave through the common update tail."
+      }
+    },
+    {
+      "at": "889D3C",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the first action from two low bits.",
+      "notes": {
+        "889D3C": "Decrement before testing.",
+        "889D3E": "While the countdown is nonzero, skip the draw and combat setup.",
+        "889D40": "Call the release helper before entering combat.",
+        "889D46": "Set phase $04. This update does not call the combat table.",
+        "889D48": "Clear the previous substate.",
+        "889D4A": "Advance the shared seed once.",
+        "889D4E": "Keep bits 0 and 1 of the returned low byte.",
+        "889D50": "Convert ordinal 0 through 3 to even byte offsets 0 through 6.",
+        "889D51": "Replace the introduction offset with the first attack.",
+        "889D53": "Force the selected attack to begin at its entry substate.",
+        "889D57": "Set the contact amount to six.",
+        "889D59": "Clear the hit countdown.",
+        "889D5B": "Clear local scratch at +$30.",
+        "889D5D": "Clear the freeze latch.",
+        "889D62": "Zero skips the optional request without changing the selected action.",
+        "889D66": "Pass selector $1E to the external request helper.",
+        "889D6A": "Exit through the same common tail used on waiting ticks."
+      }
+    },
+    {
+      "at": "889D6E",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Run the action before the post-action hit test.",
+      "notes": {
+        "889D70": "Clear bits 1 through 3 of the current flags.",
+        "889D74": "Merge the mask read from +$33.",
+        "889D76": "Use the current action as an even byte offset.",
+        "889D78": "The six little-endian words at $88:9E2C are selected in program bank $88. The action or its chooser returns to $88:9D7B.",
+        "889D80": "Only a nonzero low seven bits of player health enter receiver processing.",
+        "889D82": "Skip to the hit timer tail when the player health test fails."
+      }
+    },
+    {
+      "at": "889D85",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve contact after an action may have changed +$02 and +$03.",
+      "notes": {
+        "889D89": "With no hit timer, retain row $0A. Otherwise replace it with $05.",
+        "889D8D": "Publish the receiver row.",
+        "889D94": "Read the pose map using the low seven bits of +$17.",
+        "889D99": "Switch to word A for the descriptor calculation.",
+        "889DA1": "Write the descriptor offset before calling the hit service.",
+        "889DA3": "Restore byte A.",
+        "889DA5": "Resolve the collision and consume the returned flags immediately.",
+        "889DA9": "Zero bypasses reaction selection.",
+        "889DAB": "Nonzero and nonnegative enters the nonlethal path.",
+        "889DAF": "Negative selects defeat phase $06.",
+        "889DB1": "Discard the attack offset.",
+        "889DB3": "Discard the substate.",
+        "889DB7": "Request selector $11 for defeat.",
+        "889DBD": "Issue the hit request.",
+        "889DC3": "Replace the flag byte for defeat.",
+        "889DC5": "Run the facing helper.",
+        "889DC9": "Exit without testing recoil or freeze."
+      }
+    },
+    {
+      "at": "889DCD",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the dash interruption only to the running substate.",
+      "notes": {
+        "889DCF": "Reload the hit timer to 60.",
+        "889DD3": "Issue the hit request.",
+        "889DDB": "Only action $04 can enter recoil through this gate.",
+        "889DE1": "Require substate $02 after the action update. A just-selected dash at substate zero fails this gate.",
+        "889DE3": "Read the weapon column supplied by the collision service.",
+        "889DE8": "Column 1 interrupts the running punch.",
+        "889DEC": "Column 2 also qualifies.",
+        "889DF0": "Anything except column 3 now falls through to the freeze test by branch.",
+        "889DF4": "Switch to recoil, offset $08.",
+        "889DF6": "Start recoil at zero.",
+        "889DF8": "Bypass the freeze test and continue to the common hit timer."
+      }
+    },
+    {
+      "at": "889DFA",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Allow ice columns to replace an ordinary action even on a decision tick.",
+      "notes": {
+        "889DFF": "Column $0E qualifies.",
+        "889E03": "Otherwise only column $17 qualifies.",
+        "889E09": "Existing freeze keeps its substate.",
+        "889E0D": "Write action $0A, replacing any attack just selected by the timer.",
+        "889E0F": "Enter freeze at substate zero. No second draw is made here."
+      }
+    },
+    {
+      "at": "889E11",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Tick the hit timer and process the body.",
+      "notes": {
+        "889E13": "Skip decrement when zero.",
+        "889E16": "Commit a decrement even on the tick that reloaded 60.",
+        "889E1A": "Only every fourth remaining value reaches the flag test.",
+        "889E1E": "A nonzero freeze latch suppresses this flag clear.",
+        "889E22": "Clear flag bits 1 through 3.",
+        "889E24": "Call the shared body contact routine.",
+        "889E28": "Tail-call common completion."
+      }
+    },
+    {
+      "at": "889E38",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the discharge substates.",
+      "notes": {
+        "889E38": "Read the even substate offset.",
+        "889E3A": "The last reviewed table word at $889E43 selects the recovery countdown."
+      }
+    },
+    {
+      "at": "889F24",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the climb substates.",
+      "notes": {
+        "889F24": "Read the even substate offset.",
+        "889F26": "The last reviewed table word at $889F35 selects the recovery countdown."
+      }
+    },
+    {
+      "at": "88A059",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the running punch substates.",
+      "notes": {
+        "88A059": "Read the even substate offset.",
+        "88A05B": "The last reviewed table word at $88A066 selects the recovery countdown."
+      }
+    },
+    {
+      "at": "88A16E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the leap substates.",
+      "notes": {
+        "88A16E": "Read the even substate offset.",
+        "88A170": "The last reviewed table word at $88A17B selects the recovery countdown."
+      }
+    },
+    {
+      "at": "88A20B",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize recoil using a boolean substate instead of a jump table.",
+      "notes": {
+        "88A20D": "Any nonzero substate skips initialization.",
+        "88A20F": "Increment zero to one, an exception to the other actions using even offsets.",
+        "88A214": "The second shift places facing bit 6 in carry.",
+        "88A21A": "Carry clear keeps positive $0400. Carry set selects $FC00.",
+        "88A21F": "Write signed horizontal speed as a word.",
+        "88A221": "Clear vertical speed.",
+        "88A223": "Return A to eight bits.",
+        "88A227": "Store $20 at the high byte of the motion parameter.",
+        "88A229": "Clear its low byte.",
+        "88A22D": "Start the 32-update recoil countdown.",
+        "88A231": "Select script 1, then fall through to movement on this update."
+      }
+    },
+    {
+      "at": "88A235",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the recoil script and branch on facing.",
+      "notes": {
+        "88A235": "Advance the animation before the movement helpers.",
+        "88A23D": "Carry from bit 6 selects the other helper.",
+        "88A23F": "Call the clear-bit movement path.",
+        "88A243": "Join the descriptor and countdown code."
+      }
+    },
+    {
+      "at": "88A245",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Handle the set-bit recoil path.",
+      "notes": {
+        "88A245": "Call the other movement helper, then fall through."
+      }
+    },
+    {
+      "at": "88A25E",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the frozen action.",
+      "notes": {
+        "88A264": "Replace bits 1 through 3 with the mask $0A.",
+        "88A266": "Read the even substate offset.",
+        "88A268": "The word at table offset $08 selects thaw recovery."
+      }
+    },
+    {
+      "at": "889F14",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Discharge recovery and weighted decision.",
+      "notes": {
+        "889F14": "Run the facing helper.",
+        "889F18": "Advance the script even on the final countdown update.",
+        "889F1C": "Decrement the shared timer.",
+        "889F1E": "A nonzero result returns without a draw.",
+        "889F20": "Tail-call the chooser using row 0. The JSR return address still points to combat processing."
+      }
+    },
+    {
+      "at": "889F23",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Discharge recovery wait.",
+      "notes": {
+        "889F23": "Return to the combat caller without replacing the action."
+      }
+    },
+    {
+      "at": "88A049",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Climb recovery and weighted decision.",
+      "notes": {
+        "88A049": "Run the facing helper.",
+        "88A04D": "Advance the script even on the final countdown update.",
+        "88A051": "Decrement the shared timer.",
+        "88A053": "A nonzero result returns without a draw.",
+        "88A055": "Tail-call the chooser using row 1. The JSR return address still points to combat processing."
+      }
+    },
+    {
+      "at": "88A058",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Climb recovery wait.",
+      "notes": {
+        "88A058": "Return to the combat caller without replacing the action."
+      }
+    },
+    {
+      "at": "88A15E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Punch recovery and weighted decision.",
+      "notes": {
+        "88A15E": "Run the facing helper.",
+        "88A162": "Advance the script even on the final countdown update.",
+        "88A166": "Decrement the shared timer.",
+        "88A168": "A nonzero result returns without a draw.",
+        "88A16A": "Tail-call the chooser using row 2. The JSR return address still points to combat processing."
+      }
+    },
+    {
+      "at": "88A16D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Punch recovery wait.",
+      "notes": {
+        "88A16D": "Return to the combat caller without replacing the action."
+      }
+    },
+    {
+      "at": "88A1FB",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Leap recovery and weighted decision.",
+      "notes": {
+        "88A1FB": "Run the facing helper.",
+        "88A1FF": "Advance the script even on the final countdown update.",
+        "88A203": "Decrement the shared timer.",
+        "88A205": "A nonzero result returns without a draw.",
+        "88A207": "Tail-call the chooser using row 3. The JSR return address still points to combat processing."
+      }
+    },
+    {
+      "at": "88A20A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Leap recovery wait.",
+      "notes": {
+        "88A20A": "Return to the combat caller without replacing the action."
+      }
+    },
+    {
+      "at": "88A249",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the recoil update and test the timer.",
+      "notes": {
+        "88A24E": "Write descriptor $CFB8 with word A.",
+        "88A250": "Restore byte A.",
+        "88A252": "Call the terrain helper.",
+        "88A256": "The first decrement occurs on entry.",
+        "88A258": "A nonzero timer skips the draw.",
+        "88A25A": "Recoil uses row 4 with equal weights."
+      }
+    },
+    {
+      "at": "88A25D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Recoil countdown wait.",
+      "notes": {
+        "88A25D": "Return without choosing an action."
+      }
+    },
+    {
+      "at": "88A322",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "End thaw recovery before choosing another attack.",
+      "notes": {
+        "88A328": "Set bits 1 through 3 to the mask $08.",
+        "88A32A": "Decrement the remaining recovery time.",
+        "88A32C": "Skip the draw until zero.",
+        "88A32E": "Clear the freeze latch before selecting a new action.",
+        "88A330": "Freeze uses row 5 with equal weights."
+      }
+    },
+    {
+      "at": "88A333",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Thaw countdown wait.",
+      "notes": {
+        "88A333": "Return without choosing an action."
+      }
+    },
+    {
+      "at": "88A362",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Choose from four actions by subtracting three row entries in descending order.",
+      "notes": {
+        "88A362": "The previous action is an even offset between $00 and $0A.",
+        "88A364": "Doubling the offset yields four times the previous action ordinal.",
+        "88A366": "Add three for the leap weight, the last byte of the row.",
+        "88A368": "X begins at 3, 7, 11, 15, 19 or 23.",
+        "88A369": "Y starts at candidate 3, the leap.",
+        "88A36B": "The seed helper leaves both indices intact.",
+        "88A36F": "Keep five bits. The remaining value is between 0 and 31.",
+        "88A371": "Set carry before each independent subtraction.",
+        "88A372": "Read the weight through DBR $86, unlike the dispatch pointers which use PBR $88.",
+        "88A375": "Borrow selects the current candidate. Exact equality advances to the next candidate.",
+        "88A377": "Move one byte toward the start of this row.",
+        "88A378": "Try dash, then climb, then discharge.",
+        "88A379": "When Y reaches zero, stop without reading the discharge byte. All six row sums equal 32.",
+        "88A37C": "Double Y to encode the next action table offset.",
+        "88A37D": "Only offsets 0, 2, 4 and 6 can be drawn.",
+        "88A37F": "Reset the next substate even when the same action repeats.",
+        "88A381": "Return through the indexed JSR at $88:9D78. The hit path can still supersede the selection."
+      }
+    },
+    {
+      "at": "849086",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the shared random word without modifying X or Y.",
+      "notes": {
+        "849086": "Save flags, including the byte widths used by these two callers.",
+        "849087": "Widen A only.",
+        "849089": "Load old seed S at $0BA6.",
+        "84908D": "Discard the carry from doubling.",
+        "84908E": "In binary mode the word result is 3*S modulo 65536.",
+        "849091": "Swap the product bytes. The old product low byte remains in B.",
+        "849092": "Limit subsequent writes to a single byte.",
+        "849094": "Store the product high byte H in the seed high byte.",
+        "849097": "Discard any carry from the word add.",
+        "849098": "Add the old seed low byte to H, keeping the low eight bits.",
+        "84909B": "Store the new low byte and leave it in A for the caller.",
+        "84909E": "Restore the saved flags. The returned accumulator high byte need not equal the stored high byte."
+      }
+    },
+    {
+      "at": "84909F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return with the calling widths restored.",
+      "notes": {
+        "84909F": "Both reviewed Mandrill callers consume only the low byte."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Mandrill direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero permits processing in this enemy sweep. Records span $40 bytes.",
+      "refs": [
+        "80D508"
+      ]
+    },
+    {
+      "base": "Mandrill direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type byte $31 selects the Mandrill body in the bank $80 directory.",
+      "refs": [
+        "80D556"
+      ]
+    },
+    {
+      "base": "Mandrill direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase offset. $02 is introduction, $04 is combat and $06 is defeat.",
+      "refs": [
+        "889BE1",
+        "889D46",
+        "889DAF"
+      ]
+    },
+    {
+      "base": "Mandrill direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Introduction subphase, then a combat byte offset. Combat values 0, 2, 4, 6, 8, 10 mean discharge, climb, punch, leap, recoil, freeze. Only the first four can be drawn.",
+      "refs": [
+        "889C5C",
+        "889D2E",
+        "889D51",
+        "889D76",
+        "889DD7",
+        "889DF4",
+        "889E0D",
+        "88A362",
+        "88A37D"
+      ]
+    },
+    {
+      "base": "Mandrill direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Usually an even substate offset. Recoil instead increments zero to one and tests for any nonzero value. A choice resets this byte before hit handling.",
+      "refs": [
+        "889D53",
+        "889DDD",
+        "889E38",
+        "889F24",
+        "88A059",
+        "88A16E",
+        "88A20B",
+        "88A20F",
+        "88A266",
+        "88A37F"
+      ]
+    },
+    {
+      "base": "Mandrill direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Meter amount in bits 0 through 6. Bit 7 is set again even on ticks skipped by the fill test.",
+      "refs": [
+        "889D21",
+        "889D26",
+        "889D36"
+      ]
+    },
+    {
+      "base": "Mandrill direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver row $0A if the hit timer is zero and $05 otherwise.",
+      "refs": [
+        "889D8D"
+      ]
+    },
+    {
+      "base": "Mandrill direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Countdown in handler updates. Opening starts at 30. Recoil starts at 32 and decrements on its first update. All six exits test the decremented byte for zero.",
+      "refs": [
+        "889D32",
+        "889D3C",
+        "889F1C",
+        "88A051",
+        "88A166",
+        "88A203",
+        "88A22D",
+        "88A256",
+        "88A32A"
+      ]
+    },
+    {
+      "base": "Mandrill direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Hit countdown. A nonlethal hit stores 60, then the common tail immediately decrements to 59.",
+      "refs": [
+        "889D59",
+        "889D87",
+        "889DCF",
+        "889E11",
+        "889E16"
+      ]
+    },
+    {
+      "base": "Mandrill direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "A nonzero latch prevents periodic flag clearing. Thaw recovery clears it before drawing.",
+      "refs": [
+        "889D5D",
+        "889E1C",
+        "88A32E"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F1D",
+      "size": 1,
+      "meaning": "Weapon column. Values 1 through 3 interrupt an active running punch. $0E and $17 trigger freeze unless already frozen.",
+      "refs": [
+        "889DE3",
+        "889DFA"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0BA6",
+      "size": 2,
+      "meaning": "Little-endian shared random state. H = high byte of 3*S modulo 65536, L = (H + old L) modulo 256. The selected sample is L.",
+      "refs": [
+        "849089",
+        "84908E",
+        "849094",
+        "849098",
+        "84909B"
+      ]
+    },
+    {
+      "base": "ROM data bank $86",
+      "offset": "$CFDB",
+      "size": 24,
+      "meaning": "Six rows of four bytes indexed by previous action ordinal. Columns are discharge, climb, punch and leap. Exclusive thresholds in leap, punch, climb order are (6,12,28), (6,22,26), (16,20,26), (4,10,16), (8,16,24), (8,16,24). The fallback discharge takes the unassigned remainder.",
+      "refs": [
+        "88A362",
+        "88A366",
+        "88A372",
+        "88A379"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D50D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Normal sweep call for a nonempty slot."
+    },
+    {
+      "at": "80F955",
+      "width": 2,
+      "bank": "80",
+      "target": "80FABC",
+      "use": "80D55A",
+      "meaning": "Event $31 selects word $F8F3 + 2*$31 in bank $80."
+    },
+    {
+      "at": "80FABD",
+      "width": 3,
+      "bank": "88",
+      "target": "889BE1",
+      "use": "80FABC",
+      "meaning": "Long body entry from the event stub."
+    },
+    {
+      "at": "889BE8",
+      "width": 2,
+      "bank": "88",
+      "target": "889C5C",
+      "use": "889BE3",
+      "meaning": "Phase byte offset $02 into the table at $9BE6."
+    },
+    {
+      "at": "889BEA",
+      "width": 2,
+      "bank": "88",
+      "target": "889D6E",
+      "use": "889BE3",
+      "meaning": "Phase byte offset $04 into the table at $9BE6."
+    },
+    {
+      "at": "889C6B",
+      "width": 2,
+      "bank": "88",
+      "target": "889D15",
+      "use": "889C5E",
+      "meaning": "Introduction byte offset $0A into the table at $9C61."
+    },
+    {
+      "at": "889C6D",
+      "width": 2,
+      "bank": "88",
+      "target": "889D3C",
+      "use": "889C5E",
+      "meaning": "Introduction byte offset $0C into the table at $9C61."
+    },
+    {
+      "at": "889E2C",
+      "width": 2,
+      "bank": "88",
+      "target": "889E38",
+      "use": "889D78",
+      "meaning": "Discharge at offset $00 in the six-word action directory. Eligible for both random decisions."
+    },
+    {
+      "at": "889E2E",
+      "width": 2,
+      "bank": "88",
+      "target": "889F24",
+      "use": "889D78",
+      "meaning": "Climb at offset $02 in the six-word action directory. Eligible for both random decisions."
+    },
+    {
+      "at": "889E30",
+      "width": 2,
+      "bank": "88",
+      "target": "88A059",
+      "use": "889D78",
+      "meaning": "Dash at offset $04 in the six-word action directory. Eligible for both random decisions."
+    },
+    {
+      "at": "889E32",
+      "width": 2,
+      "bank": "88",
+      "target": "88A16E",
+      "use": "889D78",
+      "meaning": "Leap at offset $06 in the six-word action directory. Eligible for both random decisions."
+    },
+    {
+      "at": "889E34",
+      "width": 2,
+      "bank": "88",
+      "target": "88A20B",
+      "use": "889D78",
+      "meaning": "Recoil at offset $08 in the six-word action directory. Selected by a hit, outside random outcomes."
+    },
+    {
+      "at": "889E36",
+      "width": 2,
+      "bank": "88",
+      "target": "88A25E",
+      "use": "889D78",
+      "meaning": "Freeze at offset $0A in the six-word action directory. Selected by a hit, outside random outcomes."
+    },
+    {
+      "at": "889E43",
+      "width": 2,
+      "bank": "88",
+      "target": "889F14",
+      "use": "889E3A",
+      "meaning": "Recovery substate $06 in a program-bank word table."
+    },
+    {
+      "at": "889F35",
+      "width": 2,
+      "bank": "88",
+      "target": "88A049",
+      "use": "889F26",
+      "meaning": "Recovery substate $0C in a program-bank word table."
+    },
+    {
+      "at": "88A066",
+      "width": 2,
+      "bank": "88",
+      "target": "88A15E",
+      "use": "88A05B",
+      "meaning": "Recovery substate $08 in a program-bank word table."
+    },
+    {
+      "at": "88A17B",
+      "width": 2,
+      "bank": "88",
+      "target": "88A1FB",
+      "use": "88A170",
+      "meaning": "Recovery substate $08 in a program-bank word table."
+    },
+    {
+      "at": "88A273",
+      "width": 2,
+      "bank": "88",
+      "target": "88A322",
+      "use": "88A268",
+      "meaning": "Recovery substate $08 in a program-bank word table."
+    },
+    {
+      "at": "889F21",
+      "width": 2,
+      "bank": "88",
+      "target": "88A362",
+      "use": "889F20",
+      "meaning": "The expired countdown jumps to the shared decision, retaining the combat return address."
+    },
+    {
+      "at": "88A056",
+      "width": 2,
+      "bank": "88",
+      "target": "88A362",
+      "use": "88A055",
+      "meaning": "The expired countdown jumps to the shared decision, retaining the combat return address."
+    },
+    {
+      "at": "88A16B",
+      "width": 2,
+      "bank": "88",
+      "target": "88A362",
+      "use": "88A16A",
+      "meaning": "The expired countdown jumps to the shared decision, retaining the combat return address."
+    },
+    {
+      "at": "88A208",
+      "width": 2,
+      "bank": "88",
+      "target": "88A362",
+      "use": "88A207",
+      "meaning": "The expired countdown jumps to the shared decision, retaining the combat return address."
+    },
+    {
+      "at": "88A25B",
+      "width": 2,
+      "bank": "88",
+      "target": "88A362",
+      "use": "88A25A",
+      "meaning": "The expired countdown jumps to the shared decision, retaining the combat return address."
+    },
+    {
+      "at": "88A331",
+      "width": 2,
+      "bank": "88",
+      "target": "88A362",
+      "use": "88A330",
+      "meaning": "The expired countdown jumps to the shared decision, retaining the combat return address."
+    },
+    {
+      "at": "889D4B",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "889D4A",
+      "meaning": "Shared seed step for the first action."
+    },
+    {
+      "at": "88A36C",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "88A36B",
+      "meaning": "Shared seed step for the weighted selection."
+    }
+  ],
+  "gaps": [
+    "The weight read assumes DBR $86 as in the local symbol catalog. The program-bank control pointers are independent of DBR. This review does not trace DBR across every external helper.",
+    "The seed computation assumes binary mode. Its local result does not establish the order or count of random draws by other actors.",
+    "The hit service, terrain routines, animation advancement and the live occurrence of a hit on a decision tick were not independently replayed. No original-frame or whole-scene equivalence is claimed."
+  ]
+}

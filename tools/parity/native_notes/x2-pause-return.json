@@ -1,0 +1,711 @@
+{
+  "id": "x2-pause-return",
+  "game": "X2",
+  "title": "Pause close dispatch and the two mapped input samples",
+  "summary": "On the X2 USA revision the ordinary pause close passes through two different state variables. The Start edge selects pause phase $04. Its handler publishes bit 7 of $1F37 and clears the menu substate bytes. On a later eligible stage update $00:98F3 remaps the pad BEFORE testing $1F37, so a button held by that sample can already be previous input by the next playable update. The resumed brightness loop yields via the scheduler without calling the mapper. A button pressed during that interval and still held at the next sample can thus produce a new edge. The stage-$02 loop restores the saved low nibble, while the other loop targets $0F. This explains the adjacent B-held-42 and B-held-43 capture outcomes without requiring a universal button queue or fixed delay. XSharp should keep raw pad updates distinct from advancing mapped input history.",
+  "sources": [
+    "docs/parity/pause-menus/x2-buffering.json",
+    "docs/parity/pause-menus/x2-unpause-held-jump-writes.csv",
+    "docs/parity/pause-menus/x2-gator-held-input.csv",
+    "XSharpShared/Engine/Menus/X2PauseMenuController.cs",
+    "tools/parity/extract_pause_effect_input_source.py"
+  ],
+  "blocks": [
+    {
+      "at": "009785",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the stage update by byte offset. The captured $D2=$04 route uses byte-sized indices and DP zero.",
+      "notes": {
+        "009785": "The sampled stage state is an even offset, not a word index.",
+        "009787": "Jump through the program-bank table. Offset $04 reaches $98D6."
+      }
+    },
+    {
+      "at": "0098D6",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the optional stage update mask before sampling mapped input.",
+      "notes": {
+        "0098D9": "When bit 7 is clear, go directly to the pad refresh gate.",
+        "0098DB": "Increment the counter then set its high bit again.",
+        "0098E6": "A nonzero intersection with this mask ends this iteration before remapping.",
+        "0098EB": "The target at $9947 is an RTS."
+      }
+    },
+    {
+      "at": "0098EE",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Order the mapped pad update before pause routing. M8/X8 on the traced gameplay path.",
+      "notes": {
+        "0098F1": "A nonzero $1F24 bypasses remapping but still tests pause status.",
+        "0098F3": "Advance current, previous and rising-edge words even when the next test routes to the menu or to restore.",
+        "0098F6": "Load pause status after sampling. Its sign reaches BPL at $9948 unchanged.",
+        "0098F9": "For any nonzero status skip the ordinary gameplay calls below.",
+        "0098FB": "First normal update call, skipped by the restore path.",
+        "0098FF": "Normal stage processing includes the player update path.",
+        "009902": "Additional stage processing before the pause-entry check.",
+        "009905": "Check whether Start should open the menu."
+      }
+    },
+    {
+      "at": "009F50",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Pause entry after the initial eligibility checks. Save the brightness target for stage $02.",
+      "notes": {
+        "009F50": "High byte of mapped rising edges.",
+        "009F55": "Without the $1000 edge, return at $9F9C.",
+        "009F5C": "Other stages bypass the brightness snapshot.",
+        "009F62": "Save only bits 0 through 3 of $B4.",
+        "009F67": "Issue the entry command.",
+        "009F6C": "Value $01 selects the positive menu route at $9948.",
+        "009F6F": "Clear the gate used by the stage pad mapper.",
+        "009F72": "Back up stage ranges later restored at $9FBC."
+      }
+    },
+    {
+      "at": "00C0B0",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Execute a menu phase in a temporary direct page, saving the caller flags.",
+      "notes": {
+        "00C0B2": "Force both operands and indices to eight bits.",
+        "00C0B4": "Install DP=$1ED8 for the phase and its local state.",
+        "00C0B8": "Read an even phase offset, normally $00, $02 or $04.",
+        "00C0BA": "JSR through the word table. The close phase is entry +4.",
+        "00C0BD": "Restore the caller direct page.",
+        "00C0BE": "Recover the original flag widths before the tail jump."
+      }
+    },
+    {
+      "at": "00C0BF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Continue shared processing after the phase returns. The JMP encoding is width independent.",
+      "notes": {
+        "00C0BF": "Tail call $D25A with the original direct page restored."
+      }
+    },
+    {
+      "at": "00C183",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Active menu phase. Only a mapped Start edge outside the busy state reaches the close decision.",
+      "notes": {
+        "00C183": "Run menu maintenance before testing input.",
+        "00C188": "A nonzero local byte bypasses Start handling for this call.",
+        "00C18A": "Read the high byte of the mapped pressed word.",
+        "00C18F": "Without bit $10, fall back to the selected menu section.",
+        "00C195": "Weapon and tank sections go directly to the close phase write.",
+        "00C197": "The Exit section has an extra eligibility test.",
+        "00C19A": "Zero returns without setting phase $04.",
+        "00C19C": "Increment the Exit marker used by the closing phase.",
+        "00C1A0": "Issue the accepted Exit command.",
+        "00C1A8": "Temporarily use DP zero for the delayed return.",
+        "00C1AB": "Yield with the supplied count on this Exit-only path.",
+        "00C1AE": "Reinstall the menu direct page.",
+        "00C1B1": "Schedule phase $04. A later dispatch runs $C331."
+      }
+    },
+    {
+      "at": "00C331",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Close phase first tests the prior Exit marker. Calls use the menu dispatcher byte widths.",
+      "notes": {
+        "00C335": "Submit the close command before choosing a fade route.",
+        "00C33B": "The zero-marker branch is the ordinary close.",
+        "00C341": "Set DP zero around the distinct Exit fade.",
+        "00C342": "Exit uses the parameters established by $8619.",
+        "00C345": "Restore the menu direct page.",
+        "00C346": "Rejoin the shared close sequence at $C355."
+      }
+    },
+    {
+      "at": "00C348",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Normal close temporarily selects DP zero.",
+      "notes": {
+        "00C34C": "Switch from menu locals to the system direct page.",
+        "00C34D": "X supplies delay 1 and Y supplies decrement 2.",
+        "00C351": "Call the fade-down loop.",
+        "00C354": "Restore DP=$1ED8 for saved state reads."
+      }
+    },
+    {
+      "at": "00C355",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Restore saved words, publish close status and clear three phase bytes. REP/SEP bracket the word copies.",
+      "notes": {
+        "00C357": "Load the first locally saved word.",
+        "00C359": "Restore $1E5D and its $00B5 copy.",
+        "00C35F": "Load the second local word.",
+        "00C361": "Restore $1E60 and its $00B7 copy.",
+        "00C36A": "Refresh the pair of copies at $00B9 and $00BB.",
+        "00C373": "Switch back to byte operations.",
+        "00C377": "Set both $1F22 and $1F23 to 4 for the shared call.",
+        "00C382": "Execute $D25A with DP zero.",
+        "00C385": "Return to the menu direct page.",
+        "00C386": "Clear the temporary flags at $1F22, $1F23 and $1F21.",
+        "00C38F": "Call the menu restore helper before publishing the marker.",
+        "00C392": "Read the per-menu Exit marker.",
+        "00C396": "Write $80 OR marker. Plain close yields $80 and Exit with marker one yields $81.",
+        "00C399": "Clear phase at $1ED9. The trace records the following PC, $C39B.",
+        "00C39B": "Clear section at $1EDA.",
+        "00C39D": "Clear nested state at $1EDB. These are menu fields, not player input history."
+      }
+    },
+    {
+      "at": "00C39F",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the close handler after publishing its status.",
+      "notes": {
+        "00C39F": "Run the three follow-up helpers at $C6F9, $C7CA and $CB7E.",
+        "00C3AA": "Set bit zero without clearing other bits.",
+        "00C3AE": "Use word-sized indices and accumulator for the copy.",
+        "00C3B9": "MVN source bank $7F to destination $00 copies $E0 bytes from $C840 to $1818. The two raw operand bytes encode destination first.",
+        "00C3BC": "Return to byte widths.",
+        "00C3BE": "Restore DBR after MVN."
+      }
+    },
+    {
+      "at": "009948",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Separate menu updates from normal resume and Exit, using the status loaded at $98F6.",
+      "notes": {
+        "009948": "Positive nonzero status jumps to the menu trampoline.",
+        "00994A": "Move bit 0 to carry for the negative-status branch.",
+        "00994B": "Bit 0 clear selects ordinary stage resume.",
+        "00994F": "Exit selects stage state $0A.",
+        "009951": "Clear the substate before returning.",
+        "009953": "Also write $0A to $1FD4 on this path."
+      }
+    },
+    {
+      "at": "009957",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary resume. Restore stage data and select the brightness target by stage.",
+      "notes": {
+        "009959": "Set $1F71 to one.",
+        "00995C": "Copy saved stage ranges from bank $7F back to $00.",
+        "00995F": "BIT reads bit 6 into V without using the shifted status from $994A.",
+        "009962": "Skip $A195 when bit 6 is clear.",
+        "009964": "Conditional extra restore call.",
+        "009967": "Call shared processing before releasing pause status.",
+        "00996A": "Clear $1F37 before the brightness loop. The current task has not returned to the input mapper yet.",
+        "00996F": "Copy the saved byte back from DP+$D6.",
+        "009977": "Stage $02 has its own target. All other stages take the fixed target route.",
+        "009979": "Select delay one and brightness step two.",
+        "00997D": "Tail call the fixed $0F loop."
+      }
+    },
+    {
+      "at": "009980",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Select the saved brightness route.",
+      "notes": {
+        "009980": "Stage $02 restores the saved target at $1F5B."
+      }
+    },
+    {
+      "at": "009983",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Select the menu route.",
+      "notes": {
+        "009983": "Positive pause status reaches the menu phase dispatcher."
+      }
+    },
+    {
+      "at": "00A231",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Stage $02 brightness loop. SEP selects M8/X8 at every iteration.",
+      "notes": {
+        "00A238": "Matching the saved brightness ends the loop without another wait.",
+        "00A23C": "When $B4 is below target, the prior CMP leaves carry clear, giving $B4 + 2.",
+        "00A23E": "Discard force blank before clamping to the saved target.",
+        "00A243": "Use the candidate only if below the saved target.",
+        "00A245": "Clamp to $1F5B.",
+        "00A248": "Store the new brightness. The captured write log records PC $A24A.",
+        "00A24A": "Suspend this task for one scheduler count. No pad remap in the loop body.",
+        "00A24D": "Resume at the target comparison, even after the last write."
+      }
+    },
+    {
+      "at": "00A24F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "End the stage-specific loop.",
+      "notes": {
+        "00A24F": "Return only when brightness equals the saved target."
+      }
+    },
+    {
+      "at": "0085FD",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Other stages use the constant $0F. The ordinary restore caller supplies X=1 and Y=2.",
+      "notes": {
+        "008603": "When $B4 equals 15, return without a further yield.",
+        "008606": "Add Y to $B4, with carry clear on the ordinary rising path.",
+        "00860C": "Keep candidates below 15.",
+        "00860E": "Otherwise clamp to 15.",
+        "008610": "Commit the new brightness.",
+        "008612": "Pass X in A as the delay count.",
+        "008613": "Yield, preserving the loop parameters.",
+        "008616": "Test the brightness again after resumption."
+      }
+    },
+    {
+      "at": "008618",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "End the fixed-target loop.",
+      "notes": {
+        "008618": "Return to the caller once the target is reached."
+      }
+    },
+    {
+      "at": "00815F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Fixed wait entry, with X and Y saved at their caller widths.",
+      "notes": {
+        "008162": "Select a 16-bit accumulator for the packed scheduler value.",
+        "008166": "Low byte $02 selects sleeping state. High byte $01 sets the count.",
+        "008169": "Branch into the common suspension sequence."
+      }
+    },
+    {
+      "at": "00816B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Variable wait entry used by the fixed-target fade.",
+      "notes": {
+        "00816D": "Save P for the continuation at $8153.",
+        "008170": "Move the requested count from the low accumulator byte into the hidden high byte.",
+        "008171": "The low byte now contains state $02.",
+        "008173": "Join the packed word write with M16 and X8."
+      }
+    },
+    {
+      "at": "008175",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Both wait entries arrive here with M16/X8.",
+      "notes": {
+        "008175": "Load the active scheduler slot byte offset.",
+        "008177": "Store state and remaining count as a single little-endian word.",
+        "00817A": "Save the current stack pointer so the scheduler can resume the suspended call.",
+        "00817E": "Move to the next slot instead of starting a new stage update."
+      }
+    },
+    {
+      "at": "008108",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Inspect the scheduled slots with byte operations. The preceding scheduler setup selects M8/X8.",
+      "notes": {
+        "00810E": "State one follows the separate fresh-task path.",
+        "008112": "Only state two has a countdown here.",
+        "008114": "Decrement the high byte of the packed wait value.",
+        "008116": "When it reaches zero, restore the suspended task.",
+        "00811A": "Advance to the next slot in $10-byte increments."
+      }
+    },
+    {
+      "at": "008148",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Resume the saved task and recover its processor flags.",
+      "notes": {
+        "008148": "Mark this slot current.",
+        "00814C": "Set scheduler state three.",
+        "008150": "Load the saved 16-bit stack pointer.",
+        "008152": "Reinstall the suspended stack.",
+        "008153": "Recover flags before restoring the registers."
+      }
+    },
+    {
+      "at": "008154",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "On both ordinary fade paths the saved index width is eight bits.",
+      "notes": {
+        "008154": "Restore Y and X in reverse push order.",
+        "008156": "Return into the fade loop using the original call frame."
+      }
+    },
+    {
+      "at": "00E52E",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh mapped inputs, with the original word copied before the helper maps configurable buttons.",
+      "notes": {
+        "00E52E": "Select M16 for the mapped history copy.",
+        "00E533": "Previous gets the old mapped held word at the time of this call.",
+        "00E536": "Build the packed mapping source byte using M8/X8.",
+        "00E53E": "Insert bits 4 through 7 from raw $A8 into positions 2 through 5.",
+        "00E544": "Insert bits 6 and 7 from $A9 unchanged.",
+        "00E54E": "Insert $A9 bits 4 and 5 in positions 0 and 1.",
+        "00E554": "Initialize the mapped high byte with the raw direction nibble.",
+        "00E557": "Build the remaining mapped bits using the configured masks.",
+        "00E55A": "Restore M16 to derive a full word of rising edges.",
+        "00E55F": "Complement the previous held word.",
+        "00E562": "Intersect with current held. Inputs already held at the prior mapped sample cannot create a new edge here.",
+        "00E565": "Overwrite the pressed word. Nothing is ORed in from previous pressed words.",
+        "00E568": "Return to byte accumulator mode."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Stage direct page $0000",
+      "offset": "+$D2",
+      "size": 1,
+      "meaning": "Even byte offset into the stage handler table. The captured state uses $04, while valid Exit selects $0A.",
+      "refs": [
+        "009785",
+        "00994F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F24",
+      "size": 1,
+      "meaning": "A nonzero value skips the input remap before pause routing. Opening the menu clears this gate.",
+      "refs": [
+        "0098EE",
+        "009F6F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F37",
+      "size": 1,
+      "meaning": "Zero means ordinary play, positive values route to the menu. Bit 7 selects a pending transition, then bit 0 distinguishes Exit. On the ordinary restore branch bit 6 requests an extra call.",
+      "refs": [
+        "0098F6",
+        "009F6C",
+        "00C396",
+        "00995F",
+        "00996A"
+      ]
+    },
+    {
+      "base": "Pause direct page $1ED8",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Menu phase byte offset. $02 handles active input and $04 selects closing. The close handler resets this byte to zero.",
+      "refs": [
+        "00C0B8",
+        "00C1B1",
+        "00C399"
+      ]
+    },
+    {
+      "base": "Pause direct page $1ED8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Section selector. Value $04 requires an Exit eligibility check before closing.",
+      "refs": [
+        "00C191",
+        "00C39B"
+      ]
+    },
+    {
+      "base": "Pause direct page $1ED8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Nested phase byte cleared along with the outer menu fields.",
+      "refs": [
+        "00C39D"
+      ]
+    },
+    {
+      "base": "Pause direct page $1ED8",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "A successful Exit request increments the marker. Zero selects ordinary close, and the marker is later combined with $80.",
+      "refs": [
+        "00C19C",
+        "00C339",
+        "00C392"
+      ]
+    },
+    {
+      "base": "Pause direct page $1ED8",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "A nonzero value bypasses the Start test and routes to the local section handler.",
+      "refs": [
+        "00C186"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Stage selector. Value $02 uses a saved target brightness at menu entry and on resume.",
+      "refs": [
+        "009F57",
+        "009972"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F5B",
+      "size": 1,
+      "meaning": "Target brightness captured as $B4 AND $0F. Used by the stage-$02 resume loop.",
+      "refs": [
+        "009F62",
+        "00A235",
+        "00A240",
+        "00A245"
+      ]
+    },
+    {
+      "base": "System direct page $0000",
+      "offset": "+$B4",
+      "size": 1,
+      "meaning": "Brightness shadow. The rise loops clear bit 7 from the candidate, clamp the step and yield after every store.",
+      "refs": [
+        "009F5E",
+        "00A233",
+        "00A248",
+        "0085FF",
+        "008610"
+      ]
+    },
+    {
+      "base": "System direct page $0000",
+      "offset": "+$A8",
+      "size": 2,
+      "meaning": "Current raw pad sample read as two bytes by the mapper. Directions come from the low nibble of $A9.",
+      "refs": [
+        "00E538",
+        "00E540",
+        "00E546",
+        "00E550"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Mapped current word $0A0E. Its high byte starts with the direction nibble before button mapping.",
+      "refs": [
+        "00E530",
+        "00E554",
+        "00E562"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Mapped previous word $0A10. This records a mapper invocation boundary, which can span multiple video frames.",
+      "refs": [
+        "00E533",
+        "00E55C"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Rising edges $0A12 = current AND NOT previous. Start is bit $1000, tested as $10 in $0A13.",
+      "refs": [
+        "00E565",
+        "009F50",
+        "00C18A"
+      ]
+    },
+    {
+      "base": "System direct page $0000",
+      "offset": "+$A0",
+      "size": 1,
+      "meaning": "Current task slot offset. Slots advance in $10-byte steps.",
+      "refs": [
+        "008175",
+        "008148"
+      ]
+    },
+    {
+      "base": "System direct page $0000",
+      "offset": "+$30,X",
+      "size": 2,
+      "meaning": "For status $02 the low byte is a suspended task and the high byte counts scheduler visits before resuming.",
+      "refs": [
+        "008177",
+        "00810A",
+        "008114",
+        "00814C"
+      ]
+    },
+    {
+      "base": "System direct page $0000",
+      "offset": "+$34,X",
+      "size": 2,
+      "meaning": "Suspended stack pointer in the same task slot. TSC precedes the save and TCS restores the stack.",
+      "refs": [
+        "00817A",
+        "008150"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00978E",
+      "width": 2,
+      "bank": "00",
+      "target": "0098D6",
+      "use": "009787",
+      "meaning": "Stage dispatcher table $978A + $04. The eight local words before $979A are indexed by even byte offsets, with no bounds check here."
+    },
+    {
+      "at": "0098F4",
+      "width": 2,
+      "bank": "00",
+      "target": "00E52E",
+      "use": "0098F3",
+      "meaning": "Direct call that refreshes mapped history before testing the pause marker."
+    },
+    {
+      "at": "009906",
+      "width": 2,
+      "bank": "00",
+      "target": "009F3E",
+      "use": "009905",
+      "meaning": "Normal update call to the eligibility and menu-entry routine."
+    },
+    {
+      "at": "009984",
+      "width": 2,
+      "bank": "00",
+      "target": "00C0B0",
+      "use": "009983",
+      "meaning": "Tail jump to menu processing for nonzero positive status."
+    },
+    {
+      "at": "00C0C4",
+      "width": 2,
+      "bank": "00",
+      "target": "00C183",
+      "use": "00C0BA",
+      "meaning": "Phase table $C0C2 + $02. Second of three program-bank words before $C0C8, indexed by byte offset without a local guard."
+    },
+    {
+      "at": "00C0C6",
+      "width": 2,
+      "bank": "00",
+      "target": "00C331",
+      "use": "00C0BA",
+      "meaning": "Phase table $C0C2 + $04. The final word points to the close handler."
+    },
+    {
+      "at": "00C198",
+      "width": 2,
+      "bank": "00",
+      "target": "00C622",
+      "use": "00C197",
+      "meaning": "Direct call for the extra eligibility test in the Exit section."
+    },
+    {
+      "at": "00C352",
+      "width": 2,
+      "bank": "00",
+      "target": "00861F",
+      "use": "00C351",
+      "meaning": "Direct call used by the zero-marker fade-down route."
+    },
+    {
+      "at": "00995D",
+      "width": 2,
+      "bank": "00",
+      "target": "009FBC",
+      "use": "00995C",
+      "meaning": "Direct call to reload the backed-up ranges before resuming."
+    },
+    {
+      "at": "00997E",
+      "width": 2,
+      "bank": "00",
+      "target": "0085FD",
+      "use": "00997D",
+      "meaning": "Fixed brightness tail jump when the stage selector differs from $02."
+    },
+    {
+      "at": "009981",
+      "width": 2,
+      "bank": "00",
+      "target": "00A231",
+      "use": "009980",
+      "meaning": "Stage $02 tail jump to the saved-target loop."
+    },
+    {
+      "at": "00A24B",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00A24A",
+      "meaning": "Direct call to the fixed one-count suspension entry after the brightness write."
+    },
+    {
+      "at": "008614",
+      "width": 2,
+      "bank": "00",
+      "target": "00816B",
+      "use": "008613",
+      "meaning": "Direct call to the variable-count suspension entry with A supplied by TXA."
+    },
+    {
+      "at": "00E558",
+      "width": 2,
+      "bank": "00",
+      "target": "00E56B",
+      "use": "00E557",
+      "meaning": "Direct call that fills in the configured button bits before computing rising edges."
+    }
+  ],
+  "gaps": [
+    "Static review only. The existing X2 BSNESv115+ trace shows mapped held/previous/pressed words of $8000/$8000/$0000 versus $8000/$0000/$8000 at frame 448. In the latter case the first action and position change occur at relative frames 51 and 52 in that setup. Stage, lag, transfer load and starting state can change the offsets.",
+    "The mapper at $00:E56B, concurrent tasks, other game modes, player action filters and weapon logic can affect final behavior. The observed gap in mapped sampling does not establish whether a specific projectile or other action fires. A pulse entirely between samples is not preserved by the edge formula alone.",
+    "Bit 6 in $1F37 and unrelated branches of the restore helpers are not fully traced here. Exit has its own path. The normal timing does not apply to Exit."
+  ]
+}

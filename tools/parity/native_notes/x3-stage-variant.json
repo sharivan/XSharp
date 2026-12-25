@@ -1,0 +1,1040 @@
+{
+  "id": "x3-stage-variant",
+  "game": "X3",
+  "title": "Two-pass layout selection and scene expansion",
+  "summary": "The X3 USA stage loader computes a three-byte directory offset separately for both layers. Stage 2 with Volt Catfish acquired uses row 14, stage 3 with Blast Hornet acquired uses row 15, and stage 14 always uses row 16. Stage 11 keeps row 11. These indices are decimal. A direct static expansion of all six rows found byte-identical compressed foreground grids within each pair despite distinct pointers. The pairs 2/14, 3/15 and 11/16 differ in 5, 10 and 47 raw scene records respectively. Resolving the block indices reduces these to 4, 5 and 44 distinct changed scene definitions and 154, 117 and 3,846 changed map cells in the placed foreground. Each pair shares both foreground map and collision tables and all four background pointers. XSharp must select the scene and block tables together even when the grid bytes match.",
+  "sources": [
+    "docs/levels/native-stage-variants.md",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "EnemyExtractor/Cpu65816.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00BE98",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the active directory in A. Both callers establish byte registers.",
+      "notes": {
+        "00BE98": "Use the stage ID on each pass, independent of the previously computed table offset.",
+        "00BE9D": "Stage 3 has its own acquisition check.",
+        "00BEA1": "Stage 14 ($0E) denotes the alternate Doppler II event stream. Its layout is in row 16.",
+        "00BEA5": "Use the stage ID directly except for stages 2, 3 and 14.",
+        "00BEA7": "BIT copies the Volt Catfish acquisition flag (bit 6) into V. The amount of ammunition does not enter the branch.",
+        "00BEAA": "V clear reloads the ordinary Blizzard Buffalo index.",
+        "00BEAC": "V set selects row 14 for Buffalo. This number is already a directory index.",
+        "00BEAE": "Jump straight to multiplication, bypassing the stage-14 remap."
+      }
+    },
+    {
+      "at": "00BEB2",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Test the prerequisite for Gravity Beetle.",
+      "notes": {
+        "00BEB2": "Read bit 6 of the Blast Hornet weapon status into V.",
+        "00BEB5": "V clear restores row 3.",
+        "00BEB7": "V set substitutes row 15.",
+        "00BEB9": "Join the common index calculation."
+      }
+    },
+    {
+      "at": "00BEBD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Remap the stage-14 event stream to row 16.",
+      "notes": {
+        "00BEBD": "Load row $10 without another progression test.",
+        "00BEBF": "Skip the ordinary stage reload."
+      }
+    },
+    {
+      "at": "00BEC1",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Return three times the selected row in X.",
+      "notes": {
+        "00BEC1": "Restore the original stage on an unsuccessful weapon test.",
+        "00BEC4": "Save one copy of the selected row in absolute scratch RAM.",
+        "00BEC7": "Double the row in the byte accumulator.",
+        "00BEC8": "Discard the shift carry before adding back one copy.",
+        "00BEC9": "Three bytes per pointer. The sum is a byte offset, with no local bounds check.",
+        "00BECC": "Return this offset in 8-bit X for all directories in the current pass."
+      }
+    },
+    {
+      "at": "00BD0C",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Save status, clear both grids and set up the foreground directories. SEP forces byte registers before the calls.",
+      "notes": {
+        "00BD0C": "PHP saves the entry widths. The caller near $00:A277 uses byte registers.",
+        "00BD0D": "Start with 8-bit A and index registers.",
+        "00BD0F": "Clear two 32 by 32 scene grids. The helper explicitly restores byte widths.",
+        "00BD12": "Get the foreground directory offset in X without overwriting the stage.",
+        "00BD15": "Use word loads with byte indexing.",
+        "00BD17": "Select offset zero into both destination tables.",
+        "00BD19": "Fetch the foreground layout address word from the bank-$06 directory.",
+        "00BD1C": "Store the low word of the compressed layout pointer.",
+        "00BD1E": "The low byte holds the bank. The additional byte read belongs to the following entry.",
+        "00BD21": "Only $12 belongs to the long pointer at $10.",
+        "00BD23": "Get the address of the scene block-index stream at this same row.",
+        "00BD26": "Save the low word of the scene pointer.",
+        "00BD28": "Read the bank and the byte that follows it.",
+        "00BD2B": "Save the bank in $1A. Long indirect addressing ignores $1B.",
+        "00BD2D": "Read the block definition address.",
+        "00BD30": "Set the low word of the block table pointer.",
+        "00BD32": "Fetch its bank with one extra byte.",
+        "00BD35": "The block pointer ends at $22.",
+        "00BD37": "Read the foreground map definition address at this offset.",
+        "00BD3A": "Save the map address for later use.",
+        "00BD3D": "Read the foreground collision address at this offset.",
+        "00BD40": "Save the collision address.",
+        "00BD43": "Switch to single-byte bank writes for the persistent pointers.",
+        "00BD45": "Read the map bank.",
+        "00BD48": "Complete the pointer at $09C5.",
+        "00BD4B": "Read the collision bank.",
+        "00BD4E": "Complete the pointer at $09C2.",
+        "00BD51": "Expand the selected foreground. The routine returns with both widths set to 16."
+      }
+    },
+    {
+      "at": "00BD54",
+      "count": 23,
+      "m": 16,
+      "x": 16,
+      "role": "Compute the selector again and load the background using parallel directories.",
+      "notes": {
+        "00BD54": "Discard the previous 16-bit index before reselection.",
+        "00BD56": "Repeat the same stage and weapon tests for the background.",
+        "00BD59": "Use 16-bit A again for address words.",
+        "00BD5B": "The foreground left $D6 at zero.",
+        "00BD5D": "A second increment selects the second word in each destination table.",
+        "00BD5F": "Read the background grid address.",
+        "00BD62": "Reuse the foreground layout scratch pointer.",
+        "00BD64": "Fetch the background grid bank plus the next entry's first byte.",
+        "00BD67": "Store the bank at $12.",
+        "00BD69": "Read the background scene address.",
+        "00BD6C": "Reuse the scene scratch pointer.",
+        "00BD6E": "Fetch the scene bank and adjacent byte.",
+        "00BD71": "Only $1A is used as the bank.",
+        "00BD73": "Read the background block address.",
+        "00BD76": "Reuse the block scratch pointer.",
+        "00BD78": "Fetch the block bank and adjacent byte.",
+        "00BD7B": "Only $22 is used as the bank.",
+        "00BD7D": "Read the background map definition address.",
+        "00BD80": "Keep a distinct background map pointer.",
+        "00BD83": "Select byte A to write its bank.",
+        "00BD85": "Load the bank at the third byte of this row.",
+        "00BD88": "Complete the pointer at $09C8.",
+        "00BD8B": "Expand the background with $D6 equal to two."
+      }
+    },
+    {
+      "at": "00BD8E",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Restore caller status after the second expansion.",
+      "notes": {
+        "00BD8E": "Restore the saved widths and flags from the entry PHP."
+      }
+    },
+    {
+      "at": "00BD8F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the stage loader.",
+      "notes": {
+        "00BD8F": "RTS follows PLP. Its length is independent of the restored widths."
+      }
+    },
+    {
+      "at": "00BE81",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Clear both scene grids before the first layer.",
+      "notes": {
+        "00BE81": "Use a 16-bit index and zero word.",
+        "00BE83": "Begin at the final aligned word in a $0400-byte plane.",
+        "00BE89": "Zero the foreground word.",
+        "00BE8D": "Zero the corresponding background word.",
+        "00BE93": "Repeat in steps of two through offset zero, preserving cleared padding on short rows.",
+        "00BE95": "Return to 8-bit A, X and Y."
+      }
+    },
+    {
+      "at": "00BD90",
+      "count": 36,
+      "m": 8,
+      "x": 8,
+      "role": "Build a padded scene grid from a packed layout.",
+      "notes": {
+        "00BD90": "Keep A byte-sized and enable word indexing.",
+        "00BD92": "Unpack to WRAM. The helper rewrites $10 to address that buffer.",
+        "00BD98": "Read the width from the unpacked header.",
+        "00BD9A": "Store the per-row scene count.",
+        "00BD9D": "Read the height.",
+        "00BD9F": "Initialize the remaining rows.",
+        "00BDA1": "Advance past the height.",
+        "00BDA2": "Skip the scene definition count and point Y at the first scene ID.",
+        "00BDA5": "Put zero into the high accumulator before transferring the layer offset to 16-bit X.",
+        "00BDA6": "Select byte offset zero or two.",
+        "00BDA9": "Read the grid offset low byte from the word table at $06:89AB.",
+        "00BDAC": "Save the low byte for this row.",
+        "00BDAE": "Read its high byte. Initial offsets are $0000 and $0400.",
+        "00BDB1": "Complete the row offset.",
+        "00BDB3": "Start each row at the saved destination offset.",
+        "00BDB7": "Reload the column counter from the width.",
+        "00BDB9": "Read one unpacked scene ID.",
+        "00BDBB": "Store it in the current grid.",
+        "00BDC1": "Consume one column.",
+        "00BDC3": "Continue the packed source until the width is exhausted.",
+        "00BDCA": "Advance the saved destination by 32 bytes, independent of the packed width.",
+        "00BDD0": "Propagate the low-byte carry into the high byte.",
+        "00BDD2": "Consume one row.",
+        "00BDD4": "Continue until all rows have been installed."
+      }
+    },
+    {
+      "at": "00BDD6",
+      "count": 56,
+      "m": 8,
+      "x": 16,
+      "role": "Expand each 8 by 8 block grid into 16 by 16 map words.",
+      "notes": {
+        "00BDD6": "Switch both A and the indexes to word operations.",
+        "00BDDB": "The low byte at header offset two counts distinct scene records to decode.",
+        "00BDDD": "Discard the overlapping first scene ID.",
+        "00BDE0": "Initialize the word-sized scene counter.",
+        "00BDE2": "Select the same layer as the scene grid.",
+        "00BDE5": "The second offset table holds $0000 or $7E00, relative to $7E:2800.",
+        "00BDEC": "Preserve the starting offset of the 128-byte scene record.",
+        "00BDF0": "Each scene has eight block rows.",
+        "00BDF5": "Each row has eight blocks.",
+        "00BDF7": "Save the block-index cursor before using Y for the definition.",
+        "00BDF8": "Read a little-endian block index from the selected scene stream.",
+        "00BDFA": "Three shifts turn the index into an eight-byte record offset.",
+        "00BDFE": "Read the first map word from the selected block definitions.",
+        "00BE00": "Top left map word.",
+        "00BE06": "Read the second map word.",
+        "00BE08": "Top right, two bytes after the first map.",
+        "00BE0E": "Read the third map word.",
+        "00BE10": "Bottom left, one $20-byte row below the top left.",
+        "00BE16": "Read the fourth map word.",
+        "00BE18": "Bottom right.",
+        "00BE1C": "Recover the scene cursor, then advance it by a word and X by four bytes.",
+        "00BE23": "Consume one block.",
+        "00BE25": "Decode the next block in this row.",
+        "00BE29": "Eight blocks advance X by $20. Add another $20 to step over the lower map row.",
+        "00BE2D": "Consume one block row.",
+        "00BE2F": "Set up another eight blocks if needed.",
+        "00BE31": "Recover the scene start saved on entry to the outer loop.",
+        "00BE32": "Advance by $80 bytes. The preceding row advance leaves carry clear for all six reviewed rows.",
+        "00BE36": "Consume one complete scene.",
+        "00BE38": "The next scene writes immediately after the current $0200-byte result.",
+        "00BE3A": "Return with 16-bit A, X and Y."
+      }
+    },
+    {
+      "at": "00BE3B",
+      "count": 28,
+      "m": 8,
+      "x": 16,
+      "role": "Expand scene-ID runs. The caller explicitly widened the indexes.",
+      "notes": {
+        "00BE3E": "Start both source index Y and output index X at zero.",
+        "00BE3F": "Read the compressed layout width through a 24-bit pointer.",
+        "00BE41": "Preserve the width at the start of the WRAM buffer.",
+        "00BE46": "Read height.",
+        "00BE48": "Preserve height.",
+        "00BE4D": "Read scene record count.",
+        "00BE4F": "Preserve the count.",
+        "00BE54": "Read a control byte.",
+        "00BE58": "Control $FF ends the stream before a value is read.",
+        "00BE5A": "Retain bit 7 of the original control.",
+        "00BE5C": "The low seven bits give the run count.",
+        "00BE5E": "Set the byte counter. All reviewed nonterminal runs have positive lengths.",
+        "00BE61": "Fetch the initial scene ID, then point Y at the next control.",
+        "00BE64": "Emit the current ID consecutively after the header.",
+        "00BE68": "BIT sets N from bit 7 of the saved control, independent of the current ID.",
+        "00BE6A": "Set bit repeats this ID. A clear bit increments A between outputs.",
+        "00BE6E": "Decrement the run count after writing.",
+        "00BE70": "Continue until the counter reaches zero.",
+        "00BE72": "Fetch the next run."
+      }
+    },
+    {
+      "at": "00BE74",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Retarget the layout cursor to its unpacked WRAM header.",
+      "notes": {
+        "00BE76": "Replace the low byte of the source pointer with zero.",
+        "00BE7A": "Select offset $F000.",
+        "00BE7E": "Set bank $7E.",
+        "00BE80": "Return with byte A and 16-bit X and Y."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Original event-stage ID. The selector reads it twice during the load and never writes its replacement back.",
+      "refs": [
+        "00BE98",
+        "00BEC1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FC0",
+      "size": 1,
+      "meaning": "Bit 6 of Volt Catfish weapon status chooses the alternate Buffalo row. The other bits cannot affect BVC.",
+      "refs": [
+        "00BEA7",
+        "00BEAA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FBE",
+      "size": 1,
+      "meaning": "Bit 6 of Blast Hornet weapon status chooses the alternate Beetle row.",
+      "refs": [
+        "00BEB2",
+        "00BEB5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Temporary row before multiplication by three. This absolute address is reused by the run counter when the direct page is zero.",
+      "refs": [
+        "00BEC4",
+        "00BEC9"
+      ]
+    },
+    {
+      "base": "Direct page",
+      "offset": "+$D6",
+      "size": 2,
+      "meaning": "Layer offset in bytes. Zero selects foreground and two selects background in each pair of destination words.",
+      "refs": [
+        "00BD17",
+        "00BD5B",
+        "00BD5D",
+        "00BDA6",
+        "00BDE2"
+      ]
+    },
+    {
+      "base": "Direct page",
+      "offset": "+$10",
+      "size": 3,
+      "meaning": "Compressed layout pointer. A fourth byte is written by the second word store but ignored by long indirect reads. The run decoder replaces this pointer with $7E:F000.",
+      "refs": [
+        "00BD1C",
+        "00BD21",
+        "00BD62",
+        "00BD67",
+        "00BE3F",
+        "00BE76",
+        "00BE7A",
+        "00BE7E",
+        "00BD98"
+      ]
+    },
+    {
+      "base": "Direct page",
+      "offset": "+$18",
+      "size": 3,
+      "meaning": "Pointer to 128-byte scene records. Each contains 64 little-endian block indices in row-major order.",
+      "refs": [
+        "00BD26",
+        "00BD2B",
+        "00BD6C",
+        "00BD71",
+        "00BDF8"
+      ]
+    },
+    {
+      "base": "Direct page",
+      "offset": "+$20",
+      "size": 3,
+      "meaning": "Pointer to eight-byte block records. Four consecutive map words are placed as a two-by-two square.",
+      "refs": [
+        "00BD30",
+        "00BD35",
+        "00BD76",
+        "00BD7B",
+        "00BDFE",
+        "00BE06",
+        "00BE0E",
+        "00BE16"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09C2",
+      "size": 3,
+      "meaning": "Persistent foreground collision table pointer, stored as a low word followed by a bank byte.",
+      "refs": [
+        "00BD40",
+        "00BD4E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09C5",
+      "size": 3,
+      "meaning": "Persistent foreground map table pointer. Each reviewed pair shares this pointer even though the chosen scene and block addresses differ.",
+      "refs": [
+        "00BD3A",
+        "00BD48"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09C8",
+      "size": 3,
+      "meaning": "Persistent background map table pointer. This pass leaves the foreground collision pointer intact.",
+      "refs": [
+        "00BD80",
+        "00BD88"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$89AB",
+      "size": 4,
+      "meaning": "Two little-endian destination offsets $0000 and $0400, relative to $7E:E800. Indexed by the layer offset in bytes.",
+      "refs": [
+        "00BDA9",
+        "00BDAE"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$89AF",
+      "size": 4,
+      "meaning": "Two little-endian destination offsets $0000 and $7E00, relative to $7E:2800. The second layer therefore starts at $7E:A600.",
+      "refs": [
+        "00BDE5",
+        "00BE00"
+      ]
+    },
+    {
+      "base": "Layout header in ROM and WRAM",
+      "offset": "+$00",
+      "size": 3,
+      "meaning": "Width and height in scenes, then the number of scene definitions, each one byte. Packed scene IDs start at offset three in the decompressed buffer.",
+      "refs": [
+        "00BE41",
+        "00BE48",
+        "00BE4F",
+        "00BD98",
+        "00BD9D",
+        "00BDDB"
+      ]
+    },
+    {
+      "base": "Layout run after the header",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Control byte. $FF terminates immediately. Otherwise bit 7 chooses repetition over incrementing and bits 0 through 6 provide a decrement-after-write counter.",
+      "refs": [
+        "00BE54",
+        "00BE58",
+        "00BE5C",
+        "00BE68",
+        "00BE6A",
+        "00BE6E"
+      ]
+    },
+    {
+      "base": "Layout run after the header",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "First scene ID of this run. The unpacked output is consecutive even across row boundaries.",
+      "refs": [
+        "00BE61",
+        "00BE64"
+      ]
+    },
+    {
+      "base": "Direct page",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "During unpacking the low byte is the remaining run length and the high byte is the control. Grid installation replaces them with width and remaining rows. The scene loop reuses the word as its remaining record count.",
+      "refs": [
+        "00BE5E",
+        "00BE5A",
+        "00BD9A",
+        "00BD9F",
+        "00BDE0",
+        "00BE36"
+      ]
+    },
+    {
+      "base": "Direct page",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "The low byte counts grid columns. The word later counts block rows in one scene.",
+      "refs": [
+        "00BDB7",
+        "00BDC1",
+        "00BDF0",
+        "00BE2D"
+      ]
+    },
+    {
+      "base": "Direct page",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Grid row destination offset, later reused to count blocks in one row of a scene.",
+      "refs": [
+        "00BDAC",
+        "00BDB1",
+        "00BDCA",
+        "00BDD0",
+        "00BDF5",
+        "00BE23"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$E800",
+      "size": 1024,
+      "meaning": "Foreground scene grid in bytes, padded to a 32-byte row pitch.",
+      "refs": [
+        "00BE89",
+        "00BDBB",
+        "00BDCA"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$EC00",
+      "size": 1024,
+      "meaning": "Background scene grid at foreground base plus $0400. Short rows retain zero padding.",
+      "refs": [
+        "00BE8D",
+        "00BDAE",
+        "00BDBB"
+      ]
+    },
+    {
+      "base": "WRAM scene definition",
+      "offset": "+$00",
+      "size": 512,
+      "meaning": "One expanded scene at $7E:2800 or $7E:A600 plus scene ID times $0200. Each row has sixteen map words.",
+      "refs": [
+        "00BDE5",
+        "00BE00",
+        "00BE08",
+        "00BE10",
+        "00BE18",
+        "00BE29"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00BD10",
+      "width": 2,
+      "bank": "00",
+      "target": "00BE81",
+      "use": "00BD0F",
+      "meaning": "Initialize both scene planes before selection."
+    },
+    {
+      "at": "00BD13",
+      "width": 2,
+      "bank": "00",
+      "target": "00BE98",
+      "use": "00BD12",
+      "meaning": "Compute the foreground row offset."
+    },
+    {
+      "at": "00BD52",
+      "width": 2,
+      "bank": "00",
+      "target": "00BD90",
+      "use": "00BD51",
+      "meaning": "Decode the foreground using layer selector zero."
+    },
+    {
+      "at": "00BD57",
+      "width": 2,
+      "bank": "00",
+      "target": "00BE98",
+      "use": "00BD56",
+      "meaning": "Recompute the background row offset."
+    },
+    {
+      "at": "00BD8C",
+      "width": 2,
+      "bank": "00",
+      "target": "00BD90",
+      "use": "00BD8B",
+      "meaning": "Decode the background using layer selector two."
+    },
+    {
+      "at": "00BD93",
+      "width": 2,
+      "bank": "00",
+      "target": "00BE3B",
+      "use": "00BD92",
+      "meaning": "Use the same run decoder for foreground and background scene IDs."
+    },
+    {
+      "at": "0689B9",
+      "width": 3,
+      "bank": "35",
+      "target": "35F8F8",
+      "use": "00BD19",
+      "meaning": "Blizzard Buffalo ordinary foreground compressed layout, row 2 at byte offset $06."
+    },
+    {
+      "at": "0689DD",
+      "width": 3,
+      "bank": "35",
+      "target": "35F966",
+      "use": "00BD19",
+      "meaning": "Blizzard Buffalo alternate foreground compressed layout, row 14 at byte offset $2A."
+    },
+    {
+      "at": "0689BC",
+      "width": 3,
+      "bank": "35",
+      "target": "35F99E",
+      "use": "00BD19",
+      "meaning": "Gravity Beetle ordinary foreground compressed layout, row 3 at byte offset $09."
+    },
+    {
+      "at": "0689E0",
+      "width": 3,
+      "bank": "35",
+      "target": "35F9EE",
+      "use": "00BD19",
+      "meaning": "Gravity Beetle alternate foreground compressed layout, row 15 at byte offset $2D."
+    },
+    {
+      "at": "0689D4",
+      "width": 3,
+      "bank": "35",
+      "target": "35FD98",
+      "use": "00BD19",
+      "meaning": "Doppler II ordinary foreground compressed layout, row 11 at byte offset $21."
+    },
+    {
+      "at": "0689E3",
+      "width": 3,
+      "bank": "35",
+      "target": "35FDFE",
+      "use": "00BD19",
+      "meaning": "Doppler II alternate foreground compressed layout, row 16 at byte offset $30."
+    },
+    {
+      "at": "068A28",
+      "width": 3,
+      "bank": "38",
+      "target": "38C480",
+      "use": "00BD23",
+      "meaning": "Blizzard Buffalo ordinary foreground scene index records, row 2 at byte offset $06."
+    },
+    {
+      "at": "068A4C",
+      "width": 3,
+      "bank": "15",
+      "target": "158000",
+      "use": "00BD23",
+      "meaning": "Blizzard Buffalo alternate foreground scene index records, row 14 at byte offset $2A."
+    },
+    {
+      "at": "068A2B",
+      "width": 3,
+      "bank": "3D",
+      "target": "3D8000",
+      "use": "00BD23",
+      "meaning": "Gravity Beetle ordinary foreground scene index records, row 3 at byte offset $09."
+    },
+    {
+      "at": "068A4F",
+      "width": 3,
+      "bank": "15",
+      "target": "159900",
+      "use": "00BD23",
+      "meaning": "Gravity Beetle alternate foreground scene index records, row 15 at byte offset $2D."
+    },
+    {
+      "at": "068A43",
+      "width": 3,
+      "bank": "34",
+      "target": "34DA80",
+      "use": "00BD23",
+      "meaning": "Doppler II ordinary foreground scene index records, row 11 at byte offset $21."
+    },
+    {
+      "at": "068A52",
+      "width": 3,
+      "bank": "33",
+      "target": "338380",
+      "use": "00BD23",
+      "meaning": "Doppler II alternate foreground scene index records, row 16 at byte offset $30."
+    },
+    {
+      "at": "068A97",
+      "width": 3,
+      "bank": "16",
+      "target": "16CF00",
+      "use": "00BD2D",
+      "meaning": "Blizzard Buffalo ordinary foreground block definitions, row 2 at byte offset $06."
+    },
+    {
+      "at": "068ABB",
+      "width": 3,
+      "bank": "37",
+      "target": "378000",
+      "use": "00BD2D",
+      "meaning": "Blizzard Buffalo alternate foreground block definitions, row 14 at byte offset $2A."
+    },
+    {
+      "at": "068A9A",
+      "width": 3,
+      "bank": "17",
+      "target": "178C20",
+      "use": "00BD2D",
+      "meaning": "Gravity Beetle ordinary foreground block definitions, row 3 at byte offset $09."
+    },
+    {
+      "at": "068ABE",
+      "width": 3,
+      "bank": "37",
+      "target": "37A740",
+      "use": "00BD2D",
+      "meaning": "Gravity Beetle alternate foreground block definitions, row 15 at byte offset $2D."
+    },
+    {
+      "at": "068AB2",
+      "width": 3,
+      "bank": "35",
+      "target": "35AEB8",
+      "use": "00BD2D",
+      "meaning": "Doppler II ordinary foreground block definitions, row 11 at byte offset $21."
+    },
+    {
+      "at": "068AC1",
+      "width": 3,
+      "bank": "35",
+      "target": "35C860",
+      "use": "00BD2D",
+      "meaning": "Doppler II alternate foreground block definitions, row 16 at byte offset $30."
+    },
+    {
+      "at": "068B06",
+      "width": 3,
+      "bank": "18",
+      "target": "18C000",
+      "use": "00BD37",
+      "meaning": "Blizzard Buffalo ordinary foreground map definitions, row 2 at byte offset $06."
+    },
+    {
+      "at": "068B2A",
+      "width": 3,
+      "bank": "18",
+      "target": "18C000",
+      "use": "00BD37",
+      "meaning": "Blizzard Buffalo alternate foreground map definitions, row 14 at byte offset $2A."
+    },
+    {
+      "at": "068B09",
+      "width": 3,
+      "bank": "18",
+      "target": "18D7C8",
+      "use": "00BD37",
+      "meaning": "Gravity Beetle ordinary foreground map definitions, row 3 at byte offset $09."
+    },
+    {
+      "at": "068B2D",
+      "width": 3,
+      "bank": "18",
+      "target": "18D7C8",
+      "use": "00BD37",
+      "meaning": "Gravity Beetle alternate foreground map definitions, row 15 at byte offset $2D."
+    },
+    {
+      "at": "068B21",
+      "width": 3,
+      "bank": "33",
+      "target": "33E9A0",
+      "use": "00BD37",
+      "meaning": "Doppler II ordinary foreground map definitions, row 11 at byte offset $21."
+    },
+    {
+      "at": "068B30",
+      "width": 3,
+      "bank": "33",
+      "target": "33E9A0",
+      "use": "00BD37",
+      "meaning": "Doppler II alternate foreground map definitions, row 16 at byte offset $30."
+    },
+    {
+      "at": "068B75",
+      "width": 3,
+      "bank": "14",
+      "target": "14D800",
+      "use": "00BD3D",
+      "meaning": "Blizzard Buffalo ordinary foreground collision data, row 2 at byte offset $06."
+    },
+    {
+      "at": "068B99",
+      "width": 3,
+      "bank": "14",
+      "target": "14D800",
+      "use": "00BD3D",
+      "meaning": "Blizzard Buffalo alternate foreground collision data, row 14 at byte offset $2A."
+    },
+    {
+      "at": "068B78",
+      "width": 3,
+      "bank": "14",
+      "target": "14DAF9",
+      "use": "00BD3D",
+      "meaning": "Gravity Beetle ordinary foreground collision data, row 3 at byte offset $09."
+    },
+    {
+      "at": "068B9C",
+      "width": 3,
+      "bank": "14",
+      "target": "14DAF9",
+      "use": "00BD3D",
+      "meaning": "Gravity Beetle alternate foreground collision data, row 15 at byte offset $2D."
+    },
+    {
+      "at": "068B90",
+      "width": 3,
+      "bank": "14",
+      "target": "14F40F",
+      "use": "00BD3D",
+      "meaning": "Doppler II ordinary foreground collision data, row 11 at byte offset $21."
+    },
+    {
+      "at": "068B9F",
+      "width": 3,
+      "bank": "14",
+      "target": "14F40F",
+      "use": "00BD3D",
+      "meaning": "Doppler II alternate foreground collision data, row 16 at byte offset $30."
+    },
+    {
+      "at": "068BE4",
+      "width": 3,
+      "bank": "35",
+      "target": "35F930",
+      "use": "00BD5F",
+      "meaning": "Blizzard Buffalo ordinary background compressed layout, row 2 at byte offset $06."
+    },
+    {
+      "at": "068C08",
+      "width": 3,
+      "bank": "35",
+      "target": "35F930",
+      "use": "00BD5F",
+      "meaning": "Blizzard Buffalo alternate background compressed layout, row 14 at byte offset $2A."
+    },
+    {
+      "at": "068BE7",
+      "width": 3,
+      "bank": "35",
+      "target": "35F9E0",
+      "use": "00BD5F",
+      "meaning": "Gravity Beetle ordinary background compressed layout, row 3 at byte offset $09."
+    },
+    {
+      "at": "068C0B",
+      "width": 3,
+      "bank": "35",
+      "target": "35F9E0",
+      "use": "00BD5F",
+      "meaning": "Gravity Beetle alternate background compressed layout, row 15 at byte offset $2D."
+    },
+    {
+      "at": "068BFF",
+      "width": 3,
+      "bank": "35",
+      "target": "35FDDE",
+      "use": "00BD5F",
+      "meaning": "Doppler II ordinary background compressed layout, row 11 at byte offset $21."
+    },
+    {
+      "at": "068C0E",
+      "width": 3,
+      "bank": "35",
+      "target": "35FDDE",
+      "use": "00BD5F",
+      "meaning": "Doppler II alternate background compressed layout, row 16 at byte offset $30."
+    },
+    {
+      "at": "068C53",
+      "width": 3,
+      "bank": "38",
+      "target": "38DD80",
+      "use": "00BD69",
+      "meaning": "Blizzard Buffalo ordinary background scene index records, row 2 at byte offset $06."
+    },
+    {
+      "at": "068C77",
+      "width": 3,
+      "bank": "38",
+      "target": "38DD80",
+      "use": "00BD69",
+      "meaning": "Blizzard Buffalo alternate background scene index records, row 14 at byte offset $2A."
+    },
+    {
+      "at": "068C56",
+      "width": 3,
+      "bank": "3D",
+      "target": "3D9D80",
+      "use": "00BD69",
+      "meaning": "Gravity Beetle ordinary background scene index records, row 3 at byte offset $09."
+    },
+    {
+      "at": "068C7A",
+      "width": 3,
+      "bank": "3D",
+      "target": "3D9D80",
+      "use": "00BD69",
+      "meaning": "Gravity Beetle alternate background scene index records, row 15 at byte offset $2D."
+    },
+    {
+      "at": "068C6E",
+      "width": 3,
+      "bank": "33",
+      "target": "338000",
+      "use": "00BD69",
+      "meaning": "Doppler II ordinary background scene index records, row 11 at byte offset $21."
+    },
+    {
+      "at": "068C7D",
+      "width": 3,
+      "bank": "33",
+      "target": "338000",
+      "use": "00BD69",
+      "meaning": "Doppler II alternate background scene index records, row 16 at byte offset $30."
+    },
+    {
+      "at": "068CC2",
+      "width": 3,
+      "bank": "17",
+      "target": "178000",
+      "use": "00BD73",
+      "meaning": "Blizzard Buffalo ordinary background block definitions, row 2 at byte offset $06."
+    },
+    {
+      "at": "068CE6",
+      "width": 3,
+      "bank": "17",
+      "target": "178000",
+      "use": "00BD73",
+      "meaning": "Blizzard Buffalo alternate background block definitions, row 14 at byte offset $2A."
+    },
+    {
+      "at": "068CC5",
+      "width": 3,
+      "bank": "17",
+      "target": "17AC58",
+      "use": "00BD73",
+      "meaning": "Gravity Beetle ordinary background block definitions, row 3 at byte offset $09."
+    },
+    {
+      "at": "068CE9",
+      "width": 3,
+      "bank": "17",
+      "target": "17AC58",
+      "use": "00BD73",
+      "meaning": "Gravity Beetle alternate background block definitions, row 15 at byte offset $2D."
+    },
+    {
+      "at": "068CDD",
+      "width": 3,
+      "bank": "15",
+      "target": "15E4E0",
+      "use": "00BD73",
+      "meaning": "Doppler II ordinary background block definitions, row 11 at byte offset $21."
+    },
+    {
+      "at": "068CEC",
+      "width": 3,
+      "bank": "15",
+      "target": "15E4E0",
+      "use": "00BD73",
+      "meaning": "Doppler II alternate background block definitions, row 16 at byte offset $30."
+    },
+    {
+      "at": "068D31",
+      "width": 3,
+      "bank": "18",
+      "target": "18C000",
+      "use": "00BD7D",
+      "meaning": "Blizzard Buffalo ordinary background map definitions, row 2 at byte offset $06."
+    },
+    {
+      "at": "068D55",
+      "width": 3,
+      "bank": "18",
+      "target": "18C000",
+      "use": "00BD7D",
+      "meaning": "Blizzard Buffalo alternate background map definitions, row 14 at byte offset $2A."
+    },
+    {
+      "at": "068D34",
+      "width": 3,
+      "bank": "18",
+      "target": "18D7C8",
+      "use": "00BD7D",
+      "meaning": "Gravity Beetle ordinary background map definitions, row 3 at byte offset $09."
+    },
+    {
+      "at": "068D58",
+      "width": 3,
+      "bank": "18",
+      "target": "18D7C8",
+      "use": "00BD7D",
+      "meaning": "Gravity Beetle alternate background map definitions, row 15 at byte offset $2D."
+    },
+    {
+      "at": "068D4C",
+      "width": 3,
+      "bank": "33",
+      "target": "33E9A0",
+      "use": "00BD7D",
+      "meaning": "Doppler II ordinary background map definitions, row 11 at byte offset $21."
+    },
+    {
+      "at": "068D5B",
+      "width": 3,
+      "bank": "33",
+      "target": "33E9A0",
+      "use": "00BD7D",
+      "meaning": "Doppler II alternate background map definitions, row 16 at byte offset $30."
+    }
+  ],
+  "gaps": [
+    "Static analysis of the local X3 USA revision. The stored map-word comparison covers neither rendering nor runtime edits, palette changes or stage events.",
+    "The directory reads assume the normal data bank $06, consistent with initialization at $00:8036 through $00:803B and the known tables. The full caller chain and direct-page register were not traced at runtime.",
+    "The earlier progression decision that chooses event stage 11 or 14 is outside this selector. No route outcome is inferred from the directory alone.",
+    "The expansion check covered the six listed directory rows only. The decoder assumes valid nonzero dimensions, run lengths and scene counts and includes no explicit input or destination bounds checks here."
+  ]
+}

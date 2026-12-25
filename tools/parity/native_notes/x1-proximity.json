@@ -1,0 +1,990 @@
+{
+  "id": "x1-proximity",
+  "game": "X1",
+  "title": "Event ownership, four slot pools and proximity retirement",
+  "summary": "Static X1 USA 1.0 review, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Bank $80 addresses also map to the bank $00 code offsets used in the source receipts. A level rebuild indexes seven-byte ROM entries by 32-pixel columns and expands each into five bytes of WRAM. The scanner claims a placement only after its selected pool yields a zero word. A separate pointer lets a controller rearm a placement before clearing its slot. Gun Volt uses that path for rejected approaches and camera exits, and skips rearming on the lethal branch. XSharp can distinguish failure to reserve, release with reentry and release without reentry. A static pass from the words at $85:82C2 + 2*stage for stages $00..$0C reached the following pointer exactly at each repeated-column terminator. It found 1,147 entries across 840 populated columns, all with X >> 5 equal to the column and nondecreasing Y within that column. Counts by low nibble 0..3 were 87, 62, 417 and 581. Stage $03 had the largest list at 156 records. Stage $00 record 8 (zero-based) at $85:8322 maps to $7E:FA2A and selects pool 3, ID $29, parameter zero at (720,354). This traces a concrete placement to the controller without assuming its runtime slot.",
+  "sources": [
+    "docs/parity/event-activation-source.json",
+    "docs/levels/entity-proximity-activation.md",
+    "docs/levels/x1-event-review.md",
+    "EnemyExtractor/Cpu65816.cs"
+  ],
+  "blocks": [
+    {
+      "at": "8090B8",
+      "m": 8,
+      "x": 8,
+      "role": "One startup path conditionally clears the event workspace before level preparation.",
+      "notes": {
+        "8090B8": "Read the startup flag in byte mode.",
+        "8090BB": "A nonzero value bypasses the clear and continues to level preparation.",
+        "8090BD": "Clear the event workspace including any saved markers.",
+        "8090C0": "Enter the preparation routine whose final jump selects the builder."
+      },
+      "count": 4
+    },
+    {
+      "at": "809E7B",
+      "m": 8,
+      "x": 8,
+      "role": "Tail transfer to build the lookup tables.",
+      "notes": {
+        "809E7B": "Use the existing two-byte return address."
+      },
+      "count": 1
+    },
+    {
+      "at": "80DB70",
+      "m": 8,
+      "x": 8,
+      "role": "Clear 1,024 bytes from $7E:FA02 through $7E:FE01 inclusive.",
+      "notes": {
+        "80DB72": "Set DB to WRAM bank $7E via the stack.",
+        "80DB76": "Select 16-bit A and X for the descending word loop.",
+        "80DB7B": "Clear the word at the current even offset.",
+        "80DB80": "Continue through offset zero, stopping after X underflows.",
+        "80DB82": "Return with both register sizes set to eight bits."
+      },
+      "count": 15
+    },
+    {
+      "at": "80DB87",
+      "m": 8,
+      "x": 8,
+      "role": "Prepare direct page zero, the ROM stream pointer and the two WRAM write cursors.",
+      "notes": {
+        "80DB89": "Save the entry status before changing widths.",
+        "80DB8F": "D = 0 for all scratch offsets below.",
+        "80DB90": "Use an eight-bit stage index and bank value.",
+        "80DB95": "Select DB = $85.",
+        "80DB99": "Convert the stage byte into a two-byte table offset.",
+        "80DB9D": "Read the stage stream address from bank $85 using 16-bit A.",
+        "80DBA0": "Seed the source cursor.",
+        "80DBA5": "Start writing the column index at $F800.",
+        "80DBAA": "Start writing the five-byte event array at $FA02.",
+        "80DBAE": "Initialize the last column to $FFFF."
+      },
+      "count": 22
+    },
+    {
+      "at": "80DBB0",
+      "m": 16,
+      "x": 8,
+      "role": "Expand gaps between populated columns into repeated pointers.",
+      "notes": {
+        "80DBB0": "Widen X and Y for source pointers.",
+        "80DBB4": "Get the next unsigned column number from the low byte.",
+        "80DBB9": "Consume one byte of the ROM stream.",
+        "80DBBD": "A repeated column number ends this stage.",
+        "80DBC4": "Select DB = $7E for the index writes.",
+        "80DBC9": "Store the first available event address at every column up to the new one.",
+        "80DBCF": "Advance the last indexed column by one.",
+        "80DBD5": "An empty column has equal beginning and ending pointers.",
+        "80DBDC": "Return to the ROM stream in bank $85."
+      },
+      "count": 25
+    },
+    {
+      "at": "80DBDF",
+      "m": 16,
+      "x": 16,
+      "role": "Convert one source event to a five-byte record, retaining the special marker.",
+      "notes": {
+        "80DBDF": "Keep the ROM header address in X until the back-reference is stored.",
+        "80DBE6": "Save the first byte of the source event.",
+        "80DBEA": "Load the 16-bit Y coordinate at source +1.",
+        "80DBF8": "Access the destination in bank $7E.",
+        "80DBFD": "Inspect only the old record's first byte.",
+        "80DC03": "Leave a preexisting $87 intact while replacing Y and the source pointer.",
+        "80DC08": "Zero the state and the low Y byte. The following write supplies both Y bytes.",
+        "80DC0E": "Write Y at record +1.",
+        "80DC15": "Write X as the bank-$85 source address at record +3.",
+        "80DC1B": "Restore ROM access. Cursor +3 still points to the ID.",
+        "80DC22": "Inspect the high X byte at source +6.",
+        "80DC26": "Bit 7 terminates the current column.",
+        "80DC29": "If clear, the next byte begins another source record in this column.",
+        "80DC2B": "Otherwise read another column number."
+      },
+      "count": 39
+    },
+    {
+      "at": "80DC2D",
+      "m": 16,
+      "x": 16,
+      "role": "Complete the index with identical end pointers through column index 256.",
+      "notes": {
+        "80DC32": "Write to WRAM again.",
+        "80DC39": "Use the address following the last event as the end sentinel.",
+        "80DC46": "Fill through index $0100, allowing a next pointer for column $FF.",
+        "80DC48": "Recover the saved entry status."
+      },
+      "count": 15
+    },
+    {
+      "at": "80DC49",
+      "m": 8,
+      "x": 8,
+      "role": "Restore D and DB for the eight-bit startup path.",
+      "notes": {
+        "80DC49": "Restore the caller's direct page.",
+        "80DC4B": "Return via the original preparation call."
+      },
+      "count": 3
+    },
+    {
+      "at": "80DC4C",
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the admission limit and zero direct page for camera scans.",
+      "notes": {
+        "80DC4E": "Preserve the caller's status.",
+        "80DC51": "Load the byte used to build the upper limit.",
+        "80DC58": "Save ($1F20 << 4) modulo 256.",
+        "80DC5B": "Use 16-bit A, X and Y for scanner arithmetic.",
+        "80DC60": "Set D to zero."
+      },
+      "count": 13
+    },
+    {
+      "at": "80DCA5",
+      "m": 16,
+      "x": 16,
+      "role": "Column scan from a horizontal camera crossing.",
+      "notes": {
+        "80DCA5": "Call the shared routine with the horizontal strip."
+      },
+      "count": 1
+    },
+    {
+      "at": "80DCDE",
+      "m": 16,
+      "x": 16,
+      "role": "Column scan in the vertical camera loop.",
+      "notes": {
+        "80DCDE": "Process one column of the vertical strip.",
+        "80DCE7": "Advance candidate X by 32 pixels.",
+        "80DCEB": "Repeat until the column count is exhausted."
+      },
+      "count": 7
+    },
+    {
+      "at": "80DCF1",
+      "m": 16,
+      "x": 16,
+      "role": "Get a 32-pixel column and reject out-of-range coordinates.",
+      "notes": {
+        "80DCF1": "Preserve the outer data bank.",
+        "80DCF7": "Read the index and records in bank $7E.",
+        "80DCFC": "Round candidate X down to a multiple of 32.",
+        "80DD02": "Continue if X is in the unsigned interval [0,8192).",
+        "80DD04": "Exit without touching any event."
+      },
+      "count": 11
+    },
+    {
+      "at": "80DD07",
+      "m": 16,
+      "x": 16,
+      "role": "Read a pair of adjacent column pointers.",
+      "notes": {
+        "80DD07": "Four right shifts give twice the column number.",
+        "80DD0C": "Index the word table at $7E:F800.",
+        "80DD11": "Fetch the first event address for this column.",
+        "80DD13": "Save the candidate record pointer.",
+        "80DD19": "Read the next column's first address as this column's exclusive end.",
+        "80DD1B": "Replace the temporary table pointer with the end address.",
+        "80DD1D": "Y indexes the word at event +1.",
+        "80DD24": "Process a nonempty range, including the next candidate after a skipped row.",
+        "80DD26": "End pointer reached. Restore DB and return."
+      },
+      "count": 18
+    },
+    {
+      "at": "80DD29",
+      "m": 16,
+      "x": 16,
+      "role": "Seek the first record within the vertical strip.",
+      "notes": {
+        "80DD29": "Read the event's Y word.",
+        "80DD2C": "Subtract the scan top modulo 65536.",
+        "80DD30": "Unsigned difference below the height enters the contiguous candidate run.",
+        "80DD35": "Otherwise skip one five-byte record.",
+        "80DD3A": "Compare the updated cursor with the exclusive end before trying again."
+      },
+      "count": 10
+    },
+    {
+      "at": "80DD3C",
+      "m": 16,
+      "x": 16,
+      "role": "Admit a free placement, then dispatch by its ROM header.",
+      "notes": {
+        "80DD3E": "Mask away the low Y byte and test the state only.",
+        "80DD41": "Skip any nonzero state without pushing the ROM bank.",
+        "80DD45": "Y now equals 3. Read the ROM address embedded in the WRAM record.",
+        "80DD47": "Keep this address in direct-page scratch.",
+        "80DD4F": "Select DB = $85 for the ROM header and low WRAM mirrors.",
+        "80DD54": "Keep source bits 3 through 7 for the threshold test.",
+        "80DD59": "Equality is eligible.",
+        "80DD5B": "Reject only values strictly greater than $1FFE.",
+        "80DD61": "Use the low nibble as the pool selector. Actual stage records here select only 0..3.",
+        "80DD64": "Scale by the two-byte entry size.",
+        "80DD66": "The allocator returns with M = 8 and X = 16. Z signals success."
+      },
+      "count": 24
+    },
+    {
+      "at": "80DD6A",
+      "m": 8,
+      "x": 16,
+      "role": "Claim the event and initialize its slot only after allocation succeeds.",
+      "notes": {
+        "80DD6A": "If Z = 0 the pool was full. Skip every claim and slot write.",
+        "80DD72": "Select $7E to update the placement state.",
+        "80DD75": "Mark the five-byte WRAM record as claimed with byte 1.",
+        "80DD77": "Restore $85 for source reads and low WRAM slot writes.",
+        "80DD7E": "Copy the low Y byte.",
+        "80DD84": "Copy the high Y byte.",
+        "80DD8A": "Transfer the controller ID.",
+        "80DD90": "Transfer the parameter byte.",
+        "80DD96": "Copy the low X byte.",
+        "80DD9B": "Strip the top three bits of the packed X word.",
+        "80DD9D": "Commit the upper five X bits.",
+        "80DDA0": "Increment only the vacant slot's low byte to 1. Its phase byte remains zero.",
+        "80DDA7": "Store the 16-bit WRAM record address in the slot for later retirement."
+      },
+      "count": 32
+    },
+    {
+      "at": "80DDAA",
+      "m": 16,
+      "x": 16,
+      "role": "Restore scanner state after either a ROM rejection or a completed claim.",
+      "notes": {
+        "80DDAA": "A successful claim arrives in 16-bit mode. Rejected and full-pool branches arrive in eight-bit mode. REP forces 16-bit A for both.",
+        "80DDAC": "Restore DB = $7E for the following placement."
+      },
+      "count": 2
+    },
+    {
+      "at": "80DDAD",
+      "m": 16,
+      "x": 16,
+      "role": "Follow the remainder of the ordered run.",
+      "notes": {
+        "80DDB0": "Advance one five-byte record for all outcomes, including pool failure.",
+        "80DDB7": "Stop on reaching the next column's base.",
+        "80DDBC": "Read the next placement's Y.",
+        "80DDC3": "After the first in-range row, the first out-of-strip record ends this scan. This depends on ordered Y.",
+        "80DDC5": "Apply the same state and header tests to the next in-range row."
+      },
+      "count": 13
+    },
+    {
+      "at": "80DDC8",
+      "m": 16,
+      "x": 16,
+      "role": "Return to the camera sweep.",
+      "notes": {
+        "80DDC8": "Restore the data bank saved by the outer scanner."
+      },
+      "count": 2
+    },
+    {
+      "at": "8282AC",
+      "m": 16,
+      "x": 16,
+      "role": "Dispatch using an even byte offset in program bank $82.",
+      "notes": {
+        "8282AC": "Select word-sized A and X for each scan.",
+        "8282AE": "Four words occupy $82B1..$82B8. Only offsets 0,2,4,6 are valid for this table."
+      },
+      "count": 2
+    },
+    {
+      "at": "8282B9",
+      "m": 16,
+      "x": 16,
+      "role": "Search type 0 in ascending address order across 16 slots.",
+      "notes": {
+        "8282BB": "Start at $1628.",
+        "8282BE": "Read the full occupancy and phase word.",
+        "8282C1": "A zero word selects this slot without modifying it.",
+        "8282C5": "Advance by $30 bytes.",
+        "8282C9": "The first address outside the pool is $1928.",
+        "8282CC": "Repeat while X is below the end.",
+        "8282D0": "Return A = 1, Z = 0 and M = 8 on exhaustion."
+      },
+      "count": 13
+    },
+    {
+      "at": "8282D3",
+      "m": 16,
+      "x": 16,
+      "role": "Search type 1 in ascending address order across 31 slots.",
+      "notes": {
+        "8282D5": "Start at $1928.",
+        "8282D8": "Read the full occupancy and phase word.",
+        "8282DB": "A zero word selects this slot without modifying it.",
+        "8282DF": "Advance by $20 bytes.",
+        "8282E3": "The first address outside the pool is $1D08.",
+        "8282E6": "Repeat while X is below the end.",
+        "8282EA": "Return A = 1, Z = 0 and M = 8 on exhaustion."
+      },
+      "count": 13
+    },
+    {
+      "at": "828307",
+      "m": 16,
+      "x": 16,
+      "role": "Search type 2 in ascending address order across 16 slots.",
+      "notes": {
+        "828309": "Start at $1D08.",
+        "828313": "Advance by $10 bytes.",
+        "828317": "The first address outside the pool is $1E08.",
+        "82830C": "Read the full occupancy and phase word.",
+        "82830F": "A zero word selects this slot without modifying it.",
+        "82831A": "Repeat while X is below the end.",
+        "82831E": "Return A = 1, Z = 0 and M = 8 on exhaustion."
+      },
+      "count": 13
+    },
+    {
+      "at": "828321",
+      "m": 16,
+      "x": 16,
+      "role": "Search type 3 in ascending address order across 15 slots.",
+      "notes": {
+        "828323": "Start at $0E68.",
+        "828326": "Read the full occupancy and phase word.",
+        "828329": "A zero word selects this slot without modifying it.",
+        "828331": "The first address outside the pool is $1228.",
+        "828334": "Repeat while X is below the end.",
+        "828338": "Return A = 1, Z = 0 and M = 8 on exhaustion.",
+        "82832D": "Advance by $40 bytes."
+      },
+      "count": 13
+    },
+    {
+      "at": "82833B",
+      "m": 16,
+      "x": 16,
+      "role": "Common first-free exit.",
+      "notes": {
+        "82833B": "Set M and Z together, preserving X as the first vacant address. No slot data is written by the allocator."
+      },
+      "count": 2
+    },
+    {
+      "at": "80D500",
+      "m": 8,
+      "x": 8,
+      "role": "Visit enemy slots in the same range as the type-3 allocator.",
+      "notes": {
+        "80D502": "Set the first enemy address.",
+        "80D505": "Set D to the current slot.",
+        "80D506": "Use byte registers for the occupancy test and indirect controller lookup.",
+        "80D50A": "Skip a slot with a zero activity byte. Allocation separately requires the entire word to be zero.",
+        "80D50C": "Dispatch this active enemy.",
+        "80D50F": "Widen A and clear carry for the next address.",
+        "80D512": "Advance D by $40 bytes through A.",
+        "80D518": "Loop through $11E8 inclusive."
+      },
+      "count": 14
+    },
+    {
+      "at": "80D546",
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the current enemy and resolve its controller.",
+      "notes": {
+        "80D54A": "Save integer X as a word.",
+        "80D54E": "Save integer Y as a word.",
+        "80D550": "Use byte A for flags and the controller ID.",
+        "80D554": "Clear bit 7 of slot +$0E.",
+        "80D558": "Double the slot ID as a byte offset.",
+        "80D55A": "Indirect program-bank dispatch. ID $29 selects $F945."
+      },
+      "count": 12
+    },
+    {
+      "at": "80FA94",
+      "m": 8,
+      "x": 8,
+      "role": "Gun Volt dispatch stub.",
+      "notes": {
+        "80FA94": "Run the selected enemy controller in bank $82.",
+        "80FA98": "Return to the enemy loop."
+      },
+      "count": 2
+    },
+    {
+      "at": "82D9E8",
+      "m": 8,
+      "x": 8,
+      "role": "Gun Volt updates its state before evaluating combat and distance.",
+      "notes": {
+        "82D9EA": "Set the selected bits in local flags.",
+        "82D9EE": "Use the phase byte as a word-table offset. State zero reaches the initialization path.",
+        "82D9F1": "First post-state service.",
+        "82D9F5": "The next service supplies the zero flag for the combat branch.",
+        "82D9F9": "A zero result proceeds directly to the proximity policy.",
+        "82D9FD": "Isolate the lower seven bits of the life byte.",
+        "82D9FF": "Nonzero life takes the surviving-hit branch.",
+        "82DA01": "Call the first lethal-path service.",
+        "82DA07": "Run the next service with A = 1.",
+        "82DA0B": "Remove the slot directly, leaving the event marked as claimed."
+      },
+      "count": 14
+    },
+    {
+      "at": "82DA0F",
+      "m": 8,
+      "x": 8,
+      "role": "Protect flagged placements from distance removal.",
+      "notes": {
+        "82DA11": "Clear the hit-related mask before checking distance.",
+        "82DA15": "Parameter bit 7 bypasses the rectangle check.",
+        "82DA17": "Test current integer coordinates against the live camera.",
+        "82DA1B": "Carry set means the origin lies outside at least one bound.",
+        "82DA1D": "Take the normal continuation without releasing the placement."
+      },
+      "count": 7
+    },
+    {
+      "at": "82DA21",
+      "m": 8,
+      "x": 8,
+      "role": "Distance exit.",
+      "notes": {
+        "82DA21": "Tail-call the release routine with event rearming."
+      },
+      "count": 1
+    },
+    {
+      "at": "82DA58",
+      "m": 8,
+      "x": 8,
+      "role": "Initialization also gates the placement by player side.",
+      "notes": {
+        "82DA5A": "Parameter bit 7 skips the comparison.",
+        "82DA60": "Compare unsigned event X with the player X word.",
+        "82DA63": "Only event X strictly below player X is rejected. Equality enters normal processing.",
+        "82DA65": "Restore byte A for the normal return."
+      },
+      "count": 8
+    },
+    {
+      "at": "82DA68",
+      "m": 16,
+      "x": 8,
+      "role": "Skip the remaining controller update on rejected entry.",
+      "notes": {
+        "82DA68": "A is still 16 bits. Pull off the two-byte state JSR return address.",
+        "82DA69": "Tail-call the rearming path, which returns through the outer long call."
+      },
+      "count": 2
+    },
+    {
+      "at": "82806E",
+      "m": 8,
+      "x": 8,
+      "role": "Return carry set outside the camera rectangle, using the Gun Volt entry widths.",
+      "notes": {
+        "828073": "Form X minus camera left.",
+        "828077": "Bias by 64 pixels modulo 65536.",
+        "828082": "Form Y minus camera top.",
+        "828089": "Carry is set if the biased Y is at least 352.",
+        "82806E": "Use word arithmetic for integer coordinates.",
+        "82807D": "Exit with carry set if the biased X is at least 384.",
+        "82808C": "Restore byte A without changing carry."
+      },
+      "count": 16
+    },
+    {
+      "at": "828372",
+      "m": 8,
+      "x": 8,
+      "role": "Candidate marker-preserving removal service adjacent to normal retirement. Reachability unresolved.",
+      "notes": {
+        "828372": "Entry widths shown as byte mode. The first two instructions force M = 8 and X = 16 for any native caller.",
+        "828378": "Skip the state write if there is no event pointer.",
+        "828381": "Store $87 at the supplied event pointer, a value the builder preserves.",
+        "828385": "Join slot removal without clearing the marker.",
+        "82837E": "Select DB = $7E."
+      },
+      "count": 12
+    },
+    {
+      "at": "828387",
+      "m": 8,
+      "x": 8,
+      "role": "Rearm the pointed event if present.",
+      "notes": {
+        "828387": "Force byte A, including the approach-rejection path arriving with word A.",
+        "828389": "Use a 16-bit placement pointer.",
+        "828393": "Temporarily set DB to $7E.",
+        "828394": "Clear exactly one byte, leaving Y and the ROM pointer unchanged.",
+        "828397": "Restore DB before falling into the common removal path.",
+        "82838D": "A zero pointer skips rearming, still clearing the slot."
+      },
+      "count": 10
+    },
+    {
+      "at": "828398",
+      "m": 8,
+      "x": 16,
+      "role": "Clear three words to release the current slot.",
+      "notes": {
+        "828398": "Direct lethal entry may retain X = 8. No indexed operand here depends on X.",
+        "82839A": "Clear activity and phase together.",
+        "82839C": "Clear local bytes +2 and +3.",
+        "82839E": "Clear +$0E and +$0F. The ID, coordinates and pointer remain untouched.",
+        "8283A0": "Return with byte A."
+      },
+      "count": 6
+    }
+  ],
+  "fields": [
+    {
+      "base": "WRAM",
+      "offset": "$7E:F800",
+      "size": 514,
+      "meaning": "257 little-endian word pointers into bank $7E. Entries c and c+1 delimit the half-open range for column c. Identical adjacent pointers mean an empty column.",
+      "refs": [
+        "80DBC9",
+        "80DC39",
+        "80DD0C",
+        "80DD11",
+        "80DD19"
+      ]
+    },
+    {
+      "base": "WRAM placement at $7E:FA02 + 5*n",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "State. Zero permits a claim, 1 marks a successful allocation, any nonzero value blocks rescanning. The builder preserves $87 unless separately cleared.",
+      "refs": [
+        "80DC00",
+        "80DC08",
+        "80DD3C",
+        "80DD75",
+        "828381",
+        "828394"
+      ]
+    },
+    {
+      "base": "WRAM placement at $7E:FA02 + 5*n",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Integer Y in pixels. The ordered column scan checks this word before reading the source pointer.",
+      "refs": [
+        "80DC0E",
+        "80DD29",
+        "80DDBC"
+      ]
+    },
+    {
+      "base": "WRAM placement at $7E:FA02 + 5*n",
+      "offset": "+$03",
+      "size": 2,
+      "meaning": "Little-endian address in source bank $85. It points to the event header, excluding the column-number byte.",
+      "refs": [
+        "80DBDF",
+        "80DC15",
+        "80DD45"
+      ]
+    },
+    {
+      "base": "Bank $85 source event, 7 bytes",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Header. Bits 7..3 form the unsigned threshold operand. Bits 3..0 supply the pool selector. Only selectors 0 to 3 occurred in the checked stages.",
+      "refs": [
+        "80DBE1",
+        "80DD52",
+        "80DD54",
+        "80DD61"
+      ]
+    },
+    {
+      "base": "Bank $85 source event, 7 bytes",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Integer Y copied first to the lookup record and then from the source to the spawned slot.",
+      "refs": [
+        "80DBEA",
+        "80DD7B",
+        "80DD81"
+      ]
+    },
+    {
+      "base": "Bank $85 source event, 7 bytes",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Controller ID in the selected pool.",
+      "refs": [
+        "80DD87",
+        "80DD8A"
+      ]
+    },
+    {
+      "base": "Bank $85 source event, 7 bytes",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "Controller-specific parameter.",
+      "refs": [
+        "80DD8D",
+        "80DD90"
+      ]
+    },
+    {
+      "base": "Bank $85 source event, 7 bytes",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Low 13 bits are integer X. Bit 15 ends this column. Bits 13 and 14 are excluded from the spawned coordinate.",
+      "refs": [
+        "80DC22",
+        "80DC26",
+        "80DD93",
+        "80DD99",
+        "80DD9B"
+      ]
+    },
+    {
+      "base": "Scanner direct page D = 0",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Candidate camera scan X, measured in pixels.",
+      "refs": [
+        "80DCE7",
+        "80DCFA"
+      ]
+    },
+    {
+      "base": "Scanner direct page D = 0",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Top of the current scan strip in pixels.",
+      "refs": [
+        "80DD2C",
+        "80DDBF"
+      ]
+    },
+    {
+      "base": "Scanner direct page D = 0",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Unsigned height of the strip in pixels, upper bound excluded.",
+      "refs": [
+        "80DD2E",
+        "80DDC1"
+      ]
+    },
+    {
+      "base": "Scanner direct page D = 0",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Initially addresses the column index, then holds the exclusive end of the event run in bank $7E.",
+      "refs": [
+        "80DD0F",
+        "80DD1B",
+        "80DD22",
+        "80DDB5"
+      ]
+    },
+    {
+      "base": "Scanner direct page D = 0",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Current event address in bank $7E. The scanner advances by five per record.",
+      "refs": [
+        "80DD13",
+        "80DD38",
+        "80DD75",
+        "80DDA5",
+        "80DDB3"
+      ]
+    },
+    {
+      "base": "Scanner direct page D = 0",
+      "offset": "+$18",
+      "size": 2,
+      "meaning": "Current event source address used under DB = $85.",
+      "refs": [
+        "80DD47",
+        "80DD52",
+        "80DD5F"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1FFE",
+      "size": 1,
+      "meaning": "Admission limit from the low byte of $1F20 shifted left four. Header values masked with $F8 may equal this limit.",
+      "refs": [
+        "80DC58",
+        "80DD56"
+      ]
+    },
+    {
+      "base": "Selected slot at X during spawn or D during update",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Allocation requires the entire word zero. A successful claim increments the low activity byte only. The high byte is the phase used by Gun Volt.",
+      "refs": [
+        "8282BE",
+        "8282D8",
+        "82830C",
+        "828326",
+        "80DDA0",
+        "80D508",
+        "82D9EC",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Selected slot at X during spawn or D during update",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X used in the camera and approach comparisons.",
+      "refs": [
+        "80DD96",
+        "80DD9D",
+        "828071",
+        "82DA5E"
+      ]
+    },
+    {
+      "base": "Selected slot at X during spawn or D during update",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y used in the camera comparison.",
+      "refs": [
+        "80DD7E",
+        "80DD84",
+        "828080"
+      ]
+    },
+    {
+      "base": "Selected slot at X during spawn or D during update",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pool-specific ID. Enemy ID $29 indexes the Gun Volt stub.",
+      "refs": [
+        "80DD8A",
+        "80D556"
+      ]
+    },
+    {
+      "base": "Selected slot at X during spawn or D during update",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter copied from source +4. Gun Volt bit 7 bypasses both approach rejection and proximity retirement.",
+      "refs": [
+        "80DD90",
+        "82DA13",
+        "82DA58"
+      ]
+    },
+    {
+      "base": "Selected slot at X during spawn or D during update",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Address of the state byte in bank $7E, with zero treated as unlinked by the rearming service. This value survives common slot clearing.",
+      "refs": [
+        "80DDA7",
+        "828376",
+        "82838B"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Camera left in pixels. The unbiased X interval is [-64,320) relative to the left edge with 16-bit wrap.",
+      "refs": [
+        "828073",
+        "82807A"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E50",
+      "size": 2,
+      "meaning": "Camera top in pixels. The unbiased Y interval is [-64,288) relative to the top edge with 16-bit wrap.",
+      "refs": [
+        "828082",
+        "828089"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8090BE",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB70",
+      "use": "8090BD",
+      "meaning": "Conditional reset before level preparation."
+    },
+    {
+      "at": "8090C1",
+      "width": 2,
+      "bank": "80",
+      "target": "809DB4",
+      "use": "8090C0",
+      "meaning": "Level preparation with a tail jump to the index builder."
+    },
+    {
+      "at": "809E7C",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB87",
+      "use": "809E7B",
+      "meaning": "Final preparation jump to build column ranges and placements."
+    },
+    {
+      "at": "8582C2",
+      "width": 2,
+      "bank": "85",
+      "target": "8582E2",
+      "use": "80DB9D",
+      "meaning": "Stage $00 stream. DB = $85 and the word offset is stage * 2."
+    },
+    {
+      "at": "8582DA",
+      "width": 2,
+      "bank": "85",
+      "target": "85A56D",
+      "use": "80DB9D",
+      "meaning": "Stage $0C stream at table offset $18, the last stream checked."
+    },
+    {
+      "at": "80DCA6",
+      "width": 2,
+      "bank": "80",
+      "target": "80DCF1",
+      "use": "80DCA5",
+      "meaning": "Single-column scan."
+    },
+    {
+      "at": "80DCDF",
+      "width": 2,
+      "bank": "80",
+      "target": "80DCF1",
+      "use": "80DCDE",
+      "meaning": "Vertical strip loop shares the same scan."
+    },
+    {
+      "at": "80DD67",
+      "width": 3,
+      "bank": "82",
+      "target": "8282AC",
+      "use": "80DD66",
+      "meaning": "Long call to the four-way pool dispatcher."
+    },
+    {
+      "at": "8282B1",
+      "width": 2,
+      "bank": "82",
+      "target": "8282B9",
+      "use": "8282AE",
+      "meaning": "Pool 0, 16 slots at $1628 with stride $30."
+    },
+    {
+      "at": "8282B3",
+      "width": 2,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "8282AE",
+      "meaning": "Pool 1, 31 slots at $1928 with stride $20."
+    },
+    {
+      "at": "8282B5",
+      "width": 2,
+      "bank": "82",
+      "target": "828307",
+      "use": "8282AE",
+      "meaning": "Pool 2, 16 slots at $1D08 with stride $10."
+    },
+    {
+      "at": "8282B7",
+      "width": 2,
+      "bank": "82",
+      "target": "828321",
+      "use": "8282AE",
+      "meaning": "Pool 3, 15 slots at $0E68 with stride $40."
+    },
+    {
+      "at": "80D50D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Active enemy slot dispatch."
+    },
+    {
+      "at": "80F945",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA94",
+      "use": "80D55A",
+      "meaning": "Word at $F8F3 + 2 * $29 for the selected ID."
+    },
+    {
+      "at": "80FA95",
+      "width": 3,
+      "bank": "82",
+      "target": "82D9E8",
+      "use": "80FA94",
+      "meaning": "Bank $82 Gun Volt controller."
+    },
+    {
+      "at": "82DA25",
+      "width": 2,
+      "bank": "82",
+      "target": "82DA2D",
+      "use": "82D9EE",
+      "meaning": "State offset zero initializes Gun Volt and reaches the side check at $DA58."
+    },
+    {
+      "at": "82DA0C",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "82DA0B",
+      "meaning": "Lethal path removes the slot alone."
+    },
+    {
+      "at": "82DA18",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "82DA17",
+      "meaning": "Common camera rectangle test."
+    },
+    {
+      "at": "82DA22",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "82DA21",
+      "meaning": "Distance removal also reopens the event."
+    },
+    {
+      "at": "82DA6A",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "82DA69",
+      "meaning": "Rejected initial approach also reopens the event."
+    }
+  ],
+  "gaps": [
+    "Static decode and data checks only. Allocation order relative to unrelated updates, free slots on a particular frame and frame-by-frame XSharp behavior require separate validation.",
+    "The table builder preserves marker $87 if the independent clear is skipped. No direct long caller of the candidate $82:8372 writer was established. This does not establish the marker's gameplay meaning or lifespan across loads.",
+    "The reviewed streams cover stage indices $00..$0C. No bounds check for malformed columns, selectors or stream length was found in these routines. The absolute meaning of the $1F20 threshold and source header bits outside the tested masks remains open.",
+    "Gun Volt illustrates a controller policy. The same subtype bits can have other meanings for other IDs. The internals of the combat, drawing and nonzero state handlers are outside this review."
+  ]
+}

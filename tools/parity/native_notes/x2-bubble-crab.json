@@ -1,0 +1,920 @@
+{
+  "id": "x2-bubble-crab",
+  "game": "X2",
+  "title": "Bubble Crab attack selection and linked barrier",
+  "summary": "X2 USA. The body spends a low-nibble draw before testing shield status. An absent shield discards the selection and starts a raise. A bursting shield still admits a selection but rejects the ordinary body command helper. The child enters burst with a word store that also cancels the wave request. Formation and burst both step their counters on entry. The event dispatch uses byte selectors and 8-bit indexes, consistent with the immediate byte loads after the body call and the explicit SEP restores in the receiver. REP changes widths locally. The indexed attack data assumes DBR $06 as in the controller review. These are static code paths, not observations of the encounter.",
+  "sources": [
+    "docs/bosses/review/X2-BubbleCrab.md",
+    "docs/bosses/review/bubble-crab/Timing.md",
+    "XSharp.Bosses.X2/Controllers/BubbleCrabControl.cs",
+    "XSharp.Tests/X2BubbleCrabControlTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "07C09D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Route the event variant.",
+      "notes": {
+        "07C09F": "Drop bit 7. The remaining value indexes words by byte offset.",
+        "07C0A2": "Offset zero selects the body. Offset two selects the linked receiver."
+      }
+    },
+    {
+      "at": "07C0A9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the body phase.",
+      "notes": {
+        "07C0AB": "The active fight is phase $02 of the three-word table."
+      }
+    },
+    {
+      "at": "07C29F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Call one action before the proximity check.",
+      "notes": {
+        "07C2A3": "Read the even body action as an unscaled byte offset.",
+        "07C2A5": "The last two slots in the 13-word table are special and raise."
+      }
+    },
+    {
+      "at": "07C2A8",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Check whether close range can replace the selected action.",
+      "notes": {
+        "07C2AA": "Use $60 as the default gravity for the following integration.",
+        "07C2B1": "If the waterline minus body Y has its sign bit set, substitute $30.",
+        "07C2B5": "Store the byte from X while the accumulator is still wide.",
+        "07C2BB": "Subtract the integer body X from the integer player X.",
+        "07C2BD": "Negate a negative difference before the 24-pixel comparison.",
+        "07C2C8": "SEP only restored the accumulator width. Skip the guard check when the compare result is nonnegative.",
+        "07C2CE": "Actions below $08 proceed to the player-health check.",
+        "07C2D2": "Special $16 also qualifies. A missing barrier has already changed it to $18.",
+        "07C2D6": "Skip guard for the remaining actions at or above $10, including raise.",
+        "07C2E2": "Read player HP only after confirming the action can be interrupted.",
+        "07C2E7": "If the low seven bits of player HP are zero, leave the action alone.",
+        "07C2EB": "Set guard $10 and reset the substate on a qualifying close approach.",
+        "07C2E0": "Only substates $02 and $08 qualify for the intervening actions."
+      }
+    },
+    {
+      "at": "07C76A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the attack selector.",
+      "notes": {
+        "07C76C": "Five words indexed by $03. Zero draws, then $02 through $08 start the four choices."
+      }
+    },
+    {
+      "at": "07C779",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Consume one draw and check for a barrier.",
+      "notes": {
+        "07C779": "Advance the random stream even when the barrier is absent.",
+        "07C77D": "Only the low nibble supplies the byte index, from 0 to 15.",
+        "07C780": "Read the 16 choices at DBR:$C678. With bank $06 the weights are 3 shot, 5 long dash, 4 short dash and 4 summon.",
+        "07C783": "Store the resulting even selector in the body.",
+        "07C785": "Reset the nested attack phase.",
+        "07C78B": "Any nonzero status preserves the choice here, including burst value 1.",
+        "07C78F": "With status zero, enter action $18.",
+        "07C791": "Erase the draw result. Completing a raise returns to the general decision."
+      }
+    },
+    {
+      "at": "07C794",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the linked shot.",
+      "notes": {
+        "07C796": "Use the nested phase to select start, prepare, wait or finish."
+      }
+    },
+    {
+      "at": "07C82A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the long dash.",
+      "notes": {
+        "07C82C": "Dispatch to the longer initial timer or shared dash update."
+      }
+    },
+    {
+      "at": "07C833",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the short dash.",
+      "notes": {
+        "07C835": "A different first word selects the shorter timer."
+      }
+    },
+    {
+      "at": "07C83C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Seed the longer dash.",
+      "notes": {
+        "07C83E": "Set 32 before entering common setup.",
+        "07C840": "Skip the shorter initialization."
+      }
+    },
+    {
+      "at": "07C842",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Seed the shorter dash.",
+      "notes": {
+        "07C844": "Set 21 and fall through to the shared setup at $07:C846."
+      }
+    },
+    {
+      "at": "07C8A1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the summon sequence.",
+      "notes": {
+        "07C8A3": "Phase zero checks capacity before reading HP."
+      }
+    },
+    {
+      "at": "07C8B4",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Reject a summon at capacity.",
+      "notes": {
+        "07C8BA": "For ordinary small counts, fewer than three children permits the HP test.",
+        "07C8BE": "Otherwise force the linked shot for the next dispatch without drawing again."
+      }
+    },
+    {
+      "at": "07C8C1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Select the volley using seven-bit HP.",
+      "notes": {
+        "07C8C3": "Ignore the high flag bit.",
+        "07C8C7": "HP 8 through 127 takes the summon path.",
+        "07C8C9": "Below 8 branch to the spread preparation."
+      }
+    },
+    {
+      "at": "07C8CC",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the ordinary summon.",
+      "notes": {
+        "07C8CE": "Set nested phase $02.",
+        "07C8D2": "Start animation $0F."
+      }
+    },
+    {
+      "at": "07C970",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the low-health spread.",
+      "notes": {
+        "07C972": "Set nested phase $0A instead of $02.",
+        "07C976": "Both alternatives start animation $0F.",
+        "07C97C": "Request clearing existing summons on this path immediately."
+      }
+    },
+    {
+      "at": "07C9EA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the barrier raise.",
+      "notes": {
+        "07C9EC": "Use $03 to choose entry, marker wait or finish."
+      }
+    },
+    {
+      "at": "07C9F5",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Start the barrier raise.",
+      "notes": {
+        "07C9F7": "Move to the marker wait before selecting the pose program.",
+        "07C9FB": "Start selector $0E, decimal 14."
+      }
+    },
+    {
+      "at": "07C9FF",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Raise the barrier on animation bit 6.",
+      "notes": {
+        "07C9FF": "Memory BIT copies marker bit 6 into V.",
+        "07CA01": "If V is clear, only advance the animation.",
+        "07CA03": "Increment the body protection byte before the receiver updates.",
+        "07CA07": "Switch to the terminal wait, preventing repeated commands on a sustained marker.",
+        "07CA0B": "Enable status 2 before calling the command helper.",
+        "07CA11": "Set the child mode and substate to zero.",
+        "07CA16": "Immediately replace mode with form $0A, again clearing its substate.",
+        "07CA1B": "Request the horizontal wave independently of child status.",
+        "07CA21": "Submit cue $71.",
+        "07CA25": "Advance after the marker check."
+      }
+    },
+    {
+      "at": "07CA2A",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Finish raising on marker bit 7.",
+      "notes": {
+        "07CA2C": "Wait while the high bit remains clear.",
+        "07CA2E": "Return to the general action selector.",
+        "07CA30": "Clear the raise phase rather than resuming the discarded attack.",
+        "07CA34": "End the wave without clearing the barrier status.",
+        "07CA38": "Advance even on the terminal update."
+      }
+    },
+    {
+      "at": "07CAC9",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Send a mode to the linked child only in status 2.",
+      "notes": {
+        "07CAC9": "Save the requested mode in X during the status test.",
+        "07CAD0": "Both zero and burst status 1 refuse the command.",
+        "07CAD5": "Read a 16-bit slot pointer while A remains a byte.",
+        "07CAD7": "Write the requested child mode.",
+        "07CADA": "Restart the selected mode at child phase zero.",
+        "07CADD": "Restore 8-bit indexes before return."
+      }
+    },
+    {
+      "at": "07CAF8",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Call the receiver phase.",
+      "notes": {
+        "07CAFA": "Phase $02 follows the owner and controls the active shield."
+      }
+    },
+    {
+      "at": "07CB6E",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the body and handle hits before dispatching the shield.",
+      "notes": {
+        "07CB70": "Read the owner slot with both registers wide.",
+        "07CB75": "Copy integer X only.",
+        "07CB7A": "Copy integer Y only.",
+        "07CB7C": "Return both registers to byte widths for collision and dispatch.",
+        "07CB8C": "Status zero skips contact, wave processing and child mode dispatch.",
+        "07CB8E": "Offer player contact before the weapon test.",
+        "07CB96": "Skip HP handling if the weapon helper returned zero.",
+        "07CB9C": "Keep the mode if the low seven HP bits are nonzero.",
+        "07CBA0": "Select burst $0C directly on depletion.",
+        "07CBA2": "Force burst entry on this same child turn.",
+        "07CBA8": "A zero request takes the wave-reset path.",
+        "07CBAC": "Enable the wave processing flag.",
+        "07CBB5": "Wrap phase modulo 16 before sampling.",
+        "07CBB7": "Process the horizontal offsets for this phase.",
+        "07CBBD": "Join mode dispatch after wave processing."
+      }
+    },
+    {
+      "at": "07CBBF",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Reset wave state and dispatch the current mode.",
+      "notes": {
+        "07CBBF": "Disable horizontal processing when the request is clear.",
+        "07CBC2": "Clear the phase so a later wave starts from the same origin.",
+        "07CBC6": "The seven child words end with form and burst."
+      }
+    },
+    {
+      "at": "07CBC9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from inactive shield handling.",
+      "notes": {
+        "07CBC9": "Return to the caller of the receiver phase."
+      }
+    },
+    {
+      "at": "07CC8C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the burst step.",
+      "notes": {
+        "07CC8E": "Enable the vertical processing flag.",
+        "07CC93": "Phase zero initializes. Phase two steps directly."
+      }
+    },
+    {
+      "at": "07CC9A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the burst with a paired status write.",
+      "notes": {
+        "07CC9C": "Use the step handler on later turns.",
+        "07CCA3": "Seed the word counter with 2.",
+        "07CCA8": "A is 16 bits. Store $0001 to set status 1 and clear adjacent $7F:CD93. Fall through with A wide."
+      }
+    },
+    {
+      "at": "07CCAC",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Add four on each burst turn and release the owner.",
+      "notes": {
+        "07CCAC": "REP makes the accumulator wide on the phase-two entry. It is already wide on fallthrough from initialization.",
+        "07CCAE": "Four word increments advance 2 to 6 on entry.",
+        "07CCBB": "Keep drawing while the counter minus 48 is negative. The twelfth step reaches 50.",
+        "07CCBF": "Reset the child mode and phase on completion.",
+        "07CCC5": "Clear status with a byte write. This store does not touch the wave request.",
+        "07CCCE": "Use the 16-bit owner link.",
+        "07CCD0": "Remove body protection on this same child turn.",
+        "07CCDA": "Clear bit 1 of the first display mirror.",
+        "07CCE2": "Clear bit 1 of the second display mirror."
+      }
+    },
+    {
+      "at": "07CCE6",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Render an intermediate burst band.",
+      "notes": {
+        "07CCE8": "Apply the edge mask and leave owner protection intact."
+      }
+    },
+    {
+      "at": "07CCEC",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch barrier formation.",
+      "notes": {
+        "07CCEE": "Enable vertical processing.",
+        "07CCF3": "Select initialization or the shared countdown step."
+      }
+    },
+    {
+      "at": "07CCFA",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize HP and propagate protection to the owner.",
+      "notes": {
+        "07CCFC": "Select the countdown on subsequent receiver turns.",
+        "07CD03": "Seed the 16-bit counter with 46.",
+        "07CD17": "Set bit 1 of the second display mirror.",
+        "07CD1C": "Assign 35 HP before the first countdown.",
+        "07CD24": "Fetch the owner link with wide indexes.",
+        "07CD28": "Normalize the body protection byte to 1.",
+        "07CD2B": "Restore byte indexes and fall through to the first decrement.",
+        "07CD0F": "Set bit 1 of the first display mirror."
+      }
+    },
+    {
+      "at": "07CD2D",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Step formation and exit at one.",
+      "notes": {
+        "07CD2F": "Decrement memory once per turn, including entry.",
+        "07CD33": "Decrement a copy to test whether the stored value is 1.",
+        "07CD34": "Continue the effect unless this was the 45th uninterrupted step.",
+        "07CD38": "Zero the remaining low byte.",
+        "07CD3A": "Reset mode and phase without releasing the barrier or owner protection."
+      }
+    },
+    {
+      "at": "07CD3F",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Apply the formation band.",
+      "notes": {
+        "07CD41": "Use the same mask helper as the burst path."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Body direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Event variant after masking bit 7. Even offsets 0 and 2 select body and receiver.",
+      "refs": [
+        "07C09D"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Body lifetime phase, with $02 selecting the fight.",
+      "refs": [
+        "07C0A9"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even byte offset in the active action table, from $00 to $18. $10 is guard, $16 special, $18 raise.",
+      "refs": [
+        "07C2A3",
+        "07C2CA",
+        "07C2EB",
+        "07C78F",
+        "07CA2E"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Offset within the selected action. In special, 0 draws and the next four words are the four choices. In raise the three offsets are 0, 2 and 4.",
+      "refs": [
+        "07C76A",
+        "07C783",
+        "07C791",
+        "07C8BE",
+        "07C9EA",
+        "07C9F7",
+        "07CA07",
+        "07CA30"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Nested phase shared by the special handlers. Starts at zero on a draw. Summon uses $02 for the ordinary branch and $0A for spread.",
+      "refs": [
+        "07C785",
+        "07C794",
+        "07C82A",
+        "07C833",
+        "07C8A1",
+        "07C8CE",
+        "07C972"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Initial dash counter in updates, 32 or 21 before the common code runs.",
+      "refs": [
+        "07C83E",
+        "07C844"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Remaining body HP in bits 0 through 6. The split is at 8 after masking the high flag.",
+      "refs": [
+        "07C8C1"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Pose flags. Bit 6 raises the shield and bit 7 ends the raise.",
+      "refs": [
+        "07C9FF",
+        "07CA2A"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Protection byte incremented at the raise marker, set to 1 through the owner link during formation and cleared when the burst ends.",
+      "refs": [
+        "07CA03",
+        "07CD28",
+        "07CCD0"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Little-endian receiver slot offset loaded into X for absolute indexed child writes in the active data bank.",
+      "refs": [
+        "07CAD5",
+        "07CAD7",
+        "07CADA"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "+$C678",
+      "size": 16,
+      "meaning": "One byte per low nibble. $0 to $2 select shot, $3 to $7 long dash, $8, $9, $C, $D short dash and $A, $B, $E, $F summon. Assumes DBR $06.",
+      "refs": [
+        "07C780"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "+$CD90",
+      "size": 1,
+      "meaning": "Active summon count. In the expected small range a count of at least three redirects to shot.",
+      "refs": [
+        "07C8B4"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "+$CD91",
+      "size": 1,
+      "meaning": "Existing-summon clear request written at spread preparation.",
+      "refs": [
+        "07C97C"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "+$CD92",
+      "size": 1,
+      "meaning": "Status 0 disables the receiver, 2 accepts mode commands, 1 denotes burst. Both 1 and 2 retain the attack draw.",
+      "refs": [
+        "07C787",
+        "07CA0B",
+        "07CACA",
+        "07CB88",
+        "07CCA8",
+        "07CCC5"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "+$CD93",
+      "size": 1,
+      "meaning": "Wave request. Set during raise, cleared on its terminal marker and as the high byte of the burst initialization store.",
+      "refs": [
+        "07CA1B",
+        "07CA34",
+        "07CBA4",
+        "07CCA8"
+      ]
+    },
+    {
+      "base": "Barrier direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even receiver lifetime phase. Value 2 runs the owner-following dispatch.",
+      "refs": [
+        "07CAF8"
+      ]
+    },
+    {
+      "base": "Barrier direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even shield mode from $00 to $0C. $0A forms, $0C bursts. Mode zero alone does not release protection.",
+      "refs": [
+        "07CAD7",
+        "07CBA0",
+        "07CBC4",
+        "07CCBF",
+        "07CD3A"
+      ]
+    },
+    {
+      "base": "Barrier direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Substate reset when a mode is commanded. In burst and form only offsets 0 and 2 are used.",
+      "refs": [
+        "07CADA",
+        "07CBA2",
+        "07CC91",
+        "07CC9C",
+        "07CCF1",
+        "07CCFC"
+      ]
+    },
+    {
+      "base": "Barrier direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Receiver HP in bits 0 through 6, initialized to 35. Zero after an accepted hit orders burst.",
+      "refs": [
+        "07CB98",
+        "07CD1C"
+      ]
+    },
+    {
+      "base": "Barrier direct page",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Owner slot offset used with absolute indexed loads for integer position and stores for the protection byte.",
+      "refs": [
+        "07CB70",
+        "07CCCE",
+        "07CD24"
+      ]
+    },
+    {
+      "base": "Barrier direct page",
+      "offset": "+$3B",
+      "size": 2,
+      "meaning": "Word counter shared by formation and burst. Formation decrements from 46, burst adds 4 from 2.",
+      "refs": [
+        "07CCA3",
+        "07CCAE",
+        "07CCB6",
+        "07CD03",
+        "07CD2F",
+        "07CD31",
+        "07CD38"
+      ]
+    },
+    {
+      "base": "Barrier direct page",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Wave phase incremented modulo 16 when requested and reset otherwise.",
+      "refs": [
+        "07CBAF",
+        "07CBB5",
+        "07CBC2"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07C0A5",
+      "width": 2,
+      "bank": "07",
+      "target": "07C0A9",
+      "use": "07C0A2",
+      "meaning": "Body variant. Program-bank word indexed by an even byte offset."
+    },
+    {
+      "at": "07C0A7",
+      "width": 2,
+      "bank": "07",
+      "target": "07CAF8",
+      "use": "07C0A2",
+      "meaning": "Receiver variant. Program-bank word indexed by an even byte offset."
+    },
+    {
+      "at": "07C0B0",
+      "width": 2,
+      "bank": "07",
+      "target": "07C29F",
+      "use": "07C0AB",
+      "meaning": "Active body phase. Program-bank word indexed by an even byte offset."
+    },
+    {
+      "at": "07C389",
+      "width": 2,
+      "bank": "07",
+      "target": "07C76A",
+      "use": "07C2A5",
+      "meaning": "Special action. Program-bank word indexed by an even byte offset."
+    },
+    {
+      "at": "07C38B",
+      "width": 2,
+      "bank": "07",
+      "target": "07C9EA",
+      "use": "07C2A5",
+      "meaning": "Raise action. Program-bank word indexed by an even byte offset."
+    },
+    {
+      "at": "07C76F",
+      "width": 2,
+      "bank": "07",
+      "target": "07C779",
+      "use": "07C76C",
+      "meaning": "Draw. Program-bank word indexed by an even byte offset."
+    },
+    {
+      "at": "07C771",
+      "width": 2,
+      "bank": "07",
+      "target": "07C794",
+      "use": "07C76C",
+      "meaning": "Linked shot. Program-bank word indexed by an even byte offset."
+    },
+    {
+      "at": "07C773",
+      "width": 2,
+      "bank": "07",
+      "target": "07C82A",
+      "use": "07C76C",
+      "meaning": "Long dash. Program-bank word indexed by an even byte offset."
+    },
+    {
+      "at": "07C775",
+      "width": 2,
+      "bank": "07",
+      "target": "07C833",
+      "use": "07C76C",
+      "meaning": "Short dash. Program-bank word indexed by an even byte offset."
+    },
+    {
+      "at": "07C777",
+      "width": 2,
+      "bank": "07",
+      "target": "07C8A1",
+      "use": "07C76C",
+      "meaning": "Summon or spread. Program-bank word indexed by an even byte offset."
+    },
+    {
+      "at": "07C82F",
+      "width": 2,
+      "bank": "07",
+      "target": "07C83C",
+      "use": "07C82C",
+      "meaning": "Long dash initialization. Program-bank word indexed by an even byte offset."
+    },
+    {
+      "at": "07C831",
+      "width": 2,
+      "bank": "07",
+      "target": "07C880",
+      "use": "07C82C",
+      "meaning": "Shared dash update. Program-bank word indexed by an even byte offset."
+    },
+    {
+      "at": "07C838",
+      "width": 2,
+      "bank": "07",
+      "target": "07C842",
+      "use": "07C835",
+      "meaning": "Short dash initialization. Program-bank word indexed by an even byte offset."
+    },
+    {
+      "at": "07C83A",
+      "width": 2,
+      "bank": "07",
+      "target": "07C880",
+      "use": "07C835",
+      "meaning": "Shared dash update. Program-bank word indexed by an even byte offset."
+    },
+    {
+      "at": "07C8A6",
+      "width": 2,
+      "bank": "07",
+      "target": "07C8B4",
+      "use": "07C8A3",
+      "meaning": "Summon capacity test. Program-bank word indexed by an even byte offset."
+    },
+    {
+      "at": "07C8AE",
+      "width": 2,
+      "bank": "07",
+      "target": "07C970",
+      "use": "07C8A3",
+      "meaning": "Prepare spread. Program-bank word indexed by an even byte offset."
+    },
+    {
+      "at": "07C9EF",
+      "width": 2,
+      "bank": "07",
+      "target": "07C9F5",
+      "use": "07C9EC",
+      "meaning": "Start raise. Program-bank word indexed by an even byte offset."
+    },
+    {
+      "at": "07C9F1",
+      "width": 2,
+      "bank": "07",
+      "target": "07C9FF",
+      "use": "07C9EC",
+      "meaning": "Raise marker test. Program-bank word indexed by an even byte offset."
+    },
+    {
+      "at": "07C9F3",
+      "width": 2,
+      "bank": "07",
+      "target": "07CA2A",
+      "use": "07C9EC",
+      "meaning": "Raise completion. Program-bank word indexed by an even byte offset."
+    },
+    {
+      "at": "07CB00",
+      "width": 2,
+      "bank": "07",
+      "target": "07CB6E",
+      "use": "07CAFA",
+      "meaning": "Active receiver phase. Program-bank word indexed by an even byte offset."
+    },
+    {
+      "at": "07CBD4",
+      "width": 2,
+      "bank": "07",
+      "target": "07CCEC",
+      "use": "07CBC6",
+      "meaning": "Form mode. Program-bank word indexed by an even byte offset."
+    },
+    {
+      "at": "07CBD6",
+      "width": 2,
+      "bank": "07",
+      "target": "07CC8C",
+      "use": "07CBC6",
+      "meaning": "Burst mode. Program-bank word indexed by an even byte offset."
+    },
+    {
+      "at": "07CC96",
+      "width": 2,
+      "bank": "07",
+      "target": "07CC9A",
+      "use": "07CC93",
+      "meaning": "Initialize burst. Program-bank word indexed by an even byte offset."
+    },
+    {
+      "at": "07CC98",
+      "width": 2,
+      "bank": "07",
+      "target": "07CCAC",
+      "use": "07CC93",
+      "meaning": "Step burst. Program-bank word indexed by an even byte offset."
+    },
+    {
+      "at": "07CCF6",
+      "width": 2,
+      "bank": "07",
+      "target": "07CCFA",
+      "use": "07CCF3",
+      "meaning": "Initialize formation. Program-bank word indexed by an even byte offset."
+    },
+    {
+      "at": "07CCF8",
+      "width": 2,
+      "bank": "07",
+      "target": "07CD2D",
+      "use": "07CCF3",
+      "meaning": "Step formation. Program-bank word indexed by an even byte offset."
+    },
+    {
+      "at": "07C77A",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "07C779",
+      "meaning": "Direct long call for the selection draw."
+    },
+    {
+      "at": "07CA12",
+      "width": 2,
+      "bank": "07",
+      "target": "07CAC9",
+      "use": "07CA11",
+      "meaning": "Direct program-bank call to reset the child mode."
+    },
+    {
+      "at": "07CA17",
+      "width": 2,
+      "bank": "07",
+      "target": "07CAC9",
+      "use": "07CA16",
+      "meaning": "Direct program-bank call to enter child formation."
+    }
+  ],
+  "gaps": [
+    "The event dispatcher and the caller that supplies DBR $06 are outside these blocks. Table weights count nibble values and do not establish a uniform draw distribution. The subsequent dash, shot and summon implementations are only identified at their entries.",
+    "The burst word store clears $7F:CD93 immediately. In BubbleCrabControl, Command(Burst) and the first AdvanceBarrier burst step do not explicitly reset BarrierEffect. Compare a break during an active wave on the first child turn, then check for later body writes before changing behavior.",
+    "No live slot scheduling, contact results, absent-slot behavior, visual transfers or full-fight parity were measured. The countdown conclusions require consecutive dispatches without a superseding command."
+  ]
+}

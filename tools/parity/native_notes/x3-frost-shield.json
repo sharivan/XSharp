@@ -1,0 +1,1174 @@
+{
+  "id": "x3-frost-shield",
+  "game": "X3",
+  "title": "Ordinary Frost Shield flight, rebound and grounded break",
+  "summary": "X3 USA actor $0D dispatches by two even byte offsets. The launch material selects one of two motion rows. Flight samples steering on the eighth local update, independently of the global bubble clock. The first lateral terrain contact skips the eight-tick receiver gate but still requests fragments and launches the rebound. A later receiver hit bypasses the fragment routine. Grounded support loss and timer expiry explicitly request fragments again. XSharp should preserve movement before speed limiting and the entry-time zero test on the ground timer. The entry mode is M8/X8 as in ordinary.asm, consistent with adjacent byte fields, one-byte immediates and the common SEP #$30 exit. Local REP/SEP instructions set the wider arithmetic modes. Each debris request scans up to 40 small slots using a two-byte vacancy test. The allocator restores the selector in A on success and overwrites its scratch copy with the slot address.",
+  "sources": [
+    "docs/parity/x3-frost-shield/README.md",
+    "docs/parity/x3-frost-shield/native/ordinary.asm",
+    "XSharp/Engine/Players/X3FrostShieldControl.cs"
+  ],
+  "blocks": [
+    {
+      "at": "01A672",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the top-level routine in program bank $01.",
+      "notes": {
+        "01A672": "Use +$01 directly as a byte offset. X8 keeps the adjacent phase byte out of the index.",
+        "01A674": "Read one of six little-endian words at $01:A677. The dispatcher has no range check."
+      }
+    },
+    {
+      "at": "01A6AC",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the variant and the independent first-impact latch.",
+      "notes": {
+        "01A6AC": "Default to the ordinary dry parameters.",
+        "01A6AE": "Arm the first impact even when reusing a slot.",
+        "01A6B0": "Clear +$29.",
+        "01A6B2": "Clear +$2A.",
+        "01A6B4": "Flight begins without vertical acceleration.",
+        "01A6B6": "Read the launch material.",
+        "01A6BC": "Material $0D selects the alternate row.",
+        "01A6C0": "All other materials except $0E keep row zero.",
+        "01A6C4": "Write variant one once at launch. Flight reads the saved variant."
+      }
+    },
+    {
+      "at": "01A702",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Finish pending graphics requests and update the contact gate before phase dispatch.",
+      "notes": {
+        "01A704": "Negative upload index bypasses the request path.",
+        "01A708": "For indices one and zero, form requests $64 and $62.",
+        "01A70B": "Issue the request in Y.",
+        "01A70F": "Decrement the signed upload index.",
+        "01A711": "If another request remains, use the regular gate countdown.",
+        "01A713": "The final request immediately opens the gate.",
+        "01A717": "A zero gate cannot underflow.",
+        "01A719": "Decrement the nonzero gate even on the update that dispatches the phase.",
+        "01A71B": "Read the even phase byte independently of the top-level routine.",
+        "01A71D": "Dispatch through seven words starting at $01:A720 with no bounds check."
+      }
+    },
+    {
+      "at": "01A72E",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Test for startup recoil before advancing the windup.",
+      "notes": {
+        "01A72E": "Read the current material independently of the retained variant.",
+        "01A734": "A material at least $33 takes the recoil path before movement.",
+        "01A736": "Apply horizontal displacement.",
+        "01A73A": "Resolve terrain after moving.",
+        "01A742": "Either side bit selects recoil during windup. This is distinct from the rebound in flight.",
+        "01A744": "Advance the windup animation.",
+        "01A748": "Check the animation flags for a new cue.",
+        "01A74D": "Bit 7 starts flight setup on this update.",
+        "01A74F": "Otherwise finish with the current windup phase."
+      }
+    },
+    {
+      "at": "01A752",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Configure variant-specific flight without taking another motion step.",
+      "notes": {
+        "01A752": "First of two increments changing phase $00 to $02.",
+        "01A756": "Start the local steering interval at zero.",
+        "01A758": "Index byte tables by variant zero or one.",
+        "01A75A": "Read the dry or wet horizontal acceleration magnitude, 16 or 8.",
+        "01A75E": "Negate for facing bit $40. The motion routine subtracts this signed byte.",
+        "01A762": "Store signed horizontal acceleration.",
+        "01A764": "Flight animation selector is 1 or 3.",
+        "01A768": "Install the selected animation.",
+        "01A76C": "Use word arithmetic and a word table index.",
+        "01A770": "Exclude the adjacent counter from the word load.",
+        "01A774": "Cache twice the variant, the byte offset into the speed table.",
+        "01A777": "Read -1024 or -768 subpixels per update.",
+        "01A77B": "Apply facing to the limit.",
+        "01A77F": "Save the horizontal cap for flight.",
+        "01A786": "Four times the cached offset plus itself gives a ten-byte stride.",
+        "01A78B": "Store $B9F4 for dry flight or $B9FE for wet flight.",
+        "01A78D": "The common exit normalizes both widths."
+      }
+    },
+    {
+      "at": "01A790",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Start the separate obstruction recoil phase.",
+      "notes": {
+        "01A792": "Enter phase $0C without setting the first-impact latch.",
+        "01A796": "Start a 120-update countdown.",
+        "01A79B": "Choose selector $12 or $13.",
+        "01A79D": "Install the obstruction animation.",
+        "01A7A6": "Sign the two-pixel horizontal step by facing.",
+        "01A7AA": "The recoil loop reverses this value before each movement.",
+        "01A7AC": "Clear the full vertical speed word.",
+        "01A7AE": "Finish recoil setup without further displacement."
+      }
+    },
+    {
+      "at": "01A7B1",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Use independent clocks for submerged effects and vertical steering.",
+      "notes": {
+        "01A7B3": "Dry flight skips the bubble request.",
+        "01A7B5": "Use the global low byte rather than the local phase timer.",
+        "01A7BA": "Only global ticks divisible by eight attempt a bubble.",
+        "01A7BC": "Attempt the effect before steering or movement.",
+        "01A7BF": "Increment the shot-local counter on every flight update.",
+        "01A7C5": "Until the counter reaches eight clear only the high byte of VY.",
+        "01A7C7": "Restart the local interval before sampling input.",
+        "01A7C9": "Read directional input.",
+        "01A7CE": "Up wins when both vertical bits are set.",
+        "01A7D2": "Down is considered only if Up was clear.",
+        "01A7D4": "No steering pulse. Preserve the fractional byte at +$1C.",
+        "01A7D6": "Continue with animation and motion."
+      }
+    },
+    {
+      "at": "01A7D8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Apply an upward steering pulse.",
+      "notes": {
+        "01A7D8": "Add one pixel per update by incrementing the native VY high byte.",
+        "01A7DA": "Skip the downward path."
+      }
+    },
+    {
+      "at": "01A7DC",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Apply a downward steering pulse.",
+      "notes": {
+        "01A7DC": "Subtract one from the native VY high byte without clearing its fraction."
+      }
+    },
+    {
+      "at": "01A7DE",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Advance position before enforcing the stored horizontal limit.",
+      "notes": {
+        "01A7DE": "Advance the flight animation.",
+        "01A7E2": "Accelerate and integrate first. The subsequent clamp does not adjust position.",
+        "01A7ED": "Facing bit $40 selects the rightward comparison.",
+        "01A7F1": "Compare the leftward limit against the updated VX.",
+        "01A7F3": "If limit minus VX is nonnegative, write the limit.",
+        "01A7F5": "Otherwise retain the stored speed."
+      }
+    },
+    {
+      "at": "01A7F7",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Check the rightward cap, sharing the write with the leftward path.",
+      "notes": {
+        "01A7FB": "If limit minus VX is nonnegative, skip the write.",
+        "01A7FD": "Clamp stored VX before terrain resolution."
+      }
+    },
+    {
+      "at": "01A7FF",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Route side contact directly into the common impact code.",
+      "notes": {
+        "01A7FF": "Restore byte accumulator for terrain flags.",
+        "01A801": "Resolve terrain using the flight shape.",
+        "01A809": "Either side flag enters $01:A812, skipping the receiver-specific gate write at $01:A810.",
+        "01A80B": "No side contact. Continue through the visibility check."
+      }
+    },
+    {
+      "at": "01A80E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Top-level routines $04 and $06 share the receiver entry.",
+      "notes": {
+        "01A810": "Write the eight-update contact gate only for this entry into impact processing."
+      }
+    },
+    {
+      "at": "01A812",
+      "count": 39,
+      "m": 8,
+      "x": 8,
+      "role": "Either retire an already rebounded shot or set the first rebound velocity.",
+      "notes": {
+        "01A814": "Remove horizontal acceleration.",
+        "01A816": "Read the retained launch variant with an eight-bit index.",
+        "01A818": "Select gravity of 32 or 24 subpixels per update squared.",
+        "01A81C": "Store the downward acceleration byte before checking the latch.",
+        "01A820": "A nonzero latch branches directly to retirement, skipping both the fragment service and visibility tail.",
+        "01A822": "First impact attempts four fragments before changing phase or velocity.",
+        "01A827": "Set the latch to two. It is not the number of allocated pieces.",
+        "01A82B": "Restore the active routine.",
+        "01A82F": "Enter the falling phase.",
+        "01A833": "Select rebound animation 5.",
+        "01A837": "Widen the accumulator and index registers for the two velocity words.",
+        "01A83F": "Save the negated 16-bit horizontal velocity.",
+        "01A841": "Retain bits 15 and 14 of the negated word. This is equivalent to sign fill for normal shot speeds only.",
+        "01A844": "Cache the two high bits.",
+        "01A849": "Second logical shift divides the unsigned word by four.",
+        "01A84A": "Merge the original high bits back into the shifted word.",
+        "01A84C": "Store reversed quarter speed. A positive incoming $0400 gives $FF00.",
+        "01A850": "Discard the adjacent timer byte.",
+        "01A854": "Use twice the variant as a byte offset into word tables.",
+        "01A855": "Select initial upward speed $0300 or $0200.",
+        "01A859": "Replace any prior steering pulse.",
+        "01A85B": "Select the downward limit $FA00 or $FC00.",
+        "01A85F": "Reuse the former horizontal limit as the vertical cap.",
+        "01A864": "Return to the compact $B9EA collision record.",
+        "01A866": "Normalize widths in the common tail."
+      }
+    },
+    {
+      "at": "01A869",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Handle reflection separately from ice fragments.",
+      "notes": {
+        "01A869": "Call the single saved-contact effect service.",
+        "01A86F": "Set the gate to eight and fall through to retirement."
+      }
+    },
+    {
+      "at": "01A871",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Retire a reflected shot or a shot with the rebound latch already set.",
+      "notes": {
+        "01A875": "Set primary routine $0A directly.",
+        "01A877": "Return without refreshing the saved animation flags."
+      }
+    },
+    {
+      "at": "01A878",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the rebound arc and detect floor support.",
+      "notes": {
+        "01A878": "Integrate after subtracting unsigned acceleration bytes. The horizontal byte is zero.",
+        "01A882": "If the vertical limit minus VY is negative, retain the current speed.",
+        "01A884": "Otherwise clamp the stored velocity after the displacement.",
+        "01A888": "Resolve terrain against the compact shape.",
+        "01A890": "Without ground bit $04 remain airborne.",
+        "01A892": "Advance from phase $04 to $06 in two byte increments.",
+        "01A896": "Perform the common visibility check."
+      }
+    },
+    {
+      "at": "01A899",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the first supported animation marker.",
+      "notes": {
+        "01A899": "Recompute terrain support.",
+        "01A8A1": "Loss of bit $04 breaks the ice before animation advances.",
+        "01A8A3": "Advance while supported.",
+        "01A8A7": "Test changed animation flags for a cue.",
+        "01A8AC": "Without bit 7 keep the same phase.",
+        "01A8AE": "Advance twice to phase $08.",
+        "01A8B5": "Save twice the variant in scratch.",
+        "01A8BA": "Select animation 6 on dry ground or 8 for the wet variant.",
+        "01A8BE": "Return through the visibility tail."
+      }
+    },
+    {
+      "at": "01A8C1",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the second supported animation marker.",
+      "notes": {
+        "01A8C1": "Test support again.",
+        "01A8C9": "Loss of bit $04 takes the same break path.",
+        "01A8CB": "Advance the current animation.",
+        "01A8CF": "Check for a changed cue.",
+        "01A8D4": "Bit 7 arms the stationary countdown.",
+        "01A8D6": "Otherwise keep phase $08."
+      }
+    },
+    {
+      "at": "01A8D9",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Set up the stationary timer and collision record.",
+      "notes": {
+        "01A8D9": "Advance by two to phase $0A.",
+        "01A8DF": "Initialize the stationary timer to 240.",
+        "01A8E5": "Use only the low nibble of the variant word read.",
+        "01A8E9": "Store two times the variant at absolute $0002, separate from the direct-page phase.",
+        "01A8EF": "Compute the ten-byte stride by adding eight times the variant to twice the variant.",
+        "01A8F5": "Set the collision address to $BA08 or $BA12.",
+        "01A8F7": "The timer does not count down on setup."
+      }
+    },
+    {
+      "at": "01A8FA",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Check for expiry before decrementing the stationary timer.",
+      "notes": {
+        "01A8FC": "Zero on entry skips the terrain call and breaks immediately.",
+        "01A8FE": "One becomes zero and still reaches the support test. Continuous support permits 240 decrements, then expiry on the next dispatch.",
+        "01A900": "Recheck ground even on the last decrement.",
+        "01A908": "Missing support breaks the ice on this update.",
+        "01A90A": "Otherwise continue through the ordinary tail."
+      }
+    },
+    {
+      "at": "01A90D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Share the final break across unsupported phases and grounded expiry.",
+      "notes": {
+        "01A90F": "Schedule removal before requesting fragments.",
+        "01A911": "Request debris even when +$3B is already set. This path does not consult the impact latch.",
+        "01A914": "Skip the visibility and flag update."
+      }
+    },
+    {
+      "at": "01A915",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Use a different timer order for the startup obstruction.",
+      "notes": {
+        "01A915": "Decrement before testing, unlike the stationary phase.",
+        "01A917": "Only a nonzero remainder permits movement.",
+        "01A91B": "Zero schedules removal without fragments.",
+        "01A91D": "Return immediately on the 120th uninterrupted recoil update."
+      }
+    },
+    {
+      "at": "01A91E",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Reverse VX on every surviving recoil update.",
+      "notes": {
+        "01A926": "Negate the whole velocity word. Successive displacements alternate signs.",
+        "01A928": "Move horizontally with no acceleration.",
+        "01A92C": "Advance the obstruction animation.",
+        "01A930": "Return through the common width reset."
+      }
+    },
+    {
+      "at": "01A933",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Release the ordinary weapon slot on the removal dispatch.",
+      "notes": {
+        "01A933": "Decrement the shared active-shot count.",
+        "01A936": "Tail-call the slot cleanup routine."
+      }
+    },
+    {
+      "at": "01A93A",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt four debris allocations at first impact or final ground break.",
+      "notes": {
+        "01A93A": "Save caller flags including the width bits.",
+        "01A93F": "Pass the parent byte at +$12 through absolute $0000.",
+        "01A944": "Place $2B in scratch $0001. The effect allocator itself selects effect $37.",
+        "01A947": "Load selector 4 before the repeated calls.",
+        "01A949": "First allocation attempt.",
+        "01A94D": "Second attempt regardless of the previous result.",
+        "01A951": "Third attempt without a status branch.",
+        "01A955": "Fourth attempt. The caller never checks how many slots were available.",
+        "01A959": "Read the cue using the current data bank. The retained bank $06 row ends in $2C.",
+        "01A95C": "Request the cue even if every allocation failed.",
+        "01A960": "Restore the status saved at entry."
+      }
+    },
+    {
+      "at": "01A961",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the short fragment call.",
+      "notes": {
+        "01A961": "Both reviewed callers entered in M8/X8."
+      }
+    },
+    {
+      "at": "01A9CB",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Normalize caller widths and update the visibility and animation latches.",
+      "notes": {
+        "01A9CB": "Entries with M8/X8, M16/X8 and M16/X16 converge on this width reset.",
+        "01A9CD": "Refresh visibility.",
+        "01A9D3": "A nonzero visibility result keeps the current routine.",
+        "01A9D7": "An offscreen shot schedules removal without a fragment call here.",
+        "01A9DB": "Save this update's animation flags for the next cue comparison.",
+        "01A9DD": "Return to the weapon dispatcher."
+      }
+    },
+    {
+      "at": "01A9DE",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Filter cues by the complete previous animation flag byte.",
+      "notes": {
+        "01A9E2": "A marker with all seven low bits clear produces no cue.",
+        "01A9E6": "Suppress a repeated full byte including the high marker bit.",
+        "01A9EA": "Remove the high marker bit before indexing.",
+        "01A9EB": "Convert the one-based cue number to a zero-based index.",
+        "01A9EC": "Read the bank-relative cue table. No explicit upper bound appears here.",
+        "01A9EF": "Skip entries with bit 7 set.",
+        "01A9F1": "Request the selected cue.",
+        "01A9F5": "Return to windup or one of the grounded animation phases."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Search the effect pool for each fragment request.",
+      "notes": {
+        "02D859": "The caller uses M8/X16. Switch to a word occupancy probe and word index.",
+        "02D85B": "Start at the lowest slot $1818 on every attempt.",
+        "02D85E": "Read two bytes. A zero first byte alone is insufficient if the second is nonzero.",
+        "02D861": "A zero word reaches the success return with X still pointing at the slot.",
+        "02D865": "Advance one $20-byte record.",
+        "02D86C": "Repeat below $1D18, an exclusive bound giving 40 slots.",
+        "02D870": "Failure returns A = 1 in byte mode, clearing the zero flag.",
+        "02D872": "Return without changing any occupied slot."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Signal a free small slot.",
+      "notes": {
+        "02D8C1": "Restore byte accumulator and set Z, leaving X wide for the indexed writes.",
+        "02D8C3": "Return the slot address in X."
+      }
+    },
+    {
+      "at": "02D9A8",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate one fragment and count only successes.",
+      "notes": {
+        "02D9A8": "Save the caller status for both return paths.",
+        "02D9AB": "Widen X for the effect pool.",
+        "02D9AD": "Stash the input selector at absolute $0002.",
+        "02D9B2": "Write effect ID $37 independently of the caller's $2B in $0001.",
+        "02D9B5": "Scan the pool for a zero occupancy word.",
+        "02D9B9": "On failure skip the active count and all slot writes.",
+        "02D9BB": "Count the successful fragment before initialization.",
+        "02D9BE": "Skip the alternative effect entry and share its record writer."
+      }
+    },
+    {
+      "at": "02D9D3",
+      "count": 26,
+      "m": 8,
+      "x": 16,
+      "role": "Populate a fragment record and return the original selector for the next call.",
+      "notes": {
+        "02D9D5": "Mark the chosen effect slot active.",
+        "02D9DA": "Copy the parent sprite byte.",
+        "02D9DF": "Copy parent +$18.",
+        "02D9E5": "Transfer the byte previously copied from parent +$12.",
+        "02D9EB": "Assign effect ID $37.",
+        "02D9F1": "Assign the input selector. Frost Shield supplies 4 before the first attempt.",
+        "02D9F7": "Only bits 7 and 6 of scratch $0001 can toggle parent flags. $2B contributes neither.",
+        "02D9FB": "For ordinary ice the effect inherits +$11 unchanged.",
+        "02DA00": "Clear the absolute word at $000C. This write is not indexed by the effect slot.",
+        "02DA05": "Copy the integer X word without touching the slot fraction at +$04.",
+        "02DA0A": "Copy the integer Y word without touching +$07.",
+        "02DA0F": "Reload the selector into A to support the next call.",
+        "02DA12": "Replace both scratch bytes $0002 and $0003 with the allocated slot address.",
+        "02DA15": "Restore the caller status."
+      }
+    },
+    {
+      "at": "02DA16",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Report a successful fragment allocation.",
+      "notes": {
+        "02DA16": "Clear carry after restoring status.",
+        "02DA17": "Return to the caller with A holding the input selector."
+      }
+    },
+    {
+      "at": "02DA18",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Recover caller widths on failure.",
+      "notes": {
+        "02DA18": "Restore flags without reloading the selector. The failed search returned A = 1."
+      }
+    },
+    {
+      "at": "02DA19",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Report an exhausted effect pool.",
+      "notes": {
+        "02DA19": "Set carry on failure.",
+        "02DA1A": "The caller ignores carry and issues all remaining attempts. Without an intervening slot release these will also fail."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "X3 ordinary Frost Shield direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary byte offset into the six-word table at $01:A677. Routine $02 runs the phase dispatcher, $04 and $06 share receiver handling, $08 reflects, $0A removes the slot.",
+      "refs": [
+        "01A672",
+        "01A82B",
+        "01A875",
+        "01A90F",
+        "01A91B",
+        "01A9D7"
+      ]
+    },
+    {
+      "base": "X3 ordinary Frost Shield direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Secondary even offset $00..$0C into $01:A720. The slot can be in primary routine $02 and secondary phase $0A without yet being retired.",
+      "refs": [
+        "01A71B",
+        "01A752",
+        "01A792",
+        "01A82F",
+        "01A892",
+        "01A8AE",
+        "01A8D9"
+      ]
+    },
+    {
+      "base": "X3 ordinary Frost Shield direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility return byte. A zero result schedules removal on the next primary dispatch.",
+      "refs": [
+        "01A9D1"
+      ]
+    },
+    {
+      "base": "X3 ordinary Frost Shield direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Current animation flags. Bit 7 is the transition marker and bits 0..6 contain a one-based cue index, with zero silent.",
+      "refs": [
+        "01A74B",
+        "01A8AA",
+        "01A8D2",
+        "01A9D9",
+        "01A9DE"
+      ]
+    },
+    {
+      "base": "X3 ordinary Frost Shield direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing bit $40 selects the rightward cap comparison. The word read at $01:A7E8 masks out every other bit.",
+      "refs": [
+        "01A7E8",
+        "01A7EA"
+      ]
+    },
+    {
+      "base": "X3 ordinary Frost Shield direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed, 256 units per pixel per accepted update. Recoil negates the word before movement. Rebound saves its negation and merges bits 15 and 14 after two logical shifts.",
+      "refs": [
+        "01A7AA",
+        "01A7F1",
+        "01A7F9",
+        "01A7FD",
+        "01A839",
+        "01A83F",
+        "01A84C",
+        "01A926"
+      ]
+    },
+    {
+      "base": "X3 ordinary Frost Shield direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed native vertical speed in subpixels per update, positive upward. Steering modifies only the high byte at +$1D, preserving the low byte.",
+      "refs": [
+        "01A7AC",
+        "01A7D4",
+        "01A7D8",
+        "01A7DC",
+        "01A859",
+        "01A880",
+        "01A884"
+      ]
+    },
+    {
+      "base": "X3 ordinary Frost Shield direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Downward acceleration in subpixels per update squared. Initialized to zero and set to $20 or $18 at impact.",
+      "refs": [
+        "01A6B4",
+        "01A81C"
+      ]
+    },
+    {
+      "base": "X3 ordinary Frost Shield direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Signed flight acceleration byte subtracted from VX. Cleared for the rebound arc.",
+      "refs": [
+        "01A762",
+        "01A814"
+      ]
+    },
+    {
+      "base": "X3 ordinary Frost Shield direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision record address in the bank $06 layout. Flight uses $B9F4 plus ten times the variant, rebound $B9EA and stationary ice $BA08 plus ten times the variant.",
+      "refs": [
+        "01A78B",
+        "01A864",
+        "01A8F5"
+      ]
+    },
+    {
+      "base": "X3 ordinary Frost Shield direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain result bit field. Mask $03 checks side contact. Mask $04 checks ground support.",
+      "refs": [
+        "01A73E",
+        "01A805",
+        "01A88C",
+        "01A89D",
+        "01A8C5",
+        "01A904"
+      ]
+    },
+    {
+      "base": "X3 ordinary Frost Shield direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Contact gate decremented while nonzero. Completing an upload clears it early. Receiver entry and reflection write eight, while lateral contact in flight skips that write.",
+      "refs": [
+        "01A713",
+        "01A715",
+        "01A719",
+        "01A810",
+        "01A86F"
+      ]
+    },
+    {
+      "base": "X3 ordinary Frost Shield direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Previous full animation flag byte, saved by the visibility tail. Compared before stripping bit 7.",
+      "refs": [
+        "01A9DB",
+        "01A9E4"
+      ]
+    },
+    {
+      "base": "X3 ordinary Frost Shield direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Signed pending upload index. A negative index skips upload, otherwise the request is $62 plus twice this index.",
+      "refs": [
+        "01A702",
+        "01A70F"
+      ]
+    },
+    {
+      "base": "X3 ordinary Frost Shield direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Launch variant. Materials $0D and $0E set one, otherwise zero. Byte tables use the raw value, speed tables use twice this value.",
+      "refs": [
+        "01A6AC",
+        "01A6C4",
+        "01A758",
+        "01A76E",
+        "01A7B1",
+        "01A816",
+        "01A84E",
+        "01A8B2",
+        "01A8E3"
+      ]
+    },
+    {
+      "base": "X3 ordinary Frost Shield direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Shared interval counter. Flight counts up to eight. Stationary ice starts at $F0 and tests zero before decrement. Obstruction starts at $78 and tests zero after decrement.",
+      "refs": [
+        "01A756",
+        "01A796",
+        "01A7BF",
+        "01A7C7",
+        "01A8DF",
+        "01A8FA",
+        "01A8FE",
+        "01A915"
+      ]
+    },
+    {
+      "base": "X3 ordinary Frost Shield direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Rebound latch cleared on initialization. First impact writes two independently of fragment allocation success. Any nonzero value bypasses repeat impact debris.",
+      "refs": [
+        "01A6AE",
+        "01A81E",
+        "01A827"
+      ]
+    },
+    {
+      "base": "X3 ordinary Frost Shield direct page",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Signed velocity limit in subpixels per update. Horizontal in flight with magnitude $0400 or $0300, vertical during rebound with value $FA00 or $FC00.",
+      "refs": [
+        "01A77F",
+        "01A7EF",
+        "01A7F7",
+        "01A85F",
+        "01A87E"
+      ]
+    },
+    {
+      "base": "X3 ordinary Frost Shield direct page",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Temporary word. Holds the flight record index times two, then the masked upper two bits of negated VX. The supported animation path writes only the low byte.",
+      "refs": [
+        "01A774",
+        "01A781",
+        "01A786",
+        "01A844",
+        "01A84A",
+        "01A8B5"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Low byte of the global clock. Wet flight attempts a bubble when bits 0..2 are all zero.",
+      "refs": [
+        "01A7B5"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$0A0F",
+      "size": 1,
+      "meaning": "Directional input snapshot. Mask $08 is Up and $04 is Down. Up has priority when both are set.",
+      "refs": [
+        "01A7C9",
+        "01A7CC",
+        "01A7D0"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$BA1C",
+      "size": 2,
+      "meaning": "Dry and wet acceleration magnitudes in consecutive bytes at offsets zero and one.",
+      "refs": [
+        "01A75A"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$BA1E",
+      "size": 2,
+      "meaning": "Dry and wet unsigned gravity bytes for the rebound.",
+      "refs": [
+        "01A818"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$BA20",
+      "size": 4,
+      "meaning": "Two little-endian words for initial rebound VY. Dry is $0300, wet is $0200.",
+      "refs": [
+        "01A855"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$BA24",
+      "size": 2,
+      "meaning": "Animation selectors 1 and 3, indexed by the unscaled variant.",
+      "refs": [
+        "01A764"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$BA26",
+      "size": 4,
+      "meaning": "Two signed speed words at stride two. Facing is applied to $FC00 and $FD00 before storage.",
+      "refs": [
+        "01A777"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$BA2A",
+      "size": 4,
+      "meaning": "Two signed downward limit words at stride two, $FA00 and $FC00.",
+      "refs": [
+        "01A85B"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$0A82",
+      "size": 1,
+      "meaning": "Shared active fragment count. The allocator increments it only after finding an available slot.",
+      "refs": [
+        "02D9BB"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "On entry low byte is the requested selector and high byte the effect ID. On successful return the pair holds the slot address.",
+      "refs": [
+        "02D9AD",
+        "02D9B2",
+        "02D9E8",
+        "02D9EE",
+        "02DA0F",
+        "02DA12"
+      ]
+    },
+    {
+      "base": "Effect record addressed by X",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "A zero occupancy word admits an allocation. The writer sets the low byte to one. The pool spans $1818 through $1D17 in $20-byte slots.",
+      "refs": [
+        "02D85E",
+        "02D9D5"
+      ]
+    },
+    {
+      "base": "Effect record addressed by X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied from the parent. The previous fractional byte at +$04 is untouched here.",
+      "refs": [
+        "02DA05"
+      ]
+    },
+    {
+      "base": "Effect record addressed by X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied from the parent. The previous fractional byte at +$07 is untouched here.",
+      "refs": [
+        "02DA0A"
+      ]
+    },
+    {
+      "base": "Effect record addressed by X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Fragment effect ID $37 from scratch $0003.",
+      "refs": [
+        "02D9EB"
+      ]
+    },
+    {
+      "base": "Effect record addressed by X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Effect selector from scratch $0002. Successful ordinary debris requests use selector 4.",
+      "refs": [
+        "02D9F1"
+      ]
+    },
+    {
+      "base": "Effect record addressed by X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Parent flags XOR the high two bits of scratch $0001. Both mask bits are zero for this caller.",
+      "refs": [
+        "02D9FB"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01A677",
+      "width": 2,
+      "bank": "01",
+      "target": "01A683",
+      "use": "01A674",
+      "meaning": "Primary offset $00 selects the bank $01 handler to initialize the ordinary shot."
+    },
+    {
+      "at": "01A679",
+      "width": 2,
+      "bank": "01",
+      "target": "01A702",
+      "use": "01A674",
+      "meaning": "Primary offset $02 selects the bank $01 handler to process uploads and phase."
+    },
+    {
+      "at": "01A67B",
+      "width": 2,
+      "bank": "01",
+      "target": "01A80E",
+      "use": "01A674",
+      "meaning": "Primary offset $04 selects the bank $01 handler to handle a receiver hit."
+    },
+    {
+      "at": "01A67D",
+      "width": 2,
+      "bank": "01",
+      "target": "01A80E",
+      "use": "01A674",
+      "meaning": "Primary offset $06 selects the bank $01 handler to share the same hit entry."
+    },
+    {
+      "at": "01A67F",
+      "width": 2,
+      "bank": "01",
+      "target": "01A869",
+      "use": "01A674",
+      "meaning": "Primary offset $08 selects the bank $01 handler to request a reflected impact."
+    },
+    {
+      "at": "01A681",
+      "width": 2,
+      "bank": "01",
+      "target": "01A933",
+      "use": "01A674",
+      "meaning": "Primary offset $0A selects the bank $01 handler to release the shot slot."
+    },
+    {
+      "at": "01A720",
+      "width": 2,
+      "bank": "01",
+      "target": "01A72E",
+      "use": "01A71D",
+      "meaning": "Phase offset $00 selects windup through a bank $01 word."
+    },
+    {
+      "at": "01A722",
+      "width": 2,
+      "bank": "01",
+      "target": "01A7B1",
+      "use": "01A71D",
+      "meaning": "Phase offset $02 selects accelerated flight through a bank $01 word."
+    },
+    {
+      "at": "01A724",
+      "width": 2,
+      "bank": "01",
+      "target": "01A878",
+      "use": "01A71D",
+      "meaning": "Phase offset $04 selects rebound motion through a bank $01 word."
+    },
+    {
+      "at": "01A726",
+      "width": 2,
+      "bank": "01",
+      "target": "01A899",
+      "use": "01A71D",
+      "meaning": "Phase offset $06 selects first supported animation through a bank $01 word."
+    },
+    {
+      "at": "01A728",
+      "width": 2,
+      "bank": "01",
+      "target": "01A8C1",
+      "use": "01A71D",
+      "meaning": "Phase offset $08 selects second supported animation through a bank $01 word."
+    },
+    {
+      "at": "01A72A",
+      "width": 2,
+      "bank": "01",
+      "target": "01A8FA",
+      "use": "01A71D",
+      "meaning": "Phase offset $0A selects stationary countdown through a bank $01 word."
+    },
+    {
+      "at": "01A72C",
+      "width": 2,
+      "bank": "01",
+      "target": "01A915",
+      "use": "01A71D",
+      "meaning": "Phase offset $0C selects startup obstruction recoil through a bank $01 word."
+    },
+    {
+      "at": "01A75F",
+      "width": 3,
+      "target": "018CA4",
+      "use": "01A75E",
+      "meaning": "Sign the flight acceleration by facing. The caller stores only its low byte."
+    },
+    {
+      "at": "01A77C",
+      "width": 3,
+      "target": "018CA4",
+      "use": "01A77B",
+      "meaning": "The same facing routine is called with the full horizontal speed limit."
+    },
+    {
+      "at": "01A7BD",
+      "width": 2,
+      "bank": "01",
+      "target": "01A962",
+      "use": "01A7BC",
+      "meaning": "Bubble request on the global eight-tick boundary."
+    },
+    {
+      "at": "01A7E3",
+      "width": 3,
+      "target": "02D7C2",
+      "use": "01A7E2",
+      "meaning": "Integrate both axes after subtracting sign-extended acceleration bytes."
+    },
+    {
+      "at": "01A802",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "01A801",
+      "meaning": "Resolve flight terrain before reading the side-contact bits."
+    },
+    {
+      "at": "01A823",
+      "width": 2,
+      "bank": "01",
+      "target": "01A93A",
+      "use": "01A822",
+      "meaning": "Fragment request from the unlatched first impact."
+    },
+    {
+      "at": "01A86A",
+      "width": 3,
+      "target": "04D757",
+      "use": "01A869",
+      "meaning": "Reflection effect at the saved contact point."
+    },
+    {
+      "at": "01A879",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "01A878",
+      "meaning": "Rebound uses the unsigned acceleration variant of integration."
+    },
+    {
+      "at": "01A912",
+      "width": 2,
+      "bank": "01",
+      "target": "01A93A",
+      "use": "01A911",
+      "meaning": "Fragment request from support loss or stationary expiry independent of the latch."
+    },
+    {
+      "at": "01A937",
+      "width": 3,
+      "target": "02D933",
+      "use": "01A936",
+      "meaning": "Tail jump to the shot removal service."
+    },
+    {
+      "at": "01A94A",
+      "width": 3,
+      "target": "02D9A8",
+      "use": "01A949",
+      "meaning": "Fragment allocation attempt 1 of four."
+    },
+    {
+      "at": "01A94E",
+      "width": 3,
+      "target": "02D9A8",
+      "use": "01A94D",
+      "meaning": "Fragment allocation attempt 2 of four."
+    },
+    {
+      "at": "01A952",
+      "width": 3,
+      "target": "02D9A8",
+      "use": "01A951",
+      "meaning": "Fragment allocation attempt 3 of four."
+    },
+    {
+      "at": "01A956",
+      "width": 3,
+      "target": "02D9A8",
+      "use": "01A955",
+      "meaning": "Fragment allocation attempt 4 of four."
+    },
+    {
+      "at": "02D9B6",
+      "width": 3,
+      "target": "02D859",
+      "use": "02D9B5",
+      "meaning": "Search the small-effect pool from its first slot for each fragment allocation."
+    }
+  ],
+  "gaps": [
+    "Static review of the pinned X3 USA revision. No emulator, gameplay replay or live timing check was performed. Terrain resolution, material sampling and external receiver scheduling are treated as service boundaries.",
+    "X3FrostShieldControl.Step calls Finish after Impact for routine 4 even when the rebound latch is already set. The original branch at $01:A820 returns through $01:A877 without the visibility or previous-flag update. A second receiver hit near the visibility boundary would test the difference. No visible consequence is established.",
+    "The retained bank $06 collision and cue rows supply the data-bank interpretation for short addresses. This review does not independently trace the caller's data-bank setup.",
+    "An exhaustive arithmetic check for all 2,049 integer input speeds from -1024 through 1024 subpixels per update found that the native two-bit merge equals an arithmetic right shift of the negated speed by two. For arbitrary out-of-range inputs the high bits can differ, so the equivalence is limited to the interval checked."
+  ]
+}

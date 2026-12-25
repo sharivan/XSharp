@@ -1,0 +1,896 @@
+{
+  "id": "x3-gravity-beetle",
+  "game": "X3",
+  "title": "Gravity Beetle orb launch, slot reuse and reflection",
+  "summary": "Static review of X3 USA B226F7EC59283B05C1E276E2F433893F45027CAC. Both throws allocate projectile $22 subtype $02 in the first available 64-byte slot. The launch writes integer coordinates. Initialization clears the bounce and growth counters but leaves the terrain delay and position fractions untouched. The fifth impact leaves delay 4 frozen because the cap check precedes the decrement. The ordinary release, allocation and setup paths shown here do not clear those bytes. If another orb reuses the same slot without an intervening write, it inherits the fraction and skips terrain tests for the residual delay while still moving. GravityBeetleOrbControl starts a new instance at delay zero. Confirm reuse in a slot trace before changing the host. Byte-wide dispatch follows SEP #$30 at $80:DC5F. The launchers select 16-bit indices and the reflection routine restores an 8-bit accumulator. Absolute data reads at $ED22 and $EF2C assume DB=$06 as in the boss and terrain reviews.",
+  "sources": [
+    "docs/bosses/review/X3-GravityBeetle.md",
+    "docs/bosses/review/gravity-beetle/README.md",
+    "XSharp.Bosses.X3/Controllers/GravityBeetleOrbControl.cs",
+    "XSharp.Bosses.X3/Controllers/GravityBeetleControl.cs"
+  ],
+  "blocks": [
+    {
+      "at": "13F8A9",
+      "role": "Allocate and launch a horizontal orb.",
+      "notes": {
+        "13F8A9": "Select word indices for slot X and direction offset Y.",
+        "13F8AB": "Find the first free projectile slot.",
+        "13F8AF": "Nonzero result skips all launch writes.",
+        "13F8B1": "Fill the common projectile fields and save a link to the boss.",
+        "13F8B6": "Set subtype $02, shared with the upward throw.",
+        "13F8C0": "Keep Y at zero for facing bit clear, otherwise use the second word at offset 2.",
+        "13F8C5": "Set 16-bit A and clear carry for the subsequent X addition.",
+        "13F8C7": "No vertical motion on release.",
+        "13F8CA": "Read signed horizontal speed -$0300 or +$0300 from DB:$ED2A.",
+        "13F8CD": "Store the signed 8.8 speed in the projectile.",
+        "13F8D2": "Add -18 or +18 integer pixels from DB:$ED22.",
+        "13F8D5": "Set integer X only. The fractional byte at +$04 is outside this write.",
+        "13F8DE": "Set integer Y to boss Y minus 11. The fractional byte at +$07 is untouched."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 22
+    },
+    {
+      "at": "13F8E1",
+      "role": "Common return for both release paths.",
+      "notes": {
+        "13F8E1": "Restore byte registers. Allocation failure arrives here with A already byte-wide and the same instruction stream."
+      },
+      "m": 16,
+      "x": 16,
+      "count": 2
+    },
+    {
+      "at": "13F8E4",
+      "role": "Launch an upward orb with the opposite horizontal offset.",
+      "notes": {
+        "13F8E6": "Use the same eight-slot search as the horizontal throw.",
+        "13F8EA": "Skip the entire release when all slots are occupied.",
+        "13F8EC": "Apply the common projectile setup.",
+        "13F8F1": "Install subtype $02.",
+        "13F8FB": "Select offset 0 for bit $40 clear and 2 for bit $40 set.",
+        "13F900": "Switch to word arithmetic with carry clear.",
+        "13F902": "Clear horizontal velocity. A later vertical impact can supply it.",
+        "13F908": "Store +$0300. The integrator subtracts this, moving upward three pixels.",
+        "13F90D": "Add +14 or -14 to the boss X word from DB:$ED26.",
+        "13F910": "Set integer X only.",
+        "13F919": "Set integer Y to boss Y minus 19.",
+        "13F91C": "Return through the shared width restoration."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 23
+    },
+    {
+      "at": "13F949",
+      "role": "Turn the free slot into a child of this boss.",
+      "notes": {
+        "13F94B": "Increment the free slot's low status byte to 1.",
+        "13F950": "Assign projectile ID $22.",
+        "13F953": "Select initialization. The remaining scratch bytes are not cleared as a group.",
+        "13F958": "Copy the owner's +$18 byte.",
+        "13F95D": "Override the allocator's receiver 3 with receiver 2.",
+        "13F963": "Use the next assembly number after the body.",
+        "13F96D": "Store (body +$11 OR body +$38) plus 2 as a byte. Reflection reads bit $40 from this result.",
+        "13F973": "Copy the boss direct-page base as a 16-bit owner reference at child +$38.",
+        "13F976": "Return with byte A and word indices."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 22
+    },
+    {
+      "at": "02D8DE",
+      "role": "Scan the slot status and state together.",
+      "notes": {
+        "02D8E0": "Start at $1318 using word indices.",
+        "02D8E3": "Read the entire +$00/01 pair in word mode.",
+        "02D8E6": "Accept the slot only if both bytes are zero.",
+        "02D8EA": "Advance by 64 bytes.",
+        "02D8F1": "The upper bound $1518 is exclusive. There are eight candidates.",
+        "02D8F5": "Return 1 with Z clear to reject the launch."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 13
+    },
+    {
+      "at": "02D8F8",
+      "role": "Return the first free slot without zero-filling it.",
+      "notes": {
+        "02D8FC": "Write receiver 3. X remains the selected slot address.",
+        "02D8FF": "Set Z explicitly for the successful return, despite A containing 3."
+      },
+      "m": 16,
+      "x": 16,
+      "count": 5
+    },
+    {
+      "at": "80DC59",
+      "role": "Visit projectile slots in ascending address order on the normal path.",
+      "notes": {
+        "80DC5E": "Bind the current slot as the direct page, starting at $1318.",
+        "80DC5F": "Set both A and indices to eight bits before dispatch.",
+        "80DC63": "Skip an inactive slot.",
+        "80DC65": "Process the active projectile with this slot as direct page.",
+        "80DC6B": "A nonzero global mode flag transfers to the alternate loop at $80:DC96.",
+        "80DC70": "Add the 64-byte stride to the current direct-page address.",
+        "80DC76": "Continue below $1518 by rebinding the next direct page."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 16
+    },
+    {
+      "at": "80DCA9",
+      "role": "Save integer coordinates and dispatch the projectile ID.",
+      "notes": {
+        "80DCAD": "Save pre-update integer X.",
+        "80DCB1": "Save pre-update integer Y.",
+        "80DCB3": "Resume byte A for the dispatch.",
+        "80DCB7": "Clear bit 7 of the prior visibility byte.",
+        "80DCB9": "Read projectile ID $22 for this family.",
+        "80DCBB": "Double the byte to get table offset $44.",
+        "80DCBD": "Jump through the program-bank word at $80:F8D8 + $44."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 12
+    },
+    {
+      "at": "80F9E3",
+      "role": "Projectile $22 trampoline.",
+      "notes": {
+        "80F9E3": "Enter bank $08 with the projectile still selected.",
+        "80F9E7": "Return to the scanning loop."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "08A5BE",
+      "role": "Dispatch by lifecycle state.",
+      "notes": {
+        "08A5BE": "Use +$01 directly as the byte offset.",
+        "08A5C0": "Select initialization, active processing or cleanup for offsets 0, 2 and 4."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "08A5CF",
+      "role": "Choose subtype initialization.",
+      "notes": {
+        "08A5CF": "Read the subtype at +$0B.",
+        "08A5D1": "Index $08:A5D4 by the existing even offset, selecting the second word for orbs."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "08A5F0",
+      "role": "Choose active subtype logic.",
+      "notes": {
+        "08A5F0": "Read the same subtype offset.",
+        "08A5F2": "Index $08:A5F5 directly, reaching $08:A69D for subtype 2."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "08A62C",
+      "role": "Initialize the small orb without integrating it.",
+      "notes": {
+        "08A631": "Set the collision descriptor to $EF32.",
+        "08A637": "Initial contact damage is 2.",
+        "08A639": "Initial health is 2.",
+        "08A63D": "Select active dispatch for the following update.",
+        "08A641": "Clear the impact count.",
+        "08A643": "Clear the size selector, skipping +$36 between the two byte stores.",
+        "08A645": "Initialize script 0. Its setup writes script state, leaving +$36 untouched."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 14
+    },
+    {
+      "at": "08A69D",
+      "role": "Move before testing the number of bounces and remaining delay.",
+      "notes": {
+        "08A69D": "Integrate both coordinates even if this update will skip terrain.",
+        "08A6A5": "Exactly five bounces bypass the delay decrement as well as collision. The last value stays latched.",
+        "08A6A9": "A zero delay enables the terrain probe immediately.",
+        "08A6AB": "Consume one delayed dispatch.",
+        "08A6AD": "Even a decrement to zero skips the current probe."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 8
+    },
+    {
+      "at": "08A6AF",
+      "role": "Reflect using the incoming radius, then update the impact count and growth stage.",
+      "notes": {
+        "08A6AF": "Resolve terrain before changing the size descriptor.",
+        "08A6B5": "No contact leaves the counters and script unchanged.",
+        "08A6B7": "Pass the nonzero contact byte to the axis selector.",
+        "08A6BC": "Write delay 4 on every impact, including the fifth.",
+        "08A6C0": "Submit request $70 before counting the impact.",
+        "08A6C4": "Increment bounce count independently of size.",
+        "08A6CA": "At size 2 bypass only growth. The bounce, delay and request have occurred.",
+        "08A6CD": "Advance the selector to 1 or 2.",
+        "08A6CF": "Double the selector to choose a two-byte descriptor pointer.",
+        "08A6D1": "Read low byte from DB:$EF2C + 2*selector.",
+        "08A6D4": "Install the low byte at +$20.",
+        "08A6D6": "Read the adjacent high byte from DB:$EF2D + 2*selector.",
+        "08A6D9": "Complete the pointer at +$20/21.",
+        "08A6DE": "Double contact damage to 4 then 8, keeping health and receiver separate.",
+        "08A6E2": "Restart the selected size script before this dispatch advances animation."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 25
+    },
+    {
+      "at": "08A6E6",
+      "role": "Complete visibility, animation and player contact before deciding cleanup.",
+      "notes": {
+        "08A6E6": "Compute the expanded camera window using integer coordinates.",
+        "08A6EA": "Advance the current script, including one selected on this bounce.",
+        "08A6EE": "Check player contact with the post-growth descriptor.",
+        "08A6F4": "Zero visibility wins over simultaneous owner defeat.",
+        "08A6FB": "Keep the orb active unless $1F54 equals 4.",
+        "08A6FD": "Queue cleanup for the next dispatch using the compared value 4.",
+        "08A701": "Request the visible-defeat effect during cleanup."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 12
+    },
+    {
+      "at": "08A704",
+      "role": "Queue silent cleanup or return with the current state.",
+      "notes": {
+        "08A706": "Offscreen loss sets lifecycle state 4.",
+        "08A708": "Suppress the cleanup effect, regardless of the owner's state.",
+        "08A70A": "Also reached directly when the visible orb remains active."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 4
+    },
+    {
+      "at": "08A762",
+      "role": "Choose one reflection axis.",
+      "notes": {
+        "08A762": "Mask floor and ceiling in the supplied contact byte.",
+        "08A764": "Any vertical bit takes priority even if a side bit is also set.",
+        "08A766": "All other nonzero contacts take the side path."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 3
+    },
+    {
+      "at": "08A768",
+      "role": "Fill a missing X component on a floor or ceiling hit.",
+      "notes": {
+        "08A768": "Select 16-bit arithmetic for signed 8.8 velocities.",
+        "08A76C": "Keep any existing X speed, skipping the direction test.",
+        "08A770": "Inspect only bit 6 of the flags at +$11.",
+        "08A773": "Clear selects the negative horizontal fallback.",
+        "08A778": "Set +3 pixels per dispatch when facing bit is set.",
+        "08A77A": "Proceed to negate Y."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 9
+    },
+    {
+      "at": "08A77C",
+      "role": "Supply leftward drift.",
+      "notes": {
+        "08A77F": "Write -3 pixels per dispatch for the clear facing bit."
+      },
+      "m": 16,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "08A781",
+      "role": "Invert the vertical word without changing the chosen X speed.",
+      "notes": {
+        "08A783": "Complement all 16 bits before incrementing for two's complement.",
+        "08A787": "Store the negated Y word.",
+        "08A789": "Skip the side path."
+      },
+      "m": 16,
+      "x": 8,
+      "count": 5
+    },
+    {
+      "at": "08A78B",
+      "role": "Reflect a side hit and add upward motion if needed.",
+      "notes": {
+        "08A78F": "Preserve nonzero Y.",
+        "08A794": "Supply +$0300 in native Y, equivalent to -3 in downward-positive screen coordinates.",
+        "08A798": "Complement X before incrementing.",
+        "08A79C": "Store the negated horizontal velocity."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 9
+    },
+    {
+      "at": "08A79E",
+      "role": "Return to impact accounting.",
+      "notes": {
+        "08A79E": "Return to byte A for the caller's delay and growth writes."
+      },
+      "m": 16,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "02D78E",
+      "role": "Integrate signed 8.8 speeds into 24-bit positions.",
+      "notes": {
+        "02D78F": "Clear carry and widen A for the low X sum.",
+        "02D795": "Write the new fraction and low integer X byte.",
+        "02D79D": "Nonnegative X uses a zero sign extension. The negative path decrements it to $FF without changing carry.",
+        "02D7A0": "Include the carry from the low word in the high integer X byte.",
+        "02D7A2": "Commit the new high byte.",
+        "02D7A9": "Subtract stored vertical speed, so positive values move upward.",
+        "02D7AB": "Write the fraction and low integer Y byte.",
+        "02D7AF": "Start with zero sign extension in absolute scratch $0000.",
+        "02D7B4": "Skip the decrement for nonnegative Y. Negative Y needs $FF sign extension.",
+        "02D7BB": "Propagate low-word borrow and signed extension into the high Y byte.",
+        "02D7BE": "Complete the 24-bit Y write.",
+        "02D7C0": "Restore caller flags and widths."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 26
+    },
+    {
+      "at": "02D7C1",
+      "role": "Return from the position helper.",
+      "notes": {
+        "02D7C1": "The orb called with byte A and indices."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 1
+    },
+    {
+      "at": "02D636",
+      "role": "Reject positions outside the expanded integer camera window.",
+      "notes": {
+        "02D63B": "Subtract camera X before adding 32 in word arithmetic.",
+        "02D645": "Reject unsigned translated X at or above 320. Local X range is -32 through 287.",
+        "02D64A": "Subtract camera Y before the same margin.",
+        "02D654": "Accept unsigned translated Y below 288. Local Y range is -32 through 255.",
+        "02D658": "Clear visibility for either out-of-range axis."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 18
+    },
+    {
+      "at": "02D65B",
+      "role": "Set in-window flags before the draw queue dispatch.",
+      "notes": {
+        "02D65F": "Set +$0E to $81 for an in-window position.",
+        "02D665": "Retain a nonnegative queue selector. Negative selectors use $0A.",
+        "02D669": "Dispatch to a separate queue handler outside this review."
+      },
+      "m": 16,
+      "x": 8,
+      "count": 8
+    },
+    {
+      "at": "08A5FB",
+      "role": "Consume the deferred cleanup flag.",
+      "notes": {
+        "08A5FD": "Skip the effect on the silent removal route.",
+        "08A5FF": "Request the visible defeat effect before releasing the slot.",
+        "08A603": "Tail-call the shared slot retirement routine."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 4
+    },
+    {
+      "at": "02D933",
+      "role": "Clear selected word pairs, leaving other slot bytes intact.",
+      "notes": {
+        "02D935": "Free the status/state word tested by the allocator.",
+        "02D937": "Clear secondary state and effect request.",
+        "02D939": "Clear the visibility and adjacent byte.",
+        "02D93B": "Clear +$2C/2D. These four word stores exclude +$04, +$07 and +$36."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 7
+    },
+    {
+      "at": "04B967",
+      "role": "Check the script initialization call for additional writes to the reused slot.",
+      "notes": {
+        "04B968": "Preserve DB while selecting the assembly's script bank.",
+        "04B96B": "Save the incoming selector in absolute scratch, distinct from the slot visibility byte.",
+        "04B973": "Keep the masked assembly number in absolute scratch.",
+        "04B978": "Form three times the assembly number for a 24-bit directory entry.",
+        "04B97C": "Read the low word of the assembly's script directory address.",
+        "04B980": "Save the directory address at slot +$14.",
+        "04B984": "Read the bank byte from that same three-byte entry.",
+        "04B989": "Select this bank for the indirect script reads.",
+        "04B98F": "Keep the selector's low byte before doubling it for the offset table.",
+        "04B994": "Read the selected script's relative displacement.",
+        "04B998": "Replace +$14 with the resulting script address.",
+        "04B99E": "Set the initial duration byte.",
+        "04B9A4": "Store the second record byte at +$0F.",
+        "04B9A9": "Write the third record byte at +$17.",
+        "04B9AD": "Set bit 7 of that byte. No slot write in this initializer touches +$36.",
+        "04B9AF": "Restore the original data bank.",
+        "04B9B0": "Restore the incoming register widths."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 38
+    },
+    {
+      "at": "04B9B1",
+      "role": "Return from script setup.",
+      "notes": {
+        "04B9B1": "The orb's initialization and growth calls both enter with byte A and indices."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 1
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile slot",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "The allocator tests both status and lifecycle for zero. The normal loop checks only the low byte. Retirement clears the word.",
+      "refs": [
+        "02D8E3",
+        "13F94B",
+        "80DC61",
+        "02D935"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset into the projectile lifecycle table. Orb states use 0 for initialization, 2 for motion and 4 for deferred removal.",
+      "refs": [
+        "13F953",
+        "08A5BE",
+        "08A63D",
+        "08A6FD",
+        "08A706"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "A nonzero byte requests an effect on the next removal dispatch. A visibility failure explicitly sets it to zero.",
+      "refs": [
+        "08A701",
+        "08A708",
+        "08A5FB",
+        "02D937"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X position in 1/256 pixel units. The fractional byte precedes the integer word at +$05. Launch writes the integer portion and motion carries into the high byte at +$06.",
+      "refs": [
+        "13F8D5",
+        "13F910",
+        "02D795",
+        "02D7A2"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y position with the fraction first and the integer word at +$08. Launch writes the integer part and motion subtracts the stored speed.",
+      "refs": [
+        "13F8DE",
+        "13F919",
+        "02D7AB",
+        "02D7BE"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Projectile identifier $22. The dispatch doubles it to select offset $44.",
+      "refs": [
+        "13F950",
+        "80DCB9",
+        "80DCBB"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype 2 is already a byte offset. Both horizontal and vertical launches select the orb routines.",
+      "refs": [
+        "13F8B6",
+        "13F8F1",
+        "08A5CF",
+        "08A5F0"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "The frame dispatcher clears bit 7. The camera test then writes $81 inside or zero outside. The post-contact zero test has priority over owner defeat.",
+      "refs": [
+        "80DCB7",
+        "02D658",
+        "02D65F",
+        "08A6F2"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Flags derived from the body. Bit $40 determines the sign of the X fallback only when the vertical collision path finds zero horizontal speed.",
+      "refs": [
+        "13F96D",
+        "08A76E",
+        "08A770"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal velocity, added to X. A side hit negates this word and a vertical hit only supplies a missing component.",
+      "refs": [
+        "13F8CD",
+        "13F902",
+        "02D793",
+        "08A778",
+        "08A77F",
+        "08A79C"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 vertical velocity, subtracted from Y. Positive is upward. A vertical hit negates it and a side hit replaces zero with +$0300.",
+      "refs": [
+        "13F8C7",
+        "13F908",
+        "02D7A9",
+        "08A787",
+        "08A794"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision descriptor address. It starts at $EF32, then switches to $EF3C and $EF46 after the first two reflections. The data-bank assumption is $06.",
+      "refs": [
+        "08A631",
+        "08A6D4",
+        "08A6D9"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage starts at 2 and doubles on each size increase to a maximum of 8.",
+      "refs": [
+        "08A637",
+        "08A6DB",
+        "08A6DE"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health starts at 2 and is separate from the growth write to contact damage.",
+      "refs": [
+        "08A639"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver index. The common child setup overwrites allocator default 3 with 2.",
+      "refs": [
+        "02D8FC",
+        "13F95D"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain result. Zero bypasses reflection. Any bit in mask $0C selects the vertical path even if side bits are present.",
+      "refs": [
+        "08A6B3",
+        "08A6B5",
+        "08A762"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Impact count, initialized to zero. Equality to 5 suppresses terrain and delay handling on all later normal updates.",
+      "refs": [
+        "08A641",
+        "08A6A1",
+        "08A6A5",
+        "08A6C4"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Residual collision delay in projectile dispatches. Set to 4 after every reflection. Decrement only below the impact cap. The common release and orb initialization code shown here never explicitly clears it.",
+      "refs": [
+        "08A6A7",
+        "08A6AB",
+        "08A6BC"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Size and script selector, initialized to 0 and capped at 2 independently of bounce count.",
+      "refs": [
+        "08A643",
+        "08A6C6",
+        "08A6CD",
+        "08A6E0"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Owner direct-page reference copied from the boss on successful setup. This is a runtime address, distinct from the body byte at its own +$38.",
+      "refs": [
+        "13F972",
+        "13F973"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1F54",
+      "size": 1,
+      "meaning": "The visible orb schedules cleanup with the effect flag set when this shared state byte equals 4.",
+      "refs": [
+        "08A6F6",
+        "08A6FB"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$ED22",
+      "size": 12,
+      "meaning": "Three pairs of little-endian signed words indexed by facing offset 0 or 2. Horizontal launch X offsets are -18 and +18 pixels. Vertical launch X offsets are +14 and -14. Horizontal speeds are -$0300 and +$0300 in 8.8 units.",
+      "refs": [
+        "13F8CA",
+        "13F8D2",
+        "13F90D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "13F8AC",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "13F8AB",
+      "meaning": "Horizontal launch requests a free projectile slot."
+    },
+    {
+      "at": "13F8B2",
+      "width": 2,
+      "bank": "13",
+      "target": "13F949",
+      "use": "13F8B1",
+      "meaning": "Common child initialization on success in bank $13."
+    },
+    {
+      "at": "13F8E7",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "13F8E6",
+      "meaning": "Vertical launch uses the same slot search."
+    },
+    {
+      "at": "13F8ED",
+      "width": 2,
+      "bank": "13",
+      "target": "13F949",
+      "use": "13F8EC",
+      "meaning": "Both launch paths call the same setup routine."
+    },
+    {
+      "at": "80DC66",
+      "width": 2,
+      "bank": "80",
+      "target": "80DCA9",
+      "use": "80DC65",
+      "meaning": "Normal active-slot call in bank $80."
+    },
+    {
+      "at": "80F91C",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9E3",
+      "use": "80DCBD",
+      "meaning": "Program-bank word at $F8D8 + 2 * $22. The ID selects a five-byte trampoline."
+    },
+    {
+      "at": "80F9E4",
+      "width": 3,
+      "bank": "08",
+      "target": "08A5BE",
+      "use": "80F9E3",
+      "meaning": "Trampoline long call to the projectile family."
+    },
+    {
+      "at": "08A5C3",
+      "width": 2,
+      "bank": "08",
+      "target": "08A5CF",
+      "use": "08A5C0",
+      "meaning": "Lifecycle word at byte offset 0, subtype initialization."
+    },
+    {
+      "at": "08A5C5",
+      "width": 2,
+      "bank": "08",
+      "target": "08A5F0",
+      "use": "08A5C0",
+      "meaning": "Lifecycle word at byte offset 2, active subtype dispatch."
+    },
+    {
+      "at": "08A5C7",
+      "width": 2,
+      "bank": "08",
+      "target": "08A5FB",
+      "use": "08A5C0",
+      "meaning": "Lifecycle word at byte offset 4, deferred cleanup."
+    },
+    {
+      "at": "08A5D6",
+      "width": 2,
+      "bank": "08",
+      "target": "08A62C",
+      "use": "08A5D1",
+      "meaning": "Second word of the initialization table, indexed by subtype 2."
+    },
+    {
+      "at": "08A5F7",
+      "width": 2,
+      "bank": "08",
+      "target": "08A69D",
+      "use": "08A5F2",
+      "meaning": "Second word of the active table, indexed by subtype 2."
+    },
+    {
+      "at": "08A62F",
+      "width": 2,
+      "bank": "06",
+      "target": "06EF32",
+      "use": "08A62E",
+      "meaning": "Literal descriptor address loaded in word mode. The descriptor data are interpreted in bank $06."
+    },
+    {
+      "at": "08A646",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "08A645",
+      "meaning": "Start the small orb's script without moving."
+    },
+    {
+      "at": "08A69E",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "08A69D",
+      "meaning": "Integrate position before testing contact eligibility."
+    },
+    {
+      "at": "08A6B0",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "08A6AF",
+      "meaning": "Call the terrain resolver with the current descriptor."
+    },
+    {
+      "at": "08A6B8",
+      "width": 2,
+      "bank": "08",
+      "target": "08A762",
+      "use": "08A6B7",
+      "meaning": "Local reflection routine reached only for nonzero collision flags."
+    },
+    {
+      "at": "06EF2E",
+      "width": 2,
+      "bank": "06",
+      "target": "06EF3C",
+      "use": "08A6D1",
+      "meaning": "First growth pointer at DB:$EF2C + 2. The high byte is read at $08:A6D6. Descriptor radius is 8."
+    },
+    {
+      "at": "06EF30",
+      "width": 2,
+      "bank": "06",
+      "target": "06EF46",
+      "use": "08A6D1",
+      "meaning": "Second growth pointer at DB:$EF2C + 4. The high byte is read at $08:A6D6. Descriptor radius is 12."
+    },
+    {
+      "at": "08A6E3",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "08A6E2",
+      "meaning": "Reinitialize the script after growth."
+    },
+    {
+      "at": "08A6E7",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "08A6E6",
+      "meaning": "Evaluate the camera window after terrain and growth."
+    },
+    {
+      "at": "08A604",
+      "width": 3,
+      "bank": "02",
+      "target": "02D933",
+      "use": "08A603",
+      "meaning": "Cleanup jumps directly to the shared partial slot clear."
+    }
+  ],
+  "gaps": [
+    "Conditional difference from XSharp.Bosses.X3/Controllers/GravityBeetleOrbControl.cs. A fresh managed instance defaults Cooldown to zero. The reviewed native paths permit a nonzero delay and stale coordinate fractions if a slot is reused without intervening writes. No runtime reuse or host discrepancy was observed in this static review.",
+    "Trace the same slot from bounce five through offscreen cleanup, the next successful throw and its first five movement updates. Record +$04, +$07, +$35..37, the direct-page base and entries to $08:A6AF. A retained delay of 4 predicts four initial moves without a probe. Check intervening writers and compare with a previously unused slot.",
+    "The analysis assumes the reviewed data bank $06 for descriptor and launch data. It does not establish every external mode change, pause path, terrain correction, player reaction or effect allocation. No emulator, gameplay test or build was run."
+  ]
+}

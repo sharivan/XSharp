@@ -1,0 +1,2072 @@
+{
+  "id": "x3-blast-hornet",
+  "game": "X3",
+  "title": "Blast Hornet targeting, return and swarm selection",
+  "summary": "X3 USA event $53 forces 8-bit A and indexes with an actor direct page. The dive and return share the wrapped, integer 32-direction selector but use different targets and speeds. The post-return HP override follows the volley decision. A static discrepancy appears in BlastHornetControl.AdvanceTracker. With both tracker flags clear and no bee capacity, native dispatch stays at $08. The managed BeesRemaining == 0 branch selects EndSignal instead. Four successful bees with no tracker notification are a focused regression case. The next expiry or lock should select EndSignal on a later dispatch.",
+  "sources": [
+    "docs/bosses/X3.md",
+    "docs/bosses/encounters/X3-BlastHornet.md",
+    "docs/bosses/review/X3-BlastHornet.md",
+    "docs/bosses/review/X3-BlastHornet-details.md",
+    "XSharp.Bosses.X3/Controllers/BlastHornetControl.cs",
+    "XSharpShared/Engine/Enemies/Native/NativeAim32.cs",
+    "XSharp.Tests/X3BlastHornetControlTests.cs",
+    "XSharp.Bosses.X3/BlastHornetProjectiles.cs"
+  ],
+  "blocks": [
+    {
+      "at": "008036",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Identify the startup data bank.",
+      "notes": {
+        "008036": "After the 16-bit copy loop, select byte registers.",
+        "008038": "Prepare bank $06.",
+        "00803A": "Push exactly one byte.",
+        "00803B": "Load DBR. This establishes the startup mapping without proving all intervening calls preserve it."
+      }
+    },
+    {
+      "at": "80D9BB",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Visit the projectile pool first in this path.",
+      "notes": {
+        "80D9BB": "Run the $1318 shot loop before the $0D18 actor loop.",
+        "80D9C1": "Select the ordinary enemy scan when $1F28 is zero.",
+        "80D9C3": "Other values use the alternate enemy path.",
+        "80D9C6": "Both paths join at the actor gate."
+      }
+    },
+    {
+      "at": "80D9C8",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the actor scan.",
+      "notes": {
+        "80D9C8": "Run the ordinary enemy pass.",
+        "80D9CE": "Zero selects the normal $0D18 loop.",
+        "80D9D0": "Nonzero selects the alternate pass.",
+        "80D9D3": "Skip the normal loop."
+      }
+    },
+    {
+      "at": "80D9D5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Run the normal actor pass.",
+      "notes": {
+        "80D9D5": "The producer of a newly allocated shot follows the ordinary projectile scan on this route."
+      }
+    },
+    {
+      "at": "80DC59",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Scan the eight shot records.",
+      "notes": {
+        "80DC5B": "Start at the pool base used by the allocator.",
+        "80DC5E": "Set D to the slot address.",
+        "80DC5F": "Both status width bits are set before testing the active byte.",
+        "80DC63": "Skip inactive records.",
+        "80DC65": "Call the ID dispatcher.",
+        "80DC6B": "A changed control flag leaves this ordinary loop.",
+        "80DC70": "Step $40 bytes.",
+        "80DC76": "Remain below the exclusive address $1518.",
+        "80DC7A": "Return to the caller after the last slot."
+      }
+    },
+    {
+      "at": "80DCA9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch a live projectile ID.",
+      "notes": {
+        "80DCAD": "Save integer X before updating.",
+        "80DCB1": "Save integer Y before updating.",
+        "80DCB7": "Clear bit 7 of the visibility byte.",
+        "80DCBB": "Multiply the ID by two for the word table.",
+        "80DCBD": "ID $21 indexes offset $42 in program bank $80."
+      }
+    },
+    {
+      "at": "80F9DE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter projectile $21 by long call.",
+      "notes": {
+        "80F9DE": "Call the shared volley, bee and tracker handler.",
+        "80F9E2": "Return to the scanning loop."
+      }
+    },
+    {
+      "at": "08A0D7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the shot's primary routine.",
+      "notes": {
+        "08A0D7": "The primary routine byte is already an even displacement.",
+        "08A0D9": "Offsets $02 and $04 reach the live and retirement role tables."
+      }
+    },
+    {
+      "at": "80DCC0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Scan the actor records.",
+      "notes": {
+        "80DCC2": "Begin at $0D18.",
+        "80DCC5": "Point D at the current actor.",
+        "80DCC6": "Force byte A and indexes.",
+        "80DCCA": "Skip a zero active byte.",
+        "80DCCC": "Dispatch the current event ID.",
+        "80DCD2": "Leave the normal scan if the control flag changes.",
+        "80DCD7": "Step $40 bytes.",
+        "80DCDD": "Continue below the exclusive address $10D8."
+      }
+    },
+    {
+      "at": "80DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the actor ID through the X3 event table.",
+      "notes": {
+        "80DD14": "Cache integer X before the actor update.",
+        "80DD18": "Cache integer Y.",
+        "80DD1E": "Clear flag bit 7 before dispatch.",
+        "80DD22": "Twice the event ID locates the handler word.",
+        "80DD24": "For $53 use table offset $A6."
+      }
+    },
+    {
+      "at": "80FCA6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter event $53 by long call.",
+      "notes": {
+        "80FCA6": "Call Blast Hornet in bank $39 with the slot still in D.",
+        "80FCAA": "Return to the actor loop."
+      }
+    },
+    {
+      "at": "399BA9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Enter event $53 with the boss record as direct page.",
+      "notes": {
+        "399BA9": "Set M and X to 8 bits before reading the primary routine.",
+        "399BAB": "Even byte offset from the boss record.",
+        "399BAD": "Jump via a 16-bit program-bank table. Offset $02 selects the active fight."
+      }
+    },
+    {
+      "at": "399DDD",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Seed the shared delay at the end of the HP fill.",
+      "notes": {
+        "399DDD": "Clear the gate later tested on return.",
+        "399DE3": "Seed 30 before combat. Later volley attempts reuse this byte."
+      }
+    },
+    {
+      "at": "399DF6",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Select movement before scanning incoming weapons.",
+      "notes": {
+        "399DF6": "Run the shared prepass.",
+        "399DFA": "Update the flash counter before movement.",
+        "399DFE": "Use the action as a byte displacement, with no second scaling.",
+        "399E00": "Call one of five handlers in program bank $39.",
+        "399E03": "A return finishing now used HP from before this scan.",
+        "399E07": "A negative result selects defeat.",
+        "399E09": "A surviving nonzero result selects the hit response."
+      }
+    },
+    {
+      "at": "399E80",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Rise into orbit.",
+      "notes": {
+        "399E80": "Two byte decrements move Y without borrowing into the next byte.",
+        "399E84": "Clear carry and switch to 16-bit A.",
+        "399E89": "Clear the separate word at $7F:CD90.",
+        "399E90": "Camera top plus 88 pixels.",
+        "399E97": "A negative difference keeps the current action. SEP preserved N.",
+        "399E99": "Start the path index at zero.",
+        "399E9D": "Enter orbit."
+      }
+    },
+    {
+      "at": "399EA0",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Roll only at the two post-motion orbit samples.",
+      "notes": {
+        "399EA0": "Set facing from the player before sampling flight.",
+        "399EA4": "Update path index and the low integer coordinate bytes.",
+        "399EAB": "Index $10 reaches the draw.",
+        "399EAF": "Skip the draw outside $10 and $90.",
+        "399EB1": "Advance the shared generator once.",
+        "399EB7": "A zero low nibble keeps flying.",
+        "399EBB": "Nonzero selects action $04.",
+        "399EBD": "Start the dive windup at substate zero.",
+        "399EC1": "Record pose selector 6.",
+        "399EC3": "Install that selector."
+      }
+    },
+    {
+      "at": "399EC8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Split dive and return into four phases.",
+      "notes": {
+        "399EC8": "Read the unscaled even substate.",
+        "399ECA": "Jump through the four words beginning at $39:9ECD."
+      }
+    },
+    {
+      "at": "399ED5",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Sample aim only at the end of the windup.",
+      "notes": {
+        "399ED7": "Wait for bit 7 of the pose marker.",
+        "399ED9": "Refresh facing on the release update.",
+        "399EDD": "Aim at the current integer player position.",
+        "399EE1": "Two shifts make a four-byte component pair offset.",
+        "399EE6": "Read horizontal velocity for the heading.",
+        "399EEB": "Store twice the horizontal component.",
+        "399EED": "The next word is the upward-positive vertical component.",
+        "399EF2": "Store twice that component for the dive.",
+        "399EF8": "Raise contact damage to 8.",
+        "399EFC": "Choose moving dive for the next dispatch."
+      }
+    },
+    {
+      "at": "399EFF",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "React to terrain after applying both components.",
+      "notes": {
+        "399EFF": "Update fractional and integer position.",
+        "399F03": "Resolve terrain using the current collision record.",
+        "399F09": "Any nonzero terrain flag ends the moving dive.",
+        "399F0D": "Enter pullback.",
+        "399F11": "Restore contact damage to 3.",
+        "399F15": "Record pose 7.",
+        "399F17": "Install the new pose."
+      }
+    },
+    {
+      "at": "399F1C",
+      "count": 48,
+      "m": 8,
+      "x": 8,
+      "role": "Build a return target in the current coordinate pages.",
+      "notes": {
+        "399F1E": "Wait until the pullback marker has bit 7 set.",
+        "399F22": "Restore pose selector 4.",
+        "399F24": "Install the flight animation.",
+        "399F28": "Use a new draw independent of the orbit gate.",
+        "399F31": "Store $10 or $90 from the high bit plus $10.",
+        "399F38": "Seed source X and copy it into both target words.",
+        "399F44": "Seed source Y and copy it into both target words.",
+        "399F50": "Path X at these indices is $C5 or $34.",
+        "399F54": "Overwrite only the low byte of target X.",
+        "399F57": "Save that byte for later stop tests.",
+        "399F5C": "Fold both indices to $10 for Y.",
+        "399F5F": "Raw Y is $31. The flight-only +8 is absent.",
+        "399F63": "Replace the target low byte while preserving its page.",
+        "399F66": "Retain the exact Y target for the return.",
+        "399F6A": "Enter the selector with the two prepared points.",
+        "399F6E": "Multiply heading by four.",
+        "399F77": "Use the base horizontal component without doubling.",
+        "399F7D": "Use the base vertical component.",
+        "399F83": "Advance to the return substate.",
+        "399F87": "Nonnegative horizontal velocity, including zero, faces right.",
+        "399F8D": "Negative velocity clears facing bit 6.",
+        "399F8F": "Return through the common exit."
+      }
+    },
+    {
+      "at": "399F91",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Set nonnegative facing and exit.",
+      "notes": {
+        "399F95": "Set bit 6 for right facing.",
+        "399F97": "Also the wait and negative-facing exit."
+      }
+    },
+    {
+      "at": "399F98",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Stop each velocity component independently, then choose a follow-up.",
+      "notes": {
+        "399F98": "Use 16-bit A across the movement call and the stop tests.",
+        "399F9A": "Integrate once. The helper restores the caller flags.",
+        "399FA3": "Use saved target X minus current integer X.",
+        "399FAC": "Unsigned delta plus two below four accepts -2 through +1.",
+        "399FAE": "Zero only the horizontal speed. No coordinate snap.",
+        "399FB5": "Use the same signed window on integer Y.",
+        "399FBE": "Keep the vertical component outside that window.",
+        "399FC0": "Stop vertical speed independently.",
+        "399FC4": "Test both full velocity words before returning to byte mode.",
+        "399FC8": "A nonzero component keeps the return active.",
+        "399FCE": "Toggle bit 0 after both components stop.",
+        "399FD2": "A nonzero gate bypasses volley preparation and the facing update.",
+        "399FD6": "Tentatively choose volley.",
+        "399FD8": "Reset the substate.",
+        "399FDA": "Face the player even if HP will override this choice.",
+        "399FDE": "Tail-jump to the common HP test."
+      }
+    },
+    {
+      "at": "399FE1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate return exit.",
+      "notes": {
+        "399FE3": "Tentatively choose orbit when the gate is nonzero.",
+        "399FE5": "Initialize its substate.",
+        "399FE7": "Apply the same override as the volley branch.",
+        "399FEA": "Also the early exit while a component is moving."
+      }
+    },
+    {
+      "at": "39A299",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Override the chosen follow-up only for low HP.",
+      "notes": {
+        "39A299": "Use byte widths for both counters and action state.",
+        "39A29D": "Subtract 20 for flags without changing HP.",
+        "39A29F": "BPL uses N, so HP 20 through 32 preserves the choice. A synthetic out-of-range byte need not behave like an unsigned comparison.",
+        "39A2A3": "For ordinary HP below 20, replace the action with tracker.",
+        "39A2A5": "Clear its substate without reloading the delay."
+      }
+    },
+    {
+      "at": "399FEB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the three volley phases.",
+      "notes": {
+        "399FEB": "Read the even volley substate.",
+        "399FED": "Jump via $39:9FF0."
+      }
+    },
+    {
+      "at": "399FF6",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare a volley.",
+      "notes": {
+        "399FF8": "Choose release on the next dispatch.",
+        "399FFC": "Remember selector 5.",
+        "399FFE": "Install the pose."
+      }
+    },
+    {
+      "at": "39A003",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Make five attempts once per release marker.",
+      "notes": {
+        "39A007": "Bit 6 of the marker admits the entire burst.",
+        "39A009": "Get one shared direction for all attempts.",
+        "39A00F": "Mask only the starting argument after subtracting two.",
+        "39A011": "Store the direction cursor.",
+        "39A015": "Replace the tracker delay with the attempt count 5.",
+        "39A017": "Allocate a single shot. A miss preserves the direction.",
+        "39A01A": "Spend an attempt whether allocation succeeded or failed.",
+        "39A01C": "Repeat until the shared byte reaches zero.",
+        "39A020": "Stop further release attempts for this pose."
+      }
+    },
+    {
+      "at": "39A023",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Leave the volley.",
+      "notes": {
+        "39A025": "Wait for the terminal marker.",
+        "39A029": "Return to orbit without a fresh HP comparison.",
+        "39A02B": "Clear substate while leaving the timer at zero.",
+        "39A02F": "Record pose 4.",
+        "39A031": "Install the flight pose."
+      }
+    },
+    {
+      "at": "39A036",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Advance flight before each tracker substate.",
+      "notes": {
+        "39A036": "Face the player.",
+        "39A03A": "Move even on the timer and wait paths.",
+        "39A03D": "Use substate as a byte offset.",
+        "39A03F": "Jump via the eight program-bank words at $39:A042."
+      }
+    },
+    {
+      "at": "39A052",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Count down and request one tracker.",
+      "notes": {
+        "39A052": "Decrement before testing. Initial zero waits 256 dispatches.",
+        "39A054": "Keep flying until the byte wraps back to zero.",
+        "39A056": "Try once. The caller ignores the allocation result.",
+        "39A05B": "Set nominal capacity to four on either outcome.",
+        "39A05D": "Clear both tracker flags even on a miss.",
+        "39A061": "Set 40, overwriting a successful helper's transient 30.",
+        "39A065": "Advance to the fixed windup."
+      }
+    },
+    {
+      "at": "39A068",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Wait 40 tracker updates.",
+      "notes": {
+        "39A068": "Spend one windup update.",
+        "39A06A": "Return until zero.",
+        "39A06E": "Install selector 9.",
+        "39A074": "Wait for its end marker."
+      }
+    },
+    {
+      "at": "39A077",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for pose 9 to complete.",
+      "notes": {
+        "39A079": "Only bit 7 advances this state.",
+        "39A07D": "Install the signal pose $0A.",
+        "39A083": "Choose signal substate $06."
+      }
+    },
+    {
+      "at": "39A086",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the release marker.",
+      "notes": {
+        "39A08A": "Stay in signal while marker bit 6 is clear.",
+        "39A08E": "Enter dispatch on the next update."
+      }
+    },
+    {
+      "at": "39A091",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish a stalled four-bee dispatch from a finished tracker.",
+      "notes": {
+        "39A093": "Mask expiry and lock together.",
+        "39A095": "Neither bit set skips the comparison with four.",
+        "39A099": "If finished, only the exact byte $04 allows an attempt. $84 differs.",
+        "39A09B": "A finished tracker with any other capacity selects the closing pose.",
+        "39A09D": "Reload the full byte. This test does not mask the return bit.",
+        "39A09F": "Zero branches to RTS at $39:A0A8 and keeps substate $08. It does not choose $0C.",
+        "39A0A1": "Try a bee when capacity is nonzero.",
+        "39A0A6": "Select delay even when no slot was free.",
+        "39A0A8": "The zero-capacity wait and attempted launch share this exit."
+      }
+    },
+    {
+      "at": "39A0A9",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "End the signal only through the finished-tracker comparison.",
+      "notes": {
+        "39A0AB": "Install selector $0B.",
+        "39A0B1": "Advance to substate $0C."
+      }
+    },
+    {
+      "at": "39A0B4",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Wait after a bee attempt.",
+      "notes": {
+        "39A0B6": "Only a terminal marker allows another signal.",
+        "39A0BA": "Return to substate $06."
+      }
+    },
+    {
+      "at": "39A0BD",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Resume ordinary flight pose while waiting for returns.",
+      "notes": {
+        "39A0BF": "Wait for the end marker.",
+        "39A0C3": "Select wait-for-return substate $0E.",
+        "39A0C7": "Install pose 4 while the action remains tracker."
+      }
+    },
+    {
+      "at": "39A0CC",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Restart tracker after the last retirement.",
+      "notes": {
+        "39A0CE": "Only a negative capacity byte passes. The normal retirement path writes $84.",
+        "39A0D2": "Reload 30.",
+        "39A0D4": "Reset substate without changing the action."
+      }
+    },
+    {
+      "at": "39A160",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Tracker action overrides the direction toggle.",
+      "notes": {
+        "39A164": "Ordinary orbit checks the reversal flag instead.",
+        "39A166": "Tracker always advances the index.",
+        "39A16D": "Odd logic counter skips the second increment.",
+        "39A16F": "Even logic counter adds a second step.",
+        "39A171": "Use the updated path index."
+      }
+    },
+    {
+      "at": "39A173",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Reversed ordinary orbit.",
+      "notes": {
+        "39A173": "Subtract one index.",
+        "39A17A": "Odd counter takes one step only.",
+        "39A17C": "Subtract a second index on even counters.",
+        "39A17E": "Sample after both possible decrements."
+      }
+    },
+    {
+      "at": "39A180",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Default orbit direction.",
+      "notes": {
+        "39A184": "Reversed orbit takes the variable-rate decrement path.",
+        "39A186": "Forward ordinary orbit advances exactly one index regardless of parity.",
+        "39A188": "Skip the intervening decrement."
+      }
+    },
+    {
+      "at": "39A18C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Sample the wrapped flight path.",
+      "notes": {
+        "39A18E": "Read path X using all eight bits.",
+        "39A191": "Replace only the integer low byte without changing the fraction.",
+        "39A195": "Path Y has half the X period.",
+        "39A198": "Read the raw Y byte at the masked index.",
+        "39A19C": "Add the flight offset of eight pixels.",
+        "39A19E": "Replace only the low integer Y byte."
+      }
+    },
+    {
+      "at": "39A1A1",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Request a bee and debit capacity only on success.",
+      "notes": {
+        "39A1A1": "Use 16-bit indexes for slot addresses.",
+        "39A1A3": "Find an available shot record.",
+        "39A1A7": "A failed lookup jumps directly to width restoration.",
+        "39A1A9": "Initialize the slot and link its owner.",
+        "39A1AE": "Set bee role $02.",
+        "39A1B1": "Spend one capacity unit.",
+        "39A1B7": "Pass the remaining count with bit 7 set as the child argument.",
+        "39A1C1": "Choose -16 or +16 X using facing.",
+        "39A1CB": "Store integer child X.",
+        "39A1D4": "Store integer child Y plus 20.",
+        "39A1D7": "Return with both widths at 8 bits."
+      }
+    },
+    {
+      "at": "39A1DA",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate one volley projectile.",
+      "notes": {
+        "39A1DC": "Query the same eight-slot pool.",
+        "39A1E0": "Failure consumes no direction.",
+        "39A1E2": "Publish the common record.",
+        "39A1E7": "Set volley role zero.",
+        "39A1EC": "Copy the current direction before incrementing it.",
+        "39A1EF": "No second mask. Five successful arguments may reach 35.",
+        "39A1F8": "Choose -32 or +32 from facing.",
+        "39A202": "Store integer launch X.",
+        "39A20B": "Store launch Y minus 15.",
+        "39A20E": "Restore byte registers even after a miss."
+      }
+    },
+    {
+      "at": "39A211",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate the tracker.",
+      "notes": {
+        "39A213": "Look for a free slot.",
+        "39A217": "Failure skips all child writes.",
+        "39A219": "Create the common record.",
+        "39A21E": "Write 30 only on success. The parent replaces it with 40 before yielding.",
+        "39A222": "Tracker role $04.",
+        "39A22C": "Choose -8 or +8 according to facing.",
+        "39A236": "Store launch X.",
+        "39A23F": "Store launch Y minus 24.",
+        "39A242": "Both paths restore byte registers."
+      }
+    },
+    {
+      "at": "39A26E",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize a shot with a 16-bit slot index and caller's direct page.",
+      "notes": {
+        "39A270": "Mark the previously free record active.",
+        "39A275": "Projectile ID $21 is common to all three roles.",
+        "39A278": "Reset the primary routine.",
+        "39A27D": "Copy owner byte $18.",
+        "39A283": "Use the group after the boss's group.",
+        "39A28D": "Store (owner flags OR saved bits) plus two as one byte.",
+        "39A292": "Read the direct page register while A is 16 bits.",
+        "39A293": "Save the boss record address in the child.",
+        "39A296": "Return with A at 8 bits and X still 16."
+      }
+    },
+    {
+      "at": "02D8DE",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Scan the shared shot records.",
+      "notes": {
+        "02D8DE": "Force both register widths to 16 bits.",
+        "02D8E0": "First slot at $1318.",
+        "02D8E3": "The first word, including both active and routine bytes, must be zero.",
+        "02D8E6": "Take the first free record.",
+        "02D8EA": "Stride $40 bytes.",
+        "02D8F1": "Scan through $14D8, excluding $1518.",
+        "02D8F5": "Return A=1 and Z clear on a full pool."
+      }
+    },
+    {
+      "at": "02D8F8",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Report one available shot record.",
+      "notes": {
+        "02D8FC": "Seed slot byte $28 with 3.",
+        "02D8FF": "Set Z explicitly. Success carries A=3, so callers must branch on the flag."
+      }
+    },
+    {
+      "at": "04D308",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Player-target entry used by windup, volley and tracker.",
+      "notes": {
+        "04D308": "Remember the caller widths and flags.",
+        "04D30D": "Save the actor's integer X in scratch word 0.",
+        "04D312": "Save its Y in word 2.",
+        "04D318": "Target player X in word 4.",
+        "04D31E": "Target player Y in word 6.",
+        "04D321": "Join the common selector with 16-bit A."
+      }
+    },
+    {
+      "at": "04D323",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Prepared-target entry used by the return.",
+      "notes": {
+        "04D323": "Preserve flags without overwriting the caller's four scratch words.",
+        "04D324": "Enter the shared path with 16-bit A."
+      }
+    },
+    {
+      "at": "04D326",
+      "count": 64,
+      "m": 16,
+      "x": 8,
+      "role": "Construct the octant and select one of five slope bins.",
+      "notes": {
+        "04D326": "Use 8-bit X and Y. Both entry paths have 16-bit A.",
+        "04D328": "Save the actor direct page before selecting scratch page zero.",
+        "04D32C": "Set D to zero.",
+        "04D32D": "Start table index at zero.",
+        "04D332": "Wrapped target X minus source X.",
+        "04D336": "Keep nonnegative values. Otherwise negate and add $20 to the index.",
+        "04D33C": "Store the 16-bit horizontal magnitude.",
+        "04D340": "Set the negative-X contribution.",
+        "04D347": "Wrapped source Y minus target Y, positive upward.",
+        "04D34B": "A negative value contributes $10 after negation.",
+        "04D351": "Store the vertical magnitude.",
+        "04D355": "Set the negative-Y contribution.",
+        "04D35D": "If Y magnitude is at least X magnitude, skip the swap. A tie keeps the original octant.",
+        "04D362": "Move the larger X magnitude into the major word.",
+        "04D365": "Move Y into the minor word.",
+        "04D369": "Add 8 for horizontal dominance.",
+        "04D372": "Scale the minor word by eight with word wrap.",
+        "04D377": "Save twice the initial major value as a constant increment.",
+        "04D379": "Limit slope-bin increments to four.",
+        "04D37F": "Stop on unsigned major >= scaled minor. Exact boundaries stay in the lower bin.",
+        "04D384": "Try the next odd multiple of the original major, wrapping at 16 bits.",
+        "04D388": "Advance the heading table index once per failed threshold.",
+        "04D38A": "At most four tests, against 1, 3, 5 and 7 times the initial major.",
+        "04D38C": "Restore the actor direct page.",
+        "04D38F": "Read a byte at DBR:$B42C+X, with the X3 bank $06. Each octant uses offsets 0 through 4 of an eight-byte row. Coincident points select heading zero.",
+        "04D392": "Restore caller status without discarding the heading."
+      }
+    },
+    {
+      "at": "04D393",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return the selected direction.",
+      "notes": {
+        "04D393": "All three reviewed body callers requested an 8-bit result. PLP restored their widths."
+      }
+    },
+    {
+      "at": "04BE35",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Compute a draw from the two-byte generator state.",
+      "notes": {
+        "04BE35": "Save the caller status.",
+        "04BE38": "Read the old state as a word.",
+        "04BE3D": "Triple the old word modulo 65536.",
+        "04BE40": "Bring the product's high byte into the low accumulator.",
+        "04BE43": "Store the high byte as the new upper state byte.",
+        "04BE47": "Add the old low byte modulo 256.",
+        "04BE4A": "Store and return the new low byte for the orbit or return mask.",
+        "04BE4D": "Restore the flags saved at this call."
+      }
+    },
+    {
+      "at": "04BE4E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return the generator output.",
+      "notes": {
+        "04BE4E": "Both reviewed body calls enter and exit with byte registers."
+      }
+    },
+    {
+      "at": "08A312",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the tracker before deciding whether it can still acquire.",
+      "notes": {
+        "08A312": "Move the child before testing its old timer.",
+        "08A31A": "An already-zero timer takes the expiry route.",
+        "08A31C": "Decrement the full 16-bit timer.",
+        "08A320": "Retarget on the separate byte schedule.",
+        "08A328": "Test player overlap with X pointing at the player record.",
+        "08A32E": "No carry leaves the tracker in flight.",
+        "08A332": "Select the contact pose state.",
+        "08A336": "Request the contact cue.",
+        "08A33C": "Install pose 1 without setting owner lock yet.",
+        "08A340": "Leave in byte mode."
+      }
+    },
+    {
+      "at": "08A343",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Publish tracker expiry.",
+      "notes": {
+        "08A343": "The branch from $08:A31A enters with 16-bit A.",
+        "08A347": "Read the saved 16-bit owner record address.",
+        "08A34E": "OR bit 6 into the owner flag byte, preserving any lock.",
+        "08A351": "Return with byte indexes."
+      }
+    },
+    {
+      "at": "08A354",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Publish tracker lock only after the contact marker.",
+      "notes": {
+        "08A358": "Before the marker, only copy the player coordinates.",
+        "08A35C": "Write the intermediate child action.",
+        "08A360": "Install the locked pose.",
+        "08A366": "Use a word index for the owner record.",
+        "08A36D": "Set owner flag bit 7 without erasing bit 6.",
+        "08A372": "Store the following action.",
+        "08A37B": "Copy player integer X without touching the fraction.",
+        "08A380": "Copy player integer Y without touching the fraction."
+      }
+    },
+    {
+      "at": "08A3EA",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Keep bees in orbit until the same owner flags allow release.",
+      "notes": {
+        "08A3EA": "Sample the orbit before deciding on release.",
+        "08A3EF": "Load the 16-bit owner address.",
+        "08A3F1": "Read the shared tracker status.",
+        "08A3F8": "Neither status bit set keeps the bee orbiting.",
+        "08A403": "Use the negated quarter-index modulo 32 as the initial heading.",
+        "08A40E": "Store horizontal flight speed.",
+        "08A414": "Store vertical speed.",
+        "08A419": "Store lifetime 300 as a word.",
+        "08A41F": "Select the next bee state.",
+        "08A423": "Set the delay byte to 20."
+      }
+    },
+    {
+      "at": "08A4F1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Route cleanup by shot role.",
+      "notes": {
+        "08A4F1": "The even role indexes the retirement table.",
+        "08A4F3": "Jump through four words at $08:A4FE."
+      }
+    },
+    {
+      "at": "08A50E",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Retire a bee exactly once on the normal return path.",
+      "notes": {
+        "08A510": "Load the parent from the child word at +$38.",
+        "08A512": "Restore one unit of the parent's capacity.",
+        "08A51A": "If the new value differs from four, skip the final marker and jump directly to release with X still 16-bit.",
+        "08A51E": "Publish $84 so the body can distinguish all returned from all available at launch.",
+        "08A521": "The marked path restores 8-bit indexes."
+      }
+    },
+    {
+      "at": "08A523",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Common shot cleanup.",
+      "notes": {
+        "08A523": "Tail-call the slot release. The long jump encodes no width-dependent operand. Nonfinal bee retirement arrives with 16-bit indexes, other paths with 8-bit indexes."
+      }
+    },
+    {
+      "at": "08A527",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Retire a tracker while preserving lock.",
+      "notes": {
+        "08A529": "Recover the parent pointer.",
+        "08A530": "Set expiry even if lock had been published earlier.",
+        "08A535": "Transfer to slot release."
+      }
+    },
+    {
+      "at": "08A539",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Select a fresh, slower heading on the tracker's own schedule.",
+      "notes": {
+        "08A53B": "Zero budget disables retargeting.",
+        "08A53D": "Spend a countdown tick.",
+        "08A53F": "Only zero selects a new direction.",
+        "08A541": "Consume a retarget opportunity.",
+        "08A545": "Reload ten ticks.",
+        "08A547": "Use the player-target selector also used by the body.",
+        "08A54B": "Keep the low five bits and multiply by four.",
+        "08A552": "Read the slower component pair at DBR:$E10E+4*heading.",
+        "08A555": "Write horizontal speed.",
+        "08A55A": "Write upward-positive vertical speed."
+      }
+    },
+    {
+      "at": "08A1DA",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Force role six if the owner is defeated.",
+      "notes": {
+        "08A1DF": "Continue to ordinary role dispatch unless the published primary state is four.",
+        "08A1E1": "Select the cleanup routine.",
+        "08A1E5": "Override the role with six, bypassing the normal owner callback.",
+        "08A1E7": "Jump directly to retirement."
+      }
+    },
+    {
+      "at": "08A1EA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch a live shot.",
+      "notes": {
+        "08A1EA": "Use the ordinary role byte as an even offset.",
+        "08A1EC": "Jump through the three words at $08:A1EF."
+      }
+    },
+    {
+      "at": "08A2EB",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Separate tracker logic from the display cadence.",
+      "notes": {
+        "08A2EB": "Use the tracker action byte.",
+        "08A2ED": "Call the update selected by four 16-bit entries.",
+        "08A2F0": "Evaluate retirement after state logic.",
+        "08A2F7": "An odd counter continues to visibility and display. An even counter returns."
+      }
+    },
+    {
+      "at": "08A385",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule tracker retirement.",
+      "notes": {
+        "08A388": "A zero published owner substate requests cleanup.",
+        "08A38C": "Load the owner address as a 16-bit index.",
+        "08A38E": "Read the owner's full capacity byte.",
+        "08A393": "A clear sign bit keeps the tracker active.",
+        "08A397": "Request retirement on the next dispatch."
+      }
+    },
+    {
+      "at": "399E5F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the boss state for the projectile pool.",
+      "notes": {
+        "399E61": "Cache the boss primary state for defeat detection.",
+        "399E66": "Publish the current action.",
+        "399E6B": "Publish the substate checked by the tracker.",
+        "399E6E": "Update visibility.",
+        "399E72": "End through the pose advance."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Shared low RAM",
+      "offset": "$0D18",
+      "size": 960,
+      "meaning": "Fifteen actor records with stride $40 before exclusive upper bound $10D8. The active record supplies the direct page used by event $53 and the owner address copied to shot records.",
+      "refs": [
+        "80DCC2",
+        "80DCC5",
+        "80DCC8",
+        "80DCD7",
+        "80DCDA",
+        "39A292"
+      ]
+    },
+    {
+      "base": "Blast Hornet direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Event ID $53 selects the stub at $80:FCA6. Doubling the ID aligns the word table. Bank $80 is the high LoROM alias of bank $00 here.",
+      "refs": [
+        "80DD20",
+        "80DD22",
+        "80DD24",
+        "80FCA6"
+      ]
+    },
+    {
+      "base": "Projectile $21 record",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary routine offset. Common setup clears it. Live dispatch uses $02 and queued cleanup uses $04.",
+      "refs": [
+        "39A278",
+        "08A0D7",
+        "08A1E1",
+        "08A397"
+      ]
+    },
+    {
+      "base": "Blast Hornet direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even primary routine offset. $02 enters combat. The entry forces byte widths.",
+      "refs": [
+        "399BAB"
+      ]
+    },
+    {
+      "base": "Blast Hornet direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even action offset. $00 rises, $02 orbits, $04 dives and returns, $06 volleys, $08 tracks. Low HP overrides a new $02 or $06 only at the completed return decision.",
+      "refs": [
+        "399DFE",
+        "399E9D",
+        "399EBB",
+        "399FD6",
+        "399FE3",
+        "39A2A3"
+      ]
+    },
+    {
+      "base": "Blast Hornet direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even substate offset within an action. Dive uses $00..$06, volley $00..$04 and tracker $00..$0E. Stalled tracker dispatch retains $08.",
+      "refs": [
+        "399EC8",
+        "399FEB",
+        "39A03D",
+        "39A08E",
+        "39A0A6",
+        "39A0B1",
+        "39A0D4"
+      ]
+    },
+    {
+      "base": "Blast Hornet direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels. Flight stores only its low byte. Return targeting preserves the high byte and omits the separate fraction.",
+      "refs": [
+        "399F36",
+        "399FA3",
+        "39A191",
+        "04D30B"
+      ]
+    },
+    {
+      "base": "Blast Hornet direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels. Rise subtracts two from only the low byte. Flight adds eight to the raw sample. Return targeting omits the addition.",
+      "refs": [
+        "399E80",
+        "399F42",
+        "399FB5",
+        "39A19E",
+        "04D310"
+      ]
+    },
+    {
+      "base": "Blast Hornet direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Body pose selector stored before the pose-install call during windup, pullback, flight and volley setup.",
+      "refs": [
+        "399EC1",
+        "399F15",
+        "399F22",
+        "399FFC"
+      ]
+    },
+    {
+      "base": "Blast Hornet direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Pose marker. Bit 7 ends windup or recovery. Bit 6 admits volley release or bee dispatch.",
+      "refs": [
+        "399ED5",
+        "399F1C",
+        "39A003",
+        "39A077",
+        "39A086",
+        "39A0B4",
+        "39A0BD"
+      ]
+    },
+    {
+      "base": "Blast Hornet direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing bit $40 selects positive X launch offsets. On return, nonnegative horizontal speed sets it, including zero.",
+      "refs": [
+        "399F8D",
+        "399F95",
+        "39A1BD",
+        "39A1F4",
+        "39A228"
+      ]
+    },
+    {
+      "base": "Blast Hornet direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in 1/256 pixel per movement update. Double for the dive, use the base component on return, then clear at the independent X stop.",
+      "refs": [
+        "399EEB",
+        "399F77",
+        "399FAE",
+        "399FC2"
+      ]
+    },
+    {
+      "base": "Blast Hornet direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical speed in 1/256 pixel per movement update. Positive stored values move upward. The Y proximity test may clear this before X.",
+      "refs": [
+        "399EF2",
+        "399F7D",
+        "399FC0",
+        "399FC4"
+      ]
+    },
+    {
+      "base": "Blast Hornet direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage. Dive writes 8 on release and 3 on the first terrain correction.",
+      "refs": [
+        "399EF8",
+        "399F11"
+      ]
+    },
+    {
+      "base": "Blast Hornet direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Current HP. With ordinary fight values 1..32, 19 switches to tracker and 20 does not. The branch reads N after an eight-bit subtraction.",
+      "refs": [
+        "39A29B",
+        "39A29D",
+        "39A29F"
+      ]
+    },
+    {
+      "base": "Blast Hornet direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain result byte after movement. Any nonzero value terminates the dive.",
+      "refs": [
+        "399F07",
+        "399F09"
+      ]
+    },
+    {
+      "base": "Blast Hornet direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Zero permits tentative volley selection. A nonzero value instead resumes orbit, subject to the same HP check. Initial fill clears this byte.",
+      "refs": [
+        "399DDD",
+        "399FD0"
+      ]
+    },
+    {
+      "base": "Blast Hornet direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Shared wrapping byte. Initial tracker delay 30, volley attempts 5 through 0, tracker windup 40, recovery reload 30. A delay entered from zero spends 256 decrements.",
+      "refs": [
+        "399DE3",
+        "39A015",
+        "39A01A",
+        "39A052",
+        "39A21E",
+        "39A061",
+        "39A0D2"
+      ]
+    },
+    {
+      "base": "Blast Hornet direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Wrapping path index. Only the post-movement samples $10 and $90 consume an orbit draw. Pullback also selects one of these indices for its target.",
+      "refs": [
+        "399E99",
+        "399EA7",
+        "399F31",
+        "39A166",
+        "39A173",
+        "39A186",
+        "39A18C"
+      ]
+    },
+    {
+      "base": "Blast Hornet direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Volley direction cursor or tracker bee capacity. A successful bee debit reduces 4 toward zero. Normal returns increment the full byte, marking exactly 4 as $84. The raw comparison at $39:A099 distinguishes these values.",
+      "refs": [
+        "39A011",
+        "39A1EF",
+        "39A05B",
+        "39A097",
+        "39A09D",
+        "39A1B1",
+        "39A0CC",
+        "08A512",
+        "08A51E"
+      ]
+    },
+    {
+      "base": "Blast Hornet direct page",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Orbit reversal bit 0 toggles after a completed return. Reverse decrements twice on even updates. Tracker ignores this bit.",
+      "refs": [
+        "399FCA",
+        "399FCE",
+        "39A180"
+      ]
+    },
+    {
+      "base": "Blast Hornet direct page",
+      "offset": "+$3F",
+      "size": 1,
+      "meaning": "Owner notifications. Expiry or tracker cleanup sets $40, lock sets $80. Either releases orbiting bees and enables the finished-tracker comparison. The next request clears both bits even on failure.",
+      "refs": [
+        "39A05D",
+        "39A091",
+        "08A34E",
+        "08A36D",
+        "08A3F1",
+        "08A530"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:CD98",
+      "size": 2,
+      "meaning": "Return target X. Current integer high byte, low byte $C5 for index $10 or $34 for $90. Compare after each integration.",
+      "refs": [
+        "399F3E",
+        "399F57",
+        "399F9E"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:CD9A",
+      "size": 2,
+      "meaning": "Return target Y. Both samples use raw low byte $31. Ordinary flight at these samples instead writes $39.",
+      "refs": [
+        "399F4A",
+        "399F66",
+        "399FB0"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Logic counter bit zero selects one step on odd updates. Even tracker and reversed-orbit updates take two.",
+      "refs": [
+        "39A168",
+        "39A175"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$09D6",
+      "size": 2,
+      "meaning": "Generator word. The new high byte is the high byte of three times the old word modulo 65536. Add it to the old low byte modulo 256 for the draw.",
+      "refs": [
+        "04BE38",
+        "04BE3D",
+        "04BE43",
+        "04BE47",
+        "04BE4A"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X copied into player-target scratch and into the attached tracker.",
+      "refs": [
+        "04D315",
+        "08A378"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player integer Y copied into player-target scratch and into the attached tracker.",
+      "refs": [
+        "04D31B",
+        "08A37D"
+      ]
+    },
+    {
+      "base": "Aim scratch at D = 0",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "Source pair, little-endian X and Y words in whole pixels. Supplied by the player-target wrapper or return preparation.",
+      "refs": [
+        "04D30D",
+        "04D312",
+        "399F38",
+        "399F44",
+        "04D332",
+        "04D344"
+      ]
+    },
+    {
+      "base": "Aim scratch at D = 0",
+      "offset": "$0004",
+      "size": 4,
+      "meaning": "Target pair, little-endian X and Y words in whole pixels. Return preparation replaces only the low bytes after copying the source.",
+      "refs": [
+        "04D318",
+        "04D31E",
+        "399F54",
+        "399F63",
+        "04D32F",
+        "04D347"
+      ]
+    },
+    {
+      "base": "Aim scratch at D = 0",
+      "offset": "$0008",
+      "size": 2,
+      "meaning": "First the wrapped X difference, then its magnitude, finally eight times the smaller magnitude.",
+      "refs": [
+        "04D334",
+        "04D33C",
+        "04D365",
+        "04D372",
+        "04D37D"
+      ]
+    },
+    {
+      "base": "Aim scratch at D = 0",
+      "offset": "$000A",
+      "size": 2,
+      "meaning": "First the reversed Y difference, then a magnitude, finally a mutable odd multiple of the larger magnitude.",
+      "refs": [
+        "04D349",
+        "04D351",
+        "04D362",
+        "04D386"
+      ]
+    },
+    {
+      "base": "Aim scratch at D = 0",
+      "offset": "$000C",
+      "size": 2,
+      "meaning": "Twice the initial major magnitude modulo 65536, added on each failed threshold.",
+      "refs": [
+        "04D377",
+        "04D384"
+      ]
+    },
+    {
+      "base": "X3 data bank $06",
+      "offset": "$B42C",
+      "size": 64,
+      "meaning": "Eight rows of eight bytes. Offsets $20, $10 and $08 mark negative X, negative upward-positive Y and horizontal dominance. A slope bin from 0 through 4 selects a heading from 0 through 31.",
+      "refs": [
+        "04D340",
+        "04D355",
+        "04D369",
+        "04D388",
+        "04D38F"
+      ]
+    },
+    {
+      "base": "X3 data bank $06",
+      "offset": "$E18E",
+      "size": 128,
+      "meaning": "Thirty-two horizontal and vertical signed word pairs indexed at four times the heading. Return and bee release use these values directly. Dive doubles both.",
+      "refs": [
+        "399EE6",
+        "399EED",
+        "399F73",
+        "399F79",
+        "08A40A",
+        "08A410"
+      ]
+    },
+    {
+      "base": "X3 data bank $06",
+      "offset": "$E10E",
+      "size": 128,
+      "meaning": "Thirty-two slower component pairs for tracker retargeting. The second signed word of each entry is vertical.",
+      "refs": [
+        "08A552",
+        "08A557"
+      ]
+    },
+    {
+      "base": "X3 data bank $06",
+      "offset": "$EAE5",
+      "size": 256,
+      "meaning": "Horizontal path bytes, indexed by the wrapping path position. The return setup uses the explicit long bank.",
+      "refs": [
+        "399F50",
+        "39A18E"
+      ]
+    },
+    {
+      "base": "X3 data bank $06",
+      "offset": "$EBE5",
+      "size": 128,
+      "meaning": "Vertical path bytes indexed by the low seven bits. A raw sample is used for return and an eight-pixel adjustment for orbit.",
+      "refs": [
+        "399F5F",
+        "39A198"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$1318",
+      "size": 512,
+      "meaning": "Eight shot records at stride $40. A zero first word admits allocation. $1518 is the exclusive upper bound.",
+      "refs": [
+        "02D8E0",
+        "02D8E3",
+        "02D8EA",
+        "02D8EE"
+      ]
+    },
+    {
+      "base": "Projectile $21 record",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Common projectile family $21 on successful allocation.",
+      "refs": [
+        "39A275"
+      ]
+    },
+    {
+      "base": "Projectile $21 record",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Initial volley direction or bee count OR $80. Reused as the countdown to a tracker retarget.",
+      "refs": [
+        "39A1EC",
+        "39A1B7",
+        "08A53D",
+        "08A545"
+      ]
+    },
+    {
+      "base": "Projectile $21 record",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Even role offset. Zero for volley, two for bee, four for tracker. The retirement table also has a forced-cleanup entry at six.",
+      "refs": [
+        "39A1E7",
+        "39A1AE",
+        "39A222",
+        "08A4F1"
+      ]
+    },
+    {
+      "base": "Projectile $21 record",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Owner direct page address saved from TDC. Child callbacks use this as the 16-bit index into the low-RAM boss record.",
+      "refs": [
+        "39A292",
+        "39A293",
+        "08A347",
+        "08A366",
+        "08A3EF",
+        "08A510",
+        "08A529"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$1F54",
+      "size": 3,
+      "meaning": "Published primary, action and substate bytes. Shots use the primary to detect defeat and a tracker tests the substate for zero.",
+      "refs": [
+        "399E61",
+        "399E66",
+        "399E6B",
+        "08A1DA",
+        "08A385"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D9BC",
+      "width": 2,
+      "bank": "80",
+      "target": "80DC59",
+      "use": "80D9BB",
+      "meaning": "Ordinary shot scan."
+    },
+    {
+      "at": "80D9D6",
+      "width": 2,
+      "bank": "80",
+      "target": "80DCC0",
+      "use": "80D9D5",
+      "meaning": "Normal actor scan."
+    },
+    {
+      "at": "80DC66",
+      "width": 2,
+      "bank": "80",
+      "target": "80DCA9",
+      "use": "80DC65",
+      "meaning": "Dispatch one active shot."
+    },
+    {
+      "at": "80DCCD",
+      "width": 2,
+      "bank": "80",
+      "target": "80DD10",
+      "use": "80DCCC",
+      "meaning": "Dispatch a single active actor."
+    },
+    {
+      "at": "80F91A",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9DE",
+      "use": "80DCBD",
+      "meaning": "Projectile $21 uses $F8D8 + 2 times $21. The word addresses a long-call stub."
+    },
+    {
+      "at": "80F9DF",
+      "width": 3,
+      "bank": "08",
+      "target": "08A0D7",
+      "use": "80F9DE",
+      "meaning": "Long target of the projectile $21 stub."
+    },
+    {
+      "at": "80FAD5",
+      "width": 2,
+      "bank": "80",
+      "target": "80FCA6",
+      "use": "80DD24",
+      "meaning": "Event $53 uses $FA2F + 2 times $53. The word addresses a long-call stub."
+    },
+    {
+      "at": "80FCA7",
+      "width": 3,
+      "bank": "39",
+      "target": "399BA9",
+      "use": "80FCA6",
+      "meaning": "Long target of the event $53 stub."
+    },
+    {
+      "at": "08A0DE",
+      "width": 2,
+      "bank": "08",
+      "target": "08A1DA",
+      "use": "08A0D9",
+      "meaning": "Primary offset $02 routes to the live role table."
+    },
+    {
+      "at": "08A0E0",
+      "width": 2,
+      "bank": "08",
+      "target": "08A4F1",
+      "use": "08A0D9",
+      "meaning": "Primary offset $04 routes to the retirement role table."
+    },
+    {
+      "at": "399BB2",
+      "width": 2,
+      "bank": "39",
+      "target": "399DF6",
+      "use": "399BAD",
+      "meaning": "Primary byte offset $02 selects the combat pass. The word resolves in the program bank."
+    },
+    {
+      "at": "399E76",
+      "width": 2,
+      "bank": "39",
+      "target": "399E80",
+      "use": "399E00",
+      "meaning": "Action byte offset $00 selects rise. The word resolves in the program bank."
+    },
+    {
+      "at": "399E78",
+      "width": 2,
+      "bank": "39",
+      "target": "399EA0",
+      "use": "399E00",
+      "meaning": "Action byte offset $02 selects orbit. The word resolves in the program bank."
+    },
+    {
+      "at": "399E7A",
+      "width": 2,
+      "bank": "39",
+      "target": "399EC8",
+      "use": "399E00",
+      "meaning": "Action byte offset $04 selects dive and return. The word resolves in the program bank."
+    },
+    {
+      "at": "399E7C",
+      "width": 2,
+      "bank": "39",
+      "target": "399FEB",
+      "use": "399E00",
+      "meaning": "Action byte offset $06 selects volley. The word resolves in the program bank."
+    },
+    {
+      "at": "399E7E",
+      "width": 2,
+      "bank": "39",
+      "target": "39A036",
+      "use": "399E00",
+      "meaning": "Action byte offset $08 selects tracker and bee control. The word resolves in the program bank."
+    },
+    {
+      "at": "399ECD",
+      "width": 2,
+      "bank": "39",
+      "target": "399ED5",
+      "use": "399ECA",
+      "meaning": "Dive byte offset $00 selects windup. The word resolves in the program bank."
+    },
+    {
+      "at": "399ECF",
+      "width": 2,
+      "bank": "39",
+      "target": "399EFF",
+      "use": "399ECA",
+      "meaning": "Dive byte offset $02 selects moving dive. The word resolves in the program bank."
+    },
+    {
+      "at": "399ED1",
+      "width": 2,
+      "bank": "39",
+      "target": "399F1C",
+      "use": "399ECA",
+      "meaning": "Dive byte offset $04 selects pullback. The word resolves in the program bank."
+    },
+    {
+      "at": "399ED3",
+      "width": 2,
+      "bank": "39",
+      "target": "399F98",
+      "use": "399ECA",
+      "meaning": "Dive byte offset $06 selects return to the path. The word resolves in the program bank."
+    },
+    {
+      "at": "399FF0",
+      "width": 2,
+      "bank": "39",
+      "target": "399FF6",
+      "use": "399FED",
+      "meaning": "Volley byte offset $00 selects pose setup. The word resolves in the program bank."
+    },
+    {
+      "at": "399FF2",
+      "width": 2,
+      "bank": "39",
+      "target": "39A003",
+      "use": "399FED",
+      "meaning": "Volley byte offset $02 selects burst release. The word resolves in the program bank."
+    },
+    {
+      "at": "399FF4",
+      "width": 2,
+      "bank": "39",
+      "target": "39A023",
+      "use": "399FED",
+      "meaning": "Volley byte offset $04 selects flight recovery. The word resolves in the program bank."
+    },
+    {
+      "at": "39A042",
+      "width": 2,
+      "bank": "39",
+      "target": "39A052",
+      "use": "39A03F",
+      "meaning": "Swarm byte offset $00 selects delay and allocation. The word resolves in the program bank."
+    },
+    {
+      "at": "39A044",
+      "width": 2,
+      "bank": "39",
+      "target": "39A068",
+      "use": "39A03F",
+      "meaning": "Swarm byte offset $02 selects windup. The word resolves in the program bank."
+    },
+    {
+      "at": "39A046",
+      "width": 2,
+      "bank": "39",
+      "target": "39A077",
+      "use": "39A03F",
+      "meaning": "Swarm byte offset $04 selects pose completion. The word resolves in the program bank."
+    },
+    {
+      "at": "39A048",
+      "width": 2,
+      "bank": "39",
+      "target": "39A086",
+      "use": "39A03F",
+      "meaning": "Swarm byte offset $06 selects signal. The word resolves in the program bank."
+    },
+    {
+      "at": "39A04A",
+      "width": 2,
+      "bank": "39",
+      "target": "39A091",
+      "use": "39A03F",
+      "meaning": "Swarm byte offset $08 selects bee dispatch. The word resolves in the program bank."
+    },
+    {
+      "at": "39A04C",
+      "width": 2,
+      "bank": "39",
+      "target": "39A0B4",
+      "use": "39A03F",
+      "meaning": "Swarm byte offset $0A selects delay after an attempt. The word resolves in the program bank."
+    },
+    {
+      "at": "39A04E",
+      "width": 2,
+      "bank": "39",
+      "target": "39A0BD",
+      "use": "39A03F",
+      "meaning": "Swarm byte offset $0C selects closing pose. The word resolves in the program bank."
+    },
+    {
+      "at": "39A050",
+      "width": 2,
+      "bank": "39",
+      "target": "39A0CC",
+      "use": "39A03F",
+      "meaning": "Swarm byte offset $0E selects bee return wait. The word resolves in the program bank."
+    },
+    {
+      "at": "08A4FE",
+      "width": 2,
+      "bank": "08",
+      "target": "08A523",
+      "use": "08A4F3",
+      "meaning": "Retiring role byte offset $00 selects ordinary volley cleanup. The word resolves in the program bank."
+    },
+    {
+      "at": "08A500",
+      "width": 2,
+      "bank": "08",
+      "target": "08A50E",
+      "use": "08A4F3",
+      "meaning": "Retiring role byte offset $02 selects bee retirement. The word resolves in the program bank."
+    },
+    {
+      "at": "08A502",
+      "width": 2,
+      "bank": "08",
+      "target": "08A527",
+      "use": "08A4F3",
+      "meaning": "Retiring role byte offset $04 selects tracker retirement. The word resolves in the program bank."
+    },
+    {
+      "at": "08A504",
+      "width": 2,
+      "bank": "08",
+      "target": "08A506",
+      "use": "08A4F3",
+      "meaning": "Retiring role byte offset $06 selects forced removal. The word resolves in the program bank."
+    },
+    {
+      "at": "08A1EF",
+      "width": 2,
+      "bank": "08",
+      "target": "08A1F5",
+      "use": "08A1EC",
+      "meaning": "Live role byte offset $00 selects volley updates. The word resolves in the program bank."
+    },
+    {
+      "at": "08A1F1",
+      "width": 2,
+      "bank": "08",
+      "target": "08A3AB",
+      "use": "08A1EC",
+      "meaning": "Live role byte offset $02 selects bee updates. The word resolves in the program bank."
+    },
+    {
+      "at": "08A1F3",
+      "width": 2,
+      "bank": "08",
+      "target": "08A2EB",
+      "use": "08A1EC",
+      "meaning": "Live role byte offset $04 selects tracker updates. The word resolves in the program bank."
+    },
+    {
+      "at": "08A30A",
+      "width": 2,
+      "bank": "08",
+      "target": "08A312",
+      "use": "08A2ED",
+      "meaning": "Tracker byte offset $00 selects moving acquisition. The word resolves in the program bank."
+    },
+    {
+      "at": "08A30C",
+      "width": 2,
+      "bank": "08",
+      "target": "08A354",
+      "use": "08A2ED",
+      "meaning": "Tracker byte offset $02 selects pending lock. The word resolves in the program bank."
+    },
+    {
+      "at": "08A30E",
+      "width": 2,
+      "bank": "08",
+      "target": "08A364",
+      "use": "08A2ED",
+      "meaning": "Tracker byte offset $04 selects lock publication. The word resolves in the program bank."
+    },
+    {
+      "at": "08A310",
+      "width": 2,
+      "bank": "08",
+      "target": "08A39A",
+      "use": "08A2ED",
+      "meaning": "Tracker byte offset $06 selects attached follow. The word resolves in the program bank."
+    },
+    {
+      "at": "399EA5",
+      "width": 2,
+      "bank": "39",
+      "target": "39A160",
+      "use": "399EA4",
+      "meaning": "Orbit calls the shared path sampler."
+    },
+    {
+      "at": "39A03B",
+      "width": 2,
+      "bank": "39",
+      "target": "39A160",
+      "use": "39A03A",
+      "meaning": "Tracking calls the same path sampler before substate logic."
+    },
+    {
+      "at": "399EB2",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE35",
+      "use": "399EB1",
+      "meaning": "Generate the conditional orbit draw."
+    },
+    {
+      "at": "399F29",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE35",
+      "use": "399F28",
+      "meaning": "Generate a separate pullback target draw."
+    },
+    {
+      "at": "399EDE",
+      "width": 3,
+      "bank": "04",
+      "target": "04D308",
+      "use": "399EDD",
+      "meaning": "Select the player-relative heading for the dive."
+    },
+    {
+      "at": "399F6B",
+      "width": 3,
+      "bank": "04",
+      "target": "04D323",
+      "use": "399F6A",
+      "meaning": "Calculate heading from two supplied scratch points."
+    },
+    {
+      "at": "39A00A",
+      "width": 3,
+      "bank": "04",
+      "target": "04D308",
+      "use": "39A009",
+      "meaning": "Compute the central heading for the volley."
+    },
+    {
+      "at": "08A548",
+      "width": 3,
+      "bank": "04",
+      "target": "04D308",
+      "use": "08A547",
+      "meaning": "Select a new tracker direction using the same selector."
+    },
+    {
+      "at": "399FDF",
+      "width": 2,
+      "bank": "39",
+      "target": "39A299",
+      "use": "399FDE",
+      "meaning": "Volley path tail call to the HP override."
+    },
+    {
+      "at": "399FE8",
+      "width": 2,
+      "bank": "39",
+      "target": "39A299",
+      "use": "399FE7",
+      "meaning": "Orbit path call to the same HP override."
+    },
+    {
+      "at": "39A018",
+      "width": 2,
+      "bank": "39",
+      "target": "39A1DA",
+      "use": "39A017",
+      "meaning": "Try one shot per burst iteration."
+    },
+    {
+      "at": "39A057",
+      "width": 2,
+      "bank": "39",
+      "target": "39A211",
+      "use": "39A056",
+      "meaning": "Attempt one tracker when the timer reaches zero."
+    },
+    {
+      "at": "39A0A2",
+      "width": 2,
+      "bank": "39",
+      "target": "39A1A1",
+      "use": "39A0A1",
+      "meaning": "Attempt a bee using the current capacity."
+    },
+    {
+      "at": "39A1A4",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "39A1A3",
+      "meaning": "Find a free record for a bee."
+    },
+    {
+      "at": "39A1DD",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "39A1DC",
+      "meaning": "Find a free record for a volley projectile."
+    },
+    {
+      "at": "39A214",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "39A213",
+      "meaning": "Find a free record for the tracker."
+    },
+    {
+      "at": "39A1AA",
+      "width": 2,
+      "bank": "39",
+      "target": "39A26E",
+      "use": "39A1A9",
+      "meaning": "Link the allocated bee to the owner."
+    },
+    {
+      "at": "39A1E3",
+      "width": 2,
+      "bank": "39",
+      "target": "39A26E",
+      "use": "39A1E2",
+      "meaning": "Link the allocated volley projectile to the owner."
+    },
+    {
+      "at": "39A21A",
+      "width": 2,
+      "bank": "39",
+      "target": "39A26E",
+      "use": "39A219",
+      "meaning": "Link the tracker to the owner."
+    },
+    {
+      "at": "08A321",
+      "width": 2,
+      "bank": "08",
+      "target": "08A539",
+      "use": "08A320",
+      "meaning": "Consume the retarget schedule on an unexpired flight update."
+    },
+    {
+      "at": "08A2F1",
+      "width": 2,
+      "bank": "08",
+      "target": "08A385",
+      "use": "08A2F0",
+      "meaning": "Test retirement after every tracker state update."
+    },
+    {
+      "at": "08A1E8",
+      "width": 2,
+      "bank": "08",
+      "target": "08A4F1",
+      "use": "08A1E7",
+      "meaning": "Bypass ordinary callbacks on owner defeat."
+    }
+  ],
+  "gaps": [
+    "Static analysis of the local USA revision only. No encounter replay, measured timing or verification of gameplay equivalence.",
+    "Startup loads DBR $06 at $00:803B. Absolute indexed octant and flight references assume that mapping in the actor context. The intervening bank history was not traced. The scheduler and its tables use the $80 LoROM mirror of bank $00.",
+    "The admission and defeat handlers, Gravity Well interruption, full hitbox resolution and later projectile motion are outside this control-flow slice. No positive writer of the volley gate was established here.",
+    "BlastHornetControl.AdvanceTracker checks BeesRemaining == 0 independently of tracker status. At $39:A09F an unfinished tracker and zero capacity return to the same dispatch instead. Test four successful bee launches, no retirements and both flags clear, then supply expiry on a later update. No native trace established frequency or whole-fight impact."
+  ]
+}

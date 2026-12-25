@@ -1,0 +1,870 @@
+{
+  "id": "x1-wall-contact",
+  "game": "X1",
+  "title": "Wall slide admission, kick priority, descent and effect timing",
+  "summary": "On the reviewed X1 USA image, the falling controller can select $12/$00 without returning early. The next slide dispatch initializes and immediately executes the shared loop. A jump edge takes priority over the saved floor and side contacts. A continuing slide restores its signed vertical speed each update, then suppresses it for eight nonzero counter visits. The effect check sees the decremented counter, so it can allocate on the final stationary visit. For XSharp, keep admission, motion and post-motion allocation distinct. The call at $80:D22C enters $81:812E, which forces byte A and indexes, sets D=$0BA8 and snapshots the combined contacts before phase selection. The slide path reaches $82:820B with M=8 before REP. The air path branches there with M=16. The dispatch uses byte indexes, and the controller uses byte immediates and adjacent one-byte state fields except where REP expands them. The vector lookup assumes DB=$86 as in the X1 wall source receipt.",
+  "sources": [
+    "docs/parity/iceless/wall-source.json",
+    "docs/parity/iceless/wall-fix/README.md",
+    "docs/parity/iceless/landing-fix/README.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D22C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Call the player wrapper.",
+      "notes": {
+        "80D22C": "Enter bank $81 at $812E. The call encoding is independent of the incoming register widths."
+      }
+    },
+    {
+      "at": "81812E",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Select the player page and preserve the combined contacts for the controller.",
+      "notes": {
+        "81812E": "Save the caller status and direct page. The first three instructions do not depend on incoming M or X.",
+        "818130": "Force byte accumulator and index registers.",
+        "818132": "Push the 16-bit literal $0BA8.",
+        "818135": "PLD consumes that word, making player +$5E address $0C06.",
+        "818136": "Call the helper before combining contacts.",
+        "81813A": "Save its byte separately at +$65.",
+        "81813E": "Combine +$2B and +$2C by bitwise OR.",
+        "818140": "Store the prior floor and side mask used by both fall and slide.",
+        "818149": "Capture $1F0C OR +$30 OR +$89 for the special probe gate."
+      }
+    },
+    {
+      "at": "818160",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the selected player phase after intervening input preparation.",
+      "notes": {
+        "818160": "Read +$01 as an unscaled byte index.",
+        "818162": "The active phase at offset two selects $81:8258. Its ordinary movement path reaches the dispatch below.",
+        "818165": "After returning from the phase, clear +$2C without modifying the previously saved mask."
+      }
+    },
+    {
+      "at": "81829C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select a movement handler by even byte offset.",
+      "notes": {
+        "81829C": "Read the main state byte.",
+        "81829E": "The word at $82A1+$12 is $8834. The adjacent prior word at +$10 selects the kick."
+      }
+    },
+    {
+      "at": "8185B4",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Falling path at the wall check. A successful request rejoins regular falling motion.",
+      "notes": {
+        "8185B6": "Retain only the two horizontal input bits.",
+        "8185B8": "Test overlap with the preceding side contacts.",
+        "8185BA": "No matching side skips the slide request.",
+        "8185C0": "Code $36 also suppresses admission.",
+        "8185C2": "Request slide via a returning call. This is not an immediate transfer into its initializer.",
+        "8185C5": "All paths clear +$1F before the 16-bit velocity work.",
+        "8185C9": "Zero the full VX, then let held input supply a signed value.",
+        "8185CB": "This helper preserves P with PHP and PLP.",
+        "8185D2": "Skip the write when the sign flag from the 16-bit limit minus VY comparison is set.",
+        "8185D4": "Otherwise replace VY with the word at +$5F.",
+        "8185D6": "Call ordinary movement on the request update. Later falling logic is outside this block."
+      }
+    },
+    {
+      "at": "819699",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Request slide without loading its vector.",
+      "notes": {
+        "819699": "Force 8-bit A and indexes.",
+        "81969E": "When bit 7 of $1F9E is clear, leave +$27 alone.",
+        "8196A4": "Value one is also exempt.",
+        "8196A6": "Decrement modulo 256 before setting bit 7.",
+        "8196AA": "TSB merges $80 into the decremented value.",
+        "8196AC": "Clear +$55, +$2F and +$6C on every request.",
+        "8196B4": "Set the main state to $12.",
+        "8196B6": "Clear its substate for the next dispatch. VX and VY are untouched by this helper."
+      }
+    },
+    {
+      "at": "818834",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch slide entry or continuation.",
+      "notes": {
+        "818834": "Load substate as a byte offset. The observed writer values are zero and two.",
+        "818836": "Two little-endian words begin at $8839. There is no local bounds check."
+      }
+    },
+    {
+      "at": "81883D",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize slide once and fall through into the common controller.",
+      "notes": {
+        "81883F": "Select +$03=$02 for subsequent visits.",
+        "818843": "Submit command $07.",
+        "818847": "Use state $12 to select the record at DB:$B9E7.",
+        "81884C": "Start eight stationary vertical updates.",
+        "818850": "Preserve the entry direction before the pose code changes +$69.",
+        "818857": "Save $0178 to +$5C. The actual VX from the vector remains in +$1A.",
+        "81885B": "Save the full signed VY word, $FE00 on this record.",
+        "81885D": "M=16 clears both +$79 and +$7A.",
+        "81885F": "Return to byte A before animation selection.",
+        "818866": "Request animation $17 plus +$6F, then execute the same loop as substate two."
+      }
+    },
+    {
+      "at": "81992A",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Read the six-byte movement record indexed by three times the even state.",
+      "notes": {
+        "81992C": "Save the unscaled state in scratch RAM.",
+        "819931": "Add the original to twice the state. $12 gives byte offset $36.",
+        "819937": "Read the horizontal magnitude at DB:$B9B1+$36, here $0100.",
+        "81993A": "With M=16, V comes from bit 6 of +$69.",
+        "81993C": "Keep positive VX if the facing bit is set.",
+        "81993E": "Otherwise take the two-byte complement and increment to negate.",
+        "819942": "Store signed VX.",
+        "819947": "Copy the signed vertical word from DB:$B9E9.",
+        "819949": "Only the first byte of the final pair is read here.",
+        "81994E": "Write zero to +$1E for slide. This byte write does not set +$1F.",
+        "819950": "The two long reads compare ROM bytes. Both are $10 on this image.",
+        "819958": "Equality skips the TSB below.",
+        "81995C": "Only a mismatch sets bit 7 of $1F9E."
+      }
+    },
+    {
+      "at": "81886A",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "Update the pose, then handle a jump edge before checking floor or side loss.",
+      "notes": {
+        "81886C": "Nonzero +$59 enters the optional $93A8 call.",
+        "818872": "With +$59 zero, require input bit 6 to enter that call.",
+        "818876": "Call with selector $17.",
+        "81887B": "Run pose handling with $39.",
+        "818882": "Put only bit 6 of +$0F in scratch RAM.",
+        "81888A": "Displayed direction is saved direction XOR the extracted bit.",
+        "818892": "Keep the lower six flags and install the computed orientation.",
+        "818898": "Without jump edge bit 7, continue to the floor test. An edge bypasses that test and the slide hold.",
+        "81889C": "Supply saved direction to the descriptor probe.",
+        "81889E": "Probe returns Z from its comparison with $3C.",
+        "8188A1": "Only $3C enters the extra helper.",
+        "8188A3": "Optional $98F2 action. Both paths continue.",
+        "8188A6": "Run the kick contact probe. The caller reads +$2C and later replaces Y.",
+        "8188AE": "When neither low bit is set, skip the explicit +$81 write.",
+        "8188B2": "Set +$81 to one for a low-bit hit.",
+        "8188B6": "Flip bit 6 of saved direction for the Y argument.",
+        "8188B9": "Tail-call the kick request. It flips bit 6 again before storing +$4F."
+      }
+    },
+    {
+      "at": "819687",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the kick direction argument and reset the kick substate.",
+      "notes": {
+        "819689": "Clear +$55 and +$6C.",
+        "81968E": "Invert bit 6 of Y. On the slide path the two XOR operations cancel.",
+        "819690": "Store the restored entry direction. The kick initializer is a later operation.",
+        "819694": "Select kick $10.",
+        "819696": "Request initialization with substate zero."
+      }
+    },
+    {
+      "at": "8188BC",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Check the saved floor bit first on the non-kick branch.",
+      "notes": {
+        "8188C0": "Without floor bit 2, test held direction against side contact.",
+        "8188C2": "Floor takes priority over loss of side contact and skips movement here."
+      }
+    },
+    {
+      "at": "8188C5",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Require a matching horizontal direction and permitted surface.",
+      "notes": {
+        "8188C9": "Use a bitwise overlap test. It does not require equality of both masks.",
+        "8188CB": "No overlap selects fall.",
+        "8188D1": "Any value other than $36 passes this second condition.",
+        "8188D3": "Tail-call the fall request without spending the hold counter."
+      }
+    },
+    {
+      "at": "8188D6",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Check the first special probe result.",
+      "notes": {
+        "8188D8": "Nonzero +$8A bypasses both special-result tests.",
+        "8188DA": "Recompute the descriptor probe using +$4F as it stands.",
+        "8188DF": "If A differs from $3E, test $3F.",
+        "8188E1": "$3E requests $0E/$00."
+      }
+    },
+    {
+      "at": "8188E4",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Check the second special probe result.",
+      "notes": {
+        "8188E6": "Any remaining code other than $3F permits slide motion.",
+        "8188E8": "$3F requests $0C/$00."
+      }
+    },
+    {
+      "at": "8188EB",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Restore VY, optionally suppress it, move, then evaluate the effect gates.",
+      "notes": {
+        "8188ED": "Restore low byte of VY.",
+        "8188F1": "Restore high byte of VY.",
+        "8188F5": "A zero counter on entry allows descent now.",
+        "8188F7": "Spend one count before clearing both bytes, including on the one-to-zero transition.",
+        "8188F9": "Force zero VY for this movement call.",
+        "8188FB": "Clear the signed high byte as well. VX is unchanged.",
+        "8188FD": "Add VX and subtract VY without acceleration.",
+        "818901": "The effect handler sees the updated coordinates and post-decrement counter."
+      }
+    },
+    {
+      "at": "8195CC",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Return to state zero on prior floor contact.",
+      "notes": {
+        "8195CE": "Clear +$55 and +$2F.",
+        "8195D2": "Set state and substate to zero."
+      }
+    },
+    {
+      "at": "819658",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Request falling after side loss.",
+      "notes": {
+        "81965C": "Select $08/$00.",
+        "819662": "Set +$2F to $08 before returning."
+      }
+    },
+    {
+      "at": "81967C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Route result $3E.",
+      "notes": {
+        "81967E": "Clear +$6C.",
+        "819682": "Select $0E/$00."
+      }
+    },
+    {
+      "at": "8196CB",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Route result $3F.",
+      "notes": {
+        "8196CF": "Set +$27 to $80 and clear +$6C.",
+        "8196D5": "Select $0C/$00.",
+        "8196D9": "STZ did not change A, so also store $0C to +$30."
+      }
+    },
+    {
+      "at": "819CD3",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Form a signed side offset and a vertical probe byte from the current descriptor.",
+      "notes": {
+        "819CD5": "Clear C and widen indexes. A stays eight bits.",
+        "819CD7": "Use the direct-page word as a 16-bit DB-relative descriptor address.",
+        "819CDC": "Add eight to descriptor byte +7 with incoming C clear.",
+        "819CE0": "Bit 6 of player +$4F keeps the positive offset. Otherwise negate it.",
+        "819CE9": "Store descriptor[5] plus signed (descriptor[7]+8), modulo 256.",
+        "819CF6": "Store descriptor[6]+descriptor[8]-descriptor[9] as one byte.",
+        "819CF8": "Obtain the code through a gated lookup.",
+        "819CFB": "Return A unchanged and Z set for $3C. SEP #$10 restores byte indexes without changing Z."
+      }
+    },
+    {
+      "at": "819D70",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Gate the lookup using a player flag.",
+      "notes": {
+        "819D74": "Bit 4 set forces code zero through the alternate return.",
+        "819D76": "Call the external terrain lookup for the prepared offsets."
+      }
+    },
+    {
+      "at": "819D7B",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Return the no-lookup code.",
+      "notes": {
+        "819D7B": "Force A to zero, which fails all three special comparisons."
+      }
+    },
+    {
+      "at": "82820A",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate the two signed velocity words into 24-bit positions and restore P.",
+      "notes": {
+        "82820B": "Slide reaches this REP with M=8. The alternate air path at $82:8193 branches here with M=16. Both leave REP with a 16-bit accumulator and carry clear.",
+        "828211": "Store the low two bytes of X plus VX, retaining carry.",
+        "828219": "For negative VX, decrement zero to form the $FF sign extension.",
+        "82821E": "Carry and sign extension reach the top X byte.",
+        "828225": "Subtract signed VY from the low two Y bytes. $FE00 advances Y by two pixels.",
+        "828227": "Store low Y, including its fraction.",
+        "828230": "Use zero for nonnegative VY or $FF for a negative value.",
+        "82823A": "Finish the subtraction using carry from the low word.",
+        "82823C": "Restore the caller status. The slide call entered with 8-bit A and indexes.",
+        "82820A": "On the slide path $81:88FD enters here with M=8 and X=8. PHP saves these flags."
+      }
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the slide handler after restoring status.",
+      "notes": {
+        "82823D": "Continue at $81:8901 for this call."
+      }
+    },
+    {
+      "at": "819BB5",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Test conditions for a post-motion effect.",
+      "notes": {
+        "819BB9": "Suppress when +$70 bit 0 is set.",
+        "819BBD": "Skip if the decremented hold counter is still nonzero.",
+        "819BC4": "Require the low two bits of $0B9C to be zero.",
+        "819BC6": "Request a free slot. The allocator returns M=8 and X=16."
+      }
+    },
+    {
+      "at": "819BCA",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Populate the allocated slot from the moved player coordinates.",
+      "notes": {
+        "819BCA": "Nonzero return means the pool is full.",
+        "819BCC": "Increment the first byte of the selected free slot.",
+        "819BD1": "Write $10 to slot +$0A.",
+        "819BD6": "Write $0D to slot +$0B.",
+        "819BDD": "Copy the player flags with bit 6 inverted.",
+        "819BE0": "Widen A and clear carry before adding 12.",
+        "819BE7": "Set effect integer Y to player integer Y plus 12.",
+        "819BEA": "Update the generator at $0BA6 and return with M=16.",
+        "819BF1": "Retain its low two result bits as an unsigned offset from zero through three.",
+        "819BF9": "BIT on a word at +$4D reads bit 6 of +$4E into V. Set selects +12, clear selects -12.",
+        "819BFF": "Add the zero-to-three offset to the signed displacement.",
+        "819C05": "Set effect integer X relative to the moved player, using the original slide direction."
+      }
+    },
+    {
+      "at": "819C08",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Normalize the status on all effect exits.",
+      "notes": {
+        "819C08": "The shown incoming widths describe success. Early exits can have different widths, all normalized by SEP."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Scan the small-effect slot bank for the first free word.",
+      "notes": {
+        "8282D3": "Expand both accumulator and indexes.",
+        "8282D5": "Start at $1928.",
+        "8282DB": "A zero leading word selects this slot and branches to the success exit.",
+        "8282DF": "Stride is $20 bytes.",
+        "8282E6": "Stop before $1D08. The half-open interval holds 31 slots.",
+        "8282EA": "On exhaustion return one, clearing Z. X remains 16 bits."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return a free slot in X.",
+      "notes": {
+        "82833B": "Set M and Z while leaving the 16-bit index intact."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page D=$0BA8",
+      "offset": "+$2B",
+      "size": 2,
+      "meaning": "Two separate contact bytes combined for +$5E. The second is cleared after the phase returns.",
+      "refs": [
+        "81813C",
+        "81813E",
+        "818165"
+      ]
+    },
+    {
+      "base": "Player direct page D=$0BA8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even byte offset for the movement table. Slide is $12 and kick is $10.",
+      "refs": [
+        "81829C",
+        "8196B4",
+        "819694",
+        "81992A"
+      ]
+    },
+    {
+      "base": "Player direct page D=$0BA8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Slide substate byte. $00 initializes and $02 continues the shared code.",
+      "refs": [
+        "818834",
+        "81883F",
+        "8196B6"
+      ]
+    },
+    {
+      "base": "Player direct page D=$0BA8",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X position with eight fractional bits. Horizontal motion adds signed VX.",
+      "refs": [
+        "82820D",
+        "828211",
+        "82821E",
+        "819C03"
+      ]
+    },
+    {
+      "base": "Player direct page D=$0BA8",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y position with eight fractional bits. Positive VY is upward.",
+      "refs": [
+        "828223",
+        "828227",
+        "82823A",
+        "819BE2"
+      ]
+    },
+    {
+      "base": "Player direct page D=$0BA8",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed VX in units of 1/256 pixel per movement call. The hold does not zero it.",
+      "refs": [
+        "819942",
+        "82820F",
+        "8185C9"
+      ]
+    },
+    {
+      "base": "Player direct page D=$0BA8",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed VY in units of 1/256 pixel per movement call. During the hold both bytes are cleared after restoration.",
+      "refs": [
+        "819947",
+        "818859",
+        "8188ED",
+        "8188F1",
+        "8188F9",
+        "8188FB",
+        "828225"
+      ]
+    },
+    {
+      "base": "Player direct page D=$0BA8",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "DB-relative descriptor pointer. The probe indexes offsets +5 to +9 with 16-bit X.",
+      "refs": [
+        "819CD7",
+        "819CD9",
+        "819CE6",
+        "819CEB",
+        "819CEF",
+        "819CF3"
+      ]
+    },
+    {
+      "base": "Player direct page D=$0BA8",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Two one-byte probe coordinates relative to the player, horizontal then vertical.",
+      "refs": [
+        "819CE9",
+        "819CF6"
+      ]
+    },
+    {
+      "base": "Player direct page D=$0BA8",
+      "offset": "+$2D",
+      "size": 1,
+      "meaning": "Compared with $36 to disallow falling entry and end an existing slide.",
+      "refs": [
+        "8185BC",
+        "8188CD"
+      ]
+    },
+    {
+      "base": "Player direct page D=$0BA8",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Held input. The lowest two bits are matched against contact by intersection.",
+      "refs": [
+        "8185B4",
+        "8188C5"
+      ]
+    },
+    {
+      "base": "Player direct page D=$0BA8",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Input edges. Bit 7 requests a kick before the previous floor and side checks.",
+      "refs": [
+        "81886E",
+        "818894",
+        "818896"
+      ]
+    },
+    {
+      "base": "Player direct page D=$0BA8",
+      "offset": "+$4E",
+      "size": 1,
+      "meaning": "Slide entry direction. Bit 6 participates in the pose, kick argument and effect X offset.",
+      "refs": [
+        "818850",
+        "818885",
+        "81889A",
+        "8188B4",
+        "819BF7"
+      ]
+    },
+    {
+      "base": "Player direct page D=$0BA8",
+      "offset": "+$4F",
+      "size": 1,
+      "meaning": "Bit 6 chooses the side probe sign. The kick branch refreshes this byte from +$4E.",
+      "refs": [
+        "81889C",
+        "819CDE",
+        "819690"
+      ]
+    },
+    {
+      "base": "Player direct page D=$0BA8",
+      "offset": "+$5C",
+      "size": 2,
+      "meaning": "Horizontal speed parameter set to $0178, distinct from live VX.",
+      "refs": [
+        "818857"
+      ]
+    },
+    {
+      "base": "Player direct page D=$0BA8",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Snapshot of +$2B OR +$2C, at $0C06. Bits 0 and 1 are directional and bit 2 denotes floor.",
+      "refs": [
+        "818140",
+        "8185B8",
+        "8188BC",
+        "8188C9"
+      ]
+    },
+    {
+      "base": "Player direct page D=$0BA8",
+      "offset": "+$61",
+      "size": 2,
+      "meaning": "Preserved descent speed $FE00, restored a byte at a time on the ordinary motion path.",
+      "refs": [
+        "81885B",
+        "8188EB",
+        "8188EF"
+      ]
+    },
+    {
+      "base": "Player direct page D=$0BA8",
+      "offset": "+$69",
+      "size": 1,
+      "meaning": "Facing bit 6 supplies the sign for the movement vector and is then recomputed for the current pose.",
+      "refs": [
+        "81993A",
+        "81884E",
+        "81888A",
+        "818890"
+      ]
+    },
+    {
+      "base": "Player direct page D=$0BA8",
+      "offset": "+$77",
+      "size": 1,
+      "meaning": "Vertical hold counter initialized to eight. Motion tests its old value and effect admission tests the new value.",
+      "refs": [
+        "81884C",
+        "8188F3",
+        "8188F7",
+        "819BBB"
+      ]
+    },
+    {
+      "base": "Player direct page D=$0BA8",
+      "offset": "+$8A",
+      "size": 1,
+      "meaning": "OR of $1F0C, +$30 and +$89. A nonzero byte bypasses the $3E/$3F slide-side probe.",
+      "refs": [
+        "818149",
+        "8188D6",
+        "8188D8"
+      ]
+    },
+    {
+      "base": "DB:$B9B1 + 3 * state with DB=$86",
+      "offset": "+$00",
+      "size": 6,
+      "meaning": "For state $12 the selected record at $86:B9E7 holds VX magnitude $0100, VY $FE00 and a zero byte at +4. The loader does not consume +5.",
+      "refs": [
+        "819937",
+        "819944",
+        "81994B"
+      ]
+    },
+    {
+      "base": "Effect slot $1928 + $20 * i for 0 <= i < 31",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Availability checked as a word. Only the low byte is incremented at activation.",
+      "refs": [
+        "8282D8",
+        "819BCC"
+      ]
+    },
+    {
+      "base": "Allocated effect slot in 16-bit X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Two separate one-byte effect identifiers $10 and $0D.",
+      "refs": [
+        "819BD1",
+        "819BD6"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D22D",
+      "width": 3,
+      "bank": "81",
+      "target": "81812E",
+      "use": "80D22C",
+      "meaning": "Direct long operand for the player wrapper."
+    },
+    {
+      "at": "81819C",
+      "width": 2,
+      "bank": "81",
+      "target": "818258",
+      "use": "818162",
+      "meaning": "Active phase at byte offset two of the word table at $81:819A."
+    },
+    {
+      "at": "8182B3",
+      "width": 2,
+      "bank": "81",
+      "target": "818834",
+      "use": "81829E",
+      "meaning": "Movement table at $82A1 indexed by even byte offset $12. This bank-local word selects the wall slide."
+    },
+    {
+      "at": "8182B1",
+      "width": 2,
+      "bank": "81",
+      "target": "81870E",
+      "use": "81829E",
+      "meaning": "The preceding two-byte word is the target of the $10 kick request on the next movement dispatch."
+    },
+    {
+      "at": "818839",
+      "width": 2,
+      "bank": "81",
+      "target": "81883D",
+      "use": "818836",
+      "meaning": "Slide table word zero at offset zero selects initialization."
+    },
+    {
+      "at": "81883B",
+      "width": 2,
+      "bank": "81",
+      "target": "81886A",
+      "use": "818836",
+      "meaning": "Slide table word one at offset two enters the common path without resetting the counter."
+    },
+    {
+      "at": "8185C3",
+      "width": 2,
+      "bank": "81",
+      "target": "819699",
+      "use": "8185C2",
+      "meaning": "Returning slide request from the falling path."
+    },
+    {
+      "at": "818848",
+      "width": 2,
+      "bank": "81",
+      "target": "81992A",
+      "use": "818847",
+      "meaning": "Initialize the movement fields for the selected state."
+    },
+    {
+      "at": "81889F",
+      "width": 2,
+      "bank": "81",
+      "target": "819CD3",
+      "use": "81889E",
+      "meaning": "Probe the saved direction on the jump edge."
+    },
+    {
+      "at": "8188A7",
+      "width": 3,
+      "bank": "84",
+      "target": "849A24",
+      "use": "8188A6",
+      "meaning": "Contact query before selecting kick."
+    },
+    {
+      "at": "8188BA",
+      "width": 2,
+      "bank": "81",
+      "target": "819687",
+      "use": "8188B9",
+      "meaning": "Kick request using the inverted direction in Y."
+    },
+    {
+      "at": "8188C3",
+      "width": 2,
+      "bank": "81",
+      "target": "8195CC",
+      "use": "8188C2",
+      "meaning": "Select state zero on prior floor contact."
+    },
+    {
+      "at": "8188D4",
+      "width": 2,
+      "bank": "81",
+      "target": "819658",
+      "use": "8188D3",
+      "meaning": "Select fall on lost contact or code $36."
+    },
+    {
+      "at": "8188DB",
+      "width": 2,
+      "bank": "81",
+      "target": "819CD3",
+      "use": "8188DA",
+      "meaning": "The ordinary slide path uses the same lookup for the $3E and $3F tests."
+    },
+    {
+      "at": "8188E2",
+      "width": 2,
+      "bank": "81",
+      "target": "81967C",
+      "use": "8188E1",
+      "meaning": "Select $0E/$00 on code $3E."
+    },
+    {
+      "at": "8188E9",
+      "width": 2,
+      "bank": "81",
+      "target": "8196CB",
+      "use": "8188E8",
+      "meaning": "Select $0C/$00 on code $3F."
+    },
+    {
+      "at": "8188FE",
+      "width": 3,
+      "bank": "82",
+      "target": "82820A",
+      "use": "8188FD",
+      "meaning": "Long call to the signed movement integrator."
+    },
+    {
+      "at": "818902",
+      "width": 2,
+      "bank": "81",
+      "target": "819BB5",
+      "use": "818901",
+      "meaning": "Continue directly into post-motion effect admission."
+    },
+    {
+      "at": "819BC7",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "819BC6",
+      "meaning": "Long call to the 31-slot allocator."
+    },
+    {
+      "at": "819BEB",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "819BEA",
+      "meaning": "Update the generator only on successful allocation."
+    }
+  ],
+  "gaps": [
+    "Static analysis of SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1 only. No new emulator run, timing capture, other revision verification or XSharp parity test.",
+    "The fall excerpt begins after earlier admission gates. It does not model other callers, collision resolution or the later fall tail. The exact meanings of +$27, +$2D value $36 and +$8A remain open.",
+    "The side probe documents descriptor arithmetic and the returned codes. Map decoding, the $3C action, the full $84:9A24 probe and its collision side effects are outside this pass.",
+    "The effect code establishes allocation and initial fields. Visibility, graphics, lifetime and exact update alignment to a movie require separate evidence. A slot is eligible only if all gates pass."
+  ]
+}

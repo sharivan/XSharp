@@ -1,0 +1,796 @@
+{
+  "id": "x1-capsule",
+  "game": "X1",
+  "title": "Capsule hologram, small-pool admission and dialogue opening",
+  "summary": "Static X1 review connects the hologram animation flag to the small-pool window and the text task. Allocation tests a two-byte header across 31 slots and returns without publishing a window when full. The hologram has already changed phase. In the scheduler branch at $80:D293, a new occupancy byte of $01 qualifies only for the full pass. For a clean record starting at zero, the first idle request is followed by initialization on the next scheduled visit. Opening reaches 88 by 48 on its 88th visit and starts text on its 89th. XSharp should count scheduled window updates separately from elapsed video frames and preserve the distinction between window existence and text-task status.",
+  "sources": [
+    "docs/parity/x1-capsule-hologram-source.json",
+    "docs/parity/x1-capsule-dialogue-source.json",
+    "docs/parity/x1-capsule-acquisition.md",
+    "tools/parity/extract_x1_capsule_dialogue.py",
+    "XSharp/Engine/Players/X1CapsuleDialogueWindowControl.cs"
+  ],
+  "blocks": [
+    {
+      "at": "88A7F8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Hologram secondary dispatch. The scene uses 8-bit accumulator and indexes, consistent with the one-byte animation selectors below.",
+      "notes": {
+        "88A7F8": "Read the hologram state from its own direct page.",
+        "88A7FA": "Use the state as a byte offset into bank $88. Offsets $00 and $02 select the two paths reviewed here."
+      }
+    },
+    {
+      "at": "88A829",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Begin the hologram sequence on the first visit.",
+      "notes": {
+        "88A82B": "A nonzero substate bypasses initialization and advances the animation.",
+        "88A82D": "Record that animation zero has been selected.",
+        "88A831": "Start animation zero and return without attempting to open a window."
+      }
+    },
+    {
+      "at": "88A836",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "On animation flag bit 7, switch state before requesting the window. Absolute stores below use shared scratch bytes, distinct from hologram direct-page fields.",
+      "notes": {
+        "88A836": "Advance the animation before inspecting the current flags.",
+        "88A83C": "When bit 7 of the animation flags is clear, return without requesting anything.",
+        "88A840": "Move to offset $02 before attempting to allocate the dialogue. The return path below does not roll this back.",
+        "88A842": "Reset the new substate to zero.",
+        "88A846": "Select animation one.",
+        "88A84C": "Write horizontal center 128.",
+        "88A851": "Write vertical center 80.",
+        "88A856": "Request a horizontal half extent of 88.",
+        "88A85B": "Request a vertical half extent of 48.",
+        "88A85E": "Read the stage as a byte index.",
+        "88A861": "With DBR $86 per the hologram receipt, the table gives $0D, $19, $0E, $0C and $0B at stages 2, 3, 4, 5 and 8.",
+        "88A864": "Pass the message ID as the last argument.",
+        "88A867": "Ask for one small-pool window. The caller returns immediately on either outcome.",
+        "88A86B": "Shared return for an unfinished animation and a completed request."
+      }
+    },
+    {
+      "at": "88A86C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Inspect the next hologram phase only as far as its first wait.",
+      "notes": {
+        "88A86E": "An already initialized phase continues at $88:A88C.",
+        "88A870": "Read a scene signal distinct from the allocator result.",
+        "88A873": "While zero, return at $88:A88B without retrying allocation."
+      }
+    },
+    {
+      "at": "88A88B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return while the scene signal is zero.",
+      "notes": {
+        "88A88B": "Resume the hologram dispatcher."
+      }
+    },
+    {
+      "at": "83F74A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Request a slot from the shared allocator. X returns 16-bit and the accumulator returns 8-bit on both exits.",
+      "notes": {
+        "83F74A": "Search the small-pool records in ascending order.",
+        "83F74E": "Z clear means exhausted. Bypass every publication and parameter write."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find the first empty two-byte header in 31 records of $20 bytes. REP selects 16-bit A and X for the scan.",
+      "notes": {
+        "8282D5": "Start at $1928.",
+        "8282D8": "Read both occupancy and primary state as one word. A zero low byte alone is insufficient.",
+        "8282DB": "A zero word returns the slot address in X via $82:833B.",
+        "8282DF": "Move to the next $20-byte record.",
+        "8282E3": "Exclude $1D08. The last candidate is $1CE8.",
+        "8282E6": "Continue while X is below the exclusive end.",
+        "8282E8": "Narrow only A, leaving X wide.",
+        "8282EA": "A = 1 clears Z on exhaustion."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Shared successful allocation exit reached with A and indexes wide.",
+      "notes": {
+        "82833B": "Set the M and Z flags explicitly. X stays 16-bit for indexed slot writes."
+      }
+    },
+    {
+      "at": "83F750",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Publish the small-pool window with X still holding its 16-bit address.",
+      "notes": {
+        "83F750": "Increment the zero low header byte to $01. The high byte remains zero.",
+        "83F755": "Assign actor ID $2A in the small-pool record.",
+        "83F758": "Publish the same value to the scene.",
+        "83F75D": "Set bit 7 without clearing the other scene flags.",
+        "83F763": "Store center X in slot +$04.",
+        "83F769": "Store center Y in slot +$05.",
+        "83F76F": "Store target half-width in slot +$07.",
+        "83F775": "Store target half-height in slot +$08.",
+        "83F77B": "Store message ID in slot +$06. This constructor never writes slot +$02."
+      }
+    },
+    {
+      "at": "83F77E",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Common exit for success and failure.",
+      "notes": {
+        "83F77E": "Restore 8-bit indexes before returning to the hologram."
+      }
+    },
+    {
+      "at": "80D293",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the scheduler pass in the byte-index portion of the actor update loop.",
+      "notes": {
+        "80D293": "Read the small-pool scheduling selector.",
+        "80D296": "Zero selects the full pass at $80:D29D.",
+        "80D298": "A nonzero selector runs the sign-filtered pass.",
+        "80D29B": "Skip the other pass."
+      }
+    },
+    {
+      "at": "80D29D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Call the ordinary small-pool pass.",
+      "notes": {
+        "80D29D": "All occupied records qualify for dispatch in this pass."
+      }
+    },
+    {
+      "at": "80D35B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Full scan. TCD makes the current record the direct page. SEP #$30 sets both byte widths before actor dispatch.",
+      "notes": {
+        "80D35D": "Load the base of the first small record.",
+        "80D360": "Set D from the current 16-bit record address.",
+        "80D365": "Skip only when the low occupancy byte is zero.",
+        "80D369": "Clear bit 7 of slot +$0E before actor execution.",
+        "80D36D": "Double the actor ID into a byte offset. $2A becomes $54.",
+        "80D36F": "At $F3CF + $54 use the bank-$80 wrapper pointer.",
+        "80D372": "Clear carry and widen A before adding the stride to D.",
+        "80D37B": "Continue below $1D08, then restore both byte widths."
+      }
+    },
+    {
+      "at": "80D380",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "The alternative scan dispatches only records with occupancy bit 7 set.",
+      "notes": {
+        "80D38A": "Skip a free low byte.",
+        "80D38C": "Positive occupancy including the newly constructed $01 goes to the side path without calling the actor.",
+        "80D390": "Clear slot +$0E bit 7 on the negative-occupancy path.",
+        "80D396": "Use the same ID table for negative occupancy.",
+        "80D399": "Advance to the next record."
+      }
+    },
+    {
+      "at": "80D39B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Positive occupancy takes a separate conditional service before the common stride.",
+      "notes": {
+        "80D39D": "Skip the service when bit 7 of +$0E is clear.",
+        "80D39F": "Call the shared helper instead of the actor wrapper.",
+        "80D3A6": "Advance by $20 using the direct page as the record base.",
+        "80D3AC": "Repeat until the common exclusive end."
+      }
+    },
+    {
+      "at": "80F51D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Small-pool actor $2A wrapper.",
+      "notes": {
+        "80F51D": "Transfer to the window in bank $83. The dispatcher has selected byte operands."
+      }
+    },
+    {
+      "at": "83F51A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select startup or steady-state processing.",
+      "notes": {
+        "83F51C": "A zero primary state enters startup.",
+        "83F51E": "Any nonzero value dispatches by the secondary state."
+      }
+    },
+    {
+      "at": "83F521",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Request the text-map clear when the resource queue is idle.",
+      "notes": {
+        "83F523": "A nonzero secondary byte goes directly to initialization, bypassing the resource test.",
+        "83F528": "A busy queue returns with both states unchanged.",
+        "83F52A": "Mark the request as issued.",
+        "83F52E": "Set bit 2 in the request byte, preserving the other bits.",
+        "83F531": "End this scheduled update before initialization."
+      }
+    },
+    {
+      "at": "83F532",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the display and apply the stage-specific palette rule.",
+      "notes": {
+        "83F532": "Enter the active primary state.",
+        "83F534": "Select opening at byte offset zero.",
+        "83F53B": "Stage 5 skips transfer $12.",
+        "83F53F": "Request the palette transfer using Y = $12.",
+        "83F545": "Write the display mode byte.",
+        "83F54A": "Set bit 2 in the shared display byte.",
+        "83F54F": "Write window selection and mirror it at $00C6.",
+        "83F555": "Clear the remaining selection registers and mirrors.",
+        "83F561": "Reset both window logic registers.",
+        "83F569": "Seed opposite boundary defaults of $FF and zero.",
+        "83F571": "Install the layer mask and its $00CE mirror.",
+        "83F579": "Write the first color-control shadow byte.",
+        "83F581": "The separate byte $1F7B selects the value at $00CA.",
+        "83F585": "Carry $A0 to the common write unless $1F7B was four."
+      }
+    },
+    {
+      "at": "83F587",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate color-control choice.",
+      "notes": {
+        "83F587": "Use $13 when $1F7B equals four."
+      }
+    },
+    {
+      "at": "83F589",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Finish initialization, clear extents and build the first mask.",
+      "notes": {
+        "83F589": "Commit the selected control value.",
+        "83F58E": "Write the three successive color shadow bytes as $3F, $5F and $9F.",
+        "83F59B": "Start the live half-width at zero.",
+        "83F59D": "Start the live half-height at zero.",
+        "83F59F": "Increment the shared scene byte.",
+        "83F5A2": "Save the data bank because the block move changes it.",
+        "83F5A3": "Widen both A and the indexes for the transfer.",
+        "83F5AE": "Copy A + 1 = 14 bytes from $86:E017 to $00:0AA1. The encoded operand bytes are destination bank then source bank.",
+        "83F5B1": "Restore 8-bit widths.",
+        "83F5B3": "Restore the saved bank.",
+        "83F5B4": "Build the initial mask with zero extents and return."
+      }
+    },
+    {
+      "at": "83F5B8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch active window phases through four program-bank words.",
+      "notes": {
+        "83F5B8": "Read an even byte offset directly. The dispatch itself has no range check.",
+        "83F5BA": "Jump via bank $83 entries for opening, waiting, closing or cleanup."
+      }
+    },
+    {
+      "at": "83F5C5",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Advance both axes independently. The change counter is evaluated after both comparisons.",
+      "notes": {
+        "83F5C5": "Reuse absolute scratch $0000 as the number of axes changed in this update.",
+        "83F5CC": "Skip width growth only on equality with the target.",
+        "83F5CE": "Count the width change before incrementing the extent.",
+        "83F5D1": "Grow the horizontal half extent by one.",
+        "83F5D7": "Skip height growth only on equality.",
+        "83F5D9": "Count the height change.",
+        "83F5DC": "Grow the vertical half extent by one.",
+        "83F5E1": "One or two changes skip text startup even when both new extents are at target.",
+        "83F5E3": "Pass the constructor-supplied message ID in A.",
+        "83F5E5": "Start text only on a visit that changed neither axis.",
+        "83F5EB": "Select the text wait using byte offset $02.",
+        "83F5ED": "Build the mask on every opening visit, including the one that starts text."
+      }
+    },
+    {
+      "at": "80E9EE",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the text task, preserving caller status and direct page.",
+      "notes": {
+        "80E9F2": "Select byte widths before writing the message ID.",
+        "80E9F4": "Store the active message ID.",
+        "80E9F7": "Reset two text control bytes.",
+        "80E9FF": "Seed the next two text control bytes with one and two.",
+        "80EA0C": "Temporarily use direct page zero.",
+        "80EA0F": "Set the task byte to $30 with an 8-bit index.",
+        "80EA12": "Load the 16-bit entry value $E6C7.",
+        "80EA15": "Hand the entry value to the local scheduler service.",
+        "80EA18": "Restore the actor direct page.",
+        "80EA19": "Recover the 8-bit caller status saved by PHP."
+      }
+    },
+    {
+      "at": "80EA1A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Return on the reviewed byte-width calling path.",
+      "notes": {
+        "80EA1A": "Restore the two indexes saved on entry."
+      }
+    },
+    {
+      "at": "83F5F1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Wait on the text task after opening.",
+      "notes": {
+        "83F5F1": "Poll the task byte independently of the scene bit at $1F2C.",
+        "83F5F4": "Nonzero keeps the window in the wait state.",
+        "83F5F8": "Zero schedules closing at offset $04 for the next pass."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Hologram direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even byte offset in the secondary state table. The flag transition writes $02 before the window request.",
+      "refs": [
+        "88A7F8",
+        "88A840"
+      ]
+    },
+    {
+      "base": "Hologram direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Per-phase initialization byte. The animation transition clears it.",
+      "refs": [
+        "88A829",
+        "88A82D",
+        "88A842",
+        "88A86C"
+      ]
+    },
+    {
+      "base": "Hologram direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation flags. Bit 7 permits the window request after advancement.",
+      "refs": [
+        "88A83A",
+        "88A83C"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Stage index into the message byte table and selector for the stage 5 palette exception.",
+      "refs": [
+        "88A85E",
+        "83F536"
+      ]
+    },
+    {
+      "base": "ROM, assumed DBR $86",
+      "offset": "$D4E3",
+      "size": 9,
+      "meaning": "Message IDs indexed by stage. The nine-byte range covers indices 0 through 8. Only the five capsule stages have been interpreted.",
+      "refs": [
+        "88A861"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$1F3C",
+      "size": 1,
+      "meaning": "Scene signal read in hologram phase $02 before the next initialization. Its producer is outside this review.",
+      "refs": [
+        "88A870"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$1F3B",
+      "size": 1,
+      "meaning": "Receives the window actor ID on successful allocation.",
+      "refs": [
+        "83F758"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$1F2C",
+      "size": 1,
+      "meaning": "The constructor sets bit 7 on success. This is separate from task status.",
+      "refs": [
+        "83F75D"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$1F17",
+      "size": 1,
+      "meaning": "Scheduler selector. Zero chooses the full pass and nonzero chooses the sign-filtered pass.",
+      "refs": [
+        "80D293",
+        "80D296"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$1F25",
+      "size": 1,
+      "meaning": "Resource queue busy indicator. A nonzero value holds the startup request.",
+      "refs": [
+        "83F525",
+        "83F528"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$00A2",
+      "size": 1,
+      "meaning": "Bit 2 requests a text-map clear before initialization.",
+      "refs": [
+        "83F52E"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Initially the center X argument. Reused later as a count of changed axes, ranging from zero through two.",
+      "refs": [
+        "88A84C",
+        "83F760",
+        "83F5C5",
+        "83F5CE",
+        "83F5D9",
+        "83F5DE"
+      ]
+    },
+    {
+      "base": "Small-pool record at $1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy byte. Allocation reads this and +$01 together as a word, whereas scheduling checks this byte alone and can filter on bit 7.",
+      "refs": [
+        "8282D8",
+        "83F750",
+        "80D363",
+        "80D388",
+        "80D38C"
+      ]
+    },
+    {
+      "base": "Small-pool record at $1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary window state. The free-header test requires zero. Initialization increments it to enter active dispatch.",
+      "refs": [
+        "8282D8",
+        "83F51A",
+        "83F532"
+      ]
+    },
+    {
+      "base": "Small-pool record at $1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "During startup, zero requests a clear and nonzero selects initialization. Active byte offsets $00, $02, $04, $06 select opening, wait, closing and cleanup.",
+      "refs": [
+        "83F521",
+        "83F52A",
+        "83F534",
+        "83F5B8",
+        "83F5EB",
+        "83F5F8"
+      ]
+    },
+    {
+      "base": "Small-pool record at $1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Two independent bytes. Center X and center Y are 128 and 80 pixels respectively.",
+      "refs": [
+        "83F763",
+        "83F769"
+      ]
+    },
+    {
+      "base": "Small-pool record at $1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$06",
+      "size": 1,
+      "meaning": "Message ID forwarded to the text task after expansion.",
+      "refs": [
+        "83F77B",
+        "83F5E3"
+      ]
+    },
+    {
+      "base": "Small-pool record at $1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$07",
+      "size": 2,
+      "meaning": "Target half-width and half-height bytes in pixels, 88 and 48 for this caller.",
+      "refs": [
+        "83F76F",
+        "83F775",
+        "83F5C8",
+        "83F5D3"
+      ]
+    },
+    {
+      "base": "Small-pool record at $1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Actor ID $2A. The scheduler doubles this byte to select a dispatch word.",
+      "refs": [
+        "83F755",
+        "80D36B",
+        "80D392"
+      ]
+    },
+    {
+      "base": "Small-pool record at $1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Bit 7 is cleared before dispatch. The filtered pass tests it instead for positive occupancy.",
+      "refs": [
+        "80D369",
+        "80D390",
+        "80D39B"
+      ]
+    },
+    {
+      "base": "Small-pool record at $1928 + $20 * i, 0 <= i < 31",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Current horizontal and vertical half extents in pixels. Initialization clears both, then each unequal axis increments by one per scheduled opening visit.",
+      "refs": [
+        "83F59B",
+        "83F59D",
+        "83F5CA",
+        "83F5D1",
+        "83F5D5",
+        "83F5DC"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$0060",
+      "size": 1,
+      "meaning": "Text task status set to $30 on startup. The window waits for zero before scheduling closing.",
+      "refs": [
+        "80EA0F",
+        "83F5F1"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$1F32",
+      "size": 1,
+      "meaning": "Message ID written by the text-start service.",
+      "refs": [
+        "80E9F4"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$0AA1",
+      "size": 14,
+      "meaning": "Destination of the initialization block move from $86:E017, before the mask helper runs.",
+      "refs": [
+        "83F5A8",
+        "83F5AE"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "88A837",
+      "width": 3,
+      "target": "848EEA",
+      "use": "88A836",
+      "meaning": "Advance the animation before reading its flags."
+    },
+    {
+      "at": "88A847",
+      "width": 3,
+      "target": "848F07",
+      "use": "88A846",
+      "meaning": "Select the post-opening hologram animation."
+    },
+    {
+      "at": "88A868",
+      "width": 3,
+      "target": "83F74A",
+      "use": "88A867",
+      "meaning": "Open the small-pool dialogue with five argument bytes."
+    },
+    {
+      "at": "83F74B",
+      "width": 3,
+      "target": "8282D3",
+      "use": "83F74A",
+      "meaning": "Search for a record with a zero 16-bit header."
+    },
+    {
+      "at": "80D299",
+      "width": 2,
+      "target": "80D380",
+      "use": "80D298",
+      "meaning": "Sign-filtered small-pool scan.",
+      "bank": "80"
+    },
+    {
+      "at": "80D29E",
+      "width": 2,
+      "target": "80D35B",
+      "use": "80D29D",
+      "meaning": "Ordinary small-pool scan.",
+      "bank": "80"
+    },
+    {
+      "at": "80F51E",
+      "width": 3,
+      "target": "83F51A",
+      "use": "80F51D",
+      "meaning": "Enter the window handler."
+    },
+    {
+      "at": "83F51F",
+      "width": 2,
+      "target": "83F5B8",
+      "use": "83F51E",
+      "meaning": "Dispatch the active window in the same bank.",
+      "bank": "83"
+    },
+    {
+      "at": "83F540",
+      "width": 3,
+      "target": "828011",
+      "use": "83F53F",
+      "meaning": "Palette service called outside stage 5."
+    },
+    {
+      "at": "83F5B5",
+      "width": 2,
+      "target": "83F67E",
+      "use": "83F5B4",
+      "meaning": "Build the initial mask.",
+      "bank": "83"
+    },
+    {
+      "at": "83F5E6",
+      "width": 3,
+      "target": "80E9EE",
+      "use": "83F5E5",
+      "meaning": "Start the text task once both old extents match."
+    },
+    {
+      "at": "83F5EE",
+      "width": 2,
+      "target": "83F67E",
+      "use": "83F5ED",
+      "meaning": "Rebuild the mask on each opening update.",
+      "bank": "83"
+    },
+    {
+      "at": "80EA16",
+      "width": 2,
+      "target": "80813B",
+      "use": "80EA15",
+      "meaning": "Register the text task through the local service.",
+      "bank": "80"
+    },
+    {
+      "at": "88A821",
+      "width": 2,
+      "target": "88A829",
+      "use": "88A7FA",
+      "meaning": "Hologram state $00 initializes and waits for the animation flag.",
+      "bank": "88"
+    },
+    {
+      "at": "88A823",
+      "width": 2,
+      "target": "88A86C",
+      "use": "88A7FA",
+      "meaning": "Hologram state $02 waits for a separate scene signal.",
+      "bank": "88"
+    },
+    {
+      "at": "80F423",
+      "width": 2,
+      "target": "80F51D",
+      "use": "80D36F",
+      "meaning": "Small-pool actor $2A, word index $2A at $F3CF + 2 * $2A. The filtered scan uses the same table.",
+      "bank": "80"
+    },
+    {
+      "at": "83F5BD",
+      "width": 2,
+      "target": "83F5C5",
+      "use": "83F5BA",
+      "meaning": "Byte offset $00. Grow the window.",
+      "bank": "83"
+    },
+    {
+      "at": "83F5BF",
+      "width": 2,
+      "target": "83F5F1",
+      "use": "83F5BA",
+      "meaning": "Byte offset $02. Wait for text completion.",
+      "bank": "83"
+    },
+    {
+      "at": "83F5C1",
+      "width": 2,
+      "target": "83F5FB",
+      "use": "83F5BA",
+      "meaning": "Byte offset $04. Close the window.",
+      "bank": "83"
+    },
+    {
+      "at": "83F5C3",
+      "width": 2,
+      "target": "83F66A",
+      "use": "83F5BA",
+      "meaning": "Byte offset $06. Restore and retire the window.",
+      "bank": "83"
+    }
+  ],
+  "gaps": [
+    "The allocator tests only the first word and the constructor does not clear +$02. A clean secondary state is an assumption about slot recycling outside these paths.",
+    "The code does not retry a failed request in the reviewed transition. Other recovery paths and the reachability of pool exhaustion in play remain unmeasured.",
+    "The filtered pass is identified statically. No trace establishes whether it runs during a particular capsule sequence. Other callers can invoke the full pass directly.",
+    "The stage lookup uses DBR $86 from the existing hologram receipt. Runtime bank changes, text parsing, closing, mask rendering and the timing of the first visible glyph were not measured."
+  ]
+}

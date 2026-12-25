@@ -1,0 +1,954 @@
+{
+  "id": "x2-flame-stag",
+  "game": "X2",
+  "title": "Flame Stag combat dispatch, forced choices and recoil",
+  "summary": "X2 USA event $38 uses three successive byte offsets for role, body mode and combat action. The completed HP refill schedules a wall jump directly. Combat calls the action before decrementing recovery and forced-jump counters, then samples the receiver, resolves contact and scans weapons. Every ordinary decision advances the shared random stream, even when all 16 entries force a wall jump. Recoil on a surviving weakness hit begins on the next dispatch, moves on its first update and schedules a volley at the landing marker. The later wall jump tests a word for reversal despite the byte writes around it. The body and choice spans match the SHA-256 fingerprints in the body audit. This is static control flow.",
+  "sources": [
+    "docs/bosses/review/X2-FlameStag.md",
+    "docs/bosses/review/flame-stag/Contact.md",
+    "docs/bosses/review/flame-stag/Timing.md",
+    "MegaEDXCore/Research/mmx2-flame-stag.json",
+    "XSharp.Bosses.X2/Controllers/FlameStagControl.cs",
+    "XSharp.Tests/X2FlameStagControlTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00FD72",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the bank $04 event from the event $38 stub.",
+      "notes": {
+        "00FD72": "The long call crosses the program bank. The stub itself returns to its local caller."
+      }
+    },
+    {
+      "at": "04BE8F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Route the event by variant using a bank $04 word table.",
+      "notes": {
+        "04BE8F": "Use the event's direct page. The byte immediate at $04:BE91 and aligned TAX support M8.",
+        "04BE91": "Strip bit 7 without scaling the role. Valid offsets 0, 2 and 4 already address words.",
+        "04BE94": "Indexed JSR keeps the return to the RTL at $04:BE97. No bounds check is visible."
+      }
+    },
+    {
+      "at": "04BE9E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the body mode.",
+      "notes": {
+        "04BE9E": "X8 selects +$01 alone. Adjacent +$02 holds an independent action offset, which must never be the upper byte of this index.",
+        "04BEA0": "Tail jump by byte offset to admission, combat or defeat."
+      }
+    },
+    {
+      "at": "04BEA9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Route mode-zero activity through the same +$02 byte used later by combat.",
+      "notes": {
+        "04BEA9": "Read the admission, load or entrance offset independently of +$03.",
+        "04BEAB": "Use the three bank $04 words at $04:BEAE. The load branch loops until the resource gate clears."
+      }
+    },
+    {
+      "at": "04BEF7",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Busy-load return target.",
+      "notes": {
+        "04BEF7": "The branch at $04:BEFB returns here without initializing the actor."
+      }
+    },
+    {
+      "at": "04BEF8",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize action state and the shared power latch after loading.",
+      "notes": {
+        "04BEFB": "A busy load branches back to the earlier return.",
+        "04BF01": "Body mode zero remains active while +$02 changes to the entrance offset.",
+        "04BF05": "Within mode zero, offset 4 selects entrance rather than the combat wall jump.",
+        "04BF0D": "Preserve only bits 1 through 3 of +$11 for restoration before combat.",
+        "04BF11": "Start with two contact damage points.",
+        "04BF13": "Begin with empty HP for the introductory refill.",
+        "04BF17": "Only the low byte of the later word test is cleared here.",
+        "04BF1D": "Enable the receiver by clearing its disable byte.",
+        "04BF23": "Clear all four shared bytes with successive stores of the same zero accumulator.",
+        "04BF38": "Stage $04 leaves the power latch clear.",
+        "04BF3A": "Outside stage $04, CMP preserved A = $04. This nonzero value persists into combat even at full HP."
+      }
+    },
+    {
+      "at": "04BF7D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Execute one entrance phase and return through the shared closing helper.",
+      "notes": {
+        "04BF7D": "Read the phase as an even byte offset. The sixth word selects the HP refill.",
+        "04BF7F": "The entrance phase returns here even after changing the body mode to combat.",
+        "04BF82": "The closing helper runs after every returning phase, including HP increment updates."
+      }
+    },
+    {
+      "at": "04C049",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Count down to the next HP change or to the combat handoff.",
+      "notes": {
+        "04C04B": "A nonzero remainder advances the current pose and returns.",
+        "04C04F": "Reload two ticks before testing HP. Reaching 32 on an increment still leaves one more full two-update interval.",
+        "04C057": "Only an already full gauge changes mode on this tick.",
+        "04C05C": "Increment the masked value, set bit 7 and store the result.",
+        "04C060": "The increment request is followed by a return without advancing the animation."
+      }
+    },
+    {
+      "at": "04C065",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Enter combat with a deterministic first action.",
+      "notes": {
+        "04C067": "Select combat mode two only after observing full HP.",
+        "04C06B": "Start with wall jump offset four, without calling the ordinary random chooser.",
+        "04C06D": "Clear the nested phase to select wall-jump startup on the next body update.",
+        "04C071": "Call the control handoff helper before selecting idle.",
+        "04C077": "Select idle, then reach the common advance at $04:C087.",
+        "04C07F": "The $1F39 gate controls the optional request, never the animation advance.",
+        "04C087": "Advance once both while waiting for a tick and on the actual handoff."
+      }
+    },
+    {
+      "at": "04C08C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Run one combat action before any per-update counter decrement.",
+      "notes": {
+        "04C08E": "Restore the saved flag bits at the start of each combat update.",
+        "04C090": "Call the common helper before reading the action index.",
+        "04C094": "The low byte at +$02 selects a word independently of +$03. This requires X8 on return from the helper.",
+        "04C096": "Dispatch in bank $04 with offsets $00 to $0C in steps of two. The selected handler returns to the common combat tail."
+      }
+    },
+    {
+      "at": "04C099",
+      "count": 44,
+      "m": 8,
+      "x": 8,
+      "role": "Apply recovery, collision and surviving-hit rules in order.",
+      "notes": {
+        "04C09B": "Skip a zero recovery counter to avoid wrapping.",
+        "04C0A3": "The action has already tested the previous forced-jump value. A count of one still forces the current decision.",
+        "04C0A6": "Write back the nonzero count minus one. Zero inputs bypass the write.",
+        "04C0AE": "Keep receiver $0E when flash is zero. Otherwise select $05 before the flash decrement.",
+        "04C0B2": "Publish the selected damage row before either collision call.",
+        "04C0B4": "Clear the previous contact result only after the current action had a chance to read it.",
+        "04C0B6": "Player contact precedes weapon arbitration.",
+        "04C0BC": "A nonzero contact result latches one for the next action.",
+        "04C0BE": "Read raw player HP including bit 7. Only a zero byte disables the receiver here.",
+        "04C0C4": "The zero case increments A to one and stores the disable flag.",
+        "04C0C6": "Scan for weapon damage even after a player contact check.",
+        "04C0CA": "No accepted damage skips the hit handling and joins flash processing.",
+        "04C0CE": "Issue the boss hit request before testing for defeat.",
+        "04C0D4": "Ignore HP bit 7 for the lethal test.",
+        "04C0D6": "Zero remaining HP takes precedence over the weapon column.",
+        "04C0DA": "Start a 60-count flash. This path will decrement it on the same update.",
+        "04C0E1": "Column $08 enters recoil setup.",
+        "04C0E5": "Only $11 joins $08. Other surviving hits leave the selected action intact.",
+        "04C0E9": "Clear the direction bit before applying the incoming hit flags.",
+        "04C0EE": "Merge the hit direction from $1F2D into the body flags.",
+        "04C0F2": "Schedule recoil at offset two. The action call has already returned for this update.",
+        "04C0F4": "Clear the nested phase so recoil begins at entry zero.",
+        "04C0F6": "Rejoin the ordinary flash helper after a missed or nonlethal attack.",
+        "04C0F9": "Call the shared closing helper before returning to the role dispatcher."
+      }
+    },
+    {
+      "at": "04C0FE",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Handle a lethal hit without returning through the flash helper.",
+      "notes": {
+        "04C105": "Apply the hit-facing flags on the lethal path as well.",
+        "04C109": "Body mode $04 redirects the next update to defeat.",
+        "04C10B": "Reset the action and its phase before the mode change takes effect.",
+        "04C10F": "The direct-page zero stores preserve A. The shared status receives $04, distinct from recoil's $01.",
+        "04C115": "Lock player control before invoking the release path.",
+        "04C118": "Invoke the release helper shared with recoil entry.",
+        "04C120": "The lethal exit also calls the common closing helper and bypasses $04:CAC1."
+      }
+    },
+    {
+      "at": "04C133",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Choose normal or high-player behavior and update the persistent power latch.",
+      "notes": {
+        "04C135": "Mask HP to seven bits before testing the threshold.",
+        "04C139": "With masked HP in 0..127 the sign test skips the write at HP 16 or greater. An existing power latch survives.",
+        "04C13B": "Store the remaining HP value itself. A living boss below 16 therefore sets a nonzero latch.",
+        "04C141": "Reset contact damage to two for the new choice.",
+        "04C143": "Default the absolute scratch byte to normal row offset zero.",
+        "04C146": "Widen only A to read integer Y coordinates. The index remains eight bits.",
+        "04C14B": "Subtract player Y from boss Y with carry set.",
+        "04C14F": "Compare the difference with 56 pixels. The following SEP restores M8 without changing N.",
+        "04C154": "A negative comparison result falls back to the power test. Equality selects the height row.",
+        "04C158": "Select row $10 for a high player. Its 16 draws give five wall jumps, seven wall rises and four volleys.",
+        "04C15B": "Skip the power alternative, but still apply the visibility and force overrides."
+      }
+    },
+    {
+      "at": "04C15D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Use the powered row only below the height threshold.",
+      "notes": {
+        "04C161": "A clear latch retains row zero with four wall jumps, eight dashes and four volleys.",
+        "04C165": "Row $20 has two wall jumps, three dashes, three volleys and eight grabs."
+      }
+    },
+    {
+      "at": "04C168",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Apply visibility then forced-jump priority.",
+      "notes": {
+        "04C16A": "A nonzero visibility byte retains the row. Zero selects offscreen behavior.",
+        "04C16E": "Row $30 splits the 16 draws evenly between wall jump and wall rise.",
+        "04C175": "A zero counter leaves the previous row intact.",
+        "04C179": "Row $40 contains only wall jump, overriding even the offscreen choice."
+      }
+    },
+    {
+      "at": "04C17C",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the random byte and commit a fresh action, collider and pose.",
+      "notes": {
+        "04C17C": "All five rows execute the shared RNG call, including the deterministic forced row.",
+        "04C180": "Take the low nibble. Together with the chosen row this limits X to $00..$4F.",
+        "04C183": "Add the absolute scratch byte after explicitly clearing carry.",
+        "04C187": "Read one action offset from $06:D07C..D0CB under the catalog's data-bank assumption. Values are byte offsets into $04:C125.",
+        "04C18A": "Commit the selected action before post-action collision. A same-update hit can still replace it.",
+        "04C18C": "Restart the chosen action at its first phase.",
+        "04C18E": "Widen A to load the two-byte standing descriptor address.",
+        "04C193": "Install the standing contact and terrain descriptor pair. SEP restores byte accumulation.",
+        "04C199": "Select idle zero without advancing its age in this handler."
+      }
+    },
+    {
+      "at": "04C19E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Route the recoil phase using the byte at +$03.",
+      "notes": {
+        "04C1A0": "The three words at $04:C1A3 select start, air or landed. Start also falls through into air."
+      }
+    },
+    {
+      "at": "04C1A9",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Begin recoil, latch jump reversal and prepare knockback.",
+      "notes": {
+        "04C1A9": "Release a captured player before setting recoil flags.",
+        "04C1AF": "Set the shared recoil status to one.",
+        "04C1B3": "Increment the low byte of the next wall jump's reversal test.",
+        "04C1BB": "Advance to the airborne phase at offset two.",
+        "04C1BF": "Set recovery to 64 before the common post-action decrement.",
+        "04C1C1": "Switch A to word mode for position, mask and velocity operations.",
+        "04C1CD": "At equal X the direction bit stays clear. A body to the left sets bit 6.",
+        "04C1D7": "Word BIT at +$10 maps bit 6 of +$11 to V. This is the direction just selected.",
+        "04C1D9": "Keep positive one pixel per update if V is clear. Otherwise use negative one.",
+        "04C1E3": "Seed upward speed at $0221 in units of 1/256 pixel per update.",
+        "04C1E9": "Select hurt after restoring byte accumulation.",
+        "04C1EF": "Set the forced count to 60. Fall through to motion now, then the combat tail reduces the counters to 63 and 59."
+      }
+    },
+    {
+      "at": "04C1F3",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Apply recoil motion and prioritize a floor contact.",
+      "notes": {
+        "04C1F5": "Set vertical acceleration to 64/256 before calling the movement helper.",
+        "04C1F7": "Apply gravity and displacement, including the initial recoil update.",
+        "04C202": "Compare the signed fall velocity in the expected motion range. Faster falls are limited to -8 pixels per update before terrain correction.",
+        "04C208": "Probe terrain after the speed cap.",
+        "04C210": "Only a missing floor contact reaches the wall branch.",
+        "04C212": "Clear both bytes of vertical velocity on landing.",
+        "04C218": "Store landed phase $04.",
+        "04C21C": "Restart idle and advance it once on the landing update.",
+        "04C220": "Floor wins at a corner. Skip the horizontal wall stop."
+      }
+    },
+    {
+      "at": "04C222",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Stop lateral recoil on a wall and advance the pose.",
+      "notes": {
+        "04C226": "With neither wall bit set, retain horizontal speed.",
+        "04C228": "Zero both horizontal speed bytes for a wall-only hit.",
+        "04C22C": "Landing and airborne paths join for a single animation advance."
+      }
+    },
+    {
+      "at": "04C231",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Exit landed recoil on the previously visible terminal marker.",
+      "notes": {
+        "04C233": "While bit 7 is clear, advance the current pose and stay landed.",
+        "04C237": "Schedule volley directly, bypassing the ordinary random choice.",
+        "04C23B": "Clear recovery on marker acceptance.",
+        "04C23F": "Restart flash at 60 before this update's receiver selection.",
+        "04C243": "Clear the shared recoil status.",
+        "04C247": "Cancel any remaining forced-jump count while leaving the reversal byte intact.",
+        "04C24B": "Advance the current pose in both cases. The volley handler runs on the next action call unless replaced by a hit."
+      }
+    },
+    {
+      "at": "04C2FB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the wall-jump phase.",
+      "notes": {
+        "04C2FD": "Offset zero enters the wall-jump startup that consumes the reversal request."
+      }
+    },
+    {
+      "at": "04C30E",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the deferred reversal when a wall jump actually starts.",
+      "notes": {
+        "04C310": "Advance to phase two before setting the jump pose.",
+        "04C318": "REP widens both A and X for word velocities and a word test of the reversal request.",
+        "04C31A": "Prepare a leftward speed of seven pixels per update.",
+        "04C327": "Equal X retains the leftward default. A boss left of the player instead faces right.",
+        "04C331": "Store the signed horizontal velocity and its copy at +$37.",
+        "04C338": "Initialize upward velocity to five pixels per update.",
+        "04C33A": "M16 reads both +$3E and +$3F, although setup and reset use byte stores.",
+        "04C33C": "A zero word skips the reversal.",
+        "04C344": "The complement plus increment negates the horizontal speed. Update both copies.",
+        "04C34A": "Flip only bit 6 in the body flags to match the reversed speed.",
+        "04C34F": "Restore M8 and X8 before the clear.",
+        "04C351": "Consume only the low byte of the request. The high byte remains untouched here.",
+        "04C355": "Set gravity to 64/256 before the subsequent marker test."
+      }
+    },
+    {
+      "at": "04CAC1",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Process flash after weapon handling on nonlethal paths.",
+      "notes": {
+        "04CAC3": "Zero flash returns without modifying flags.",
+        "04CACA": "Two right shifts put bit 1 of $09CC in carry. Clear flags only when that bit was set.",
+        "04CACE": "Clear bits 1..3 of +$11. Combat restores the saved bits at the next entry.",
+        "04CAD0": "Decrement once even on the update that set flash to 60.",
+        "04CAD2": "Both branch outcomes reach the immediately following return."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Event $38 direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Role offset after masking bit 7. The body uses zero, the head two and the trail four.",
+      "refs": [
+        "04BE8F"
+      ]
+    },
+    {
+      "base": "Flame Stag body direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Body mode offset. Zero handles entry, two combat and four defeat.",
+      "refs": [
+        "04BE9E",
+        "04BF01",
+        "04C109",
+        "04C067"
+      ]
+    },
+    {
+      "base": "Flame Stag body direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Mode-local action offset. In combat, zero chooses an attack and two enters recoil. The five attack offsets are $04..$0C in steps of two.",
+      "refs": [
+        "04BF05",
+        "04C094",
+        "04C0F2",
+        "04C10B",
+        "04C18A",
+        "04C237",
+        "04BEA9",
+        "04C06B"
+      ]
+    },
+    {
+      "base": "Flame Stag body direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Phase byte local to the selected action. Recoil uses offsets zero, two and four for start, airborne and landed.",
+      "refs": [
+        "04C0F4",
+        "04C18C",
+        "04C19E",
+        "04C1BB",
+        "04C218",
+        "04C239",
+        "04C2FB",
+        "04C310",
+        "04BF7D",
+        "04C06D"
+      ]
+    },
+    {
+      "base": "Flame Stag body direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X used for comparing facing against player X. Equal coordinates select the clear direction bit before any reversal.",
+      "refs": [
+        "04C1C8",
+        "04C322"
+      ]
+    },
+    {
+      "base": "Flame Stag body direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer body Y in world pixels. Subtract player Y at $00:09E0 for the height row.",
+      "refs": [
+        "04C148"
+      ]
+    },
+    {
+      "base": "Flame Stag body direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility input to the decision. Zero replaces the lower-priority choice with offscreen behavior.",
+      "refs": [
+        "04C168"
+      ]
+    },
+    {
+      "base": "Flame Stag body direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation flags. Bit 7 of the current pose allows the landed recoil transition before animation advance.",
+      "refs": [
+        "04C231"
+      ]
+    },
+    {
+      "base": "Flame Stag body direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Flags including direction bit 6 and the restorable bits 1..3. Word reads from +$10 test direction through V.",
+      "refs": [
+        "04BF09",
+        "04C08E",
+        "04C0E9",
+        "04C0EE",
+        "04C1C6",
+        "04C1D7",
+        "04C34D",
+        "04CACE"
+      ]
+    },
+    {
+      "base": "Flame Stag body direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in 1/256 pixel per update. Recoil uses plus or minus one pixel and wall jump starts at plus or minus seven.",
+      "refs": [
+        "04C1DE",
+        "04C228",
+        "04C22A",
+        "04C331",
+        "04C33E",
+        "04C344"
+      ]
+    },
+    {
+      "base": "Flame Stag body direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward-positive vertical velocity in 1/256 pixel per update. Recoil clamps after movement and resets on floor contact.",
+      "refs": [
+        "04C1E3",
+        "04C200",
+        "04C204",
+        "04C212",
+        "04C214",
+        "04C338"
+      ]
+    },
+    {
+      "base": "Flame Stag body direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Acceleration magnitude in 1/256 pixel per squared update. Recoil and the initial wall jump both set $40.",
+      "refs": [
+        "04C1F5",
+        "04C355"
+      ]
+    },
+    {
+      "base": "Flame Stag body direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Little-endian descriptor address. The decision restores the standing pair of five-byte records at $06:D044.",
+      "refs": [
+        "04C193"
+      ]
+    },
+    {
+      "base": "Flame Stag body direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Body contact damage, restored to two at choice and recoil entry.",
+      "refs": [
+        "04BF11",
+        "04C141",
+        "04C1B7"
+      ]
+    },
+    {
+      "base": "Flame Stag body direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP byte. Both defeat and low-HP choice mask bit 7. The decision copies values 1..15 to the persistent power byte.",
+      "refs": [
+        "04BF13",
+        "04C0D2",
+        "04C133",
+        "04C051",
+        "04C05C"
+      ]
+    },
+    {
+      "base": "Flame Stag body direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Weapon damage row sampled before the flash tick. $0E is ordinary and $05 is flashing.",
+      "refs": [
+        "04C0B2"
+      ]
+    },
+    {
+      "base": "Flame Stag body direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain result. Bit 2 selects floor first. Either bit 0 or 1 stops horizontal recoil without a floor.",
+      "refs": [
+        "04C20C",
+        "04C222"
+      ]
+    },
+    {
+      "base": "Flame Stag body direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Receiver disable byte. Cleared on load and set when raw player HP equals zero after the contact call.",
+      "refs": [
+        "04BF1D",
+        "04C0C4"
+      ]
+    },
+    {
+      "base": "Flame Stag body direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Flash countdown. A nonzero value selects row five before the later decrement, even at one.",
+      "refs": [
+        "04BF15",
+        "04C0AC",
+        "04C0DA",
+        "04C23F",
+        "04CAC1",
+        "04CAD0"
+      ]
+    },
+    {
+      "base": "Flame Stag body direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Copy of +$11 masked to $0E, restored before each action so flashing can temporarily clear those bits.",
+      "refs": [
+        "04BF0D",
+        "04C08C"
+      ]
+    },
+    {
+      "base": "Flame Stag body direct page",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Copy of initial wall jump horizontal velocity. Reversal negates both velocity copies together.",
+      "refs": [
+        "04C333",
+        "04C346"
+      ]
+    },
+    {
+      "base": "Flame Stag body direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Recovery countdown. Recoil starts at 64 and the combat tail decrements it on that same update.",
+      "refs": [
+        "04BF1F",
+        "04C099",
+        "04C09D",
+        "04C1BF",
+        "04C23B"
+      ]
+    },
+    {
+      "base": "Flame Stag body direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Contact latch overwritten after action execution. Zero for a miss or one for a successful player contact check.",
+      "refs": [
+        "04C0B4",
+        "04C0BC"
+      ]
+    },
+    {
+      "base": "Flame Stag body direct page",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Word tested to reverse a wall jump. Only the low byte is explicitly initialized, incremented and cleared here. The role of +$3F remains open.",
+      "refs": [
+        "04BF17",
+        "04C1B3",
+        "04C33A",
+        "04C351"
+      ]
+    },
+    {
+      "base": "Shared WRAM bank $7F",
+      "offset": "$CD90",
+      "size": 1,
+      "meaning": "Forced-jump countdown tested before decrement. Recoil sets 60 and the landing marker clears the remainder.",
+      "refs": [
+        "04BF23",
+        "04C09F",
+        "04C0A6",
+        "04C171",
+        "04C1EF",
+        "04C247"
+      ]
+    },
+    {
+      "base": "Shared WRAM bank $7F",
+      "offset": "$CD91",
+      "size": 1,
+      "meaning": "Power latch. Zero on stage $04 initialization or $04 on the other route. Living low HP replaces this value when choosing. Only zero versus nonzero matters to the power row.",
+      "refs": [
+        "04BF27",
+        "04BF3A",
+        "04C13B",
+        "04C15D"
+      ]
+    },
+    {
+      "base": "Shared WRAM bank $7F",
+      "offset": "$CD92",
+      "size": 1,
+      "meaning": "Shared status. Cleared at load and recoil completion, set to one on recoil entry and four on lethal handoff. Its consumers are outside this excerpt.",
+      "refs": [
+        "04BF2B",
+        "04C10F",
+        "04C1AF",
+        "04C243"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Absolute scratch byte, independent of actor direct page. The five possible values $00, $10, $20, $30 and $40 are the start offsets of the action rows.",
+      "refs": [
+        "04C143",
+        "04C158",
+        "04C165",
+        "04C16E",
+        "04C179",
+        "04C183"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F2F",
+      "size": 1,
+      "meaning": "Weapon column after accepted damage. $08 and $11 select recoil only if HP is still nonzero.",
+      "refs": [
+        "04C0DC"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$D07C",
+      "size": 80,
+      "meaning": "Five 16-byte rows of combat action offsets, selected by the row base plus one low RNG nibble. Row order is normal, height, powered, offscreen and forced.",
+      "refs": [
+        "04C187"
+      ]
+    },
+    {
+      "base": "Flame Stag body direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Entrance refill countdown in actor updates. A zero result reloads two before either adding one HP or handing control to combat.",
+      "refs": [
+        "04C049",
+        "04C04F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FD73",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE8F",
+      "use": "00FD72",
+      "meaning": "Long event call into the role dispatcher."
+    },
+    {
+      "at": "04BE98",
+      "width": 2,
+      "bank": "04",
+      "target": "04BE9E",
+      "use": "04BE94",
+      "meaning": "Role $00 enters the body dispatcher."
+    },
+    {
+      "at": "04BE9A",
+      "width": 2,
+      "bank": "04",
+      "target": "04C923",
+      "use": "04BE94",
+      "meaning": "Role $02 enters the linked head."
+    },
+    {
+      "at": "04BE9C",
+      "width": 2,
+      "bank": "04",
+      "target": "04CA0C",
+      "use": "04BE94",
+      "meaning": "Role $04 enters the trail."
+    },
+    {
+      "at": "04BEA3",
+      "width": 2,
+      "bank": "04",
+      "target": "04BEA9",
+      "use": "04BEA0",
+      "meaning": "Mode $00 enters the admission and entrance dispatcher."
+    },
+    {
+      "at": "04BEA5",
+      "width": 2,
+      "bank": "04",
+      "target": "04C08C",
+      "use": "04BEA0",
+      "meaning": "Mode $02 enters combat."
+    },
+    {
+      "at": "04BEA7",
+      "width": 2,
+      "bank": "04",
+      "target": "04C250",
+      "use": "04BEA0",
+      "meaning": "Mode $04 starts defeat processing."
+    },
+    {
+      "at": "04C125",
+      "width": 2,
+      "bank": "04",
+      "target": "04C133",
+      "use": "04C096",
+      "meaning": "Action $00 chooses a new action."
+    },
+    {
+      "at": "04C127",
+      "width": 2,
+      "bank": "04",
+      "target": "04C19E",
+      "use": "04C096",
+      "meaning": "Action $02 dispatches recoil."
+    },
+    {
+      "at": "04C129",
+      "width": 2,
+      "bank": "04",
+      "target": "04C2FB",
+      "use": "04C096",
+      "meaning": "Action $04 enters the wall jump."
+    },
+    {
+      "at": "04C12B",
+      "width": 2,
+      "bank": "04",
+      "target": "04C454",
+      "use": "04C096",
+      "meaning": "Action $06 enters the dash."
+    },
+    {
+      "at": "04C12D",
+      "width": 2,
+      "bank": "04",
+      "target": "04C51B",
+      "use": "04C096",
+      "meaning": "Action $08 enters the wall rise."
+    },
+    {
+      "at": "04C12F",
+      "width": 2,
+      "bank": "04",
+      "target": "04C5FA",
+      "use": "04C096",
+      "meaning": "Action $0A enters the paired volley."
+    },
+    {
+      "at": "04C131",
+      "width": 2,
+      "bank": "04",
+      "target": "04C6D3",
+      "use": "04C096",
+      "meaning": "Action $0C enters the grab rush."
+    },
+    {
+      "at": "04C1A3",
+      "width": 2,
+      "bank": "04",
+      "target": "04C1A9",
+      "use": "04C1A0",
+      "meaning": "Recoil phase $00 initializes and falls into movement."
+    },
+    {
+      "at": "04C1A5",
+      "width": 2,
+      "bank": "04",
+      "target": "04C1F3",
+      "use": "04C1A0",
+      "meaning": "Recoil phase $02 resumes airborne motion."
+    },
+    {
+      "at": "04C1A7",
+      "width": 2,
+      "bank": "04",
+      "target": "04C231",
+      "use": "04C1A0",
+      "meaning": "Recoil phase $04 waits for the landing marker."
+    },
+    {
+      "at": "04C300",
+      "width": 2,
+      "bank": "04",
+      "target": "04C30E",
+      "use": "04C2FD",
+      "meaning": "The first wall-jump phase sets velocity and consumes the reversal request."
+    },
+    {
+      "at": "04C0F7",
+      "width": 2,
+      "bank": "04",
+      "target": "04CAC1",
+      "use": "04C0F6",
+      "meaning": "Local flash helper called on all nonlethal combat exits."
+    },
+    {
+      "at": "04C188",
+      "width": 2,
+      "bank": "06",
+      "target": "06D07C",
+      "use": "04C187",
+      "meaning": "Absolute indexed table base under DBR $06. Five rows of $10 single-byte combat offsets end at $06:D0CB."
+    },
+    {
+      "at": "04C191",
+      "width": 2,
+      "bank": "06",
+      "target": "06D044",
+      "use": "04C190",
+      "meaning": "Immediate descriptor address stored at +$20 for later use under the catalog's bank $06 convention."
+    },
+    {
+      "at": "04C17D",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "04C17C",
+      "meaning": "Shared RNG call executed even on a forced jump."
+    },
+    {
+      "at": "04BEAE",
+      "width": 2,
+      "bank": "04",
+      "target": "04BEB4",
+      "use": "04BEAB",
+      "meaning": "Mode zero, offset $00 begins admission."
+    },
+    {
+      "at": "04BEB0",
+      "width": 2,
+      "bank": "04",
+      "target": "04BEF8",
+      "use": "04BEAB",
+      "meaning": "Mode zero, offset $02 checks the load gate."
+    },
+    {
+      "at": "04BEB2",
+      "width": 2,
+      "bank": "04",
+      "target": "04BF7D",
+      "use": "04BEAB",
+      "meaning": "Mode zero, offset $04 selects the entrance dispatcher."
+    },
+    {
+      "at": "04BF91",
+      "width": 2,
+      "bank": "04",
+      "target": "04C049",
+      "use": "04BF7F",
+      "meaning": "Entrance phase $0A is the final word of the six-entry entrance table. It handles HP refill and combat handoff."
+    }
+  ],
+  "gaps": [
+    "The program-bank dispatch words are explicit. The data operands $D07C and $D044 use bank $06 per the revision catalog and matching tables. This excerpt does not establish the scheduler's data-bank setup or capture its live register values.",
+    "The reversal branch reads +$3E and +$3F together, but the visible reset, increment and consumption writes touch only +$3E. Check +$3F across slot reuse before treating the tested word as a Boolean. A low-byte increment also wraps at $FF.",
+    "The sign tests describe arena-sized coordinate differences. No general signed comparison with overflow correction is present. No emulator timing, weapon-slot arbitration, full fight or whole-scene parity is inferred.",
+    "Only the entry to the wall jump is included after recoil. The other attack interiors, later defeat processing, head and trail updates and shared collision helpers are outside this review."
+  ]
+}

@@ -1,0 +1,986 @@
+{
+  "id": "x2-intro-door",
+  "game": "X2",
+  "title": "Intro horizontal hatch, item scheduling and player action handoff",
+  "summary": "Static X2 USA analysis of stage 00 event 71, type 0 ID $06. The hatch promotes its own status to $FF as it sets $1F28. The held item loop still runs negative-status slots, while positive-status slots skip normal logic. Opening requests scroll Y from saved Y + 8 to $0510. Crossing integrates the player before comparing camera Y with the live minimum. Closing restores the saved speed but can replace the saved action request with $9E before player dispatch. The player action gate can defer either request. The item loops force 8-bit A and indexes at $00CFA7 and $00CFC9. The hatch uses local REP and SEP pairs, including 16-bit X for contact and 16-bit A for positions. The bank 08 player path uses byte actions and immediate masks. PHP and PLP wrappers here are entered with 8-bit A and indexes.",
+  "sources": [
+    "docs/bosses/review/x2-intro-door/Logic.md",
+    "MegaEDXCore/Research/mmx2-intro-hatch.json",
+    "docs/parity/x23-movies/README.md",
+    "tools/levels/test_native_boss_doors.py"
+  ],
+  "blocks": [
+    {
+      "at": "00CFA1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Normal item scan and switch to held processing.",
+      "notes": {
+        "00CFA1": "Force word A to load the first slot address. Entry widths do not affect this REP or the following TCD.",
+        "00CFA6": "Set DP to the current slot. Both loops traverse $1518 through $17E8 in $30-byte steps.",
+        "00CFA7": "Force byte A, X and Y before reading slot state.",
+        "00CFAB": "Skip empty slots but still sample the current hold byte.",
+        "00CFAD": "Snapshot coordinates and run the item by type.",
+        "00CFB3": "If this item just asserted the hold, continue through the held loop tail.",
+        "00CFB5": "Widen A and clear carry for DP + $30.",
+        "00CFBE": "Continue normal processing while the next DP is below $1818."
+      }
+    },
+    {
+      "at": "00CFC3",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Held item scan and negative-status exemption.",
+      "notes": {
+        "00CFC3": "Load the same first slot as the normal scan.",
+        "00CFC9": "Force byte widths for the held scan too.",
+        "00CFCD": "Status zero bypasses both action and visibility paths.",
+        "00CFCF": "A positive status takes only the conditional display path.",
+        "00CFD1": "A negative status still dispatches logic, skipping the normal coordinate snapshot. The admitted hatch stores $FF.",
+        "00CFD4": "Recheck the hold after this action."
+      }
+    },
+    {
+      "at": "00CFD6",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Held display path and return to normal processing.",
+      "notes": {
+        "00CFD8": "Skip the display call when +$0E bit 7 is clear.",
+        "00CFDA": "Process the visible positive-status slot without invoking its type handler.",
+        "00CFE1": "If the hold cleared, switch back through the normal tail before advancing DP.",
+        "00CFE3": "Clear carry and widen A for the held loop increment.",
+        "00CFEC": "Continue at the held TCD for the next of 16 slots."
+      }
+    },
+    {
+      "at": "00CFF1",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Normal snapshot and common type dispatch.",
+      "notes": {
+        "00CFF5": "Save integer X before the normal action.",
+        "00CFF9": "Save integer Y. Held dispatch enters immediately after this store.",
+        "00CFFB": "Common entry forces byte A. Both callers selected byte indexes.",
+        "00CFFF": "Clear bit 7 of the slot display flag before running logic.",
+        "00D003": "Double the byte ID for a local word table. ID $06 gives offset $0C.",
+        "00D005": "Tail-dispatch through bank 00. The wrapper RTS returns to the active scan."
+      }
+    },
+    {
+      "at": "00F5EA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 0 item $06 wrapper.",
+      "notes": {
+        "00F5EA": "Call the horizontal hatch in bank 01."
+      }
+    },
+    {
+      "at": "01DC93",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Hatch mode dispatch.",
+      "notes": {
+        "01DC93": "Use +$01 as a byte offset, already even.",
+        "01DC95": "Call one of five words in bank 01. No local bounds check."
+      }
+    },
+    {
+      "at": "01DCA3",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the contact and mode fields.",
+      "notes": {
+        "01DCA5": "Enter mode $02 for the next dispatch.",
+        "01DCAB": "Copy the first slot attribute from the long-address table.",
+        "01DCB3": "Install the second attribute with bit 5 set.",
+        "01DCB7": "Initialize +$12 to 4.",
+        "01DCBD": "Keep original integer Y across the later sprite displacement.",
+        "01DCC2": "Bind the $E361 contact descriptor in the bank 06 data layout.",
+        "01DCC8": "Set assembly index $1B.",
+        "01DCCC": "Select script 2."
+      }
+    },
+    {
+      "at": "01DCD1",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Admission predicate and overlap.",
+      "notes": {
+        "01DCD4": "With player +$30 clear, test overlap immediately.",
+        "01DCD9": "Otherwise a zero blink timer prevents admission.",
+        "01DCDD": "Pass the full player slot address in X.",
+        "01DCE0": "Test the current player descriptor against the hatch descriptor.",
+        "01DCE6": "Carry set admits the player. SEP #$10 preserved carry."
+      }
+    },
+    {
+      "at": "01DCE9",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "Request a hold, preserve motion and keep the hatch running.",
+      "notes": {
+        "01DCE9": "Request player action $18 unless already held.",
+        "01DCF2": "Copy native player Y speed before the opening sequence.",
+        "01DCFE": "Pass Y = word at $0A0B + $0100 to the bank 01 helper.",
+        "01DD06": "Set bit 0 of player +$0E.",
+        "01DD09": "Write one to each of six consecutive hold bytes.",
+        "01DD12": "Select held item processing at the next loop-tail test.",
+        "01DD1B": "Clear the enemy pool.",
+        "01DD1F": "Clear hostile shots.",
+        "01DD23": "Clear effects.",
+        "01DD27": "Clear player shot slots and reset weapon state.",
+        "01DD2D": "Make slot status negative. The held loop continues to dispatch this hatch.",
+        "01DD31": "Enter opening mode $04.",
+        "01DD33": "Write the open pattern at the saved origin.",
+        "01DD36": "Refresh visibility from scroll-relative coordinates.",
+        "01DD3E": "Submit command $F6 with Y = 1.",
+        "01DD44": "Submit command $F1.",
+        "01DD4A": "Submit the opening cue $36."
+      }
+    },
+    {
+      "at": "01DD4F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the opening marker.",
+      "notes": {
+        "01DD4F": "Advance the current script.",
+        "01DD55": "Bit 7 of +$0F ends this wait.",
+        "01DD57": "Refresh visibility on unmarked updates."
+      }
+    },
+    {
+      "at": "01DD5C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Set vertical crossing targets.",
+      "notes": {
+        "01DD5C": "Repeat the open map write on the marker.",
+        "01DD61": "Select crossing mode $06.",
+        "01DD68": "Install signed 8.8 speed $FF40. Subtracting it advances Y by 192 subpixels.",
+        "01DD71": "Request minimum scroll Y = saved hatch Y + 8, giving 767 here.",
+        "01DD77": "Request maximum scroll Y = 1296. Neither horizontal limit is written."
+      }
+    },
+    {
+      "at": "01DD7D",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Move before testing exact scroll equality.",
+      "notes": {
+        "01DD81": "Switch DP from the hatch to player $09D8.",
+        "01DD82": "Integrate Y even on the update that will start closing.",
+        "01DD86": "Restore hatch DP before reading its fields.",
+        "01DD8C": "Compare current scroll Y against the live request.",
+        "01DD91": "Any inequality leaves mode $06 unchanged. SEP #$20 preserved Z.",
+        "01DD95": "Select closing script 3.",
+        "01DD9B": "Enter mode $08.",
+        "01DDA5": "Displace hatch Y by 16 from the saved origin.",
+        "01DDAB": "Parameter bit 7 clear chooses the alternate cue.",
+        "01DDAF": "The Intro parameter $80 selects cue $37."
+      }
+    },
+    {
+      "at": "01DDB4",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate close cue.",
+      "notes": {
+        "01DDB6": "Submit $36 if the high parameter bit is clear."
+      }
+    },
+    {
+      "at": "01DDBB",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the closing marker.",
+      "notes": {
+        "01DDBB": "Advance the closing script.",
+        "01DDC1": "A negative marker takes the release path.",
+        "01DDC3": "Refresh visibility while waiting."
+      }
+    },
+    {
+      "at": "01DDC8",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Release the player and retire the hatch.",
+      "notes": {
+        "01DDC8": "Restore both rows using the original Y.",
+        "01DDCB": "Queue the saved action and arm step restoration.",
+        "01DDCF": "Immediately reconsider that request using HP and player +$A5 bit 4.",
+        "01DDD3": "Clear the same six hold bytes used on admission.",
+        "01DDDC": "The item loop can return to normal dispatch for the following slot.",
+        "01DDE9": "Restore saved Y speed independently of which action request survived.",
+        "01DDEE": "Retire this hatch after the restoration."
+      }
+    },
+    {
+      "at": "00DA02",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Signed Y integration through player DP.",
+      "notes": {
+        "00DA02": "Save caller widths for the return through either sign path.",
+        "00DA08": "Subtract the 8.8 speed from the fraction and low integer byte.",
+        "00DA0A": "Retain the fractional remainder. Carry still records the low-word borrow.",
+        "00DA10": "Test the sign of the speed high byte without disturbing carry.",
+        "00DA14": "Nonnegative speed uses $00 as the sign extension.",
+        "00DA16": "Update the high position byte with borrow."
+      }
+    },
+    {
+      "at": "00DA19",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Nonnegative speed return.",
+      "notes": {
+        "00DA19": "Caller widths restored by PLP."
+      }
+    },
+    {
+      "at": "00DA1A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Negative speed high-byte correction.",
+      "notes": {
+        "00DA1C": "The hatch uses this $FF sign extension. Add one to the high byte only when the low subtraction had no borrow.",
+        "00DA1E": "Complete the 24-bit position update."
+      }
+    },
+    {
+      "at": "00DA21",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Negative speed return.",
+      "notes": {
+        "00DA21": "Return to the hatch with its original status flags."
+      }
+    },
+    {
+      "at": "08DC64",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Hold entry with an existing request.",
+      "notes": {
+        "08DC65": "Both action and request are bytes.",
+        "08DC6C": "An already active $18 uses a separate cancellation path.",
+        "08DC71": "No pending high bit means save the current action and step instead.",
+        "08DC73": "A pending request takes precedence and receives a saved step of zero.",
+        "08DC76": "Preserve the full pending byte including its high bit.",
+        "08DC79": "Continue to the shared hold request."
+      }
+    },
+    {
+      "at": "08DC7B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Hold entry with the current action.",
+      "notes": {
+        "08DC7B": "Save the current action still in A.",
+        "08DC81": "Save its step at player +$A6.",
+        "08DC86": "Set +$6E to one on either new hold path.",
+        "08DC8B": "Queue $98, the pending flag plus action $18.",
+        "08DC90": "Suppress step restoration for this hold."
+      }
+    },
+    {
+      "at": "08DC94",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "New hold return.",
+      "notes": {
+        "08DC94": "PLP restored hatch caller widths."
+      }
+    },
+    {
+      "at": "08DC95",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Already held.",
+      "notes": {
+        "08DC97": "Clear the pending bit without overwriting the saved action or step."
+      }
+    },
+    {
+      "at": "08DC9B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Existing hold return.",
+      "notes": {
+        "08DC9B": "Return with original status."
+      }
+    },
+    {
+      "at": "08DC9C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "First close call queues the saved pair.",
+      "notes": {
+        "08DCA4": "Set the pending bit on the saved action and queue it.",
+        "08DCA9": "Set bit 7 so a successful dispatch restores +$A6 after action initialization.",
+        "08DCAC": "Clear +$6E before the second close call."
+      }
+    },
+    {
+      "at": "08DCB0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Restore request return.",
+      "notes": {
+        "08DCB0": "Return to the second close call."
+      }
+    },
+    {
+      "at": "08DCDD",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Second close call conditionally replaces the request.",
+      "notes": {
+        "08DCE2": "Zero low seven HP bits leave the saved request and restore flag intact.",
+        "08DCE9": "When bit 4 is set, retain the saved pair and set another flag.",
+        "08DCED": "Otherwise replace the queued action with $9E, selecting action $1E.",
+        "08DCF2": "Cancel step restoration for the replacement.",
+        "08DCF5": "Set +$6E to $80, using A preserved by TRB.",
+        "08DCF8": "Clear the player +$30 admission blocker on this branch."
+      }
+    },
+    {
+      "at": "08DCFC",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate release and common early return.",
+      "notes": {
+        "08DCFE": "Set +$A5 bit 5 without touching bit 7 or the pending action.",
+        "08DD01": "Zero HP branches directly here."
+      }
+    },
+    {
+      "at": "0895DF",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Blink processing before player action consumption.",
+      "notes": {
+        "0895E1": "A zero blink timer skips this visibility and expiry logic.",
+        "0895E7": "Copy blink parity into player +$0E.",
+        "0895ED": "Active action $18 skips the countdown. This tests the current action.",
+        "0895F1": "A remaining nonzero timer preserves +$30.",
+        "0895F5": "Force visibility on expiry.",
+        "0895F7": "Clear the same +$30 that the hatch tests."
+      }
+    },
+    {
+      "at": "089611",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Consume an allowed action request, then dispatch.",
+      "notes": {
+        "089613": "If no high bit is set, dispatch the current action.",
+        "089615": "Check the current action against the pending request.",
+        "089618": "A zero result bypasses consumption and leaves the request queued.",
+        "08961C": "Remove bit 7 from an accepted request.",
+        "08961E": "Install the action and reset its step.",
+        "089623": "Skip restoration if +$A5 bit 7 is clear.",
+        "089627": "Consume the restore flag once.",
+        "08962B": "Replace the zero step with the saved step.",
+        "08962D": "Clear the consumed request byte.",
+        "089631": "The action itself is the word-table byte offset. $18 returns immediately, $1E dispatches by step."
+      }
+    },
+    {
+      "at": "08B99E",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Action gate returns permission via Z.",
+      "notes": {
+        "08B9A2": "Current action $0C returns with Z set from CMP, so the caller leaves the request untouched.",
+        "08B9A6": "Other actions except $58 return with Z clear, accepting the request.",
+        "08B9AC": "Current action $58 permits only request $8C, excluding both $98 and $9E.",
+        "08B9AE": "Return Z set on rejection."
+      }
+    },
+    {
+      "at": "08B9B1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action $58 exception.",
+      "notes": {
+        "08B9B1": "Force Z clear for request $8C."
+      }
+    },
+    {
+      "at": "08C664",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Action initializer.",
+      "notes": {
+        "08C664": "Write the unflagged action.",
+        "08C666": "Reset the step before any optional restoration."
+      }
+    },
+    {
+      "at": "08A734",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Action $18.",
+      "notes": {
+        "08A734": "The action body is a bare return. The hatch has its own Y integrator call."
+      }
+    },
+    {
+      "at": "08A73E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action $1E.",
+      "notes": {
+        "08A73E": "The replacement path starts with step zero.",
+        "08A740": "Use the step as a word-table byte offset in bank 08."
+      }
+    },
+    {
+      "at": "08A749",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "First update of replacement action $1E.",
+      "notes": {
+        "08A74B": "Initialize +$6F to $49.",
+        "08A74D": "Clear +$64.",
+        "08A753": "Select a distinct step when +$5E bit 2 is set.",
+        "08A757": "Select step 2 on a clear bit.",
+        "08A75B": "Pass $4F to the script wrapper.",
+        "08A75E": "Tail-call the movement helper."
+      }
+    },
+    {
+      "at": "08A761",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate first update of action $1E.",
+      "notes": {
+        "08A763": "Select step 4 when +$5E bit 2 is set.",
+        "08A765": "Clear +$2F on this branch.",
+        "08A767": "Clear +$55 too.",
+        "08A76B": "Tail-call the script wrapper with $49."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Item slot DP, $1518 + $30 times slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Sixteen slots indexed 0 through 15. Zero is inactive, bit 7 enables logic during held processing. The admitted hatch writes $FF.",
+      "refs": [
+        "00CFA9",
+        "00CFCB",
+        "01DD2D"
+      ]
+    },
+    {
+      "base": "Item slot DP",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Hatch mode in even byte offsets $00, $02, $04, $06 and $08.",
+      "refs": [
+        "01DC93",
+        "01DCA5",
+        "01DD31",
+        "01DD61",
+        "01DD9B"
+      ]
+    },
+    {
+      "base": "Item slot DP",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels. The closing display shifts by 16 while the saved origin remains fixed.",
+      "refs": [
+        "00CFF7",
+        "01DCBB",
+        "01DDA5"
+      ]
+    },
+    {
+      "base": "Item slot DP",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 0 item ID. Doubling ID $06 selects the hatch wrapper.",
+      "refs": [
+        "00D001"
+      ]
+    },
+    {
+      "base": "Item slot DP",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter $80 for this event. Bit 7 selects the close cue. The open-map helper uses the lower seven bits.",
+      "refs": [
+        "01DDA9"
+      ]
+    },
+    {
+      "base": "Item slot DP",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script marker. Bit 7 admits each transition out of an animation wait.",
+      "refs": [
+        "01DD53",
+        "01DDBF"
+      ]
+    },
+    {
+      "base": "Item slot DP",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Original integer Y, 759 at event 71. Used for both the minimum scroll request and closing displacement.",
+      "refs": [
+        "01DCBD",
+        "01DD6B",
+        "01DD9F"
+      ]
+    },
+    {
+      "base": "Item slot DP",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Saved player Y speed, signed 8.8. Only restored after the closing marker.",
+      "refs": [
+        "01DCF2",
+        "01DDE7"
+      ]
+    },
+    {
+      "base": "Item slot DP",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Contact descriptor word $E361. Bank 06 has signed zero offsets and unsigned radii 12 and 13 for this hatch.",
+      "refs": [
+        "01DCC2",
+        "01DCE0"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F25",
+      "size": 6,
+      "meaning": "Six one-byte hold flags set to one on initial admission and cleared together at release. The fourth byte $1F28 chooses which item loop tail continues.",
+      "refs": [
+        "01DD09",
+        "01DD12",
+        "01DD18",
+        "00CFB0",
+        "00CFDE",
+        "01DDD3",
+        "01DDDC",
+        "01DDE2"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Current integer scroll Y in pixels. Exact equality after player motion permits closing.",
+      "refs": [
+        "01DD89"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E78",
+      "size": 2,
+      "meaning": "Requested minimum scroll Y in pixels, re-read during crossing.",
+      "refs": [
+        "01DD71",
+        "01DD8C"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E7E",
+      "size": 2,
+      "meaning": "Requested maximum scroll Y in pixels, set to $0510.",
+      "refs": [
+        "01DD77"
+      ]
+    },
+    {
+      "base": "Player DP $09D8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Current action at $09DA. Even byte offset into the bank 08 dispatch table.",
+      "refs": [
+        "08DC67",
+        "0895E9",
+        "08B99E",
+        "08C664",
+        "08962F"
+      ]
+    },
+    {
+      "base": "Player DP $09D8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Current step at $09DB, reset when an action is installed and optionally replaced by the saved byte.",
+      "refs": [
+        "08DC7E",
+        "08C666",
+        "08962B",
+        "08A73E",
+        "08A757",
+        "08A763"
+      ]
+    },
+    {
+      "base": "Player DP $09D8",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y coordinate with fraction at $09DF and integer word at $09E0. Integration subtracts sign-extended velocity with borrow.",
+      "refs": [
+        "00DA05",
+        "00DA0A",
+        "00DA16",
+        "00DA1E"
+      ]
+    },
+    {
+      "base": "Player DP $09D8",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical speed at $09F4. The door installs $FF40, producing +0.75 pixel per integration.",
+      "refs": [
+        "01DCEF",
+        "01DD68",
+        "00DA08",
+        "00DA0E",
+        "01DDE9"
+      ]
+    },
+    {
+      "base": "Player DP $09D8",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP at $09FF. Release tests only the low seven bits.",
+      "refs": [
+        "08DCDD",
+        "08DCE0"
+      ]
+    },
+    {
+      "base": "Player DP $09D8",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Admission blocker at $0A08, bypassed by a nonzero blink timer. The replacement request clears it.",
+      "refs": [
+        "01DCD1",
+        "0895F7",
+        "08DCF8"
+      ]
+    },
+    {
+      "base": "Player DP $09D8",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Bit 2 chooses step 4 over step 2 on entry to action $1E.",
+      "refs": [
+        "08A74F",
+        "08A751"
+      ]
+    },
+    {
+      "base": "Player DP $09D8",
+      "offset": "+$6A",
+      "size": 1,
+      "meaning": "Saved action byte at $0A42. A pending request supersedes the current action when entering a new hold.",
+      "refs": [
+        "08DC76",
+        "08DC7B",
+        "08DC9F"
+      ]
+    },
+    {
+      "base": "Player DP $09D8",
+      "offset": "+$6B",
+      "size": 1,
+      "meaning": "Blink timer at $0A43. Active $18 bypasses its decrement in the normal player update.",
+      "refs": [
+        "01DCD6",
+        "0895DF",
+        "0895EF"
+      ]
+    },
+    {
+      "base": "Player DP $09D8",
+      "offset": "+$6E",
+      "size": 1,
+      "meaning": "Byte at $0A46 set to 1 on a new hold, cleared by restore, then set to $80 if the replacement path runs.",
+      "refs": [
+        "08DC86",
+        "08DCAC",
+        "08DCF5"
+      ]
+    },
+    {
+      "base": "Player DP $09D8",
+      "offset": "+$A3",
+      "size": 1,
+      "meaning": "Pending action at $0A7B. Bit 7 requests a change, bits 0 through 6 identify the action. Rejected requests survive this dispatch.",
+      "refs": [
+        "08DC6E",
+        "08DC8B",
+        "08DC97",
+        "08DCA4",
+        "08DCED",
+        "089611",
+        "08962D"
+      ]
+    },
+    {
+      "base": "Player DP $09D8",
+      "offset": "+$A5",
+      "size": 1,
+      "meaning": "Flags at $0A7D. Bit 7 requests saved-step restoration. On a living release, bit 4 suppresses the replacement and causes bit 5 to be set.",
+      "refs": [
+        "08DC90",
+        "08DCA9",
+        "08DCE4",
+        "08DCF2",
+        "08DCFE",
+        "089621",
+        "089627"
+      ]
+    },
+    {
+      "base": "Player DP $09D8",
+      "offset": "+$A6",
+      "size": 1,
+      "meaning": "Saved step at $0A7E. Zero for a saved pending action. Otherwise the interrupted step is kept.",
+      "refs": [
+        "08DC73",
+        "08DC81",
+        "089629"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00CFAE",
+      "width": 2,
+      "bank": "00",
+      "target": "00CFF1",
+      "use": "00CFAD",
+      "meaning": "Normal slot call with a coordinate snapshot."
+    },
+    {
+      "at": "00CFD2",
+      "width": 2,
+      "bank": "00",
+      "target": "00CFFB",
+      "use": "00CFD1",
+      "meaning": "Negative-status held slot enters directly at the common dispatch."
+    },
+    {
+      "at": "00F5A6",
+      "width": 2,
+      "bank": "00",
+      "target": "00F5EA",
+      "use": "00D005",
+      "meaning": "Bank 00 type 0 table $F59A plus 2 times ID $06."
+    },
+    {
+      "at": "00F5EB",
+      "width": 3,
+      "bank": "01",
+      "target": "01DC93",
+      "use": "00F5EA",
+      "meaning": "Long entry into the horizontal hatch dispatcher."
+    },
+    {
+      "at": "01DC99",
+      "width": 2,
+      "bank": "01",
+      "target": "01DCA3",
+      "use": "01DC95",
+      "meaning": "Bank 01 table at $DC99, mode $00 to initialize. Five local words indexed by byte offset."
+    },
+    {
+      "at": "01DC9B",
+      "width": 2,
+      "bank": "01",
+      "target": "01DCD1",
+      "use": "01DC95",
+      "meaning": "Bank 01 table at $DC99, mode $02 to test admission. Five local words indexed by byte offset."
+    },
+    {
+      "at": "01DC9D",
+      "width": 2,
+      "bank": "01",
+      "target": "01DD4F",
+      "use": "01DC95",
+      "meaning": "Bank 01 table at $DC99, mode $04 to open. Five local words indexed by byte offset."
+    },
+    {
+      "at": "01DC9F",
+      "width": 2,
+      "bank": "01",
+      "target": "01DD7D",
+      "use": "01DC95",
+      "meaning": "Bank 01 table at $DC99, mode $06 to cross. Five local words indexed by byte offset."
+    },
+    {
+      "at": "01DCA1",
+      "width": 2,
+      "bank": "01",
+      "target": "01DDBB",
+      "use": "01DC95",
+      "meaning": "Bank 01 table at $DC99, mode $08 to close. Five local words indexed by byte offset."
+    },
+    {
+      "at": "01DCE1",
+      "width": 3,
+      "bank": "08",
+      "target": "08D865",
+      "use": "01DCE0",
+      "meaning": "Overlap routine receiving the player slot in 16-bit X."
+    },
+    {
+      "at": "01DCEA",
+      "width": 3,
+      "bank": "08",
+      "target": "08DC64",
+      "use": "01DCE9",
+      "meaning": "Queue the hold."
+    },
+    {
+      "at": "01DD34",
+      "width": 2,
+      "bank": "01",
+      "target": "01DE92",
+      "use": "01DD33",
+      "meaning": "Open the hatch maps on admission."
+    },
+    {
+      "at": "01DD5D",
+      "width": 2,
+      "bank": "01",
+      "target": "01DE92",
+      "use": "01DD5C",
+      "meaning": "Refresh the same open pattern on the marker."
+    },
+    {
+      "at": "01DD83",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA02",
+      "use": "01DD82",
+      "meaning": "Run the shared vertical integrator with player DP."
+    },
+    {
+      "at": "01DDC9",
+      "width": 2,
+      "bank": "01",
+      "target": "01DDF3",
+      "use": "01DDC8",
+      "meaning": "Restore the closed maps."
+    },
+    {
+      "at": "01DDCC",
+      "width": 3,
+      "bank": "08",
+      "target": "08DC9C",
+      "use": "01DDCB",
+      "meaning": "Queue saved action and step."
+    },
+    {
+      "at": "01DDD0",
+      "width": 3,
+      "bank": "08",
+      "target": "08DCDD",
+      "use": "01DDCF",
+      "meaning": "Conditionally override the queued request."
+    },
+    {
+      "at": "089616",
+      "width": 2,
+      "bank": "08",
+      "target": "08B99E",
+      "use": "089615",
+      "meaning": "Check whether the action can be installed."
+    },
+    {
+      "at": "08961F",
+      "width": 2,
+      "bank": "08",
+      "target": "08C664",
+      "use": "08961E",
+      "meaning": "Install the action and reset the step."
+    },
+    {
+      "at": "08964C",
+      "width": 2,
+      "bank": "08",
+      "target": "08A734",
+      "use": "089631",
+      "meaning": "Bank 08 action table $9634 plus byte offset $18. The held action returns immediately."
+    },
+    {
+      "at": "089652",
+      "width": 2,
+      "bank": "08",
+      "target": "08A73E",
+      "use": "089631",
+      "meaning": "Bank 08 action table $9634 plus byte offset $1E. Dispatch again by step."
+    },
+    {
+      "at": "08A743",
+      "width": 2,
+      "bank": "08",
+      "target": "08A749",
+      "use": "08A740",
+      "meaning": "First local word at $A743, selected by step zero after a replacement request."
+    }
+  ],
+  "gaps": [
+    "Static decoding cannot identify the update that switches from the door minimum 767 to the separate camera event 68 minimum 768, nor the frame of boss admission.",
+    "The entry selectors for the two item loops, the full lifetime of the other five hold bytes and the producer of player +$A5 bit 4 remain outside this trace. The bit-5 write is proven here, its later consumer is not.",
+    "No emulator playback or whole-scene comparison was performed. The player action gate applies only when the normal dispatcher is reached. No timing or frequency is assumed for rejected requests."
+  ]
+}

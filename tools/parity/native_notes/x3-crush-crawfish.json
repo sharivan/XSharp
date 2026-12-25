@@ -1,0 +1,1120 @@
+{
+  "id": "x3-crush-crawfish",
+  "game": "X3",
+  "title": "Crush Crawfish detached pincer and owner acknowledgment",
+  "summary": "Static review of X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Event $54 selects action 4 through a byte-offset table. The body stores the throw angle at windup, samples the marker later and clears attachment even if all eight projectile slots are occupied. Projectile $24 role zero counts outward moves including the terrain correction, negates both speeds on any terrain flag, then acknowledges the owner instead of moving on the last return tick. This tick still reaches both contact passes but bypasses the visibility refresh. Body mode 4 published in $1F54 diverts even pending cleanup to a separate effect request before slot release. The M8/X8 dispatch convention is consistent with byte-sized adjacent state fields, immediate vector selectors, SEP exits and the local REP/SEP pairs. Wide X is retained across allocation and owner accesses. No emulator or XSharp execution was performed.",
+  "sources": [
+    "docs/bosses/review/X3-CrushCrawfish.md",
+    "docs/bosses/review/crush-crawfish/Projectile.md",
+    "docs/bosses/review/crush-crawfish/Contact.md",
+    "XSharp.Bosses.X3/Controllers/CrushCrawfishControl.cs",
+    "XSharp.Bosses.X3/Controllers/CrushCrawfishProjectileControl.cs",
+    "XSharp.Bosses.X3/CrushCrawfishShot.cs",
+    "XSharp.Tests/X3CrushCrawfishControlTests.cs",
+    "XSharp.Tests/X3CrushCrawfishProjectileControlTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "03D0EB",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Seed the body flags before arena placement.",
+      "notes": {
+        "03D0EB": "Start the aerial attack alternator at zero.",
+        "03D0EF": "Clear the byte later touched by the detached wait.",
+        "03D0F3": "Initialize +$3C to $80, with the pincer attached.",
+        "03D0F7": "Set body contact damage to four.",
+        "03D0FF": "Seed facing and attribute flags with $29.",
+        "03D101": "Save the same mask for child attribute construction.",
+        "03D103": "Resolve facing against the player before changing coordinates."
+      }
+    },
+    {
+      "at": "03D1EA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch combat actions by even byte offset.",
+      "notes": {
+        "03D1EA": "Read the body action byte.",
+        "03D1EC": "The seven words at $03:D2A3 serve offsets 0 through 12. Offset 4 enters pincer dispatch."
+      }
+    },
+    {
+      "at": "03D50C",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Select the next aerial attack after the body wait expires.",
+      "notes": {
+        "03D50C": "Read the low byte of integer player Y.",
+        "03D511": "Unsigned Y at least $90 takes the ground decision outside this trace.",
+        "03D515": "Invert bit 1 of the aerial alternator.",
+        "03D517": "Preserve the alternation across attacks.",
+        "03D51B": "A cleared bit chooses the volley at $03:D524.",
+        "03D51F": "The set bit chooses pincer action 4.",
+        "03D521": "Start that action at step zero."
+      }
+    },
+    {
+      "at": "03D439",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch windup, release and return wait.",
+      "notes": {
+        "03D439": "Read the byte offset from the body step.",
+        "03D43B": "Index three consecutive words in bank $03, using offsets 0, 2 or 4."
+      }
+    },
+    {
+      "at": "03D444",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Latch the throw direction and elevation on the windup update.",
+      "notes": {
+        "03D446": "Advance the body to step 2.",
+        "03D448": "Refresh the horizontal facing bit once.",
+        "03D44C": "Prepare horizontal selector zero.",
+        "03D44E": "Read only the low byte of player Y again.",
+        "03D451": "Bit 7 set retains horizontal aim, including $80 through $8F on an unchanged aerial decision.",
+        "03D455": "Below $80, save selector 2 for the diagonal throw.",
+        "03D459": "Start body animation 2."
+      }
+    },
+    {
+      "at": "03D45E",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Release once the marker contains bit 6.",
+      "notes": {
+        "03D460": "Check marker mask $40.",
+        "03D462": "With a clear bit the step remains unchanged.",
+        "03D464": "Attempt to create role zero.",
+        "03D469": "Clear only bit 7 of body +$3C on either allocator result.",
+        "03D46D": "Request the release cue even after a failed allocation.",
+        "03D473": "Enter step 4 without checking the child slot.",
+        "03D477": "Select detached body animation 6."
+      }
+    },
+    {
+      "at": "03D47C",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the child to restore the attachment bit.",
+      "notes": {
+        "03D47E": "Expose bit 0 of +$3D in carry.",
+        "03D47F": "Skip the one-bit write if already set.",
+        "03D483": "Set bit 0 without disturbing the other flags.",
+        "03D485": "Read the owner byte shared with the child.",
+        "03D487": "Bit 7 clear returns immediately. This step has no local timeout.",
+        "03D489": "Clear the entire +$3D byte on acknowledgment.",
+        "03D48D": "Set the next decision delay to 30.",
+        "03D491": "Switch action to 8. This path leaves +$03 untouched.",
+        "03D495": "Select idle animation zero."
+      }
+    },
+    {
+      "at": "03D5F4",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate projectile $24 and specialize it as role zero.",
+      "notes": {
+        "03D5F4": "Use a word index to address the child slot.",
+        "03D5F6": "Scan the eight-slot pool. The callee returns with 8-bit A, 16-bit X and an explicit Z result.",
+        "03D5FA": "Z clear skips all child stores on exhaustion.",
+        "03D5FC": "Initialize the shared projectile fields through X.",
+        "03D601": "Copy +$16 again after the shared initialization.",
+        "03D608": "Repeat the combined body flags store.",
+        "03D60F": "Copy the body word at +$31 before the child sets its own value.",
+        "03D614": "Zero selects the pincer role.",
+        "03D617": "Both exits restore byte-sized A and X."
+      }
+    },
+    {
+      "at": "02D8DE",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Scan eight projectile slots in ascending address order.",
+      "notes": {
+        "02D8DE": "Widen the accumulator and both indexes.",
+        "02D8E0": "Start with slot $1318.",
+        "02D8E3": "Read a word spanning status and mode.",
+        "02D8E6": "A zero word identifies the free slot.",
+        "02D8EA": "Add a $40-byte stride.",
+        "02D8F1": "Repeat below the exclusive limit $1518.",
+        "02D8F5": "A = 1 clears Z on the failure exit."
+      }
+    },
+    {
+      "at": "02D8F8",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Return the chosen slot in X with Z set.",
+      "notes": {
+        "02D8F8": "Restore byte accumulator access.",
+        "02D8FC": "Set the initial receiver byte to 3. The pincer later selects $0D.",
+        "02D8FF": "SEP #$22 explicitly sets Z while leaving X wide."
+      }
+    },
+    {
+      "at": "03D664",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the projectile at the body integer position.",
+      "notes": {
+        "03D666": "Activate the selected slot.",
+        "03D66B": "Store projectile ID $24.",
+        "03D66E": "Start the child in mode zero.",
+        "03D673": "Propagate the body +$18 byte.",
+        "03D678": "Copy the body +$16 byte.",
+        "03D67F": "Combine body +$11 with mask +$38 for the child.",
+        "03D686": "Copy integer X only, leaving child +$04 untouched.",
+        "03D68B": "Copy integer Y only, leaving child +$07 untouched.",
+        "03D68E": "Transfer the current body direct-page register to the wide accumulator.",
+        "03D68F": "Store that 16-bit body base in the child, later loaded into X.",
+        "03D692": "Return with M8/X16 to the factory."
+      }
+    },
+    {
+      "at": "08A7CA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Read the mode of projectile $24.",
+      "notes": {
+        "08A7CA": "Use +$01 as a byte offset.",
+        "08A7CC": "Dispatch through bank $08 words at $A7CF. This path uses offsets 0, 2 and 4."
+      }
+    },
+    {
+      "at": "08A7DB",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Prime the new slot without moving.",
+      "notes": {
+        "08A7DD": "Select active mode 2.",
+        "08A7DF": "Clear the secondary state.",
+        "08A7E1": "Clear the step for pincer setup.",
+        "08A7E3": "Return before the active mode handler."
+      }
+    },
+    {
+      "at": "08A7E4",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Check published defeat before the role handler.",
+      "notes": {
+        "08A7E4": "Read the global mode published at $03:D25E.",
+        "08A7E9": "Except for mode 4, proceed to the stored role.",
+        "08A7ED": "Enter cleanup mode immediately.",
+        "08A7F1": "Write role 6 provisionally. The next handler tests the mirror again.",
+        "08A7F3": "Skip movement and normal owner acknowledgment."
+      }
+    },
+    {
+      "at": "08A7F6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the active projectile role.",
+      "notes": {
+        "08A7F6": "The factory stores the role as an even offset, not an ordinal.",
+        "08A7F8": "Offsets 0, 2, 4 and 6 select words relative to $08:A7FB."
+      }
+    },
+    {
+      "at": "08A803",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Run the pincer step before contact and animation.",
+      "notes": {
+        "08A803": "Read the pincer step from +$03.",
+        "08A805": "Call the setup, outbound or return routine through the three bank $08 words.",
+        "08A808": "Poll weapons after every step, including acknowledgment.",
+        "08A80C": "Run the player contact routine after weapon polling.",
+        "08A810": "Advance the selected animation.",
+        "08A814": "Tail-transfer to the common final routine."
+      }
+    },
+    {
+      "at": "08A81E",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Read the saved throw angle through the owner link.",
+      "notes": {
+        "08A81E": "Widen both index registers for the body address.",
+        "08A820": "Use the body direct-page base saved at $03:D68F.",
+        "08A822": "Load the windup selector from body +$35.",
+        "08A825": "Retain it locally for both script selections.",
+        "08A829": "Z still reflects the owner byte. Zero selects the horizontal branch.",
+        "08A82F": "A clear child facing bit selects the negative-X diagonal.",
+        "08A831": "Offset $10 gives (+361,+361) before doubling.",
+        "08A833": "Join the vector load."
+      }
+    },
+    {
+      "at": "08A835",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the left diagonal.",
+      "notes": {
+        "08A835": "Offset $70 gives (-361,+361) before doubling.",
+        "08A837": "Continue at the common vector load."
+      }
+    },
+    {
+      "at": "08A839",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Choose horizontal travel from facing bit 6.",
+      "notes": {
+        "08A83D": "Branch left when bit 6 is clear.",
+        "08A83F": "Offset $20 gives (+512,0) before doubling.",
+        "08A841": "Continue at the common vector load."
+      }
+    },
+    {
+      "at": "08A843",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Choose horizontal travel to the left.",
+      "notes": {
+        "08A843": "Offset $60 gives (-512,0) before doubling."
+      }
+    },
+    {
+      "at": "08A845",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Double both signed vector words and initialize contact and script fields.",
+      "notes": {
+        "08A845": "Use 16-bit A and the selected 8-bit byte offset.",
+        "08A847": "Read X from a four-byte vector record at $06:E18E + X.",
+        "08A84C": "Store the doubled horizontal component.",
+        "08A84E": "Read the adjacent vertical word.",
+        "08A853": "Positive stored Y moves upward because integration subtracts this word.",
+        "08A858": "Write descriptor offset $EF74.",
+        "08A85D": "Overwrite the copied +$31 word with $F128.",
+        "08A863": "Set bit 6 of child status without clearing the active bit.",
+        "08A865": "Reset the byte counter before motion.",
+        "08A869": "Set step 2 for the next update.",
+        "08A86D": "Set contact damage to four.",
+        "08A86F": "Set health to four.",
+        "08A873": "Select receiver $0D.",
+        "08A87A": "Apply script 8 or 10 from the saved selector plus eight.",
+        "08A87E": "Refresh visibility before the common collision calls."
+      }
+    },
+    {
+      "at": "08A883",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Count each outward move and reverse both components on first contact.",
+      "notes": {
+        "08A883": "Increment the byte counter before moving, including the impact tick.",
+        "08A885": "Integrate the two velocity components.",
+        "08A889": "Run the terrain correction before inspecting the flags.",
+        "08A88F": "Zero flags skip both negations and the script change.",
+        "08A899": "Complement and increment the horizontal word to negate it.",
+        "08A8A1": "Negate vertical speed even for a side contact. Retain the corrected position.",
+        "08A8AA": "Select return script 7 or 9 using the same saved selector.",
+        "08A8B0": "Set pincer step 4.",
+        "08A8B2": "Both outbound paths refresh visibility."
+      }
+    },
+    {
+      "at": "08A8B7",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Count down before any return move.",
+      "notes": {
+        "08A8B7": "Decrement the byte count with no saturation.",
+        "08A8B9": "Zero acknowledges the owner immediately. For a nonwrapping outward count N this yields N - 1 return moves.",
+        "08A8BB": "Move with reversed speed, skipping terrain checks.",
+        "08A8BF": "Continue at the return visibility refresh."
+      }
+    },
+    {
+      "at": "08A8C1",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Acknowledge the owner and queue ordinary cleanup.",
+      "notes": {
+        "08A8C3": "Mode 4 sends the next dispatch to cleanup.",
+        "08A8C5": "Clear the secondary state.",
+        "08A8C7": "Clear the motion step.",
+        "08A8CB": "Reload the linked body address with 16-bit X.",
+        "08A8CD": "Read body flags directly through the link.",
+        "08A8D2": "Set bit 7 while preserving all seven lower bits.",
+        "08A8D7": "Return directly to $08:A808 without a move, owner position snap or visibility refresh."
+      }
+    },
+    {
+      "at": "08A8D8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh only on nonterminal return moves.",
+      "notes": {
+        "08A8D8": "Recompute visibility after integration.",
+        "08A8DC": "Resume the common weapon and player checks."
+      }
+    },
+    {
+      "at": "03D244",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the defeat animation from attachment state.",
+      "notes": {
+        "03D246": "Set body mode 4 for defeat.",
+        "03D248": "Clear the action.",
+        "03D24A": "Clear the step.",
+        "03D24C": "Reset body +$3A, distinct from the child distance byte.",
+        "03D250": "A missing pincer selects animation $0D.",
+        "03D252": "An attached pincer selects animation $0C.",
+        "03D254": "Converge on animation selection."
+      }
+    },
+    {
+      "at": "03D256",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Select the detached defeat animation.",
+      "notes": {
+        "03D256": "Use $0D when the attachment flag is clear."
+      }
+    },
+    {
+      "at": "03D258",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Install the defeat animation before publishing the mode.",
+      "notes": {
+        "03D258": "Apply the selector chosen by the attachment test."
+      }
+    },
+    {
+      "at": "03D25C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Mirror the body state for projectile dispatch.",
+      "notes": {
+        "03D25E": "Publish body mode, including 4 on defeat.",
+        "03D263": "Publish body action.",
+        "03D268": "Publish body step.",
+        "03D26B": "Refresh body visibility.",
+        "03D26F": "Clock the selected body animation.",
+        "03D273": "Transfer to the common final routine."
+      }
+    },
+    {
+      "at": "08AA52",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Allow a new defeat to override pending ordinary pincer cleanup.",
+      "notes": {
+        "08AA52": "Read the global mode again even when entered directly from mode 4.",
+        "08AA57": "If the mirror differs from 4, keep the current role, normally zero for an acknowledged pincer.",
+        "08AA5B": "Replace the role with 8 while defeat is published.",
+        "08AA5F": "Select one of five bank $08 words at even byte offsets 0 through 8."
+      }
+    },
+    {
+      "at": "08AA6C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Free a normally returned pincer.",
+      "notes": {
+        "08AA6C": "Tail-transfer directly to shared slot clearing."
+      }
+    },
+    {
+      "at": "08AA70",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Request a defeat effect, then free the pincer.",
+      "notes": {
+        "08AA70": "Use the child integer position as effect origin.",
+        "08AA74": "Clear the projectile even when the separate effect allocation fails."
+      }
+    },
+    {
+      "at": "04D6E0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Stage the effect request at the child coordinates.",
+      "notes": {
+        "04D6E0": "Save caller flags for the shared allocator exit.",
+        "04D6E3": "Request cue $23.",
+        "04D6EB": "Store integer child X in scratch word $0000.",
+        "04D6F0": "Store integer child Y in scratch word $0002.",
+        "04D6F6": "Store $0508 as two adjacent setup bytes.",
+        "04D6F9": "Branch with M16/X8 to the effect allocator."
+      }
+    },
+    {
+      "at": "04D6AF",
+      "count": 18,
+      "m": 16,
+      "x": 8,
+      "role": "Allocate the auxiliary slot and restore caller flags on either result.",
+      "notes": {
+        "04D6AF": "Widen the slot index.",
+        "04D6B3": "Request a separate slot from $02:D859.",
+        "04D6B7": "On failure jump directly to flag restoration.",
+        "04D6B9": "Mark the effect slot active.",
+        "04D6BE": "Set the effect object ID to 2.",
+        "04D6C4": "Copy scratch byte $08 into effect +$16.",
+        "04D6CA": "Copy scratch byte $05 into effect +$0B.",
+        "04D6CD": "Zero effect +$18.",
+        "04D6D5": "Copy the integer X word.",
+        "04D6DB": "Copy the integer Y word.",
+        "04D6DE": "Restore the status saved at $04:D6E0, including M8/X8 for this call."
+      }
+    },
+    {
+      "at": "04D6DF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the cleanup handler.",
+      "notes": {
+        "04D6DF": "The caller continues at the unconditional slot release."
+      }
+    },
+    {
+      "at": "02D933",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Release a slot by clearing selected words.",
+      "notes": {
+        "02D933": "Use word stores while preserving the index width.",
+        "02D935": "Clear status and mode, making the first word eligible for a later allocation.",
+        "02D937": "Clear both state bytes.",
+        "02D939": "Clear +$0E and +$0F together.",
+        "02D93B": "Clear +$2C and +$2D. This routine leaves the coordinate fractions and owner link in memory.",
+        "02D93D": "Restore the byte accumulator."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Crush Crawfish body direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Body mode. Defeat sets 4 before the mirror used by the child is updated.",
+      "refs": [
+        "03D246",
+        "03D25C"
+      ]
+    },
+    {
+      "base": "Crush Crawfish body direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Combat action as an even dispatch byte offset. The throw uses 4 and the following wait uses 8.",
+      "refs": [
+        "03D1EA",
+        "03D51F",
+        "03D491",
+        "03D261"
+      ]
+    },
+    {
+      "base": "Crush Crawfish body direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Throw step as a byte offset. Zero winds up, 2 waits for the animation marker and 4 waits for reattachment.",
+      "refs": [
+        "03D521",
+        "03D439",
+        "03D446",
+        "03D473",
+        "03D266"
+      ]
+    },
+    {
+      "base": "Crush Crawfish body direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Body animation marker. Bit 6 permits the one-time release attempt.",
+      "refs": [
+        "03D45E",
+        "03D460"
+      ]
+    },
+    {
+      "base": "Crush Crawfish body direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Body attributes including facing bit 6, combined with +$38 when copied to the child.",
+      "refs": [
+        "03D0FF",
+        "03D67B",
+        "03D604"
+      ]
+    },
+    {
+      "base": "Crush Crawfish body direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Elevation selector latched during windup. Zero selects horizontal motion, 2 diagonal. Read through the owner link by the child.",
+      "refs": [
+        "03D44C",
+        "03D455",
+        "08A822"
+      ]
+    },
+    {
+      "base": "Crush Crawfish body direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Attribute mask initially $29. ORed with body +$11 for the projectile flags. This body offset has a different meaning in the projectile.",
+      "refs": [
+        "03D101",
+        "03D67D",
+        "03D606"
+      ]
+    },
+    {
+      "base": "Crush Crawfish body direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Delay byte reset to 30 upon acknowledgment.",
+      "refs": [
+        "03D48D"
+      ]
+    },
+    {
+      "base": "Crush Crawfish body direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Bit 1 alternates the pincer and volley on successive aerial choices.",
+      "refs": [
+        "03D0EB",
+        "03D513",
+        "03D515",
+        "03D517"
+      ]
+    },
+    {
+      "base": "Crush Crawfish body direct page",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Bit 7 marks attachment. Release clears and return sets that bit alone. The waiting and defeat paths check the sign of the byte.",
+      "refs": [
+        "03D0F3",
+        "03D469",
+        "03D485",
+        "03D24E",
+        "08A8CD",
+        "08A8D2"
+      ]
+    },
+    {
+      "base": "Crush Crawfish body direct page",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "The waiting path sets bit 0 when absent and clears the full byte when attachment is observed.",
+      "refs": [
+        "03D0EF",
+        "03D47C",
+        "03D483",
+        "03D489"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$09E0",
+      "size": 1,
+      "meaning": "Low byte of player integer Y. The aerial decision uses $90 and the later elevation decision uses $80.",
+      "refs": [
+        "03D50C",
+        "03D44E"
+      ]
+    },
+    {
+      "base": "Shared low RAM",
+      "offset": "$1F54",
+      "size": 3,
+      "meaning": "Sequential mode, action and step mirrors. Both projectile dispatch and cleanup read the first byte to detect mode 4.",
+      "refs": [
+        "03D25E",
+        "03D263",
+        "03D268",
+        "08A7E4",
+        "08AA52"
+      ]
+    },
+    {
+      "base": "Projectile pool slot at $1318 + $40 * i, i = 0..7",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "The allocator requires both status and mode to be zero. The factory increments the first byte and clears the second. Cleanup resets the word.",
+      "refs": [
+        "02D8E3",
+        "03D666",
+        "03D66E",
+        "02D935"
+      ]
+    },
+    {
+      "base": "Projectile $24 direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Projectile mode offset. Zero primes, 2 runs and 4 retires.",
+      "refs": [
+        "08A7CA",
+        "08A7DD",
+        "08A7ED",
+        "08A8C3"
+      ]
+    },
+    {
+      "base": "Projectile $24 direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Pincer phase offset. Zero initializes, 2 advances and 4 retracts.",
+      "refs": [
+        "08A7E1",
+        "08A803",
+        "08A869",
+        "08A8B0",
+        "08A8C7"
+      ]
+    },
+    {
+      "base": "Projectile $24 direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied from the body. The fraction at +$04 is outside the copy and survives the reviewed clear routine.",
+      "refs": [
+        "03D686",
+        "04D6E9"
+      ]
+    },
+    {
+      "base": "Projectile $24 direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied from the body. The fraction at +$07 is outside the copy and survives the reviewed clear routine.",
+      "refs": [
+        "03D68B",
+        "04D6EE"
+      ]
+    },
+    {
+      "base": "Projectile $24 direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Object identifier $24 shared by the detached pincer and other projectile roles.",
+      "refs": [
+        "03D66B"
+      ]
+    },
+    {
+      "base": "Projectile $24 direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Inherited flags. Bit 6 set selects positive horizontal motion, clear selects negative.",
+      "refs": [
+        "03D67F",
+        "03D608",
+        "08A82B",
+        "08A839"
+      ]
+    },
+    {
+      "base": "Projectile $24 direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in 1/256 pixel units per move, initially +/-1024 or +/-722. Negated on terrain contact.",
+      "refs": [
+        "08A84C",
+        "08A893",
+        "08A899"
+      ]
+    },
+    {
+      "base": "Projectile $24 direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical speed in 1/256 pixel units per move, subtracted by the movement helper. Initially zero or +722.",
+      "refs": [
+        "08A853",
+        "08A89B",
+        "08A8A1"
+      ]
+    },
+    {
+      "base": "Projectile $24 direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor offset $EF74 assigned during setup. The reviewed projectile layout locates it in bank $06.",
+      "refs": [
+        "08A858"
+      ]
+    },
+    {
+      "base": "Projectile $24 direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Pincer contact damage set to four.",
+      "refs": [
+        "08A86D"
+      ]
+    },
+    {
+      "base": "Projectile $24 direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Pincer health set to four.",
+      "refs": [
+        "08A86F"
+      ]
+    },
+    {
+      "base": "Projectile $24 direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver byte initially 3 at allocation and changed to $0D by the pincer.",
+      "refs": [
+        "02D8FC",
+        "08A873"
+      ]
+    },
+    {
+      "base": "Projectile $24 direct page",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "The factory copies a body word before the pincer setup replaces it with $F128.",
+      "refs": [
+        "03D60F",
+        "08A85D"
+      ]
+    },
+    {
+      "base": "Projectile $24 direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Local elevation copy. Added to 8 on launch and 7 on return for the animation selectors.",
+      "refs": [
+        "08A825",
+        "08A875",
+        "08A8A5"
+      ]
+    },
+    {
+      "base": "Projectile $24 direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Role offset zero for the pincer. Defeat writes 6 before repeating the global mode test and replacing it with 8 for effect cleanup.",
+      "refs": [
+        "03D614",
+        "08A7F1",
+        "08A7F6",
+        "08AA5B",
+        "08AA5D"
+      ]
+    },
+    {
+      "base": "Projectile $24 direct page",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Body direct-page address copied from D. Used as a 16-bit X index into the low RAM window for elevation and reattachment. No ROM bank byte is stored.",
+      "refs": [
+        "03D68E",
+        "03D68F",
+        "08A820",
+        "08A8CB"
+      ]
+    },
+    {
+      "base": "Projectile $24 direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Move count modulo 256. Includes the first terrain hit. The decrement to zero triggers acknowledgment without another move.",
+      "refs": [
+        "08A865",
+        "08A883",
+        "08A8B7",
+        "08A8B9"
+      ]
+    },
+    {
+      "base": "ROM $06:E18E",
+      "offset": "+$10, +$20, +$60, +$70",
+      "size": 4,
+      "meaning": "Each selected vector has two little-endian signed words, X followed by upward Y. Byte offsets $10, $20, $60 and $70 encode (+361,+361), (+512,0), (-512,0) and (-361,+361) before doubling.",
+      "refs": [
+        "08A831",
+        "08A835",
+        "08A83F",
+        "08A843",
+        "08A847",
+        "08A84E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03D2A7",
+      "width": 2,
+      "bank": "03",
+      "target": "03D439",
+      "use": "03D1EC",
+      "meaning": "Action 4. Program-bank word at $D2A3 + 4."
+    },
+    {
+      "at": "03D43E",
+      "width": 2,
+      "bank": "03",
+      "target": "03D444",
+      "use": "03D43B",
+      "meaning": "Body step 0 starts windup."
+    },
+    {
+      "at": "03D440",
+      "width": 2,
+      "bank": "03",
+      "target": "03D45E",
+      "use": "03D43B",
+      "meaning": "Body step 2 polls the release marker."
+    },
+    {
+      "at": "03D442",
+      "width": 2,
+      "bank": "03",
+      "target": "03D47C",
+      "use": "03D43B",
+      "meaning": "Body step 4 awaits acknowledgment."
+    },
+    {
+      "at": "03D449",
+      "width": 3,
+      "bank": "02",
+      "target": "02E13F",
+      "use": "03D448",
+      "meaning": "Resolve horizontal facing from integer X."
+    },
+    {
+      "at": "03D465",
+      "width": 2,
+      "bank": "03",
+      "target": "03D5F4",
+      "use": "03D464",
+      "meaning": "Program-bank call to the pincer factory."
+    },
+    {
+      "at": "03D5F7",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "03D5F6",
+      "meaning": "Find the first slot whose initial word is zero."
+    },
+    {
+      "at": "03D5FD",
+      "width": 2,
+      "bank": "03",
+      "target": "03D664",
+      "use": "03D5FC",
+      "meaning": "Common slot and owner setup with a 16-bit child index."
+    },
+    {
+      "at": "08A7CF",
+      "width": 2,
+      "bank": "08",
+      "target": "08A7DB",
+      "use": "08A7CC",
+      "meaning": "Mode zero initializes the state and returns."
+    },
+    {
+      "at": "08A7D1",
+      "width": 2,
+      "bank": "08",
+      "target": "08A7E4",
+      "use": "08A7CC",
+      "meaning": "Mode 2 checks the shared body state before role dispatch."
+    },
+    {
+      "at": "08A7D3",
+      "width": 2,
+      "bank": "08",
+      "target": "08AA52",
+      "use": "08A7CC",
+      "meaning": "Mode 4 performs cleanup, including the second defeat test."
+    },
+    {
+      "at": "08A7F4",
+      "width": 2,
+      "bank": "08",
+      "target": "08AA52",
+      "use": "08A7F3",
+      "meaning": "Jump to the shared cleanup dispatch in bank $08."
+    },
+    {
+      "at": "08A7FB",
+      "width": 2,
+      "bank": "08",
+      "target": "08A803",
+      "use": "08A7F8",
+      "meaning": "The pincer uses the first bank $08 handler word."
+    },
+    {
+      "at": "08A818",
+      "width": 2,
+      "bank": "08",
+      "target": "08A81E",
+      "use": "08A805",
+      "meaning": "Pincer step 0, initialize without integrating."
+    },
+    {
+      "at": "08A81A",
+      "width": 2,
+      "bank": "08",
+      "target": "08A883",
+      "use": "08A805",
+      "meaning": "Pincer step 2, integrate and probe terrain."
+    },
+    {
+      "at": "08A81C",
+      "width": 2,
+      "bank": "08",
+      "target": "08A8B7",
+      "use": "08A805",
+      "meaning": "Pincer step 4, count down before moving."
+    },
+    {
+      "at": "08A809",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "use": "08A808",
+      "meaning": "Weapon scan after the selected step returns."
+    },
+    {
+      "at": "08A80D",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB31",
+      "use": "08A80C",
+      "meaning": "Player contact check after the weapon routine."
+    },
+    {
+      "at": "08A87B",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "08A87A",
+      "meaning": "Load the selected outbound animation."
+    },
+    {
+      "at": "08A886",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "08A885",
+      "meaning": "Integrate X by addition and Y by subtraction."
+    },
+    {
+      "at": "08A88A",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "08A889",
+      "meaning": "Resolve terrain flags at the proposed position."
+    },
+    {
+      "at": "08A8D9",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "08A8D8",
+      "meaning": "Refresh visibility on an ordinary return move."
+    },
+    {
+      "at": "08AA62",
+      "width": 2,
+      "bank": "08",
+      "target": "08AA6C",
+      "use": "08AA5F",
+      "meaning": "Offset zero clears the pincer slot without the defeat effect."
+    },
+    {
+      "at": "08AA6A",
+      "width": 2,
+      "bank": "08",
+      "target": "08AA70",
+      "use": "08AA5F",
+      "meaning": "Offset eight requests the defeat effect before clearing the slot."
+    },
+    {
+      "at": "08AA6D",
+      "width": 3,
+      "bank": "02",
+      "target": "02D933",
+      "use": "08AA6C",
+      "meaning": "Normal role-zero retirement."
+    },
+    {
+      "at": "08AA71",
+      "width": 3,
+      "bank": "04",
+      "target": "04D6E0",
+      "use": "08AA70",
+      "meaning": "Request a separate effect at the current coordinates."
+    },
+    {
+      "at": "08AA75",
+      "width": 3,
+      "bank": "02",
+      "target": "02D933",
+      "use": "08AA74",
+      "meaning": "Defeat retirement converges with ordinary slot release."
+    },
+    {
+      "at": "04D6B4",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "04D6B3",
+      "meaning": "Auxiliary slot search, separate from the projectile pool."
+    }
+  ],
+  "gaps": [
+    "The order of body and projectile ticks, camera movement, collision side effects and effective animation timing need consecutive reference updates. The final return skips $02:D636 whereas CrushCrawfishProjectileControl.Advance recomputes Visible after MoveClaw. A camera crossing on this tick is an untested case.",
+    "Allocation failure leaves bit 7 clear in this path. A permanent encounter stall is not established because other actors, damage or room transitions may intervene. A full byte of outward moves can wrap, but no long trajectory was observed.",
+    "The defeat path references shared $1F54 rather than reading the linked owner. The managed host has separate owner-lifetime guards. Exact ordering of shared-state publication and optional effect allocation was not tested.",
+    "This review covers the detachable pincer. Body grab and escape, volley and reverse carry follow other paths. The wider uses of body +$3D, descriptor +$31 and low bits of +$3C remain outside this trace."
+  ]
+}

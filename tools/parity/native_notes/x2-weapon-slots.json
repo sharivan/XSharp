@@ -1,0 +1,1086 @@
+{
+  "id": "x2-weapon-slots",
+  "game": "X2",
+  "title": "Player shot admission, special-weapon charge release and energy debit",
+  "summary": "On X2 USA, the player checks held Shot in a six-entry charge dispatcher. A nonzero selection needs arm bit $02 to advance. The counter transitions are 20, 80, 140 and 200 held increments after arming. Releasing at either of the last two phases routes a special selection through the same player-state filter and requests code $04 if allowed. A sample player state accepts a pending request or a fresh Shot edge. It gates occupancy, scans nine physical records, checks charge-specific conflicts, debits energy and only then normally occupies a record. XSharp can test these as distinct decisions, including rejection with a free record, fractional energy and the non-record $20 result. The player code uses 8-bit A and indexes at the input and phase dispatches, consistent with byte immediates, phase indexing and the cleanup SEP. The allocator explicitly widens both, returning with A8 and 16-bit indexes. Absolute table data is read under the X2 data-bank $06 convention, distinct from the program-bank $08 charge pointers.",
+  "sources": [
+    "docs/parity/x2-spin-wheel/README.md",
+    "docs/parity/x2-item-tracer/README.md",
+    "docs/parity/x2-item-tracer-source.json",
+    "docs/parity/x2-giga-crush-source.json",
+    "docs/parity/x2-bubble-splash/README.md",
+    "docs/parity/weapon-gameplay-regressions/native-source.json",
+    "XSharp/Engine/Players/SnesBusterChargeControl.cs"
+  ],
+  "blocks": [
+    {
+      "at": "089602",
+      "m": 8,
+      "x": 8,
+      "role": "Charge update in the player driver.",
+      "notes": {
+        "089602": "Call the held-shot machinery before the player-state dispatch at $08:9631."
+      },
+      "count": 1
+    },
+    {
+      "at": "0897CC",
+      "m": 8,
+      "x": 8,
+      "role": "Example player-state firing decision.",
+      "notes": {
+        "0897CC": "A pending request can enter fire handling without a new edge.",
+        "0897CE": "Skip the pressed-input test when the request is nonzero.",
+        "0897D2": "Check bit $40 of the pressed input byte.",
+        "0897D4": "No request and no edge skips this call.",
+        "0897D8": "Call the first firing variant with pose argument $09."
+      },
+      "count": 7
+    },
+    {
+      "at": "08BBD0",
+      "m": 8,
+      "x": 8,
+      "role": "Return without dispatch.",
+      "notes": {
+        "08BBD0": "Shared early exit for the +$7D and +$6E gates."
+      },
+      "count": 1
+    },
+    {
+      "at": "08BBD1",
+      "m": 8,
+      "x": 8,
+      "role": "Pre-dispatch hold and cancellation checks.",
+      "notes": {
+        "08BBD1": "Process the stored-shot input helper before the common charge gate.",
+        "08BBD4": "Update the charge display counters.",
+        "08BBD9": "A nonzero +$7D skips the remaining logic without this routine clearing the phase.",
+        "08BBDE": "Test arm equipment bit $02.",
+        "08BBE0": "An equipped arm bypasses the selection restriction.",
+        "08BBE4": "Without the arm, any nonzero selection leads to cancellation.",
+        "08BBE8": "Nonzero +$7C takes the same cancellation path.",
+        "08BBED": "Enter the dispatch gate only with $1F36 clear.",
+        "08BBF1": "Bit 6 of +$87 decides whether to run the extra clear and service call.",
+        "08BBF5": "Remove flag $40.",
+        "08BBF9": "Call the shared service with A=$03.",
+        "08BBFD": "Reset the phase on cancellation. The counter itself is reset when charging starts again.",
+        "08BBFF": "Clear the display interval.",
+        "08BC01": "Clear its countdown."
+      },
+      "count": 23
+    },
+    {
+      "at": "08BC04",
+      "m": 8,
+      "x": 8,
+      "role": "Index a program-bank table with an even phase byte.",
+      "notes": {
+        "08BC06": "Nonzero +$6E skips dispatch.",
+        "08BC08": "Use +$58 as a byte offset, already doubled.",
+        "08BC0A": "Jump via six little-endian words in bank $08. The code does not mask the index."
+      },
+      "count": 4
+    },
+    {
+      "at": "08BC19",
+      "m": 8,
+      "x": 8,
+      "role": "Phase $00 starts a hold.",
+      "notes": {
+        "08BC1B": "Test Shot in the held input byte.",
+        "08BC1D": "Idle if clear.",
+        "08BC1F": "Set counter to zero. This update does not increment it.",
+        "08BC23": "Enter phase $02."
+      },
+      "count": 7
+    },
+    {
+      "at": "08BC26",
+      "m": 8,
+      "x": 8,
+      "role": "Release in phase $02.",
+      "notes": {
+        "08BC2A": "Held input reaches the counter increment.",
+        "08BC2C": "Early release clears the phase without creating a request."
+      },
+      "count": 5
+    },
+    {
+      "at": "08BC2F",
+      "m": 8,
+      "x": 8,
+      "role": "Phase $02 reaches the first threshold.",
+      "notes": {
+        "08BC2F": "Count one eligible held update.",
+        "08BC35": "Below 20, return without changing phase.",
+        "08BC39": "Nonzero +$8F skips display initialization only.",
+        "08BC3D": "Set the display interval to four.",
+        "08BC3F": "Initialize the countdown to four.",
+        "08BC41": "Reset the display selector.",
+        "08BC45": "Advance to phase $04.",
+        "08BC4A": "If bit 0 of +$87 was set, return immediately.",
+        "08BC4E": "Invoke the shared service with A=$02.",
+        "08BC54": "Set bit 0 of +$A5.",
+        "08BC56": "Tail-call the charge helper."
+      },
+      "count": 20
+    },
+    {
+      "at": "08BC59",
+      "m": 8,
+      "x": 8,
+      "role": "First threshold exit.",
+      "notes": {
+        "08BC59": "Return from the short paths in phase $02."
+      },
+      "count": 1
+    },
+    {
+      "at": "08BC5A",
+      "m": 8,
+      "x": 8,
+      "role": "Phase $04 release before 80.",
+      "notes": {
+        "08BC5E": "Held input continues the count at $08:BC79.",
+        "08BC60": "Run release cleanup.",
+        "08BC65": "Preserve display bytes if +$8F is set.",
+        "08BC67": "Clear the display interval.",
+        "08BC69": "Clear the countdown.",
+        "08BC6B": "Test whether the player state suppresses a request.",
+        "08BC6E": "A blocked state goes directly to phase reset.",
+        "08BC72": "Queue code $02. It does not select the special-weapon surcharge.",
+        "08BC74": "Clear the accompanying parameter.",
+        "08BC76": "Return to phase zero."
+      },
+      "count": 15
+    },
+    {
+      "at": "08BC79",
+      "m": 8,
+      "x": 8,
+      "role": "Phase $04 reaches 80.",
+      "notes": {
+        "08BC79": "Increment the same counter across phases.",
+        "08BC7F": "Remain here while the counter is below $50.",
+        "08BC83": "Set interval to two.",
+        "08BC85": "Reset countdown to two.",
+        "08BC89": "Advance to phase $06."
+      },
+      "count": 10
+    },
+    {
+      "at": "08BC8C",
+      "m": 8,
+      "x": 8,
+      "role": "Phase $06 release before full special charge.",
+      "notes": {
+        "08BC90": "Held input branches to $08:BCAB. The preceding $08:BCAA is RTS.",
+        "08BC92": "Run release cleanup.",
+        "08BC97": "Preserve display bytes if +$8F is set.",
+        "08BC99": "Clear interval.",
+        "08BC9B": "Clear countdown.",
+        "08BC9D": "Apply the player-state filter.",
+        "08BCA0": "Do not write a request for a blocked state.",
+        "08BCA4": "Queue code $08. For a special selection this still uses the base cost and base actor row.",
+        "08BCA6": "Clear the accompanying parameter.",
+        "08BCA8": "Reset phase."
+      },
+      "count": 15
+    },
+    {
+      "at": "08BCAB",
+      "m": 8,
+      "x": 8,
+      "role": "Phase $06 holds until the arm threshold.",
+      "notes": {
+        "08BCAB": "Increment the counter before testing it.",
+        "08BCB1": "Below 140, stay in $06.",
+        "08BCB8": "Without arm bit $02, return without advancing phase.",
+        "08BCBC": "With the arm enter $08.",
+        "08BCC0": "Switch interval to one.",
+        "08BCC2": "Set countdown to one.",
+        "08BCC6": "Select display value four.",
+        "08BCCA": "Set +$8E to one.",
+        "08BCCC": "Mirror one to +$8F."
+      },
+      "count": 18
+    },
+    {
+      "at": "08BCCF",
+      "m": 8,
+      "x": 8,
+      "role": "Phase $08 release routes nonzero selections first.",
+      "notes": {
+        "08BCD3": "Held input branches to the 200 threshold.",
+        "08BCD5": "Run release cleanup.",
+        "08BCD8": "Handle the selected special before Buster-specific branches.",
+        "08BCDB": "For a nonzero selection the helper returns A=1 and the dispatcher exits."
+      },
+      "count": 6
+    },
+    {
+      "at": "08BD00",
+      "m": 8,
+      "x": 8,
+      "role": "Phase $08 reaches the final threshold.",
+      "notes": {
+        "08BD00": "Count another held update.",
+        "08BD06": "Below 200 return in phase $08.",
+        "08BD0A": "Set phase $0A.",
+        "08BD0E": "Write two to +$8E.",
+        "08BD10": "Mirror two to +$8F.",
+        "08BD12": "Also returns from the nonzero-selection release branch."
+      },
+      "count": 10
+    },
+    {
+      "at": "08BD13",
+      "m": 8,
+      "x": 8,
+      "role": "Phase $0A waits for release.",
+      "notes": {
+        "08BD17": "Continued hold returns without another increment.",
+        "08BD19": "Run release cleanup.",
+        "08BD1C": "Use the same selected-special helper as phase $08.",
+        "08BD1F": "A nonzero selection returns directly, bypassing stock handling."
+      },
+      "count": 6
+    },
+    {
+      "at": "08BD43",
+      "m": 8,
+      "x": 8,
+      "role": "Final phase return.",
+      "notes": {
+        "08BD43": "Exit the held or selected-special path."
+      },
+      "count": 1
+    },
+    {
+      "at": "08BD5D",
+      "m": 8,
+      "x": 8,
+      "role": "Turn either high charge phase into a special request.",
+      "notes": {
+        "08BD5F": "Selection zero returns Z set to continue the Buster path.",
+        "08BD61": "Clear interval.",
+        "08BD63": "Clear countdown.",
+        "08BD65": "Clear +$8F before state filtering.",
+        "08BD67": "Check player +$02 against the blocked values.",
+        "08BD6A": "If blocked skip both request writes, still consuming the charge phase.",
+        "08BD6E": "Queue the unique $04 code used for the special surcharge and second actor row.",
+        "08BD70": "Reset its parameter.",
+        "08BD72": "Clear +$8E even for a filtered release.",
+        "08BD74": "End charging.",
+        "08BD76": "Return A=1 to indicate the nonzero selection was handled, regardless of filtering."
+      },
+      "count": 14
+    },
+    {
+      "at": "08BD79",
+      "m": 8,
+      "x": 8,
+      "role": "Player-state filter shared by three release paths.",
+      "notes": {
+        "08BD79": "Compare player state against $0E, $16, $18, $1C, $22, $2E, $36 and $42.",
+        "08BD7D": "A matching comparison branches directly to RTS and preserves Z=1.",
+        "08BD97": "The last comparison supplies the return flags on fallthrough.",
+        "08BD99": "Callers skip the request when Z is set."
+      },
+      "count": 17
+    },
+    {
+      "at": "08BF7D",
+      "m": 8,
+      "x": 8,
+      "role": "Load the active-count limit on selection change.",
+      "notes": {
+        "08BF7D": "Selections are even byte offsets from $00 through $14.",
+        "08BF7F": "Divide by two to index the eleven single-byte limits.",
+        "08BF81": "Bank $06 limits are three for slot $00, seven for $04, two for $0A and $0C, one otherwise.",
+        "08BF84": "Cache this value at player +$67."
+      },
+      "count": 5
+    },
+    {
+      "at": "08B6E2",
+      "m": 8,
+      "x": 8,
+      "role": "Reject before allocation.",
+      "notes": {
+        "08B6E2": "Restore eight-bit indexes.",
+        "08B6E4": "Discard the pending request."
+      },
+      "count": 3
+    },
+    {
+      "at": "08B6E7",
+      "m": 8,
+      "x": 8,
+      "role": "Check player and selection gates before searching for a physical record.",
+      "notes": {
+        "08B6E7": "Save the caller pose argument in absolute scratch.",
+        "08B6EE": "Unsigned active count at or above the selected limit rejects immediately.",
+        "08B6F3": "A pending $1F1E also rejects immediately.",
+        "08B6F7": "Slot zero bypasses the special selection checks.",
+        "08B6FD": "Player +$A5 bit $04 blocks all nonzero selections here.",
+        "08B703": "Slot $02 bypasses this +$7D gate.",
+        "08B707": "Slot $06 also bypasses it.",
+        "08B70B": "Slot $0C also bypasses it.",
+        "08B70F": "For remaining nonzero selections a nonzero +$7D rejects.",
+        "08B711": "Call the physical record search before the resource routine. Both exits return A8 and 16-bit indexes."
+      },
+      "count": 21
+    },
+    {
+      "at": "08B715",
+      "m": 8,
+      "x": 16,
+      "role": "Test allocator and descriptor results before activation.",
+      "notes": {
+        "08B715": "Search failure returns Z clear and skips the debit entirely.",
+        "08B717": "The descriptor helper can reject the request, spend energy or redirect a special action.",
+        "08B71A": "Z set bypasses normal record activation. This tests flags rather than reloading A.",
+        "08B71C": "Convert the returned actor byte to actor plus one.",
+        "08B71D": "Publish this value before checking +$3D.",
+        "08B720": "Invoke the selection service helper, which saves and restores the wide record index.",
+        "08B725": "Bit 6 of +$87 controls an additional call.",
+        "08B729": "Clear bit $40.",
+        "08B72D": "Invoke the shared service with A=$03.",
+        "08B733": "A nonzero +$3D skips record activation after the helper and publication. There is no refund on this exit."
+      },
+      "count": 14
+    },
+    {
+      "at": "08B735",
+      "m": 8,
+      "x": 16,
+      "role": "Activate the selected record and inspect the pose gate.",
+      "notes": {
+        "08B735": "Increment the player active count.",
+        "08B737": "Increment the low byte of the previously zero record header.",
+        "08B73A": "Default the record parameter to zero.",
+        "08B73F": "A zero request leaves that default.",
+        "08B743": "A nonzero request copies +$A9.",
+        "08B746": "This immediate occupies two operand bytes because indexes remain wide.",
+        "08B74D": "Only selection $0C considers the $1F35 override.",
+        "08B752": "Zero leaves subtype zero.",
+        "08B754": "Copy the nonzero ownership value to record +$30.",
+        "08B757": "Select subtype one.",
+        "08B75B": "Write the selected subtype.",
+        "08B764": "Index the bank $06 pose gate by actor plus one.",
+        "08B767": "A zero table byte omits pose setup but leaves the activated record intact.",
+        "08B76B": "Set pose timer to $10.",
+        "08B76D": "Clear pose offset before the later pose calculations."
+      },
+      "count": 25
+    },
+    {
+      "at": "08B795",
+      "m": 8,
+      "x": 16,
+      "role": "Common post-allocation exit.",
+      "notes": {
+        "08B795": "Narrow the indexes again.",
+        "08B797": "Consume the request on success and rejected paths."
+      },
+      "count": 3
+    },
+    {
+      "at": "00DB02",
+      "m": 8,
+      "x": 8,
+      "role": "Search nine records in ascending order.",
+      "notes": {
+        "00DB02": "Force 16-bit A and indexes.",
+        "00DB04": "Start at $10D8.",
+        "00DB07": "Read the complete two-byte header.",
+        "00DB0A": "Only a zero word is free. Branch to the success return with X at the candidate.",
+        "00DB0E": "Increment the pointer by the $40-byte stride.",
+        "00DB12": "The exclusive bound $1318 leaves $12D8 as the final candidate.",
+        "00DB15": "Continue strictly below the end.",
+        "00DB17": "Narrow only the accumulator.",
+        "00DB19": "Return one with Z clear. No header is marked by this search."
+      },
+      "count": 13
+    },
+    {
+      "at": "00DAFF",
+      "m": 16,
+      "x": 16,
+      "role": "Successful free-record result.",
+      "notes": {
+        "00DAFF": "Force A8 and Z=1. X remains a 16-bit record address."
+      },
+      "count": 2
+    },
+    {
+      "at": "08B837",
+      "m": 8,
+      "x": 16,
+      "role": "Second occupancy policy for charge requests.",
+      "notes": {
+        "08B839": "Request zero bypasses the extra occupancy tests.",
+        "08B83D": "Request one does likewise.",
+        "08B841": "Selection zero is exempt.",
+        "08B845": "Selection $04 is exempt.",
+        "08B849": "Selection $0E is also exempt.",
+        "08B84D": "Otherwise reject any nonzero active count even below the cached limit.",
+        "08B851": "With no active count, +$7D must also be zero.",
+        "08B853": "Reject with Z set before touching the candidate or spending energy."
+      },
+      "count": 16
+    },
+    {
+      "at": "08B856",
+      "m": 8,
+      "x": 16,
+      "role": "Prepare a candidate descriptor while the header remains free.",
+      "notes": {
+        "08B85A": "Only selection $02 checks player +$AA.",
+        "08B860": "Unsigned +$AA of three or more rejects.",
+        "08B862": "Save the candidate pointer in Y before X becomes a table index.",
+        "08B865": "Use half of the request code as an index. The successful allocator read zero into 16-bit A, so its hidden high byte is clear.",
+        "08B867": "Read the provisional actor byte from bank $06.",
+        "08B86A": "Write it into the candidate before checking special energy.",
+        "08B86D": "Nonzero skips the conditional replacement.",
+        "08B871": "Keep zero when +$55 is clear.",
+        "08B875": "Also keep zero when +$63 is nonzero.",
+        "08B879": "Otherwise replace the provisional actor with $06.",
+        "08B87E": "Clear candidate +$12 using the record pointer in Y.",
+        "08B883": "Nonzero selections enter the word debit path.",
+        "08B885": "The Buster bypasses energy and joins the common return sequence."
+      },
+      "count": 24
+    },
+    {
+      "at": "08B888",
+      "m": 8,
+      "x": 16,
+      "role": "Compute base cost and test the whole-point gate.",
+      "notes": {
+        "08B888": "Widen the accumulator. Index registers already hold 16 bits.",
+        "08B88A": "Load the selection as a word from +$33 and +$34. It is already a byte offset into word tables.",
+        "08B88C": "Fetch the bank $06 base cost in units of 1/256 point.",
+        "08B88F": "Store the working debit in absolute scratch.",
+        "08B89B": "Both equipment bits $01 and $04 must be set to halve this cost.",
+        "08B89D": "Halve the word with a logical right shift.",
+        "08B8A0": "Read the packed selected resource word.",
+        "08B8A3": "Test whole points only, excluding the two upper flags and all fractional bits.",
+        "08B8A6": "With no whole point, exit with Z set by BIT. A itself may contain nonzero flags or a fraction.",
+        "08B8A8": "Strip the two upper flags before subtraction.",
+        "08B8AE": "Only selection $12 has the additional threshold.",
+        "08B8B0": "Require at least $1C00, or 28 whole points, for this selection.",
+        "08B8B3": "Proceed on unsigned equality or above.",
+        "08B8B5": "Otherwise set Z using a zero accumulator.",
+        "08B8B8": "The shared SEP only changes M and preserves the rejection flag."
+      },
+      "count": 19
+    },
+    {
+      "at": "08B8BA",
+      "m": 16,
+      "x": 16,
+      "role": "Debit and clamp the base, then optionally debit and clamp the surcharge.",
+      "notes": {
+        "08B8BB": "Subtract the base cost from the unflagged amount.",
+        "08B8BE": "Keep nonnegative results, otherwise clamp to zero.",
+        "08B8C3": "Force both high bits on writeback.",
+        "08B8C6": "Commit the base debit before considering the charged row.",
+        "08B8C9": "Default to zero actor-table displacement.",
+        "08B8CE": "Ignore the adjacent byte read with the request.",
+        "08B8D4": "Only request $04 enters the surcharge path. Codes $02 and $08 remain on the ordinary row.",
+        "08B8D6": "Fetch the surcharge from the second word table.",
+        "08B8D9": "Replace the working debit.",
+        "08B8E2": "This time equipment bit $01 alone suffices for a discount.",
+        "08B8E4": "Halve the surcharge.",
+        "08B8EA": "Strip flags from the already-debited resource.",
+        "08B8EE": "Subtract the surcharge without another minimum-energy gate.",
+        "08B8F1": "Again clamp any negative amount to zero.",
+        "08B8F6": "Restore both high flags.",
+        "08B8F9": "Commit the final amount.",
+        "08B8FF": "Select the charged actor row eleven bytes later."
+      },
+      "count": 27
+    },
+    {
+      "at": "08B902",
+      "m": 16,
+      "x": 16,
+      "role": "Resolve the actor byte or the special $20 action.",
+      "notes": {
+        "08B902": "Return to A8 while keeping wide indexes. The preceding request mask or row constant cleared the hidden high accumulator byte.",
+        "08B906": "Convert the even selection to an ordinal.",
+        "08B908": "Add the row displacement, zero or eleven.",
+        "08B90C": "Read the actor byte from the two-row bank $06 table.",
+        "08B90F": "A set sign bit jumps to the return without TYX. This is not a Z-set rejection. The negative row entry is for ordinal zero on the charged row, bypassed by the slot-zero jump.",
+        "08B913": "Ordinary actor results proceed to the candidate write.",
+        "08B915": "For $20, set player flag $20 instead.",
+        "08B917": "Advance $1F1D once.",
+        "08B91A": "Advance it a second time.",
+        "08B91D": "Account for the action in the active count here.",
+        "08B91F": "Set Z so the caller omits its ordinary record activation and second count increment.",
+        "08B921": "Return without restoring X from Y."
+      },
+      "count": 16
+    },
+    {
+      "at": "08B923",
+      "m": 8,
+      "x": 16,
+      "role": "Publish the actor and restore the slot pointer.",
+      "notes": {
+        "08B923": "Replace the provisional actor at candidate +$0A.",
+        "08B926": "This clear uses the still-current X table index, not the candidate pointer in Y.",
+        "08B929": "Return the candidate actor byte in A.",
+        "08B92C": "Restore the nonzero 16-bit record address to X, setting Z clear even if the actor byte was zero."
+      },
+      "count": 4
+    },
+    {
+      "at": "08B92D",
+      "m": 8,
+      "x": 16,
+      "role": "Shared result flags.",
+      "notes": {
+        "08B92D": "Force A8 without modifying Z. Early energy exits arrive with A16 and other paths with A8. This instruction is the same size either way."
+      },
+      "count": 2
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Player state compared with eight values that suppress a release request.",
+      "refs": [
+        "08BD79"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Even selection byte from $00 through $14. In the 16-bit load at $08:B88A the following byte is also read and must be zero for a valid table index.",
+      "refs": [
+        "08BBE2",
+        "08BD5D",
+        "08BF7D",
+        "08B6F5",
+        "08B88A",
+        "08B904"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Active shot or action count. Separate from the physical header scan and incremented explicitly for the $20 result.",
+      "refs": [
+        "08B6EA",
+        "08B735",
+        "08B84B",
+        "08B91D"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Held shot mask $40 drives charge progression.",
+      "refs": [
+        "08BC1B",
+        "08BC26",
+        "08BC5A",
+        "08BC8C",
+        "08BCCF",
+        "08BD13"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Pressed shot mask $40 can enter the example firing path when the queued request is zero.",
+      "refs": [
+        "0897D0"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Nonzero skips ordinary activation after descriptor processing and the actor-plus-one write.",
+      "refs": [
+        "08B731"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$57",
+      "size": 1,
+      "meaning": "Byte counter of eligible held updates after arming. The thresholds are $14, $50, $8C and $C8.",
+      "refs": [
+        "08BC1F",
+        "08BC2F",
+        "08BC79",
+        "08BCAB",
+        "08BD00"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$58",
+      "size": 1,
+      "meaning": "Even phase offset $00, $02, $04, $06, $08 or $0A into six local code pointers.",
+      "refs": [
+        "08BC08",
+        "08BC23",
+        "08BC45",
+        "08BC89",
+        "08BCBC",
+        "08BD0A",
+        "08BD74"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$59",
+      "size": 1,
+      "meaning": "Queued shot code, separate from charge phase. Special selection uses row one and surcharge only for $04. Earlier requests $02 and $08 still pass through the second occupancy gate.",
+      "refs": [
+        "0897CC",
+        "08BC72",
+        "08BCA4",
+        "08BD6E",
+        "08B837",
+        "08B8CC",
+        "08B797"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$5A",
+      "size": 1,
+      "meaning": "Charge display countdown, initialized alongside the interval.",
+      "refs": [
+        "08BC3F",
+        "08BC85",
+        "08BCC2",
+        "08BD63"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$5B",
+      "size": 1,
+      "meaning": "Charge display interval set to four, two and one during progression.",
+      "refs": [
+        "08BC3D",
+        "08BC83",
+        "08BCC0",
+        "08BD61"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$67",
+      "size": 1,
+      "meaning": "Maximum active count loaded by the selection helper, compared as an unsigned byte.",
+      "refs": [
+        "08BF84",
+        "08B6EC"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$6E",
+      "size": 1,
+      "meaning": "When nonzero the common charge dispatcher returns before reading +$58.",
+      "refs": [
+        "08BC04"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$7C",
+      "size": 1,
+      "meaning": "A nonzero value invokes charge cancellation on the eligible arm or slot-zero path.",
+      "refs": [
+        "08BBE6"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$7D",
+      "size": 1,
+      "meaning": "Nonzero skips charge dispatch. The two shot admission checks have different per-selection exemptions.",
+      "refs": [
+        "08BBD7",
+        "08B70D",
+        "08B84F"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$87",
+      "size": 1,
+      "meaning": "Flags include bit $40 cleared in cleanup and $20 set for the special action result.",
+      "refs": [
+        "08BBEF",
+        "08BBF5",
+        "08B915"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$8E",
+      "size": 2,
+      "meaning": "Two adjacent byte flags initialized to one at 140 and two at 200. The selected-special release clears them separately.",
+      "refs": [
+        "08BCCA",
+        "08BCCC",
+        "08BD0E",
+        "08BD10",
+        "08BD65",
+        "08BD72"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$A5",
+      "size": 1,
+      "meaning": "Bit $04 blocks nonzero selections at the initial gate. Bit $01 can be set at the first charge threshold.",
+      "refs": [
+        "08B6F9",
+        "08BC54"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$A9",
+      "size": 1,
+      "meaning": "Parameter copied to the record when the request is nonzero. The reviewed releases explicitly clear it.",
+      "refs": [
+        "08BD70",
+        "08B741"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$AA",
+      "size": 1,
+      "meaning": "Additional unsigned limit for selection $02. Three or more fails the descriptor check.",
+      "refs": [
+        "08B85C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1D",
+      "size": 1,
+      "meaning": "Byte incremented twice on the $20 result.",
+      "refs": [
+        "08B917",
+        "08B91A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1E",
+      "size": 1,
+      "meaning": "Nonzero blocks entry. The ordinary success path writes actor plus one before activation.",
+      "refs": [
+        "08B6F0",
+        "08B71D",
+        "08B75E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "A nonzero value at this gate cancels the phase and clears the display bytes.",
+      "refs": [
+        "08BBEA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB8 + selection",
+      "size": 2,
+      "meaning": "Little-endian selected resource word. Low byte is fractional energy in 1/256 point units, bits 8 through 13 hold whole points, bits 14 and 15 are forced high after debits.",
+      "refs": [
+        "08B8A0",
+        "08B8C6",
+        "08B8E7",
+        "08B8F9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD0",
+      "size": 1,
+      "meaning": "Equipment masks $02 for arm charge eligibility, $05 for half base cost and $01 for half surcharge. The debit code reads a word but tests only these low-byte bits.",
+      "refs": [
+        "08BBDB",
+        "08BCB3",
+        "08B892",
+        "08B8DC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Scratch for the current base debit, then the surcharge, both in units of 1/256 point.",
+      "refs": [
+        "08B88F",
+        "08B89D",
+        "08B8BB",
+        "08B8D9",
+        "08B8E4",
+        "08B8EE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0004",
+      "size": 2,
+      "meaning": "Actor row displacement initialized to zero and changed to eleven for request $04. Only the low byte is added.",
+      "refs": [
+        "08B8C9",
+        "08B8FF",
+        "08B908"
+      ]
+    },
+    {
+      "base": "Weapon record at $10D8 + $40 * i, i = 0..8",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "A zero header word qualifies as free. Ordinary activation increments just its low byte.",
+      "refs": [
+        "00DB07",
+        "08B737"
+      ]
+    },
+    {
+      "base": "Weapon record at $10D8 + $40 * i, i = 0..8",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Provisional actor written before the energy check, then replaced by the ordinary selected actor.",
+      "refs": [
+        "08B86A",
+        "08B879",
+        "08B923",
+        "08B929"
+      ]
+    },
+    {
+      "base": "Weapon record at $10D8 + $40 * i, i = 0..8",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype one when selection $0C has nonzero $1F35, otherwise zero.",
+      "refs": [
+        "08B75B"
+      ]
+    },
+    {
+      "base": "Weapon record at $10D8 + $40 * i, i = 0..8",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Candidate byte cleared via Y before the selection-specific energy gate.",
+      "refs": [
+        "08B87E"
+      ]
+    },
+    {
+      "base": "Weapon record at $10D8 + $40 * i, i = 0..8",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Parameter byte zeroed on activation and overwritten from player +$A9 for a nonzero request.",
+      "refs": [
+        "08B73A",
+        "08B743"
+      ]
+    },
+    {
+      "base": "Weapon record at $10D8 + $40 * i, i = 0..8",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Selection $0C copies a nonzero $1F35 here before selecting subtype one.",
+      "refs": [
+        "08B754"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$AF56",
+      "size": 11,
+      "meaning": "Single-byte simultaneous limits ordered by selection divided by two. Buster, Bubble Splash and slots $0A and $0C have limits three, seven, two and two respectively. All other entries are one.",
+      "refs": [
+        "08BF81"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$AF2A",
+      "size": 20,
+      "meaning": "Ten little-endian base costs for selection $02 through $14. Effective address $AF28 plus the even selection. Examples are $0020 for $04, $0100 for $08 and $3800 for $12.",
+      "refs": [
+        "08B88C"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$AF40",
+      "size": 20,
+      "meaning": "Ten little-endian surcharges at $AF3E plus selection. Selection $04 adds zero and $08 adds $0200 before discount.",
+      "refs": [
+        "08B8D6"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$AF61",
+      "size": 22,
+      "meaning": "Two eleven-byte actor rows indexed by selection divided by two. The charged row starts at $AF6C. Selection $04 resolves to $08 or $11, while $12 resolves to $20 in either row.",
+      "refs": [
+        "08B90C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08BC0D",
+      "width": 2,
+      "bank": "08",
+      "target": "08BC19",
+      "use": "08BC0A",
+      "meaning": "Program-bank word for charge phase $00. The phase itself is a byte offset in this six-entry table."
+    },
+    {
+      "at": "08BC0F",
+      "width": 2,
+      "bank": "08",
+      "target": "08BC26",
+      "use": "08BC0A",
+      "meaning": "Program-bank word for charge phase $02. The phase itself is a byte offset in this six-entry table."
+    },
+    {
+      "at": "08BC11",
+      "width": 2,
+      "bank": "08",
+      "target": "08BC5A",
+      "use": "08BC0A",
+      "meaning": "Program-bank word for charge phase $04. The phase itself is a byte offset in this six-entry table."
+    },
+    {
+      "at": "08BC13",
+      "width": 2,
+      "bank": "08",
+      "target": "08BC8C",
+      "use": "08BC0A",
+      "meaning": "Program-bank word for charge phase $06. The phase itself is a byte offset in this six-entry table."
+    },
+    {
+      "at": "08BC15",
+      "width": 2,
+      "bank": "08",
+      "target": "08BCCF",
+      "use": "08BC0A",
+      "meaning": "Program-bank word for charge phase $08. The phase itself is a byte offset in this six-entry table."
+    },
+    {
+      "at": "08BC17",
+      "width": 2,
+      "bank": "08",
+      "target": "08BD13",
+      "use": "08BC0A",
+      "meaning": "Program-bank word for charge phase $0A. The phase itself is a byte offset in this six-entry table."
+    },
+    {
+      "at": "089603",
+      "width": 2,
+      "bank": "08",
+      "target": "08BBD1",
+      "use": "089602",
+      "meaning": "Player driver to the common charge update."
+    },
+    {
+      "at": "0897D9",
+      "width": 2,
+      "bank": "08",
+      "target": "08B6E7",
+      "use": "0897D8",
+      "meaning": "Example state to the shot admission and pose helper."
+    },
+    {
+      "at": "08BCD9",
+      "width": 2,
+      "bank": "08",
+      "target": "08BD5D",
+      "use": "08BCD8",
+      "meaning": "Phase $08 to the selected-special release helper."
+    },
+    {
+      "at": "08BD1D",
+      "width": 2,
+      "bank": "08",
+      "target": "08BD5D",
+      "use": "08BD1C",
+      "meaning": "Phase $0A to the same release helper."
+    },
+    {
+      "at": "08BD68",
+      "width": 2,
+      "bank": "08",
+      "target": "08BD79",
+      "use": "08BD67",
+      "meaning": "Check for a blocked player state before queuing request $04."
+    },
+    {
+      "at": "08B712",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB02",
+      "use": "08B711",
+      "meaning": "Long call to the first-free physical weapon record search."
+    },
+    {
+      "at": "08B718",
+      "width": 2,
+      "bank": "08",
+      "target": "08B837",
+      "use": "08B717",
+      "meaning": "Program-bank call to the descriptor, occupancy and energy helper."
+    },
+    {
+      "at": "08B721",
+      "width": 2,
+      "bank": "08",
+      "target": "08C4E9",
+      "use": "08B720",
+      "meaning": "Program-bank call after the actor-plus-one write."
+    },
+    {
+      "at": "08B886",
+      "width": 2,
+      "bank": "08",
+      "target": "08B926",
+      "use": "08B885",
+      "meaning": "Selection-zero bypass into the common descriptor return sequence."
+    }
+  ],
+  "gaps": [
+    "Static review of the pinned X2 USA image only. No live timing, input playback or host equivalence was tested. Thresholds describe increments in eligible updates, excluding the initial phase-zero arm and skipped dispatches.",
+    "The $08:97CC path is one example of the firing caller. Other player states, alternate pose calculation at $08:B79A, Buster stock branches, counter retirement, channel behavior and later activation of special actions require separate coverage.",
+    "The table reads assume DBR=$06 and the word index loaded from player +$33 has a zero high byte. These sites perform no local bounds check. The meanings of the extra +$7C, +$6E, +$3D, +$AA and $1F36 gates beyond the observed tests are unresolved.",
+    "The $08:B926 clear uses X before restoring the record index. Its absolute scratch destination depends on the prior table index. No downstream purpose or unintended behavior is inferred.",
+    "Documentation-only offset discrepancy in docs/parity/x2-item-tracer/README.md line 19. The text places the increment at $08:BCAA, but that instruction is RTS and $08:BC90 branches to INC at $08:BCAB. This finding does not establish a managed-controller failure.",
+    "Internal state differs during a held special charge. With the arm equipped, SnesBusterChargeControl.Step sets FirstStored and SecondStored to one at 140 and two at 200, but StepSpecial clears both immediately after Step even while held. The shared X2 path writes one to +$8E and +$8F at $08:BCCA and $08:BCCC and two at $08:BD0E and $08:BD10 even with a nonzero selection. The selected-special release at $08:BD5D clears them at $08:BD65 and $08:BD72. No gameplay effect of this representation difference has been established.",
+    "At helper level, releasing an X2 special from phase 8 or 10 with arms=true, frozen=false and canFire=false resets the phase in Step without explicitly clearing the palette level or timer. The timer has already undergone its ordinary update. StepSpecial clears those fields only for a nonzero ArmRequest, which this path does not produce. Native $08:BD61 and $08:BD63 clear +$5B and +$5A before the state filter even when it suppresses the request. Host reachability and equivalence of canFire to that filter remain unproven."
+  ]
+}

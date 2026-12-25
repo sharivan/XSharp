@@ -1,0 +1,493 @@
+{
+  "id": "x1-stage-variant",
+  "game": "X1",
+  "title": "Progression gates and foreground scene substitutions",
+  "summary": "The X1 USA loader expands one foreground directory, builds its scene definitions, then calls $80:BC72 before loading the other layer. The stage selects exactly one test of bit 14 in a weapon word. This is bit 6 of its high byte, independent of the low byte. Launch Octopus changes eight scene references in Sting Chameleon, Chill Penguin changes one in Flame Mammoth and Storm Eagle changes one in Spark Mandrill. Static expansion of the three original layouts and comparison of the 256 map words per affected scene gives 340, 16 and 32 changed map positions respectively. XSharp must interpret the copy offsets with a 32-byte row pitch even when the packed width is 31. The scene edits alone do not describe the independent effects on enemies, palettes or collision.",
+  "sources": [
+    "docs/levels/native-stage-variants.md",
+    "docs/levels/x1-power-plant.md",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "XSharp/Engine/IO/ForegroundVariant.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80BAD8",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Set byte widths for stage indexing, then assemble foreground pointers. The stage loading path at $80:9E00 calls $80:BAD7, which saves status immediately before this SEP.",
+      "notes": {
+        "80BAD8": "Set both widths to eight bits independently of the incoming status.",
+        "80BADA": "Clear both scene grids. The helper returns with byte widths.",
+        "80BADD": "Read the stage byte. The following shift and addition form three times its value.",
+        "80BAE5": "All five directories use this same byte offset into three-byte entries.",
+        "80BAE6": "Use word loads and stores with an eight-bit index.",
+        "80BAE8": "Start with layer offset zero for the foreground.",
+        "80BAEA": "Read the low word of the stage layout pointer from DBR $86.",
+        "80BAED": "Install its low word in direct page.",
+        "80BAEF": "The low byte of this second word is the bank. The next byte is outside the logical pointer.",
+        "80BAF2": "Only $12 participates in [$10],Y. This word store also writes $13.",
+        "80BAF4": "Select the foreground scene definitions by the same stage offset.",
+        "80BAF7": "Write the low word of the pointer to the scene records.",
+        "80BAF9": "Fetch the bank and one following byte.",
+        "80BAFC": "Complete [$18],Y with the low byte of this store.",
+        "80BAFE": "Select the block definitions used by this stage.",
+        "80BB01": "Store the low word of the block pointer.",
+        "80BB03": "Fetch the block bank and one following byte.",
+        "80BB06": "Complete [$20],Y with the low byte of this store.",
+        "80BB08": "Read the low word of the map definition pointer.",
+        "80BB0B": "Retain the map pointer outside the unpacking scratch space.",
+        "80BB0E": "Read the low word of the collision pointer.",
+        "80BB11": "Retain the collision pointer separately from scene references.",
+        "80BB14": "Reduce A to one byte for the final two bank stores.",
+        "80BB16": "Read the map bank from the third entry byte.",
+        "80BB19": "Complete the map pointer.",
+        "80BB1C": "Read the collision bank.",
+        "80BB1F": "Complete the collision pointer.",
+        "80BB22": "Expand the layout and scene maps. REP at $80:BBB0 leaves both widths at sixteen bits through RTS at $80:BC14."
+      }
+    },
+    {
+      "at": "80BB25",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Alter the expanded foreground before switching directory sets.",
+      "notes": {
+        "80BB25": "The foreground grid is ready. Run one stage-dependent substitution, returning with word widths.",
+        "80BB28": "Re-establish byte widths for the next stage index.",
+        "80BB33": "Use word operations again for the next directory.",
+        "80BB35": "The first of two increments moves the layer index from zero toward two.",
+        "80BB37": "Select the second word in each layer offset table.",
+        "80BB39": "Begin reading a different layout directory. The foreground change was confined to the first grid."
+      }
+    },
+    {
+      "at": "80BB6A",
+      "count": 92,
+      "m": 8,
+      "x": 8,
+      "role": "Unpack the directory into a fixed-pitch scene grid and expand each scene from 8 by 8 blocks to 16 by 16 map words.",
+      "notes": {
+        "80BB6A": "The caller passes a byte accumulator. Widen X and Y for the compressed stream and WRAM offsets.",
+        "80BB6C": "Expand the stream and redirect [$10] to $7E:F000. A remains eight bits.",
+        "80BB72": "Read the packed row width.",
+        "80BB74": "Save the number of source bytes to consume per row.",
+        "80BB77": "Read the row count.",
+        "80BB79": "Use this count to terminate the outer loop.",
+        "80BB7C": "Skip the scene count at header offset two. Y now indexes the first scene ID.",
+        "80BB7F": "Zero the hidden high accumulator byte before transferring the byte layer selector into X.",
+        "80BB83": "Read the low byte of the layer offset at $86:8D1C plus the selector.",
+        "80BB86": "Store the low byte of the row base.",
+        "80BB88": "Read the high byte. The two word offsets are $0000 and $0400.",
+        "80BB8B": "Complete the row base in direct page.",
+        "80BB8D": "Reload the destination offset from the row base, independent of the preceding packed width.",
+        "80BB91": "Reset the remaining byte count to the packed width.",
+        "80BB93": "Read one scene ID from the contiguous decoded stream.",
+        "80BB95": "Write a byte into the expanded scene directory.",
+        "80BB9B": "Consume one column.",
+        "80BB9D": "Continue through the packed width. Stage 06 consumes 31 bytes per row.",
+        "80BBA2": "Advance the previous row base by 32, regardless of the number of bytes written.",
+        "80BBA4": "Commit the new low byte.",
+        "80BBA8": "Propagate carry to the high byte of the row base.",
+        "80BBAA": "Commit the high byte.",
+        "80BBAC": "Consume one row.",
+        "80BBAE": "Reload X for the next row while retaining contiguous source index Y.",
+        "80BBB0": "Both A and the indexes stay sixteen bits for scene expansion and the return to the variant caller.",
+        "80BBB5": "Load the header scene count and first scene ID together.",
+        "80BBB7": "Discard the adjacent ID.",
+        "80BBBA": "Reuse the former width and height bytes as a word countdown.",
+        "80BBBF": "The layer selector indexes $86:8D20. Foreground output starts at offset zero.",
+        "80BBC6": "Save the start of the current 128-byte scene record.",
+        "80BBCA": "Set the block row counter to eight.",
+        "80BBCF": "Reset the block column counter to eight.",
+        "80BBD1": "Preserve the scene cursor while Y is used for a block lookup.",
+        "80BBD2": "Read the block number from the scene. Three shifts convert it to an eight-byte offset.",
+        "80BBD8": "Read the first of four map words in the block definition.",
+        "80BBDA": "Place the upper left map word.",
+        "80BBE0": "Read the second word.",
+        "80BBE2": "Place the upper right word, two bytes to the right.",
+        "80BBE8": "Read the third word.",
+        "80BBEA": "Place the lower left word one 16-word row down.",
+        "80BBF0": "Read the last word.",
+        "80BBF2": "Place the lower right word.",
+        "80BBF6": "Recover the scene cursor. Advance it by two bytes and X by four bytes.",
+        "80BBFD": "Consume one two-map-wide block.",
+        "80BBFF": "Process the next block in this row if any remain.",
+        "80BC03": "Skip the second map row already written by the lower pair of stores.",
+        "80BC07": "Consume one block row.",
+        "80BC09": "Loop until eight pairs of map rows have been written.",
+        "80BC0B": "Restore the saved scene base into A.",
+        "80BC0C": "Add 128 bytes for the next scene record. The previous X addition does not carry for the reviewed foreground sizes.",
+        "80BC10": "Consume one scene definition.",
+        "80BC12": "Expand all definitions, including the scenes used only for a route change.",
+        "80BC14": "Return to the caller with both widths still at sixteen bits."
+      }
+    },
+    {
+      "at": "80BC15",
+      "count": 28,
+      "m": 8,
+      "x": 16,
+      "role": "Copy the three header bytes and expand pairs of run control and initial scene ID into consecutive bytes.",
+      "notes": {
+        "80BC15": "Input Y and output X both start at zero.",
+        "80BC19": "Read the packed width from the long pointer.",
+        "80BC1B": "Copy the width.",
+        "80BC20": "Read the height.",
+        "80BC22": "Copy the height.",
+        "80BC27": "Read the number of scene definitions.",
+        "80BC29": "Copy the count, completing the header.",
+        "80BC2E": "Fetch a run control byte.",
+        "80BC32": "A control of $FF ends the stream without consuming a value byte.",
+        "80BC34": "Retain bit 7 to choose repeated or incrementing output.",
+        "80BC38": "Keep the low seven bits as the byte countdown.",
+        "80BC3B": "Load the initial scene ID of this run.",
+        "80BC3E": "Append one scene reference after the three-byte header.",
+        "80BC42": "BIT exposes bit 7 of the control in N without changing A.",
+        "80BC44": "Skip the increment for a repeated run.",
+        "80BC46": "With bit 7 clear the next output ID increases by one.",
+        "80BC48": "Decrement after writing the byte.",
+        "80BC4A": "Stay in this run until its count is exhausted.",
+        "80BC4C": "Read another control."
+      }
+    },
+    {
+      "at": "80BC4E",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Retarget the layout cursor to the decoded header.",
+      "notes": {
+        "80BC50": "Replace the low address byte by zero.",
+        "80BC54": "Set the high address byte to $F0.",
+        "80BC58": "Set the bank to $7E, completing the pointer to decoded WRAM.",
+        "80BC5A": "Return with byte A and word indexes."
+      }
+    },
+    {
+      "at": "80BC5B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the two scene grids before loading either layer.",
+      "notes": {
+        "80BC5B": "Widen both register groups for paired word writes.",
+        "80BC5D": "Begin at the last even offset of a $400-byte grid.",
+        "80BC63": "Zero two foreground scene bytes, including unused padding.",
+        "80BC67": "Clear the matching pair in the second grid.",
+        "80BC6D": "After subtracting two, continue down to offset zero inclusive.",
+        "80BC6F": "Restore byte widths for the stage index."
+      }
+    },
+    {
+      "at": "80BC72",
+      "count": 15,
+      "m": 16,
+      "x": 16,
+      "role": "Dispatch by the low stage byte. On stage 04 test the Chill Penguin weapon and replace a single scene.",
+      "notes": {
+        "80BC72": "The loader passes word widths. The word spans the stage and an adjacent byte.",
+        "80BC75": "Use only the stage ID.",
+        "80BC7B": "Stage 02 takes the Launch Octopus test for Sting Chameleon.",
+        "80BC80": "Stage 06 takes the Storm Eagle test for Spark Mandrill.",
+        "80BC85": "Every remaining stage except 04 returns without writing.",
+        "80BC87": "BIT in word mode sets V from bit 6 of $1F96, the Shotgun Ice acquisition flag.",
+        "80BC8A": "Clear V skips the Flame Mammoth substitution regardless of ammo.",
+        "80BC8C": "Use byte A so the neighboring scene stays unchanged.",
+        "80BC8E": "Read row 3, column 0 of the foreground, scene $28 for this stage.",
+        "80BC92": "Replace scene $0C at row 2, column 0. Its definition differs at 16 map positions.",
+        "80BC96": "Rejoin the caller in word mode."
+      }
+    },
+    {
+      "at": "80BC99",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "On stage 06 test Storm Tornado and apply the Spark Mandrill scene replacement.",
+      "notes": {
+        "80BC99": "Test bit 14 of the word at $1F8F, high byte $1F90 bit 6.",
+        "80BC9C": "Return without writing when the acquisition bit is clear.",
+        "80BC9E": "Limit the copy to one scene byte.",
+        "80BCA0": "Read scene $25 at row 4, column 0. This is packed index 124 before the pitch conversion.",
+        "80BCA4": "Replace $0D at row 3, column 0, packed index 93. The two definitions differ at 32 positions.",
+        "80BCA8": "Restore word A before returning."
+      }
+    },
+    {
+      "at": "80BCAB",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "On stage 02 test Homing Torpedo and apply four little-endian word copies for Sting Chameleon.",
+      "notes": {
+        "80BCAB": "Test bit 14 of the word at $1F87, high byte $1F88 bit 6.",
+        "80BCAE": "Skip all eight substitutions when the acquisition bit is clear.",
+        "80BCB0": "Read IDs $34 and $35 from row 5, columns 0 and 1.",
+        "80BCB4": "Replace $2E and $2F at row 3, columns 4 and 5. Their changes total 16 and 128 map positions respectively.",
+        "80BCB8": "Read $36 and $37 from row 5, columns 2 and 3.",
+        "80BCBC": "Replace $30 and $31 at row 3, columns 6 and 7, changing 120 and 16 map positions.",
+        "80BCC0": "Read $38 and $39 from row 5, columns 4 and 5.",
+        "80BCC4": "The odd destination is intentional. Replace $1C and $1D at row 2, columns 1 and 2, changing 16 and 22 positions.",
+        "80BCC8": "Read $3A and $3B from row 5, columns 6 and 7.",
+        "80BCCC": "Replace $1E and $1F at row 2, columns 3 and 4, changing 2 and 20 positions. All four pairs sum to 340.",
+        "80BCD0": "Shared no-change return and successful stage 02 return. Both widths remain sixteen bits."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "WRAM",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Current stage ID. The caller multiplies it by three for directory indexing. The variant routine masks off the adjacent byte after a word load.",
+      "refs": [
+        "80BADD",
+        "80BAE2",
+        "80BC72",
+        "80BC75"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F87",
+      "size": 2,
+      "meaning": "Homing Torpedo word. On stage 02 only bit 14 selects the alternative foreground. The following BVC tests this via V.",
+      "refs": [
+        "80BCAB",
+        "80BCAE"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F95",
+      "size": 2,
+      "meaning": "Shotgun Ice word. On stage 04 only bit 14 selects the alternative foreground. The following BVC tests this via V.",
+      "refs": [
+        "80BC87",
+        "80BC8A"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F8F",
+      "size": 2,
+      "meaning": "Storm Tornado word. On stage 06 only bit 14 selects the alternative foreground. The following BVC tests this via V.",
+      "refs": [
+        "80BC99",
+        "80BC9C"
+      ]
+    },
+    {
+      "base": "Loader direct page",
+      "offset": "+$D7",
+      "size": 2,
+      "meaning": "Byte offset into two word tables. Zero selects the foreground, two selects the second layer.",
+      "refs": [
+        "80BAE8",
+        "80BB35",
+        "80BB37",
+        "80BB80",
+        "80BBBC"
+      ]
+    },
+    {
+      "base": "Loader direct page",
+      "offset": "+$10",
+      "size": 3,
+      "meaning": "Long pointer to compressed layout, overwritten with $7E:F000 after decoding. The initial bank write also touches the following scratch byte.",
+      "refs": [
+        "80BAED",
+        "80BAF2",
+        "80BC19",
+        "80BC50",
+        "80BC54",
+        "80BC58",
+        "80BB93"
+      ]
+    },
+    {
+      "base": "Loader direct page",
+      "offset": "+$18",
+      "size": 3,
+      "meaning": "Long pointer to scene records. A record holds 64 word block IDs in row order and occupies $80 bytes.",
+      "refs": [
+        "80BAF7",
+        "80BAFC",
+        "80BBD2",
+        "80BC0C"
+      ]
+    },
+    {
+      "base": "Loader direct page",
+      "offset": "+$20",
+      "size": 3,
+      "meaning": "Long pointer to eight-byte block records. Four little-endian map words in upper left, upper right, lower left, lower right order.",
+      "refs": [
+        "80BB01",
+        "80BB06",
+        "80BBD8",
+        "80BBE0",
+        "80BBE8",
+        "80BBF0"
+      ]
+    },
+    {
+      "base": "Decoded layout at $7E:F000",
+      "offset": "+$00",
+      "size": 3,
+      "meaning": "Byte width, height and scene count. The packed scene grid starts at +$03. Stages 02, 04 and 06 have headers (32,6,61), (32,4,51) and (31,5,48) in decimal.",
+      "refs": [
+        "80BC1B",
+        "80BC22",
+        "80BC29",
+        "80BC3E",
+        "80BB72",
+        "80BB77",
+        "80BBB5"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7E:E800",
+      "size": 1024,
+      "meaning": "Foreground grid. One scene ID per byte with a 32-byte row pitch. For a packed source of width w, native offset t uses packed index (t >> 5) * w + (t & 31) within the populated columns.",
+      "refs": [
+        "80BC63",
+        "80BB95",
+        "80BBA2",
+        "80BC92",
+        "80BCA4",
+        "80BCB4",
+        "80BCBC",
+        "80BCC4",
+        "80BCCC"
+      ]
+    },
+    {
+      "base": "Foreground scene definitions at $7E:2000",
+      "offset": "+ scene ID * $0200",
+      "size": 512,
+      "meaning": "One expanded scene contains 16 by 16 map words, row pitch $20 bytes. Compare corresponding map words in source and old destination definitions to count changed positions.",
+      "refs": [
+        "80BBDA",
+        "80BBE2",
+        "80BBEA",
+        "80BBF2",
+        "80BC03"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80BADB",
+      "width": 2,
+      "bank": "80",
+      "target": "80BC5B",
+      "use": "80BADA",
+      "meaning": "Clear the two scene grids."
+    },
+    {
+      "at": "80BB23",
+      "width": 2,
+      "bank": "80",
+      "target": "80BB6A",
+      "use": "80BB22",
+      "meaning": "Load the foreground before any substitution."
+    },
+    {
+      "at": "80BB26",
+      "width": 2,
+      "bank": "80",
+      "target": "80BC72",
+      "use": "80BB25",
+      "meaning": "Dispatch by stage and acquisition bit after expansion."
+    },
+    {
+      "at": "80BB6D",
+      "width": 2,
+      "bank": "80",
+      "target": "80BC15",
+      "use": "80BB6C",
+      "meaning": "Decode the selected layout stream."
+    },
+    {
+      "at": "868D2A",
+      "width": 3,
+      "bank": "92",
+      "target": "928000",
+      "use": "80BAEA",
+      "meaning": "Foreground layout pointer for stage 02. The load at the recorded use reads the address word from a three-byte directory entry at $86:8D24 plus three times the stage. The following indexed load supplies its bank."
+    },
+    {
+      "at": "868D30",
+      "width": 3,
+      "bank": "92",
+      "target": "92810A",
+      "use": "80BAEA",
+      "meaning": "Foreground layout pointer for stage 04. The load at the recorded use reads the address word from a three-byte directory entry at $86:8D24 plus three times the stage. The following indexed load supplies its bank."
+    },
+    {
+      "at": "868D36",
+      "width": 3,
+      "bank": "92",
+      "target": "92821A",
+      "use": "80BAEA",
+      "meaning": "Foreground layout pointer for stage 06. The load at the recorded use reads the address word from a three-byte directory entry at $86:8D24 plus three times the stage. The following indexed load supplies its bank."
+    },
+    {
+      "at": "868D99",
+      "width": 3,
+      "bank": "92",
+      "target": "929000",
+      "use": "80BAF4",
+      "meaning": "Foreground scene pointer for stage 02. The load at the recorded use reads the address word from a three-byte directory entry at $86:8D93 plus three times the stage. The following indexed load supplies its bank."
+    },
+    {
+      "at": "868D9F",
+      "width": 3,
+      "bank": "93",
+      "target": "938A80",
+      "use": "80BAF4",
+      "meaning": "Foreground scene pointer for stage 04. The load at the recorded use reads the address word from a three-byte directory entry at $86:8D93 plus three times the stage. The following indexed load supplies its bank."
+    },
+    {
+      "at": "868DA5",
+      "width": 3,
+      "bank": "93",
+      "target": "93E580",
+      "use": "80BAF4",
+      "meaning": "Foreground scene pointer for stage 06. The load at the recorded use reads the address word from a three-byte directory entry at $86:8D93 plus three times the stage. The following indexed load supplies its bank."
+    },
+    {
+      "at": "868E08",
+      "width": 3,
+      "bank": "96",
+      "target": "968000",
+      "use": "80BAFE",
+      "meaning": "Foreground block pointer for stage 02. The load at the recorded use reads the address word from a three-byte directory entry at $86:8E02 plus three times the stage. The following indexed load supplies its bank."
+    },
+    {
+      "at": "868E0E",
+      "width": 3,
+      "bank": "96",
+      "target": "96AFB0",
+      "use": "80BAFE",
+      "meaning": "Foreground block pointer for stage 04. The load at the recorded use reads the address word from a three-byte directory entry at $86:8E02 plus three times the stage. The following indexed load supplies its bank."
+    },
+    {
+      "at": "868E14",
+      "width": 3,
+      "bank": "97",
+      "target": "979530",
+      "use": "80BAFE",
+      "meaning": "Foreground block pointer for stage 06. The load at the recorded use reads the address word from a three-byte directory entry at $86:8E02 plus three times the stage. The following indexed load supplies its bank."
+    }
+  ],
+  "gaps": [
+    "Static inspection and direct data comparison on the local USA revision only. No emulator, frame comparison or managed test was run.",
+    "Directory accesses assume DBR $86, consistent with the bank load at $80:801B and the three MMXCore directory bases. The full calling chain was not traced for every load path.",
+    "Only the scene substitutions are counted. Water state, frozen lava collision, palette changes, actor suppression and the circumstances that set each weapon bit need separate checks."
+  ]
+}

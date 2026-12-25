@@ -1,0 +1,893 @@
+{
+  "id": "x2-boot-scheduler",
+  "game": "X2",
+  "title": "Reset, interrupt relocation and task startup",
+  "summary": "The X2 USA reset vector at $00:FFFC contains $8000. The CPU starts in emulation mode at $00:8000 with 8-bit registers, D and DB zero. CLC then XCE enters native mode with M and X still set. Reset stages two work RAM copies, installs three long-jump stubs, interprets nine variable-size hardware records, then clears low RAM only through $1FDD. Seven $10-byte task slots receive distinct stack tops. Slot zero starts at $00:81D7 after $09CE becomes nonzero. Its first command schedules slot six at $00:B25E and yields with the accumulator still wide. XSharp comparisons should keep the scheduler pass count at $09CB separate from the game's logic counter at $09CC. These are static code and table observations.",
+  "sources": [
+    "MegaEDXCore/Research/mmx2-usa-runtime.json",
+    "EnemyExtractor/Cpu65816.cs"
+  ],
+  "blocks": [
+    {
+      "at": "008000",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Enter native mode from the reset vector at $00:FFFC.",
+      "notes": {
+        "008000": "Mask IRQ before hardware setup. The reset vector is a little-endian word in bank zero.",
+        "008001": "Supply zero for the emulation bit.",
+        "008002": "Exchange carry with E. Accumulator and index widths remain eight bits until REP."
+      }
+    },
+    {
+      "at": "008003",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Disable interrupts and DMA, then relocate the first interrupt code block.",
+      "notes": {
+        "008003": "Disable NMI, timer IRQ selection and automatic joypad reads.",
+        "008006": "Clear HDMA enable.",
+        "008009": "Clear general DMA enable.",
+        "00800E": "Zero the byte at the end of bank $7E.",
+        "008012": "Initialize cartridge registers while DB is zero. Returns M8/X8.",
+        "008016": "Copy $014F bytes from bank zero to $7E:2680. The helper restores eight-bit indices.",
+        "00801D": "Pop $08 into DB for the source side of the following copy.",
+        "00801E": "Use sixteen-bit words and indices.",
+        "008020": "Start from the inclusive source end $85DD.",
+        "008027": "Round the last byte displacement $05DD down to word offset $05DC.",
+        "00802B": "Read each word from $08:8000+X.",
+        "00802E": "Copy to $7E:2000+X. Destinations cover $2000 through $25DD inclusive.",
+        "008034": "Step backwards by two. The iteration at X=0 leaves X=$FFFE and terminates."
+      }
+    },
+    {
+      "at": "008036",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Copy three four-byte jump stubs to mirrored low RAM and select the register stream.",
+      "notes": {
+        "008036": "Switch A and X/Y to byte transfers.",
+        "00803B": "Set DB to $06. The code bank remains $00.",
+        "00803C": "Start at the last of twelve bytes.",
+        "00803E": "Read $06:8075..8080. Each four-byte group begins with JML.",
+        "008041": "Write $1FEF..1FFA through the low RAM mirror in bank $06.",
+        "008045": "Stop after copying byte zero.",
+        "008047": "Widen indices while keeping byte data.",
+        "008049": "Initialize X to $8000, the first byte of the register stream."
+      }
+    },
+    {
+      "at": "00804C",
+      "count": 24,
+      "m": 8,
+      "x": 16,
+      "role": "Interpret variable-length I/O records at $06:8000 using a count and a repeat-write flag.",
+      "notes": {
+        "00804C": "Load the next header through DB $06. X begins at $8000.",
+        "00804F": "The zero at $06:8066 ends the stream before the stack table.",
+        "008051": "Carry receives bit 0. The remaining bits are the number of distinct destination addresses.",
+        "008052": "Store the loop count in direct-page scratch.",
+        "008055": "Read the low byte of the destination pointer.",
+        "00805B": "Read its high byte. DB stays $06 for indirect stores.",
+        "008061": "Consume one payload byte per write.",
+        "008064": "First write to the current I/O address.",
+        "008067": "Carry from LSR survives the loads, stores, increments and decrements. Even headers skip the second write.",
+        "00806C": "Odd headers write a second byte to the same register before advancing the address.",
+        "00806F": "Load the full sixteen-bit destination address into Y.",
+        "008072": "Advance by one register regardless of whether one or two bytes were written.",
+        "008076": "Repeat until the count reaches zero.",
+        "008078": "X now points to the next header."
+      }
+    },
+    {
+      "at": "00807A",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Clear low RAM without erasing the stubs, seed task stacks and arm the first task.",
+      "notes": {
+        "00807A": "The record terminator enters this block with M8/X16. Set both widths to sixteen.",
+        "00807F": "Clear a word at offsets $1FDC, $1FDA, down to zero. Bytes $1FDE..1FFF survive.",
+        "008083": "Exit after the two decrements wrap X below zero.",
+        "008088": "Use $02FF as the scheduler stack top.",
+        "008089": "Narrow X and Y only. A still transfers words.",
+        "00808E": "Read a word from the seven-entry table at $06:8067 with Y stepping by two.",
+        "008091": "Initialize stack tops in $36, $46, through $96 using task offsets $00..60.",
+        "008097": "Advance to the next $10-byte task record.",
+        "00809D": "Stop at offset $70 after seven stores.",
+        "0080A2": "Set the RNG seed at $09D6 to $0D37.",
+        "0080A7": "Provide the task entry address $81D7 with program bank $00.",
+        "0080AA": "Register slot zero and return with the caller's M16/X8 via PLP.",
+        "0080AD": "Install initial display register values. SEP at $00:8576 selects M8/X8 for the return."
+      }
+    },
+    {
+      "at": "0080B0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Enable the configured interrupt sources and jump into the main loop.",
+      "notes": {
+        "0080B2": "Write $80 to the low RAM byte at $B4.",
+        "0080B6": "Save the enable mask $B1 in $C3.",
+        "0080B8": "Write $B1 to NMITIMEN. This selects NMI, both timer compare bits and automatic joypad reads. IRQ service also depends on the CPU I flag.",
+        "0080BB": "Enter the scheduler at $00:80F8."
+      }
+    },
+    {
+      "at": "0080BE",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Stage cartridge register values before any data-bank change.",
+      "notes": {
+        "0080BE": "Clear $00:7F52.",
+        "0080C3": "Write the low byte of $1FF3.",
+        "0080C8": "Complete the address matching the native IRQ vector.",
+        "0080CD": "Write the low byte of $1FEF.",
+        "0080D2": "Complete the address matching the native NMI vector.",
+        "0080D7": "Place $44 and then $01 in $7F50..51.",
+        "0080E1": "Start a three-byte register sequence with $00.",
+        "0080EB": "Together $7F49..4B now hold $00, $80, $02.",
+        "0080EE": "Clear $7F4C. No width changes occur before RTL."
+      }
+    },
+    {
+      "at": "0080F2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the loop targeted by the third copied jump stub.",
+      "notes": {
+        "0080F2": "Repeated long read from $00:7F5E. The operand length is independent of M and X. Here M8/X8 is illustrative. Read width depends on the interrupted context.",
+        "0080F6": "Unconditional loop. The instructions here never return to the interrupted context."
+      }
+    },
+    {
+      "at": "00CE41",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Copy a second, separate region to work RAM while retaining byte data.",
+      "notes": {
+        "00CE41": "Use sixteen-bit indices only.",
+        "00CE43": "The last offset is $014E, so the loop copies $014F bytes.",
+        "00CE46": "Read $00:CCF2..CE40, ending immediately before this helper.",
+        "00CE4A": "Write $7E:2680..27CE inclusive.",
+        "00CE4F": "Count down through offset zero.",
+        "00CE51": "Return to eight-bit X and Y."
+      }
+    },
+    {
+      "at": "008568",
+      "count": 23,
+      "m": 16,
+      "x": 8,
+      "role": "Initialize display-related words and restore byte widths before the interrupt-enable write.",
+      "notes": {
+        "008568": "Keep A wide for six word clears.",
+        "00856A": "Clear low RAM $B5..C0 in six stores.",
+        "008576": "Set both M and X. No later width change occurs before RTS.",
+        "00857A": "Store $09 in $CF.",
+        "00857F": "Initialize BG1 screen settings to $51.",
+        "008584": "Initialize BG2 screen settings to $59.",
+        "008589": "Set BG3 screen settings to $0A.",
+        "00858C": "Keep the same value in $CE.",
+        "008591": "Set the BG1/BG2 character base register to $11.",
+        "008596": "Clear the BG3/BG4 character base register.",
+        "008599": "Clear $C7 before returning."
+      }
+    },
+    {
+      "at": "0080F8",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Poll the posted byte, dispatch ordinary slots and advance by the task stride.",
+      "notes": {
+        "0080F8": "On first entry the reset jump supplies M8/X8. Widen indices for the stack top.",
+        "0080FD": "Discard any previous scheduler stack contents by setting S to $02FF.",
+        "0080FE": "Set both widths to eight bits before the task scan.",
+        "008100": "Poll $09CE until it is nonzero.",
+        "008103": "Remain in the poll while the posted byte is zero.",
+        "008105": "Increment the byte at $09CB once per admitted pass. This is adjacent to $09CC.",
+        "00810A": "Read the state byte of one of the first six slots.",
+        "00810E": "State one starts the task on its initial stack.",
+        "008112": "Skip any other state except two.",
+        "008114": "Decrement the eight-bit delay for state two. A zero initial value wraps to $FF.",
+        "008116": "Resume from the saved stack on the scan that reaches zero.",
+        "008118": "Both task exit and task yield can enter here. X is the current record offset.",
+        "00811A": "Move to the next slot in steps of $10.",
+        "00811F": "Slot six uses separate rules at $00:812B.",
+        "008123": "If the increment did not reach $60 or $70, return to the ordinary scan. Advancing from $60 to $70 finishes the pass.",
+        "008125": "Clear the posted byte after finishing the last slot.",
+        "008128": "Reset the scheduler stack and wait again."
+      }
+    },
+    {
+      "at": "00812B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Handle the last slot at offset $60 with a different delay policy.",
+      "notes": {
+        "00812B": "Acknowledge the posted byte before examining this slot.",
+        "008132": "State one selects the normal start path.",
+        "008134": "After excluding equality, unsigned states above one resume directly without decrementing the delay.",
+        "008136": "An empty final slot returns to the poll."
+      }
+    },
+    {
+      "at": "008139",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Start a freshly registered task from the entry word stored in low RAM.",
+      "notes": {
+        "008139": "Save the running slot offset.",
+        "00813D": "Set state three before dispatch.",
+        "00813F": "Build the stack pointer high byte first.",
+        "008141": "Move that byte to the hidden B register while A remains eight-bit.",
+        "008142": "Read the low byte of the initial stack top.",
+        "008144": "TCS transfers the full accumulator pair to S in native mode.",
+        "008145": "Jump through a program-bank word at $00:0032+X. For slot zero reset registered $00:81D7."
+      }
+    },
+    {
+      "at": "008148",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the stack and processor status of a suspended task.",
+      "notes": {
+        "008148": "Mark this slot as the current one.",
+        "00814C": "Set state three, the same value used by the first-start path.",
+        "00814E": "Widen A and both indices before loading S.",
+        "008150": "Read the saved stack pointer from the selected record.",
+        "008152": "Switch stacks before restoring flags.",
+        "008153": "Restore the status pushed by the yielding task. M and X thereafter depend on that task."
+      }
+    },
+    {
+      "at": "008154",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Finish the first startup suspension with M16/X8 restored.",
+      "notes": {
+        "008154": "Pull Y using the restored X width. The first $00:AFD7 call saves M16/X8.",
+        "008155": "Restore X using that same width.",
+        "008156": "Return to the code following the yielding task's JSR."
+      }
+    },
+    {
+      "at": "008157",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Release the current task and continue scanning.",
+      "notes": {
+        "008157": "Force byte widths on entry. The caller's prior widths do not affect this instruction.",
+        "008159": "Read the active task offset.",
+        "00815B": "Clear only the state byte to mark the slot inactive.",
+        "00815D": "Continue with the next record."
+      }
+    },
+    {
+      "at": "00815F",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Prepare a one-scan suspension on the initial helper's M16/X8 path.",
+      "notes": {
+        "00815F": "Push X and Y with the caller's index width. $00:AFD7 enters M16/X8 and $00:81DC can also enter M8/X8.",
+        "008161": "Save the original status above both index registers.",
+        "008162": "Use a word for state and delay.",
+        "008166": "Pack state two into the low byte and a delay of one into the high byte.",
+        "008169": "Join the common save path with A16 and X8."
+      }
+    },
+    {
+      "at": "008175",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Publish suspended state and stack pointer.",
+      "notes": {
+        "008175": "Fetch the active slot offset with X8.",
+        "008177": "Write state and delay as one word.",
+        "008179": "Capture the task's stack position after the pushes.",
+        "00817A": "Save the pointer used by $00:8150.",
+        "00817C": "Normalize the scheduler to M8/X8.",
+        "00817E": "Continue scanning at the next slot without returning to the caller yet."
+      }
+    },
+    {
+      "at": "0081A0",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Register the entry pointer supplied by reset and arm a fresh task.",
+      "notes": {
+        "0081A0": "Save the caller's M16/X8 status on the reset path.",
+        "0081A3": "Store the entry word supplied in A.",
+        "0081A8": "Set state and delay to one together.",
+        "0081AA": "Restore the caller's original widths before returning."
+      }
+    },
+    {
+      "at": "0081AB",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return to the reset caller after PLP.",
+      "notes": {
+        "0081AB": "The reset call site resumes at $00:80AD with M16/X8."
+      }
+    },
+    {
+      "at": "0081D7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the initial task with the scheduler's byte widths.",
+      "notes": {
+        "0081D7": "Slot zero begins with S initialized to $013F.",
+        "0081D9": "Pass Y=$20 to the helper. Its $00:B036 exit selects M8.",
+        "0081DC": "Yield with a delay of one. The next instruction executes after a later resume."
+      }
+    },
+    {
+      "at": "00AFB6",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Check the helper's first return condition for the startup task.",
+      "notes": {
+        "00AFB6": "The startup call supplies byte indices. Widen only A.",
+        "00AFBA": "Slot zero supplies Y=$20. With DB=$06 the word at $06:F851 resolves to $F90D.",
+        "00AFBD": "Reuse direct-page scratch $10 as a new source pointer after reset.",
+        "00AFC3": "Read a word at the indexed address, then mask to the low byte.",
+        "00AFCC": "The first byte at $06:F90D is not $FF. Enter the command path first, then take this exit on a terminator."
+      }
+    },
+    {
+      "at": "00B036",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Record the width change on the helper's terminator branch.",
+      "notes": {
+        "00B036": "Set M before returning to the initial task. The command loop restores byte indices before revisiting the terminator test.",
+        "00B038": "Return the current index to $A4.",
+        "00B03A": "Return to the call site, including $00:81DC for the first task."
+      }
+    },
+    {
+      "at": "00AFCE",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Start a task in slot six and suspend the requesting task until the shared word clears.",
+      "notes": {
+        "00AFCE": "Narrow A for the command byte only.",
+        "00AFD0": "Store that byte at $98, later read by the new task.",
+        "00AFD2": "Restore word width before task registration.",
+        "00AFD4": "Set slot six to state one and set the low byte of $F5.",
+        "00AFD7": "Yield slot zero with M16/X8. This call precedes the first test of $F5.",
+        "00AFDA": "Resume here and test the word at $F5..F6.",
+        "00AFDC": "Yield again while either byte is nonzero."
+      }
+    },
+    {
+      "at": "00B23F",
+      "count": 16,
+      "m": 16,
+      "x": 8,
+      "role": "Register slot six from the startup command path.",
+      "notes": {
+        "00B241": "Preserve the caller's status and direct page after both index registers.",
+        "00B24A": "Set D to zero so the slot table is addressed in low RAM.",
+        "00B24B": "Supply the entry word $B25E.",
+        "00B24E": "Select the seventh task record by its $60 byte offset.",
+        "00B250": "Register the entry at $0092 and state/delay at $0090..91.",
+        "00B253": "Narrow A to flag one byte.",
+        "00B257": "Set $F5 to one. The requesting task tests a full word, including $F6.",
+        "00B259": "Restore the saved direct page.",
+        "00B25A": "Restore caller status. $00:AFD4 invokes this helper with M16/X8."
+      }
+    },
+    {
+      "at": "00B25B",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Return from task registration with byte indices.",
+      "notes": {
+        "00B25B": "Pull the saved Y and X bytes after PLP.",
+        "00B25D": "Return to the first yield at $00:AFD7."
+      }
+    },
+    {
+      "at": "00B25E",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Check the entry path taken by the seventh task.",
+      "notes": {
+        "00B25E": "Fresh task dispatch starts with M8/X8 and S=$02BF. Widen both registers.",
+        "00B263": "Select direct page zero.",
+        "00B264": "Read the command word, then retain the low byte stored by the requesting task.",
+        "00B269": "Save the zero-extended command in direct-page scratch."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Reset vector in bank $00",
+      "offset": "$FFFC",
+      "size": 2,
+      "meaning": "Little-endian reset PC $8000. Bank zero follows from reset, and the vector fetch happens before the first instruction.",
+      "refs": [
+        "008000"
+      ]
+    },
+    {
+      "base": "Native interrupt vectors in bank $00",
+      "offset": "$FFEA",
+      "size": 2,
+      "meaning": "NMI vector $1FEF. The matching word is also written to cartridge registers $7F6A..6B before the RAM jump stubs are installed.",
+      "refs": [
+        "0080CD",
+        "0080D2",
+        "008041"
+      ]
+    },
+    {
+      "base": "Native interrupt vectors in bank $00",
+      "offset": "$FFEE",
+      "size": 2,
+      "meaning": "IRQ vector $1FF3, matching the word written to cartridge registers $7F6E..6F.",
+      "refs": [
+        "0080C3",
+        "0080C8",
+        "008041"
+      ]
+    },
+    {
+      "base": "Work RAM bank $7E",
+      "offset": "$2000",
+      "size": 1502,
+      "meaning": "A $05DE-byte copy of $08:8000..85DD. Relative addresses inside the copy map to ROM by subtracting $2000 from the RAM word address and adding $8000.",
+      "refs": [
+        "008020",
+        "00802B",
+        "00802E",
+        "008034"
+      ]
+    },
+    {
+      "base": "Work RAM bank $7E",
+      "offset": "$2680",
+      "size": 335,
+      "meaning": "Separate $014F-byte copy from $00:CCF2..CE40.",
+      "refs": [
+        "00CE43",
+        "00CE46",
+        "00CE4A"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$1FEF",
+      "size": 12,
+      "meaning": "Three four-byte JML stubs copied from $06:8075. At $1FEF the destination is $7E:2000, at $1FF3 it is $7E:23C0 and at $1FF7 it is $00:80F2.",
+      "refs": [
+        "00803E",
+        "008041",
+        "00807F",
+        "0080F2"
+      ]
+    },
+    {
+      "base": "Bank $06 register record at X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Zero ends the stream. Otherwise bits 7..1 give the register count and bit 0 selects one or two writes per register. These nine records have nonzero counts.",
+      "refs": [
+        "00804C",
+        "00804F",
+        "008051",
+        "008067"
+      ]
+    },
+    {
+      "base": "Bank $06 register record at X",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Destination address in the I/O window of DB $06, low byte first. The running pointer is copied into $10..11.",
+      "refs": [
+        "008055",
+        "008058",
+        "00805B",
+        "00805E",
+        "008064"
+      ]
+    },
+    {
+      "base": "Bank $06 register record at X",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "First payload byte. Payload length is count * (1 + flag) bytes. The next header follows the final payload byte.",
+      "refs": [
+        "008061",
+        "008064",
+        "00806C",
+        "008078"
+      ]
+    },
+    {
+      "base": "Direct page at reset",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Remaining distinct destination registers in the active record. Decrement once after all writes to that address.",
+      "refs": [
+        "008052",
+        "008074",
+        "008076"
+      ]
+    },
+    {
+      "base": "Direct page at reset",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Current register address in DB $06. Incremented as one word through Y. Reused later by the startup task helper.",
+      "refs": [
+        "008058",
+        "00805E",
+        "008064",
+        "00806C",
+        "00806F",
+        "008072",
+        "00AFBD"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$8067",
+      "size": 14,
+      "meaning": "Initial stack tops in task order, as seven little-endian words spaced $40 bytes apart in RAM address space. The first is $013F and the last is $02BF.",
+      "refs": [
+        "00808E",
+        "008091",
+        "00809D"
+      ]
+    },
+    {
+      "base": "Task record at $0030 + slot * $10",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Zero is inactive, one starts on the initial stack, two designates a suspended task and three is written upon dispatch. Slot six resumes any value above one.",
+      "refs": [
+        "00810A",
+        "00810E",
+        "008112",
+        "008134",
+        "00813D",
+        "00814C",
+        "00815B",
+        "008177",
+        "0081A8"
+      ]
+    },
+    {
+      "base": "Task record at $0030 + slot * $10",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Unsigned delay in ordinary scheduler passes for slots zero through five. The one-scan suspension stores $01 here.",
+      "refs": [
+        "008114",
+        "008116",
+        "008166",
+        "008177",
+        "0081A8"
+      ]
+    },
+    {
+      "base": "Task record at $0030 + slot * $10",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Program-bank entry word for a fresh task. Slot zero receives $81D7 during reset and the dispatch reads it through bank zero.",
+      "refs": [
+        "0080A7",
+        "0081A3",
+        "008145"
+      ]
+    },
+    {
+      "base": "Task record at $0030 + slot * $10",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Saved native stack pointer following PHX, PHY and PHP. The resume path restores S before PLP.",
+      "refs": [
+        "00817A",
+        "008150",
+        "008152",
+        "008153"
+      ]
+    },
+    {
+      "base": "Task record at $0030 + slot * $10",
+      "offset": "+$06",
+      "size": 2,
+      "meaning": "Initial stack top for a fresh start. Assembled by loading the high and low bytes around XBA.",
+      "refs": [
+        "008091",
+        "00813F",
+        "008142",
+        "008144"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$00A0",
+      "size": 1,
+      "meaning": "Byte displacement of the active task relative to $0030. Legal offsets during this scan are $00 through $60 in steps of $10.",
+      "refs": [
+        "008139",
+        "008148",
+        "008159",
+        "008175"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$00C3",
+      "size": 1,
+      "meaning": "Initial copy of the $B1 mask sent to $4200.",
+      "refs": [
+        "0080B6",
+        "0080B8"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$09CB",
+      "size": 1,
+      "meaning": "Eight-bit scheduler pass counter incremented after the wait succeeds. The runtime manifest identifies $09CC separately as the logic-update counter.",
+      "refs": [
+        "008105"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$09CE",
+      "size": 1,
+      "meaning": "Nonzero admits a scheduler pass. The scan clears it before the last slot and again if that slot reaches the end of the scan.",
+      "refs": [
+        "008100",
+        "008103",
+        "008125",
+        "00812B"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$09D6",
+      "size": 2,
+      "meaning": "RNG seed in the runtime manifest. The reset store initializes it to $0D37 little endian.",
+      "refs": [
+        "0080A2"
+      ]
+    },
+    {
+      "base": "Direct page with D zero",
+      "offset": "+$98",
+      "size": 1,
+      "meaning": "Command byte passed by the startup helper to the seventh task. That task initially masks its word read to eight bits.",
+      "refs": [
+        "00AFD0",
+        "00B264",
+        "00B266"
+      ]
+    },
+    {
+      "base": "Direct page with D zero",
+      "offset": "+$F5",
+      "size": 2,
+      "meaning": "Startup wait condition. Registration sets the low byte to one. The requester tests both bytes after yielding each time.",
+      "refs": [
+        "00B257",
+        "00AFDA",
+        "00AFDC"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "008013",
+      "width": 3,
+      "bank": "00",
+      "target": "0080BE",
+      "use": "008012",
+      "meaning": "Initial cartridge register setup."
+    },
+    {
+      "at": "008017",
+      "width": 3,
+      "bank": "00",
+      "target": "00CE41",
+      "use": "008016",
+      "meaning": "Work RAM byte copy."
+    },
+    {
+      "at": "0080AB",
+      "width": 2,
+      "bank": "00",
+      "target": "0081A0",
+      "use": "0080AA",
+      "meaning": "Register the first task using A=$81D7 and X=0."
+    },
+    {
+      "at": "0080AE",
+      "width": 2,
+      "bank": "00",
+      "target": "008568",
+      "use": "0080AD",
+      "meaning": "Initialize display defaults."
+    },
+    {
+      "at": "0080BC",
+      "width": 2,
+      "bank": "00",
+      "target": "0080F8",
+      "use": "0080BB",
+      "meaning": "First scheduler entry after enabling NMI."
+    },
+    {
+      "at": "008129",
+      "width": 2,
+      "bank": "00",
+      "target": "0080F8",
+      "use": "008128",
+      "meaning": "Restart the scheduler after the full scan."
+    },
+    {
+      "at": "008137",
+      "width": 2,
+      "bank": "00",
+      "target": "0080F8",
+      "use": "008136",
+      "meaning": "Restart when the last slot is inactive."
+    },
+    {
+      "at": "0081DA",
+      "width": 2,
+      "bank": "00",
+      "target": "00AFB6",
+      "use": "0081D9",
+      "meaning": "First task helper called with Y=$20."
+    },
+    {
+      "at": "0081DD",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "0081DC",
+      "meaning": "Yield to the scheduler with delay one."
+    },
+    {
+      "at": "068001",
+      "width": 2,
+      "bank": "06",
+      "target": "062100",
+      "use": "008064",
+      "meaning": "Four single writes beginning at this register. The word at record offset one is copied to $10..11 and used with DB $06."
+    },
+    {
+      "at": "068008",
+      "width": 2,
+      "bank": "06",
+      "target": "062105",
+      "use": "008064",
+      "meaning": "Eight single writes beginning at this register. The word at record offset one is copied to $10..11 and used with DB $06."
+    },
+    {
+      "at": "068013",
+      "width": 2,
+      "bank": "06",
+      "target": "06210D",
+      "use": "008064",
+      "meaning": "Eight pairs of writes beginning at this register. The word at record offset one is copied to $10..11 and used with DB $06."
+    },
+    {
+      "at": "068026",
+      "width": 2,
+      "bank": "06",
+      "target": "062115",
+      "use": "008064",
+      "meaning": "Three single writes beginning at this register. The word at record offset one is copied to $10..11 and used with DB $06."
+    },
+    {
+      "at": "06802C",
+      "width": 2,
+      "bank": "06",
+      "target": "06211A",
+      "use": "008064",
+      "meaning": "One single write beginning at this register. The word at record offset one is copied to $10..11 and used with DB $06."
+    },
+    {
+      "at": "068030",
+      "width": 2,
+      "bank": "06",
+      "target": "06211B",
+      "use": "008064",
+      "meaning": "Six pairs of writes beginning at this register. The word at record offset one is copied to $10..11 and used with DB $06."
+    },
+    {
+      "at": "06803F",
+      "width": 2,
+      "bank": "06",
+      "target": "062121",
+      "use": "008064",
+      "meaning": "One single write beginning at this register. The word at record offset one is copied to $10..11 and used with DB $06."
+    },
+    {
+      "at": "068043",
+      "width": 2,
+      "bank": "06",
+      "target": "062123",
+      "use": "008064",
+      "meaning": "Seventeen single writes beginning at this register. The word at record offset one is copied to $10..11 and used with DB $06."
+    },
+    {
+      "at": "068057",
+      "width": 2,
+      "bank": "06",
+      "target": "064200",
+      "use": "008064",
+      "meaning": "Thirteen single writes beginning at this register. The word at record offset one is copied to $10..11 and used with DB $06."
+    },
+    {
+      "at": "06F851",
+      "width": 2,
+      "bank": "06",
+      "target": "06F90D",
+      "use": "00AFBA",
+      "meaning": "Entry selected by Y=$20 in the word table at DB:$F831. DB=$06 on the reset path. The word is moved to $10..11 before the indirect read."
+    },
+    {
+      "at": "00AFD5",
+      "width": 2,
+      "bank": "00",
+      "target": "00B23F",
+      "use": "00AFD4",
+      "meaning": "Set up the special task in slot six."
+    },
+    {
+      "at": "00AFD8",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00AFD7",
+      "meaning": "Initial suspension while the slot-six command is pending."
+    },
+    {
+      "at": "00B251",
+      "width": 2,
+      "bank": "00",
+      "target": "0081A0",
+      "use": "00B250",
+      "meaning": "Register the task at X=$60 with A=$B25E."
+    }
+  ],
+  "gaps": [
+    "This is a static trace of the X2 USA image. It does not establish interrupt timing, task scheduling under load, cartridge register side effects or equality with emulator execution.",
+    "The NMI and IRQ destinations describe the bytes copied during reset. Later writes may change the stubs or the relocated code. The interrupt handlers themselves are outside this note.",
+    "The first startup suspension saves M16/X8. A different caller can restore other widths via PLP. Only the command submission, wait, slot-six entry and terminator branch are covered. The command payload, completion writer and total number of passes remain outside this note.",
+    "The CPU fetches the reset vector before executing code. The vector is documented as a field because no instruction in the note performs that hardware fetch."
+  ]
+}

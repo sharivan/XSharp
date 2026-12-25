@@ -1,0 +1,803 @@
+{
+  "id": "x2-gator-scroll",
+  "game": "X2",
+  "title": "Wheel Gator scenery object and horizontal camera shake",
+  "summary": "The X2 USA object dispatcher maps type $16 to $03:EA4B via the $00:F63A wrapper. Initialization rejects another matching occupied slot, takes over the background controller and seeds a +1 pixel step. Active updates preserve the old scroll, publish the low 13 bits of object X and halve the current camera Y. Below player X $0F00 a multiple of 64 on the logic counter requests 32 to 63 ticks of horizontal shake. The camera applies +2 on alternate surviving ticks, beginning with zero displacement. Replaying only the counter rules against the 1,058 retained Gator rows using the 16 recorded request durations reproduced remaining time, countdown and phase. That check used stored requests and did not measure displayed pixels or predict global RNG scheduling.",
+  "sources": [
+    "docs/levels/native-level-animation.md",
+    "docs/parity/native-level-animation/gator-source.json",
+    "docs/parity/native-level-animation/gator-presentation.csv",
+    "XSharp.Tests/NativeLevelAnimationTests.cs",
+    "XSharp.Tests/StageEffectsTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00CFA1",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Normal pass through 16 scenery slots. The first REP establishes word arithmetic and SEP selects byte registers before checking each slot.",
+      "notes": {
+        "00CFA3": "Start the loop at the first slot, $1518.",
+        "00CFA6": "Use the slot address as D on each iteration.",
+        "00CFA7": "Force M8/X8 before dispatch.",
+        "00CFAB": "Skip a slot whose first byte is zero.",
+        "00CFAD": "Pass the selected direct page into the common scenery dispatcher.",
+        "00CFB3": "A nonzero $1F28 diverts to the alternate loop test at $00:CFDE, outside this normal pass.",
+        "00CFB5": "Select a 16-bit accumulator and clear carry.",
+        "00CFB8": "Advance to the next $30-byte slot.",
+        "00CFBB": "Compare with the exclusive end $1818.",
+        "00CFBE": "Repeat while the slot address is below the end."
+      }
+    },
+    {
+      "at": "00CFC0",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Finish normal iteration in byte mode.",
+      "notes": {
+        "00CFC0": "Restore M8/X8 before returning."
+      }
+    },
+    {
+      "at": "00CFF1",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot actor coordinates and index the type table in bank $00.",
+      "notes": {
+        "00CFF5": "Save integer X at +$22.",
+        "00CFF9": "Save integer Y at +$24.",
+        "00CFFF": "Clear bit 7 of +$0E before the type handler runs.",
+        "00D001": "Load type $16 for the Gator scroll actor.",
+        "00D003": "Double the byte to select a two-byte entry. There is no range check here.",
+        "00D005": "At X=$2C, read $00:F5C6 and jump to the local wrapper. The wrapper returns to the original JSR caller."
+      }
+    },
+    {
+      "at": "00F63A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the bank $03 scenery actor.",
+      "notes": {
+        "00F63A": "Enter the Gator state dispatcher with the current slot still in D."
+      }
+    },
+    {
+      "at": "03EA4B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by an even state offset, with no extra doubling.",
+      "notes": {
+        "03EA4B": "Read slot +$01 as a byte offset.",
+        "03EA4D": "Select a local target through $03:EA50. The three table words cover offsets $00, $02 and $04."
+      }
+    },
+    {
+      "at": "03EA56",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Reject another occupied slot of the same type.",
+      "notes": {
+        "03EA56": "Collect matching slot addresses and return their byte count in Y.",
+        "03EA5A": "Test the low byte of Y after the search restores X8.",
+        "03EA5B": "Initialize when the returned count is zero.",
+        "03EA5D": "An existing peer sends this slot directly to the clear routine."
+      }
+    },
+    {
+      "at": "03EA61",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Set the active state and initialize independent background motion.",
+      "notes": {
+        "03EA63": "Next dispatch uses the $02 entry.",
+        "03EA65": "Reset shared background mode and the two selector bytes at $1E99 and $1EAA.",
+        "03EA69": "Increment the just-cleared mode to one.",
+        "03EA71": "Seed the actor integer X from the current background word. The fractional byte is untouched here.",
+        "03EA76": "Set the signed 8.8 horizontal increment to $0100, one pixel per active update.",
+        "03EA78": "Return to byte A for the caller."
+      }
+    },
+    {
+      "at": "03EA7B",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve previous scroll, integrate the object and check the player limit.",
+      "notes": {
+        "03EA80": "Save the old horizontal background coordinate before stepping.",
+        "03EA86": "Preserve the old vertical background coordinate.",
+        "03EA89": "Add the signed velocity to the slot position. PHP and PLP preserve M16 here.",
+        "03EA8F": "Wrap the published X at $2000 without rewriting the actor integer.",
+        "03EA92": "Publish the masked background X.",
+        "03EA98": "Unsigned integer division by two on the current camera Y.",
+        "03EA99": "Publish background Y before evaluating any shake request.",
+        "03EA9F": "Compare unsigned 16-bit player X to 3840.",
+        "03EAA2": "Change only accumulator width, preserving the compare carry.",
+        "03EAA4": "Skip the request on equality or greater."
+      }
+    },
+    {
+      "at": "03EAA6",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Request one horizontal pulse train on eligible logic ticks.",
+      "notes": {
+        "03EAA9": "Keep the low six bits of the logic counter.",
+        "03EAAB": "Nonzero remainder suppresses both the draw and the request.",
+        "03EAAD": "Advance the shared random word only after both gates pass.",
+        "03EAB1": "Use the low five result bits.",
+        "03EAB4": "Add 32 with carry cleared, producing 32 through 63 ticks.",
+        "03EAB6": "Set the positive displacement to two pixels.",
+        "03EAB8": "Reload the phase divider every tick.",
+        "03EABA": "Replace the horizontal clock state with A duration, X magnitude and Y period."
+      }
+    },
+    {
+      "at": "03EABF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Explicit state $04 shares the clear path.",
+      "notes": {
+        "03EABF": "Tail-call the same slot cleanup as the duplicate case."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Deactivate the selected slot without clearing every byte.",
+      "notes": {
+        "00DB5E": "Clear the first word including the active byte and dispatch state.",
+        "00DB60": "Clear +$02 and +$03.",
+        "00DB62": "Clear the status pair at +$0E.",
+        "00DB64": "Return with an 8-bit accumulator."
+      }
+    },
+    {
+      "at": "08DE7F",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Enumerate occupied same-type scenery slots except the direct page itself.",
+      "notes": {
+        "08DE80": "Select 16-bit A, X and Y for pointer arithmetic.",
+        "08DE82": "Y starts at zero and counts bytes of retained matches.",
+        "08DE85": "X iterates over slot bases beginning at $1518.",
+        "08DE8B": "Skip a candidate whose first word is zero. This is a word test, unlike the main loop byte test.",
+        "08DE8F": "Load the candidate type with M8.",
+        "08DE92": "Compare with the current slot type at D+$0A.",
+        "08DE96": "A mismatched type advances without changing Y.",
+        "08DE99": "Write a candidate address to the scratch word at $0000+Y before checking for self.",
+        "08DE9D": "Temporarily store D for comparison.",
+        "08DEA3": "The current slot does not contribute to the returned byte count.",
+        "08DEA5": "Advance Y by two for a retained pointer.",
+        "08DEA9": "Add the $30-byte record size.",
+        "08DEAD": "The exclusive limit is $1818.",
+        "08DEB0": "Repeat for addresses below the limit.",
+        "08DEB2": "Restore the caller widths, retaining the low result byte in Y."
+      }
+    },
+    {
+      "at": "08DEB3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the search with actor widths restored.",
+      "notes": {
+        "08DEB3": "Return to the initialization test."
+      }
+    },
+    {
+      "at": "00E009",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize shared background mode and selectors.",
+      "notes": {
+        "00E00E": "Write $0C to $1E99.",
+        "00E011": "Write the same value to $1EAA.",
+        "00E014": "Clear the mode byte used immediately afterward by the actor.",
+        "00E017": "Restore caller flags."
+      }
+    },
+    {
+      "at": "00E018",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the background reset.",
+      "notes": {
+        "00E018": "The Gator caller increments the mode after this return."
+      }
+    },
+    {
+      "at": "00D9E3",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Step the slot X using the Gator caller's word accumulator.",
+      "notes": {
+        "00D9E4": "Set M16 and clear carry before adding the low word.",
+        "00D9E8": "Add the 8.8 increment to the fractional and low integer bytes.",
+        "00D9EA": "Store the sum without disturbing carry.",
+        "00D9EE": "Test the velocity sign with M8 while preserving the carry.",
+        "00D9F0": "Use the negative extension path if +$1B has bit 7 set. Gator initializes +$1B to one."
+      }
+    },
+    {
+      "at": "00D9F2",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Propagate a positive step into the high integer byte.",
+      "notes": {
+        "00D9F4": "Add only the carry from the preceding low-word sum.",
+        "00D9F6": "Store the high X byte.",
+        "00D9F8": "Restore the caller flags including M16."
+      }
+    },
+    {
+      "at": "00D9F9",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return after positive integration.",
+      "notes": {
+        "00D9F9": "The caller can read the word at +$05 immediately."
+      }
+    },
+    {
+      "at": "00D9FA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Sign extension for a negative step in the shared movement helper.",
+      "notes": {
+        "00D9FC": "Add $FF and low-word carry to account for a negative velocity.",
+        "00D9FE": "Commit the updated high byte.",
+        "00DA00": "Restore the original processor flags."
+      }
+    },
+    {
+      "at": "00DA01",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return from the negative branch in the same caller context.",
+      "notes": {
+        "00DA01": "This branch is outside the actor's seeded positive step."
+      }
+    },
+    {
+      "at": "08CB42",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Derive the exact byte returned to the duration mask.",
+      "notes": {
+        "08CB45": "Read the shared 16-bit state s.",
+        "08CB48": "Double s modulo 65536.",
+        "08CB49": "Discard the overflow of the doubling.",
+        "08CB4A": "Add s to obtain the low 16 bits of 3*s.",
+        "08CB4D": "Bring the product's upper byte h into the low accumulator.",
+        "08CB50": "Replace the state high byte with h.",
+        "08CB53": "Do not carry the product overflow into the byte sum.",
+        "08CB54": "Combine h with the previous low state byte modulo 256.",
+        "08CB57": "Write the low byte and leave it in A as the return value.",
+        "08CB5A": "Restore the caller's byte mode."
+      }
+    },
+    {
+      "at": "08CB5B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return the new low random byte.",
+      "notes": {
+        "08CB5B": "The Gator caller consumes only bits 0 through 4."
+      }
+    },
+    {
+      "at": "08DF90",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the horizontal shake, replacing duration and divider state.",
+      "notes": {
+        "08DF91": "Select byte widths for A, X and Y.",
+        "08DF93": "Set the duration from A.",
+        "08DF96": "Store the horizontal displacement from X.",
+        "08DF99": "Set the phase reload from Y.",
+        "08DF9C": "Seed the running countdown with the same Y.",
+        "08DF9F": "Start with phase zero.",
+        "08DFA4": "Set only bit 0 of $1E88. Other request bits are preserved.",
+        "08DFA7": "Restore the caller flags."
+      }
+    },
+    {
+      "at": "08DFA8",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the request helper.",
+      "notes": {
+        "08DFA8": "The camera worker consumes the request separately."
+      }
+    },
+    {
+      "at": "00DDE9",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "After the camera mode call, D is $1E58 and A is a word. The two low bits request separate axes.",
+      "notes": {
+        "00DDE9": "Read a word starting at D+$30. Only low bits participate in these tests.",
+        "00DDEB": "Check bit 0 of $1E88.",
+        "00DDEE": "Skip the horizontal worker if clear.",
+        "00DDF0": "Call the horizontal worker before testing the other axis.",
+        "00DDF3": "Reload the control word in case horizontal expiry changed bit 0.",
+        "00DDF5": "Check bit 1 independently.",
+        "00DDF8": "If clear, continue to the later camera pass at $00:DDFD.",
+        "00DDFA": "Run the separate vertical worker, which is not requested by the Gator helper here."
+      }
+    },
+    {
+      "at": "00E104",
+      "count": 20,
+      "m": 16,
+      "x": 8,
+      "role": "Consume one horizontal tick and optionally add the unsigned amplitude to the camera X word.",
+      "notes": {
+        "00E104": "Select byte arithmetic for the timers.",
+        "00E106": "Decrement remaining duration before testing the phase.",
+        "00E108": "An expired request skips both the divider and any displacement.",
+        "00E10A": "Decrement the phase countdown only while the request survives.",
+        "00E10C": "Keep the previous phase if countdown remains nonzero.",
+        "00E110": "Flip the sign bit before the displacement test.",
+        "00E112": "Save the new phase. The first update with period one sets bit 7.",
+        "00E116": "Reload the countdown from the stored period.",
+        "00E11A": "Bit 7 set selects the no-add path. It never subtracts the amplitude.",
+        "00E11E": "Write the magnitude to absolute scratch $0000, not D+$00.",
+        "00E121": "Zero-extend the amplitude to a word.",
+        "00E124": "Use 16-bit arithmetic with carry clear.",
+        "00E128": "Add the unsigned amplitude to the current camera X.",
+        "00E12B": "Store the adjusted camera word at $1E5D. The separate background X is untouched."
+      }
+    },
+    {
+      "at": "00E12E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the horizontal enable bit at expiry.",
+      "notes": {
+        "00E130": "TRB removes only bit 0 and leaves the vertical enable and final phase intact."
+      }
+    },
+    {
+      "at": "00E132",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return with the accumulator in word mode after expiry or a suppressed pulse.",
+      "notes": {
+        "00E132": "Rejoin the camera dispatcher with M16."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Scenery slot at D ($1518 + n * $30, n = 0..15)",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte for the ordinary update pass. The duplicate search treats the combined active and state word as its occupancy check.",
+      "refs": [
+        "00CFA9",
+        "08DE88",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Scenery slot at D ($1518 + n * $30, n = 0..15)",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "State as an even byte displacement. Zero initializes, two runs the controller and four clears the slot.",
+      "refs": [
+        "03EA4B",
+        "03EA63",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Scenery slot at D ($1518 + n * $30, n = 0..15)",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fractional byte followed by a little-endian integer X. Only the published coordinate receives the 13-bit mask.",
+      "refs": [
+        "03EA71",
+        "00D9E6",
+        "00D9EA",
+        "00D9F6",
+        "00D9FE",
+        "03EA8D"
+      ]
+    },
+    {
+      "base": "Scenery slot at D ($1518 + n * $30, n = 0..15)",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type index. $16 selects this scenery controller and is also the key for detecting duplicate occupied slots.",
+      "refs": [
+        "00D001",
+        "08DE8F",
+        "08DE92"
+      ]
+    },
+    {
+      "base": "Scenery slot at D ($1518 + n * $30, n = 0..15)",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Status byte. The ordinary dispatch clears bit 7 before calling the selected actor.",
+      "refs": [
+        "00CFFF",
+        "00DB62"
+      ]
+    },
+    {
+      "base": "Scenery slot at D ($1518 + n * $30, n = 0..15)",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 X step. The Gator initialization writes +$0100.",
+      "refs": [
+        "03EA76",
+        "00D9E8",
+        "00D9EE"
+      ]
+    },
+    {
+      "base": "Scenery slot at D ($1518 + n * $30, n = 0..15)",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Prior integer X and Y words copied from slot +$05 and +$08 in the ordinary dispatcher.",
+      "refs": [
+        "00CFF5",
+        "00CFF9"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0000 + Y",
+      "size": 2,
+      "meaning": "Transient array of matching slot addresses. The self candidate does not advance Y. The camera also uses absolute $0000 as a temporary amplitude word in a separate call.",
+      "refs": [
+        "08DE99",
+        "08DEA3",
+        "08DEA5",
+        "00E11E",
+        "00E121",
+        "00E128"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$002C",
+      "size": 2,
+      "meaning": "Temporary copy of the current D for the self comparison in the peer scan.",
+      "refs": [
+        "08DE9D",
+        "08DEA0"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Logic counter. Eligible request opportunities require all six low bits clear.",
+      "refs": [
+        "03EAA6",
+        "03EAA9"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09D6",
+      "size": 2,
+      "meaning": "Shared random state. The new high byte is bits 8..15 of 3 times the original word. The new low byte is the old low byte plus that new high byte modulo 256.",
+      "refs": [
+        "08CB45",
+        "08CB4A",
+        "08CB50",
+        "08CB54",
+        "08CB57"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Unsigned player integer X. The request stops at $0F00 inclusive. Background motion continues beyond the gate.",
+      "refs": [
+        "03EA9C",
+        "03EA9F",
+        "03EAA4"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E98",
+      "size": 1,
+      "meaning": "Background control mode cleared by the common reset then incremented to one on scenery initialization.",
+      "refs": [
+        "00E014",
+        "03EA69"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E99",
+      "size": 1,
+      "meaning": "Selector set to $0C by the common background initializer.",
+      "refs": [
+        "00E00E"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1EAA",
+      "size": 1,
+      "meaning": "Second selector set to $0C in the same reset. Its downstream meaning is outside this path.",
+      "refs": [
+        "00E011"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E9D",
+      "size": 2,
+      "meaning": "Published background X word. The actor writes the low 13 bits of its own integer position.",
+      "refs": [
+        "03EA6E",
+        "03EA7D",
+        "03EA92"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1EA0",
+      "size": 2,
+      "meaning": "Published background Y word computed by shifting the camera Y right by one.",
+      "refs": [
+        "03EA83",
+        "03EA98",
+        "03EA99"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1EBA",
+      "size": 4,
+      "meaning": "Previous horizontal and vertical background coordinates, two adjacent words saved before the update.",
+      "refs": [
+        "03EA80",
+        "03EA86"
+      ]
+    },
+    {
+      "base": "Camera direct page at $1E58",
+      "offset": "+$05 ($1E5D)",
+      "size": 2,
+      "meaning": "Camera X word to which the active pulse adds the zero-extended magnitude.",
+      "refs": [
+        "00E126",
+        "00E128",
+        "00E12B"
+      ]
+    },
+    {
+      "base": "Camera direct page at $1E58",
+      "offset": "+$08 ($1E60)",
+      "size": 2,
+      "meaning": "Camera Y sampled for the background before the camera pass in the retained stage sequence.",
+      "refs": [
+        "03EA95",
+        "03EA98"
+      ]
+    },
+    {
+      "base": "Camera direct page at $1E58",
+      "offset": "+$30 ($1E88)",
+      "size": 1,
+      "meaning": "Bit 0 enables the horizontal clock and bit 1 the vertical clock. The caller's 16-bit tests mask off the neighbouring duration byte.",
+      "refs": [
+        "08DFA4",
+        "00DDE9",
+        "00DDEB",
+        "00DDF5",
+        "00E130"
+      ]
+    },
+    {
+      "base": "Camera direct page at $1E58",
+      "offset": "+$31 ($1E89)",
+      "size": 1,
+      "meaning": "Remaining horizontal duration. Expiry occurs before the phase divider is updated.",
+      "refs": [
+        "08DF93",
+        "00E106",
+        "00E108"
+      ]
+    },
+    {
+      "base": "Camera direct page at $1E58",
+      "offset": "+$36 ($1E8E)",
+      "size": 1,
+      "meaning": "Horizontal period in active ticks, set to one for this actor.",
+      "refs": [
+        "08DF99",
+        "00E114"
+      ]
+    },
+    {
+      "base": "Camera direct page at $1E58",
+      "offset": "+$38 ($1E90)",
+      "size": 1,
+      "meaning": "Running horizontal countdown, initialized from Y and reloaded after each phase flip.",
+      "refs": [
+        "08DF9C",
+        "00E10A",
+        "00E116"
+      ]
+    },
+    {
+      "base": "Camera direct page at $1E58",
+      "offset": "+$3A ($1E92)",
+      "size": 1,
+      "meaning": "Unsigned horizontal magnitude in pixels, two here.",
+      "refs": [
+        "08DF96",
+        "00E11C"
+      ]
+    },
+    {
+      "base": "Camera direct page at $1E58",
+      "offset": "+$3C ($1E94)",
+      "size": 1,
+      "meaning": "Horizontal phase. A set bit 7 suppresses displacement. The divider flips it before the add test.",
+      "refs": [
+        "08DF9F",
+        "00E110",
+        "00E112",
+        "00E11A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00CFAE",
+      "width": 2,
+      "bank": "00",
+      "target": "00CFF1",
+      "use": "00CFAD",
+      "meaning": "Call the ordinary scenery snapshot and dispatch for a slot with nonzero first byte."
+    },
+    {
+      "at": "00F5C6",
+      "width": 2,
+      "bank": "00",
+      "target": "00F63A",
+      "use": "00D005",
+      "meaning": "Type $16 doubled yields $2C, indexing $00:F59A + $2C. The program bank supplies the high address byte."
+    },
+    {
+      "at": "00F63B",
+      "width": 3,
+      "target": "03EA4B",
+      "use": "00F63A",
+      "meaning": "The local wrapper calls the Gator dispatch across banks."
+    },
+    {
+      "at": "03EA50",
+      "width": 2,
+      "bank": "03",
+      "target": "03EA56",
+      "use": "03EA4D",
+      "meaning": "State $00 selects peer checking and initialization."
+    },
+    {
+      "at": "03EA52",
+      "width": 2,
+      "bank": "03",
+      "target": "03EA7B",
+      "use": "03EA4D",
+      "meaning": "State $02 selects the active update."
+    },
+    {
+      "at": "03EA54",
+      "width": 2,
+      "bank": "03",
+      "target": "03EABF",
+      "use": "03EA4D",
+      "meaning": "State $04 selects the cleanup jump."
+    },
+    {
+      "at": "03EA57",
+      "width": 3,
+      "target": "08DE7F",
+      "use": "03EA56",
+      "meaning": "Search the scenery pool for peers with the same type."
+    },
+    {
+      "at": "03EA5E",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "03EA5D",
+      "meaning": "Tail-call cleanup when a peer is found."
+    },
+    {
+      "at": "03EA66",
+      "width": 3,
+      "target": "00E009",
+      "use": "03EA65",
+      "meaning": "Reset background controls before enabling custom motion."
+    },
+    {
+      "at": "03EA8A",
+      "width": 3,
+      "target": "00D9E3",
+      "use": "03EA89",
+      "meaning": "Advance the fixed-point X position."
+    },
+    {
+      "at": "03EAAE",
+      "width": 3,
+      "target": "08CB42",
+      "use": "03EAAD",
+      "meaning": "Advance the shared random state after the eligibility tests."
+    },
+    {
+      "at": "03EABB",
+      "width": 3,
+      "target": "08DF90",
+      "use": "03EABA",
+      "meaning": "Initialize the horizontal camera clock."
+    },
+    {
+      "at": "03EAC0",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "03EABF",
+      "meaning": "Explicit teardown shares the duplicate cleanup routine."
+    },
+    {
+      "at": "00DDF1",
+      "width": 2,
+      "bank": "00",
+      "target": "00E104",
+      "use": "00DDF0",
+      "meaning": "Bank $00 local horizontal worker call gated by bit 0."
+    },
+    {
+      "at": "00DDFB",
+      "width": 2,
+      "bank": "00",
+      "target": "00E135",
+      "use": "00DDFA",
+      "meaning": "Separate vertical worker selected by bit 1. The Gator request does not set this bit."
+    }
+  ],
+  "gaps": [
+    "The two object loops and the wider game schedule are not reconstructed here. The normal pass below supplies M8/X8 at the type dispatch. Other callers must establish compatible widths and a data bank mapping the low WRAM addresses.",
+    "The camera dispatcher sets D to $1E58 at $00:DDE0..DDE3 and selects its normal mode before the shake tests. The later camera bounds pass, video publication and vertical shake internals are outside this note. Adding two to the camera word does not guarantee a two-pixel final image shift.",
+    "The retained trace starts in progress. It contains no lagged rows and does not identify every writer to the shared random state. The local recurrence assumes binary arithmetic. No live run, visual match or full movie parity was tested."
+  ]
+}

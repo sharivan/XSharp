@@ -1,0 +1,449 @@
+{
+  "id": "x2-body-giga-crush",
+  "game": "X2",
+  "title": "Player contact damage, body armor and Giga Crush charge",
+  "summary": "In the USA X2 revision, a successful player overlap returns 1 even if the attacker's damage byte is zero or negative. Only values 1 through 127 reach the hurt writes. Body bit $04 enables mitigation for all such hits. Meter conversion additionally requires attacker direct page D >= $1318 and masked energy below $1C00. A projectile ID selects an additive word before mitigation, independent of HP lost. A newly full meter suppresses the ordinary cue even if HP then reaches zero. All 256 addressable words matched X2GigaCrushData.Charge in this checkout. XSharp should keep contact acceptance, charge eligibility, and damage as distinct decisions. The example caller establishes 8-bit registers, $08:D752 widens the indexes, and $08:D988 widens A for the charge path only.",
+  "sources": [
+    "docs/parity/player-armor-source.json",
+    "tools/parity/extract_x2_giga_crush.py",
+    "XSharpShared/Engine/Players/X2/X2GigaCrushControl.cs",
+    "XSharpShared/Engine/Players/X2/X2GigaCrushData.g.cs"
+  ],
+  "blocks": [
+    {
+      "at": "03D3D8",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Example actor call after word coordinate writes.",
+      "notes": {
+        "03D3D8": "The preceding REP #$31 at $03:D3BB widens both registers for coordinate updates. Force byte A and indexes for the contact call.",
+        "03D3DA": "Call the common contact gate with this actor as direct page."
+      }
+    },
+    {
+      "at": "08D752",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Select the player path. X and Y become words even for a caller with byte indexes.",
+      "notes": {
+        "08D752": "Widen both indexes. A remains a byte.",
+        "08D756": "A zero attacker +$27 skips this route.",
+        "08D75A": "Require a nonzero +$0E.",
+        "08D75F": "A nonzero $1F1D bypasses the overlap test.",
+        "08D764": "If $0A62 is nonzero take the alternate path at $D777.",
+        "08D769": "A nonzero $0A60 also takes the alternate path.",
+        "08D76B": "Select player slot $09D8 as the second participant.",
+        "08D76E": "Test overlap using the current direct page and X. The helper returns with byte A and word indexes.",
+        "08D772": "Clear carry bypasses player damage.",
+        "08D774": "Tail jump on overlap. The RTL in this handler returns to the actor."
+      }
+    },
+    {
+      "at": "08D95E",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Overlap accepted with no damage.",
+      "notes": {
+        "08D95E": "Restore byte indexes.",
+        "08D960": "Report 1 even though the hurt, charge and HP writes were skipped."
+      }
+    },
+    {
+      "at": "08D963",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Accept only positive signed damage, initialize hurt state and test body ownership.",
+      "notes": {
+        "08D963": "Read the attacker damage byte.",
+        "08D965": "Zero takes the no-damage return.",
+        "08D967": "Values $80 through $FF also bypass the hurt path.",
+        "08D969": "Increment $0A08 on a damaging overlap.",
+        "08D96C": "Increment the same $0A62 byte checked by the contact gate.",
+        "08D971": "Set $0A7B to $8E. Lethal damage later replaces it.",
+        "08D976": "Clear only bit 7 in $0A7D.",
+        "08D979": "Reload raw damage from attacker direct page.",
+        "08D97B": "Copy damage into an absolute scratch byte, separate from the attacker.",
+        "08D97E": "Clear only the low byte of the later word-sized cue scratch.",
+        "08D984": "Test body bit 2 of $1FD0.",
+        "08D986": "Without body armor skip both charging and mitigation, then choose the ordinary cue."
+      }
+    },
+    {
+      "at": "08D988",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Check attacker slot and energy, then index the charge word by the attacker ID.",
+      "notes": {
+        "08D988": "Use word A for the slot comparison, resource arithmetic and scratch increment.",
+        "08D98A": "Copy direct-page base D, not an attacker field, into A.",
+        "08D98E": "D below $1318 skips conversion but still reaches mitigation. There is no upper-bound test here.",
+        "08D993": "Strip the two high flags for the capacity comparison.",
+        "08D999": "A meter already at or above $1C00 is left untouched. Its cue selector stays zero.",
+        "08D99B": "Increment the word at $0001. Its low byte becomes 1 on entry to the converter.",
+        "08D99E": "Read the word at attacker +$0A.",
+        "08D9A0": "Discard +$0B so only the byte ID survives.",
+        "08D9A3": "Multiply the ID by two to address a little-endian word.",
+        "08D9A4": "Y can range from $0000 through $01FE in steps of two.",
+        "08D9A8": "Retain the lower 14 bits of current energy, including the fractional byte.",
+        "08D9AB": "Clear carry for addition.",
+        "08D9AC": "Add the word at DB:$B0E6+Y. With DB=$06, ID $10 adds $0080 and ID $27 adds $1C00. The following compare uses the wrapped 16-bit result.",
+        "08D9B2": "Below $1C00, store the sum directly with both high flags set. This path does not check for a zero increment."
+      }
+    },
+    {
+      "at": "08D9B4",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Handle a newly full meter before computing HP loss.",
+      "notes": {
+        "08D9B4": "Decrement the scratch word from low byte $01 to $00.",
+        "08D9B7": "Decrement again to low byte $FF, borrowing from $0002.",
+        "08D9BD": "Request cue $18. The helper saves status at $00:854B and restores it at $00:8564, preserving word A mode on return.",
+        "08D9C1": "Replace the sum with the capacity $1C00."
+      }
+    },
+    {
+      "at": "08D9C4",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Store converted energy and merge all armored paths at the width reset.",
+      "notes": {
+        "08D9C4": "Set both high bits, producing $DC00 on saturation.",
+        "08D9C7": "Write the packed meter word only after conversion.",
+        "08D9CA": "Restore byte A. Below-pool and already-full paths join here without storing the meter.",
+        "08D9CC": "Apply armor reduction even if no charge was granted."
+      }
+    },
+    {
+      "at": "08DA15",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Reduce a positive damage byte, with a second decrement for original damage at least six.",
+      "notes": {
+        "08DA18": "Subtract one from the raw value in A.",
+        "08DA1B": "If the result is at least one, keep it.",
+        "08DA1D": "Raw damage one would yield zero, so restore one.",
+        "08DA21": "Skip the second decrement if the intermediate value is below five.",
+        "08DA23": "Original damage five and six both become four.",
+        "08DA24": "Store the reduced byte for the HP subtraction."
+      }
+    },
+    {
+      "at": "08D9CF",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Choose one cue according to the low scratch byte.",
+      "notes": {
+        "08D9CF": "Read the low byte only.",
+        "08D9D2": "Negative means the full cue was already requested. Skip directly to HP processing.",
+        "08D9D4": "Zero selects ordinary damage cue $0D.",
+        "08D9D6": "Positive selects conversion cue $0E.",
+        "08D9D8": "Join the request at $D9DC."
+      }
+    },
+    {
+      "at": "08D9DA",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Common request for an ordinary hit or a conversion below capacity.",
+      "notes": {
+        "08D9DA": "Ordinary damage without conversion uses $0D.",
+        "08D9DC": "Request the selected cue in byte A. The same helper preserves this caller's byte mode."
+      }
+    },
+    {
+      "at": "08D9E0",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Subtract post-armor damage and distinguish zero, underflow and survival.",
+      "notes": {
+        "08D9E3": "Strip the old high flag before subtracting.",
+        "08D9E6": "Subtract the damage scratch with no incoming borrow.",
+        "08D9E9": "Write the provisional byte. STA preserves the subtraction flags.",
+        "08D9EC": "Exactly zero takes the lethal path.",
+        "08D9EE": "A positive remainder skips the lethal writes. Negative results fall through.",
+        "08D9F0": "Clamp the HP payload to zero on exact depletion or underflow.",
+        "08D9F5": "Replace $8E with $8C on depletion.",
+        "08D9FA": "Clear bit 7 in $0A7D again."
+      }
+    },
+    {
+      "at": "08D9FD",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Mark the HP result and record the side of contact before returning.",
+      "notes": {
+        "08D9FF": "Set bit 7 of HP on both paths. Depleted HP ends as $80 here.",
+        "08DA04": "Load the attacker horizontal coordinate into word Y.",
+        "08DA06": "Compare against player X at $09D8+$05.",
+        "08DA09": "An attacker strictly to the left leaves A at zero.",
+        "08DA0B": "Equal or greater X selects $40.",
+        "08DA0D": "Write the selected side byte, including on a lethal hit.",
+        "08DA10": "Restore byte indexes.",
+        "08DA12": "Return 1 as for a non-damaging overlap."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Attacker direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Signed contact damage. Only $01 through $7F enter the body and HP logic.",
+      "refs": [
+        "08D963",
+        "08D979"
+      ]
+    },
+    {
+      "base": "Attacker direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Nonzero required to enter the player contact checks. The whole byte is tested.",
+      "refs": [
+        "08D754"
+      ]
+    },
+    {
+      "base": "Attacker direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Nonzero required for this overlap path.",
+      "refs": [
+        "08D758"
+      ]
+    },
+    {
+      "base": "Attacker direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Unsigned projectile ID used as a word index after masking out the adjacent byte.",
+      "refs": [
+        "08D99E",
+        "08D9A0",
+        "08D9A3"
+      ]
+    },
+    {
+      "base": "Attacker direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Unsigned X coordinate compared against player X to select a contact side.",
+      "refs": [
+        "08DA04",
+        "08DA06"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD0",
+      "size": 1,
+      "meaning": "Bit $04 selects the body upgrade. Both charge conversion and damage reduction require this bit.",
+      "refs": [
+        "08D981",
+        "08D984"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FCA",
+      "size": 2,
+      "meaning": "Bits 0 through 13 store energy, with $0100 per unit and $1C00 for 28 units. Conversion sets both upper bits. An already full meter retains its original flags.",
+      "refs": [
+        "08D990",
+        "08D993",
+        "08D9A5",
+        "08D9C7"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$B0E6",
+      "size": 512,
+      "meaning": "Addressable window for 256 possible byte IDs with two bytes per entry. High IDs may index unrelated adjacent data. This length describes what the indexing permits.",
+      "refs": [
+        "08D9A3",
+        "08D9A4",
+        "08D9AC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Absolute damage scratch, initially raw and later optionally mitigated. The attacker remains the direct page.",
+      "refs": [
+        "08D97B",
+        "08DA15",
+        "08DA24",
+        "08D9E6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0001",
+      "size": 2,
+      "meaning": "Low byte selects the cue. Zero means ordinary, one means conversion below capacity, and $FF means full cue already requested. Only the low byte is initialized. Word arithmetic also decrements $0002 modulo 256 on saturation.",
+      "refs": [
+        "08D97E",
+        "08D99B",
+        "08D9B4",
+        "08D9B7",
+        "08D9CF"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "$09FF carries HP in the low seven bits. Bit 7 is set after a damaging hit, even when the remaining HP is zero.",
+      "refs": [
+        "08D9E0",
+        "08D9E9",
+        "08D9F0",
+        "08D9FF"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Player X used in an unsigned comparison. Equality takes the $40 branch.",
+      "refs": [
+        "08DA06"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$69",
+      "size": 1,
+      "meaning": "$0A41 receives $00 if the attacker is to the left and $40 otherwise.",
+      "refs": [
+        "08DA0D"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "$0A08 is incremented for positive damage before the body test.",
+      "refs": [
+        "08D969"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$88",
+      "size": 1,
+      "meaning": "A nonzero $0A60 diverts this contact test before the player overlap call.",
+      "refs": [
+        "08D766"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$8A",
+      "size": 1,
+      "meaning": "$0A62 must be zero to take this player overlap path. It is incremented when positive damage is accepted.",
+      "refs": [
+        "08D761",
+        "08D96C"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$A3",
+      "size": 1,
+      "meaning": "$0A7B receives $8E on entry to hurt logic and $8C when the HP payload reaches zero.",
+      "refs": [
+        "08D971",
+        "08D9F5"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$A5",
+      "size": 1,
+      "meaning": "$0A7D has bit $80 cleared on damage and again on depletion.",
+      "refs": [
+        "08D976",
+        "08D9FA"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03D3DB",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "03D3DA",
+      "meaning": "A long call from an actor to the shared contact gate."
+    },
+    {
+      "at": "08D76F",
+      "width": 3,
+      "bank": "08",
+      "target": "08D865",
+      "use": "08D76E",
+      "meaning": "Overlap helper takes D and X as the participant bases. Carry set reaches the player damage jump."
+    },
+    {
+      "at": "08D775",
+      "width": 2,
+      "bank": "08",
+      "target": "08D963",
+      "use": "08D774",
+      "meaning": "Same-bank jump to the contact result handler."
+    },
+    {
+      "at": "08D9AD",
+      "width": 2,
+      "bank": "06",
+      "target": "06B0E6",
+      "use": "08D9AC",
+      "meaning": "Absolute indexed ADC operand in the assumed gameplay data bank $06. The offset is twice the zero-extended attacker byte ID."
+    },
+    {
+      "at": "08D9BE",
+      "width": 3,
+      "bank": "00",
+      "target": "008549",
+      "use": "08D9BD",
+      "meaning": "Full-meter cue request before HP subtraction."
+    },
+    {
+      "at": "08D9CD",
+      "width": 2,
+      "bank": "08",
+      "target": "08DA15",
+      "use": "08D9CC",
+      "meaning": "Program-bank-relative call to the positive-damage reduction function."
+    },
+    {
+      "at": "08D9DD",
+      "width": 3,
+      "bank": "00",
+      "target": "008549",
+      "use": "08D9DC",
+      "meaning": "Ordinary or partial-conversion request with byte A."
+    }
+  ],
+  "gaps": [
+    "Static analysis only. This does not establish which projectile IDs occur in play, whether callers consume the contact result identically or when the high HP flag is cleared.",
+    "The indexed read assumes gameplay DB=$06 as in the extractor. Bank setup is visible at $00:8038 and $08:800D, but this handler does not set DB itself and not every caller was traced. There is no upper slot bound or ID whitelist in the converter.",
+    "The alternate paths at $08:D777, $08:D795 and $08:D7D0, geometric overlap details and later processing of the hurt flags are outside this slice. The cue IDs refer to requests only."
+  ]
+}

@@ -1,0 +1,1143 @@
+{
+  "id": "x1-armored-armadillo",
+  "game": "X1",
+  "title": "Armored Armadillo dispatch, guard and reflected-hit routing",
+  "summary": "In the SHA-1 checked X1 USA image, enemy $14 runs its selected combat action before choosing the current weapon response row. Waiting and volley guards share a threat scan across eight player weapon slots. It claims the first eligible slot even on a failed guard draw. The later physical overlap pass restarts at $1228 and ignores the claim byte, so the slot that triggers guard need not be the slot that makes contact. Row $00 enables reflection, but only bit 0 of +$37 and a reflected weapon column $01, $02 or $03 queue a counter. On the next action update, counter setup replaces guard with bit 7, suppressing another guarded counter. These are static state and collision contracts for XSharp.",
+  "sources": [
+    "docs/bosses/review/X1-ArmoredArmadillo.md",
+    "docs/bosses/encounters/X1-ArmoredArmadillo.md",
+    "MegaEDXCore/Research/mmx1-armored-armadillo.json",
+    "XSharp.Bosses.X1/Controllers/ArmoredArmadilloControl.cs",
+    "XSharp.Tests/X1ArmoredArmadilloControlTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D500",
+      "m": 8,
+      "x": 8,
+      "role": "Visit the fifteen regular slots. SEP fixes both register widths before calling each actor.",
+      "notes": {
+        "80D502": "Start with direct page $0E68.",
+        "80D50A": "Skip slots with a zero active byte.",
+        "80D50C": "Snapshot and dispatch the current actor.",
+        "80D50F": "Clear carry and widen A for the stride.",
+        "80D512": "Advance the slot base by $40 bytes.",
+        "80D518": "Loop up to, excluding, $1228."
+      },
+      "count": 14
+    },
+    {
+      "at": "80D546",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the event ID via the enemy directory.",
+      "notes": {
+        "80D54A": "Record the previous integer X coordinate.",
+        "80D54E": "Record the previous integer Y coordinate.",
+        "80D554": "Clear flag $80 before calling the controller.",
+        "80D558": "Double the byte ID to obtain a word offset.",
+        "80D55A": "ID $14 selects $80:F91B in the directory at $80:F8F3."
+      },
+      "count": 12
+    },
+    {
+      "at": "80FA2B",
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the bank-local directory to the long boss call.",
+      "notes": {
+        "80FA2B": "The long call preserves the slot direct page as the actor context.",
+        "80FA2F": "Return to the slot loop."
+      },
+      "count": 2
+    },
+    {
+      "at": "83B144",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the even phase byte. The slot wrapper has established M8/X8.",
+      "notes": {
+        "83B144": "Read +$01 without scaling it.",
+        "83B146": "Use byte offsets $00, $02, $04 and $06 in the phase table."
+      },
+      "count": 2
+    },
+    {
+      "at": "83B2C6",
+      "m": 8,
+      "x": 8,
+      "role": "Leave the last entrance substate with the first roll already counted.",
+      "notes": {
+        "83B2C8": "Stay in the entrance until the delay expires.",
+        "83B2CC": "Set phase $04 for combat.",
+        "83B2CE": "Select the first movement action.",
+        "83B2D0": "Reset the substate.",
+        "83B2D2": "Remember action $00.",
+        "83B2D6": "Count that action as the first choice.",
+        "83B2D8": "Call the shared entrance release helper.",
+        "83B2DF": "Skip the extra request when the room flag is clear.",
+        "83B2E3": "Submit request $1E."
+      },
+      "count": 15
+    },
+    {
+      "at": "83B2E8",
+      "m": 8,
+      "x": 8,
+      "role": "Run one action, then compute the protection row from the resulting flags.",
+      "notes": {
+        "83B2EA": "Call through a five-word table. The action returns here before weapon contact.",
+        "83B2EF": "Save HP before the shared damage pass.",
+        "83B2F3": "Reapply the saved attribute mask.",
+        "83B2F7": "Bit 7 selects the armor-dependent check before bit 0 is considered.",
+        "83B2FB": "With both flags clear, choose row $0B.",
+        "83B2FF": "Guard alone selects row $00."
+      },
+      "count": 12
+    },
+    {
+      "at": "83B301",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve bit 7 protection against armor loss.",
+      "notes": {
+        "83B303": "Nonzero armor loss forces the exposed row.",
+        "83B307": "Intact armor selects row $00."
+      },
+      "count": 4
+    },
+    {
+      "at": "83B309",
+      "m": 8,
+      "x": 8,
+      "role": "Apply the chosen row and run the weapon check after the immunity tick.",
+      "notes": {
+        "83B309": "Exposed response index.",
+        "83B30B": "Set the row before entering the common collision code.",
+        "83B30F": "Bypass the timer path when already at zero.",
+        "83B311": "Decrement before resolving the hit.",
+        "83B31D": "Skip attribute flashing during the later reaction substates.",
+        "83B324": "Test bit 2 of the decremented timer via carry.",
+        "83B328": "Remove attribute bits $0E on this flash phase.",
+        "83B32A": "The shared pass scans weapons in ascending slot order.",
+        "83B32E": "V clear goes to the ordinary hit or no-hit path.",
+        "83B335": "Reflection adds two to the byte-sized push budget.",
+        "83B339": "Shorten the guard timer to one update.",
+        "83B33E": "Only bit 0 qualifies for the counter test.",
+        "83B340": "A protected roll or active counter skips that test."
+      },
+      "count": 30
+    },
+    {
+      "at": "83B343",
+      "m": 8,
+      "x": 8,
+      "role": "Filter reflected hits by the contacting weapon column.",
+      "notes": {
+        "83B343": "Read the column captured by the collision pass.",
+        "83B348": "Accept $02.",
+        "83B34C": "Accept $03.",
+        "83B350": "Reject anything other than the remaining allowed column $01.",
+        "83B354": "Queue action $06 for the next dispatch.",
+        "83B356": "Start with counter substate zero.",
+        "83B358": "Continue to the body contact path."
+      },
+      "count": 11
+    },
+    {
+      "at": "83B35A",
+      "m": 8,
+      "x": 8,
+      "role": "Preserve the pre-contact HP byte while immunity remains.",
+      "notes": {
+        "83B35A": "Skip the damage path on a zero result.",
+        "83B35E": "A timer that has just reached zero permits the new hit.",
+        "83B362": "Restore the saved HP byte.",
+        "83B364": "Continue into body contact."
+      },
+      "count": 6
+    },
+    {
+      "at": "83B3E4",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the eight movement substates.",
+      "notes": {
+        "83B3E6": "Substate $02 enters the curl path that raises protection."
+      },
+      "count": 2
+    },
+    {
+      "at": "83B416",
+      "m": 8,
+      "x": 8,
+      "role": "Set rolling protection on the transition marker.",
+      "notes": {
+        "83B416": "Refresh facing.",
+        "83B41A": "Advance the movement helper.",
+        "83B41E": "Advance animation before checking the marker.",
+        "83B422": "Run the terrain pass.",
+        "83B428": "Remain here until the marker sign bit is set.",
+        "83B42C": "Select substate $04.",
+        "83B430": "Request the ball selector.",
+        "83B435": "Set bit 7 while preserving the other bits.",
+        "83B43C": "Install the round bounds pointer $C945."
+      },
+      "count": 17
+    },
+    {
+      "at": "83B5F5",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the waiting action.",
+      "notes": {
+        "83B5F7": "Select initialization, waiting or guarded waiting by +$03."
+      },
+      "count": 2
+    },
+    {
+      "at": "83B60E",
+      "m": 8,
+      "x": 8,
+      "role": "Enter guard from waiting before spending any remaining wait ticks.",
+      "notes": {
+        "83B60E": "Face X before the scan.",
+        "83B612": "Check the first eligible threat and draw if found.",
+        "83B615": "Failure resumes the normal countdown.",
+        "83B619": "Enter substate $04 of the waiting action.",
+        "83B61D": "Set guard bit 0.",
+        "83B621": "Set the hold to 30 ticks.",
+        "83B625": "Tail-call animation selection with request $09."
+      },
+      "count": 11
+    },
+    {
+      "at": "83B682",
+      "m": 8,
+      "x": 8,
+      "role": "Guarded waiting preserves facing and spends the wait timer in parallel.",
+      "notes": {
+        "83B682": "Apply any pending push before timer updates.",
+        "83B687": "Avoid wrapping a wait timer already at zero.",
+        "83B689": "Spend a remaining wait tick.",
+        "83B68D": "Remain guarded while +$3B is nonzero.",
+        "83B691": "Return to waiting substate $02.",
+        "83B695": "Clear bit 0 before this update's collision test.",
+        "83B699": "Tail-call the idle animation request."
+      },
+      "count": 12
+    },
+    {
+      "at": "83B69D",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the volley action.",
+      "notes": {
+        "83B69F": "The third word is the guarded volley handler."
+      },
+      "count": 2
+    },
+    {
+      "at": "83B733",
+      "m": 8,
+      "x": 8,
+      "role": "The turn marker can choose waiting, then the threat scan can override it.",
+      "notes": {
+        "83B733": "Refresh facing at the turn marker.",
+        "83B739": "Retain the volley while shots remain.",
+        "83B73D": "With no shots left, provisionally choose waiting.",
+        "83B73F": "Reset the pending wait substate.",
+        "83B741": "Shared scan point after volley processing.",
+        "83B744": "On failure preserve the state already selected.",
+        "83B748": "Force action $02 even after the provisional switch to waiting.",
+        "83B74C": "Select the guarded volley handler.",
+        "83B750": "Set guard bit 0.",
+        "83B754": "Request animation $09.",
+        "83B759": "Give the guard 30 ticks."
+      },
+      "count": 19
+    },
+    {
+      "at": "83B75C",
+      "m": 8,
+      "x": 8,
+      "role": "End a guarded volley or resume it when requests remain.",
+      "notes": {
+        "83B75C": "Refresh facing on every guarded volley update.",
+        "83B760": "Apply push using the new facing.",
+        "83B765": "Keep guarding until the timer reaches zero.",
+        "83B769": "Drop guard bit 0.",
+        "83B76D": "Resume firing if the shot count is nonzero.",
+        "83B771": "Otherwise select waiting.",
+        "83B773": "Restart at waiting initialization.",
+        "83B777": "Request idle animation."
+      },
+      "count": 13
+    },
+    {
+      "at": "83B77A",
+      "m": 8,
+      "x": 8,
+      "role": "Resume an interrupted volley.",
+      "notes": {
+        "83B77C": "Select active volley substate $02.",
+        "83B780": "Request volley animation again without rerolling the count."
+      },
+      "count": 5
+    },
+    {
+      "at": "83B784",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the counter action.",
+      "notes": {
+        "83B786": "The three words cover setup, active response and recovery."
+      },
+      "count": 2
+    },
+    {
+      "at": "83B78F",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the counter without retaining the guard bit.",
+      "notes": {
+        "83B791": "Advance to substate $02.",
+        "83B795": "Request counter animation $0A.",
+        "83B798": "Cancel the previous volley.",
+        "83B79C": "Replace the flag byte with $80. Further reflections cannot requeue a counter through bit 0.",
+        "83B7A0": "Submit request $4E."
+      },
+      "count": 10
+    },
+    {
+      "at": "83B7A5",
+      "m": 8,
+      "x": 8,
+      "role": "Push begins after counter setup.",
+      "notes": {
+        "83B7A5": "Spend a pending push tick here, one action update after setup.",
+        "83B7A8": "Advance the counter animation.",
+        "83B7AE": "A missing marker skips the release path."
+      },
+      "count": 4
+    },
+    {
+      "at": "83B803",
+      "m": 8,
+      "x": 16,
+      "role": "Clear protection at burst completion or allocation failure.",
+      "notes": {
+        "83B803": "Restore eight-bit index registers after projectile allocation.",
+        "83B807": "Select counter recovery.",
+        "83B80B": "Set a 30-tick recovery.",
+        "83B80D": "Clear protection before the subsequent contact pass.",
+        "83B811": "Submit request $02."
+      },
+      "count": 9
+    },
+    {
+      "at": "83BA20",
+      "m": 8,
+      "x": 8,
+      "role": "Disable threat acquisition after armor loss.",
+      "notes": {
+        "83BA22": "Only zero allows scanning.",
+        "83BA24": "Return zero to either caller without consuming a sample."
+      },
+      "count": 4
+    },
+    {
+      "at": "83BA27",
+      "m": 8,
+      "x": 8,
+      "role": "Search slot bases $1228 to $13E8 in steps of $40. Candidate X uses the hit center and Y uses the origin.",
+      "notes": {
+        "83BA29": "Start at the first player weapon with X16.",
+        "83BA2C": "Restore byte field reads for each iteration.",
+        "83BA31": "Skip inactive slots.",
+        "83BA36": "Skip slots with a nonzero +$30.",
+        "83BA3B": "Skip already claimed slots.",
+        "83BA3F": "Load the slot's 16-bit hitbox address.",
+        "83BA43": "Read the first descriptor word through Y.",
+        "83BA46": "Keep only the signed X offset.",
+        "83BA4E": "Sign extend a negative center byte.",
+        "83BA55": "Move the low flag byte into the high half of A.",
+        "83BA57": "The second shift exports bit 6 of +$11 to carry.",
+        "83BA59": "Use the original signed center if carry is clear.",
+        "83BA5E": "Complete the negation for a mirrored center.",
+        "83BA60": "Add the slot origin X.",
+        "83BA64": "Subtract the boss origin X.",
+        "83BA66": "Use the positive difference or negate on borrow.",
+        "83BA6F": "Reject horizontal distance of 80 pixels or more.",
+        "83BA74": "Subtract weapon origin Y directly from boss Y.",
+        "83BA80": "Reject vertical distance of 36 pixels or more.",
+        "83BA82": "Increment the word at +$2C before the draw. The tested low byte was zero, so it becomes one without changing +$2D.",
+        "83BA85": "Stop after the first geometrically eligible candidate."
+      },
+      "count": 45
+    },
+    {
+      "at": "83BA87",
+      "m": 8,
+      "x": 16,
+      "role": "Continue after either a byte flag rejection or a word distance rejection. REP normalizes both incoming M widths.",
+      "notes": {
+        "83BA87": "A rejected distance may enter with M16. This instruction is width independent.",
+        "83BA8B": "Advance by one 64-byte slot.",
+        "83BA92": "Retry only while X is below $1428."
+      },
+      "count": 7
+    },
+    {
+      "at": "83BA94",
+      "m": 16,
+      "x": 16,
+      "role": "Return failure after exhaustion or a rejected draw.",
+      "notes": {
+        "83BA94": "Normalize both widths on either path.",
+        "83BA96": "The caller tests this zero result."
+      },
+      "count": 3
+    },
+    {
+      "at": "83BA99",
+      "m": 16,
+      "x": 16,
+      "role": "Roll only once for the claimed slot.",
+      "notes": {
+        "83BA99": "Leave the wide distance calculation.",
+        "83BA9B": "Advance the shared RNG.",
+        "83BA9F": "Use its low four bits.",
+        "83BAA3": "Draws 0 through 3 fail without undoing the claim or resuming the loop.",
+        "83BAA5": "Clear old push only on success.",
+        "83BAA7": "Return nonzero for draws 4 through 15."
+      },
+      "count": 8
+    },
+    {
+      "at": "83BAAA",
+      "m": 8,
+      "x": 8,
+      "role": "Apply one push tick in integer pixels, then invoke terrain correction.",
+      "notes": {
+        "83BAAC": "A zero budget returns without probing terrain.",
+        "83BAAE": "Consume one tick.",
+        "83BAB3": "Carry receives the current facing bit.",
+        "83BAB9": "Facing bit clear keeps +2.",
+        "83BABB": "Facing bit set uses -2.",
+        "83BAC1": "Write integer X only.",
+        "83BAC5": "Probe the shifted position."
+      },
+      "count": 16
+    },
+    {
+      "at": "8491BE",
+      "m": 8,
+      "x": 8,
+      "role": "The push target saves the actor direct page and coordinates terrain probes.",
+      "notes": {
+        "8491C2": "Read the current bounds pointer as a word.",
+        "8491C4": "Skip both probes when the actor has no bounds.",
+        "8491C7": "Keep the original direct page in X.",
+        "8491CB": "Use direct page zero for the scratch area.",
+        "8491CC": "Clear the scratch word.",
+        "8491D3": "Clear only actor +$2B, retaining adjacent +$2C.",
+        "8491D5": "Begin with horizontal displacement relative to saved X.",
+        "8491D8": "Then evaluate the vertical displacement path.",
+        "8491DB": "Restore the actor direct page.",
+        "8491DC": "Restore the caller's widths."
+      },
+      "count": 17
+    },
+    {
+      "at": "8491DD",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the push helper after status restoration.",
+      "notes": {
+        "8491DD": "This caller entered with M8/X8."
+      },
+      "count": 1
+    },
+    {
+      "at": "8492AC",
+      "m": 16,
+      "x": 16,
+      "role": "Derive the first horizontal terrain sample for recoil.",
+      "notes": {
+        "8492B1": "Subtract the integer X saved by the slot wrapper.",
+        "8492B7": "No net horizontal movement skips this probe.",
+        "8492B9": "Fetch the actor bounds pointer.",
+        "8492BB": "Read the horizontal center for terrain samples.",
+        "8492C0": "Bit 6 of the body flags controls mirroring.",
+        "8492C7": "Positive displacement uses the other edge.",
+        "8492CA": "Subtract the horizontal extent for leftward movement.",
+        "8492CD": "Join common sample setup."
+      },
+      "count": 18
+    },
+    {
+      "at": "8492CF",
+      "m": 8,
+      "x": 16,
+      "role": "Probe the edge in the direction of travel.",
+      "notes": {
+        "8492D0": "Add the horizontal extent for rightward movement.",
+        "8492D3": "Store the selected horizontal offset.",
+        "8492D8": "Use the terrain center Y for the first probe.",
+        "8492DA": "Run the shared sample routine.",
+        "8492DD": "A nonzero result ends this probe sequence."
+      },
+      "count": 7
+    },
+    {
+      "at": "849B43",
+      "m": 8,
+      "x": 8,
+      "role": "Restart physical collision independently of the earlier guard claim.",
+      "notes": {
+        "849B49": "Clear the previous HP marker.",
+        "849B4B": "Skip a receiver with no remaining HP.",
+        "849B4F": "Reject disabled receivers.",
+        "849B53": "Require a nonzero receiver +$0E.",
+        "849B55": "Restart at $1228 even if guard already scanned a later slot.",
+        "849B5D": "Reject an inactive weapon.",
+        "849B62": "Check +$30, with no +$2C claim filter here.",
+        "849B64": "Test actual overlap.",
+        "849B68": "Advance when carry is clear.",
+        "849B6A": "The first overlap transfers to the response lookup."
+      },
+      "count": 18
+    },
+    {
+      "at": "849B6D",
+      "m": 8,
+      "x": 16,
+      "role": "Iterate the same eight slots and return zero on exhaustion.",
+      "notes": {
+        "849B6D": "Clear carry and widen A for the advance.",
+        "849B70": "Use a $40-byte stride.",
+        "849B77": "Stop at exclusive end $1428.",
+        "849B79": "Restore byte registers on exhausted and early exits.",
+        "849B7B": "Return zero."
+      },
+      "count": 9
+    },
+    {
+      "at": "849E10",
+      "m": 8,
+      "x": 16,
+      "role": "Resolve response data through the row directory and invoke a special handler on a negative byte.",
+      "notes": {
+        "849E12": "Record the actual overlapping weapon address.",
+        "849E15": "Use its ID byte as the column.",
+        "849E1B": "Save the zero-extended column.",
+        "849E1E": "Fetch the receiver's row byte.",
+        "849E23": "Multiply by two to index relative words.",
+        "849E25": "With DB $86, rows $00 and $0B supply $0082 and $0172 respectively.",
+        "849E29": "Add the column to the row displacement.",
+        "849E2F": "Clear the reflection indicator.",
+        "849E35": "Publish the weapon column for the boss's later test.",
+        "849E3A": "Default the ordinary result to one.",
+        "849E3F": "Zero the high half before forming a 16-bit special-handler index.",
+        "849E40": "Read the response at $86:EF37 + row displacement + column.",
+        "849E43": "Nonnegative values follow ordinary damage processing.",
+        "849E45": "Save the weapon pointer while X becomes the dispatch index.",
+        "849E48": "Strip the special bit. Response $80 yields byte offset zero.",
+        "849E4B": "Dispatch a program-bank-relative handler.",
+        "849E4E": "Restore the overlapping slot pointer.",
+        "849E51": "Join the common contact return path."
+      },
+      "count": 29
+    },
+    {
+      "at": "849EE9",
+      "m": 8,
+      "x": 16,
+      "role": "Implement response $80 in the common weapon code.",
+      "notes": {
+        "849EE9": "Reload the saved weapon slot.",
+        "849EEE": "Set weapon phase $04.",
+        "849EF1": "Reset its action byte.",
+        "849EF9": "Weapon $1D bypasses the +$30 increment.",
+        "849EFB": "Exclude other reflected weapons from the next eligible scan while set.",
+        "849EFE": "Clear the ordinary result.",
+        "849F01": "Raise the reflection indicator.",
+        "849F06": "Submit request $10."
+      },
+      "count": 13
+    },
+    {
+      "at": "849EA4",
+      "m": 8,
+      "x": 16,
+      "role": "Record the contact side before restoring the response flags.",
+      "notes": {
+        "849EA6": "Start with a clear side bit.",
+        "849EAC": "For zero horizontal velocity compare positions instead.",
+        "849EAE": "A positive velocity keeps the clear side bit.",
+        "849EB2": "Negative velocity selects bit $40.",
+        "849EB5": "Join response preservation."
+      },
+      "count": 8
+    },
+    {
+      "at": "849EB7",
+      "m": 8,
+      "x": 16,
+      "role": "Break the zero-velocity tie by integer X.",
+      "notes": {
+        "849EBA": "Compare weapon X with boss X.",
+        "849EBC": "Keep zero for a weapon to the left.",
+        "849EBE": "Equality also selects bit $40."
+      },
+      "count": 4
+    },
+    {
+      "at": "849EC0",
+      "m": 8,
+      "x": 16,
+      "role": "Preserve both return bytes across contact-coordinate calculation.",
+      "notes": {
+        "849EC3": "Save the ordinary result.",
+        "849EC7": "Push the reflection indicator above it.",
+        "849EC9": "Compute the contact point using the shared scratch area.",
+        "849ED3": "Publish the first contact coordinate in the weapon slot.",
+        "849ED9": "Publish the second contact coordinate.",
+        "849EDC": "Restore eight-bit registers before pulling the two result bytes.",
+        "849EDF": "Skip explicit V setting if the reflection indicator was zero.",
+        "849EE1": "Set V for reflected contact.",
+        "849EE3": "Restore the ordinary result and its Z flag without disturbing V."
+      },
+      "count": 18
+    }
+  ],
+  "fields": [
+    {
+      "base": "Boss direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase offset into the four-word table. Combat is $04.",
+      "refs": [
+        "83B144",
+        "83B2CC"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Combat action byte offset. Movement $00, volley $02, wait $04, counter $06, reaction $08.",
+      "refs": [
+        "83B2E8",
+        "83B354",
+        "83B73D",
+        "83B748",
+        "83B771"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Byte offset into the current action's substate table. Guard is $04 in the wait and volley tables.",
+      "refs": [
+        "83B356",
+        "83B5F5",
+        "83B619",
+        "83B69D",
+        "83B74C",
+        "83B784"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels. Push changes this word before collision correction.",
+      "refs": [
+        "83BA64",
+        "83BABF",
+        "83BAC1"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels. The threat gate uses the projectile origin on this axis.",
+      "refs": [
+        "83BA71"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 selects the facing-dependent push sign and mirrored terrain sample.",
+      "refs": [
+        "83BAB0",
+        "8492BE"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bounds pointer. The curl transition sets $C945 and the terrain pass handles a null pointer.",
+      "refs": [
+        "83B43C",
+        "8491C2",
+        "8492B9"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Previous integer X from the slot wrapper, used to detect net motion in the terrain pass.",
+      "refs": [
+        "80D54A",
+        "8492B1"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Low seven bits hold HP. Saved before weapon contact and restored on an immune ordinary hit.",
+      "refs": [
+        "83B2ED",
+        "83B362",
+        "849B45"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Response row byte. $00 selects $86:EFB9, $0B selects $86:F0A9 via displacements relative to $86:EF37. Row $00 holds $80 except for columns $1B and $1C, which hold $7F and $10 across the 30-byte row.",
+      "refs": [
+        "83B30B",
+        "849E1E",
+        "849E25",
+        "849E40"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Nonzero disables the threat scan and cancels bit 7 protection.",
+      "refs": [
+        "83B301",
+        "83BA20"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Wait countdown still decreases in wait guard if nonzero. Counter recovery reuses it.",
+      "refs": [
+        "83B685",
+        "83B689",
+        "83B80B"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Remaining volley requests. Guard exit checks this before resuming, counter setup clears it.",
+      "refs": [
+        "83B737",
+        "83B76B",
+        "83B798"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Bit 0 is active guard. Bit 7 is armor-dependent protection for ball or counter. Counter setup replaces the byte with $80.",
+      "refs": [
+        "83B2F5",
+        "83B33B",
+        "83B435",
+        "83B61D",
+        "83B695",
+        "83B750",
+        "83B769",
+        "83B79C",
+        "83B80D"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Immunity ticks. A previous value of one expires before the ordinary-hit restoration check.",
+      "refs": [
+        "83B311",
+        "83B35C"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Saved HP byte from before collision.",
+      "refs": [
+        "83B2EF",
+        "83B360"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Guard countdown, initialized to 30. Any reflected contact stores one.",
+      "refs": [
+        "83B339",
+        "83B621",
+        "83B68B",
+        "83B759",
+        "83B763"
+      ]
+    },
+    {
+      "base": "Boss direct page",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Push ticks. Reflections add two modulo 256, successful guard acquisition clears the budget, and the push helper spends one per invocation when positive.",
+      "refs": [
+        "83B330",
+        "83B335",
+        "83BAA5",
+        "83BAAE"
+      ]
+    },
+    {
+      "base": "Player weapon slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero means the slot is eligible for the next filter.",
+      "refs": [
+        "83BA2E",
+        "849B5A"
+      ]
+    },
+    {
+      "base": "Player weapon slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 negates the sign-extended X center offset before the horizontal range test.",
+      "refs": [
+        "83BA52",
+        "83BA57"
+      ]
+    },
+    {
+      "base": "Player weapon slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Near pointer to the hitbox descriptor. The scan reads signed byte zero through Y and assumes the pointer is valid.",
+      "refs": [
+        "83BA3F",
+        "83BA43"
+      ]
+    },
+    {
+      "base": "Player weapon slot",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Guard claim byte. Zero is required. The 16-bit increment preserves the adjacent byte because no carry can arise.",
+      "refs": [
+        "83BA38",
+        "83BA82"
+      ]
+    },
+    {
+      "base": "Player weapon slot",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Nonzero excludes the slot in both passes. The reflection handler increments it except for weapon $1D.",
+      "refs": [
+        "83BA33",
+        "849B5F",
+        "849EFB"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1F1D",
+      "size": 1,
+      "meaning": "Weapon column from the actual overlap, used for counter eligibility.",
+      "refs": [
+        "849E35",
+        "83B343"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1F1E",
+      "size": 2,
+      "meaning": "Address of the overlapping weapon slot, distinct from the earlier claim.",
+      "refs": [
+        "849E12"
+      ]
+    },
+    {
+      "base": "Absolute scratch",
+      "offset": "$0005",
+      "size": 1,
+      "meaning": "Reflection indicator saved on the stack before contact calculation reuses scratch memory.",
+      "refs": [
+        "849E2F",
+        "849F01",
+        "849EC4",
+        "849EE1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D50D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Near call to update an occupied slot."
+    },
+    {
+      "at": "80F91B",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA2B",
+      "use": "80D55A",
+      "meaning": "Enemy $14 indexes word $14 at $F8F3 + 2*$14 in bank $80."
+    },
+    {
+      "at": "80FA2C",
+      "width": 3,
+      "bank": "83",
+      "target": "83B144",
+      "use": "80FA2B",
+      "meaning": "Long call from the enemy wrapper into the phase dispatcher."
+    },
+    {
+      "at": "83B149",
+      "width": 2,
+      "bank": "83",
+      "target": "83B151",
+      "use": "83B146",
+      "meaning": "Offset $00 selects admission. Adjacent entries are two-byte words in program bank $83."
+    },
+    {
+      "at": "83B14B",
+      "width": 2,
+      "bank": "83",
+      "target": "83B1FC",
+      "use": "83B146",
+      "meaning": "Offset $02 selects entrance. Adjacent entries are two-byte words in program bank $83."
+    },
+    {
+      "at": "83B14D",
+      "width": 2,
+      "bank": "83",
+      "target": "83B2E8",
+      "use": "83B146",
+      "meaning": "Offset $04 selects combat. Adjacent entries are two-byte words in program bank $83."
+    },
+    {
+      "at": "83B14F",
+      "width": 2,
+      "bank": "83",
+      "target": "83B908",
+      "use": "83B146",
+      "meaning": "Offset $06 selects defeat. Adjacent entries are two-byte words in program bank $83."
+    },
+    {
+      "at": "83B3DA",
+      "width": 2,
+      "bank": "83",
+      "target": "83B3E4",
+      "use": "83B2EA",
+      "meaning": "Offset $00 selects movement. Adjacent entries are two-byte words in program bank $83."
+    },
+    {
+      "at": "83B3DC",
+      "width": 2,
+      "bank": "83",
+      "target": "83B69D",
+      "use": "83B2EA",
+      "meaning": "Offset $02 selects volley. Adjacent entries are two-byte words in program bank $83."
+    },
+    {
+      "at": "83B3DE",
+      "width": 2,
+      "bank": "83",
+      "target": "83B5F5",
+      "use": "83B2EA",
+      "meaning": "Offset $04 selects waiting. Adjacent entries are two-byte words in program bank $83."
+    },
+    {
+      "at": "83B3E0",
+      "width": 2,
+      "bank": "83",
+      "target": "83B784",
+      "use": "83B2EA",
+      "meaning": "Offset $06 selects counter. Adjacent entries are two-byte words in program bank $83."
+    },
+    {
+      "at": "83B3E2",
+      "width": 2,
+      "bank": "83",
+      "target": "83B826",
+      "use": "83B2EA",
+      "meaning": "Offset $08 selects damage reaction. Adjacent entries are two-byte words in program bank $83."
+    },
+    {
+      "at": "83B3EB",
+      "width": 2,
+      "bank": "83",
+      "target": "83B416",
+      "use": "83B3E6",
+      "meaning": "Movement offset $02 selects curl and its protection marker."
+    },
+    {
+      "at": "83B5FA",
+      "width": 2,
+      "bank": "83",
+      "target": "83B600",
+      "use": "83B5F7",
+      "meaning": "Offset $00 selects wait setup. Adjacent entries are two-byte words in program bank $83."
+    },
+    {
+      "at": "83B5FC",
+      "width": 2,
+      "bank": "83",
+      "target": "83B60E",
+      "use": "83B5F7",
+      "meaning": "Offset $02 selects normal waiting. Adjacent entries are two-byte words in program bank $83."
+    },
+    {
+      "at": "83B5FE",
+      "width": 2,
+      "bank": "83",
+      "target": "83B682",
+      "use": "83B5F7",
+      "meaning": "Offset $04 selects guarded waiting. Adjacent entries are two-byte words in program bank $83."
+    },
+    {
+      "at": "83B6A2",
+      "width": 2,
+      "bank": "83",
+      "target": "83B6A8",
+      "use": "83B69F",
+      "meaning": "Offset $00 selects volley setup. Adjacent entries are two-byte words in program bank $83."
+    },
+    {
+      "at": "83B6A4",
+      "width": 2,
+      "bank": "83",
+      "target": "83B6BE",
+      "use": "83B69F",
+      "meaning": "Offset $02 selects active volley. Adjacent entries are two-byte words in program bank $83."
+    },
+    {
+      "at": "83B6A6",
+      "width": 2,
+      "bank": "83",
+      "target": "83B75C",
+      "use": "83B69F",
+      "meaning": "Offset $04 selects guarded volley. Adjacent entries are two-byte words in program bank $83."
+    },
+    {
+      "at": "83B789",
+      "width": 2,
+      "bank": "83",
+      "target": "83B78F",
+      "use": "83B786",
+      "meaning": "Offset $00 selects counter setup. Adjacent entries are two-byte words in program bank $83."
+    },
+    {
+      "at": "83B78B",
+      "width": 2,
+      "bank": "83",
+      "target": "83B7A5",
+      "use": "83B786",
+      "meaning": "Offset $02 selects active counter. Adjacent entries are two-byte words in program bank $83."
+    },
+    {
+      "at": "83B78D",
+      "width": 2,
+      "bank": "83",
+      "target": "83B816",
+      "use": "83B786",
+      "meaning": "Offset $04 selects counter recovery. Adjacent entries are two-byte words in program bank $83."
+    },
+    {
+      "at": "83B32B",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "83B32A",
+      "meaning": "Long call into the ordinary collision scan after the current action."
+    },
+    {
+      "at": "83B613",
+      "width": 2,
+      "bank": "83",
+      "target": "83BA20",
+      "use": "83B612",
+      "meaning": "Wait threat scan."
+    },
+    {
+      "at": "83B742",
+      "width": 2,
+      "bank": "83",
+      "target": "83BA20",
+      "use": "83B741",
+      "meaning": "Volley threat scan."
+    },
+    {
+      "at": "83BAC6",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "83BAC5",
+      "meaning": "Recheck terrain immediately after each nonzero push."
+    },
+    {
+      "at": "8491D6",
+      "width": 2,
+      "bank": "84",
+      "target": "8492AC",
+      "use": "8491D5",
+      "meaning": "Horizontal terrain check with X pointing to the preserved actor."
+    },
+    {
+      "at": "849B6B",
+      "width": 2,
+      "bank": "84",
+      "target": "849E10",
+      "use": "849B6A",
+      "meaning": "First overlap tail-jumps to weapon response selection."
+    },
+    {
+      "at": "849EE5",
+      "width": 2,
+      "bank": "84",
+      "target": "849EE9",
+      "use": "849E4B",
+      "meaning": "Special response $80 uses byte offset zero into the two-byte program-bank pointer table."
+    }
+  ],
+  "gaps": [
+    "No emulator trace was collected. Test two active weapons with the first inside the guard window and only the second overlapping. Repeat with draws $03 and $04, then verify +$2C, $1F1D, +$3B and the next action.",
+    "The table walks document valid state offsets only. They do not show every action body, ordinary damage path, animation duration, projectile spawn or terrain correction.",
+    "The shared response lookup assumes the standard X1 data bank $86. The protection and exposed row offsets were checked in this revision. Indexed indirect jumps use the program bank independently of the data bank."
+  ]
+}

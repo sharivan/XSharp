@@ -1,0 +1,1113 @@
+{
+  "id": "x1-shotgun-ice",
+  "game": "X1",
+  "title": "Charged Shotgun Ice sled, movement limits and rider contact",
+  "summary": "Static X1 USA v1.0 analysis. The normal weapon pass snapshots integer coordinates before the charged sled dispatch. Phases 4, 6 and 8 consume an old rider latch, conditionally carry the player by the integer delta and compute fresh overlap. Tied depths resolve vertically. Only the top branch renews the latch. Directional caps differ at equality. With zero initial speed, uninterrupted phase 6 and no terrain correction, movement 64 displaces 1024 subpixels in magnitude. Movement 65 displaces +1024 rightward or -1040 leftward. From movement 66 both magnitudes are 1024 until acceleration is rearmed. X1ShotgunIceControl.StepSled instead adds 16 subpixels on each grounded update, and the existing test expects a magnitude of 1040 in both directions at movement 65. The README describes sustained overshoot. The native cap stores also clear the acceleration byte.",
+  "sources": [
+    "docs/parity/x1-shotgun-ice/README.md",
+    "docs/parity/x1-shotgun-ice/native/charged.asm",
+    "docs/parity/x1-shotgun-ice/native/source.json",
+    "XSharp/Engine/Players/X1ShotgunIceControl.cs",
+    "XSharp/Engine/Entities/Weapons/X1ShotgunIceWeapon.cs",
+    "XSharp.Tests/ShotgunIceTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "828174",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Leftward integrator saves processor status, enters A16 and subtracts unsigned acceleration bytes.",
+      "notes": {
+        "828174": "The entry caller is A8 X8. Preserve that status for the shared return.",
+        "828183": "Native vertical velocity becomes old velocity minus zero-extended +$1E.",
+        "828188": "Ignore the neighboring contact pointer byte.",
+        "828191": "Negating acceleration minus velocity gives velocity minus acceleration.",
+        "828193": "Use the common signed displacement path before returning to the directional cap."
+      }
+    },
+    {
+      "at": "828195",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Rightward integrator uses the same gravity sign and adds horizontal acceleration.",
+      "notes": {
+        "828195": "Status is saved by this entry as well.",
+        "8281A4": "Subtract vertical acceleration.",
+        "8281A9": "Only the low byte of the word at +$1F contributes to acceleration.",
+        "8281AE": "Store the incremented 8.8 horizontal velocity.",
+        "8281B0": "Share the position update with the left branch."
+      }
+    },
+    {
+      "at": "80D3F9",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Establish byte widths and test each active weapon slot.",
+      "notes": {
+        "80D3F9": "The normal loop at $80:D3F3 enters after TCD with A16. X8 is the convention, forced here regardless of entry width.",
+        "80D3FD": "A free slot skips the call and proceeds to the $40-byte stride."
+      }
+    },
+    {
+      "at": "80D3FF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Use the ordinary path that refreshes previous coordinates.",
+      "notes": {
+        "80D3FF": "Call the complete snapshot and dispatch path."
+      }
+    },
+    {
+      "at": "80D416",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Alternate pass can bypass the position snapshot.",
+      "notes": {
+        "80D416": "The alternate loop sets byte widths after TCD.",
+        "80D41A": "Free slots skip the alternate work.",
+        "80D41C": "A nonnegative active flag bypasses this call.",
+        "80D41E": "A negative active flag enters directly at $80:D443, skipping both snapshot writes."
+      }
+    },
+    {
+      "at": "80D439",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Save the old integer position and dispatch by weapon ID.",
+      "notes": {
+        "80D43D": "Save pre-update integer X before the sled can move.",
+        "80D441": "Save integer Y separately. Fractions are excluded.",
+        "80D443": "Alternate path joins here. SEP forces byte A on both paths.",
+        "80D447": "Clear bit 7 before the weapon update.",
+        "80D449": "ID $17 selects the charged sled.",
+        "80D44D": "Use twice the ID in the bank $80 word table."
+      }
+    },
+    {
+      "at": "80F754",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the bank-local dispatch to bank $83.",
+      "notes": {
+        "80F754": "Long call to the charged sled handler. The caller returns here before RTS."
+      }
+    },
+    {
+      "at": "83A391",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the external break condition before selecting a sled routine.",
+      "notes": {
+        "83A394": "Zero leaves the current routine intact.",
+        "83A398": "A nonzero $1F49 forces routine 4 independently of the terrain flags.",
+        "83A39C": "Use the byte offset in +$01 directly. The active entry points to $83:A429."
+      }
+    },
+    {
+      "at": "83A3FD",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Initialize velocity and load the contact descriptor offset.",
+      "notes": {
+        "83A3FD": "A16 follows REP at $83:A3E1. Clear both bytes of horizontal speed.",
+        "83A3FF": "Zero vertical speed separately.",
+        "83A404": "Save the 16-bit descriptor offset. The pinned source identifies the data at $86:C020."
+      }
+    },
+    {
+      "at": "83A429",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the active sled by a byte index in program bank $83.",
+      "notes": {
+        "83A429": "Read +$02 as an even byte offset, not a phase ordinal.",
+        "83A42B": "Call the word at $83:A446 plus X. Each phase returns here with RTS."
+      }
+    },
+    {
+      "at": "83A42E",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Run the post-phase checks even when the phase queued routine 4.",
+      "notes": {
+        "83A42E": "Refresh the sprite transfer after the phase returns.",
+        "83A432": "Run the wider retirement check first.",
+        "83A436": "Carry set bypasses the ordinary display path and removes the sled directly.",
+        "83A438": "Tail call the presentation check."
+      }
+    },
+    {
+      "at": "83A43C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Retire an out-of-bounds sled without requesting the break effect.",
+      "notes": {
+        "83A43C": "Clear the global byte also cleared by the ordinary break path.",
+        "83A43F": "Release one live weapon count.",
+        "83A442": "Reset the weapon slot without visiting the debris allocator."
+      }
+    },
+    {
+      "at": "83A450",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Phase 0 waits for an animation marker before the first drop.",
+      "notes": {
+        "83A450": "Step the current animation.",
+        "83A456": "Return while flag bit 7 is clear.",
+        "83A45A": "Set phase 2 for the next dispatch.",
+        "83A45E": "Select animation 2 before returning."
+      }
+    },
+    {
+      "at": "83A463",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Phase 2 integrates vertical motion and waits for floor contact.",
+      "notes": {
+        "83A463": "Use the gravity-only movement helper.",
+        "83A46E": "Keep normal vertical velocities at or above -$0600.",
+        "83A473": "Store the downward cap after moving.",
+        "83A477": "Refresh terrain flags.",
+        "83A47F": "Bit 2 clear leaves the sled in its first fall without checking rider contact.",
+        "83A483": "On floor set phase 4 and start the countdown.",
+        "83A487": "Seed 30 stationary updates.",
+        "83A489": "Disable gravity and zero both velocity bytes below."
+      }
+    },
+    {
+      "at": "83A490",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Phase 4 checks the rider on every stationary update, including the transition.",
+      "notes": {
+        "83A492": "A nonzero remainder skips the acceleration setup.",
+        "83A496": "Select animation 1.",
+        "83A49C": "Install horizontal acceleration of 16 subpixels per update squared.",
+        "83A4A0": "Schedule phase 6 for the next dispatch.",
+        "83A4A2": "Check the rider before returning even on the last waiting update."
+      }
+    },
+    {
+      "at": "83A4A7",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Phase 6 runs movement, animation and support in that order.",
+      "notes": {
+        "83A4A7": "Move and test terrain, including the side-impact state change.",
+        "83A4AA": "Advance the running animation.",
+        "83A4B2": "Floor bit still set skips the edge transition.",
+        "83A4B6": "Switch to phase 8 on loss of floor.",
+        "83A4BA": "Select the falling animation.",
+        "83A4C2": "Disable horizontal acceleration while airborne.",
+        "83A4C6": "Set vertical acceleration to $40.",
+        "83A4C8": "Check contact even on the update that changed phase."
+      }
+    },
+    {
+      "at": "83A4CD",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Phase 8 preserves travel while falling and resumes acceleration upon landing.",
+      "notes": {
+        "83A4CD": "Move with the existing velocity and the airborne acceleration settings.",
+        "83A4D4": "Skip landing work without the floor bit.",
+        "83A4D8": "Set phase 6.",
+        "83A4DC": "Resume animation 1.",
+        "83A4E2": "Disable gravity.",
+        "83A4E6": "Rearm horizontal acceleration, even if velocity is already at the cap.",
+        "83A4E8": "Clear both bytes of native vertical velocity.",
+        "83A4EC": "Always finish with rider contact."
+      }
+    },
+    {
+      "at": "83A4F5",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Routine 4 requests the shatter effect and releases the slot.",
+      "notes": {
+        "83A4F7": "Request sound $4C.",
+        "83A4FB": "Call the debris routine. Allocation success is separate from this request.",
+        "83A4FE": "Clear the same global byte as the retirement path.",
+        "83A501": "Decrement the weapon count once.",
+        "83A504": "Tail call the slot reset."
+      }
+    },
+    {
+      "at": "83A508",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Use bit 6 of the sled flags to choose a direction. The left branch keeps acceleration through equality.",
+      "notes": {
+        "83A50C": "Carry after two shifts is the original bit 6. Set selects the right-facing helper.",
+        "83A50E": "Subtract the acceleration magnitude and move before testing the cap.",
+        "83A519": "For sled velocities, a nonnegative difference from $FC00 includes exactly -4 pixels per update. Bypass the clamp then.",
+        "83A51E": "Only a more negative velocity gets clamped to -$0400.",
+        "83A522": "With X8 this writes one zero byte to +$1F, disabling further horizontal acceleration.",
+        "83A524": "Continue to the common vertical cap with A16."
+      }
+    },
+    {
+      "at": "83A526",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "The right branch disables acceleration at equality.",
+      "notes": {
+        "83A526": "Entry from $83:A50C is A8 X8. Integrate positive horizontal acceleration before clamping.",
+        "83A531": "Only values below +$0400 in the sled range bypass the clamp. Equality falls through.",
+        "83A536": "Set stored horizontal velocity to +4 pixels per update.",
+        "83A53A": "Clear only the horizontal acceleration byte. The pointer at +$20 is untouched."
+      }
+    },
+    {
+      "at": "83A53C",
+      "count": 14,
+      "m": 16,
+      "x": 8,
+      "role": "Limit downward speed, refresh terrain, then queue a side impact.",
+      "notes": {
+        "83A541": "Retain native vertical speeds no more negative than -$0600 in the expected range.",
+        "83A546": "Clamp only the stored velocity. Position was already integrated.",
+        "83A54A": "Recompute terrain contact before reading +$2B.",
+        "83A552": "No lateral bit means keep the active routine.",
+        "83A556": "Queue routine 4. The caller can still update phase and rider contact before returning.",
+        "83A558": "Increment the separate byte at +$30 on side impact."
+      }
+    },
+    {
+      "at": "8281E8",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Update only vertical velocity during the initial drop, then integrate both positions.",
+      "notes": {
+        "8281E8": "Save byte widths for the common PLP.",
+        "8281EE": "Use the unsigned gravity byte.",
+        "8281F7": "Store old vertical speed minus gravity.",
+        "8281F9": "Join the velocity integration path without changing horizontal speed."
+      }
+    },
+    {
+      "at": "82820B",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Integrate both signed 8.8 velocities into 16.8 positions, restoring entry flags at the end.",
+      "notes": {
+        "828211": "Store the X fraction and low integer byte.",
+        "828219": "Use $00 as the extension byte for a nonnegative X velocity, $FF otherwise.",
+        "828225": "Subtract native vertical velocity. Negative values increase screen Y.",
+        "828227": "Store the Y fraction and low integer byte.",
+        "828230": "Select the high extension without disturbing the borrow.",
+        "82820B": "REP clears carry as well as M, preparing the low word addition.",
+        "82821E": "Propagate the retained carry into the high X byte.",
+        "82823A": "Store the high Y byte.",
+        "82823C": "Pop the status saved by the selected acceleration entry."
+      }
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to this sled caller with its saved register widths.",
+      "notes": {
+        "82823D": "Resume at $83:A512 or $83:A52A after a directional call, or at $83:A467 after the initial drop helper."
+      }
+    },
+    {
+      "at": "84AB77",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Apply a previous rider latch before testing new overlap.",
+      "notes": {
+        "84AB77": "Save caller status. SEP makes both widths eight bits for the gate.",
+        "84AB7C": "An unset latch bypasses displacement.",
+        "84AB86": "Bit 2 in either player contact byte suppresses the old carry even when +$2C was set.",
+        "84AB8D": "Use the sled integer X delta since the snapshot at dispatch.",
+        "84AB93": "Apply that signed delta to player integer X only.",
+        "84AB99": "Analogous integer Y delta.",
+        "84AB9F": "Leave the player subpixel bytes untouched."
+      }
+    },
+    {
+      "at": "84ABA4",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the old latch even if the new overlap query is disabled.",
+      "notes": {
+        "84ABA4": "Clear the sled latch before considering any new support.",
+        "84ABAB": "Two shifts send original $0E22 bit 6 into carry. If set, exit without testing overlap.",
+        "84ABAD": "Use 16-bit X and Y for record addresses.",
+        "84ABAF": "Select player base $0BA8.",
+        "84ABB2": "A8 X16 overlap query. The sled stays in direct page at entry.",
+        "84ABB6": "Carry clear means a missing descriptor or a separated axis.",
+        "84ABB8": "Read both overlap magnitudes as words."
+      }
+    },
+    {
+      "at": "84ABBA",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Choose the smaller penetration, with a vertical tie break.",
+      "notes": {
+        "84ABBD": "Compare unsigned X and Y depths.",
+        "84ABC0": "A tie selects vertical resolution.",
+        "84ABC2": "Only a strictly smaller X depth selects side resolution.",
+        "84ABC7": "Nonnegative signed Y means no vertical position correction here.",
+        "84ABC9": "Negative Y includes the extra unit used by the overlap helper. Remove that unit.",
+        "84ABCD": "Keep corrections from -8 to zero.",
+        "84ABCF": "Limit deeper pushes to -8 pixels.",
+        "84ABD6": "Adjust integer Y while keeping the fraction."
+      }
+    },
+    {
+      "at": "84ABD9",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Select vertical contact flags from the original signed correction.",
+      "notes": {
+        "84ABDE": "Negative Y establishes support, including an exact edge at signed depth -1.",
+        "84ABE8": "On the opposite side, skip bit 3 when either player contact byte already carries bit 2.",
+        "84ABEC": "Merge $08 into player contact flags without setting the rider latch."
+      }
+    },
+    {
+      "at": "84ABEE",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Refresh the latch only for the top-contact branch.",
+      "notes": {
+        "84ABF0": "Set +$2C for the next update.",
+        "84ABF4": "OR the selected $04 or $08 into the player contact byte.",
+        "84ABF7": "Bypass side resolution."
+      }
+    },
+    {
+      "at": "84ABF9",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve a positive horizontal correction in integer pixels.",
+      "notes": {
+        "84ABFC": "Negative X uses the opposite correction path.",
+        "84ABFE": "Remove the inclusive overlap unit. A successful overlap has nonzero magnitude.",
+        "84AC02": "Keep magnitudes through eight pixels.",
+        "84AC07": "Larger positive corrections use eight."
+      }
+    },
+    {
+      "at": "84AC09",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Correct integer X and choose the contact bit from the unmodified signed depth.",
+      "notes": {
+        "84AC09": "Add one to a negative signed correction to remove the inclusive unit.",
+        "84AC0D": "Values at or above -8 bypass the clamp in the expected range.",
+        "84AC16": "Move player integer X only.",
+        "84AC1E": "Branch on the original sign even when the applied displacement was zero.",
+        "84AC22": "A positive correction requests bit 1."
+      }
+    },
+    {
+      "at": "84AC24",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Merge the selected horizontal bit and restore caller status.",
+      "notes": {
+        "84AC24": "A negative correction requests bit 0.",
+        "84AC26": "Preserve other contact bits with TSB.",
+        "84AC29": "All rider paths restore PHP status here. Earlier exits may reach PLP with other widths."
+      }
+    },
+    {
+      "at": "84AC2A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the selected sled phase.",
+      "notes": {
+        "84AC2A": "The saved status restores the A8 X8 caller."
+      }
+    },
+    {
+      "at": "849C0E",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Reject missing sled geometry before touching the shared scratch area.",
+      "notes": {
+        "849C0F": "Read the 16-bit sled contact pointer from its direct page.",
+        "849C11": "A nonzero word allows the player pointer check.",
+        "849C14": "Missing descriptor returns carry clear with Y restored."
+      }
+    },
+    {
+      "at": "849C16",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Reject a missing player contact descriptor.",
+      "notes": {
+        "849C16": "X is $0BA8 on this call, so +$20 is the player descriptor.",
+        "849C19": "Continue only with both pointers.",
+        "849C1C": "Clear carry to report no contact."
+      }
+    },
+    {
+      "at": "849C1E",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Capture both integer centers and orientation bytes. Reassign X and Y to descriptor pointers.",
+      "notes": {
+        "849C24": "Save player integer X.",
+        "849C2A": "Save player integer Y.",
+        "849C2F": "Store sled integer X separately.",
+        "849C34": "Store sled integer Y.",
+        "849C3C": "Player flags become scratch byte $08.",
+        "849C41": "Sled flags become scratch byte $09.",
+        "849C44": "Y receives the player descriptor offset.",
+        "849C47": "X receives the sled descriptor offset.",
+        "849C4D": "Direct page is now zero. Descriptor reads below still use DBR."
+      }
+    },
+    {
+      "at": "849C4E",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Sum half extents as bytes and clear the high bytes.",
+      "notes": {
+        "849C52": "Add player X half extent to sled X half extent in A8.",
+        "849C55": "Scratch word $00 starts as summed horizontal radius.",
+        "849C5D": "Repeat for the vertical half extents.",
+        "849C60": "Scratch word $02 starts as summed vertical radius."
+      }
+    },
+    {
+      "at": "849C64",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Sign extend horizontal center offsets and independently mirror them.",
+      "notes": {
+        "849C64": "REP also clears carry for the subsequent addition at $84:9C96.",
+        "849C6F": "Sign extend the player X offset from a byte.",
+        "849C74": "The V flag sees bit 6 of $08, the upper byte of the word at $07.",
+        "849C76": "When clear retain the player offset, otherwise negate it.",
+        "849C7C": "Keep the signed player offset in scratch.",
+        "849C7E": "Start with a nonnegative center delta marker.",
+        "849C89": "Sign extend the sled X offset.",
+        "849C8E": "The V flag now sees bit 6 of $09, the sled orientation.",
+        "849C90": "Clear skips the second independent negation."
+      }
+    },
+    {
+      "at": "849C96",
+      "count": 21,
+      "m": 16,
+      "x": 16,
+      "role": "Compute signed X penetration and reject separation before processing Y.",
+      "notes": {
+        "849C96": "Add the oriented sled offset to sled integer X.",
+        "849C9C": "After subtracting player X, also subtract its oriented offset.",
+        "849C9E": "Keep nonnegative center differences. Otherwise record the sign and take the magnitude.",
+        "849CA0": "The high bit of byte $10 is later tested via BIT $0F.",
+        "849CAB": "Carry is clear if horizontal distance exceeds the summed widths.",
+        "849CAD": "Include one pixel in the magnitude without changing carry.",
+        "849CAE": "Save unsigned X depth for the axis comparison.",
+        "849CB2": "A sled to the left yields a positive correction for the player. Otherwise negate it.",
+        "849CB8": "Write signed X depth.",
+        "849CBA": "Exit on separation. The intervening instructions preserved carry from SBC."
+      }
+    },
+    {
+      "at": "849CBC",
+      "count": 33,
+      "m": 16,
+      "x": 16,
+      "role": "Repeat vertically without mirroring the Y offsets and return the overlap result in carry.",
+      "notes": {
+        "849CC5": "Sign extend player Y offset.",
+        "849CCA": "Reuse the offset temporary for the Y axis.",
+        "849CD7": "Sign extend sled Y offset.",
+        "849CE3": "Complete sled center minus player center in Y.",
+        "849CE5": "A nonnegative difference retains the default sign marker.",
+        "849CE7": "Record a sled center above the player.",
+        "849CF2": "The carry result from this subtraction is the Y overlap test.",
+        "849CF5": "Store unsigned Y depth, including one, for the axis comparison.",
+        "849CF9": "Keep a positive depth for a sled above the player and negate it otherwise.",
+        "849CFF": "Write the signed Y depth used to choose the rider branch."
+      }
+    },
+    {
+      "at": "849D01",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Restore object direct page and original indices without disturbing carry.",
+      "notes": {
+        "849D01": "Return to A8 while preserving X16 and carry.",
+        "849D03": "Direct page points at the sled again.",
+        "849D06": "Carry remains clear on either separating axis. Equality at the edge passes."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Charged sled direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Weapon activity byte. The alternate pass only calls this handler for negative values.",
+      "refs": [
+        "80D418",
+        "80D41C"
+      ]
+    },
+    {
+      "base": "Charged sled direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even primary routine byte offset. Side impact and a nonzero $1F49 select $04.",
+      "refs": [
+        "83A398",
+        "83A39A",
+        "83A556"
+      ]
+    },
+    {
+      "base": "Charged sled direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even phase-table offset. Formation $00, initial drop $02, waiting $04, ground $06 and subsequent fall $08.",
+      "refs": [
+        "83A429",
+        "83A45A",
+        "83A483",
+        "83A4A0",
+        "83A4B6",
+        "83A4D8"
+      ]
+    },
+    {
+      "base": "Charged sled direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Little-endian 16.8 X in pixels. +$04 is the fraction. Rider displacement uses only +$05 and +$06.",
+      "refs": [
+        "82820D",
+        "828211",
+        "82821E",
+        "80D43B",
+        "84AB8A"
+      ]
+    },
+    {
+      "base": "Charged sled direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Little-endian 16.8 Y in pixels. Screen Y increases when native vertical velocity is negative.",
+      "refs": [
+        "828223",
+        "828227",
+        "82823A",
+        "80D43F",
+        "84AB96"
+      ]
+    },
+    {
+      "base": "Charged sled direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Weapon ID doubled before the first dispatch. The charged Shotgun Ice ID is $17.",
+      "refs": [
+        "80D449",
+        "80D44B"
+      ]
+    },
+    {
+      "base": "Charged sled direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 selects the positive X movement routine and mirrors the horizontal descriptor center offset in the overlap test.",
+      "refs": [
+        "83A508",
+        "83A50C",
+        "849C3F",
+        "849C8E"
+      ]
+    },
+    {
+      "base": "Charged sled direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in units of 1/256 pixel per update. Movement precedes the directional speed cap.",
+      "refs": [
+        "83A3FD",
+        "828191",
+        "8281AE",
+        "82820F",
+        "83A51E",
+        "83A536"
+      ]
+    },
+    {
+      "base": "Charged sled direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical velocity in units of 1/256 pixel per update. The position integrator subtracts this word.",
+      "refs": [
+        "83A3FF",
+        "828183",
+        "8281A4",
+        "828225",
+        "83A546"
+      ]
+    },
+    {
+      "base": "Charged sled direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned gravity magnitude in subpixels per update squared. Ground contact disables it. Losing support writes $40.",
+      "refs": [
+        "83A489",
+        "83A4C6",
+        "83A4E2",
+        "828178",
+        "828199"
+      ]
+    },
+    {
+      "base": "Charged sled direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Unsigned horizontal acceleration magnitude. Waiting expiry and subsequent landings write $10. Edge and speed-cap writes disable acceleration.",
+      "refs": [
+        "83A49C",
+        "83A4C2",
+        "83A4E6",
+        "83A522",
+        "83A53A"
+      ]
+    },
+    {
+      "base": "Charged sled direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Data-bank-relative contact pointer, initially $C020. Under DBR $86 its first four bytes describe center offsets (0, 1) and half extents (19, 10) in pixels. The overlap helper rejects a zero offset.",
+      "refs": [
+        "83A404",
+        "849C0F",
+        "849C47",
+        "849C4E",
+        "849C59"
+      ]
+    },
+    {
+      "base": "Charged sled direct page",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Previous integer X copied before normal dispatch. The rider path subtracts this from the current integer coordinate.",
+      "refs": [
+        "80D43D",
+        "84AB8D"
+      ]
+    },
+    {
+      "base": "Charged sled direct page",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Previous integer Y from the same snapshot.",
+      "refs": [
+        "80D441",
+        "84AB99"
+      ]
+    },
+    {
+      "base": "Charged sled direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain results. Bit 2 means floor and either low bit requests a break in the two travel phases.",
+      "refs": [
+        "83A47B",
+        "83A4AE",
+        "83A4D0",
+        "83A54E",
+        "83A550"
+      ]
+    },
+    {
+      "base": "Charged sled direct page",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Persistent top-contact latch. A nonzero old value allows integer rider displacement if player contacts permit. Recomputed after displacement.",
+      "refs": [
+        "84AB7A",
+        "84ABA4",
+        "84ABF0"
+      ]
+    },
+    {
+      "base": "Charged sled direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Waiting countdown in updates, written as decimal 30 after the first landing.",
+      "refs": [
+        "83A487",
+        "83A490"
+      ]
+    },
+    {
+      "base": "Player at $0BA8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Player integer X at $0BAD. The previous-latch carry and current side correction are distinct writes.",
+      "refs": [
+        "84AB93",
+        "84AC16",
+        "849C21"
+      ]
+    },
+    {
+      "base": "Player at $0BA8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Player integer Y at $0BB0. The current correction applies only on the top side.",
+      "refs": [
+        "84AB9F",
+        "84ABD6",
+        "849C27"
+      ]
+    },
+    {
+      "base": "Player at $0BA8",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Contact descriptor offset read through the player record in X. A zero pointer fails the overlap query.",
+      "refs": [
+        "849C16",
+        "849C44"
+      ]
+    },
+    {
+      "base": "Player at $0BA8",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Player contact byte $0BD3. Its bit 2 participates in both carry suppression and the test before setting bit 3.",
+      "refs": [
+        "84AB81",
+        "84ABE0"
+      ]
+    },
+    {
+      "base": "Player at $0BA8",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Second player contact byte $0BD4. The helper preserves old bits while adding $01 or $02 for a side, $04 for support or $08 for opposite vertical contact.",
+      "refs": [
+        "84AB7E",
+        "84ABE3",
+        "84ABF4",
+        "84AC26"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0E22",
+      "size": 1,
+      "meaning": "Bit 6 blocks a new overlap test. The old latch has already been consumed and any permitted carry displacement already applied.",
+      "refs": [
+        "84ABA6",
+        "84ABAB"
+      ]
+    },
+    {
+      "base": "Overlap scratch at $0000",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Signed horizontal overlap in integer pixels including one for coincident edges. Negative pushes left. Used only on a successful query.",
+      "refs": [
+        "849C55",
+        "849CB8",
+        "84ABF9",
+        "84AC1B"
+      ]
+    },
+    {
+      "base": "Overlap scratch at $0000",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Signed vertical overlap including one. A negative result selects the support branch if vertical wins the depth comparison.",
+      "refs": [
+        "849C60",
+        "849CFF",
+        "84ABC4",
+        "84ABDB"
+      ]
+    },
+    {
+      "base": "Overlap scratch at $0000",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Starts as player X and becomes unsigned horizontal overlap including one.",
+      "refs": [
+        "849C24",
+        "849CAE",
+        "84ABBA"
+      ]
+    },
+    {
+      "base": "Overlap scratch at $0000",
+      "offset": "+$06",
+      "size": 2,
+      "meaning": "Starts as player Y and becomes unsigned vertical overlap including one. Equal unsigned depths resolve vertically.",
+      "refs": [
+        "849C2A",
+        "849CF5",
+        "84ABBD",
+        "84ABC0"
+      ]
+    },
+    {
+      "base": "Overlap scratch at $0000",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Temporary sign marker reset before each axis. BIT on the word beginning at $0F observes bit 7 of the first marker byte.",
+      "refs": [
+        "849C7E",
+        "849CA0",
+        "849CB0",
+        "849CCC",
+        "849CE7",
+        "849CF7"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D400",
+      "width": 2,
+      "bank": "80",
+      "target": "80D439",
+      "use": "80D3FF",
+      "meaning": "Normal weapon update includes both integer snapshots."
+    },
+    {
+      "at": "80D41F",
+      "width": 2,
+      "bank": "80",
+      "target": "80D443",
+      "use": "80D41E",
+      "meaning": "Alternate update skips the snapshots."
+    },
+    {
+      "at": "80F6D3",
+      "width": 2,
+      "bank": "80",
+      "target": "80F754",
+      "use": "80D44D",
+      "meaning": "Word at $F6A5 + 2 times $17, in program bank $80."
+    },
+    {
+      "at": "80F755",
+      "width": 3,
+      "target": "83A391",
+      "use": "80F754",
+      "meaning": "Charged Shotgun Ice handler.",
+      "bank": "83"
+    },
+    {
+      "at": "83A39F",
+      "width": 2,
+      "bank": "83",
+      "target": "83A3A9",
+      "use": "83A39C",
+      "meaning": "Routine 0 initializes the sled."
+    },
+    {
+      "at": "83A3A1",
+      "width": 2,
+      "bank": "83",
+      "target": "83A429",
+      "use": "83A39C",
+      "meaning": "Routine 2 dispatches the sled phase."
+    },
+    {
+      "at": "83A3A3",
+      "width": 2,
+      "bank": "83",
+      "target": "83A4F5",
+      "use": "83A39C",
+      "meaning": "Routine 4 shatters and retires the sled."
+    },
+    {
+      "at": "83A433",
+      "width": 3,
+      "target": "82806E",
+      "use": "83A432",
+      "meaning": "Retirement check after returning from any phase.",
+      "bank": "82"
+    },
+    {
+      "at": "83A446",
+      "width": 2,
+      "bank": "83",
+      "target": "83A450",
+      "use": "83A42B",
+      "meaning": "Phase $00. Initial formation."
+    },
+    {
+      "at": "83A448",
+      "width": 2,
+      "bank": "83",
+      "target": "83A463",
+      "use": "83A42B",
+      "meaning": "Phase $02. First fall."
+    },
+    {
+      "at": "83A44A",
+      "width": 2,
+      "bank": "83",
+      "target": "83A490",
+      "use": "83A42B",
+      "meaning": "Phase $04. Countdown and rider test."
+    },
+    {
+      "at": "83A44C",
+      "width": 2,
+      "bank": "83",
+      "target": "83A4A7",
+      "use": "83A42B",
+      "meaning": "Phase $06. Ground travel."
+    },
+    {
+      "at": "83A44E",
+      "width": 2,
+      "bank": "83",
+      "target": "83A4CD",
+      "use": "83A42B",
+      "meaning": "Phase $08. Falling after an edge."
+    },
+    {
+      "at": "83A464",
+      "width": 3,
+      "target": "8281E8",
+      "use": "83A463",
+      "meaning": "Initial gravity-only integration.",
+      "bank": "82"
+    },
+    {
+      "at": "83A4A3",
+      "width": 3,
+      "target": "84AB77",
+      "use": "83A4A2",
+      "meaning": "Shared rider handler called while waiting.",
+      "bank": "84"
+    },
+    {
+      "at": "83A4A8",
+      "width": 2,
+      "bank": "83",
+      "target": "83A508",
+      "use": "83A4A7",
+      "meaning": "Movement and terrain helper used by phase 6."
+    },
+    {
+      "at": "83A4C9",
+      "width": 3,
+      "target": "84AB77",
+      "use": "83A4C8",
+      "meaning": "Rider handler after ground travel.",
+      "bank": "84"
+    },
+    {
+      "at": "83A4CE",
+      "width": 2,
+      "bank": "83",
+      "target": "83A508",
+      "use": "83A4CD",
+      "meaning": "Same movement and terrain helper used by phase 8."
+    },
+    {
+      "at": "83A4ED",
+      "width": 3,
+      "target": "84AB77",
+      "use": "83A4EC",
+      "meaning": "Rider handler after airborne travel.",
+      "bank": "84"
+    },
+    {
+      "at": "83A4FC",
+      "width": 2,
+      "bank": "83",
+      "target": "83A55B",
+      "use": "83A4FB",
+      "meaning": "Call the shatter allocation loop in program bank $83."
+    },
+    {
+      "at": "83A50F",
+      "width": 3,
+      "target": "828174",
+      "use": "83A50E",
+      "meaning": "Leftward acceleration and displacement before the cap.",
+      "bank": "82"
+    },
+    {
+      "at": "83A527",
+      "width": 3,
+      "target": "828195",
+      "use": "83A526",
+      "meaning": "Rightward acceleration and displacement before the cap.",
+      "bank": "82"
+    },
+    {
+      "at": "83A54B",
+      "width": 3,
+      "target": "8491BE",
+      "use": "83A54A",
+      "meaning": "Terrain update called after both speed limits.",
+      "bank": "84"
+    },
+    {
+      "at": "84ABB3",
+      "width": 3,
+      "target": "849C0E",
+      "use": "84ABB2",
+      "meaning": "Collision comparison against the player. Carry qualifies the four scratch words.",
+      "bank": "84"
+    }
+  ],
+  "gaps": [
+    "No emulator replay or managed test execution. Check steps 63 through 66 in both directions on uninterrupted ground. Record +$1F, raw X and velocity. Also check a landing at speed because phase 8 rearms acceleration.",
+    "The descriptor address assumes DBR $86, consistent with the pinned sled source. Upstream bank setup and the player descriptor selection are outside the reviewed path. The purpose of the gate at $0E22 and causes of $1F49 are unresolved.",
+    "The exact contact sequence relative to other actors requires a trace. Exercise equal edge depths, preexisting player bit 2, the alternate weapon pass and the latch across a ledge. The current engine uses its own support checks. No full-scene equivalence is inferred."
+  ]
+}

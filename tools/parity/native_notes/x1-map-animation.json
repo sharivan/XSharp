@@ -1,0 +1,811 @@
+{
+  "id": "x1-map-animation",
+  "game": "X1",
+  "title": "Type 1 effect $33 palette selection, clocks and shared color transfer",
+  "summary": "Static inspection of X1 SHA-1 449a00631208fbcc8d58209e66d0d488674b7fb1. The $33 small effect checks for another occupied record with the same 16-bit ID and raw selector pair. It can change the program index for stages $04 and $06 at initialization. The first frame is written immediately. Later bounds checks use the original selector, even when the directory lookup used an adjusted index. Keep that identity separate from the selected program and its live cursor. A zero-duration opcode adds a signed word to the address of that word. The 30 directory words resolve to 24 distinct scripts. Entries $13, $1C and $1D repeat only the last frame. The writer increments a shared request byte. NMI dispatch offsets zero and four can reach the same full palette transfer. The former checks two additional bytes before calling it. Neither a tick nor a write establishes a displayed frame. Raw selectors $00 and $01 have empty X intervals [0,0). If either enters this actor, only initialization writes a frame. No assertion is made about placement or use by other callers.",
+  "sources": [
+    "docs/levels/native-level-animation.md",
+    "docs/parity/native-level-animation/census.json",
+    "ROMExporter/NativePalettePrograms.cs",
+    "XSharp.Tests/NativeLevelAnimationTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D35B",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary small-effect pass. The first REP sets the accumulator width and SEP fixes both widths before the indirect call.",
+      "notes": {
+        "80D35D": "Start at the first $20-byte effect record.",
+        "80D360": "Make D the current slot, including on subsequent iterations.",
+        "80D365": "Skip empty records.",
+        "80D369": "Clear bit 7 of slot +$0E before dispatch.",
+        "80D36D": "Double the byte ID for the program-bank pointer table. ID $33 gives X=$66.",
+        "80D36F": "Read the program-bank word at $80:F435 for $33 and call $80:F54A."
+      }
+    },
+    {
+      "at": "80D372",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Loop tail shown on the empty-record path. Returning handlers can leave different widths. REP clears carry and forces a 16-bit accumulator. The tail uses no width-sensitive index operation.",
+      "notes": {
+        "80D375": "Advance the current direct page by $20.",
+        "80D37B": "Keep slots below $1D08, giving 31 candidates starting at $1928.",
+        "80D37D": "Return with both widths set to eight bits."
+      }
+    },
+    {
+      "at": "80F54A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Effect $33 wrapper. RTS is width independent, shown on the initialization path.",
+      "notes": {
+        "80F54A": "Enter the long-call handler with D pointing to this record.",
+        "80F54E": "Return to the table caller after the handled or retired effect returns via RTL."
+      }
+    },
+    {
+      "at": "82F9DA",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Check state, then scan for another slot with the same ID and selector as one word.",
+      "notes": {
+        "82F9DA": "The dispatcher set X to eight bits. A nonzero phase takes the active branch.",
+        "82F9DC": "Active records skip admission and selector adjustment.",
+        "82F9E0": "Start the 16-bit comparison pass at $1928.",
+        "82F9E6": "Skip a record whose first word is zero.",
+        "82F9E9": "Save the current direct page in absolute scratch for the self check.",
+        "82F9EF": "Skip this record itself.",
+        "82F9F1": "Read both candidate bytes, ID at +$0A and selector at +$0B.",
+        "82F9F6": "A difference in either byte continues the scan.",
+        "82F9F8": "Drop the newly dispatched record if another pair matches."
+      }
+    },
+    {
+      "at": "82F9FC",
+      "count": 24,
+      "m": 16,
+      "x": 16,
+      "role": "Complete the duplicate scan, activate the slot and conditionally select the stage $06 variant.",
+      "notes": {
+        "82F9FE": "Advance one $20-byte slot.",
+        "82FA05": "Repeat while the candidate remains below $1D08.",
+        "82FA0B": "Set bit 7 in the occupied slot without changing its other bits.",
+        "82FA0D": "Increment the zero phase to one.",
+        "82FA0F": "Start with zero adjustment in absolute scratch.",
+        "82FA17": "If $00D2 equals $02, bypass both stage adjustments.",
+        "82FA1E": "Stage $04 uses the other bit test.",
+        "82FA22": "Stages other than $04 or $06 keep the raw selector.",
+        "82FA24": "BIT places bit 6 of $1F90 in V.",
+        "82FA27": "V clear leaves the stage $06 adjustment at zero.",
+        "82FA2B": "Stage $06 with bit 6 set adds $0E to the program index.",
+        "82FA2E": "Join selector calculation."
+      }
+    },
+    {
+      "at": "82FA30",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Stage $04 variant selection.",
+      "notes": {
+        "82FA30": "Read bit 6 of $1F96 into V.",
+        "82FA33": "Skip adjustment if it is clear.",
+        "82FA37": "Select a program ten directory entries later."
+      }
+    },
+    {
+      "at": "82FA3A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Pass the effective byte to the initializer without modifying slot +$0B.",
+      "notes": {
+        "82FA3A": "Load the original selector.",
+        "82FA3D": "Add the adjustment in eight bits with carry cleared.",
+        "82FA40": "Tail-call the first-frame writer. No position, health or timer gate occurs on this path."
+      }
+    },
+    {
+      "at": "82FA44",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "For an existing record, test player health and a half-open interval on integer player X.",
+      "notes": {
+        "82FA47": "Ignore the high bit of the health byte.",
+        "82FA49": "If health is zero, do not advance or retire this effect.",
+        "82FA4D": "Load a word at +$0B, then mask off the adjacent byte. This is the raw selector.",
+        "82FA52": "Scale by two for the pair of parallel 16-bit tables.",
+        "82FA54": "Compare player X in pixels. Camera position is absent from the two tests.",
+        "82FA57": "Compare with the lower limit in bank $86.",
+        "82FA5A": "An unsigned value below the lower bound retires the record.",
+        "82FA5C": "Compare with the exclusive upper limit.",
+        "82FA5F": "At or above the upper bound retain the record and countdown. With raw selectors $00 and $01 the upper word is zero, so every unsigned X takes this branch.",
+        "82FA61": "Only an in-range living player reaches the tick entry, with both widths 16."
+      }
+    },
+    {
+      "at": "82FA65",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Return shown after the upper-bound test. The zero-health branch arrives with both widths eight.",
+      "notes": {
+        "82FA65": "RTL changes neither clock nor slot."
+      }
+    },
+    {
+      "at": "82FA66",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Below the lower limit.",
+      "notes": {
+        "82FA66": "Use the same retirement helper as the duplicate path."
+      }
+    },
+    {
+      "at": "828387",
+      "count": 16,
+      "m": 16,
+      "x": 16,
+      "role": "Release the event link if present and clear selected words in the current slot.",
+      "notes": {
+        "828393": "Temporarily use bank $7E.",
+        "828394": "Clear one byte at $7E:X.",
+        "828397": "Restore the previous data bank.",
+        "82838B": "Read the optional 16-bit link at +$0C.",
+        "82838D": "A null link skips the indirect clear.",
+        "82839A": "Clear flags and phase as a word.",
+        "82839C": "Clear +$02 and +$03.",
+        "82839E": "Clear +$0E and +$0F. The clock and cursor bytes are left intact."
+      }
+    },
+    {
+      "at": "848F52",
+      "count": 21,
+      "m": 16,
+      "x": 16,
+      "role": "Advance an existing program on an eligible tick. The entry width follows $82:FA61. PHP saves that state for the common exit.",
+      "notes": {
+        "848F58": "A nonzero $1F1A freezes the timer. Return before changing DBR.",
+        "848F5A": "Decrement the low byte of the remaining count.",
+        "848F5C": "While nonzero, keep the frame and skip the palette write.",
+        "848F5E": "Push $86 then $85, allowing two PLB operations to select the program bank and restore $86.",
+        "848F61": "Use bank $85 for the program, frame data and mirrored low WRAM.",
+        "848F62": "Clear carry and enable 16-bit A, leaving X and Y eight bits wide.",
+        "848F66": "Move one three-byte instruction ahead.",
+        "848F69": "Commit the new program cursor.",
+        "848F6B": "Read the next duration and the adjacent byte, then isolate the duration.",
+        "848F70": "A nonzero duration immediately takes the frame writer.",
+        "848F72": "A zero marker advances the cursor to the displacement word itself.",
+        "848F77": "Add the displacement to its own address modulo $10000. For program $13, $8113 plus $FFFC gives $810F.",
+        "848F79": "Store the loop target as the current frame.",
+        "848F7B": "Write the resolved target frame immediately, with one jump resolution per tick."
+      }
+    },
+    {
+      "at": "848F7D",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a palette program with the adjusted selector in A. Entry widths follow the caller at $82:FA40.",
+      "notes": {
+        "848F7E": "Prepare the same $85/$86 data-bank switch as the tick path.",
+        "848F81": "Select bank $85.",
+        "848F84": "Isolate the selector byte after widening A.",
+        "848F87": "Double the selector for the directory word offset.",
+        "848F89": "Resolve a little-endian word in the $85:8022 directory. The routine itself does not validate the selector.",
+        "848F8C": "Temporarily point at the program header.",
+        "848F90": "Load its one-byte first color index.",
+        "848F92": "Convert color number to byte offset using an eight-bit shift.",
+        "848F93": "Save the byte offset for every later frame of this program.",
+        "848F9A": "Skip the single header byte, leaving +$14 at the first frame's duration."
+      }
+    },
+    {
+      "at": "848F9C",
+      "count": 24,
+      "m": 16,
+      "x": 16,
+      "role": "Shared frame writer. Initialization arrives with X16 and advancement with X8. The leading SEP normalizes both cases.",
+      "notes": {
+        "848F9E": "Read the duration of the selected frame.",
+        "848FA0": "Reload the countdown before writing. A duration of $FF means 255 eligible decrements.",
+        "848FA6": "Read the in-bank source address one byte after the duration.",
+        "848FA8": "Put the address in absolute scratch $0000. D still points to the effect record.",
+        "848FAB": "Load the saved byte destination into X8.",
+        "848FAF": "Save the current slot's direct page.",
+        "848FB3": "Set D to zero to dereference shared scratch.",
+        "848FB4": "Read one source word in DBR $85 using the eight-bit Y byte offset.",
+        "848FB6": "Write that word to the low WRAM palette mirror.",
+        "848FB9": "Advance the eight-bit destination by two, then step the source by two.",
+        "848FBF": "Repeat to Y=$20 for exactly sixteen word writes.",
+        "848FC1": "Restore the slot direct page.",
+        "848FC4": "Increment the shared request byte once per completed frame copy, including initialization.",
+        "848FC7": "Restore DBR to the stacked constant $86."
+      }
+    },
+    {
+      "at": "848FC8",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Common status restoration. Early returns have no pending bank byte.",
+      "notes": {
+        "848FC8": "Restore the entry status. The active caller used 16-bit A and X and the initializer used eight-bit A and X."
+      }
+    },
+    {
+      "at": "848FC9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Width-independent return shown for initialization.",
+      "notes": {
+        "848FC9": "Return to the small-effect wrapper. The active tick may return here with both widths 16."
+      }
+    },
+    {
+      "at": "00FFA4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Native NMI vector $00:FFEA resolves to this stub in bank $00. Entry widths vary with interrupted code and do not affect JML.",
+      "notes": {
+        "00FFA4": "Jump to the interrupt prologue in bank $80."
+      }
+    },
+    {
+      "at": "808168",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Display interrupt prologue. REP sets both widths regardless of interrupted code. Save D and DBR, then establish D=$0000 and DBR=$80 for the transfer dispatcher.",
+      "notes": {
+        "808168": "Force wide registers and clear decimal mode before saving state.",
+        "808172": "Use the shared low page for interrupt scratch and request bytes.",
+        "808174": "Select the program bank for register access.",
+        "808175": "Set both widths to eight bits.",
+        "808177": "Clear the byte at $1E08.",
+        "808182": "Force blank via INIDISP.",
+        "808185": "Dispatch the current display service.",
+        "80817A": "Increment the byte at $0B9E.",
+        "80817D": "Read the NMI status register."
+      }
+    },
+    {
+      "at": "8083D9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Choose a service by byte offset in the program-bank table.",
+      "notes": {
+        "8083D9": "Default X to offset four.",
+        "8083DE": "A nonzero $0BA5 forces offset four.",
+        "8083E2": "Otherwise write the saved control byte to NMITIMEN.",
+        "8083E5": "Use $0BA1 as the byte offset.",
+        "8083E8": "The words at offsets zero and four lead to the two examined transfer calls. Offset two is outside this review."
+      }
+    },
+    {
+      "at": "8083F1",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Offset zero conditionally services pending transfers.",
+      "notes": {
+        "808402": "Skip this transfer call if either $0B9D or $0BA0 is nonzero.",
+        "808404": "Service OAM and any pending palette upload.",
+        "8083F1": "Clear $0BA2.",
+        "8083F6": "Set the horizontal timer low byte.",
+        "8083F9": "Set the vertical timer low byte."
+      }
+    },
+    {
+      "at": "808458",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Offset four enters the same transfer routine directly.",
+      "notes": {
+        "808458": "Call the common routine without the offset-zero guard."
+      }
+    },
+    {
+      "at": "8081E3",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "DMA channel zero copies OAM first, then transfers the entire 512-byte color buffer when requested.",
+      "notes": {
+        "808204": "Run channel zero for OAM.",
+        "808207": "Read the same request byte incremented by the palette writer.",
+        "808209": "Bypass CGRAM if the byte is zero.",
+        "808210": "Select the CGDATA port at $2122.",
+        "808216": "Set source address $00:0300, the shared WRAM mirror.",
+        "808221": "Run channel zero again for the palette.",
+        "808224": "Clear the shared request byte after the transfer.",
+        "8081E3": "Widen indices only. A remains eight bits for register writes.",
+        "8081E5": "Set channel zero mode to zero, using one destination port and incrementing the source.",
+        "8081E8": "Use source bank $00 for both OAM and palette transfers.",
+        "8081EB": "Reset the low OAM address.",
+        "8081EE": "Reset the high OAM address.",
+        "8081F3": "Select the OAM data port.",
+        "8081F9": "Start at $00:0700.",
+        "8081FF": "Set the first transfer length to $0220 bytes.",
+        "80820B": "Reset the CGRAM address to color zero.",
+        "80821C": "Transfer $0200 bytes even when a single effect rewrote only $20."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "X1 type 1 record at $1928 + $20 * slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "A zero flags byte skips ordinary dispatch. Admission sets bit 7. The duplicate scan tests this byte and the phase together as a word.",
+      "refs": [
+        "80D363",
+        "82F9E3",
+        "82FA0B",
+        "82839A"
+      ]
+    },
+    {
+      "base": "X1 type 1 record at $1928 + $20 * slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero enters admission. The first successful scan sets this to one. Any nonzero value takes the update branch.",
+      "refs": [
+        "82F9DA",
+        "82FA0D",
+        "82839A"
+      ]
+    },
+    {
+      "base": "X1 type 1 record at $1928 + $20 * slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Effect ID. $33 identifies a palette effect. The little-endian duplicate key combines the ID in the low byte with the original selector in the high byte.",
+      "refs": [
+        "80D36B",
+        "82F9F1",
+        "82F9F4"
+      ]
+    },
+    {
+      "base": "X1 type 1 record at $1928 + $20 * slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Raw selector. An adjusted copy in A is used for the program lookup. The stored value continues to control X bounds and duplicate identity.",
+      "refs": [
+        "82F9F4",
+        "82FA3A",
+        "82FA4D"
+      ]
+    },
+    {
+      "base": "X1 type 1 record at $1928 + $20 * slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional little-endian offset in bank $7E. A nonzero value identifies the byte cleared at release.",
+      "refs": [
+        "82838B",
+        "828394"
+      ]
+    },
+    {
+      "base": "X1 type 1 record at $1928 + $20 * slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "The ordinary dispatcher clears bit 7 before calling this effect. Retirement clears the byte together with +$0F.",
+      "refs": [
+        "80D369",
+        "82839E"
+      ]
+    },
+    {
+      "base": "X1 type 1 record at $1928 + $20 * slot",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Destination byte offset into the color buffer. Two times the first-color header, truncated to eight bits.",
+      "refs": [
+        "848F93",
+        "848FAB",
+        "82839E"
+      ]
+    },
+    {
+      "base": "X1 type 1 record at $1928 + $20 * slot",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Remaining eligible decrements. A tick that reaches zero advances and writes the next frame in the same invocation.",
+      "refs": [
+        "848F5A",
+        "848FA0"
+      ]
+    },
+    {
+      "base": "X1 type 1 record at $1928 + $20 * slot",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Little-endian bank-$85 cursor. Holds the duration address of the current frame between updates. Transiently holds a header or displacement address inside the interpreter.",
+      "refs": [
+        "848F69",
+        "848F72",
+        "848F79",
+        "848F8C",
+        "848F9A",
+        "848F9E",
+        "848FA6"
+      ]
+    },
+    {
+      "base": "X1 low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Reused scratch word. Used successively for the self check, the one-byte adjustment and the frame's source pointer. The writer resets D temporarily before indirect loads.",
+      "refs": [
+        "82F9E9",
+        "82FA0F",
+        "82FA2B",
+        "82FA37",
+        "82FA3D",
+        "848FA8",
+        "848FB4"
+      ]
+    },
+    {
+      "base": "X1 low WRAM",
+      "offset": "$00A1",
+      "size": 1,
+      "meaning": "Shared palette transfer request. Each completed frame write increments the byte modulo 256. The DMA service tests only zero versus nonzero and clears it after uploading.",
+      "refs": [
+        "848FC4",
+        "808207",
+        "808224"
+      ]
+    },
+    {
+      "base": "X1 low WRAM",
+      "offset": "$0300",
+      "size": 512,
+      "meaning": "Shared color buffer. Each $33 frame writes sixteen words into its selected range. The transfer starts at the beginning of the buffer and copies all 256 words.",
+      "refs": [
+        "848FB6",
+        "808213",
+        "808219"
+      ]
+    },
+    {
+      "base": "X1 low WRAM",
+      "offset": "$00D2",
+      "size": 1,
+      "meaning": "Value $02 suppresses the stage-dependent adjustment at initialization.",
+      "refs": [
+        "82FA12",
+        "82FA17"
+      ]
+    },
+    {
+      "base": "X1 low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Unsigned integer player X in pixels, compared against the lower and upper limits.",
+      "refs": [
+        "82FA54",
+        "82FA57",
+        "82FA5C"
+      ]
+    },
+    {
+      "base": "X1 low WRAM",
+      "offset": "$0BCF",
+      "size": 1,
+      "meaning": "The low seven health bits gate update and left-side retirement, leaving initialization independent.",
+      "refs": [
+        "82FA44",
+        "82FA47",
+        "82FA49"
+      ]
+    },
+    {
+      "base": "X1 low WRAM",
+      "offset": "$1F1A",
+      "size": 1,
+      "meaning": "Nonzero holds the interpreter before decrementing the timer. Left-side retirement is checked before this gate.",
+      "refs": [
+        "848F55",
+        "848F58"
+      ]
+    },
+    {
+      "base": "X1 low WRAM",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Stage index used for the two special adjustment cases.",
+      "refs": [
+        "82FA19",
+        "82FA1C",
+        "82FA20"
+      ]
+    },
+    {
+      "base": "X1 low WRAM",
+      "offset": "$1F90",
+      "size": 1,
+      "meaning": "Storm Tornado ownership, bit 6, enables addition of $0E for stage $06 when $00D2 differs from $02. The inventory mapping follows the documented slot-five pause probes.",
+      "refs": [
+        "82FA24",
+        "82FA27",
+        "82FA2B"
+      ]
+    },
+    {
+      "base": "X1 low WRAM",
+      "offset": "$1F96",
+      "size": 1,
+      "meaning": "Shotgun Ice ownership, bit 6, enables addition of $0A for stage $04 when $00D2 differs from $02. The inventory mapping follows the documented slot-eight pause probes.",
+      "refs": [
+        "82FA30",
+        "82FA33",
+        "82FA37"
+      ]
+    },
+    {
+      "base": "X1 ROM bank $86",
+      "offset": "$E324",
+      "size": 60,
+      "meaning": "Thirty 16-bit lower X limits indexed by twice the raw selector. A smaller X retires the record.",
+      "refs": [
+        "82FA57",
+        "82FA5A"
+      ]
+    },
+    {
+      "base": "X1 ROM bank $86",
+      "offset": "$E360",
+      "size": 60,
+      "meaning": "Thirty 16-bit exclusive upper X limits indexed by twice the raw selector. Equal or greater X holds the current frame. For selectors $00 and $01 both bounds are zero, making this test always true on their active path.",
+      "refs": [
+        "82FA5C",
+        "82FA5F"
+      ]
+    },
+    {
+      "base": "X1 ROM bank $85",
+      "offset": "$8022",
+      "size": 60,
+      "meaning": "Thirty little-endian program pointers with a two-byte stride. Entries $00 through $1D precede the first program at $805E. Multiple indices can point to the same program.",
+      "refs": [
+        "848F87",
+        "848F89"
+      ]
+    },
+    {
+      "base": "Palette program pointed to by $85:8022 + 2 * effective selector",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "First color index. The first frame immediately follows the header.",
+      "refs": [
+        "848F90",
+        "848F92",
+        "848F9A"
+      ]
+    },
+    {
+      "base": "X1 palette instruction at $85:(slot +$14)",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Duration in eligible updates. Nonzero denotes an ordinary frame. Zero introduces the relative jump on advancement.",
+      "refs": [
+        "848F6B",
+        "848F70",
+        "848F9E",
+        "848FA0"
+      ]
+    },
+    {
+      "base": "X1 palette instruction at $85:(slot +$14)",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "For a nonzero duration this word points to sixteen source words in bank $85. After zero, add the signed word to the address of the operand itself.",
+      "refs": [
+        "848F72",
+        "848F77",
+        "848FA6",
+        "848FB4"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F435",
+      "width": 2,
+      "bank": "80",
+      "target": "80F54A",
+      "use": "80D36F",
+      "meaning": "Entry $33 at $80:F3CF + $66. The ordinary dispatcher reads program-bank words indexed by twice the effect ID."
+    },
+    {
+      "at": "80F54B",
+      "width": 3,
+      "bank": "82",
+      "target": "82F9DA",
+      "use": "80F54A",
+      "meaning": "Direct JSL operand for the $33 effect."
+    },
+    {
+      "at": "82F9F9",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "82F9F8",
+      "meaning": "Duplicate admission tail call into effect retirement."
+    },
+    {
+      "at": "82FA67",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "82FA66",
+      "meaning": "Below-range tail call into the same retirement path."
+    },
+    {
+      "at": "82FA41",
+      "width": 3,
+      "bank": "84",
+      "target": "848F7D",
+      "use": "82FA40",
+      "meaning": "Initialize the adjusted palette program."
+    },
+    {
+      "at": "82FA62",
+      "width": 3,
+      "bank": "84",
+      "target": "848F52",
+      "use": "82FA61",
+      "meaning": "Advance the current palette program."
+    },
+    {
+      "at": "858022",
+      "width": 2,
+      "bank": "85",
+      "target": "85813D",
+      "use": "848F89",
+      "meaning": "Selector $00 uses two four-tick frames before returning to the first."
+    },
+    {
+      "at": "85802A",
+      "width": 2,
+      "bank": "85",
+      "target": "858174",
+      "use": "848F89",
+      "meaning": "Selector $04 uses the same script as $06, $08 and $12."
+    },
+    {
+      "at": "85802E",
+      "width": 2,
+      "bank": "85",
+      "target": "858174",
+      "use": "848F89",
+      "meaning": "Selector $06 aliases $04 but keeps its own raw admission key."
+    },
+    {
+      "at": "85803E",
+      "width": 2,
+      "bank": "85",
+      "target": "8581A9",
+      "use": "848F89",
+      "meaning": "Stage $04, raw selector $04 plus the Shotgun Ice adjustment $0A, resolves here."
+    },
+    {
+      "at": "858048",
+      "width": 2,
+      "bank": "85",
+      "target": "858105",
+      "use": "848F89",
+      "meaning": "Selector $13 runs three four-tick frames, then writes the fourth frame every $FF eligible ticks."
+    },
+    {
+      "at": "858056",
+      "width": 2,
+      "bank": "85",
+      "target": "85812F",
+      "use": "848F89",
+      "meaning": "Stage $06, raw selector $0C plus the Storm Tornado adjustment $0E, resolves to one repeating frame."
+    },
+    {
+      "at": "85805A",
+      "width": 2,
+      "bank": "85",
+      "target": "85805E",
+      "use": "848F89",
+      "meaning": "Selector $1C executes twelve frames and loops only the last."
+    },
+    {
+      "at": "85805C",
+      "width": 2,
+      "bank": "85",
+      "target": "858086",
+      "use": "848F89",
+      "meaning": "Selector $1D executes twelve frames and loops only the last. This final directory word ends immediately before program $1C."
+    },
+    {
+      "at": "858107",
+      "width": 2,
+      "bank": "85",
+      "target": "85F1E0",
+      "use": "848FA6",
+      "meaning": "Selector $13, first frame. The duration at $8106 precedes the bank-$85 source word."
+    },
+    {
+      "at": "858110",
+      "width": 2,
+      "bank": "85",
+      "target": "85F240",
+      "use": "848FA6",
+      "meaning": "Selector $13, fourth frame. The jump at $8112 returns to its duration at $810F."
+    },
+    {
+      "at": "808186",
+      "width": 2,
+      "bank": "80",
+      "target": "8083D9",
+      "use": "808185",
+      "meaning": "Interrupt service calls the display dispatcher."
+    },
+    {
+      "at": "8083EB",
+      "width": 2,
+      "bank": "80",
+      "target": "8083F1",
+      "use": "8083E8",
+      "meaning": "Offset zero in a table of program-bank words, with a separate transfer guard."
+    },
+    {
+      "at": "8083EF",
+      "width": 2,
+      "bank": "80",
+      "target": "808458",
+      "use": "8083E8",
+      "meaning": "Offset four selects the direct upload path."
+    },
+    {
+      "at": "808405",
+      "width": 2,
+      "bank": "80",
+      "target": "8081E3",
+      "use": "808404",
+      "meaning": "Transfer path under the two-byte guard."
+    },
+    {
+      "at": "808459",
+      "width": 2,
+      "bank": "80",
+      "target": "8081E3",
+      "use": "808458",
+      "meaning": "Transfer path from offset four."
+    },
+    {
+      "at": "00FFA5",
+      "width": 3,
+      "bank": "80",
+      "target": "808168",
+      "use": "00FFA4",
+      "meaning": "Long jump target in the native NMI vector stub."
+    }
+  ],
+  "gaps": [
+    "Static analysis only. The effect's active range assumes DBR $86 as in the existing X1 level research and the palette routine's bank restoration. This is not a proof of every calling context or active event placement.",
+    "Which other handlers set $1F1A and which updates run the ordinary effect pass are outside this review. The duplicate and left-bound paths clear a linked byte if present. Exact re-admission timing belongs to event streaming.",
+    "Only two NMI dispatch branches are included. Other writers, interrupt order, active display timing and simultaneous map changes were not emulated. No rendered color or full scene comparison was performed."
+  ]
+}

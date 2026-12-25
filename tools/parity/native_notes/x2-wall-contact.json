@@ -1,0 +1,1110 @@
+{
+  "id": "x2-wall-contact",
+  "game": "X2",
+  "title": "Wall slide admission, kick priority and jump release",
+  "summary": "X2 USA SHA-1 637079014421563283cded6aeaa0604597b2e33c. State $08 can request $12 and still perform falling movement on the same update. On its first dispatch $12 enters $02 and runs the slide handler immediately. Fresh Jump requests $10 before floor, matching direction, material and eight-update vertical hold tests. Its side probe does not veto that request. In $10 preparation falls through to the first countdown tick. The active kick has an early ceiling exit and a separate fresh Jump re-kick test. Only the zero tick of the active countdown checks held Jump to select $06/$02 or $08/$00. Ordinary $06 release can dispatch $08 immediately. Preserve these distinct orders in XSharp. Retained Stag traces have D=$09D8 and P=$34 at $08:9BA6 and $08:9BD9, indicating 8-bit A and indices. REP/SEP instructions mark width changes below. All timings here count handler visits, assuming no external state changes.",
+  "sources": [
+    "docs/parity/x2-wall-kick-input-source.json",
+    "docs/parity/stag-wall-kick-entry-source.json",
+    "docs/parity/stag-wall-kick-entry-instructions.csv",
+    "docs/parity/stag-wall-floor-source.json",
+    "docs/parity/stag-wall-floor-instructions.csv",
+    "docs/parity/x2-wall-slide-dust-source.json"
+  ],
+  "blocks": [
+    {
+      "at": "089436",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Build the contact mask and the byte that overrides special tile handling.",
+      "notes": {
+        "089443": "Save the OR of $1F1D, +$30 and +$88 for the later tile checks.",
+        "08943A": "Combine +$2B and +$2C before state control."
+      }
+    },
+    {
+      "at": "08962F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by an even state byte in bank $08.",
+      "notes": {
+        "089631": "Fetch a 16-bit handler address from the program bank at $9634 + X.",
+        "08962F": "The state is already a byte offset."
+      }
+    },
+    {
+      "at": "089827",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Jump substate selection.",
+      "notes": {
+        "089829": "Substate $02 selects the active jump path at $9847."
+      }
+    },
+    {
+      "at": "089856",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Check ceiling before vertical speed and held Jump.",
+      "notes": {
+        "08985A": "Without ceiling contact, continue at $985F.",
+        "08985C": "Set fall and return to the caller without directly dispatching it."
+      }
+    },
+    {
+      "at": "08985F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "End ascent if the signed speed is negative.",
+      "notes": {
+        "089863": "Clear the horizontal decrement.",
+        "089865": "Recompute signed horizontal velocity from held direction.",
+        "08985F": "Clear both horizontal velocity bytes before handling direction.",
+        "08986A": "Zero and positive vertical speeds proceed to held Jump.",
+        "08986C": "Negative speed selects fall.",
+        "08986F": "Execute the newly selected fall handler immediately."
+      }
+    },
+    {
+      "at": "089872",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Cancel an ordinary jump on release.",
+      "notes": {
+        "089876": "Holding Jump bypasses cancellation and reaches the Up input check.",
+        "089878": "Release selects $08/$00.",
+        "08987B": "Dispatch fall in the same update, unlike the direct ceiling exit."
+      }
+    },
+    {
+      "at": "0898A2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Fall dispatch.",
+      "notes": {
+        "0898A4": "Substate $00 initializes fall. Substate $02 resumes its active handler."
+      }
+    },
+    {
+      "at": "0898AB",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Fall entry under the ordinary motion preset.",
+      "notes": {
+        "0898AD": "Set the active substate.",
+        "0898B3": "The +$87 bit $04 alternative skips the usual velocity loader.",
+        "0898B5": "Load movement values for state $08.",
+        "0898B8": "Join the animation selection path."
+      }
+    },
+    {
+      "at": "089938",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Falling slide request followed by the existing movement path.",
+      "notes": {
+        "089944": "A +$2D value of $36 also blocks admission.",
+        "089946": "JSR sets $12/$00 and returns here. It does not invoke the slide body.",
+        "089949": "Both branches clear the horizontal decrement.",
+        "089956": "Skip the store when the sign bit of the 16-bit subtraction limit minus velocity is set.",
+        "089958": "Otherwise copy the +$5F limit into vertical speed.",
+        "089960": "The following input checks use byte A.",
+        "08993E": "Skip the request if neither held side bit overlaps contact.",
+        "08994D": "Clear the horizontal velocity word.",
+        "08994F": "Reapply held horizontal movement. Stag 2984 already has state $12 at this call.",
+        "08995A": "Apply the velocity decrements and integrate position. In Stag 2984 vertical speed changes from -256 to -320 here.",
+        "08995D": "Apply the signed +$79 displacement to horizontal position."
+      }
+    },
+    {
+      "at": "089BA6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Wall slide substate dispatch.",
+      "notes": {
+        "089BA6": "$12 enters with +$03 zero and saves $02 for subsequent visits.",
+        "089BA8": "Select an unscaled word offset relative to $9BAB in bank $08."
+      }
+    },
+    {
+      "at": "089BAF",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the slide and continue directly into its active handler.",
+      "notes": {
+        "089BB1": "Commit substate $02.",
+        "089BB5": "Submit cue $12 to the common routine.",
+        "089BB9": "Load the state preset before any cancellation. The retained traces show +$0100 horizontal and -$0200 vertical on right contact.",
+        "089BBE": "Initialize the slide hold to eight.",
+        "089BC2": "Copy direction into the state-local +$4E byte.",
+        "089BC4": "Reset horizontal speed magnitude to $0178.",
+        "089BCB": "Save both bytes of the original slide vertical velocity.",
+        "089BCD": "Clear both bytes of the additional horizontal displacement.",
+        "089BD6": "Select animation $18 plus +$6F. Execution falls through to $9BD9."
+      }
+    },
+    {
+      "at": "089BD9",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Update the slide pose and test fresh Jump before floor or direction.",
+      "notes": {
+        "089BDB": "A nonzero +$59 takes the pose helper even without the Shot edge.",
+        "089BE1": "No fresh Shot and zero +$59 skip that helper.",
+        "089BE5": "Pass pose $18.",
+        "089BEA": "Advance the animation path with selector $61.",
+        "089BF1": "Save only bit $40 from +$0F.",
+        "089BF9": "XOR the saved wall direction with that bit for this pose.",
+        "089C01": "Replace the upper two bits of +$11 with the new direction.",
+        "089C07": "Only a missing Jump edge permits the floor check at $9C23.",
+        "089C0B": "Copy saved direction into +$4F before the side probe.",
+        "089C0D": "Invoke the side probe. Neither the returned carry nor its Y controls slide-to-kick admission.",
+        "089C15": "If +$2C has no side bit, preserve the probe value of +$81.",
+        "089C19": "Otherwise force +$81 to one.",
+        "089C1F": "Reload Y from saved direction XOR $40, replacing the probe direction.",
+        "089C20": "The helper toggles bit $40 again. It selects $10 with the original saved direction, even without a matching held side."
+      }
+    },
+    {
+      "at": "089C23",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Ground takes priority over the slide continuation tests.",
+      "notes": {
+        "089C27": "No floor permits the direction check.",
+        "089C29": "On floor select state zero. Stag 1178 reaches this jump with contacts $05 and velocity -512."
+      }
+    },
+    {
+      "at": "089C2C",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Reject lost contact, released direction or excluded material.",
+      "notes": {
+        "089C32": "No overlap between held direction and contact selects fall.",
+        "089C38": "An overlapping direction continues only when +$2D differs from $36.",
+        "089C3A": "Set fall and return before restoring speed or decrementing the hold."
+      }
+    },
+    {
+      "at": "089C3D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Optional classification at the wall.",
+      "notes": {
+        "089C3F": "Nonzero override skips both special outcomes.",
+        "089C41": "Probe a point using the player collision descriptor.",
+        "089C46": "Only result $3E takes this first return.",
+        "089C4A": "Write $02 into +$26.",
+        "089C4C": "Call the common $3E handler and return without slide movement."
+      }
+    },
+    {
+      "at": "089C51",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Second special outcome.",
+      "notes": {
+        "089C53": "All remaining results except $3F permit movement.",
+        "089C55": "The $3F route selects state $0C."
+      }
+    },
+    {
+      "at": "089C58",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Restore velocity, consume the vertical hold and then move.",
+      "notes": {
+        "089C5A": "Restore the low speed byte from the slide snapshot.",
+        "089C5E": "Restore the high byte before testing the hold.",
+        "089C62": "A zero counter on entry keeps the restored speed.",
+        "089C64": "A nonzero counter costs one visit, including $01 to $00.",
+        "089C66": "Clear the low speed byte for this movement.",
+        "089C68": "Clear the high byte too. Eight uninterrupted visits thus have zero vertical speed. The ninth keeps the snapshot.",
+        "089C6A": "Apply the current velocity without the gravity step of $C61A.",
+        "089C6D": "Tail call into the dust gate, which sees the already decremented counter."
+      }
+    },
+    {
+      "at": "089A8C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Kick substate dispatch.",
+      "notes": {
+        "089A8E": "Read a bank-local word at $9A91 plus the even substate byte."
+      }
+    },
+    {
+      "at": "089A99",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Kick initialization shares the first preparation tick.",
+      "notes": {
+        "089A9B": "Select preparation.",
+        "089A9F": "Reuse the former slide direction byte as counter $04.",
+        "089AA3": "Submit cue $08.",
+        "089AA9": "Restore the kick request direction.",
+        "089AAF": "If +$36 bit 7 is clear, leave +$56 as found.",
+        "089AB3": "Set +$56 to $10 when bit 7 is set.",
+        "089AB5": "Clear both bytes of extra horizontal movement.",
+        "089ABF": "Update the pose direction.",
+        "089AC1": "Call the kick entry effect helper.",
+        "089AC9": "Select animation $1B plus +$6F. No return precedes the countdown at $9ACC."
+      }
+    },
+    {
+      "at": "089ACC",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Preparation ignores fresh Jump and decrements through zero.",
+      "notes": {
+        "089ACC": "On entry $04 becomes $03. Counts $03, $02, $01 and $00 take the preparation tail.",
+        "089ACE": "The next decrement to $FF switches to impulse setup.",
+        "089AD2": "A nonzero +$59 also selects the pose helper.",
+        "089AD8": "The only new button tested here is Shot bit $40.",
+        "089ADC": "Update the pose while preparing.",
+        "089AE1": "Exit through the animation path without a movement call."
+      }
+    },
+    {
+      "at": "089AE4",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the impulse without applying it to position.",
+      "notes": {
+        "089AE6": "Select moving kick substate $04.",
+        "089AEA": "The active countdown begins at eight.",
+        "089AEC": "Temporarily invert direction bit $40.",
+        "089AEF": "Load the kick preset. Stag 2990 shows vertical speed $0553.",
+        "089AF9": "Zero +$56 keeps $0178. Index registers are still eight bits under REP #$20.",
+        "089AFD": "Nonzero +$6C also keeps $0178.",
+        "089B01": "Otherwise set +$55 to $10 and choose $0375.",
+        "089B06": "Store the unsigned magnitude.",
+        "089B0A": "Word BIT reads bit 6 of +$69 as V. Set keeps the magnitude positive.",
+        "089B10": "Save signed horizontal speed.",
+        "089B14": "Toggle direction back and return. Position waits for an active visit."
+      }
+    },
+    {
+      "at": "089B17",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Moving kick ceiling cancellation.",
+      "notes": {
+        "089B19": "A nonzero pose gate takes the helper.",
+        "089B1F": "Otherwise the helper needs a Shot edge.",
+        "089B23": "Update the pose.",
+        "089B2A": "Only absence of ceiling bit $08 reaches fresh Jump.",
+        "089B2C": "Ceiling exits to fall before inspecting the kick timer or any new Jump."
+      }
+    },
+    {
+      "at": "089B2F",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Fresh Jump with the direct +$2C route.",
+      "notes": {
+        "089B33": "No new press advances the existing countdown.",
+        "089B37": "Bit 7 clear requires the head and side probes.",
+        "089B3B": "Use +$2C bit $40 as Y for the request.",
+        "089B3E": "Force +$81 to one.",
+        "089B40": "Request a new kick without decrementing the active countdown."
+      }
+    },
+    {
+      "at": "089B43",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "A re-kick through the probe route has stricter gates than a jump from slide.",
+      "notes": {
+        "089B43": "Test clearance above the player.",
+        "089B47": "Carry set suppresses the request and continues the old countdown.",
+        "089B49": "Obtain side probe result, carry and direction Y.",
+        "089B4D": "Unlike the slide handler, a carry-clear result here rejects the request.",
+        "089B51": "Check the special $3E route before accepting.",
+        "089B55": "Check $3F separately.",
+        "089B57": "The target equals the next instruction, so either V value reaches $9B59.",
+        "089B59": "Accept the request using the side supplied in Y."
+      }
+    },
+    {
+      "at": "089B5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Re-kick probe returned $3E.",
+      "notes": {
+        "089B5E": "A nonzero override restores normal kick admission.",
+        "089B62": "Otherwise store $02 into +$26.",
+        "089B64": "Handle the special outcome and return."
+      }
+    },
+    {
+      "at": "089B69",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Re-kick probe returned $3F.",
+      "notes": {
+        "089B6B": "A nonzero override restores normal kick admission.",
+        "089B6D": "Otherwise enter the state $0C route."
+      }
+    },
+    {
+      "at": "089B70",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Held Jump matters on the transition from one to zero.",
+      "notes": {
+        "089B70": "Advance the existing kick only if no earlier exit was taken.",
+        "089B72": "Results seven through one all bypass held Jump and reach $9B8E.",
+        "089B78": "At zero, a released Jump chooses fall without the ordinary kick movement call.",
+        "089B7C": "A held Jump instead selects the ordinary jump state.",
+        "089B80": "Resume its active substate, skipping the initial jump impulse.",
+        "089B87": "Set animation $03 plus +$6F and return."
+      }
+    },
+    {
+      "at": "089B8B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Released at expiry.",
+      "notes": {
+        "089B8B": "Return through the fall setter. No immediate jump to the fall dispatcher occurs here."
+      }
+    },
+    {
+      "at": "089B8E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Nonzero active counter.",
+      "notes": {
+        "089B8E": "Integrate with acceleration. Stag 2991 first moves with vertical velocity $0513 after subtracting $40.",
+        "089B93": "Exit through the animation updater."
+      }
+    },
+    {
+      "at": "089B96",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Additional delayed resume route.",
+      "notes": {
+        "089B96": "Substate $06 consumes the independent +$84 timer.",
+        "089B98": "Wait until the result is zero.",
+        "089B9C": "Restore substate $04 without moving here."
+      }
+    },
+    {
+      "at": "089B9F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Direction toggle.",
+      "notes": {
+        "089BA3": "Change only +$69 bit $40. The two calls bracket impulse construction."
+      }
+    },
+    {
+      "at": "08B9B4",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Land from slide.",
+      "notes": {
+        "08B9B6": "Clear +$55.",
+        "08B9B8": "Clear +$2F.",
+        "08B9BA": "Select state zero.",
+        "08B9BC": "Reset substate without overwriting either speed word."
+      }
+    },
+    {
+      "at": "08BA25",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Shared fall setter.",
+      "notes": {
+        "08BA25": "Normalize A and index widths to bytes.",
+        "08BA29": "Select $08/$00.",
+        "08BA2E": "Set +$2F to eight. The caller determines whether to dispatch fall immediately."
+      }
+    },
+    {
+      "at": "08BA47",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Request wall kick.",
+      "notes": {
+        "08BA49": "Clear +$55.",
+        "08BA4B": "Clear +$6C.",
+        "08BA50": "Save Y XOR $40. The slide path prepared Y with the inverse of the retained direction.",
+        "08BA54": "Store $10 and clear the substate."
+      }
+    },
+    {
+      "at": "08BA57",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Request wall slide.",
+      "notes": {
+        "08BA59": "Clear +$55.",
+        "08BA5B": "Clear +$2F.",
+        "08BA5D": "Clear +$6C.",
+        "08BA61": "Store $12 and clear the substate. No velocity write here."
+      }
+    },
+    {
+      "at": "08BA8E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Common $3F handler.",
+      "notes": {
+        "08BA92": "Set +$27 to $80.",
+        "08BA94": "Set +$30 to $80.",
+        "08BA96": "Clear +$6C.",
+        "08BA9A": "Select $0C with a cleared substate."
+      }
+    },
+    {
+      "at": "08BE74",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "State-based velocity loader.",
+      "notes": {
+        "08BE76": "Save the raw even state byte.",
+        "08BE7E": "X = 3 times that byte, giving a six-byte stride across successive even states.",
+        "08BE81": "Read the horizontal word at DB:$AE5D+X. The $06 data bank matches both captured records.",
+        "08BE86": "Keep the positive word when +$69 bit 6 is set, otherwise negate it.",
+        "08BE8C": "Write signed VX.",
+        "08BE8E": "Load VY from record offset two. Captured X is $30 for kick and $36 for slide.",
+        "08BE91": "Store the signed vertical word.",
+        "08BE98": "Store only the byte at record offset four to +$1E. This routine does not copy offset five."
+      }
+    },
+    {
+      "at": "08C171",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "First dust gates after slide movement.",
+      "notes": {
+        "08C175": "The low bit of +$70 can block this effect.",
+        "08C179": "A remaining hold blocks it. The final zero-speed tick already passes this particular test.",
+        "08C180": "Require both low bits of $09CC clear before additional checks at $C182."
+      }
+    },
+    {
+      "at": "08C61F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Slide movement wrapper.",
+      "notes": {
+        "08C61F": "Direct integration via $00:D9AF."
+      }
+    },
+    {
+      "at": "08C664",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Set a state with a clean substate.",
+      "notes": {
+        "08C664": "Write the state byte provided in A.",
+        "08C666": "Clear the substate, leaving movement and timer fields alone."
+      }
+    },
+    {
+      "at": "08C669",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Reset movement magnitude.",
+      "notes": {
+        "08C66E": "Write $0178 using A16. Indices remain eight bits."
+      }
+    },
+    {
+      "at": "08D673",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Try the positive horizontal probe first, then the negative probe only on a miss.",
+      "notes": {
+        "08D673": "The first probe uses the positive side offset.",
+        "08D677": "On success jump to Y = $00, preserving carry.",
+        "08D679": "Try the negative offset if the first probe failed.",
+        "08D67D": "On a second failure return with carry clear and no assigned side.",
+        "08D67F": "A hit on the second side returns Y = $40 and carry set."
+      }
+    },
+    {
+      "at": "08D682",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Successful first probe or failed second probe.",
+      "notes": {
+        "08D682": "First-side success assigns Y = $00. A double miss branches directly to RTL."
+      }
+    },
+    {
+      "at": "08D685",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Positive side offset.",
+      "notes": {
+        "08D687": "Widen the index and clear carry.",
+        "08D689": "Read the collision descriptor address from +$20.",
+        "08D68E": "Add eight to the extent at descriptor offset seven.",
+        "08D690": "Join the common sample setup."
+      }
+    },
+    {
+      "at": "08D692",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Negative side offset and common sample setup.",
+      "notes": {
+        "08D692": "Set carry for subtraction and retain byte A.",
+        "08D69E": "Use the negative extent minus eight.",
+        "08D6A4": "Store the horizontal offset after adding the descriptor origin.",
+        "08D6A6": "Each probe clears +$81 before classifying its samples.",
+        "08D6B3": "Store descriptor byte +6 plus +8 minus +9 for the first vertical offset."
+      }
+    },
+    {
+      "at": "08D6B5",
+      "count": 29,
+      "m": 8,
+      "x": 16,
+      "role": "Check three heights for this side.",
+      "notes": {
+        "08D6B5": "Sample the first point and isolate the low six bits.",
+        "08D6BC": "A first sample of $3C returns through a distinct V-set exit.",
+        "08D6C0": "Values at or above $33 proceed to the $36 exclusion.",
+        "08D6C2": "Increment +$81 on the way to the second sample.",
+        "08D6C9": "Use descriptor offset six as the second height.",
+        "08D6D2": "A qualifying second sample also reaches the exclusion.",
+        "08D6D4": "Count a second failed height.",
+        "08D6DF": "Set the final height to descriptor byte six minus byte eight.",
+        "08D6E8": "All three below $33 return carry clear.",
+        "08D6EC": "Reject $36 even though it passes the threshold.",
+        "08D6EE": "Set carry and restore eight-bit indices.",
+        "08D6F0": "Clear V for this success exit."
+      }
+    },
+    {
+      "at": "08D6F3",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Rejected side probe.",
+      "notes": {
+        "08D6F5": "Clear carry, preserving the sample byte."
+      }
+    },
+    {
+      "at": "08D6F7",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Distinct first-height $3C return.",
+      "notes": {
+        "08D6F7": "Restore eight-bit indices and set V. Carry remains set by the equal compare."
+      }
+    },
+    {
+      "at": "00D9AF",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Velocity-only position update.",
+      "notes": {
+        "00D9B0": "Enter 16-bit addition with carry clear.",
+        "00D9B6": "Write the low 16 bits of X plus VX.",
+        "00D9BE": "A negative horizontal speed needs high extension $FF.",
+        "00D9C3": "Write high X including the carry.",
+        "00D9CC": "Store low Y minus VY. Positive velocity is upward.",
+        "00D9D5": "Extend negative VY with $FF for the high byte.",
+        "00D9DF": "Store high Y including borrow. No acceleration term was applied.",
+        "00D9E1": "Restore caller status before returning."
+      }
+    },
+    {
+      "at": "00D9E2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the slide wrapper after restoring its status.",
+      "notes": {
+        "00D9E2": "The $C61F caller entered with A8 and X8."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page (D = $09D8 in the Stag captures)",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even state dispatch offset. The reviewed states are $06 jump, $08 fall, $10 wall kick and $12 slide.",
+      "refs": [
+        "08962F",
+        "089B7C",
+        "08C664"
+      ]
+    },
+    {
+      "base": "Player direct page (D = $09D8 in the Stag captures)",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Substate byte. Slide uses $00/$02 and wall kick has entries $00/$02/$04/$06. A request via $C664 always clears it.",
+      "refs": [
+        "089A8C",
+        "089AE6",
+        "089BA6",
+        "089BB1",
+        "08C666"
+      ]
+    },
+    {
+      "base": "Player direct page (D = $09D8 in the Stag captures)",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in 1/256 pixel units per movement update, added to X.",
+      "refs": [
+        "089B10",
+        "08BE8C",
+        "00D9B4"
+      ]
+    },
+    {
+      "base": "Player direct page (D = $09D8 in the Stag captures)",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical speed in 1/256 pixel units per movement update, subtracted from Y. A grounded slide exit leaves the loaded speed untouched.",
+      "refs": [
+        "08BE91",
+        "089BC9",
+        "089C5A",
+        "089C5E",
+        "089C66",
+        "089C68",
+        "00D9CA"
+      ]
+    },
+    {
+      "base": "Player direct page (D = $09D8 in the Stag captures)",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Address loaded into the 16-bit index for the collision descriptor. Probe offsets use bytes five through nine via absolute indexed reads.",
+      "refs": [
+        "08D689",
+        "08D696",
+        "08D6C4"
+      ]
+    },
+    {
+      "base": "Player direct page (D = $09D8 in the Stag captures)",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Additional contact bits folded into +$5E. Bits 7 and 6 can provide the fast re-kick path and its side. A low side bit forces +$81 to one on slide Jump.",
+      "refs": [
+        "089438",
+        "089B35",
+        "089C11"
+      ]
+    },
+    {
+      "base": "Player direct page (D = $09D8 in the Stag captures)",
+      "offset": "+$2D",
+      "size": 1,
+      "meaning": "Contact classification. Value $36 excludes normal slide admission and continuation.",
+      "refs": [
+        "089940",
+        "089C34"
+      ]
+    },
+    {
+      "base": "Player direct page (D = $09D8 in the Stag captures)",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "High byte of held input. Low two bits select horizontal directions and bit $80 represents Jump.",
+      "refs": [
+        "089872",
+        "089938",
+        "089B74",
+        "089C2C"
+      ]
+    },
+    {
+      "base": "Player direct page (D = $09D8 in the Stag captures)",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "High byte of new presses. $80 requests a kick and $40 participates in pose changes.",
+      "refs": [
+        "089AD4",
+        "089B2F",
+        "089BDD",
+        "089C03"
+      ]
+    },
+    {
+      "base": "Player direct page (D = $09D8 in the Stag captures)",
+      "offset": "+$4E",
+      "size": 1,
+      "meaning": "Overlaid byte. Saved direction for state $12, then countdown for $10. Preparation tests decrement for negative and active kick tests decrement for zero.",
+      "refs": [
+        "089BC2",
+        "089C1B",
+        "089A9F",
+        "089ACC",
+        "089AEA",
+        "089B70"
+      ]
+    },
+    {
+      "base": "Player direct page (D = $09D8 in the Stag captures)",
+      "offset": "+$4F",
+      "size": 1,
+      "meaning": "Kick direction. The slide path copies the retained value before probing and reconstructs it again through Y XOR $40.",
+      "refs": [
+        "089C0B",
+        "08BA50",
+        "089AA7"
+      ]
+    },
+    {
+      "base": "Player direct page (D = $09D8 in the Stag captures)",
+      "offset": "+$5C",
+      "size": 2,
+      "meaning": "Unsigned horizontal movement magnitude. The slide reset stores $0178. Kick launch selects $0178 or $0375 before choosing the sign.",
+      "refs": [
+        "08C66E",
+        "089B06"
+      ]
+    },
+    {
+      "base": "Player direct page (D = $09D8 in the Stag captures)",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "OR of the two contact bytes. Low bits $01/$02 denote the sides, $04 floor and $08 ceiling.",
+      "refs": [
+        "08943A",
+        "08993C",
+        "089B26",
+        "089C23",
+        "089C30"
+      ]
+    },
+    {
+      "base": "Player direct page (D = $09D8 in the Stag captures)",
+      "offset": "+$61",
+      "size": 2,
+      "meaning": "Snapshot of the slide vertical speed. Restored before the countdown decides whether to zero both live bytes.",
+      "refs": [
+        "089BCB",
+        "089C58",
+        "089C5C"
+      ]
+    },
+    {
+      "base": "Player direct page (D = $09D8 in the Stag captures)",
+      "offset": "+$69",
+      "size": 1,
+      "meaning": "Direction bit $40. A 16-bit BIT at +$68 exposes this bit in V for the velocity sign.",
+      "refs": [
+        "089BC0",
+        "089BF9",
+        "089BA3",
+        "089B08"
+      ]
+    },
+    {
+      "base": "Player direct page (D = $09D8 in the Stag captures)",
+      "offset": "+$77",
+      "size": 1,
+      "meaning": "Vertical movement hold initialized to eight. The post-decrement value participates in dust gating on the same update.",
+      "refs": [
+        "089BBE",
+        "089C60",
+        "089C64",
+        "08C177"
+      ]
+    },
+    {
+      "base": "Player direct page (D = $09D8 in the Stag captures)",
+      "offset": "+$81",
+      "size": 1,
+      "meaning": "Counts skipped sample heights on the last attempted side. Direct contact routes can force one after the probe or bypass it.",
+      "refs": [
+        "08D6A6",
+        "08D6C2",
+        "08D6D4",
+        "089C19",
+        "089B3E"
+      ]
+    },
+    {
+      "base": "Player direct page (D = $09D8 in the Stag captures)",
+      "offset": "+$8A",
+      "size": 1,
+      "meaning": "OR of $1F1D, +$30 and +$88. Nonzero bypasses the special $3E and $3F exits in these handlers.",
+      "refs": [
+        "089443",
+        "089C3D",
+        "089B5C",
+        "089B69"
+      ]
+    },
+    {
+      "base": "Velocity preset table at DB:$AE5D",
+      "offset": "+$00",
+      "size": 6,
+      "meaning": "Stride between even state codes. A record starts at three times the state byte. Offsets 0 and 2 are little-endian speed words, offset 4 is the vertical decrement byte and offset 5 is unread here. With DB=$06 the kick record at $06:AE8D contains $0178, $0553, $40 and the slide record at $06:AE93 contains $0100, $FE00, $00.",
+      "refs": [
+        "08BE7E",
+        "08BE81",
+        "08BE8E",
+        "08BE95"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08963A",
+      "width": 2,
+      "bank": "08",
+      "target": "089827",
+      "use": "089631",
+      "meaning": "State $06 jump. Two-byte entry selected by the corresponding even offset from $08:9634."
+    },
+    {
+      "at": "08963C",
+      "width": 2,
+      "bank": "08",
+      "target": "0898A2",
+      "use": "089631",
+      "meaning": "State $08 fall. Two-byte entry selected by the corresponding even offset from $08:9634."
+    },
+    {
+      "at": "089644",
+      "width": 2,
+      "bank": "08",
+      "target": "089A8C",
+      "use": "089631",
+      "meaning": "State $10 wall kick. Two-byte entry selected by the corresponding even offset from $08:9634."
+    },
+    {
+      "at": "089646",
+      "width": 2,
+      "bank": "08",
+      "target": "089BA6",
+      "use": "089631",
+      "meaning": "State $12 wall slide. Two-byte entry selected by the corresponding even offset from $08:9634."
+    },
+    {
+      "at": "08982E",
+      "width": 2,
+      "bank": "08",
+      "target": "089847",
+      "use": "089829",
+      "meaning": "Substate $02 of jump, a word at $982C + 2."
+    },
+    {
+      "at": "0898A7",
+      "width": 2,
+      "bank": "08",
+      "target": "0898AB",
+      "use": "0898A4",
+      "meaning": "Initialization word at $98A7 + 0."
+    },
+    {
+      "at": "0898A9",
+      "width": 2,
+      "bank": "08",
+      "target": "0898CD",
+      "use": "0898A4",
+      "meaning": "Active fall word at $98A7 + 2."
+    },
+    {
+      "at": "089947",
+      "width": 2,
+      "bank": "08",
+      "target": "08BA57",
+      "use": "089946",
+      "meaning": "Fall requests slide through a local subroutine, preserving the remaining movement code."
+    },
+    {
+      "at": "089BAB",
+      "width": 2,
+      "bank": "08",
+      "target": "089BAF",
+      "use": "089BA8",
+      "meaning": "Substate $00 enters initialization."
+    },
+    {
+      "at": "089BAD",
+      "width": 2,
+      "bank": "08",
+      "target": "089BD9",
+      "use": "089BA8",
+      "meaning": "Substate $02 resumes the same body reached by initialization."
+    },
+    {
+      "at": "089BBA",
+      "width": 2,
+      "bank": "08",
+      "target": "08BE74",
+      "use": "089BB9",
+      "meaning": "Shared state velocity loader."
+    },
+    {
+      "at": "089BC5",
+      "width": 2,
+      "bank": "08",
+      "target": "08C669",
+      "use": "089BC4",
+      "meaning": "Write $0178 to the movement magnitude word."
+    },
+    {
+      "at": "089C0E",
+      "width": 3,
+      "target": "08D673",
+      "use": "089C0D",
+      "meaning": "Long call to the side probe used in both slide and active kick."
+    },
+    {
+      "at": "089C21",
+      "width": 2,
+      "bank": "08",
+      "target": "08BA47",
+      "use": "089C20",
+      "meaning": "Tail call to request a kick from a slide."
+    },
+    {
+      "at": "089C6B",
+      "width": 2,
+      "bank": "08",
+      "target": "08C61F",
+      "use": "089C6A",
+      "meaning": "Integrate velocity after applying the vertical hold."
+    },
+    {
+      "at": "089C6E",
+      "width": 2,
+      "bank": "08",
+      "target": "08C171",
+      "use": "089C6D",
+      "meaning": "Continue to the wall dust gates after position integration."
+    },
+    {
+      "at": "089A91",
+      "width": 2,
+      "bank": "08",
+      "target": "089A99",
+      "use": "089A8E",
+      "meaning": "Wall kick $00 initialization. Two-byte entry in bank $08."
+    },
+    {
+      "at": "089A93",
+      "width": 2,
+      "bank": "08",
+      "target": "089ACC",
+      "use": "089A8E",
+      "meaning": "Wall kick $02 preparation. Two-byte entry in bank $08."
+    },
+    {
+      "at": "089A95",
+      "width": 2,
+      "bank": "08",
+      "target": "089B17",
+      "use": "089A8E",
+      "meaning": "Wall kick $04 moving kick. Two-byte entry in bank $08."
+    },
+    {
+      "at": "089A97",
+      "width": 2,
+      "bank": "08",
+      "target": "089B96",
+      "use": "089A8E",
+      "meaning": "Wall kick $06 delay. Two-byte entry in bank $08."
+    },
+    {
+      "at": "089B44",
+      "width": 3,
+      "target": "08D5B5",
+      "use": "089B43",
+      "meaning": "Headroom probe whose carry can reject a fresh re-kick."
+    },
+    {
+      "at": "089B4A",
+      "width": 3,
+      "target": "08D673",
+      "use": "089B49",
+      "meaning": "Shared side probe, with its carry and Y consumed here."
+    },
+    {
+      "at": "08C620",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "08C61F",
+      "meaning": "Velocity-only movement used by the slide."
+    },
+    {
+      "at": "08BA55",
+      "width": 2,
+      "bank": "08",
+      "target": "08C664",
+      "use": "08BA54",
+      "meaning": "Shared state setter for a wall kick."
+    },
+    {
+      "at": "08BA62",
+      "width": 2,
+      "bank": "08",
+      "target": "08C664",
+      "use": "08BA61",
+      "meaning": "Shared state setter for a slide."
+    }
+  ],
+  "gaps": [
+    "This is local static decoding with cross-checks against existing instruction CSVs, without a new emulator run or whole-scene parity claim. Stag 2984 to 2991 covers slide admission, immediate kick, preparation and the first motion. Stag 1178 covers floor contact without a Jump edge. Neither establishes simultaneous Jump and floor, eight uninterrupted slide visits or the held/released decision at kick expiry.",
+    "The captured status and index values support the motion loads. The $06 data bank is inferred from matching ROM records and trace values. DB was not logged in those CSVs.",
+    "The higher-level meaning of $3E/$3F and the source of the delayed $06 kick substate are outside this review. Subsequent world collision and other dispatcher work can change position or state after these routines."
+  ]
+}

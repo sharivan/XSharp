@@ -1,0 +1,596 @@
+{
+  "id": "x3-boss-damage",
+  "game": "X3",
+  "title": "Boss flash countdown, damage response and Blizzard Buffalo receiver changes",
+  "summary": "The shared $02:DF64 helper samples bit 1 of $09CC before decrementing +$37. At 1 to 0 it ORs the saved attribute byte into +$11 and copies $1F57 into +$28 before the action runs. A zero timer on entry only ORs the attributes. Blizzard Buffalo scans weapons after the action. A surviving positive hit starts 60 with row $01 and clears bits 1-3 immediately. Counting the hit as update 0, ordinary expiry occurs before scan 60. For $08/$11/$1E the 30th stagger dispatch overwrites the decremented count of 30 with 90. Expiry then occurs before scan 120. Both predictions assume uninterrupted fight dispatches with no intervening state or receiver overrides. Beam actions write both rows independently of the countdown. Preserve the order in BlizzardBuffaloControl and use the post-action row for collision. Static analysis of the local US X3 revision only.",
+  "sources": [
+    "docs/bosses/encounters/X3-BlizzardBuffalo.md",
+    "docs/bosses/review/X3-BlizzardBuffalo-details.md",
+    "docs/parity/x3-buster-damage-source.json",
+    "XSharp.Bosses.X3/Controllers/BlizzardBuffaloControl.cs"
+  ],
+  "blocks": [
+    {
+      "at": "03C861",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the boss routine using a byte offset in the program bank.",
+      "notes": {
+        "03C861": "The routine and action are adjacent bytes. Byte indices are also supported by LDX #$00 at $03:CAAD in the action code.",
+        "03C863": "Routine $02 selects combat through the second word. Routine $04 selects the defeat handler."
+      }
+    },
+    {
+      "at": "03C8F5",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Capture the normal receiver and sprite attributes at initialization.",
+      "notes": {
+        "03C8F5": "Common initialization reads the five-byte event record. For event $52 the receiver at $06:E427 is $13.",
+        "03C8FB": "Save the current row separately from live +$28. The common flash helper reads this global at expiry.",
+        "03C8FE": "Clear the current HP byte before the entrance sequence.",
+        "03C906": "Start with no active flash countdown.",
+        "03C90E": "Save the entire +$11 byte for later OR operations. There is no mask on this copy."
+      }
+    },
+    {
+      "at": "03C9F7",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Run the gate and flash helper before the action, then resolve the first weapon result.",
+      "notes": {
+        "03C9F7": "The preliminary gate can set +$30 and inhibit the subsequent weapon scan.",
+        "03C9FB": "Process an existing flash before the action can change +$28.",
+        "03CA01": "Write the first window register. The following byte increment wraps $FF to zero.",
+        "03CA05": "Write zero to the second register. The consecutive stores and immediate operands use byte A.",
+        "03CA08": "Read the action as an even byte offset, independent of the substate at +$03.",
+        "03CA0A": "The local table includes beam at offset $0C and stagger at $0E.",
+        "03CA0D": "Scan after movement and receiver changes. Both the no-hit exit and common impact exit restore 8-bit registers.",
+        "03CA11": "A negative result enters defeat immediately, before the reaction code.",
+        "03CA13": "A zero result bypasses hit feedback. The next branch checks the current HP byte.",
+        "03CA15": "Positive result selects the surviving hit reaction once.",
+        "03CA18": "Skip the ordinary body-contact path after an accepted hit."
+      }
+    },
+    {
+      "at": "04D8D5",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Check the low seven bits of the shared status before the flash helper.",
+      "notes": {
+        "04D8D8": "Ignore bit 7 for this test.",
+        "04D8DA": "Any low bit set leaves the existing gate untouched.",
+        "04D8DE": "Otherwise force +$30 to one. This write is independent of the flash counter and damage row."
+      }
+    },
+    {
+      "at": "02DF64",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Idle flash path in the common boss helper. The caller supplies 8-bit A and indices.",
+      "notes": {
+        "02DF64": "Read the remaining count before touching any attribute bits.",
+        "02DF66": "Skip to the active path only for a nonzero count.",
+        "02DF6A": "OR saved +$38 into +$11. With zero on entry no receiver is restored."
+      }
+    },
+    {
+      "at": "02DF6D",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Process the shared flash phase and restore the receiver exactly at expiry.",
+      "notes": {
+        "02DF6F": "Clear only bits 1 through 3 of +$11 before choosing the phase.",
+        "02DF71": "Read the shared phase source independently of the remaining count.",
+        "02DF75": "After two shifts carry contains original bit 1.",
+        "02DF76": "If bit 1 was clear leave the mask cleared until the expiry test.",
+        "02DF7A": "With bit 1 set OR the saved byte into the current attributes.",
+        "02DF7C": "Consume one active call even if the phase restored the attributes.",
+        "02DF7E": "A nonzero remainder leaves the live row untouched.",
+        "02DF82": "The final call always ORs the saved attributes, even when the phase skipped the earlier OR.",
+        "02DF84": "Read the saved row at expiry. The beam action can have changed it since initialization.",
+        "02DF87": "Install the saved row before returning to the caller and its action dispatch."
+      }
+    },
+    {
+      "at": "03CA1A",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Handle a zero scan result and decide whether ordinary player contact is eligible.",
+      "notes": {
+        "03CA1C": "Zero in the full HP byte also routes to defeat.",
+        "03CA20": "Skip body contact when bit 7 of the carrying flags is set.",
+        "03CA27": "Skip for player state $74.",
+        "03CA2C": "A nonzero player timer also skips contact.",
+        "03CA2E": "The surviving zero-result path can still test the player against the body.",
+        "03CA32": "Continue into the state publication tail."
+      }
+    },
+    {
+      "at": "03CA34",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Enter defeat without seeding the surviving hit timer.",
+      "notes": {
+        "03CA36": "Switch the primary routine to $04.",
+        "03CA38": "Reset action and substate.",
+        "03CA3C": "Reset the local defeat selector.",
+        "03CA40": "Select pose $0D. The flash seed at $03:CA8A is not reached."
+      }
+    },
+    {
+      "at": "03CA44",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the post-contact state before the common update tail.",
+      "notes": {
+        "03CA46": "Publish the new primary routine.",
+        "03CA4B": "Publish the resulting action, including any forced stagger.",
+        "03CA50": "Publish the substate. The weakness reaction itself did not clear it.",
+        "03CA53": "Update object visibility after this weapon scan.",
+        "03CA57": "Advance the current pose.",
+        "03CA5B": "Tail transfer to the common object routine."
+      }
+    },
+    {
+      "at": "03CA5F",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish three stagger columns and set the initial protected row on every surviving hit.",
+      "notes": {
+        "03CA61": "Request cue $21 for a surviving hit.",
+        "03CA65": "Read the column saved by the shared weapon scan, not the amount removed from HP.",
+        "03CA6A": "Column $08 starts stagger.",
+        "03CA6E": "Column $11 starts the same reaction.",
+        "03CA72": "All remaining columns except $1E go directly to the common flash seed.",
+        "03CA76": "Clear only bits 0 and 1 of the local flags.",
+        "03CA7A": "Seed the stagger counter with 30.",
+        "03CA7E": "Select action $0E. Leave +$03 unchanged until recovery.",
+        "03CA80": "Call the player release helper before the pose change.",
+        "03CA86": "Select pose $0D for stagger.",
+        "03CA8C": "Load 60 after the current update already called $02:DF64. The hit update leaves all 60.",
+        "03CA90": "Use row $01 without changing the saved row. Its only nonzero entry is $80 at column $04.",
+        "03CA94": "Clear the $0E attribute mask immediately, regardless of the shared phase."
+      }
+    },
+    {
+      "at": "03CCEE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select a beam substate via the three adjacent words in bank $03.",
+      "notes": {
+        "03CCEE": "Index directly with the substate byte.",
+        "03CCF0": "Offsets 0, 2 and 4 enter setup, timed hold and recovery respectively."
+      }
+    },
+    {
+      "at": "03CCF9",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Install the beam receiver after the setup marker.",
+      "notes": {
+        "03CCFB": "Wait for the sign bit of +$0F.",
+        "03CCFF": "Start the 180-update hold.",
+        "03CD03": "Advance to hold substate 2.",
+        "03CD05": "Call beam creation. Its $03:CE2C exit restores byte registers. No caller-side result test precedes the row writes.",
+        "03CD0A": "Switch the live receiver to $0D before this update scans weapons.",
+        "03CD0C": "Make $0D the saved row too. A later countdown expiry will read the new value.",
+        "03CD11": "Select pose 2 after both receiver writes."
+      }
+    },
+    {
+      "at": "03CD16",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Count down the hold without touching the separate flash counter.",
+      "notes": {
+        "03CD16": "Decrement the action timer.",
+        "03CD18": "Return through the previous RTS while the timer has time left.",
+        "03CD1C": "Select recovery substate 4.",
+        "03CD20": "Select pose 3. Both receiver bytes remain unchanged."
+      }
+    },
+    {
+      "at": "03CD25",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the ordinary row independently of flash expiry.",
+      "notes": {
+        "03CD27": "Wait for the recovery marker before changing the receiver.",
+        "03CD2B": "Set the timer to 60 before entering the common wait setup.",
+        "03CD2D": "Clear the local action flags.",
+        "03CD31": "Replace the live receiver with $13 without consulting +$37.",
+        "03CD33": "Replace the saved receiver with $13 on the same call.",
+        "03CD36": "Tail jump into wait setup. $03:CBA8 overwrites +$39 with 30, leaving +$37 separate."
+      }
+    },
+    {
+      "at": "03CD39",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return when the recovery marker has not arrived.",
+      "notes": {
+        "03CD39": "The row remains unchanged on this wait path."
+      }
+    },
+    {
+      "at": "03CBA6",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Verify the outgoing beam timer and action writes at the wait target.",
+      "notes": {
+        "03CBA8": "Replace the temporary 60 with 30.",
+        "03CBAC": "Select pose zero.",
+        "03CBB2": "Select contact damage 3.",
+        "03CBB6": "Select waiting action 2.",
+        "03CBB8": "Reset the substate without resetting the flash counter."
+      }
+    },
+    {
+      "at": "03CD3A",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Reload the flash timer on the last stagger call.",
+      "notes": {
+        "03CD3A": "Decrement +$39 after the common flash helper already decremented +$37.",
+        "03CD3C": "A nonzero remainder enters the movement test without changing the flash count.",
+        "03CD40": "Seed the next action timer with 30.",
+        "03CD44": "Replace the remaining flash count with 90. This store neither adds to the old count nor rewrites the row.",
+        "03CD48": "Select action 2.",
+        "03CD4A": "Clear the previous substate only at recovery.",
+        "03CD4E": "Select pose zero and return to the post-action scan."
+      }
+    },
+    {
+      "at": "03CD53",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Test the decremented stagger timer before a signed movement step.",
+      "notes": {
+        "03CD55": "The nonzero multiples of eight reached from 30 are 24, 16 and 8.",
+        "03CD57": "Skip displacement on other counts.",
+        "03CD5B": "Test facing bit 6, outside the $0E flash mask.",
+        "03CD5F": "REP widened A without changing the prior zero flag. Branch for a clear facing bit.",
+        "03CD67": "Subtract four from the integer X coordinate when bit 6 was set.",
+        "03CD69": "Join the terrain probe with A still wide."
+      }
+    },
+    {
+      "at": "03CD6B",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Apply the opposite displacement and restore byte A before the terrain probe.",
+      "notes": {
+        "03CD71": "Add four to integer X for a clear facing bit.",
+        "03CD73": "Restore byte A for both movement branches.",
+        "03CD75": "Probe the terrain after the four-unit displacement.",
+        "03CD79": "Also reached directly when the countdown was not a multiple of eight."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Blizzard Buffalo direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary routine offset. $02 runs the combat path and $04 selects defeat.",
+      "refs": [
+        "03C861",
+        "03CA36",
+        "03CA44"
+      ]
+    },
+    {
+      "base": "Blizzard Buffalo direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even byte offset in the combat action table. $0C is beam and $0E is stagger.",
+      "refs": [
+        "03CA08",
+        "03CA7E",
+        "03CD48"
+      ]
+    },
+    {
+      "base": "Blizzard Buffalo direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Beam substate offset. The stagger entry does not overwrite this byte. Recovery clears it.",
+      "refs": [
+        "03CCEE",
+        "03CD03",
+        "03CD1C",
+        "03CD4A"
+      ]
+    },
+    {
+      "base": "Blizzard Buffalo direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X coordinate adjusted by four on selected stagger timer values.",
+      "refs": [
+        "03CD67",
+        "03CD71"
+      ]
+    },
+    {
+      "base": "Blizzard Buffalo direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit 7 admits the beam setup and recovery transitions.",
+      "refs": [
+        "03CCF9",
+        "03CD25"
+      ]
+    },
+    {
+      "base": "Blizzard Buffalo direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Live attributes. The flash helper clears mask $0E. Stagger movement tests bit 6 separately.",
+      "refs": [
+        "03C90C",
+        "02DF6F",
+        "02DF7A",
+        "02DF82",
+        "03CA94",
+        "03CD59"
+      ]
+    },
+    {
+      "base": "Blizzard Buffalo direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Current HP byte. This caller tests the complete byte for zero after a zero scan result.",
+      "refs": [
+        "03C8FE",
+        "03CA1A"
+      ]
+    },
+    {
+      "base": "Blizzard Buffalo direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Live receiver row. $01 selects flash, $0D selects beam and $13 is the ordinary body row.",
+      "refs": [
+        "03C8F9",
+        "02DF87",
+        "03CA90",
+        "03CD0A",
+        "03CD31"
+      ]
+    },
+    {
+      "base": "Blizzard Buffalo direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Weapon scan gate. The preliminary helper can force it to one independently of the row.",
+      "refs": [
+        "04D8DE"
+      ]
+    },
+    {
+      "base": "Blizzard Buffalo direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Remaining active flash helper calls. Zero on entry skips the decrement and the receiver copy.",
+      "refs": [
+        "03C906",
+        "02DF64",
+        "02DF7C",
+        "03CA8C",
+        "03CD44"
+      ]
+    },
+    {
+      "base": "Blizzard Buffalo direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Complete saved attribute byte ORed back into the live value.",
+      "refs": [
+        "03C90E",
+        "02DF68",
+        "02DF78",
+        "02DF80"
+      ]
+    },
+    {
+      "base": "Blizzard Buffalo direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Action timer shared by beam, stagger and wait. It is independent of the flash timer.",
+      "refs": [
+        "03CA7A",
+        "03CCFF",
+        "03CD16",
+        "03CD2B",
+        "03CBA8",
+        "03CD3A",
+        "03CD40",
+        "03CD53"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Shared phase byte. Original bit 1 enables the intermediate attribute OR.",
+      "refs": [
+        "02DF71"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F2F",
+      "size": 1,
+      "meaning": "Weapon column selected by the last scan. Three exact values trigger stagger after positive damage.",
+      "refs": [
+        "03CA65"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F54",
+      "size": 3,
+      "meaning": "Published primary routine, action and substate in three consecutive bytes.",
+      "refs": [
+        "03CA46",
+        "03CA4B",
+        "03CA50"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F57",
+      "size": 1,
+      "meaning": "Receiver for expiry. Initialization and beam transitions replace it. Ordinary hit entry writes only the live row.",
+      "refs": [
+        "03C8FB",
+        "03CD0C",
+        "03CD33",
+        "02DF84"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03C868",
+      "width": 2,
+      "target": "03C9F7",
+      "use": "03C863",
+      "meaning": "Offset $02 in the primary table at $03:C866, with word entries in the program bank.",
+      "bank": "03"
+    },
+    {
+      "at": "03C86A",
+      "width": 2,
+      "target": "03CD7A",
+      "use": "03C863",
+      "meaning": "Offset $04 in the primary table selects the defeat dispatch.",
+      "bank": "03"
+    },
+    {
+      "at": "03C8F6",
+      "width": 3,
+      "target": "02E15C",
+      "use": "03C8F5",
+      "meaning": "Long call to the common initializer before saving the row."
+    },
+    {
+      "at": "03C9F8",
+      "width": 3,
+      "target": "04D8D5",
+      "use": "03C9F7",
+      "meaning": "Preliminary scan gate before flash processing."
+    },
+    {
+      "at": "03C9FC",
+      "width": 3,
+      "target": "02DF64",
+      "use": "03C9FB",
+      "meaning": "Long call to the shared flash countdown."
+    },
+    {
+      "at": "03CAA3",
+      "width": 2,
+      "target": "03CCEE",
+      "use": "03CA0A",
+      "meaning": "Action $0C is a byte offset into the table at $03:CA97.",
+      "bank": "03"
+    },
+    {
+      "at": "03CAA5",
+      "width": 2,
+      "target": "03CD3A",
+      "use": "03CA0A",
+      "meaning": "Action $0E selects the stagger countdown through the adjacent word.",
+      "bank": "03"
+    },
+    {
+      "at": "03CA0E",
+      "width": 3,
+      "target": "04CB74",
+      "use": "03CA0D",
+      "meaning": "Long call to the weapon scan after the current action."
+    },
+    {
+      "at": "03CA16",
+      "width": 2,
+      "target": "03CA5F",
+      "use": "03CA15",
+      "meaning": "Program-bank local call for a surviving positive result.",
+      "bank": "03"
+    },
+    {
+      "at": "03CA2F",
+      "width": 3,
+      "target": "04CB31",
+      "use": "03CA2E",
+      "meaning": "Body contact call in the eligible zero-result path."
+    },
+    {
+      "at": "03CA81",
+      "width": 3,
+      "target": "04D0C0",
+      "use": "03CA80",
+      "meaning": "Long call to the release helper in the stagger path."
+    },
+    {
+      "at": "03CCF3",
+      "width": 2,
+      "target": "03CCF9",
+      "use": "03CCF0",
+      "meaning": "Beam substate 0 enters setup.",
+      "bank": "03"
+    },
+    {
+      "at": "03CCF5",
+      "width": 2,
+      "target": "03CD16",
+      "use": "03CCF0",
+      "meaning": "Beam substate 2 enters hold.",
+      "bank": "03"
+    },
+    {
+      "at": "03CCF7",
+      "width": 2,
+      "target": "03CD25",
+      "use": "03CCF0",
+      "meaning": "Beam substate 4 enters recovery.",
+      "bank": "03"
+    },
+    {
+      "at": "03CD37",
+      "width": 2,
+      "target": "03CBA6",
+      "use": "03CD36",
+      "meaning": "Local jump to the wait setup that overwrites the temporary timer.",
+      "bank": "03"
+    }
+  ],
+  "gaps": [
+    "Timing counts calls through the fight path. Pauses, lag, skipped actor updates, overrides, PPU output and visible blink cadence were not measured.",
+    "The saved byte is ORed in full. Only the $0E mask is explicitly cleared. This trace does not assign every sprite attribute bit or prove a particular rendered color.",
+    "The shared scan and ordinary HP arithmetic are followed at their interface here. The data bank for the receiver table is assumed to map bank $06 or its $86 mirror as in the existing X3 study. The global bank setup and other special response handlers are outside this note.",
+    "The 30 and 90 update rules are specific to Blizzard Buffalo. No universal boss invulnerability period or whole-scene parity follows from this review."
+  ]
+}

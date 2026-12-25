@@ -1,0 +1,740 @@
+{
+  "id": "x3-neon-tiger",
+  "game": "X3",
+  "title": "Neon Tiger charge jump, aerial claw and landing",
+  "summary": "Static review of the supplied USA X3 revision. The phase entry sets M8/X8. The charge action indexes bank-$13 words directly with even byte offsets. Launch stores an upward speed of eight pixels per update and a decrement of one quarter pixel per update squared. Movement precedes both comparisons. Integer player minus boss deltas must fall in [-48, 48) horizontally and [-24, 24) vertically, with unsigned 16-bit wrap after bias. On an uninterrupted search, movement 32 reaches zero vertical velocity. Movement 33 can still produce a claw because only a miss tests the new negative sign. Success commits the attack before seeking a slot. Both marker waits keep moving, and the floor probe first runs on a later dispatch of step $14. This ordering agrees with Charge, Move and Near in the managed controller.",
+  "sources": [
+    "docs/bosses/review/X3-NeonTiger.md",
+    "docs/bosses/review/neon-tiger/Timing.md",
+    "docs/bosses/review/neon-tiger/Projectiles.md",
+    "XSharp.Bosses.X3/Controllers/NeonTigerControl.cs"
+  ],
+  "blocks": [
+    {
+      "at": "13DCA0",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select the combat phase in bank $13.",
+      "notes": {
+        "13DCA0": "SEP sets both the accumulator and index widths to eight bits before the phase lookup.",
+        "13DCA2": "Phase $02 addresses the second word in the table.",
+        "13DCA4": "Use the phase directly as a byte offset in the program bank."
+      }
+    },
+    {
+      "at": "13DE40",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Call the current combat action before post-action processing.",
+      "notes": {
+        "13DE40": "First shared combat call. Its internal work is outside this review.",
+        "13DE44": "Second shared call precedes reading the action.",
+        "13DE48": "The charge action uses byte offset $0C.",
+        "13DE4A": "The indexed JSR supplies the return address for the selected charge step."
+      }
+    },
+    {
+      "at": "13E0BB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the charge step through thirteen two-byte entries.",
+      "notes": {
+        "13E0BB": "Read an even step in the range $00 through $18 for normal charge progression.",
+        "13E0BD": "Tail-dispatch in program bank $13. The first word is at $E0C0 and the final word ends at $E0D9. No explicit bounds check occurs here."
+      }
+    },
+    {
+      "at": "13E1AA",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Leave the ground claw and enter the jump preparation pose.",
+      "notes": {
+        "13E1AC": "Keep step $0A until bit 7 of the script flags is set. The return is also shared by step $0C.",
+        "13E1B0": "Schedule jump preparation at step $0C.",
+        "13E1B4": "Select script $03. Its terminal flag controls launch."
+      }
+    },
+    {
+      "at": "13E1B9",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the upward launch without displacing the body on this update.",
+      "notes": {
+        "13E1BB": "A clear terminal flag returns through $13:E1B8.",
+        "13E1BF": "Step $0E runs the movement and proximity checks on the next dispatch.",
+        "13E1C3": "Set the high byte of the upward velocity to eight.",
+        "13E1C5": "Clear the fractional byte to complete $0800.",
+        "13E1C7": "Clear horizontal fractional velocity.",
+        "13E1C9": "Clear the signed horizontal high byte. The horizontal acceleration byte at +$1F is untouched here.",
+        "13E1CD": "Set vertical deceleration to $40 units of 1/256 pixel per update squared.",
+        "13E1D1": "Select script $05 before returning."
+      }
+    },
+    {
+      "at": "13E1D6",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Test horizontal and vertical distance after applying both acceleration and motion.",
+      "notes": {
+        "13E1D6": "Subtract the acceleration bytes from stored velocities and apply the new velocities to the coordinates.",
+        "13E1DA": "Use a horizontal radius of 48 pixels.",
+        "13E1DC": "Compare the integer X difference using the biased unsigned test.",
+        "13E1E0": "A horizontal miss skips the vertical comparison and reaches the velocity sign test.",
+        "13E1E2": "Use a vertical radius of 24 pixels.",
+        "13E1E4": "Compare integer Y with the same asymmetric endpoints.",
+        "13E1E8": "A vertical hit after a horizontal hit wins even on the first descending update."
+      }
+    },
+    {
+      "at": "13E1EA",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "On a miss, end the search only for strictly negative native vertical velocity.",
+      "notes": {
+        "13E1EA": "Test the high byte of updated velocity, whose native positive direction is up.",
+        "13E1EC": "A zero or positive value keeps step $0E. The apex still permits a later test.",
+        "13E1F0": "Switch to the landing search at step $14 without another movement on this update.",
+        "13E1F4": "Select falling script $0B on the missed-attack path."
+      }
+    },
+    {
+      "at": "13E1F9",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Commit to one air claw and start its script even when the hostile pool is full.",
+      "notes": {
+        "13E1FB": "Step $10 is committed before allocation, so a failed attempt cannot retry through the proximity check.",
+        "13E1FF": "Send cue ID $73 before requesting a slot.",
+        "13E205": "Set claw variant 1 for the aerial form.",
+        "13E207": "Attempt allocation. This caller does not branch on the result.",
+        "13E20C": "Start script $10 on either allocation result."
+      }
+    },
+    {
+      "at": "13E211",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the active marker while continuing airborne movement.",
+      "notes": {
+        "13E211": "Apply gravity and move before sampling the script flags.",
+        "13E217": "Check the attack marker independently of the terminal flag.",
+        "13E219": "No marker keeps the current step.",
+        "13E21D": "Advance to $12 once, with no additional child allocation."
+      }
+    },
+    {
+      "at": "13E220",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the terminal marker of the air strike.",
+      "notes": {
+        "13E220": "Continue accelerated motion without the floor probe.",
+        "13E226": "A clear bit 7 leaves the controller waiting in $12.",
+        "13E22A": "Schedule $14 and retain the current script. The missed-attack route selected $0B separately."
+      }
+    },
+    {
+      "at": "13E22D",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Begin the floor test and fall through to the landing marker check on contact.",
+      "notes": {
+        "13E22D": "Move before requesting terrain resolution.",
+        "13E231": "Run the terrain helper before inspecting the contact mask.",
+        "13E237": "Only floor bit $04 is tested here.",
+        "13E239": "A miss shares the preceding RTS at $13:E22C.",
+        "13E23D": "Record landing step $16.",
+        "13E241": "Send cue ID $70 for the landing.",
+        "13E247": "Select script $0C. Execution immediately reaches the step $16 check."
+      }
+    },
+    {
+      "at": "13E24B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Wait on the landing pose and arm charge recovery.",
+      "notes": {
+        "13E24B": "Read the fresh flags on the contact update or the current flags on a later dispatch.",
+        "13E24D": "Wait for the terminal marker before starting the countdown.",
+        "13E251": "Enter recovery step $18.",
+        "13E255": "Set ten updates for the first charge-level decrement.",
+        "13E259": "Select script zero during recovery."
+      }
+    },
+    {
+      "at": "13E25E",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Count down each remaining nonfinal charge level.",
+      "notes": {
+        "13E25E": "Decrement the timer before testing it.",
+        "13E260": "Return immediately while the timer is nonzero.",
+        "13E262": "Consume one charge level after ten updates.",
+        "13E264": "Zero selects the final restoration path.",
+        "13E268": "Reload ten for another interval.",
+        "13E26A": "Refresh the level-dependent state after decrement.",
+        "13E26D": "Skip receiver restoration while any charge remains."
+      }
+    },
+    {
+      "at": "13E26F",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the idle action and both receiver values at zero charge.",
+      "notes": {
+        "13E26F": "Refresh again at level zero.",
+        "13E274": "Reselect script zero.",
+        "13E278": "Return to action zero.",
+        "13E27A": "Clear the charge step.",
+        "13E27E": "Restore receiver $19.",
+        "13E280": "Write the same value to the saved receiver in low RAM."
+      }
+    },
+    {
+      "at": "13E401",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate a claw with 16-bit slot indexing and an 8-bit accumulator.",
+      "notes": {
+        "13E401": "Widen both index registers while preserving byte-sized writes.",
+        "13E403": "Request a hostile slot in X.",
+        "13E407": "A nonzero result skips all slot writes and goes directly to width restoration.",
+        "13E409": "Initialize the shared projectile fields on success.",
+        "13E40C": "Read the variant from the parent direct page.",
+        "13E40E": "Copy the variant into the new slot.",
+        "13E413": "Set the child subtype to $02, identifying the claw path.",
+        "13E416": "Both paths restore eight-bit index registers."
+      }
+    },
+    {
+      "at": "13E461",
+      "count": 23,
+      "m": 8,
+      "x": 16,
+      "role": "Populate the new hostile record and store its parent direct-page address.",
+      "notes": {
+        "13E461": "The claw allocator already entered with X and Y wide.",
+        "13E463": "Increment the slot status byte.",
+        "13E468": "Install hostile type $25.",
+        "13E46D": "Copy the parent byte at +$18.",
+        "13E473": "Store the parent assembly number plus one.",
+        "13E478": "Combine the two parent attribute bytes before adding two.",
+        "13E47D": "Write the resulting byte to the slot.",
+        "13E480": "Use 16-bit transfers for coordinates and owner address.",
+        "13E484": "Copy integer X, excluding the fractional byte.",
+        "13E489": "Copy integer Y, excluding the fractional byte.",
+        "13E48C": "TDC retrieves the current parent direct-page base.",
+        "13E48D": "Store that 16-bit base as the owner reference, with no bank byte.",
+        "13E490": "Narrow A and keep indexes wide for the caller."
+      }
+    },
+    {
+      "at": "02D6F8",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Apply unsigned acceleration bytes to signed velocity words before integration.",
+      "notes": {
+        "02D6F8": "Save the caller status, including both width bits.",
+        "02D6F9": "Use word arithmetic for both components.",
+        "02D6FE": "Zero-extend the low acceleration byte.",
+        "02D701": "Compute acceleration minus old vertical velocity.",
+        "02D706": "The complement and increment reverse that difference.",
+        "02D707": "Store old vertical velocity minus the unsigned value at +$1E.",
+        "02D70C": "Keep the horizontal acceleration byte at +$1F.",
+        "02D70F": "Apply the same reversed subtraction to X.",
+        "02D715": "Store the updated horizontal velocity.",
+        "02D717": "Enter the position integrator after its own status save."
+      }
+    },
+    {
+      "at": "02D78F",
+      "count": 16,
+      "m": 16,
+      "x": 8,
+      "role": "Integrate X by addition and Y by subtraction in native coordinates.",
+      "notes": {
+        "02D78F": "Clear carry and select 16-bit A for the fractional and low integer position bytes.",
+        "02D795": "Write the low X word after adding signed horizontal velocity.",
+        "02D79D": "A nonnegative high velocity byte keeps A at zero. A negative byte produces $FF for sign extension.",
+        "02D7A2": "Propagate the carry and sign extension into the X page.",
+        "02D7A9": "Subtract native vertical velocity with carry set, so positive velocity moves upward.",
+        "02D7AB": "Store the fractional and low integer Y bytes. The page adjustment follows this excerpt."
+      }
+    },
+    {
+      "at": "02DA99",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Compute the horizontal half-open proximity interval.",
+      "notes": {
+        "02DA99": "Preserve caller flags for restoration before the carry result.",
+        "02DA9A": "Use 16-bit arithmetic while Y remains eight bits.",
+        "02DAA0": "Store the zero-extended radius from Y.",
+        "02DAA4": "Store twice the radius for an unsigned comparison.",
+        "02DAAB": "Subtract the boss integer X from the player integer X.",
+        "02DAAE": "Bias by one radius, wrapping at 16 bits.",
+        "02DAB1": "Accept only values below twice the radius.",
+        "02DAB4": "At or above the limit, return with carry set.",
+        "02DAB6": "Otherwise restore the caller status and explicitly clear carry."
+      }
+    },
+    {
+      "at": "02DAB8",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Repeat the biased interval check with player and body Y.",
+      "notes": {
+        "02DAB8": "The caller enters this independent long call in eight-bit mode.",
+        "02DABF": "Store the vertical radius in the same temporary word.",
+        "02DAC3": "Store its doubled value.",
+        "02DACA": "Compute player integer Y minus body integer Y.",
+        "02DACD": "Bias the difference by the radius.",
+        "02DAD0": "Compare as an unsigned word, including the negative endpoint only.",
+        "02DAD3": "Branch to the miss return or fall through to the hit return."
+      }
+    },
+    {
+      "at": "02DAD5",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Restore status for an in-range result.",
+      "notes": {
+        "02DAD5": "Recover the M8/X8 status saved by the tested axis."
+      }
+    },
+    {
+      "at": "02DAD6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return an accepted coordinate.",
+      "notes": {
+        "02DAD6": "Clear carry after PLP to preserve the comparison outcome."
+      }
+    },
+    {
+      "at": "02DAD8",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Restore status for an out-of-range result.",
+      "notes": {
+        "02DAD8": "Recover the caller status before setting the result flag."
+      }
+    },
+    {
+      "at": "02DAD9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return a rejected coordinate.",
+      "notes": {
+        "02DAD9": "Set carry for either axis outside its interval."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Neon Tiger direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase byte offset. Combat uses $02.",
+      "refs": [
+        "13DCA2"
+      ]
+    },
+    {
+      "base": "Neon Tiger direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even combat action offset. Charge uses $0C and recovery clears it to zero.",
+      "refs": [
+        "13DE48",
+        "13E278"
+      ]
+    },
+    {
+      "base": "Neon Tiger direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even byte offset into the charge subtable. $0C prepares launch, $0E seeks, $10 and $12 wait on attack markers, $14 probes the floor, $16 lands and $18 recovers.",
+      "refs": [
+        "13E0BB",
+        "13E1BF",
+        "13E1F0",
+        "13E1FB",
+        "13E21D",
+        "13E22A",
+        "13E23D",
+        "13E251",
+        "13E27A"
+      ]
+    },
+    {
+      "base": "Neon Tiger direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X position with fractional byte first and 16-bit integer at +$05. The range helper and initial claw copy omit the fraction.",
+      "refs": [
+        "02D791",
+        "02D795",
+        "02D7A2",
+        "02DAAB",
+        "13E482"
+      ]
+    },
+    {
+      "base": "Neon Tiger direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y position with fractional byte first and 16-bit integer at +$08. The positive screen direction is down.",
+      "refs": [
+        "02D7A7",
+        "02D7AB",
+        "02DACA",
+        "13E487"
+      ]
+    },
+    {
+      "base": "Neon Tiger direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script flags. Bit $40 gates the active step and bit $80 gates terminal transitions.",
+      "refs": [
+        "13E1B9",
+        "13E215",
+        "13E224",
+        "13E24B"
+      ]
+    },
+    {
+      "base": "Neon Tiger direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in 1/256 pixel per update, cleared at launch.",
+      "refs": [
+        "13E1C7",
+        "13E1C9",
+        "02D715",
+        "02D793"
+      ]
+    },
+    {
+      "base": "Neon Tiger direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed native vertical velocity in 1/256 pixel per update. Launch stores $0800 and the miss branch inspects the high byte after acceleration.",
+      "refs": [
+        "13E1C3",
+        "13E1C5",
+        "02D707",
+        "02D7A9",
+        "13E1EA"
+      ]
+    },
+    {
+      "base": "Neon Tiger direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned vertical acceleration subtracted from stored upward speed every motion call. $40 equals 0.25 pixel per update squared.",
+      "refs": [
+        "13E1CD",
+        "02D6FC",
+        "02D6FE"
+      ]
+    },
+    {
+      "base": "Neon Tiger direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Unsigned horizontal decrement used even during the jump. No write to this byte appears in the launch block.",
+      "refs": [
+        "02D70A",
+        "02D70C"
+      ]
+    },
+    {
+      "base": "Neon Tiger direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver restored to $19 when the recovery counter reaches zero.",
+      "refs": [
+        "13E27E"
+      ]
+    },
+    {
+      "base": "Neon Tiger direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Contact mask after terrain processing. Bit $04 selects the landing branch.",
+      "refs": [
+        "13E235",
+        "13E237"
+      ]
+    },
+    {
+      "base": "Neon Tiger direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Charge level decremented once per expired ten-update recovery interval.",
+      "refs": [
+        "13E262"
+      ]
+    },
+    {
+      "base": "Neon Tiger direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Recovery timer expressed in body updates. Reloaded with ten while levels remain.",
+      "refs": [
+        "13E255",
+        "13E25E",
+        "13E268"
+      ]
+    },
+    {
+      "base": "Neon Tiger direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Claw variant byte set to one by the aerial path and copied on successful allocation.",
+      "refs": [
+        "13E205",
+        "13E40C"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X used by the horizontal range check.",
+      "refs": [
+        "02DAA7"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player integer Y used by the vertical range check.",
+      "refs": [
+        "02DAC6"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F57",
+      "size": 1,
+      "meaning": "Saved receiver restored together with the active one.",
+      "refs": [
+        "13E280"
+      ]
+    },
+    {
+      "base": "Hostile slot indexed by X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Hostile type byte set to $25.",
+      "refs": [
+        "13E468"
+      ]
+    },
+    {
+      "base": "Hostile slot indexed by X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Claw variant copied from the body. One selects the air form.",
+      "refs": [
+        "13E40E"
+      ]
+    },
+    {
+      "base": "Hostile slot indexed by X",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Little-endian direct-page base of the parent. This value is produced dynamically by TDC.",
+      "refs": [
+        "13E48C",
+        "13E48D"
+      ]
+    },
+    {
+      "base": "Hostile slot indexed by X",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Claw dispatch offset $02 written only on successful allocation.",
+      "refs": [
+        "13E413"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "13DCA9",
+      "width": 2,
+      "bank": "13",
+      "target": "13DE40",
+      "use": "13DCA4",
+      "meaning": "Phase $02 in the bank-$13 word table at $DCA7."
+    },
+    {
+      "at": "13DECC",
+      "width": 2,
+      "bank": "13",
+      "target": "13E0BB",
+      "use": "13DE4A",
+      "meaning": "Charge action $0C in the eight-word combat table at $DEC0."
+    },
+    {
+      "at": "13E0CA",
+      "width": 2,
+      "bank": "13",
+      "target": "13E1AA",
+      "use": "13E0BD",
+      "meaning": "Charge step $0A selects ground claw completion through a bank-$13 word at $E0C0 plus the unscaled byte offset."
+    },
+    {
+      "at": "13E0CC",
+      "width": 2,
+      "bank": "13",
+      "target": "13E1B9",
+      "use": "13E0BD",
+      "meaning": "Charge step $0C selects launch through a bank-$13 word at $E0C0 plus the unscaled byte offset."
+    },
+    {
+      "at": "13E0CE",
+      "width": 2,
+      "bank": "13",
+      "target": "13E1D6",
+      "use": "13E0BD",
+      "meaning": "Charge step $0E selects airborne search through a bank-$13 word at $E0C0 plus the unscaled byte offset."
+    },
+    {
+      "at": "13E0D0",
+      "width": 2,
+      "bank": "13",
+      "target": "13E211",
+      "use": "13E0BD",
+      "meaning": "Charge step $10 selects active-marker wait through a bank-$13 word at $E0C0 plus the unscaled byte offset."
+    },
+    {
+      "at": "13E0D2",
+      "width": 2,
+      "bank": "13",
+      "target": "13E220",
+      "use": "13E0BD",
+      "meaning": "Charge step $12 selects terminal-marker wait through a bank-$13 word at $E0C0 plus the unscaled byte offset."
+    },
+    {
+      "at": "13E0D4",
+      "width": 2,
+      "bank": "13",
+      "target": "13E22D",
+      "use": "13E0BD",
+      "meaning": "Charge step $14 selects floor probe through a bank-$13 word at $E0C0 plus the unscaled byte offset."
+    },
+    {
+      "at": "13E0D6",
+      "width": 2,
+      "bank": "13",
+      "target": "13E24B",
+      "use": "13E0BD",
+      "meaning": "Charge step $16 selects landing wait through a bank-$13 word at $E0C0 plus the unscaled byte offset."
+    },
+    {
+      "at": "13E0D8",
+      "width": 2,
+      "bank": "13",
+      "target": "13E25E",
+      "use": "13E0BD",
+      "meaning": "Charge step $18 selects charge recovery through a bank-$13 word at $E0C0 plus the unscaled byte offset."
+    },
+    {
+      "at": "13E1D7",
+      "width": 3,
+      "bank": "02",
+      "target": "02D6F8",
+      "use": "13E1D6",
+      "meaning": "Integrate accelerated movement before the range checks."
+    },
+    {
+      "at": "13E1DD",
+      "width": 3,
+      "bank": "02",
+      "target": "02DA99",
+      "use": "13E1DC",
+      "meaning": "Horizontal radius test."
+    },
+    {
+      "at": "13E1E5",
+      "width": 3,
+      "bank": "02",
+      "target": "02DAB8",
+      "use": "13E1E4",
+      "meaning": "Vertical radius test."
+    },
+    {
+      "at": "13E208",
+      "width": 2,
+      "bank": "13",
+      "target": "13E401",
+      "use": "13E207",
+      "meaning": "Attempt to allocate a claw in the current program bank."
+    },
+    {
+      "at": "13E20D",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "13E20C",
+      "meaning": "Select the aerial claw script regardless of slot availability."
+    },
+    {
+      "at": "13E232",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "13E231",
+      "meaning": "Resolve terrain contact before the floor-bit test."
+    },
+    {
+      "at": "13E404",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "13E403",
+      "meaning": "Request a free hostile slot."
+    },
+    {
+      "at": "13E40A",
+      "width": 2,
+      "bank": "13",
+      "target": "13E461",
+      "use": "13E409",
+      "meaning": "Populate the new slot and retain the parent address."
+    }
+  ],
+  "gaps": [
+    "The movement counts follow from arithmetic with no intervening action changes. No emulator, controller playback or whole-scene comparison was run.",
+    "The native acceleration helper also reads +$1F. Managed Move assumes no horizontal acceleration here. Confirm the prior value across all charge entry and interruption paths before asserting equivalence.",
+    "The motion excerpt ends at the low Y word write. Its upper page adjustment, the implementation of terrain resolution, damage interruptions and the child contact loop are outside these blocks."
+  ]
+}

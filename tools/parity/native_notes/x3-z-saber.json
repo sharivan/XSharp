@@ -1,0 +1,1261 @@
+{
+  "id": "x3-z-saber",
+  "game": "X3",
+  "title": "Z-Saber stock, action dispatch and marker timing",
+  "summary": "A fresh Shot edge can consume nonzero +B7 after weapon and stock checks. The dispatcher consumes it before classifying +02, including an unmatched return. The +7D or +AA conflict instead sets +AC bit 5 and preserves the stock. Count the first action entry as update 1. On continuous ground contact with no Jump and selection zero or $12, the ground entry already decrements the first duration. Allocation is attempted on update 7 and the old terminal flag ends the action on update 53 for X or 44 for the +B6 nonzero path. Air entry returns without decrementing, shifting uninterrupted air allocation to update 8 and termination to 54 or 45 respectively. These are static results from the pinned X3 USA image. Normal player code uses byte registers as shown by adjacent byte immediate loads, +02 and +03 indexing and the SEP at the action setters. The weapon search returns M8 X16. Animation helpers save and restore caller status. The blocks below use the normal X8 path at joins with the failed search.",
+  "sources": [
+    "docs/parity/secret-techniques.md",
+    "tools/parity/extract_secret_techniques.py",
+    "XSharp/Engine/Players/X3SaberActionControl.cs",
+    "XSharp/Engine/Players/X3SaberAnimation.cs",
+    "XSharp/Engine/Players/X3SaberData.g.cs",
+    "XSharp.Tests/SaberControlTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "04AC46",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Release from the ordinary full charge phase.",
+      "notes": {
+        "04AC4A": "Held Shot branches into continued charging.",
+        "04AC4C": "Run the charge release helper.",
+        "04AC51": "Preserve the current blink counters if +8F is already set.",
+        "04AC57": "Check the current action against the release exclusions.",
+        "04AC5A": "A matching exclusion exits through phase clear.",
+        "04AC5E": "Queue request $08 before testing whether to store a saber.",
+        "04AC60": "Clear the request modifier.",
+        "04AC64": "Restrict this storage path to X.",
+        "04AC68": "Require selection zero here.",
+        "04AC6D": "Require ownership bit 7.",
+        "04AC74": "The arm upgrade bypasses the ordinary storage path.",
+        "04AC78": "Store the literal value 1.",
+        "04AC7A": "Enable blinking and seed its countdown with the same byte.",
+        "04AC80": "Select the saber palette pair beginning at $08.",
+        "04AC84": "Set the stored charge phase to $0C."
+      }
+    },
+    {
+      "at": "04AC87",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Exit without entering the stored phase.",
+      "notes": {
+        "04AC87": "Clear +58 only. This instruction does not clear an existing +B7."
+      }
+    },
+    {
+      "at": "04ACB8",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Test held Shot in the higher charge phase.",
+      "notes": {
+        "04ACBC": "Continue toward maximum charge only while Shot remains down."
+      }
+    },
+    {
+      "at": "04ACF8",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Maximum charge sets two stocks and conditionally stores the saber.",
+      "notes": {
+        "04ACFA": "Set the held input latch.",
+        "04ACFC": "Increment the byte charge count before comparing it.",
+        "04AD02": "Below $C8 (200), return without updating the stocks.",
+        "04AD06": "Enter phase $0A.",
+        "04AD0A": "Set both +8E and +8F to 2.",
+        "04AD10": "For the other character, branch directly to the store with +B6 in A.",
+        "04AD14": "For X, reject a nonzero selection.",
+        "04AD19": "The ownership byte must have its high bit set.",
+        "04AD1B": "Copy the entire byte in A into +B7. In particular, X retains any lower bits of $1FB2.",
+        "04AD1F": "Select the saber blink pair.",
+        "04AD21": "Skip the alternate palette index."
+      }
+    },
+    {
+      "at": "04AD23",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Maximum charge exit.",
+      "notes": {
+        "04AD25": "X without the saber selects palette index $04.",
+        "04AD27": "Common return, also taken by the below-threshold branch."
+      }
+    },
+    {
+      "at": "04AB61",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Order of stock and palette checks in the charge dispatcher.",
+      "notes": {
+        "04AB61": "Process the stored arm shot first.",
+        "04AB64": "Check the saber stock next.",
+        "04AB67": "Update the palette program after admission."
+      }
+    },
+    {
+      "at": "04AEBD",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Reject invalid input before stock consumption.",
+      "notes": {
+        "04AEBF": "The nonzero character selector skips the X ownership test.",
+        "04AEC4": "X requires bit 7 of $1FB2.",
+        "04AECA": "An existing bit 5 latch blocks the request.",
+        "04AED0": "An outstanding second stock or weapon request blocks the saber.",
+        "04AED4": "Reject a nonzero +6E.",
+        "04AEDA": "Require a fresh Shot edge, mask $40 in +3B.",
+        "04AEDE": "Zero means there is no stored saber.",
+        "04AEE2": "Selection zero is accepted.",
+        "04AEE6": "Only $12 is also accepted.",
+        "04AEEC": "Both lock bytes must be zero to consume the saber.",
+        "04AEF0": "When blocked, set bit 5 without modifying +B7.",
+        "04AEF2": "Skip all action changes."
+      }
+    },
+    {
+      "at": "04AEF4",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Consume before choosing a ground, support or air route.",
+      "notes": {
+        "04AEF4": "Clear the saber stock before any action classification.",
+        "04AEF6": "Call the palette reset helper, which can skip the reset if +AC bit 7 is set.",
+        "04AEF9": "Classify +02 using both Z and V as return values.",
+        "04AEFC": "When Z is clear, try the separate air classifier.",
+        "04AEFE": "Z set and V clear requests ground $5C.",
+        "04AF02": "Z and V set queue $20 for the support handlers.",
+        "04AF04": "Clear the modifier without spawning the weapon."
+      }
+    },
+    {
+      "at": "04AF07",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ground action tail call.",
+      "notes": {
+        "04AF07": "Enter the $5C setter, including dash classifications."
+      }
+    },
+    {
+      "at": "04AF0A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Air action classification.",
+      "notes": {
+        "04AF0A": "Test for one of six air actions.",
+        "04AF0D": "If no state matched, return with +B7 already consumed.",
+        "04AF0F": "Request action $5E."
+      }
+    },
+    {
+      "at": "04AF12",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Admission return.",
+      "notes": {
+        "04AF12": "Both early rejection and post-consumption classification failure can reach this return."
+      }
+    },
+    {
+      "at": "04ADEB",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Classify actions by Z and V without testing floor contact.",
+      "notes": {
+        "04ADEB": "Test the current action byte. Equality branches preserve Z.",
+        "04ADF9": "$00, $02, $04 and $0A share the V-clear exit.",
+        "04ADFD": "$10 and $12 use the V-set exit.",
+        "04AE05": "$14 also selects the ground route.",
+        "04AE0D": "$68 and $6A are classified with ground actions.",
+        "04AE11": "$20 matches the same route.",
+        "04AE15": "$54 matches before the final comparison.",
+        "04AE17": "The final compare sets Z for $56 and clears it for unmatched actions.",
+        "04AE19": "Clear V while preserving the prior Z value."
+      }
+    },
+    {
+      "at": "04AE1C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Support route.",
+      "notes": {
+        "04AE1C": "Set V and retain Z from the action match."
+      }
+    },
+    {
+      "at": "04AE1F",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Air classifier.",
+      "notes": {
+        "04AE1F": "Test $06, $08, $24, $26, $28 and $2A in order.",
+        "04AE33": "A match returns with Z set.",
+        "04AE35": "The final comparison supplies Z on fallthrough."
+      }
+    },
+    {
+      "at": "04A363",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "First support request consumer.",
+      "notes": {
+        "04A367": "Any request except $20 takes the ordinary path.",
+        "04A369": "Consume $20.",
+        "04A36D": "Defer action code $08.",
+        "04A36F": "Rejoin the support handler."
+      }
+    },
+    {
+      "at": "04A43B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Second support request consumer.",
+      "notes": {
+        "04A43F": "Bypass this special case for other requests.",
+        "04A441": "Consume $20.",
+        "04A445": "Select the same deferred code.",
+        "04A447": "Continue at the second handler exit."
+      }
+    },
+    {
+      "at": "04823F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Action table and post-action dispatch.",
+      "notes": {
+        "04823F": "Use +02 as a byte offset into program-bank words.",
+        "048241": "Call the selected player action.",
+        "048246": "Clear bits $29 of +AC after returning from the action.",
+        "048248": "Process a deferred request after the main action."
+      }
+    },
+    {
+      "at": "04A600",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Deferred dispatch guard.",
+      "notes": {
+        "04A602": "A zero request returns without indexing the table."
+      }
+    },
+    {
+      "at": "04A605",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Deferred dispatch offset.",
+      "notes": {
+        "04A606": "Subtract two from the even request. $08 selects byte offset six.",
+        "04A609": "Clear the request before the indirect jump.",
+        "04A60B": "Use the fourth word at $04:A614 for the saber."
+      }
+    },
+    {
+      "at": "04A881",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select grounded saber.",
+      "notes": {
+        "04A881": "Force byte accumulator and indices.",
+        "04A885": "Install action $5C."
+      }
+    },
+    {
+      "at": "04A896",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select airborne saber.",
+      "notes": {
+        "04A896": "Force byte accumulator and indices.",
+        "04A89A": "Install action $5E."
+      }
+    },
+    {
+      "at": "04B900",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Common action setter.",
+      "notes": {
+        "04B900": "Set +02 without modifying either velocity.",
+        "04B902": "Reset the substate to entry zero."
+      }
+    },
+    {
+      "at": "0494EA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Ground substate dispatch.",
+      "notes": {
+        "0494EC": "Index $94EF by the even substate. Offsets 0, 2 and 4 address entry, running and return."
+      }
+    },
+    {
+      "at": "0494F5",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize ground action and immediately test the current marker.",
+      "notes": {
+        "0494F7": "Subsequent updates begin at $950C.",
+        "0494F9": "Choose the character and equipment assembly.",
+        "0494FC": "Set the character-dependent player collision pointer.",
+        "049502": "Add the saved phase to the ground selector base zero.",
+        "049504": "The selector load itself leaves the full duration in +13. Ground entry continues to the handler on this same update.",
+        "049507": "Consume the saved phase.",
+        "049509": "Set the ground family and fall straight through to $950C. There is no return here.",
+        "04950E": "Nonterminal entries continue immediately to input and floor checks.",
+        "049510": "Bit 7 ends the action before the duration counter decrements.",
+        "04950C": "Test the flags just loaded on entry, or retained from the previous tick on subsequent calls."
+      }
+    },
+    {
+      "at": "049513",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Fresh Jump or missing floor can transition to air.",
+      "notes": {
+        "049517": "Fresh Jump goes directly to the transition test.",
+        "04951D": "Ground contact without Jump leads to the emission gate.",
+        "04951F": "Loss of support first clears both bytes of vertical speed.",
+        "049525": "Selection zero can transition to the airborne slash.",
+        "049529": "Selection $12 can do the same.",
+        "04952B": "Other selections take the fall path."
+      }
+    },
+    {
+      "at": "04952E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Jump selection test.",
+      "notes": {
+        "049530": "Zero preserves the slash.",
+        "049534": "$12 also preserves it.",
+        "049536": "Other selections take the ordinary jump route."
+      }
+    },
+    {
+      "at": "049539",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Carry the old phase into an airborne action.",
+      "notes": {
+        "04953D": "Save only the phase nibble. Jump or support loss precedes emission and skips the current countdown.",
+        "04953F": "Apply the jump impulse even on qualifying support loss.",
+        "049542": "Request $5E. The next action call loads the air phase and returns. A saved phase two emits on the following uninterrupted air step."
+      }
+    },
+    {
+      "at": "049545",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Grounded selection test.",
+      "notes": {
+        "049547": "Selection zero may emit.",
+        "04954B": "$12 may also emit.",
+        "04954D": "Otherwise clear the action."
+      }
+    },
+    {
+      "at": "049550",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Ground marker and search.",
+      "notes": {
+        "049552": "When bit 6 is clear, branch to $94DC. This includes phase zero on the very first grounded update.",
+        "049554": "Look for a free slot. The search returns with 16-bit indices."
+      }
+    },
+    {
+      "at": "049558",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Ground slot result.",
+      "notes": {
+        "049558": "A failed allocation skips creation but still advances the script. X stays 16-bit on that branch.",
+        "04955A": "Initialize the blade in the free slot.",
+        "04955F": "Store the ground family in the weapon.",
+        "049562": "Mirror that value globally.",
+        "049565": "Restore byte indices on success.",
+        "049567": "Advance even on failure. This JMP has no width-dependent operand."
+      }
+    },
+    {
+      "at": "0494DC",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Shared old marker test.",
+      "notes": {
+        "0494DE": "For the initial flags $00, bit 7 is clear. Branch to $94E6 on the entry update.",
+        "0494E0": "The other branch invokes the shared cleanup helper.",
+        "0494E3": "Leave the action."
+      }
+    },
+    {
+      "at": "0494E6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ground clock tail call.",
+      "notes": {
+        "0494E6": "Tail-call the advance wrapper even on ground entry. The first three-tick record has two ticks left after update 1."
+      }
+    },
+    {
+      "at": "049B2F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Air substate dispatch.",
+      "notes": {
+        "049B31": "Index the three program-bank words at $9B34 by +03."
+      }
+    },
+    {
+      "at": "049B3A",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Air action setup.",
+      "notes": {
+        "049B3C": "Substate two begins next update.",
+        "049B3E": "Clear +64.",
+        "049B42": "Set the vertical acceleration byte to $40.",
+        "049B44": "Set the saber assembly.",
+        "049B47": "Set the player collision pointer.",
+        "049B4C": "X uses the setup at $9B58.",
+        "049B50": "The nonzero character writes the pair $47 and $DB.",
+        "049B56": "Continue at the common selector load."
+      }
+    },
+    {
+      "at": "049B58",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Air entry returns before moving or advancing the clock.",
+      "notes": {
+        "049B5A": "X writes the pair $34 and $D3.",
+        "049B63": "Use $0E plus the saved phase.",
+        "049B65": "Select the corresponding airborne record.",
+        "049B68": "Clear the consumed phase.",
+        "049B6C": "Set the global family to seven.",
+        "049B6F": "Return without testing an emission marker or decrementing the selected duration, including on a resumed phase."
+      }
+    },
+    {
+      "at": "049B70",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Landing takes priority over the airborne emission gate.",
+      "notes": {
+        "049B74": "No floor contact continues to the air movement path.",
+        "049B7A": "Preserve the current phase, excluding high flag bits.",
+        "049B7C": "Clear +2F before selecting the landing route.",
+        "049B80": "Selection zero resumes on the ground.",
+        "049B84": "$12 does too.",
+        "049B86": "Other selections exit the action."
+      }
+    },
+    {
+      "at": "049B89",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Landing tail call.",
+      "notes": {
+        "049B89": "Set $5C without advancing the air clock. The next grounded action call immediately tests the reloaded phase, including any pending emission or terminal flag."
+      }
+    },
+    {
+      "at": "049BEE",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Air selection after movement checks.",
+      "notes": {
+        "049BF0": "Zero reaches the emission test.",
+        "049BF4": "$12 reaches it too.",
+        "049BF6": "Other selections exit via the fall route."
+      }
+    },
+    {
+      "at": "049BF9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Air marker and search.",
+      "notes": {
+        "049BFB": "Without bit 6, go straight to the terminal test.",
+        "049BFD": "Use the same slot search as on the ground."
+      }
+    },
+    {
+      "at": "049C01",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Air slot result.",
+      "notes": {
+        "049C01": "Failure skips the slot writes. The terminal test then has X16 instead of X8.",
+        "049C03": "Initialize the same blade type.",
+        "049C08": "Use family seven in the blade.",
+        "049C0B": "Mirror the family globally.",
+        "049C0E": "Restore byte indices after success."
+      }
+    },
+    {
+      "at": "049C10",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Air terminal test.",
+      "notes": {
+        "049C12": "Advance only if bit 7 of the old flags is clear.",
+        "049C16": "Set bit 2 in +87.",
+        "049C18": "Exit through the ordinary fall setter."
+      }
+    },
+    {
+      "at": "049C1B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Air clock advance.",
+      "notes": {
+        "049C1B": "Decrement the old duration before the remaining air motion code. A full weapon pool does not retry a one-tick marker."
+      }
+    },
+    {
+      "at": "049CDC",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the chosen blade slot with 16-bit X.",
+      "notes": {
+        "049CDC": "Clear the slot byte at +18.",
+        "049CDF": "Clear the saved phase.",
+        "049CE3": "Write $04 at slot +12.",
+        "049CE8": "Install weapon $02.",
+        "049CED": "Copy the character selector into the subtype.",
+        "049CF0": "Clear any remaining saber stock.",
+        "049CF2": "Reset palette state with caller width preserved by PHP and PLP.",
+        "049CF5": "Rejoin the slot activation tail."
+      }
+    },
+    {
+      "at": "049CD6",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Activate the slot.",
+      "notes": {
+        "049CD6": "Increment the first byte of the free slot.",
+        "049CD9": "Increment the player weapon count."
+      }
+    },
+    {
+      "at": "04A68A",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the alternate character assembly.",
+      "notes": {
+        "04A68C": "X takes the equipment-dependent route.",
+        "04A691": "Copy the alternate pair into +31 and +32.",
+        "04A69A": "Choose assembly $4B.",
+        "04A69E": "Write $FF to the three companion records."
+      }
+    },
+    {
+      "at": "04A6A8",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the X assembly.",
+      "notes": {
+        "04A6AB": "Copy the X pair into +31 and +32.",
+        "04A6B2": "Default to $33.",
+        "04A6B9": "Keep $33 unless the low equipment bit selects $34.",
+        "04A6BD": "Store the assembly index used by the script loader."
+      }
+    },
+    {
+      "at": "04B8F4",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Record the selector and load a script.",
+      "notes": {
+        "04B8F4": "Remember the selected start phase.",
+        "04B8F6": "Read the first entry without ticking."
+      }
+    },
+    {
+      "at": "04B8FB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Advance wrapper.",
+      "notes": {
+        "04B8FB": "Call the duration and marker reader."
+      }
+    },
+    {
+      "at": "04B967",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve an assembly and its selector in two indexing stages.",
+      "notes": {
+        "04B969": "Use 16-bit accumulator and indices.",
+        "04B96B": "Save A including its hidden high byte.",
+        "04B970": "Use only the assembly byte at +16.",
+        "04B978": "Build 3 times the assembly index.",
+        "04B97C": "Load the low word of the long table pointer.",
+        "04B980": "Temporarily use +14 as the selector table base.",
+        "04B984": "Load its bank byte separately.",
+        "04B989": "Select the table bank for indirect reads.",
+        "04B98F": "Recover only the selector byte.",
+        "04B992": "Scale by two. This shift also clears carry for any byte value.",
+        "04B994": "Read a little-endian relative offset at the selected word.",
+        "04B996": "Add the base, producing the first script record."
+      }
+    },
+    {
+      "at": "04B94A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Advance one tick, falling through to the next record only at zero.",
+      "notes": {
+        "04B94C": "Force byte registers after saving caller state.",
+        "04B94E": "On a supported ground start this runs on update 1. On an uninterrupted air start it first runs on update 2.",
+        "04B950": "A nonzero duration leaves flags and the record pointer unchanged.",
+        "04B955": "Set the data bank to $3F.",
+        "04B956": "Select 16-bit A and clear carry.",
+        "04B95A": "Step over a three-byte record.",
+        "04B95F": "For ordinary entries the next address is already resolved.",
+        "04B961": "For bit 7, first point to the loop displacement word.",
+        "04B963": "Add that displacement. The saber action normally exits before this branch.",
+        "04B965": "Use the same record loader as a fresh selection."
+      }
+    },
+    {
+      "at": "04B998",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "Install the record and restore the saved bank and flags.",
+      "notes": {
+        "04B998": "The shared entry receives M16 and either index width. The direct-page store uses no index.",
+        "04B99A": "Select byte loads.",
+        "04B99E": "Install duration from record byte zero.",
+        "04B9A4": "Install flags from byte one for the next action test.",
+        "04B9A9": "Store the final record byte.",
+        "04B9AD": "Set its high bit.",
+        "04B9AF": "Restore the caller data bank.",
+        "04B9B0": "Restore caller widths as well as condition codes."
+      }
+    },
+    {
+      "at": "04B9B1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from animation operation.",
+      "notes": {
+        "04B9B1": "The normal saber caller resumes with byte registers. A failed pool search may retain wide indices."
+      }
+    },
+    {
+      "at": "02D8C4",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Shared weapon pool search.",
+      "notes": {
+        "02D8C4": "Widen both accumulator and indices.",
+        "02D8C6": "Start at $10D8.",
+        "02D8CC": "A zero word branches to the successful return.",
+        "02D8D0": "Advance by one 64-byte record.",
+        "02D8D7": "Scan below the exclusive limit $1318 for nine records total.",
+        "02D8D9": "Restore byte accumulator but keep X wide.",
+        "02D8DB": "Return A equal to one with Z clear on exhaustion."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Free slot return.",
+      "notes": {
+        "02D8C1": "Set M and Z together, leaving X wide and pointing at the free record."
+      }
+    },
+    {
+      "at": "04AD9C",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Blink reset on consumption.",
+      "notes": {
+        "04AD9C": "Preserve X at its incoming width. The weapon initializer also calls this with X16.",
+        "04ADA0": "Skip both counter clears and the palette update for +AC bit 7.",
+        "04ADA2": "Clear +5B and +5A.",
+        "04ADA6": "Run the shared palette helper.",
+        "04ADA9": "Restore caller width before popping X."
+      }
+    },
+    {
+      "at": "04ADAA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the stock or slot handler.",
+      "notes": {
+        "04ADAA": "Restore the same number of bytes saved by PHX."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action byte offset in the $824B word table. $5C selects ground and $5E air.",
+      "refs": [
+        "04823F",
+        "04ADEB",
+        "04B900"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Substate offset. Zero selects entry, then two selects the running handler.",
+      "refs": [
+        "04B902",
+        "0494EA",
+        "0494F7",
+        "049B2F",
+        "049B3C"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Current flags. Low nibble is the resume phase, bit 6 requests a blade, bit 7 ends the action. All are tested before ticking.",
+      "refs": [
+        "04950C",
+        "049539",
+        "049550",
+        "049B76",
+        "049BF9",
+        "049C10",
+        "04B9A4"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Remaining script updates. Reloaded when the countdown reaches zero and also on selection, including resume.",
+      "refs": [
+        "04B94E",
+        "04B99E"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Little-endian table base while looking up a selector, then the record address in bank $3F.",
+      "refs": [
+        "04B980",
+        "04B994",
+        "04B996",
+        "04B998",
+        "04B99C"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Assembly ID. $33 and $34 share the X clock, $4B selects Zero's shorter script.",
+      "refs": [
+        "04A69A",
+        "04A6BD",
+        "04B96E"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Weapon selection. $00 and $12 permit the slash. The X stock writers shown require zero.",
+      "refs": [
+        "04AC66",
+        "04AD12",
+        "04AEE0",
+        "049545",
+        "049BEE"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Held input. Bit 6 distinguishes charging from release.",
+      "refs": [
+        "04AC46",
+        "04ACB8"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Newly pressed buttons. $40 is Shot and $80 is Jump.",
+      "refs": [
+        "04AED8",
+        "049513"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$57",
+      "size": 1,
+      "meaning": "Charge count. The high phase compares the incremented byte to decimal 200.",
+      "refs": [
+        "04ACFC",
+        "04ACFE"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$58",
+      "size": 1,
+      "meaning": "Charge phase. $0A at maximum and $0C when the ordinary release stores the saber.",
+      "refs": [
+        "04AD06",
+        "04AC84",
+        "04AC87"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$59",
+      "size": 1,
+      "meaning": "Weapon request. Nonzero blocks activation. $20 is a deferred support request, separate from the blade weapon ID.",
+      "refs": [
+        "04AECE",
+        "04AF02",
+        "04A369",
+        "04A441"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$5A",
+      "size": 2,
+      "meaning": "Two byte fields for the blink countdown and its enable state. Both are set to one by ordinary storage and cleared together by the reset helper.",
+      "refs": [
+        "04AC7A",
+        "04AC7C",
+        "04ADA2",
+        "04ADA4"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Contact flags. Bit 2 retains the grounded action and triggers resumption from air.",
+      "refs": [
+        "049519",
+        "049B70"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$6E",
+      "size": 1,
+      "meaning": "Nonzero denies admission before reading the Shot edge.",
+      "refs": [
+        "04AED2"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$7D",
+      "size": 1,
+      "meaning": "First lock. Its OR with +AA determines whether to latch the blocked press.",
+      "refs": [
+        "04AEE8"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$8F",
+      "size": 1,
+      "meaning": "Pending second stock. Set to two at maximum charge and tested before saber consumption.",
+      "refs": [
+        "04AD0C",
+        "04AECC"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$90",
+      "size": 1,
+      "meaning": "Saved phase. The transition skips the old clock. Entry reloads the full phase duration instead of carrying +13 across. A supported ground entry tests that marker immediately. Air entry returns first. With the transition itself numbered 1, a saved phase two therefore requests the blade on 2 after landing or 3 after jumping, absent further interruptions.",
+      "refs": [
+        "04953D",
+        "049502",
+        "049507",
+        "049B7A",
+        "049B63",
+        "049B68"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$AA",
+      "size": 1,
+      "meaning": "Second lock, combined with +7D. A conflict leaves +B7 intact.",
+      "refs": [
+        "04AEEA"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$AC",
+      "size": 1,
+      "meaning": "Bit 5 blocks another request in the current check and is among the bits cleared after dispatch. Bit 7 suppresses the palette reset.",
+      "refs": [
+        "04AEC6",
+        "04AEF0",
+        "048246",
+        "04AD9E"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$B6",
+      "size": 1,
+      "meaning": "Character selector. Zero denotes X. A nonzero value bypasses ownership and is copied to the weapon subtype.",
+      "refs": [
+        "04AEBD",
+        "04AD0E",
+        "04A68A",
+        "049CEB"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$B7",
+      "size": 1,
+      "meaning": "Stored saber availability is a nonzero test. The ordinary path writes one and the maximum X path stores the unmasked ownership byte.",
+      "refs": [
+        "04AC78",
+        "04AD1B",
+        "04AEDC",
+        "04AEF4",
+        "049CF0"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$B8",
+      "size": 1,
+      "meaning": "Deferred action. Value eight minus two gives word offset six at $A60E.",
+      "refs": [
+        "04A36D",
+        "04A445",
+        "04A600",
+        "04A609"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1FB2",
+      "size": 1,
+      "meaning": "Bit 7 grants X the saber. The maximum stock writer preserves the full byte when owned.",
+      "refs": [
+        "04AC6A",
+        "04AD16",
+        "04AEC1"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1FD1",
+      "size": 1,
+      "meaning": "Bit 1 gates the ordinary release storage path. Bit 0 selects the alternate X assembly.",
+      "refs": [
+        "04AC6F",
+        "04A6B4"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1F44",
+      "size": 1,
+      "meaning": "Current family, zero for ground and seven for air. The slot receives the corresponding value on allocation.",
+      "refs": [
+        "049509",
+        "049562",
+        "049B6C",
+        "049C0B"
+      ]
+    },
+    {
+      "base": "Weapon slot at $10D8 + $40 times index 0 through 8",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Pool search checks a zero word. The initializer increments just the low byte.",
+      "refs": [
+        "02D8C9",
+        "049CD6"
+      ]
+    },
+    {
+      "base": "Weapon slot indexed by X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Two byte fields. Weapon ID $02 and the character subtype copied from +B6.",
+      "refs": [
+        "049CE8",
+        "049CED"
+      ]
+    },
+    {
+      "base": "Weapon slot indexed by X",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Blade family stored as zero or seven.",
+      "refs": [
+        "04955F",
+        "049C08"
+      ]
+    },
+    {
+      "base": "Selector table at $3F:D09E or $3F:D0E8",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Relative word at table base plus twice the selector, added to the table base. Selectors 0 through 13 are ground and 14 through 27 are air for X. Each valid resume points directly at its three-byte record.",
+      "refs": [
+        "04B992",
+        "04B994",
+        "04B996"
+      ]
+    },
+    {
+      "base": "Selected script record",
+      "offset": "+$00",
+      "size": 3,
+      "meaning": "Duration, flags and image byte. X starts at $3F:D128 or $3F:D177. Phase two has flags $42 for one tick after two three-tick phases. Phase 13 has flags $8D after 52 ticks. Zero starts at $3F:D154 or $3F:D1A3, with terminal $8A after 43 ticks. A marker following N completed ticks is tested on ground action update N+1 or airborne action update N+2. Only air entry defers the first tick.",
+      "refs": [
+        "04B99C",
+        "04B9A2",
+        "04B9A7",
+        "04B95A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04AB65",
+      "width": 2,
+      "bank": "04",
+      "target": "04AEBD",
+      "use": "04AB64",
+      "meaning": "Admission call between the arm stock and palette checks."
+    },
+    {
+      "at": "04AEFA",
+      "width": 2,
+      "bank": "04",
+      "target": "04ADEB",
+      "use": "04AEF9",
+      "meaning": "Action classifier returning Z and V."
+    },
+    {
+      "at": "04AF0B",
+      "width": 2,
+      "bank": "04",
+      "target": "04AE1F",
+      "use": "04AF0A",
+      "meaning": "Second classifier for air states."
+    },
+    {
+      "at": "04A614",
+      "width": 2,
+      "bank": "04",
+      "target": "04A881",
+      "use": "04A60B",
+      "meaning": "Fourth little-endian word, selected by deferred request eight after subtracting two."
+    },
+    {
+      "at": "0482A7",
+      "width": 2,
+      "bank": "04",
+      "target": "0494EA",
+      "use": "048241",
+      "meaning": "Program-bank action word at $824B plus $5C."
+    },
+    {
+      "at": "0482A9",
+      "width": 2,
+      "bank": "04",
+      "target": "049B2F",
+      "use": "048241",
+      "meaning": "Program-bank action word at $824B plus $5E."
+    },
+    {
+      "at": "0494EF",
+      "width": 2,
+      "bank": "04",
+      "target": "0494F5",
+      "use": "0494EC",
+      "meaning": "First ground word, initialize and fall through."
+    },
+    {
+      "at": "0494F1",
+      "width": 2,
+      "bank": "04",
+      "target": "04950C",
+      "use": "0494EC",
+      "meaning": "Ground offset two begins with the terminal check."
+    },
+    {
+      "at": "049B34",
+      "width": 2,
+      "bank": "04",
+      "target": "049B3A",
+      "use": "049B31",
+      "meaning": "First airborne word, initialize and return."
+    },
+    {
+      "at": "049B36",
+      "width": 2,
+      "bank": "04",
+      "target": "049B70",
+      "use": "049B31",
+      "meaning": "Air offset two begins with the landing test."
+    },
+    {
+      "at": "049555",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8C4",
+      "use": "049554",
+      "meaning": "Long call to the shared weapon pool search on ground."
+    },
+    {
+      "at": "049BFE",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8C4",
+      "use": "049BFD",
+      "meaning": "Same search on the air marker."
+    },
+    {
+      "at": "04955B",
+      "width": 2,
+      "bank": "04",
+      "target": "049CDC",
+      "use": "04955A",
+      "meaning": "Ground blade initializer."
+    },
+    {
+      "at": "049C04",
+      "width": 2,
+      "bank": "04",
+      "target": "049CDC",
+      "use": "049C03",
+      "meaning": "Air blade initializer."
+    },
+    {
+      "at": "04B8F7",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "04B8F6",
+      "meaning": "Select a script and load its first record."
+    },
+    {
+      "at": "04B8FC",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "04B8FB",
+      "meaning": "Decrement the duration of the current record."
+    },
+    {
+      "at": "3F8099",
+      "width": 3,
+      "bank": "3F",
+      "target": "3FD09E",
+      "use": "04B97C",
+      "meaning": "Three-byte pointer for X assembly $33. Read as a word here plus a bank byte at $04:B984."
+    },
+    {
+      "at": "3F809C",
+      "width": 3,
+      "bank": "3F",
+      "target": "3FD09E",
+      "use": "04B97C",
+      "meaning": "Assembly $34 aliases the same selector table. The bank is read at $04:B984."
+    },
+    {
+      "at": "3F80E1",
+      "width": 3,
+      "bank": "3F",
+      "target": "3FD0E8",
+      "use": "04B97C",
+      "meaning": "Assembly $4B selects the other character's table. The bank is read at $04:B984."
+    }
+  ],
+  "gaps": [
+    "Static discrepancy. In XSharp/Engine/Players/X3SaberActionControl.cs, X3SaberActionControl.Step defers both an air entry and a supported no-Jump ground entry. In XSharp.Tests/SaberControlTests.cs, SourceGroundAndAirSaberEmitOnUpdateEightAndCompleteOnOldTerminalMarker expects 8 and 54 for both. The ROM yields 7 and 53 for grounded X counted from action entry. Caller timing and the alignment of request, action entry and host frames remain unproven. Confirm with an original trace before changing gameplay.",
+    "Calculated action updates exclude prior buster retirement and request dispatch. No emulator, controller traces or runtime tests were run here. Pauses, collisions, interruptions and repeated ground or air transitions can change elapsed time.",
+    "Shared charge selection, dash and movement helpers, recipient damage, the later blade and wave lifetimes, story ownership and graphics upload timing are outside this review.",
+    "The nonzero +B6 path uses the Zero resource. Its distinct duration is a ROM comparison, not a claim of Zero gameplay support in XSharp. Reachability of every rejected or unmatched input combination was not established."
+  ]
+}

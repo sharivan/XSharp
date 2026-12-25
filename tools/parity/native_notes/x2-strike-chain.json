@@ -1,0 +1,1167 @@
+{
+  "id": "x2-strike-chain",
+  "game": "X2",
+  "title": "Strike Chain extension, pickups and return crossing",
+  "summary": "Static review of X2 USA actors $0C and $15. The active loop selects a $40-byte direct page and forces 8-bit A and indexes before dispatch. Both hooks test retained contacts before moving. With a stationary player, a clear path, no pickup and Shot held, the ordinary hook moves 15 times by 4 pixels and the charged hook 17 times by 6. The next update reverses velocity without taking a horizontal step. Only ordinary extension checks pickups and Shot. Both return paths test pickup before moving and gun crossing before player-follow correction. In the charged actor, $01:A746 saves the phase produced by the handler. X2StrikeChainControl.Step currently saves the incoming phase before its switch. A hit immediately after a transition can therefore restore a different phase. This is a static discrepancy, pending a targeted replay.",
+  "sources": [
+    "docs/parity/x2-strike-chain/README.md",
+    "EnemyExtractor/PlayerWeaponExtractor.StrikeChain.cs",
+    "XSharpShared/Engine/Players/X2/X2StrikeChainControl.cs",
+    "XSharp.Tests/X2StrikeChainTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00D0A5",
+      "count": 14,
+      "m": 16,
+      "x": 8,
+      "role": "Active weapon slot loop, starting at TCD. The preceding load supplies $10D8 on the first pass. The loop edge arrives with M16/X8.",
+      "notes": {
+        "00D0A5": "Use the slot address as direct page D.",
+        "00D0A6": "Set M8/X8 before testing the slot or indexing any dispatch table.",
+        "00D0AA": "Skip empty slots.",
+        "00D0AC": "Normal updates enter the snapshot path at $D0F0.",
+        "00D0B2": "A nonzero $1F25 selects another path outside this loop fragment.",
+        "00D0B4": "Clear M and carry together for the 16-bit stride.",
+        "00D0B7": "Advance D by $40 bytes.",
+        "00D0BD": "Repeat below the exclusive end $1318."
+      }
+    },
+    {
+      "at": "00D0C8",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Alternate scan entry after the slot pointer has been loaded. Its sign test matters when reasoning about snapshots.",
+      "notes": {
+        "00D0C8": "Force M8/X8 again.",
+        "00D0CC": "Skip zero slots.",
+        "00D0CE": "Nonnegative nonzero slots take the alternate path at $D0D5.",
+        "00D0D0": "Negative slot flags call $D0FA directly and skip both snapshot stores."
+      }
+    },
+    {
+      "at": "00D0F0",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Save integer position, then select a two-byte code pointer by weapon ID.",
+      "notes": {
+        "00D0F0": "Switch to 16-bit A, leaving X at 8 bits.",
+        "00D0F4": "Preserve the pre-update integer X even on return without a new terrain probe.",
+        "00D0F8": "Preserve the pre-update integer Y.",
+        "00D0FA": "Common entry also reached from $D0D0 in M8. SEP makes both paths M8.",
+        "00D0FE": "Clear bit 7 of the slot flag at +$0E.",
+        "00D102": "Twice the actor ID is the byte offset, $18 or $2A here.",
+        "00D104": "Indexed indirect JMP reads a word in the running program bank. Addresses here use bank $00 and its LoROM mirror."
+      }
+    },
+    {
+      "at": "00F995",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary weapon trampoline.",
+      "notes": {
+        "00F995": "Long call to actor $0C with the slot direct page still installed.",
+        "00F999": "Return to the caller of the outer dispatch."
+      }
+    },
+    {
+      "at": "00F9C2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Charged weapon trampoline.",
+      "notes": {
+        "00F9C2": "Long call to actor $15 with M8/X8 inherited from the weapon loop.",
+        "00F9C6": "Return to the caller of the outer dispatch."
+      }
+    },
+    {
+      "at": "019816",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary routine directory.",
+      "notes": {
+        "019816": "Use the even main routine byte directly as a byte offset.",
+        "019818": "Routine $02 selects the active path at $98B1."
+      }
+    },
+    {
+      "at": "01986A",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary direction capture and initial velocity.",
+      "notes": {
+        "01986A": "Read player orientation and flags.",
+        "019871": "Retain bit 6 in the hook flags.",
+        "019875": "Store just the facing bit for later gun calculations.",
+        "019877": "Place the hook at the firing origin.",
+        "01987D": "Clear the 16-bit item link.",
+        "019882": "With M16, V gets bit 6 of +$11.",
+        "019884": "Facing right keeps $0400. Otherwise select $FC00.",
+        "019889": "Store signed velocity in 1/256 pixel units.",
+        "01988B": "Start with no vertical speed."
+      }
+    },
+    {
+      "at": "0198B1",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary active-state guard.",
+      "notes": {
+        "0198B1": "Check player action and facing.",
+        "0198B4": "A valid owner continues to substate dispatch.",
+        "0198B8": "Otherwise schedule routine $0A.",
+        "0198BA": "Also write $0A at +$30 before exiting."
+      }
+    },
+    {
+      "at": "0198BD",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary phase dispatch and common tail.",
+      "notes": {
+        "0198BF": "Use the raw phase as a byte offset into five near words.",
+        "0198C6": "Only a resulting pull phase skips both follow corrections.",
+        "0198C8": "Add player displacement and clamp the resulting horizontal offset.",
+        "0198CB": "Recompute integer Y from the current player pose.",
+        "0198CE": "Refresh rope coordinates even on the transition update.",
+        "0198D1": "Tail transfer to the shared weapon service."
+      }
+    },
+    {
+      "at": "0198DF",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary launch guard.",
+      "notes": {
+        "0198E1": "A clear sign bit skips the probe and goes to script advancement.",
+        "0198E3": "Probe at the launch marker.",
+        "0198E9": "Zero contact enters the countdown setup.",
+        "0198ED": "Any obstruction selects cleanup.",
+        "0198F3": "Restore reference X.",
+        "0198F7": "Restore reference Y before returning to the common tail."
+      }
+    },
+    {
+      "at": "0198FC",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary clear-launch path.",
+      "notes": {
+        "0198FE": "Enter extension after the launch probe succeeds.",
+        "019902": "Seed the countdown at 16. The zero-producing decrement will skip motion.",
+        "019904": "Reposition using the current muzzle offset.",
+        "019907": "Request rope slots.",
+        "01990A": "Publish initial coordinates.",
+        "01990F": "Select animation $03.",
+        "019913": "Advance the script, also reached directly before the launch marker."
+      }
+    },
+    {
+      "at": "019918",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary outgoing pickup takes precedence over wall, timer and Shot.",
+      "notes": {
+        "019918": "Try to attach an item before reading the previous contact.",
+        "01991B": "Z set means no item. Continue with the wall test.",
+        "01991F": "Enter carry phase $08 on success.",
+        "019925": "Complement and increment the full signed velocity.",
+        "019929": "Commit reversed velocity without moving the hook this update."
+      }
+    },
+    {
+      "at": "01992E",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary side contact and material exceptions.",
+      "notes": {
+        "019932": "No side bits means check vertical contact next.",
+        "019938": "Material $39 cannot start a pull.",
+        "01993C": "Material $3A also falls through to the vertical and timer checks.",
+        "019940": "Otherwise phase $06 takes precedence over any simultaneous vertical bits.",
+        "019944": "Install pull selector $02."
+      }
+    },
+    {
+      "at": "019949",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary reversal gate.",
+      "notes": {
+        "01994D": "Bits $0C schedule reversal without consuming time.",
+        "01994F": "Decrement before testing held Shot.",
+        "019951": "Only a nonzero remainder reaches the input test.",
+        "019955": "Select return phase $04. Shot release also enters at $9953.",
+        "01995B": "Negate signed 8.8 velocity in 16-bit A.",
+        "01995F": "Commit without calling the movement helper."
+      }
+    },
+    {
+      "at": "019964",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary held-Shot movement path.",
+      "notes": {
+        "019964": "Read the player's shot-state byte.",
+        "019969": "If bit 6 is clear, reverse even with time remaining.",
+        "01996B": "Move one signed step in X.",
+        "01996F": "Advance the animation.",
+        "019973": "Produce contact information for the next extension decision."
+      }
+    },
+    {
+      "at": "019978",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary return pickup gate.",
+      "notes": {
+        "019978": "Search at the current hook position before moving.",
+        "01997B": "No attachment continues to motion.",
+        "01997F": "Select carry without a second velocity reversal."
+      }
+    },
+    {
+      "at": "019982",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary empty return.",
+      "notes": {
+        "019982": "Advance before testing the gun.",
+        "019986": "Compare the new integer X with the gun.",
+        "019989": "Z set leaves the hook in flight.",
+        "01998D": "Schedule cleanup on crossing."
+      }
+    },
+    {
+      "at": "0199DB",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary attached return.",
+      "notes": {
+        "0199DB": "Use 16-bit A and indexes for the item pointer and both coordinates.",
+        "0199DD": "Load the absolute item slot address.",
+        "0199E1": "Copy the hook integer X before moving.",
+        "0199E6": "Copy integer Y without overwriting the item's fractional byte.",
+        "0199E9": "Restore M8/X8.",
+        "0199EB": "Now advance the hook itself.",
+        "0199EF": "Apply the same crossing test as empty return.",
+        "0199F2": "Stay in carry phase until crossing.",
+        "0199F6": "Request cleanup."
+      }
+    },
+    {
+      "at": "01A6A4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Charged routine directory.",
+      "notes": {
+        "01A6A4": "Load the main routine byte as in the ordinary actor.",
+        "01A6A6": "Resolve the near handler from a separate six-word directory."
+      }
+    },
+    {
+      "at": "01A6EC",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Charged direction capture and initial velocity.",
+      "notes": {
+        "01A6F3": "Copy the facing bit into the actor flags.",
+        "01A6F7": "Cache the isolated bit for gun calculations.",
+        "01A6F9": "Set initial firing position.",
+        "01A6FF": "Clear the 16-bit item link.",
+        "01A704": "M16 reads facing from bit 6 of +$11.",
+        "01A706": "Keep $0600 when facing right, else load $FA00.",
+        "01A70B": "Store a signed six-pixel step.",
+        "01A70D": "Clear vertical velocity."
+      }
+    },
+    {
+      "at": "01A733",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Charged active-state guard.",
+      "notes": {
+        "01A733": "Run the same player-action and orientation check.",
+        "01A736": "Valid owners enter charged phase dispatch.",
+        "01A73A": "Set cleanup routine $0A on rejection.",
+        "01A73C": "Set the companion byte at +$30."
+      }
+    },
+    {
+      "at": "01A73F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Charged substate dispatch and post-handler checkpoint.",
+      "notes": {
+        "01A741": "Invoke the selected phase before reading the checkpoint value.",
+        "01A744": "Read the phase after the handler has returned, including any transition.",
+        "01A746": "Save this resulting phase for the next impact or reflection.",
+        "01A74C": "Skip follow corrections only for the latched phase.",
+        "01A74E": "Apply player horizontal displacement and clamp.",
+        "01A751": "Update Y from the current pose.",
+        "01A754": "Publish the rope after the follow correction.",
+        "01A757": "Tail transfer to the shared weapon service."
+      }
+    },
+    {
+      "at": "01A765",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Charged launch guard.",
+      "notes": {
+        "01A767": "No marker yet, skip to script advancement and gun placement.",
+        "01A769": "Probe at the marker.",
+        "01A76F": "No contact permits charged extension.",
+        "01A773": "Otherwise schedule cleanup.",
+        "01A779": "Restore reference X.",
+        "01A77D": "Restore reference Y before the common tail."
+      }
+    },
+    {
+      "at": "01A782",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Charged clear-launch path.",
+      "notes": {
+        "01A784": "Enter extension.",
+        "01A788": "Seed 18 updates, allowing 17 steps before expiration.",
+        "01A78A": "Place the hook at the current muzzle.",
+        "01A78D": "Request charged rope slots.",
+        "01A790": "Publish initial coordinates.",
+        "01A795": "Select animation $07.",
+        "01A799": "Advance the script, also reached directly before the launch marker.",
+        "01A79D": "Charged launch refreshes gun placement after advancing."
+      }
+    },
+    {
+      "at": "01A7A2",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Charged side-contact gate, with no outgoing item search.",
+      "notes": {
+        "01A7A6": "Without bits $03, skip the side-material test.",
+        "01A7AC": "Exclude material $39.",
+        "01A7B0": "Exclude material $3A.",
+        "01A7B4": "Other side hits select pull phase $06 first.",
+        "01A7B8": "Select the charged pull animation $09."
+      }
+    },
+    {
+      "at": "01A7BD",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Charged vertical-contact and timeout reversal.",
+      "notes": {
+        "01A7C1": "Any bit in $0C skips the decrement and reverses.",
+        "01A7C3": "Decrement the remaining extension budget.",
+        "01A7C5": "Any nonzero remainder goes directly to motion without consulting Shot.",
+        "01A7C9": "Enter return phase $04.",
+        "01A7CF": "Complement and increment the velocity word.",
+        "01A7D3": "Store its negative without stepping."
+      }
+    },
+    {
+      "at": "01A7D8",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Charged extension step.",
+      "notes": {
+        "01A7D8": "Move by the signed horizontal velocity.",
+        "01A7DC": "Advance the animation.",
+        "01A7E0": "Probe terrain for the next decision."
+      }
+    },
+    {
+      "at": "01A7E5",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "First eligible charged pickup phase.",
+      "notes": {
+        "01A7E5": "Try attachment only after extension has ended.",
+        "01A7E8": "When no item was attached, branch to motion at $A7EF.",
+        "01A7EC": "Switch to carry and keep the existing return velocity."
+      }
+    },
+    {
+      "at": "01A7EF",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Charged empty return.",
+      "notes": {
+        "01A7EF": "Move first.",
+        "01A7F3": "Test crossing before the player-follow adjustment.",
+        "01A7F6": "Z set means continue next update.",
+        "01A7FA": "Select cleanup on a crossing."
+      }
+    },
+    {
+      "at": "01A848",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Charged attached return.",
+      "notes": {
+        "01A848": "Use M16/X16 for item writes.",
+        "01A84A": "Read the saved item-slot address.",
+        "01A84E": "Write integer X before advancing the hook.",
+        "01A853": "Copy integer Y at the same pre-step position.",
+        "01A856": "Restore M8/X8.",
+        "01A858": "Advance only after both item writes.",
+        "01A85C": "Check for crossing.",
+        "01A85F": "Stay attached while Z is set.",
+        "01A863": "Request cleanup."
+      }
+    },
+    {
+      "at": "01A866",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Charged reflection prefix and common hit recovery.",
+      "notes": {
+        "01A868": "Reflection sends request $07 before joining regular impact recovery.",
+        "01A86C": "Routine $04 enters directly here.",
+        "01A86E": "Resume active processing.",
+        "01A870": "Read the previously committed post-dispatch phase.",
+        "01A872": "Restore that phase before the debit and subsequent active dispatch."
+      }
+    },
+    {
+      "at": "01A899",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "End of the charged hit path after the resource debit.",
+      "notes": {
+        "01A899": "Jump back to the charged active guard in the same invocation."
+      }
+    },
+    {
+      "at": "00D9E3",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Common fixed-point X step, nonnegative completion.",
+      "notes": {
+        "00D9E3": "Save caller flags, including widths.",
+        "00D9E4": "Clear M and carry for a 16-bit add.",
+        "00D9E6": "Read fractional X and the low integer byte together.",
+        "00D9E8": "Add the two velocity bytes.",
+        "00D9EA": "Write the low word of the 24-bit coordinate.",
+        "00D9EC": "Switch to 8-bit A without disturbing carry.",
+        "00D9EE": "BIT transfers velocity sign into N and preserves carry.",
+        "00D9F0": "Negative velocity needs an $FF high extension byte.",
+        "00D9F4": "For nonnegative velocity add only carry to the top coordinate byte.",
+        "00D9F6": "Finish the 24-bit position.",
+        "00D9F8": "Restore caller status."
+      }
+    },
+    {
+      "at": "00D9F9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Positive branch exit following PLP.",
+      "notes": {
+        "00D9F9": "Return to the M8/X8 hook path."
+      }
+    },
+    {
+      "at": "00D9FA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Negative step completion.",
+      "notes": {
+        "00D9FC": "Add $FF plus carry, subtracting one when the low word did not carry.",
+        "00D9FE": "Write the high coordinate byte.",
+        "00DA00": "Restore the original status."
+      }
+    },
+    {
+      "at": "00DA01",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Negative branch exit following PLP.",
+      "notes": {
+        "00DA01": "Return with the same widths as the calling chain handler."
+      }
+    },
+    {
+      "at": "019A4D",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Apply player motion to integer X after the selected phase completes.",
+      "notes": {
+        "019A53": "Subtract the player's prior integer X from the current X.",
+        "019A57": "Add that displacement to the stepped hook.",
+        "019A59": "Write only integer X, preserving +$04.",
+        "019A5E": "Compare against the reference at +$22, not against the muzzle.",
+        "019A60": "Nonnegative displacement needs no magnitude conversion.",
+        "019A62": "Remember a negative displacement in X.",
+        "019A6A": "Unsigned magnitude below 12 leaves the candidate unchanged.",
+        "019A70": "X equal to zero selects positive 12, otherwise negate it.",
+        "019A77": "Add the signed limit to the reference.",
+        "019A79": "Replace the candidate with the clamped integer X.",
+        "019A7B": "Return to M8."
+      }
+    },
+    {
+      "at": "019B1D",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Signal rope termination on crossing.",
+      "notes": {
+        "019B1D": "Force 16-bit A for the sentinel.",
+        "019B22": "Publish $FFFF to the shared rope Y word.",
+        "019B26": "Return in M8, even to a 16-bit caller."
+      }
+    },
+    {
+      "at": "019B29",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Compute current gun X, returning M16/X8.",
+      "notes": {
+        "019B29": "Read the current pose offset as a byte index.",
+        "019B2C": "Read the unsigned X magnitude from DBR:$B5F6 plus the index.",
+        "019B2F": "Place the low byte in absolute scratch.",
+        "019B32": "Zero-extend before selecting sign.",
+        "019B35": "Widen A for the signed offset and integer position.",
+        "019B3A": "BIT spans countdown +$37 and facing +$38. V reads bit 6 of +$38, independent of countdown.",
+        "019B3C": "Right-facing gun uses positive magnitude. Left-facing negates the word.",
+        "019B43": "Add the signed offset to the player's current integer X.",
+        "019B46": "Return the 16-bit sum in A without narrowing."
+      }
+    },
+    {
+      "at": "019B6C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Entry to the shared crossing test.",
+      "notes": {
+        "019B6C": "The gun calculation returns M16. Decode the following stores and comparisons accordingly."
+      }
+    },
+    {
+      "at": "019B6F",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Negative velocity includes equality at the muzzle.",
+      "notes": {
+        "019B6F": "Save gun X in absolute scratch.",
+        "019B72": "Read the full signed velocity.",
+        "019B74": "Nonnegative velocity uses the opposite predicate at $9B7F.",
+        "019B79": "CMP computes flags for the wrapped word gunX minus hookX.",
+        "019B7B": "If N is clear, including exact equality, a left-moving hook has arrived.",
+        "019B7D": "Otherwise return Z set to continue."
+      }
+    },
+    {
+      "at": "019B7F",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Nonnegative velocity excludes equality at the muzzle.",
+      "notes": {
+        "019B82": "Again compare integer gun X against hook X.",
+        "019B84": "N clear, including equality, keeps a right-moving hook active.",
+        "019B86": "N set from $9B82 or N clear from $9B79 signals rope termination. The helper returns M8."
+      }
+    },
+    {
+      "at": "019B89",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Crossed result.",
+      "notes": {
+        "019B89": "Explicitly ensure M8 following the sentinel write.",
+        "019B8B": "Return A=1 and Z clear so the caller schedules cleanup."
+      }
+    },
+    {
+      "at": "019B8E",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Continue result.",
+      "notes": {
+        "019B8E": "SEP #$22 sets M and Z together. The caller branches on Z, without needing A=0."
+      }
+    },
+    {
+      "at": "019C3A",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Pickup scan from the first of sixteen candidate slots.",
+      "notes": {
+        "019C3A": "Widen X and Y, retaining M8.",
+        "019C3C": "First candidate slot is $1518.",
+        "019C3F": "Reset M8 after each 16-bit stride.",
+        "019C44": "Skip inactive slots.",
+        "019C46": "Check the type in the candidate's +$0A byte.",
+        "019C49": "Skip types other than $01, $02 and $04.",
+        "019C4B": "Call the shared overlap test with the candidate in X.",
+        "019C4F": "Clear carry rejects the overlap.",
+        "019C51": "Store the first accepted 16-bit address in the hook link.",
+        "019C55": "Set the candidate's attachment byte to 1.",
+        "019C58": "Restore M8/X8 while preserving Z clear from LDA #$01."
+      }
+    },
+    {
+      "at": "019C5B",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Advance candidate address, or report no match.",
+      "notes": {
+        "019C5B": "Clear carry and M, keeping X16.",
+        "019C5E": "Advance $30 bytes per candidate.",
+        "019C65": "Scan through $17E8, stopping before $1818.",
+        "019C67": "Set the M, X and Z flags to report an unambiguous miss."
+      }
+    },
+    {
+      "at": "019C6A",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Accepted pickup ID predicate.",
+      "notes": {
+        "019C6A": "Read the prospective item's type byte with 16-bit X.",
+        "019C6F": "Type $01 returns immediately with Z set.",
+        "019C73": "Type $02 likewise succeeds.",
+        "019C77": "Zero branch displacement means both paths reach RTS. The caller consumes the final comparison's Z for $04."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Strike Chain direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main routine as a byte offset into six program-bank words. $02 selects active processing and $0A requests cleanup.",
+      "refs": [
+        "019816",
+        "01998D",
+        "01A6A4",
+        "01A7FA",
+        "01A86E"
+      ]
+    },
+    {
+      "base": "Strike Chain direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Phase offset, $00 launch, $02 extension, $04 return, $06 pull or $08 carry. Handlers can change it before the common tail reads it.",
+      "refs": [
+        "0198BD",
+        "0198FE",
+        "01991F",
+        "019940",
+        "019955",
+        "01A73F",
+        "01A744",
+        "01A872"
+      ]
+    },
+    {
+      "base": "Strike Chain direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Wrapping horizontal position in units of 1/256 pixel. The fraction is +$04 and the integer is +$05..06. Gun crossing ignores the fraction.",
+      "refs": [
+        "00D9E6",
+        "00D9EA",
+        "00D9F6",
+        "00D9FE",
+        "019A59",
+        "019B79",
+        "019B82"
+      ]
+    },
+    {
+      "base": "Strike Chain direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer hook Y, copied to the linked item before the hook step and saved by normal outer dispatch.",
+      "refs": [
+        "00D0F6",
+        "0199E4",
+        "01A851"
+      ]
+    },
+    {
+      "base": "Strike Chain direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 supplies the sign choice for initial velocity via the 16-bit BIT at +$10.",
+      "refs": [
+        "019871",
+        "019882",
+        "01A6F3",
+        "01A704"
+      ]
+    },
+    {
+      "base": "Strike Chain direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in 1/256 pixel per step. Initial magnitudes $0400 and $0600 become their two's complement at reversal.",
+      "refs": [
+        "019889",
+        "019929",
+        "01995F",
+        "01A70B",
+        "01A7D3",
+        "00D9E8",
+        "00D9EE",
+        "019B72"
+      ]
+    },
+    {
+      "base": "Strike Chain direct page",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Integer X reference seeded by normal outer dispatch, consumed by the post-phase 12-pixel clamp.",
+      "refs": [
+        "00D0F4",
+        "019A5E",
+        "019A77",
+        "0198F1",
+        "01A777"
+      ]
+    },
+    {
+      "base": "Strike Chain direct page",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Integer Y reference captured together with X on the normal dispatch path.",
+      "refs": [
+        "00D0F8",
+        "0198F5",
+        "01A77B"
+      ]
+    },
+    {
+      "base": "Strike Chain direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Contact bits retained from the probe. Mask $03 can latch before mask $0C is considered for return.",
+      "refs": [
+        "01992E",
+        "019949",
+        "01A7A2",
+        "01A7BD",
+        "0198E7",
+        "01A76D"
+      ]
+    },
+    {
+      "base": "Strike Chain direct page",
+      "offset": "+$2D",
+      "size": 1,
+      "meaning": "Side material byte. $39 and $3A skip latching but leave the other reversal conditions active.",
+      "refs": [
+        "019934",
+        "01A7A8"
+      ]
+    },
+    {
+      "base": "Strike Chain direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Extension countdown. $10 ordinary and $12 charged. Decremented before deciding whether a movement step remains.",
+      "refs": [
+        "019902",
+        "01994F",
+        "01A788",
+        "01A7C3"
+      ]
+    },
+    {
+      "base": "Strike Chain direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Saved player-facing bit $40. The high byte of the word read at +$37 determines the gun offset sign.",
+      "refs": [
+        "019875",
+        "01A6F7",
+        "019B3A"
+      ]
+    },
+    {
+      "base": "Strike Chain direct page",
+      "offset": "+$3D",
+      "size": 2,
+      "meaning": "Item slot address or zero. Scan uses $1518 + n * $30 for 0 through 15. Carry writes the item's integer coordinates through X.",
+      "refs": [
+        "01987D",
+        "01A6FF",
+        "019C51",
+        "0199DD",
+        "01A84A"
+      ]
+    },
+    {
+      "base": "Strike Chain direct page",
+      "offset": "+$3F",
+      "size": 1,
+      "meaning": "Charged-only checkpoint receives the phase after dispatch. Impact recovery copies it back into +$02.",
+      "refs": [
+        "01A746",
+        "01A870"
+      ]
+    },
+    {
+      "base": "Candidate item slot in X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Only item types $01, $02 and $04 pass the attachment filter.",
+      "refs": [
+        "019C6A"
+      ]
+    },
+    {
+      "base": "Candidate item slot in X",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Attachment flag set to one after the first eligible overlap.",
+      "refs": [
+        "019C55"
+      ]
+    },
+    {
+      "base": "Linked item slot in X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X of the attached item receives the pre-motion hook position.",
+      "refs": [
+        "0199E1",
+        "01A84E"
+      ]
+    },
+    {
+      "base": "Linked item slot in X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied from the hook before the step.",
+      "refs": [
+        "0199E6",
+        "01A853"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Current player integer X for gun placement and follow displacement.",
+      "refs": [
+        "019A4F",
+        "019B43"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09FA",
+      "size": 2,
+      "meaning": "Prior player integer X subtracted to calculate the post-step displacement.",
+      "refs": [
+        "019A53"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A0F",
+      "size": 1,
+      "meaning": "Ordinary extension checks bit 6 for Shot only after decrementing to a nonzero remainder.",
+      "refs": [
+        "019964",
+        "019967"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F44",
+      "size": 1,
+      "meaning": "Current byte offset into the gun displacement table used on return.",
+      "refs": [
+        "019B29"
+      ]
+    },
+    {
+      "base": "Long WRAM address",
+      "offset": "$7FB800",
+      "size": 2,
+      "meaning": "Shared rope Y and termination word. $FFFF signals removal when the gun crossing succeeds.",
+      "refs": [
+        "019B22"
+      ]
+    },
+    {
+      "base": "Strike Chain direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit 7 gates the one-time launch probe and the transition into extension.",
+      "refs": [
+        "0198DF",
+        "01A765"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00F925",
+      "width": 2,
+      "bank": "00",
+      "target": "00F995",
+      "use": "00D104",
+      "meaning": "Word at $F90D + 2 * $0C points to the ordinary trampoline in the running code bank."
+    },
+    {
+      "at": "00F937",
+      "width": 2,
+      "bank": "00",
+      "target": "00F9C2",
+      "use": "00D104",
+      "meaning": "Word at $F90D + 2 * $15 points to the charged trampoline. Addresses use the $00 LoROM view."
+    },
+    {
+      "at": "00F996",
+      "width": 3,
+      "target": "019816",
+      "use": "00F995",
+      "meaning": "Ordinary actor entry via a 24-bit JSL operand."
+    },
+    {
+      "at": "00F9C3",
+      "width": 3,
+      "target": "01A6A4",
+      "use": "00F9C2",
+      "meaning": "Charged actor entry via a 24-bit JSL operand."
+    },
+    {
+      "at": "01981D",
+      "width": 2,
+      "bank": "01",
+      "target": "0198B1",
+      "use": "019818",
+      "meaning": "Ordinary directory at $981B plus $02, the active handler."
+    },
+    {
+      "at": "01A6AB",
+      "width": 2,
+      "bank": "01",
+      "target": "01A733",
+      "use": "01A6A6",
+      "meaning": "Charged directory at $A6A9 plus $02, the active handler."
+    },
+    {
+      "at": "01A6AD",
+      "width": 2,
+      "bank": "01",
+      "target": "01A86C",
+      "use": "01A6A6",
+      "meaning": "Charged main routine $04 resumes from the post-handler phase."
+    },
+    {
+      "at": "01A6AF",
+      "width": 2,
+      "bank": "01",
+      "target": "01A866",
+      "use": "01A6A6",
+      "meaning": "Charged main routine $06 has a separate request before the same recovery."
+    },
+    {
+      "at": "0198D5",
+      "width": 2,
+      "bank": "01",
+      "target": "0198DF",
+      "use": "0198BF",
+      "meaning": "Ordinary phase $00 selects launch in a five-word table indexed by byte offset."
+    },
+    {
+      "at": "0198D7",
+      "width": 2,
+      "bank": "01",
+      "target": "019918",
+      "use": "0198BF",
+      "meaning": "Ordinary phase $02 selects extension in a five-word table indexed by byte offset."
+    },
+    {
+      "at": "0198D9",
+      "width": 2,
+      "bank": "01",
+      "target": "019978",
+      "use": "0198BF",
+      "meaning": "Ordinary phase $04 selects empty return in a five-word table indexed by byte offset."
+    },
+    {
+      "at": "0198DB",
+      "width": 2,
+      "bank": "01",
+      "target": "019990",
+      "use": "0198BF",
+      "meaning": "Ordinary phase $06 selects wall pull (body outside this review) in a five-word table indexed by byte offset."
+    },
+    {
+      "at": "0198DD",
+      "width": 2,
+      "bank": "01",
+      "target": "0199DB",
+      "use": "0198BF",
+      "meaning": "Ordinary phase $08 selects attached return in a five-word table indexed by byte offset."
+    },
+    {
+      "at": "01A75B",
+      "width": 2,
+      "bank": "01",
+      "target": "01A765",
+      "use": "01A741",
+      "meaning": "Charged phase $00 selects launch in a five-word table indexed by byte offset."
+    },
+    {
+      "at": "01A75D",
+      "width": 2,
+      "bank": "01",
+      "target": "01A7A2",
+      "use": "01A741",
+      "meaning": "Charged phase $02 selects extension in a five-word table indexed by byte offset."
+    },
+    {
+      "at": "01A75F",
+      "width": 2,
+      "bank": "01",
+      "target": "01A7E5",
+      "use": "01A741",
+      "meaning": "Charged phase $04 selects empty return in a five-word table indexed by byte offset."
+    },
+    {
+      "at": "01A761",
+      "width": 2,
+      "bank": "01",
+      "target": "01A7FD",
+      "use": "01A741",
+      "meaning": "Charged phase $06 selects wall pull (body outside this review) in a five-word table indexed by byte offset."
+    },
+    {
+      "at": "01A763",
+      "width": 2,
+      "bank": "01",
+      "target": "01A848",
+      "use": "01A741",
+      "meaning": "Charged phase $08 selects attached return in a five-word table indexed by byte offset."
+    },
+    {
+      "at": "01996C",
+      "width": 3,
+      "target": "00D9E3",
+      "use": "01996B",
+      "meaning": "Ordinary extension calls the common signed horizontal step."
+    },
+    {
+      "at": "01A7D9",
+      "width": 3,
+      "target": "00D9E3",
+      "use": "01A7D8",
+      "meaning": "Charged extension calls the same horizontal step."
+    },
+    {
+      "at": "019987",
+      "width": 2,
+      "bank": "01",
+      "target": "019B6C",
+      "use": "019986",
+      "meaning": "Ordinary return checks crossing after motion."
+    },
+    {
+      "at": "01A7F4",
+      "width": 2,
+      "bank": "01",
+      "target": "019B6C",
+      "use": "01A7F3",
+      "meaning": "Charged return uses the same crossing predicate."
+    },
+    {
+      "at": "019B6D",
+      "width": 2,
+      "bank": "01",
+      "target": "019B29",
+      "use": "019B6C",
+      "meaning": "Fetch gun X in 16-bit A before testing return direction."
+    },
+    {
+      "at": "019B87",
+      "width": 2,
+      "bank": "01",
+      "target": "019B1D",
+      "use": "019B86",
+      "meaning": "Write the rope removal sentinel on successful crossing."
+    },
+    {
+      "at": "019919",
+      "width": 2,
+      "bank": "01",
+      "target": "019C3A",
+      "use": "019918",
+      "meaning": "Scan for pickups before an ordinary outgoing step."
+    },
+    {
+      "at": "01A7E6",
+      "width": 2,
+      "bank": "01",
+      "target": "019C3A",
+      "use": "01A7E5",
+      "meaning": "Charged pickup scan in phase $04."
+    },
+    {
+      "at": "019C4C",
+      "width": 3,
+      "target": "08D865",
+      "use": "019C4B",
+      "meaning": "Shared overlap predicate. Carry controls acceptance."
+    }
+  ],
+  "gaps": [
+    "No emulator or managed tests were run in this static review. The existing charged-impact test advances once in stable phase $02 before impact. Check a hit immediately after phase $00 to $02 and $02 to $04, and compare the next direction, timer and saved phase with the ROM.",
+    "The active scan snapshots before dispatch. The alternate $00:D0D0 call can bypass that snapshot for slots with bit 7 set. Which gameplay conditions route a live chain through that path is unverified.",
+    "The full wall-pull handler, overlap geometry, contact generation, item release and resource accounting are outside this review. Gun offsets assume the normal data bank and pose index. No bounds on that index are inferred.",
+    "Gun equality should stop the negative-velocity return and let the nonnegative return advance once more under stationary conditions. Test both directions with equal integer positions, retained fractional X and a moving player."
+  ]
+}

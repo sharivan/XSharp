@@ -1,0 +1,1021 @@
+{
+  "id": "x2-item-tracer",
+  "game": "X2",
+  "title": "Item Tracer target scan, camera gate and release",
+  "summary": "X2 US weapon $02 enters through a bank $00 jump table and a long-call stub. The weapon pool sets M and X to 8 bits before dispatch. The cursor moves horizontally before testing its delay, so the first marker query follows movement 61. The shared enumerator scans 40 slots from $1818 through $1CF8 inclusive. The cursor uses the first returned address, snapshots integer X and Y, and retries on every later search update if there is no match. A CX4 distance below 12 begins lock. The transition to blinking reloads the timer before the sound test. A hidden blink advances animation but skips the camera gate, preserving the low bits of the previous visibility byte. The current X2ItemTracerControl.Step recomputes bounds even on hidden blinks. The local CSV matches its SHA-256 receipt and all 302 cursor samples were checked for routine, phase, delay, marker snapshot after acquisition and visibility bytes. This is a static ROM review and an offline trace check.",
+  "sources": [
+    "docs/parity/x2-item-tracer/README.md",
+    "docs/parity/x2-item-tracer-source.json",
+    "docs/parity/x2-item-tracer/manifest.json",
+    "docs/parity/x2-item-tracer/item-tracer.csv",
+    "tools/parity/extract_x2_item_tracer.py",
+    "XSharpShared/Engine/Players/X2/X2ItemTracerControl.cs",
+    "XSharp.Tests/X2ItemTracerTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00D0A0",
+      "m": 8,
+      "x": 8,
+      "role": "Walk the regular nine-slot weapon pool.",
+      "notes": {
+        "00D0A0": "The incoming accumulator width does not affect REP. The pool forces 16-bit A for address arithmetic.",
+        "00D0A5": "Use the selected slot as direct page.",
+        "00D0A6": "Both register widths become 8 bits before inspecting the slot.",
+        "00D0AA": "Skip a zero first byte.",
+        "00D0AC": "Save prior coordinates and dispatch this occupied weapon.",
+        "00D0B2": "A change in $1F25 transfers iteration to the alternate pass.",
+        "00D0B4": "Clear carry and widen A for the next slot.",
+        "00D0B7": "Advance 64 bytes.",
+        "00D0BD": "Repeat below the exclusive $1318 bound. Last slot starts at $12D8."
+      },
+      "count": 16
+    },
+    {
+      "at": "00D0C2",
+      "m": 8,
+      "x": 8,
+      "role": "Alternate pass with restricted controller dispatch.",
+      "notes": {
+        "00D0C7": "Reuse the same direct-page slot layout.",
+        "00D0CC": "Skip an empty slot.",
+        "00D0CE": "Nonnegative occupied slots use only the visibility check below.",
+        "00D0D0": "Negative slot status selects controller dispatch without saving previous coordinates.",
+        "00D0D3": "Join alternate iteration."
+      },
+      "count": 9
+    },
+    {
+      "at": "00D0D5",
+      "m": 8,
+      "x": 8,
+      "role": "Resubmit eligible slots and choose the next pass.",
+      "notes": {
+        "00D0D7": "Previously unsubmitted slots bypass the camera helper.",
+        "00D0D9": "A set bit 7 requests the common visibility and queue path.",
+        "00D0E0": "A cleared $1F25 returns to regular iteration.",
+        "00D0EB": "The alternate pass has the same exclusive upper bound."
+      },
+      "count": 12
+    },
+    {
+      "at": "00D0F0",
+      "m": 8,
+      "x": 8,
+      "role": "Keep integer coordinates before the regular weapon update.",
+      "notes": {
+        "00D0F4": "Save the prior integer X word.",
+        "00D0F8": "Save the prior integer Y word and fall through to dispatch with 16-bit A."
+      },
+      "count": 5
+    },
+    {
+      "at": "00D0FA",
+      "m": 16,
+      "x": 8,
+      "role": "Clear submission status and look up the weapon by ID.",
+      "notes": {
+        "00D0FA": "SEP sets 8-bit A on both entry paths. The alternate entry already has 8-bit A.",
+        "00D0FE": "Clear only bit 7 of the slot status. The low bits survive, including during hidden blinks.",
+        "00D100": "Read the weapon ID before the scanner can temporarily replace it.",
+        "00D102": "Convert the ID to a byte offset for two-byte entries.",
+        "00D104": "ID $02 selects the bank $00 stub through entry $F911."
+      },
+      "count": 7
+    },
+    {
+      "at": "00F963",
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the weapon pool call to the bank $01 controller.",
+      "notes": {
+        "00F963": "The long-call operand identifies the Item Tracer routine.",
+        "00F967": "The long return from the controller reaches this RTS back to the pool."
+      },
+      "count": 2
+    },
+    {
+      "at": "018963",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by routine byte.",
+      "notes": {
+        "018963": "The pool supplies 8-bit indexes. Routine values are already byte offsets.",
+        "018965": "The three program-bank entries select initialization, update or retirement."
+      },
+      "count": 2
+    },
+    {
+      "at": "01896E",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize cursor flags, spawn position, direction and delay.",
+      "notes": {
+        "018970": "Select routine $02 for subsequent dispatches.",
+        "018972": "Initialize the separate slot byte at +$30 to $02.",
+        "018974": "Seed the update gate with nonzero $02 before any camera test.",
+        "018979": "Retain bits 4 through 6 of player flags.",
+        "018981": "Clear carry and select 16-bit A before adding the negative vertical offset.",
+        "018989": "Write integer Y at player Y minus 16. The fractional byte is untouched.",
+        "018993": "A 16-bit BIT copies bit 6 of +$11 into V.",
+        "018995": "Set facing keeps +$0200. Otherwise use -$0200.",
+        "01897D": "Constant $36 sets bits 4 and 5, so only player bit 6 varies here.",
+        "01897F": "Clear low flags including the hidden bit.",
+        "01898E": "Write the integer player X word.",
+        "01899A": "Store signed horizontal speed in units of 1/256 pixel per update.",
+        "0189A0": "Initialize the countdown to 60.",
+        "0189A4": "Select sheet $93.",
+        "0189A8": "Initialize selector zero and return through the animation helper. No queue submission on this path."
+      },
+      "count": 27
+    },
+    {
+      "at": "0189AC",
+      "m": 8,
+      "x": 8,
+      "role": "Respond to a prior zero camera result.",
+      "notes": {
+        "0189AE": "A nonzero low status after the pool cleared bit 7 permits the update.",
+        "0189B2": "Schedule retirement without phase logic, animation or drawing. Cleanup runs on the next controller dispatch."
+      },
+      "count": 5
+    },
+    {
+      "at": "0189B5",
+      "m": 8,
+      "x": 8,
+      "role": "Run the active phase, then animate and conditionally submit.",
+      "notes": {
+        "0189B7": "The state byte is a direct even offset into four 16-bit targets.",
+        "0189BA": "Advance animation after the phase returns, including on the last blink.",
+        "0189BE": "This 8-bit BIT reads the hidden flag from +$10, unlike the 16-bit facing test at initialization.",
+        "0189C0": "If hidden, return without running the camera check. In the trace, step 342 preserves +$0E as $01.",
+        "0189C2": "Visible updates recompute the gate and may enter the submission queue."
+      },
+      "count": 6
+    },
+    {
+      "at": "0189C6",
+      "m": 8,
+      "x": 8,
+      "role": "Hidden-frame return.",
+      "notes": {
+        "0189C6": "No write to +$0E here. Only the pool cleared its top bit."
+      },
+      "count": 1
+    },
+    {
+      "at": "0189CF",
+      "m": 8,
+      "x": 8,
+      "role": "Advance the scan before testing the delay.",
+      "notes": {
+        "0189CF": "Move using signed horizontal velocity only.",
+        "0189D5": "Query only if the timer was already zero at the start of the test.",
+        "0189D7": "The update reaching zero still bypasses the query.",
+        "0189D9": "Return to the shared animation path."
+      },
+      "count": 5
+    },
+    {
+      "at": "0189DB",
+      "m": 8,
+      "x": 8,
+      "role": "Enumerate markers and consume at most the first slot address.",
+      "notes": {
+        "0189DD": "Temporarily replace weapon ID $02 with the desired small actor ID $3B.",
+        "0189DF": "Collect matching slot addresses in absolute low memory.",
+        "0189E3": "The returned Y is a byte count. Only zero versus nonzero matters.",
+        "0189E4": "No match leaves phase and timer at zero for another attempt after movement.",
+        "0189E8": "A hit schedules homing for the next update.",
+        "0189EA": "Widen both A and X for slot pointer and coordinate words.",
+        "0189EC": "Load the first result at absolute $0000. This is separate from cursor direct-page +$00.",
+        "0189F2": "Copy the actor integer X once. In the checked CSV this is 32 at step 161.",
+        "0189F7": "Copy the actor integer Y once, 808 in the same sample.",
+        "0189F9": "Restore 8-bit widths on the success path.",
+        "0189FD": "Restore the weapon ID on success and failure."
+      },
+      "count": 17
+    },
+    {
+      "at": "08DEB4",
+      "m": 8,
+      "x": 8,
+      "role": "Filter small actor records by presence and one-byte ID.",
+      "notes": {
+        "08DEB4": "Set both register widths to 16 bits.",
+        "08DEB6": "Y counts accumulated result bytes.",
+        "08DEB9": "Start at the first 32-byte slot.",
+        "08DEBC": "Test the first word of the slot, including both bytes +$00 and +$01.",
+        "08DEBF": "A zero word skips this entry.",
+        "08DEC1": "Narrow A while keeping the absolute index at 16 bits.",
+        "08DEC6": "Compare the slot ID against the caller direct-page ID.",
+        "08DEC8": "Widen A without changing the comparison zero flag.",
+        "08DECA": "Skip mismatches."
+      },
+      "count": 10
+    },
+    {
+      "at": "08DECC",
+      "m": 16,
+      "x": 16,
+      "role": "Append matching slot addresses and continue through the full range.",
+      "notes": {
+        "08DECD": "Write the candidate address before testing for self.",
+        "08DED1": "Save the caller direct-page register in absolute scratch.",
+        "08DED7": "If the candidate is the caller, Y does not advance and the next match can replace this word. Weapon slots are outside the searched interval.",
+        "08DED9": "Two increments count one word.",
+        "08DEDD": "Add the $20-byte slot stride with carry cleared.",
+        "08DEE1": "The $1D18 bound is exclusive.",
+        "08DEE4": "Process $1818 through $1CF8 in ascending order, 40 slots total.",
+        "08DEE6": "Return with 8-bit registers. The maximum normal byte count is $50."
+      },
+      "count": 16
+    },
+    {
+      "at": "018A00",
+      "m": 8,
+      "x": 8,
+      "role": "Test integer distance before any pursuit movement.",
+      "notes": {
+        "018A00": "Rebuild signed deltas from the stored target and current integer position.",
+        "018A07": "Request CX4 command $15 with A=$02 and Y=$15 through the WRAM bridge.",
+        "018A10": "Compare the 16-bit length against 12.",
+        "018A13": "Restore 8-bit A without changing the comparison carry.",
+        "018A15": "Lengths of 12 and above continue pursuit.",
+        "018A19": "A shorter distance enters lock without snapping the cursor to the target.",
+        "018A1D": "Start the 120-update lock timer.",
+        "018A21": "Initialize animation selector 1. The shared update subsequently advances it."
+      },
+      "count": 16
+    },
+    {
+      "at": "018A26",
+      "m": 8,
+      "x": 8,
+      "role": "Normalize the pursuit vector and apply signed velocity.",
+      "notes": {
+        "018A26": "Reload the operands after the length command consumed the workspace.",
+        "018A2D": "Run command $0D with the $0400 requested magnitude.",
+        "018A36": "Keep the horizontal result as returned.",
+        "018A3B": "Complement the vertical result and increment for two's-complement negation.",
+        "018A3F": "Store the negated vertical component because the movement helper subtracts this word.",
+        "018A43": "Integrate both coordinates, including the fractional bytes."
+      },
+      "count": 14
+    },
+    {
+      "at": "018A48",
+      "m": 8,
+      "x": 8,
+      "role": "Count down the lock and gate the seven periodic requests.",
+      "notes": {
+        "018A48": "Decrement before testing the low nibble.",
+        "018A4A": "Nonzero values go straight to the periodic test.",
+        "018A4E": "On expiry select blink phase $06.",
+        "018A52": "Replace zero with 60 before testing, suppressing an eighth request.",
+        "018A58": "Only remaining values 112, 96, 80, 64, 48, 32 and 16 reach the call.",
+        "018A5C": "Request ID $59. No audio output is inferred from the CSV."
+      },
+      "count": 12
+    },
+    {
+      "at": "018A61",
+      "m": 8,
+      "x": 8,
+      "role": "Toggle visibility even when the blink timer expires.",
+      "notes": {
+        "018A63": "Nonterminal ticks skip the routine change.",
+        "018A67": "The last tick sets routine $04 while phase remains $06.",
+        "018A6B": "Toggle bit 6 after evaluating expiry.",
+        "018A6D": "The last tick is visible in the checked trace at step 401. Return to the ordinary animation and visibility path."
+      },
+      "count": 8
+    },
+    {
+      "at": "018A70",
+      "m": 8,
+      "x": 8,
+      "role": "Release one active weapon and delegate cleanup.",
+      "notes": {
+        "018A70": "Decrement the byte at $0A0D only on dispatch of routine $04.",
+        "018A73": "Tail-call shared slot cleanup. The weapon is absent at step 402 of the checked trace."
+      },
+      "count": 2
+    },
+    {
+      "at": "018A77",
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the CX4 delta operands for both commands.",
+      "notes": {
+        "018A7C": "Subtract the current integer X with SEC, ignoring the subpixel fraction.",
+        "018A7E": "Write the signed X displacement.",
+        "018A84": "Subtract integer Y independently with SEC.",
+        "018A86": "Write the signed screen-space Y displacement.",
+        "018A8C": "Set the low word of the requested magnitude to $0400.",
+        "018A91": "Clear the third byte of that operand with 8-bit A."
+      },
+      "count": 14
+    },
+    {
+      "at": "00D859",
+      "m": 8,
+      "x": 8,
+      "role": "Check the visible cursor against the camera with unsigned wraparound.",
+      "notes": {
+        "00D85E": "Subtract camera X from the integer cursor X.",
+        "00D862": "Bias by 32 pixels using 16-bit arithmetic.",
+        "00D868": "Reject when the unsigned biased result is at least 320. Accepted X offsets run from -32 through 287.",
+        "00D86D": "Subtract camera Y from the integer cursor Y.",
+        "00D871": "Bias by 16 pixels.",
+        "00D877": "Accept unsigned results below 256, corresponding to offsets -16 through 239."
+      },
+      "count": 15
+    },
+    {
+      "at": "00D879",
+      "m": 16,
+      "x": 8,
+      "role": "Reject offscreen coordinates.",
+      "notes": {
+        "00D87B": "Clear the whole gate byte. Routine $02 observes zero on its next dispatch and then schedules routine $04."
+      },
+      "count": 3
+    },
+    {
+      "at": "00D87E",
+      "m": 16,
+      "x": 8,
+      "role": "Latch an in-range result before selecting a queue.",
+      "notes": {
+        "00D882": "Store $81 before queue capacity is checked. The pool clears bit 7 before the next controller call.",
+        "00D888": "A nonnegative selector indexes the queue table directly.",
+        "00D88A": "Negative values use offset $0A.",
+        "00D88C": "Dispatch by word offset. Selector zero is present throughout the checked cursor trace."
+      },
+      "count": 8
+    },
+    {
+      "at": "00D8B0",
+      "m": 8,
+      "x": 8,
+      "role": "Submit the direct-page address to queue zero.",
+      "notes": {
+        "00D8B5": "A count of 32 or more prevents the write but leaves the previously set gate unchanged.",
+        "00D8B7": "Double the count for a word array.",
+        "00D8BC": "Write the 16-bit cursor slot address at the next queue location.",
+        "00D8C1": "Increment the one-byte queue count."
+      },
+      "count": 11
+    },
+    {
+      "at": "00DB67",
+      "m": 8,
+      "x": 8,
+      "role": "Clear selected header words on release.",
+      "notes": {
+        "00DB69": "Clear both the occupied byte and routine.",
+        "00DB6B": "Clear phase and its adjacent byte.",
+        "00DB6D": "Clear the visibility gate and animation flags.",
+        "00DB6F": "Clear one additional word. No blanket zeroing of the 64-byte slot occurs here.",
+        "00DB71": "Restore 8-bit A before the long return."
+      },
+      "count": 7
+    },
+    {
+      "at": "00D9AF",
+      "m": 8,
+      "x": 8,
+      "role": "Apply pursuit with a positive-up vertical velocity convention.",
+      "notes": {
+        "00D9B0": "Widen A and clear carry for the low 16 bits of fixed-point X.",
+        "00D9B6": "Commit the fractional byte and low integer byte.",
+        "00D9BE": "Use a zero extension for nonnegative VX, otherwise decrement zero to $FF.",
+        "00D9C1": "Include the prior carry in the high position byte.",
+        "00D9CA": "Subtract VY from the low word of fixed-point Y, accounting for the caller's negation.",
+        "00D9D0": "Seed a zero sign extension in low-memory scratch without changing carry.",
+        "00D9D5": "A negative VY needs extension $FF.",
+        "00D9DC": "Propagate the prior borrow through the high Y byte.",
+        "00D9E1": "Restore the caller's status saved by PHP."
+      },
+      "count": 26
+    },
+    {
+      "at": "00D9E2",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the homing phase.",
+      "notes": {
+        "00D9E2": "The call at $018A43 supplied 8-bit A and indexes."
+      },
+      "count": 1
+    },
+    {
+      "at": "00D9E3",
+      "m": 8,
+      "x": 8,
+      "role": "Apply horizontal scan movement without changing Y.",
+      "notes": {
+        "00D9E4": "Widen A and clear carry.",
+        "00D9E8": "Add signed velocity to the low 16 bits of fixed-point X.",
+        "00D9F0": "Negative velocities take the sign-extension branch without changing the addition carry.",
+        "00D9F4": "For nonnegative velocities propagate only carry to the high byte.",
+        "00D9F8": "Restore the saved caller flags."
+      },
+      "count": 12
+    },
+    {
+      "at": "00D9F9",
+      "m": 8,
+      "x": 8,
+      "role": "Return after a nonnegative scan step.",
+      "notes": {
+        "00D9F9": "The scan entered with both register widths at 8 bits."
+      },
+      "count": 1
+    },
+    {
+      "at": "00D9FA",
+      "m": 8,
+      "x": 8,
+      "role": "Complete a negative horizontal step.",
+      "notes": {
+        "00D9FC": "Add sign extension $FF plus the low-word carry.",
+        "00D9FE": "Write the high X byte.",
+        "00DA00": "Restore the saved caller flags."
+      },
+      "count": 4
+    },
+    {
+      "at": "00DA01",
+      "m": 8,
+      "x": 8,
+      "role": "Return after a negative scan step.",
+      "notes": {
+        "00DA01": "Return to the same delay test as for nonnegative velocity."
+      },
+      "count": 1
+    }
+  ],
+  "fields": [
+    {
+      "base": "Weapon pool",
+      "offset": "$10D8",
+      "size": 576,
+      "meaning": "Nine records at stride $40 end before $1318. The current slot base is copied into the direct-page register.",
+      "refs": [
+        "00D0A2",
+        "00D0A5",
+        "00D0B7",
+        "00D0BA"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Zero skips regular dispatch. In the alternate pass a negative value requests controller execution.",
+      "refs": [
+        "00D0A8",
+        "00D0CE",
+        "00DB69"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Routine byte offsets 0, 2 and 4 select initialization, active update and cleanup.",
+      "refs": [
+        "018963",
+        "018970",
+        "0189B2",
+        "018A67"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Phase offsets 0, 2, 4 and 6 select search, pursuit, lock and blinking.",
+      "refs": [
+        "0189B5",
+        "0189E8",
+        "018A19",
+        "018A4E"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fixed-point horizontal position. The fraction is at +$04 and the integer word at +$05.",
+      "refs": [
+        "01898E",
+        "00D9E6",
+        "00D9EA",
+        "00D9FE"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fixed-point vertical position with fraction at +$07 and integer word at +$08.",
+      "refs": [
+        "018989",
+        "00D9C8",
+        "00D9CC",
+        "00D9DF"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Weapon ID $02 doubles as the temporary actor search key $3B. Both result paths restore it.",
+      "refs": [
+        "00D100",
+        "0189DD",
+        "08DEC6",
+        "0189FD"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Nonzero permits update. Initial value $02 becomes $81 on a successful camera test or zero outside bounds. The pool clears bit 7 before dispatch and a hidden blink preserves the low bits.",
+      "refs": [
+        "00D0FE",
+        "018974",
+        "0189AC",
+        "00D87B",
+        "00D882"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Bit 6 suppresses the camera test and queue submission after animation. Toggled once per blink tick.",
+      "refs": [
+        "01897F",
+        "0189BE",
+        "018A6B",
+        "018A6D"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 copies player facing. The 16-bit BIT starting at +$10 reads this bit into V for speed selection.",
+      "refs": [
+        "01897D",
+        "018993",
+        "018995"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue byte offset. Negative values collapse to $0A. Zero selects the first queue.",
+      "refs": [
+        "00D886",
+        "00D88A",
+        "00D88C"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in 1/256 pixel units, added to the X position.",
+      "refs": [
+        "01899A",
+        "018A36",
+        "00D9B4",
+        "00D9E8"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical velocity in 1/256 pixel units with positive up. The managed test negates it to compare with screen coordinates.",
+      "refs": [
+        "018A3F",
+        "00D9CA"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Integer X copied from the first matching marker at acquisition.",
+      "refs": [
+        "0189F2",
+        "018A79"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Integer Y of the same marker, read again only from the stored snapshot during pursuit.",
+      "refs": [
+        "0189F7",
+        "018A81"
+      ]
+    },
+    {
+      "base": "Weapon direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Countdown in controller updates. Search tests before decrement. Lock and blink decrement before testing. Reload values are 60, 120 and 60.",
+      "refs": [
+        "0189A0",
+        "0189D3",
+        "0189D7",
+        "018A1D",
+        "018A48",
+        "018A52",
+        "018A61"
+      ]
+    },
+    {
+      "base": "Absolute low memory",
+      "offset": "$0A0D",
+      "size": 1,
+      "meaning": "Weapon counter decremented on retirement, equivalent to player offset +$35 at base $09D8.",
+      "refs": [
+        "018A70"
+      ]
+    },
+    {
+      "base": "Small actor pool",
+      "offset": "$1818",
+      "size": 1280,
+      "meaning": "Forty 32-byte records with last start $1CF8. The next address $1D18 is excluded.",
+      "refs": [
+        "08DEB9",
+        "08DEDD",
+        "08DEE1",
+        "08DEE4"
+      ]
+    },
+    {
+      "base": "Small actor slot",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Both bytes are tested together. Zero skips ID matching.",
+      "refs": [
+        "08DEBC",
+        "08DEBF"
+      ]
+    },
+    {
+      "base": "Small actor slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Only this byte is compared with the temporary caller ID $3B.",
+      "refs": [
+        "08DEC3",
+        "08DEC6"
+      ]
+    },
+    {
+      "base": "Small actor slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer marker X fetched using the first returned slot address.",
+      "refs": [
+        "0189EF"
+      ]
+    },
+    {
+      "base": "Small actor slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer marker Y from that same slot.",
+      "refs": [
+        "0189F4"
+      ]
+    },
+    {
+      "base": "Absolute scratch",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "First word of the enumerated result list. Y is the byte offset for the next candidate, not an actor count. The pursuit movement helper later reuses the low byte.",
+      "refs": [
+        "08DECD",
+        "08DED9",
+        "0189EC",
+        "00D9D0"
+      ]
+    },
+    {
+      "base": "Absolute scratch",
+      "offset": "$002C",
+      "size": 2,
+      "meaning": "Current direct-page base saved for the self comparison after each matching write.",
+      "refs": [
+        "08DED1",
+        "08DED4"
+      ]
+    },
+    {
+      "base": "CX4 registers",
+      "offset": "$7F80",
+      "size": 2,
+      "meaning": "Signed target X minus integer cursor X. Command $15 returns the tested length at the same location.",
+      "refs": [
+        "018A7E",
+        "018A0D"
+      ]
+    },
+    {
+      "base": "CX4 registers",
+      "offset": "$7F83",
+      "size": 2,
+      "meaning": "Signed target Y minus integer cursor Y.",
+      "refs": [
+        "018A86"
+      ]
+    },
+    {
+      "base": "CX4 registers",
+      "offset": "$7F86",
+      "size": 3,
+      "meaning": "Requested magnitude $000400 written as a word then a cleared high byte.",
+      "refs": [
+        "018A8C",
+        "018A91"
+      ]
+    },
+    {
+      "base": "CX4 registers",
+      "offset": "$7F89",
+      "size": 2,
+      "meaning": "Horizontal result word after command $0D.",
+      "refs": [
+        "018A33"
+      ]
+    },
+    {
+      "base": "CX4 registers",
+      "offset": "$7F8C",
+      "size": 2,
+      "meaning": "Vertical result word after command $0D, negated before storing.",
+      "refs": [
+        "018A38",
+        "018A3B"
+      ]
+    },
+    {
+      "base": "Absolute camera",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Integer camera X for the unsigned horizontal test.",
+      "refs": [
+        "00D85E"
+      ]
+    },
+    {
+      "base": "Absolute camera",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Integer camera Y for the unsigned vertical test.",
+      "refs": [
+        "00D86D"
+      ]
+    },
+    {
+      "base": "Absolute queue zero",
+      "offset": "$00E9",
+      "size": 1,
+      "meaning": "Submission count limited to 32 for queue zero.",
+      "refs": [
+        "00D8B0",
+        "00D8B3",
+        "00D8C1"
+      ]
+    },
+    {
+      "base": "Absolute queue zero",
+      "offset": "$0740",
+      "size": 64,
+      "meaning": "Array of up to 32 little-endian direct-page addresses.",
+      "refs": [
+        "00D8B7",
+        "00D8BC"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00F911",
+      "width": 2,
+      "bank": "00",
+      "target": "00F963",
+      "use": "00D104",
+      "meaning": "At $F90D plus twice ID $02, the program-bank directory points to the long-call stub."
+    },
+    {
+      "at": "018968",
+      "width": 2,
+      "bank": "01",
+      "target": "01896E",
+      "use": "018965",
+      "meaning": "Routine offset $00 initializes the cursor."
+    },
+    {
+      "at": "01896A",
+      "width": 2,
+      "bank": "01",
+      "target": "0189AC",
+      "use": "018965",
+      "meaning": "Routine offset $02 runs the active gate."
+    },
+    {
+      "at": "01896C",
+      "width": 2,
+      "bank": "01",
+      "target": "018A70",
+      "use": "018965",
+      "meaning": "Routine offset $04 retires the cursor."
+    },
+    {
+      "at": "0189C7",
+      "width": 2,
+      "bank": "01",
+      "target": "0189CF",
+      "use": "0189B7",
+      "meaning": "Phase offset $00 advances the search."
+    },
+    {
+      "at": "0189C9",
+      "width": 2,
+      "bank": "01",
+      "target": "018A00",
+      "use": "0189B7",
+      "meaning": "Phase offset $02 measures and pursues."
+    },
+    {
+      "at": "0189CB",
+      "width": 2,
+      "bank": "01",
+      "target": "018A48",
+      "use": "0189B7",
+      "meaning": "Phase offset $04 maintains lock."
+    },
+    {
+      "at": "0189CD",
+      "width": 2,
+      "bank": "01",
+      "target": "018A61",
+      "use": "0189B7",
+      "meaning": "Phase offset $06 blinks before release."
+    },
+    {
+      "at": "00D88F",
+      "width": 2,
+      "bank": "00",
+      "target": "00D8B0",
+      "use": "00D88C",
+      "meaning": "Queue byte offset $00 selects the first submission handler."
+    },
+    {
+      "at": "00D0AD",
+      "width": 2,
+      "bank": "00",
+      "target": "00D0F0",
+      "use": "00D0AC",
+      "meaning": "Regular occupied-slot entry."
+    },
+    {
+      "at": "00D0D1",
+      "width": 2,
+      "bank": "00",
+      "target": "00D0FA",
+      "use": "00D0D0",
+      "meaning": "Restricted alternate pass entry."
+    },
+    {
+      "at": "00D0DA",
+      "width": 3,
+      "target": "00D859",
+      "use": "00D0D9",
+      "meaning": "Alternative camera submission without invoking the cursor phase."
+    },
+    {
+      "at": "00F964",
+      "width": 3,
+      "target": "018963",
+      "use": "00F963",
+      "meaning": "Weapon $02 stub to the controller."
+    },
+    {
+      "at": "0189A9",
+      "width": 3,
+      "target": "08C690",
+      "use": "0189A8",
+      "meaning": "Initialize the search animation and return directly to the stub."
+    },
+    {
+      "at": "0189BB",
+      "width": 3,
+      "target": "08C673",
+      "use": "0189BA",
+      "meaning": "Advance animation before deciding on camera submission."
+    },
+    {
+      "at": "0189C3",
+      "width": 3,
+      "target": "00D859",
+      "use": "0189C2",
+      "meaning": "Tail-call camera and queue handling on visible updates."
+    },
+    {
+      "at": "0189D0",
+      "width": 3,
+      "target": "00D9E3",
+      "use": "0189CF",
+      "meaning": "Horizontal-only scan movement."
+    },
+    {
+      "at": "0189E0",
+      "width": 3,
+      "target": "08DEB4",
+      "use": "0189DF",
+      "meaning": "Enumerate small actors matching the caller's temporary ID."
+    },
+    {
+      "at": "018A01",
+      "width": 2,
+      "bank": "01",
+      "target": "018A77",
+      "use": "018A00",
+      "meaning": "Build the displacement for command $15."
+    },
+    {
+      "at": "018A08",
+      "width": 3,
+      "target": "7E2683",
+      "use": "018A07",
+      "meaning": "WRAM CX4 bridge invoked for command $15. Its destination is runtime memory."
+    },
+    {
+      "at": "018A22",
+      "width": 3,
+      "target": "08C690",
+      "use": "018A21",
+      "meaning": "Initialize the lock animation."
+    },
+    {
+      "at": "018A27",
+      "width": 2,
+      "bank": "01",
+      "target": "018A77",
+      "use": "018A26",
+      "meaning": "Rebuild displacement for normalization."
+    },
+    {
+      "at": "018A2E",
+      "width": 3,
+      "target": "7E2683",
+      "use": "018A2D",
+      "meaning": "The same WRAM command bridge receives command $0D."
+    },
+    {
+      "at": "018A44",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "018A43",
+      "meaning": "Full two-axis pursuit movement."
+    },
+    {
+      "at": "018A5D",
+      "width": 3,
+      "target": "00851E",
+      "use": "018A5C",
+      "meaning": "Request the periodic lock cue."
+    },
+    {
+      "at": "018A74",
+      "width": 3,
+      "target": "00DB67",
+      "use": "018A73",
+      "meaning": "Tail-call shared cleanup after decrementing the counter."
+    }
+  ],
+  "gaps": [
+    "The checked trace covers a single Sponge marker and an in-bounds blink. It does not establish dynamic ordering of simultaneous marker spawns, pool recycling or the scheduling of the alternate weapon pass.",
+    "On the regular path $00:D0FE clears bit 7 of +$0E before $01:89AC tests the remaining byte. After the blink toggle, $01:89C0 branches to the hidden return, skipping the camera gate at $00:D859. In the checked in-bounds trace, +$0E changes from $81 at step 341 to $01 at 342 and back to $81 at 343. X2ItemTracerControl.Step toggles hidden, then unconditionally recomputes inBounds from camera coordinates and assigns drawReady = inBounds. A static prediction for a camera that leaves the accepted rectangle only on the hidden tick and returns for the visible tick is that the ROM retains $01, passes $01:89AC and resumes submission. Managed Step would enter if (!inBounds), set routine = 4 and return before testing the restored camera. This moving-camera case was not captured.",
+    "The startup copy at $00:CE41 reviewed in x2_core-0 moves $014F bytes from $00:CCF2 to $7E:2680. The Item Tracer bridge at $7E:2683 is three bytes into this copy and corresponds to $00:CCF5. This mapping and the command call sites are verified statically. The command implementation and the full arithmetic domain of the coprocessor were not traced here.",
+    "The enumerator writes a list without a separate capacity check. At offset $2C a stored match would alias its own saved direct-page scratch. The first-word consumer is unaffected by that particular alias. The trace does not exercise large match counts."
+  ]
+}

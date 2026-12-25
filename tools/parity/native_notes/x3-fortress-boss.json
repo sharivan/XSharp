@@ -1,0 +1,731 @@
+{
+  "id": "x3-fortress-boss",
+  "game": "X3",
+  "title": "Doppler I corridor patches and Doppler II stage selection",
+  "summary": "In X3 USA, slot ID $21 requires ($1FD8 & $0F) == $0F and no other matching slot before applying both Doppler I patches. The patches alter access to the upper Press Disposer corridor. They do not write a boss ID. Doppler II independently tests bit $10 when the proposed stage is $0B. A clear bit changes the event stage to $0E for Vile Mk-II and the layout index to $10. A set bit retains $0B for Volt Kurageil. XSharp should keep the two decisions separate and distinguish event stage from layout index. The slot loop and layout loader set byte widths locally. The fortress selection fragment uses byte operands and assumes an 8-bit index at entry. Absolute ROM tables in the loader and slot code assume DBR $06 as in the stage variant documentation. The patch reader explicitly sets DBR $05.",
+  "sources": [
+    "docs/levels/native-stage-variants.md",
+    "docs/bosses/encounters/X3-Godkarmachine.md",
+    "docs/bosses/encounters/X3-PressDisposer.md",
+    "docs/bosses/encounters/X3-VileMkII.md",
+    "docs/bosses/encounters/X3-VoltKurageil.md"
+  ],
+  "blocks": [
+    {
+      "at": "00DB5D",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Scan sixteen 16-byte level slots, using the direct page as the current record.",
+      "notes": {
+        "00DB5D": "Use a word for the slot address. Initial index width is immaterial before SEP.",
+        "00DB62": "Move the slot address into D. This also sets the context for the duplicate scan.",
+        "00DB63": "Use byte registers when dispatching.",
+        "00DB67": "Skip any slot whose first byte is zero.",
+        "00DB69": "Read ID at offset $0A and double it for a table of program-bank words.",
+        "00DB6D": "ID $21 gives byte offset $42. The entry at $00:F711 reaches $00:F7A2.",
+        "00DB70": "Clear carry and widen A before adding the stride to D.",
+        "00DB79": "Iterate from $1D18 up to but excluding $1E18."
+      }
+    },
+    {
+      "at": "00F7A2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the bank $3A route handler from the live slot table.",
+      "notes": {
+        "00F7A2": "Call the long handler for slot ID $21. The similar code in bank $04 is not this dispatch target."
+      }
+    },
+    {
+      "at": "3AFA48",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch on a byte offset into three adjacent words.",
+      "notes": {
+        "3AFA48": "Force A and index registers to eight bits.",
+        "3AFA4A": "Read state offsets 0, 2 or 4. There is no bounds test here.",
+        "3AFA4C": "Use the current program bank for this indexed jump."
+      }
+    },
+    {
+      "at": "3AFA55",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Require both officer destruction results.",
+      "notes": {
+        "3AFA55": "Read the shared result flags.",
+        "3AFA58": "Exclude the Vile outcome and all higher bits.",
+        "3AFA5A": "Invert only the four retained bits.",
+        "3AFA5C": "Continue when all four original bits were set.",
+        "3AFA5E": "Otherwise tail-call $02:D902 without patching the map."
+      }
+    },
+    {
+      "at": "3AFA62",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Allow only one instance to apply both map patches.",
+      "notes": {
+        "3AFA62": "Scan the same slot range for other records with this ID. The helper returns with byte registers.",
+        "3AFA67": "A nonzero Y means another record matched. Go directly to the cleanup tail.",
+        "3AFA6B": "Pass row 0 to apply patch $07.",
+        "3AFA70": "Pass row 1 to apply patch $08.",
+        "3AFA75": "Move to state 2 after both calls."
+      }
+    },
+    {
+      "at": "3AFA78",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Dispose of a duplicate or a state 4 slot.",
+      "notes": {
+        "3AFA78": "Jump to the short cleanup path, bypassing the indirect marker write at $02:D911."
+      }
+    },
+    {
+      "at": "3AFA7C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Check the unsigned window in state 2.",
+      "notes": {
+        "3AFA7E": "Read a word for both comparisons.",
+        "3AFA84": "Values below $1300 leave the window.",
+        "3AFA89": "Restore byte A without disturbing carry from CMP.",
+        "3AFA8B": "Stay in state 2 for $1300 through $15FF inclusive."
+      }
+    },
+    {
+      "at": "3AFA8D",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Schedule cleanup outside the window.",
+      "notes": {
+        "3AFA8D": "Both entry paths restore byte A here, including the lower-bound branch that arrives in word mode.",
+        "3AFA91": "Select state 4 for the next dispatch. The branch to $3A:FA93 skips this store."
+      }
+    },
+    {
+      "at": "04D3E8",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Count other occupied slots of the same ID as a byte displacement.",
+      "notes": {
+        "04D3E8": "Widen A and both indices.",
+        "04D3EA": "Start with zero bytes of matches.",
+        "04D3F0": "Check a word, including the state byte. This is wider than the outer dispatch check.",
+        "04D3F3": "Skip an all-zero leading word.",
+        "04D3F7": "Compare candidate and current IDs as bytes.",
+        "04D3FE": "Skip unequal IDs.",
+        "04D401": "Write the candidate address before testing for self. Only entries below the final Y are counted.",
+        "04D405": "Copy current D into absolute scratch $002C for CPX.",
+        "04D40B": "Exclude the current slot from the count.",
+        "04D40D": "Advance Y by two bytes per other match.",
+        "04D411": "Advance to the next 16-byte record.",
+        "04D418": "Stop after the slot at $1E08.",
+        "04D41A": "Y is at most 30 bytes for the other fifteen records. Narrowing preserves it."
+      }
+    },
+    {
+      "at": "02D902",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Handle a failed officer gate before clearing the slot.",
+      "notes": {
+        "02D906": "Read the optional word pointer from slot offset $0C.",
+        "02D908": "Go straight to cleanup when the pointer is null.",
+        "02D90E": "Select bank $7E temporarily.",
+        "02D911": "Store marker $87 at the referenced byte, then restore DBR.",
+        "02D915": "Join the same cleanup as the duplicate and window paths. This path retains a word index."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the dispatch and state words.",
+      "notes": {
+        "02D928": "A becomes 16-bit. X is unused and may also arrive as 16-bit from $02:D915.",
+        "02D92A": "Clear offsets $00 and $01 together.",
+        "02D92C": "Clear offsets $02 and $03 together.",
+        "02D92E": "Clear the final word at offsets $0E and $0F."
+      }
+    },
+    {
+      "at": "3AFA94",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Convert each anchor to a map origin and load the matching patch number.",
+      "notes": {
+        "3AFA94": "Preserve the byte-mode caller status.",
+        "3AFA97": "Save the row index, either zero or one.",
+        "3AFA99": "Two left shifts multiply the row by four for paired little-endian words.",
+        "3AFA9E": "With DBR $06 both records supply X = $14E0.",
+        "3AFAA5": "Save X minus 16 as $14D0 in absolute scratch.",
+        "3AFAA8": "The two Y anchors are $0790 and $0690.",
+        "3AFAAF": "Save Y minus 32 as $0770 or $0670.",
+        "3AFAB4": "Restore the original byte index for the separate ID array.",
+        "3AFAB5": "Read patch $07 or $08 from $06:E0A1 plus the original row.",
+        "3AFAB8": "Apply one patch to the current stage. The callee saves and restores D, DBR and status.",
+        "3AFABC": "Restore status saved at $3A:FA94."
+      }
+    },
+    {
+      "at": "3AFABD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after the restored byte-mode status.",
+      "notes": {
+        "3AFABD": "Return to the first or second patch caller."
+      }
+    },
+    {
+      "at": "02C411",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the stage-relative patch directory and select foreground defaults.",
+      "notes": {
+        "02C412": "Force byte registers. XBA, LDA and XBA preserve the patch index in A and clear its hidden high byte.",
+        "02C418": "Multiply the patch ID by two to address a word entry.",
+        "02C41F": "Use bank $05 for the directory and its 16-bit pointers.",
+        "02C423": "Set D to zero so scratch $2C and $2E name the absolute origin written by the caller.",
+        "02C424": "Widen A and both indices and clear carry.",
+        "02C429": "Use only the low byte of the stage word.",
+        "02C42C": "Double the stage ID. Its high bit cannot reach carry after the mask.",
+        "02C42F": "For stage $0A, the word at $05:E74D is $0082. Add twice the patch number to get $0090 or $0092.",
+        "02C433": "Fetch $EE44 or $EE5B from $05:E7C9 or $05:E7CB.",
+        "02C436": "Store the resulting bank-$05 script pointer.",
+        "02C43B": "Initialize the foreground destination selector to $5000.",
+        "02C441": "Copy the foreground base word to scratch.",
+        "02C447": "Dereference the script pointer. Both reviewed records begin with a nonzero word and low bit set.",
+        "02C449": "Nonempty records continue to the layer choice.",
+        "02C44B": "An empty script jumps to the common restore sequence."
+      }
+    },
+    {
+      "at": "02C44E",
+      "count": 51,
+      "m": 16,
+      "x": 16,
+      "role": "Interpret three seven-cell vertical runs in each Doppler I patch.",
+      "notes": {
+        "02C44F": "Both scripts begin with $01, so the foreground path keeps X zero.",
+        "02C454": "The alternate layer would use $5800.",
+        "02C45A": "The alternate path would use the second layer base.",
+        "02C460": "Store the layer displacement, zero for both reviewed patches.",
+        "02C462": "Skip the one-byte script header.",
+        "02C467": "Reset run-local counters before decoding a new record.",
+        "02C473": "Read the run header. Each script contains three $8F headers followed by a zero terminator.",
+        "02C478": "A zero low seven-bit field ends the script.",
+        "02C47A": "For $8F the length becomes seven and carry is set.",
+        "02C47B": "An even header would retain horizontal stepping.",
+        "02C480": "Two increments select the Y coordinate at offset two for vertical runs.",
+        "02C488": "Store the run length in cells.",
+        "02C48F": "Preserve header bits 7 and 0.",
+        "02C496": "Add X deltas 0, 16 and 32 to the common $14D0 origin.",
+        "02C49F": "The Y delta is zero in these six runs.",
+        "02C4A8": "The final word in each seven-byte record is relative to the start of its own script.",
+        "02C4AA": "Store the source pointer in bank $05.",
+        "02C4AE": "Preserve the next command offset while processing the current cell.",
+        "02C4B1": "Only a nonzero layer displacement calls the other address helper.",
+        "02C4B3": "Compute the foreground cell offset.",
+        "02C4B7": "Join the common cell write."
+      }
+    },
+    {
+      "at": "02C4B9",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Alternate layer address helper.",
+      "notes": {
+        "02C4B9": "The two Doppler I records skip this call."
+      }
+    },
+    {
+      "at": "02C4BD",
+      "count": 22,
+      "m": 16,
+      "x": 16,
+      "role": "Write a map word and advance the selected coordinate by sixteen pixels.",
+      "notes": {
+        "02C4BF": "Add the layer displacement to the returned offset.",
+        "02C4C2": "Read a source map word through the relative pointer.",
+        "02C4C4": "Write one foreground map word. Two scripts times three columns times seven rows yields 42 writes.",
+        "02C4C8": "Invoke the per-cell update helper.",
+        "02C4CB": "Advance the source by one two-byte map ID.",
+        "02C4D0": "Select coordinate offset zero or two.",
+        "02C4D9": "Advance by 16 pixels. The vertical runs span $0770 to $07D0 and $0670 to $06D0.",
+        "02C4DE": "Continue the current run until the cell count is exhausted.",
+        "02C4E3": "Skip the extra update when its run counter is zero.",
+        "02C4E5": "Call the pending run update.",
+        "02C4E8": "Interpret the next record using the restored Y offset."
+      }
+    },
+    {
+      "at": "02C4EB",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Restore the caller environment.",
+      "notes": {
+        "02C4EB": "Restore DBR, then D and the saved status."
+      }
+    },
+    {
+      "at": "02C4EE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the route handler.",
+      "notes": {
+        "02C4EE": "Resume at $3A:FABC with the caller widths."
+      }
+    },
+    {
+      "at": "00C4CF",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Read fortress progress after the special stage-selection branch.",
+      "notes": {
+        "00C4D1": "Store the $FF selection marker.",
+        "00C4D4": "Read the fortress progression byte.",
+        "00C4D9": "Values zero through three enter the fortress stage calculation.",
+        "00C4DB": "Larger values select the literal stage value $05 on this path.",
+        "00C4DD": "Join the common stage write."
+      }
+    },
+    {
+      "at": "00C4DF",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Select the Doppler II event stream independently of the officer flags.",
+      "notes": {
+        "00C4E0": "Add ten. Progress one gives the initial stage $0B.",
+        "00C4E2": "Write the proposed event stage.",
+        "00C4E7": "Only proposed stage $0B consults the Vile result.",
+        "00C4EC": "Test bit 4 alone. Bit 5 and both officer fields are irrelevant here.",
+        "00C4EE": "A set bit retains stage $0B for Volt Kurageil.",
+        "00C4F2": "A clear bit substitutes stage $0E for Vile Mk-II.",
+        "00C4F7": "Advance the selection state to $0C.",
+        "00C4F9": "Reset both nested state bytes.",
+        "00C4FF": "Preserve the original selection byte separately from the event stage."
+      }
+    },
+    {
+      "at": "00BE98",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Choose a layout directory by testing the original stage byte.",
+      "notes": {
+        "00BE98": "Read the event stage again for each layer.",
+        "00BE9D": "Stage 3 has a separate dependency.",
+        "00BEA1": "Stage $0E goes directly to layout $10.",
+        "00BEA5": "Stage $0B takes the unchanged path, as do other non-special IDs.",
+        "00BEAA": "Stage 2 retains its own index if bit 6 of $1FC0 is clear.",
+        "00BEAE": "The stage 2 override selects directory $0E without repeating the event-stage test."
+      }
+    },
+    {
+      "at": "00BEB2",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Complete the separate stage 3 dependency.",
+      "notes": {
+        "00BEB5": "Retain the original stage if bit 6 of $1FBE is clear.",
+        "00BEB9": "Otherwise use directory $0F."
+      }
+    },
+    {
+      "at": "00BEBD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Map the live Vile stage to directory sixteen.",
+      "notes": {
+        "00BEBD": "Stage $0E uses $10 for both layers. This changes A only.",
+        "00BEBF": "Continue to the three-byte index calculation."
+      }
+    },
+    {
+      "at": "00BEC1",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Calculate a three-byte directory index without changing $1FAE.",
+      "notes": {
+        "00BEC1": "Reload the original stage when a dependency test failed.",
+        "00BEC4": "Keep a temporary copy of the layout index.",
+        "00BEC9": "Add the original to twice the value for a three-byte pointer table.",
+        "00BECC": "X becomes $21 for stage $0B or $30 for stage $0E."
+      }
+    },
+    {
+      "at": "00BD0C",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Load the foreground layout through the remapped index.",
+      "notes": {
+        "00BD0D": "Use byte registers before directory lookup.",
+        "00BD0F": "Clear layer buffers. The helper returns in byte mode.",
+        "00BD12": "Calculate the foreground directory byte offset.",
+        "00BD17": "Select the foreground pass.",
+        "00BD19": "Read the low word of the selected bank-$06 layout pointer.",
+        "00BD1C": "Store the low word in direct-page scratch.",
+        "00BD1E": "Read the pointer bank and one trailing byte with a word load.",
+        "00BD21": "Only the first three bytes at $10 form the long pointer."
+      }
+    },
+    {
+      "at": "00BD51",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Recompute the directory index for the background after processing the foreground.",
+      "notes": {
+        "00BD51": "Process the foreground, then explicitly restore byte register widths.",
+        "00BD56": "Repeat the same index calculation for the background.",
+        "00BD5B": "Advance the layer selector by two.",
+        "00BD5F": "Both background entries resolve to $35:FDDE on this revision.",
+        "00BD62": "Replace the foreground pointer in the scratch area.",
+        "00BD64": "Read the bank and the following byte.",
+        "00BD67": "Complete the background long pointer."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Level slot direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Dispatch marker in the 16-byte level slot. The outer pass checks one byte, but the duplicate scan includes the neighboring state byte in its zero test.",
+      "refs": [
+        "00DB65",
+        "04D3F0",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Level slot direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Byte displacement into the route table. Zero admits the event, two watches the window and four requests cleanup.",
+      "refs": [
+        "3AFA4A",
+        "3AFA75",
+        "3AFA91"
+      ]
+    },
+    {
+      "base": "Level slot direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Slot ID. Value $21 dispatches the patch controller. Matching uses this byte across the sixteen slots at $1D18 through $1E08.",
+      "refs": [
+        "00DB69",
+        "04D3F7",
+        "04D3FA"
+      ]
+    },
+    {
+      "base": "Level slot direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional little-endian offset into bank $7E. Failed admission stores $87 through a nonzero offset.",
+      "refs": [
+        "02D906",
+        "02D911"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1FD8",
+      "size": 1,
+      "meaning": "Outcome byte. Bits 0 through 3 must all be set for the upper corridor. Bit 4 alone preserves Doppler II stage $0B.",
+      "refs": [
+        "3AFA55",
+        "3AFA58",
+        "00C4E9",
+        "00C4EC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1E5D",
+      "size": 2,
+      "meaning": "Unsigned word controlling the lifetime of state 2 in the half-open interval [$1300,$1600).",
+      "refs": [
+        "3AFA7E",
+        "3AFA81",
+        "3AFA86"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1FAF",
+      "size": 1,
+      "meaning": "Progress byte. Values 0 through 3 produce proposed stage numbers 10 through 13 before the Vile override.",
+      "refs": [
+        "00C4D4",
+        "00C4E0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1FAE",
+      "size": 1,
+      "meaning": "Event stage. The map reader masks off the adjacent byte before looking up patch records. The layout routine remaps A without replacing the event stage.",
+      "refs": [
+        "02C426",
+        "02C429",
+        "00C4E2",
+        "00C4F2",
+        "00BE98"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "+$E0A1",
+      "size": 2,
+      "meaning": "Two one-byte patch IDs $07 and $08 indexed by the original row number.",
+      "refs": [
+        "3AFAB5"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "+$E0A3",
+      "size": 8,
+      "meaning": "Two pairs of X and Y anchor words in pixels, stride four. Rows are ($14E0,$0790) and ($14E0,$0690).",
+      "refs": [
+        "3AFA9E",
+        "3AFAA8"
+      ]
+    },
+    {
+      "base": "Absolute scratch",
+      "offset": "+$002C",
+      "size": 4,
+      "meaning": "The scan temporarily saves D in the first word. Each patch caller then writes the two origin words X and Y. The patch interpreter reads them after setting D to zero.",
+      "refs": [
+        "04D405",
+        "3AFAA5",
+        "3AFAAF",
+        "02C496",
+        "02C49F"
+      ]
+    },
+    {
+      "base": "ROM bank $05",
+      "offset": "+$E74D",
+      "size": 2,
+      "meaning": "Stage $0A directory displacement $0082 from $E739. The reader adds twice the patch number before loading the script address.",
+      "refs": [
+        "02C42F",
+        "02C433"
+      ]
+    },
+    {
+      "base": "Patch command after one-byte header",
+      "offset": "+$00",
+      "size": 7,
+      "meaning": "Header byte, X and Y delta words, then a script-relative source word. Header $8F means seven vertical cells. The next header with low seven bits clear terminates the script.",
+      "refs": [
+        "02C473",
+        "02C47A",
+        "02C488",
+        "02C493",
+        "02C49C",
+        "02C4A5"
+      ]
+    },
+    {
+      "base": "Patch reader direct page at zero",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Little-endian script address in data bank $05. Y indexes seven-byte command records following the layer byte.",
+      "refs": [
+        "02C436",
+        "02C447",
+        "02C473"
+      ]
+    },
+    {
+      "base": "Patch reader direct page at zero",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Source word address in bank $05. Each cell consumes two bytes.",
+      "refs": [
+        "02C4AA",
+        "02C4C2",
+        "02C4CB"
+      ]
+    },
+    {
+      "base": "Layout reader direct page",
+      "offset": "+$10",
+      "size": 3,
+      "meaning": "Long layout pointer assembled by two word loads. The second store also writes a fourth byte outside the pointer.",
+      "refs": [
+        "00BD1C",
+        "00BD21",
+        "00BD62",
+        "00BD67"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00F711",
+      "width": 2,
+      "target": "00F7A2",
+      "use": "00DB6D",
+      "meaning": "Entry $21 at $F6CF + 2 * $21 in the level-slot dispatch table.",
+      "bank": "00"
+    },
+    {
+      "at": "00F7A3",
+      "width": 3,
+      "target": "3AFA48",
+      "use": "00F7A2",
+      "meaning": "Long call to the active Doppler I handler."
+    },
+    {
+      "at": "3AFA4F",
+      "width": 2,
+      "target": "3AFA55",
+      "use": "3AFA4C",
+      "meaning": "State byte 0 selects initial admission.",
+      "bank": "3A"
+    },
+    {
+      "at": "3AFA51",
+      "width": 2,
+      "target": "3AFA7C",
+      "use": "3AFA4C",
+      "meaning": "State byte 2 selects the window test.",
+      "bank": "3A"
+    },
+    {
+      "at": "3AFA53",
+      "width": 2,
+      "target": "3AFA78",
+      "use": "3AFA4C",
+      "meaning": "State byte 4 selects cleanup.",
+      "bank": "3A"
+    },
+    {
+      "at": "3AFA63",
+      "width": 3,
+      "target": "04D3E8",
+      "use": "3AFA62",
+      "meaning": "Long call to count other matching level slots."
+    },
+    {
+      "at": "3AFA6C",
+      "width": 2,
+      "target": "3AFA94",
+      "use": "3AFA6B",
+      "meaning": "First call uses row zero.",
+      "bank": "3A"
+    },
+    {
+      "at": "3AFA71",
+      "width": 2,
+      "target": "3AFA94",
+      "use": "3AFA70",
+      "meaning": "Second call uses row one.",
+      "bank": "3A"
+    },
+    {
+      "at": "3AFAB9",
+      "width": 3,
+      "target": "02C411",
+      "use": "3AFAB8",
+      "meaning": "Pass a one-byte patch number to the common map reader."
+    },
+    {
+      "at": "05E7C9",
+      "width": 2,
+      "target": "05EE44",
+      "use": "02C433",
+      "meaning": "Stage $0A patch $07. Word entry at $E739 + $82 + 2 * 7.",
+      "bank": "05"
+    },
+    {
+      "at": "05E7CB",
+      "width": 2,
+      "target": "05EE5B",
+      "use": "02C433",
+      "meaning": "Stage $0A patch $08. Word entry at $E739 + $82 + 2 * 8.",
+      "bank": "05"
+    },
+    {
+      "at": "00BD13",
+      "width": 2,
+      "target": "00BE98",
+      "use": "00BD12",
+      "meaning": "Resolve the foreground layout directory.",
+      "bank": "00"
+    },
+    {
+      "at": "00BD57",
+      "width": 2,
+      "target": "00BE98",
+      "use": "00BD56",
+      "meaning": "Resolve the background layout directory again.",
+      "bank": "00"
+    },
+    {
+      "at": "0689D4",
+      "width": 3,
+      "target": "35FD98",
+      "use": "00BD19",
+      "meaning": "Foreground layout for stage $0B at $89B3 + $21. The following load supplies the bank."
+    },
+    {
+      "at": "0689E3",
+      "width": 3,
+      "target": "35FDFE",
+      "use": "00BD19",
+      "meaning": "Foreground layout for event stage $0E at $89B3 + $30. The following load supplies the bank."
+    },
+    {
+      "at": "068BFF",
+      "width": 3,
+      "target": "35FDDE",
+      "use": "00BD5F",
+      "meaning": "Background layout for stage $0B at $8BDE + $21."
+    },
+    {
+      "at": "068C0E",
+      "width": 3,
+      "target": "35FDDE",
+      "use": "00BD5F",
+      "meaning": "Background layout for event stage $0E at $8BDE + $30."
+    }
+  ],
+  "gaps": [
+    "The dispatch and stage selection are static evidence. The named encounters and their placements come from the linked stage and boss notes. Actual door admission, session overrides and save restoration were not exercised.",
+    "The caller that establishes DBR $06, the source of the $1E5D window word and the full map update queue after each cell write remain outside this trace.",
+    "The duplicate test rejects any other matching occupied slot. If several uninitialized copies coexist, their update order matters. No such scene or exact frame sequence was captured."
+  ]
+}

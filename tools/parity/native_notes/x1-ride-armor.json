@@ -1,0 +1,858 @@
+{
+  "id": "x1-ride-armor",
+  "game": "X1",
+  "title": "Ride Armor boarding, rider synchronization and ejection",
+  "summary": "In the local X1 image, vehicle state $00 initializes the vacant box before testing the rider on later grounded updates. Overlap uses integer centers, signed offsets and inclusive limits on both axes. Other gates still apply. Admission selects vehicle state $14 and player state $2C immediately. While occupied, the vehicle copies only integer coordinates and a facing byte into the player. A sampled Up plus a new jump press in the standing or falling paths requests state $16, which ejects on its next dispatch. A separate destruction path calls the same release helper directly. The launch chooses $0178 only for an exact speed-word match and $0375 otherwise. XSharp should preserve that distinction, player fractions and the order of state changes. M and X are eight bits at vehicle dispatch after the caller sets both widths. The collision call temporarily widens the index registers, and local REP/SEP pairs select word operations.",
+  "sources": [
+    "docs/objects/x1-ride-armor-source.json",
+    "MegaEDXCore/Research/mmx1-ride-armor.json",
+    "docs/parity/penguin-stage-ride-armor/README.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D21A",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Choose the vehicle update path after SEP #$10 at $80:D207.",
+      "notes": {
+        "80D21A": "Select eight-bit accumulator operations. The index registers are already eight bits.",
+        "80D222": "A zero selector takes the fixed vehicle update.",
+        "80D224": "The alternate handler skips $D229.",
+        "80D227": "Both paths join at the player call."
+      }
+    },
+    {
+      "at": "80D229",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the vehicle before updating the player.",
+      "notes": {
+        "80D229": "Enter the fixed-slot check.",
+        "80D22C": "The player can see state changes from this vehicle pass."
+      }
+    },
+    {
+      "at": "80D2B3",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Install the active vehicle direct page.",
+      "notes": {
+        "80D2B6": "An inactive fixed slot bypasses the controller.",
+        "80D2BB": "D now points at $0E18.",
+        "80D2BC": "Long call into bank $83 with M8/X8."
+      }
+    },
+    {
+      "at": "838000",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Latch two input words and the vehicle integer position before dispatch.",
+      "notes": {
+        "838002": "Read the player held word.",
+        "838007": "Read the player edge word.",
+        "838012": "Save integer Y.",
+        "838014": "Return to M8 before the byte selectors.",
+        "838018": "Index the three bank-local words by the raw even selector at +$01.",
+        "83800E": "Save the integer X coordinate for this update."
+      }
+    },
+    {
+      "at": "83806C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Begin the active slot handler.",
+      "notes": {
+        "838071": "The other path retires this slot.",
+        "83806F": "Carry clear continues at $8076 toward the damage and state checks."
+      }
+    },
+    {
+      "at": "8380CA",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve a pending release, select the current action and conditionally resynchronize the player.",
+      "notes": {
+        "838103": "Odd values also skip the call at $8105.",
+        "838109": "Service the independent +$3E dispatch after the main action.",
+        "8380D0": "Only flags containing both $40 and $01 take this release route.",
+        "8380D4": "Acknowledge bit zero without clearing mounted bit six.",
+        "8380D8": "Request $16 before this dispatch. Later helpers still run before the selector is sampled.",
+        "8380E1": "Sample the action byte once.",
+        "8380E3": "Call one word entry from $810F. Changes inside that handler do not dispatch a second entry here.",
+        "8380EF": "Skip the integer copy when mounted bit six is clear after the call.",
+        "8380F1": "Follow the vehicle while occupied.",
+        "8380F7": "Advance the destructive countdown when active.",
+        "8380FE": "Bit two bypasses the remaining visibility test."
+      }
+    },
+    {
+      "at": "838129",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the empty vehicle on the first visit to state $00.",
+      "notes": {
+        "838134": "Install the vacant overlap descriptor low word $BB4C.",
+        "83812B": "A nonzero entry marker permits boarding checks.",
+        "83813A": "Request vehicle pose $09 and return before checking for a rider."
+      }
+    },
+    {
+      "at": "83813F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Require ground contact for admission.",
+      "notes": {
+        "838143": "Contact bit two continues to the flag tests.",
+        "838147": "Without contact choose Fall, action $18."
+      }
+    },
+    {
+      "at": "83814A",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Test availability, overlap and player status before changing both controllers.",
+      "notes": {
+        "838150": "Bit one also prevents boarding.",
+        "838152": "Use a 16-bit X to pass the player slot at $0BA8.",
+        "838157": "Both box references must be present and both axes must overlap.",
+        "838162": "Require bit seven of $1F9E clear.",
+        "838167": "Require $1F23 zero.",
+        "838172": "Accept and enter vehicle action $14.",
+        "838174": "Reset its entry marker.",
+        "838181": "Request rider selector $09.",
+        "838184": "Enter the occupied player mode and copy the vehicle position.",
+        "83814C": "Block admission with vehicle bit seven set.",
+        "83815B": "Restore X8 without affecting carry.",
+        "83815D": "Carry clear rejects the rider.",
+        "83816E": "The low seven player HP bits must be nonzero.",
+        "83817B": "Replace the empty descriptor with low word $BB42 after the overlap test."
+      }
+    },
+    {
+      "at": "849C0E",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Reject a null vehicle descriptor before doing any geometry.",
+      "notes": {
+        "849C0F": "Y reads both bytes of the vehicle reference because the caller set X16.",
+        "849C11": "Nonzero proceeds to the player reference.",
+        "849C14": "Clear carry on rejection."
+      }
+    },
+    {
+      "at": "849C16",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Reject a null player descriptor.",
+      "notes": {
+        "849C16": "Read player +$20 using the slot base passed in X.",
+        "849C19": "A second valid reference reaches coordinate setup.",
+        "849C1C": "Also signal this rejection with carry clear."
+      }
+    },
+    {
+      "at": "849C1E",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Gather the two integer origins, orientations and descriptor indices.",
+      "notes": {
+        "849C21": "Read player integer X without its preceding fractional byte.",
+        "849C27": "Read player integer Y.",
+        "849C2D": "Read vehicle integer X from its original direct page.",
+        "849C32": "Read vehicle integer Y.",
+        "849C3C": "Store the player orientation byte at scratch $08.",
+        "849C41": "Store vehicle orientation at scratch $09.",
+        "849C44": "Y becomes the player descriptor index.",
+        "849C47": "X becomes the vehicle descriptor index.",
+        "849C4D": "Switch D to zero for scratch calculations."
+      }
+    },
+    {
+      "at": "849C4E",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Sum box half-extents as bytes before zero extension.",
+      "notes": {
+        "849C52": "Sum descriptor byte two from both boxes in M8.",
+        "849C57": "Clear the high byte of the horizontal limit.",
+        "849C5D": "Sum descriptor byte three for the Y limit.",
+        "849C62": "Clear the high byte of the vertical limit.",
+        "849C64": "Widen the accumulator and clear carry before computing the first coordinate."
+      }
+    },
+    {
+      "at": "849C66",
+      "count": 41,
+      "m": 16,
+      "x": 16,
+      "role": "Mirror signed horizontal offsets and compare absolute separation with the combined limit.",
+      "notes": {
+        "849C6F": "Sign-extend player byte zero if its high bit is set.",
+        "849C74": "Word BIT at scratch $07 reads V from bit six of the player flags at $08.",
+        "849C76": "Keep the original sign unless that facing bit requests negation.",
+        "849C89": "Sign-extend the vehicle horizontal offset too.",
+        "849C8E": "Now V reads the vehicle facing bit at scratch $09.",
+        "849C96": "Add the signed vehicle offset to the integer origin. Carry has stayed clear since REP #$21.",
+        "849C9C": "Subtract the player offset after subtracting the player origin.",
+        "849C9E": "Use absolute X distance for the limit check.",
+        "849CAB": "Carry survives the following increment and sign conversion. Equality passes.",
+        "849CAD": "The stored penetration includes one pixel, even for edge contact.",
+        "849CB2": "Select the sign of the reported correction using the original difference.",
+        "849CBA": "Skip the Y test and return clear if horizontal distance exceeds the summed limit."
+      }
+    },
+    {
+      "at": "849CBC",
+      "count": 38,
+      "m": 16,
+      "x": 16,
+      "role": "Compare signed vertical centers and return the overlap result in carry.",
+      "notes": {
+        "849CC5": "Sign-extend player descriptor byte one.",
+        "849CD7": "Sign-extend vehicle descriptor byte one. Neither Y offset is mirrored here.",
+        "849CE3": "Finish subtracting the player center from the vehicle center.",
+        "849CE5": "Use the magnitude of the vertical difference.",
+        "849CF2": "The final carry is set for distance less than or equal to the vertical limit.",
+        "849CF4": "Convert the penetration to an inclusive count without modifying carry.",
+        "849CF9": "Choose a correction sign without changing the pass result.",
+        "849D01": "Return to M8 on both the X rejection and completed Y comparison.",
+        "849D03": "Restore the vehicle direct page.",
+        "849D06": "Return with X16 still active. The caller narrows it."
+      }
+    },
+    {
+      "at": "838605",
+      "count": 41,
+      "m": 8,
+      "x": 8,
+      "role": "Install the mounted player state, dependent selectors and references.",
+      "notes": {
+        "838607": "Replace the player action with $2C.",
+        "838613": "$0BD8, $0C0C and $0C24 also receive $2C.",
+        "838624": "Enable the player visibility byte.",
+        "838629": "Pass request $17 to the shared service.",
+        "838634": "Choose $6A for bit zero clear or $6B for bit zero set.",
+        "838637": "Set the rider assembly index.",
+        "838642": "Three related selectors receive $6C.",
+        "838659": "Y is $0100 plus the unsigned byte at $0BDB.",
+        "838661": "Write the mounted dynamic reference low word.",
+        "838667": "Install the rider box reference low word.",
+        "838670": "Tail-call the same synchronization routine used during occupied updates.",
+        "83860A": "Start it with entry marker zero.",
+        "83861F": "Clear the player contact byte after resetting three auxiliary bytes.",
+        "83864E": "Widen A, X and Y and clear carry.",
+        "83865A": "Call the setup helper with this index. The following word immediates require M16 on return.",
+        "83866A": "Restore byte widths.",
+        "83866E": "Set bit six without replacing the other vehicle flags."
+      }
+    },
+    {
+      "at": "838747",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Synchronize the player without writing fraction or velocity bytes.",
+      "notes": {
+        "838750": "Only the integer Y word changes. $0BAF is untouched.",
+        "838757": "Copy the vehicle facing byte separately.",
+        "83874B": "Only the integer X word changes. $0BAC is untouched."
+      }
+    },
+    {
+      "at": "8384DD",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Handle the boarded vehicle transition in state $14.",
+      "notes": {
+        "8384DF": "Subsequent visits bypass the selector setup.",
+        "8384E5": "Request rider selector $09 on entry.",
+        "8384EA": "Request the matching vehicle selector.",
+        "8384F0": "The unfinished path continues at $84FF, outside this block.",
+        "8384F4": "A nonzero timer keeps the current +$30.",
+        "8384FA": "When +$0F has its high bit set, choose state $02.",
+        "8384FC": "Force initialization of the new action on the next dispatch."
+      }
+    },
+    {
+      "at": "838188",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "In standing state $02, initialize walk magnitude and test for rider exit.",
+      "notes": {
+        "838194": "The two byte writes give +$34 the word $0178.",
+        "838198": "Select rider pose zero.",
+        "83818A": "After initialization, go straight to the input helper.",
+        "83819D": "Select vehicle pose zero.",
+        "8381A1": "Test held Up and a jump edge.",
+        "8381A4": "Z set continues normal controls outside this block.",
+        "8381A8": "Queue $16 and return through the shared state setter."
+      }
+    },
+    {
+      "at": "8385A0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "The falling controller offers the same input check only when occupied.",
+      "notes": {
+        "8385A2": "An empty vehicle skips this request.",
+        "8385A4": "Read the same held and edge bytes as the standing path.",
+        "8385A7": "No matching chord continues at the floor test.",
+        "8385AB": "Set action $16 for the next dispatch."
+      }
+    },
+    {
+      "at": "8386DF",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Use the processor zero flag as the exit chord result.",
+      "notes": {
+        "8386E1": "Test held Up in the high byte of the first latched input word.",
+        "8386E3": "Without Up return Z set, regardless of the edge word.",
+        "8386E7": "Test the jump edge in the second high byte. Only a set bit returns Z clear."
+      }
+    },
+    {
+      "at": "8386EA",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Change the mounted rider selector.",
+      "notes": {
+        "8386EA": "Store A into the rider selector.",
+        "8386ED": "Restart its entry marker."
+      }
+    },
+    {
+      "at": "8386F1",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Queue one vehicle action.",
+      "notes": {
+        "8386F1": "A is a byte offset into the action dispatch table.",
+        "8386F3": "Clear the entry marker and return to the existing caller."
+      }
+    },
+    {
+      "at": "83850A",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "Enter state $16, detach the rider once and decide whether the body must fall.",
+      "notes": {
+        "838514": "Initialize the auxiliary motion words at +$41, +$43 and +$45.",
+        "838523": "With bit one set, leave the current vehicle motion alone.",
+        "838537": "Bit six clear skips rider release.",
+        "838541": "For the normal occupied path cancel the vehicle vertical velocity.",
+        "838531": "A word store sets vehicle gravity at +$1E to $40 and horizontal acceleration at +$1F to zero.",
+        "838543": "The word clear resets both vehicle acceleration bytes, gravity and horizontal acceleration.",
+        "838547": "Perform the player release before testing floor contact.",
+        "838552": "An airborne body selects Fall directly and skips that pose request.",
+        "83850C": "Later visits skip both the ejection call and the initial pose choice.",
+        "83852C": "The initial +$01DC vertical impulse survives only on the unoccupied path here.",
+        "83853D": "Bit one set also skips clearing vehicle VY and both acceleration bytes before release.",
+        "83854E": "Ground contact reaches the pose request at $8555."
+      }
+    },
+    {
+      "at": "838555",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Handle the grounded pose and the re-entry path.",
+      "notes": {
+        "838557": "Start pose $0A only on the grounded entry path.",
+        "838563": "Clear both velocity bytes on contact.",
+        "838567": "Wait for bit seven to return to the vacant state.",
+        "838569": "Reset the action and its entry marker to zero.",
+        "838571": "Bit one suppresses the movement call.",
+        "838573": "Apply the vehicle motion helper.",
+        "838577": "Advance animation.",
+        "83855F": "If contact is absent, keep current vertical velocity."
+      }
+    },
+    {
+      "at": "838673",
+      "count": 41,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the player controller and select the ejection speed by exact comparison.",
+      "notes": {
+        "838675": "Change to player action $06 and restart it.",
+        "838681": "Clear the three accompanying $2C markers set on boarding.",
+        "838686": "Enable visibility.",
+        "838691": "Replace the three $6C selectors with $5D.",
+        "83869D": "Use full words for the movement parameters and descriptor references.",
+        "8386A2": "Read the entire two-byte vehicle speed setting.",
+        "8386A7": "Only an exact $0178 match preserves the normal magnitude. Every other value selects $0375.",
+        "8386AC": "Store the horizontal launch magnitude separately from current velocity.",
+        "8386AF": "Set current player VX to zero.",
+        "8386B5": "Store the upward player launch speed, $0553 in 8.8 units.",
+        "8386BB": "Restore the unmounted box reference low word.",
+        "8386C1": "Restore the unmounted dynamic reference low word.",
+        "8386C4": "Return to M8 and X8.",
+        "8386CD": "Choose assembly $00 or $18 from the low bit of $1F99.",
+        "8386D4": "Clear the separate horizontal acceleration byte at player +$1F.",
+        "8386D9": "Restore the gravity byte at player +$1E to $40.",
+        "8386DC": "Reuse A=$40 to remove mounted bit six while preserving the other vehicle flags."
+      }
+    },
+    {
+      "at": "838824",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule forced ejection when the final damage countdown expires.",
+      "notes": {
+        "838826": "Vehicle bit seven enables the countdown.",
+        "838832": "Reload the inner timer from the current outer counter.",
+        "838836": "Until the outer counter expires, keep the existing selector.",
+        "83882A": "A nonzero inner timer defers this step.",
+        "83883A": "Choose destruction entry $02 for the later dispatch at $884E."
+      }
+    },
+    {
+      "at": "83884C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the independent destruction selector after the main action.",
+      "notes": {
+        "83884E": "Index a three-word program-bank table using the raw +$3E byte."
+      }
+    },
+    {
+      "at": "838857",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Destruction state $02 releases an occupied rider without scheduling action $16.",
+      "notes": {
+        "838859": "Advance the destruction selector to $04.",
+        "838865": "Set the vehicle timer to $FF.",
+        "838872": "Store zero following a release or $0D when no rider was present.",
+        "838876": "Set bit two in the vehicle flags.",
+        "83886B": "Skip the player helper when the vehicle is empty and retain A=$0D.",
+        "83886D": "Release an occupied player immediately using the normal launch parameters.",
+        "83887A": "Seed the next delay with $1E.",
+        "83887C": "Start the effect sequence.",
+        "83887F": "Tail-call the remaining effect routine."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Ride Armor direct page $0E18",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary byte offset. $02 selects the active handler.",
+      "refs": [
+        "838016",
+        "838018"
+      ]
+    },
+    {
+      "base": "Ride Armor direct page $0E18",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offset in the thirteen-word table. $00 vacant, $02 standing, $14 boarding, $16 release and $18 falling.",
+      "refs": [
+        "8380E1",
+        "838172",
+        "8384FA",
+        "8386F1",
+        "838569"
+      ]
+    },
+    {
+      "base": "Ride Armor direct page $0E18",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Action entry marker. Zero means run setup on the next visit.",
+      "refs": [
+        "838129",
+        "838174",
+        "83850A",
+        "8386F3"
+      ]
+    },
+    {
+      "base": "Ride Armor direct page $0E18",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Flags tested here include $40 occupied, $80 damage countdown active, $02 motion override and $01 pending release with $40. Bit $04 is set by destruction.",
+      "refs": [
+        "8380CA",
+        "83814A",
+        "838521",
+        "838535",
+        "83866E",
+        "8386DC",
+        "838824",
+        "838876"
+      ]
+    },
+    {
+      "base": "Ride Armor direct page $0E18",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Low word of the current collision descriptor. Empty uses $BB4C and successful admission changes it to $BB42. Indexed reads use DBR.",
+      "refs": [
+        "838134",
+        "83817B",
+        "849C0F",
+        "849C47"
+      ]
+    },
+    {
+      "base": "Ride Armor direct page $0E18",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Contact mask. Bit $04 indicates ground contact for both boarding and selection of the release pose.",
+      "refs": [
+        "83813F",
+        "83854A",
+        "83855B"
+      ]
+    },
+    {
+      "base": "Ride Armor direct page $0E18",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Horizontal speed magnitude in 8.8 units. Standing initializes $0178. Release distinguishes only equality with $0178.",
+      "refs": [
+        "838190",
+        "838194",
+        "8386A2"
+      ]
+    },
+    {
+      "base": "Ride Armor direct page $0E18",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Copy of player held input $0BDE. High byte bit $08 is the Up test.",
+      "refs": [
+        "838002",
+        "838005",
+        "8386DF"
+      ]
+    },
+    {
+      "base": "Ride Armor direct page $0E18",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Copy of player edge input $0BE2. High byte bit $80 is the jump request.",
+      "refs": [
+        "838007",
+        "83800A",
+        "8386E5"
+      ]
+    },
+    {
+      "base": "Ride Armor direct page $0E18",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Destruction table offset. Countdown expiry selects $02 and the first destruction pass advances to $04.",
+      "refs": [
+        "83883A",
+        "83884C",
+        "838859"
+      ]
+    },
+    {
+      "base": "Player slot $0BA8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action changed to $2C on entering the armor and $06 on exit. The adjacent entry marker is cleared in both cases.",
+      "refs": [
+        "838607",
+        "83860A",
+        "838675",
+        "838678"
+      ]
+    },
+    {
+      "base": "Player slot $0BA8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels. Mounted synchronization leaves the preceding fraction untouched.",
+      "refs": [
+        "849C21",
+        "83874B"
+      ]
+    },
+    {
+      "base": "Player slot $0BA8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels. Mounted synchronization leaves the preceding fraction untouched.",
+      "refs": [
+        "849C27",
+        "838750"
+      ]
+    },
+    {
+      "base": "Player slot $0BA8",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Current horizontal velocity cleared at release, distinct from the launch magnitude.",
+      "refs": [
+        "8386AF"
+      ]
+    },
+    {
+      "base": "Player slot $0BA8",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical velocity set to $0553 on release before the player update.",
+      "refs": [
+        "8386B5"
+      ]
+    },
+    {
+      "base": "Player slot $0BA8",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Vertical acceleration (gravity) restored to $40. The movement helper at $82:8178 masks to one byte before subtracting this amount from VY.",
+      "refs": [
+        "8386D9"
+      ]
+    },
+    {
+      "base": "Player slot $0BA8",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Horizontal acceleration cleared on release. The movement helper at $82:8186 separately masks this byte before subtracting it from VX.",
+      "refs": [
+        "8386D4"
+      ]
+    },
+    {
+      "base": "Player slot $0BA8",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision descriptor low word read as $0020,X during boarding. The rider receives $BB56, later replaced with $A552.",
+      "refs": [
+        "849C16",
+        "849C44",
+        "838667",
+        "8386BB"
+      ]
+    },
+    {
+      "base": "Player slot $0BA8",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP byte. Admission requires at least one of the low seven bits.",
+      "refs": [
+        "838169",
+        "83816C"
+      ]
+    },
+    {
+      "base": "Player slot $0BA8",
+      "offset": "+$5C",
+      "size": 2,
+      "meaning": "Horizontal launch magnitude for the player. Values are $0178 or $0375 in 8.8 units.",
+      "refs": [
+        "8386AC"
+      ]
+    },
+    {
+      "base": "Box descriptor indexed by X or Y in DBR",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Signed pixel offsets X then Y, one byte each. Each horizontal offset is negated if that actor has orientation bit $40.",
+      "refs": [
+        "849C66",
+        "849C74",
+        "849C80",
+        "849C8E",
+        "849CBC",
+        "849CCE"
+      ]
+    },
+    {
+      "base": "Box descriptor indexed by X or Y in DBR",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Unsigned half-width and half-height in pixels. Each axis sums the two bytes modulo 256 before comparing against absolute distance.",
+      "refs": [
+        "849C4E",
+        "849C52",
+        "849C59",
+        "849C5D",
+        "849CAB",
+        "849CF2"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D22A",
+      "width": 2,
+      "bank": "80",
+      "target": "80D2B3",
+      "use": "80D229",
+      "meaning": "Program-bank call for the normal fixed-slot update."
+    },
+    {
+      "at": "80D2BD",
+      "width": 3,
+      "bank": "83",
+      "target": "838000",
+      "use": "80D2BC",
+      "meaning": "Long call to the vehicle controller with D=$0E18."
+    },
+    {
+      "at": "83802A",
+      "width": 2,
+      "bank": "83",
+      "target": "83806C",
+      "use": "838018",
+      "meaning": "Active handler. Offset $02 of three words beginning at $8028."
+    },
+    {
+      "at": "83810F",
+      "width": 2,
+      "bank": "83",
+      "target": "838129",
+      "use": "8380E3",
+      "meaning": "Action $00 empty vehicle. Even byte offsets $00 through $18 into program-bank words at $810F."
+    },
+    {
+      "at": "838111",
+      "width": 2,
+      "bank": "83",
+      "target": "838188",
+      "use": "8380E3",
+      "meaning": "Action $02 standing. Even byte offsets $00 through $18 into program-bank words at $810F."
+    },
+    {
+      "at": "838123",
+      "width": 2,
+      "bank": "83",
+      "target": "8384DD",
+      "use": "8380E3",
+      "meaning": "Action $14 boarding. Even byte offsets $00 through $18 into program-bank words at $810F."
+    },
+    {
+      "at": "838125",
+      "width": 2,
+      "bank": "83",
+      "target": "83850A",
+      "use": "8380E3",
+      "meaning": "Action $16 release. Even byte offsets $00 through $18 into program-bank words at $810F."
+    },
+    {
+      "at": "838127",
+      "width": 2,
+      "bank": "83",
+      "target": "83857C",
+      "use": "8380E3",
+      "meaning": "Action $18 fall. Even byte offsets $00 through $18 into program-bank words at $810F."
+    },
+    {
+      "at": "838158",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "838157",
+      "meaning": "Compare the two box descriptors with 16-bit X and Y. Return carry set for overlap."
+    },
+    {
+      "at": "838185",
+      "width": 2,
+      "bank": "83",
+      "target": "838605",
+      "use": "838184",
+      "meaning": "Install the occupied player controller."
+    },
+    {
+      "at": "838671",
+      "width": 2,
+      "bank": "83",
+      "target": "838747",
+      "use": "838670",
+      "meaning": "Tail-call the integer coordinate and facing copy on admission."
+    },
+    {
+      "at": "8380F2",
+      "width": 2,
+      "bank": "83",
+      "target": "838747",
+      "use": "8380F1",
+      "meaning": "Repeat the same copy after later occupied actions."
+    },
+    {
+      "at": "8381A2",
+      "width": 2,
+      "bank": "83",
+      "target": "8386DF",
+      "use": "8381A1",
+      "meaning": "Standing check for Up and a jump edge."
+    },
+    {
+      "at": "8385A5",
+      "width": 2,
+      "bank": "83",
+      "target": "8386DF",
+      "use": "8385A4",
+      "meaning": "Falling check for the same chord."
+    },
+    {
+      "at": "8381A9",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "8381A8",
+      "meaning": "Use the state setter with A=$16."
+    },
+    {
+      "at": "838548",
+      "width": 2,
+      "bank": "83",
+      "target": "838673",
+      "use": "838547",
+      "meaning": "Release from the main action before pose selection."
+    },
+    {
+      "at": "838853",
+      "width": 2,
+      "bank": "83",
+      "target": "838857",
+      "use": "83884E",
+      "meaning": "Offset $02 in the three-word destruction table at $8851, before selector $04."
+    },
+    {
+      "at": "83886E",
+      "width": 2,
+      "bank": "83",
+      "target": "838673",
+      "use": "83886D",
+      "meaning": "Reuse the same player launch routine when destruction forces release."
+    }
+  ],
+  "gaps": [
+    "Static analysis of the SHA-1 pinned X1 ROM only. The movie in the source record has a different ROM hash. No timing, input capture or emulator run was performed here.",
+    "The meanings of $1F9E and $1F23 beyond their tested bits, all writers of the input words and speed magnitude, and external animation and collision consumers remain outside this trace.",
+    "The indexed box reads depend on DBR. Bank $86 is the initial selection at $80:801B and matches the recorded box data. No live DBR or complete bank-preservation trace was collected. The state tables have no local bounds check."
+  ]
+}

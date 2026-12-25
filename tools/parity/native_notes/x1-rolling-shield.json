@@ -1,0 +1,812 @@
+{
+  "id": "x1-rolling-shield",
+  "game": "X1",
+  "title": "Rolling Shield terrain transitions and opposing projectile contacts",
+  "summary": "Static X1 USA v1.0 analysis. The weapon pass establishes byte registers and the ordinary handler tests prior contact flags before refreshing terrain. Landing and leaving a ledge both consume the movement substate update ahead of a simultaneous wall. The first accepted wall reverses motion, the second requests retirement. The charged path uses the negative flag from the first overlapping opposing record to decide retraction. The current XSharp Step method tests walls before support and its world box uses half sizes 4 by 13, while the original assigns those sizes to the opposing-slot scan. Terrain uses the larger descriptor under the usual $86 data bank. These distinctions warrant separate regression cases.",
+  "sources": [
+    "EnemyExtractor/PlayerWeaponExtractor.RollingShield.cs",
+    "XSharp/Engine/Players/X1RollingShieldControl.cs",
+    "XSharp/Engine/Entities/Weapons/X1RollingShieldWeapon.cs",
+    "XSharp.Tests/RollingShieldTests.cs",
+    "docs/parity/x1-basic-buster.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D3F3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Normal weapon pass over eight slots. The loop establishes M8 and X8 before the call.",
+      "notes": {
+        "80D3F5": "Start at the weapon pool base.",
+        "80D3F8": "Use this slot as direct page.",
+        "80D3F9": "Set byte widths for the active test and weapon dispatch.",
+        "80D3FD": "Skip a free slot.",
+        "80D3FF": "Save pre-update coordinates before dispatch.",
+        "80D405": "Advance one $40-byte record.",
+        "80D40B": "Continue below the exclusive end $1428."
+      }
+    },
+    {
+      "at": "80D439",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot integer position and dispatch by twice the weapon ID.",
+      "notes": {
+        "80D43D": "Previous integer X feeds the terrain pass.",
+        "80D441": "Previous integer Y feeds the terrain pass.",
+        "80D447": "Clear bit 7 while preserving the other visibility bits.",
+        "80D449": "The two shield IDs are $09 and $12.",
+        "80D44D": "Use the doubled ID as a byte offset into the bank $80 word table."
+      }
+    },
+    {
+      "at": "80F70E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary shield stub.",
+      "notes": {
+        "80F70E": "Call the ordinary handler with byte registers."
+      }
+    },
+    {
+      "at": "80F73B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Charged shield stub.",
+      "notes": {
+        "80F73B": "Call the attached shield handler with byte registers."
+      }
+    },
+    {
+      "at": "8392EC",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary outer routine dispatch.",
+      "notes": {
+        "8392EC": "Load an even byte offset from the slot.",
+        "8392EE": "Offsets 0, 2, 4, 6 and 8 index five words. The last three share an exit.",
+        "8392F1": "Continue into the common post-update handler."
+      }
+    },
+    {
+      "at": "8392FF",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the ordinary contact gate, bounce count and motion.",
+      "notes": {
+        "839301": "Schedule the ordinary update routine.",
+        "83930B": "Block the opposing-slot scan during startup.",
+        "83930F": "Reset the single counter used by both movement modes.",
+        "839311": "Clear the saved state.",
+        "839313": "Clear the saved substate.",
+        "83931C": "Copy player orientation bits and set low bits $06.",
+        "83931E": "Set integer gun coordinates using the retained pose byte.",
+        "839327": "With M16, V reads bit 6 of the high byte at +$11.",
+        "839329": "Keep +$0400 for a set facing bit. Otherwise take -$0400.",
+        "83932E": "Write horizontal speed in units of 1/256 pixel per update.",
+        "839330": "Start with zero vertical speed.",
+        "839335": "Store $40 for vertical acceleration and zero for horizontal acceleration.",
+        "83933C": "Restore byte accumulator before setting the presentation fields."
+      }
+    },
+    {
+      "at": "839347",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Run the current state before opposing-slot and world contact checks.",
+      "notes": {
+        "839349": "Dispatch before refreshing +$2B. Movement therefore consumes the flags already in the slot.",
+        "839352": "Finish constructing $BF0C in +$20..21 for the opposing-slot test.",
+        "839354": "The ordinary path discards the return flags and retains any changes to the other slot.",
+        "83935E": "Replace the descriptor with $BF02 for terrain.",
+        "839360": "Refresh contact flags after the movement decision, even when the second wall set routine 8.",
+        "839366": "Return via the existing RTS if the slot was cleared.",
+        "839368": "Recompute view status and submit an in-range slot.",
+        "83936E": "Preserve the current state if the visibility byte remains nonzero.",
+        "839372": "An out-of-range slot selects state 4, which enters the exit after the effect call.",
+        "839374": "Copy 4 to the substate.",
+        "839376": "Disable opposing-slot checks.",
+        "83937A": "Snapshot the state after all checks.",
+        "83937E": "Snapshot its substate."
+      }
+    },
+    {
+      "at": "8393A3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary movement substate selector.",
+      "notes": {
+        "8393A5": "The three even offsets choose activation, airborne motion or ground motion."
+      }
+    },
+    {
+      "at": "8393AE",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Activate contact and defer translation.",
+      "notes": {
+        "8393B0": "Select airborne movement for the next update.",
+        "8393B2": "Allow the subsequent opposing-slot scan if +$0E is also nonzero.",
+        "8393B6": "Select sequence 1 and return without taking a movement step."
+      }
+    },
+    {
+      "at": "8393BB",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Airborne landing has priority over a wall.",
+      "notes": {
+        "8393BF": "Only a missing floor bit reaches the side test.",
+        "8393C3": "Select ground substate 4 without clearing vertical speed or incrementing the bounce count.",
+        "8393C5": "Skip movement and sequence advancement on this transition. The outer checks still run."
+      }
+    },
+    {
+      "at": "8393C6",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Airborne side contact.",
+      "notes": {
+        "8393C8": "Neither side bit set means uninterrupted flight.",
+        "8393CA": "Count either wall once, including when both bits are set.",
+        "8393D0": "The first contact reaches reversal.",
+        "8393D4": "The second schedules the outer exit and skips movement."
+      }
+    },
+    {
+      "at": "8393D7",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Airborne reversal, motion and post-motion speed cap.",
+      "notes": {
+        "8393D7": "Reverse before moving on the first wall.",
+        "8393DA": "Subtract the two acceleration bytes from the signed velocities and apply X plus velocity and Y minus velocity.",
+        "8393E3": "Compare the negative 8.8 limit against the stored vertical speed after displacement.",
+        "8393E5": "Within ordinary speeds, skip the write when the vertical speed is greater than -$0400.",
+        "8393E7": "Store -4 pixels per update for the next tick. An incoming -$0400 can already have moved the shot down 4.25 pixels.",
+        "8393EB": "Advance the sequence only on a movement path."
+      }
+    },
+    {
+      "at": "8393F0",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Leaving ground takes precedence over a wall.",
+      "notes": {
+        "8393F4": "Only continued support reaches the ground wall test.",
+        "8393F8": "Switch to airborne substate 2.",
+        "8393FA": "Clear the fractional velocity byte.",
+        "8393FC": "Clear the signed high byte too. No translation or reversal occurs in this substate on this tick."
+      }
+    },
+    {
+      "at": "8393FF",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Ground side contact reuses the airborne counter.",
+      "notes": {
+        "839401": "No side flag goes directly to X-only motion.",
+        "839403": "Increment the same +$3A used during flight.",
+        "839409": "Below two, reverse the horizontal direction.",
+        "83940D": "Schedule the same exit on a second impact, including a first impact in the other mode."
+      }
+    },
+    {
+      "at": "839410",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Ground reversal and X-only movement.",
+      "notes": {
+        "839410": "Reverse once when entering from the side test.",
+        "839413": "Advance only X using signed +$1A. Retained vertical speed is unused by this mover.",
+        "839417": "Advance the sequence after movement."
+      }
+    },
+    {
+      "at": "83941C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Two entry points into ordinary retirement.",
+      "notes": {
+        "83941C": "Outer exit routines run the effect helper first.",
+        "839420": "State 4 enters here directly and increments the scan gate.",
+        "839422": "Decrement the shared byte at $0BDD.",
+        "839425": "Clear slot words +$00, +$02, +$0E and +$2C."
+      }
+    },
+    {
+      "at": "83942A",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Reverse horizontal motion and facing together.",
+      "notes": {
+        "839432": "Store the 16-bit two-complement negation of horizontal speed.",
+        "839434": "Return to M8 before changing orientation.",
+        "83943A": "Toggle only facing bit 6."
+      }
+    },
+    {
+      "at": "839C53",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Charged outer routine dispatch.",
+      "notes": {
+        "839C55": "Use the independent five-word charged table. Routine 8 enters retraction.",
+        "839C58": "Continue into the common post-update handler."
+      }
+    },
+    {
+      "at": "839CA8",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "Charged contact test and retraction request.",
+      "notes": {
+        "839CAA": "Run the charged state before testing for overlaps.",
+        "839CB3": "Use $BFB2 for opposing slots.",
+        "839CBA": "Request retraction when $0BAA equals $2C.",
+        "839CBF": "A nonzero $1F23 also requests retraction.",
+        "839CC6": "So does $1F7B equal to 4.",
+        "839CCD": "A zero low seven-bit value in $0BCF bypasses the scan and requests retraction.",
+        "839CCF": "Call the same eight-slot helper as the ordinary shot.",
+        "839CD3": "N clear continues for a miss or a removed slot. N set requests retraction even though the helper left A zero.",
+        "839CD7": "Schedule charged outer routine 8.",
+        "839CD9": "Reset the inner state for retraction.",
+        "839CE1": "Restore $BFAE before saving state and checking display cadence.",
+        "839CE5": "Save the possibly reset state.",
+        "839CE9": "Save the current substate.",
+        "839CED": "A clear +$37 always runs the view helper.",
+        "839CF3": "Otherwise skip the view helper on odd counter values.",
+        "839CF5": "Run the common view helper.",
+        "839CF9": "Continue into charged position handling."
+      }
+    },
+    {
+      "at": "839D00",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Charged startup enables the contact path.",
+      "notes": {
+        "839D02": "Already initialized goes to the sequence test.",
+        "839D06": "Disable the alternating display gate during startup.",
+        "839D08": "Clear the scan gate before the first sequence starts. Visibility remains an independent condition.",
+        "839D0C": "Select startup sequence zero."
+      }
+    },
+    {
+      "at": "849BC8",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Search opposing records until the first overlap. A nonzero +$28 allows removal.",
+      "notes": {
+        "849BC8": "Widen X and Y to address complete slot records.",
+        "849BCC": "A nonzero gate skips the entire scan.",
+        "849BD0": "A zero visibility byte also skips it.",
+        "849BD2": "Begin at $1428, immediately after the weapon pool.",
+        "849BD8": "Advance past free records.",
+        "849BDA": "Compare the two descriptor boxes. Carry set indicates overlap.",
+        "849BDE": "Advance on carry clear.",
+        "849BE0": "Inspect the other record, not the shield.",
+        "849BE3": "A zero byte there returns N set without clearing anything.",
+        "849BE7": "Clear the opposing record active and routine bytes.",
+        "849BEA": "Clear its state pair.",
+        "849BED": "Clear its visibility and sequence flags.",
+        "849BF0": "Clear the fourth word at +$2C.",
+        "849BF3": "Restore byte registers.",
+        "849BF5": "A one clears N, so the charged caller continues. No later record is examined."
+      }
+    },
+    {
+      "at": "849BF8",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Overlap with opposing +$28 equal to zero.",
+      "notes": {
+        "849BF8": "Explicitly set N, M and X together. This sets N independently of the zero accumulator.",
+        "849BFA": "Return immediately with the opposing record intact."
+      }
+    },
+    {
+      "at": "849BFB",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Advance through the pool or return no hit.",
+      "notes": {
+        "849BFB": "Set M16 and clear carry for the stride.",
+        "849BFE": "Advance by one $40-byte slot.",
+        "849C02": "The exclusive bound is $1628, giving eight candidates.",
+        "849C07": "Repeat only while the next address is below the bound.",
+        "849C09": "Restore byte widths on all skipped and exhausted scans.",
+        "849C0B": "Zero clears N and continues the charged shield."
+      }
+    },
+    {
+      "at": "8491BE",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Terrain helper resets and regenerates the current contact mask.",
+      "notes": {
+        "8491C0": "Use word registers to read the descriptor and preserve the slot pointer.",
+        "8491C4": "A null descriptor bypasses the refresh.",
+        "8491C7": "X receives the calling slot base.",
+        "8491CB": "Set direct page to zero. Indexed offsets now refer to the saved slot address.",
+        "8491D3": "Clear the contact byte while preserving +$2C.",
+        "8491D5": "Resolve horizontal probes first.",
+        "8491D8": "Then resolve vertical probes.",
+        "8491DB": "Restore the shield direct page.",
+        "8491DC": "Restore caller register widths and flags."
+      }
+    },
+    {
+      "at": "8491DD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the ordinary update.",
+      "notes": {
+        "8491DD": "This caller entered with both registers in byte mode."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Rolling Shield slot at direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset into the outer table. Routine 2 updates the shield and routine 8 requests ordinary retirement or charged retraction.",
+      "refs": [
+        "8392EC",
+        "8393D4",
+        "83940D",
+        "839CD7"
+      ]
+    },
+    {
+      "base": "Rolling Shield slot at direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Inner table offset. For an ordinary shield, 0 starts, 2 moves and 4 enters the shorter retirement path.",
+      "refs": [
+        "839347",
+        "839372",
+        "839CD9"
+      ]
+    },
+    {
+      "base": "Rolling Shield slot at direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Ordinary movement offset when state is 2. Zero activates, 2 handles flight and 4 handles ground motion.",
+      "refs": [
+        "8393A3",
+        "8393B0",
+        "8393C3",
+        "8393F8"
+      ]
+    },
+    {
+      "base": "Rolling Shield slot at direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Weapon ID doubled into the bank $80 stub table. Ordinary is 9 and charged is 18.",
+      "refs": [
+        "80D449"
+      ]
+    },
+    {
+      "base": "Rolling Shield slot at direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "View status. The dispatcher clears bit 7 and the scan requires a nonzero remaining byte. The later view test can request retirement.",
+      "refs": [
+        "80D447",
+        "849BCE",
+        "83936C"
+      ]
+    },
+    {
+      "base": "Rolling Shield slot at direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 chooses the horizontal velocity sign at launch and flips on first wall contact.",
+      "refs": [
+        "83931C",
+        "839327",
+        "839436",
+        "83943A"
+      ]
+    },
+    {
+      "base": "Rolling Shield slot at direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in 1/256 pixel per update, initially plus or minus $0400.",
+      "refs": [
+        "83932E",
+        "83942C",
+        "839432"
+      ]
+    },
+    {
+      "base": "Rolling Shield slot at direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical velocity in 1/256 pixel per update, positive upward. The cap follows movement. The ground-to-air transition clears both bytes.",
+      "refs": [
+        "839330",
+        "8393E3",
+        "8393E7",
+        "8393FA",
+        "8393FC"
+      ]
+    },
+    {
+      "base": "Rolling Shield slot at direct page",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Adjacent unsigned acceleration bytes. The little-endian word $0040 supplies vertical $40 and horizontal zero in 1/256 pixel per update squared.",
+      "refs": [
+        "839335",
+        "8393DA"
+      ]
+    },
+    {
+      "base": "Rolling Shield slot at direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Little-endian descriptor address built by separate byte stores. With DBR $86 the ordinary scan reads $BF0C (half sizes 4 and 13), then terrain gets $BF02 (offsets 5 and 6 zero, half sizes at 7 and 8 both 17, inset 12). Charged uses $BFB2 (20 and 20) during the scan and restores $BFAE (24 and 24).",
+      "refs": [
+        "83934E",
+        "839352",
+        "83935A",
+        "83935E",
+        "839CAF",
+        "839CB3",
+        "839CDD",
+        "839CE1",
+        "8491C2"
+      ]
+    },
+    {
+      "base": "Rolling Shield slot at direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Contact flags consumed before the terrain refresh. Bits 0 and 1 represent lateral contact. Bit 2 indicates floor support and decides whether to change motion modes first.",
+      "refs": [
+        "8393BB",
+        "8393F0",
+        "8491CE",
+        "8491D3"
+      ]
+    },
+    {
+      "base": "Rolling Shield slot at direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Nonzero disables the opposing-slot scan. Ordinary startup sets 2 until activation, while charged startup clears it before the first sequence.",
+      "refs": [
+        "83930B",
+        "8393B2",
+        "839D08",
+        "849BCA"
+      ]
+    },
+    {
+      "base": "Rolling Shield slot at direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Ordinary-only count of updates with an accepted lateral contact, shared between flight and ground motion. No edge latch or reset at landing.",
+      "refs": [
+        "83930F",
+        "8393CA",
+        "839403"
+      ]
+    },
+    {
+      "base": "Opposing record at $1428 + $40 * index, index 0 through 7",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Zero preserves the first overlapping record and signals N set. Any nonzero value clears four words of that record and returns one with N clear.",
+      "refs": [
+        "849BE0",
+        "849BE3",
+        "849BF8",
+        "849BF5"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D400",
+      "width": 2,
+      "bank": "80",
+      "target": "80D439",
+      "use": "80D3FF",
+      "meaning": "Normal weapon-slot update entry."
+    },
+    {
+      "at": "80F6B7",
+      "width": 2,
+      "bank": "80",
+      "target": "80F70E",
+      "use": "80D44D",
+      "meaning": "Table base $F6A5 plus twice ID 9, bank $80."
+    },
+    {
+      "at": "80F6C9",
+      "width": 2,
+      "bank": "80",
+      "target": "80F73B",
+      "use": "80D44D",
+      "meaning": "Table base $F6A5 plus twice ID 18, bank $80."
+    },
+    {
+      "at": "80F70F",
+      "width": 3,
+      "bank": "83",
+      "target": "8392EC",
+      "use": "80F70E",
+      "meaning": "Ordinary Rolling Shield handler."
+    },
+    {
+      "at": "80F73C",
+      "width": 3,
+      "bank": "83",
+      "target": "839C53",
+      "use": "80F73B",
+      "meaning": "Charged Rolling Shield handler."
+    },
+    {
+      "at": "8392F5",
+      "width": 2,
+      "bank": "83",
+      "target": "8392FF",
+      "use": "8392EE",
+      "meaning": "Ordinary outer routine at byte offset 0 in the bank $83 word table."
+    },
+    {
+      "at": "8392F7",
+      "width": 2,
+      "bank": "83",
+      "target": "839347",
+      "use": "8392EE",
+      "meaning": "Ordinary outer routine at byte offset 2 in the bank $83 word table."
+    },
+    {
+      "at": "8392F9",
+      "width": 2,
+      "bank": "83",
+      "target": "83941C",
+      "use": "8392EE",
+      "meaning": "Ordinary outer routine at byte offset 4 in the bank $83 word table."
+    },
+    {
+      "at": "8392FB",
+      "width": 2,
+      "bank": "83",
+      "target": "83941C",
+      "use": "8392EE",
+      "meaning": "Ordinary outer routine at byte offset 6 in the bank $83 word table."
+    },
+    {
+      "at": "8392FD",
+      "width": 2,
+      "bank": "83",
+      "target": "83941C",
+      "use": "8392EE",
+      "meaning": "Ordinary outer routine at byte offset 8 in the bank $83 word table."
+    },
+    {
+      "at": "839381",
+      "width": 2,
+      "bank": "83",
+      "target": "839387",
+      "use": "839349",
+      "meaning": "Ordinary state at byte offset 0 in the bank $83 word table."
+    },
+    {
+      "at": "839383",
+      "width": 2,
+      "bank": "83",
+      "target": "8393A3",
+      "use": "839349",
+      "meaning": "Ordinary state at byte offset 2 in the bank $83 word table."
+    },
+    {
+      "at": "839385",
+      "width": 2,
+      "bank": "83",
+      "target": "839420",
+      "use": "839349",
+      "meaning": "Ordinary state at byte offset 4 in the bank $83 word table."
+    },
+    {
+      "at": "8393A8",
+      "width": 2,
+      "bank": "83",
+      "target": "8393AE",
+      "use": "8393A5",
+      "meaning": "Ordinary movement substate at byte offset 0 in the bank $83 word table."
+    },
+    {
+      "at": "8393AA",
+      "width": 2,
+      "bank": "83",
+      "target": "8393BB",
+      "use": "8393A5",
+      "meaning": "Ordinary movement substate at byte offset 2 in the bank $83 word table."
+    },
+    {
+      "at": "8393AC",
+      "width": 2,
+      "bank": "83",
+      "target": "8393F0",
+      "use": "8393A5",
+      "meaning": "Ordinary movement substate at byte offset 4 in the bank $83 word table."
+    },
+    {
+      "at": "839C5C",
+      "width": 2,
+      "bank": "83",
+      "target": "839C66",
+      "use": "839C55",
+      "meaning": "Charged outer routine at byte offset 0 in the bank $83 word table."
+    },
+    {
+      "at": "839C5E",
+      "width": 2,
+      "bank": "83",
+      "target": "839CA8",
+      "use": "839C55",
+      "meaning": "Charged outer routine at byte offset 2 in the bank $83 word table."
+    },
+    {
+      "at": "839C60",
+      "width": 2,
+      "bank": "83",
+      "target": "839D4A",
+      "use": "839C55",
+      "meaning": "Charged outer routine at byte offset 4 in the bank $83 word table."
+    },
+    {
+      "at": "839C62",
+      "width": 2,
+      "bank": "83",
+      "target": "839C9A",
+      "use": "839C55",
+      "meaning": "Charged outer routine at byte offset 6 in the bank $83 word table."
+    },
+    {
+      "at": "839C64",
+      "width": 2,
+      "bank": "83",
+      "target": "839D4A",
+      "use": "839C55",
+      "meaning": "Charged outer routine at byte offset 8 in the bank $83 word table."
+    },
+    {
+      "at": "839CFC",
+      "width": 2,
+      "bank": "83",
+      "target": "839D00",
+      "use": "839CAA",
+      "meaning": "Charged state at byte offset 0 in the bank $83 word table."
+    },
+    {
+      "at": "839CFE",
+      "width": 2,
+      "bank": "83",
+      "target": "839D20",
+      "use": "839CAA",
+      "meaning": "Charged state at byte offset 2 in the bank $83 word table."
+    },
+    {
+      "at": "839355",
+      "width": 3,
+      "bank": "84",
+      "target": "849BC8",
+      "use": "839354",
+      "meaning": "Ordinary opposing-slot scan."
+    },
+    {
+      "at": "839361",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "839360",
+      "meaning": "Post-movement terrain refresh."
+    },
+    {
+      "at": "8393D8",
+      "width": 2,
+      "bank": "83",
+      "target": "83942A",
+      "use": "8393D7",
+      "meaning": "Airborne first reversal."
+    },
+    {
+      "at": "839411",
+      "width": 2,
+      "bank": "83",
+      "target": "83942A",
+      "use": "839410",
+      "meaning": "Ground first reversal."
+    },
+    {
+      "at": "8393DB",
+      "width": 3,
+      "bank": "82",
+      "target": "828174",
+      "use": "8393DA",
+      "meaning": "Acceleration and movement before speed limiting."
+    },
+    {
+      "at": "839414",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "use": "839413",
+      "meaning": "Horizontal movement only."
+    },
+    {
+      "at": "839CD0",
+      "width": 3,
+      "bank": "84",
+      "target": "849BC8",
+      "use": "839CCF",
+      "meaning": "Charged scan returning the N flag to BPL."
+    },
+    {
+      "at": "849BDB",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "849BDA",
+      "meaning": "Descriptor overlap test returning carry."
+    },
+    {
+      "at": "8491D6",
+      "width": 2,
+      "bank": "84",
+      "target": "8492AC",
+      "use": "8491D5",
+      "meaning": "Horizontal terrain probes."
+    },
+    {
+      "at": "8491D9",
+      "width": 2,
+      "bank": "84",
+      "target": "8491ED",
+      "use": "8491D8",
+      "meaning": "Vertical terrain probes."
+    }
+  ],
+  "gaps": [
+    "Static analysis only. No replay or emulator measurement of simultaneous contacts, slot order or frame timing was performed.",
+    "Descriptor values assume the normal $86 data bank. The notes do not cover every bank switch, shape-specific terrain handler or slope adjustment.",
+    "The opposing-record test is separate from enemy-body damage, HP, immunity and reflection rules. The meanings of all four external charged cancellation conditions remain unverified."
+  ]
+}

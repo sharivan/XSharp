@@ -1,0 +1,974 @@
+{
+  "id": "x1-drop-motion",
+  "game": "X1",
+  "title": "Extra life from drop selection to collection",
+  "summary": "X1 SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Selector result 5 requests a 48-byte slot of kind 4. Its controller separates initialization, launch, ascent, descent, support and retirement. Launch starts at +$02F5 in upward-positive 8.8 units. Each airborne step subtracts $37 before subtracting velocity from Y. A negative result ends ascent after the move. Landing consumes a previous support bit and takes one more step before the supported countdown begins. Contact consumes the object even at nine lives. XSharp routes Life through DropLifeUp before the other X1 drops reserve native slots and enable UseX1RecoveryMotion. Compare that path against the life-specific offsets, timing and slot state below. The bank-$86 interpretation of absolute ROM reads assumes the DBR established at $80:801B..801E. The controller uses byte registers outside explicit width changes.",
+  "sources": [
+    "MegaEDXCore/Research/mmx1-item-drops.json",
+    "XSharpShared/Engine/Enemies/X1/X1ItemDrops.cs",
+    "XSharp/Engine/NativeX1ItemDrops.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/Items/LifeUp.cs",
+    "XSharp/Engine/Entities/Items/Item.cs",
+    "XSharp/Engine/Entities/Items/X1DropImport.cs"
+  ],
+  "blocks": [
+    {
+      "at": "84A37F",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Select a weighted outcome. M8/X8 is consistent with the indexed byte row and the caller at $87:D620.",
+      "notes": {
+        "84A37F": "Three shifts multiply the row argument by eight with byte wrap.",
+        "84A382": "Start one byte before the selected row, wrapping in eight bits.",
+        "84A384": "Advance RNG once, before a possible allocation. The helper restores P.",
+        "84A38A": "Subtract an unsigned byte at DBR:$BB9F+X. Row 1 starts at $86:BBA7.",
+        "84A38D": "Carry set means this bucket was exhausted. Advance X and try the next.",
+        "84A390": "Keep the low three bits, then double for eight possible word entries.",
+        "84A394": "Result 5 uses offset $0A. In row 1 only draws $FE and $FF reach that bucket."
+      }
+    },
+    {
+      "at": "84A3B9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the extra-life outcome.",
+      "notes": {
+        "84A3B9": "Tail jump to the life allocator with byte index registers."
+      }
+    },
+    {
+      "at": "84A3F7",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request the first free item slot.",
+      "notes": {
+        "84A3F7": "The search at $82:82B9 scans $1628 to below $1928 in $30-byte steps. Both exits restore M8 but leave X16."
+      }
+    },
+    {
+      "at": "84A3FB",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Publish a slot after a successful search. The allocator returns X16.",
+      "notes": {
+        "84A3FB": "Z clear skips all allocation writes and goes to the width reset at $84:A420.",
+        "84A3FD": "The allocator found a zero first word. Increment the low byte to mark this slot active in phase 0.",
+        "84A402": "Kind 4 selects the life entry. This path does not initialize +$0B.",
+        "84A405": "Widen only A to copy each integer coordinate.",
+        "84A409": "Copy the source integer X. Fraction +$04 is outside this store.",
+        "84A40E": "Copy integer Y, leaving the fraction at +$07 unchanged.",
+        "84A411": "Restore byte A. The subsequent comparison and conditional write at $84:A413..A41D are outside the motion analysis."
+      }
+    },
+    {
+      "at": "84A420",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Finish either allocation outcome.",
+      "notes": {
+        "84A420": "Restore byte indexes before returning to the original drop caller."
+      }
+    },
+    {
+      "at": "80D344",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Normal item pass at $80:D2FA sets M8/X8 before $80:D300 calls this dispatcher.",
+      "notes": {
+        "80D348": "Snapshot integer X for the subsequent terrain comparison.",
+        "80D34C": "Snapshot integer Y before any update moves the slot.",
+        "80D34E": "Restore byte A. Index registers are still eight bits.",
+        "80D352": "Clear the previous high display bit before this tick decides whether to submit the item.",
+        "80D354": "Load the slot kind. Kind 4 becomes byte offset 8.",
+        "80D358": "Dispatch via a program-bank word in $80:F336. No bounds check in this fragment."
+      }
+    },
+    {
+      "at": "80F374",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the kind-4 entry from bank $80 to bank $81.",
+      "notes": {
+        "80F374": "Enter the life controller with this record as direct page."
+      }
+    },
+    {
+      "at": "81E32A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch a life by its primary phase with X8.",
+      "notes": {
+        "81E32A": "Read the phase as a byte offset. Reviewed values are 0, 2 and 4.",
+        "81E32C": "Call initialization, update or cleanup within bank $81.",
+        "81E32F": "Return to the kind handler. RTL is width independent even on the linked offscreen exit that leaves X16."
+      }
+    },
+    {
+      "at": "81E336",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the life. This update does not integrate motion.",
+      "notes": {
+        "81E338": "Schedule phase 2 for the next dispatch.",
+        "81E33A": "Clear the display-list selector.",
+        "81E33C": "Clear the auxiliary byte at +$18.",
+        "81E33E": "Enable terrain probing and the ordinary lifetime path.",
+        "81E342": "Seed the timer with $FF so the initial landing loads $F0.",
+        "81E34B": "Use player attribute bits $30 with bit 1 set.",
+        "81E34D": "The same nonzero byte selects the initial floor probe setting.",
+        "81E351": "Load the bank-relative descriptor address for contact and terrain.",
+        "81E354": "Store the word at +$20. A is 16 bits for this store.",
+        "81E358": "Run the display-window helper before choosing the initial sequence.",
+        "81E35E": "Set selector $11.",
+        "81E362": "Initialize sequence 0 for that selector."
+      }
+    },
+    {
+      "at": "81E367",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Check the active window before consulting the movement phase.",
+      "notes": {
+        "81E367": "Carry clear requires signed camera-relative X in [-64,320) and Y in [-64,288) for ordinary coordinate differences.",
+        "81E36B": "Inside the window, dispatch movement.",
+        "81E36F": "Outside the window, a clear high bit takes the deferred removal path.",
+        "81E371": "For bit 7 set, clear a nonzero linked WRAM marker via +$0C and release the slot immediately. The helper leaves X16."
+      }
+    },
+    {
+      "at": "81E375",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return from the linked release path with X16.",
+      "notes": {
+        "81E375": "No further movement or player test on this exit."
+      }
+    },
+    {
+      "at": "81E376",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Defer ordinary offscreen release.",
+      "notes": {
+        "81E378": "Set primary phase 4 and end the current update."
+      }
+    },
+    {
+      "at": "81E37B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the in-window movement handler.",
+      "notes": {
+        "81E37B": "Use the motion byte directly as an even offset.",
+        "81E37D": "The three entries cover launch and rise, fall, then supported motion."
+      }
+    },
+    {
+      "at": "81E386",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize velocity once on the phase-0 path.",
+      "notes": {
+        "81E388": "A nonzero latch enters the ascent update instead.",
+        "81E38A": "Set the latch before changing widths.",
+        "81E38E": "Clear both horizontal velocity bytes.",
+        "81E393": "Launch at +757 subpixels per step in the native upward-positive convention.",
+        "81E395": "Y remains eight bits while A is wide. Read only the flag byte.",
+        "81E397": "Bit 7 clear preserves the upward launch.",
+        "81E399": "Bit 7 set suppresses the launch by zeroing vertical speed.",
+        "81E39F": "Subtract 55 subpixels per step from vertical speed on each integration.",
+        "81E3A1": "Disable horizontal acceleration. Return before any integration or contact check."
+      }
+    },
+    {
+      "at": "81E3A4",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Apply ascent and handle its two possible exits.",
+      "notes": {
+        "81E3A8": "A prior ceiling flag skips this movement and joins the speed reset.",
+        "81E3AA": "Integrate acceleration and position in that order.",
+        "81E3AE": "Run the display-window helper even on an integrated apex tick.",
+        "81E3B4": "Nonnegative speed still allows probing and collection. With an uninterrupted normal launch, step 13 leaves +42 and step 14 gives -13.",
+        "81E3B8": "Schedule fall. The negative step has already moved the object downward by its small remainder.",
+        "81E3BA": "Clear the low speed byte.",
+        "81E3BC": "Clear the high speed byte and exit before terrain, player overlap and animation advancement."
+      }
+    },
+    {
+      "at": "81E3BF",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Probe the terrain and then test the player during ascent.",
+      "notes": {
+        "81E3BF": "Refresh contact for a later movement decision unless +$28 blocks the probe.",
+        "81E3C8": "A zero low-seven-bit player health value suppresses collection.",
+        "81E3CC": "Pass the player slot address as a 16-bit index.",
+        "81E3CF": "Compare the current item and player boxes.",
+        "81E3D5": "No overlap continues the animation.",
+        "81E3D7": "Carry set transfers directly to the shared award path."
+      }
+    },
+    {
+      "at": "81E3DA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Finish an uncollected ascent tick.",
+      "notes": {
+        "81E3DA": "Advance the sequence after the player test."
+      }
+    },
+    {
+      "at": "81E3DF",
+      "count": 36,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the previous support bit before falling. A landing still takes this final integrated step.",
+      "notes": {
+        "81E3E3": "Without prior floor contact, skip timer and phase setup.",
+        "81E3E5": "Clear the floor probe override before this final terrain pass.",
+        "81E3E9": "Select supported phase 4 for the next movement dispatch.",
+        "81E3ED": "A clear high bit preserves the old timer on landing. The branch tests its sign.",
+        "81E3F1": "Any high-bit timer, including $FF on a first landing, resets to 240.",
+        "81E3F3": "Restart the blink phase on every transition to support.",
+        "81E3F5": "Integrate position first, including on the landing transition.",
+        "81E400": "Test N after comparing with -$0500. In normal descent, retain a speed at or above that bound.",
+        "81E405": "Limit stored downward speed to five pixels per step after displacement. The next step again applies gravity before moving.",
+        "81E40D": "A remaining count of at least 60 always reaches the display helper.",
+        "81E413": "Below 60, an even $0B9C suppresses only the display call.",
+        "81E415": "Apply the display-window check.",
+        "81E419": "Probe terrain after the speed clamp. The fall path has no timer decrement.",
+        "81E422": "Skip player overlap at zero low-seven-bit health.",
+        "81E426": "Use the player slot as the other box.",
+        "81E429": "Return overlap in carry.",
+        "81E42F": "A miss continues animation.",
+        "81E431": "A hit uses the common award routine."
+      }
+    },
+    {
+      "at": "81E434",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Finish an uncollected fall tick.",
+      "notes": {
+        "81E434": "Advance the sequence independently of the display decision."
+      }
+    },
+    {
+      "at": "81E439",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Recheck support before any time or contact accounting.",
+      "notes": {
+        "81E439": "Probe without calling the velocity integrator.",
+        "81E441": "Continue to the timer only if the floor flag is set.",
+        "81E445": "Lost support schedules fall for the next update.",
+        "81E447": "Reset vertical speed low byte.",
+        "81E449": "Clear the high byte and return with the timer unchanged. This tick skips the player test."
+      }
+    },
+    {
+      "at": "81E44C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Count only eligible supported updates.",
+      "notes": {
+        "81E44E": "Nonzero +$28 bypasses both decrements and goes to display.",
+        "81E452": "Flag bit 7 also bypasses both decrements.",
+        "81E458": "Compare the pre-decrement count against 60.",
+        "81E45A": "Below 60 decrement the independent blink byte. From zero the first odd value occurs on 59 to 58.",
+        "81E45C": "Consume one supported tick.",
+        "81E45E": "Nonzero remaining time still allows collection.",
+        "81E462": "On expiry schedule cleanup immediately, before any overlap or animation call."
+      }
+    },
+    {
+      "at": "81E465",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Blink without disabling collection.",
+      "notes": {
+        "81E469": "An odd blink byte suppresses display only.",
+        "81E46B": "Submit through the display-window helper.",
+        "81E474": "Zero low-seven-bit health skips player contact.",
+        "81E478": "Load the 16-bit player address.",
+        "81E47B": "Test overlap even when this tick skipped display.",
+        "81E481": "A miss advances animation.",
+        "81E483": "A hit joins the same award code as either flight phase."
+      }
+    },
+    {
+      "at": "81E485",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Finish an uncollected supported tick.",
+      "notes": {
+        "81E485": "Advance animation after the overlap decision."
+      }
+    },
+    {
+      "at": "81E48A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Run cleanup on primary phase 4.",
+      "notes": {
+        "81E48A": "Clear the active and phase words and the display word through the common release routine."
+      }
+    },
+    {
+      "at": "81E48F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Handle counts at or above the life cap.",
+      "notes": {
+        "81E491": "Compare 9 against the unsigned life count, in that operand order.",
+        "81E494": "At exactly 9, consume the pickup without another award.",
+        "81E496": "If 9 is greater than the count, branch to increment.",
+        "81E498": "Repair a count above 9 by storing 9.",
+        "81E49B": "Over-cap and at-cap paths both skip the award call."
+      }
+    },
+    {
+      "at": "81E49D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Award one life when below the cap, then retire in every case.",
+      "notes": {
+        "81E49F": "Issue event $28 only on the incrementing path.",
+        "81E4A3": "Increase the life count by one.",
+        "81E4A8": "All three outcomes select primary phase 4. Slot release waits for the cleanup dispatch."
+      }
+    },
+    {
+      "at": "81E0F9",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Shared item wrapper around the terrain probe.",
+      "notes": {
+        "81E0FB": "Return without refreshing contacts while +$28 is nonzero.",
+        "81E0FD": "Read the byte at D+$30, the next record boundary in this pool.",
+        "81E100": "Mask that byte for the duration of terrain evaluation.",
+        "81E102": "Run terrain collision with this item as direct page.",
+        "81E107": "Restore the neighboring byte from the stack."
+      }
+    },
+    {
+      "at": "828174",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Shared integration entry reached from life ascent and fall with M8/X8.",
+      "notes": {
+        "828174": "Save caller widths and flags.",
+        "828183": "Complement and increment give old velocity minus acceleration, modulo 65536.",
+        "828188": "Use the horizontal acceleration byte.",
+        "828191": "Store horizontal velocity minus acceleration.",
+        "828193": "Apply the new velocities to the fixed-point coordinates.",
+        "82817A": "Use only unsigned acceleration +$1E.",
+        "82817D": "Form acceleration minus the old vertical velocity."
+      }
+    },
+    {
+      "at": "82820B",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Integrate two 24-bit positions. The branch into this block leaves M16/X8.",
+      "notes": {
+        "828211": "Add velocity to the fraction and low pixel byte.",
+        "828219": "Use zero extension for nonnegative horizontal speed and $FF for negative speed.",
+        "828225": "Subtract vertical velocity. Positive native values move upward.",
+        "828227": "Commit the fraction and low Y byte before handling the borrow.",
+        "828230": "Negative velocity requires a high extension of $FF.",
+        "82820B": "Clear carry for the horizontal addition.",
+        "82821E": "Propagate carry and sign into the high X byte.",
+        "82822B": "Prepare a zero high extension in scratch memory.",
+        "82823A": "Commit high Y after subtracting the extension and any borrow.",
+        "82823C": "Restore the caller status saved by the integration entry."
+      }
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to a life caller after restoring M8/X8.",
+      "notes": {
+        "82823D": "The caller reads the updated slot after the saved flags are restored."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release the ordinary life slot with M8/X8 on entry.",
+      "notes": {
+        "82839A": "Clear occupancy and primary phase together.",
+        "82839C": "Clear the movement phase and launch latch.",
+        "82839E": "Clear the display word. The remaining fields survive this cleanup. The linked exit reaches these stores with X16, which does not affect their widths."
+      }
+    },
+    {
+      "at": "8282B9",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Search the item pool before publishing the new kind.",
+      "notes": {
+        "8282B9": "Force both register groups to 16 bits.",
+        "8282BB": "First record address.",
+        "8282C1": "The first two bytes must both be zero for this record to qualify.",
+        "8282C5": "Advance by one 48-byte slot.",
+        "8282CC": "Try records strictly below $1928. The pool has 16 candidate slots.",
+        "8282D0": "Return nonzero A8 with Z clear on exhaustion, keeping X16."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Success exit of the search.",
+      "notes": {
+        "82833B": "Set M and Z together. X remains wide and holds the slot address."
+      }
+    },
+    {
+      "at": "849C0E",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Reject an absent item descriptor. The life callers pass M8/X16.",
+      "notes": {
+        "849C0F": "Fetch the item record pointer from its direct page.",
+        "849C11": "Only a nonzero pointer allows the second descriptor check.",
+        "849C14": "Signal no contact."
+      }
+    },
+    {
+      "at": "849C16",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Reject an absent player descriptor.",
+      "notes": {
+        "849C16": "Fetch the pointer from the player slot selected by X.",
+        "849C19": "Both pointers must be present.",
+        "849C1C": "A missing player box also clears carry."
+      }
+    },
+    {
+      "at": "849C1E",
+      "count": 30,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve the two box pointers and accumulate their half-extents.",
+      "notes": {
+        "849C24": "Save player integer X in absolute scratch.",
+        "849C2A": "Save player integer Y.",
+        "849C2F": "Save item integer X.",
+        "849C34": "Save item integer Y.",
+        "849C3C": "Save player attributes for offset mirroring.",
+        "849C41": "Save item attributes.",
+        "849C44": "Y points at the player descriptor in the current data bank.",
+        "849C47": "X points at the life descriptor, normally $D8B3.",
+        "849C4D": "Set direct page to scratch base zero after preserving the current slot.",
+        "849C4E": "Read item horizontal half-extent 6.",
+        "849C52": "Add the player horizontal half-extent in A8.",
+        "849C55": "Store the summed half-width and zero the high byte.",
+        "849C59": "Read item vertical half-extent 9.",
+        "849C5D": "Add the player vertical half-extent.",
+        "849C60": "Store the summed half-height and zero the high byte."
+      }
+    },
+    {
+      "at": "849C64",
+      "count": 42,
+      "m": 8,
+      "x": 16,
+      "role": "Measure integer X separation with signed, mirrored offsets. Test against the summed half-width.",
+      "notes": {
+        "849C64": "Select A16 and clear carry for the position sum.",
+        "849C66": "Read the player X adjustment in the low byte.",
+        "849C6F": "Sign-extend negative adjustments.",
+        "849C76": "When bit 6 of the saved player attributes is set, negate the signed offset.",
+        "849C7C": "Save the resulting horizontal adjustment.",
+        "849C80": "Read the life X adjustment, +1 before mirroring.",
+        "849C89": "Sign-extend the item adjustment as well.",
+        "849C90": "Mirror when bit 6 of item attributes is set.",
+        "849C96": "Add the adjusted offset to item X.",
+        "849C9C": "Subtract player X and the adjusted player offset.",
+        "849C9E": "Convert negative separation to its magnitude and remember the side.",
+        "849CA6": "Save the absolute X distance.",
+        "849CAB": "Carry remains set when distance equals the summed half-width.",
+        "849CAE": "Save one plus the remaining overlap.",
+        "849CB2": "Select the signed response using the saved side. Carry survives these operations.",
+        "849CB8": "Save horizontal response.",
+        "849CBA": "A separation greater than the summed half-width skips Y and returns clear carry."
+      }
+    },
+    {
+      "at": "849CBC",
+      "count": 38,
+      "m": 16,
+      "x": 16,
+      "role": "Apply the inclusive Y comparison and preserve its carry through register restoration.",
+      "notes": {
+        "849CBC": "Load player vertical offset.",
+        "849CC5": "Sign-extend the offset.",
+        "849CCA": "Save player Y adjustment.",
+        "849CCE": "The life descriptor supplies $FE, meaning negative two pixels.",
+        "849CD7": "Extend the sign of the item adjustment.",
+        "849CDD": "Apply the signed item offset to integer Y.",
+        "849CE3": "Subtract player Y and its offset.",
+        "849CE5": "For negative separation, save the side and negate the difference.",
+        "849CED": "Save absolute Y distance.",
+        "849CF2": "Carry set means the distance fits the summed half-height including equality.",
+        "849CF5": "Store one plus the overlap without changing carry.",
+        "849CF9": "Apply the saved sign to the response.",
+        "849CFF": "Save the vertical response.",
+        "849D01": "Return to A8. This is also the early X miss target.",
+        "849D03": "Restore the original direct page, then the two 16-bit indexes.",
+        "849D06": "Carry reaches the life controller unchanged."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Life slot at direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy byte. The allocator tests this byte and the primary phase as a single word, then the producer increments the low byte.",
+      "refs": [
+        "8282BE",
+        "84A3FD",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Life slot at direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even primary phase. Zero initializes, 2 updates, 4 releases the record on its next dispatch.",
+      "refs": [
+        "81E32A",
+        "81E338",
+        "81E378",
+        "81E462",
+        "81E4A8",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Life slot at direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even movement offset. Zero launches then rises, 2 falls, 4 checks support.",
+      "refs": [
+        "81E37B",
+        "81E3B8",
+        "81E3E9",
+        "81E445",
+        "82839C"
+      ]
+    },
+    {
+      "base": "Life slot at direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Launch latch. A zero value performs speed setup and becomes one. It is cleared with the movement word at cleanup.",
+      "refs": [
+        "81E386",
+        "81E38A",
+        "82839C"
+      ]
+    },
+    {
+      "base": "Life slot at direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Little-endian X with eight fractional bits. The drop copies only the 16-bit integer at +$05. Integration updates all three bytes.",
+      "refs": [
+        "84A409",
+        "80D346",
+        "828211",
+        "82821E"
+      ]
+    },
+    {
+      "base": "Life slot at direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Little-endian Y with eight fractional bits. The drop copies only the 16-bit integer at +$08. Motion subtracts signed vertical speed.",
+      "refs": [
+        "84A40E",
+        "80D34A",
+        "828227",
+        "82823A"
+      ]
+    },
+    {
+      "base": "Life slot at direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Object kind 4. Doubling this value locates the program-bank dispatch word at $80:F33E.",
+      "refs": [
+        "84A402",
+        "80D354"
+      ]
+    },
+    {
+      "base": "Life slot at direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Bit 7 suppresses upward launch and supported expiry, and selects linked cleanup outside the active window. Its source depends on slot initialization elsewhere.",
+      "refs": [
+        "81E36D",
+        "81E395",
+        "81E450"
+      ]
+    },
+    {
+      "base": "Life slot at direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Display state. Bit 7 is cleared on normal item dispatch, before the current update can request display.",
+      "refs": [
+        "80D352",
+        "82839E"
+      ]
+    },
+    {
+      "base": "Life slot at direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Item attributes initialized from player bits $30 plus $02. The overlap helper uses bit 6 of the saved byte to mirror the X offset.",
+      "refs": [
+        "81E34B",
+        "849C3F",
+        "849C8E"
+      ]
+    },
+    {
+      "base": "Life slot at direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in 1/256 pixel per step. Cleared at launch, then integrated by addition.",
+      "refs": [
+        "81E38E",
+        "828191",
+        "82820F"
+      ]
+    },
+    {
+      "base": "Life slot at direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed in 1/256 pixel per step. Initial value $02F5 or zero. Stored descent speed clamps to $FB00 after movement.",
+      "refs": [
+        "81E393",
+        "81E399",
+        "828183",
+        "828225",
+        "81E405",
+        "81E447"
+      ]
+    },
+    {
+      "base": "Life slot at direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned downward acceleration of 55 subpixels per step squared, subtracted before moving.",
+      "refs": [
+        "81E39F",
+        "828178"
+      ]
+    },
+    {
+      "base": "Life slot at direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Unsigned horizontal deceleration, initially zero.",
+      "refs": [
+        "81E3A1",
+        "828186"
+      ]
+    },
+    {
+      "base": "Life slot at direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor word relative to the data bank. The life initializer loads $D8B3. A null pointer rejects contact.",
+      "refs": [
+        "81E354",
+        "849C0F",
+        "849C47"
+      ]
+    },
+    {
+      "base": "Life slot at direct page",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Previous integer X and Y words captured on ordinary dispatch before the movement phase.",
+      "refs": [
+        "80D348",
+        "80D34C"
+      ]
+    },
+    {
+      "base": "Life slot at direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Supported lifetime in eligible updates. Seed $FF, reload $F0 on a landing with bit 7 set, hold in flight and expire at zero.",
+      "refs": [
+        "81E342",
+        "81E3EB",
+        "81E3F1",
+        "81E409",
+        "81E454",
+        "81E45C"
+      ]
+    },
+    {
+      "base": "Life slot at direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Blink counter. Cleared on landing, decremented when remaining time starts below 60. Odd parity suppresses display but allows collection.",
+      "refs": [
+        "81E3F3",
+        "81E45A",
+        "81E465"
+      ]
+    },
+    {
+      "base": "Life slot at direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "A nonzero value bypasses terrain refresh and supported countdown. Initialization clears it.",
+      "refs": [
+        "81E33E",
+        "81E0F9",
+        "81E44C"
+      ]
+    },
+    {
+      "base": "Life slot at direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain contact flags. Bit 3 terminates ascent. Bit 2 records support and is sampled before movement in fall and after the probe in the supported phase.",
+      "refs": [
+        "81E3A4",
+        "81E3DF",
+        "81E43D"
+      ]
+    },
+    {
+      "base": "Life slot at direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Nonzero during initial flight, cleared on landing. The floor path at $84:924F uses this value to override its probe setting.",
+      "refs": [
+        "81E34D",
+        "81E3E5"
+      ]
+    },
+    {
+      "base": "Life contact descriptor $86:D8B3",
+      "offset": "+$00",
+      "size": 4,
+      "meaning": "Signed X and Y center adjustments (+1, -2) followed by unsigned half-width 6 and half-height 9 in pixels. X can be mirrored by the item attribute byte.",
+      "refs": [
+        "849C80",
+        "849CCE",
+        "849C4E",
+        "849C59"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0BCF",
+      "size": 1,
+      "meaning": "Low seven bits gate player collection in all three motion paths.",
+      "refs": [
+        "81E3C3",
+        "81E41D",
+        "81E46F"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F80",
+      "size": 1,
+      "meaning": "Unsigned lives. Below nine increment once, at nine leave unchanged, above nine replace with nine.",
+      "refs": [
+        "81E491",
+        "81E498",
+        "81E4A3"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "84A3A1",
+      "width": 2,
+      "bank": "84",
+      "target": "84A3B9",
+      "use": "84A394",
+      "meaning": "Choice 5 in the eight-word result table at $84:A397. The doubled masked choice indexes program bank $84."
+    },
+    {
+      "at": "84A3BA",
+      "width": 2,
+      "bank": "84",
+      "target": "84A3F7",
+      "use": "84A3B9",
+      "meaning": "Near jump to the slot request for a life."
+    },
+    {
+      "at": "84A3F8",
+      "width": 3,
+      "target": "8282B9",
+      "use": "84A3F7",
+      "meaning": "Long call to the common 16-slot search. Z reports success, X16 gives the slot."
+    },
+    {
+      "at": "80F33E",
+      "width": 2,
+      "bank": "80",
+      "target": "80F374",
+      "use": "80D358",
+      "meaning": "Kind 4 at table base $80:F336 plus 4 times two, in program bank $80."
+    },
+    {
+      "at": "80F375",
+      "width": 3,
+      "target": "81E32A",
+      "use": "80F374",
+      "meaning": "Long call into the extra-life primary dispatcher."
+    },
+    {
+      "at": "81E330",
+      "width": 2,
+      "bank": "81",
+      "target": "81E336",
+      "use": "81E32C",
+      "meaning": "Phase 0 in the three-word primary table."
+    },
+    {
+      "at": "81E332",
+      "width": 2,
+      "bank": "81",
+      "target": "81E367",
+      "use": "81E32C",
+      "meaning": "Phase 2 enters movement after a bounds check."
+    },
+    {
+      "at": "81E334",
+      "width": 2,
+      "bank": "81",
+      "target": "81E48A",
+      "use": "81E32C",
+      "meaning": "Phase 4 releases the slot."
+    },
+    {
+      "at": "81E352",
+      "width": 2,
+      "bank": "86",
+      "target": "86D8B3",
+      "use": "81E351",
+      "meaning": "Immediate word copied to +$20. The collision routine reloads it into X at $84:9C47 for absolute indexed reads with DBR assumed $86."
+    },
+    {
+      "at": "81E380",
+      "width": 2,
+      "bank": "81",
+      "target": "81E386",
+      "use": "81E37D",
+      "meaning": "Motion offset 0 initializes launch or runs ascent."
+    },
+    {
+      "at": "81E382",
+      "width": 2,
+      "bank": "81",
+      "target": "81E3DF",
+      "use": "81E37D",
+      "meaning": "Motion offset 2 handles descent and landing."
+    },
+    {
+      "at": "81E384",
+      "width": 2,
+      "bank": "81",
+      "target": "81E439",
+      "use": "81E37D",
+      "meaning": "Motion offset 4 checks support and countdown."
+    },
+    {
+      "at": "81E3AB",
+      "width": 3,
+      "target": "828174",
+      "use": "81E3AA",
+      "meaning": "Rise uses the shared signed velocity integrator."
+    },
+    {
+      "at": "81E3F6",
+      "width": 3,
+      "target": "828174",
+      "use": "81E3F5",
+      "meaning": "Fall calls the same integrator before clamping stored speed."
+    },
+    {
+      "at": "81E43A",
+      "width": 3,
+      "target": "81E0F9",
+      "use": "81E439",
+      "meaning": "Supported motion checks terrain without gravity."
+    },
+    {
+      "at": "81E47C",
+      "width": 3,
+      "target": "849C0E",
+      "use": "81E47B",
+      "meaning": "Supported contact uses the two-box carry result also used during ascent and fall."
+    },
+    {
+      "at": "81E48B",
+      "width": 3,
+      "target": "828398",
+      "use": "81E48A",
+      "meaning": "Release of the occupied record after collection, expiry or ordinary offscreen retirement."
+    }
+  ],
+  "gaps": [
+    "The allocation path writes integer positions and kind, leaving the fractions, +$0B and contact history untouched here. Which values actually survive previous slot owners requires a trace. The bit-7 route is conditional and does not establish how often a dropped life takes it.",
+    "Bank $86 matches the startup data bank and the reviewed weight rows. Temporary DBR changes outside this call chain, special object passes, carrier ownership, individual terrain maps and sprite output were not traced.",
+    "Static review only. Test a full pool, a reused slot, a ceiling hit, loss of support followed by landing with $80 versus $7F left, and last-tick overlap at eight and nine lives. No emulator frames or managed parity runs were performed."
+  ]
+}

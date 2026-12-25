@@ -1,0 +1,1371 @@
+{
+  "id": "x3-ride-dock",
+  "game": "X3",
+  "title": "Ride Armor station admission, selection and rearming",
+  "summary": "In the pinned X3 USA revision, station substate zero requires Chimera and a clear failure flag. The low contact bits choose different checks for the pilot and the player on foot. Centering requires a stationary integer player X. Only the path with an active vehicle and its mounted flag set reaches the delay and shake tests. Opening clears the selected row, even though initialization can copy the vehicle model. Rearming uses the carry from the horizontal subtraction. These are static branch and data-flow findings for XSharp. After cancellation, the existing LevelSmoke case expects Hawk to remain selected and expects an on-foot shake wait. Both expectations differ from the reviewed station paths. The rearm boundaries agree with the XSharp entity update, at 39 pixels left and 73 pixels right after contact clears.",
+  "sources": [
+    "docs/levels/native-spatial-triggers.md",
+    "XSharp/Engine/Entities/Objects/RideArmorStation.cs",
+    "XSharp.Tests/RideArmorStationTests.cs",
+    "tests/XSharp.LevelSmoke/LevelAnimationSmoke.cs",
+    "XSharp.Tests/X3LegacyRideArmorStationTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00FBF2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bank-zero station wrapper. The byte-width contract follows the caller convention and the actor dispatch.",
+      "notes": {
+        "00FBF2": "Long call to the station with direct page on the actor slot.",
+        "00FBF6": "Return to the bank-zero object dispatcher."
+      }
+    },
+    {
+      "at": "02E15C",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Common object initialization provides the recurring record index and phase.",
+      "notes": {
+        "02E15C": "Switch both A and the index registers to word width.",
+        "02E15E": "Clear the word at +$30.",
+        "02E162": "Keep the actor type byte, $2F for this station.",
+        "02E165": "Type indices start at one.",
+        "02E166": "Preserve type minus one for the fifth stride term.",
+        "02E16C": "Add the original index after multiplying it by four.",
+        "02E16F": "Save five times the index in scratch $0000, which is $00E6 for type $2F.",
+        "02E172": "Transfer the same offset to the record index.",
+        "02E173": "Clear the three actor words at +$1A, +$1C and +$1E.",
+        "02E179": "Return A to byte width while keeping word indexes.",
+        "02E17D": "Select the recurring actor phase, falling into the record refresh."
+      }
+    },
+    {
+      "at": "02E17F",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Refresh the five-byte actor descriptor with a word offset in X.",
+      "notes": {
+        "02E17F": "Read byte 2 of the record whose base is $06:E28E plus X.",
+        "02E182": "Store the first of three actor attributes.",
+        "02E187": "Store the second attribute.",
+        "02E18C": "Store the third attribute.",
+        "02E191": "Store record byte 0 at +$16.",
+        "02E193": "Load byte 1 as a lookup index.",
+        "02E199": "The XBA pair zero-extends the byte before TAX.",
+        "02E19B": "Read the first bank-$7F lookup.",
+        "02E19F": "Store the result at +$18.",
+        "02E1A1": "Read the second bank-$7F lookup.",
+        "02E1A5": "Store the result at +$11.",
+        "02E1A7": "Clear the adjacent low byte.",
+        "02E1A9": "Return to byte indexes and byte A."
+      }
+    },
+    {
+      "at": "03D6B3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the actor phase using an even offset into program-bank words. The later $02:E1A9 and $03:D719 width resets corroborate the actor byte-index convention.",
+      "notes": {
+        "03D6B3": "Load +$01 as a byte offset, without multiplying.",
+        "03D6B5": "Offset $00 enters initialization. Offset $02 enters the recurring station update."
+      }
+    },
+    {
+      "at": "03D6C4",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the contact history and selector seed. Only the seed depends on the existing vehicle.",
+      "notes": {
+        "03D6C4": "Initialize the actor and leave five times the zero-based type index in scratch $0000.",
+        "03D6C8": "Start in the admission substate.",
+        "03D6CD": "Save scratch $0000 as the low byte of the word used by the update.",
+        "03D6D2": "Save scratch $0001 as its high byte.",
+        "03D6D4": "Increment +$30 during setup.",
+        "03D6D6": "Clear +$12.",
+        "03D6D8": "Clear contact history.",
+        "03D6DA": "Initialize the row to zero. The operand byte is at $03:D6DB.",
+        "03D6DC": "Start with the selector inactive.",
+        "03D6E1": "Skip the model read when the vehicle slot is empty.",
+        "03D6E6": "Seed +$34 from $0D13 before the later opening reset.",
+        "03D6EA": "Pass selector zero to the common setup call."
+      }
+    },
+    {
+      "at": "03D6EE",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Place the station at its stage-specific center. REP changes only the accumulator to word width.",
+      "notes": {
+        "03D6F3": "Keep the low stage byte.",
+        "03D6F6": "Convert the one-based stage to a zero-based index.",
+        "03D6F9": "X receives four times the index, selecting a pair of little-endian words.",
+        "03D6FA": "Read center X using the expected actor data bank $06.",
+        "03D6FD": "Replace the activation coordinate with the station center X.",
+        "03D6FF": "Read the center Y word two bytes into the same record.",
+        "03D702": "Store the center Y.",
+        "03D707": "Set the collision descriptor to $C463 in the data bank.",
+        "03D709": "Restore byte accumulator width.",
+        "03D70B": "Clear the phase timer.",
+        "03D70D": "Attempt to allocate the station children."
+      }
+    },
+    {
+      "at": "03D711",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh the actor record and evaluate the two contact paths before dispatching +$02.",
+      "notes": {
+        "03D711": "Set X and Y to word width for the saved resource index.",
+        "03D713": "Reload the five-byte resource record offset from +$3B.",
+        "03D715": "Refresh actor fields through the common entry point.",
+        "03D719": "The following contact and dispatch code uses byte registers.",
+        "03D71B": "Shift the previous contact bits once before the player checks.",
+        "03D71F": "When +$0E is zero, skip both player calls.",
+        "03D723": "Set the high bit for the first contact pass.",
+        "03D725": "Run player overlap handling. Its entry tests $0CD3 bit 6.",
+        "03D729": "Run the separate player contact flag update.",
+        "03D72D": "Shift again before checking the vehicle.",
+        "03D731": "Set the high bit for the second contact pass.",
+        "03D733": "Run vehicle overlap handling, which tests slot $0CC8.",
+        "03D737": "Substate is already a byte offset into the word table.",
+        "03D739": "Dispatch in program bank $03 through $D73C plus X."
+      }
+    },
+    {
+      "at": "03D75C",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Idle admission. The vehicle-contact route takes precedence, even if both low bits are set.",
+      "notes": {
+        "03D75C": "Load the model and chip inventory.",
+        "03D761": "Reject if bit 0 is clear. Other models alone cannot enable the station.",
+        "03D768": "Reject if the failure mask $04 is set in $1FE1.",
+        "03D76E": "Without contact bit 0, try the on-foot checks.",
+        "03D770": "BIT memory copies vehicle flag bit 6 to V independently of A.",
+        "03D773": "If the vehicle is unpiloted, reject without falling back to bit 1.",
+        "03D775": "Accept the mounted route without testing $0A8E or reading $0CC8 again."
+      }
+    },
+    {
+      "at": "03D777",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "On-foot admission or common rejection.",
+      "notes": {
+        "03D77A": "A nonzero $0A8E vetoes this route.",
+        "03D780": "Require contact bit 1.",
+        "03D785": "Accept on foot only if the vehicle slot is empty.",
+        "03D787": "Every rejection goes to the shared tail without advancing +$02."
+      }
+    },
+    {
+      "at": "03D78A",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Begin centering, clear transient state and preload the mounted delay.",
+      "notes": {
+        "03D78C": "The two increments advance substate $00 to $02.",
+        "03D78E": "Reset +$01 on active type-$08 records in the $1D18 pool.",
+        "03D793": "Write $80 to $1F3F.",
+        "03D796": "Clear the $00C8 mirror.",
+        "03D799": "Use a word for the station X target.",
+        "03D79D": "Request centering through the player or vehicle movement helper.",
+        "03D7A1": "Run the transient-slot clearing routine."
+      }
+    },
+    {
+      "at": "03D7A5",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the admission setup and load the delay after transient slots are cleared.",
+      "notes": {
+        "03D7AC": "Value $12 skips the following increment and both helper calls.",
+        "03D7AE": "Increment the player-side flag or counter at $0A54.",
+        "03D7B1": "Run the first conditional preparation helper.",
+        "03D7B5": "Request the player palette update.",
+        "03D7BB": "Clear the four bytes at $0300 through $0303.",
+        "03D7C9": "Store $14, or twenty eligible countdown updates.",
+        "03D7CB": "Finish the admission update."
+      }
+    },
+    {
+      "at": "03D7CE",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Centering gate. Integer X must be near the target and unchanged. Only an active mounted vehicle takes the extra delay.",
+      "notes": {
+        "03D7D3": "Subtract player X from the station X in word width.",
+        "03D7D6": "Keep a nonnegative difference. Otherwise form the two's complement magnitude.",
+        "03D7DF": "For ordinary map distances, stall at a magnitude of at least two pixels.",
+        "03D7E4": "Compare current and saved integer X.",
+        "03D7E7": "Switch to byte A without disturbing the comparison result.",
+        "03D7E9": "Wait if the player still moved on this update.",
+        "03D7EE": "An empty vehicle slot goes straight to the camera save, bypassing the timer and shake.",
+        "03D7F3": "An unmounted vehicle also bypasses these checks.",
+        "03D7FA": "For an active pilot, wait until $0CF4 bit 2 is set.",
+        "03D7FE": "Only a timer that was already zero reaches the shake check.",
+        "03D800": "Decrement once per eligible mounted update.",
+        "03D802": "Even a decrement to zero still waits this update."
+      }
+    },
+    {
+      "at": "03D804",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Test active shake only on the delayed mounted route.",
+      "notes": {
+        "03D804": "Read the active shake byte, independently of visible displacement.",
+        "03D807": "A nonzero mask keeps the station in centering."
+      }
+    },
+    {
+      "at": "03D809",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Save the previous camera bound and advance to opening.",
+      "notes": {
+        "03D809": "Restore word A for camera coordinates.",
+        "03D80E": "Keep the prior $1E78 word for restoration.",
+        "03D813": "Copy camera Y from $1E60 to $1E78.",
+        "03D816": "Switch A back to eight bits.",
+        "03D81A": "Two increments select the $04 opening substate."
+      }
+    },
+    {
+      "at": "03D81C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Centering exit. A can also be word-sized on the early distance branch. The first SEP normalizes both inputs.",
+      "notes": {
+        "03D81C": "Normalize accumulator width on both success and wait paths.",
+        "03D81E": "Finish without repeating the admission checks."
+      }
+    },
+    {
+      "at": "03D821",
+      "count": 41,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the selector. The unconditional row reset here occurs after the initialization seed.",
+      "notes": {
+        "03D823": "Advance from $04 to $06 for the opening animation.",
+        "03D825": "Save window and display mirrors before changing them.",
+        "03D829": "Fill the window buffer. This helper leaves data bank $06 selected.",
+        "03D82C": "Configure selector window registers.",
+        "03D82F": "Copy the selector transfer records and restore bank $06.",
+        "03D832": "Increment the first transfer-control byte.",
+        "03D835": "Read word coordinates with byte indexes.",
+        "03D83D": "Switch the stage to a zero-based index.",
+        "03D83F": "Read the signed horizontal offset from $06:B0F4 plus stage minus one.",
+        "03D842": "Discard the adjacent table byte.",
+        "03D848": "Skip sign extension for nonnegative offsets.",
+        "03D84A": "Sign-extend a negative offset into the high byte.",
+        "03D84D": "Save the signed offset temporarily.",
+        "03D857": "Convert the shifted center to screen X.",
+        "03D85A": "Save the left coordinate.",
+        "03D85E": "Form the other boundary 32 pixels farther right.",
+        "03D865": "Save the packed window pair.",
+        "03D86A": "Start the window 36 pixels above the station center.",
+        "03D86E": "Convert the starting scanline to screen Y.",
+        "03D871": "Use byte-sized window state.",
+        "03D873": "Initialize the upper scanline.",
+        "03D875": "The lower scanline starts at the same position.",
+        "03D879": "Load 52 update counts.",
+        "03D87B": "Clear the selected row unconditionally, including on a mounted reopening. This supersedes the earlier seed at $03:D6DA through $03:D6E6.",
+        "03D87D": "Write the initial boundaries before the first decrement."
+      }
+    },
+    {
+      "at": "03D87F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the opening countdown before accepting input.",
+      "notes": {
+        "03D87F": "Decrement the byte timer.",
+        "03D881": "Expand the boundaries if time remains.",
+        "03D885": "The two increments change $06 to $08, which handles input on the next dispatch.",
+        "03D887": "Increment the selector-active byte.",
+        "03D889": "Return via the shared station tail."
+      }
+    },
+    {
+      "at": "03D88C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Expand the window vertically.",
+      "notes": {
+        "03D88C": "Move the upper edge up by one scanline.",
+        "03D88E": "Move the lower edge down by one scanline."
+      }
+    },
+    {
+      "at": "03D890",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Write the current edge pair at two scanline indexes and exit.",
+      "notes": {
+        "03D890": "Both A and the index registers become words.",
+        "03D894": "Use only the upper scanline byte.",
+        "03D897": "Each scanline occupies two bytes.",
+        "03D89B": "Store both horizontal boundaries in bank $7F.",
+        "03D8A1": "Use only the lower scanline byte.",
+        "03D8A8": "Repeat the boundary pair at the second scanline.",
+        "03D8AC": "Restore byte registers.",
+        "03D8AE": "Return via the station tail."
+      }
+    },
+    {
+      "at": "03D8B1",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Read the input edge byte in priority order.",
+      "notes": {
+        "03D8B1": "Sample the player input edge byte once.",
+        "03D8B6": "Shot confirms before any other button is considered.",
+        "03D8BA": "Jump cancels before cursor motion.",
+        "03D8BE": "Up takes precedence over Down.",
+        "03D8C2": "Down attempts a higher row number.",
+        "03D8C4": "With none of those edges, leave the row unchanged."
+      }
+    },
+    {
+      "at": "03D8C6",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Search toward row zero without wrapping.",
+      "notes": {
+        "03D8C6": "Start from the current row number.",
+        "03D8CA": "Stop at row zero without modifying the selection.",
+        "03D8CC": "Move one row toward the top.",
+        "03D8CD": "Read a one-byte model mask from $06:C46D plus the candidate index.",
+        "03D8D3": "Skip unowned rows by testing the next lower index.",
+        "03D8D5": "Commit only a row that passed the ownership check.",
+        "03D8D7": "Join the successful move handler."
+      }
+    },
+    {
+      "at": "03D8D9",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Search toward row three without wrapping.",
+      "notes": {
+        "03D8D9": "Start at the selected index.",
+        "03D8DD": "For the valid range 0 through 3, stop at row three.",
+        "03D8DF": "Move one row toward the bottom.",
+        "03D8E0": "Read the candidate model mask from the same four-byte table.",
+        "03D8E6": "Skip a missing model and continue searching.",
+        "03D8E8": "Commit the owned row."
+      }
+    },
+    {
+      "at": "03D8EA",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Finish a successful cursor move.",
+      "notes": {
+        "03D8EC": "Clear all but the two row bits.",
+        "03D8F0": "Issue command $1C only on a successful move.",
+        "03D8F4": "End the selection update."
+      }
+    },
+    {
+      "at": "03D8F6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Confirmation queues the deployment path.",
+      "notes": {
+        "03D8F8": "Save target offset $10 for dispatch after closing.",
+        "03D8FC": "Issue the confirmation command $11.",
+        "03D900": "Join the closing sequence."
+      }
+    },
+    {
+      "at": "03D902",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Cancellation queues the release path.",
+      "notes": {
+        "03D904": "Save target offset $0C. Cancellation does not clear the row here."
+      }
+    },
+    {
+      "at": "03D906",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Both outcomes begin a 52-count close.",
+      "notes": {
+        "03D908": "Advance +$02 from $08 to $0A.",
+        "03D90A": "Clear the active selector byte.",
+        "03D90E": "Reuse the phase timer for closing.",
+        "03D912": "Set the left window boundary to $FF.",
+        "03D916": "Set the right boundary to zero.",
+        "03D918": "Apply the boundary pair before returning."
+      }
+    },
+    {
+      "at": "03D91B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "No selection transition.",
+      "notes": {
+        "03D91B": "End this update without changing substate."
+      }
+    },
+    {
+      "at": "03D91E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the post-close destination once the timer reaches zero.",
+      "notes": {
+        "03D91E": "Decrement the closing timer.",
+        "03D920": "For nonzero time, keep closing.",
+        "03D924": "Transfer the chosen destination from +$03 to the dispatch byte.",
+        "03D926": "Restore window and display mirrors.",
+        "03D92A": "Reset the window buffer.",
+        "03D92D": "Return with the destination queued for the next update."
+      }
+    },
+    {
+      "at": "03D930",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Contract the opening window.",
+      "notes": {
+        "03D930": "Move the upper boundary down.",
+        "03D932": "Move the lower boundary up.",
+        "03D934": "Write the new boundaries."
+      }
+    },
+    {
+      "at": "03D937",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Release the interaction after cancellation and advance to the rearm check.",
+      "notes": {
+        "03D937": "Call the common release helper.",
+        "03D93E": "Do not decrement a zero counter.",
+        "03D940": "Decrease $0A54 if positive.",
+        "03D945": "Clear the $80 bit set during admission.",
+        "03D948": "Clear transfer control.",
+        "03D94D": "Two increments select $0E, the exit check.",
+        "03D94F": "Restore the saved camera bound.",
+        "03D952": "Return via the shared tail."
+      }
+    },
+    {
+      "at": "03D955",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Rearm only after both low contact bits clear and the player leaves the asymmetric interval.",
+      "notes": {
+        "03D955": "Read words for contact mask and separation.",
+        "03D95C": "Either low bit blocks rearming.",
+        "03D961": "Compute center X minus player X. Carry records whether there was no borrow.",
+        "03D964": "Add 72 plus the preceding carry, which is one when center X is at least player X. For normal map coordinates the unchanged interval is player X minus center X from -38 through +72.",
+        "03D967": "A negative result rearms the station on the right side, beginning at +73.",
+        "03D96C": "Values below $70 stay locked. Values at or above $70 rearm on the left, beginning at -39.",
+        "03D972": "Write zero to +$02 to admit a new visit on a later update.",
+        "03D974": "Normalize A to byte width on all paths.",
+        "03D976": "Take the shared station tail."
+      }
+    },
+    {
+      "at": "03DA30",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the zero-based selection when the deployment wait expires.",
+      "notes": {
+        "03DA30": "Decrement the load timer.",
+        "03DA32": "Skip slot initialization until the counter reaches zero.",
+        "03DA36": "Advance the station substate by two.",
+        "03DA3A": "Set the next counter to 60.",
+        "03DA3C": "Mark the vehicle slot active.",
+        "03DA3F": "Clear $0CD2 in the vehicle record.",
+        "03DA42": "Clear $0CFC in the vehicle record.",
+        "03DA45": "Read the selected row directly. No conversion to an ownership mask occurs.",
+        "03DA47": "Write this row as the deployed vehicle model.",
+        "03DA4A": "Clear carry and switch both A and indexes to words.",
+        "03DA4E": "Place the vehicle at the station center X.",
+        "03DA54": "Subtract 39 pixels from station Y.",
+        "03DA57": "Store the resulting integer Y.",
+        "03DA5D": "Set $0CC9 to zero and $0CCA to action $2A.",
+        "03DA60": "Clear the next vehicle state word.",
+        "03DA63": "Restore byte widths.",
+        "03DA65": "Update the deployment effect.",
+        "03DA68": "Finish via the common exit."
+      }
+    },
+    {
+      "at": "03DAA4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Shared station exit.",
+      "notes": {
+        "03DAA4": "Tail-transfer to the common bank-$02 routine."
+      }
+    },
+    {
+      "at": "03DAA8",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the saved camera word.",
+      "notes": {
+        "03DAA8": "Use word-width A to restore the complete bound.",
+        "03DAAA": "Read the saved value from +$3D.",
+        "03DAAC": "Restore $1E78.",
+        "03DAAF": "Restore byte-width A."
+      }
+    },
+    {
+      "at": "03DAB2",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Create up to five station-linked records. Their allocation result does not change the admission substate here.",
+      "notes": {
+        "03DAB5": "Convert the stage to a zero-based offset.",
+        "03DAB7": "Read the offset byte from the same signed table used for the window.",
+        "03DABC": "Save just bit 7, used as a side flag.",
+        "03DABF": "Enable word indexes for object pointers and the loop counter.",
+        "03DAC1": "Process child numbers 4, 3, 2, 1 and 0 in that order.",
+        "03DAC4": "Ensure byte A on each allocation attempt.",
+        "03DAC6": "Request a slot through the common allocator.",
+        "03DACA": "A nonzero result stops the loop early.",
+        "03DACC": "Mark the returned slot active.",
+        "03DAD1": "Set type $11.",
+        "03DAD8": "Combine the child number with the stored high bit.",
+        "03DADD": "Read the station direct-page base as a word.",
+        "03DADE": "Store the parent address at child +$0C.",
+        "03DAE2": "Attempt another slot while the decremented counter is nonnegative.",
+        "03DAE4": "Rejoin with byte registers even after an early exit."
+      }
+    },
+    {
+      "at": "03DB5E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the window table, explicitly returning to data bank $06.",
+      "notes": {
+        "03DB5E": "Use word A and word indexes.",
+        "03DB60": "Push bank bytes $06 and $7F for the two successive pulls.",
+        "03DB63": "Select data bank $7F for the window buffer.",
+        "03DB6A": "Store a boundary word in descending two-byte steps.",
+        "03DB6F": "Continue through offset zero.",
+        "03DB71": "Select bank $06 for later absolute reads, including the selector offset table.",
+        "03DB72": "Restore byte register widths."
+      }
+    },
+    {
+      "at": "03DBC5",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Admission scans sixteen auxiliary slots and clears one byte in each active type-$08 record.",
+      "notes": {
+        "03DBC5": "Use 16-bit index registers.",
+        "03DBC7": "Start with the record at $1D18.",
+        "03DBCA": "Read the two record flags as bytes.",
+        "03DBCF": "Skip an inactive slot.",
+        "03DBD6": "Skip records whose type at +$0A differs from $08.",
+        "03DBD8": "Clear +$01 without clearing the active byte.",
+        "03DBDB": "Perform word arithmetic on the slot address.",
+        "03DBDF": "Advance by the fixed 16-byte stride.",
+        "03DBE6": "Repeat up to but excluding $1E18.",
+        "03DBE8": "Restore byte register widths before returning."
+      }
+    },
+    {
+      "at": "04BF72",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle contact pass from the station. Save status before using a word index into the vehicle record.",
+      "notes": {
+        "04BF72": "Preserve caller status.",
+        "04BF75": "Force 16-bit indexes.",
+        "04BF7C": "Skip the pass for an empty vehicle slot.",
+        "04BF83": "Skip if the low seven bits of $0CEF are zero.",
+        "04BF85": "Use the vehicle record as the other body.",
+        "04BF88": "Work in words to adjust its descriptor.",
+        "04BF91": "Temporarily shift the descriptor address by five bytes.",
+        "04BF94": "Use a byte accumulator for the overlap call.",
+        "04BF96": "Test collision against the station.",
+        "04BF9A": "A missed overlap skips the shared resolver.",
+        "04BF9C": "The vehicle enters the resolver at its status-saving prefix.",
+        "04BFA0": "Restore the descriptor on both overlap outcomes.",
+        "04BFA9": "Undo the five-byte adjustment.",
+        "04BFAC": "Restore caller status. Early exits can arrive with byte A."
+      }
+    },
+    {
+      "at": "04BFAD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Status restored to the station caller's byte register widths.",
+      "notes": {
+        "04BFAD": "Return from the vehicle pass."
+      }
+    },
+    {
+      "at": "04BFAE",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Player contact pass from the station.",
+      "notes": {
+        "04BFAE": "Preserve caller status.",
+        "04BFB1": "Set word indexes for the player record.",
+        "04BFB6": "Skip the player pass if vehicle bit 6 is set.",
+        "04BFBB": "Also skip for nonzero $0A3C.",
+        "04BFC2": "Reject zero remaining low seven bits of player HP.",
+        "04BFC4": "Use the player slot at $09D8.",
+        "04BFC7": "Run the overlap check.",
+        "04BFCB": "On overlap enter the resolver after the redundant PHP, using the status already saved here.",
+        "04BFCD": "Restore caller status on the no-contact exit."
+      }
+    },
+    {
+      "at": "04BFCE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the station with preserved status.",
+      "notes": {
+        "04BFCE": "End this player pass."
+      }
+    },
+    {
+      "at": "04BFCF",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Entry for the vehicle pass.",
+      "notes": {
+        "04BFCF": "Push status for the shared resolver. The player route enters on the next instruction."
+      }
+    },
+    {
+      "at": "04BFD0",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Shared contact resolver. The previously selected record remains in X.",
+      "notes": {
+        "04BFD0": "Use word A with word indexes.",
+        "04BFD2": "Save the player or vehicle base for later identification.",
+        "04BFDD": "Keep the difference of the other body's +$05 and +$22 coordinates.",
+        "04BFE6": "A scratch value below eight enters the vertical response. The other branch handles lateral separation."
+      }
+    },
+    {
+      "at": "04C016",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Vertical overlap path that marks the standing contact.",
+      "notes": {
+        "04C016": "Begin with the alternative vertical response mask.",
+        "04C01C": "A nonnegative vertical sign skips the standing-bit write.",
+        "04C021": "Set direct-page +$2C bit 0. The station shifts the player result to bit 1 before calling the vehicle pass.",
+        "04C026": "Compare the saved other-body reference with the player base.",
+        "04C029": "Skip the player-only stores when processing a vehicle."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Station direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Actor phase as an even byte offset. Setup writes $02 to select the recurring update.",
+      "refs": [
+        "03D6B3",
+        "02E17D"
+      ]
+    },
+    {
+      "base": "Station direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even substate offset for the table at $03:D73C. The reviewed values are $00 through $0E, with confirmation queuing $10 and the later deployment read at $1C.",
+      "refs": [
+        "03D6C8",
+        "03D737",
+        "03D78A",
+        "03D818",
+        "03D821",
+        "03D883",
+        "03D906",
+        "03D924",
+        "03D94B",
+        "03D972",
+        "03DA34"
+      ]
+    },
+    {
+      "base": "Station direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Deferred substate after closing. Shot stores $10 for deployment and Jump stores $0C for release.",
+      "refs": [
+        "03D8F8",
+        "03D904",
+        "03D922"
+      ]
+    },
+    {
+      "base": "Station direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Station center X in integer pixels, independent of the event trigger coordinate.",
+      "refs": [
+        "03D6FD",
+        "03D79B",
+        "03D7D0",
+        "03D850",
+        "03D95E",
+        "03DA4C"
+      ]
+    },
+    {
+      "base": "Station direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Station center Y in integer pixels. The vehicle appears 39 pixels above this coordinate.",
+      "refs": [
+        "03D702",
+        "03D867",
+        "03DA51"
+      ]
+    },
+    {
+      "base": "Station direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Zero skips the player-specific contact calls before the vehicle pass.",
+      "refs": [
+        "03D71D"
+      ]
+    },
+    {
+      "base": "Station direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision descriptor address $C463, supplied as a 16-bit immediate.",
+      "refs": [
+        "03D704",
+        "03D707"
+      ]
+    },
+    {
+      "base": "Station direct page",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Contact and history bits. After the shifts and calls, bit 0 selects the vehicle path and bit 1 the player path. Either low bit prevents rearming. The rearm test reads a word but masks only these two bits.",
+      "refs": [
+        "03D6D8",
+        "03D71B",
+        "03D723",
+        "03D72D",
+        "03D731",
+        "03D76A",
+        "03D77C",
+        "03D957",
+        "04C021"
+      ]
+    },
+    {
+      "base": "Station direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Selected row from 0 through 3, corresponding to Chimera, Kangaroo, Hawk and Frog. Initialization can copy the active model, but the opening path clears the row before input.",
+      "refs": [
+        "03D6DA",
+        "03D6E6",
+        "03D87B",
+        "03D8C6",
+        "03D8D5",
+        "03D8D9",
+        "03D8E8",
+        "03D8EC",
+        "03DA45"
+      ]
+    },
+    {
+      "base": "Station direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Substate countdown in scheduled station updates. Loaded with 20 for centering, 52 for opening and closing, then 60 when initializing deployment.",
+      "refs": [
+        "03D70B",
+        "03D7C9",
+        "03D7FC",
+        "03D800",
+        "03D879",
+        "03D87F",
+        "03D90E",
+        "03D91E",
+        "03DA3A"
+      ]
+    },
+    {
+      "base": "Station direct page",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Two independent scanline bytes, first upper, then lower. Both begin at station Y minus 36 minus camera Y modulo 256.",
+      "refs": [
+        "03D873",
+        "03D875",
+        "03D88C",
+        "03D88E",
+        "03D892",
+        "03D89F",
+        "03D930",
+        "03D932"
+      ]
+    },
+    {
+      "base": "Station direct page",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Packed left and right window bytes copied as a single word for each scanline.",
+      "refs": [
+        "03D865",
+        "03D899",
+        "03D8A6",
+        "03D912",
+        "03D916"
+      ]
+    },
+    {
+      "base": "Station direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Cleared in setup, incremented once the opening finishes and cleared when closing starts.",
+      "refs": [
+        "03D6DC",
+        "03D887",
+        "03D90A"
+      ]
+    },
+    {
+      "base": "Station direct page",
+      "offset": "+$3B",
+      "size": 2,
+      "meaning": "Little-endian byte offset into the five-byte common actor descriptors. Type $2F gives ($2F - 1) times 5 = $00E6.",
+      "refs": [
+        "02E16F",
+        "03D6CD",
+        "03D6D2",
+        "03D713"
+      ]
+    },
+    {
+      "base": "Station direct page",
+      "offset": "+$3D",
+      "size": 2,
+      "meaning": "Saved camera bound restored by the release helper.",
+      "refs": [
+        "03D80E",
+        "03DAAA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD7",
+      "size": 1,
+      "meaning": "Ownership bits 0 through 3 represent Chimera, Kangaroo, Hawk and Frog. Chip bits 4 through 7 do not satisfy any row mask.",
+      "refs": [
+        "03D75C",
+        "03D8D0",
+        "03D8E3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FE1",
+      "size": 1,
+      "meaning": "Failure bit 2 vetoes even a valid Chimera inventory.",
+      "refs": [
+        "03D763",
+        "03D766"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0CC8",
+      "size": 1,
+      "meaning": "Nonzero marks an active vehicle. This blocks on-foot entry and participates in the mounted centering tests.",
+      "refs": [
+        "03D6DE",
+        "03D782",
+        "03D7EB",
+        "03DA3C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0CD3",
+      "size": 1,
+      "meaning": "Vehicle flag bit 6 transfers to V with BIT. Set means the vehicle is piloted for these checks.",
+      "refs": [
+        "03D770",
+        "03D7F0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0CF4",
+      "size": 1,
+      "meaning": "The mounted path requires bit 2 before either counting down or checking shake. Missing this bit leaves the timer unchanged.",
+      "refs": [
+        "03D7F5",
+        "03D7F8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0D13",
+      "size": 1,
+      "meaning": "Vehicle model number, not a bit mask. Read when seeding the selector and written from its low row number during deployment.",
+      "refs": [
+        "03D6E3",
+        "03DA47"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A8E",
+      "size": 1,
+      "meaning": "Nonzero blocks the on-foot route. The mounted contact path bypasses this byte.",
+      "refs": [
+        "03D777"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X used in both centering and rearming.",
+      "refs": [
+        "03D7D3",
+        "03D7E1",
+        "03D961"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09FA",
+      "size": 2,
+      "meaning": "Saved player integer X for the stationary-position check.",
+      "refs": [
+        "03D7E4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E88",
+      "size": 1,
+      "meaning": "Active shake mask. Any nonzero byte holds the eligible mounted path after the delay.",
+      "refs": [
+        "03D804"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E78",
+      "size": 2,
+      "meaning": "Camera bound saved, replaced by $1E60 for the interaction and restored at release.",
+      "refs": [
+        "03D80B",
+        "03D813",
+        "03DAAC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A13",
+      "size": 1,
+      "meaning": "Button edges in decreasing priority here are $40 for Shot, $80 for Jump, $08 for Up and $04 for Down.",
+      "refs": [
+        "03D8B1",
+        "03D8B4",
+        "03D8B8",
+        "03D8BC",
+        "03D8C0"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$B0BC",
+      "size": 4,
+      "meaning": "Record stride is four bytes, word X then word Y. The index is 4 * (stage - 1), with no local bounds check.",
+      "refs": [
+        "03D6F0",
+        "03D6F6",
+        "03D6FA",
+        "03D6FF"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$B0F4",
+      "size": 1,
+      "meaning": "One signed horizontal offset per stage, indexed by stage minus one. Bit 7 also supplies a flag to the child records.",
+      "refs": [
+        "03D83F",
+        "03D84A",
+        "03DAB7",
+        "03DABA"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$C46D",
+      "size": 4,
+      "meaning": "One ownership mask per zero-based row. Entries $01, $02, $04, $08 are checked individually.",
+      "refs": [
+        "03D8CD",
+        "03D8E0"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$E374",
+      "size": 5,
+      "meaning": "Type-$2F descriptor, base $E28E plus $00E6. The first two bytes supply an actor field and a lookup index. The trailing three refresh actor offsets +$26 through +$28.",
+      "refs": [
+        "02E17F",
+        "02E184",
+        "02E189",
+        "02E18E",
+        "02E193"
+      ]
+    },
+    {
+      "base": "Child slot at X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Child index 4 down to 0 with bit 7 copied from the stage offset.",
+      "refs": [
+        "03DAD5",
+        "03DAD8"
+      ]
+    },
+    {
+      "base": "Child slot at X",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Station direct-page address captured by TDC and written into the linked child.",
+      "refs": [
+        "03DADD",
+        "03DADE"
+      ]
+    },
+    {
+      "base": "Auxiliary pool at $1D18",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "One byte per 16-byte record cleared on admission only for active type $08 slots. End address $1E18 is exclusive.",
+      "refs": [
+        "03DBCC",
+        "03DBD1",
+        "03DBD8",
+        "03DBDF",
+        "03DBE3"
+      ]
+    },
+    {
+      "base": "Vehicle slot at $0CC8",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision descriptor address, temporarily advanced by five during the vehicle pass and restored afterward.",
+      "refs": [
+        "04BF8A",
+        "04BF91",
+        "04BFA2",
+        "04BFA9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0010",
+      "size": 2,
+      "meaning": "Shared contact scratch word identifying the other body. The player base is $09D8 and the vehicle base is $0CC8.",
+      "refs": [
+        "04BF85",
+        "04BFC4",
+        "04BFD2",
+        "04C023"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03D6B8",
+      "width": 2,
+      "bank": "03",
+      "target": "03D6C4",
+      "use": "03D6B5",
+      "meaning": "Offset $00 of the program-bank word table. Initialize the station."
+    },
+    {
+      "at": "03D6BA",
+      "width": 2,
+      "bank": "03",
+      "target": "03D711",
+      "use": "03D6B5",
+      "meaning": "Offset $02 of the program-bank word table. Refresh contacts and dispatch the substate."
+    },
+    {
+      "at": "03D73C",
+      "width": 2,
+      "bank": "03",
+      "target": "03D75C",
+      "use": "03D739",
+      "meaning": "Offset $00 of the program-bank word table. Check inventory, failure and contact."
+    },
+    {
+      "at": "03D73E",
+      "width": 2,
+      "bank": "03",
+      "target": "03D7CE",
+      "use": "03D739",
+      "meaning": "Offset $02 of the program-bank word table. Wait for the centered player."
+    },
+    {
+      "at": "03D740",
+      "width": 2,
+      "bank": "03",
+      "target": "03D821",
+      "use": "03D739",
+      "meaning": "Offset $04 of the program-bank word table. Initialize the opening and reset the row."
+    },
+    {
+      "at": "03D742",
+      "width": 2,
+      "bank": "03",
+      "target": "03D87F",
+      "use": "03D739",
+      "meaning": "Offset $06 of the program-bank word table. Expand the window."
+    },
+    {
+      "at": "03D744",
+      "width": 2,
+      "bank": "03",
+      "target": "03D8B1",
+      "use": "03D739",
+      "meaning": "Offset $08 of the program-bank word table. Handle selector input."
+    },
+    {
+      "at": "03D746",
+      "width": 2,
+      "bank": "03",
+      "target": "03D91E",
+      "use": "03D739",
+      "meaning": "Offset $0A of the program-bank word table. Close the window."
+    },
+    {
+      "at": "03D748",
+      "width": 2,
+      "bank": "03",
+      "target": "03D937",
+      "use": "03D739",
+      "meaning": "Offset $0C of the program-bank word table. Release the player and restore the camera."
+    },
+    {
+      "at": "03D74A",
+      "width": 2,
+      "bank": "03",
+      "target": "03D955",
+      "use": "03D739",
+      "meaning": "Offset $0E of the program-bank word table. Wait for contact clearance and separation."
+    },
+    {
+      "at": "03D74C",
+      "width": 2,
+      "bank": "03",
+      "target": "03D979",
+      "use": "03D739",
+      "meaning": "Offset $10 of the program-bank word table. Start the confirmation path."
+    },
+    {
+      "at": "03D758",
+      "width": 2,
+      "bank": "03",
+      "target": "03DA30",
+      "use": "03D739",
+      "meaning": "Offset $1C of the program-bank word table. Initialize the selected vehicle when loading ends."
+    },
+    {
+      "at": "00FBF3",
+      "width": 3,
+      "bank": "03",
+      "target": "03D6B3",
+      "use": "00FBF2",
+      "meaning": "Station entry in the actor wrapper."
+    },
+    {
+      "at": "03D6C5",
+      "width": 3,
+      "bank": "02",
+      "target": "02E15C",
+      "use": "03D6C4",
+      "meaning": "Initialize the actor and calculate its descriptor offset."
+    },
+    {
+      "at": "03D716",
+      "width": 3,
+      "bank": "02",
+      "target": "02E17F",
+      "use": "03D715",
+      "meaning": "Refresh the previously indexed actor descriptor."
+    },
+    {
+      "at": "03D726",
+      "width": 3,
+      "bank": "04",
+      "target": "04BFAE",
+      "use": "03D725",
+      "meaning": "Run the player overlap pass."
+    },
+    {
+      "at": "03D72A",
+      "width": 3,
+      "bank": "04",
+      "target": "04CA30",
+      "use": "03D729",
+      "meaning": "Perform the additional player contact check."
+    },
+    {
+      "at": "03D734",
+      "width": 3,
+      "bank": "04",
+      "target": "04BF72",
+      "use": "03D733",
+      "meaning": "Run the vehicle overlap pass."
+    },
+    {
+      "at": "03D79E",
+      "width": 3,
+      "bank": "04",
+      "target": "04D24B",
+      "use": "03D79D",
+      "meaning": "Request player or vehicle motion using station X."
+    },
+    {
+      "at": "03D7A2",
+      "width": 3,
+      "bank": "04",
+      "target": "04D4C9",
+      "use": "03D7A1",
+      "meaning": "Clear transient object records during admission."
+    },
+    {
+      "at": "03DAA5",
+      "width": 3,
+      "bank": "02",
+      "target": "02D611",
+      "use": "03DAA4",
+      "meaning": "Shared long tail transfer."
+    },
+    {
+      "at": "03D70E",
+      "width": 2,
+      "bank": "03",
+      "target": "03DAB2",
+      "use": "03D70D",
+      "meaning": "Create station children."
+    },
+    {
+      "at": "03D78F",
+      "width": 2,
+      "bank": "03",
+      "target": "03DBC5",
+      "use": "03D78E",
+      "meaning": "Clear the selected auxiliary state bytes."
+    },
+    {
+      "at": "03D82A",
+      "width": 2,
+      "bank": "03",
+      "target": "03DB5E",
+      "use": "03D829",
+      "meaning": "Initialize the window buffer and return with data bank $06."
+    },
+    {
+      "at": "03D950",
+      "width": 2,
+      "bank": "03",
+      "target": "03DAA8",
+      "use": "03D94F",
+      "meaning": "Restore the camera bound."
+    },
+    {
+      "at": "04BF9D",
+      "width": 3,
+      "bank": "04",
+      "target": "04BFCF",
+      "use": "04BF9C",
+      "meaning": "Vehicle entry point into the common contact resolver."
+    },
+    {
+      "at": "04BFC8",
+      "width": 3,
+      "bank": "04",
+      "target": "04CC5C",
+      "use": "04BFC7",
+      "meaning": "Overlap test against the player slot."
+    },
+    {
+      "at": "04BF97",
+      "width": 3,
+      "bank": "04",
+      "target": "04CC5C",
+      "use": "04BF96",
+      "meaning": "Overlap test with the adjusted vehicle descriptor."
+    }
+  ],
+  "gaps": [
+    "Static disassembly only. No new emulator traces, frame counts, controller runs or gameplay tests were used. Check a cancel and reopen after moving to Hawk, then compare on-foot and mounted approaches while $1E88 is active.",
+    "The exact meaning of $0A8E and the wider effects of the entry helpers remain open. A local bypass of the shake test does not rule out an independent movement or scheduler delay.",
+    "Data bank $06 at actor entry is inferred from the matching stage centers, masks and descriptor tables. The opening helper explicitly selects that bank. Startup and the full actor scheduler were not traced.",
+    "The reviewed selector paths cover admission, opening, closing, cancellation, rearming and the selected model write. The intermediate beam and loading effects, the full collision resolver and child scheduling were not reviewed."
+  ]
+}

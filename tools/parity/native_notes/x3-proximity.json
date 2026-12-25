@@ -1,0 +1,954 @@
+{
+  "id": "x3-proximity",
+  "game": "X3",
+  "title": "Camera event directory, slot allocation and three retirement paths",
+  "summary": "X3 USA builds a 257-word column directory and compact five-byte WRAM rows from bank $3C. The moving camera selects one entering column or a strip across ten columns. The reader skips leading rows outside the band, processes a contiguous in-band run and stops at the first subsequent miss. A static parse of the 15 streams indexed $00 through $0E found 1,637 records, all with nondecreasing Y within each column, X >> 5 equal to the column and type nibbles in 0..3. Successful allocation links the slot to the exact WRAM row. Retirement can rearm it, leave it unchanged or mark it $87. Only $87 survives a directory rebuild at that same row address. An explicit buffer clear also removes $87. XSharp can use this distinction to separate camera admission, free slot availability and source eligibility across rebuilds.",
+  "sources": [
+    "docs/levels/entity-proximity-activation.md",
+    "docs/parity/event-activation-source.json",
+    "docs/levels/x3-event-review.md"
+  ],
+  "blocks": [
+    {
+      "at": "008C68",
+      "m": 8,
+      "x": 8,
+      "role": "One caller conditionally clears the event buffer.",
+      "notes": {
+        "008C68": "Read the one-byte gate at $1FB6. The callee consumes an eight-bit accumulator before changing width.",
+        "008C6B": "Nonzero skips only the clear and rejoins at $8C70.",
+        "008C6D": "Call the separate event-buffer clear when the gate is zero."
+      },
+      "count": 3
+    },
+    {
+      "at": "00DD5E",
+      "m": 8,
+      "x": 8,
+      "role": "Clear 1,024 bytes starting at $7E:FA02.",
+      "notes": {
+        "00DD60": "Load DBR with $7E using an eight-bit accumulator.",
+        "00DD64": "Use sixteen-bit stores and indices for the word loop.",
+        "00DD66": "Start at offset $03FE, the final word of the cleared range.",
+        "00DD69": "Clear two bytes, including any previously retained $87 markers.",
+        "00DD6E": "Continue through offset zero in steps of two.",
+        "00DD70": "Leave A and indices eight-bit. Restore D and DBR."
+      },
+      "count": 15
+    },
+    {
+      "at": "00DD75",
+      "m": 8,
+      "x": 8,
+      "role": "Build the directory and unpack each column in source order.",
+      "notes": {
+        "00DD77": "Save entry flags. REP then SEP establish all widths used below regardless of the caller.",
+        "00DD7D": "D = 0 for the builder scratch words.",
+        "00DD80": "Select data bank $3C for the stage pointer table and event streams.",
+        "00DD84": "Read the stage selector as one byte. Double it before loading X.",
+        "00DD8B": "Read a bank-relative word from $3C:CE4B + 2 * stage. X is eight-bit, A is sixteen-bit.",
+        "00DD8E": "Set the source cursor to this stream.",
+        "00DD90": "Directory output begins at $7E:F800.",
+        "00DD95": "First five-byte row goes at $7E:FA02, after 257 words.",
+        "00DD9C": "Initialize the prior column counter to $FFFF so the first increment reaches zero.",
+        "00DDA0": "Read the next unsigned column byte from bank $3C.",
+        "00DDAB": "Repeating the preceding column number ends the stream and selects the tail fill.",
+        "00DDB2": "Switch to bank $7E to write the directory.",
+        "00DDB7": "Write the current row cursor for every skipped column and the occupied column itself. Equal adjacent pointers encode an empty column.",
+        "00DDC3": "Stop filling when the counter reaches the encoded column.",
+        "00DDCA": "Restore bank $3C before reading event records.",
+        "00DDCD": "Save the offset of the first byte of the seven-byte record in X.",
+        "00DDD4": "Cache the first byte as a zero-extended word. It is not copied into the compact row.",
+        "00DDDA": "Save the original Y word from record +1.",
+        "00DDE6": "Use bank $7E to inspect the destination before rebuilding it.",
+        "00DDEE": "Compare only the existing low byte of the target row to $87.",
+        "00DDF1": "Preserve $87 by skipping the zero store. This test does not compare old and new record pointers.",
+        "00DDF6": "For every other value clear a word. Its high byte is immediately overwritten by the Y store.",
+        "00DDFC": "Write Y at row +1, leaving the marker at +0.",
+        "00DE03": "Write the saved bank-$3C record offset at row +3. The next row starts five bytes after this one.",
+        "00DE09": "Restore the source data bank.",
+        "00DE10": "At source +6, inspect the first byte of a word read. The cursor advances just one byte here.",
+        "00DE14": "Bit 7 of the high X byte terminates this column.",
+        "00DE17": "If clear, process the next seven-byte record in the same column.",
+        "00DE19": "If set, return to the column header test."
+      },
+      "count": 86
+    },
+    {
+      "at": "00DE1B",
+      "m": 16,
+      "x": 16,
+      "role": "Fill the remaining directory words through the exclusive end sentinel.",
+      "notes": {
+        "00DE20": "Set data bank $7E.",
+        "00DE25": "Use the first free row address for every remaining pointer.",
+        "00DE27": "Store one word before incrementing the column counter.",
+        "00DE31": "The counter trails the written directory index by one on entry to the loop. The final write is entry 256 at $FA00.",
+        "00DE34": "Repeat until the counter has reached $0100.",
+        "00DE36": "Restore caller flags."
+      },
+      "count": 15
+    },
+    {
+      "at": "00DE37",
+      "m": 8,
+      "x": 8,
+      "role": "Restore the builder context.",
+      "notes": {
+        "00DE37": "PLD, PLB and RTS have no M/X-dependent operands. Widths shown after PLP follow the eight-bit caller convention."
+      },
+      "count": 3
+    },
+    {
+      "at": "00DE3A",
+      "m": 8,
+      "x": 8,
+      "role": "Set the scan context and test for a new left column.",
+      "notes": {
+        "00DE3D": "Force A and indices to sixteen bits before any width-sensitive instruction.",
+        "00DE42": "Use D = 0 throughout the column helper.",
+        "00DE43": "Compare previous camera X with current camera X.",
+        "00DE49": "If bit 15 of the difference is set, use the rightward case.",
+        "00DE4B": "Align the previous coordinate down to a multiple of 32.",
+        "00DE58": "Matching aligned positions skip the horizontal scan. Vertical motion is still tested.",
+        "00DE5D": "Use current X as the left edge for this column.",
+        "00DE5F": "Join the common horizontal Y-band setup."
+      },
+      "count": 18
+    },
+    {
+      "at": "00DE61",
+      "m": 16,
+      "x": 16,
+      "role": "Select the right column and prepare horizontal or upward bands.",
+      "notes": {
+        "00DE6E": "No crossing of a 32-pixel boundary skips the horizontal call.",
+        "00DE74": "Add 256 pixels to current X for the incoming right column.",
+        "00DE77": "Save the pixel coordinate before the reader aligns it.",
+        "00DE80": "Top of the horizontal admission band is camera Y minus 32.",
+        "00DE85": "Its height is 288 pixels.",
+        "00DE87": "Read just the entering column. D remains zero and X/Y stay sixteen-bit.",
+        "00DE90": "Equal current and previous Y ends the scan.",
+        "00DE92": "A nonnegative nonzero Y difference selects the downward strip.",
+        "00DE9B": "For upward movement start 32 pixels above current camera Y.",
+        "00DEA0": "Use height 32.",
+        "00DEA2": "Join the ten-column loop."
+      },
+      "count": 28
+    },
+    {
+      "at": "00DEA4",
+      "m": 16,
+      "x": 16,
+      "role": "Scan a vertical strip across ten consecutive columns.",
+      "notes": {
+        "00DEA8": "For downward movement add 240 pixels to current camera Y.",
+        "00DEAD": "Use the same 32-pixel height.",
+        "00DEB9": "Start at current camera X minus 32.",
+        "00DEBE": "Set the remaining column count to ten.",
+        "00DEC0": "Call the same reader for each column.",
+        "00DEC9": "Advance X by 32 pixels using sixteen-bit wraparound.",
+        "00DECD": "Continue until the count reaches zero.",
+        "00DECF": "Restore the entry status flags."
+      },
+      "count": 20
+    },
+    {
+      "at": "00DED0",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the camera update caller.",
+      "notes": {
+        "00DED0": "Restore D and DBR. These instructions and RTS are independent of the restored M/X widths."
+      },
+      "count": 3
+    },
+    {
+      "at": "00DED3",
+      "m": 16,
+      "x": 16,
+      "role": "Guard the column index before reading the directory.",
+      "notes": {
+        "00DED3": "Both callers have D = 0 and sixteen-bit indices. Save the incoming DBR.",
+        "00DED9": "Set the data bank to WRAM $7E.",
+        "00DEDE": "Keep only the 32-pixel boundary of the input X coordinate.",
+        "00DEE1": "Test the upper three bits. X must be in the unsigned range 0..8191.",
+        "00DEE4": "Only in-range X values reach the directory calculation.",
+        "00DEE6": "A wrapped negative or too-large coordinate returns without visiting any records."
+      },
+      "count": 11
+    },
+    {
+      "at": "00DEE9",
+      "m": 16,
+      "x": 16,
+      "role": "Look up the adjacent start and end offsets.",
+      "notes": {
+        "00DEE9": "Four right shifts on aligned X give twice the column number.",
+        "00DEEE": "Add the base $F800 for a word address in WRAM.",
+        "00DEF3": "Read the column start offset from bank $7E.",
+        "00DEF5": "Save this as the current row cursor.",
+        "00DEFB": "Read the next directory word, including the sentinel for column 255.",
+        "00DEFD": "Replace the temporary directory pointer with the exclusive row end.",
+        "00DEFF": "Y = 1 selects the unaligned Y word in each row.",
+        "00DF04": "Compare the current row address to the end. The leading skip loop branches here with the new cursor already in A.",
+        "00DF06": "A nonempty remainder enters the first Y test.",
+        "00DF08": "Empty column or exhausted prefix returns."
+      },
+      "count": 18
+    },
+    {
+      "at": "00DF0B",
+      "m": 16,
+      "x": 16,
+      "role": "Skip out-of-band rows until the first admitted Y.",
+      "notes": {
+        "00DF0B": "Read the cached row Y from WRAM +1.",
+        "00DF0E": "Compute (event Y - band top) modulo 65536.",
+        "00DF12": "Unsigned result below height admits the row, including the lower edge and excluding the upper edge.",
+        "00DF17": "Every miss in this first phase advances by five bytes.",
+        "00DF1C": "Retry the end check without disturbing Y = 1."
+      },
+      "count": 10
+    },
+    {
+      "at": "00DF1E",
+      "m": 16,
+      "x": 16,
+      "role": "Test row ownership and select an allocation pool from the source record.",
+      "notes": {
+        "00DF1E": "Read a word from the WRAM row and retain only the marker byte.",
+        "00DF23": "Every nonzero marker skips allocation, including $01 and $87.",
+        "00DF27": "Y has advanced from 1 to 3. Read the word pointing into bank $3C.",
+        "00DF29": "Retain the source pointer across allocation.",
+        "00DF31": "Use DBR = $3C for the record and the low WRAM slot mirrors.",
+        "00DF34": "Read the record header word.",
+        "00DF36": "Use only the low nibble. There is no explicit range check here.",
+        "00DF39": "Multiply the type by two for a word dispatch table.",
+        "00DF3B": "Call the allocator with X = doubled type. The four reviewed exits return A8, X16 and Z set for success."
+      },
+      "count": 18
+    },
+    {
+      "at": "00DF3F",
+      "m": 8,
+      "x": 16,
+      "role": "Claim the row on success and continue only while Y remains in range.",
+      "notes": {
+        "00DF3F": "Z clear means pool full. Restore the WRAM data bank without touching the marker or slot.",
+        "00DF47": "Temporarily select bank $7E to mark the row.",
+        "00DF4A": "Claim the row with byte $01.",
+        "00DF4C": "Back to DBR $3C. Absolute slot accesses below $2000 refer to the low WRAM mirror.",
+        "00DF4D": "Set Y = 1, skipping the type header.",
+        "00DF53": "Source +1 to slot +8, low Y.",
+        "00DF59": "Source +2 to slot +9, high Y.",
+        "00DF5F": "Source +3 to slot +$0A, record ID.",
+        "00DF65": "Source +4 to slot +$0B, subtype.",
+        "00DF6B": "Source +5 to slot +5, low X.",
+        "00DF70": "Only bits 0..4 of source +6 enter the high X byte.",
+        "00DF72": "Store high X, giving the slot a 13-bit integer X.",
+        "00DF75": "Increment the low byte of the zero word found by the allocator.",
+        "00DF7C": "Write the 16-bit WRAM row address to slot +$0C for retirement.",
+        "00DF7F": "Unify the success and full-pool paths at sixteen-bit A.",
+        "00DF81": "Restore DBR = $7E. The busy-marker branch skips this PLB because it never pushed the source bank.",
+        "00DF88": "Advance five bytes after a claim, busy marker or failed allocation.",
+        "00DF8C": "The exclusive end terminates the scan.",
+        "00DF8E": "Reset Y to 1 even if the previous record copied all its bytes.",
+        "00DF94": "Compute the same wrapped Y delta as the leading test.",
+        "00DF98": "After the first in-band hit any subsequent miss ends this column immediately.",
+        "00DF9A": "Process the next contiguous in-band row."
+      },
+      "count": 47
+    },
+    {
+      "at": "00DF9D",
+      "m": 16,
+      "x": 16,
+      "role": "Return from the column reader.",
+      "notes": {
+        "00DF9D": "Restore the caller DBR. A and indices are sixteen-bit on the reviewed return paths."
+      },
+      "count": 2
+    },
+    {
+      "at": "02D832",
+      "m": 16,
+      "x": 16,
+      "role": "Dispatch by two times the event type.",
+      "notes": {
+        "02D832": "Make the allocator word-sized for both registers and slot occupancy tests.",
+        "02D834": "Indirect jump uses the program bank $02 and the byte offset supplied in X. The four known targets occupy eight bytes."
+      },
+      "count": 2
+    },
+    {
+      "at": "02D83F",
+      "m": 16,
+      "x": 16,
+      "role": "Search type 0 from $1518 through the last slot below $1818.",
+      "notes": {
+        "02D841": "Begin at $1518. This pool contains 16 slots.",
+        "02D844": "Test the entire first word for zero.",
+        "02D847": "A zero word branches to the shared success return with X unchanged.",
+        "02D84B": "Advance by $30 bytes.",
+        "02D84F": "Compare against the exclusive limit $1818.",
+        "02D852": "Search in ascending address order while X is below the limit.",
+        "02D856": "A = 1 clears Z on exhaustion. Indices stay sixteen-bit."
+      },
+      "count": 13
+    },
+    {
+      "at": "02D859",
+      "m": 16,
+      "x": 16,
+      "role": "Search type 1 from $1818 through the last slot below $1D18.",
+      "notes": {
+        "02D85B": "Begin at $1818. This pool contains 40 slots.",
+        "02D85E": "Test the entire first word for zero.",
+        "02D861": "A zero word branches to the shared success return with X unchanged.",
+        "02D865": "Advance by $20 bytes.",
+        "02D869": "Compare against the exclusive limit $1D18.",
+        "02D86C": "Search in ascending address order while X is below the limit.",
+        "02D870": "A = 1 clears Z on exhaustion. Indices stay sixteen-bit."
+      },
+      "count": 13
+    },
+    {
+      "at": "02D88D",
+      "m": 16,
+      "x": 16,
+      "role": "Search type 2 from $1D18 through the last slot below $1E18.",
+      "notes": {
+        "02D88F": "Begin at $1D18. This pool contains 16 slots.",
+        "02D892": "Test the entire first word for zero.",
+        "02D895": "A zero word branches to the shared success return with X unchanged.",
+        "02D899": "Advance by $10 bytes.",
+        "02D89D": "Compare against the exclusive limit $1E18.",
+        "02D8A0": "Search in ascending address order while X is below the limit.",
+        "02D8A4": "A = 1 clears Z on exhaustion. Indices stay sixteen-bit."
+      },
+      "count": 13
+    },
+    {
+      "at": "02D8A7",
+      "m": 16,
+      "x": 16,
+      "role": "Search type 3 from $0D18 through the last slot below $10D8.",
+      "notes": {
+        "02D8A9": "Begin at $0D18. This pool contains 15 slots.",
+        "02D8AC": "Test the entire first word for zero.",
+        "02D8AF": "A zero word branches to the shared success return with X unchanged.",
+        "02D8B3": "Advance by $40 bytes.",
+        "02D8B7": "Compare against the exclusive limit $10D8.",
+        "02D8BA": "Search in ascending address order while X is below the limit.",
+        "02D8BE": "A = 1 clears Z on exhaustion. Indices stay sixteen-bit."
+      },
+      "count": 13
+    },
+    {
+      "at": "02D8C1",
+      "m": 16,
+      "x": 16,
+      "role": "Report a free slot.",
+      "notes": {
+        "02D8C1": "SEP sets M and Z together. The caller tests Z, not the numeric value of A. X still holds a sixteen-bit slot address."
+      },
+      "count": 2
+    },
+    {
+      "at": "02D902",
+      "m": 8,
+      "x": 8,
+      "role": "Retire a slot while retaining a blocked marker across a directory rebuild.",
+      "notes": {
+        "02D902": "Force eight-bit A and sixteen-bit indices before reading the row offset.",
+        "02D906": "Load the source row address from the slot direct page.",
+        "02D908": "A null source skips the WRAM write but still retires the slot.",
+        "02D90E": "Select the WRAM bank for the row.",
+        "02D911": "Write $87 at row +0. The builder specifically preserves this byte.",
+        "02D915": "After restoring DBR, join the common retirement tail."
+      },
+      "count": 12
+    },
+    {
+      "at": "02D917",
+      "m": 8,
+      "x": 8,
+      "role": "Rearm the event before retiring the slot.",
+      "notes": {
+        "02D917": "Force A8 and X16 before accessing the link.",
+        "02D91B": "Load the WRAM offset at slot +$0C.",
+        "02D91D": "If the link is null skip the store.",
+        "02D923": "Use DBR = $7E for the source marker.",
+        "02D924": "Clear just the marker byte, making a later in-band scan eligible again.",
+        "02D927": "Restore the data bank and fall through."
+      },
+      "count": 10
+    },
+    {
+      "at": "02D928",
+      "m": 8,
+      "x": 8,
+      "role": "Retire without changing the source marker on direct entry.",
+      "notes": {
+        "02D928": "Set A to sixteen bits. Index width depends on entry and is unused here.",
+        "02D92A": "Clear the occupancy word including the state byte.",
+        "02D92C": "Clear slot +2 and +3.",
+        "02D92E": "Clear slot +$0E and +$0F. No store here clears the source link at +$0C.",
+        "02D930": "Return with an eight-bit accumulator."
+      },
+      "count": 6
+    },
+    {
+      "at": "03C1F6",
+      "m": 8,
+      "x": 8,
+      "role": "A type 2 scenery handler selects whether to rearm.",
+      "notes": {
+        "03C1F6": "Read the one-byte condition in $1F53. The immediate mask and branch layout are consistent with A8.",
+        "03C1FB": "Bit 0 set branches to direct slot retirement.",
+        "03C1FD": "Bit 0 clear selects the rearming service."
+      },
+      "count": 4
+    },
+    {
+      "at": "03C201",
+      "m": 8,
+      "x": 8,
+      "role": "Preserve the existing marker in the other branch.",
+      "notes": {
+        "03C201": "Jump directly to slot cleanup. A previously claimed row remains nonzero."
+      },
+      "count": 1
+    },
+    {
+      "at": "04FF29",
+      "m": 8,
+      "x": 8,
+      "role": "Another handler supplies a concrete caller for the $87 service.",
+      "notes": {
+        "04FF29": "Set A and indices to eight bits.",
+        "04FF2B": "Read the handler state byte.",
+        "04FF2D": "Use the state as a byte offset into the bank-$04 word table."
+      },
+      "count": 3
+    },
+    {
+      "at": "04FF36",
+      "m": 8,
+      "x": 8,
+      "role": "State zero can choose the persistent marker service.",
+      "notes": {
+        "04FF36": "Read $1FD8 and keep its low nibble.",
+        "04FF3B": "XOR with $0F yields zero only if all four bits were set.",
+        "04FF3D": "All four set bypasses the $87 retirement jump.",
+        "04FF3F": "Any missing bit sends the slot to the $87 path."
+      },
+      "count": 5
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Stage index doubled in eight-bit A to access the bank-$3C pointer table.",
+      "refs": [
+        "00DD84"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB6",
+      "size": 1,
+      "meaning": "Nonzero skips the event-buffer clear at this particular call site.",
+      "refs": [
+        "008C68"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Current camera X in integer pixels.",
+      "refs": [
+        "00DE46",
+        "00DE5A",
+        "00DE70",
+        "00DEB2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Current camera Y in integer pixels.",
+      "refs": [
+        "00DE79",
+        "00DE8A",
+        "00DE94",
+        "00DEA4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E7A",
+      "size": 2,
+      "meaning": "Previous camera X for movement and aligned-column comparisons.",
+      "refs": [
+        "00DE43"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E7C",
+      "size": 2,
+      "meaning": "Previous camera Y for detecting vertical movement.",
+      "refs": [
+        "00DE8D"
+      ]
+    },
+    {
+      "base": "Event builder D = 0",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Current bank-$3C stream offset. A column header consumes one byte and each event consumes seven.",
+      "refs": [
+        "00DD8E",
+        "00DDA0",
+        "00DDCD",
+        "00DE10"
+      ]
+    },
+    {
+      "base": "Event builder D = 0",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Output directory cursor in bank $7E, initially $F800, incremented by two per entry.",
+      "refs": [
+        "00DD93",
+        "00DDB7",
+        "00DE27"
+      ]
+    },
+    {
+      "base": "Event builder D = 0",
+      "offset": "+$18",
+      "size": 2,
+      "meaning": "Output row cursor in bank $7E, initially $FA02, incremented by five per record.",
+      "refs": [
+        "00DD98",
+        "00DDB5",
+        "00DDF6",
+        "00DDFC",
+        "00DE03"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$F800",
+      "size": 514,
+      "meaning": "257 little-endian row offsets, with start and exclusive end for column c at byte offsets 2c and 2c+2.",
+      "refs": [
+        "00DD90",
+        "00DDB7",
+        "00DE27",
+        "00DEEE",
+        "00DEF3",
+        "00DEFB"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$FA02",
+      "size": 1024,
+      "meaning": "Region covered by the separate clear, through $FE01 inclusive. Records use a five-byte stride. The builder has no explicit size check in the reviewed loop.",
+      "refs": [
+        "00DD66",
+        "00DD69",
+        "00DD95"
+      ]
+    },
+    {
+      "base": "Five-byte WRAM row",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Zero is available, $01 is a live claim or unrearmed marker, $87 survives a rebuild at this address. All nonzero values block a scan.",
+      "refs": [
+        "00DDEE",
+        "00DDF6",
+        "00DF1E",
+        "00DF4A",
+        "02D911",
+        "02D924"
+      ]
+    },
+    {
+      "base": "Five-byte WRAM row",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Y in pixels, cached for the band test without switching to bank $3C.",
+      "refs": [
+        "00DDFC",
+        "00DF0B",
+        "00DF91"
+      ]
+    },
+    {
+      "base": "Five-byte WRAM row",
+      "offset": "+$03",
+      "size": 2,
+      "meaning": "Little-endian bank-$3C offset of the associated seven-byte record.",
+      "refs": [
+        "00DE03",
+        "00DF27"
+      ]
+    },
+    {
+      "base": "Seven-byte bank-$3C record",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Low nibble selects an allocation pool. The scanner ignores the upper four bits here.",
+      "refs": [
+        "00DDCF",
+        "00DF34",
+        "00DF36"
+      ]
+    },
+    {
+      "base": "Seven-byte bank-$3C record",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Integer Y, copied both to the compact row and to a successfully allocated slot.",
+      "refs": [
+        "00DDD8",
+        "00DF50",
+        "00DF56"
+      ]
+    },
+    {
+      "base": "Seven-byte bank-$3C record",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Event ID within the selected type.",
+      "refs": [
+        "00DF5C"
+      ]
+    },
+    {
+      "base": "Seven-byte bank-$3C record",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "Subtype copied unchanged. Its meaning depends on the handler.",
+      "refs": [
+        "00DF62"
+      ]
+    },
+    {
+      "base": "Seven-byte bank-$3C record",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Bits 0..12 are integer X. Bit 15 ends the column. Bits 13 and 14 are excluded from the slot coordinate.",
+      "refs": [
+        "00DE10",
+        "00DE14",
+        "00DF68",
+        "00DF6E",
+        "00DF70"
+      ]
+    },
+    {
+      "base": "Camera scan D = 0",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Unsigned pixel X for the directory lookup. Valid range 0..8191.",
+      "refs": [
+        "00DE5D",
+        "00DE77",
+        "00DEB9",
+        "00DEDC"
+      ]
+    },
+    {
+      "base": "Camera scan D = 0",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Band top in integer pixels with sixteen-bit wraparound.",
+      "refs": [
+        "00DE80",
+        "00DE9B",
+        "00DEAB",
+        "00DF0E",
+        "00DF94"
+      ]
+    },
+    {
+      "base": "Camera scan D = 0",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Height in pixels. Admission requires unsigned Y minus top strictly below this word.",
+      "refs": [
+        "00DE85",
+        "00DEA0",
+        "00DEB0",
+        "00DF10",
+        "00DF96"
+      ]
+    },
+    {
+      "base": "Camera scan D = 0",
+      "offset": "+$06",
+      "size": 2,
+      "meaning": "Remaining column count for vertical movement only.",
+      "refs": [
+        "00DEBE",
+        "00DECB"
+      ]
+    },
+    {
+      "base": "Camera scan D = 0",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Directory address during lookup and exclusive end offset afterward.",
+      "refs": [
+        "00DEF1",
+        "00DEFD",
+        "00DF04",
+        "00DF8A"
+      ]
+    },
+    {
+      "base": "Camera scan D = 0",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Current row pointer in bank $7E. It advances by five and is stored in the allocated slot.",
+      "refs": [
+        "00DEF5",
+        "00DF1A",
+        "00DF4A",
+        "00DF7A",
+        "00DF88"
+      ]
+    },
+    {
+      "base": "Camera scan D = 0",
+      "offset": "+$18",
+      "size": 2,
+      "meaning": "Source record offset read from the compact row. The scanner changes DBR to $3C before dereferencing it.",
+      "refs": [
+        "00DF29",
+        "00DF34",
+        "00DF50"
+      ]
+    },
+    {
+      "base": "Allocated slot",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "A zero word means free. Claim increments only the low byte. Retirement clears both bytes.",
+      "refs": [
+        "02D844",
+        "02D85E",
+        "02D892",
+        "02D8AC",
+        "00DF75",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Allocated slot",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Word cleared on the shared retirement path.",
+      "refs": [
+        "02D92C"
+      ]
+    },
+    {
+      "base": "Allocated slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X assembled from 13 source bits.",
+      "refs": [
+        "00DF6B",
+        "00DF72"
+      ]
+    },
+    {
+      "base": "Allocated slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied from the event source.",
+      "refs": [
+        "00DF53",
+        "00DF59"
+      ]
+    },
+    {
+      "base": "Allocated slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Event ID copied on claim.",
+      "refs": [
+        "00DF5F"
+      ]
+    },
+    {
+      "base": "Allocated slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype copied on claim.",
+      "refs": [
+        "00DF65"
+      ]
+    },
+    {
+      "base": "Allocated slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "WRAM row offset. Zero suppresses marker writes. This is distinct from the source ROM offset held in the row.",
+      "refs": [
+        "00DF7C",
+        "02D906",
+        "02D91B"
+      ]
+    },
+    {
+      "base": "Allocated slot",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "Word cleared on the shared retirement path, independent of marker policy.",
+      "refs": [
+        "02D92E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "02D837",
+      "width": 2,
+      "bank": "02",
+      "target": "02D83F",
+      "use": "02D834",
+      "meaning": "Type 0, entry at byte offset 0. First of 16 slots at $1518, stride $30."
+    },
+    {
+      "at": "02D839",
+      "width": 2,
+      "bank": "02",
+      "target": "02D859",
+      "use": "02D834",
+      "meaning": "Type 1, entry at byte offset 2. First of 40 slots at $1818, stride $20."
+    },
+    {
+      "at": "02D83B",
+      "width": 2,
+      "bank": "02",
+      "target": "02D88D",
+      "use": "02D834",
+      "meaning": "Type 2, entry at byte offset 4. First of 16 slots at $1D18, stride $10."
+    },
+    {
+      "at": "02D83D",
+      "width": 2,
+      "bank": "02",
+      "target": "02D8A7",
+      "use": "02D834",
+      "meaning": "Type 3, entry at byte offset 6. First of 15 slots at $0D18, stride $40."
+    },
+    {
+      "at": "008C6E",
+      "width": 2,
+      "bank": "00",
+      "target": "00DD5E",
+      "use": "008C6D",
+      "meaning": "On this path, the separate clear is conditional on $1FB6."
+    },
+    {
+      "at": "3CCE4B",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CCE6B",
+      "use": "00DD8B",
+      "meaning": "Stage $00, first little-endian word of the event stream directory. DBR is set to $3C before the read."
+    },
+    {
+      "at": "3CCE4F",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CD510",
+      "use": "00DD8B",
+      "meaning": "Stage $02, byte index four in the same directory."
+    },
+    {
+      "at": "3CCE67",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CFBD2",
+      "use": "00DD8B",
+      "meaning": "Stage $0E, byte index $1C. This stream contains 91 source records."
+    },
+    {
+      "at": "00DE88",
+      "width": 2,
+      "bank": "00",
+      "target": "00DED3",
+      "use": "00DE87",
+      "meaning": "Read one entering column after a horizontal boundary crossing."
+    },
+    {
+      "at": "00DEC1",
+      "width": 2,
+      "bank": "00",
+      "target": "00DED3",
+      "use": "00DEC0",
+      "meaning": "Use the same column reader for each column of a vertical strip."
+    },
+    {
+      "at": "00DF3C",
+      "width": 3,
+      "bank": "02",
+      "target": "02D832",
+      "use": "00DF3B",
+      "meaning": "Long call into the four-pool dispatch routine. Success returns Z set."
+    },
+    {
+      "at": "03C1FE",
+      "width": 3,
+      "bank": "02",
+      "target": "02D917",
+      "use": "03C1FD",
+      "meaning": "Scenery branch that releases the linked source row."
+    },
+    {
+      "at": "03C202",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "03C201",
+      "meaning": "Alternate branch that leaves the existing marker unchanged."
+    },
+    {
+      "at": "04FF30",
+      "width": 2,
+      "bank": "04",
+      "target": "04FF36",
+      "use": "04FF2D",
+      "meaning": "The first state selects the low-nibble gate."
+    },
+    {
+      "at": "04FF40",
+      "width": 3,
+      "bank": "02",
+      "target": "02D902",
+      "use": "04FF3F",
+      "meaning": "Write $87 if linked and then clear the slot."
+    }
+  ],
+  "gaps": [
+    "Static analysis only. No emulator timing, live slot pressure, reload sequence or frame-by-frame parity was tested. The scan is not a complete initial viewport population policy.",
+    "The reset and rebuild paths are separate. A surviving $87 is address-based, with no identity check in this builder. Its visibility across a specific checkpoint, level switch or save requires tracing those callers.",
+    "The stage inventory covers indices $00..$0E. Table word $3C:CE69 points to $3C:FE7E, where the leading bytes are $FF. No playable stream or valid actor dispatch is inferred for index $0F.",
+    "The retirement examples show local tests only. The larger semantics of $1F53 and $1FD8, actor-specific distances, separate slot families and other deletion services remain outside this review."
+  ]
+}

@@ -1,0 +1,961 @@
+{
+  "id": "x1-launch-octopus",
+  "game": "X1",
+  "title": "Launch Octopus attack selection and projectile allocation",
+  "summary": "The X1 USA actor 07 chooses an even attack offset from six rows of 32 bytes. Absolute horizontal distance orders the rows as near, far, then middle in each arm state. The first jump and homing releases accept any nonzero marker. Later jumping and standing shots require a new pose with a positive marker. Homing requests its cue before trying four enemy slots. A torpedo batch uses the separate projectile pool and requests its cue only after a successful reservation. These branches describe attempts, including partial batches. They do not determine which slot is free in a particular encounter. The normal enemy scan establishes 8-bit A and indexes at $80:D506. Calls to the allocators return with 8-bit A and 16-bit indexes. The bank-$86 data mapping follows the startup DBR load at $80:801B and the reviewed X1 table layout.",
+  "sources": [
+    "docs/bosses/review/X1-LaunchOctopus.md",
+    "docs/bosses/encounters/X1-LaunchOctopus.md",
+    "MegaEDXCore/Research/mmx1-launch-octopus.json",
+    "XSharp.Tests/X1LaunchOctopusControlTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D506",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Enter an occupied enemy slot.",
+      "notes": {
+        "80D506": "REP at $80:D500 selected a 16-bit accumulator for the slot address. SEP now sets both widths to eight before the active-byte test.",
+        "80D50A": "Skip an empty slot.",
+        "80D50C": "Save the previous position and enter the ID dispatch."
+      }
+    },
+    {
+      "at": "80D550",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Select a same-bank actor wrapper.",
+      "notes": {
+        "80D554": "Clear flag $80 on the slot before entering the handler.",
+        "80D556": "Actor 07 becomes byte offset $0E after ASL.",
+        "80D55A": "The word at $80:F901 sends 07 to $80:F9EA.",
+        "80D550": "The $80:D546 entry uses 16-bit A to save position. The alternate call at $80:D52B enters here directly with 8-bit A. SEP leaves both paths with 8-bit A."
+      }
+    },
+    {
+      "at": "80F9EA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the boss through its long entry.",
+      "notes": {
+        "80F9EA": "The wrapper keeps the slot in D and both operand widths at eight."
+      }
+    },
+    {
+      "at": "81C429",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the current boss phase.",
+      "notes": {
+        "81C429": "Phase $04 enters combat.",
+        "81C42B": "The phase already measures bytes into the word table."
+      }
+    },
+    {
+      "at": "81C530",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Run the attack before processing damage.",
+      "notes": {
+        "81C532": "Merge the saved flag mask into the body flags.",
+        "81C534": "Read the even byte offset written by the selector.",
+        "81C536": "The child dispatches tail-jump and eventually return here at $81:C539."
+      }
+    },
+    {
+      "at": "81C9F7",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Compute unsigned distance and select the near row.",
+      "notes": {
+        "81C9F7": "Use word coordinates and leave the index registers at eight bits.",
+        "81C9FC": "Subtract player X from body X after SEC.",
+        "81C9FF": "A borrow requires negating the word at $81:CA01 to obtain the magnitude.",
+        "81CA05": "Compare the full magnitude with 128 before narrowing A.",
+        "81CA0A": "SEP preserved carry. Values of 128 or more take row $20, including values above 255.",
+        "81CA0E": "The remaining values 80 through 127 take row $40.",
+        "81CA12": "Distances 0 through 79 keep row $00."
+      }
+    },
+    {
+      "at": "81CA14",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the far row.",
+      "notes": {
+        "81CA14": "The second physical row holds the far choices.",
+        "81CA16": "Skip the middle-distance constant."
+      }
+    },
+    {
+      "at": "81CA18",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Map arm state and a five-bit roll to an attack.",
+      "notes": {
+        "81CA18": "Only the middle range loads $40.",
+        "81CA1C": "With arms intact use the selected row unchanged.",
+        "81CA1F": "Add three rows for any nonzero arm-loss byte.",
+        "81CA21": "Save the row base across the random call.",
+        "81CA23": "The RNG restores the caller status at $84:909E.",
+        "81CA27": "Keep a zero-based index from 0 through 31.",
+        "81CA2D": "The largest index is $BF. The next byte, $86:C6E5, belongs to the homing offset table.",
+        "81CA30": "Write an even byte offset for the next attack dispatch.",
+        "81CA32": "Reset the step even if the same attack was selected."
+      }
+    },
+    {
+      "at": "81CA35",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Select the corresponding body animation.",
+      "notes": {
+        "81CA37": "An intact body uses selectors 0 through 4 as table indexes.",
+        "81CA3A": "When disarmed, advance by five entries.",
+        "81CA3D": "Read one selector byte from $86:C61B plus X.",
+        "81CA40": "Initialize the pose script. The helper saves and restores P and DBR."
+      }
+    },
+    {
+      "at": "81C5E3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the jumping volley.",
+      "notes": {
+        "81C5E5": "Step offsets 0, 2, 4, 6 and 8 select setup, first release, airborne markers, landing, and cooldown."
+      }
+    },
+    {
+      "at": "81C5F2",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Choose launch velocity independently from the attack roll.",
+      "notes": {
+        "81C5F4": "Arm the first-release step.",
+        "81C5F6": "Draw a fresh value for jump speed.",
+        "81C5FA": "Use two low bits doubled to index four words.",
+        "81C607": "The second ASL moved facing bit 6 into carry. Set means positive horizontal speed.",
+        "81C60C": "Latch +384 or -384 subpixels per update before later facing refreshes.",
+        "81C60E": "Read upward speed from $86:C6F5 plus 0, 2, 4 or 6.",
+        "81C611": "Store the selected 16-bit launch speed.",
+        "81C617": "Store the vertical speed decrement of 44.",
+        "81C61B": "Apply body animation index 2."
+      }
+    },
+    {
+      "at": "81C61F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Fire the first jumping batch.",
+      "notes": {
+        "81C61F": "Refresh facing from player X without changing launch velocity.",
+        "81C623": "Advance the animation before testing its marker.",
+        "81C629": "Only zero waits. No sign or new-pose test gates this first release.",
+        "81C62B": "Attempt a torpedo batch and return to this handler.",
+        "81C630": "Advance even if all projectile slots were occupied.",
+        "81C636": "Consume the new-pose bit to prevent another release on the same pose."
+      }
+    },
+    {
+      "at": "81C639",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Gate subsequent jumping batches.",
+      "notes": {
+        "81C639": "Refresh facing before movement.",
+        "81C63D": "Integrate the motion with the vertical decrement.",
+        "81C641": "Apply terrain handling before the pose check.",
+        "81C645": "Advance the animation.",
+        "81C64B": "Skip the marker entirely if pose bit 7 is clear.",
+        "81C64F": "Consume the bit even for a zero marker.",
+        "81C653": "A fresh zero marker produces no shot.",
+        "81C655": "A negative marker ends this firing step.",
+        "81C657": "A positive marker tail-calls the same torpedo batch as the first release."
+      }
+    },
+    {
+      "at": "81C65A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Switch from firing to landing.",
+      "notes": {
+        "81C65C": "Step 6 stops checking volley markers.",
+        "81C660": "Load the landing animation through index 1.",
+        "81C663": "Shared return for no new firing pose."
+      }
+    },
+    {
+      "at": "81C664",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Start the cooldown on floor contact.",
+      "notes": {
+        "81C664": "Refresh facing.",
+        "81C668": "Continue the jump motion.",
+        "81C66C": "Refresh collision flags.",
+        "81C674": "Wait for floor bit 2.",
+        "81C678": "Enter step 8.",
+        "81C67C": "Select the idle animation.",
+        "81C681": "Store 30 for subsequent cooldown updates."
+      }
+    },
+    {
+      "at": "81C684",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the next attack after landing.",
+      "notes": {
+        "81C684": "Refresh facing during the wait.",
+        "81C688": "Advance the idle animation.",
+        "81C68C": "Decrement the byte counter once per call.",
+        "81C68E": "Keep waiting while nonzero.",
+        "81C690": "Tail-call the distance selector on expiry."
+      }
+    },
+    {
+      "at": "81C693",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return during the jump cooldown.",
+      "notes": {
+        "81C693": "BNE at $81:C68E skips the next roll."
+      }
+    },
+    {
+      "at": "81C8B6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the homing attack.",
+      "notes": {
+        "81C8B8": "The three word entries use step offsets 0, 2 and 4."
+      }
+    },
+    {
+      "at": "81C8C1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the homing pose.",
+      "notes": {
+        "81C8C3": "Enter the marker wait.",
+        "81C8C7": "Start selector 3 directly without the arm-dependent table."
+      }
+    },
+    {
+      "at": "81C8CC",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Request the homing batch on any nonzero marker.",
+      "notes": {
+        "81C8CC": "Refresh the body facing while waiting.",
+        "81C8D0": "Advance the animation.",
+        "81C8D6": "A zero marker waits. This gate has no new-pose or sign check.",
+        "81C8DA": "Start at child index 3.",
+        "81C8DE": "Commit to recovery before attempting any allocation.",
+        "81C8E2": "Request cue $1E once even if no enemy slot is available.",
+        "81C8E6": "Search the enemy pool. Re-entry has 16-bit indexes and the first call has 8-bit indexes. The callee establishes its own widths."
+      }
+    },
+    {
+      "at": "81C8EA",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Allocate independent homing children in descending order.",
+      "notes": {
+        "81C8EA": "Nonzero ends the batch immediately. The allocator returns A8 and X16 on both paths.",
+        "81C8EC": "Increment the selected free slot active byte.",
+        "81C8F1": "Assign enemy actor $08.",
+        "81C8F6": "Copy the current body counter into the child subtype.",
+        "81C8FC": "Save D as the 16-bit owner slot address.",
+        "81C901": "Mask out the neighboring byte before multiplying the child index by four.",
+        "81C907": "Read signed X offset from record 3, 2, 1 or 0. No facing mirror is applied.",
+        "81C90D": "Write only the integer X word.",
+        "81C910": "Read Y from the second word of the same record.",
+        "81C916": "Write only the integer Y word.",
+        "81C91B": "Decrement the byte counter after a successful child.",
+        "81C91D": "Retry while nonnegative. Four successes leave $FF.",
+        "81C91F": "Restore both widths to eight on either allocation exit.",
+        "81C921": "The zero-marker path returns here with both widths already eight."
+      }
+    },
+    {
+      "at": "81C922",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the homing end marker.",
+      "notes": {
+        "81C922": "Advance the script after the batch attempt.",
+        "81C928": "Zero and positive markers keep waiting.",
+        "81C92A": "Any negative marker tail-calls the next attack roll."
+      }
+    },
+    {
+      "at": "81C92D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Keep homing recovery active.",
+      "notes": {
+        "81C92D": "Return without another allocation."
+      }
+    },
+    {
+      "at": "81C92E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the standing volley.",
+      "notes": {
+        "81C930": "The step selects setup, fresh-pose gate or cooldown."
+      }
+    },
+    {
+      "at": "81C939",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the standing firing animation.",
+      "notes": {
+        "81C939": "Set facing on entry to this attack.",
+        "81C93F": "Enter step 2.",
+        "81C943": "Index 3 selects $04 with arms or $0C without them."
+      }
+    },
+    {
+      "at": "81C947",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Consume only newly loaded standing markers.",
+      "notes": {
+        "81C947": "Advance the script.",
+        "81C94D": "Bit 7 clear skips even a nonzero marker.",
+        "81C951": "Consume bit 7 while retaining the low seven pose bits.",
+        "81C955": "Zero returns without a batch.",
+        "81C957": "A negative marker starts cooldown.",
+        "81C959": "Positive values tail-call the torpedo batch."
+      }
+    },
+    {
+      "at": "81C95C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Begin the standing cooldown.",
+      "notes": {
+        "81C95E": "Step 4 handles the wait.",
+        "81C962": "Start the arm-dependent idle selector.",
+        "81C967": "Set the delay to 30 updates.",
+        "81C969": "Also reached for zero or stale markers."
+      }
+    },
+    {
+      "at": "81C96A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Roll once on standing cooldown expiry.",
+      "notes": {
+        "81C96A": "Advance idle.",
+        "81C96E": "Decrement the cooldown.",
+        "81C970": "Nonzero skips the selector.",
+        "81C972": "Select the next attack when the counter reaches zero."
+      }
+    },
+    {
+      "at": "81C975",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Keep waiting after the standing volley.",
+      "notes": {
+        "81C975": "Exit without consuming a random value."
+      }
+    },
+    {
+      "at": "81CA45",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize shared torpedo batch state.",
+      "notes": {
+        "81CA47": "Start the descending subtype counter at 2.",
+        "81CA4A": "Zero its high byte for the later 16-bit decrement.",
+        "81CA4F": "Move marker parity into carry. REP changes only M.",
+        "81CA55": "An odd marker retains -11. An even marker substitutes +6.",
+        "81CA5A": "Save this signed word over the old decision row scratch.",
+        "81CA5C": "Try a projectile slot. The first call has A16/X8 and retries have A16/X16. Both enter REP #$30."
+      }
+    },
+    {
+      "at": "81CA60",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Populate the projectile slot and test for a retry.",
+      "notes": {
+        "81CA60": "On failure skip all child writes and preserve the counter.",
+        "81CA62": "Activate the slot returned in 16-bit X.",
+        "81CA67": "Assign projectile $1E.",
+        "81CA6D": "Copy descending subtype 2, 1 or 0.",
+        "81CA74": "Store only facing bit 6 in the child.",
+        "81CA78": "The second shift sends facing bit 6 to carry.",
+        "81CA7D": "Clear uses the saved displacement directly. Set negates it.",
+        "81CA86": "Store body X plus the signed adjusted displacement.",
+        "81CA8F": "Store body Y minus seven pixels. Both coordinates leave fractional bytes untouched.",
+        "81CA92": "This is a word decrement. It goes from $0000 to $FFFF after the third success.",
+        "81CA95": "Retry only while the decremented word is nonnegative."
+      }
+    },
+    {
+      "at": "81CA97",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Request one cue for a nonempty torpedo batch.",
+      "notes": {
+        "81CA97": "Normalize both widths from either A8/X16 failure or A16/X16 completion.",
+        "81CA9C": "The low counter byte remains 2 only when the very first request failed.",
+        "81CA9E": "Skip the cue if the batch is empty.",
+        "81CAA2": "Request $1E once for one, two or three successes."
+      }
+    },
+    {
+      "at": "828321",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find a free enemy slot for a homing missile.",
+      "notes": {
+        "828321": "Both widths become sixteen regardless of caller widths.",
+        "828323": "Start at $0E68.",
+        "828326": "Read the whole first word of the candidate slot.",
+        "828329": "A zero word takes the shared success return.",
+        "828334": "Try the next slot below the exclusive end $1228, giving 15 candidates.",
+        "828338": "Exhaustion returns A=1 with Z clear and the indexes still wide.",
+        "82832D": "Advance by the $40-byte slot stride."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Shared allocation success return.",
+      "notes": {
+        "82833B": "SEP sets M and Z while leaving the index width at sixteen. X still points at the free slot.",
+        "82833D": "The caller checks Z immediately and claims the slot itself."
+      }
+    },
+    {
+      "at": "828358",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Find a free projectile slot for a torpedo.",
+      "notes": {
+        "828358": "Force both widths to sixteen. This entry is also valid on a retry with both already wide.",
+        "828360": "The same success return is shared with the enemy scan.",
+        "828364": "Advance one $40-byte slot.",
+        "82835A": "Start at $1428.",
+        "82835D": "A free slot must have a zero word at offset 0.",
+        "82836B": "Stop at $1628 exclusive after at most eight candidates.",
+        "82836F": "Failure returns A=1 with Z clear, A8 and X16."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Launch Octopus direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even attack offset. Selection emits $00 jump volley, $02 whirlpool, $04 homing or $06 standing volley. Recovery can enter other offsets separately.",
+      "refs": [
+        "81C534",
+        "81CA30"
+      ]
+    },
+    {
+      "base": "Launch Octopus direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Step in bytes into the selected attack word table. Reset on every attack decision.",
+      "refs": [
+        "81CA32",
+        "81C5E3",
+        "81C8B6",
+        "81C92E"
+      ]
+    },
+    {
+      "base": "Launch Octopus direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer world X in pixels for distance and both projectile origins.",
+      "refs": [
+        "81C9F9",
+        "81C90B",
+        "81CA84"
+      ]
+    },
+    {
+      "base": "Launch Octopus direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer world Y in pixels for both projectile origins.",
+      "refs": [
+        "81C914",
+        "81CA89"
+      ]
+    },
+    {
+      "base": "Launch Octopus direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Descending homing index. Starts at 3 and decrements once per allocation, stopping on failure or underflow.",
+      "refs": [
+        "81C8DA",
+        "81C8F4",
+        "81C8FF",
+        "81C91B"
+      ]
+    },
+    {
+      "base": "Launch Octopus direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script marker. A nonzero first release differs from later signed marker gates. Bit 0 selects the torpedo muzzle displacement.",
+      "refs": [
+        "81C627",
+        "81C651",
+        "81C8D4",
+        "81C926",
+        "81C953",
+        "81CA4D"
+      ]
+    },
+    {
+      "base": "Launch Octopus direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 indicates right-facing when set. It controls the sign of horizontal launch velocity and torpedo displacement.",
+      "refs": [
+        "81C5FE",
+        "81CA70"
+      ]
+    },
+    {
+      "base": "Launch Octopus direct page",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "The new-pose latch is bit 7. Jump continuation and standing consume it before looking at the marker.",
+      "refs": [
+        "81C636",
+        "81C649",
+        "81C64F",
+        "81C94B",
+        "81C951"
+      ]
+    },
+    {
+      "base": "Launch Octopus direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Post-landing or standing cooldown in actor updates, initially 30.",
+      "refs": [
+        "81C681",
+        "81C68C",
+        "81C967",
+        "81C96E"
+      ]
+    },
+    {
+      "base": "Launch Octopus direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Any nonzero value selects the disarmed half of the decision and body selector tables.",
+      "refs": [
+        "81CA1A",
+        "81CA35"
+      ]
+    },
+    {
+      "base": "Launch Octopus direct page",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Scratch reused across paths. Attack choice uses the low byte only for the row offset. Torpedo creation replaces both bytes with a signed X displacement.",
+      "refs": [
+        "81CA21",
+        "81CA2A",
+        "81CA5A",
+        "81CA7B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Global torpedo subtype counter. Initial word 2, decrement as a word, then compare its low byte to 2 to detect total failure.",
+      "refs": [
+        "81CA47",
+        "81CA4A",
+        "81CA6A",
+        "81CA92",
+        "81CA99"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player integer world X in pixels. Unsigned subtraction with borrow correction yields the absolute distance.",
+      "refs": [
+        "81C9FC"
+      ]
+    },
+    {
+      "base": "Allocated slot at X",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "The allocator tests the whole word for zero. After success the boss increments the low byte only, changing the word from 0 to 1.",
+      "refs": [
+        "828326",
+        "82835D",
+        "81C8EC",
+        "81CA62"
+      ]
+    },
+    {
+      "base": "Allocated slot at X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Actor ID $08 in the enemy pool or $1E in the projectile pool.",
+      "refs": [
+        "81C8F1",
+        "81CA67"
+      ]
+    },
+    {
+      "base": "Allocated slot at X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype copied from the descending counter before it is decremented.",
+      "refs": [
+        "81C8F6",
+        "81CA6D"
+      ]
+    },
+    {
+      "base": "Allocated slot at X",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "For homing only, owner direct-page address in low WRAM. TDC supplies the address, not the contents of the owner slot.",
+      "refs": [
+        "81C8FB",
+        "81C8FC"
+      ]
+    },
+    {
+      "base": "Allocated slot at X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X word. The adjacent fraction at +$04 is not overwritten by these origin stores.",
+      "refs": [
+        "81C90D",
+        "81CA86"
+      ]
+    },
+    {
+      "base": "Allocated slot at X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y word. The adjacent fraction at +$07 is not overwritten by these origin stores.",
+      "refs": [
+        "81C916",
+        "81CA8F"
+      ]
+    },
+    {
+      "base": "ROM data bank $86",
+      "offset": "$C61B",
+      "size": 10,
+      "meaning": "Two five-byte selector lists for intact and severed arms. The standing attack takes index 3 of the chosen list.",
+      "refs": [
+        "81CA3D"
+      ]
+    },
+    {
+      "base": "ROM data bank $86",
+      "offset": "$C625",
+      "size": 192,
+      "meaning": "Six contiguous 32-byte rows. In order of offsets $00, $20, $40, $60, $80, $A0 they map to near, far, middle, then the same three ranges disarmed. Counts for choices $00/$02/$04/$06 in ascending roll order are 6/4/14/8, 6/14/6/6, 14/6/8/4, 11/0/0/21, 14/0/0/18 and 21/0/0/11.",
+      "refs": [
+        "81CA2D"
+      ]
+    },
+    {
+      "base": "ROM data bank $86",
+      "offset": "$C6E5",
+      "size": 16,
+      "meaning": "Four signed word pairs (X,Y) in pixels. Ascending subtype order yields (-54,-2), (53,-2), (-34,13), (35,13). Allocation reads them in reverse.",
+      "refs": [
+        "81C907",
+        "81C910"
+      ]
+    },
+    {
+      "base": "ROM data bank $86",
+      "offset": "$C6F5",
+      "size": 8,
+      "meaning": "Four positive 16-bit upward speeds in subpixels per update, indexed by twice the low two random bits. Values are 1222, 1365, 1493 and 1611.",
+      "refs": [
+        "81C60E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F901",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9EA",
+      "use": "80D55A",
+      "meaning": "Enemy ID $07 uses the word at $F8F3 plus twice the ID in program bank $80."
+    },
+    {
+      "at": "81C432",
+      "width": 2,
+      "bank": "81",
+      "target": "81C530",
+      "use": "81C42B",
+      "meaning": "Phase $04 selects combat in the table at $C42E."
+    },
+    {
+      "at": "81C5D7",
+      "width": 2,
+      "bank": "81",
+      "target": "81C5E3",
+      "use": "81C536",
+      "meaning": "Attack $00 enters the jumping volley."
+    },
+    {
+      "at": "81C5D9",
+      "width": 2,
+      "bank": "81",
+      "target": "81C694",
+      "use": "81C536",
+      "meaning": "Attack $02 enters the whirlpool branch outside the firing handlers."
+    },
+    {
+      "at": "81C5DB",
+      "width": 2,
+      "bank": "81",
+      "target": "81C8B6",
+      "use": "81C536",
+      "meaning": "Attack $04 enters the homing salvo."
+    },
+    {
+      "at": "81C5DD",
+      "width": 2,
+      "bank": "81",
+      "target": "81C92E",
+      "use": "81C536",
+      "meaning": "Attack $06 enters the standing volley."
+    },
+    {
+      "at": "81C5E8",
+      "width": 2,
+      "bank": "81",
+      "target": "81C5F2",
+      "use": "81C5E5",
+      "meaning": "Step $00 selects jump velocity."
+    },
+    {
+      "at": "81C5EA",
+      "width": 2,
+      "bank": "81",
+      "target": "81C61F",
+      "use": "81C5E5",
+      "meaning": "Step $02 waits for the first nonzero marker."
+    },
+    {
+      "at": "81C5EC",
+      "width": 2,
+      "bank": "81",
+      "target": "81C639",
+      "use": "81C5E5",
+      "meaning": "Step $04 checks airborne poses."
+    },
+    {
+      "at": "81C5EE",
+      "width": 2,
+      "bank": "81",
+      "target": "81C664",
+      "use": "81C5E5",
+      "meaning": "Step $06 waits for floor contact."
+    },
+    {
+      "at": "81C5F0",
+      "width": 2,
+      "bank": "81",
+      "target": "81C684",
+      "use": "81C5E5",
+      "meaning": "Step $08 counts down to the next attack choice."
+    },
+    {
+      "at": "81C8BB",
+      "width": 2,
+      "bank": "81",
+      "target": "81C8C1",
+      "use": "81C8B8",
+      "meaning": "Step $00 selects the homing pose."
+    },
+    {
+      "at": "81C8BD",
+      "width": 2,
+      "bank": "81",
+      "target": "81C8CC",
+      "use": "81C8B8",
+      "meaning": "Step $02 tries to create the homing children."
+    },
+    {
+      "at": "81C8BF",
+      "width": 2,
+      "bank": "81",
+      "target": "81C922",
+      "use": "81C8B8",
+      "meaning": "Step $04 waits for the end marker."
+    },
+    {
+      "at": "81C933",
+      "width": 2,
+      "bank": "81",
+      "target": "81C939",
+      "use": "81C930",
+      "meaning": "Step $00 sets facing and loads the pose."
+    },
+    {
+      "at": "81C935",
+      "width": 2,
+      "bank": "81",
+      "target": "81C947",
+      "use": "81C930",
+      "meaning": "Step $02 checks fresh standing markers."
+    },
+    {
+      "at": "81C937",
+      "width": 2,
+      "bank": "81",
+      "target": "81C96A",
+      "use": "81C930",
+      "meaning": "Step $04 waits for the next roll."
+    },
+    {
+      "at": "80F9EB",
+      "width": 3,
+      "bank": "81",
+      "target": "81C429",
+      "use": "80F9EA",
+      "meaning": "Actor 07 wrapper calls the long phase entry."
+    },
+    {
+      "at": "81CA24",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "81CA23",
+      "meaning": "Obtain a fresh decision value."
+    },
+    {
+      "at": "81C8E7",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "81C8E6",
+      "meaning": "Search the enemy pool for one homing child."
+    },
+    {
+      "at": "81CA5D",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "81CA5C",
+      "meaning": "Search the projectile pool for one torpedo."
+    },
+    {
+      "at": "81C62C",
+      "width": 2,
+      "bank": "81",
+      "target": "81CA45",
+      "use": "81C62B",
+      "meaning": "Call the shared torpedo routine and resume jump setup."
+    },
+    {
+      "at": "81C658",
+      "width": 2,
+      "bank": "81",
+      "target": "81CA45",
+      "use": "81C657",
+      "meaning": "Jumping repetitions tail-call the shared routine."
+    },
+    {
+      "at": "81C95A",
+      "width": 2,
+      "bank": "81",
+      "target": "81CA45",
+      "use": "81C959",
+      "meaning": "Standing shots tail-call the shared routine."
+    },
+    {
+      "at": "81C92B",
+      "width": 2,
+      "bank": "81",
+      "target": "81C9F7",
+      "use": "81C92A",
+      "meaning": "The homing end marker selects another attack immediately."
+    },
+    {
+      "at": "81C973",
+      "width": 2,
+      "bank": "81",
+      "target": "81C9F7",
+      "use": "81C972",
+      "meaning": "Standing cooldown expiry enters the selector."
+    },
+    {
+      "at": "81C691",
+      "width": 2,
+      "bank": "81",
+      "target": "81C9F7",
+      "use": "81C690",
+      "meaning": "Jump cooldown expiry enters the selector."
+    }
+  ],
+  "gaps": [
+    "Static review of the pinned X1 USA revision. No live execution or paired recording measured marker timing, slot occupancy, the update order of newborn children or simultaneous hits.",
+    "The choice counts describe all 32 possible masked values. They do not establish how often a roll occurs during play. The global RNG history and the data bank at every possible caller were not traced.",
+    "The whirlpool target, recoil handling, child steering, collisions and the internals of the sound request lie outside this selection and spawn path."
+  ]
+}

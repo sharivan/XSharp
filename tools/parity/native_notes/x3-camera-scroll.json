@@ -1,0 +1,960 @@
+{
+  "id": "x3-camera-scroll",
+  "game": "X3",
+  "title": "Primary scroll, follow caps and four requested limits",
+  "summary": "US X3 uses D=$1E58 for primary scroll. REP #$20 establishes word arithmetic and the one-byte LDX immediate at $E026 requires 8-bit indices. Mode 2 follows Y then X, caps both deltas from saved scroll, and applies the old bounds. Optional per-axis offsets run next. The four edge handlers use that scroll as their starting point and leave an already settled edge untouched. The target test adds the carry from subtracting the player threshold. At ordinary screen coordinates the direct-snap window spans target minus two through target inclusive. This explains the carry in NativeCameraBoundsControl. A separate pass with D=$1E98 uses its own mode and output. An offline arithmetic check reproduced both scroll coordinates and all four effective bounds for 589 same-movie consecutive frame pairs ending in update=1 in camera-limits.csv. It used the preceding measured scroll and effective limits, measured player coordinates and history, step 2, speed 8 and the configured screen thresholds. Requests came from the previous row except for nonzero scene markers, where capsule activation or restoration takes effect in the current row.",
+  "sources": [
+    "docs/parity/x23-movies/README.md",
+    "docs/parity/x23-movies/camera-limits.csv",
+    "XSharp/Engine/Entities/NativeCameraBoundsControl.cs"
+  ],
+  "blocks": [
+    {
+      "at": "009BEA",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Configure the on-screen follow window on one setup path.",
+      "notes": {
+        "009BEA": "Enable word writes. The four thresholds are in native pixels.",
+        "009BEF": "Upper threshold at Y=96.",
+        "009BF5": "Lower threshold at Y=128.",
+        "009BFB": "Left and right both use X=128 on this path.",
+        "009C01": "Write the right threshold.",
+        "009C04": "Restore byte accumulator before jumping back to $8669."
+      }
+    },
+    {
+      "at": "00DFC6",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Primary camera dispatcher, post-processing and publication.",
+      "notes": {
+        "00DFC6": "Preserve caller status and direct page. Entry A width is immaterial to PHP/PHD.",
+        "00DFC8": "Use word arithmetic throughout the mover. Byte indices are inherited, as required by LDX #$02 at $E026.",
+        "00DFCD": "D=$1E58 throughout the primary camera pass.",
+        "00DFCE": "Read the mode as a byte offset into the three little-endian vectors.",
+        "00DFD0": "JSR uses bank $00 for both table and target. Offsets 0, 2, 4 initialize, follow or return respectively.",
+        "00DFD8": "Skip the X offset when bit 0 is clear.",
+        "00DFDA": "Optional horizontal offset after the mode handler.",
+        "00DFE2": "Skip the Y offset when bit 1 is clear.",
+        "00DFE4": "Optional vertical offset before advancing the limits.",
+        "00DFE7": "Use the resulting scroll as base for all four limit calculations, even after the return-only mode.",
+        "00DFEC": "A zero primary control byte skips $B87B.",
+        "00DFEE": "Conditional call precedes the final scroll reads. Its side effects are outside this review.",
+        "00DFF3": "Publish integer X.",
+        "00DFF8": "Publish integer Y.",
+        "00DFFB": "Restore the original direct page and status."
+      }
+    },
+    {
+      "at": "00DFFD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the primary caller.",
+      "notes": {
+        "00DFFD": "No width-sensitive operand after PLP. Dispatch words begin at $DFFE."
+      }
+    },
+    {
+      "at": "00E004",
+      "count": 18,
+      "m": 16,
+      "x": 8,
+      "role": "Initialize the primary history, requests and rates.",
+      "notes": {
+        "00E006": "Seed previous X from the live scroll.",
+        "00E00A": "Seed previous Y.",
+        "00E00E": "Copy effective right to requested right.",
+        "00E012": "Copy effective left to requested left.",
+        "00E016": "Copy effective bottom to requested bottom.",
+        "00E01A": "Copy effective top to requested top.",
+        "00E01F": "Limit transition step = 2.",
+        "00E024": "Maximum ordinary follow speed = 8.",
+        "00E028": "Switch to follow mode for the next dispatch."
+      }
+    },
+    {
+      "at": "00E02A",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Shared initializer return and mode 4.",
+      "notes": {
+        "00E02A": "Mode 4 omits follow and clamp but returns to the common post-processing path."
+      }
+    },
+    {
+      "at": "00E02B",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Primary follow mode.",
+      "notes": {
+        "00E02D": "Save X before either axis moves.",
+        "00E031": "Save Y before either axis moves.",
+        "00E039": "Cache the two's complement of the speed cap.",
+        "00E03B": "Move Y to the closest side of the target window if outside.",
+        "00E03E": "Repeat for X.",
+        "00E041": "Limit the proposed X displacement from saved X.",
+        "00E044": "Limit the proposed Y displacement from saved Y.",
+        "00E047": "Tail-call the clamp with the old effective limits. Its RTS returns to $DFD3."
+      }
+    },
+    {
+      "at": "00E04A",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Y positive speed cap.",
+      "notes": {
+        "00E04D": "Subtract the saved Y scroll.",
+        "00E04F": "Negative displacement uses the other cap.",
+        "00E053": "Below the positive cap, keep the displacement.",
+        "00E055": "Replace the displacement by the speed cap.",
+        "00E05A": "Store saved Y plus capped displacement."
+      }
+    },
+    {
+      "at": "00E05D",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Y negative speed cap.",
+      "notes": {
+        "00E05D": "Compare with the negated speed cap.",
+        "00E05F": "At or above that floor, retain the negative displacement.",
+        "00E066": "Write the limited Y scroll."
+      }
+    },
+    {
+      "at": "00E069",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "X positive speed cap.",
+      "notes": {
+        "00E06C": "Subtract the saved X scroll.",
+        "00E06E": "Negative displacement uses the other cap.",
+        "00E072": "Below the positive cap, keep the displacement.",
+        "00E074": "Replace the displacement by the speed cap.",
+        "00E079": "Store saved X plus capped displacement."
+      }
+    },
+    {
+      "at": "00E07C",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "X negative speed cap.",
+      "notes": {
+        "00E07C": "Compare with the negated speed cap.",
+        "00E07E": "At or above that floor, retain the negative displacement.",
+        "00E085": "Write the limited X scroll."
+      }
+    },
+    {
+      "at": "00E088",
+      "count": 14,
+      "m": 16,
+      "x": 8,
+      "role": "X follow thresholds.",
+      "notes": {
+        "00E088": "Read player X in integer pixels.",
+        "00E08F": "Subtract the low threshold from screen position.",
+        "00E091": "A negative residual moves the scroll toward the low side.",
+        "00E09A": "Recompute from the high threshold.",
+        "00E09C": "Equality needs no adjustment.",
+        "00E09E": "A positive residual moves the scroll toward the high side."
+      }
+    },
+    {
+      "at": "00E0A1",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "X target correction.",
+      "notes": {
+        "00E0A2": "Add the signed residual to the current scroll.",
+        "00E0A4": "Store the proposed X coordinate before the speed cap."
+      }
+    },
+    {
+      "at": "00E0A7",
+      "count": 14,
+      "m": 16,
+      "x": 8,
+      "role": "Y follow thresholds.",
+      "notes": {
+        "00E0A7": "Read player Y in integer pixels.",
+        "00E0AE": "Subtract the low threshold from screen position.",
+        "00E0B0": "A negative residual moves the scroll toward the low side.",
+        "00E0B9": "Recompute from the high threshold.",
+        "00E0BB": "Equality needs no adjustment.",
+        "00E0BD": "A positive residual moves the scroll toward the high side."
+      }
+    },
+    {
+      "at": "00E0C0",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Y target correction.",
+      "notes": {
+        "00E0C1": "Add the signed residual to the current scroll.",
+        "00E0C3": "Store the proposed Y coordinate before the speed cap."
+      }
+    },
+    {
+      "at": "00E0C6",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Separate secondary scroll dispatcher.",
+      "notes": {
+        "00E0C8": "Use 16-bit A with the same byte-index convention as the primary dispatcher.",
+        "00E0CD": "D=$1E98. These offsets belong to the second scroll record.",
+        "00E0D0": "A nonzero +$12 skips the two history writes.",
+        "00E0D4": "Save secondary X.",
+        "00E0D8": "Save secondary Y.",
+        "00E0DA": "$1E99 selects the secondary handler by byte offset.",
+        "00E0DC": "Secondary table at $E0F3 has different targets from the primary table.",
+        "00E0E1": "Skip the secondary helper when +$00 is zero.",
+        "00E0E3": "Call $B889 before copying the secondary scroll.",
+        "00E0E8": "Publish secondary X separately from $00B5.",
+        "00E0ED": "Publish secondary Y separately from $00B7.",
+        "00E0F1": "Restore caller widths."
+      }
+    },
+    {
+      "at": "00E0F2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from secondary dispatch.",
+      "notes": {
+        "00E0F2": "No operands depend on the restored widths."
+      }
+    },
+    {
+      "at": "00E109",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Secondary mode zero.",
+      "notes": {
+        "00E109": "Select byte writes to change mode alone.",
+        "00E10D": "Set secondary mode to offset 2.",
+        "00E10F": "Return with a word accumulator."
+      }
+    },
+    {
+      "at": "00E2A2",
+      "count": 52,
+      "m": 16,
+      "x": 8,
+      "role": "Enforce existing bounds and check the player at the edges.",
+      "notes": {
+        "00E2A6": "Skip the right clamp on equality as well as when inside.",
+        "00E2A8": "Clamp scroll X to the effective maximum.",
+        "00E2AE": "Temporarily store right scroll plus the 256-pixel width.",
+        "00E2BB": "Skip player correction if player X + 8 is below that boundary.",
+        "00E2C3": "Otherwise set integer player X to the maximum scroll plus 248.",
+        "00E2CA": "Skip the left path only when scroll X is strictly greater than the minimum.",
+        "00E2CC": "The left path also runs when scroll equals the minimum.",
+        "00E2D7": "Player X minus 8 already reaches the left bound.",
+        "00E2DF": "Otherwise move player X to the minimum plus 8.",
+        "00E2E6": "If Y has not exceeded the bottom, continue directly to the top check.",
+        "00E2E8": "Clamp Y at the effective bottom.",
+        "00E2EE": "Save bottom scroll plus 224 pixels.",
+        "00E2FB": "Return if player Y minus 32 is still below that value numerically. This path skips the top check.",
+        "00E303": "Return if the low seven bits at $09FF are all clear.",
+        "00E307": "Write $7F to the byte before $09FF.",
+        "00E30A": "Call the bank $04 helper. Its semantics are outside this note.",
+        "00E312": "Skip the top write if already past the minimum.",
+        "00E314": "Set Y to the effective top."
+      }
+    },
+    {
+      "at": "00E317",
+      "count": 20,
+      "m": 16,
+      "x": 8,
+      "role": "Optional X oscillation.",
+      "notes": {
+        "00E317": "Use byte timers and phase flags.",
+        "00E31B": "On expiration clear the corresponding enable bit.",
+        "00E31F": "Keep the phase if the countdown has not expired.",
+        "00E323": "Toggle phase bit 7.",
+        "00E329": "Reload the phase timer.",
+        "00E32D": "A set phase bit skips the position write.",
+        "00E331": "Zero-extend the byte magnitude in absolute scratch.",
+        "00E337": "Select word A and clear carry.",
+        "00E33E": "Add a nonnegative offset to the clamped X scroll."
+      }
+    },
+    {
+      "at": "00E341",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "X oscillation cleanup.",
+      "notes": {
+        "00E343": "Clear only the active axis bit on duration expiry.",
+        "00E345": "Restore word accumulator on both expiry and skipped phase."
+      }
+    },
+    {
+      "at": "00E348",
+      "count": 20,
+      "m": 16,
+      "x": 8,
+      "role": "Optional Y oscillation.",
+      "notes": {
+        "00E348": "Use byte timers and phase flags.",
+        "00E34C": "On expiration clear the corresponding enable bit.",
+        "00E350": "Keep the phase if the countdown has not expired.",
+        "00E354": "Toggle phase bit 7.",
+        "00E35A": "Reload the phase timer.",
+        "00E35E": "A set phase bit skips the position write.",
+        "00E362": "Zero-extend the byte magnitude in absolute scratch.",
+        "00E368": "Select word A and clear carry.",
+        "00E36F": "Add a nonnegative offset to the clamped Y scroll."
+      }
+    },
+    {
+      "at": "00E372",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Y oscillation cleanup.",
+      "notes": {
+        "00E374": "Clear only the active axis bit on duration expiry.",
+        "00E376": "Restore word accumulator on both expiry and skipped phase."
+      }
+    },
+    {
+      "at": "00E379",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Advance the left limit, first branch.",
+      "notes": {
+        "00E379": "Read the requested left limit.",
+        "00E37D": "Skip the write entirely if this edge has settled.",
+        "00E381": "A request below current scroll uses the target and player displacement.",
+        "00E386": "Use current scroll plus the base step.",
+        "00E38A": "Store this candidate if it has not crossed the request.",
+        "00E38C": "Otherwise load the request itself."
+      }
+    },
+    {
+      "at": "00E38E",
+      "count": 21,
+      "m": 16,
+      "x": 8,
+      "role": "Advance the left limit, target and displacement branch.",
+      "notes": {
+        "00E38E": "Read player X for the left screen target.",
+        "00E395": "Subtract that target with fresh carry. Preserve the resulting carry.",
+        "00E397": "Add two and the previous carry, wrapping at 16 bits.",
+        "00E39D": "Unsigned result below four selects the request directly.",
+        "00E3A3": "Compute current minus previous player X.",
+        "00E3A6": "Keep the negative part of that displacement, replacing the other direction with zero.",
+        "00E3AC": "Add the directional displacement to the current scroll.",
+        "00E3AF": "Apply the base step toward the left edge.",
+        "00E3B3": "Keep the candidate only on the near side of the request.",
+        "00E3B5": "Snap to the requested value.",
+        "00E3B7": "Commit the effective left limit for later use."
+      }
+    },
+    {
+      "at": "00E3B9",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Advance the right limit, first branch.",
+      "notes": {
+        "00E3B9": "Read the requested right limit.",
+        "00E3BD": "Skip the write entirely if this edge has settled.",
+        "00E3C1": "A request at or above current scroll uses the target and player displacement.",
+        "00E3C6": "Use current scroll minus the base step.",
+        "00E3CA": "Store this candidate if it has not crossed the request.",
+        "00E3CC": "Otherwise load the request itself."
+      }
+    },
+    {
+      "at": "00E3CE",
+      "count": 21,
+      "m": 16,
+      "x": 8,
+      "role": "Advance the right limit, target and displacement branch.",
+      "notes": {
+        "00E3CE": "Read player X for the right screen target.",
+        "00E3D5": "Subtract that target with fresh carry. Preserve the resulting carry.",
+        "00E3D7": "Add two and the previous carry, wrapping at 16 bits.",
+        "00E3DD": "Unsigned result below four selects the request directly.",
+        "00E3E3": "Compute current minus previous player X.",
+        "00E3E6": "Keep the positive part of that displacement, replacing the other direction with zero.",
+        "00E3EC": "Add the directional displacement to the current scroll.",
+        "00E3EF": "Apply the base step toward the right edge.",
+        "00E3F3": "Keep the candidate only on the near side of the request.",
+        "00E3F5": "Snap to the requested value.",
+        "00E3F7": "Commit the effective right limit for later use."
+      }
+    },
+    {
+      "at": "00E3F9",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Advance the top limit, first branch.",
+      "notes": {
+        "00E3F9": "Read the requested top limit.",
+        "00E3FD": "Skip the write entirely if this edge has settled.",
+        "00E401": "A request below current scroll uses the target and player displacement.",
+        "00E406": "Use current scroll plus the base step.",
+        "00E40A": "Store this candidate if it has not crossed the request.",
+        "00E40C": "Otherwise load the request itself."
+      }
+    },
+    {
+      "at": "00E40E",
+      "count": 22,
+      "m": 16,
+      "x": 8,
+      "role": "Advance the top limit, target and displacement branch.",
+      "notes": {
+        "00E40E": "Read player Y for the top screen target.",
+        "00E415": "Subtract that target with fresh carry. Preserve the resulting carry.",
+        "00E41A": "Add two and the previous carry, wrapping at 16 bits.",
+        "00E420": "Unsigned result below four selects the request directly.",
+        "00E426": "Compute current minus previous player Y.",
+        "00E429": "Keep the negative part of that displacement, replacing the other direction with zero.",
+        "00E42F": "Add the directional displacement to the current scroll.",
+        "00E432": "Apply the base step toward the top edge.",
+        "00E436": "Keep the candidate only on the near side of the request.",
+        "00E438": "Snap to the requested value.",
+        "00E43A": "Commit the effective top limit for later use.",
+        "00E417": "Write the residual to absolute scratch without changing carry."
+      }
+    },
+    {
+      "at": "00E43C",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Advance the bottom limit, first branch.",
+      "notes": {
+        "00E43C": "Read the requested bottom limit.",
+        "00E440": "Skip the write entirely if this edge has settled.",
+        "00E444": "A request at or above current scroll uses the target and player displacement.",
+        "00E449": "Use current scroll minus the base step.",
+        "00E44D": "Store this candidate if it has not crossed the request.",
+        "00E44F": "Otherwise load the request itself."
+      }
+    },
+    {
+      "at": "00E451",
+      "count": 22,
+      "m": 16,
+      "x": 8,
+      "role": "Advance the bottom limit, target and displacement branch.",
+      "notes": {
+        "00E451": "Read player Y for the bottom screen target.",
+        "00E458": "Subtract that target with fresh carry. Preserve the resulting carry.",
+        "00E45D": "Add two and the previous carry, wrapping at 16 bits.",
+        "00E463": "Unsigned result below four selects the request directly.",
+        "00E469": "Compute current minus previous player Y.",
+        "00E46C": "Keep the positive part of that displacement, replacing the other direction with zero.",
+        "00E472": "Add the directional displacement to the current scroll.",
+        "00E475": "Apply the base step toward the bottom edge.",
+        "00E479": "Keep the candidate only on the near side of the request.",
+        "00E47B": "Snap to the requested value.",
+        "00E47D": "Commit the effective bottom limit for later use.",
+        "00E45A": "Write the residual to absolute scratch without changing carry."
+      }
+    },
+    {
+      "at": "00E47F",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return after all four edges.",
+      "notes": {
+        "00E47F": "Both changed and unchanged bottom paths reach this return."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Primary camera D=$1E58",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero enables the helper at $B87B.",
+      "refs": [
+        "00DFEA"
+      ]
+    },
+    {
+      "base": "Primary camera D=$1E58",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary mode. Offsets 0, 2 and 4 select the three reviewed vectors.",
+      "refs": [
+        "00DFCE",
+        "00E028"
+      ]
+    },
+    {
+      "base": "Primary camera D=$1E58",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Current integer scroll X at $1E5D in pixels.",
+      "refs": [
+        "00E02B",
+        "00E079",
+        "00E2A8",
+        "00DFF1"
+      ]
+    },
+    {
+      "base": "Primary camera D=$1E58",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Current integer scroll Y at $1E60 in pixels.",
+      "refs": [
+        "00E02F",
+        "00E05A",
+        "00E2E8",
+        "00DFF6"
+      ]
+    },
+    {
+      "base": "Primary camera D=$1E58",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Base limit change per pass in pixels, initialized to 2.",
+      "refs": [
+        "00E01F",
+        "00E386",
+        "00E3C6",
+        "00E406",
+        "00E449"
+      ]
+    },
+    {
+      "base": "Primary camera D=$1E58",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Maximum absolute ordinary follow step in pixels, initialized to 8.",
+      "refs": [
+        "00E024",
+        "00E033",
+        "00E051",
+        "00E070"
+      ]
+    },
+    {
+      "base": "Primary camera D=$1E58",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Negative follow speed stored as a 16-bit word.",
+      "refs": [
+        "00E039",
+        "00E05D",
+        "00E07C"
+      ]
+    },
+    {
+      "base": "Primary camera D=$1E58",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Previous X scroll at $1E7A, captured before follow.",
+      "refs": [
+        "00E006",
+        "00E02D",
+        "00E06C"
+      ]
+    },
+    {
+      "base": "Primary camera D=$1E58",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Previous Y scroll at $1E7C, captured before follow.",
+      "refs": [
+        "00E00A",
+        "00E031",
+        "00E04D"
+      ]
+    },
+    {
+      "base": "Primary camera D=$1E58",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "Effective left scroll bound at $1E66, in pixels. Applied before the transition.",
+      "refs": [
+        "00E2C6",
+        "00E37B",
+        "00E3B7"
+      ]
+    },
+    {
+      "base": "Primary camera D=$1E58",
+      "offset": "+$16",
+      "size": 2,
+      "meaning": "Requested left bound at $1E6E. Only the horizontal pair is adjacent.",
+      "refs": [
+        "00E012",
+        "00E379"
+      ]
+    },
+    {
+      "base": "Primary camera D=$1E58",
+      "offset": "+$2C",
+      "size": 2,
+      "meaning": "Player left screen threshold, in pixels. Shared by follow and limit advance.",
+      "refs": [
+        "00E08F",
+        "00E395",
+        "009BFB"
+      ]
+    },
+    {
+      "base": "Primary camera D=$1E58",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Effective right scroll bound at $1E68, in pixels. Applied before the transition.",
+      "refs": [
+        "00E2A2",
+        "00E3BB",
+        "00E3F7"
+      ]
+    },
+    {
+      "base": "Primary camera D=$1E58",
+      "offset": "+$18",
+      "size": 2,
+      "meaning": "Requested right bound at $1E70. Only the horizontal pair is adjacent.",
+      "refs": [
+        "00E00E",
+        "00E3B9"
+      ]
+    },
+    {
+      "base": "Primary camera D=$1E58",
+      "offset": "+$2E",
+      "size": 2,
+      "meaning": "Player right screen threshold, in pixels. Shared by follow and limit advance.",
+      "refs": [
+        "00E09A",
+        "00E3D5",
+        "009C01"
+      ]
+    },
+    {
+      "base": "Primary camera D=$1E58",
+      "offset": "+$12",
+      "size": 2,
+      "meaning": "Effective top scroll bound at $1E6A, in pixels. Applied before the transition.",
+      "refs": [
+        "00E30E",
+        "00E3FB",
+        "00E43A"
+      ]
+    },
+    {
+      "base": "Primary camera D=$1E58",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Requested top bound at $1E78. Only the horizontal pair is adjacent.",
+      "refs": [
+        "00E01A",
+        "00E3F9"
+      ]
+    },
+    {
+      "base": "Primary camera D=$1E58",
+      "offset": "+$28",
+      "size": 2,
+      "meaning": "Player top screen threshold, in pixels. Shared by follow and limit advance.",
+      "refs": [
+        "00E0AE",
+        "00E415",
+        "009BEF"
+      ]
+    },
+    {
+      "base": "Primary camera D=$1E58",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Effective bottom scroll bound at $1E6C, in pixels. Applied before the transition.",
+      "refs": [
+        "00E2E2",
+        "00E43E",
+        "00E47D"
+      ]
+    },
+    {
+      "base": "Primary camera D=$1E58",
+      "offset": "+$26",
+      "size": 2,
+      "meaning": "Requested bottom bound at $1E7E. Only the horizontal pair is adjacent.",
+      "refs": [
+        "00E016",
+        "00E43C"
+      ]
+    },
+    {
+      "base": "Primary camera D=$1E58",
+      "offset": "+$2A",
+      "size": 2,
+      "meaning": "Player bottom screen threshold, in pixels. Shared by follow and limit advance.",
+      "refs": [
+        "00E0B9",
+        "00E458",
+        "009BF5"
+      ]
+    },
+    {
+      "base": "Primary camera D=$1E58",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Offset enable bits 0 for X and 1 for Y. The dispatcher tests the low two bits of a word.",
+      "refs": [
+        "00DFD5",
+        "00DFDF",
+        "00E343",
+        "00E374"
+      ]
+    },
+    {
+      "base": "Primary camera D=$1E58",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Two independent bytes, X then Y, for remaining duration.",
+      "refs": [
+        "00E319",
+        "00E34A"
+      ]
+    },
+    {
+      "base": "Primary camera D=$1E58",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Two independent bytes, X then Y, for phase reload period.",
+      "refs": [
+        "00E327",
+        "00E358"
+      ]
+    },
+    {
+      "base": "Primary camera D=$1E58",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Two independent bytes, X then Y, for phase countdown.",
+      "refs": [
+        "00E31D",
+        "00E34E"
+      ]
+    },
+    {
+      "base": "Primary camera D=$1E58",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Two independent bytes, X then Y, for unsigned offset magnitude in pixels.",
+      "refs": [
+        "00E32F",
+        "00E360"
+      ]
+    },
+    {
+      "base": "Primary camera D=$1E58",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Two independent bytes, X then Y, for phase, with bit 7 set for skipped addition.",
+      "refs": [
+        "00E325",
+        "00E356"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X. The horizontal clamp may move it before the limit pass.",
+      "refs": [
+        "00E088",
+        "00E2C3",
+        "00E2DF",
+        "00E38E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player integer Y.",
+      "refs": [
+        "00E0A7",
+        "00E2F1",
+        "00E40E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09FA",
+      "size": 2,
+      "meaning": "Previous player integer X.",
+      "refs": [
+        "00E3A3",
+        "00E3E3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09FC",
+      "size": 2,
+      "meaning": "Previous player integer Y.",
+      "refs": [
+        "00E426",
+        "00E469"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E99",
+      "size": 1,
+      "meaning": "Secondary mode byte at offset +$01 from D=$1E98.",
+      "refs": [
+        "00E0DA",
+        "00E10D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B5",
+      "size": 4,
+      "meaning": "Primary published scroll, X then Y as two words.",
+      "refs": [
+        "00DFF3",
+        "00DFF8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B9",
+      "size": 4,
+      "meaning": "Secondary published scroll, X then Y as two words.",
+      "refs": [
+        "00E0E8",
+        "00E0ED"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00DFFE",
+      "width": 2,
+      "bank": "00",
+      "target": "00E004",
+      "use": "00DFD0",
+      "meaning": "Primary mode offset 0, initialize. Two-byte stride with no range check here."
+    },
+    {
+      "at": "00E000",
+      "width": 2,
+      "bank": "00",
+      "target": "00E02B",
+      "use": "00DFD0",
+      "meaning": "Primary mode offset 2, follow and clamp. Two-byte stride with no range check here."
+    },
+    {
+      "at": "00E002",
+      "width": 2,
+      "bank": "00",
+      "target": "00E02A",
+      "use": "00DFD0",
+      "meaning": "Primary mode offset 4, return immediately. Two-byte stride with no range check here."
+    },
+    {
+      "at": "00E0F3",
+      "width": 2,
+      "bank": "00",
+      "target": "00E109",
+      "use": "00E0DC",
+      "meaning": "Secondary mode offset zero advances to offset two. Table uses little-endian words and byte offsets."
+    },
+    {
+      "at": "00DFDB",
+      "width": 2,
+      "bank": "00",
+      "target": "00E317",
+      "use": "00DFDA",
+      "meaning": "Add the optional X offset."
+    },
+    {
+      "at": "00DFE5",
+      "width": 2,
+      "bank": "00",
+      "target": "00E348",
+      "use": "00DFE4",
+      "meaning": "Add the optional Y offset."
+    },
+    {
+      "at": "00DFE8",
+      "width": 2,
+      "bank": "00",
+      "target": "00E379",
+      "use": "00DFE7",
+      "meaning": "Update all four effective limits."
+    },
+    {
+      "at": "00E03C",
+      "width": 2,
+      "bank": "00",
+      "target": "00E0A7",
+      "use": "00E03B",
+      "meaning": "Compute target Y."
+    },
+    {
+      "at": "00E03F",
+      "width": 2,
+      "bank": "00",
+      "target": "00E088",
+      "use": "00E03E",
+      "meaning": "Compute target X."
+    },
+    {
+      "at": "00E042",
+      "width": 2,
+      "bank": "00",
+      "target": "00E069",
+      "use": "00E041",
+      "meaning": "Apply X speed limit."
+    },
+    {
+      "at": "00E045",
+      "width": 2,
+      "bank": "00",
+      "target": "00E04A",
+      "use": "00E044",
+      "meaning": "Apply Y speed limit."
+    },
+    {
+      "at": "00E048",
+      "width": 2,
+      "bank": "00",
+      "target": "00E2A2",
+      "use": "00E047",
+      "meaning": "Jump to the common clamp, reusing the return address from the mode dispatch."
+    }
+  ],
+  "gaps": [
+    "Static US ROM review and an offline comparison using measured inputs. No new emulation, input-only replay, transition timing for skipped samples or PPU validation.",
+    "The optional offset paths, exceptional bottom-edge call $04:D06A, helpers $B87B/$B889 and nonzero secondary modes need separate runtime coverage. The comparison uses ordinary non-wrapping stage coordinates.",
+    "The tables have no local range checks. Offsets other than the reviewed entries and other writers of mode, speed and thresholds were not audited."
+  ]
+}

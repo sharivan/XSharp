@@ -1,0 +1,1088 @@
+{
+  "id": "x2-capsule",
+  "game": "X2",
+  "title": "Capsule acquisition, overlay allocation and part-specific reward writes",
+  "summary": "Static X2 USA review. Actor $4D advances a timed sequence on its own schedule. When 20 charge updates remain it tries to create inbound actor $4E in the first of 15 slots with a zero header word. A failed attempt leaves the timer running. Ownership is set by the overlay after an animation advance, for each update carrying flag $40. The inbound descriptor at $2F:D886 sets that bit for two scheduled updates and the outbound script has no such marker. The ownership OR is idempotent, but its part-specific handler still runs each time. This distinction matters when comparing XSharp's one-time grant and substituted allocator to native object memory. The body ends with a stage-indexed held-word demonstration and restores six saved bytes. Actor dispatches use 8-bit A and indices as in the bounded X2 interpreters, confirmed by byte immediates, the body's SEP and the explicit width changes below. Absolute ROM data reads assume the $06/$86 LoROM mirror used in the source receipts. Indexed program jumps instead use the current code bank.",
+  "sources": [
+    "docs/parity/x2-capsule-world.md",
+    "docs/parity/x2-capsule-world-source.json",
+    "docs/parity/x2-capsule-overlay-source.json",
+    "tools/parity/extract_x2_capsule_world.py",
+    "tools/parity/extract_x2_capsule_effects.py",
+    "XSharp.Tests/NativeX2CapsuleAcquisitionMachine.cs",
+    "XSharp.Tests/NativeX2CapsuleOverlayMachine.cs",
+    "XSharp/Engine/Players/X2ArmorCapsuleAcquisitionControl.cs",
+    "XSharp/Engine/Players/X2ArmorCapsuleOverlayControl.cs",
+    "tools/parity/extract_x2_item_tracer.py",
+    "tools/parity/extract_x2_giga_crush.py"
+  ],
+  "blocks": [
+    {
+      "at": "2993C9",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Enter with word A after the two contact calls. Recover byte A for the current capsule phase.",
+      "notes": {
+        "2993C9": "Narrow A. The incoming REP #$21 at $29:939C and the preserved status on return from $08:D651 leave A wide.",
+        "2993CB": "Read phase from body +$02.",
+        "2993CD": "Call a bank-$29 word entry. The last two entries select inner contact or acquisition.",
+        "2993D0": "Request graphics after the handler returns.",
+        "2993D4": "Tail-call the common object service."
+      }
+    },
+    {
+      "at": "2994E0",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Enter acquisition on a nonzero inner-contact result.",
+      "notes": {
+        "299500": "Write the same $08 into the player field.",
+        "299503": "Increment the counter balanced at script termination.",
+        "299506": "Tick the body animation on both paths.",
+        "2994E2": "Once initialized, skip selection of animation 2.",
+        "2994E4": "Mark animation setup complete in the contact phase.",
+        "2994E8": "Start body animation 2.",
+        "2994EE": "Set the low byte of the contact descriptor address.",
+        "2994F2": "Complete the $D6ED descriptor address.",
+        "2994F4": "Test the inner contact descriptor.",
+        "2994F8": "Zero skips the acquisition handoff but still ticks the animation.",
+        "2994FC": "Select body phase $08.",
+        "2994FE": "Reset the reused substate byte for the acquisition table."
+      }
+    },
+    {
+      "at": "29950B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch acquisition by an even byte offset.",
+      "notes": {
+        "29950B": "Read body +$03 without scaling or a bounds check.",
+        "29950D": "Select one of nine 16-bit targets in the current program bank."
+      }
+    },
+    {
+      "at": "299522",
+      "count": 44,
+      "m": 8,
+      "x": 8,
+      "role": "Align X with the capsule, clear prior inputs and start the 20-update warmup.",
+      "notes": {
+        "299524": "Set substate $02.",
+        "299526": "Use 16-bit A for the position and word resets.",
+        "299530": "Clear previous held input.",
+        "299533": "Clear pressed edges.",
+        "299536": "Clear the first player motion word.",
+        "299539": "Clear the second player motion word.",
+        "299540": "Set the countdown to $14 (20).",
+        "299542": "Mirror $14 into the first scene field.",
+        "299545": "Initialize the second field to $14 as well.",
+        "299548": "Reset the selected weapon byte.",
+        "299568": "Clear only bit $04.",
+        "299572": "Write $03 to the player field.",
+        "299579": "Use the biased palette routine with X=$30 and Y=$40. It writes slots $B0 through $BF at $0460..047F.",
+        "299582": "Request palette $0100.",
+        "299586": "Restore byte indices.",
+        "299588": "Call the player cleanup service.",
+        "299592": "Request the acquisition action.",
+        "299596": "Clear the player byte after the request.",
+        "29952A": "Copy body X into the player's integer X.",
+        "29952D": "Clear held input.",
+        "29953C": "Return to byte stores.",
+        "29956D": "Write $04 to the scene field.",
+        "29957D": "Use a word-sized Y for the palette request.",
+        "29958E": "Issue command $1B."
+      }
+    },
+    {
+      "at": "29959A",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Transition from warmup into charge and seed both helper clocks.",
+      "notes": {
+        "29959A": "Predecrement the body countdown.",
+        "29959C": "Return until it reaches zero.",
+        "2995A0": "Advance to charging.",
+        "2995A4": "Load $FF (255) charge updates.",
+        "2995A8": "Set the initial palette interval to eight.",
+        "2995AA": "Set its countdown to eight.",
+        "2995AE": "Seed the palette divider with three.",
+        "2995B0": "Reset palette progress.",
+        "2995B4": "Initialize the particle divider to eight.",
+        "2995B8": "Start the spawn countdown at eight.",
+        "2995BC": "Begin at intensity one."
+      }
+    },
+    {
+      "at": "2995BF",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Tick charge particles before decrementing the phase countdown.",
+      "notes": {
+        "2995C1": "Call the particle helper with A=0.",
+        "2995C6": "Only a nonzero remainder reaches the incoming overlay check and palette clock.",
+        "2995CA": "At charge expiry select recede.",
+        "2995CE": "Load 128 updates regardless of overlay allocation."
+      }
+    },
+    {
+      "at": "2995D1",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Make one inbound request on the charge update leaving 20 ticks.",
+      "notes": {
+        "2995D5": "Skip the allocation unless the post-decrement value is exactly $14.",
+        "2995D9": "Request inbound selector 0. The caller does not save a handle or retry on failure.",
+        "2995DE": "Tail-call the palette clock with X=0."
+      }
+    },
+    {
+      "at": "2995E1",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Run the receding beam and restore palettes on expiry.",
+      "notes": {
+        "299601": "Add $0100 and the incoming carry. There is no local CLC. The existing component tests model the ordinary clear-carry path.",
+        "299605": "Request the resulting player palette second.",
+        "299609": "Restore 8-bit A and indices.",
+        "2995E3": "Call the particle helper with A=1, including on the expiry update.",
+        "2995E8": "A nonzero remainder continues the palette clock.",
+        "2995EC": "Advance to the outbound delay.",
+        "2995F0": "Set a 30-update countdown.",
+        "2995F2": "Use 16-bit A and indices.",
+        "2995F7": "Request palette $0162 first.",
+        "2995FE": "Keep only the selected weapon byte."
+      }
+    },
+    {
+      "at": "29960C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Continue palette animation on nonterminal recede updates.",
+      "notes": {
+        "29960E": "Tail-call the palette clock with X=1."
+      }
+    },
+    {
+      "at": "299611",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt an outbound overlay after the first 30-update delay.",
+      "notes": {
+        "299613": "Wait for zero.",
+        "299617": "Advance before requesting the overlay.",
+        "29961B": "Reload 30 for celebration.",
+        "29961F": "Request selector 1. There is no retry branch."
+      }
+    },
+    {
+      "at": "299623",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule celebration and the last release delay.",
+      "notes": {
+        "299625": "Do nothing until the countdown expires.",
+        "299629": "Select substate $0C.",
+        "29962D": "Load 60 release updates.",
+        "29962F": "Request the player's celebration action."
+      }
+    },
+    {
+      "at": "299634",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Back up six bytes, install temporary values and prime scripted input.",
+      "notes": {
+        "299636": "Skip all work while the release delay is active.",
+        "299638": "Clear the player field set on contact.",
+        "299643": "A seed of one fetches the first entry on the next call.",
+        "299650": "Copy backwards from index five through zero.",
+        "299654": "Read six replacement bytes from $06:F1F9.",
+        "299658": "Install those bytes in the original range.",
+        "29963D": "Enter substate $0E.",
+        "29963F": "Start with zero offset in the stage script.",
+        "29964B": "Save bytes $7E:FFC0..FFC5 at $7F:F008..F00D.",
+        "29965D": "Finish the second reverse copy."
+      }
+    },
+    {
+      "at": "299660",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Read the stage-relative script or restore the previous six bytes at its terminator.",
+      "notes": {
+        "299662": "While the current record lasts, reapply its word without fetching.",
+        "299667": "Read the stage's one-byte offset from the $D72D directory.",
+        "299673": "Anything except $FF starts a duration/held-word record.",
+        "299677": "The $FF terminator selects post-script substate $10.",
+        "299679": "Clear the first scene field.",
+        "299682": "Balance the counter increment on contact.",
+        "299690": "Return after index zero without synthesizing a new held word.",
+        "29966B": "Add the cursor with carry cleared in 8-bit A.",
+        "29966E": "Use the sum as another byte offset from the same base.",
+        "29967C": "Clear the second scene field.",
+        "29967F": "Clear the player field again.",
+        "29968B": "Restore each saved byte."
+      }
+    },
+    {
+      "at": "299693",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Consume a three-byte record and derive newly pressed bits.",
+      "notes": {
+        "299693": "Store the duration. This same update also applies the new word.",
+        "299698": "Store low input byte.",
+        "29969D": "Store high input byte.",
+        "29969F": "Three increments advance the byte cursor by one record.",
+        "2996A5": "Use 16-bit A for current, previous and pressed input.",
+        "2996AA": "Move the old held word to previous.",
+        "2996AF": "Install the script's entire held word, including simultaneous directional bits.",
+        "2996B8": "Write (new XOR previous) AND new as the pressed edges.",
+        "2996BB": "Restore byte A."
+      }
+    },
+    {
+      "at": "2996BE",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Retain the post-script check and body animation.",
+      "notes": {
+        "2996BE": "Call the common body check.",
+        "2996C2": "Carry clear skips the state change.",
+        "2996C6": "Carry set selects outer state $04.",
+        "2996C8": "Advance animation in either case."
+      }
+    },
+    {
+      "at": "29974B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve the requested direction and ask for an overlay slot.",
+      "notes": {
+        "29974B": "Save A=0 for inbound or A=1 for outbound in scratch.",
+        "29974E": "The allocator returns with 8-bit A and 16-bit indices on both paths."
+      }
+    },
+    {
+      "at": "00DAE5",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Scan exactly 15 slots at $0D18 + $40*i, 0 <= i < 15.",
+      "notes": {
+        "00DAE5": "Widen both A and indices. This is a word test, even though the caller later increments only one byte.",
+        "00DAE7": "Start at the first object slot.",
+        "00DAEA": "Read the two-byte header at X.",
+        "00DAED": "A zero word succeeds immediately.",
+        "00DAF1": "Advance by the $40-byte slot stride.",
+        "00DAF5": "The exclusive bound is $10D8. The last header tried is $1098.",
+        "00DAF8": "Continue while the next slot address is below that bound.",
+        "00DAFA": "Narrow only A for failure.",
+        "00DAFC": "Return A=1 with Z clear."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Signal a free slot with its address still in X.",
+      "notes": {
+        "00DAFF": "SEP #$22 sets Z and byte A while preserving 16-bit indices.",
+        "00DB01": "Return without allocating or clearing the record. The caller performs the writes."
+      }
+    },
+    {
+      "at": "299752",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "On success, initialize actor $4E with its animation direction and part index.",
+      "notes": {
+        "299752": "A full pool returns Z clear and skips all writes to the slot.",
+        "299754": "Increment only the low header byte after the zero-word test.",
+        "299759": "Write actor id $4E.",
+        "299762": "Read stage as a byte.",
+        "299768": "Use stage as the byte index at $86:D721. The accumulator remains 8-bit while Y is 16-bit.",
+        "29975F": "Copy the saved direction into its +$03 selector.",
+        "29976B": "Write the part index rather than its mask.",
+        "29976E": "Restore byte indices on success and failure.",
+        "299767": "TAY transfers to a 16-bit Y. The successful word load at $00:DAEA left the high accumulator byte zero, and byte loads replace only its low byte."
+      }
+    },
+    {
+      "at": "01CD45",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the overlay's outer state.",
+      "notes": {
+        "01CD45": "Read actor +$01 as an even offset.",
+        "01CD47": "Dispatch to the matching bank-$01 word entry."
+      }
+    },
+    {
+      "at": "01CD50",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize actor $4E from the selected part and player position.",
+      "notes": {
+        "01CD52": "Select the active handler on the next dispatch.",
+        "01CD54": "Clear the local +$18 field.",
+        "01CD58": "Store two in +$12.",
+        "01CD5A": "Reset +$26.",
+        "01CD5E": "Double the part index to address two-byte descriptors.",
+        "01CD60": "Read the first byte of the part's descriptor.",
+        "01CD63": "Set assembly $8D..$90.",
+        "01CD67": "Start with shared graphics $98.",
+        "01CD69": "Use the descriptor's second byte as a lookup index.",
+        "01CD72": "Combine player bits $70 with the indexed entry.",
+        "01CD78": "Set the live attributes after forcing $30.",
+        "01CD7A": "Save them for restoration at every active update.",
+        "01CD7C": "Use 16-bit A and clear carry before positioning.",
+        "01CD84": "Place the overlay 64 units above player Y.",
+        "01CD89": "Copy player X.",
+        "01CD8D": "Isolate the low part byte before doubling.",
+        "01CD92": "Read one 16-bit entry at $86:D7CF + 2*part.",
+        "01CD95": "Keep this word at +$31. No bank byte is written here.",
+        "01CD97": "Return with word A. The next actor dispatch has a fresh byte-width entry contract."
+      }
+    },
+    {
+      "at": "01CD98",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Restore attributes each active update, then handle the graphics flag after animation logic.",
+      "notes": {
+        "01CD9A": "Restore the saved attributes before testing the marker.",
+        "01CD9C": "Initialize or advance the selected animation.",
+        "01CDA2": "Carry contains animation flag bit 0. If clear, keep the existing graphics id.",
+        "01CDA8": "Read the second descriptor byte using 2*part.",
+        "01CDAB": "Switch to part-specific graphics $94..$97.",
+        "01CDAD": "Request the active graphics.",
+        "01CDB1": "Tail-call the object service."
+      }
+    },
+    {
+      "at": "01CDB5",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the selected animation once.",
+      "notes": {
+        "01CDB7": "Nonzero +$02 already ran startup and goes straight to animation advance.",
+        "01CDB9": "Mark startup complete.",
+        "01CDBD": "Outbound skips the inbound-only command.",
+        "01CDC1": "Request command $2B.",
+        "01CDC7": "Select the animation using +$03, then return without testing the reward marker."
+      }
+    },
+    {
+      "at": "01CDCC",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Process terminal and reward flags independently after advancing.",
+      "notes": {
+        "01CDCC": "Advance the animation before reading the flags.",
+        "01CDD2": "Bit 7 clear skips retirement scheduling.",
+        "01CDD6": "Set outer state $04, then continue to the reward test.",
+        "01CDD8": "BIT copies flag bit 6 into V.",
+        "01CDDA": "Return if flag $40 is clear.",
+        "01CDDE": "Clear attribute bits $0E for this update only.",
+        "01CDE2": "Read a one-byte ownership mask at $86:D7DF + part.",
+        "01CDE5": "OR the mask into ownership. No branch consumes the old-bit test from TSB.",
+        "01CDE8": "Run the part-specific writes even if the part was already marked owned."
+      }
+    },
+    {
+      "at": "01CDEB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the active handler without part writes.",
+      "notes": {
+        "01CDEB": "No reward on this update."
+      }
+    },
+    {
+      "at": "01CDEC",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retire from outer state $04.",
+      "notes": {
+        "01CDEC": "Transfer to the common removal routine."
+      }
+    },
+    {
+      "at": "01CDF0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the additional reward operations by part.",
+      "notes": {
+        "01CDF2": "Double the part id to get a byte offset into a four-word table.",
+        "01CDF4": "Use the bank-$01 table. The ordinary part indices are 0..3, with no local bounds check."
+      }
+    },
+    {
+      "at": "01CDFF",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Helmet reward writes two bytes.",
+      "notes": {
+        "01CE01": "Set the player byte at $09EE to $18.",
+        "01CE06": "Set the Item Tracer resource byte at $1FCD to $FF."
+      }
+    },
+    {
+      "at": "01CE0A",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish the special stage from the ordinary Arms route.",
+      "notes": {
+        "01CE0F": "Any stage except $0B takes the first record path.",
+        "01CE13": "Stage $0B sets only bit $80 here at $1FB1 and returns."
+      }
+    },
+    {
+      "at": "01CE17",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the first record for ordinary Arms.",
+      "notes": {
+        "01CE17": "Increment the byte at $0AE8 each time this handler runs.",
+        "01CE1A": "Clear record +$0A.",
+        "01CE1D": "Use variant zero at +$0B.",
+        "01CE20": "Clear record +$01.",
+        "01CE25": "Write $5D at record +$10."
+      }
+    },
+    {
+      "at": "01CE29",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the second record for Body and update Giga Crush.",
+      "notes": {
+        "01CE29": "Increment the byte at $0B08.",
+        "01CE2C": "Clear record +$0A.",
+        "01CE31": "Use variant one at +$0B.",
+        "01CE34": "Clear record +$01.",
+        "01CE39": "Write $5D at record +$10.",
+        "01CE3E": "TSB with $FF sets all bits in the resource at $1FCB."
+      }
+    },
+    {
+      "at": "01CE42",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the third record for Legs.",
+      "notes": {
+        "01CE42": "Increment the byte at $0B28.",
+        "01CE45": "Clear record +$0A.",
+        "01CE4A": "Use variant two at +$0B.",
+        "01CE4D": "Clear record +$01.",
+        "01CE52": "Write $5D at record +$10."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Capsule body direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even body phase offset. $06 waits for inner contact and $08 executes the acquisition table.",
+      "refs": [
+        "2993CB",
+        "2994FC"
+      ]
+    },
+    {
+      "base": "Capsule body direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Initially an animation latch in the contact phase. Reset on contact to become the even offset $00..$10 into the nine acquisition handlers.",
+      "refs": [
+        "2994E4",
+        "2994FE",
+        "29950B",
+        "299524",
+        "2995A0",
+        "2995CA",
+        "2995EC",
+        "299617",
+        "299629",
+        "29963D",
+        "299677"
+      ]
+    },
+    {
+      "base": "Capsule body direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Scheduled-update countdown, predecremented. Reloads are 20, 255, 128, 30, 30 and 60 in order.",
+      "refs": [
+        "299540",
+        "29959A",
+        "2995A4",
+        "2995C4",
+        "2995CE",
+        "2995E6",
+        "2995F0",
+        "299611",
+        "29961B",
+        "299623",
+        "29962D",
+        "299634"
+      ]
+    },
+    {
+      "base": "Capsule body direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Byte cursor relative to the start of the stage script. Advances by three after every nonterminal record.",
+      "refs": [
+        "29963F",
+        "29966B",
+        "29969F",
+        "2996A1",
+        "2996A3"
+      ]
+    },
+    {
+      "base": "Capsule body direct page",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Remaining hold duration in scheduled updates. Seeded to one and decremented before each potential fetch.",
+      "refs": [
+        "299643",
+        "299660",
+        "299693"
+      ]
+    },
+    {
+      "base": "Capsule body direct page",
+      "offset": "+$3D",
+      "size": 2,
+      "meaning": "Little-endian held input, copied in full on every nonterminal tick.",
+      "refs": [
+        "299698",
+        "29969D",
+        "2996AD"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$00A8",
+      "size": 2,
+      "meaning": "Current held word. Reset at sequence entry, overwritten from the scripted input.",
+      "refs": [
+        "29952D",
+        "2996A7",
+        "2996AF",
+        "2996B5"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$00AA",
+      "size": 2,
+      "meaning": "Prior held word used to detect rising edges.",
+      "refs": [
+        "299530",
+        "2996AA",
+        "2996B2"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$00AC",
+      "size": 2,
+      "meaning": "Rising input bits. Repeated held bits produce no additional presses.",
+      "refs": [
+        "299533",
+        "2996B8"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F4F",
+      "size": 1,
+      "meaning": "Balanced counter incremented when the inner contact is accepted and decremented on the $FF input terminator.",
+      "refs": [
+        "299503",
+        "299682"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7EFFC0",
+      "size": 6,
+      "meaning": "Bytes temporarily replaced by the six-byte sequence at $06:F1F9 for the walkout and restored on termination.",
+      "refs": [
+        "299647",
+        "299658",
+        "29968B"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7FF008",
+      "size": 6,
+      "meaning": "Backup for $7E:FFC0..FFC5. Both copies use descending indices 5..0.",
+      "refs": [
+        "29964B",
+        "299687"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Stage id used for the script directory, part mapping and special stage test.",
+      "refs": [
+        "299664",
+        "299762",
+        "01CE0A"
+      ]
+    },
+    {
+      "base": "ROM bank $86 or its $06 mirror",
+      "offset": "$D72D",
+      "size": 12,
+      "meaning": "Twelve stage offsets, addressed as single bytes relative to $D72D. Ordinary stage 1/6/7/8 offsets are $5B/$0C/$22/$32. Each points to duration, low held, high held triples ended by a single $FF.",
+      "refs": [
+        "299667",
+        "29966E",
+        "299695",
+        "29969A"
+      ]
+    },
+    {
+      "base": "ROM bank $86 or its $06 mirror",
+      "offset": "$D721",
+      "size": 12,
+      "meaning": "Byte part lookup by stage. Ordinary stages 1, 6, 7 and 8 map to indices 2, 0, 3 and 1. Entries outside the valid routes are not generally safe indices.",
+      "refs": [
+        "299768"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Temporary inbound/outbound selector saved across the object slot search.",
+      "refs": [
+        "29974B",
+        "29975C"
+      ]
+    },
+    {
+      "base": "$0D18 + $40*i, i=0..14",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Header must be zero as a word for allocation. Only its low byte is incremented on success, leaving the high outer-state byte zero.",
+      "refs": [
+        "00DAEA",
+        "299754"
+      ]
+    },
+    {
+      "base": "Actor $4E direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer dispatch offset for initialization, active or retirement. The allocator checked this byte as part of the word header.",
+      "refs": [
+        "01CD45",
+        "01CD52",
+        "01CDD6"
+      ]
+    },
+    {
+      "base": "Actor $4E direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Animation startup latch. Startup increments it once. Allocation does not itself clear the entire slot.",
+      "refs": [
+        "01CDB5",
+        "01CDB9"
+      ]
+    },
+    {
+      "base": "Actor $4E direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Direction and initial animation selector, zero for inbound or one for outbound.",
+      "refs": [
+        "29975F",
+        "01CDBB",
+        "01CDC5"
+      ]
+    },
+    {
+      "base": "Actor $4E direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Actor type $4E set in the freshly claimed slot.",
+      "refs": [
+        "299759"
+      ]
+    },
+    {
+      "base": "Actor $4E direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Part index 0 Helmet, 1 Arms, 2 Body or 3 Legs. Used directly for the ownership mask and doubled for the handler table.",
+      "refs": [
+        "29976B",
+        "01CD5C",
+        "01CDE0",
+        "01CDF0"
+      ]
+    },
+    {
+      "base": "Actor $4E direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation flags after advancement. Bit 0 switches graphics, bit 6 fires the reward, bit 7 schedules retirement.",
+      "refs": [
+        "01CD9F",
+        "01CDD0",
+        "01CDD8"
+      ]
+    },
+    {
+      "base": "Actor $4E direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Live attributes. Bits $0E are cleared only for updates with a reward marker.",
+      "refs": [
+        "01CD78",
+        "01CD9A",
+        "01CDDE"
+      ]
+    },
+    {
+      "base": "Actor $4E direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Saved baseline attributes restored at each active update.",
+      "refs": [
+        "01CD7A",
+        "01CD98"
+      ]
+    },
+    {
+      "base": "ROM bank $86 or its $06 mirror",
+      "offset": "$D7DF",
+      "size": 4,
+      "meaning": "One ownership mask per part, $01/$02/$04/$08 in ordinal order.",
+      "refs": [
+        "01CDE2"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1FD0",
+      "size": 1,
+      "meaning": "Owned parts bitset. TSB sets the selected mask without clearing other bits or gating the subsequent part-specific writes.",
+      "refs": [
+        "01CDE5"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1FCD",
+      "size": 1,
+      "meaning": "Helmet sets the Item Tracer resource byte to $FF.",
+      "refs": [
+        "01CE06"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1FCB",
+      "size": 1,
+      "meaning": "Body sets all bits in the Giga Crush resource byte.",
+      "refs": [
+        "01CE3E"
+      ]
+    },
+    {
+      "base": "$0AE8 + $20*i, i=0 Arms, 1 Body, 2 Legs",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Repeated marker processing increments this byte again. No guard checks whether this record is already active.",
+      "refs": [
+        "01CE17",
+        "01CE29",
+        "01CE42"
+      ]
+    },
+    {
+      "base": "$0AE8 + $20*i, i=0 Arms, 1 Body, 2 Legs",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Byte cleared in all three ordinary record paths.",
+      "refs": [
+        "01CE20",
+        "01CE34",
+        "01CE4D"
+      ]
+    },
+    {
+      "base": "$0AE8 + $20*i, i=0 Arms, 1 Body, 2 Legs",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "First parameter cleared to zero in all three records.",
+      "refs": [
+        "01CE1A",
+        "01CE2C",
+        "01CE45"
+      ]
+    },
+    {
+      "base": "$0AE8 + $20*i, i=0 Arms, 1 Body, 2 Legs",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Second parameter equals the record index 0/1/2, distinct from the part index 1/2/3.",
+      "refs": [
+        "01CE1D",
+        "01CE31",
+        "01CE4A"
+      ]
+    },
+    {
+      "base": "$0AE8 + $20*i, i=0 Arms, 1 Body, 2 Legs",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Common byte value $5D in each record. Its consumer is outside the reviewed blocks.",
+      "refs": [
+        "01CE25",
+        "01CE39",
+        "01CE52"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "2993DE",
+      "width": 2,
+      "bank": "29",
+      "target": "2994E0",
+      "use": "2993CD",
+      "meaning": "Body +$02 = $06. Inner contact test."
+    },
+    {
+      "at": "2993E0",
+      "width": 2,
+      "bank": "29",
+      "target": "29950B",
+      "use": "2993CD",
+      "meaning": "Body +$02 = $08. Acquisition dispatch."
+    },
+    {
+      "at": "299510",
+      "width": 2,
+      "bank": "29",
+      "target": "299522",
+      "use": "29950D",
+      "meaning": "Offset $00 starts acquisition."
+    },
+    {
+      "at": "299512",
+      "width": 2,
+      "bank": "29",
+      "target": "29959A",
+      "use": "29950D",
+      "meaning": "Offset $02 waits for warmup."
+    },
+    {
+      "at": "299514",
+      "width": 2,
+      "bank": "29",
+      "target": "2995BF",
+      "use": "29950D",
+      "meaning": "Offset $04 charges the beam."
+    },
+    {
+      "at": "299516",
+      "width": 2,
+      "bank": "29",
+      "target": "2995E1",
+      "use": "29950D",
+      "meaning": "Offset $06 recedes for a fixed time."
+    },
+    {
+      "at": "299518",
+      "width": 2,
+      "bank": "29",
+      "target": "299611",
+      "use": "29950D",
+      "meaning": "Offset $08 delays the outgoing overlay."
+    },
+    {
+      "at": "29951A",
+      "width": 2,
+      "bank": "29",
+      "target": "299623",
+      "use": "29950D",
+      "meaning": "Offset $0A delays celebration."
+    },
+    {
+      "at": "29951C",
+      "width": 2,
+      "bank": "29",
+      "target": "299634",
+      "use": "29950D",
+      "meaning": "Offset $0C prepares release and walkout."
+    },
+    {
+      "at": "29951E",
+      "width": 2,
+      "bank": "29",
+      "target": "299660",
+      "use": "29950D",
+      "meaning": "Offset $0E plays scripted input."
+    },
+    {
+      "at": "299520",
+      "width": 2,
+      "bank": "29",
+      "target": "2996BE",
+      "use": "29950D",
+      "meaning": "Offset $10 runs the post-script body check."
+    },
+    {
+      "at": "29974F",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAE5",
+      "use": "29974E",
+      "meaning": "Long call to the native word-header scanner."
+    },
+    {
+      "at": "01CD4A",
+      "width": 2,
+      "bank": "01",
+      "target": "01CD50",
+      "use": "01CD47",
+      "meaning": "Offset zero initializes the actor."
+    },
+    {
+      "at": "01CD4C",
+      "width": 2,
+      "bank": "01",
+      "target": "01CD98",
+      "use": "01CD47",
+      "meaning": "Offset two updates animation and reward markers."
+    },
+    {
+      "at": "01CD4E",
+      "width": 2,
+      "bank": "01",
+      "target": "01CDEC",
+      "use": "01CD47",
+      "meaning": "Offset four retires the actor."
+    },
+    {
+      "at": "01CDF7",
+      "width": 2,
+      "bank": "01",
+      "target": "01CDFF",
+      "use": "01CDF4",
+      "meaning": "Part 0, Helmet. Write the Item Tracer resource and player field."
+    },
+    {
+      "at": "01CDF9",
+      "width": 2,
+      "bank": "01",
+      "target": "01CE0A",
+      "use": "01CDF4",
+      "meaning": "Part 1, Arms. Separate stage $0B from the ordinary record writes."
+    },
+    {
+      "at": "01CDFB",
+      "width": 2,
+      "bank": "01",
+      "target": "01CE29",
+      "use": "01CDF4",
+      "meaning": "Part 2, Body. Prepare the middle record and set the Giga Crush resource."
+    },
+    {
+      "at": "01CDFD",
+      "width": 2,
+      "bank": "01",
+      "target": "01CE42",
+      "use": "01CDF4",
+      "meaning": "Part 3, Legs. Prepare the third record."
+    },
+    {
+      "at": "2995DA",
+      "width": 2,
+      "bank": "29",
+      "target": "29974B",
+      "use": "2995D9",
+      "meaning": "Inbound allocator request, same program bank."
+    },
+    {
+      "at": "299620",
+      "width": 2,
+      "bank": "29",
+      "target": "29974B",
+      "use": "29961F",
+      "meaning": "Outbound allocator request, same program bank."
+    },
+    {
+      "at": "01CD9D",
+      "width": 2,
+      "bank": "01",
+      "target": "01CDB5",
+      "use": "01CD9C",
+      "meaning": "Call overlay startup or advancement within bank $01."
+    },
+    {
+      "at": "01CDE9",
+      "width": 2,
+      "bank": "01",
+      "target": "01CDF0",
+      "use": "01CDE8",
+      "meaning": "Jump into the reward dispatcher after setting the ownership mask."
+    },
+    {
+      "at": "29957A",
+      "width": 3,
+      "target": "018000",
+      "use": "299579",
+      "meaning": "Biased palette entry. It adds twice the low seven bits of X to the destination byte offset."
+    }
+  ],
+  "gaps": [
+    "No live trace of slot occupancy, scheduling, interruptions or interleaving of the separate player records. Repeated INC instructions establish operations, not the final values after other controllers run.",
+    "The ordinary routes are stages 1, 6, 7 and 8. The stage $0B branch is identified only to distinguish its reward write. Its admission, scene and later player behavior are outside this review.",
+    "Particle and palette clocks, graphics services, contact and animation helpers are referenced at their callers. Their internals and exact audiovisual timing were not measured. Dynamic DBR and actor direct-page selection are assumed from the established X2 object layout."
+  ]
+}

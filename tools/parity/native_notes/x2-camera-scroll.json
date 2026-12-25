@@ -1,0 +1,787 @@
+{
+  "id": "x2-camera-scroll",
+  "game": "X2",
+  "title": "Camera follow, edge clamps and delayed lock changes",
+  "summary": "The USA foreground camera uses D=$1E58. REP #$20 at $00:DDDE establishes a 16-bit accumulator. The Stag trace records P=$15 at $00:DDE4 and 8-bit indexes, including X=$02 at $00:DDE6. Mode $02 follows vertical then horizontal targets, caps each axis separately, clamps against the current limits and may also correct player X. After the two optional shake checks at $00:DDE9..DDFC the driver advances effective limits from requested top-left coordinates. Frame 1272 demonstrates why the phases must remain separate in XSharp. A candidate Y of 1130 is clamped to 1131 before the effective minimum changes to 64. Arithmetic wraps at 16 bits. Descriptions using less or greater assume ordinary map distances where the sign bit of a difference is meaningful.",
+  "sources": [
+    "docs/physics-camera-bound-transitions.md",
+    "docs/parity/stag-camera-transition-instructions.csv",
+    "docs/parity/stag-camera-transition-writes.csv",
+    "MegaEDXCore/Research/mmx2-usa-runtime.json",
+    "XSharp.Gameplay.X2/X2CameraBoundsControl.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00DDE0",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Select foreground camera mode.",
+      "notes": {
+        "00DDE0": "Load the direct page address after REP #$20.",
+        "00DDE3": "Select the foreground camera record.",
+        "00DDE4": "Read a byte offset. The recorded mode is $02.",
+        "00DDE6": "Index the three bank-$00 words at $DE14 by byte offset. The return path first checks the two shake flags."
+      }
+    },
+    {
+      "at": "00DDFD",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Update limits, run the conditional helper and publish scroll.",
+      "notes": {
+        "00DDFD": "After the shake checks, move the four effective limits for the next follow pass.",
+        "00DE00": "Read the single-byte flag at the camera base.",
+        "00DE02": "Skip the helper on zero.",
+        "00DE04": "Call the optional helper. The Stag trace returns here with M=16 and X=8.",
+        "00DE09": "Publish camera X to $00B5.",
+        "00DE0E": "Publish camera Y to $00B7.",
+        "00DE11": "Restore the caller's direct page."
+      }
+    },
+    {
+      "at": "00DE1A",
+      "count": 18,
+      "m": 16,
+      "x": 8,
+      "role": "Initialize the camera and switch to ordinary follow.",
+      "notes": {
+        "00DE1C": "Save the initial horizontal scroll.",
+        "00DE20": "Save the initial vertical scroll.",
+        "00DE24": "Seed requested maximum X from effective maximum X.",
+        "00DE28": "Seed requested minimum X.",
+        "00DE2C": "Seed requested maximum Y.",
+        "00DE30": "Seed requested minimum Y.",
+        "00DE35": "Use two pixels per bound transition before directional motion adjustments.",
+        "00DE3A": "Use eight pixels as the movement cap for each axis.",
+        "00DE3E": "Select the second dispatch word for the next pass."
+      }
+    },
+    {
+      "at": "00DE40",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Common return and mode $04 handler.",
+      "notes": {
+        "00DE40": "Return immediately for mode $04. Initialization also falls through here. The driver still runs its post-dispatch work."
+      }
+    },
+    {
+      "at": "00DE41",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Save the initial scroll and calculate the next candidate.",
+      "notes": {
+        "00DE43": "Preserve pre-follow X.",
+        "00DE47": "Preserve pre-follow Y.",
+        "00DE4F": "Store the two's complement of the follow cap.",
+        "00DE51": "Apply the vertical focus band first.",
+        "00DE54": "Apply the horizontal focus band.",
+        "00DE57": "Limit X motion relative to the saved scroll.",
+        "00DE5A": "Limit Y motion relative to the saved scroll.",
+        "00DE5D": "Tail jump to the effective-limit clamp. Its RTS returns to the dispatcher."
+      }
+    },
+    {
+      "at": "00DE60",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Limit a downward or zero Y displacement.",
+      "notes": {
+        "00DE63": "Subtract the saved Y from the vertical candidate.",
+        "00DE65": "Use the negative cap for upward motion.",
+        "00DE69": "Keep a delta below the positive cap.",
+        "00DE6B": "Replace a larger or equal delta by the cap.",
+        "00DE70": "Write the saved scroll plus the retained delta."
+      }
+    },
+    {
+      "at": "00DE73",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Limit upward Y displacement.",
+      "notes": {
+        "00DE75": "Keep a delta at least as large as the negative cap.",
+        "00DE77": "Use the negative cap for a larger upward move.",
+        "00DE7C": "Reconstruct the bounded vertical scroll."
+      }
+    },
+    {
+      "at": "00DE7F",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Limit a rightward or zero X displacement.",
+      "notes": {
+        "00DE82": "Subtract saved X from the horizontal candidate.",
+        "00DE84": "Use the negative cap for leftward motion.",
+        "00DE88": "Keep a delta below the positive cap.",
+        "00DE8A": "Use the cap otherwise.",
+        "00DE8F": "Reconstruct the bounded horizontal scroll."
+      }
+    },
+    {
+      "at": "00DE92",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Limit leftward X displacement.",
+      "notes": {
+        "00DE94": "Keep a delta at least as large as the negative cap.",
+        "00DE96": "Use the negative cap otherwise.",
+        "00DE9B": "Write saved X plus the retained delta."
+      }
+    },
+    {
+      "at": "00DE9E",
+      "count": 14,
+      "m": 16,
+      "x": 8,
+      "role": "Compare player screen X against both horizontal targets.",
+      "notes": {
+        "00DE9E": "Read whole-pixel player X.",
+        "00DEA7": "A negative error from the left target calls for scrolling left.",
+        "00DEB2": "Equality at the right target needs no correction.",
+        "00DEB4": "A positive error from the right target calls for scrolling right."
+      }
+    },
+    {
+      "at": "00DEB7",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Apply horizontal focus error.",
+      "notes": {
+        "00DEB8": "Adding the scroll back leaves player X minus the breached target.",
+        "00DEBA": "Write an uncapped horizontal candidate."
+      }
+    },
+    {
+      "at": "00DEBD",
+      "count": 14,
+      "m": 16,
+      "x": 8,
+      "role": "Compare player screen Y against both vertical targets.",
+      "notes": {
+        "00DEBD": "Read whole-pixel player Y.",
+        "00DEC6": "A negative error from the upper target moves the view up.",
+        "00DED1": "Equality at the lower target needs no correction.",
+        "00DED3": "A positive error from the lower target moves the view down."
+      }
+    },
+    {
+      "at": "00DED6",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Apply vertical focus error.",
+      "notes": {
+        "00DED7": "Add the signed screen error to the current scroll.",
+        "00DED9": "Write the uncapped vertical candidate."
+      }
+    },
+    {
+      "at": "00E08F",
+      "count": 47,
+      "m": 16,
+      "x": 8,
+      "role": "Enforce horizontal limits, then check vertical overflow.",
+      "notes": {
+        "00E093": "A maximum at or above the candidate skips the entire right-edge player test, even on equality.",
+        "00E095": "Clamp X to its effective maximum.",
+        "00E09B": "Save the right screen edge as maximum X plus 256.",
+        "00E0A8": "Skip player correction if player X plus eight remains below the edge.",
+        "00E0B0": "Write whole-pixel player X at maximum X plus 248.",
+        "00E0B7": "Skip the left-edge test only if minimum X is below scroll X. Equality takes the test.",
+        "00E0B9": "Set X to its effective minimum.",
+        "00E0C4": "Keep the player when player X minus eight is at least minimum X.",
+        "00E0CC": "Place the player eight pixels inside the left edge.",
+        "00E0D3": "If maximum Y is at least the candidate, continue at the upper-edge check.",
+        "00E0D5": "Clamp Y to the effective maximum.",
+        "00E0DB": "Save the lower screen edge as maximum Y plus 224.",
+        "00E0E8": "Return if player Y minus 32 is below that edge. This path bypasses the minimum Y test.",
+        "00E0ED": "Test only the low seven bits of the word at $09FF.",
+        "00E0F0": "Return immediately when those bits are clear.",
+        "00E0F4": "Write a single byte of $7F at $09FE.",
+        "00E0F7": "Enter the bank-$08 handler before the upper-edge check. Its downstream effects are outside this review."
+      }
+    },
+    {
+      "at": "00E0FB",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Clamp against the current minimum Y.",
+      "notes": {
+        "00E0FB": "Direct branch from $00:E0D3 retains M=16 and X=8.",
+        "00E0FF": "Leave Y unchanged when minimum Y is lower.",
+        "00E101": "Clamp to the effective minimum. Stag frame 1272 writes $046B over $046A.",
+        "00E103": "Return to $00:DDE9. Requested limits still await processing."
+      }
+    },
+    {
+      "at": "00E166",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Update minimum X when the request reaches or crosses current scroll.",
+      "notes": {
+        "00E16A": "Skip this edge when requested and effective minimum X match.",
+        "00E16E": "A request below camera X takes the leftward release path.",
+        "00E173": "For an inward move use current scroll plus the step, independent of the prior limit.",
+        "00E177": "Accept that candidate only if it stays below the request.",
+        "00E179": "Otherwise load the exact request."
+      }
+    },
+    {
+      "at": "00E17B",
+      "count": 21,
+      "m": 16,
+      "x": 8,
+      "role": "Release minimum X toward the left.",
+      "notes": {
+        "00E182": "Subtract the left target from the player's screen X.",
+        "00E184": "Preserve the subtraction carry. A nonnegative screen coordinate below target adds two to the error, while one at or above it adds three.",
+        "00E18A": "The adjusted word below four selects the exact request. For ordinary screen coordinates this covers errors -2 through 0.",
+        "00E190": "Compute current minus prior player X in integer pixels.",
+        "00E193": "Keep negative motion only.",
+        "00E19C": "Subtract the step from scroll plus the leftward displacement.",
+        "00E1A0": "Keep this candidate if it still meets or exceeds the request.",
+        "00E1A2": "Take the requested minimum directly.",
+        "00E1A4": "Commit the effective minimum X."
+      }
+    },
+    {
+      "at": "00E1A6",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Update maximum X when the request is left of scroll.",
+      "notes": {
+        "00E1AA": "Skip an unchanged maximum.",
+        "00E1AE": "A request equal to or above camera X takes the release path.",
+        "00E1B3": "Move inward from current camera X by one step.",
+        "00E1B7": "Keep the candidate while it is at least the requested maximum.",
+        "00E1B9": "Otherwise limit the change to the request."
+      }
+    },
+    {
+      "at": "00E1BB",
+      "count": 21,
+      "m": 16,
+      "x": 8,
+      "role": "Release maximum X toward the right.",
+      "notes": {
+        "00E1C2": "Compare player screen X with the right target.",
+        "00E1C4": "Include the carry from target subtraction.",
+        "00E1CA": "Snap to the request when the adjusted error is below four.",
+        "00E1D0": "Compute horizontal player displacement.",
+        "00E1D3": "Keep nonnegative motion only.",
+        "00E1DC": "Advance from current scroll by rightward motion plus the step.",
+        "00E1E0": "Commit this candidate if still below the request.",
+        "00E1E2": "Otherwise select the requested maximum.",
+        "00E1E4": "Commit the effective maximum X."
+      }
+    },
+    {
+      "at": "00E1E6",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Update minimum Y when the request reaches or crosses scroll.",
+      "notes": {
+        "00E1EA": "Skip an unchanged minimum.",
+        "00E1EE": "A request above the camera in world space takes the upward release path.",
+        "00E1F3": "Move down by the transition step from current scroll.",
+        "00E1F7": "Keep the candidate if below the request numerically.",
+        "00E1F9": "Otherwise select the exact request."
+      }
+    },
+    {
+      "at": "00E1FB",
+      "count": 22,
+      "m": 16,
+      "x": 8,
+      "role": "Release minimum Y upward.",
+      "notes": {
+        "00E202": "Subtract the upper target from player screen Y.",
+        "00E204": "Save the error in absolute scratch $0000 without changing carry.",
+        "00E207": "Carry still comes from SBC. Stag frame 1272 has error $FFFF and carry clear, producing $0001.",
+        "00E20D": "For an adjusted word below four, bypass movement-based interpolation.",
+        "00E213": "Subtract the previous player Y.",
+        "00E216": "Keep only upward player displacement.",
+        "00E21F": "Subtract the transition step from scroll plus this displacement.",
+        "00E223": "Keep a candidate at or above the requested value numerically.",
+        "00E225": "Select the exact request, $0040 on Stag frame 1272.",
+        "00E227": "Publish the new effective minimum Y without revisiting the earlier clamp."
+      }
+    },
+    {
+      "at": "00E229",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Update maximum Y when the request is less than current scroll.",
+      "notes": {
+        "00E22D": "Return if the last limit already matches.",
+        "00E231": "A request at or above current Y numerically selects downward release.",
+        "00E236": "Step upward from current scroll.",
+        "00E23A": "Keep this value while at least the requested maximum.",
+        "00E23C": "Otherwise select the request."
+      }
+    },
+    {
+      "at": "00E23E",
+      "count": 23,
+      "m": 16,
+      "x": 8,
+      "role": "Release maximum Y downward.",
+      "notes": {
+        "00E245": "Subtract the lower target from player screen Y.",
+        "00E247": "Store the signed error in absolute scratch $0000 without changing carry.",
+        "00E24A": "Carry from the lower target comparison enters the sum.",
+        "00E250": "Snap for the same unsigned adjusted-error interval as the other three edges.",
+        "00E256": "Compute current minus prior player Y.",
+        "00E259": "Keep only downward or zero player displacement.",
+        "00E262": "Advance from current scroll by the displacement and the transition step.",
+        "00E266": "Keep that value only if it remains below the request numerically.",
+        "00E268": "Select the exact request.",
+        "00E26A": "Commit effective maximum Y.",
+        "00E26C": "Return after all four edge checks."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Camera direct page $1E58",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero enables the post-transition call to $00:B3A9.",
+      "refs": [
+        "00DE00",
+        "00DE02",
+        "00DE04"
+      ]
+    },
+    {
+      "base": "Camera direct page $1E58",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Byte offset into the camera mode table. Initialization writes $02 to select follow.",
+      "refs": [
+        "00DDE4",
+        "00DDE6",
+        "00DE3E"
+      ]
+    },
+    {
+      "base": "Camera direct page $1E58",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Current integer top-left X. Used as the base for both horizontal limit calculations.",
+      "refs": [
+        "00DE41",
+        "00DEBA",
+        "00DE8F",
+        "00E095",
+        "00E0B9",
+        "00E170",
+        "00E1B0",
+        "00DE07"
+      ]
+    },
+    {
+      "base": "Camera direct page $1E58",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Current integer top-left Y, still subject to the effective limits after the follow cap.",
+      "refs": [
+        "00DE45",
+        "00DED9",
+        "00DE70",
+        "00E0D5",
+        "00E101",
+        "00E1F0",
+        "00E233",
+        "00DE0C"
+      ]
+    },
+    {
+      "base": "Camera direct page $1E58",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Limit transition step in pixels, initialized to two.",
+      "refs": [
+        "00DE35",
+        "00E173",
+        "00E19C",
+        "00E1B3",
+        "00E1DC",
+        "00E1F3",
+        "00E21F",
+        "00E236",
+        "00E262"
+      ]
+    },
+    {
+      "base": "Camera direct page $1E58",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Positive follow movement cap per axis in pixels, initialized to eight.",
+      "refs": [
+        "00DE3A",
+        "00DE49",
+        "00DE67",
+        "00DE86"
+      ]
+    },
+    {
+      "base": "Camera direct page $1E58",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "Effective minimum top-left X. The left player inset check includes equality with scroll.",
+      "refs": [
+        "00DE26",
+        "00E0B3",
+        "00E1A4"
+      ]
+    },
+    {
+      "base": "Camera direct page $1E58",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Effective maximum top-left X. Add 256 to form the right edge of the screen.",
+      "refs": [
+        "00DE22",
+        "00E08F",
+        "00E1E4"
+      ]
+    },
+    {
+      "base": "Camera direct page $1E58",
+      "offset": "+$12",
+      "size": 2,
+      "meaning": "Effective minimum top-left Y used by the current clamp.",
+      "refs": [
+        "00DE2E",
+        "00E0FB",
+        "00E227"
+      ]
+    },
+    {
+      "base": "Camera direct page $1E58",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Effective maximum top-left Y. Add 224 to form the lower screen edge.",
+      "refs": [
+        "00DE2A",
+        "00E0CF",
+        "00E26A"
+      ]
+    },
+    {
+      "base": "Camera direct page $1E58",
+      "offset": "+$16",
+      "size": 2,
+      "meaning": "Requested minimum X. Remains distinct from its active value.",
+      "refs": [
+        "00DE28",
+        "00E166",
+        "00E1A2"
+      ]
+    },
+    {
+      "base": "Camera direct page $1E58",
+      "offset": "+$18",
+      "size": 2,
+      "meaning": "Requested maximum X in top-left coordinates.",
+      "refs": [
+        "00DE24",
+        "00E1A6",
+        "00E1E2"
+      ]
+    },
+    {
+      "base": "Camera direct page $1E58",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Negative movement cap, recomputed using complement and increment.",
+      "refs": [
+        "00DE4F",
+        "00DE73",
+        "00DE92"
+      ]
+    },
+    {
+      "base": "Camera direct page $1E58",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Requested minimum Y, copied directly on a near-target release.",
+      "refs": [
+        "00DE30",
+        "00E1E6",
+        "00E225"
+      ]
+    },
+    {
+      "base": "Camera direct page $1E58",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Horizontal scroll before following.",
+      "refs": [
+        "00DE1C",
+        "00DE43",
+        "00DE82",
+        "00DE8D",
+        "00DE99"
+      ]
+    },
+    {
+      "base": "Camera direct page $1E58",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Vertical scroll before following.",
+      "refs": [
+        "00DE20",
+        "00DE47",
+        "00DE63",
+        "00DE6E",
+        "00DE7A"
+      ]
+    },
+    {
+      "base": "Camera direct page $1E58",
+      "offset": "+$26",
+      "size": 2,
+      "meaning": "Requested maximum Y in top-left coordinates.",
+      "refs": [
+        "00DE2C",
+        "00E229",
+        "00E268"
+      ]
+    },
+    {
+      "base": "Camera direct page $1E58",
+      "offset": "+$28",
+      "size": 2,
+      "meaning": "Upper focus target in screen pixels.",
+      "refs": [
+        "00DEC4",
+        "00E202"
+      ]
+    },
+    {
+      "base": "Camera direct page $1E58",
+      "offset": "+$2A",
+      "size": 2,
+      "meaning": "Lower focus target in screen pixels.",
+      "refs": [
+        "00DECF",
+        "00E245"
+      ]
+    },
+    {
+      "base": "Camera direct page $1E58",
+      "offset": "+$2C",
+      "size": 2,
+      "meaning": "Left focus target in screen pixels.",
+      "refs": [
+        "00DEA5",
+        "00E182"
+      ]
+    },
+    {
+      "base": "Camera direct page $1E58",
+      "offset": "+$2E",
+      "size": 2,
+      "meaning": "Right focus target in screen pixels.",
+      "refs": [
+        "00DEB0",
+        "00E1C2"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Whole-pixel player X. A boundary correction writes only the integer word.",
+      "refs": [
+        "00DE9E",
+        "00E0B0",
+        "00E0CC",
+        "00E18C",
+        "00E1CC"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Whole-pixel player Y used by vertical follow and the bottom overflow test.",
+      "refs": [
+        "00DEBD",
+        "00E0DE",
+        "00E20F",
+        "00E252"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$09FA",
+      "size": 2,
+      "meaning": "Previous player integer X subtracted from current X during horizontal releases.",
+      "refs": [
+        "00E190",
+        "00E1D0"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$09FC",
+      "size": 2,
+      "meaning": "Previous player integer Y subtracted from current Y during vertical releases.",
+      "refs": [
+        "00E213",
+        "00E256"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$09FE",
+      "size": 1,
+      "meaning": "Byte set to $7F before the conditional bank-$08 call at the bottom edge.",
+      "refs": [
+        "00E0F4"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "Low seven bits gate the bank-$08 call. LDA reads a word but AND discards the entire next byte.",
+      "refs": [
+        "00E0EA",
+        "00E0ED",
+        "00E0F0"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$00B5",
+      "size": 2,
+      "meaning": "Published horizontal scroll after transition processing and the optional helper.",
+      "refs": [
+        "00DE09"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$00B7",
+      "size": 2,
+      "meaning": "Published vertical scroll after transition processing and the optional helper.",
+      "refs": [
+        "00DE0E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00DE14",
+      "width": 2,
+      "bank": "00",
+      "target": "00DE1A",
+      "use": "00DDE6",
+      "meaning": "Offset $00 in the two-byte program-bank table initializes the request words and movement constants."
+    },
+    {
+      "at": "00DE16",
+      "width": 2,
+      "bank": "00",
+      "target": "00DE41",
+      "use": "00DDE6",
+      "meaning": "Offset $02 selects ordinary follow. Recorded in the Stag trace."
+    },
+    {
+      "at": "00DE18",
+      "width": 2,
+      "bank": "00",
+      "target": "00DE40",
+      "use": "00DDE6",
+      "meaning": "Offset $04 reaches the RTS shared with the initialization tail. The dispatch site does not check the index."
+    },
+    {
+      "at": "00DDFE",
+      "width": 2,
+      "bank": "00",
+      "target": "00E166",
+      "use": "00DDFD",
+      "meaning": "Advance the four active limits after movement and any enabled shake passes."
+    },
+    {
+      "at": "00DE05",
+      "width": 2,
+      "bank": "00",
+      "target": "00B3A9",
+      "use": "00DE04",
+      "meaning": "Optional bank-local helper called before publishing scroll."
+    },
+    {
+      "at": "00DE52",
+      "width": 2,
+      "bank": "00",
+      "target": "00DEBD",
+      "use": "00DE51",
+      "meaning": "Vertical focus calculation."
+    },
+    {
+      "at": "00DE55",
+      "width": 2,
+      "bank": "00",
+      "target": "00DE9E",
+      "use": "00DE54",
+      "meaning": "Horizontal focus calculation."
+    },
+    {
+      "at": "00DE58",
+      "width": 2,
+      "bank": "00",
+      "target": "00DE7F",
+      "use": "00DE57",
+      "meaning": "Horizontal delta cap."
+    },
+    {
+      "at": "00DE5B",
+      "width": 2,
+      "bank": "00",
+      "target": "00DE60",
+      "use": "00DE5A",
+      "meaning": "Vertical delta cap."
+    },
+    {
+      "at": "00DE5E",
+      "width": 2,
+      "bank": "00",
+      "target": "00E08F",
+      "use": "00DE5D",
+      "meaning": "Tail transfer to the effective-limit clamp."
+    },
+    {
+      "at": "00E0F8",
+      "width": 3,
+      "bank": "08",
+      "target": "08DBDF",
+      "use": "00E0F7",
+      "meaning": "Long call after vertical overflow passes the player tests."
+    }
+  ],
+  "gaps": [
+    "The Stag instruction and write logs are existing captures. They confirm the frame 1272 ordering, not execution of every conditional path. Other modes, lock event writers and stage-specific scroll behavior require their own evidence.",
+    "This review stops at the $08:DBDF and $00:B3A9 call boundaries. It does not establish all player effects, rendered positions or register preservation on unobserved paths.",
+    "The compact near-target interval assumes ordinary nonnegative player screen coordinates. For wrapped or offscreen coordinates preserve the actual two subtractions and the carry entering ADC."
+  ]
+}

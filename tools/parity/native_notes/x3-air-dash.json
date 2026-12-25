@@ -1,0 +1,881 @@
+{
+  "id": "x3-air-dash",
+  "game": "X3",
+  "title": "Forward air dash, recovery and ordinary jump release",
+  "summary": "X3 changes from jump or fall to $54 on an accepted horizontal request. A forward command checks held facing direction. A button dash rejects the opposite direction and tests held Dash. Contact and input checks precede X movement, but timer underflow follows it. The stop helper selects $20 on contact bit $04 and $56 otherwise. Existing BSNES fixture horizontal steps 14 through 30 show seventeen X advances of 885 subpixels with Y fixed, including the last step into $56. In release steps 17 and 18, letting go of Dash leaves the timer at 12, Y speed at -45 and both coordinates unchanged. The next seven steps change only Y and step 26 switches to fall without motion. XSharp's split between Motion and Velocity models this distinction. Ordinary Jump release instead runs fall inline. In neons.csv, X3 trigger 205 frames 252 and 253 switch from $06.02 with VY +659 to $08.02 with VY -64 and displacements X +376 and Y +64. The ordinary fall entry reloads speed before gravity. Post-dash recovery sets +$87 bit 2, causing the next fall entry to skip that reload.",
+  "sources": [
+    "docs/parity/player-armor-source.json",
+    "docs/parity/command-dash/README.md",
+    "XSharp.Tests/Fixtures/Armor/x3-air-dash-source.json",
+    "XSharp.Tests/Fixtures/Armor/x3-air-dash.csv",
+    "docs/parity/x23-movies/README.md",
+    "XSharp/Engine/Players/ArmorAirDashControl.cs",
+    "docs/parity/x23-movies/neons.csv",
+    "docs/parity/x3-player-wait-source.json"
+  ],
+  "blocks": [
+    {
+      "at": "02D6F8",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the two packed acceleration bytes before the coordinate step. Shown for the byte-width entry.",
+      "notes": {
+        "02D6F8": "Preserve entry status.",
+        "02D6F9": "The arithmetic always runs with word A.",
+        "02D6FE": "Mask to unsigned Y acceleration at +$1E.",
+        "02D701": "Subtract VY from acceleration, then negate that result.",
+        "02D707": "Store VY minus Y acceleration.",
+        "02D70C": "Mask to the independent X acceleration at +$1F.",
+        "02D70F": "Subtract VX, then negate.",
+        "02D715": "Store VX minus X acceleration.",
+        "02D717": "Integrate the resulting velocities."
+      }
+    },
+    {
+      "at": "02D78F",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Integrate signed 8.8 velocities into 24-bit coordinates, Y positive down and native VY positive up.",
+      "notes": {
+        "02D78F": "Clear carry for the X sum.",
+        "02D795": "Commit the low word of X plus updated VX.",
+        "02D79D": "Negative VX needs $FF sign extension.",
+        "02D7A2": "Commit the extended X byte with carry.",
+        "02D7A9": "Subtract updated VY from screen Y.",
+        "02D7AB": "Store the low Y word.",
+        "02D7AF": "Start with zero sign extension.",
+        "02D7B4": "For negative VY decrement the extension byte to $FF.",
+        "02D7BB": "Subtract the extension and propagate the low-word borrow.",
+        "02D7BE": "Store the high Y byte.",
+        "02D7C0": "Restore caller flags and widths before RTL at $02:D7C1."
+      }
+    },
+    {
+      "at": "048190",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Store the default fall-speed limit. REP #$20 at $04:8180 precedes a status-preserving long call.",
+      "notes": {
+        "048190": "Load signed -1408 in 1/256 pixel units.",
+        "048193": "Install the word compared before fall integration."
+      }
+    },
+    {
+      "at": "04823F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by player state. X is a byte offset, with two bytes per bank-$04 entry.",
+      "notes": {
+        "04823F": "Load the state byte. The player entry $04:8002 forces M/X to eight bits and $04:8004 loads D=$09D8 through PEA and PLD. The substate is a separate byte.",
+        "048241": "Call the bank-$04 word at $824B plus X. Only the listed entries are considered here."
+      }
+    },
+    {
+      "at": "04845C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Decode ordinary jump substate.",
+      "notes": {
+        "04845C": "Use the byte substate directly, without scaling.",
+        "04845E": "Index the three words before $8467 by offsets $00, $02 and $04."
+      }
+    },
+    {
+      "at": "048467",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the ordinary jump, then enter the checks shared by jump substate $02.",
+      "notes": {
+        "048469": "Select the ongoing path for subsequent updates.",
+        "04846B": "Update air steering.",
+        "048470": "Issue request $08.",
+        "048474": "Prepare the player sheet.",
+        "04847C": "Select animation $01 plus +$6F.",
+        "048481": "A nonzero +$59 bypasses the fresh-input requirement.",
+        "048487": "Skip the action helper if +$3B bit 6 is also clear.",
+        "04848B": "Action check with selector $01.",
+        "048492": "Without upper contact, proceed to the speed and held-button tests.",
+        "048494": "Ceiling contact tail-calls the state request. This branch does not dispatch fall inline."
+      }
+    },
+    {
+      "at": "048497",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare steering and check the sign of native Y speed.",
+      "notes": {
+        "048497": "Zero the low byte of VX.",
+        "048499": "Clear the high byte as well.",
+        "04849B": "Zero the second acceleration byte.",
+        "04849D": "Apply held horizontal input.",
+        "0484A0": "Test the signed high byte of stored Y speed before integrating the current update.",
+        "0484A2": "Nonnegative speed reaches the Jump button test, including exactly zero.",
+        "0484A4": "Negative speed requests state $08 and resets its substate.",
+        "0484A7": "Dispatch fall during the current player update."
+      }
+    },
+    {
+      "at": "0484AA",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Letting go of Jump in an ordinary ascent dispatches fall immediately.",
+      "notes": {
+        "0484AC": "Check held +$37 bit 7, not the fresh edge.",
+        "0484AE": "Held Jump keeps the ascent path.",
+        "0484B0": "Release calls $04:A75B, which commits $08 through $04:B900 and writes $08 to +$2F.",
+        "0484B3": "Execute fall entry now. No separate jump motion ran first."
+      }
+    },
+    {
+      "at": "0484B6",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Check held Up before the normal movement call.",
+      "notes": {
+        "0484B8": "Skip the extra query if Up is clear.",
+        "0484BA": "Test the alternate transition.",
+        "0484BD": "Nonzero result rejoins normal movement.",
+        "0484C1": "Seed +$4E with $2A on acceptance.",
+        "0484C3": "Exit to the alternate state request."
+      }
+    },
+    {
+      "at": "0484C6",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the jump if no transition was taken.",
+      "notes": {
+        "0484C6": "Apply acceleration and displacement.",
+        "0484C9": "Call the post-motion helper.",
+        "0484CE": "Continue animation with $51."
+      }
+    },
+    {
+      "at": "0484D1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Countdown-only jump substate.",
+      "notes": {
+        "0484D1": "Decrement the separate delay.",
+        "0484D3": "While nonzero, return before input and movement.",
+        "0484D7": "Return to the regular $02 substate on expiry."
+      }
+    },
+    {
+      "at": "0484DA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch fall, including direct jumps from the ascent controller.",
+      "notes": {
+        "0484DA": "A freshly requested fall has substate zero.",
+        "0484DC": "Branch through bank-$04 words at $84DF plus substate."
+      }
+    },
+    {
+      "at": "0484E3",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize fall. The recovery flag controls whether speed is replaced.",
+      "notes": {
+        "0484E3": "Prepare the player sheet.",
+        "0484E8": "Set substate $02 for future updates.",
+        "0484EE": "A pending +$87 bit 2 skips the ordinary speed setup.",
+        "0484F0": "State $08 makes $AF67 read the six-byte motion record at DB:$B28A, using $B272 + 3 times the even state byte. DB=$06 supplies VX=0, VY=0 and downward acceleration $40.",
+        "0484F3": "Select the normal fall animation."
+      }
+    },
+    {
+      "at": "0484F5",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the recovery marker without resetting stored speeds.",
+      "notes": {
+        "0484F7": "Clear only +$87 bit 2.",
+        "0484FB": "Select animation $57 directly.",
+        "0484FE": "Join normal fall checks without calling $AF67."
+      }
+    },
+    {
+      "at": "048500",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Start normal fall animation and check for early landing.",
+      "notes": {
+        "048505": "Select $05 plus +$6F.",
+        "04850A": "Route nonzero +$59 to the action check.",
+        "048510": "Otherwise require fresh bit 6.",
+        "048514": "Pass the fall selector $05.",
+        "04851B": "Without floor contact, proceed to fresh-Jump and wall checks.",
+        "04851D": "Request the landing state.",
+        "048520": "Dispatch it immediately."
+      }
+    },
+    {
+      "at": "048523",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Take the ordinary release path with no fresh Jump.",
+      "notes": {
+        "048525": "Test the high byte of fresh input, distinct from held input at $04:84AC.",
+        "048527": "Clear branches to the wall checks at $04:8573. Their common movement path resumes at $04:8588."
+      }
+    },
+    {
+      "at": "048588",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Recompute steering, limit vertical speed and move.",
+      "notes": {
+        "048588": "Clear X acceleration while still in byte mode.",
+        "04858A": "Use word speeds.",
+        "04858C": "Clear VX before reapplying steering.",
+        "04858E": "The helper saves and restores processor status.",
+        "048591": "Read the fall-speed bound.",
+        "048595": "Keep VY when the 16-bit subtraction bound minus VY has its sign bit set.",
+        "048597": "Otherwise write the bound before applying gravity.",
+        "048599": "Apply acceleration and position updates. The long-call helper restores word A here.",
+        "04859C": "Apply the extra X displacement. This call returns with byte A."
+      }
+    },
+    {
+      "at": "04859F",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Check for the optional Up transition after fall movement.",
+      "notes": {
+        "04859F": "Keep byte A for controls.",
+        "0485A5": "No Up goes straight to fall animation.",
+        "0485A7": "Check whether the alternative is available.",
+        "0485AA": "A nonzero result continues normal fall.",
+        "0485AE": "Store $2A as the continuation action for the ladder mount.",
+        "0485B0": "Enter the ladder action selector."
+      }
+    },
+    {
+      "at": "0485B3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Continue ordinary falling after motion.",
+      "notes": {
+        "0485B5": "Use animation base $55."
+      }
+    },
+    {
+      "at": "048AB6",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize horizontal dash once. Speed stores use word A and byte X.",
+      "notes": {
+        "048AB6": "Read the substate as an eight-bit index.",
+        "048AB8": "Skip setup once initialized. Entry also runs the continuation check.",
+        "048ABA": "Mark $54.01 active.",
+        "048ABE": "Replace only the high byte of stored vertical speed. The low byte survives.",
+        "048AC0": "Clear the auxiliary byte on entry.",
+        "048AC4": "Issue request $0A once.",
+        "048AC8": "Prepare the player sheet.",
+        "048AD0": "Select the $16 plus +$6F animation.",
+        "048AD5": "Seed +$55 independently of the motion countdown.",
+        "048AD9": "Set +$52 to $10. The zero value still admits a motion step.",
+        "048ADB": "Widen A only for signed 8.8 speeds.",
+        "048AE0": "Keep the positive speed magnitude for future airborne admission checks.",
+        "048AE2": "Word BIT sees bit 6 of +$69 as V.",
+        "048AE4": "Right keeps +$0375. Left loads its two's complement.",
+        "048AE9": "Commit signed X speed, independent of retained Y speed.",
+        "048AEB": "Call $B658 with A wide to select the dash record at +$20. The helper returns in byte mode."
+      }
+    },
+    {
+      "at": "048AEE",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Byte-width dash continuation after setup or from substate one.",
+      "notes": {
+        "048AF0": "Load contact flags.",
+        "048AF2": "Intersect contact with the X fraction at +$04. The operand is direct page, unlike the literal $04 floor mask at $04:A7B3.",
+        "048AF6": "Clear +$2F on a nonzero intersection.",
+        "048AFA": "An active +$59 also reaches the action helper.",
+        "048B00": "Skip the helper unless +$59 or fresh +$3B bit 6 is set.",
+        "048B04": "Pass $16 before testing movement.",
+        "048B0B": "Use side mask $01 when facing right and $02 when facing left.",
+        "048B11": "Facing-side obstruction stops the dash before movement.",
+        "048B13": "Get continuation Z from the button or directional command path.",
+        "048B16": "Z clear authorizes the horizontal step.",
+        "048B18": "Stop here on release or obstruction. Timer underflow branches back here after movement."
+      }
+    },
+    {
+      "at": "048B1B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Apply X motion before testing the decremented timer.",
+      "notes": {
+        "048B1B": "Dispatch X-only motion through $04:B862 to $02:D7F3. That routine adds VX to X with sign extension and leaves Y unchanged.",
+        "048B1E": "Decrement once per accepted movement.",
+        "048B20": "$00 becomes $FF. Keep this final movement and request the stop state.",
+        "048B24": "Skip the effect if animation flag bit 6 is clear.",
+        "048B28": "Request effect $02.",
+        "048B2D": "Tail-call the animation helper with base $66."
+      }
+    },
+    {
+      "at": "048B7A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize airborne recovery and clear both speeds.",
+      "notes": {
+        "048B7C": "Subsequent updates resume at the action check.",
+        "048B7E": "Enter $56.01.",
+        "048B80": "Widen A for two complete speed words.",
+        "048B82": "Zero X speed on the first recovery update.",
+        "048B84": "Discard the retained Y word.",
+        "048B86": "Call $B645 with A wide to select the recovery record at +$20. The helper returns in byte mode."
+      }
+    },
+    {
+      "at": "048B89",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Count recovery and select the fall mode. The setup helper has already narrowed A.",
+      "notes": {
+        "048B89": "Confirm byte A before writing the two independent acceleration bytes.",
+        "048B8B": "Clear X acceleration in the second byte.",
+        "048B8F": "Set Y acceleration to $40 subpixels per update squared.",
+        "048B93": "Load eight countdown ticks, including this one.",
+        "048B95": "Prepare the player sheet.",
+        "048B9D": "Use animation $1E plus +$6F.",
+        "048BA2": "Active +$59 takes the action helper directly.",
+        "048BA8": "Otherwise require fresh +$3B bit 6.",
+        "048BAC": "Pass $1E before decrementing recovery.",
+        "048BAF": "Count this update before checking steering.",
+        "048BB1": "Only nonzero time can reach the vertical helper.",
+        "048BB3": "Both expiry and steering clear +$4F.",
+        "048BB7": "Set +$87 bit 2 while preserving other flags.",
+        "048BB9": "Request fall without another integration step. The next fall entry tests the +$87 bit just set."
+      }
+    },
+    {
+      "at": "048BBC",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Check held steering before vertical recovery movement.",
+      "notes": {
+        "048BC0": "Either held horizontal direction exits early, including on recovery entry.",
+        "048BC2": "Apply acceleration and both axes. With VX zero and +$1F zero, only Y changes. Seven neutral updates can reach this call.",
+        "048BC7": "Continue animation with selector $5A."
+      }
+    },
+    {
+      "at": "04A7A1",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Request horizontal air dash after the airborne gate has succeeded.",
+      "notes": {
+        "04A7A1": "Normalize byte widths at the common target of $04:A932 (command) and $04:A9DA (button).",
+        "04A7A5": "Pass $54 to the player state writer."
+      }
+    },
+    {
+      "at": "04A7AF",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Route a horizontal stop according to contact.",
+      "notes": {
+        "04A7AF": "Enter byte mode before reading contact.",
+        "04A7B3": "Here the mask is immediate $04, unlike $04:8AF2.",
+        "04A7B5": "On the floor branch to $04:A7A8 for state $20.",
+        "04A7B9": "Otherwise pass $56 to the state writer."
+      }
+    },
+    {
+      "at": "04AFA6",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Select horizontal speed only when directional input is present.",
+      "notes": {
+        "04AFA6": "Save the caller's widths. Jump enters with byte A and fall with word A.",
+        "04AFA7": "Normalize to byte mode for the input helper.",
+        "04AFA9": "Resolve held Left first, then Right.",
+        "04AFAC": "No steering leaves the caller's cleared VX alone.",
+        "04AFAE": "Use the full 8.8 magnitude.",
+        "04AFB4": "Facing right preserves the positive value.",
+        "04AFB6": "Invert then increment to negate leftward speed.",
+        "04AFBA": "Store signed VX.",
+        "04AFBC": "Restore the caller's flags and widths before the return at $04:AFBD."
+      }
+    },
+    {
+      "at": "04B540",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Add the extra signed X term after regular motion.",
+      "notes": {
+        "04B540": "Use word A and clear carry.",
+        "04B542": "Prepare a zero extension in scratch.",
+        "04B547": "A nonnegative +$79 keeps that zero.",
+        "04B549": "Negative values need $FF extension for the high byte.",
+        "04B54C": "Add the extra signed X displacement to the low word.",
+        "04B54E": "Store X fraction and low pixel byte.",
+        "04B550": "Retain carry while switching to byte A.",
+        "04B554": "Add the sign extension and carry.",
+        "04B557": "Commit the high X byte."
+      }
+    },
+    {
+      "at": "04B563",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve continuation for a horizontal command.",
+      "notes": {
+        "04B563": "BIT puts the origin latch bit 6 in V.",
+        "04B565": "Button origin branches to $04:B572. There, the opposite direction cancels before +$36 bit 7 is tested.",
+        "04B56B": "Facing right keeps $01. Facing left selects $02.",
+        "04B56F": "Test held forward. The caller continues only when Z is clear."
+      }
+    },
+    {
+      "at": "04B86C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the shared movement integrator. Jump and recovery use byte A, fall may enter with word A.",
+      "notes": {
+        "04B86C": "The long-call target saves and restores the incoming widths."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even byte offset into the state dispatch table. This trace follows $06 jump, $08 fall, $54 horizontal air dash and $56 recovery.",
+      "refs": [
+        "04823F"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Substate. Zero admits setup. Dash and recovery increment it once on entry.",
+      "refs": [
+        "048AB6",
+        "048ABA",
+        "048B7A",
+        "048B7E",
+        "04845C",
+        "048469",
+        "0484DA",
+        "0484E8"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "24-bit X position with low fractional byte, in 1/256 pixel units. Dash checks that same low byte against contact before deciding whether to clear +$2F.",
+      "refs": [
+        "048AF2",
+        "02D791",
+        "02D795",
+        "02D7A2"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "24-bit screen Y position, low fractional byte first. Positive native VY decreases this value.",
+      "refs": [
+        "02D7A7",
+        "02D7AB",
+        "02D7BE"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal speed. $0375 right or $FC8B left. Cleared when airborne recovery begins.",
+      "refs": [
+        "048AE9",
+        "048B82",
+        "048497",
+        "04858C",
+        "04AFBA"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 vertical speed, positive upward. Horizontal entry sets the high byte to $FF and retains the low byte. Recovery clears both bytes.",
+      "refs": [
+        "048ABE",
+        "048B84",
+        "0484A0",
+        "048593",
+        "048597",
+        "02D701",
+        "02D707"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Pair of unsigned acceleration bytes. +$1E subtracts $40 from Y speed. +$1F subtracts zero from X speed in recovery.",
+      "refs": [
+        "048B8B",
+        "048B8F",
+        "04849B",
+        "048588",
+        "02D6FC",
+        "02D70A"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Auxiliary latch. Active dash clears it if contact AND fractional X is nonzero. The fall request at $04:A75B writes $08.",
+      "refs": [
+        "048AF6"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "High byte of held input. Bits 0 and 1 are Right and Left. Either ends recovery. Bit 7 keeps an ordinary jump active until the sign or contact check exits.",
+      "refs": [
+        "04B56F",
+        "048BBC",
+        "0484AA"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "High byte of fresh input. Bit 7 gates the new Jump checks in fall. Bit 6 participates in the action checks.",
+      "refs": [
+        "048AFC",
+        "048BA4",
+        "048483",
+        "048523"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$4E",
+      "size": 1,
+      "meaning": "Recovery countdown in player updates, predecremented from eight. The ladder mount instead uses this byte for continuation action $2A.",
+      "refs": [
+        "048B93",
+        "048BAF",
+        "0485AE"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$52",
+      "size": 1,
+      "meaning": "Remaining horizontal dash counter, initialized to $10 and decremented after motion. The negative result triggers exit.",
+      "refs": [
+        "048AD9",
+        "048B1E"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$5C",
+      "size": 2,
+      "meaning": "Positive air-speed magnitude, in 1/256 pixel units per update.",
+      "refs": [
+        "048AE0",
+        "04AFB0"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Contact bits. $01 right, $02 left, $04 floor and $08 ceiling. Facing-side contact cancels dash motion. Floor contact changes stop routing.",
+      "refs": [
+        "048AF0",
+        "048B0F",
+        "04A7B1",
+        "04848E",
+        "048517"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$5F",
+      "size": 2,
+      "meaning": "Default fall-speed comparison word $FA80, or -1408 in 1/256 pixel units. Applied before gravity. It is not an invariant lower bound on the post-step velocity.",
+      "refs": [
+        "048193",
+        "048591",
+        "048595",
+        "048597"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$69",
+      "size": 1,
+      "meaning": "Facing flag. Bit 6 set means right. The wide BIT at +$68 reads this in the high byte.",
+      "refs": [
+        "048AE2",
+        "048B09",
+        "04B569",
+        "04AFB2"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$79",
+      "size": 2,
+      "meaning": "Extra signed 8.8 X displacement applied after normal motion. The horizontal dash path bypasses this helper.",
+      "refs": [
+        "04B545",
+        "04B54C"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$7E",
+      "size": 1,
+      "meaning": "Bit 6 identifies button origin when set. Clear selects the held forward direction requirement.",
+      "refs": [
+        "04B563"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$87",
+      "size": 1,
+      "meaning": "Bit 2 marks a special fall entry. Recovery sets it, then fall clears it, skips the state motion reload and selects animation $57.",
+      "refs": [
+        "048BB7",
+        "0484EC",
+        "0484F7"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "048251",
+      "width": 2,
+      "bank": "04",
+      "target": "04845C",
+      "use": "048241",
+      "meaning": "State $06, ordinary jump. Entry word at $824B + $06."
+    },
+    {
+      "at": "048253",
+      "width": 2,
+      "bank": "04",
+      "target": "0484DA",
+      "use": "048241",
+      "meaning": "State $08, fall. Jump release also goes here directly."
+    },
+    {
+      "at": "04826B",
+      "width": 2,
+      "bank": "04",
+      "target": "048B30",
+      "use": "048241",
+      "meaning": "State $20, grounded post-dash handling."
+    },
+    {
+      "at": "04829F",
+      "width": 2,
+      "bank": "04",
+      "target": "048AB6",
+      "use": "048241",
+      "meaning": "State $54, forward air dash."
+    },
+    {
+      "at": "0482A1",
+      "width": 2,
+      "bank": "04",
+      "target": "048B7A",
+      "use": "048241",
+      "meaning": "State $56, airborne recovery."
+    },
+    {
+      "at": "048461",
+      "width": 2,
+      "bank": "04",
+      "target": "048467",
+      "use": "04845E",
+      "meaning": "Jump substate zero, enter and continue."
+    },
+    {
+      "at": "048463",
+      "width": 2,
+      "bank": "04",
+      "target": "04847F",
+      "use": "04845E",
+      "meaning": "Jump substate $02, skip initialization."
+    },
+    {
+      "at": "048465",
+      "width": 2,
+      "bank": "04",
+      "target": "0484D1",
+      "use": "04845E",
+      "meaning": "Jump substate $04, decrement delay."
+    },
+    {
+      "at": "0484B1",
+      "width": 2,
+      "bank": "04",
+      "target": "04A75B",
+      "use": "0484B0",
+      "meaning": "Release sets state $08 and returns."
+    },
+    {
+      "at": "0484B4",
+      "width": 2,
+      "bank": "04",
+      "target": "0484DA",
+      "use": "0484B3",
+      "meaning": "Tail jump runs fall entry on release."
+    },
+    {
+      "at": "0484DF",
+      "width": 2,
+      "bank": "04",
+      "target": "0484E3",
+      "use": "0484DC",
+      "meaning": "Fall substate zero, including the release path."
+    },
+    {
+      "at": "0484E1",
+      "width": 2,
+      "bank": "04",
+      "target": "048508",
+      "use": "0484DC",
+      "meaning": "Fall substate $02, continue."
+    },
+    {
+      "at": "0484F1",
+      "width": 2,
+      "bank": "04",
+      "target": "04AF67",
+      "use": "0484F0",
+      "meaning": "Load ordinary falling motion. Its lookup uses the data bank, independently of the program bank."
+    },
+    {
+      "at": "04858F",
+      "width": 2,
+      "bank": "04",
+      "target": "04AFA6",
+      "use": "04858E",
+      "meaning": "Restore steering in the word-width fall path."
+    },
+    {
+      "at": "04859D",
+      "width": 2,
+      "bank": "04",
+      "target": "04B540",
+      "use": "04859C",
+      "meaning": "Apply the additional X term after ordinary fall movement."
+    },
+    {
+      "at": "048B14",
+      "width": 2,
+      "bank": "04",
+      "target": "04B563",
+      "use": "048B13",
+      "meaning": "Program-bank JSR returns the horizontal continuation decision in Z."
+    },
+    {
+      "at": "048B19",
+      "width": 2,
+      "bank": "04",
+      "target": "04A7AF",
+      "use": "048B18",
+      "meaning": "Program-bank tail call for contact, release or elapsed timer."
+    },
+    {
+      "at": "048B1C",
+      "width": 2,
+      "bank": "04",
+      "target": "04B862",
+      "use": "048B1B",
+      "meaning": "Horizontal movement wrapper. Reached before timer decrement."
+    },
+    {
+      "at": "048BC3",
+      "width": 2,
+      "bank": "04",
+      "target": "04B86C",
+      "use": "048BC2",
+      "meaning": "Vertical motion wrapper for airborne recovery."
+    },
+    {
+      "at": "04A7A6",
+      "width": 2,
+      "bank": "04",
+      "target": "04B900",
+      "use": "04A7A5",
+      "meaning": "Set state $54 and zero the substate."
+    },
+    {
+      "at": "04A7BA",
+      "width": 2,
+      "bank": "04",
+      "target": "04B900",
+      "use": "04A7B9",
+      "meaning": "Set airborne recovery state $56 and zero the substate."
+    },
+    {
+      "at": "04B86D",
+      "width": 3,
+      "bank": "02",
+      "target": "02D6F8",
+      "use": "04B86C",
+      "meaning": "Long-call operand for acceleration and both coordinate updates."
+    }
+  ],
+  "gaps": [
+    "Static decode and previously captured samples only. No new emulator run. The checked free-air release fixture does not exercise the $20 ground stop, simultaneous opposite directions, or a blocked second request.",
+    "The collision probe, firing helpers and animation scripts are called here. Their internal side effects are outside this trace.",
+    "DB=$06 for motion tables is consistent with the startup load near $00:8036 and the player wait notes. This trace does not independently establish every caller's data bank. The release path assumes no floor, fresh Jump or wall transition. Separate firing-state jump paths are outside this trace."
+  ]
+}

@@ -1,0 +1,977 @@
+{
+  "id": "x1-boomer-kuwanger",
+  "game": "X1",
+  "title": "Boomer Kuwanger warp destinations, arrival and next action",
+  "summary": "X1 USA v1.0. On a warp, a single two-bit draw selects one of three offsets from the player's current integer X or a camera-relative endpoint. The choice is latched before disappearance. Carry decides both sign and equality. Travel checks contact before comparing the moved position to the latched word. Recovery may consume a queued repeat without another action draw or a grab check. For XSharp, preserve 16-bit arithmetic, draw order, and the distinction between picking a target and actually arriving there. Static ROM review only.",
+  "sources": [
+    "docs/bosses/review/X1-BoomerKuwanger.md",
+    "docs/bosses/review/boomer-kuwanger/Contact.md",
+    "docs/bosses/review/boomer-kuwanger/Timing.md",
+    "MegaEDXCore/Research/mmx1-boomer-kuwanger.json",
+    "XSharp.Bosses.X1/Controllers/BoomerKuwangerControl.cs",
+    "XSharp.Tests/X1BoomerKuwangerControlTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Establish the regular actor direct page and eight-bit call widths.",
+      "notes": {
+        "80D500": "Select a word accumulator before loading the first slot.",
+        "80D505": "Set D to this actor. The loop advances D in $40-byte steps.",
+        "80D506": "SEP #$30 selects byte accumulator and byte indexes on each pass.",
+        "80D50A": "Skip an inactive slot.",
+        "80D50C": "Run the regular actor switch.",
+        "80D50F": "Widen A and clear carry for the next slot calculation.",
+        "80D518": "Continue below the exclusive end $1228."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Reach the event handler through a word table in bank $80.",
+      "notes": {
+        "80D54A": "Save the old integer X before combat movement.",
+        "80D54E": "Save the old integer Y.",
+        "80D550": "Return to byte A. Indexes have remained eight-bit since $80:D506.",
+        "80D556": "Event $05 becomes byte index $0A after the shift.",
+        "80D55A": "Read the little-endian handler at $80:F8FD for this event."
+      }
+    },
+    {
+      "at": "80F9E0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the bank $87 body controller.",
+      "notes": {
+        "80F9E0": "The long call preserves the slot direct page and starts with M8/X8."
+      }
+    },
+    {
+      "at": "878A7E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the primary phase.",
+      "notes": {
+        "878A7E": "Use the phase byte directly as an even byte offset.",
+        "878A80": "Combat uses offset $04."
+      }
+    },
+    {
+      "at": "878C1A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select one of five combat actions.",
+      "notes": {
+        "878C1C": "Restore the masked status bits before acting.",
+        "878C1E": "Load action as a byte offset, without doubling.",
+        "878C20": "Action $04 selects warp. Return to $87:8C23 after the substate finishes."
+      }
+    },
+    {
+      "at": "878E5A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch five warp substates.",
+      "notes": {
+        "878E5A": "Offsets $00,$02,$04,$06,$08 address consecutive two-byte entries.",
+        "878E5C": "Tail dispatch leaves the combat JSR return address on the stack."
+      }
+    },
+    {
+      "at": "878E69",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Latch the destination before starting the departure animation.",
+      "notes": {
+        "878E6B": "Switch to departure wait.",
+        "878E6D": "The chooser returns with a word accumulator on every path."
+      }
+    },
+    {
+      "at": "8790C1",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Select a target with one random draw.",
+      "notes": {
+        "8790C1": "Shared generator restores flags and hence M8/X8 before returning.",
+        "8790C5": "Keep bits 0 and 1 only.",
+        "8790C7": "Convert the value to an even offset from zero to six.",
+        "8790C9": "Widen A for coordinates. X remains a byte.",
+        "8790CB": "Dispatch within bank $87. Each destination path returns directly to $87:8E70."
+      }
+    },
+    {
+      "at": "8790D6",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Choice zero.",
+      "notes": {
+        "8790D6": "Use a distance of 28 pixels.",
+        "8790D9": "Share target sign selection."
+      }
+    },
+    {
+      "at": "8790DB",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Choice one.",
+      "notes": {
+        "8790DB": "Use a distance of 48 pixels.",
+        "8790DE": "Share target sign selection."
+      }
+    },
+    {
+      "at": "8790E0",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Choice two.",
+      "notes": {
+        "8790E0": "Use a distance of 80 pixels and fall through."
+      }
+    },
+    {
+      "at": "8790E3",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Compare the wrapped player coordinate minus 128 against camera left.",
+      "notes": {
+        "8790E3": "Temporarily store the positive offset in the destination word.",
+        "8790E9": "Subtract $80 from player X in 16 bits.",
+        "8790EC": "Reset carry. The first subtraction's borrow cannot affect the second.",
+        "8790ED": "Carry now means unsigned ((playerX - 128) & $FFFF) >= cameraLeft.",
+        "8790F0": "Reload player X without disturbing carry.",
+        "8790F3": "Equality chooses subtraction. In particular, an exact midpoint chooses left.",
+        "8790F5": "On fall-through carry is already clear, so add the exact offset.",
+        "8790F7": "Skip the subtract path."
+      }
+    },
+    {
+      "at": "8790F9",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Finish the player-relative target.",
+      "notes": {
+        "8790F9": "Carry is set on entry, so subtract the exact offset.",
+        "8790FB": "Replace the temporary distance with the final integer X on both paths."
+      }
+    },
+    {
+      "at": "8790FE",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Choice three uses camera-relative endpoints.",
+      "notes": {
+        "879101": "Compare body X against player X as unsigned words.",
+        "879107": "A body at or right of the player keeps offset 32, including a tie.",
+        "879109": "A body left of the player selects 224.",
+        "87910C": "Discard the comparison carry before adding the camera origin.",
+        "879110": "Commit the absolute endpoint, with no player-relative offset."
+      }
+    },
+    {
+      "at": "878E70",
+      "count": 14,
+      "m": 16,
+      "x": 8,
+      "role": "Fix the horizontal velocity from the latched destination.",
+      "notes": {
+        "878E70": "The chooser leaves M16. REP keeps that width.",
+        "878E75": "Subtract current integer X from the target to set carry.",
+        "878E7A": "A target at or right of the body keeps +$0800, including equality.",
+        "878E7C": "A smaller target selects -$0800.",
+        "878E7F": "Store signed 8.8 velocity, eight pixels per movement update.",
+        "878E81": "Restore M8 for the selector and sound request.",
+        "878E85": "Request selector index two through the horn-dependent helper.",
+        "878E8A": "Issue departure command $50."
+      }
+    },
+    {
+      "at": "878E8F",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the departure marker and then for flicker expiry.",
+      "notes": {
+        "878E91": "If marker bit 7 is clear, advance the script instead.",
+        "878E95": "With the marker set, return while the countdown is nonzero.",
+        "878E99": "Arm travel for the next dispatch, without moving now.",
+        "878E9D": "Refresh flicker to two."
+      }
+    },
+    {
+      "at": "878EA0",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Detect the first update that sets the marker.",
+      "notes": {
+        "878EA0": "Advance the animation script.",
+        "878EA6": "Skip hiding while the new marker is clear.",
+        "878EAA": "Start a 20-count flicker.",
+        "878EAE": "Set the hidden latch."
+      }
+    },
+    {
+      "at": "878EB1",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Apply travel before the arrival tests.",
+      "notes": {
+        "878EB3": "Keep refreshing the short flicker while moving.",
+        "878EB5": "Apply the horizontal velocity before testing distance.",
+        "878EB9": "Resolve horizontal terrain at the moved position.",
+        "878EBF": "Inspect only the two side-contact bits.",
+        "878EC1": "Either bit skips the coordinate snap, preserving the terrain result.",
+        "878EC8": "Compute moved integer X minus latched target.",
+        "878ECA": "If there is no borrow, the difference is already the magnitude.",
+        "878ECC": "Otherwise complement and increment for the word magnitude.",
+        "878ED0": "Test against five pixels.",
+        "878ED3": "Distances of five or more continue travel via the common return.",
+        "878ED7": "Snap the integer coordinate only at distances zero through four."
+      }
+    },
+    {
+      "at": "878ED9",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Start arrival after a wall stop or a successful snap.",
+      "notes": {
+        "878ED9": "The wall path arrives with M8 and the snap path with M16. SEP makes both byte-wide.",
+        "878EDD": "Select reappearance.",
+        "878EE1": "Issue command $50 again.",
+        "878EE7": "Set the second 20-count flicker."
+      }
+    },
+    {
+      "at": "878EE9",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Normalize accumulator width on all travel exits.",
+      "notes": {
+        "878EE9": "M16 on the distance branch or M8 after arrival. Return with M8 in both cases."
+      }
+    },
+    {
+      "at": "878EEC",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Reveal after the second flicker.",
+      "notes": {
+        "878EEC": "Update facing toward the player.",
+        "878EF2": "Keep waiting while the counter remains nonzero.",
+        "878EF6": "Install idle selector zero.",
+        "878EFC": "Select recovery substate $08.",
+        "878F00": "Load eight recovery updates.",
+        "878F02": "Clear the hidden latch."
+      }
+    },
+    {
+      "at": "878F05",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve recovery expiry and the queued repeat fast path.",
+      "notes": {
+        "878F05": "Refresh facing.",
+        "878F09": "Advance the idle script.",
+        "878F0D": "Count down one recovery update.",
+        "878F0F": "Before expiry skip the random action and still check for a grab.",
+        "878F13": "Only an empty queue permits an action draw.",
+        "878F15": "Consume one additional warp.",
+        "878F17": "Clear the substate while retaining action $04.",
+        "878F19": "Return before both the action roll and the close-range override."
+      }
+    },
+    {
+      "at": "878F1A",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Draw first, then select the far or near row by unsigned separation.",
+      "notes": {
+        "878F1A": "Consume one shared draw on expiry without a repeat.",
+        "878F1E": "The low nibble supplies a byte index 0 through 15 for either row.",
+        "878F27": "Compute player X minus body X now, independent of the old target.",
+        "878F29": "Skip negation for a nonnegative separation.",
+        "878F2F": "Use the magnitude in whole pixels.",
+        "878F32": "Return to M8 without changing comparison carry.",
+        "878F34": "Distances 0 through 127 use the near row.",
+        "878F36": "With DBR $86, distance >=128 uses $C5C3. Rolls 0..4 throw, 5..11 warp, 12..15 dash.",
+        "878F39": "Skip the near-row load."
+      }
+    },
+    {
+      "at": "878F3B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Commit the ordinary selection, subject to a grab override.",
+      "notes": {
+        "878F3B": "With DBR $86, $C5D3 entries 0..9 warp and 10..15 dash.",
+        "878F3E": "Store an even byte offset for the combat dispatcher.",
+        "878F40": "Start the new action at substate zero.",
+        "878F42": "Try a grab even after consuming an action roll. Earlier recovery ticks also enter here."
+      }
+    },
+    {
+      "at": "879113",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Check the close-range override.",
+      "notes": {
+        "879115": "Set the low byte of the reach limit to 32.",
+        "879118": "Clear the high byte for a word comparison.",
+        "87911B": "Evaluate horn, latches, distance, facing and ground.",
+        "87911E": "A failed check preserves the current action.",
+        "879122": "A successful check replaces the selection with action $06.",
+        "879124": "Restart the grab at substate zero.",
+        "879126": "Clear the trail link."
+      }
+    },
+    {
+      "at": "879131",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Reject blocked grabs and test a player to the left.",
+      "notes": {
+        "87913B": "Any bit in the combined horn-away, grab, $0C32 or $1F0C bytes blocks this attempt.",
+        "879143": "Subtract the body coordinate from player X.",
+        "879145": "Take the right-side test for equality too.",
+        "87914B": "Compare the positive magnitude against the scratch word.",
+        "879150": "Reject distance >=32 for the warp caller.",
+        "879156": "After two shifts carry holds facing bit 6. A right-facing body cannot grab left.",
+        "879158": "Both facing paths require the ground flag."
+      }
+    },
+    {
+      "at": "87915A",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Test a player on the right or at exactly the same X.",
+      "notes": {
+        "87915A": "Use the nonnegative difference directly.",
+        "87915F": "Reject the reach limit itself and all greater separations.",
+        "879165": "Require the right-facing bit.",
+        "87916A": "Return the player's ground bit as the success result."
+      }
+    },
+    {
+      "at": "87916D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Report an ineligible grab.",
+      "notes": {
+        "87916D": "Return zero to keep the previous selection."
+      }
+    },
+    {
+      "at": "879015",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "At recoil expiry, check whether to start or resume a warp chain.",
+      "notes": {
+        "879017": "Horn away diverts to the interrupted-action dispatcher.",
+        "87901B": "A pending queue bypasses the HP gate and both draws.",
+        "87901F": "Use the low seven HP bits.",
+        "879023": "HP >=17 cannot start a fresh chain here.",
+        "879025": "Draw the chain decision.",
+        "87902D": "Only a low nibble below six permits a second draw.",
+        "87902F": "Draw the repeat count independently of the decision index.",
+        "879036": "Add six to the low three bits with carry clear.",
+        "879038": "Store 6..13 additional warps. Starting the first warp does not debit this queue.",
+        "87903C": "Commit the warp action directly.",
+        "87903E": "Start a new destination choice on the next dispatch."
+      }
+    },
+    {
+      "at": "879041",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch a non-chain recoil exit.",
+      "notes": {
+        "879041": "Use the saved action as an even offset.",
+        "879043": "For a previously interrupted warp, use the word at $87:904A."
+      }
+    },
+    {
+      "at": "87906A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Decide whether to restart the interrupted warp.",
+      "notes": {
+        "87906E": "Substate $04 or later falls back to the dash path.",
+        "879072": "Only setup or departure can restart warp via this branch.",
+        "879074": "Force a fresh choice, even when a previous target was already stored."
+      }
+    },
+    {
+      "at": "878CC9",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "On the surviving combat path, gate contact and decrement flicker after the action.",
+      "notes": {
+        "878CCB": "Hidden suppresses the physical contact call.",
+        "878CCF": "Flicker alone also suppresses that call.",
+        "878CD1": "Evaluate physical contact only when both bytes are zero.",
+        "878CDA": "Skip the actor latch write if any low player status bit is set.",
+        "878CDE": "Set the contact latch.",
+        "878CE0": "Run the existing grab follow-up before the display decision.",
+        "878CE5": "Zero proceeds directly to the display path.",
+        "878CE8": "Store the decremented count on the same update that set it. Twenty becomes nineteen.",
+        "878CEB": "An even remaining count takes the display path. Odd returns early."
+      }
+    },
+    {
+      "at": "878CEE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Forward to the display service.",
+      "notes": {
+        "878CEE": "Long tail transfer on visible updates."
+      }
+    },
+    {
+      "at": "849086",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Shared draw used for destination, recovery and recoil decisions.",
+      "notes": {
+        "849086": "Preserve caller status including both width flags.",
+        "84908E": "Compute three times the old word modulo 65536 with the shift carry cleared.",
+        "849091": "Move the high product byte into the low accumulator byte.",
+        "849094": "Store this byte as the new seed high byte.",
+        "849098": "Add the old low seed byte with carry clear, keeping eight bits.",
+        "84909B": "The new low seed byte is also the result in A.",
+        "84909E": "Restore the incoming status, including byte A for the callers here."
+      }
+    },
+    {
+      "at": "84909F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the requesting action.",
+      "notes": {
+        "84909F": "The three reviewed decision sites and the count draw all enter with M8/X8."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Kuwanger actor direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary phase offset. Combat is $04.",
+      "refs": [
+        "878A7E"
+      ]
+    },
+    {
+      "base": "Kuwanger actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Combat table byte offset. Dash $00, throw $02, warp $04, grab $06, recoil $08.",
+      "refs": [
+        "878C1E",
+        "878F3E",
+        "879122",
+        "87903C",
+        "879072"
+      ]
+    },
+    {
+      "base": "Kuwanger actor direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Warp phase offset. Setup $00, departure $02, movement $04, arrival $06, recovery $08. Recoil can inspect the interrupted phase.",
+      "refs": [
+        "878E5A",
+        "878E6B",
+        "878E99",
+        "878EDD",
+        "878EFC",
+        "878F17",
+        "87906A"
+      ]
+    },
+    {
+      "base": "Kuwanger actor direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer world X in pixels. The snap writes these two bytes, leaving the fractional byte at +$04 untouched.",
+      "refs": [
+        "8790FE",
+        "878E75",
+        "878EC5",
+        "878ED7",
+        "878F27"
+      ]
+    },
+    {
+      "base": "Kuwanger actor direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Regular event ID $05 indexes the two-byte dispatch vector after doubling.",
+      "refs": [
+        "80D556"
+      ]
+    },
+    {
+      "base": "Kuwanger actor direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script marker. Bit 7 switches departure from advancing the script to waiting for flicker.",
+      "refs": [
+        "878E8F",
+        "878EA4"
+      ]
+    },
+    {
+      "base": "Kuwanger actor direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing in bit 6. Set for right, clear for left in the grab test.",
+      "refs": [
+        "879152",
+        "879161"
+      ]
+    },
+    {
+      "base": "Kuwanger actor direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in units of 1/256 pixel per movement update.",
+      "refs": [
+        "878E7F",
+        "878EB5"
+      ]
+    },
+    {
+      "base": "Kuwanger actor direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP in bits 0..6. The recoil chain gate accepts values below 17.",
+      "refs": [
+        "87901D",
+        "87901F"
+      ]
+    },
+    {
+      "base": "Kuwanger actor direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Either horizontal contact bit in mask $03 terminates travel without snapping.",
+      "refs": [
+        "878EBD",
+        "878EBF"
+      ]
+    },
+    {
+      "base": "Kuwanger actor direct page",
+      "offset": "+$32",
+      "size": 1,
+      "meaning": "Additional warp count. Positive values win over the ordinary action draw on the last recovery tick.",
+      "refs": [
+        "879038",
+        "879019",
+        "878F11",
+        "878F15"
+      ]
+    },
+    {
+      "base": "Kuwanger actor direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Recovery timer initialized to eight and predecremented at recovery dispatch.",
+      "refs": [
+        "878F00",
+        "878F0D"
+      ]
+    },
+    {
+      "base": "Kuwanger actor direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Nonzero while the horn is away. This blocks the recoil chain gate and close-range override.",
+      "refs": [
+        "879015",
+        "879131"
+      ]
+    },
+    {
+      "base": "Kuwanger actor direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Hidden latch, set on departure marker and cleared after arrival flicker.",
+      "refs": [
+        "878EAE",
+        "878F02",
+        "878CC9"
+      ]
+    },
+    {
+      "base": "Kuwanger actor direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Flicker countdown. Counts of 20 bracket movement, which refreshes it to two. Contact reads it before decrement.",
+      "refs": [
+        "878EAA",
+        "878EB3",
+        "878EE7",
+        "878EF0",
+        "878CCD",
+        "878CE8"
+      ]
+    },
+    {
+      "base": "Kuwanger actor direct page",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Temporary positive offset for draws 0..2, then the latched integer world X destination for all four draws.",
+      "refs": [
+        "8790E3",
+        "8790F5",
+        "8790F9",
+        "8790FB",
+        "879110",
+        "878E72",
+        "878EC8"
+      ]
+    },
+    {
+      "base": "Kuwanger actor direct page",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Saved action offset used when recoil does not directly force another warp.",
+      "refs": [
+        "879041"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0BA6",
+      "size": 2,
+      "meaning": "Shared generator state. The returned byte is the updated low byte.",
+      "refs": [
+        "849089",
+        "849094",
+        "84909B"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player integer world X. Sampled at setup and again after travel for the next action.",
+      "refs": [
+        "8790E5",
+        "8790F0",
+        "879101",
+        "878F23"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Camera left in world pixels. Supplies the comparison origin and the endpoint base.",
+      "refs": [
+        "8790ED",
+        "87910D"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Temporary exclusive grab distance in pixels, initialized to 32 for the recovery check.",
+      "refs": [
+        "879115",
+        "879118",
+        "87914B",
+        "87915A"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$C5C3",
+      "size": 16,
+      "meaning": "Sixteen one-byte combat offsets for distance at least 128. Index is the low nibble of the draw.",
+      "refs": [
+        "878F36"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$C5D3",
+      "size": 16,
+      "meaning": "Sixteen one-byte combat offsets for distance below 128. Index is the low nibble of the draw.",
+      "refs": [
+        "878F3B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D50D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Regular active-slot call."
+    },
+    {
+      "at": "80F8FD",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9E0",
+      "use": "80D55A",
+      "meaning": "Event $05 word at $F8F3 + 2*5 in bank $80."
+    },
+    {
+      "at": "80F9E1",
+      "width": 3,
+      "bank": "87",
+      "target": "878A7E",
+      "use": "80F9E0",
+      "meaning": "Long entry into the event $05 controller."
+    },
+    {
+      "at": "878A87",
+      "width": 2,
+      "bank": "87",
+      "target": "878C1A",
+      "use": "878A80",
+      "meaning": "Third primary phase, at byte offset four."
+    },
+    {
+      "at": "878CF2",
+      "width": 2,
+      "bank": "87",
+      "target": "878CFC",
+      "use": "878C20",
+      "meaning": "Dash. Bank $87 word at table offset $00."
+    },
+    {
+      "at": "878CF4",
+      "width": 2,
+      "bank": "87",
+      "target": "878DE6",
+      "use": "878C20",
+      "meaning": "Throw. Bank $87 word at table offset $02."
+    },
+    {
+      "at": "878CF6",
+      "width": 2,
+      "bank": "87",
+      "target": "878E5A",
+      "use": "878C20",
+      "meaning": "Warp. Bank $87 word at table offset $04."
+    },
+    {
+      "at": "878CF8",
+      "width": 2,
+      "bank": "87",
+      "target": "878F46",
+      "use": "878C20",
+      "meaning": "Grab. Bank $87 word at table offset $06."
+    },
+    {
+      "at": "878CFA",
+      "width": 2,
+      "bank": "87",
+      "target": "878FF4",
+      "use": "878C20",
+      "meaning": "Recoil. Bank $87 word at table offset $08."
+    },
+    {
+      "at": "878E5F",
+      "width": 2,
+      "bank": "87",
+      "target": "878E69",
+      "use": "878E5C",
+      "meaning": "Target setup. Bank $87 word at table offset $00."
+    },
+    {
+      "at": "878E61",
+      "width": 2,
+      "bank": "87",
+      "target": "878E8F",
+      "use": "878E5C",
+      "meaning": "Departure. Bank $87 word at table offset $02."
+    },
+    {
+      "at": "878E63",
+      "width": 2,
+      "bank": "87",
+      "target": "878EB1",
+      "use": "878E5C",
+      "meaning": "Horizontal travel. Bank $87 word at table offset $04."
+    },
+    {
+      "at": "878E65",
+      "width": 2,
+      "bank": "87",
+      "target": "878EEC",
+      "use": "878E5C",
+      "meaning": "Arrival. Bank $87 word at table offset $06."
+    },
+    {
+      "at": "878E67",
+      "width": 2,
+      "bank": "87",
+      "target": "878F05",
+      "use": "878E5C",
+      "meaning": "Recovery. Bank $87 word at table offset $08."
+    },
+    {
+      "at": "8790CE",
+      "width": 2,
+      "bank": "87",
+      "target": "8790D6",
+      "use": "8790CB",
+      "meaning": "28-pixel offset. Bank $87 word at table offset $00."
+    },
+    {
+      "at": "8790D0",
+      "width": 2,
+      "bank": "87",
+      "target": "8790DB",
+      "use": "8790CB",
+      "meaning": "48-pixel offset. Bank $87 word at table offset $02."
+    },
+    {
+      "at": "8790D2",
+      "width": 2,
+      "bank": "87",
+      "target": "8790E0",
+      "use": "8790CB",
+      "meaning": "80-pixel offset. Bank $87 word at table offset $04."
+    },
+    {
+      "at": "8790D4",
+      "width": 2,
+      "bank": "87",
+      "target": "8790FE",
+      "use": "8790CB",
+      "meaning": "Camera-relative endpoint. Bank $87 word at table offset $06."
+    },
+    {
+      "at": "878E6E",
+      "width": 2,
+      "bank": "87",
+      "target": "8790C1",
+      "use": "878E6D",
+      "meaning": "Choose and latch the destination."
+    },
+    {
+      "at": "87904A",
+      "width": 2,
+      "bank": "87",
+      "target": "87906A",
+      "use": "879043",
+      "meaning": "Saved action $04 selects the interrupted-warp check."
+    },
+    {
+      "at": "878F43",
+      "width": 2,
+      "bank": "87",
+      "target": "879113",
+      "use": "878F42",
+      "meaning": "Check for grab after the ordinary selection or during recovery."
+    },
+    {
+      "at": "87911C",
+      "width": 2,
+      "bank": "87",
+      "target": "879131",
+      "use": "87911B",
+      "meaning": "Shared reach and facing test."
+    },
+    {
+      "at": "8790C2",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "8790C1",
+      "meaning": "Destination choice uses the shared draw."
+    },
+    {
+      "at": "878F1B",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "878F1A",
+      "meaning": "Post-warp action uses the shared draw."
+    },
+    {
+      "at": "879026",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "879025",
+      "meaning": "Chain eligibility uses the shared draw."
+    },
+    {
+      "at": "879030",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "87902F",
+      "meaning": "Repeat count uses the shared draw."
+    },
+    {
+      "at": "878EB6",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "use": "878EB5",
+      "meaning": "Horizontal integration precedes collision."
+    },
+    {
+      "at": "878EBA",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "878EB9",
+      "meaning": "Horizontal terrain resolution precedes the contact-bit test."
+    }
+  ],
+  "gaps": [
+    "The absolute indexed choice loads assume DBR $86 as in the X1 research record. The table contents were checked against this ROM. The outer data-bank setup and concurrent consumers of the shared random state are outside these blocks.",
+    "A target zero through three pixels away can be passed by the first eight-pixel step without satisfying the under-five test. For an exact tie the step goes right. This is a static no-obstruction consequence, with no claim that a specific fight reached it. A four-pixel difference instead lands within snap range.",
+    "Six through thirteen repeats plus the initial warp mean seven through fourteen warps only if uninterrupted. A grab on an earlier recovery tick or a hit can alter the sequence. No distribution, live encounter parity or original frame timing was measured.",
+    "The combat tail shown applies after the surviving actor branch. Weapon handling, death, animation scripts and detailed terrain response are outside the reviewed paths."
+  ]
+}

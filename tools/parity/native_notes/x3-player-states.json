@@ -1,0 +1,1288 @@
+{
+  "id": "x3-player-states",
+  "game": "X3",
+  "title": "Player dispatch, walk startup and direction-dependent ground speed",
+  "summary": "Static review of the USA X3 revision. Player phase +$01 selects the action dispatcher. Action +$02 and phase +$03 are already byte offsets into word tables. Idle writes a requested walk state without calling the mover. On an uninterrupted start, action $02 loads a five-count timer and decrements it immediately, making four horizontal moves of magnitude $0100 before a fifth pass selects action $04 without moving. Releasing direction during $04 loads a ten-count resume window, whereas contact in the held direction clears it. Idle initialization leaves the counter alone. Decision passes decrement it before checking for a fast resume. On $04, the prior velocity sign or stationary facing determines the speed class, while current input determines the new sign. In XSharp compare state, stored speed and displacement independently, especially at reversal and the no-move transitions.",
+  "sources": [
+    "docs/parity/x3-player-wait.md",
+    "docs/parity/x3-player-wait-source.json",
+    "tools/parity/extract_armor_source.py",
+    "XSharp/Engine/Entities/Player.cs"
+  ],
+  "blocks": [
+    {
+      "at": "048000",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Establish player direct page and collect contact bits.",
+      "notes": {
+        "048000": "Save status, then the caller direct page. Initial widths are immaterial to PHP and PHD.",
+        "048002": "SEP sets 8-bit accumulator and indexes for player dispatch.",
+        "048004": "Push the player base $09D8 for PLD.",
+        "048008": "Compute the movement class before this pass, separately from the later walk refresh.",
+        "048012": "Publish their union to +$5E.",
+        "04800E": "Combine two contact bytes."
+      }
+    },
+    {
+      "at": "048014",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Combine control words before choosing the player handler.",
+      "notes": {
+        "048014": "Combine the global byte with +$30 and +$88.",
+        "048030": "Save +$3A to +$A0 before the merge.",
+        "048034": "Combine the two auxiliary input masks.",
+        "048039": "When bit $4000 is absent, skip clearing it in the three destination words.",
+        "048043": "Set auxiliary +$9C bits in the held control word.",
+        "048047": "Set auxiliary +$9E bits in the action input word.",
+        "04801B": "Save the combined flags in +$8A.",
+        "04801D": "Run the five preliminary player services before merging input.",
+        "04802C": "Widen A to operate on complete control words.",
+        "04803B": "Clear only $4000 in +$36, +$3A and +$A0."
+      }
+    },
+    {
+      "at": "048049",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Choose the outer player handler after input preparation.",
+      "notes": {
+        "048049": "Restore 8-bit accumulator after the control-word merge. Indexes remain 8-bit.",
+        "048054": "Use the phase byte as an unscaled table offset.",
+        "048056": "Call the bank-$04 word at $80BF+X. Offset $02 enters the active pass."
+      }
+    },
+    {
+      "at": "0481D0",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Test an early diversion before ordinary player actions.",
+      "notes": {
+        "0481D3": "Zero or negative values bypass this diversion.",
+        "0481DB": "Action $1A skips the diversion too.",
+        "0481DF": "A zero +$27 continues to the main pass.",
+        "0481E1": "Tail transfer outside this review."
+      }
+    },
+    {
+      "at": "0481E4",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Advance counters and run the pre-dispatch services.",
+      "notes": {
+        "048200": "Do not wrap an already zero +$56.",
+        "048204": "Run the preliminary action and input services before consuming requests.",
+        "048210": "Update +$73 before checking +$A3. This service can also clear the idle substate.",
+        "0481E6": "Skip the +$6B countdown when zero.",
+        "0481EC": "Copy the low bit to +$0E.",
+        "0481F2": "Action $18 bypasses the countdown after that copy.",
+        "0481F6": "Only expiration forces +$0E to one and clears +$30."
+      }
+    },
+    {
+      "at": "048213",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Admit a pending request or keep the current action.",
+      "notes": {
+        "048215": "Bit 7 clear skips pending action processing.",
+        "048217": "Check current-action exclusions.",
+        "048220": "Only $EC uses the special handler.",
+        "048222": "Handle $EC outside the normal low-seven-bit setter.",
+        "048225": "Join the request-clear path.",
+        "04821A": "A rejection leaves the pending byte intact."
+      }
+    },
+    {
+      "at": "048227",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Install a normal request and optional initial substate.",
+      "notes": {
+        "048229": "Strip the pending marker.",
+        "048230": "Only +$A5 bit 7 overrides the initial substate.",
+        "048234": "Consume just the override flag.",
+        "048238": "Copy +$A6 into +$03.",
+        "04822B": "Write +$02 and zero +$03.",
+        "04823A": "Clear an accepted request."
+      }
+    },
+    {
+      "at": "04823C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch a single action, then perform common cleanup.",
+      "notes": {
+        "048241": "JSR through the bank-$04 word table. Its three first slots are idle, startup and sustained walk.",
+        "048246": "Clear bits $29 of +$AC after the action returns.",
+        "048248": "Tail transfer to the shared post-action service.",
+        "04823C": "Helmet recovery runs before action selection.",
+        "04823F": "Load the raw action byte."
+      }
+    },
+    {
+      "at": "04A6D4",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Check whether a pending action may be consumed.",
+      "notes": {
+        "04A6D8": "An equal comparison for current $0C returns Z set.",
+        "04A6DC": "Other actions except $58 return Z clear.",
+        "04A6E2": "For current $58 only request $8C branches to the nonzero result.",
+        "04A6E4": "Reject the other requests for $58."
+      }
+    },
+    {
+      "at": "04A6E7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Accept the $58 to $0C request.",
+      "notes": {
+        "04A6E7": "Return Z clear for the $8C exception."
+      }
+    },
+    {
+      "at": "04B900",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Replace action and reset its entry phase.",
+      "notes": {
+        "04B900": "The caller supplies an even byte offset.",
+        "04B902": "Select the new action initializer, with no implicit redispatch."
+      }
+    },
+    {
+      "at": "0482C7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the idle phase.",
+      "notes": {
+        "0482C7": "Use +$03 as a word-table byte offset.",
+        "0482C9": "Tail-dispatch to idle entry or idle decision."
+      }
+    },
+    {
+      "at": "0482D0",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize idle on its own update.",
+      "notes": {
+        "0482D2": "Select the decision path for the next dispatch.",
+        "0482D6": "Clear +$7E bit 0.",
+        "0482D8": "Set +$C2 bit 0.",
+        "0482DC": "Clear bit 4 in +$A5.",
+        "0482DE": "Run the player setup service.",
+        "0482E1": "Load the action $00 zero-velocity record.",
+        "0482E6": "Seed +$5C with $0178, separate from actual horizontal speed.",
+        "0482E9": "Prepare the player pose.",
+        "0482F4": "Install the selector derived from +$6F and +$73.",
+        "0482F7": "Return without testing direction or decrementing the resume timer."
+      }
+    },
+    {
+      "at": "0482F8",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Require floor contact before idle decisions.",
+      "notes": {
+        "0482FC": "Bit $04 of the contact union admits grounded processing.",
+        "0482FE": "No floor sends the player to action $08."
+      }
+    },
+    {
+      "at": "048301",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Check pose and jump conditions before horizontal input.",
+      "notes": {
+        "048303": "Nonzero +$59 forces the pose service.",
+        "048309": "Otherwise skip it when +$3B bit 6 is clear.",
+        "048310": "Use the idle pose variant.",
+        "048317": "Skip the jump probe unless bit 7 is set.",
+        "048319": "Consult the jump gate.",
+        "04831D": "Carry set continues grounded processing.",
+        "04831F": "Carry clear leaves via the jump setup."
+      }
+    },
+    {
+      "at": "048322",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Choose startup or direct walk using the post-decrement timer.",
+      "notes": {
+        "048324": "Do not decrement a zero resume counter.",
+        "048326": "A value of one expires before this decision.",
+        "048328": "Set requested facing and test held horizontal direction.",
+        "048331": "A blocked result bypasses both action writes.",
+        "048335": "Install startup $02 with +$03 zero.",
+        "04832B": "No direction continues to the vertical-input checks.",
+        "04832D": "Sample the leading side before admitting movement.",
+        "04833A": "At zero, retain $02 unless later vertical-input processing redirects it.",
+        "04833E": "A surviving timer replaces $02 with $04 and returns directly."
+      }
+    },
+    {
+      "at": "048341",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Check held Down after the ordinary direction path.",
+      "notes": {
+        "048345": "No Down skips the lower probe.",
+        "048347": "Set the horizontal probe offset to zero.",
+        "04834B": "Choose the lower probe distance from +$B6.",
+        "04834F": "Use $1C when +$B6 is nonzero."
+      }
+    },
+    {
+      "at": "048351",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Test the lower sample result.",
+      "notes": {
+        "048351": "Default the vertical offset to $18.",
+        "048353": "Both branches write the chosen offset.",
+        "048355": "Sample with the configured offsets.",
+        "04835A": "Only result $13 takes this transition.",
+        "04835C": "Leave the grounded action path."
+      }
+    },
+    {
+      "at": "04835F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Test the alternative Up transition.",
+      "notes": {
+        "048363": "Without Up continue to pose handling.",
+        "048365": "Ask the vertical transition service.",
+        "048368": "A nonzero result keeps the current selection.",
+        "04836C": "This alternate transition reuses +$4E for $2A.",
+        "04836E": "Tail transfer to the alternate action."
+      }
+    },
+    {
+      "at": "048371",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the decision pass without a horizontal move.",
+      "notes": {
+        "048374": "Add the pose variant to $50.",
+        "048376": "Tail transfer to the animation service even if startup was just selected."
+      }
+    },
+    {
+      "at": "048379",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the walk startup phase.",
+      "notes": {
+        "048379": "Read the phase byte.",
+        "04837B": "Offsets $00 and $02 select setup and ongoing startup."
+      }
+    },
+    {
+      "at": "048382",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize startup and fall straight into its decision code.",
+      "notes": {
+        "048384": "Mark the next pass as active.",
+        "048386": "The action $02 record seeds signed speed of magnitude $0100 once.",
+        "048395": "Install selector $24 plus +$6F. Fall through to $8398.",
+        "04838B": "Set five before the first decrement.",
+        "04838D": "Prepare the player pose."
+      }
+    },
+    {
+      "at": "048398",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Apply startup pose and jump gates.",
+      "notes": {
+        "04839A": "An active +$59 forces the pose service.",
+        "0483A0": "Otherwise bit 6 determines whether to run the service.",
+        "0483A4": "Use the startup variant.",
+        "0483AB": "Only bit 7 requests the jump gate.",
+        "0483AD": "Check jump eligibility before contact.",
+        "0483B1": "Carry set resumes startup.",
+        "0483B3": "Transfer to jump setup."
+      }
+    },
+    {
+      "at": "0483B6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Stop startup for contact in a held direction.",
+      "notes": {
+        "0483B8": "Keep both horizontal bits for the contact test.",
+        "0483BC": "No overlap continues to the floor test.",
+        "0483BE": "Return to idle without a resume-counter write here."
+      }
+    },
+    {
+      "at": "0483C1",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Test floor after the side check.",
+      "notes": {
+        "0483C5": "A floor continues startup.",
+        "0483C7": "No floor selects action $08."
+      }
+    },
+    {
+      "at": "0483CA",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Require held horizontal input throughout startup.",
+      "notes": {
+        "0483CA": "Refresh facing without reloading the startup velocity.",
+        "0483CD": "A held direction admits the countdown.",
+        "0483CF": "Release returns to idle without loading $0A."
+      }
+    },
+    {
+      "at": "0483D2",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Decrement even on the setup pass and leave before moving at zero.",
+      "notes": {
+        "0483D2": "The uninterrupted counter sequence is 4, 3, 2, 1, 0.",
+        "0483D4": "Only nonzero counts take the movement path.",
+        "0483D8": "Select action $04 for its own next dispatch without integrating on this pass."
+      }
+    },
+    {
+      "at": "0483DB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate the saved startup speed.",
+      "notes": {
+        "0483DB": "Add stored +$1A to the horizontal position.",
+        "0483E0": "Finish through the animation service with selector $74."
+      }
+    },
+    {
+      "at": "0483E3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the sustained walk phase.",
+      "notes": {
+        "0483E3": "Load the phase byte.",
+        "0483E5": "Offsets $00 and $02 select setup and active walk."
+      }
+    },
+    {
+      "at": "0483EC",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize sustained walk and fall through to the active gates.",
+      "notes": {
+        "0483EE": "Select the active phase.",
+        "0483F0": "Initialize +$5C independently of +$1A.",
+        "0483F3": "Load the action $04 base speed before the direction-dependent refresh.",
+        "0483F6": "Prepare the player pose.",
+        "0483FE": "Install selector $0C plus +$6F and continue immediately."
+      }
+    },
+    {
+      "at": "048401",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve pose and jump before sustained walk motion.",
+      "notes": {
+        "048403": "An active +$59 forces the pose service.",
+        "048409": "Otherwise bit 6 determines whether to call it.",
+        "048414": "Bit 7 clear skips the jump gate.",
+        "048416": "Probe for jump admission.",
+        "04840D": "Use the sustained walk pose variant.",
+        "04841A": "Carry set continues walking.",
+        "04841C": "Initialize jumping.",
+        "04841F": "Unlike the startup tail call, the walk path enters the jump handler immediately."
+      }
+    },
+    {
+      "at": "048422",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "A directional block cancels fast resume.",
+      "notes": {
+        "048424": "Mask held directions to left and right.",
+        "048428": "Only a matching low contact bit blocks this path.",
+        "04842A": "Clear the resume counter before idling.",
+        "04842C": "Return through the common idle setter."
+      }
+    },
+    {
+      "at": "04842F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Require continuing floor support.",
+      "notes": {
+        "048433": "With floor, process input.",
+        "048435": "Without floor, set action $08."
+      }
+    },
+    {
+      "at": "048438",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "A direction release arms fast resume.",
+      "notes": {
+        "048438": "Update the requested facing and direction result.",
+        "048441": "Select idle, leaving +$4F intact.",
+        "04843B": "A nonzero direction continues walking.",
+        "04843F": "Store ten on release."
+      }
+    },
+    {
+      "at": "048444",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh signed speed and move before testing presentation flags.",
+      "notes": {
+        "048444": "Select speed by previous motion and current facing.",
+        "048447": "Integrate horizontal position before either animation branch.",
+        "048454": "With bit $08 set and an even $09CC, skip the pose path only.",
+        "048458": "Pass $5C to the animation service.",
+        "04844E": "When bit $08 is clear, update the pose unconditionally."
+      }
+    },
+    {
+      "at": "04845B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after movement with no further pose call.",
+      "notes": {
+        "04845B": "The horizontal add already occurred."
+      }
+    },
+    {
+      "at": "04A62A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve left before right.",
+      "notes": {
+        "04A62C": "Test Left first, including a simultaneous Left and Right.",
+        "04A62E": "If absent, test Right.",
+        "04A630": "Clear +$69, preserving the nonzero result from BIT for the caller."
+      }
+    },
+    {
+      "at": "04A633",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve right or no direction.",
+      "notes": {
+        "04A635": "With neither direction, return Z set and leave +$69 unchanged.",
+        "04A639": "Right writes $40 and returns Z clear."
+      }
+    },
+    {
+      "at": "04A6EA",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Return to idle without clearing the stored speed or resume counter.",
+      "notes": {
+        "04A6EA": "Reassert 8-bit A and indexes.",
+        "04A6EC": "Clear +$55 and +$2F.",
+        "04A6F0": "Set action $00.",
+        "04A6F2": "Select idle setup on the next pass."
+      }
+    },
+    {
+      "at": "04A75B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Select falling after a lost floor.",
+      "notes": {
+        "04A75D": "Use action $08.",
+        "04A75F": "Reset the substate via the common setter.",
+        "04A764": "Write $08 to +$2F before returning."
+      }
+    },
+    {
+      "at": "04B905",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Seed the separate horizontal reference word.",
+      "notes": {
+        "04B905": "Temporarily widen A.",
+        "04B90A": "Write $0178 to +$5C, including during idle.",
+        "04B90C": "Restore 8-bit A."
+      }
+    },
+    {
+      "at": "04AF67",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Fetch the action motion record using an unscaled even action byte.",
+      "notes": {
+        "04AF69": "Save the raw action byte in absolute scratch $0000.",
+        "04AF6E": "Compute three times the action byte, giving six bytes between adjacent even actions.",
+        "04AF72": "Widen A for both speed words.",
+        "04AF74": "Read horizontal magnitude from DBR:$B272+X. For DBR $06, offsets $00, $06 and $0C yield $0000, $0100 and $0178.",
+        "04AF77": "A 16-bit BIT makes V reflect bit 6 of +$69.",
+        "04AF79": "Keep the magnitude for right, otherwise form the two's complement.",
+        "04AF7F": "Store signed horizontal speed.",
+        "04AF81": "Fetch the vertical speed word.",
+        "04AF84": "All three ground records store zero vertical speed.",
+        "04AF86": "Return to 8-bit A.",
+        "04AF88": "Fetch only the record byte at offset four.",
+        "04AF8B": "Write zero gravity for these three records."
+      }
+    },
+    {
+      "at": "04AF8E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh walk speed using the source movement class.",
+      "notes": {
+        "04AF8E": "Determine the class before replacing stored velocity.",
+        "04AF92": "Double the bounded class index for a word lookup.",
+        "04AF94": "Use 16-bit magnitudes.",
+        "04AF96": "DBR $06 gives words $01C8, $0178, $0198, $0178, $0178, $0178 for classes 0 through 5.",
+        "04AF99": "Read the newly selected sign from +$69 bit 6.",
+        "04AF9B": "V set keeps the positive magnitude. V clear negates the word.",
+        "04AFA1": "Write the signed speed used by the following mover.",
+        "04AFA3": "Restore 8-bit A."
+      }
+    },
+    {
+      "at": "04B862",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the horizontal-only position adder.",
+      "notes": {
+        "04B862": "Long call into bank $02 without changing the player direct page."
+      }
+    },
+    {
+      "at": "02D7F3",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Add Q8 speed to the low position word and propagate positive carry.",
+      "notes": {
+        "02D7F3": "Preserve caller flags for both exits.",
+        "02D7F4": "Clear carry and widen A.",
+        "02D7F8": "Add speed to the fractional and low integer bytes.",
+        "02D7FA": "Write the wrapped low word.",
+        "02D7FE": "Check the velocity sign while retaining carry.",
+        "02D800": "Negative speeds use the $FF sign extension.",
+        "02D804": "For nonnegative speeds add only the low-word carry.",
+        "02D806": "Commit the high byte.",
+        "02D808": "Restore caller status before RTL."
+      }
+    },
+    {
+      "at": "02D809",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Positive-speed exit after restoring the saved 8-bit flags.",
+      "notes": {
+        "02D809": "Return to $04:B866."
+      }
+    },
+    {
+      "at": "02D80A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Propagate negative speed into the high position byte.",
+      "notes": {
+        "02D80C": "Add $FF plus carry to implement the signed borrow.",
+        "02D80E": "Commit the wrapped high byte.",
+        "02D810": "Restore caller flags."
+      }
+    },
+    {
+      "at": "02D811",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Negative-speed exit after restoring the saved 8-bit flags.",
+      "notes": {
+        "02D811": "Return to $04:B866."
+      }
+    },
+    {
+      "at": "04CAD9",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Reduce the surface byte to a base class.",
+      "notes": {
+        "04CADB": "Read the player byte +$2E as an 8-bit index register.",
+        "04CADD": "Nonzero values enter the comparison chain.",
+        "04CADF": "A zero input returns base class four."
+      }
+    },
+    {
+      "at": "04CAE2",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Base class zero.",
+      "notes": {
+        "04CAE4": "Branch by the sign of the 8-bit subtraction from X, not by unsigned carry. For ordinary small values, 1 and 2 return zero."
+      }
+    },
+    {
+      "at": "04CAE7",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Base class one.",
+      "notes": {
+        "04CAE7": "Advance the class accumulator.",
+        "04CAEA": "Values 3 and 4 return one."
+      }
+    },
+    {
+      "at": "04CAED",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Base class two.",
+      "notes": {
+        "04CAED": "Advance the class accumulator.",
+        "04CAF0": "Values 5 through 8 return two."
+      }
+    },
+    {
+      "at": "04CAF3",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Base class three.",
+      "notes": {
+        "04CAF3": "Advance the class accumulator.",
+        "04CAF6": "Values 9 through 12 return three."
+      }
+    },
+    {
+      "at": "04CAF9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Base class four after the last threshold.",
+      "notes": {
+        "04CAF9": "The last successful BPL advances to four."
+      }
+    },
+    {
+      "at": "04CAFB",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Orient the class from the stored velocity when nonzero.",
+      "notes": {
+        "04CAFD": "OR both velocity bytes to test the full word.",
+        "04CAFF": "When stationary use the previous pose flags instead.",
+        "04CB01": "Get the base class from +$2E.",
+        "04CB07": "Classes below four take the direction remap.",
+        "04CB0B": "For base four, nonnegative velocity keeps four.",
+        "04CB0D": "Negative velocity changes it to five."
+      }
+    },
+    {
+      "at": "04CB10",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Moving remap for classes below four.",
+      "notes": {
+        "04CB12": "A negative velocity preserves the base class.",
+        "04CB15": "Positive velocity reads $06:B46C+X under DBR $06, mapping 0,1,2,3 to 1,0,3,2."
+      }
+    },
+    {
+      "at": "04CB19",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Stationary orientation uses +$11 bit 6.",
+      "notes": {
+        "04CB19": "Get the base class with zero stored velocity.",
+        "04CB1F": "Classes below four use the second remap.",
+        "04CB23": "Bit 6 set keeps four.",
+        "04CB25": "Bit 6 clear selects five."
+      }
+    },
+    {
+      "at": "04CB28",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Stationary remap for classes below four.",
+      "notes": {
+        "04CB2A": "Bit 6 clear preserves the base class.",
+        "04CB2D": "Bit 6 set uses the same paired swap as positive movement."
+      }
+    },
+    {
+      "at": "04C9E3",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "Gate walk entry on two leading-side samples.",
+      "notes": {
+        "04C9E3": "Clear carry and widen X only. The accumulator remains 8-bit.",
+        "04C9E5": "Read the 16-bit descriptor offset.",
+        "04C9EA": "Increase the horizontal extent by one.",
+        "04C9ED": "Use bit 6 of +$11 for this probe, separately from the direction just written to +$69.",
+        "04C9F2": "Add the descriptor horizontal origin to the signed extent.",
+        "04C9F5": "Save the horizontal sample offset.",
+        "04CA02": "Use descriptor byte 6 plus byte 8 minus byte 9 for the first vertical offset.",
+        "04CA04": "Read the first sample via the map service.",
+        "04CA0B": "First result $3F after masking is an explicit carry-clear exception.",
+        "04CA0F": "First values $33 through $3E return carry set without the second sample.",
+        "04CA1E": "Use byte 6 minus byte 8 plus byte 9 for the second offset.",
+        "04CA20": "Sample again at the same horizontal offset.",
+        "04CA25": "Second masked values $33 through $3F return carry set.",
+        "04CA27": "The branch targets the next instruction, preserving comparison carry on both paths.",
+        "04CA29": "Restore 8-bit indexes without changing carry."
+      }
+    },
+    {
+      "at": "04CA2C",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Exempt a first masked sample of $3F.",
+      "notes": {
+        "04CA2C": "Restore 8-bit indexes.",
+        "04CA2E": "Explicitly admit entry without reading the second sample."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer phase. Offset $02 selects ordinary active-player processing.",
+      "refs": [
+        "048054"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even action byte, also multiplied by three for the motion record. Ground actions are $00 idle, $02 walk startup and $04 sustained walk.",
+      "refs": [
+        "04823F",
+        "04B900",
+        "04A6F0",
+        "04AF67"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Unscaled phase offset. Ground tables use $00 for initialization and $02 for decisions.",
+      "refs": [
+        "048238",
+        "04B902",
+        "0482C7",
+        "0482D2",
+        "048379",
+        "048384",
+        "0483E3",
+        "0483EE",
+        "04A6F2"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Little-endian horizontal position in 1/256 pixel units. Byte +$04 is fractional and +$05..+$06 are the integer portion.",
+      "refs": [
+        "02D7F6",
+        "02D7FA",
+        "02D806",
+        "02D80E"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 selects the leading-side sign during idle admission and the remap direction at zero stored speed.",
+      "refs": [
+        "04C9EB",
+        "04CB21",
+        "04CB28"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal displacement per movement call in 1/256 pixel units. The old high byte carries the orientation used by the speed table.",
+      "refs": [
+        "04AF7F",
+        "04AFA1",
+        "04CAFB",
+        "04CAFD",
+        "04CB09",
+        "02D7F8"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical velocity copied from the current action record. The three reviewed ground entries are zero.",
+      "refs": [
+        "04AF84"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Gravity byte loaded from motion record offset four. Zero here.",
+      "refs": [
+        "04AF8B"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor offset read with 16-bit X. Indexed bytes at offsets five through nine parameterize the side samples in the data bank.",
+      "refs": [
+        "04C9E5",
+        "04CA11"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Signed horizontal sample offset. The second sample retains it.",
+      "refs": [
+        "04C9F5",
+        "048347"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$2A",
+      "size": 1,
+      "meaning": "Vertical sample offset, recomputed for each side probe.",
+      "refs": [
+        "04CA02",
+        "04CA1E",
+        "048353"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$2B",
+      "size": 2,
+      "meaning": "Two adjacent one-byte contact masks combined by OR into +$5E.",
+      "refs": [
+        "04800E",
+        "048010"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$2E",
+      "size": 1,
+      "meaning": "Raw class input. On values 0 through 13, the base class is 4 for 0 or 13, 0 for 1..2, 1 for 3..4, 2 for 5..8 and 3 for 9..12.",
+      "refs": [
+        "04CADB"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Held directions in the high byte of the control word. Horizontal Right $01 and Left $02 can both participate in contact detection. Down $04 and Up $08 reach the vertical paths.",
+      "refs": [
+        "04A62A",
+        "0483B6",
+        "048422",
+        "048341",
+        "04835F"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Action input high byte. Bit 7 requests the jump check. Bit 6 can enter the pose service.",
+      "refs": [
+        "048305",
+        "048313",
+        "0483A7",
+        "048410"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$4E",
+      "size": 1,
+      "meaning": "Shared action counter. Startup writes five and decrements on that same pass. A different vertical path stores $2A.",
+      "refs": [
+        "04838B",
+        "0483D2",
+        "04836C"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$4F",
+      "size": 1,
+      "meaning": "Fast resume countdown. Walk release stores ten. A held-direction collision clears it. Idle tests the remaining value after its optional decrement.",
+      "refs": [
+        "04843F",
+        "04842A",
+        "048322",
+        "048326",
+        "048338"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$5C",
+      "size": 2,
+      "meaning": "Horizontal reference magnitude initialized to $0178 in idle and walk. The actual position add reads +$1A.",
+      "refs": [
+        "04B90A"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Combined contact bits. The low two overlap held directions. Bit 2 indicates floor support.",
+      "refs": [
+        "048012",
+        "0482F8",
+        "0483BA",
+        "0483C1",
+        "048426",
+        "04842F"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$69",
+      "size": 1,
+      "meaning": "Requested facing. Left writes zero and Right writes $40. A 16-bit BIT starting at +$68 sees this bit in V.",
+      "refs": [
+        "04A630",
+        "04A639",
+        "04AF77",
+        "04AF99"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$A3",
+      "size": 1,
+      "meaning": "Pending request. Bit 7 marks a request and low seven bits normally supply the action. $EC is special.",
+      "refs": [
+        "048213",
+        "04821C",
+        "048227",
+        "04823A",
+        "04A6DE"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$A5",
+      "size": 1,
+      "meaning": "Bit 7 enables the one-shot substate override. Idle initialization separately clears bit 4.",
+      "refs": [
+        "04822E",
+        "048234",
+        "0482DC"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$A6",
+      "size": 1,
+      "meaning": "Initial substate when pending override is admitted.",
+      "refs": [
+        "048236"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$9C",
+      "size": 2,
+      "meaning": "Auxiliary input bits merged into the held word at +$36.",
+      "refs": [
+        "048032",
+        "048041"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$9E",
+      "size": 2,
+      "meaning": "Auxiliary input bits merged into the action word at +$3A.",
+      "refs": [
+        "048034",
+        "048045"
+      ]
+    },
+    {
+      "base": "Player direct page ($09D8)",
+      "offset": "+$A0",
+      "size": 2,
+      "meaning": "Snapshot of +$3A before the auxiliary merge, subject to the same conditional $4000 clear.",
+      "refs": [
+        "048030",
+        "04803F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0480C1",
+      "width": 2,
+      "bank": "04",
+      "target": "0481D0",
+      "use": "048056",
+      "meaning": "Active player handler at offset $02 of the two-word outer table."
+    },
+    {
+      "at": "04824B",
+      "width": 2,
+      "bank": "04",
+      "target": "0482C7",
+      "use": "048241",
+      "meaning": "Action $00, idle dispatcher."
+    },
+    {
+      "at": "04824D",
+      "width": 2,
+      "bank": "04",
+      "target": "048379",
+      "use": "048241",
+      "meaning": "Action $02, walk startup dispatcher."
+    },
+    {
+      "at": "04824F",
+      "width": 2,
+      "bank": "04",
+      "target": "0483E3",
+      "use": "048241",
+      "meaning": "Action $04, sustained walk dispatcher."
+    },
+    {
+      "at": "0482CC",
+      "width": 2,
+      "bank": "04",
+      "target": "0482D0",
+      "use": "0482C9",
+      "meaning": "Idle phase $00."
+    },
+    {
+      "at": "0482CE",
+      "width": 2,
+      "bank": "04",
+      "target": "0482F8",
+      "use": "0482C9",
+      "meaning": "Idle phase $02."
+    },
+    {
+      "at": "04837E",
+      "width": 2,
+      "bank": "04",
+      "target": "048382",
+      "use": "04837B",
+      "meaning": "Startup phase $00."
+    },
+    {
+      "at": "048380",
+      "width": 2,
+      "bank": "04",
+      "target": "048398",
+      "use": "04837B",
+      "meaning": "Startup phase $02."
+    },
+    {
+      "at": "0483E8",
+      "width": 2,
+      "bank": "04",
+      "target": "0483EC",
+      "use": "0483E5",
+      "meaning": "Walk phase $00."
+    },
+    {
+      "at": "0483EA",
+      "width": 2,
+      "bank": "04",
+      "target": "048401",
+      "use": "0483E5",
+      "meaning": "Walk phase $02."
+    },
+    {
+      "at": "048218",
+      "width": 2,
+      "bank": "04",
+      "target": "04A6D4",
+      "use": "048217",
+      "meaning": "Current-action request filter."
+    },
+    {
+      "at": "048329",
+      "width": 2,
+      "bank": "04",
+      "target": "04A62A",
+      "use": "048328",
+      "meaning": "Held direction and requested facing."
+    },
+    {
+      "at": "04832E",
+      "width": 3,
+      "bank": "04",
+      "target": "04C9E3",
+      "use": "04832D",
+      "meaning": "Long call to the leading-side admission gate."
+    },
+    {
+      "at": "048387",
+      "width": 2,
+      "bank": "04",
+      "target": "04AF67",
+      "use": "048386",
+      "meaning": "Load the startup motion record."
+    },
+    {
+      "at": "0483D9",
+      "width": 2,
+      "bank": "04",
+      "target": "04B900",
+      "use": "0483D8",
+      "meaning": "Tail call to install walk after startup."
+    },
+    {
+      "at": "0483DC",
+      "width": 2,
+      "bank": "04",
+      "target": "04B862",
+      "use": "0483DB",
+      "meaning": "Integrate startup motion."
+    },
+    {
+      "at": "048442",
+      "width": 2,
+      "bank": "04",
+      "target": "04A6EA",
+      "use": "048441",
+      "meaning": "Walk release tail call to idle setup selection."
+    },
+    {
+      "at": "048445",
+      "width": 2,
+      "bank": "04",
+      "target": "04AF8E",
+      "use": "048444",
+      "meaning": "Refresh signed walk speed."
+    },
+    {
+      "at": "048448",
+      "width": 2,
+      "bank": "04",
+      "target": "04B862",
+      "use": "048447",
+      "meaning": "Integrate sustained motion."
+    },
+    {
+      "at": "04AF8F",
+      "width": 3,
+      "bank": "04",
+      "target": "04CAFB",
+      "use": "04AF8E",
+      "meaning": "Long call to orient the movement class."
+    },
+    {
+      "at": "04CB02",
+      "width": 3,
+      "bank": "04",
+      "target": "04CAD9",
+      "use": "04CB01",
+      "meaning": "Long call for the base class while moving."
+    },
+    {
+      "at": "04CB1A",
+      "width": 3,
+      "bank": "04",
+      "target": "04CAD9",
+      "use": "04CB19",
+      "meaning": "Long call for the base class while stationary."
+    },
+    {
+      "at": "04B863",
+      "width": 3,
+      "bank": "02",
+      "target": "02D7F3",
+      "use": "04B862",
+      "meaning": "Long call to the signed horizontal adder."
+    }
+  ],
+  "gaps": [
+    "Static source analysis only. No emulator timing, captured room, runtime collision resolution or engine parity test was performed. The uninterrupted walk counts assume no early diversion, action replacement, jump, lost support or vertical transition.",
+    "Data reads assume DBR $06, matching the setup at $00:8036 through $00:803B and the existing X3 motion receipt. The review does not prove every caller preserves DBR. Program-bank indexed jump tables use bank $04 independently.",
+    "The class thresholds and remaps are decoded. The full producer and legal range of +$2E, geometric slope names and external adjustments to motion are outside this pass. The first and second map-sample comparisons are distinct. The map reader itself and the descriptor producer were not traced end to end.",
+    "The wider action table, exceptional request $EC, jump, weapon, pose and vertical-transition services are not expanded. Contact and jump gates can return before movement."
+  ]
+}

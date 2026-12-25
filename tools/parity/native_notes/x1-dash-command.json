@@ -1,0 +1,911 @@
+{
+  "id": "x1-dash-command",
+  "game": "X1",
+  "title": "Horizontal dash input, movement and recovery",
+  "summary": "The local X1 ROM (header revision 00, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1) runs the command parser before the fresh Dash button check. A matching horizontal edge is tested before the 12-update window decreases. A successful ground command enters state $14 immediately and leaves the parser armed. The button check cannot replace this origin because state $14 fails admission. Keep the command window at +$51 distinct from dash duration at +$52 and wall buffering at +$56. On uninterrupted flat ground the movement call precedes a signed countdown from $20, yielding 33 additions of $0375 in the rightward case. The final addition already reports recovery state $20. The historical BSNESv115+ CSV has a matching ROM SHA-1 and verified file SHA-256. Its right-2 steps 12 through 44 add 885 each, then step 45 selects state $04 with no displacement. In right-12, step 22 succeeds with +$51 still at one. In right-13, step 23 re-arms the window from idle. No emulator was run for this review.",
+  "sources": [
+    "docs/parity/command-dash/README.md",
+    "docs/parity/command-dash/manifest.json",
+    "docs/parity/command-dash/x1-command-dash.csv",
+    "docs/parity/player-armor-source.json",
+    "tools/parity/extract_armor_source.py"
+  ],
+  "blocks": [
+    {
+      "at": "818130",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Player update context and contact snapshot.",
+      "notes": {
+        "818130": "Force byte accumulator and indexes before dispatch. Incoming widths do not affect SEP.",
+        "818132": "Push the player base for PLD.",
+        "818135": "Direct-page operands below use $0BA8.",
+        "818136": "Run the player helper before combining contact flags.",
+        "81813A": "Save the returned byte at +$65.",
+        "818140": "Store the bitwise union of +$2B and +$2C in +$5E for movement tests."
+      }
+    },
+    {
+      "at": "818287",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Process both dash requests before selecting the current state.",
+      "notes": {
+        "818289": "Skip a zero wall buffer so it cannot wrap.",
+        "818290": "Process charging before dash admission.",
+        "818293": "Check directional command first.",
+        "818296": "Check fresh Dash against the state left by the command.",
+        "818299": "Run the health-dependent +$73 helper before dispatch.",
+        "81828B": "Age the old wall buffer before any new request can write ten.",
+        "81828D": "Run the preceding player helper.",
+        "81829E": "Use +$02 directly as an even byte offset in the bank $81 word table."
+      }
+    },
+    {
+      "at": "819712",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "X1 command prerequisites and two-way parser dispatch.",
+      "notes": {
+        "819715": "Require boots bit $08.",
+        "819717": "Missing boots return via the shared RTS at $8196CA, bypassing the timer.",
+        "819720": "Use +$54 unchanged. Offsets $00 and $02 select two adjacent words.",
+        "81971C": "A nonzero control lock also suspends parsing."
+      }
+    },
+    {
+      "at": "819727",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Arm on a fresh horizontal direction.",
+      "notes": {
+        "819729": "Keep the fresh Right ($01) and Left ($02) bits only.",
+        "819731": "Select the waiting handler.",
+        "819735": "Set the remaining window to twelve. The arming call does not decrement it.",
+        "81972B": "No horizontal edge leaves the parser idle.",
+        "81972D": "Save the whole masked value."
+      }
+    },
+    {
+      "at": "819738",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Test a second edge and give wall buffering priority in states $02 and $08.",
+      "notes": {
+        "819742": "State $02 checks the wall path first.",
+        "819746": "Aside from $02 and $08, go straight to ordinary admission.",
+        "819750": "Carry clear branches to regular admission at $819757.",
+        "819754": "Write ten to the separate wall buffer and return without decrementing +$51.",
+        "81973A": "BIT tests overlap with +$53, so an input containing both bits can match either one.",
+        "81973C": "Missing and purely opposite edges both age the same window.",
+        "81974A": "A set sign bit in +$2C bypasses probing and grants the buffer.",
+        "81974C": "Query the two sides for wall eligibility."
+      }
+    },
+    {
+      "at": "819757",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Accept a command without fabricating a Dash button edge.",
+      "notes": {
+        "819757": "Evaluate state and obstruction before refreshing facing.",
+        "819761": "Clear just the origin bit $40 at +$7E.",
+        "819763": "Enter dash without consuming a tick of +$51 or clearing +$54.",
+        "81975A": "A rejected request ages the original window.",
+        "81975C": "Update +$69 using the held direction."
+      }
+    },
+    {
+      "at": "819766",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Expire the waiting state only on a decrement to zero.",
+      "notes": {
+        "819766": "Age once after the match opportunity.",
+        "819768": "Retain the original mask while time remains.",
+        "81976A": "Clear only the parser selector. The old direction byte can remain nonzero."
+      }
+    },
+    {
+      "at": "81976D",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Allow four state values to reach the shared obstruction check.",
+      "notes": {
+        "819773": "State $02 also qualifies.",
+        "819777": "State $04 also qualifies.",
+        "81976F": "State $00 takes the probe.",
+        "81977B": "State $0A is the last accepted state.",
+        "81977D": "Return nonzero on any other state, including an already admitted $14 dash."
+      }
+    },
+    {
+      "at": "819780",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Normalize probe carry to a zero-on-success result.",
+      "notes": {
+        "819780": "Sample the side selected by +$11 bit $40 and check contact bits.",
+        "819784": "Carry set rejects via the same nonzero return.",
+        "819786": "Zero allows either caller to set its own origin."
+      }
+    },
+    {
+      "at": "819789",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Check the fresh Dash button and its additional wall-buffer states.",
+      "notes": {
+        "819793": "The control lock suppresses button admission as well.",
+        "819797": "Test bit $80 in the low fresh-input byte.",
+        "819799": "Held Dash alone cannot trigger entry.",
+        "81978E": "Missing boots returns through $819788.",
+        "81979F": "State $02 checks for a wall.",
+        "8197A3": "State $08 uses the same wall test.",
+        "8197A7": "Button requests also allow $10 into this test.",
+        "8197AB": "State $12 is the fourth wall candidate. Others go to ordinary admission.",
+        "8197AF": "A negative +$2C grants the buffer directly.",
+        "8197B1": "Probe the sides if contact did not already grant it.",
+        "8197B5": "Carry clear tries ordinary admission instead.",
+        "8197B9": "Load the same ten-update wall buffer."
+      }
+    },
+    {
+      "at": "8197BC",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Mark accepted button origin.",
+      "notes": {
+        "8197BC": "Reuse the command path's four-state admission filter.",
+        "8197BF": "Nonzero leaves the origin latch unchanged.",
+        "8197C3": "Set +$7E bit $40 without altering other bits.",
+        "8197C5": "Select the common dash entry."
+      }
+    },
+    {
+      "at": "819576",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Apply held Left before testing Right.",
+      "notes": {
+        "81957A": "Only if Left is absent, try Right.",
+        "81957C": "Left clears +$69, including when both horizontal directions are held."
+      }
+    },
+    {
+      "at": "81957F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Select Right or preserve the previous facing.",
+      "notes": {
+        "819581": "Neither direction leaves +$69 alone.",
+        "819585": "Set the facing byte to $40 for Right."
+      }
+    },
+    {
+      "at": "8196B9",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the state for immediate dash dispatch.",
+      "notes": {
+        "8196B9": "Restore byte widths.",
+        "8196BD": "Write state $14.",
+        "8196BF": "Clear the substate to select initialization."
+      }
+    },
+    {
+      "at": "818904",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select initialization or continued motion.",
+      "notes": {
+        "818904": "Read +$03 as a byte index.",
+        "818906": "The word at $818909 starts a dash. The word at $81890B resumes it."
+      }
+    },
+    {
+      "at": "81890D",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize horizontal movement and fall through to the active update.",
+      "notes": {
+        "818911": "Reset the counter checked by $819C0B.",
+        "818913": "Load signed velocity from the state record before the first movement.",
+        "818918": "Issue the entry event with argument $08.",
+        "818924": "Select the entry sequence using $13 plus +$6F.",
+        "818931": "Set the movement magnitude at +$5C to $0375.",
+        "818936": "Install the $BB38 record offset at +$20.",
+        "818941": "Seed +$52 with $20, then execute the same active update immediately.",
+        "81890F": "Select substate $02 for later visits.",
+        "81891C": "Prepare player presentation fields.",
+        "81892A": "Set +$55 to $10, distinct from the timer.",
+        "81892C": "Switch to 16-bit writes while indexes stay short.",
+        "81893B": "Store $A597 at +$31.",
+        "81893D": "Restore byte accumulator."
+      }
+    },
+    {
+      "at": "818943",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Run active action checks before the ground and input tests.",
+      "notes": {
+        "818943": "Run the helper gated by +$75 and the update counter.",
+        "818948": "Nonzero +$59 takes the action helper without testing a fresh edge.",
+        "818952": "Pass argument $13 to the action helper.",
+        "818959": "No fresh jump bit $80 proceeds to ground contact.",
+        "818961": "Run the common dash-exit helper.",
+        "818964": "Transfer to jump handling before testing dash continuation.",
+        "81894E": "Otherwise skip it unless +$3B bit $40 is fresh.",
+        "81895B": "Probe before allowing a jump.",
+        "81895F": "Carry set suppresses the jump."
+      }
+    },
+    {
+      "at": "818967",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Leave the ground before evaluating forward contact.",
+      "notes": {
+        "818970": "Transfer to the state $08 setter.",
+        "81896B": "Contact bit $04 keeps the grounded path.",
+        "81896D": "Otherwise run the exit helper."
+      }
+    },
+    {
+      "at": "818973",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Check forward blockage and the origin-specific hold requirement.",
+      "notes": {
+        "818977": "Facing Right keeps contact mask $01. Left selects $02.",
+        "818982": "A nonzero bit test result permits movement.",
+        "818984": "Blocked or released input selects recovery immediately.",
+        "81897D": "Forward contact enters recovery before position integration.",
+        "81897F": "Test continuing input without changing origin."
+      }
+    },
+    {
+      "at": "818987",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Apply movement before the duration test.",
+      "notes": {
+        "818987": "Add signed +$1A to horizontal position.",
+        "81898B": "Decrement only after movement.",
+        "81898D": "Zero still continues. First negative value $FF ends the dash.",
+        "81898F": "Move number 33 already selects state $20 on this update."
+      }
+    },
+    {
+      "at": "818992",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Finish a continuing dash update.",
+      "notes": {
+        "818994": "Skip the optional helper when +$0F bit $40 is clear.",
+        "818998": "Pass $01 for this event.",
+        "81899D": "Continue via the player animation helper with argument $35."
+      }
+    },
+    {
+      "at": "819D1A",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Continue a command only while facing-direction input remains held.",
+      "notes": {
+        "819D1C": "A set origin bit selects button handling.",
+        "819D22": "Facing Right retains mask $01. Left uses $02.",
+        "819D26": "Return the zero flag from the forward input test. Dash button state is irrelevant here."
+      }
+    },
+    {
+      "at": "819D29",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Continue a button dash only without opposing input.",
+      "notes": {
+        "819D2D": "Facing Right checks Left ($02). Facing Left checks Right ($01).",
+        "819D33": "Any opposite input forces the zero result.",
+        "819D37": "Otherwise return the zero flag from held Dash at +$36 bit $80."
+      }
+    },
+    {
+      "at": "819D3A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Force recovery on opposing button-dash input.",
+      "notes": {
+        "819D3A": "Set the zero flag for the caller."
+      }
+    },
+    {
+      "at": "819709",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Select recovery after release, contact or timeout.",
+      "notes": {
+        "81970D": "Set state $20 without changing position or velocity here.",
+        "81970F": "Clear the substate so recovery initializes on its next dispatch."
+      }
+    },
+    {
+      "at": "81992A",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Load the dash velocity from the shared state-indexed records.",
+      "notes": {
+        "819931": "Compute three times the state value. State $14 gives byte offset $3C.",
+        "819935": "Read words with an 8-bit index.",
+        "819937": "With reset DBR $86, the dash row at $86B9ED holds $0375. Its LoROM mirror $06B9ED has the same word. Each even state increment of two advances six bytes.",
+        "819942": "Write signed horizontal velocity, $0375 or $FC8B for dash.",
+        "819947": "The next word is zero for this row.",
+        "819949": "Switch to byte reads for the next field.",
+        "81992C": "Keep the even state byte in scratch.",
+        "81993A": "In a word BIT, overflow comes from bit 14, i.e. bit $40 of +$69.",
+        "81993C": "Retain the positive magnitude when facing Right. Otherwise complement and increment.",
+        "81994E": "Store the fifth byte (zero for state $14). The subsequent unrelated checks are outside this block."
+      }
+    },
+    {
+      "at": "82823E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate the low position word and handle nonnegative velocity.",
+      "notes": {
+        "828243": "Add signed velocity to the fractional and low integer bytes.",
+        "828245": "Store the low word without losing carry.",
+        "828247": "Restore byte accumulator.",
+        "828251": "Complete the 24-bit X coordinate.",
+        "828253": "Restore caller flags before the following RTL.",
+        "82823E": "Preserve the caller status.",
+        "82823F": "Clear carry and widen A.",
+        "82824B": "Velocity high bit selects the negative extension.",
+        "82824F": "Carry alone advances the high byte on nonnegative motion."
+      }
+    },
+    {
+      "at": "828254",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after nonnegative integration.",
+      "notes": {
+        "828254": "The calling dash routine uses byte accumulator and indexes."
+      }
+    },
+    {
+      "at": "828255",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Propagate a negative displacement into the top byte.",
+      "notes": {
+        "828257": "Add $FF and the low-word carry to sign-extend the velocity.",
+        "828259": "Write the high byte of horizontal position.",
+        "82825B": "Restore the saved flags."
+      }
+    },
+    {
+      "at": "82825C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after negative integration.",
+      "notes": {
+        "82825C": "Resume the dash countdown in the calling path."
+      }
+    },
+    {
+      "at": "8189A0",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize recovery and count down before checking directional input.",
+      "notes": {
+        "8189A2": "Once initialized, skip the setup.",
+        "8189A4": "Advance substate from zero to one. This handler distinguishes zero from nonzero.",
+        "8189A6": "Prepare word stores with byte indexes.",
+        "8189AB": "Restore $0178 at +$5C, leaving +$1A alone in this block.",
+        "8189B0": "Restore $A552 at +$20.",
+        "8189B2": "Restore byte accumulator.",
+        "8189B6": "Load eight before the first recovery decrement.",
+        "8189BD": "Select the recovery sequence using $16 plus +$6F.",
+        "8189C3": "Existing action state can reach the helper.",
+        "8189C9": "Otherwise skip it unless bit $40 is fresh.",
+        "8189CD": "Pass $16 to the recovery action helper.",
+        "8189D0": "Count this update immediately.",
+        "8189D2": "Only a nonzero remainder allows jump and horizontal checks.",
+        "8189D4": "Clear +$4F on expiry.",
+        "8189D6": "Go to the idle setter."
+      }
+    },
+    {
+      "at": "8189D9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Test jump during recovery.",
+      "notes": {
+        "8189DD": "No fresh jump proceeds to the held-direction test.",
+        "8189DF": "A fresh jump takes precedence over direction."
+      }
+    },
+    {
+      "at": "8189E2",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Resume movement on horizontal input.",
+      "notes": {
+        "8189E6": "Neither held horizontal bit leaves recovery running.",
+        "8189E8": "Any held horizontal bit transfers to the state $04 setter."
+      }
+    },
+    {
+      "at": "8189EB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Maintain recovery when stationary.",
+      "notes": {
+        "8189ED": "Pass $29 to the animation helper."
+      }
+    },
+    {
+      "at": "8195D7",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Exit recovery with movement requested.",
+      "notes": {
+        "8195D7": "Select byte widths.",
+        "8195D9": "Clear the dash marker.",
+        "8195DD": "Set +$02 to $04 without writing +$1A here.",
+        "8195DF": "Clear the substate for the next dispatch."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even byte offset in the player state table. Ground dash uses $14 and recovery uses $20.",
+      "refs": [
+        "81829C",
+        "81976D",
+        "8196BD",
+        "81970D",
+        "8195DD"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Dash substate is $00 at entry, then $02. Recovery uses zero versus nonzero and increments once.",
+      "refs": [
+        "8196BF",
+        "818904",
+        "81890F",
+        "81970F",
+        "8189A4"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Little-endian 24-bit X position with eight fractional bits. Its upper byte is adjusted for signed velocity and carry.",
+      "refs": [
+        "828241",
+        "828245",
+        "828251",
+        "828259"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 X velocity. At $0375 moving right, each full dash step adds 885 units of 1/256 pixel.",
+      "refs": [
+        "819942",
+        "828243",
+        "828249"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Record offset initialized to $BB38 for dash and restored to $A552 in recovery.",
+      "refs": [
+        "818936",
+        "8189B0"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Additional contact flags. Bit $80 immediately permits wall buffering in the eligible states.",
+      "refs": [
+        "81813E",
+        "819748",
+        "8197AD"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Low held-input byte. Bit $80 sustains button-origin dash when opposite input is absent.",
+      "refs": [
+        "819D37"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Held horizontal bits Right $01 and Left $02. Used for facing, sustain and early movement out of recovery.",
+      "refs": [
+        "819576",
+        "819D26",
+        "819D31",
+        "8189E2"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Low fresh-input byte. Bit $80 requests a button dash.",
+      "refs": [
+        "819795"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "High fresh-input byte. Horizontal mask $03 drives the command. Bit $80 tests jump during dash and recovery.",
+      "refs": [
+        "819727",
+        "81973A",
+        "818955",
+        "8189D9"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$4E",
+      "size": 1,
+      "meaning": "Recovery countdown. Starts at eight and is decremented in the initialization update.",
+      "refs": [
+        "8189B6",
+        "8189D0"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$51",
+      "size": 1,
+      "meaning": "Remaining matching opportunities. A new edge can succeed at one before the counter reaches zero.",
+      "refs": [
+        "819735",
+        "819766"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$52",
+      "size": 1,
+      "meaning": "Dash duration counter. Starting at $20, each successful movement decrements it. A negative result selects recovery.",
+      "refs": [
+        "818941",
+        "81898B"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$53",
+      "size": 1,
+      "meaning": "First-edge horizontal mask. Any bit shared with the fresh input qualifies as a match.",
+      "refs": [
+        "81972D",
+        "819738",
+        "81973A"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$54",
+      "size": 1,
+      "meaning": "Even parser byte offset. Zero waits for an initial edge and two waits for a match. Expiry clears this selector.",
+      "refs": [
+        "81971E",
+        "819731",
+        "81976A"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$55",
+      "size": 1,
+      "meaning": "Dash marker initialized to $10 and cleared on the recovery-to-movement path.",
+      "refs": [
+        "81892A",
+        "8195D9"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$56",
+      "size": 1,
+      "meaning": "Separate wall-request timer. Decremented if nonzero before either input check can reload it to ten.",
+      "refs": [
+        "818287",
+        "81828B",
+        "819754",
+        "8197B9"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$5C",
+      "size": 2,
+      "meaning": "Movement magnitude set to $0375 in dash and $0178 during recovery. This differs from stored velocity at +$1A.",
+      "refs": [
+        "818931",
+        "8189AB"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Snapshot of +$2B OR +$2C. Mask $04 keeps the grounded path. Forward contact ($01 Right, $02 Left) prevents the add.",
+      "refs": [
+        "818140",
+        "818967",
+        "81897B"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$69",
+      "size": 1,
+      "meaning": "Facing bit $40 denotes Right. The word BIT at +$68 observes the same bit as the byte BIT at +$69.",
+      "refs": [
+        "81957C",
+        "819585",
+        "81993A",
+        "818975",
+        "819D20",
+        "819D2B"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$7E",
+      "size": 1,
+      "meaning": "Dash origin in bit $40. Clear selects directional continuation, set selects button continuation.",
+      "refs": [
+        "819761",
+        "8197C3",
+        "819D1A"
+      ]
+    },
+    {
+      "base": "Absolute WRAM",
+      "offset": "$1F99",
+      "size": 1,
+      "meaning": "X1 equipment byte. Both input paths require bit $08.",
+      "refs": [
+        "819712",
+        "819789"
+      ]
+    },
+    {
+      "base": "Absolute WRAM",
+      "offset": "$1F23",
+      "size": 1,
+      "meaning": "Nonzero control lock blocks parsing and button admission when those checks execute.",
+      "refs": [
+        "819719",
+        "819790"
+      ]
+    },
+    {
+      "base": "State records at $86B9B1 (mirror $06B9B1)",
+      "offset": "+$3C",
+      "size": 6,
+      "meaning": "State $14 selects this row. Observed fields are X word $0375, second word $0000 and a zero byte. The sixth byte is outside the reviewed reads.",
+      "refs": [
+        "819937",
+        "819944",
+        "81994B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "818294",
+      "width": 2,
+      "bank": "81",
+      "target": "819712",
+      "use": "818293",
+      "meaning": "JSR operand for the command parser, immediately before button processing."
+    },
+    {
+      "at": "818297",
+      "width": 2,
+      "bank": "81",
+      "target": "819789",
+      "use": "818296",
+      "meaning": "JSR operand for the separate button path."
+    },
+    {
+      "at": "819723",
+      "width": 2,
+      "bank": "81",
+      "target": "819727",
+      "use": "819720",
+      "meaning": "Parser offset $00. First little-endian entry, with program bank $81."
+    },
+    {
+      "at": "819725",
+      "width": 2,
+      "bank": "81",
+      "target": "819738",
+      "use": "819720",
+      "meaning": "Parser offset $02. Waiting-state entry, two bytes after the idle word."
+    },
+    {
+      "at": "81974D",
+      "width": 3,
+      "bank": "84",
+      "target": "849A24",
+      "use": "81974C",
+      "meaning": "Long-call operand for the command wall probe."
+    },
+    {
+      "at": "819758",
+      "width": 2,
+      "bank": "81",
+      "target": "81976D",
+      "use": "819757",
+      "meaning": "Ordinary state and obstruction check for command admission."
+    },
+    {
+      "at": "81975D",
+      "width": 2,
+      "bank": "81",
+      "target": "819576",
+      "use": "81975C",
+      "meaning": "Refresh command facing from held directions."
+    },
+    {
+      "at": "819781",
+      "width": 3,
+      "bank": "84",
+      "target": "8499AF",
+      "use": "819780",
+      "meaning": "Long-call operand for the obstruction probe."
+    },
+    {
+      "at": "8197BD",
+      "width": 2,
+      "bank": "81",
+      "target": "81976D",
+      "use": "8197BC",
+      "meaning": "Button requests share the ordinary state filter."
+    },
+    {
+      "at": "8182B5",
+      "width": 2,
+      "bank": "81",
+      "target": "818904",
+      "use": "81829E",
+      "meaning": "Player table $8182A1 plus $14 selects horizontal dash. Entries are two bytes wide."
+    },
+    {
+      "at": "818909",
+      "width": 2,
+      "bank": "81",
+      "target": "81890D",
+      "use": "818906",
+      "meaning": "Dash substate $00 enters initialization."
+    },
+    {
+      "at": "81890B",
+      "width": 2,
+      "bank": "81",
+      "target": "818943",
+      "use": "818906",
+      "meaning": "Dash substate $02 enters the active update directly."
+    },
+    {
+      "at": "818914",
+      "width": 2,
+      "bank": "81",
+      "target": "81992A",
+      "use": "818913",
+      "meaning": "Initialize velocity from the record chosen by state."
+    },
+    {
+      "at": "818980",
+      "width": 2,
+      "bank": "81",
+      "target": "819D1A",
+      "use": "81897F",
+      "meaning": "JSR operand for origin-specific continuation."
+    },
+    {
+      "at": "818988",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "use": "818987",
+      "meaning": "Long call integrates signed horizontal velocity before decrementing duration."
+    },
+    {
+      "at": "818990",
+      "width": 2,
+      "bank": "81",
+      "target": "819709",
+      "use": "81898F",
+      "meaning": "Expired duration reaches the same state setter as release and contact."
+    },
+    {
+      "at": "8182C1",
+      "width": 2,
+      "bank": "81",
+      "target": "8189A0",
+      "use": "81829E",
+      "meaning": "Player table $8182A1 plus $20 selects recovery."
+    },
+    {
+      "at": "8189E9",
+      "width": 2,
+      "bank": "81",
+      "target": "8195D7",
+      "use": "8189E8",
+      "meaning": "Held direction during recovery selects the state $04 setter."
+    }
+  ],
+  "gaps": [
+    "Static analysis plus a check of archived input rows only. Simultaneous opposing inputs, wall cases, obstacles and interrupting actions need separate traces. The 33-addition result assumes every continuation and contact test passes.",
+    "Reset selects DBR $86 at $80:801B through $80:801E. The movement row was checked at both $86B9ED and $06B9ED. The archived input rows do not log DBR at the load. Collision sampling internals, the wall buffer consumer, animation timing and later position correction are outside this review."
+  ]
+}

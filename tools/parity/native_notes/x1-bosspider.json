@@ -1,0 +1,1506 @@
+{
+  "id": "x1-bosspider",
+  "game": "X1",
+  "title": "Bosspider launch order and Petitpider state dispatch",
+  "summary": "Static analysis of the local X1 USA revision checked by romlab. Bosspider uses two paths to arm a 32-count pause. On countdown 16 the boss consumes launch records in descending order and stops at four type-$2B occupants or the first failed allocation. XSharp currently checks HasChildren during travel and iterates forward, so partial batches merit separate testing. The normal pool loop establishes 8-bit accumulator and indices before type dispatch. The child checks the owner's state only after its own state handler. Assuming the standard $86 data bank, inherited selector $9F selects landing sequence 3 at $AF:E566. The first five unmarked durations sum to 32 advances. With uninterrupted dispatch the marker triggers walking on landing invocation 33. XSharp currently defines one eight-count landing frame. These counts describe routine calls, not display timing.",
+  "sources": [
+    "XSharp.Tests/BosspiderParity.md",
+    "XSharp.Tests/BosspiderRomTests.cs",
+    "XSharp.Bosses.X1/Bosspider/Bosspider.cs",
+    "XSharp.Bosses.X1/Bosspider/Petitpider.cs"
+  ],
+  "blocks": [
+    {
+      "at": "82DB76",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch Bosspider primary state.",
+      "notes": {
+        "82DB76": "Load the byte offset from boss +$01.",
+        "82DB78": "Offset $04 enters the battle dispatcher. Offset $06 reaches the sequence that Petitpider checks after its own update."
+      }
+    },
+    {
+      "at": "82DC63",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the boss battle substate.",
+      "notes": {
+        "82DC63": "Boss +$02 already holds a byte offset.",
+        "82DC65": "Offset $0A selects the child launch countdown. The caller resumes at $82:DC68 after its RTS."
+      }
+    },
+    {
+      "at": "82DE8D",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Countdown and resume path.",
+      "notes": {
+        "82DE8D": "Decrement first. A timer originally set to $20 reaches $10 on the sixteenth invocation.",
+        "82DE8F": "A nonzero timer goes to the single spawn comparison.",
+        "82DE91": "On expiration clear boss +$1E.",
+        "82DE95": "Restore the substate held in +$03.",
+        "82DE99": "Select sequence zero.",
+        "82DE9D": "Return through the shared 8-bit index epilogue."
+      }
+    },
+    {
+      "at": "82DEA0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Recognize one launch opportunity.",
+      "notes": {
+        "82DEA2": "Compare the decremented timer with $10.",
+        "82DEA4": "Equality selects the launch loop. No subsequent countdown value retries a failed allocation.",
+        "82DEA6": "All other nonzero values return without a launch."
+      }
+    },
+    {
+      "at": "82DEA9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Rescan existing Petitpiders for each requested child.",
+      "notes": {
+        "82DEAB": "Start at decimal byte offset 38, the last word of record 3 in a four-record table.",
+        "82DEAE": "The cursor is a 16-bit word even though the next helper returns 8-bit indices.",
+        "82DEB2": "Loop reentry restores 8-bit indices after CPY #$FFFE.",
+        "82DEB6": "Temporarily replace the boss type with the Petitpider type $2B used as scan key.",
+        "82DEB8": "Count matching non-self slots with bases $1428 through $15E8 in steps of $40. Y is twice the count.",
+        "82DEBD": "Restore Bosspider type $63 before testing the count.",
+        "82DEBF": "Y = $08 means four occupied matching slots. The pool has only eight slots, so BPL is unambiguous here.",
+        "82DEC1": "At or above four matching slots, end the batch immediately."
+      }
+    },
+    {
+      "at": "82DEC3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Acquire and initialize the next available slot.",
+      "notes": {
+        "82DEC3": "Switch to 16-bit slot indices.",
+        "82DEC5": "Find the first slot whose initial word is zero. On success X is its base and Z is set.",
+        "82DEC9": "A full pool stops the batch without undoing earlier launches.",
+        "82DECB": "Activate the free slot by incrementing its low byte. Its +$01 remains zero for initialization.",
+        "82DED0": "Install type $2B, the index of the bank-$80 dispatch stub.",
+        "82DED5": "Inherit the byte at boss +$18.",
+        "82DEDC": "Inherit the boss flags ORed with the saved mask at +$34.",
+        "82DEE1": "Reuse the boss sequence set at +$16."
+      }
+    },
+    {
+      "at": "82DEE4",
+      "count": 38,
+      "m": 8,
+      "x": 16,
+      "role": "Read a launch tuple backwards and publish child position and owner.",
+      "notes": {
+        "82DEE6": "Reload the word cursor after both helpers. The absolute indexed loads assume DBR $86.",
+        "82DEE8": "$86:D664 + Y reads record +8, the variant word. The first record read is index 3.",
+        "82DEEB": "Write both bytes at +$0B. The parent pointer below deliberately replaces the high byte at +$0C.",
+        "82DEF0": "Read signed spawn delta X at record +6.",
+        "82DEF3": "Reuse absolute scratch $0000 after the scan.",
+        "82DEF8": "Read signed spawn delta Y at record +4.",
+        "82DEFB": "Stage delta Y in absolute scratch $0002.",
+        "82DF03": "Store record +2 as signed horizontal 8.8 velocity.",
+        "82DF0B": "Store record +0 as upward-positive vertical 8.8 velocity.",
+        "82DF10": "Ten decrements per child leave offsets $1C, $12, $08 and finally $FFFE.",
+        "82DF18": "Child X integer word = boss X plus signed delta X. The fractional byte is outside this write.",
+        "82DF21": "Child Y integer word = boss Y plus signed delta Y.",
+        "82DF24": "TDC obtains the current boss direct-page base.",
+        "82DF25": "Publish that 16-bit base as the parent reference at child +$0C.",
+        "82DF2A": "Underflow to $FFFE means all four records were consumed.",
+        "82DF2D": "Otherwise count again, including all previously activated slots.",
+        "82DF2F": "Restore 8-bit indices for every return path."
+      }
+    },
+    {
+      "at": "82E17D",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Collect matching slot bases and return the list size in bytes.",
+      "notes": {
+        "82E17D": "Use 16-bit accumulator and indices for slot and scratch addresses.",
+        "82E17F": "Y starts at zero and advances in two-byte units.",
+        "82E182": "Begin with slot base $1428.",
+        "82E188": "An all-zero leading word is free.",
+        "82E18F": "Compare the candidate's type byte with the caller's temporary +$0A.",
+        "82E193": "Skip every other type. There is no owner comparison.",
+        "82E196": "Store the matching slot base at absolute $0000 + Y.",
+        "82E19A": "Temporarily save the direct-page base for self exclusion.",
+        "82E1A0": "A self match does not increase the byte count.",
+        "82E1A2": "Two INY instructions advance over one word.",
+        "82E1A6": "Each candidate occupies $40 bytes.",
+        "82E1AD": "Stop at the exclusive bound $1628 after eight slots.",
+        "82E1AF": "Return both register widths to 8 bits."
+      }
+    },
+    {
+      "at": "828358",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "First-free search through the same eight slots.",
+      "notes": {
+        "828358": "Use 16-bit comparisons for both slot occupancy and address.",
+        "828360": "The first zero word branches to the shared success return at $82:833B.",
+        "828364": "Advance by the same $40-byte stride as the count routine.",
+        "82836B": "Stop when X reaches $1628.",
+        "82836F": "No free slot leaves A = 1 and Z clear."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Successful allocation returns the index and a condition flag.",
+      "notes": {
+        "82833B": "SEP #$22 sets M and Z together. The caller tests Z and uses 16-bit X as the slot base."
+      }
+    },
+    {
+      "at": "80D4A3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "One normal ascending pass through the shared actor pool.",
+      "notes": {
+        "80D4A5": "Use $1428 as the initial direct page.",
+        "80D4A8": "Each loop iteration makes one slot the active direct page.",
+        "80D4A9": "Establish an 8-bit accumulator and indices before dispatch.",
+        "80D4AD": "Skip inactive slots. This pass reads the low byte only, while the allocator checks a word.",
+        "80D4AF": "Dispatch the live slot through its type.",
+        "80D4B5": "Advance D by $40 for the next candidate.",
+        "80D4BB": "Process up to and including $15E8, then leave the loop."
+      }
+    },
+    {
+      "at": "80D4E9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Save the previous position and dispatch the actor type.",
+      "notes": {
+        "80D4ED": "Save the current X integer word at +$22.",
+        "80D4F1": "Save the current Y integer word at +$24.",
+        "80D4F7": "Clear bit 7 of the per-slot +$0E flags.",
+        "80D4FB": "Double type $2B to obtain byte offset $56.",
+        "80D4FD": "Use the program bank to read $80:F793 + $56. The table entry leads to the Petitpider stub."
+      }
+    },
+    {
+      "at": "80F8CB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type $2B trampoline.",
+      "notes": {
+        "80F8CB": "JSL enters the bank-$88 child controller with both widths still 8 bits.",
+        "80F8CF": "The stub returns to the original JSR in the pool loop."
+      }
+    },
+    {
+      "at": "888162",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch Petitpider once before testing the owner.",
+      "notes": {
+        "888162": "Read +$01 as a byte offset. The five reviewed entries use $00, $02, $04, $06 and $08.",
+        "888164": "JSR reads a program-bank word at $88:8195 + X without doubling the offset or checking a bound."
+      }
+    },
+    {
+      "at": "888167",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Check the owning boss after the selected child state returns.",
+      "notes": {
+        "888167": "Use a 16-bit index for the owner's slot address.",
+        "888169": "Load the pointer installed from the boss direct page at $82:DF25.",
+        "88816B": "Read the owner's primary state at offset +$01, without checking its type.",
+        "888170": "Boss state $06 forces the effect and cleanup path. This test occurs after child movement.",
+        "888172": "Enter the first interaction routine. Its normal exits narrow X again."
+      }
+    },
+    {
+      "at": "888176",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Handle interaction result and remaining health.",
+      "notes": {
+        "888176": "The second helper scans candidate slots beginning at $1228. It sets its own index width and returns to 8-bit widths.",
+        "88817A": "A zero result skips the health branch and reaches the visibility work.",
+        "88817E": "Only the low seven health bits count.",
+        "888180": "A nonzero remainder also skips destruction. A nonzero interaction result and zero remainder fall through."
+      }
+    },
+    {
+      "at": "888182",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Effect and slot release.",
+      "notes": {
+        "888182": "Call the shared effect routine using the child's position. Owner state $06 branches here with 16-bit X. The interaction path can arrive with 8-bit X.",
+        "888186": "Tail jump to clear the slot. The bounds path can enter here directly and bypass the effect. The index width can differ across these paths without affecting the clearing stores."
+      }
+    },
+    {
+      "at": "88818A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Common visibility processing and wider bounds check.",
+      "notes": {
+        "88818A": "Update the visibility flags and service the slot using its +$12 selector.",
+        "88818E": "Compare integer position relative to the camera against a larger rectangle.",
+        "888192": "Carry set branches directly to the release jump, skipping the effect.",
+        "888194": "Return through the bank-$80 stub."
+      }
+    },
+    {
+      "at": "8283A3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Release the slot by clearing selected words.",
+      "notes": {
+        "8283A5": "Clear +$00 and +$01 together. Clearing this word makes the slot eligible for the first-free scan.",
+        "8283A7": "Clear the next pair, +$02 and +$03.",
+        "8283A9": "Clear flags at +$0E and +$0F.",
+        "8283AB": "Clear +$2C and +$2D. This routine does not zero the complete slot."
+      }
+    },
+    {
+      "at": "88819F",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the child without replacing its launch velocity.",
+      "notes": {
+        "8881A1": "Write flight offset $02. Flight does not run until a later dispatch.",
+        "8881A3": "Initial health is 2.",
+        "8881A7": "Set +$28 to 3 for interaction lookup.",
+        "8881AB": "Set the contact damage byte to 4.",
+        "8881AF": "Set the +$12 selector to $06.",
+        "8881B3": "Install gravity $40, one quarter of a pixel per update squared in the 8.8 velocity convention.",
+        "8881B5": "Clear the interaction gate at +$30.",
+        "8881BC": "Install the initial two-byte hitbox reference $C3D7. The standard data bank is $86.",
+        "8881C2": "Select sequence 2 without running the regular advance helper."
+      }
+    },
+    {
+      "at": "8881C7",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate flight before deciding contact priority.",
+      "notes": {
+        "8881C7": "Apply gravity and move both axes.",
+        "8881CB": "Refresh contact flags through the slot collision helper.",
+        "8881D3": "Mask $04 wins over both side bits and goes directly to the landing transition.",
+        "8881D9": "Mask $01 selects the horizontal stop.",
+        "8881DF": "Mask $02 selects the same stop.",
+        "8881E1": "No contact reaches the ordinary advance helper."
+      }
+    },
+    {
+      "at": "8881E4",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Landing takes priority and skips ordinary advancement.",
+      "notes": {
+        "8881E6": "Select landing sequence 3.",
+        "8881EC": "Set state offset $04. No explicit velocity clear occurs in this branch.",
+        "8881EE": "Jump to RTS without ticking the new sequence."
+      }
+    },
+    {
+      "at": "8881F1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Side contact and ordinary flight tail.",
+      "notes": {
+        "8881F3": "A side contact zeroes both horizontal velocity bytes only.",
+        "8881F7": "Advance the current sequence after ordinary flight or a side stop.",
+        "8881FB": "Also the target of the landing return jump."
+      }
+    },
+    {
+      "at": "8881FC",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Read the landing marker before advancing it.",
+      "notes": {
+        "8881FE": "While +$0F bit 7 is clear, advance the sequence and return. A marker loaded by that call is seen on a later invocation.",
+        "888202": "A negative marker selects walking offset $06.",
+        "888204": "Compare against player X to update the facing bit.",
+        "88820C": "Set bit $40 selects positive X.",
+        "888210": "For negative X, a nonzero variant selects the fast path.",
+        "888217": "Slow left velocity is $FF00, or -1 pixel per update.",
+        "888219": "Join the common walk setup with 16-bit X."
+      }
+    },
+    {
+      "at": "88821C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Fast walk to the left.",
+      "notes": {
+        "888221": "Store $FD00, or -3 pixels per update.",
+        "888223": "Join the common setup."
+      }
+    },
+    {
+      "at": "888226",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Positive walking direction.",
+      "notes": {
+        "888228": "A nonzero variant branches to the faster positive speed.",
+        "88822F": "Slow right velocity is $0100, or +1 pixel per update.",
+        "888231": "Join the common setup."
+      }
+    },
+    {
+      "at": "888234",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Fast walk to the right.",
+      "notes": {
+        "888239": "Store $0300, or +3 pixels per update, and fall through with 16-bit X."
+      }
+    },
+    {
+      "at": "88823B",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Complete walking setup.",
+      "notes": {
+        "88823E": "Clear vertical speed on the transition to walking.",
+        "888240": "Restore 8-bit indices before selecting the sequence.",
+        "888244": "A zero variant selects sequence 4.",
+        "888248": "Otherwise carry sequence $0A to the common selector."
+      }
+    },
+    {
+      "at": "88824B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select the walking sequence.",
+      "notes": {
+        "88824B": "Load sequence 4 only for the slow variant.",
+        "88824D": "Select sequence 4 or $0A.",
+        "888251": "Skip ordinary advancement on the entry update."
+      }
+    },
+    {
+      "at": "888254",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Landing wait tail.",
+      "notes": {
+        "888254": "Advance the landing sequence only while +$0F bit 7 was clear.",
+        "888258": "The transition path also uses this return."
+      }
+    },
+    {
+      "at": "888259",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Walk first, then choose the signed horizontal probe.",
+      "notes": {
+        "888259": "Integrate horizontal speed before checking the wall.",
+        "888261": "Facing bit $40 selects the positive probe.",
+        "888265": "Otherwise use signed -8 relative to the updated X coordinate.",
+        "888267": "Skip the positive alternative."
+      }
+    },
+    {
+      "at": "88826A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Probe the map at the updated center plus the chosen offset.",
+      "notes": {
+        "88826C": "The right-facing branch writes +8.",
+        "88826E": "Both directions sample at zero vertical offset.",
+        "888270": "Resolve the collision code at the signed probe position.",
+        "888274": "Only exact equality with $3B selects climbing.",
+        "888276": "Enter the wall transition if the code matches.",
+        "888278": "All other results skip the transition and reach the ordinary tick."
+      }
+    },
+    {
+      "at": "88827B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Turn before starting the climb.",
+      "notes": {
+        "88827D": "Toggle bit $40 and preserve every other flag.",
+        "88827F": "Commit the reversed facing direction.",
+        "888283": "A zero variant selects sequence 5.",
+        "888287": "The fast variant passes $0B to the sequence selector."
+      }
+    },
+    {
+      "at": "88828A",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Select climb sequence and slow velocity.",
+      "notes": {
+        "88828A": "Slow path loads sequence 5.",
+        "88828C": "Select sequence 5 or $0B. Both paths still tick the new sequence this update. The initial countdown drops from 4 to 3 or from 2 to 1 respectively.",
+        "888292": "A nonzero variant takes the fast vertical path.",
+        "888299": "The slow path stores positive $0100 in vertical speed, meaning upward travel.",
+        "88829B": "Clear the horizontal velocity word.",
+        "88829D": "Join common climb setup while the accumulator is 16 bits."
+      }
+    },
+    {
+      "at": "8882A0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Fast climbing velocity.",
+      "notes": {
+        "8882A5": "The fast path stores upward $0300.",
+        "8882A7": "Clear the horizontal velocity word."
+      }
+    },
+    {
+      "at": "8882A9",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Install the climbing hitbox and next state.",
+      "notes": {
+        "8882AC": "Replace $C3D7 with $C3E1. With data bank $86, the half extents change from (8,7) to (7,11).",
+        "8882AE": "Return to byte fields.",
+        "8882B2": "Select offset $08. The first vertical move waits for that dispatch."
+      }
+    },
+    {
+      "at": "8882B4",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Common walking and wall-turn tail.",
+      "notes": {
+        "8882B6": "Advance on the wall turn itself, unlike entering landing or walking."
+      }
+    },
+    {
+      "at": "8882BB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Climb until the shared post-state logic intervenes.",
+      "notes": {
+        "8882BB": "Subtract vertical speed from Y. No additional wall check occurs in this handler.",
+        "8882BF": "Advance the climbing sequence.",
+        "8882C3": "Return for the owner, interaction and bounds checks."
+      }
+    },
+    {
+      "at": "879ED4",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Determine walking direction from the player's integer X.",
+      "notes": {
+        "879ED6": "Read player X as a word.",
+        "879EDA": "Subtract child X with carry initially set.",
+        "879EDC": "Borrow means the player is left of the child.",
+        "879EE4": "Otherwise set bit $40. An exact X tie therefore chooses right.",
+        "879EE6": "Return with an 8-bit accumulator."
+      }
+    },
+    {
+      "at": "879EE9",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Player to the left.",
+      "notes": {
+        "879EED": "Mask only the facing bit.",
+        "879EEF": "Store the left-facing flags."
+      }
+    },
+    {
+      "at": "8281E8",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the unsigned gravity byte to a signed 8.8 velocity.",
+      "notes": {
+        "8281EE": "Discard the byte above gravity.",
+        "8281F1": "Compute gravity minus the previous vertical speed.",
+        "8281F7": "Complement and increment reverse the subtraction, giving VY minus gravity modulo 65536.",
+        "8281F9": "Continue into the common two-axis integration routine."
+      }
+    },
+    {
+      "at": "82820B",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Integrate fractional position and carry into the high coordinate bytes.",
+      "notes": {
+        "828211": "Add horizontal speed to the low position word starting at the fractional X byte.",
+        "828219": "If VX is negative, sign extend with $FF before adding the carry.",
+        "82821E": "Commit the high X byte.",
+        "828225": "Subtract upward-positive vertical speed from the low Y word.",
+        "828227": "Commit fractional and low-integer Y together.",
+        "828230": "Extend negative VY into the high byte.",
+        "82823A": "Commit high Y including borrow.",
+        "82823C": "Restore the caller's widths."
+      }
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after restoring the flight caller's flags.",
+      "notes": {
+        "82823D": "Return to Petitpider for the contact probe."
+      }
+    },
+    {
+      "at": "82823E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Walking horizontal integration.",
+      "notes": {
+        "828245": "Add signed speed at +$1A to the low position word.",
+        "82824B": "The negative-speed branch uses the alternate high-byte adjustment.",
+        "828251": "Commit high X following the nonnegative addition.",
+        "828253": "Restore the caller's flags."
+      }
+    },
+    {
+      "at": "82825D",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Climbing vertical integration.",
+      "notes": {
+        "828263": "Subtract the upward-positive vertical speed.",
+        "828265": "Write the shifted Y position, including its fractional byte.",
+        "82826B": "The reviewed climbing variants are both positive, bypassing the negative-speed branch.",
+        "828271": "Propagate borrow into the high Y byte.",
+        "828273": "Restore the caller's flags."
+      }
+    },
+    {
+      "at": "82DDF5",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Descent reaches a proximity test after the route probe.",
+      "notes": {
+        "82DDF7": "Probe for route changes before the launch decision.",
+        "82DDFA": "Test for a nearby player. Another branch can jump directly to this call."
+      }
+    },
+    {
+      "at": "82DE0E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Traversal also tests proximity.",
+      "notes": {
+        "82DE0E": "Move horizontally.",
+        "82DE12": "Advance the current sequence.",
+        "82DE16": "Probe for route changes.",
+        "82DE19": "Apply the same proximity test as the descent tail."
+      }
+    },
+    {
+      "at": "82E0B2",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Consider a new batch during travel.",
+      "notes": {
+        "82E0B4": "Identify matching slots using child type $2B.",
+        "82E0B6": "Count matching slots in units of two bytes.",
+        "82E0BB": "Restore type $63 before any exit.",
+        "82E0BF": "Reject four or more, allowing one through three existing children at this gate.",
+        "82E0C8": "Reject if the 16-bit subtraction boss Y minus $017A has bit 15 clear. In the room this means Y at least 378.",
+        "82E0CE": "Compute player Y minus boss Y using integer words.",
+        "82E0D0": "On borrow, complement and increment to obtain the magnitude.",
+        "82E0D9": "A vertical separation of 32 pixels or greater fails. No horizontal distance check appears here.",
+        "82E0DD": "Proceed to save and suspend the current movement substate."
+      }
+    },
+    {
+      "at": "82E0E0",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Save movement for resumption after a 32-count pause.",
+      "notes": {
+        "82E0E2": "Copy the current substate to boss +$03.",
+        "82E0E6": "Set launch substate $0A.",
+        "82E0EA": "Initialize the countdown to $20.",
+        "82E0EC": "The rejection paths also return here with the accumulator forced to eight bits."
+      }
+    },
+    {
+      "at": "82DE1D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "A second launch opportunity at the boss Y threshold.",
+      "notes": {
+        "82DE24": "A nonnegative result from Y minus $0100 reaches the one-shot checks.",
+        "82DE26": "Otherwise update the vertical coordinate.",
+        "82DE2A": "Bypass the launch checks on this branch."
+      }
+    },
+    {
+      "at": "82DE2D",
+      "count": 24,
+      "m": 16,
+      "x": 8,
+      "role": "Check flags and a random value before a launch with fixed resume offset.",
+      "notes": {
+        "82DE31": "A nonzero +$1F skips the random call.",
+        "82DE35": "A nonzero +$1E also skips the call.",
+        "82DE39": "A nonzero +$0D branches to its clear path.",
+        "82DE3B": "Call the generator only after all three zero checks.",
+        "82DE41": "Only a result with both low bits clear selects this launch.",
+        "82DE45": "Select battle substate $0A.",
+        "82DE49": "Use a fixed resume offset of $0C instead of saving the current substate.",
+        "82DE4D": "Arm the same $20 countdown as the proximity path.",
+        "82DE51": "Set +$1E until the end of the pause.",
+        "82DE53": "Set +$0D to bypass a later random opportunity.",
+        "82DE5A": "Set upward vertical speed to $0300.",
+        "82DE5E": "Return without decrementing the new timer."
+      }
+    },
+    {
+      "at": "82DE61",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Nonlaunch path through the one-shot flags.",
+      "notes": {
+        "82DE61": "Only the +$0D branch consumes the prior skip flag.",
+        "82DE65": "All paths reaching this point set +$1F.",
+        "82DE67": "Decrement the existing countdown.",
+        "82DE6B": "Nonzero branches to the animation tail."
+      }
+    },
+    {
+      "at": "82DC78",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Establish the boss status that forces child cleanup.",
+      "notes": {
+        "82DC78": "Check the interaction result after the selected battle substate runs.",
+        "82DC7C": "Zero result bypasses the defeat checks.",
+        "82DC82": "Remaining boss health in the low seven bits avoids the defeat path.",
+        "82DC89": "The corresponding player field must still be nonzero for this branch.",
+        "82DC8D": "Call the shared event routine.",
+        "82DC93": "Set boss primary state $06, the exact value recognized by each child.",
+        "82DC95": "Clear the prior battle substate.",
+        "82DC97": "Clear its saved continuation."
+      }
+    },
+    {
+      "at": "82DBAB",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Establish the inherited sequence selector and saved flags.",
+      "notes": {
+        "82DBAB": "The common setup reads the type-dependent selector. Bosspider has type $63.",
+        "82DBAF": "Clear the boss interaction lookup selector.",
+        "82DBB5": "Save the low flag bits selected by $0E for the later OR into each child."
+      }
+    },
+    {
+      "at": "82827D",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the type-dependent sequence set.",
+      "notes": {
+        "82827F": "Initialize primary state $02 in this shared setup.",
+        "828283": "Initialize the interaction selector.",
+        "828287": "Convert the one-based type to a zero-based entry.",
+        "828288": "Double the entry for a two-byte stride.",
+        "82828A": "With DBR $86, boss type $63 reads $86:A5E4 + $C4 = $86:A6A8, which contains $9F.",
+        "82828D": "Boss +$16 is later copied unchanged into the child at $82:DEE1."
+      }
+    },
+    {
+      "at": "848F07",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the sequence referenced by the child's inherited selector.",
+      "notes": {
+        "848F0B": "Save the requested sequence. Only the low byte is used later.",
+        "848F13": "Retain the low selector byte from +$16.",
+        "848F18": "Compute three times the selector for a 24-bit pointer table.",
+        "848F1C": "Set $9F selects the word at $AF:A1DD.",
+        "848F20": "Save its low word as the temporary record base.",
+        "848F24": "The next byte supplies the bank. Here the complete pointer is $AF:E52D.",
+        "848F29": "Set DBR for the offset lookup.",
+        "848F32": "The requested sequence indexes a little-endian relative word by twice its number.",
+        "848F34": "Sequence 3 reads $0039 from $AF:E533.",
+        "848F36": "Add the base to obtain $AF:E566 for landing. ASL at $84:8F32 shifts the masked sequence number and therefore leaves carry clear."
+      }
+    },
+    {
+      "at": "848EEA",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Advance a sequence only after its current duration expires.",
+      "notes": {
+        "848EEE": "Decrement the current record timer before advancing.",
+        "848EF0": "A nonzero timer returns without changing the marker.",
+        "848EF5": "Use data bank $AF for the active record stream.",
+        "848EFA": "Step over one three-byte record.",
+        "848EFF": "For an unmarked record, load the next record directly.",
+        "848F01": "A marked record uses the following relative word.",
+        "848F05": "Both paths reach the common record reader."
+      }
+    },
+    {
+      "at": "848F38",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "Load the current duration and state marker.",
+      "notes": {
+        "848F38": "Selection reaches this instruction with X16 and ordinary advancement with X8. The word store is independent of X, and SEP immediately forces both widths to 8 bits.",
+        "848F3E": "Copy byte 0 to the countdown. The five unmarked landing records last 16, 2, 2, 10 and 2 advances. The next record sets bit 7 of byte 1.",
+        "848F44": "Copy record byte 1 to +$0F. Landing tests its sign before calling the advance routine.",
+        "848F49": "Copy record byte 2 into +$17.",
+        "848F4D": "Set the high bit at +$17.",
+        "848F4F": "Restore the caller's data bank.",
+        "848F50": "Restore status, including the original widths."
+      }
+    },
+    {
+      "at": "848F51",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the caller after restoring its mode.",
+      "notes": {
+        "848F51": "These child call sites use M8 and X8."
+      }
+    },
+    {
+      "at": "82806E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Wider cleanup bounds in integer pixels.",
+      "notes": {
+        "828073": "Subtract the camera X word.",
+        "82807D": "Unsigned (X - camera X + 64) at least 384 exits with carry set.",
+        "828082": "Subtract camera Y only for an in-range X.",
+        "828089": "Unsigned (Y - camera Y + 64) at least 352 also sets carry.",
+        "82808C": "Narrow A while preserving carry for the child branch."
+      }
+    },
+    {
+      "at": "828254",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after the nonnegative walking update.",
+      "notes": {
+        "828254": "Return with the flags restored by the preceding PLP."
+      }
+    },
+    {
+      "at": "828255",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Propagate a negative horizontal speed into the high position byte.",
+      "notes": {
+        "828257": "Add $FF with the carry from the low word. The resulting high byte decreases only on a borrow.",
+        "828259": "Store high X after a negative walking step.",
+        "82825B": "Restore the original status."
+      }
+    },
+    {
+      "at": "82825C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after the negative walking update.",
+      "notes": {
+        "82825C": "Return to the direction test before the wall probe."
+      }
+    },
+    {
+      "at": "828274",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after positive upward movement.",
+      "notes": {
+        "828274": "Return to the climbing sequence update."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Bosspider direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary byte offset. Battle uses $04 and the reviewed defeat path writes $06. Children observe it via their owner pointer.",
+      "refs": [
+        "82DB76",
+        "82DC93",
+        "88816B"
+      ]
+    },
+    {
+      "base": "Bosspider direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even byte offset into the battle word table when +$01 is $04. $0A is the child launch pause.",
+      "refs": [
+        "82DC63",
+        "82E0E6",
+        "82DE45",
+        "82DE95"
+      ]
+    },
+    {
+      "base": "Bosspider direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Substate resumed after the pause. Travel saves its current value and the alternate entry supplies $0C.",
+      "refs": [
+        "82E0E2",
+        "82DE49",
+        "82DE93"
+      ]
+    },
+    {
+      "base": "Bosspider direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type $63 temporarily becomes $2B for both scans. The scan compares types without an owner filter.",
+      "refs": [
+        "82E0B4",
+        "82E0BB",
+        "82DEB6",
+        "82DEBD",
+        "82E18F"
+      ]
+    },
+    {
+      "base": "Bosspider direct page",
+      "offset": "+$0D",
+      "size": 1,
+      "meaning": "Nonzero bypasses the random call on the alternate launch path and is consumed at $82:DE61.",
+      "refs": [
+        "82DE37",
+        "82DE53",
+        "82DE61"
+      ]
+    },
+    {
+      "base": "Bosspider direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Alternate entry latch. Nonzero skips a random check. The end of the launch countdown clears this byte.",
+      "refs": [
+        "82DE33",
+        "82DE51",
+        "82DE91"
+      ]
+    },
+    {
+      "base": "Bosspider direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Another gate ahead of the alternate random check. The nonlaunch tail stores one.",
+      "refs": [
+        "82DE2F",
+        "82DE65"
+      ]
+    },
+    {
+      "base": "Bosspider direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Saved boss flags masked with $0E and ORed into the flags passed to children.",
+      "refs": [
+        "82DBB5",
+        "82DEDA"
+      ]
+    },
+    {
+      "base": "Bosspider direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "In battle substate $0A the countdown starts at $20. Test after decrement, launch at $10 and resume at zero.",
+      "refs": [
+        "82E0EA",
+        "82DE4D",
+        "82DE8D",
+        "82DEA0"
+      ]
+    },
+    {
+      "base": "Bosspider direct page",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Descending byte cursor into the four ten-byte launch tuples. Start at $0026 and terminate at $FFFE.",
+      "refs": [
+        "82DEAE",
+        "82DEE6",
+        "82DF10",
+        "82DF2A"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$D664",
+      "size": 40,
+      "meaning": "Four records, stride 10 bytes. Little-endian words at +0 and +2 are upward VY and signed VX in 8.8 units. +4 and +6 are signed integer Y and X displacements. +8 holds the variant. With vacancies the order is 3, 2, 1, 0.",
+      "refs": [
+        "82DEE8",
+        "82DEF0",
+        "82DEF8",
+        "82DF00",
+        "82DF08"
+      ]
+    },
+    {
+      "base": "Shared actor pool",
+      "offset": "$1428",
+      "size": 512,
+      "meaning": "Eight $40-byte slots up to the exclusive bound $1628. Allocation checks the first word and the update pass tests its low byte.",
+      "refs": [
+        "82E182",
+        "82E1A6",
+        "82E1AA",
+        "82835D",
+        "80D4AB"
+      ]
+    },
+    {
+      "base": "Absolute low RAM",
+      "offset": "$0000",
+      "size": 16,
+      "meaning": "The scan builds a temporary two-byte list of matching slot addresses. Launch setup later overwrites its first two entries with the X and Y deltas.",
+      "refs": [
+        "82E196",
+        "82DEF3",
+        "82DEFB",
+        "82DF15",
+        "82DF1E"
+      ]
+    },
+    {
+      "base": "Petitpider direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte. Incremented on a successful allocation and cleared together with primary state during release.",
+      "refs": [
+        "82DECB",
+        "80D4AB",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Petitpider direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even dispatch offset. Zero initializes, 2 flies, 4 waits for the landing marker, 6 walks and 8 climbs.",
+      "refs": [
+        "888162",
+        "8881A1",
+        "8881EC",
+        "888202",
+        "8882B2"
+      ]
+    },
+    {
+      "base": "Petitpider direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X as a fractional low byte followed by a 16-bit integer. Launch writes the integer portion. Movement carries into the high byte.",
+      "refs": [
+        "82DF18",
+        "828211",
+        "82821E",
+        "828245"
+      ]
+    },
+    {
+      "base": "Petitpider direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y as a fractional low byte followed by a 16-bit integer. Subtraction of positive VY moves up.",
+      "refs": [
+        "82DF21",
+        "828227",
+        "82823A",
+        "828265"
+      ]
+    },
+    {
+      "base": "Petitpider direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type $2B selects the $80:F8CB stub through byte offset $56 in the type table.",
+      "refs": [
+        "82DED0",
+        "80D4F9",
+        "80D4FD"
+      ]
+    },
+    {
+      "base": "Petitpider direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "The low byte of the variant word survives the overlapping owner write. Zero chooses speed 1 and sequences 4 and 5. Nonzero chooses speed 3 and sequences $0A and $0B.",
+      "refs": [
+        "82DEEB",
+        "88820E",
+        "888242",
+        "888281",
+        "888290"
+      ]
+    },
+    {
+      "base": "Petitpider direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Boss direct-page base copied with TDC. Read this 16-bit address into X before inspecting owner +$01.",
+      "refs": [
+        "82DF24",
+        "82DF25",
+        "888169",
+        "88816B"
+      ]
+    },
+    {
+      "base": "Petitpider direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Second byte of the active sequence record. Bit 7 permits the transition from landing to walking before another sequence tick.",
+      "refs": [
+        "848F44",
+        "8881FC",
+        "8881FE",
+        "848EFD"
+      ]
+    },
+    {
+      "base": "Petitpider direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing uses bit $40. Set chooses positive X, including exact player ties. The wall transition toggles that bit.",
+      "refs": [
+        "82DEDC",
+        "879EE4",
+        "879EEF",
+        "88820A",
+        "88827F"
+      ]
+    },
+    {
+      "base": "Petitpider direct page",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Remaining calls to the advance routine before a record change. Initialized from the current record's first byte.",
+      "refs": [
+        "848F3E",
+        "848EEE"
+      ]
+    },
+    {
+      "base": "Petitpider direct page",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Low word of the selected record pointer. The inherited selector resolves a bank-$AF stream. Normal records advance by three bytes.",
+      "refs": [
+        "848F20",
+        "848F38",
+        "848EF8",
+        "848F01"
+      ]
+    },
+    {
+      "base": "Petitpider direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Inherited sequence-set index. The boss type table supplies $9F, giving the pointer at $AF:A1DD.",
+      "refs": [
+        "82DEDF",
+        "82DEE1",
+        "848F0E"
+      ]
+    },
+    {
+      "base": "Petitpider direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal 8.8 velocity. Flight side contact clears it. Walking sets it to plus or minus one or three pixels per update.",
+      "refs": [
+        "82DF03",
+        "8881F3",
+        "888217",
+        "888221",
+        "88822F",
+        "888239"
+      ]
+    },
+    {
+      "base": "Petitpider direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical 8.8 velocity. Flight subtracts gravity. Walking clears it. Climbing stores $0100 or $0300.",
+      "refs": [
+        "82DF0B",
+        "8281F7",
+        "88823E",
+        "888299",
+        "8882A5"
+      ]
+    },
+    {
+      "base": "Petitpider direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned gravity byte $40, subtracted from the 8.8 vertical velocity during flight.",
+      "refs": [
+        "8881B3",
+        "8281EC",
+        "8281EE"
+      ]
+    },
+    {
+      "base": "Petitpider direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Hitbox word reference changes from $C3D7 to $C3E1 on wall contact, interpreted relative to the expected $86 data bank.",
+      "refs": [
+        "8881BC",
+        "8882AC"
+      ]
+    },
+    {
+      "base": "Petitpider direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage initialized to four, matching the value used in Petitpider.cs.",
+      "refs": [
+        "8881AB"
+      ]
+    },
+    {
+      "base": "Petitpider direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health initialized to two. The post-interaction test masks out bit 7.",
+      "refs": [
+        "8881A3",
+        "88817C",
+        "88817E"
+      ]
+    },
+    {
+      "base": "Petitpider direct page",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Signed horizontal probe displacement in pixels from the updated position, either -8 or +8.",
+      "refs": [
+        "888265",
+        "88826C",
+        "888270"
+      ]
+    },
+    {
+      "base": "Petitpider direct page",
+      "offset": "+$2A",
+      "size": 1,
+      "meaning": "Vertical probe displacement, zero on the walking path.",
+      "refs": [
+        "88826E",
+        "888270"
+      ]
+    },
+    {
+      "base": "Petitpider direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Contact flags after flight movement. Test $04 first for landing, then $01 and $02 for horizontal interruption.",
+      "refs": [
+        "8881CF",
+        "8881D1",
+        "8881D7",
+        "8881DD"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "82DB7F",
+      "width": 2,
+      "target": "82DC63",
+      "use": "82DB78",
+      "meaning": "Battle entry at primary offset $04 in the program-bank word table at $82:DB7B.",
+      "bank": "82"
+    },
+    {
+      "at": "82DB81",
+      "width": 2,
+      "target": "82DF7F",
+      "use": "82DB78",
+      "meaning": "Primary offset $06 enters a separate substate dispatcher, also the parent state that ends the child.",
+      "bank": "82"
+    },
+    {
+      "at": "82DCE2",
+      "width": 2,
+      "target": "82DE8D",
+      "use": "82DC65",
+      "meaning": "Battle substate $0A at $82:DCD8 + $0A, one word per even byte offset.",
+      "bank": "82"
+    },
+    {
+      "at": "82DEB9",
+      "width": 2,
+      "target": "82E17D",
+      "use": "82DEB8",
+      "meaning": "Count and list matching slots in program bank $82.",
+      "bank": "82"
+    },
+    {
+      "at": "82DEC6",
+      "width": 3,
+      "target": "828358",
+      "use": "82DEC5",
+      "meaning": "Allocate from the same $1428-based slot pool."
+    },
+    {
+      "at": "80D4B0",
+      "width": 2,
+      "target": "80D4E9",
+      "use": "80D4AF",
+      "meaning": "Per-slot dispatch called by this pool pass.",
+      "bank": "80"
+    },
+    {
+      "at": "80F7E9",
+      "width": 2,
+      "target": "80F8CB",
+      "use": "80D4FD",
+      "meaning": "Type $2B indexes $80:F793 by twice the type. The selected little-endian word stays in program bank $80.",
+      "bank": "80"
+    },
+    {
+      "at": "80F8CC",
+      "width": 3,
+      "target": "888162",
+      "use": "80F8CB",
+      "meaning": "Long call to the Petitpider update."
+    },
+    {
+      "at": "888195",
+      "width": 2,
+      "target": "88819F",
+      "use": "888164",
+      "meaning": "Initialize at byte offset $00 in the bank-$88 word table.",
+      "bank": "88"
+    },
+    {
+      "at": "888197",
+      "width": 2,
+      "target": "8881C7",
+      "use": "888164",
+      "meaning": "Fly and resolve contact at byte offset $02 in the bank-$88 word table.",
+      "bank": "88"
+    },
+    {
+      "at": "888199",
+      "width": 2,
+      "target": "8881FC",
+      "use": "888164",
+      "meaning": "Wait for the landing marker at byte offset $04 in the bank-$88 word table.",
+      "bank": "88"
+    },
+    {
+      "at": "88819B",
+      "width": 2,
+      "target": "888259",
+      "use": "888164",
+      "meaning": "Walk and probe the wall at byte offset $06 in the bank-$88 word table.",
+      "bank": "88"
+    },
+    {
+      "at": "88819D",
+      "width": 2,
+      "target": "8882BB",
+      "use": "888164",
+      "meaning": "Climb at byte offset $08 in the bank-$88 word table.",
+      "bank": "88"
+    },
+    {
+      "at": "888187",
+      "width": 3,
+      "target": "8283A3",
+      "use": "888186",
+      "meaning": "Tail call to the shared slot cleanup routine."
+    },
+    {
+      "at": "888205",
+      "width": 3,
+      "target": "879ED4",
+      "use": "888204",
+      "meaning": "Compare child and player X for walking direction."
+    },
+    {
+      "at": "8881C8",
+      "width": 3,
+      "target": "8281E8",
+      "use": "8881C7",
+      "meaning": "Flight updates velocity before moving."
+    },
+    {
+      "at": "8881CC",
+      "width": 3,
+      "target": "8491BE",
+      "use": "8881CB",
+      "meaning": "Map collision helper that refreshes the flight flags."
+    },
+    {
+      "at": "88825A",
+      "width": 3,
+      "target": "82823E",
+      "use": "888259",
+      "meaning": "Horizontal-only position update."
+    },
+    {
+      "at": "888271",
+      "width": 3,
+      "target": "8490A0",
+      "use": "888270",
+      "meaning": "Point collision query after walking."
+    },
+    {
+      "at": "8882BC",
+      "width": 3,
+      "target": "82825D",
+      "use": "8882BB",
+      "meaning": "Vertical-only position update."
+    },
+    {
+      "at": "82DDFB",
+      "width": 2,
+      "target": "82E0B2",
+      "use": "82DDFA",
+      "meaning": "Descent tail invokes the proximity decision.",
+      "bank": "82"
+    },
+    {
+      "at": "82DE1A",
+      "width": 2,
+      "target": "82E0B2",
+      "use": "82DE19",
+      "meaning": "Horizontal movement invokes the same proximity decision.",
+      "bank": "82"
+    },
+    {
+      "at": "82E0B7",
+      "width": 2,
+      "target": "82E17D",
+      "use": "82E0B6",
+      "meaning": "Count before arming a travel launch. The spawn loop checks again later.",
+      "bank": "82"
+    },
+    {
+      "at": "82DCE0",
+      "width": 2,
+      "target": "82DE1D",
+      "use": "82DC65",
+      "meaning": "Offset $08 in the boss battle word table contains a separate route to the same launch timer.",
+      "bank": "82"
+    },
+    {
+      "at": "82DBAC",
+      "width": 3,
+      "target": "82827D",
+      "use": "82DBAB",
+      "meaning": "Set up the boss slot before it can launch children."
+    },
+    {
+      "at": "8881E7",
+      "width": 3,
+      "target": "848F07",
+      "use": "8881E6",
+      "meaning": "The landing branch requests sequence 3."
+    },
+    {
+      "at": "888255",
+      "width": 3,
+      "target": "848EEA",
+      "use": "888254",
+      "meaning": "Tick while waiting for the landing marker."
+    },
+    {
+      "at": "AFA1DD",
+      "width": 3,
+      "target": "AFE52D",
+      "use": "848F1C",
+      "meaning": "Sequence-set pointer $AF:A000 + 3 times $9F. The word load at $84:8F1C and bank load at $84:8F24 consume this single entry."
+    },
+    {
+      "at": "88818F",
+      "width": 3,
+      "target": "82806E",
+      "use": "88818E",
+      "meaning": "Outside the wider rectangle, the child branches to direct release."
+    }
+  ],
+  "gaps": [
+    "Static decoding only. No runtime trace establishes the number of eligible updates per video frame, paused passes, actual room occupancy, collision timing or complete XSharp parity.",
+    "The allocation scan and full-pass dispatch are verified separately. The exact scheduling of the boss relative to that pass, including the first possible same-frame child update, needs a trace.",
+    "Absolute table reads use the expected $86 data bank, consistent with startup and the revision-pinned local tests. Dynamic bank restoration across every call path was not traced.",
+    "The post-state effect entry can inherit 16-bit X from the owner branch or 8-bit X from interaction handling. Its two decoded instructions are width independent. The sequence reader similarly accepts different X widths before SEP.",
+    "The exact tile resolver, consequences of other contact codes, complete damage calculations, rendering and alternate passes remain outside this review. The managed side-contact fallback requires a separate terrain comparison."
+  ]
+}

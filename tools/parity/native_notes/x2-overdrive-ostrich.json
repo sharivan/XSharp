@@ -1,0 +1,771 @@
+{
+  "id": "x2-overdrive-ostrich",
+  "game": "X2",
+  "title": "Overdrive Ostrich blade release, aiming and slot allocation",
+  "summary": "Static decoding of X2 USA event $35 traces attack offsets $08 and $0A through the body and substate tables. The single shot moves before reading the release marker. The volley stops integrating during release and resets the hit timer when its post-motion upward speed first becomes negative. The volley aims with the full byte-swapped magnitude of a 16-bit integer X difference divided by 48. For magnitudes through 4097 the quotient agrees with the low-byte shortcut in OverdriveOstrichControl.Shoot. An exhaustive arithmetic comparison over magnitudes 0 through 32768 gives the first difference at 4098, where the native dividend is $0210 and the managed dividend is $0200, yielding 11 and 10 respectively. Reachability at that distance is unknown. Each volley attempt advances the subtype even on failure. The allocator tests a word at the head of each of eight slots and returns success in Z with a 16-bit X. Body dispatch uses byte indices and byte state fields, consistent with the even table offsets, adjacent fields, byte immediates and SEP restorations. REP and SEP bound the word operations. The allocator forces both widths to 16 bits on entry.",
+  "sources": [
+    "docs/bosses/review/X2-OverdriveOstrich.md",
+    "docs/bosses/review/X2-OverdriveBlade.md",
+    "XSharp.Bosses.X2/Controllers/OverdriveOstrichControl.cs",
+    "XSharp.Tests/X2OverdriveOstrichControlTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "08E989",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the current body action via the program bank.",
+      "notes": {
+        "08E989": "Use the even action offset as a byte index. The two launch actions use $08 and $0A.",
+        "08E98B": "Call the selected bank $08 word target. Its substate JMP returns to the shared post-action path."
+      },
+      "count": 2
+    },
+    {
+      "at": "08EDCB",
+      "m": 8,
+      "x": 8,
+      "role": "Choose one of seven single-shot phases.",
+      "notes": {
+        "08EDCB": "Read the even phase from the body direct page.",
+        "08EDCD": "Jump through seven two-byte entries from $EDD0. Offsets $06 and $08 are the ascent and release."
+      },
+      "count": 2
+    },
+    {
+      "at": "08EE39",
+      "m": 8,
+      "x": 8,
+      "role": "Advance single-shot ascent and select the release animation.",
+      "notes": {
+        "08EE39": "Apply gravity and integrate before testing the current upward rate.",
+        "08EE3F": "Read the 16-bit upward rate. The comparison subtracts $0300, or three pixels per update.",
+        "08EE46": "The N flag survives SEP. Stay in ascent while the subtraction result is nonnegative.",
+        "08EE4A": "Select release phase $08 for the next dispatch.",
+        "08EE4E": "Load script $09 before the common animation tick.",
+        "08EE52": "Advance the current script once."
+      },
+      "count": 12
+    },
+    {
+      "at": "08EE56",
+      "m": 8,
+      "x": 8,
+      "role": "Move on single-shot release and test both marker bits before ticking.",
+      "notes": {
+        "08EE56": "Update the launch origin even during the release pose.",
+        "08EE5A": "Byte BIT copies marker bit 6 to V.",
+        "08EE5C": "A clear bit skips allocation and its associated cue.",
+        "08EE5E": "Make one attempt to claim and initialize a blade.",
+        "08EE63": "Request cue $3B even when the pool was full.",
+        "08EE67": "Read the marker again after the optional calls.",
+        "08EE69": "A clear bit 7 keeps the release phase active.",
+        "08EE6D": "Set phase $0A for the landing approach.",
+        "08EE71": "Select script $0A.",
+        "08EE75": "Tick the script after both tests."
+      },
+      "count": 14
+    },
+    {
+      "at": "08EEAA",
+      "m": 8,
+      "x": 8,
+      "role": "Choose one of seven volley phases.",
+      "notes": {
+        "08EEAA": "Read the same even phase field under the volley action.",
+        "08EEAC": "Index the bank $08 word table at $EEAF with the unscaled phase byte."
+      },
+      "count": 2
+    },
+    {
+      "at": "08EF06",
+      "m": 8,
+      "x": 8,
+      "role": "Compute volley travel speed at the end of the preparatory pose.",
+      "notes": {
+        "08EF06": "Test the current animation marker before advancing it.",
+        "08EF08": "Skip speed calculation while marker bit 7 is clear.",
+        "08EF0C": "Proceed to flight on the next dispatch.",
+        "08EF10": "Install flight script $0F.",
+        "08EF14": "Start with a nonnegative sign byte.",
+        "08EF18": "Load the integer player X word.",
+        "08EF1C": "Subtract the body X word with carry set. The difference wraps to 16 bits.",
+        "08EF1E": "A nonnegative difference already has the required magnitude.",
+        "08EF22": "Make the sign byte $FF while preserving the full difference in the accumulator.",
+        "08EF26": "Complement then increment the word to form the magnitude.",
+        "08EF2A": "Swap magnitude bytes. The original high byte contributes to the low byte of the dividend.",
+        "08EF2B": "Write both dividend bytes to the hardware divider.",
+        "08EF32": "Start unsigned division with the byte divisor $30.",
+        "08EF37": "Seven NOPs follow REP before reading the quotient.",
+        "08EF3E": "Read the full quotient word.",
+        "08EF41": "Word BIT at +$33 copies bit 7 of +$34 into N.",
+        "08EF43": "A clear sign byte keeps the positive quotient.",
+        "08EF45": "Negate the word for a negative X difference.",
+        "08EF49": "Store the signed horizontal rate in 8.8 units.",
+        "08EF4D": "Tick the current animation on both paths."
+      },
+      "count": 39
+    },
+    {
+      "at": "08EF51",
+      "m": 8,
+      "x": 8,
+      "role": "Begin the stationary volley release only after upward speed becomes negative.",
+      "notes": {
+        "08EF51": "Integrate this update before testing the sign of the resulting rate.",
+        "08EF57": "Read both bytes of the upward rate. SEP changes the width while preserving N.",
+        "08EF5B": "Zero still takes the flight path.",
+        "08EF5D": "Clear the body hit timer on entry to release.",
+        "08EF61": "Store phase $08.",
+        "08EF65": "Select script $10.",
+        "08EF69": "Advance the selected script."
+      },
+      "count": 12
+    },
+    {
+      "at": "08EF6D",
+      "m": 8,
+      "x": 8,
+      "role": "Hold the body in place while releasing the volley.",
+      "notes": {
+        "08EF6D": "Read marker bit 6 without calling the movement helper.",
+        "08EF6F": "Skip both the volley loop and cue if V is clear.",
+        "08EF71": "Make five ordered allocation attempts at the current origin.",
+        "08EF76": "Request cue $3C once for the release regardless of allocation results.",
+        "08EF7A": "Read marker bit 7 independently.",
+        "08EF7C": "Remain in the release phase while the terminal bit is clear.",
+        "08EF80": "Store landing approach phase $0A.",
+        "08EF84": "Install script $11.",
+        "08EF88": "Advance the current script after testing the marker."
+      },
+      "count": 13
+    },
+    {
+      "at": "08F6C9",
+      "m": 8,
+      "x": 8,
+      "role": "Forward the common body animation tick.",
+      "notes": {
+        "08F6C9": "The shared local wrapper calls the native script advance routine."
+      },
+      "count": 2
+    },
+    {
+      "at": "08F55A",
+      "m": 8,
+      "x": 8,
+      "role": "Request a single projectile slot.",
+      "notes": {
+        "08F55A": "The allocator returns M=8, X=16. Z reports whether a free slot was found."
+      },
+      "count": 1
+    },
+    {
+      "at": "08F55E",
+      "m": 8,
+      "x": 16,
+      "role": "Initialize a single blade if a slot was found.",
+      "notes": {
+        "08F55E": "Failure skips every indexed write and still restores the caller index width.",
+        "08F560": "Increment the zero low byte to activate the slot at X.",
+        "08F565": "Set projectile ID $17.",
+        "08F568": "Subtype zero selects the single blade.",
+        "08F56B": "Clear the child byte at +$02.",
+        "08F570": "Copy the full body flag byte including the facing bit.",
+        "08F575": "The default integer X offset is minus 26.",
+        "08F578": "Word BIT exposes bit 6 of the high byte at +$11 as V.",
+        "08F57A": "Keep the negative offset when the body faces left.",
+        "08F57C": "Complement and increment to obtain plus 26.",
+        "08F583": "Write the integer child X word. No fraction is written here.",
+        "08F589": "Subtract five from the integer body Y.",
+        "08F58C": "Write the integer child Y word.",
+        "08F591": "Return both paths to byte index mode."
+      },
+      "count": 24
+    },
+    {
+      "at": "08F594",
+      "m": 8,
+      "x": 8,
+      "role": "Reset the volley attempt index and enter the allocator.",
+      "notes": {
+        "08F594": "Clear absolute scratch $0000. This is distinct from the body direct page.",
+        "08F597": "The first call uses byte indices and loop reentries use word indices. The long call is width independent and the callee immediately forces word mode."
+      },
+      "count": 2
+    },
+    {
+      "at": "08F59B",
+      "m": 8,
+      "x": 16,
+      "role": "Attempt five blades in order and advance the attempt nibble on every visit.",
+      "notes": {
+        "08F59B": "A full pool bypasses all child writes but still advances the attempt counter.",
+        "08F59D": "Activate the selected free slot.",
+        "08F5A2": "Use the same projectile ID $17 as the single shot.",
+        "08F5A5": "Read the current attempt in the upper nibble.",
+        "08F5AA": "Write subtype $02, $12, $22, $32 or $42 according to the original attempt.",
+        "08F5AD": "Clear the child byte at +$02.",
+        "08F5B2": "Copy the full body flag byte.",
+        "08F5B7": "Start with minus three pixels for the X offset.",
+        "08F5BA": "Read the body facing bit as V using a word BIT.",
+        "08F5BC": "Keep minus three for left facing.",
+        "08F5BE": "Complement and increment to obtain plus three.",
+        "08F5C5": "Write the child integer X word.",
+        "08F5CB": "Apply the fixed Y offset of minus twelve.",
+        "08F5CE": "Write the child integer Y word.",
+        "08F5D3": "Both allocation results reach this counter update.",
+        "08F5D9": "Store the next attempt nibble in absolute scratch.",
+        "08F5DE": "Loop until the counter reaches $50 after exactly five attempts.",
+        "08F5E0": "Restore byte indices after the loop."
+      },
+      "count": 32
+    },
+    {
+      "at": "00DB1C",
+      "m": 8,
+      "x": 8,
+      "role": "Find the first free slot in the eight-entry projectile pool.",
+      "notes": {
+        "00DB1C": "Force word accumulator and indices regardless of the incoming X width.",
+        "00DB1E": "Start at the first slot, $1318.",
+        "00DB21": "Test the full leading word of the candidate slot.",
+        "00DB24": "Zero branches to the shared success exit, preserving the slot address in X.",
+        "00DB28": "Advance by the $40-byte slot stride.",
+        "00DB2C": "The exclusive end is $1518.",
+        "00DB2F": "Continue only while the unsigned candidate address is below the limit.",
+        "00DB31": "Leave X wide and restore byte accumulator mode.",
+        "00DB33": "Failure returns A=1 and Z clear. The value in X is the end address."
+      },
+      "count": 13
+    },
+    {
+      "at": "00DAFF",
+      "m": 16,
+      "x": 16,
+      "role": "Signal allocation success and leave X at the selected slot.",
+      "notes": {
+        "00DAFF": "SEP sets both M and Z. The slot pointer in X stays 16 bits for the caller."
+      },
+      "count": 2
+    },
+    {
+      "at": "00D1BA",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve projectile ID $17 in the common projectile dispatcher.",
+      "notes": {
+        "00D1BA": "Read the projectile ID in byte mode following SEP #$20 at $00:D1B4.",
+        "00D1BC": "Scale the byte ID by two. ID $17 gives the byte index $2E.",
+        "00D1BE": "Use the bank $00 table at $FA37, selecting the blade trampoline at $FB0B."
+      },
+      "count": 4
+    },
+    {
+      "at": "00FB0B",
+      "m": 8,
+      "x": 8,
+      "role": "Forward the projectile dispatch into bank $08.",
+      "notes": {
+        "00FB0B": "Call the subtype dispatcher with the direct page now addressing a projectile."
+      },
+      "count": 2
+    },
+    {
+      "at": "08FB06",
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish the single blade and volley independent of the attempt number.",
+      "notes": {
+        "08FB06": "Read the subtype written by the launch helper.",
+        "08FB08": "Retain the low nibble only, giving byte offset zero or two for these emissions.",
+        "08FB0B": "Jump via a two-word table in the blade code bank."
+      },
+      "count": 4
+    },
+    {
+      "at": "08FC2F",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the volley child and test the original attempt number.",
+      "notes": {
+        "08FC2F": "Use child phase byte +$01 as the raw offset into the four-word table.",
+        "08FC31": "Call the selected phase. A newly claimed slot starts with +$01 zero.",
+        "08FC34": "Read the subtype again after the child phase.",
+        "08FC38": "Skip the following call if the high nibble is nonzero. The gate tests the attempt number.",
+        "08FC3A": "Only subtype $02 among the five emitted volley subtypes reaches this call.",
+        "08FC3E": "Refresh the projectile camera latch after the phase."
+      },
+      "count": 8
+    }
+  ],
+  "fields": [
+    {
+      "base": "Body direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even action byte offset into $08:EA52. Single blade is $08 and the five-attempt volley is $0A.",
+      "refs": [
+        "08E989"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even phase byte offset $00 through $0C into one of two seven-word tables. Phase $06 integrates ascent, $08 releases and $0A approaches landing.",
+      "refs": [
+        "08EDCB",
+        "08EE4A",
+        "08EE6D",
+        "08EEAA",
+        "08EF0C",
+        "08EF61",
+        "08EF80"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels. The volley uses this word in the aim difference and both helpers add facing-dependent launch offsets.",
+      "refs": [
+        "08EF1C",
+        "08F581",
+        "08F5C3"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels. The launch helpers subtract five or twelve from this word.",
+      "refs": [
+        "08F586",
+        "08F5C8"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Current script marker. Bit 6 gates a release attempt and bit 7 signals a phase transition. Both tests precede the script tick.",
+      "refs": [
+        "08EE5A",
+        "08EE67",
+        "08EF06",
+        "08EF6D",
+        "08EF7A"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Body flags copied to the child. Bit 6 selects the positive launch offset when set. Word BIT at +$10 exposes that bit as V.",
+      "refs": [
+        "08F56E",
+        "08F578",
+        "08F5B0",
+        "08F5BA"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal velocity in pixels per admitted movement update. Volley setup stores a signed divider quotient here.",
+      "refs": [
+        "08EF49"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 upward speed after gravity. The single tests against $0300 and the volley tests the sign directly.",
+      "refs": [
+        "08EE3F",
+        "08EF57"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Temporary sign for the volley X difference. Zero means nonnegative and $FF means negative. Read through bit 15 of the word at +$33.",
+      "refs": [
+        "08EF14",
+        "08EF22",
+        "08EF41"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Hit timer cleared when the volley switches from flight to release.",
+      "refs": [
+        "08EF5D"
+      ]
+    },
+    {
+      "base": "Absolute data bank",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X in pixels sampled at the terminal preparation marker.",
+      "refs": [
+        "08EF18"
+      ]
+    },
+    {
+      "base": "Absolute data bank",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Shared scratch byte for the volley attempt counter. Values $00 through $40 advance by $10 and $50 terminates the loop.",
+      "refs": [
+        "08F594",
+        "08F5A5",
+        "08F5D3",
+        "08F5D9"
+      ]
+    },
+    {
+      "base": "Projectile slot at X",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "The allocator searches for a zero word in $40-byte slots at $1318 through $14D8. A successful caller increments only its low byte, leaving the upper byte zero.",
+      "refs": [
+        "00DB21",
+        "08F560",
+        "08F59D"
+      ]
+    },
+    {
+      "base": "Projectile slot at X",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Child state byte explicitly cleared by either successful emission path.",
+      "refs": [
+        "08F56B",
+        "08F5AD"
+      ]
+    },
+    {
+      "base": "Projectile slot at X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Child integer X in pixels at emission, offset by signed 26 for the single or signed 3 for the volley.",
+      "refs": [
+        "08F583",
+        "08F5C5"
+      ]
+    },
+    {
+      "base": "Projectile slot at X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Child integer Y in pixels at emission, five or twelve above the body respectively.",
+      "refs": [
+        "08F58C",
+        "08F5CE"
+      ]
+    },
+    {
+      "base": "Projectile slot at X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Projectile ID $17 for both blade variants.",
+      "refs": [
+        "08F565",
+        "08F5A2"
+      ]
+    },
+    {
+      "base": "Projectile slot at X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Single subtype zero or volley subtype with low nibble 2 and original zero-based attempt number in the upper nibble.",
+      "refs": [
+        "08F568",
+        "08F5AA"
+      ]
+    },
+    {
+      "base": "Projectile slot at X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Initial child flags copied from the parent without a mask.",
+      "refs": [
+        "08F570",
+        "08F5B2"
+      ]
+    },
+    {
+      "base": "CPU I/O",
+      "offset": "$4204",
+      "size": 2,
+      "meaning": "Unsigned dividend written as the full byte-swapped absolute X difference.",
+      "refs": [
+        "08EF2B"
+      ]
+    },
+    {
+      "base": "CPU I/O",
+      "offset": "$4206",
+      "size": 1,
+      "meaning": "Writing $30 triggers unsigned division by 48.",
+      "refs": [
+        "08EF32"
+      ]
+    },
+    {
+      "base": "CPU I/O",
+      "offset": "$4214",
+      "size": 2,
+      "meaning": "Quotient word read after the delay and before sign restoration.",
+      "refs": [
+        "08EF3E"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "The common dispatcher doubles this projectile ID before selecting a bank $00 word.",
+      "refs": [
+        "00D1BA",
+        "00D1BC"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "The low nibble selects the flight routine. Volley children then gate the $08:C9B8 call on a zero high nibble.",
+      "refs": [
+        "08FB06",
+        "08FB08",
+        "08FC34",
+        "08FC36"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset in the four-word volley phase table. The free-slot check ensures this byte was zero at allocation.",
+      "refs": [
+        "08FC2F",
+        "08FC31"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08EA5A",
+      "width": 2,
+      "bank": "08",
+      "target": "08EDCB",
+      "use": "08E98B",
+      "meaning": "Action offset $08 in the eight-word bank $08 body table selects the single blade."
+    },
+    {
+      "at": "08EA5C",
+      "width": 2,
+      "bank": "08",
+      "target": "08EEAA",
+      "use": "08E98B",
+      "meaning": "Action offset $0A in the same table selects the volley."
+    },
+    {
+      "at": "08EDD6",
+      "width": 2,
+      "bank": "08",
+      "target": "08EE39",
+      "use": "08EDCD",
+      "meaning": "Single phase $06 selects ascent."
+    },
+    {
+      "at": "08EDD8",
+      "width": 2,
+      "bank": "08",
+      "target": "08EE56",
+      "use": "08EDCD",
+      "meaning": "Single phase $08 selects release."
+    },
+    {
+      "at": "08EEB3",
+      "width": 2,
+      "bank": "08",
+      "target": "08EF06",
+      "use": "08EEAC",
+      "meaning": "Volley phase $04 selects the preparation marker and aim calculation."
+    },
+    {
+      "at": "08EEB5",
+      "width": 2,
+      "bank": "08",
+      "target": "08EF51",
+      "use": "08EEAC",
+      "meaning": "Volley phase $06 selects the post-gravity sign test."
+    },
+    {
+      "at": "08EEB7",
+      "width": 2,
+      "bank": "08",
+      "target": "08EF6D",
+      "use": "08EEAC",
+      "meaning": "Volley phase $08 selects stationary release."
+    },
+    {
+      "at": "08EE3A",
+      "width": 3,
+      "bank": "00",
+      "target": "00D98D",
+      "use": "08EE39",
+      "meaning": "Long call to gravity and movement during single ascent."
+    },
+    {
+      "at": "08EE57",
+      "width": 3,
+      "bank": "00",
+      "target": "00D98D",
+      "use": "08EE56",
+      "meaning": "Long call to gravity and movement before testing the single release marker."
+    },
+    {
+      "at": "08EF52",
+      "width": 3,
+      "bank": "00",
+      "target": "00D98D",
+      "use": "08EF51",
+      "meaning": "Long call to gravity and movement before the volley apex test."
+    },
+    {
+      "at": "08EE5F",
+      "width": 2,
+      "bank": "08",
+      "target": "08F55A",
+      "use": "08EE5E",
+      "meaning": "Program-bank local call to allocate one blade."
+    },
+    {
+      "at": "08EF72",
+      "width": 2,
+      "bank": "08",
+      "target": "08F594",
+      "use": "08EF71",
+      "meaning": "Program-bank local call to start five blade attempts."
+    },
+    {
+      "at": "08EE76",
+      "width": 2,
+      "bank": "08",
+      "target": "08F6C9",
+      "use": "08EE75",
+      "meaning": "Forward the single release animation tick."
+    },
+    {
+      "at": "08EF89",
+      "width": 2,
+      "bank": "08",
+      "target": "08F6C9",
+      "use": "08EF88",
+      "meaning": "Forward the volley release animation tick."
+    },
+    {
+      "at": "08F6CA",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "08F6C9",
+      "meaning": "Common long call to advance the active script."
+    },
+    {
+      "at": "08F55B",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "08F55A",
+      "meaning": "Long call to scan the projectile pool for the single blade."
+    },
+    {
+      "at": "08F598",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "08F597",
+      "meaning": "Long call to scan the same pool on each volley attempt."
+    },
+    {
+      "at": "00FA65",
+      "width": 2,
+      "bank": "00",
+      "target": "00FB0B",
+      "use": "00D1BE",
+      "meaning": "Bank $00 table at $FA37 plus twice projectile ID $17 selects the shared blade trampoline."
+    },
+    {
+      "at": "00FB0C",
+      "width": 3,
+      "bank": "08",
+      "target": "08FB06",
+      "use": "00FB0B",
+      "meaning": "Long call to the blade subtype dispatcher in bank $08."
+    },
+    {
+      "at": "08FB0E",
+      "width": 2,
+      "bank": "08",
+      "target": "08FB12",
+      "use": "08FB0B",
+      "meaning": "Low nibble zero selects the single blade in the two-word bank $08 table."
+    },
+    {
+      "at": "08FB10",
+      "width": 2,
+      "bank": "08",
+      "target": "08FC2F",
+      "use": "08FB0B",
+      "meaning": "Low nibble two selects the volley child regardless of its attempt nibble."
+    },
+    {
+      "at": "08FC43",
+      "width": 2,
+      "bank": "08",
+      "target": "08FC4B",
+      "use": "08FC31",
+      "meaning": "First word in the four-entry volley table for child phase zero."
+    },
+    {
+      "at": "08FC45",
+      "width": 2,
+      "bank": "08",
+      "target": "08FC94",
+      "use": "08FC31",
+      "meaning": "Second word in the volley table for child phase two."
+    },
+    {
+      "at": "08FC47",
+      "width": 2,
+      "bank": "08",
+      "target": "08FCD5",
+      "use": "08FC31",
+      "meaning": "Third word in the volley table for child phase four."
+    },
+    {
+      "at": "08FC49",
+      "width": 2,
+      "bank": "08",
+      "target": "08FD04",
+      "use": "08FC31",
+      "meaning": "Fourth word in the volley table for child phase six."
+    }
+  ],
+  "gaps": [
+    "Static ROM and arithmetic review only. No capture here verifies the range of player and body separation, the number of admitted slot updates per frame or the actual free-slot mask during a fight.",
+    "The allocator requires both leading slot bytes to be zero. The emission helpers leave position fractions and several other bytes untouched. Determining whether any of those bytes survive reuse requires the separate retirement and initialization paths.",
+    "This slice ends at emission and animation dispatch. Terrain resolution, incoming hit arbitration, marker data, projectile steering and subsequent contact processing are outside it."
+  ]
+}

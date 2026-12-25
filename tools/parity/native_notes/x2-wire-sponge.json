@@ -1,0 +1,1037 @@
+{
+  "id": "x2-wire-sponge",
+  "game": "X2",
+  "title": "Wire Sponge attack choices and storm timing",
+  "summary": "Event $23 indexes three nested word tables by byte offset. The combat path decrements boost before dispatch, then resolves contact and weapons. Attack choice carries the distance comparison through the shared random routine, so 96 pixels selects index 17 even on draw zero. A far draw of 15 yields another choice on a later update. A side-bolt call can consume multiple offsets for one projectile. Enumerating fixed body screen X values from 0 to 255 gives three successful side bolts for 64 through 191 and two elsewhere, assuming the storm reset the index to zero and the strike sequence runs to completion. The normal slot path enters with byte registers after $00:D1C7. The absolute ROM data reads assume DBR $06, consistent with the bank setup at $00:8038 and the reviewed X2 US tables. The program bank supplies indirect jump targets.",
+  "sources": [
+    "docs/bosses/review/X2-WireSponge.md",
+    "docs/bosses/review/wire-sponge/Projectiles.md",
+    "docs/bosses/review/wire-sponge/Timing.md",
+    "MegaEDXCore/Research/mmx2-wire-sponge.json",
+    "XSharp.Bosses.X2/Controllers/WireSpongeControl.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00D1C9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the ordinary actor update with byte registers after SEP #$30.",
+      "notes": {
+        "00D1C9": "Read the status byte at the current actor direct page.",
+        "00D1CB": "Skip the update for a free slot.",
+        "00D1CD": "Call the common position snapshot and event dispatcher."
+      }
+    },
+    {
+      "at": "00D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Convert the event id to a bank-zero dispatch offset.",
+      "notes": {
+        "00D211": "Widen only A for the coordinate snapshot.",
+        "00D215": "Retain whole-pixel X before the update.",
+        "00D219": "Retain whole-pixel Y.",
+        "00D21B": "Restore A to a byte. Index registers were already bytes.",
+        "00D21F": "Clear bit 7 before entering the event handler.",
+        "00D221": "Event $23 supplies index $46 after ASL.",
+        "00D225": "Tail-dispatch through the little-endian word at $00:FBD4 for Wire Sponge."
+      }
+    },
+    {
+      "at": "00FD0D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the near event call to bank $04.",
+      "notes": {
+        "00FD0D": "Call the long body entry.",
+        "00FD11": "Return to the common event loop."
+      }
+    },
+    {
+      "at": "049A29",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the body mode.",
+      "notes": {
+        "049A29": "Read the even byte offset for entry, combat or defeat.",
+        "049A2B": "Select one of three bank $04 words.",
+        "049A2E": "Return through the event stub."
+      }
+    },
+    {
+      "at": "049C8C",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Count down an active boost before choosing the action.",
+      "notes": {
+        "049C8C": "Run the $09FF low-seven-bit test. It can set +$30.",
+        "049C92": "Set the flags requested by +$38 in +$11.",
+        "049C9A": "Only phase 2 runs the pre-dispatch countdown.",
+        "049CA0": "OR both timer bytes before testing expiration.",
+        "049CA4": "An already-zero timer restores ordinary contact damage.",
+        "049CAD": "Store one less as a 16-bit count.",
+        "049CB3": "Even a transition from 1 to 0 skips the expiry writes on this visit."
+      }
+    },
+    {
+      "at": "049CB5",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Handle expiry, then enter the action selected by +$02.",
+      "notes": {
+        "049CB7": "Mark another charge as eligible.",
+        "049CBD": "Set contact damage back to 5.",
+        "049CBF": "Read the action as a byte offset, with no shift.",
+        "049CC1": "Call the chosen bank $04 action. The weapon test follows its return."
+      }
+    },
+    {
+      "at": "049CC4",
+      "count": 39,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve contact and weapon response after the action.",
+      "notes": {
+        "049CC4": "Check the player against the post-action body.",
+        "049CCB": "Only a zero $09FF takes the local +$30 write.",
+        "049CCF": "Set +$30 to 1.",
+        "049CD5": "Charge owns its receiver. Skip the ordinary receiver assignment.",
+        "049CDB": "With no hit timer use row 9. Otherwise use row 5.",
+        "049CDF": "Write the selected receiver.",
+        "049CE3": "Clear the child cancellation signal before the scan.",
+        "049CE7": "Check weapon collisions.",
+        "049CEB": "No accepted hit goes to the common hit-flash update.",
+        "049CEF": "Request cue $21.",
+        "049CF6": "Save the accepted weapon column in the same byte used during attack selection.",
+        "049CFC": "Keep a nonzero phase unchanged.",
+        "049D00": "Ignore HP bit 7.",
+        "049D04": "Masked HP of 10 or more skips arming.",
+        "049D08": "A first hit below 10 HP arms phase 3.",
+        "049D10": "Zero HP takes the defeat path even after arming.",
+        "049D14": "Initialize the hit countdown to 60 before its common update.",
+        "049D1B": "Column $0B forces recoil.",
+        "049D1F": "Only $14 also takes recoil. Other columns reach the ordinary tail."
+      }
+    },
+    {
+      "at": "049D21",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Select recoil or finish the ordinary hit update.",
+      "notes": {
+        "049D23": "Clear direction bit 6.",
+        "049D28": "Set the flags supplied by the hit direction.",
+        "049D2C": "Publish child cancellation.",
+        "049D32": "Select action $0C for the following dispatch.",
+        "049D34": "Restart at recoil substate zero.",
+        "049D36": "Update hit timing, including the initial hit.",
+        "049D39": "Call the shared body tail."
+      }
+    },
+    {
+      "at": "049D3E",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Switch from combat to the defeat dispatcher.",
+      "notes": {
+        "049D40": "Replace bit 6 using the incoming hit flags.",
+        "049D45": "Apply $1F2D to the body.",
+        "049D49": "Select body mode 4.",
+        "049D4B": "Clear action.",
+        "049D4D": "Clear substate.",
+        "049D4F": "Reset +$3B.",
+        "049D51": "Reset +$3C.",
+        "049D55": "Set the global $1F1D latch.",
+        "049D58": "Finish this visit before the first defeat dispatch."
+      }
+    },
+    {
+      "at": "049D6B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Prefer a charge when eligible and the countdown is zero.",
+      "notes": {
+        "049D6F": "Phase zero goes straight to a random choice.",
+        "049D77": "A nonzero 16-bit timer also selects a random choice. The target repeats REP #$20.",
+        "049D7D": "Move to phase 1. If the countdown just reached zero, this can precede the normal phase-2 expiry path.",
+        "049D83": "Select charge for the next action dispatch without drawing a random value."
+      }
+    },
+    {
+      "at": "049D86",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Use a distance-dependent random table with the comparison carry intact.",
+      "notes": {
+        "049D86": "Accept either accumulator width on entry. REP makes both paths word-sized.",
+        "049D8B": "Set the standing shape offset to $C989.",
+        "049D8D": "The two-byte LDX immediate confirms byte indices while A is a word.",
+        "049D8F": "Initialize the scratch row offset to zero.",
+        "049D95": "Subtract player X from the integer body X.",
+        "049D98": "A nonnegative delta skips the complement and increment.",
+        "049D9E": "Compare absolute distance with 96. The carry is part of the later table index.",
+        "049DA1": "In the ordinary room, closer targets skip the $10 write and leave C clear.",
+        "049DA5": "Set row base $10 for distant targets. The carry still contributes one.",
+        "049DAA": "PHP and PLP inside the random routine preserve the distance carry.",
+        "049DAE": "Keep the low four draw bits without changing carry.",
+        "049DB0": "Index is 0..15 nearby or 17..32 at distance 96 and above.",
+        "049DB4": "Under DBR $06, index 16 is skipped and index 32 reads zero at $06:C9C7.",
+        "049DB7": "Store the action byte directly. Zero leaves the decision pending.",
+        "049DB9": "Clear the substate before any rejection.",
+        "049DBD": "Only ceiling action 8 checks the active seed count.",
+        "049DC5": "Exactly four active seeds consume a fresh draw in this same call."
+      }
+    },
+    {
+      "at": "049DC7",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Inspect the shared +$3D byte after the seed gate.",
+      "notes": {
+        "049DCB": "Unequal values take the store followed by clear.",
+        "049DD1": "The retry requires both equality and value 3. Neither reviewed row contains action 3.",
+        "049DD3": "On equality increment +$3D, leaving the action intact.",
+        "049DD5": "Bypass the clearing pair."
+      }
+    },
+    {
+      "at": "049DD7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the comparison byte on a mismatch.",
+      "notes": {
+        "049DD7": "Write the selected action to +$3D.",
+        "049DD9": "Immediately clear that exact same byte. This does not retain a last-action id.",
+        "049DDB": "Return to post-action contact and hit checks."
+      }
+    },
+    {
+      "at": "08CB42",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the shared draw and restore the caller flags.",
+      "notes": {
+        "08CB42": "Save caller flags including distance carry.",
+        "08CB45": "Read the old two-byte state.",
+        "08CB4A": "Compute three times the old state modulo 65536 in binary mode.",
+        "08CB50": "Write the high byte of that product to the high seed byte.",
+        "08CB54": "Add the old low byte in byte mode with carry cleared.",
+        "08CB57": "Update the low byte and leave that same value in A.",
+        "08CB5A": "Restore the caller flags, including C and both register widths."
+      }
+    },
+    {
+      "at": "08CB5B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to this byte-sized caller after PLP.",
+      "notes": {
+        "08CB5B": "The next mask changes N and Z but preserves C."
+      }
+    },
+    {
+      "at": "04A4F0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch one of six charge substates.",
+      "notes": {
+        "04A4F0": "Use the unscaled substate byte.",
+        "04A4F2": "Tail-jump within bank $04. The selected handler returns to the combat caller."
+      }
+    },
+    {
+      "at": "04A501",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the screen request and process the first countdown visit immediately.",
+      "notes": {
+        "04A503": "Select the charge loop.",
+        "04A505": "Clear +$2F.",
+        "04A507": "Set receiver row zero.",
+        "04A50B": "Start animation $10.",
+        "04A511": "Initialize the request triplet to $0C,0,0.",
+        "04A51C": "Preserve DBR before the block move.",
+        "04A523": "Set transfer length minus one.",
+        "04A526": "MVN copies seven bytes from $06:C9DF to $00:08DF. The encoded bank bytes are destination then source.",
+        "04A529": "Restore the data bank.",
+        "04A52E": "Set the charge timer to 72.",
+        "04A530": "Clear the $00C9 control byte.",
+        "04A535": "Request cue $74 and fall through to the charge loop.",
+        "04A53B": "Refresh the request triplet before testing the timer.",
+        "04A548": "An existing value of 12 ends this loop. The preceding decrement alone does not advance state.",
+        "04A54A": "Publish the current timer to the screen request.",
+        "04A552": "Skip the decrement on three of four logic clock phases.",
+        "04A554": "Count down only when the low two clock bits are zero.",
+        "04A556": "Advance animation on all nonterminal visits."
+      }
+    },
+    {
+      "at": "04A55B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Switch to the flash script.",
+      "notes": {
+        "04A55B": "Clear the first transferred byte.",
+        "04A560": "Set the $00CA request to $10.",
+        "04A565": "Select substate 4.",
+        "04A569": "Start selector $11 and return before advancement."
+      }
+    },
+    {
+      "at": "04A56E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Test end and marker flags in priority order.",
+      "notes": {
+        "04A56E": "BIT exposes bits 7 and 6 of the animation flags through N and V.",
+        "04A570": "Bit 7 wins and enters the storm transition.",
+        "04A572": "Without bit 6, just advance the current animation.",
+        "04A576": "Cue $29 precedes any allocation attempt.",
+        "04A57C": "Search the small actor slots with 16-bit indices."
+      }
+    },
+    {
+      "at": "04A580",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Create a flash only on successful allocation.",
+      "notes": {
+        "04A580": "A full small pool skips the actor and the $00CA clear.",
+        "04A582": "Claim the slot returned in X.",
+        "04A587": "Use class $1F.",
+        "04A58C": "Select flash subtype $0A.",
+        "04A591": "Copy body flags.",
+        "04A598": "Copy body X.",
+        "04A59D": "Copy body Y.",
+        "04A5A2": "Clear $00CA only on this success path."
+      }
+    },
+    {
+      "at": "04A5A5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the flash script.",
+      "notes": {
+        "04A5A5": "Normalize X and Y even on the wide-index failure path.",
+        "04A5A7": "Advance after the marker test."
+      }
+    },
+    {
+      "at": "04A5AC",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the storm wait.",
+      "notes": {
+        "04A5AE": "Set substate 6.",
+        "04A5B2": "Start selector $34 without advancing it here."
+      }
+    },
+    {
+      "at": "04A5B7",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Commit the strike transition before attempting to create the storm.",
+      "notes": {
+        "04A5B9": "While bit 7 is clear, advance the current animation only.",
+        "04A5BD": "Select substate 8 before requesting a slot.",
+        "04A5C1": "Request cue $2B even on failure.",
+        "04A5C5": "Search the eight projectile slots. The allocator returns byte A and word indices."
+      }
+    },
+    {
+      "at": "04A5C9",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the storm and its strike sequence only on success.",
+      "notes": {
+        "04A5C9": "No free slot leaves the previous timer and index in place despite the new substate.",
+        "04A5CB": "Claim the returned slot.",
+        "04A5D0": "Projectile id $10.",
+        "04A5D5": "Storm subtype $0A.",
+        "04A5DA": "Inherit flags.",
+        "04A5E1": "Set storm X equal to body X.",
+        "04A5EA": "Position the storm 82 pixels above the body.",
+        "04A5EF": "Clear the low byte of the strike index.",
+        "04A5F3": "Set the first strike delay to 20."
+      }
+    },
+    {
+      "at": "04A5F5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the storm script even after allocation failure.",
+      "notes": {
+        "04A5F5": "The pre-end branch arrives with byte indices and both allocation results arrive with word indices. SEP joins them in byte mode.",
+        "04A5F7": "Advance the current script."
+      }
+    },
+    {
+      "at": "04A5FC",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Issue timed strikes and enable the boosted phase.",
+      "notes": {
+        "04A5FE": "A nonzero decremented delay returns immediately.",
+        "04A602": "Reset the delay to 20 before the slot test.",
+        "04A606": "Request cue $2B.",
+        "04A60A": "Try a side bolt. This call returns byte indices.",
+        "04A611": "For ordinary small counts, keep striking until at least three offset attempts have been consumed.",
+        "04A615": "Select recovery.",
+        "04A61C": "Set the 16-bit boost timer to 600.",
+        "04A624": "Phase 2 enables countdown.",
+        "04A62A": "Raise contact damage to 7 before checking aura availability.",
+        "04A62C": "Try to allocate the optional aura. Return with 16-bit indices."
+      }
+    },
+    {
+      "at": "04A630",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Attach an optional aura to the boosted body.",
+      "notes": {
+        "04A630": "Failure preserves the boost and skips the selector change.",
+        "04A632": "Claim a small actor slot.",
+        "04A637": "Class $1F.",
+        "04A63C": "Aura subtype $0C.",
+        "04A641": "Copy flags.",
+        "04A648": "Copy X.",
+        "04A64D": "Copy Y.",
+        "04A651": "TDC supplied the body direct-page base as the owner address.",
+        "04A658": "Only this successful allocation selects animation $1F."
+      }
+    },
+    {
+      "at": "04A65C",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Return from the strike path.",
+      "notes": {
+        "04A65C": "Force byte indices both after the allocator and on the earlier timer exits."
+      }
+    },
+    {
+      "at": "04A65F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Return from recovery to attack selection.",
+      "notes": {
+        "04A661": "Only the terminal flag clears the action and substate.",
+        "04A663": "Select the chooser.",
+        "04A665": "Reset its substate.",
+        "04A667": "Advance the script even on completion."
+      }
+    },
+    {
+      "at": "04A969",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Try to reserve one projectile for this strike.",
+      "notes": {
+        "04A969": "The allocator leaves X and Y wide on both outcomes."
+      }
+    },
+    {
+      "at": "04A96D",
+      "count": 31,
+      "m": 8,
+      "x": 16,
+      "role": "Retry out-of-room offsets against the same reserved slot.",
+      "notes": {
+        "04A96D": "A full pool consumes no offsets.",
+        "04A96F": "Claim the slot once, outside the retry loop.",
+        "04A974": "Projectile id $10.",
+        "04A979": "Side bolt subtype $0E.",
+        "04A97E": "Copy flags.",
+        "04A985": "Mask to the low byte of the strike index.",
+        "04A989": "Y is twice that index for signed word offsets.",
+        "04A98A": "Increment a word at +$39 before testing bounds, even for rejected candidates.",
+        "04A98F": "Add the selected offset to body X with carry clear.",
+        "04A992": "Write candidate X into the reserved projectile.",
+        "04A996": "Subtract camera X.",
+        "04A9A0": "Retry when unsigned (candidate X - camera X - 8) is 240 or more. For body screen X in 0..255 and an initial index 0..2, the first four offsets always contain an accepted candidate at or after that index.",
+        "04A9A8": "Set accepted Y to body Y minus 34.",
+        "04A9AD": "Restore byte indices on success and failure."
+      }
+    },
+    {
+      "at": "04A9B0",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the charge screen request.",
+      "notes": {
+        "04A9B2": "Begin with $7E.",
+        "04A9B5": "Zero the next byte.",
+        "04A9BA": "Publish the pre-decrement timer.",
+        "04A9BD": "Clear the timer high byte.",
+        "04A9C2": "Write 1.",
+        "04A9C7": "Write $10.",
+        "04A9CA": "Terminate this seven-byte write with zero."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Wire Sponge direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Event id. $23 doubles to byte offset $46 in the bank-zero event table.",
+      "refs": [
+        "00D221"
+      ]
+    },
+    {
+      "base": "Wire Sponge direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Body mode byte offset. Values 0, 2 and 4 select entry, combat and defeat.",
+      "refs": [
+        "049A29",
+        "049D49"
+      ]
+    },
+    {
+      "base": "Wire Sponge direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even byte offset into seven combat action words. A zero draw schedules another chooser visit.",
+      "refs": [
+        "049CBF",
+        "049D32",
+        "049D83",
+        "049DB7",
+        "04A663"
+      ]
+    },
+    {
+      "base": "Wire Sponge direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Nested action offset. During charge the six valid offsets run from 0 through $0A in steps of two.",
+      "refs": [
+        "049DB9",
+        "04A4F0",
+        "04A503",
+        "04A565",
+        "04A5AE",
+        "04A5BD",
+        "04A615",
+        "04A665"
+      ]
+    },
+    {
+      "base": "Wire Sponge direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Whole-pixel horizontal coordinate. Subtraction is 16-bit before the distance is converted to magnitude.",
+      "refs": [
+        "00D213",
+        "049D92",
+        "04A98C"
+      ]
+    },
+    {
+      "base": "Wire Sponge direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Whole-pixel vertical coordinate. Storm and side bolt apply different upward offsets.",
+      "refs": [
+        "00D217",
+        "04A5E4",
+        "04A9A2"
+      ]
+    },
+    {
+      "base": "Wire Sponge direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation flags, bit 7 for terminal and bit 6 for marker. Terminal takes priority on the flash path.",
+      "refs": [
+        "04A56E",
+        "04A5B7",
+        "04A65F"
+      ]
+    },
+    {
+      "base": "Wire Sponge direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Standing shape offset $C989 written before drawing. It is not the base of the attack table.",
+      "refs": [
+        "049D8B"
+      ]
+    },
+    {
+      "base": "Wire Sponge direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage switches from 5 to 7 for boost. Expiry checks the old countdown before restoring 5.",
+      "refs": [
+        "049CBD",
+        "04A62A"
+      ]
+    },
+    {
+      "base": "Wire Sponge direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Remaining HP in bits 0..6. Below ten arms the charge gate. Zero then selects defeat.",
+      "refs": [
+        "049CFE",
+        "049D0C"
+      ]
+    },
+    {
+      "base": "Wire Sponge direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Weapon receiver row. Set to 9 normally, 5 while flashing and 0 by charge startup.",
+      "refs": [
+        "049CDF",
+        "04A507"
+      ]
+    },
+    {
+      "base": "Wire Sponge direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Charge timer starts at 72 and decrements once per four clock phases until 12. A successful storm reuses it as a 20-update strike delay.",
+      "refs": [
+        "04A52E",
+        "04A544",
+        "04A554",
+        "04A5F3",
+        "04A5FC",
+        "04A602",
+        "04A9B8"
+      ]
+    },
+    {
+      "base": "Wire Sponge direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Hit countdown checked before choosing the ordinary receiver. Accepted nonlethal damage sets it to 60.",
+      "refs": [
+        "049CD9",
+        "049D14"
+      ]
+    },
+    {
+      "base": "Wire Sponge direct page",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Strike counter storage. The low byte is cleared and compared in byte mode. INC in the offset loop touches both +$39 and +$3A.",
+      "refs": [
+        "04A5EF",
+        "04A60D",
+        "04A983",
+        "04A98A"
+      ]
+    },
+    {
+      "base": "Wire Sponge direct page",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Stores the accepted weapon column. The chooser compares the very same byte, increments on an ordinary match and clears on mismatch.",
+      "refs": [
+        "049CF6",
+        "049DC9",
+        "049DD3",
+        "049DD7",
+        "049DD9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Scratch row base, 0 or $10. The remaining unit in the far-row offset comes from C.",
+      "refs": [
+        "049D8F",
+        "049DA5",
+        "049DB0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0962",
+      "size": 7,
+      "meaning": "Charge screen request. Includes the timer low byte at $0964 before decrement and a zero byte at $0965.",
+      "refs": [
+        "04A9B2",
+        "04A9B5",
+        "04A9BA",
+        "04A9BD",
+        "04A9C2",
+        "04A9C7",
+        "04A9CA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D6",
+      "size": 2,
+      "meaning": "Shared random state. The new high byte is the high byte of the tripled old word. Add it to the previous low byte modulo 256 for the returned byte.",
+      "refs": [
+        "08CB45",
+        "08CB4A",
+        "08CB50",
+        "08CB54",
+        "08CB57"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player whole-pixel X in the distance subtraction.",
+      "refs": [
+        "049D95"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CD92",
+      "size": 1,
+      "meaning": "Active seed count. Equality to 4 rejects action 8. Values greater than 4 do not take this equality branch.",
+      "refs": [
+        "049DBF"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CD93",
+      "size": 1,
+      "meaning": "Cancellation flag cleared before weapon testing and set on weakness recoil.",
+      "refs": [
+        "049CE3",
+        "049D2C"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CD94",
+      "size": 1,
+      "meaning": "Phase in combat. Zero bypasses the charge gate, 1 marks charge, 2 enables countdown and 3 marks eligibility. The chooser tests nonzero rather than just phase 3.",
+      "refs": [
+        "049C94",
+        "049CB7",
+        "049CF8",
+        "049D08",
+        "049D6B",
+        "049D7D",
+        "04A624"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CD95",
+      "size": 2,
+      "meaning": "Little-endian boost clock. Set to 600, tested before decrement by combat and after decrement by the chooser.",
+      "refs": [
+        "049C9C",
+        "049CA0",
+        "049CA8",
+        "049CAD",
+        "049D73",
+        "04A61C"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$C9A7",
+      "size": 33,
+      "meaning": "Two 16-byte draw windows with a skipped byte between them. Near draws produce 6 jumps, 5 throws, 3 guards and 2 climbs. Far draws give 3 jumps, 6 throws, 3 guards, 3 climbs and one pending choice.",
+      "refs": [
+        "049DB4"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$C9CF",
+      "size": 16,
+      "meaning": "Eight signed little-endian horizontal offsets. Pairs move left then right by 56, 112, 168 and 224 pixels. Y indexes by twice the low counter.",
+      "refs": [
+        "04A98F"
+      ]
+    },
+    {
+      "base": "Aura slot indexed by X",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Owner address copied from D after a successful small-slot request for class $1F subtype $0C.",
+      "refs": [
+        "04A651"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00D1CE",
+      "target": "00D211",
+      "use": "00D1CD",
+      "width": 2,
+      "meaning": "Near call for an occupied event slot.",
+      "bank": "00"
+    },
+    {
+      "at": "00FBD4",
+      "target": "00FD0D",
+      "use": "00D225",
+      "width": 2,
+      "meaning": "Event table $FB8E plus twice event $23 selects the Wire Sponge stub.",
+      "bank": "00"
+    },
+    {
+      "at": "00FD0E",
+      "target": "049A29",
+      "use": "00FD0D",
+      "width": 3,
+      "meaning": "Long call to the Wire Sponge body."
+    },
+    {
+      "at": "049A2F",
+      "target": "049A35",
+      "use": "049A2B",
+      "width": 2,
+      "meaning": "Byte offset 00 from the bank $04 table at 9A2F selects entry.",
+      "bank": "04"
+    },
+    {
+      "at": "049A31",
+      "target": "049C8C",
+      "use": "049A2B",
+      "width": 2,
+      "meaning": "Byte offset 02 from the bank $04 table at 9A2F selects combat.",
+      "bank": "04"
+    },
+    {
+      "at": "049A33",
+      "target": "04A6E5",
+      "use": "049A2B",
+      "width": 2,
+      "meaning": "Byte offset 04 from the bank $04 table at 9A2F selects defeat.",
+      "bank": "04"
+    },
+    {
+      "at": "049D5D",
+      "target": "049D6B",
+      "use": "049CC1",
+      "width": 2,
+      "meaning": "Byte offset 00 from the bank $04 table at 9D5D selects action choice.",
+      "bank": "04"
+    },
+    {
+      "at": "049D5F",
+      "target": "049DDC",
+      "use": "049CC1",
+      "width": 2,
+      "meaning": "Byte offset 02 from the bank $04 table at 9D5D selects jump.",
+      "bank": "04"
+    },
+    {
+      "at": "049D61",
+      "target": "049EA1",
+      "use": "049CC1",
+      "width": 2,
+      "meaning": "Byte offset 04 from the bank $04 table at 9D5D selects horizontal hook.",
+      "bank": "04"
+    },
+    {
+      "at": "049D63",
+      "target": "04A13F",
+      "use": "049CC1",
+      "width": 2,
+      "meaning": "Byte offset 06 from the bank $04 table at 9D5D selects spinning guard.",
+      "bank": "04"
+    },
+    {
+      "at": "049D65",
+      "target": "04A261",
+      "use": "049CC1",
+      "width": 2,
+      "meaning": "Byte offset 08 from the bank $04 table at 9D5D selects ceiling hook.",
+      "bank": "04"
+    },
+    {
+      "at": "049D67",
+      "target": "04A4F0",
+      "use": "049CC1",
+      "width": 2,
+      "meaning": "Byte offset 0A from the bank $04 table at 9D5D selects charge.",
+      "bank": "04"
+    },
+    {
+      "at": "049D69",
+      "target": "04A66C",
+      "use": "049CC1",
+      "width": 2,
+      "meaning": "Byte offset 0C from the bank $04 table at 9D5D selects recoil.",
+      "bank": "04"
+    },
+    {
+      "at": "04A4F5",
+      "target": "04A501",
+      "use": "04A4F2",
+      "width": 2,
+      "meaning": "Byte offset 00 from the bank $04 table at A4F5 selects charge setup.",
+      "bank": "04"
+    },
+    {
+      "at": "04A4F7",
+      "target": "04A539",
+      "use": "04A4F2",
+      "width": 2,
+      "meaning": "Byte offset 02 from the bank $04 table at A4F5 selects charge countdown.",
+      "bank": "04"
+    },
+    {
+      "at": "04A4F9",
+      "target": "04A56E",
+      "use": "04A4F2",
+      "width": 2,
+      "meaning": "Byte offset 04 from the bank $04 table at A4F5 selects flash.",
+      "bank": "04"
+    },
+    {
+      "at": "04A4FB",
+      "target": "04A5B7",
+      "use": "04A4F2",
+      "width": 2,
+      "meaning": "Byte offset 06 from the bank $04 table at A4F5 selects storm.",
+      "bank": "04"
+    },
+    {
+      "at": "04A4FD",
+      "target": "04A5FC",
+      "use": "04A4F2",
+      "width": 2,
+      "meaning": "Byte offset 08 from the bank $04 table at A4F5 selects strike.",
+      "bank": "04"
+    },
+    {
+      "at": "04A4FF",
+      "target": "04A65F",
+      "use": "04A4F2",
+      "width": 2,
+      "meaning": "Byte offset 0A from the bank $04 table at A4F5 selects recovery.",
+      "bank": "04"
+    },
+    {
+      "at": "049CC5",
+      "target": "08D752",
+      "use": "049CC4",
+      "width": 3,
+      "meaning": "Post-action player contact."
+    },
+    {
+      "at": "049CE8",
+      "target": "08D79A",
+      "use": "049CE7",
+      "width": 3,
+      "meaning": "Post-action weapon scan."
+    },
+    {
+      "at": "049DAB",
+      "target": "08CB42",
+      "use": "049DAA",
+      "width": 3,
+      "meaning": "Shared random draw preserving the caller flags."
+    },
+    {
+      "at": "04A54B",
+      "target": "04A9B0",
+      "use": "04A54A",
+      "width": 2,
+      "meaning": "Publish the charge screen request before the countdown update.",
+      "bank": "04"
+    },
+    {
+      "at": "04A57D",
+      "target": "00DA97",
+      "use": "04A57C",
+      "width": 3,
+      "meaning": "Search the small actor pool for a flash."
+    },
+    {
+      "at": "04A5C6",
+      "target": "00DB1C",
+      "use": "04A5C5",
+      "width": 3,
+      "meaning": "Find a projectile slot for the storm."
+    },
+    {
+      "at": "04A60B",
+      "target": "04A969",
+      "use": "04A60A",
+      "width": 2,
+      "meaning": "Try the next side bolt and consume rejected offsets.",
+      "bank": "04"
+    },
+    {
+      "at": "04A62D",
+      "target": "00DA97",
+      "use": "04A62C",
+      "width": 3,
+      "meaning": "Search the small actor pool for the aura."
+    },
+    {
+      "at": "04A96A",
+      "target": "00DB1C",
+      "use": "04A969",
+      "width": 3,
+      "meaning": "Find a projectile slot before consuming any side-bolt offsets."
+    },
+    {
+      "at": "049DB5",
+      "target": "06C9A7",
+      "use": "049DB4",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Absolute indexed load base for the two draw windows under DBR $06. The second starts at base plus 17."
+    },
+    {
+      "at": "04A990",
+      "target": "06C9CF",
+      "use": "04A98F",
+      "width": 2,
+      "bank": "06",
+      "meaning": "Absolute indexed add base for the signed side-bolt displacements under DBR $06. Y is twice the attempt index."
+    }
+  ],
+  "gaps": [
+    "Static control flow only. No frame capture establishes which timer and action combinations occur in play or how the shared RNG aligns with other actors.",
+    "Absolute data addressing uses the normal $06 data bank. An exhaustive trace of DBR preservation across other actors and interrupts is outside this review.",
+    "Successful storm setup and a stationary body are assumptions for the two- versus three-bolt count. The retry loop has no local offset bound. Out-of-room positions, stale indices on storm allocation failure, and encounter timing still need a live test.",
+    "The screen request is documented through its producer. This does not establish the displayed weather or rendering order."
+  ]
+}

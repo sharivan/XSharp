@@ -1,0 +1,1974 @@
+{
+  "id": "x1-flame-mammoth",
+  "game": "X1",
+  "title": "Flame Mammoth phase transitions, attack selection and burst resumption",
+  "summary": "X1 USA 1.0, SHA-1 449a00631208fbcc8d58209e66d0d488674b7fb1. Event $0C selects the long-call wrapper via a word at $80:F90B. The body uses three nested byte offsets for phase, entrance or attack, and attack step. Startup establishes DB=$86 and the ordinary slot loop sets byte widths before indexed dispatch. The attack table is an absolute DB-relative read, unlike the program-bank jump tables. At full health the fill clock becomes the release countdown. Combat dispatch precedes weapon processing, so cutting the trunk changes subsequent decisions. Two distinct oil scans, an interrupted fire burst and a high player position can all bypass the normal attack sequence. These are static controller requirements for FlameMammothControl.Advance and Choose. The body interval $87:91A7 through $87:9793 comprises 635 decoded instructions occupying 1457 bytes and 30 dispatch words occupying the other 60 bytes.",
+  "sources": [
+    "docs/bosses/review/X1-FlameMammoth.md",
+    "docs/bosses/encounters/X1-FlameMammoth.md",
+    "MegaEDXCore/Research/mmx1-flame-mammoth.json",
+    "XSharp.Bosses.X1/Controllers/FlameMammothControl.cs",
+    "XSharp.Tests/X1FlameMammothControlTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80801B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Startup data bank setup with byte A.",
+      "notes": {
+        "80801B": "Load the data bank used for upper-half data tables.",
+        "80801E": "Pop the single pushed byte into DB."
+      }
+    },
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary regular-object pass. REP establishes word A, SEP establishes byte A and X for the actor.",
+      "notes": {
+        "80D502": "First regular-object address.",
+        "80D505": "Direct page follows the selected slot.",
+        "80D506": "Both A and X/Y become bytes before testing occupancy.",
+        "80D50A": "Skip empty entries.",
+        "80D50C": "Save integer coordinates and dispatch the slot.",
+        "80D50F": "Word A and clear carry for the stride. X can still be a word after a failed allocation and is reset before the next actor.",
+        "80D515": "Exclusive end after fifteen $40-byte entries.",
+        "80D518": "Continue with the next direct page below $1228."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Save the old position and dispatch a regular object by doubled byte ID.",
+      "notes": {
+        "80D54A": "Save the integer X coordinate.",
+        "80D54E": "Save the integer Y coordinate.",
+        "80D550": "Restore byte A. The alternate slot pass enters here directly.",
+        "80D554": "Clear flag bit 7 before running the actor.",
+        "80D558": "Object $0C contributes byte offset $18.",
+        "80D55A": "Read a little-endian program-bank word at $F8F3 + X."
+      }
+    },
+    {
+      "at": "80FA03",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the local dispatch to the bank $87 body.",
+      "notes": {
+        "80FA03": "Run the boss once with the slot as direct page.",
+        "80FA07": "Return to the regular-object loop."
+      }
+    },
+    {
+      "at": "8791A7",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Reset the trunk command and select the outer phase.",
+      "notes": {
+        "8791A9": "Default command $FF unless the selected path issues another.",
+        "8791AB": "Load the phase as an already doubled offset.",
+        "8791AD": "Program-bank table. No bounds check here."
+      }
+    },
+    {
+      "at": "8791BA",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Admission checks before reserving the trunk.",
+      "notes": {
+        "8791BC": "The accepted slot skips initialization and goes straight to the countdown.",
+        "8791BE": "Ask the encounter-clear helper.",
+        "8791C2": "Zero admits the actor.",
+        "8791C4": "Otherwise tail-call slot removal."
+      }
+    },
+    {
+      "at": "8791C8",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Reinitialize the waiting state on each failed reservation.",
+      "notes": {
+        "8791CA": "Set 60 updates before each attempt.",
+        "8791CE": "Start with three trunk cuts remaining.",
+        "8791D2": "Initial conveyor command is $02.",
+        "8791D4": "Clear the landing stun window.",
+        "8791D6": "No interrupted fire burst.",
+        "8791D8": "Clear hit timer.",
+        "8791DA": "Allocator returns X16 and zero on success."
+      }
+    },
+    {
+      "at": "8791DE",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "The allocator preserves its word-sized result index for the caller.",
+      "notes": {
+        "8791DE": "Continue only with a free regular slot.",
+        "8791E0": "Leave +$02 zero, causing a fresh attempt next update."
+      }
+    },
+    {
+      "at": "828321",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find a regular slot with an empty first word.",
+      "notes": {
+        "828321": "Word accumulator and indices for the entire scan.",
+        "828329": "Branch to a shared success epilogue on a zero word.",
+        "82832D": "Advance by one $40-byte slot.",
+        "828334": "Stop at the exclusive limit $1228.",
+        "828338": "Failure returns a nonzero byte while X is still a word."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Shared allocation success epilogue for regular and projectile entries.",
+      "notes": {
+        "82833B": "Set M and Z together. X remains a word pointing at the vacant entry."
+      }
+    },
+    {
+      "at": "8791E1",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Create child $0E, then spend the first countdown tick immediately.",
+      "notes": {
+        "8791E1": "Mark the reserved slot active.",
+        "8791E6": "Set the trunk ID.",
+        "8791EC": "Copy the body direct-page address into the child parent word.",
+        "8791EF": "Return to byte widths.",
+        "8791F1": "Mark allocation complete.",
+        "8791F3": "Request the player wait.",
+        "8791FA": "Skip the optional command when $1F26 is zero.",
+        "8791FE": "Submit command $2E.",
+        "879202": "This decrement is shared with subsequent waiting updates.",
+        "879204": "Advance on zero."
+      }
+    },
+    {
+      "at": "82827D",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Shared initialization invoked at countdown expiry.",
+      "notes": {
+        "82827F": "Set phase $02 before returning to the body.",
+        "828283": "Set the initial response index.",
+        "82828A": "First byte of the record selected by two times ID minus two.",
+        "82828F": "Second byte selects the two long-address tables.",
+        "82829D": "Install the actor flags cached by the caller.",
+        "82829F": "Clear the status byte.",
+        "8282A3": "Clear horizontal velocity.",
+        "8282A5": "Clear vertical velocity.",
+        "8282A7": "Clear both acceleration bytes."
+      }
+    },
+    {
+      "at": "879207",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Install the initial combat metadata and reset decision history.",
+      "notes": {
+        "879207": "Shared initializer writes phase $02.",
+        "87920F": "Save bits 1 to 3 for later restoration.",
+        "879213": "Body assembly $06.",
+        "879217": "Contact damage is four.",
+        "87921E": "Store the $C839 data-bank offset of the body contact descriptor.",
+        "879222": "Entrance begins at offset zero.",
+        "879224": "Clear the previous action.",
+        "879226": "Zero completed selections."
+      }
+    },
+    {
+      "at": "879229",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the entrance step, then use the common actor tail.",
+      "notes": {
+        "879229": "During entrance +$02 is the step.",
+        "87922B": "Call one of five local handlers by even offset.",
+        "87922E": "Tail-call the common update after the handler returns."
+      }
+    },
+    {
+      "at": "87923C",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Extend the entrance room and capture the screen-space player coordinate.",
+      "notes": {
+        "87923E": "Advance to approach.",
+        "879242": "Select body animation zero.",
+        "879248": "Request trunk selector six.",
+        "87924A": "Clear collision flags.",
+        "879255": "Extend the requested right bound by 112 pixels.",
+        "87925E": "Move body X 64 pixels right, preserving its fractional byte.",
+        "879267": "Store player X minus camera X.",
+        "87926A": "Apply the same offset to both focus words."
+      }
+    },
+    {
+      "at": "879270",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Approach uses an unsigned difference, without absolute value.",
+      "notes": {
+        "879270": "Run terrain correction before taking the difference.",
+        "879279": "Subtract integer player X from body X.",
+        "87927F": "Unsigned values of 128 or more keep waiting, including wrapped negative differences.",
+        "879282": "Publish the body slot address.",
+        "879287": "Increment the floor suppression flag.",
+        "87928C": "Advance to the marker wait.",
+        "879290": "Choose selector 12.",
+        "879296": "Request trunk selector 19."
+      }
+    },
+    {
+      "at": "87929B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Any nonzero animation marker opens the fill step.",
+      "notes": {
+        "87929B": "Advance the current selector.",
+        "8792A1": "Remain here on zero.",
+        "8792A5": "Set offset six."
+      }
+    },
+    {
+      "at": "8792A8",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Count up on every fill update, add health only on odd updates.",
+      "notes": {
+        "8792A8": "Reuse the expired admission timer.",
+        "8792AD": "Low bit clear skips the increment.",
+        "8792B1": "Issue the gauge command.",
+        "8792BA": "Write the incremented low seven bits.",
+        "8792BE": "Keep filling below 32.",
+        "8792C2": "Start release delay without resetting the timer. From zero HP the 32nd increment occurs at 63.",
+        "8792C9": "Restore focus to 128.",
+        "8792CC": "Set the second focus word.",
+        "8792D2": "Limit horizontal travel to two.",
+        "8792D9": "Set the high bit even on skipped increments."
+      }
+    },
+    {
+      "at": "8792DC",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Spend the fill clock in reverse before activating combat.",
+      "notes": {
+        "8792DE": "Nonzero time keeps the entrance active.",
+        "8792E2": "Phase four begins on the next outer dispatch.",
+        "8792E4": "Select jump first, without an attack-table roll.",
+        "8792E6": "Release the player wait.",
+        "8792EA": "Allow the floor pass again.",
+        "8792F2": "Restore the eight-pixel camera limit.",
+        "8792FA": "Skip the optional command when disabled.",
+        "8792FE": "Submit command $1E."
+      }
+    },
+    {
+      "at": "879303",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Combat resolves the selected action before processing weapon contact.",
+      "notes": {
+        "879305": "Restore cached flag bits before updating the action.",
+        "879307": "Combat uses +$02 as an even attack offset.",
+        "879309": "Call jump, oil, fire or reversal. Each attack dispatches again through +$03.",
+        "879310": "With no active hit clock retain response index eight.",
+        "879314": "Install eight or five according to hit recovery.",
+        "879316": "Check weapon overlap using the updated body.",
+        "87931A": "Zero goes directly to the recovery and contact tail.",
+        "87931C": "Positive results enter the nonlethal path. Negative results proceed to defeat.",
+        "879320": "Set phase six.",
+        "879322": "Clear the attack.",
+        "879324": "Clear its step.",
+        "879328": "Set the global state also tested by the landing stun.",
+        "87932B": "Set the player-side state flag.",
+        "879333": "Stage IDs at least nine skip the ordinary strip command.",
+        "879337": "Apply stage command four.",
+        "87933D": "Select body defeat animation 20.",
+        "879343": "Send trunk command 21.",
+        "879345": "Refresh facing.",
+        "87934B": "Issue the damage cue and return without running the contact tail."
+      }
+    },
+    {
+      "at": "879350",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Accepted nonfatal cutter damage can change the next attack table row.",
+      "notes": {
+        "879352": "An existing hit clock suppresses further ordinary cut processing.",
+        "879356": "Start the clock at 60.",
+        "87935A": "Issue the damage cue.",
+        "87935E": "Read the accepted weapon column.",
+        "879363": "Column $0D qualifies for a cut.",
+        "879367": "Otherwise require $16.",
+        "87936B": "Do not underflow a severed trunk.",
+        "87936D": "Consume one unit of trunk strength.",
+        "879371": "Skip blinking when there is no hit clock.",
+        "879374": "Store the decremented clock on this same update, initially 59.",
+        "879378": "Clear cached flag bits only every fourth count.",
+        "87937C": "Clear bits selected by mask $0E.",
+        "87937E": "Run body contact.",
+        "879387": "Skip the status write if player health bits are nonzero.",
+        "87938B": "Set the local status flag.",
+        "87938D": "Test the landing window on this same combat update.",
+        "879390": "Tail-call the common update."
+      }
+    },
+    {
+      "at": "87939C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Jump has six even-indexed steps.",
+      "notes": {
+        "87939E": "Jump through one of six bank-local words."
+      }
+    },
+    {
+      "at": "8793AD",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Aim once at jump setup using integer displacement.",
+      "notes": {
+        "8793AF": "Wait for the launch marker.",
+        "8793B1": "Face the player.",
+        "8793B7": "Choose body selector one.",
+        "8793BD": "Issue trunk command seven.",
+        "8793C9": "Save 4 times (player X minus body X) as 16-bit fixed-point velocity.",
+        "8793CE": "Upward velocity starts at $0593.",
+        "8793D4": "Gravity decrement is $30 per update."
+      }
+    },
+    {
+      "at": "8793D7",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "The first movement occurs on the launch marker itself.",
+      "notes": {
+        "8793D7": "Advance animation.",
+        "8793DB": "Correct terrain before the first move.",
+        "8793E1": "Without bit 7 remain in the wind-up.",
+        "8793E5": "Arm the rising step.",
+        "8793E9": "Set the airborne flag to $FF.",
+        "8793EB": "Apply gravity and movement immediately."
+      }
+    },
+    {
+      "at": "8281E8",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Compute the new upward speed before entering shared motion.",
+      "notes": {
+        "8281EE": "Use only the low byte of acceleration.",
+        "8281F1": "Compute gravity minus old speed.",
+        "8281F7": "Negate that difference to store old speed minus gravity.",
+        "8281F9": "Branch to the shared coordinate update at $82:820B."
+      }
+    },
+    {
+      "at": "8793F0",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Rise until upward speed is strictly negative.",
+      "notes": {
+        "8793F0": "Apply gravity and displacement first.",
+        "8793F4": "Advance the selector.",
+        "8793F8": "Probe terrain.",
+        "8793FE": "Zero vertical speed still counts as rising.",
+        "879402": "Change to falling.",
+        "879406": "Select body animation three.",
+        "87940C": "Issue trunk command nine."
+      }
+    },
+    {
+      "at": "87940F",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Falling ends on ground contact and initializes two independent clocks.",
+      "notes": {
+        "87940F": "Move with gravity.",
+        "879413": "Advance the selector.",
+        "879417": "Resolve terrain before reading contact.",
+        "87941F": "Without contact bit two stay airborne.",
+        "879423": "Begin landing.",
+        "879427": "Select body animation four.",
+        "87942D": "Request trunk selector ten.",
+        "87942F": "Clear the airborne flag.",
+        "879433": "Request the landing cue.",
+        "879439": "Give the subsequent stun test 30 updates.",
+        "87943D": "Request 75 units of shake independently."
+      }
+    },
+    {
+      "at": "879442",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for a negative landing marker before recovery.",
+      "notes": {
+        "879442": "Advance animation.",
+        "879446": "Resolve terrain.",
+        "87944C": "Bit 7 clear keeps the landing active.",
+        "879450": "Select step $0A.",
+        "879454": "Wait 60 updates.",
+        "879458": "Return to selector zero.",
+        "87945E": "Request trunk selector six."
+      }
+    },
+    {
+      "at": "879461",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Jump recovery performs its regular updates before checking the clock.",
+      "notes": {
+        "879461": "Refresh facing.",
+        "879465": "Advance animation.",
+        "879469": "Resolve terrain.",
+        "87946F": "Nonzero time exits via RTS.",
+        "879471": "Choose the next attack on expiry."
+      }
+    },
+    {
+      "at": "879474",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Jump recovery return.",
+      "notes": {
+        "879474": "Resume the combat contact pass."
+      }
+    },
+    {
+      "at": "879475",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Oil has three steps.",
+      "notes": {
+        "879477": "Dispatch by an even byte offset."
+      }
+    },
+    {
+      "at": "879480",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot facing at oil setup.",
+      "notes": {
+        "879482": "Advance to the marker step.",
+        "879484": "Face the player once before the throw.",
+        "87948A": "Select oil animation 13.",
+        "879490": "Request trunk command 22.",
+        "879492": "Resolve terrain."
+      }
+    },
+    {
+      "at": "879497",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Separate idle, positive and negative oil markers.",
+      "notes": {
+        "879497": "Advance animation.",
+        "87949B": "Resolve terrain without refreshing facing.",
+        "8794A1": "Zero exits without firing.",
+        "8794A3": "Negative marker starts recovery.",
+        "8794A5": "Positive marker requests a projectile. Allocator returns X16."
+      }
+    },
+    {
+      "at": "828358",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Shared shot allocation checks both leading bytes as a word.",
+      "notes": {
+        "828358": "Set both widths to 16.",
+        "82835A": "First projectile address.",
+        "828360": "An empty first word branches to the shared success return.",
+        "828364": "Advance by 64 bytes.",
+        "82836B": "Search eight entries below $1628.",
+        "82836F": "Failure returns byte one and word X."
+      }
+    },
+    {
+      "at": "8794A9",
+      "count": 24,
+      "m": 8,
+      "x": 16,
+      "role": "Populate an oil projectile if a slot exists. X remains 16-bit until SEP.",
+      "notes": {
+        "8794A9": "Failure bypasses all child writes.",
+        "8794AB": "Activate the entry.",
+        "8794B0": "Set projectile ID $21.",
+        "8794B7": "Copy only facing bit six.",
+        "8794BB": "Second shift moves facing into carry.",
+        "8794C1": "Facing right keeps +46, otherwise use -46.",
+        "8794C9": "Write integer launch X.",
+        "8794D2": "Launch six pixels above the body.",
+        "8794D6": "Store the body direct page as parent.",
+        "8794D9": "Normalize A and X/Y on both outcomes."
+      }
+    },
+    {
+      "at": "8794DC",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the oil selector.",
+      "notes": {
+        "8794DE": "Return to selector zero.",
+        "8794E4": "Request trunk selector six.",
+        "8794E8": "Wait 60 updates.",
+        "8794EC": "Enter recovery.",
+        "8794EE": "Zero markers also return here directly."
+      }
+    },
+    {
+      "at": "8794EF",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Oil recovery runs terrain before animation.",
+      "notes": {
+        "8794EF": "Refresh facing.",
+        "8794F3": "Correct terrain.",
+        "8794F7": "Advance animation.",
+        "8794FD": "Keep waiting above zero.",
+        "8794FF": "Enter the attack chooser."
+      }
+    },
+    {
+      "at": "879502",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Oil recovery return.",
+      "notes": {
+        "879502": "Return to combat contact."
+      }
+    },
+    {
+      "at": "879503",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Fire burst dispatch.",
+      "notes": {
+        "879505": "Use the current step as an even offset into three handler words."
+      }
+    },
+    {
+      "at": "87950E",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Start a fire burst without replacing an interrupted remaining count.",
+      "notes": {
+        "879510": "Select marker processing.",
+        "879514": "Body selector five.",
+        "87951A": "Trunk selector eleven.",
+        "87951E": "A pending shot count suppresses the random draw.",
+        "879522": "Default to four attempts.",
+        "879524": "Take one shared random byte.",
+        "879529": "Even draws keep four.",
+        "87952B": "For odd draws use original bits one through four.",
+        "87952F": "Values three through fifteen add one attempt.",
+        "879531": "Values zero through two reduce the burst to three.",
+        "879533": "Continue through the terrain call."
+      }
+    },
+    {
+      "at": "879535",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Finish burst setup.",
+      "notes": {
+        "879535": "The upper odd-draw band produces five attempts.",
+        "879537": "All setup paths resolve terrain once."
+      }
+    },
+    {
+      "at": "87953C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Only positive fire markers attempt an allocation.",
+      "notes": {
+        "87953C": "Refresh facing every active fire step.",
+        "879540": "Advance animation.",
+        "879544": "Resolve terrain.",
+        "87954A": "Zero markers bypass allocation and still test the oil edge.",
+        "87954C": "Negative markers check for completion first.",
+        "87954E": "A positive marker requests an entry, returning byte A and word X."
+      }
+    },
+    {
+      "at": "879552",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Spend a shot even when the pool is full. This route bypasses the edge test.",
+      "notes": {
+        "879552": "On failure jump directly to width restoration.",
+        "879554": "Mark the new entry active.",
+        "879559": "Fire projectile ID is $20.",
+        "879560": "Copy only facing bit six.",
+        "879564": "Transfer facing to carry.",
+        "87956A": "Use +42 facing right or -42 facing left.",
+        "879572": "Write launch X.",
+        "87957B": "Write launch Y seven pixels above the body.",
+        "87957F": "Copy the parent direct page.",
+        "879582": "Restore byte widths regardless of allocation success.",
+        "879584": "Reduce the attempt count in both cases.",
+        "879586": "Return before the oil edge check."
+      }
+    },
+    {
+      "at": "879587",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "A negative marker can finish the burst and still allow immediate reversal.",
+      "notes": {
+        "879589": "Any attempts left keep the current selector active.",
+        "87958D": "Otherwise advance to recovery.",
+        "879591": "Store 90 updates.",
+        "879595": "Return to body selector zero.",
+        "87959B": "Request trunk selector six.",
+        "87959D": "Tail-call the oil edge check even after setting recovery."
+      }
+    },
+    {
+      "at": "8795A0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Fire recovery.",
+      "notes": {
+        "8795A0": "Refresh facing.",
+        "8795A4": "Advance animation.",
+        "8795A8": "Resolve terrain.",
+        "8795AE": "Wait while the timer remains nonzero.",
+        "8795B0": "Choose a fresh action."
+      }
+    },
+    {
+      "at": "8795B3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Fire recovery return.",
+      "notes": {
+        "8795B3": "Resume combat after action dispatch."
+      }
+    },
+    {
+      "at": "8795B4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Conveyor reversal dispatch.",
+      "notes": {
+        "8795B6": "Four even offsets into the bank-local table."
+      }
+    },
+    {
+      "at": "8795C1",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Start a reversal without clearing pending shots.",
+      "notes": {
+        "8795C3": "Wait for the selector marker.",
+        "8795C7": "Select body animation twelve.",
+        "8795CD": "Request trunk selector 19.",
+        "8795CF": "Resolve terrain.",
+        "8795D3": "Refresh facing after correction."
+      }
+    },
+    {
+      "at": "8795D8",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "The reversal cue precedes the actual conveyor change.",
+      "notes": {
+        "8795D8": "Advance animation.",
+        "8795DC": "Resolve terrain.",
+        "8795E2": "Wait for marker bit seven.",
+        "8795E6": "Start a 60-update delay.",
+        "8795EA": "Enter step four.",
+        "8795EE": "Issue cue $A1 before changing the strip."
+      }
+    },
+    {
+      "at": "8795F3",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Toggle the map command and start a second delay.",
+      "notes": {
+        "8795F3": "Resolve terrain.",
+        "8795F9": "Nonzero time bypasses the change.",
+        "8795FD": "Toggle only bit zero of the current command.",
+        "8795FF": "Save the new command, alternating two and three.",
+        "879601": "Run the stage script with that value in A.",
+        "879607": "Select body animation zero.",
+        "87960D": "Request trunk selector six.",
+        "879611": "Advance to step six.",
+        "879615": "Arm a fresh 60-update wait."
+      }
+    },
+    {
+      "at": "879618",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Resume an interrupted burst before the high-player rule or any new roll.",
+      "notes": {
+        "879618": "Resolve terrain.",
+        "87961C": "Refresh facing.",
+        "879622": "Await the second expiry.",
+        "879626": "No remaining attempts enters the ordinary chooser.",
+        "87962A": "Restore the fire attack.",
+        "87962C": "Also restore fire as the previous choice.",
+        "879630": "Reset the repetition count to one.",
+        "879632": "Run setup again with +$35 intact.",
+        "879634": "Return without a random draw."
+      }
+    },
+    {
+      "at": "879635",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Reversal with no pending burst.",
+      "notes": {
+        "879635": "Enter the common decision path."
+      }
+    },
+    {
+      "at": "879638",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Reversal countdown return.",
+      "notes": {
+        "879638": "Return to the combat pass."
+      }
+    },
+    {
+      "at": "879639",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Both final phase offsets enter the shared defeat controller.",
+      "notes": {
+        "879639": "Call the shared defeat sequencer.",
+        "87963D": "Nonnegative result continues the local display path.",
+        "879644": "On a negative result, stage IDs below nine bypass the extra commands.",
+        "879648": "Request command $1C.",
+        "879650": "Forward A=$F5 and Y=$03.",
+        "879654": "Tail-call removal."
+      }
+    },
+    {
+      "at": "879658",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Defeat display cutoff.",
+      "notes": {
+        "87965A": "Compare the defeat step to $14.",
+        "87965C": "At or above the threshold return directly.",
+        "87965E": "Earlier steps retain the common actor tail."
+      }
+    },
+    {
+      "at": "879662",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Late defeat return.",
+      "notes": {
+        "879662": "Return directly to the long-call wrapper."
+      }
+    },
+    {
+      "at": "879663",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Force a jump when the unsigned screen row is below 112.",
+      "notes": {
+        "879663": "Reset the next attack step before any gate.",
+        "87966B": "Subtract camera Y from integer player Y in 16 bits.",
+        "879671": "Rows $70 and above, including unsigned wrap, use normal selection.",
+        "879675": "Force attack offset zero.",
+        "879677": "Force step zero.",
+        "87967B": "A previous jump increments the run without checking its length.",
+        "87967D": "Record jump as the previous action.",
+        "879681": "A newly forced jump counts once.",
+        "879683": "No random draw or oil edge override on this path."
+      }
+    },
+    {
+      "at": "879684",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "High-player consecutive jump.",
+      "notes": {
+        "879684": "Increment the byte even when the existing run is at least three."
+      }
+    },
+    {
+      "at": "879687",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Build the horizontal band using the full unsigned absolute difference.",
+      "notes": {
+        "879687": "Both the ordinary gate and repeat rejection reestablish word A here.",
+        "87968C": "Subtract player X from the body.",
+        "87968F": "A nonnegative difference already has the desired magnitude.",
+        "879694": "Complete the negation after a borrow.",
+        "879695": "Compare all sixteen bits before returning to byte A.",
+        "87969A": "Only distances below 128 need the second threshold.",
+        "87969C": "Select row offset $20 for distances at least 128.",
+        "87969E": "Proceed to the trunk gate."
+      }
+    },
+    {
+      "at": "8796A0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Separate middle and close bands.",
+      "notes": {
+        "8796A2": "Distance below 80 selects the first row.",
+        "8796A4": "Distances 80 through 127 use offset $10.",
+        "8796A6": "Proceed to the trunk gate."
+      }
+    },
+    {
+      "at": "8796A8",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Use the low random nibble within one of six 16-byte rows.",
+      "notes": {
+        "8796A8": "Nearest intact row starts at zero.",
+        "8796AC": "Any remaining trunk strength leaves the first three rows selected.",
+        "8796AF": "Without the trunk add $30 to select rows three through five.",
+        "8796B1": "Store the row base in absolute scratch, distinct from the actor direct page.",
+        "8796B4": "Consume one random byte for each candidate.",
+        "8796B8": "Column is the low nibble, zero through fifteen.",
+        "8796BF": "DB=$86 gives $86:C843 + X. Six rows of 16 byte offsets, with maximum index $5F.",
+        "8796C2": "Publish a tentative attack.",
+        "8796C6": "Only candidate $02 requires the oil count loop.",
+        "8796CA": "Reuse the row scratch for a countdown of two active oil entries."
+      }
+    },
+    {
+      "at": "849086",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Shared byte draw, entered with byte A and X from both decision points.",
+      "notes": {
+        "849086": "Save the caller status.",
+        "849089": "Read the current little-endian seed.",
+        "84908E": "Form three times the seed modulo 65536.",
+        "849091": "Move its high byte into the low accumulator.",
+        "849094": "Replace the high seed byte.",
+        "849098": "Add the old low byte without carry-in.",
+        "84909B": "Store the new low seed byte and return it in A.",
+        "84909E": "Restore caller flags and widths."
+      }
+    },
+    {
+      "at": "84909F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return in the original byte mode at these call sites.",
+      "notes": {
+        "84909F": "The caller masks or shifts the returned byte."
+      }
+    },
+    {
+      "at": "8796CD",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Reject a new oil attack on seeing a second active oil.",
+      "notes": {
+        "8796CD": "Use a word index while reading byte occupancy and type.",
+        "8796CF": "Begin at the first physical shot slot.",
+        "8796D5": "Skip zero activity bytes.",
+        "8796DC": "Skip non-oil types.",
+        "8796DE": "One fewer oil needed for rejection.",
+        "8796E1": "Continue scanning if this was the first.",
+        "8796E3": "Restore byte indices before recomputing the choice.",
+        "8796E5": "Retry at the screen row test. A fresh candidate consumes another draw."
+      }
+    },
+    {
+      "at": "8796E8",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Only the oil count loop scans all eight entries.",
+      "notes": {
+        "8796EC": "Advance the word pointer by $40.",
+        "8796F0": "Narrow only A. CPX still has a two-byte operand.",
+        "8796F2": "Compare with the end of the pool, $1628.",
+        "8796F5": "Visit $1428 through $15E8 inclusive.",
+        "8796F7": "Restore byte index after the scan."
+      }
+    },
+    {
+      "at": "8796F9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Record a changed attack.",
+      "notes": {
+        "8796FB": "Compare candidate with the prior accepted action.",
+        "8796FD": "Equal values go through the repeat cap.",
+        "8796FF": "Update the previous choice.",
+        "879703": "Count the first occurrence.",
+        "879705": "Run the edge override after accepting this choice."
+      }
+    },
+    {
+      "at": "879707",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Repeat rejection has a different reentry point from the oil limit.",
+      "notes": {
+        "87970B": "Allow the second and third identical choices.",
+        "87970F": "Without the trunk ignore the repeat limit.",
+        "879711": "Reroll at the horizontal band calculation without rechecking player Y."
+      }
+    },
+    {
+      "at": "879714",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Accepted actions can still be replaced by reversal.",
+      "notes": {
+        "879715": "Save the incremented byte count for an accepted repeat.",
+        "879717": "Check the first physical oil slot, including after a changed action.",
+        "87971A": "Return to combat after the final action has been chosen."
+      }
+    },
+    {
+      "at": "87971B",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Landing stun consumes the remaining window on the first eligible update.",
+      "notes": {
+        "87971D": "Zero is inactive.",
+        "87971F": "The sign bit also bypasses the test.",
+        "879727": "Either blocking flag spends one update without applying the stun.",
+        "87972E": "Ground bit two must be present.",
+        "879732": "Pass the remaining count, potentially the full 30 on landing.",
+        "879736": "Consume the window after the call."
+      }
+    },
+    {
+      "at": "879739",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Blocked landing window.",
+      "notes": {
+        "879739": "Spend one pending update.",
+        "87973B": "Inactive windows return without decrementing."
+      }
+    },
+    {
+      "at": "87973C",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "The reversal test examines only an active oil in physical slot zero.",
+      "notes": {
+        "87973E": "A severed trunk disables reversal entirely.",
+        "879740": "Select a word-sized slot pointer.",
+        "879742": "First slot is $1428.",
+        "879748": "An inactive entry goes to the stride test.",
+        "87974F": "Only actor type $21 qualifies.",
+        "879753": "Transfer the conveyor low bit to carry.",
+        "879756": "Even command values use the right edge.",
+        "87975C": "Odd command values measure oil X minus the left bound.",
+        "87975F": "Preserve subtraction carry through the branch."
+      }
+    },
+    {
+      "at": "879761",
+      "count": 16,
+      "m": 16,
+      "x": 16,
+      "role": "Apply the edge override on a distance in the inclusive range 0..63.",
+      "notes": {
+        "879765": "The right edge is the requested right origin plus 256.",
+        "879769": "Subtract integer oil X.",
+        "87976C": "Either edge calculation rejects a borrow.",
+        "879771": "A distance of exactly 64 already fails.",
+        "879773": "Restore byte widths.",
+        "879777": "Override the current attack with reversal.",
+        "879779": "Record reversal as the last action too.",
+        "87977D": "Reset the repetition count to one.",
+        "87977F": "Reenter at step zero without clearing the pending fire count."
+      }
+    },
+    {
+      "at": "879782",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "The stride comparison stops after slot zero. Entry A may be byte or word, REP normalizes it immediately.",
+      "notes": {
+        "879782": "Normalize to word A with word index still active.",
+        "879786": "Compute $1428 + $40 = $1468.",
+        "87978A": "Narrow A only.",
+        "87978C": "The literal bound is $0040, unlike the counting loop at $87:96F2.",
+        "87978F": "Unsigned $1468 is already at least $0040. No second slot reaches the test.",
+        "879791": "Restore byte indices.",
+        "879793": "A severed trunk branches here directly in byte mode."
+      }
+    },
+    {
+      "at": "82820B",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Integrate signed 16-bit velocities into two 24-bit coordinates, entered from the gravity branch.",
+      "notes": {
+        "82820B": "Keep A at word width and clear carry.",
+        "82820F": "Add horizontal speed to fractional and low integer X bytes.",
+        "828211": "Write the lower 16 bits of X.",
+        "828219": "A nonnegative velocity contributes a high byte of zero.",
+        "82821B": "Use $FF for negative horizontal speed.",
+        "82821C": "Propagate carry from the lower sum with the sign extension.",
+        "82821E": "Store the high X byte.",
+        "828225": "Subtract upward speed from the lower 16 bits of Y.",
+        "828227": "Store the lower Y word.",
+        "82822B": "Prepare a zero sign extension without changing carry.",
+        "828230": "Keep the zero extension for nonnegative speeds.",
+        "828232": "Use $FF for a negative vertical speed.",
+        "828237": "Apply the sign extension with the outstanding borrow.",
+        "82823A": "Store the high Y byte.",
+        "82823C": "Restore widths and flags from the gravity entry."
+      }
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Gravity path restores byte widths at the original call sites.",
+      "notes": {
+        "82823D": "Return to the jump step."
+      }
+    },
+    {
+      "at": "84AC9B",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Facing uses a full 16-bit unsigned comparison and assigns equality to the right.",
+      "notes": {
+        "84ACA0": "Clear bit six before computing direction.",
+        "84ACA8": "Subtract body X from player X. Carry is set on equality or when the player is to the right.",
+        "84ACAE": "Rotate carry into bit seven of an empty byte.",
+        "84ACAF": "Shift that result into bit six.",
+        "84ACB0": "Install the new facing bit.",
+        "84ACB2": "Restore the original status."
+      }
+    },
+    {
+      "at": "84ACB3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the facing helper.",
+      "notes": {
+        "84ACB3": "The Mammoth attack callers enter in byte mode."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Mammoth direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase byte, with even offsets $00, $02, $04 and $06. The same tail also handles $08.",
+      "refs": [
+        "8791AB",
+        "82827F",
+        "8792E2"
+      ]
+    },
+    {
+      "base": "Mammoth direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Admission latch, then an even entrance offset $00..$08. Combat reuses the byte for the chosen attack.",
+      "refs": [
+        "8791BA",
+        "8791F1",
+        "879222",
+        "879229",
+        "8792E4"
+      ]
+    },
+    {
+      "base": "Mammoth direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Gauge value in bits 0 through 6. The fill step forces bit 7 on each update.",
+      "refs": [
+        "8792B5",
+        "8792BA",
+        "8792D9"
+      ]
+    },
+    {
+      "base": "Mammoth direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "One byte shared by admission, gauge fill, release delay and subsequent recovery windows.",
+      "refs": [
+        "8791CA",
+        "879202",
+        "8792A8",
+        "8792DC"
+      ]
+    },
+    {
+      "base": "Trunk slot at allocator X",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Parent address copied from the body direct page after reserving the trunk.",
+      "refs": [
+        "8791EC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E74",
+      "size": 4,
+      "meaning": "Two adjacent focus offsets in integer pixels. Both are initially player X minus camera X, later $0080.",
+      "refs": [
+        "879267",
+        "87926A",
+        "8792C9",
+        "8792CC"
+      ]
+    },
+    {
+      "base": "Mammoth direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even byte offset into the selected attack step table. Jump uses $00..$0A and oil uses $00..$04.",
+      "refs": [
+        "879324",
+        "87939C",
+        "8793AF",
+        "879450",
+        "879475"
+      ]
+    },
+    {
+      "base": "Mammoth direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bits 1..3 are restored at combat entry and periodically cleared by hit recovery. Bit 6 is horizontal facing.",
+      "refs": [
+        "879305",
+        "87937C",
+        "8794B3"
+      ]
+    },
+    {
+      "base": "Mammoth direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Trunk strength, initialized to three and reduced on accepted nonfatal weapon columns $0D or $16 until zero.",
+      "refs": [
+        "8791CE",
+        "879369",
+        "87936D"
+      ]
+    },
+    {
+      "base": "Mammoth direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Remaining hit recovery updates. Changes the response index from eight to five and suppresses further ordinary cuts.",
+      "refs": [
+        "87930E",
+        "879350",
+        "879356",
+        "879374"
+      ]
+    },
+    {
+      "base": "Mammoth direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in units of 1/256 pixel per update. Launch multiplies the integer displacement by four.",
+      "refs": [
+        "8793C9"
+      ]
+    },
+    {
+      "base": "Mammoth direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical speed, positive upward. The sign bit is read at +$1D after the movement pass.",
+      "refs": [
+        "8793CE",
+        "8793FC",
+        "8281F1",
+        "8281F7"
+      ]
+    },
+    {
+      "base": "Mammoth direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Gravity in velocity units per update. Jump uses 48.",
+      "refs": [
+        "8793D4",
+        "8281EC"
+      ]
+    },
+    {
+      "base": "Mammoth direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain flags. Falling checks bit 2 for ground contact.",
+      "refs": [
+        "87924A",
+        "87941B"
+      ]
+    },
+    {
+      "base": "Mammoth direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation marker. The entrance accepts nonzero, launch and landing require bit 7, and oil distinguishes positive and negative values.",
+      "refs": [
+        "87929F",
+        "8793DF",
+        "87944A",
+        "87949F"
+      ]
+    },
+    {
+      "base": "Mammoth direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Remaining fire attempts. A positive marker spends one even on allocation failure. Reversal preserves the remainder for setup.",
+      "refs": [
+        "8791D6",
+        "87951C",
+        "879522",
+        "879584",
+        "879587",
+        "879624"
+      ]
+    },
+    {
+      "base": "Mammoth direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Trunk selector request. The outer dispatcher resets it to $FF every update. Fire setup writes $0B and reversal writes $13.",
+      "refs": [
+        "8791A9",
+        "87951A",
+        "8795CD",
+        "87960D"
+      ]
+    },
+    {
+      "base": "Mammoth direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Stage strip command. Starts at $02, alternating $02 and $03 by XOR with one on reversal.",
+      "refs": [
+        "8791D2",
+        "8795FB",
+        "8795FF"
+      ]
+    },
+    {
+      "base": "Shot slot at allocator X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Actor type $20 for fire or $21 for oil. Filled only after successful allocation.",
+      "refs": [
+        "8794B0",
+        "879559"
+      ]
+    },
+    {
+      "base": "Shot slot at allocator X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer launch X in pixels. The projectile receives the parent coordinate plus or minus 42 for fire or 46 for oil.",
+      "refs": [
+        "8794C9",
+        "879572"
+      ]
+    },
+    {
+      "base": "Shot slot at allocator X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer launch Y in pixels. Relative offsets are -7 for fire and -6 for oil.",
+      "refs": [
+        "8794D2",
+        "87957B"
+      ]
+    },
+    {
+      "base": "Shot slot at allocator X",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Owning body address from the parent direct page, written as a word.",
+      "refs": [
+        "8794D6",
+        "87957F"
+      ]
+    },
+    {
+      "base": "Mammoth direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Pending stun duration in updates. Ground contact can consume the entire 30-count window during the same combat pass.",
+      "refs": [
+        "879439",
+        "87971B",
+        "879730",
+        "879736",
+        "879739"
+      ]
+    },
+    {
+      "base": "Mammoth direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Last selected action as an even offset. Updated independently of the current tentative attack. Reversal and resumed fire overwrite it.",
+      "refs": [
+        "879224",
+        "87962C",
+        "879679",
+        "8796FB",
+        "8796FF",
+        "879779"
+      ]
+    },
+    {
+      "base": "Mammoth direct page",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Run length byte. Normal trunk-intact repeats reroll at three. Forced jumps and trunkless choices can increment beyond the cap.",
+      "refs": [
+        "879226",
+        "879630",
+        "879684",
+        "879707",
+        "879715",
+        "87977D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Scratch byte reused first as the table row offset, then as the remaining oil count. Absolute addressing distinguishes it from direct-page slot occupancy.",
+      "refs": [
+        "8796B1",
+        "8796BB",
+        "8796CA",
+        "8796DE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BA6",
+      "size": 2,
+      "meaning": "Shared seed, little endian. Both candidate selection and fresh bursts consume its updated low byte.",
+      "refs": [
+        "849089",
+        "849094",
+        "849098",
+        "84909B"
+      ]
+    },
+    {
+      "base": "ROM data bank $86",
+      "offset": "$C843",
+      "size": 96,
+      "meaning": "Six 16-byte rows indexed by horizontal distance below 80, 80..127 or 128 and above. For jump, oil, fire, reversal the intact counts are 2/4/6/4, 5/5/4/2, 12/2/0/2. Without the trunk they are 4/0/12/0, 10/0/6/0, 16/0/0/0. These are raw counts before rejections and overrides.",
+      "refs": [
+        "8796AF",
+        "8796B8",
+        "8796BF"
+      ]
+    },
+    {
+      "base": "Shot pool $1428 + slot times $40",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "The cap and edge tests read the active low byte, although the allocator checks a 16-bit word. Slot stride is $40. The cap scans eight slots, the override only the first.",
+      "refs": [
+        "82835D",
+        "8796D2",
+        "8796F2",
+        "879745",
+        "87978C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5E",
+      "size": 4,
+      "meaning": "Two adjacent words for the left bound and right origin. Odd conveyor commands use the left word. Even commands add $0100 to the right word.",
+      "refs": [
+        "87975C",
+        "879761",
+        "879765"
+      ]
+    },
+    {
+      "base": "Mammoth direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Little-endian horizontal position with fractional byte at +$04 and unsigned integer pixels at +$05. Signed velocity addition carries into the high byte.",
+      "refs": [
+        "82820D",
+        "828211",
+        "82821E",
+        "87925E",
+        "879689"
+      ]
+    },
+    {
+      "base": "Mammoth direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Little-endian vertical position with fractional byte at +$07 and unsigned integer pixels at +$08. Positive upward speed is subtracted.",
+      "refs": [
+        "828223",
+        "828227",
+        "82823A",
+        "8794CC",
+        "879575"
+      ]
+    },
+    {
+      "base": "Mammoth direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Regular object type. ID $0C is doubled before loading the bank $80 handler word.",
+      "refs": [
+        "80D556",
+        "828285"
+      ]
+    },
+    {
+      "base": "Mammoth direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Body contact descriptor offset $C839 in the active data bank. The encounter review documents its layout.",
+      "refs": [
+        "87921E"
+      ]
+    },
+    {
+      "base": "Mammoth direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Body contact damage initialized to four.",
+      "refs": [
+        "879217"
+      ]
+    },
+    {
+      "base": "Mammoth direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Cached bits one to three from the actor flags. Combat restores them before entering the attack table.",
+      "refs": [
+        "87920F",
+        "879303"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player integer X at $0BAD. Subtracted from or compared against body X for the approach, aim and attack band.",
+      "refs": [
+        "879279",
+        "8793C1",
+        "87968C",
+        "84ACA4"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F90B",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA03",
+      "use": "80D55A",
+      "meaning": "Regular ID $0C. Table base $80:F8F3 plus $18, two bytes per object."
+    },
+    {
+      "at": "80FA04",
+      "width": 3,
+      "bank": "87",
+      "target": "8791A7",
+      "use": "80FA03",
+      "meaning": "Long body entry for Flame Mammoth."
+    },
+    {
+      "at": "8791B0",
+      "width": 2,
+      "bank": "87",
+      "target": "8791BA",
+      "use": "8791AD",
+      "meaning": "$00 admission."
+    },
+    {
+      "at": "8791B2",
+      "width": 2,
+      "bank": "87",
+      "target": "879229",
+      "use": "8791AD",
+      "meaning": "$02 entrance."
+    },
+    {
+      "at": "8791B4",
+      "width": 2,
+      "bank": "87",
+      "target": "879303",
+      "use": "8791AD",
+      "meaning": "$04 combat."
+    },
+    {
+      "at": "8791B6",
+      "width": 2,
+      "bank": "87",
+      "target": "879639",
+      "use": "8791AD",
+      "meaning": "$06 shared defeat."
+    },
+    {
+      "at": "8791B8",
+      "width": 2,
+      "bank": "87",
+      "target": "879639",
+      "use": "8791AD",
+      "meaning": "$08 aliases the defeat handler."
+    },
+    {
+      "at": "8791DB",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "8791DA",
+      "meaning": "Search the regular pool for the trunk."
+    },
+    {
+      "at": "879208",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "879207",
+      "meaning": "Initialize the regular slot and publish entrance phase $02."
+    },
+    {
+      "at": "879232",
+      "width": 2,
+      "bank": "87",
+      "target": "87923C",
+      "use": "87922B",
+      "meaning": "$00 position setup."
+    },
+    {
+      "at": "879234",
+      "width": 2,
+      "bank": "87",
+      "target": "879270",
+      "use": "87922B",
+      "meaning": "$02 approach gate."
+    },
+    {
+      "at": "879236",
+      "width": 2,
+      "bank": "87",
+      "target": "87929B",
+      "use": "87922B",
+      "meaning": "$04 wait for a marker."
+    },
+    {
+      "at": "879238",
+      "width": 2,
+      "bank": "87",
+      "target": "8792A8",
+      "use": "87922B",
+      "meaning": "$06 gauge fill."
+    },
+    {
+      "at": "87923A",
+      "width": 2,
+      "bank": "87",
+      "target": "8792DC",
+      "use": "87922B",
+      "meaning": "$08 release delay."
+    },
+    {
+      "at": "879394",
+      "width": 2,
+      "bank": "87",
+      "target": "87939C",
+      "use": "879309",
+      "meaning": "$00 jump."
+    },
+    {
+      "at": "879396",
+      "width": 2,
+      "bank": "87",
+      "target": "879475",
+      "use": "879309",
+      "meaning": "$02 oil."
+    },
+    {
+      "at": "879398",
+      "width": 2,
+      "bank": "87",
+      "target": "879503",
+      "use": "879309",
+      "meaning": "$04 fire burst."
+    },
+    {
+      "at": "87939A",
+      "width": 2,
+      "bank": "87",
+      "target": "8795B4",
+      "use": "879309",
+      "meaning": "$06 conveyor reversal."
+    },
+    {
+      "at": "87938E",
+      "width": 2,
+      "bank": "87",
+      "target": "87971B",
+      "use": "87938D",
+      "meaning": "Post-contact landing window check."
+    },
+    {
+      "at": "8793A1",
+      "width": 2,
+      "bank": "87",
+      "target": "8793AD",
+      "use": "87939E",
+      "meaning": "$00 aim."
+    },
+    {
+      "at": "8793A3",
+      "width": 2,
+      "bank": "87",
+      "target": "8793D7",
+      "use": "87939E",
+      "meaning": "$02 launch marker."
+    },
+    {
+      "at": "8793A5",
+      "width": 2,
+      "bank": "87",
+      "target": "8793F0",
+      "use": "87939E",
+      "meaning": "$04 rising."
+    },
+    {
+      "at": "8793A7",
+      "width": 2,
+      "bank": "87",
+      "target": "87940F",
+      "use": "87939E",
+      "meaning": "$06 falling."
+    },
+    {
+      "at": "8793A9",
+      "width": 2,
+      "bank": "87",
+      "target": "879442",
+      "use": "87939E",
+      "meaning": "$08 landing marker."
+    },
+    {
+      "at": "8793AB",
+      "width": 2,
+      "bank": "87",
+      "target": "879461",
+      "use": "87939E",
+      "meaning": "$0A recovery."
+    },
+    {
+      "at": "8793EC",
+      "width": 3,
+      "bank": "82",
+      "target": "8281E8",
+      "use": "8793EB",
+      "meaning": "Gravity and motion entry on launch."
+    },
+    {
+      "at": "87947A",
+      "width": 2,
+      "bank": "87",
+      "target": "879480",
+      "use": "879477",
+      "meaning": "$00 oil setup."
+    },
+    {
+      "at": "87947C",
+      "width": 2,
+      "bank": "87",
+      "target": "879497",
+      "use": "879477",
+      "meaning": "$02 oil markers."
+    },
+    {
+      "at": "87947E",
+      "width": 2,
+      "bank": "87",
+      "target": "8794EF",
+      "use": "879477",
+      "meaning": "$04 recovery."
+    },
+    {
+      "at": "8794A6",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "8794A5",
+      "meaning": "Search for an oil slot."
+    },
+    {
+      "at": "879508",
+      "width": 2,
+      "bank": "87",
+      "target": "87950E",
+      "use": "879505",
+      "meaning": "$00 start or resume."
+    },
+    {
+      "at": "87950A",
+      "width": 2,
+      "bank": "87",
+      "target": "87953C",
+      "use": "879505",
+      "meaning": "$02 process markers."
+    },
+    {
+      "at": "87950C",
+      "width": 2,
+      "bank": "87",
+      "target": "8795A0",
+      "use": "879505",
+      "meaning": "$04 recovery."
+    },
+    {
+      "at": "87954F",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "87954E",
+      "meaning": "Search the same eight slots used by the oil projectile."
+    },
+    {
+      "at": "8795B9",
+      "width": 2,
+      "bank": "87",
+      "target": "8795C1",
+      "use": "8795B6",
+      "meaning": "$00 setup."
+    },
+    {
+      "at": "8795BB",
+      "width": 2,
+      "bank": "87",
+      "target": "8795D8",
+      "use": "8795B6",
+      "meaning": "$02 marker wait."
+    },
+    {
+      "at": "8795BD",
+      "width": 2,
+      "bank": "87",
+      "target": "8795F3",
+      "use": "8795B6",
+      "meaning": "$04 swap countdown."
+    },
+    {
+      "at": "8795BF",
+      "width": 2,
+      "bank": "87",
+      "target": "879618",
+      "use": "8795B6",
+      "meaning": "$06 resume countdown."
+    },
+    {
+      "at": "87963A",
+      "width": 3,
+      "bank": "84",
+      "target": "84A66D",
+      "use": "879639",
+      "meaning": "Shared defeat sequencer. Its sign flag controls the next branch."
+    },
+    {
+      "at": "879602",
+      "width": 3,
+      "bank": "84",
+      "target": "848000",
+      "use": "879601",
+      "meaning": "Execute the toggled conveyor command."
+    },
+    {
+      "at": "87959E",
+      "width": 2,
+      "bank": "87",
+      "target": "87973C",
+      "use": "87959D",
+      "meaning": "Fire marker tail enters the oil edge override."
+    },
+    {
+      "at": "879636",
+      "width": 2,
+      "bank": "87",
+      "target": "879663",
+      "use": "879635",
+      "meaning": "Reversal without pending fire selects a new attack."
+    },
+    {
+      "at": "879525",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "879524",
+      "meaning": "Shared random byte for burst length."
+    },
+    {
+      "at": "8796B5",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "8796B4",
+      "meaning": "Draw the attack table column on demand."
+    },
+    {
+      "at": "8796E6",
+      "width": 2,
+      "bank": "87",
+      "target": "879663",
+      "use": "8796E5",
+      "meaning": "Oil cap retry includes the screen row gate."
+    },
+    {
+      "at": "879712",
+      "width": 2,
+      "bank": "87",
+      "target": "879687",
+      "use": "879711",
+      "meaning": "Repeat cap retry skips the screen row gate."
+    },
+    {
+      "at": "879718",
+      "width": 2,
+      "bank": "87",
+      "target": "87973C",
+      "use": "879717",
+      "meaning": "Test the edge after accepting a random attack."
+    },
+    {
+      "at": "8793B2",
+      "width": 3,
+      "bank": "84",
+      "target": "84AC9B",
+      "use": "8793B1",
+      "meaning": "Face the player at jump setup."
+    },
+    {
+      "at": "879485",
+      "width": 3,
+      "bank": "84",
+      "target": "84AC9B",
+      "use": "879484",
+      "meaning": "Choose oil direction at setup, without realigning on the launch marker."
+    },
+    {
+      "at": "87953D",
+      "width": 3,
+      "bank": "84",
+      "target": "84AC9B",
+      "use": "87953C",
+      "meaning": "Refresh direction before the fire marker check."
+    }
+  ],
+  "gaps": [
+    "Static analysis only. No live timing or whole-encounter comparison. Marker spacing comes from animation scripts outside these blocks.",
+    "The absolute attack table assumes the startup data bank survives into the actor update. No exhaustive interrupt or bank lifetime audit.",
+    "The shared weapon scanner, stun routine, camera, conveyor map writes, detached trunk and defeat sequencer need their own trace for end-to-end behavior."
+  ]
+}

@@ -1,0 +1,531 @@
+{
+  "id": "x3-interrupts",
+  "game": "X3",
+  "title": "Relocated NMI and IRQ dispatch, frame gates and controller sampling",
+  "summary": "The native interrupt vectors at $00:FFEA and $00:FFEE select $00:1FF3 and $00:1FF7. The stubs installed from $06:8075 and $06:8079 jump to $7E:2000 and $7E:23C0. Boot copies the code from $08:8000 to $7E:2000, so these ROM labels identify the source bytes, while short calls and indexed jumps execute in bank $7E. Both handlers normalize widths with REP #$38 regardless of the interrupted task. The NMI increments $09CF before testing the pending-task byte $09CE. On ordinary display paths either $09CE or $09D0 can suppress transfers. The alternate display path programs a split with a sign-bit IRQ selector. All returning NMI paths set $09CE to $FF, clear $09D0 and poll the pads. In XSharp a repeated task counter therefore cannot be used to suppress controller history updates. This static reading explains how input can change without another task pass, as observed in the existing X3 movie notes.",
+  "sources": [
+    "docs/parity/x23-movies/README.md",
+    "EnemyExtractor/Cpu65816.cs"
+  ],
+  "blocks": [
+    {
+      "at": "088000",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Save the interrupted context, service the display, and publish the task request before polling.",
+      "notes": {
+        "088000": "Entry widths depend on the interrupted instruction. REP sets both registers to 16-bit width and clears decimal mode before any width-dependent instruction.",
+        "088010": "Set the data bank to $06 for low WRAM and I/O mirrors. The program bank remains $7E.",
+        "088011": "Clear $1E18 unconditionally before advancing the video counter.",
+        "088014": "Increment the video-interrupt byte modulo 256 before either gate is tested.",
+        "088017": "Read RDNMI to acknowledge the NMI latch.",
+        "088021": "Force blank with $80 while preparing the display.",
+        "088024": "Call the display selector at $7E:22E0, represented by $08:82E0 in ROM.",
+        "088027": "Read the prior task request after the display routine returns.",
+        "088034": "Publish $FF to the byte polled at $00:8103, including when it was already set.",
+        "088037": "Clear the second inhibit byte independently of the preceding branch.",
+        "08800A": "Set D to zero for the low WRAM variables used by this handler and its callees.",
+        "08801C": "Write $01 to NMITIMEN, retaining auto-joypad reads while disabling the NMI and timer interrupt enables.",
+        "08802D": "If either $09CE or $09D0 is nonzero, skip only the $2409 service here. The controller poll still runs.",
+        "08802F": "Call $7E:2409 only when both bytes are clear. Its common RTS at $08:844D leaves byte widths.",
+        "08803A": "Call $7E:25DC on both paths. It returns with M and X both 16-bit for the stacked registers."
+      }
+    },
+    {
+      "at": "08803D",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Restore the registers at the widths used to save them.",
+      "notes": {
+        "088042": "RTI restores the interrupted status and return address, including the original register width flags.",
+        "08803D": "Restore DB and D before pulling the word-sized Y, X and accumulator."
+      }
+    },
+    {
+      "at": "0882E0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Select one of three relocated display routines by byte offset.",
+      "notes": {
+        "0882E0": "Preselect table offset four.",
+        "0882E5": "Any nonzero $09D5 forces offset four, bypassing both $C3 and $09D1.",
+        "0882E9": "Otherwise restore the interrupt enable shadow from $C3 to NMITIMEN.",
+        "0882EC": "Load the byte offset without a shift or range check.",
+        "0882EF": "Index the three little-endian words at $7E:22F2 with X. The ROM copy starts at $08:82F2."
+      }
+    },
+    {
+      "at": "0882F8",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Set timer low bytes for offset zero and share the guarded transfer path with offset two.",
+      "notes": {
+        "088300": "Set the vertical timer low byte to $60. Neither high byte is written here.",
+        "088303": "Offset two joins here without resetting $09D2 or reprogramming the timer bytes.",
+        "088309": "If the OR of $09CE and $09D0 is nonzero, bypass the transfers and still apply the display shadows.",
+        "088311": "Call $7E:2388 for the additional transfer gated by $1F67.",
+        "088316": "Write the $C4 mask to HDMAEN.",
+        "088319": "A zero mask skips the block copy. STA preserved the zero flag from LDA $C4.",
+        "088326": "Move $004F + 1 bytes from $00:0952 to $00:0902. MVN leaves DB at $00, another low WRAM and I/O mirror.",
+        "088329": "Return to byte widths after the word-sized block move.",
+        "088330": "Skip the offset-two branch and enter the common screen-mask writes.",
+        "0882F8": "Reset the IRQ table offset on the offset-zero path only.",
+        "0882FD": "Set the horizontal timer low byte to $60.",
+        "08830B": "Call $7E:2043 for the OAM transfer and display setup, which also builds the mask in $C4.",
+        "08830E": "Call $7E:219D to process pending VRAM work.",
+        "08832D": "Apply the $B4 display control byte even when the transfers were skipped."
+      }
+    },
+    {
+      "at": "088332",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Reuse the guarded transfer path without changing the timer.",
+      "notes": {
+        "088332": "Table offset two branches directly to the common test at $08:8303."
+      }
+    },
+    {
+      "at": "088334",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the two screen masks and return to the NMI.",
+      "notes": {
+        "088336": "Copy $C1 to the main-screen enable register.",
+        "08833B": "Copy $C2 to the sub-screen enable register.",
+        "08833E": "Return in byte mode to the independent check at $7E:2027."
+      }
+    },
+    {
+      "at": "08833F",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare an alternate display state and arm the sign-bit IRQ path.",
+      "notes": {
+        "088342": "Call $7E:219D. This route omits the additional $2388 transfer.",
+        "088347": "Write $B1 to NMITIMEN, enabling NMI, horizontal and vertical IRQ comparison and automatic pad reads.",
+        "088351": "Enable only BG3 on the main screen with mask $04.",
+        "088356": "Select the IRQ sign-bit branch by storing $80 in $09D2.",
+        "088360": "Set the vertical timer low byte to $47.",
+        "088363": "Begin two zero writes per BG1, BG2 and BG3 horizontal and vertical scroll register.",
+        "088384": "Finish the scroll reset with the second write to BG3 vertical scroll.",
+        "088387": "Return to the same NMI service gate as the other display modes.",
+        "08833F": "Offset four calls $7E:2043 without the common $09CE or $09D0 test.",
+        "08834C": "Leave forced blank with brightness $0F.",
+        "08835B": "Set the horizontal timer low byte to $88."
+      }
+    },
+    {
+      "at": "0883C0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Acknowledge the timer interrupt, then choose the sign-bit route or an indexed IRQ entry.",
+      "notes": {
+        "0883C0": "As at NMI entry, the interrupted widths are variable. REP normalizes both to 16 bits for the pushes.",
+        "0883CA": "Use direct page zero before narrowing both registers.",
+        "0883D0": "Select data bank $06 while keeping the code in $7E.",
+        "0883D1": "Read TIMEUP to acknowledge the pending timer interrupt.",
+        "0883D4": "Fetch the IRQ selector as an eight-bit X value.",
+        "0883D7": "Bit 7 set routes directly to $7E:23EE without accessing the word table.",
+        "0883D9": "Otherwise index the four observed words at $7E:23DC by the unscaled byte offset. There is no bounds check."
+      }
+    },
+    {
+      "at": "0883E4",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Reset both IRQ-related bytes for selector zero.",
+      "notes": {
+        "0883E4": "Clear the IRQ selector.",
+        "0883E7": "Clear the second inhibit byte.",
+        "0883EA": "Join the common IRQ exit."
+      }
+    },
+    {
+      "at": "0883EC",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Share one return for the other three aligned table entries.",
+      "notes": {
+        "0883EC": "Offsets two, four and six preserve $09D2 and $09D0 and branch to the IRQ exit."
+      }
+    },
+    {
+      "at": "0883EE",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the masked main-screen value on the sign-bit IRQ.",
+      "notes": {
+        "0883EE": "Read the same byte that can force the alternate NMI display path.",
+        "0883F1": "Retain bits 0, 1, 2 and 4, excluding BG4.",
+        "0883F3": "Update the main-screen mask after the earlier BG3-only setting.",
+        "0883F6": "Clear the second inhibit byte while leaving $09D2 unchanged.",
+        "0883F9": "Join the common IRQ exit."
+      }
+    },
+    {
+      "at": "0883FB",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Disable timer IRQ enables, restore all saved registers and resume.",
+      "notes": {
+        "088400": "Make all register pulls match the original word pushes.",
+        "088402": "Clear the processor IRQ mask before the register restores.",
+        "088408": "RTI restores the interrupted status and address.",
+        "0883FD": "Write $81 to retain automatic pad reads and NMI while disabling timer IRQ enables."
+      }
+    },
+    {
+      "at": "0885DC",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the automatic controller read, check device bits and update separate histories.",
+      "notes": {
+        "088606": "Record rising edges as (current XOR previous) AND current.",
+        "088613": "Test the low nibble of JOY2 independently of JOY1.",
+        "088615": "Use zero for a JOY2 word with any low-nibble bit set.",
+        "088618": "Commit the current filtered JOY2 word.",
+        "088621": "Return with both widths still 16 bits, as required by the NMI pulls.",
+        "0885DF": "Shift the automatic read busy bit from HVBJOY into carry.",
+        "0885E0": "Keep polling while carry is set.",
+        "0885E2": "Select 16-bit data and index registers for all controller words through RTS.",
+        "0885E4": "This first read of JOY1 is overwritten by the gate load. The later read supplies the stored buttons.",
+        "0885EA": "Only the low byte at $1F63 matters, despite the word-sized read.",
+        "0885ED": "A nonzero gate preserves current, previous and edge words for player one. Player two still advances.",
+        "0885F1": "Save the previous filtered JOY1 word before reading the new one.",
+        "0885FA": "Accept the full JOY1 word only when its low nibble is zero.",
+        "0885FC": "Replace the entire word with zero for any nonzero low nibble.",
+        "0885FF": "Store the accepted or zeroed word as the current player-one sample.",
+        "08860A": "Move the previous player-two sample to its history word, also on the path that bypasses player one.",
+        "08861F": "Record rising edges for player two with the same word operation."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM ($7E:0000)",
+      "offset": "+$09CE",
+      "size": 1,
+      "meaning": "Task request. A nonzero previous value inhibits the common display transfers and the later service. NMI writes $FF on every path, including a repeated request.",
+      "refs": [
+        "088027",
+        "088034",
+        "088303"
+      ]
+    },
+    {
+      "base": "Low WRAM ($7E:0000)",
+      "offset": "+$09CF",
+      "size": 1,
+      "meaning": "Video-interrupt count in units of NMI entries, modulo 256. It advances before the display or service tests.",
+      "refs": [
+        "088014"
+      ]
+    },
+    {
+      "base": "Low WRAM ($7E:0000)",
+      "offset": "+$09D0",
+      "size": 1,
+      "meaning": "Additional inhibit byte ORed with $09CE at both gates. Cleared by NMI and by the IRQ zero and sign-bit paths.",
+      "refs": [
+        "08802A",
+        "088037",
+        "088306",
+        "0883E7",
+        "0883F6"
+      ]
+    },
+    {
+      "base": "Low WRAM ($7E:0000)",
+      "offset": "+$09D1",
+      "size": 1,
+      "meaning": "NMI display table byte offset if $09D5 is zero. The three aligned offsets are $00, $02 and $04.",
+      "refs": [
+        "0882EC",
+        "0882EF"
+      ]
+    },
+    {
+      "base": "Low WRAM ($7E:0000)",
+      "offset": "+$09D2",
+      "size": 1,
+      "meaning": "IRQ selector. Bit 7 bypasses the table. With bit 7 clear, aligned byte offsets $00, $02, $04 and $06 index four little-endian words.",
+      "refs": [
+        "0882F8",
+        "088356",
+        "0883D4",
+        "0883D7",
+        "0883D9",
+        "0883E4"
+      ]
+    },
+    {
+      "base": "Low WRAM ($7E:0000)",
+      "offset": "+$09D5",
+      "size": 1,
+      "meaning": "Any nonzero value forces the offset-four NMI route. The sign-bit IRQ copies its bits masked by $17 to the main-screen enable register.",
+      "refs": [
+        "0882E2",
+        "0882E5",
+        "0883EE",
+        "0883F1",
+        "0883F3"
+      ]
+    },
+    {
+      "base": "Low WRAM ($7E:0000)",
+      "offset": "+$00B4",
+      "size": 1,
+      "meaning": "Display control shadow transferred to $2100 by the first two table entries, including their inhibited paths.",
+      "refs": [
+        "08832B",
+        "08832D"
+      ]
+    },
+    {
+      "base": "Low WRAM ($7E:0000)",
+      "offset": "+$00C1",
+      "size": 2,
+      "meaning": "Consecutive single-byte main-screen and sub-screen enable shadows written to $212C and $212D.",
+      "refs": [
+        "088334",
+        "088336",
+        "088339",
+        "08833B"
+      ]
+    },
+    {
+      "base": "Low WRAM ($7E:0000)",
+      "offset": "+$00C3",
+      "size": 1,
+      "meaning": "NMITIMEN shadow copied to $4200 before table dispatch if $09D5 is clear.",
+      "refs": [
+        "0882E7",
+        "0882E9"
+      ]
+    },
+    {
+      "base": "Low WRAM ($7E:0000)",
+      "offset": "+$00C4",
+      "size": 1,
+      "meaning": "HDMA channel mask. Nonzero also enables the $50-byte copy from $0952 to $0902 on the common update path.",
+      "refs": [
+        "088314",
+        "088316",
+        "088319",
+        "088326"
+      ]
+    },
+    {
+      "base": "Low WRAM ($7E:0000)",
+      "offset": "+$1F63",
+      "size": 1,
+      "meaning": "Low-byte gate for JOY1 history. If nonzero, all three player-one words are retained while player two is still sampled.",
+      "refs": [
+        "0885E7",
+        "0885EA",
+        "0885ED"
+      ]
+    },
+    {
+      "base": "Low WRAM ($7E:0000)",
+      "offset": "+$00A8",
+      "size": 2,
+      "meaning": "Current JOY1 word, forced to zero for any nonzero device nibble. Read before replacement to produce the previous word.",
+      "refs": [
+        "0885EF",
+        "0885FF",
+        "088604"
+      ]
+    },
+    {
+      "base": "Low WRAM ($7E:0000)",
+      "offset": "+$00AA",
+      "size": 2,
+      "meaning": "Previous filtered JOY1 word for the rising-edge calculation.",
+      "refs": [
+        "0885F1",
+        "088602"
+      ]
+    },
+    {
+      "base": "Low WRAM ($7E:0000)",
+      "offset": "+$00AC",
+      "size": 2,
+      "meaning": "JOY1 buttons newly pressed in this sample. Preserved when the $1F63 gate bypasses player one.",
+      "refs": [
+        "088606"
+      ]
+    },
+    {
+      "base": "Low WRAM ($7E:0000)",
+      "offset": "+$00AE",
+      "size": 2,
+      "meaning": "Current JOY2 word with the same device-nibble filter, sampled even if the player-one history is gated.",
+      "refs": [
+        "088608",
+        "088618",
+        "08861D"
+      ]
+    },
+    {
+      "base": "Low WRAM ($7E:0000)",
+      "offset": "+$00B0",
+      "size": 2,
+      "meaning": "Previous filtered JOY2 sample.",
+      "refs": [
+        "08860A",
+        "08861B"
+      ]
+    },
+    {
+      "base": "Low WRAM ($7E:0000)",
+      "offset": "+$00B2",
+      "size": 2,
+      "meaning": "JOY2 rising edges computed from the current and previous filtered words.",
+      "refs": [
+        "08861F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "088025",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E22E0",
+      "use": "088024",
+      "meaning": "NMI display dispatcher. The short call executes in WRAM, with target code copied from $08:82E0."
+    },
+    {
+      "at": "088030",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E2409",
+      "use": "08802F",
+      "meaning": "Secondary service gated by $09CE and $09D0. The short call executes in WRAM, with target code copied from $08:8409."
+    },
+    {
+      "at": "08803B",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E25DC",
+      "use": "08803A",
+      "meaning": "Unconditional controller poll. The short call executes in WRAM, with target code copied from $08:85DC."
+    },
+    {
+      "at": "08830C",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E2043",
+      "use": "08830B",
+      "meaning": "Ordinary display setup. The short call executes in WRAM, with target code copied from $08:8043."
+    },
+    {
+      "at": "08830F",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E219D",
+      "use": "08830E",
+      "meaning": "Ordinary VRAM work. The short call executes in WRAM, with target code copied from $08:819D."
+    },
+    {
+      "at": "088312",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E2388",
+      "use": "088311",
+      "meaning": "Conditional additional transfer. The short call executes in WRAM, with target code copied from $08:8388."
+    },
+    {
+      "at": "088340",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E2043",
+      "use": "08833F",
+      "meaning": "Alternate display setup. The short call executes in WRAM, with target code copied from $08:8043."
+    },
+    {
+      "at": "088343",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E219D",
+      "use": "088342",
+      "meaning": "Alternate VRAM work. The short call executes in WRAM, with target code copied from $08:819D."
+    },
+    {
+      "at": "0882F2",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E22F8",
+      "use": "0882EF",
+      "meaning": "NMI byte offset $00 selects the timer setup and common transfer gate at ROM source $08:82F8."
+    },
+    {
+      "at": "0882F4",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E2332",
+      "use": "0882EF",
+      "meaning": "NMI byte offset $02 selects the short branch at ROM source $08:8332, skipping the default timer setup."
+    },
+    {
+      "at": "0882F6",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E233F",
+      "use": "0882EF",
+      "meaning": "NMI byte offset $04 selects the alternate display routine at ROM source $08:833F, also forced when $09D5 is nonzero."
+    },
+    {
+      "at": "0883DC",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E23E4",
+      "use": "0883D9",
+      "meaning": "IRQ offset $00 selects the two clears at ROM source $08:83E4."
+    },
+    {
+      "at": "0883DE",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E23EC",
+      "use": "0883D9",
+      "meaning": "IRQ offset $02 selects the shared branch at ROM source $08:83EC without clearing the gate or selector."
+    },
+    {
+      "at": "0883E0",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E23EC",
+      "use": "0883D9",
+      "meaning": "IRQ offset $04 selects the shared branch at ROM source $08:83EC without clearing the gate or selector."
+    },
+    {
+      "at": "0883E2",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E23EC",
+      "use": "0883D9",
+      "meaning": "IRQ offset $06 selects the shared branch at ROM source $08:83EC without clearing the gate or selector."
+    }
+  ],
+  "gaps": [
+    "The routine does not bound-check the indexed jumps. Only the aligned entries identified here are mapped. Their observed use by stage and the producers of the selectors remain to be traced.",
+    "The helper calls are identified by entry and use. Their complete transfer workloads and the cycle when the main task clears $09CE are outside this review. A pending byte alone does not predict the next task counter.",
+    "The meaning of $1E18 and the producer of the $09D0 inhibit byte are unresolved. This review uses static ROM evidence and existing capture documentation, with no new IRQ trace or measured scanline timing."
+  ]
+}

@@ -1,0 +1,1212 @@
+{
+  "id": "x1-camera-lock",
+  "game": "X1",
+  "title": "Camera lock rectangles and directional resource crossings",
+  "summary": "X1 USA 1.0, static LoROM review. Both type 2 passes walk sixteen records in ascending address order. A lock rewrites its selected words on every qualifying update before testing the rectangle for retirement. A splitter dispatches only on a change of side and tests marker retirement afterwards. The directory contains 165 region references to 163 distinct rectangle addresses, including a shared final target. The half-open player test and the lock lifetime test differ at equality. Preserve these distinctions and the order of writes in XSharp.",
+  "sources": [
+    "docs/levels/native-spatial-triggers-source.json",
+    "docs/levels/native-spatial-triggers.md",
+    "docs/levels/native-event-handlers-source.json",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "XSharp.Tests/StreamedSplitterTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80801B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Default data bank during startup.",
+      "notes": {
+        "80801B": "Reset path starts with 8-bit accumulator and indexes. Load the bank used for absolute table reads.",
+        "80801E": "Install DB=$86. Low WRAM is mirrored here. Program-bank jump tables remain in the program bank."
+      }
+    },
+    {
+      "at": "80D3B1",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary pass over active type 2 events.",
+      "notes": {
+        "80D3B1": "REP selects a word accumulator. Initial widths do not affect decoding before SEP sets both to 8 bits.",
+        "80D3B6": "Use the current event record as direct page. The first slot starts at $1D08.",
+        "80D3BB": "Skip only status zero, including records released earlier.",
+        "80D3BF": "Double the event selector in an 8-bit accumulator to index two-byte entries.",
+        "80D3C1": "Call the bank $80 veneer at the selected directory word.",
+        "80D3C4": "Clear carry and widen A before adding the stride to the current direct page. Handler return index width does not affect the step.",
+        "80D3CD": "Continue while the next base is below $1E08. The last record starts at $1DF8."
+      }
+    },
+    {
+      "at": "80D3D2",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass over signed-active records.",
+      "notes": {
+        "80D3D2": "REP selects a word accumulator. Initial widths do not affect decoding before SEP sets both to 8 bits.",
+        "80D3D7": "Use the current event record as direct page. The first slot starts at $1D08.",
+        "80D3DC": "Skip unless bit 7 of the status byte is set.",
+        "80D3E0": "Double the event selector in an 8-bit accumulator to index two-byte entries.",
+        "80D3E2": "Call the bank $80 veneer at the selected directory word.",
+        "80D3E5": "Clear carry and widen A before adding the stride to the current direct page. Handler return index width does not affect the step.",
+        "80D3EE": "Continue while the next base is below $1E08. The last record starts at $1DF8."
+      }
+    },
+    {
+      "at": "80F5F6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Event $00 veneer.",
+      "notes": {
+        "80F5F6": "Call the lock with the record still in the direct page. Retirement can leave 16-bit indexes at RTS."
+      }
+    },
+    {
+      "at": "81F69B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Apply a lock, then test its lifetime.",
+      "notes": {
+        "81F69B": "Phase is already an even byte offset.",
+        "81F69D": "Choose initialization or the resident rectangle test. Both return with M and X set for byte operands.",
+        "81F6A0": "Run the lifetime check even when the player missed the rectangle.",
+        "81F6A3": "Width shown for a retained record. A release can return with 16-bit indexes."
+      }
+    },
+    {
+      "at": "81F6A8",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the stage and region pointer on the first update.",
+      "notes": {
+        "81F6AA": "Advance the byte phase to 2 before reading the parameter.",
+        "81F6B0": "Discard the adjacent byte of the placement link and retain the unsigned region index.",
+        "81F6B4": "Save twice the region index at absolute $0000, outside the event direct page.",
+        "81F6B7": "Take only the low byte of the stage word and double it.",
+        "81F6BF": "Fetch the stage list base from bank $86.",
+        "81F6C3": "Add the saved two-byte entry offset, with carry cleared.",
+        "81F6C7": "Read a second 16-bit pointer in DB. The pointed rectangle has a variable-length selector tail.",
+        "81F6CA": "Cache the result over the old marker bytes. Continue directly into the player test with both widths 16."
+      }
+    },
+    {
+      "at": "81F6CC",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Apply unsigned, half-open coordinate tests.",
+      "notes": {
+        "81F6CC": "Phase 2 enters in byte mode. Fallthrough from initialization is already wide. REP selects 16-bit A and indexes for either path.",
+        "81F6CE": "Recover the pointer from this record.",
+        "81F6D6": "Skip writes if player X is at or beyond the right endpoint.",
+        "81F6DB": "Skip writes if X is below the left endpoint.",
+        "81F6E3": "Skip writes if Y is at or beyond the bottom endpoint.",
+        "81F6E8": "Skip writes if Y is above the top endpoint.",
+        "81F6ED": "Set the 16-bit camera limit convergence step to two pixels per update on every qualifying pass."
+      }
+    },
+    {
+      "at": "81F6F0",
+      "count": 17,
+      "m": 16,
+      "x": 16,
+      "role": "Run each one-based selector in order.",
+      "notes": {
+        "81F6F2": "Start at rectangle +8. Read one byte per iteration.",
+        "81F6F5": "Zero terminates the write list.",
+        "81F6F9": "Discard the stale high byte, subtract one and multiply by four for a pair of words.",
+        "81F700": "Save the current rectangle cursor before reusing X as a destination address.",
+        "81F701": "Fetch the destination word in DB. The 165 references cover selectors 1 through 70.",
+        "81F705": "Read the paired value. Rectangle $EC82 selects $3E,$3F,$2E,$0A in that order.",
+        "81F708": "Write both bytes. For $EC82 the writes are $1517 to $00C0, $7F02 to $00C9, $0600 to $1E5E and $0300 to $1E6E.",
+        "81F70D": "Resume with the saved cursor advanced by one byte, independent of selector value."
+      }
+    },
+    {
+      "at": "81F70F",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Return from the rectangle test.",
+      "notes": {
+        "81F70F": "A terminator reaches SEP with byte A. A failed coordinate test arrives with word A. Both leave with byte registers."
+      }
+    },
+    {
+      "at": "81F712",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Keep or retire the rectangle using the current scroll.",
+      "notes": {
+        "81F714": "Use the current horizontal scroll, independent of the player test.",
+        "81F71B": "Write scroll X minus 64 to local +8.",
+        "81F721": "Add 384 to the low edge. Store scroll X plus 320 at +6.",
+        "81F72A": "Retire if right minus low has its sign bit set. Equality survives even though the player test excludes the right endpoint.",
+        "81F72E": "If right is below high, proceed to the vertical test.",
+        "81F735": "Otherwise retire if left is at or beyond high. These branches use bit 15 of the difference, assuming ordinary stage coordinate distances.",
+        "81F73E": "Reuse +8 for scroll Y minus 64.",
+        "81F744": "Reuse +6 for scroll Y plus 320, the same span as X.",
+        "81F74B": "Retire if bottom is below low.",
+        "81F74F": "Keep if bottom is below high after passing the low edge.",
+        "81F756": "Otherwise retire if top is at or beyond high.",
+        "81F758": "Retain the record and return with both widths 8."
+      }
+    },
+    {
+      "at": "81F75B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Rearm an out-of-range lock.",
+      "notes": {
+        "81F75D": "Release the slot and rearm its linked placement. The helper returns with A8 and 16-bit indexes."
+      }
+    },
+    {
+      "at": "81F761",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return after lock retirement.",
+      "notes": {
+        "81F761": "Return to the controller wrapper with the slot cleared."
+      }
+    },
+    {
+      "at": "80F65F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Event $15 veneer.",
+      "notes": {
+        "80F65F": "Call the shared splitter with X as the object group comparison axis."
+      }
+    },
+    {
+      "at": "80F664",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Event $16 veneer.",
+      "notes": {
+        "80F664": "Call the shared splitter with X as the background tile group comparison axis."
+      }
+    },
+    {
+      "at": "80F669",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Event $17 veneer.",
+      "notes": {
+        "80F669": "Call the shared splitter with X as the palette group comparison axis."
+      }
+    },
+    {
+      "at": "80F66E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Event $18 veneer.",
+      "notes": {
+        "80F66E": "Call the shared splitter with Y as the object group comparison axis."
+      }
+    },
+    {
+      "at": "80F673",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Event $19 veneer.",
+      "notes": {
+        "80F673": "Call the shared splitter with Y as the background tile group comparison axis."
+      }
+    },
+    {
+      "at": "80F678",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Event $1A veneer.",
+      "notes": {
+        "80F678": "Call the shared splitter with Y as the palette group comparison axis."
+      }
+    },
+    {
+      "at": "83FD7B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Read the splitter phase with byte indexes and word A.",
+      "notes": {
+        "83FD7B": "Preserve the caller flags.",
+        "83FD80": "Read an even phase offset after REP widens A and SEP narrows the indexes.",
+        "83FD82": "Sample and potentially dispatch the side change before any lifetime decision."
+      }
+    },
+    {
+      "at": "83FD85",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Check the marker after observing the player.",
+      "notes": {
+        "83FD85": "No crossing returns here with word A. Resource actions can return with byte A. The helper widens A and returns with byte A, carry set if outside."
+      }
+    },
+    {
+      "at": "83FD89",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Rearm markers outside the live area.",
+      "notes": {
+        "83FD89": "Carry clear retains a marker in [scroll X - 64, scroll X + 320) and [scroll Y - 64, scroll Y + 288).",
+        "83FD8B": "Rearm after the crossing action, even on the last live update."
+      }
+    },
+    {
+      "at": "83FD8F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Restore dispatcher flags.",
+      "notes": {
+        "83FD8F": "An outside marker reaches PLP with 16-bit indexes. Either path restores the saved flags."
+      }
+    },
+    {
+      "at": "83FD90",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the selected veneer.",
+      "notes": {
+        "83FD90": "The veneer supplied 8-bit A and indexes before PHP."
+      }
+    },
+    {
+      "at": "83FD95",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Prime the side latch on the first dispatch.",
+      "notes": {
+        "83FD97": "Set the resident phase to 2.",
+        "83FD99": "Compare the integer player coordinate with the marker.",
+        "83FD9C": "A nonnegative difference leaves the existing latch untouched. A fresh zeroed latch already selects side 0.",
+        "83FDA0": "A negative difference explicitly seeds side 2. The same update continues into a second observation."
+      }
+    },
+    {
+      "at": "83FDA2",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Choose the transition test from the previous side.",
+      "notes": {
+        "83FDA2": "Latch values 0 and 2 are byte offsets.",
+        "83FDA4": "Jump within bank $83. The selected routine returns directly to the phase dispatcher."
+      }
+    },
+    {
+      "at": "83FDAB",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Latch the reverse transition before using the high nibble.",
+      "notes": {
+        "83FDAB": "Compare again, including on the first update.",
+        "83FDAE": "A nonnegative difference retains side 0 without an action.",
+        "83FDB2": "Set side 2 before the callback.",
+        "83FDBB": "X takes the low byte of twice (selector minus $15). The parameter byte read together with the selector drops out.",
+        "83FDBC": "Use the reverse table. The callback narrows A before extracting the high nibble."
+      }
+    },
+    {
+      "at": "83FDBF",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return from the side 0 test.",
+      "notes": {
+        "83FDBF": "Word A on the unchanged path. RTS has no width-dependent operand after the callback."
+      }
+    },
+    {
+      "at": "83FDC0",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Latch the forward transition before using the low nibble.",
+      "notes": {
+        "83FDC0": "Recompute the player-to-marker comparison.",
+        "83FDC3": "Remain on side 2 for a negative difference. Equality takes the forward path.",
+        "83FDC5": "Clear the latch to side 0 before the callback.",
+        "83FDCF": "Index the forward table by twice the selector offset. The callback extracts the low nibble."
+      }
+    },
+    {
+      "at": "83FDD2",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return from the side 2 test.",
+      "notes": {
+        "83FDD2": "As on the reverse path, no width-dependent operand follows an action before RTS."
+      }
+    },
+    {
+      "at": "83FDD3",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Compare the matching player and marker words.",
+      "notes": {
+        "83FDD3": "The word includes the parameter above the selector.",
+        "83FDD9": "Byte X retains just selector minus $15, in 0 through 5 for the six reviewed IDs.",
+        "83FDDA": "The bank $86 table contains byte offsets 5,5,5,8,8,8. A word is fetched but byte X discards its high byte.",
+        "83FDDE": "Read player X at $0BAD or Y at $0BB0.",
+        "83FDE1": "Compare with direct page +5 or +8. The caller branches on the sign bit of the 16-bit difference, with equality on side 0."
+      }
+    },
+    {
+      "at": "83FDE4",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Extract the reverse resource group.",
+      "notes": {
+        "83FDE6": "Keep bits 7 through 4 and shift them down four places."
+      }
+    },
+    {
+      "at": "83FE05",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Reverse object action.",
+      "notes": {
+        "83FE07": "Extract the high nibble after switching to byte registers.",
+        "83FE0A": "Join the forward path at the same group store."
+      }
+    },
+    {
+      "at": "83FE0C",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Forward object action and common write.",
+      "notes": {
+        "83FE10": "Extract bits 3 through 0.",
+        "83FE12": "Store the selected object group for either direction.",
+        "83FE15": "Request the update even if the previous group number was identical."
+      }
+    },
+    {
+      "at": "83FE19",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the object action.",
+      "notes": {
+        "83FE19": "Return to the side handler. No immediate operand depends on the service return mode."
+      }
+    },
+    {
+      "at": "83FE1A",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Reverse background tile action.",
+      "notes": {
+        "83FE1C": "Extract the high nibble after switching to byte registers.",
+        "83FE1F": "Join the forward path at the same group store."
+      }
+    },
+    {
+      "at": "83FE21",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Forward background tile action and common write.",
+      "notes": {
+        "83FE25": "Extract bits 3 through 0.",
+        "83FE27": "Store the selected background tile group for either direction.",
+        "83FE2A": "Request the update even if the previous group number was identical."
+      }
+    },
+    {
+      "at": "83FE2E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the background tile action.",
+      "notes": {
+        "83FE2E": "Return to the side handler. No immediate operand depends on the service return mode."
+      }
+    },
+    {
+      "at": "83FE2F",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Reverse palette action.",
+      "notes": {
+        "83FE31": "Extract the high nibble after switching to byte registers.",
+        "83FE34": "Join the forward path at the same group store."
+      }
+    },
+    {
+      "at": "83FE36",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Forward palette action and common write.",
+      "notes": {
+        "83FE3A": "Extract bits 3 through 0.",
+        "83FE3C": "Store the selected palette group for either direction.",
+        "83FE3F": "Request the update even if the previous group number was identical."
+      }
+    },
+    {
+      "at": "83FE43",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the palette action.",
+      "notes": {
+        "83FE43": "Return to the side handler. No immediate operand depends on the service return mode."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 event direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status byte. The normal pass requires a nonzero value. The restricted pass requires bit 7.",
+      "refs": [
+        "80D3B9",
+        "80D3DA"
+      ]
+    },
+    {
+      "base": "Type 2 event direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase offset. Zero selects initialization and 2 selects the resident routine.",
+      "refs": [
+        "81F69B",
+        "81F6AA",
+        "83FD80",
+        "83FD97"
+      ]
+    },
+    {
+      "base": "Type 2 event direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Splitter side offset. Zero means the player is at or past the threshold and 2 means below it. Only the negative initial comparison explicitly writes this byte.",
+      "refs": [
+        "83FDA0",
+        "83FDA2",
+        "83FDB2",
+        "83FDC5"
+      ]
+    },
+    {
+      "base": "Type 2 event direct page",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Cached bank $86 rectangle pointer after lock initialization, overlapping the original marker.",
+      "refs": [
+        "81F6CA",
+        "81F6CE",
+        "81F723"
+      ]
+    },
+    {
+      "base": "Type 2 event direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer marker X in pixels for a splitter. IDs $15 to $17 select this offset via the axis table.",
+      "refs": [
+        "83FDDA",
+        "83FDE1"
+      ]
+    },
+    {
+      "base": "Type 2 event direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer marker Y in pixels for a splitter. IDs $18 to $1A select this offset.",
+      "refs": [
+        "83FDDA",
+        "83FDE1"
+      ]
+    },
+    {
+      "base": "Type 2 event direct page",
+      "offset": "+$06",
+      "size": 2,
+      "meaning": "Lock scratch upper boundary. Written first for X and then for Y if horizontal retirement did not trigger.",
+      "refs": [
+        "81F721",
+        "81F733",
+        "81F744",
+        "81F754"
+      ]
+    },
+    {
+      "base": "Type 2 event direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Lock scratch lower boundary, replacing the former Y marker. Values are scroll minus 64 modulo 65536.",
+      "refs": [
+        "81F71B",
+        "81F728",
+        "81F73E",
+        "81F749"
+      ]
+    },
+    {
+      "base": "Type 2 event direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Event selector. Zero is a lock and $15 through $1A use the shared splitter controller.",
+      "refs": [
+        "80D3BD",
+        "80D3DE",
+        "83FDD3"
+      ]
+    },
+    {
+      "base": "Type 2 event direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Lock region ordinal or packed splitter groups. High nibble is selected on 0 to 2, low nibble on 2 to 0.",
+      "refs": [
+        "81F6AE",
+        "83FDE4",
+        "83FE0E",
+        "83FE23",
+        "83FE38"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Temporary region ordinal multiplied by two, accessed by absolute addressing rather than the record direct page.",
+      "refs": [
+        "81F6B4",
+        "81F6C3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Stage ordinal indexing the bank $86 word directory. The code masks off the upper byte of a word fetch.",
+      "refs": [
+        "81F6B7",
+        "81F6BA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Integer player X coordinate in pixels.",
+      "refs": [
+        "81F6D0",
+        "83FDDE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Integer player Y coordinate in pixels.",
+      "refs": [
+        "81F6DD",
+        "83FDDE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Horizontal scroll in pixels for the live area.",
+      "refs": [
+        "81F714"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E50",
+      "size": 2,
+      "meaning": "Vertical scroll in pixels for the live area.",
+      "refs": [
+        "81F737"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E52",
+      "size": 2,
+      "meaning": "Camera DP $1E48 + $0A. The lock writes 2 while the player is inside. At $80:E1D8 and $80:E201 the scroll code adds or subtracts this step when moving the effective left limit toward its target.",
+      "refs": [
+        "81F6ED"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F08",
+      "size": 1,
+      "meaning": "Selected object group from 0 through 15.",
+      "refs": [
+        "83FE12"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F09",
+      "size": 1,
+      "meaning": "Selected background tile group from 0 through 15.",
+      "refs": [
+        "83FE27"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F0A",
+      "size": 1,
+      "meaning": "Selected palette group from 0 through 15.",
+      "refs": [
+        "83FE3C"
+      ]
+    },
+    {
+      "base": "Bank $86 lock rectangle",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Exclusive right endpoint for the player. Lifetime retains equality against scroll X minus 64.",
+      "refs": [
+        "81F6D3",
+        "81F725"
+      ]
+    },
+    {
+      "base": "Bank $86 lock rectangle",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Inclusive left endpoint. A value at scroll X plus 320 is already outside the live area.",
+      "refs": [
+        "81F6D8",
+        "81F730"
+      ]
+    },
+    {
+      "base": "Bank $86 lock rectangle",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Exclusive bottom endpoint for the player, compared with both vertical lifetime boundaries.",
+      "refs": [
+        "81F6E0",
+        "81F746"
+      ]
+    },
+    {
+      "base": "Bank $86 lock rectangle",
+      "offset": "+$06",
+      "size": 2,
+      "meaning": "Inclusive top endpoint for the player. A value at scroll Y plus 320 retires the lock.",
+      "refs": [
+        "81F6E5",
+        "81F751"
+      ]
+    },
+    {
+      "base": "Bank $86 lock rectangle",
+      "offset": "+$08 onward",
+      "size": 1,
+      "meaning": "One byte per selector, terminated by zero. Of 165 directory references, 124 use one action, 39 use two, one uses three and one uses four. These are static counts including repeated references.",
+      "refs": [
+        "81F6F2",
+        "81F6F5",
+        "81F70C"
+      ]
+    },
+    {
+      "base": "Bank $86 lock action at $ECD0 + 4 * (selector - 1)",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Absolute destination address in the low WRAM mirror. The reviewed targets are $1E5E, $1E60, $1E68, $1E6E, $00C0 and $00C9.",
+      "refs": [
+        "81F701",
+        "81F708"
+      ]
+    },
+    {
+      "base": "Bank $86 lock action at $ECD0 + 4 * (selector - 1)",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Literal 16-bit value stored at the target. Unlisted camera edge words are left untouched by this loop.",
+      "refs": [
+        "81F705",
+        "81F708"
+      ]
+    },
+    {
+      "base": "Bank $86 axis table",
+      "offset": "$E4DC + (event ID - $15)",
+      "size": 1,
+      "meaning": "Six entries match player and event coordinate offsets, first three $05, last three $08.",
+      "refs": [
+        "83FDDA",
+        "83FDDD",
+        "83FDDE",
+        "83FDE1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F5B0",
+      "width": 2,
+      "bank": "80",
+      "target": "80F5F6",
+      "use": "80D3C1",
+      "meaning": "Event $00 selects the lock veneer. The second pass reads this same directory at $80:D3E2."
+    },
+    {
+      "at": "80F5F7",
+      "width": 3,
+      "bank": "81",
+      "target": "81F69B",
+      "use": "80F5F6",
+      "meaning": "Enter the lock controller in bank $81."
+    },
+    {
+      "at": "81F6A4",
+      "width": 2,
+      "bank": "81",
+      "target": "81F6A8",
+      "use": "81F69D",
+      "meaning": "Phase $00 resolves the region once and falls through to its test."
+    },
+    {
+      "at": "81F6A6",
+      "width": 2,
+      "bank": "81",
+      "target": "81F6CC",
+      "use": "81F69D",
+      "meaning": "Phase $02 reuses the cached region pointer."
+    },
+    {
+      "at": "81F6A1",
+      "width": 2,
+      "bank": "81",
+      "target": "81F712",
+      "use": "81F6A0",
+      "meaning": "Common lifetime check after the phase handler."
+    },
+    {
+      "at": "86E4E2",
+      "width": 2,
+      "bank": "86",
+      "target": "86E4FC",
+      "use": "81F6BF",
+      "meaning": "Stage $00 starts a list of four 16-bit pointers, ending at the next stage base $E504."
+    },
+    {
+      "at": "86E4FC",
+      "width": 2,
+      "bank": "86",
+      "target": "86E646",
+      "use": "81F6C7",
+      "meaning": "Stage $00 index 0 accepts X in [2496,2559) and Y in [256,400). Selector 1 writes $0100 to $1E6E."
+    },
+    {
+      "at": "86E4F8",
+      "width": 2,
+      "bank": "86",
+      "target": "86E622",
+      "use": "81F6BF",
+      "meaning": "Stage $0B list, 17 words up to $E644."
+    },
+    {
+      "at": "86E634",
+      "width": 2,
+      "bank": "86",
+      "target": "86EC82",
+      "use": "81F6C7",
+      "meaning": "Stage $0B index 9 has four writes for X in [1664,1712) and Y in [656,704)."
+    },
+    {
+      "at": "86E4FA",
+      "width": 2,
+      "bank": "86",
+      "target": "86E644",
+      "use": "81F6BF",
+      "meaning": "Stage $0C starts at the last word before the first rectangle at $E646."
+    },
+    {
+      "at": "86E640",
+      "width": 2,
+      "bank": "86",
+      "target": "86ECC6",
+      "use": "81F6C7",
+      "meaning": "Stage $0B index 15 uses the shared final rectangle, selector $1F. A rectangle address alone cannot identify a placement."
+    },
+    {
+      "at": "86E642",
+      "width": 2,
+      "bank": "86",
+      "target": "86ECC6",
+      "use": "81F6C7",
+      "meaning": "Stage $0B index 16 uses the shared final rectangle, selector $1F. A rectangle address alone cannot identify a placement."
+    },
+    {
+      "at": "86E644",
+      "width": 2,
+      "bank": "86",
+      "target": "86ECC6",
+      "use": "81F6C7",
+      "meaning": "Stage $0C index 0 uses the shared final rectangle, selector $1F. A rectangle address alone cannot identify a placement."
+    },
+    {
+      "at": "81F75E",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "81F75D",
+      "meaning": "Rearm and clear the record even when the preceding player test applied writes."
+    },
+    {
+      "at": "80F5DA",
+      "width": 2,
+      "bank": "80",
+      "target": "80F65F",
+      "use": "80D3C1",
+      "meaning": "Event $15 selects the object group veneer for a change across the X threshold."
+    },
+    {
+      "at": "80F660",
+      "width": 3,
+      "bank": "83",
+      "target": "83FD7B",
+      "use": "80F65F",
+      "meaning": "Enter the shared splitter for event $15."
+    },
+    {
+      "at": "80F5DC",
+      "width": 2,
+      "bank": "80",
+      "target": "80F664",
+      "use": "80D3C1",
+      "meaning": "Event $16 selects the background tile group veneer for a change across the X threshold."
+    },
+    {
+      "at": "80F665",
+      "width": 3,
+      "bank": "83",
+      "target": "83FD7B",
+      "use": "80F664",
+      "meaning": "Enter the shared splitter for event $16."
+    },
+    {
+      "at": "80F5DE",
+      "width": 2,
+      "bank": "80",
+      "target": "80F669",
+      "use": "80D3C1",
+      "meaning": "Event $17 selects the palette group veneer for a change across the X threshold."
+    },
+    {
+      "at": "80F66A",
+      "width": 3,
+      "bank": "83",
+      "target": "83FD7B",
+      "use": "80F669",
+      "meaning": "Enter the shared splitter for event $17."
+    },
+    {
+      "at": "80F5E0",
+      "width": 2,
+      "bank": "80",
+      "target": "80F66E",
+      "use": "80D3C1",
+      "meaning": "Event $18 selects the object group veneer for a change across the Y threshold."
+    },
+    {
+      "at": "80F66F",
+      "width": 3,
+      "bank": "83",
+      "target": "83FD7B",
+      "use": "80F66E",
+      "meaning": "Enter the shared splitter for event $18."
+    },
+    {
+      "at": "80F5E2",
+      "width": 2,
+      "bank": "80",
+      "target": "80F673",
+      "use": "80D3C1",
+      "meaning": "Event $19 selects the background tile group veneer for a change across the Y threshold."
+    },
+    {
+      "at": "80F674",
+      "width": 3,
+      "bank": "83",
+      "target": "83FD7B",
+      "use": "80F673",
+      "meaning": "Enter the shared splitter for event $19."
+    },
+    {
+      "at": "80F5E4",
+      "width": 2,
+      "bank": "80",
+      "target": "80F678",
+      "use": "80D3C1",
+      "meaning": "Event $1A selects the palette group veneer for a change across the Y threshold."
+    },
+    {
+      "at": "80F679",
+      "width": 3,
+      "bank": "83",
+      "target": "83FD7B",
+      "use": "80F678",
+      "meaning": "Enter the shared splitter for event $1A."
+    },
+    {
+      "at": "83FD91",
+      "width": 2,
+      "bank": "83",
+      "target": "83FD95",
+      "use": "83FD82",
+      "meaning": "Phase $00 seeds a transition latch."
+    },
+    {
+      "at": "83FD93",
+      "width": 2,
+      "bank": "83",
+      "target": "83FDA2",
+      "use": "83FD82",
+      "meaning": "Phase $02 starts with the recorded side."
+    },
+    {
+      "at": "83FD86",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "83FD85",
+      "meaning": "Test a point relative to scroll, with a shorter Y span than rectangle retirement."
+    },
+    {
+      "at": "83FD8C",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "83FD8B",
+      "meaning": "Clear the linked placement flag if the pointer is nonzero and release the event."
+    },
+    {
+      "at": "83FDA7",
+      "width": 2,
+      "bank": "83",
+      "target": "83FDAB",
+      "use": "83FDA4",
+      "meaning": "Side 0 watches for a move below the threshold."
+    },
+    {
+      "at": "83FDA9",
+      "width": 2,
+      "bank": "83",
+      "target": "83FDC0",
+      "use": "83FDA4",
+      "meaning": "Side 2 watches for a move to or beyond the threshold."
+    },
+    {
+      "at": "83FD9A",
+      "width": 2,
+      "bank": "83",
+      "target": "83FDD3",
+      "use": "83FD99",
+      "meaning": "Compare the marker for the initial observation."
+    },
+    {
+      "at": "83FDAC",
+      "width": 2,
+      "bank": "83",
+      "target": "83FDD3",
+      "use": "83FDAB",
+      "meaning": "Compare the marker for the reverse transition."
+    },
+    {
+      "at": "83FDC1",
+      "width": 2,
+      "bank": "83",
+      "target": "83FDD3",
+      "use": "83FDC0",
+      "meaning": "Compare the marker for the forward transition."
+    },
+    {
+      "at": "83FDED",
+      "width": 2,
+      "bank": "83",
+      "target": "83FE05",
+      "use": "83FDBC",
+      "meaning": "Event $15, high nibble of the object group pair."
+    },
+    {
+      "at": "83FDF9",
+      "width": 2,
+      "bank": "83",
+      "target": "83FE0C",
+      "use": "83FDCF",
+      "meaning": "Event $15, low nibble of the object group pair."
+    },
+    {
+      "at": "83FDF3",
+      "width": 2,
+      "bank": "83",
+      "target": "83FE05",
+      "use": "83FDBC",
+      "meaning": "Event $18, high nibble of the object group pair."
+    },
+    {
+      "at": "83FDFF",
+      "width": 2,
+      "bank": "83",
+      "target": "83FE0C",
+      "use": "83FDCF",
+      "meaning": "Event $18, low nibble of the object group pair."
+    },
+    {
+      "at": "83FE08",
+      "width": 2,
+      "bank": "83",
+      "target": "83FDE4",
+      "use": "83FE07",
+      "meaning": "Convert the packed high nibble to a byte group number."
+    },
+    {
+      "at": "83FE16",
+      "width": 3,
+      "bank": "80",
+      "target": "80B087",
+      "use": "83FE15",
+      "meaning": "Run the object service for the newly written group."
+    },
+    {
+      "at": "83FDEF",
+      "width": 2,
+      "bank": "83",
+      "target": "83FE1A",
+      "use": "83FDBC",
+      "meaning": "Event $16, high nibble of the background tile group pair."
+    },
+    {
+      "at": "83FDFB",
+      "width": 2,
+      "bank": "83",
+      "target": "83FE21",
+      "use": "83FDCF",
+      "meaning": "Event $16, low nibble of the background tile group pair."
+    },
+    {
+      "at": "83FDF5",
+      "width": 2,
+      "bank": "83",
+      "target": "83FE1A",
+      "use": "83FDBC",
+      "meaning": "Event $19, high nibble of the background tile group pair."
+    },
+    {
+      "at": "83FE01",
+      "width": 2,
+      "bank": "83",
+      "target": "83FE21",
+      "use": "83FDCF",
+      "meaning": "Event $19, low nibble of the background tile group pair."
+    },
+    {
+      "at": "83FE1D",
+      "width": 2,
+      "bank": "83",
+      "target": "83FDE4",
+      "use": "83FE1C",
+      "meaning": "Convert the packed high nibble to a byte group number."
+    },
+    {
+      "at": "83FE2B",
+      "width": 3,
+      "bank": "80",
+      "target": "80B42C",
+      "use": "83FE2A",
+      "meaning": "Run the background tile service for the newly written group."
+    },
+    {
+      "at": "83FDF1",
+      "width": 2,
+      "bank": "83",
+      "target": "83FE2F",
+      "use": "83FDBC",
+      "meaning": "Event $17, high nibble of the palette group pair."
+    },
+    {
+      "at": "83FDFD",
+      "width": 2,
+      "bank": "83",
+      "target": "83FE36",
+      "use": "83FDCF",
+      "meaning": "Event $17, low nibble of the palette group pair."
+    },
+    {
+      "at": "83FDF7",
+      "width": 2,
+      "bank": "83",
+      "target": "83FE2F",
+      "use": "83FDBC",
+      "meaning": "Event $1A, high nibble of the palette group pair."
+    },
+    {
+      "at": "83FE03",
+      "width": 2,
+      "bank": "83",
+      "target": "83FE36",
+      "use": "83FDCF",
+      "meaning": "Event $1A, low nibble of the palette group pair."
+    },
+    {
+      "at": "83FE32",
+      "width": 2,
+      "bank": "83",
+      "target": "83FDE4",
+      "use": "83FE31",
+      "meaning": "Convert the packed high nibble to a byte group number."
+    },
+    {
+      "at": "83FE40",
+      "width": 3,
+      "bank": "80",
+      "target": "80B4F3",
+      "use": "83FE3F",
+      "meaning": "Run the palette service for the newly written group."
+    }
+  ],
+  "gaps": [
+    "Static evidence from SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. No emulator run, dynamic state capture or full replay comparison. Rev 1 addresses and replay observations are excluded.",
+    "Absolute data operands assume DB=$86 as established at reset. The complete paths preserving DB and the initial width flags through every caller were not traced. Width-independent joins show one feasible incoming mode.",
+    "The stage-directory bounds follow contiguous pointers and the start of rectangle data. Actual event placements, malformed inputs, downstream resource transfers, camera smoothing and rendering are outside this review."
+  ]
+}

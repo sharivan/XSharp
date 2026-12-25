@@ -1,0 +1,1783 @@
+{
+  "id": "x2-magna-centipede",
+  "game": "X2",
+  "title": "Magna Centipede event routing and attack selection",
+  "summary": "In X2 USA event $34, the scheduler and the shared event stub double the event ID and role independently. The body then dispatches by unscaled byte offsets for lifetime, action and, for most actions, phase. Idle and the three-shot volley instead test phase as zero or nonzero. Idle gives priority to the hurt timer, then the jump timer, then the attack timer. An intact tail permits one random draw at an attack deadline. Tail loss bypasses that draw, while an exhausted grab still consumes it. The attack masks in ChooseAttack match both 16-byte rows read at $06:CED6, mirrored at $86:CED6. Widths follow the scheduler's SEP #$30 and local REP/SEP changes, with conventional flag widths on return from the external helpers. This static reading supplies state and random-stream checks for XSharp.",
+  "sources": [
+    "docs/bosses/review/X2-MagnaCentipede.md",
+    "docs/bosses/review/magna-centipede/Timing.md",
+    "docs/bosses/X2.md",
+    "MegaEDXCore/Research/mmx2-magna-centipede.json",
+    "XSharp.Bosses.X2/Controllers/MagnaCentipedeControl.cs",
+    "XSharp.Tests/X2MagnaCentipedeControlTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "008036",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Identify the initial data bank independently of the program-bank dispatches.",
+      "notes": {
+        "008036": "The earlier REP at $00:801E leaves both registers wide. Select byte widths before pushing a single bank byte.",
+        "00803B": "Install bank $06. The upper half of this bank mirrors $86 in the reviewed LoROM."
+      }
+    },
+    {
+      "at": "00D1C1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Visit the normal event slots at $0D18 through $1098 in $40-byte increments.",
+      "notes": {
+        "00D1C1": "Widen A before loading the first slot base. Incoming widths are immaterial to REP here.",
+        "00D1C6": "Install the slot address as the direct page on entry and on each loop iteration.",
+        "00D1C7": "Select byte accumulator and index registers before testing slot activity.",
+        "00D1CB": "Skip the call for a zero slot flag.",
+        "00D1CD": "Snapshot position and run the handler for this occupied slot.",
+        "00D1D3": "A nonzero $1F27 diverts the scan to the alternate loop's increment.",
+        "00D1D5": "Select 16-bit A and clear carry for the address addition.",
+        "00D1DB": "$10D8 is the exclusive upper limit, giving 15 slots.",
+        "00D1DE": "Continue with the computed direct page while below the limit.",
+        "00D1E0": "Restore byte widths at the ordinary exit."
+      }
+    },
+    {
+      "at": "00D1E3",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate event scan calls only occupied slots with bit 7 set.",
+      "notes": {
+        "00D1E3": "Widen A to seed the first direct page.",
+        "00D1E8": "Select the slot.",
+        "00D1E9": "Restore both byte widths.",
+        "00D1ED": "Skip empty slots.",
+        "00D1EF": "Positive active flags take the conditional display path.",
+        "00D1F1": "Negative active flags enter event dispatch after the coordinate snapshots.",
+        "00D1F4": "Continue to the shared increment decision."
+      }
+    },
+    {
+      "at": "00D1F6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Conditionally process a positive slot while in the alternate scan.",
+      "notes": {
+        "00D1F8": "Bypass the helper if +$0E bit 7 is clear.",
+        "00D1FA": "Call the separate slot-display path."
+      }
+    },
+    {
+      "at": "00D1FE",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Allow a change of scan mode between successive slots.",
+      "notes": {
+        "00D1FE": "Re-read the mode after processing this slot.",
+        "00D201": "Zero returns to the normal loop's increment decision.",
+        "00D203": "Use word addition without a carry-in.",
+        "00D20C": "Continue in the alternate loop below the same exclusive limit.",
+        "00D20E": "Restore byte widths for the return."
+      }
+    },
+    {
+      "at": "00D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Save integer position and index the event table in the current program bank.",
+      "notes": {
+        "00D213": "Read the 16-bit X coordinate.",
+        "00D215": "Preserve the pre-update X coordinate.",
+        "00D219": "Preserve the pre-update Y coordinate.",
+        "00D21B": "The alternate scan enters here without taking new position snapshots.",
+        "00D21F": "Clear bit 7 in the slot flags.",
+        "00D221": "Read the event ID as a byte.",
+        "00D223": "Form twice the ID in byte arithmetic. ID $34 gives $68.",
+        "00D225": "Jump through the little-endian word at $FB8E plus the byte offset. The stub returns to the scheduler."
+      }
+    },
+    {
+      "at": "00FD5E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the shared role dispatcher from the event $34 stub.",
+      "notes": {
+        "00FD5E": "JSL fixes the new program bank at $04 for the role and body tables.",
+        "00FD62": "Return to the scheduler after the role's long return."
+      }
+    },
+    {
+      "at": "04AB67",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Decode the role ordinal before selecting one of four program-bank words.",
+      "notes": {
+        "04AB67": "Read slot role $00 through $03.",
+        "04AB69": "Convert the ordinal to a two-byte table offset.",
+        "04AB6B": "Jump via $04:AB6E plus X. There is no bounds check."
+      }
+    },
+    {
+      "at": "04AB76",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Body lifetime selector.",
+      "notes": {
+        "04AB76": "Load the lifetime byte directly, with no doubling.",
+        "04AB78": "Jump through one of four bank $04 words using offsets $00, $02, $04 or $06."
+      }
+    },
+    {
+      "at": "04AB83",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Check stage and prior completion before running the introduction.",
+      "notes": {
+        "04AB83": "Compare stage with $0C in the shared helper.",
+        "04AB87": "A rematch bypasses the defeat flag.",
+        "04AB89": "BIT copies $1FC7 bit 6 into V.",
+        "04AB8C": "A clear flag permits admission.",
+        "04AB8E": "Count the already-cleared encounter before retiring the slot.",
+        "04AB91": "Transfer to the common retirement routine."
+      }
+    },
+    {
+      "at": "04AB95",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Run an introduction phase and issue the ordinary display call.",
+      "notes": {
+        "04AB95": "Before active combat, +$02 indexes the introduction table.",
+        "04AB97": "Call one of five handlers by an existing word offset.",
+        "04AB9A": "Continue to display even on a phase change."
+      }
+    },
+    {
+      "at": "04AC68",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Complete gauge filling before switching the lifetime selector to combat.",
+      "notes": {
+        "04AC68": "Decrement the gauge delay used before combat.",
+        "04AC6A": "A nonzero delay skips the HP test and advances animation.",
+        "04AC6E": "Reload two updates even when the gauge is already full.",
+        "04AC72": "Ignore the high bit for the gauge count.",
+        "04AC76": "Increment HP on inequality. The update that first writes 32 does not change lifetime yet.",
+        "04AC7A": "Commit active lifetime $02 after the next two-update interval.",
+        "04AC7C": "The introduction selector becomes action $00, idle.",
+        "04AC80": "Seed the jump countdown with 60.",
+        "04AC84": "Seed the attack countdown with 20.",
+        "04AC86": "Invoke the common fight-start helper before returning to introduction display.",
+        "04AC8E": "Skip the additional request when the global gate is zero.",
+        "04AC92": "Submit request $1A through the common helper."
+      }
+    },
+    {
+      "at": "04AC97",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Increment the gauge or advance between ticks.",
+      "notes": {
+        "04AC9A": "Store the incremented HP with bit 7 set.",
+        "04AC9E": "Submit the gauge tick request.",
+        "04ACA2": "Tail-call the animation advance wrapper."
+      }
+    },
+    {
+      "at": "04ACA5",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Run the active action, terrain and linked actor updates before checking hits.",
+      "notes": {
+        "04ACA5": "Handle zero player HP without skipping action dispatch.",
+        "04ACA9": "The selector is already the byte offset into the action table.",
+        "04ACAB": "Call the chosen handler. Its RTS resumes at terrain correction.",
+        "04ACAE": "Correct the resulting position against terrain.",
+        "04ACB2": "Synchronize the linked tail before the weapon pass.",
+        "04ACB5": "Evaluate weapon contacts.",
+        "04ACB9": "A nonzero result continues to hit classification.",
+        "04ACBB": "A zero result skips the hit paths and joins the post-action checks."
+      }
+    },
+    {
+      "at": "04ACBE",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "A negative hit result commits defeat and exits before the ordinary post-action path.",
+      "notes": {
+        "04ACBE": "After the nonzero test, positive results take the surviving-hit branch.",
+        "04ACC9": "Replace orientation and palette bits from the saved attributes and hit state.",
+        "04ACCB": "Request impact feedback.",
+        "04ACD0": "Store $06 in the body status byte.",
+        "04ACD2": "Publish $06 to the encounter state.",
+        "04ACD5": "Set lifetime $06 so the next update enters defeat.",
+        "04ACD7": "Clear the previous action.",
+        "04ACD9": "Clear its phase.",
+        "04ACDB": "Clear the body's orientation flags.",
+        "04ACDD": "Clear $0A33.",
+        "04ACE0": "Clear $0A32.",
+        "04ACE3": "Clear $1FAC before the pose change.",
+        "04ACE8": "Request selector $12 via the linked animation helper.",
+        "04ACED": "Skip tail cleanup if flag bit 6 is set.",
+        "04ACF2": "Also skip cleanup if the tail-loss byte was already set.",
+        "04ACF4": "Invoke the conditional tail cleanup.",
+        "04ACF7": "Increment the shared tail-loss byte even on the skipped paths.",
+        "04ACFA": "Exit before timer and player-contact handling."
+      }
+    },
+    {
+      "at": "04ACFB",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "On survival, distinguish a fresh tail break from an ordinary hit.",
+      "notes": {
+        "04ACFD": "Set a 90-update hurt timer before the shared decrement.",
+        "04ACFF": "Request impact feedback.",
+        "04AD04": "Select row 5 while hurt.",
+        "04AD09": "An already broken tail bypasses the special weapon checks.",
+        "04AD10": "Weapon $1B takes the break path.",
+        "04AD14": "Only $20 also reaches the break path.",
+        "04AD16": "Clear the encounter byte before changing actions.",
+        "04AD1B": "Commit action $0E and reset phase.",
+        "04AD20": "Replace 90 with 120 for a tail break.",
+        "04AD24": "Shift the old bit 0 into carry.",
+        "04AD25": "Skip the extra helper if that bit was clear.",
+        "04AD27": "Run the flagged cleanup helper.",
+        "04AD2C": "A clear bit 6 joins the common exit without incrementing $1F55 here.",
+        "04AD2E": "When bit 6 is set, mark tail loss immediately.",
+        "04AD31": "Rejoin the timer pass."
+      }
+    },
+    {
+      "at": "04AD33",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Allow a surviving ordinary hit to replace most actions.",
+      "notes": {
+        "04AD33": "Read the action after its handler has returned.",
+        "04AD37": "Keep a tail volley in progress.",
+        "04AD3B": "Keep a grab in progress.",
+        "04AD3D": "Clear $1FAC on the remaining path.",
+        "04AD42": "Commit recoil $0C and reset phase before contact testing."
+      }
+    },
+    {
+      "at": "04AD45",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Re-read the final action before player contact and drawing.",
+      "notes": {
+        "04AD45": "Tick the hurt timer after the weapon branch, including the hit update.",
+        "04AD48": "Use the resulting action byte even if the earlier handler selected a new action.",
+        "04AD4C": "Grab bypasses ordinary body contact.",
+        "04AD50": "Teleport also bypasses body contact.",
+        "04AD52": "All other actions run the player-contact helper.",
+        "04AD56": "Process persistent drain effects even when contact was skipped.",
+        "04AD5B": "Merge orientation into the display flags.",
+        "04AD62": "Bit 1 skips the body draw.",
+        "04AD64": "Tail-call the common display routine."
+      }
+    },
+    {
+      "at": "04AD68",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return with the body hidden.",
+      "notes": {
+        "04AD68": "The drain pass has already run."
+      }
+    },
+    {
+      "at": "04AD7D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Spend the first idle update setting the animation.",
+      "notes": {
+        "04AD7D": "Test phase as a byte, without interpreting it as a pointer offset.",
+        "04AD7F": "Only nonzero phases evaluate timers.",
+        "04AD81": "Advance from 0 to 1.",
+        "04AD85": "Select pose zero and return through the animation helper."
+      }
+    },
+    {
+      "at": "04AD88",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "The hurt countdown takes priority over both decision timers.",
+      "notes": {
+        "04AD8A": "Only a zero hurt timer reaches the jump test.",
+        "04AD8E": "Store the 30-update teleport delay.",
+        "04AD90": "Choose action $12.",
+        "04AD92": "Commit via the same setter as the other decisions. The gate is written by teleport setup on a subsequent dispatch."
+      }
+    },
+    {
+      "at": "04AD94",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "When the jump timer expires, compare the player against the body's Y page before considering any attack.",
+      "notes": {
+        "04AD94": "Predecrement the jump timer.",
+        "04AD96": "Only a nonzero result reaches the attack countdown.",
+        "04AD9A": "Reload 60, leaving the attack timer untouched this tick.",
+        "04AD9C": "Clear carry and widen only A. The following LDY still takes a one-byte immediate.",
+        "04ADA0": "Read integer body Y as a word.",
+        "04ADA2": "Keep its high byte.",
+        "04ADA5": "Compute the reference height at page base plus $B0.",
+        "04ADAB": "On unsigned reference >= player Y, including equality, retain Y register zero.",
+        "04ADAD": "The player is strictly below that height. Set bit 7 in the index value.",
+        "04ADAF": "Restore byte A before transferring the result.",
+        "04ADB1": "Default to action $02.",
+        "04ADB4": "Compare the side of the threshold against orientation bit 7.",
+        "04ADB6": "Matching bits preserve jump. Mismatched bits select flip.",
+        "04ADB8": "Select flip $06.",
+        "04ADBA": "All idle decision paths converge here with the chosen offset in X.",
+        "04ADBB": "Tail-call the action setter. Its RTS goes back to the terrain pass."
+      }
+    },
+    {
+      "at": "04ADBE",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve an attack deadline with a conditional random draw and two 16-entry rows.",
+      "notes": {
+        "04ADBE": "Only reached when the jump timer did not expire.",
+        "04ADC0": "A nonzero attack timer returns without a draw or phase change.",
+        "04ADC4": "Reload 20 before inspecting the tail.",
+        "04ADC6": "Preselect the three-shot volley.",
+        "04ADCB": "A lost tail commits $08 without advancing the random state.",
+        "04ADCD": "Use absolute scratch $0000 for the row offset. This is distinct from slot +$00.",
+        "04ADD2": "Remove HP bit 7.",
+        "04ADD6": "16 HP and above retain row offset zero.",
+        "04ADDA": "Below 16 HP select row offset $10.",
+        "04ADDD": "Advance the random state exactly once for an intact tail.",
+        "04ADE1": "Keep the low nibble.",
+        "04ADE4": "Add row offset after clearing carry. The final index lies in $00 through $1F.",
+        "04ADE8": "Read an action byte at DBR:$CED6+X. At $06/$86 the two rows contain 6/5/5 and 2/2/12 choices of volley, tail volley and grab.",
+        "04ADEB": "Copy the table value into the dispatch offset register.",
+        "04ADEE": "Non-grab choices commit immediately.",
+        "04ADF0": "Only a grab tests completed drains.",
+        "04ADF4": "Fewer than four drains preserve the draw.",
+        "04ADF6": "At four or more drains replace grab with volley, without drawing again.",
+        "04ADF8": "Commit through the common TXA and setter."
+      }
+    },
+    {
+      "at": "04ADFA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "No action selected.",
+      "notes": {
+        "04ADFA": "Return to the active terrain and hit passes with the current action unchanged."
+      }
+    },
+    {
+      "at": "04ADFB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Jump phase dispatch.",
+      "notes": {
+        "04ADFB": "Read +$03 as a byte offset into the 3-word phase table.",
+        "04ADFD": "Jump through the selected bank $04 word without scaling the index."
+      }
+    },
+    {
+      "at": "04AE06",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Common jump and flip entry.",
+      "notes": {
+        "04AE08": "Both actions store offset $02 before the tables diverge.",
+        "04AE0A": "Face the player.",
+        "04AE0F": "Start selector $01 through the linked animation handler."
+      }
+    },
+    {
+      "at": "04AE51",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Landing phase dispatch.",
+      "notes": {
+        "04AE51": "Read +$03 as a byte offset into the 3-word phase table.",
+        "04AE53": "Jump through the selected bank $04 word without scaling the index."
+      }
+    },
+    {
+      "at": "04AE8F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Flip phase dispatch.",
+      "notes": {
+        "04AE8F": "Read +$03 as a byte offset into the 3-word phase table.",
+        "04AE91": "The first target is shared with jump. Subsequent targets differ."
+      }
+    },
+    {
+      "at": "04AED5",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Three-shot volley uses a zero test instead of a word table.",
+      "notes": {
+        "04AED7": "Any nonzero phase enters marker handling.",
+        "04AED9": "Increment phase to 1, a valid value for this particular action.",
+        "04AEDB": "Face the player.",
+        "04AEE0": "Start selector $06."
+      }
+    },
+    {
+      "at": "04AEE3",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Check the end marker first.",
+      "notes": {
+        "04AEE3": "Copy animation marker bits 7 and 6 into the processor flags.",
+        "04AEE5": "Only a clear end bit reaches the cue test.",
+        "04AEE9": "An end marker returns to idle through the shared setter."
+      }
+    },
+    {
+      "at": "04AEEC",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Only a nonterminal marker can fire a volley.",
+      "notes": {
+        "04AEEC": "A clear marker bit 6 skips both requests.",
+        "04AEF0": "Request the volley cue.",
+        "04AEF4": "Request projectile creation before animation advances.",
+        "04AEF7": "Advance the animation whether or not the cue was present."
+      }
+    },
+    {
+      "at": "04AEFA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Tail volley phase dispatch.",
+      "notes": {
+        "04AEFA": "Read +$03 as a byte offset into the 5-word phase table.",
+        "04AEFC": "Jump through the selected bank $04 word without scaling the index."
+      }
+    },
+    {
+      "at": "04AF60",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Recoil uses a zero test even though setup stores the value 2.",
+      "notes": {
+        "04AF60": "Read the phase on the recoil path.",
+        "04AF62": "A nonzero phase skips the entry shared with tail break."
+      }
+    },
+    {
+      "at": "04AF64",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Common recoil and tail-break launch.",
+      "notes": {
+        "04AF66": "Advance phase to $02. This value indexes a table for tail break and serves as a nonzero flag for recoil.",
+        "04AF68": "Orient toward the player before deriving velocity.",
+        "04AF6B": "Use a word for 8.8 velocity.",
+        "04AF72": "A clear bit 6 of +$33 leaves positive horizontal velocity.",
+        "04AF77": "Write the signed horizontal component.",
+        "04AF7C": "Apply the orientation-dependent sign to the vertical launch.",
+        "04AF7F": "Return to byte arithmetic.",
+        "04AF83": "Select animation $12 through the linked helper."
+      }
+    },
+    {
+      "at": "04AF86",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Recoil completion arms an imminent jump or attack according to frame parity.",
+      "notes": {
+        "04AF88": "A clear end marker keeps recoil active.",
+        "04AF90": "After the shift, a clear carry denotes an even $09CC and selects the attack timer.",
+        "04AF92": "An odd $09CC sets the jump countdown to one eligible idle decrement.",
+        "04AF94": "Skip the attack write and join the landing transition."
+      }
+    },
+    {
+      "at": "04AF96",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Even recoil completion and common landing selection.",
+      "notes": {
+        "04AF96": "Store one in the attack countdown on the even path.",
+        "04AF98": "Both paths select action $04.",
+        "04AF9A": "Reset phase through the common action setter."
+      }
+    },
+    {
+      "at": "04AF9D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Continue recoil before the terminal marker.",
+      "notes": {
+        "04AF9D": "Update movement while the animation is unfinished.",
+        "04AFA0": "Tail-call the animation advance wrapper."
+      }
+    },
+    {
+      "at": "04AFA3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Tail break phase dispatch.",
+      "notes": {
+        "04AFA3": "Read +$03 as a byte offset into the 3-word phase table.",
+        "04AFA5": "The first target enters recoil setup directly at $04:AF64."
+      }
+    },
+    {
+      "at": "04AFD4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Grab phase dispatch.",
+      "notes": {
+        "04AFD4": "Read +$03 as a byte offset into the 8-word phase table.",
+        "04AFD6": "Jump through the selected bank $04 word without scaling the index."
+      }
+    },
+    {
+      "at": "04B0C8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Teleport phase dispatch.",
+      "notes": {
+        "04B0C8": "Read +$03 as a byte offset into the 5-word phase table.",
+        "04B0CA": "Setup falls through into the delay target on the same turn."
+      }
+    },
+    {
+      "at": "04B0D7",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Teleport setup enters the delay phase immediately.",
+      "notes": {
+        "04B0D9": "Store phase offset $02.",
+        "04B0DD": "Select assembly $42.",
+        "04B0DF": "Set the weapon gate on setup, after the idle decision tick.",
+        "04B0E3": "Write 1 to the hurt timer before the common decrement.",
+        "04B0E5": "Widen A for both transform parameters.",
+        "04B0EA": "Initialize one scale to $0100.",
+        "04B0EC": "Initialize the other scale to $0100.",
+        "04B0EE": "Use byte selectors again.",
+        "04B0F5": "A present tail keeps selector 0. A missing tail selects 1.",
+        "04B0F8": "Start the chosen transform animation.",
+        "04B0FC": "Update the linked actor flags.",
+        "04B0FF": "Submit the transform and continue directly into the delay."
+      }
+    },
+    {
+      "at": "04B102",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Teleport setup and later delay calls share the countdown.",
+      "notes": {
+        "04B102": "The first of the 30 decrements happens on the setup call.",
+        "04B104": "While delay remains, leave phase $02 installed.",
+        "04B108": "On expiry select phase $04 for the following action dispatch.",
+        "04B10C": "Submit the transition request."
+      }
+    },
+    {
+      "at": "04B1CE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Common role retirement.",
+      "notes": {
+        "04B1CE": "Transfer to the same retirement helper reached on failed admission."
+      }
+    },
+    {
+      "at": "04B1D2",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Defeat sequence gate.",
+      "notes": {
+        "04B1D2": "After defeat clears +$33, its sign bit controls completion.",
+        "04B1D4": "A negative byte advances to stage routing.",
+        "04B1D6": "Transfer to the external defeat sequence while bit 7 is clear."
+      }
+    },
+    {
+      "at": "04B1DA",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Separate ordinary completion from rematch completion.",
+      "notes": {
+        "04B1DF": "Stage $0C branches to the rematch handler.",
+        "04B1E1": "Increment the ordinary completion counter.",
+        "04B1E6": "Store $40 to $1FC7, replacing the full byte.",
+        "04B1E9": "Finish by retiring the actor."
+      }
+    },
+    {
+      "at": "04B1ED",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Rematch completion.",
+      "notes": {
+        "04B1ED": "Call the shared rematch helper.",
+        "04B1F3": "Set $1FD9 bit 4 without overwriting unrelated bits.",
+        "04B1F6": "Retire through the common helper."
+      }
+    },
+    {
+      "at": "04B1FA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Linked tail lifetime dispatch.",
+      "notes": {
+        "04B1FA": "Read the role's own +$01 lifetime offset.",
+        "04B1FC": "Index the three-word table in bank $04. Offset $04 rejoins the same retirement helper as the body."
+      }
+    },
+    {
+      "at": "04B224",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Pull lifetime dispatch.",
+      "notes": {
+        "04B224": "Read the role's own +$01 lifetime offset.",
+        "04B226": "Index the three-word table in bank $04. Offset $04 rejoins the same retirement helper as the body."
+      }
+    },
+    {
+      "at": "04B28E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Throw lifetime dispatch.",
+      "notes": {
+        "04B28E": "Read the role's own +$01 lifetime offset.",
+        "04B290": "Index the three-word table in bank $04. Offset $04 rejoins the same retirement helper as the body."
+      }
+    },
+    {
+      "at": "04B352",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Relay a body animation selection to the linked actor and local animation engine.",
+      "notes": {
+        "04B352": "Widen indices only.",
+        "04B354": "Load a 16-bit linked actor base from +$0C.",
+        "04B356": "Raise the pending bit in the animation selector.",
+        "04B358": "Write to the linked slot at +$10.",
+        "04B35B": "Restore byte indices.",
+        "04B35D": "Remove the pending bit for the local animation request.",
+        "04B35F": "Start the body's animation."
+      }
+    },
+    {
+      "at": "04B379",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Align the linked actor before weapon evaluation.",
+      "notes": {
+        "04B379": "Widen A and indices.",
+        "04B37B": "Load the linked slot base.",
+        "04B37D": "Pass the body and linked slot to the synchronization helper.",
+        "04B381": "Restore byte A while retaining the word index.",
+        "04B387": "Merge orientation bits into the low six attribute bits.",
+        "04B389": "Store the merged attributes at +$11 of the linked slot.",
+        "04B38C": "Restore byte indices."
+      }
+    },
+    {
+      "at": "04B38F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Commit the new action for a later dispatch.",
+      "notes": {
+        "04B38F": "Store the chosen byte offset into +$02.",
+        "04B391": "Restart the next action at phase zero.",
+        "04B393": "Return to the caller without recursively dispatching the new action."
+      }
+    },
+    {
+      "at": "04B48D",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Decrement the hurt timer on the same update as its writer.",
+      "notes": {
+        "04B48F": "A zero timer returns without a decrement.",
+        "04B495": "Restore saved attributes before applying the flash.",
+        "04B49C": "The two shifts put bit 1 of $09CC in carry. A clear bit skips the mask.",
+        "04B4A0": "Clear the palette selection bits for this flash step.",
+        "04B4A2": "Decrement even on a hit or teleport setup update.",
+        "04B4A4": "Keep the current hit row when time remains.",
+        "04B4AA": "Restore the saved attributes on expiry.",
+        "04B4AE": "Restore row 6."
+      }
+    },
+    {
+      "at": "04B70B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the pending cleanup flag on a tail break.",
+      "notes": {
+        "04B70D": "Clear bit 0 of +$36 while preserving its other bits.",
+        "04B70F": "Invoke the common cleanup helper only after clearing the flag."
+      }
+    },
+    {
+      "at": "08CB42",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Derive the random byte returned to the attack selector.",
+      "notes": {
+        "08CB42": "Save the entry flags, including M and X.",
+        "08CB43": "Use a 16-bit accumulator for the seed.",
+        "08CB4A": "Add the original word to its doubled value with carry cleared, taking the low 16 bits of three times the seed.",
+        "08CB4D": "Move the product's high byte into the low accumulator.",
+        "08CB50": "Store this byte as the new seed high byte.",
+        "08CB54": "Add the original low byte with no carry-in using byte arithmetic.",
+        "08CB57": "The new low byte remains in A for the caller.",
+        "08CB5A": "Restore the caller's flags after updating the two bytes."
+      }
+    },
+    {
+      "at": "08CB5B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after restoring the caller's widths.",
+      "notes": {
+        "08CB5B": "At this call site both A and the indices are byte-sized."
+      }
+    },
+    {
+      "at": "08E2DF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Return the rematch comparison flags to the role.",
+      "notes": {
+        "08E2DF": "Read stage ID.",
+        "08E2E2": "Z is set exactly for stage $0C."
+      }
+    },
+    {
+      "at": "08E2E5",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Conditionally set the weapon gate and return to the action dispatcher.",
+      "notes": {
+        "08E2E5": "Load player HP.",
+        "08E2E8": "Mask off bit 7.",
+        "08E2EA": "Return immediately on nonzero HP, preserving the previous gate value.",
+        "08E2EE": "With zero HP set the current actor gate to 1. Execution returns to the same action lookup."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Event slot direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Slot occupancy. Zero is empty. The alternate scan additionally tests bit 7 to choose action dispatch or conditional display.",
+      "refs": [
+        "00D1C9",
+        "00D1EB",
+        "00D1EF"
+      ]
+    },
+    {
+      "base": "Event slot direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Event ID. The scheduler doubles $34 to $68 for the word at $00:FBF6.",
+      "refs": [
+        "00D221",
+        "00D223",
+        "00D225"
+      ]
+    },
+    {
+      "base": "Event slot direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Role ordinal. Body 0, linked tail 1, pull 2, throw 3. Only this level doubles the ordinal inside event $34.",
+      "refs": [
+        "04AB67",
+        "04AB69",
+        "04AB6B"
+      ]
+    },
+    {
+      "base": "Event slot direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifetime offset in bytes. For the body, $00 covers admission and introduction, $02 combat, $04 retirement and $06 defeat. The other roles use only the first three offsets in separate tables.",
+      "refs": [
+        "04AB76",
+        "04AC7A",
+        "04ACD5",
+        "04B1FA",
+        "04B224",
+        "04B28E"
+      ]
+    },
+    {
+      "base": "Event $34 body direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Introduction or combat byte offset, selected by lifetime. The same $08 means the gauge phase before combat and a three-shot volley during combat.",
+      "refs": [
+        "04AB95",
+        "04AC7C",
+        "04ACA9",
+        "04AD33",
+        "04AD48",
+        "04B38F"
+      ]
+    },
+    {
+      "base": "Event $34 body direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Intra-action phase, cleared by the action setter. Idle and volley use 0/1. Recoil tests zero against nonzero. The other combat action tables take even byte offsets directly.",
+      "refs": [
+        "04B391",
+        "04AD7D",
+        "04AD81",
+        "04ADFB",
+        "04AED9",
+        "04AF60",
+        "04AF66",
+        "04B0C8",
+        "04B0D9"
+      ]
+    },
+    {
+      "base": "Event $34 body direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y coordinate. Jump selection masks out the low byte before adding $00B0.",
+      "refs": [
+        "00D217",
+        "04ADA0",
+        "04ADA2",
+        "04ADA5"
+      ]
+    },
+    {
+      "base": "Event $34 body direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Linked actor's 16-bit slot base. The body uses 16-bit X to address its animation mailbox at base plus $10.",
+      "refs": [
+        "04B354",
+        "04B358",
+        "04B37B"
+      ]
+    },
+    {
+      "base": "Event $34 body direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation marker. Bit 7 terminates the volley before bit 6 can request shots.",
+      "refs": [
+        "04AEE3",
+        "04AEE5",
+        "04AEEC"
+      ]
+    },
+    {
+      "base": "Event $34 body direct page",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Body timer in updates. The gauge path counts down two updates. While fighting, jump is due on the 60th eligible idle decrement. Recoil can shorten that wait to one.",
+      "refs": [
+        "04AC68",
+        "04AC6E",
+        "04AC80",
+        "04AD94",
+        "04AD9A",
+        "04AF92"
+      ]
+    },
+    {
+      "base": "Linked tail slot at body +$0C",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Pending animation selector. Bit 7 indicates a new request. This belongs to the linked slot, independent of the body's timer at the same offset.",
+      "refs": [
+        "04B356",
+        "04B358"
+      ]
+    },
+    {
+      "base": "Event $34 body direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Body HP in bits 0 through 6. Gauge increments set bit 7. Attack selection compares the masked value against 16.",
+      "refs": [
+        "04AC70",
+        "04AC72",
+        "04AC9A",
+        "04ADD0",
+        "04ADD2",
+        "04ADD4"
+      ]
+    },
+    {
+      "base": "Event $34 body direct page",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Attack countdown in eligible idle updates. Reset to 20. A jump deadline leaves this byte unchanged. An even frame on recoil completion sets this countdown to one.",
+      "refs": [
+        "04AC84",
+        "04AD96",
+        "04ADBE",
+        "04ADC4",
+        "04AF96"
+      ]
+    },
+    {
+      "base": "Event $34 body direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Weapon gate byte. The player-HP helper writes $01 for zero masked player HP. Teleport setup writes $42.",
+      "refs": [
+        "08E2EE",
+        "04B0DF"
+      ]
+    },
+    {
+      "base": "Event $34 body direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "In active combat, bit 7 denotes inversion and bit 6 horizontal facing. A word test at +$32 addresses these bits in its high byte. Defeat clears +$33 before reusing bit 7 as a completion gate.",
+      "refs": [
+        "04ADB4",
+        "04AF70",
+        "04ACDB",
+        "04B1D2"
+      ]
+    },
+    {
+      "base": "Event $34 body direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Teleport delay initialized to 30 on the idle decision and decremented first during setup.",
+      "refs": [
+        "04AD8E",
+        "04B102"
+      ]
+    },
+    {
+      "base": "Event $34 body direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Hurt timer. Ordinary and tail-breaking hits write 90 and 120. The common decrement leaves 89 and 119. Teleport setup's 1 similarly reaches 0 on that turn.",
+      "refs": [
+        "04ACFD",
+        "04AD20",
+        "04AD88",
+        "04B0E3",
+        "04B48D",
+        "04B4A2"
+      ]
+    },
+    {
+      "base": "Event $34 body direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Status bits. Bit 0 gates an extra helper after a tail break. Bit 6 controls immediate loss marking. Bit 1 suppresses the body draw.",
+      "refs": [
+        "04ACEB",
+        "04AD22",
+        "04AD24",
+        "04AD2A",
+        "04AD5E",
+        "04AD60",
+        "04B70D"
+      ]
+    },
+    {
+      "base": "Event $34 body direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Completed drain count. A drawn grab is replaced by volley at unsigned values 4 and above.",
+      "refs": [
+        "04ADF0",
+        "04ADF2",
+        "04ADF4",
+        "04ADF6"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Absolute scratch byte containing the selected row offset, 0 or 16. Added to the low random nibble.",
+      "refs": [
+        "04ADCD",
+        "04ADDA",
+        "04ADE4"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$09D6",
+      "size": 2,
+      "meaning": "Little-endian random state. In binary arithmetic the new high byte is the high byte of three times the old word modulo 65536. The low byte adds that new high byte modulo 256 and is returned in A.",
+      "refs": [
+        "08CB45",
+        "08CB4A",
+        "08CB50",
+        "08CB54",
+        "08CB57"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player integer Y. Equality with body page plus $B0 takes the same branch as a smaller Y.",
+      "refs": [
+        "04ADA8",
+        "04ADAB"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$1F55",
+      "size": 1,
+      "meaning": "Nonzero indicates tail loss for attack selection. This bypasses the random draw entirely, unlike the drain cap.",
+      "refs": [
+        "04ACF7",
+        "04AD06",
+        "04AD2E",
+        "04ADC8",
+        "04ADCB",
+        "04B0F2"
+      ]
+    },
+    {
+      "base": "LoROM DBR $06 (mirror $86)",
+      "offset": "$CED6",
+      "size": 32,
+      "meaning": "Two rows of 16 action bytes. For bit i denoting nibble i, HP >= 16 has masks $0D29 for $08, $5052 for $0A and $A284 for $10. Below 16 the masks are $0420, $1002 and $EBDD. These counts describe table entries, independent of random-stream distribution.",
+      "refs": [
+        "04ADD6",
+        "04ADDA",
+        "04ADE1",
+        "04ADE4",
+        "04ADE8"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$1F27",
+      "size": 1,
+      "meaning": "Mode byte checked again between slots. A change can route the next slot through the alternate or normal loop.",
+      "refs": [
+        "00D1D0",
+        "00D1D3",
+        "00D1FE",
+        "00D201"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Stage selector. $0C bypasses the usual completion check and takes the rematch exit.",
+      "refs": [
+        "08E2DF",
+        "08E2E2",
+        "04B1DA",
+        "04B1DF"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$1FC7",
+      "size": 1,
+      "meaning": "Bit 6 suppresses admission outside rematches. Ordinary completion replaces the full byte with $40.",
+      "refs": [
+        "04AB89",
+        "04AB8C",
+        "04B1E6"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00D1CE",
+      "width": 2,
+      "bank": "00",
+      "target": "00D211",
+      "use": "00D1CD",
+      "meaning": "Occupied-slot JSR in the scheduler's program bank."
+    },
+    {
+      "at": "00D1F2",
+      "width": 2,
+      "bank": "00",
+      "target": "00D21B",
+      "use": "00D1F1",
+      "meaning": "Alternate dispatch enters the same ID lookup, bypassing the two saved-position writes."
+    },
+    {
+      "at": "00FBF6",
+      "width": 2,
+      "bank": "00",
+      "target": "00FD5E",
+      "use": "00D225",
+      "meaning": "Entry $34 in the word table at $FB8E. Bank $00 is the low LoROM mirror of the catalog's $80."
+    },
+    {
+      "at": "00FD5F",
+      "width": 3,
+      "bank": "04",
+      "target": "04AB67",
+      "use": "00FD5E",
+      "meaning": "The stub has an explicit three-byte target for event $34."
+    },
+    {
+      "at": "04AB6E",
+      "width": 2,
+      "bank": "04",
+      "target": "04AB76",
+      "use": "04AB6B",
+      "meaning": "Role table +$00 selects body (role 0)."
+    },
+    {
+      "at": "04AB70",
+      "width": 2,
+      "bank": "04",
+      "target": "04B1FA",
+      "use": "04AB6B",
+      "meaning": "Role table +$02 selects linked tail (role 1)."
+    },
+    {
+      "at": "04AB72",
+      "width": 2,
+      "bank": "04",
+      "target": "04B224",
+      "use": "04AB6B",
+      "meaning": "Role table +$04 selects pull (role 2)."
+    },
+    {
+      "at": "04AB74",
+      "width": 2,
+      "bank": "04",
+      "target": "04B28E",
+      "use": "04AB6B",
+      "meaning": "Role table +$06 selects throw (role 3)."
+    },
+    {
+      "at": "04AB7B",
+      "width": 2,
+      "bank": "04",
+      "target": "04AB83",
+      "use": "04AB78",
+      "meaning": "Body lifetime +$00 selects admission and introduction."
+    },
+    {
+      "at": "04AB7D",
+      "width": 2,
+      "bank": "04",
+      "target": "04ACA5",
+      "use": "04AB78",
+      "meaning": "Body lifetime +$02 selects combat."
+    },
+    {
+      "at": "04AB7F",
+      "width": 2,
+      "bank": "04",
+      "target": "04B1CE",
+      "use": "04AB78",
+      "meaning": "Body lifetime +$04 selects retirement."
+    },
+    {
+      "at": "04AB81",
+      "width": 2,
+      "bank": "04",
+      "target": "04B1D2",
+      "use": "04AB78",
+      "meaning": "Body lifetime +$06 selects defeat."
+    },
+    {
+      "at": "04AB84",
+      "width": 3,
+      "bank": "08",
+      "target": "08E2DF",
+      "use": "04AB83",
+      "meaning": "Stage comparison called during admission."
+    },
+    {
+      "at": "04AB9E",
+      "width": 2,
+      "bank": "04",
+      "target": "04ABA8",
+      "use": "04AB97",
+      "meaning": "Introduction +$00 selects arrival setup."
+    },
+    {
+      "at": "04ABA0",
+      "width": 2,
+      "bank": "04",
+      "target": "04ABF0",
+      "use": "04AB97",
+      "meaning": "Introduction +$02 selects contraction."
+    },
+    {
+      "at": "04ABA2",
+      "width": 2,
+      "bank": "04",
+      "target": "04AC46",
+      "use": "04AB97",
+      "meaning": "Introduction +$04 selects waiting."
+    },
+    {
+      "at": "04ABA4",
+      "width": 2,
+      "bank": "04",
+      "target": "04AC54",
+      "use": "04AB97",
+      "meaning": "Introduction +$06 selects posing."
+    },
+    {
+      "at": "04ABA6",
+      "width": 2,
+      "bank": "04",
+      "target": "04AC68",
+      "use": "04AB97",
+      "meaning": "Introduction +$08 selects gauge filling."
+    },
+    {
+      "at": "04ACA6",
+      "width": 3,
+      "bank": "08",
+      "target": "08E2E5",
+      "use": "04ACA5",
+      "meaning": "The player HP check uses a long subroutine call."
+    },
+    {
+      "at": "04ACB3",
+      "width": 2,
+      "bank": "04",
+      "target": "04B379",
+      "use": "04ACB2",
+      "meaning": "Synchronize the linked actor before weapon handling."
+    },
+    {
+      "at": "04AD1C",
+      "width": 2,
+      "bank": "04",
+      "target": "04B38F",
+      "use": "04AD1B",
+      "meaning": "Choose the tail break via the shared action setter."
+    },
+    {
+      "at": "04AD28",
+      "width": 2,
+      "bank": "04",
+      "target": "04B70B",
+      "use": "04AD27",
+      "meaning": "The previous bit 0 in +$36 gates this helper."
+    },
+    {
+      "at": "04AD43",
+      "width": 2,
+      "bank": "04",
+      "target": "04B38F",
+      "use": "04AD42",
+      "meaning": "Choose recoil via the shared action setter."
+    },
+    {
+      "at": "04AD46",
+      "width": 2,
+      "bank": "04",
+      "target": "04B48D",
+      "use": "04AD45",
+      "meaning": "Run the hurt timer after the hit path rejoins."
+    },
+    {
+      "at": "04AD69",
+      "width": 2,
+      "bank": "04",
+      "target": "04AD7D",
+      "use": "04ACAB",
+      "meaning": "Combat action +$00 selects idle."
+    },
+    {
+      "at": "04AD6B",
+      "width": 2,
+      "bank": "04",
+      "target": "04ADFB",
+      "use": "04ACAB",
+      "meaning": "Combat action +$02 selects jump."
+    },
+    {
+      "at": "04AD6D",
+      "width": 2,
+      "bank": "04",
+      "target": "04AE51",
+      "use": "04ACAB",
+      "meaning": "Combat action +$04 selects landing."
+    },
+    {
+      "at": "04AD6F",
+      "width": 2,
+      "bank": "04",
+      "target": "04AE8F",
+      "use": "04ACAB",
+      "meaning": "Combat action +$06 selects flip."
+    },
+    {
+      "at": "04AD71",
+      "width": 2,
+      "bank": "04",
+      "target": "04AED5",
+      "use": "04ACAB",
+      "meaning": "Combat action +$08 selects three-shot volley."
+    },
+    {
+      "at": "04AD73",
+      "width": 2,
+      "bank": "04",
+      "target": "04AEFA",
+      "use": "04ACAB",
+      "meaning": "Combat action +$0A selects tail volley."
+    },
+    {
+      "at": "04AD75",
+      "width": 2,
+      "bank": "04",
+      "target": "04AF60",
+      "use": "04ACAB",
+      "meaning": "Combat action +$0C selects recoil."
+    },
+    {
+      "at": "04AD77",
+      "width": 2,
+      "bank": "04",
+      "target": "04AFA3",
+      "use": "04ACAB",
+      "meaning": "Combat action +$0E selects tail break."
+    },
+    {
+      "at": "04AD79",
+      "width": 2,
+      "bank": "04",
+      "target": "04AFD4",
+      "use": "04ACAB",
+      "meaning": "Combat action +$10 selects grab."
+    },
+    {
+      "at": "04AD7B",
+      "width": 2,
+      "bank": "04",
+      "target": "04B0C8",
+      "use": "04ACAB",
+      "meaning": "Combat action +$12 selects teleport."
+    },
+    {
+      "at": "04AD86",
+      "width": 2,
+      "bank": "04",
+      "target": "04B352",
+      "use": "04AD85",
+      "meaning": "Enter the linked animation selector with the idle pose."
+    },
+    {
+      "at": "04ADBC",
+      "width": 2,
+      "bank": "04",
+      "target": "04B38F",
+      "use": "04ADBB",
+      "meaning": "Jump to the shared action and phase writer."
+    },
+    {
+      "at": "04ADDE",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "04ADDD",
+      "meaning": "The intact-tail attack decision consumes the shared random byte."
+    },
+    {
+      "at": "04AE00",
+      "width": 2,
+      "bank": "04",
+      "target": "04AE06",
+      "use": "04ADFD",
+      "meaning": "Jump +$00 selects phase 0."
+    },
+    {
+      "at": "04AE02",
+      "width": 2,
+      "bank": "04",
+      "target": "04AE12",
+      "use": "04ADFD",
+      "meaning": "Jump +$02 selects phase 1."
+    },
+    {
+      "at": "04AE04",
+      "width": 2,
+      "bank": "04",
+      "target": "04AE44",
+      "use": "04ADFD",
+      "meaning": "Jump +$04 selects phase 2."
+    },
+    {
+      "at": "04AE56",
+      "width": 2,
+      "bank": "04",
+      "target": "04AE5C",
+      "use": "04AE53",
+      "meaning": "Landing +$00 selects phase 0."
+    },
+    {
+      "at": "04AE58",
+      "width": 2,
+      "bank": "04",
+      "target": "04AE65",
+      "use": "04AE53",
+      "meaning": "Landing +$02 selects phase 1."
+    },
+    {
+      "at": "04AE5A",
+      "width": 2,
+      "bank": "04",
+      "target": "04AE80",
+      "use": "04AE53",
+      "meaning": "Landing +$04 selects phase 2."
+    },
+    {
+      "at": "04AE94",
+      "width": 2,
+      "bank": "04",
+      "target": "04AE06",
+      "use": "04AE91",
+      "meaning": "Flip +$00 selects phase 0."
+    },
+    {
+      "at": "04AE96",
+      "width": 2,
+      "bank": "04",
+      "target": "04AE9A",
+      "use": "04AE91",
+      "meaning": "Flip +$02 selects phase 1."
+    },
+    {
+      "at": "04AE98",
+      "width": 2,
+      "bank": "04",
+      "target": "04AEC0",
+      "use": "04AE91",
+      "meaning": "Flip +$04 selects phase 2."
+    },
+    {
+      "at": "04AEFF",
+      "width": 2,
+      "bank": "04",
+      "target": "04AF09",
+      "use": "04AEFC",
+      "meaning": "Tail volley +$00 selects phase 0."
+    },
+    {
+      "at": "04AF01",
+      "width": 2,
+      "bank": "04",
+      "target": "04AF12",
+      "use": "04AEFC",
+      "meaning": "Tail volley +$02 selects phase 1."
+    },
+    {
+      "at": "04AF03",
+      "width": 2,
+      "bank": "04",
+      "target": "04AF22",
+      "use": "04AEFC",
+      "meaning": "Tail volley +$04 selects phase 2."
+    },
+    {
+      "at": "04AF05",
+      "width": 2,
+      "bank": "04",
+      "target": "04AF3E",
+      "use": "04AEFC",
+      "meaning": "Tail volley +$06 selects phase 3."
+    },
+    {
+      "at": "04AF07",
+      "width": 2,
+      "bank": "04",
+      "target": "04AF54",
+      "use": "04AEFC",
+      "meaning": "Tail volley +$08 selects phase 4."
+    },
+    {
+      "at": "04AF9B",
+      "width": 2,
+      "bank": "04",
+      "target": "04B38F",
+      "use": "04AF9A",
+      "meaning": "Both frame-parity paths commit landing through the same action setter."
+    },
+    {
+      "at": "04AFA8",
+      "width": 2,
+      "bank": "04",
+      "target": "04AF64",
+      "use": "04AFA5",
+      "meaning": "Tail break +$00 selects phase 0."
+    },
+    {
+      "at": "04AFAA",
+      "width": 2,
+      "bank": "04",
+      "target": "04AFAE",
+      "use": "04AFA5",
+      "meaning": "Tail break +$02 selects phase 1."
+    },
+    {
+      "at": "04AFAC",
+      "width": 2,
+      "bank": "04",
+      "target": "04AFBC",
+      "use": "04AFA5",
+      "meaning": "Tail break +$04 selects phase 2."
+    },
+    {
+      "at": "04AFD9",
+      "width": 2,
+      "bank": "04",
+      "target": "04AFE9",
+      "use": "04AFD6",
+      "meaning": "Grab +$00 selects phase 0."
+    },
+    {
+      "at": "04AFDB",
+      "width": 2,
+      "bank": "04",
+      "target": "04AFF6",
+      "use": "04AFD6",
+      "meaning": "Grab +$02 selects phase 1."
+    },
+    {
+      "at": "04AFDD",
+      "width": 2,
+      "bank": "04",
+      "target": "04B00C",
+      "use": "04AFD6",
+      "meaning": "Grab +$04 selects phase 2."
+    },
+    {
+      "at": "04AFDF",
+      "width": 2,
+      "bank": "04",
+      "target": "04B039",
+      "use": "04AFD6",
+      "meaning": "Grab +$06 selects phase 3."
+    },
+    {
+      "at": "04AFE1",
+      "width": 2,
+      "bank": "04",
+      "target": "04B072",
+      "use": "04AFD6",
+      "meaning": "Grab +$08 selects phase 4."
+    },
+    {
+      "at": "04AFE3",
+      "width": 2,
+      "bank": "04",
+      "target": "04B08B",
+      "use": "04AFD6",
+      "meaning": "Grab +$0A selects phase 5."
+    },
+    {
+      "at": "04AFE5",
+      "width": 2,
+      "bank": "04",
+      "target": "04B097",
+      "use": "04AFD6",
+      "meaning": "Grab +$0C selects phase 6."
+    },
+    {
+      "at": "04AFE7",
+      "width": 2,
+      "bank": "04",
+      "target": "04B0AE",
+      "use": "04AFD6",
+      "meaning": "Grab +$0E selects phase 7."
+    },
+    {
+      "at": "04B0CD",
+      "width": 2,
+      "bank": "04",
+      "target": "04B0D7",
+      "use": "04B0CA",
+      "meaning": "Teleport +$00 selects setup."
+    },
+    {
+      "at": "04B0CF",
+      "width": 2,
+      "bank": "04",
+      "target": "04B102",
+      "use": "04B0CA",
+      "meaning": "Teleport +$02 selects delay."
+    },
+    {
+      "at": "04B0D1",
+      "width": 2,
+      "bank": "04",
+      "target": "04B111",
+      "use": "04B0CA",
+      "meaning": "Teleport +$04 selects expansion."
+    },
+    {
+      "at": "04B0D3",
+      "width": 2,
+      "bank": "04",
+      "target": "04B164",
+      "use": "04B0CA",
+      "meaning": "Teleport +$06 selects movement."
+    },
+    {
+      "at": "04B0D5",
+      "width": 2,
+      "bank": "04",
+      "target": "04B192",
+      "use": "04B0CA",
+      "meaning": "Teleport +$08 selects reentry."
+    },
+    {
+      "at": "04B1FF",
+      "width": 2,
+      "bank": "04",
+      "target": "04B205",
+      "use": "04B1FC",
+      "meaning": "Linked tail lifetime +$00 selects initialization."
+    },
+    {
+      "at": "04B201",
+      "width": 2,
+      "bank": "04",
+      "target": "04B213",
+      "use": "04B1FC",
+      "meaning": "Linked tail lifetime +$02 selects active updates."
+    },
+    {
+      "at": "04B203",
+      "width": 2,
+      "bank": "04",
+      "target": "04B1CE",
+      "use": "04B1FC",
+      "meaning": "Linked tail lifetime +$04 selects retirement."
+    },
+    {
+      "at": "04B229",
+      "width": 2,
+      "bank": "04",
+      "target": "04B22F",
+      "use": "04B226",
+      "meaning": "Pull lifetime +$00 selects initialization."
+    },
+    {
+      "at": "04B22B",
+      "width": 2,
+      "bank": "04",
+      "target": "04B247",
+      "use": "04B226",
+      "meaning": "Pull lifetime +$02 selects active updates."
+    },
+    {
+      "at": "04B22D",
+      "width": 2,
+      "bank": "04",
+      "target": "04B1CE",
+      "use": "04B226",
+      "meaning": "Pull lifetime +$04 selects retirement."
+    },
+    {
+      "at": "04B293",
+      "width": 2,
+      "bank": "04",
+      "target": "04B299",
+      "use": "04B290",
+      "meaning": "Throw lifetime +$00 selects initialization."
+    },
+    {
+      "at": "04B295",
+      "width": 2,
+      "bank": "04",
+      "target": "04B2BB",
+      "use": "04B290",
+      "meaning": "Throw lifetime +$02 selects active updates."
+    },
+    {
+      "at": "04B297",
+      "width": 2,
+      "bank": "04",
+      "target": "04B1CE",
+      "use": "04B290",
+      "meaning": "Throw lifetime +$04 selects retirement."
+    }
+  ],
+  "gaps": [
+    "The dispatch sites rely on valid role, state and phase values. There are no local bounds checks and this review does not establish that every listed target is reached during a fight.",
+    "XSharp's input and random callbacks must preserve the order of the terrain, weapon and contact passes. No live input trace, linked-actor scheduling, frame parity or full random stream was tested.",
+    "Low-bank addresses represent the $00/$80 LoROM mirror of the event scheduler. The table load at $04:ADE8 is absolute indexed. Startup sets DBR to $06 but the complete data-bank history through every caller was not traced.",
+    "The words for the remaining role and phase handlers are verified dispatch destinations. Their movement, drawing and spawning code is only reviewed where a block is explicitly included here."
+  ]
+}

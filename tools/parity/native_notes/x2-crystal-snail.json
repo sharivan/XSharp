@@ -1,0 +1,1377 @@
+{
+  "id": "x2-crystal-snail",
+  "game": "X2",
+  "title": "Crystal Snail shell recovery, kick dispatch and time gates",
+  "summary": "Static X2 USA review. The detached shell uses shot $0D and the screen effect uses $0C. Both request one of eight $40-byte slots with a 16-bit zero header. Shell recovery sets a one-shot override for the next rise decision. Otherwise that decision examines only the low byte of the 16-bit time counter. The normal combat tail handles timing even on the release update. Entering with zero leaves both hold bytes untouched, whereas decrementing to zero clears both. The lethal branch clears only the player byte locally and skips that tail. Shell kick cooldown also depends on whether the player interaction block runs. The native kick state remains $06 while its phase byte redirects later visits to bounce physics. Treat these as distinct from the managed phase labels when comparing captures. The enemy and shot schedulers explicitly select 8-bit A and index registers before dispatch. Local REP and SEP change widths, and $00:DB1C returns a 16-bit slot index on both exits.",
+  "sources": [
+    "docs/bosses/review/X2-CrystalSnail.md",
+    "docs/bosses/review/crystal-snail/Timing.md",
+    "MegaEDXCore/Research/mmx2-crystal-snail.json",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailControl.cs",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailShellControl.cs",
+    "XSharp.Tests/X2CrystalSnailShellTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00D1C1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy scan sets up the actor direct page and register widths.",
+      "notes": {
+        "00D1C3": "Start at the first $40-byte enemy record.",
+        "00D1C7": "Force 8-bit accumulator and indices before dispatch.",
+        "00D1CD": "Call the slot dispatcher only for an occupied record.",
+        "00D1D3": "A nonzero enemy hold changes the scan path.",
+        "00D1DE": "Continue while the next base is below $10D8."
+      }
+    },
+    {
+      "at": "00D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Map event ID to a bank-zero handler.",
+      "notes": {
+        "00D215": "Preserve previous integer X.",
+        "00D219": "Preserve previous integer Y.",
+        "00D221": "Read event ID $1D for Crystal Snail.",
+        "00D223": "Double to get a word-table byte offset.",
+        "00D225": "Jump through the program-bank word at $FB8E + $3A."
+      }
+    },
+    {
+      "at": "00FCEF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge event $1D to the boss in bank $07.",
+      "notes": {
+        "00FCEF": "Long call receives the actor direct page in 8-bit mode."
+      }
+    },
+    {
+      "at": "07B3D3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select a primary controller state.",
+      "notes": {
+        "07B3D3": "Read even primary offset ($00, $02 or $04).",
+        "07B3D5": "Use bank $07 for the destination."
+      }
+    },
+    {
+      "at": "07B5DF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Call the combat route before resolving damage.",
+      "notes": {
+        "07B5DF": "Check player health through $08:E2E5.",
+        "07B5E3": "This state byte already contains the word-table byte offset.",
+        "07B5E5": "Call one of thirteen handlers. Their RTS rejoins the hit pass at $B5E8."
+      }
+    },
+    {
+      "at": "00DB1C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Request an enemy projectile record for either child.",
+      "notes": {
+        "00DB1C": "Widen both registers, including the vacancy read.",
+        "00DB21": "Require both status and primary state to be zero.",
+        "00DB24": "Shared success exit sets Z and restores 8-bit A only.",
+        "00DB28": "Advance by one $40-byte slot.",
+        "00DB2F": "Try bases $1318 through $14D8 inclusive.",
+        "00DB33": "Exhausted pool returns A=1 and Z clear. X remains 16-bit."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Shared allocator success exit with the selected address in X.",
+      "notes": {
+        "00DAFF": "Set M and Z with SEP #$22. Index width stays 16-bit."
+      }
+    },
+    {
+      "at": "00D15A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Scan projectile slots using a separate hold byte.",
+      "notes": {
+        "00D15C": "First slot matches the $DB1C pool.",
+        "00D160": "Re-establish byte operands before each slot test.",
+        "00D166": "Dispatch active slots by projectile ID.",
+        "00D16C": "A changed projectile hold can redirect the scan.",
+        "00D177": "Loop in $40-byte steps below $1518."
+      }
+    },
+    {
+      "at": "00D1AA",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Map projectile ID to a bank-zero handler.",
+      "notes": {
+        "00D1AE": "Snapshot prior integer X.",
+        "00D1B2": "Snapshot prior integer Y.",
+        "00D1BA": "Load projectile ID, independent of the owning boss ID.",
+        "00D1BC": "Double the index for two-byte vectors.",
+        "00D1BE": "Use $FA4F for ID $0C, $FA51 for ID $0D."
+      }
+    },
+    {
+      "at": "00FAD4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge projectile $0C to the screen effect.",
+      "notes": {
+        "00FAD4": "Delegate the effect to bank $01."
+      }
+    },
+    {
+      "at": "00FAD9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge projectile $0D to the detached shell.",
+      "notes": {
+        "00FAD9": "Delegate shell processing to bank $02."
+      }
+    },
+    {
+      "at": "07BB4D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select an ejection phase.",
+      "notes": {
+        "07BB4F": "Use a six-word table of bank $07 handlers."
+      }
+    },
+    {
+      "at": "07BB81",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Launch the detached body and try to reserve its shell.",
+      "notes": {
+        "07BB81": "Count down the ejection delay.",
+        "07BB83": "A nonzero remainder stays on the periodic cue path.",
+        "07BB87": "Enter the wall approach before allocation.",
+        "07BB8E": "16-bit BIT tests bit 6 of +$39 via V.",
+        "07BB95": "Store horizontal speed +$0400 when set, -$0400 otherwise.",
+        "07BB9B": "Start script $17.",
+        "07BB9F": "Tail-call shell allocation."
+      }
+    },
+    {
+      "at": "07BF9D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request an enemy shot slot for the detached shell.",
+      "notes": {
+        "07BF9D": "The allocator returns M=8 and X=16 on both exits."
+      }
+    },
+    {
+      "at": "07BFA1",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Publish the shell slot and transfer integer coordinates.",
+      "notes": {
+        "07BFA1": "Z clear skips all initialization including the $1F56 store.",
+        "07BFA3": "Mark the slot occupied.",
+        "07BFA8": "Projectile ID $0D selects $00:FAD9.",
+        "07BFAD": "Copy the body byte at +$18.",
+        "07BFB8": "Combine the low six bits from $7F:832E with body facing.",
+        "07BFBB": "Store the full slot address while X is wide.",
+        "07BFC2": "Copy integer X, leaving the fractional byte outside this store.",
+        "07BFC7": "Copy integer Y in the same way.",
+        "07BFCA": "Restore byte accumulator and indices."
+      }
+    },
+    {
+      "at": "07BC06",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select a recovery jump phase.",
+      "notes": {
+        "07BC08": "Offset $06 checks the landing pose."
+      }
+    },
+    {
+      "at": "07BC8B",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Test recovery when the landing pose ends.",
+      "notes": {
+        "07BC8D": "Wait for the terminal script flag.",
+        "07BC8F": "Read the shell floor bit.",
+        "07BC92": "No floor contact means retry.",
+        "07BC94": "Check the integer horizontal window.",
+        "07BC97": "Carry clear signals capture.",
+        "07BC99": "Reset phase on a miss.",
+        "07BC9B": "Sample a random byte for the retry.",
+        "07BCA1": "Nonzero low two bits keep the jump route.",
+        "07BCA5": "A zero result selects running."
+      }
+    },
+    {
+      "at": "07BCA8",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Recover directly after a jump.",
+      "notes": {
+        "07BCAA": "Enter rejoin route $18.",
+        "07BCAC": "Reset the rejoin phase.",
+        "07BCB0": "Clear the detached flag immediately.",
+        "07BCB4": "Set the next-special override.",
+        "07BCB8": "Select script $0B before retiring the shell.",
+        "07BCBC": "Tail-call shell removal."
+      }
+    },
+    {
+      "at": "07BCC4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select a running pursuit phase.",
+      "notes": {
+        "07BCC6": "Offset $04 is the active run check."
+      }
+    },
+    {
+      "at": "07BCFF",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Check walls and range before testing the shell floor bit.",
+      "notes": {
+        "07BD03": "A side contact sends the body back to run setup.",
+        "07BD05": "Test horizontal distance.",
+        "07BD08": "Outside range, continue moving.",
+        "07BD0A": "Only in range does this route test the floor bit.",
+        "07BD0D": "A grounded shell enters rejoin, otherwise retry setup.",
+        "07BD0F": "Reset phase."
+      }
+    },
+    {
+      "at": "07BD12",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Recover after running.",
+      "notes": {
+        "07BD14": "Enter rejoin route $18.",
+        "07BD16": "Reset phase.",
+        "07BD1A": "Invert facing bit 6 on this route.",
+        "07BD1E": "Remove the shell before common rejoin initialization."
+      }
+    },
+    {
+      "at": "07BD26",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the common rejoin route.",
+      "notes": {
+        "07BD28": "Skip initialization once the phase is nonzero.",
+        "07BD2A": "Mark the initialization complete.",
+        "07BD2E": "Clear separation.",
+        "07BD32": "Set the next-special override. The jump path also set it before entering this handler.",
+        "07BD36": "Start script $0B."
+      }
+    },
+    {
+      "at": "07BD3B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Hand control to the rise route.",
+      "notes": {
+        "07BD3D": "Wait for the script terminal flag.",
+        "07BD41": "Select rise route $06.",
+        "07BD43": "Start at its first phase.",
+        "07BD45": "Advance the script even on the transition visit."
+      }
+    },
+    {
+      "at": "07C090",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Return the referenced shell floor flag in Z.",
+      "notes": {
+        "07C092": "Use a 16-bit index for the slot address.",
+        "07C095": "Read its terrain flags.",
+        "07C098": "Z clear means floor bit 2 is present.",
+        "07C09A": "Shrink the index without changing Z."
+      }
+    },
+    {
+      "at": "07BFE4",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Check the asymmetric integer capture window.",
+      "notes": {
+        "07BFE6": "Read the shell reference.",
+        "07BFED": "Subtract body X from shell X in 16 bits.",
+        "07BFF0": "Bias by 16 modulo 65536.",
+        "07BFF3": "Carry clear means unsigned result below 32, equivalent to delta in [-16,+15].",
+        "07BFF6": "Width restoration preserves carry."
+      }
+    },
+    {
+      "at": "07BFF9",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the referenced shell header and state bytes.",
+      "notes": {
+        "07BFFB": "Read the existing slot reference.",
+        "07BFFE": "Clear status and primary state together.",
+        "07C001": "Clear movement state and kick phase together. $1F56 itself remains unchanged here."
+      }
+    },
+    {
+      "at": "02DC2D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch shell primary state.",
+      "notes": {
+        "02DC2D": "Read the even state byte after the bank-zero trampoline.",
+        "02DC2F": "Select setup, active processing or retirement."
+      }
+    },
+    {
+      "at": "02DC38",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize shell speed, contact and script.",
+      "notes": {
+        "02DC3A": "Activate the shell for the next scan.",
+        "02DC3C": "Set initial terrain mode to 2.",
+        "02DC4D": "With the accumulator wide, bit 6 of +$11 feeds V.",
+        "02DC4F": "Set facing bit chooses -$0400, opposite the body launch.",
+        "02DC54": "Write the signed horizontal speed.",
+        "02DC59": "Write acceleration word $0040, clearing its high byte.",
+        "02DC5E": "Point at the ordinary shell descriptor.",
+        "02DC64": "Clear prior contact flags.",
+        "02DC66": "Allow an immediate kick test on the first active visit.",
+        "02DC6E": "Select script $14 in group $2E.",
+        "02DC72": "Finish setup without executing the active motion pass."
+      }
+    },
+    {
+      "at": "02DC76",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Run movement, conditionally process the player, then resolve weapons and terrain.",
+      "notes": {
+        "02DC78": "Call one of four handlers selected by +$02.",
+        "02DC80": "Zero player HP skips interaction, including the kick cooldown decrement.",
+        "02DC85": "A nonzero $1F36 also skips the entire player block.",
+        "02DC89": "Prime +$2C with $80 before contact.",
+        "02DC8B": "Apply player displacement first.",
+        "02DC8F": "Resolve player contact flags before trying a kick.",
+        "02DC93": "Cooldown and kick test both live inside these gates.",
+        "02DC96": "Both bypasses rejoin at the weapon pass.",
+        "02DC9A": "Refresh terrain flags for the next movement visit.",
+        "02DC9E": "Tail-call the common finalizer."
+      }
+    },
+    {
+      "at": "02DCAA",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Slide until the first side impact.",
+      "notes": {
+        "02DCAE": "No prior side contact goes directly to horizontal movement.",
+        "02DCB2": "Select bounce state $02.",
+        "02DCB6": "Request command $73.",
+        "02DCBC": "Set the floor impact counter to three.",
+        "02DCC0": "Request shake with argument $1E.",
+        "02DCCB": "Choose -$0100 when incoming horizontal speed is nonnegative.",
+        "02DCD0": "Store the reversed unit speed.",
+        "02DCD5": "Prime upward speed $0400.",
+        "02DCD9": "Only X advances on this release visit.",
+        "02DCDD": "The rest state points directly to this RTS and still executes the caller's contact passes."
+      }
+    },
+    {
+      "at": "02DCDE",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Check floor before walls on a bounce visit.",
+      "notes": {
+        "02DCE2": "Without floor bit 2, go directly to the side test.",
+        "02DCE6": "Request command $73 on floor contact.",
+        "02DCEC": "Switch to script $15.",
+        "02DCF0": "Consume one of three contacts.",
+        "02DCF2": "A remaining count goes to rebound math.",
+        "02DCF6": "Select rest on the third contact.",
+        "02DCF8": "Skip side response and integration on this contact."
+      }
+    },
+    {
+      "at": "02DCF9",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Compute the rebound and reverse at either side.",
+      "notes": {
+        "02DCF9": "Widen A and clear carry for the later addition.",
+        "02DD01": "Add -$0200 to the two's complement of previous upward speed.",
+        "02DD04": "Keep zero as well as positive results. Negative results become $0100.",
+        "02DD09": "Store the rebound before acceleration.",
+        "02DD11": "No side contact skips reversal.",
+        "02DD15": "A simultaneous side contact can request another $73.",
+        "02DD21": "Negate horizontal speed.",
+        "02DD25": "Apply acceleration and movement.",
+        "02DD29": "Apply the post-motion high-byte clamp."
+      }
+    },
+    {
+      "at": "02DD2C",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the kick once, then reuse the bounce routine.",
+      "notes": {
+        "02DD2E": "A nonzero kick phase branches to bounce without changing movement state $06.",
+        "02DD30": "Latch launch completion before writing the two velocities.",
+        "02DD37": "Bit 6 of saved facing +$37 sets V in wide BIT.",
+        "02DD39": "Set bit keeps +$0200, clear bit selects -$0200.",
+        "02DD3E": "Store horizontal speed from facing, independent of incoming player speed sign.",
+        "02DD43": "Set upward speed $0600.",
+        "02DD49": "Request command $73.",
+        "02DD4F": "Reset the floor contact budget.",
+        "02DD53": "Restore script $14.",
+        "02DD57": "No integration on the launch visit."
+      }
+    },
+    {
+      "at": "02DD58",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retire a shell through the shared projectile cleanup.",
+      "notes": {
+        "02DD58": "Primary state $04 jumps to cleanup, distinct from body-side slot clearing."
+      }
+    },
+    {
+      "at": "02DD5C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Limit downward speed using only the high byte.",
+      "notes": {
+        "02DD5E": "Compare $FB to the high byte of upward velocity.",
+        "02DD60": "Skip the write if the 8-bit subtraction sets N.",
+        "02DD62": "Write only the high byte. The fractional byte at +$1C survives."
+      }
+    },
+    {
+      "at": "02DD65",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Advance cooldown on eligible interaction visits.",
+      "notes": {
+        "02DD67": "At zero, evaluate the alternate contact box.",
+        "02DD69": "Otherwise decrement and return even if the result is zero."
+      }
+    },
+    {
+      "at": "02DD6C",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Swap in the kick box, check signed speed and remember player facing.",
+      "notes": {
+        "02DD71": "Use $DF21 instead of the usual $DF17 for this test.",
+        "02DD76": "Compare with the player record at $09D8.",
+        "02DD7A": "A miss restores the regular descriptor.",
+        "02DD7C": "Read only the high byte of player horizontal speed.",
+        "02DD84": "Unsigned (high + 2) mod 256 below four rejects signed high bytes -2 through +1.",
+        "02DD88": "Queue movement state $06 after movement already ran this visit.",
+        "02DD8A": "Arm its first-visit launch.",
+        "02DD8E": "Set a 30-visit cooldown.",
+        "02DD95": "Save only player facing bit 6.",
+        "02DD9A": "Restore the ordinary descriptor on success or failure.",
+        "02DD9C": "Restore 8-bit indices."
+      }
+    },
+    {
+      "at": "07B7DF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select an ascent phase.",
+      "notes": {
+        "07B7E1": "The fourth word targets the route decision."
+      }
+    },
+    {
+      "at": "07B84B",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Choose slow time or dive at the end of ascent.",
+      "notes": {
+        "07B84D": "Continue motion until the byte countdown expires.",
+        "07B852": "The recovery override in bit 0 bypasses both remaining tests.",
+        "07B854": "Default combat route is dive.",
+        "07B856": "Only the low counter byte is loaded. Counts 512 and 256 also pass the zero test.",
+        "07B858": "A nonzero low byte keeps the dive route.",
+        "07B85E": "Boss HP of ten or greater also keeps dive.",
+        "07B860": "Select slow-time route $10.",
+        "07B862": "Commit the route.",
+        "07B864": "Reset its phase.",
+        "07B86B": "Initialize the two-byte rotation value to one.",
+        "07B86F": "Continue vertical movement on the transition visit.",
+        "07B877": "Request pose graphics through the shared VRAM upload path when bit 7 of +$17 is set.",
+        "07B87B": "Finish through the trail routine."
+      }
+    },
+    {
+      "at": "07BAB0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the six phases of the special.",
+      "notes": {
+        "07BAB2": "Use byte offsets $00 through $0A, in steps of two."
+      }
+    },
+    {
+      "at": "07BAC1",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Ramp rotation and consume the recovery override.",
+      "notes": {
+        "07BAC1": "Clear carry and widen A.",
+        "07BAC8": "Add two to the word at +$3E.",
+        "07BACF": "Continue rotating below the unsigned threshold $0040.",
+        "07BAD3": "Select the hold phase.",
+        "07BAD7": "Clear the one-shot override in bit 0.",
+        "07BADB": "Write $40 into +$3E.",
+        "07BADD": "Write $40 separately into +$3F.",
+        "07BADF": "Sample a random byte.",
+        "07BAE8": "Store (random & 63) + 60, a countdown of 60 through 123.",
+        "07BAEA": "Tail-call one rotation pass."
+      }
+    },
+    {
+      "at": "07BAED",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Run three rotation passes on the final hold visit.",
+      "notes": {
+        "07BAEF": "A remaining count jumps directly to the final pass.",
+        "07BAF3": "Move to phase $06.",
+        "07BAF5": "Clear the two-byte angle with consecutive byte stores.",
+        "07BAF9": "First pass on expiration.",
+        "07BAFC": "Second pass on expiration.",
+        "07BAFF": "Common last pass."
+      }
+    },
+    {
+      "at": "07BB02",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Expose the body again.",
+      "notes": {
+        "07BB04": "Select phase $08.",
+        "07BB08": "Clear sheltered bit 6.",
+        "07BB0A": "Restore the body descriptor.",
+        "07BB0F": "Select script $09."
+      }
+    },
+    {
+      "at": "07BB14",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the roar transition.",
+      "notes": {
+        "07BB16": "Until the terminal bit, continue the current script.",
+        "07BB1A": "Select release phase $0A.",
+        "07BB1E": "Request command $70.",
+        "07BB24": "Switch to script $04.",
+        "07BB28": "Advance the script."
+      }
+    },
+    {
+      "at": "07BB2D",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Start slow time before requesting the separate effect.",
+      "notes": {
+        "07BB2F": "Wait for script completion.",
+        "07BB36": "Store the full 600-count duration.",
+        "07BB38": "Zero vertical speed.",
+        "07BB3E": "Request centered command $44.",
+        "07BB42": "Try to allocate the effect. Failure does not undo the counter write.",
+        "07BB45": "Select idle or falling through the floor branch."
+      }
+    },
+    {
+      "at": "07BB48",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the release animation while waiting.",
+      "notes": {
+        "07BB48": "Advance the script without arming the timer."
+      }
+    },
+    {
+      "at": "07BF57",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request the screen effect slot.",
+      "notes": {
+        "07BF57": "The same allocator as the shell returns a wide X register."
+      }
+    },
+    {
+      "at": "07BF5B",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize projectile $0C if allocation succeeded.",
+      "notes": {
+        "07BF5B": "Z clear skips the slot writes.",
+        "07BF5D": "Activate the slot.",
+        "07BF62": "Store effect ID $0C.",
+        "07BF65": "Restore byte indices."
+      }
+    },
+    {
+      "at": "07B62C",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish lethal contact from the normal timer path.",
+      "notes": {
+        "07B62C": "Resolve the player contact pass.",
+        "07B630": "Resolve weapon contact.",
+        "07B634": "Zero result takes the regular combat tail.",
+        "07B636": "Positive result takes the hurt path.",
+        "07B641": "Refresh the actor flags.",
+        "07B643": "Clear the player hold byte only. This is a byte store.",
+        "07B648": "Enter defeat.",
+        "07B650": "Write the room transition byte.",
+        "07B655": "Request command $21.",
+        "07B65D": "Choose the pose by the sign of the separation flags.",
+        "07B660": "Start the defeat pose.",
+        "07B664": "Branch past the timer call at $B693 directly to terrain."
+      }
+    },
+    {
+      "at": "07B68D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Apply slow-time timing on the ordinary combat tail.",
+      "notes": {
+        "07B68D": "Process push.",
+        "07B690": "Process flashing.",
+        "07B693": "Tick the timer here, including the ordinary update that arms it.",
+        "07B696": "The lethal path rejoins here, after the timer.",
+        "07B6A0": "Commit facing.",
+        "07B6A2": "Tail-call the common finalizer."
+      }
+    },
+    {
+      "at": "07BF19",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Pulse before decrement and hold only on odd frames with a remaining count.",
+      "notes": {
+        "07BF1E": "A living player preserves the incoming count.",
+        "07BF22": "When HP is zero, force the word to one with this store and the next clear.",
+        "07BF28": "Read both bytes of the timer.",
+        "07BF2A": "A count already at zero skips all gate writes and returns through $BF54.",
+        "07BF2F": "Skip the pulse unless the old count is divisible by 64.",
+        "07BF34": "Queue centered command $45. The helper saves and restores processor status.",
+        "07BF38": "Decrement the full word. A fresh 600 becomes 599.",
+        "07BF3C": "Z from DEC survives SEP. A newly expired count clears both gates.",
+        "07BF43": "Even frame also clears both gates.",
+        "07BF47": "On an odd frame with time left, write one to the player hold.",
+        "07BF4A": "Write one to the player weapon hold."
+      }
+    },
+    {
+      "at": "07BF4E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Release both gates on expiry or an even active visit.",
+      "notes": {
+        "07BF4E": "Clear the player hold.",
+        "07BF51": "Clear the weapon hold."
+      }
+    },
+    {
+      "at": "07BF54",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Restore byte mode on both exit paths.",
+      "notes": {
+        "07BF54": "The zero-entry branch arrives with wide A. Fallthrough from $BF51 already has byte A. SEP uses a fixed-width operand either way."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Enemy direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Combat route offset in bytes, even values $00 through $18.",
+      "refs": [
+        "07B5E3"
+      ]
+    },
+    {
+      "base": "Enemy projectile pool",
+      "offset": "$1318 + $40 * i",
+      "size": 2,
+      "meaning": "Header at each of eight records, i from 0 through 7. The allocator tests the word. The active scan tests just its low byte.",
+      "refs": [
+        "00DB21",
+        "00D162"
+      ]
+    },
+    {
+      "base": "Enemy projectile direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Projectile ID doubled by the dispatcher before indexing the word table.",
+      "refs": [
+        "00D1BA"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Route-specific phase byte. Generally an even offset. Rejoin increments it as a one-time flag.",
+      "refs": [
+        "07BB4D",
+        "07BD2A",
+        "07BD43"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Facing bit $40 copied into the shell and toggled on running recovery.",
+      "refs": [
+        "07BFB6",
+        "07BD1C"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Bit 7 marks detachment. Bit 0 forces the next special on recovery.",
+      "refs": [
+        "07BCB0",
+        "07BCB4",
+        "07BD2E",
+        "07BD32"
+      ]
+    },
+    {
+      "base": "Room RAM",
+      "offset": "$1F56",
+      "size": 2,
+      "meaning": "Little-endian slot base in the current data bank, updated only after successful shell allocation. Indexed loads add field offsets to the address itself.",
+      "refs": [
+        "07BFBB",
+        "07BFE6",
+        "07BFFB",
+        "07C092"
+      ]
+    },
+    {
+      "base": "Referenced shell slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied on spawn and compared with body X with wraparound.",
+      "refs": [
+        "07BFC2",
+        "07BFE9"
+      ]
+    },
+    {
+      "base": "Referenced shell slot",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain result. Bit 2 is required for recovery on both routes.",
+      "refs": [
+        "07C095"
+      ]
+    },
+    {
+      "base": "Shell direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary dispatch offset. $00 initializes, $02 is active and $04 retires.",
+      "refs": [
+        "02DC2D",
+        "02DC3A"
+      ]
+    },
+    {
+      "base": "Shell direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Motion offset. $00 slide, $02 bounce, $04 rest, $06 kick with subsequent bounce behavior.",
+      "refs": [
+        "02DC76",
+        "02DCB2",
+        "02DCF6",
+        "02DD88"
+      ]
+    },
+    {
+      "base": "Shell direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Kick phase. The first dispatch increments zero to one. Later dispatches branch straight to bounce.",
+      "refs": [
+        "02DD2C",
+        "02DD30",
+        "02DD8A"
+      ]
+    },
+    {
+      "base": "Shell direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal velocity, initialized opposite the body and later selected by player facing on kick.",
+      "refs": [
+        "02DC54",
+        "02DCD0",
+        "02DD21",
+        "02DD3E"
+      ]
+    },
+    {
+      "base": "Shell direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 upward velocity. The downward limiter writes only the high byte.",
+      "refs": [
+        "02DCD5",
+        "02DD09",
+        "02DD43",
+        "02DD62"
+      ]
+    },
+    {
+      "base": "Shell direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision descriptor word. The ordinary and temporary kick descriptors are catalogued in bank $06 at $DF17 and $DF21.",
+      "refs": [
+        "02DC5E",
+        "02DD71",
+        "02DD9A"
+      ]
+    },
+    {
+      "base": "Shell direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Saved player facing bit $40, tested as V through a 16-bit read beginning at +$36.",
+      "refs": [
+        "02DD95",
+        "02DD37"
+      ]
+    },
+    {
+      "base": "Shell direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Remaining floor contacts, reset to three on first wall response or a kick.",
+      "refs": [
+        "02DCBC",
+        "02DCF0",
+        "02DD4F"
+      ]
+    },
+    {
+      "base": "Shell direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Kick cooldown counted only when the interaction block runs.",
+      "refs": [
+        "02DC66",
+        "02DD65",
+        "02DD69",
+        "02DD8E"
+      ]
+    },
+    {
+      "base": "Room RAM",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "A nonzero value bypasses displacement, player flags, kick and its cooldown. It does not bypass the subsequent weapon or terrain passes.",
+      "refs": [
+        "02DC82"
+      ]
+    },
+    {
+      "base": "Player record",
+      "offset": "$09F3",
+      "size": 1,
+      "meaning": "Signed high byte of horizontal speed. With overlap, raw 8.8 values <= -513 or >= 512 are eligible.",
+      "refs": [
+        "02DD7C",
+        "02DD84"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Little-endian slow counter. The rise check uses only the low byte. Release, pulses and decrement operate on the full word.",
+      "refs": [
+        "07B856",
+        "07BB36",
+        "07BF28",
+        "07BF38"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Current boss HP. Values below ten allow the unforced special if the counter low byte is clear.",
+      "refs": [
+        "07B85A"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Countdown in visits to the current phase, including ascent and the random rotation hold.",
+      "refs": [
+        "07B84B",
+        "07BAE8",
+        "07BAED"
+      ]
+    },
+    {
+      "base": "Frame RAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Low byte of the logic frame, tested for odd parity after decrement.",
+      "refs": [
+        "07BF3E"
+      ]
+    },
+    {
+      "base": "Player record",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "Player HP in bits 0 through 6. Zero suppresses shell interaction and forces a final slow-time decrement.",
+      "refs": [
+        "02DC7B",
+        "07BF19"
+      ]
+    },
+    {
+      "base": "Room RAM",
+      "offset": "$1F24",
+      "size": 1,
+      "meaning": "Player update hold. Cleared directly on lethal boss damage. Normal timer code writes a one for an odd frame with time remaining.",
+      "refs": [
+        "07B643",
+        "07BF47",
+        "07BF4E"
+      ]
+    },
+    {
+      "base": "Room RAM",
+      "offset": "$1F25",
+      "size": 1,
+      "meaning": "Weapon update hold. Timer writes match $1F24. The lethal branch skips this pair of writes.",
+      "refs": [
+        "07BF4A",
+        "07BF51"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FBC8",
+      "width": 2,
+      "bank": "00",
+      "target": "00FCEF",
+      "use": "00D225",
+      "meaning": "Enemy event $1D, word at $FB8E + 2*$1D."
+    },
+    {
+      "at": "00FCF0",
+      "width": 3,
+      "target": "07B3D3",
+      "use": "00FCEF",
+      "meaning": "Long entry for Crystal Snail."
+    },
+    {
+      "at": "07B3DA",
+      "width": 2,
+      "bank": "07",
+      "target": "07B5DF",
+      "use": "07B3D5",
+      "meaning": "Primary offset $02 selects combat."
+    },
+    {
+      "at": "00FA4F",
+      "width": 2,
+      "bank": "00",
+      "target": "00FAD4",
+      "use": "00D1BE",
+      "meaning": "Projectile $0C, word at $FA37 + 2*$0C."
+    },
+    {
+      "at": "00FA51",
+      "width": 2,
+      "bank": "00",
+      "target": "00FAD9",
+      "use": "00D1BE",
+      "meaning": "Projectile $0D, next word."
+    },
+    {
+      "at": "00FAD5",
+      "width": 3,
+      "target": "01CEAE",
+      "use": "00FAD4",
+      "meaning": "Long entry for the screen effect."
+    },
+    {
+      "at": "00FADA",
+      "width": 3,
+      "target": "02DC2D",
+      "use": "00FAD9",
+      "meaning": "Long entry for the detached shell."
+    },
+    {
+      "at": "07B6B8",
+      "width": 2,
+      "bank": "07",
+      "target": "07BB4D",
+      "use": "07B5E5",
+      "meaning": "Combat offset $12, dislodged body."
+    },
+    {
+      "at": "07BB56",
+      "width": 2,
+      "bank": "07",
+      "target": "07BB81",
+      "use": "07BB4F",
+      "meaning": "Ejection phase $04, countdown."
+    },
+    {
+      "at": "07BBA0",
+      "width": 2,
+      "bank": "07",
+      "target": "07BF9D",
+      "use": "07BB9F",
+      "meaning": "Tail call for shell allocation."
+    },
+    {
+      "at": "07BF9E",
+      "width": 3,
+      "target": "00DB1C",
+      "use": "07BF9D",
+      "meaning": "Request the first vacant projectile slot."
+    },
+    {
+      "at": "07B6BA",
+      "width": 2,
+      "bank": "07",
+      "target": "07BC06",
+      "use": "07B5E5",
+      "meaning": "Combat offset $14, jumping pursuit."
+    },
+    {
+      "at": "07BC11",
+      "width": 2,
+      "bank": "07",
+      "target": "07BC8B",
+      "use": "07BC08",
+      "meaning": "Jump phase $06, recovery test."
+    },
+    {
+      "at": "07B6BC",
+      "width": 2,
+      "bank": "07",
+      "target": "07BCC4",
+      "use": "07B5E5",
+      "meaning": "Combat offset $16, running pursuit."
+    },
+    {
+      "at": "07BCCD",
+      "width": 2,
+      "bank": "07",
+      "target": "07BCFF",
+      "use": "07BCC6",
+      "meaning": "Run phase $04, recovery test."
+    },
+    {
+      "at": "07B6BE",
+      "width": 2,
+      "bank": "07",
+      "target": "07BD26",
+      "use": "07B5E5",
+      "meaning": "Combat offset $18, rejoin."
+    },
+    {
+      "at": "07BC90",
+      "width": 2,
+      "bank": "07",
+      "target": "07C090",
+      "use": "07BC8F",
+      "meaning": "Test the floor flag on the jump path."
+    },
+    {
+      "at": "07BD06",
+      "width": 2,
+      "bank": "07",
+      "target": "07BFE4",
+      "use": "07BD05",
+      "meaning": "Test the X window on the run path."
+    },
+    {
+      "at": "07BD1F",
+      "width": 2,
+      "bank": "07",
+      "target": "07BFF9",
+      "use": "07BD1E",
+      "meaning": "Remove the referenced shell."
+    },
+    {
+      "at": "02DC32",
+      "width": 2,
+      "bank": "02",
+      "target": "02DC38",
+      "use": "02DC2F",
+      "meaning": "Primary offset $00, setup."
+    },
+    {
+      "at": "02DC34",
+      "width": 2,
+      "bank": "02",
+      "target": "02DC76",
+      "use": "02DC2F",
+      "meaning": "Primary offset $02, active."
+    },
+    {
+      "at": "02DC36",
+      "width": 2,
+      "bank": "02",
+      "target": "02DD58",
+      "use": "02DC2F",
+      "meaning": "Primary offset $04, retirement."
+    },
+    {
+      "at": "02DCA2",
+      "width": 2,
+      "bank": "02",
+      "target": "02DCAA",
+      "use": "02DC78",
+      "meaning": "Motion offset $00, slide."
+    },
+    {
+      "at": "02DCA4",
+      "width": 2,
+      "bank": "02",
+      "target": "02DCDE",
+      "use": "02DC78",
+      "meaning": "Motion offset $02, bounce."
+    },
+    {
+      "at": "02DCA6",
+      "width": 2,
+      "bank": "02",
+      "target": "02DCDD",
+      "use": "02DC78",
+      "meaning": "Motion offset $04 selects the RTS of slide, leaving interaction active."
+    },
+    {
+      "at": "02DCA8",
+      "width": 2,
+      "bank": "02",
+      "target": "02DD2C",
+      "use": "02DC78",
+      "meaning": "Motion offset $06, launch or bounce according to +$03."
+    },
+    {
+      "at": "02DD2A",
+      "width": 2,
+      "bank": "02",
+      "target": "02DD5C",
+      "use": "02DD29",
+      "meaning": "Clamp after integration."
+    },
+    {
+      "at": "02DC94",
+      "width": 2,
+      "bank": "02",
+      "target": "02DD65",
+      "use": "02DC93",
+      "meaning": "Gated kick and cooldown routine."
+    },
+    {
+      "at": "02DD59",
+      "width": 3,
+      "target": "00DB67",
+      "use": "02DD58",
+      "meaning": "Projectile retirement."
+    },
+    {
+      "at": "07B6AC",
+      "width": 2,
+      "bank": "07",
+      "target": "07B7DF",
+      "use": "07B5E5",
+      "meaning": "Combat offset $06, ascent."
+    },
+    {
+      "at": "07B7EA",
+      "width": 2,
+      "bank": "07",
+      "target": "07B84B",
+      "use": "07B7E1",
+      "meaning": "Rise phase $06, route decision."
+    },
+    {
+      "at": "07B6B6",
+      "width": 2,
+      "bank": "07",
+      "target": "07BAB0",
+      "use": "07B5E5",
+      "meaning": "Combat offset $10, time control."
+    },
+    {
+      "at": "07BAB5",
+      "width": 2,
+      "bank": "07",
+      "target": "07B893",
+      "use": "07BAB2",
+      "meaning": "Special phase $00 shares rotation setup with the dive."
+    },
+    {
+      "at": "07BAB7",
+      "width": 2,
+      "bank": "07",
+      "target": "07BAC1",
+      "use": "07BAB2",
+      "meaning": "Special phase $02, accelerate."
+    },
+    {
+      "at": "07BAB9",
+      "width": 2,
+      "bank": "07",
+      "target": "07BAED",
+      "use": "07BAB2",
+      "meaning": "Special phase $04, hold."
+    },
+    {
+      "at": "07BABB",
+      "width": 2,
+      "bank": "07",
+      "target": "07BB02",
+      "use": "07BAB2",
+      "meaning": "Special phase $06, open."
+    },
+    {
+      "at": "07BABD",
+      "width": 2,
+      "bank": "07",
+      "target": "07BB14",
+      "use": "07BAB2",
+      "meaning": "Special phase $08, roar."
+    },
+    {
+      "at": "07BABF",
+      "width": 2,
+      "bank": "07",
+      "target": "07BB2D",
+      "use": "07BAB2",
+      "meaning": "Special phase $0A, release."
+    },
+    {
+      "at": "07BB43",
+      "width": 2,
+      "bank": "07",
+      "target": "07BF57",
+      "use": "07BB42",
+      "meaning": "Allocate the separate effect after arming the timer."
+    },
+    {
+      "at": "07BF58",
+      "width": 3,
+      "target": "00DB1C",
+      "use": "07BF57",
+      "meaning": "Enemy projectile pool."
+    },
+    {
+      "at": "07B694",
+      "width": 2,
+      "bank": "07",
+      "target": "07BF19",
+      "use": "07B693",
+      "meaning": "Normal combat call to the timer."
+    },
+    {
+      "at": "07BF35",
+      "width": 3,
+      "target": "008549",
+      "use": "07BF34",
+      "meaning": "Centered pulse command entry."
+    }
+  ],
+  "gaps": [
+    "Static decoding only. No movie, emulator or room-state trace verifies frame order, missed allocations or retained hold bytes on defeat.",
+    "$07:BFA1 skips the $1F56 store when the slot pool is full. Whether the fight can actually exhaust that pool, or later logic repairs the reference, is unresolved.",
+    "The managed shell decrements cooldown unconditionally during active Advance calls. Check host call scheduling against the native HP and $1F36 gates before treating this as a runtime discrepancy.",
+    "The screen effect slot is separate from the boss countdown. Its rendering and lifetime, global cleanup of the weapon hold and inputs to $1F36 are outside this review."
+  ]
+}
