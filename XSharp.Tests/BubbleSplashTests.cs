@@ -83,6 +83,21 @@ public sealed class BubbleSplashTests
             Assert.Equal(new byte[] { 0, 0, 7, 7 }, rom.Read(box, 4));
     }
 
+    [X2SourceFact]
+    public void OrdinaryBurstRequestsExpandingVaporOnlyWithFloatTimeRemaining()
+    {
+        var rom = XSharp.Tools.Enemies.RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
+        // LDA $37, BEQ to RTS, JSR $9130. The charged selector returns directly.
+        Assert.Equal(Convert.FromHexString("A537F00320309160"), rom.Read(0x01910F, 8));
+        Assert.Equal(Convert.FromHexString("2290C60860"), rom.Read(0x01A0DC, 5));
+        Assert.Equal(0x00DA97, rom.Number(0x019131, 3)); // Allocate a large effect.
+        int actor = rom.Number(0x01913A);
+        Assert.Equal(0x31, actor);
+        Assert.Equal(Convert.FromHexString("9E0B00"), rom.Read(0x01913E, 3)); // STZ subtype.
+        int dispatch = rom.Number(0x00F653 + actor * 2, 2);
+        Assert.Equal(0x01F177, rom.Number(dispatch + 1, 3));
+    }
+
     [Fact]
     public void MotionAndAnimationSelectorsCoverAllSevenSlotsAndAllLaunchRolls()
     {

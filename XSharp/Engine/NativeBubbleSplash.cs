@@ -1,6 +1,7 @@
 using System.Linq;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Players;
 
@@ -32,6 +33,8 @@ public abstract partial class BaseEngine
         PrecachePalette("X2 Bubble Splash Player", BuildNativeWeaponPlayerPalette(player, OriginalGame.X2));
         BubbleProgram = new X2BubbleProgram(stream);
         UploadObjectGroup(CreateSpriteSheet(BubbleSheet, true, true), poses);
+        PrecacheEntityAssets<SnesObjectPoolController>();
+        PrecacheEntityAssets<X2WaterVaporEffect>();
     }
 
     internal bool BubbleShieldActive(Player player) =>

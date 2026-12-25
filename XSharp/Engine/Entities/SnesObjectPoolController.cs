@@ -169,8 +169,26 @@ public sealed class SnesObjectPoolController : Entity
     public static SnesObjectPoolController GetOrCreate(BaseEngine engine, int startAddress, int slotSize, int capacity)
         => GetOrCreate(engine, startAddress, slotSize, capacity, null);
 
+    // The first effect in a pool needs an extra entity for the pool controller.
+    // Existing pools may still allocate the last available engine entity.
+    internal static bool TryGetEffectPool(BaseEngine engine, int startAddress, int slotSize, int capacity,
+        out ContentObjectSlotPool pool)
+    {
+        pool = null;
+        if (engine.Entities.Count >= Consts.MAX_ENTITIES)
+            return false;
+        if (!engine.UseOriginalObjectSlots)
+            return true;
+        pool = GetOrCreate(engine, startAddress, slotSize, capacity, null, leaveRoomForActor: true)?.Pool;
+        return pool is { HasFree: true };
+    }
+
     internal static SnesObjectPoolController GetOrCreate(BaseEngine engine, int startAddress, int slotSize,
-        int capacity, OriginalGame? addressSpace)
+        int capacity, OriginalGame? addressSpace) =>
+        GetOrCreate(engine, startAddress, slotSize, capacity, addressSpace, leaveRoomForActor: false);
+
+    private static SnesObjectPoolController GetOrCreate(BaseEngine engine, int startAddress, int slotSize,
+        int capacity, OriginalGame? addressSpace, bool leaveRoomForActor)
     {
         ArgumentNullException.ThrowIfNull(engine);
         foreach (var candidate in engine.Entities.OfType<SnesObjectPoolController>())
@@ -181,6 +199,8 @@ public sealed class SnesObjectPoolController : Entity
             if (startAddress < candidate.StartAddress + candidate.SlotSize * candidate.Capacity && candidate.StartAddress < startAddress + slotSize * capacity)
                 throw new InvalidOperationException("Native object pool ranges must not overlap.");
         }
+        if (leaveRoomForActor && engine.Entities.Count >= Consts.MAX_ENTITIES - 1)
+            return null;
         // Validate new pools before allocating an entity. Cached requests,
         // including each part of a volley, need no scratch pool.
         var validated = new ContentObjectSlotPool(startAddress, slotSize, capacity, engine.UseOriginalObjectSlots);

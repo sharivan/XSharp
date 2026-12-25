@@ -358,13 +358,15 @@ try {
                 XSHARP_BUSTER = 'x3'
                 XSHARP_ARMOR_ARMS = 'x3'
             }
-            $bubbleArgs = $bombArgs.Clone()
-            $bubbleArgs[0] = Join-Path $sandboxLevels 'X2/01.xlevel'
-            $bubbleArgs[2] = '--bubble-splash'
-            Invoke-PlayerStartupTest "bubble-splash-slots-$slots" $bubbleArgs @{
-                XSHARP_PLAYER = 'x2'
-                XSHARP_BUSTER = 'x2'
-                XSHARP_ARMOR_ARMS = 'x2'
+            foreach ($weapon in 'bubble-splash', 'speed-burner') {
+                $x2Args = $bombArgs.Clone()
+                $x2Args[0] = Join-Path $sandboxLevels 'X2/01.xlevel'
+                $x2Args[2] = "--$weapon"
+                Invoke-PlayerStartupTest "$weapon-slots-$slots" $x2Args @{
+                    XSHARP_PLAYER = 'x2'
+                    XSHARP_BUSTER = 'x2'
+                    XSHARP_ARMOR_ARMS = 'x2'
+                }
             }
             $rayArgs = $bombArgs.Clone()
             $rayArgs[2] = '--ray-splasher'

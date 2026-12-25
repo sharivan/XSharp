@@ -5,7 +5,8 @@ using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
 namespace XSharp.Gameplay.X2;
 
 /// <summary>Native large actor31, $01:F177..F1BA. Shared by underwater
-/// Speed Burner emissions. Initialization is not a movement/draw update.
+/// Speed Burner emissions and early Bubble Splash impacts.
+/// Movement and drawing begin after initialization.
 /// Retirement checks the old script marker, not the new frame's duration.</summary>
 [Serializable]
 public sealed class X2WaterVaporControl

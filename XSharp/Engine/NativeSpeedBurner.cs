@@ -64,9 +64,8 @@ public abstract partial class BaseEngine
     }
     internal void EmitSpeedBurnerTrail(X2SpeedBurnerWeapon parent, Vector origin)
     {
-        if(Entities.Count>=Consts.MAX_ENTITIES)return;
-        var pool=UseOriginalObjectSlots?SnesObjectPoolController.GetOrCreate(this,0xB48,32,12).Pool:null;
-        if(pool is {HasFree:false})return;
+        if (!SnesObjectPoolController.TryGetEffectPool(this, 0xB48, 32, 12, out var pool))
+            return;
         X2SpeedBurnerTrailEffect effect=Entities.Create<X2SpeedBurnerTrailEffect>(new
         {Origin=origin.RoundToFloor(),Direction=parent.Direction,Layer=parent.Layer});
         if(pool!=null)
@@ -81,9 +80,8 @@ public abstract partial class BaseEngine
         // The native loop reserves upper81 before lower80 and stops on failure.
         foreach(bool lower in new[]{false,true})
         {
-            if(Entities.Count>=Consts.MAX_ENTITIES)return;
-            var pool=UseOriginalObjectSlots?SnesObjectPoolController.GetOrCreate(this,0xB48,32,12).Pool:null;
-            if(pool is {HasFree:false})return;
+            if (!SnesObjectPoolController.TryGetEffectPool(this, 0xB48, 32, 12, out var pool))
+                return;
             X2SpeedBurnerPlumeEffect effect=Entities.Create<X2SpeedBurnerPlumeEffect>(new
             {Emitter=parent,LowerOrbit=lower,Origin=origin.RoundToFloor(),Direction=parent.Direction,Layer=parent.Layer});
             if(pool!=null)
@@ -96,9 +94,8 @@ public abstract partial class BaseEngine
     }
     internal void EmitX2WaterVapor(Vector origin,Direction direction,int layer,bool scatter=false)
     {
-        if(Entities.Count>=Consts.MAX_ENTITIES)return;
-        var pool=UseOriginalObjectSlots?SnesObjectPoolController.GetOrCreate(this,0x1818,32,40).Pool:null;
-        if(pool is {HasFree:false})return;
+        if (!SnesObjectPoolController.TryGetEffectPool(this, 0x1818, 32, 40, out var pool))
+            return;
         X2WaterVaporEffect effect=Entities.Create<X2WaterVaporEffect>(new{Direction=direction,Layer=layer});
         if(pool!=null)
         {

@@ -1,3 +1,7 @@
+using XSharp.Engine;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Entities.Logical;
 using XSharp.Gameplay.X2;
 using XSharp.Math.Fixed;
 using XSharp.Serialization;
@@ -5,6 +9,50 @@ using System.Text.Json;
 using Xunit;
 
 namespace XSharp.Tests;
+
+public partial class LadderGapPhysicsTests
+{
+    [Theory]
+    [InlineData(false, false, 1, true)]
+    [InlineData(true, true, 1, true)]
+    [InlineData(true, true, 0, false)]
+    [InlineData(true, false, 2, true)]
+    [InlineData(true, false, 1, false)]
+    public void OptionalEffectAdmissionReservesOnlyMissingEntities(bool slots, bool cached, int free, bool admitted)
+    {
+        engine.UseOriginalObjectSlots = slots;
+        var existing = cached ? SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool : null;
+        while (engine.Entities.Count < Consts.MAX_ENTITIES - free)
+            engine.Entities.Create<LogicalTimer>();
+        int count = engine.Entities.Count;
+
+        Assert.Equal(admitted, SnesObjectPoolController.TryGetEffectPool(engine, 0x1818, 32, 40, out var pool));
+        Assert.Equal(count + (admitted && slots && !cached ? 1 : 0), engine.Entities.Count);
+        if (admitted && cached)
+            Assert.Same(existing, pool);
+        Assert.Equal(admitted && slots, pool != null);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void FirstVaporRequestNeedsRoomForBothPoolAndEffect(bool scatter)
+    {
+        ConsoleForTest();
+        engine.UseOriginalObjectSlots = true;
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.RNG))!.SetValue(engine, new RNG(0x7926));
+        while (engine.Entities.Count < Consts.MAX_ENTITIES - 1)
+            engine.Entities.Create<LogicalTimer>();
+        int count = engine.Entities.Count;
+        var seed = engine.RNG.Value;
+
+        engine.EmitX2WaterVapor((23, 42), Direction.LEFT, 0, scatter);
+
+        Assert.Equal(count, engine.Entities.Count);
+        Assert.DoesNotContain(engine.Entities, e => e is X2WaterVaporEffect);
+        Assert.Equal(seed, engine.RNG.Value);
+    }
+}
 
 public sealed class X2SpeedBurnerWaterTests
 {

@@ -208,6 +208,9 @@ public sealed class X2BubbleSplashWeapon : X2SpecialWeapon, INativeWeaponAttack
         phase = Phase.Burst;
         Velocity = Vector.NULL_VECTOR;
         Damage = 0;
+        // $01:910F skips the large $31 vapor request after the last float tick.
+        if (!Charged && timer != 0)
+            Engine.EmitX2WaterVapor(Origin, Direction, Layer);
     }
 
     public override bool CanHit(Enemy enemy) => Damage > 0 && X2BusterControl.Intersects(Hitbox, enemy.Hitbox);

@@ -28,6 +28,17 @@ Neither the runtime nor the X1 demo requires an X2 cartridge.
   expansion script. $01:9170 applies $0C upward acceleration in air and
   $40 on collision material $0D. $01:90FC selects the impact script and
   cue $41.
+- At $01:910F the ordinary burst reads the float counter at +$37. A
+  nonzero counter calls $01:9130. Natural expiry skips the call, and
+  the charged burst at $01:A0D2 only selects its animation. The early
+  burst requests a large effect through $00:DA97. On success it writes
+  actor $31, subtype zero, copies the source flags from +$11 and copies
+  the integer halves of Y and X. The slot retains its own fractions.
+  Failure drops only the effect and consumes no random number.
+- The table at $00:F653 resolves $31 through $00:F7CC to $01:F177.
+  This is the expanding vapor shared with [Speed Burner](../x2-speed-burner/).
+  It starts on image 3, hidden, then rises for 24 updates with an upward
+  acceleration of $10 subpixels per update and no horizontal motion.
 - $01:9F2F creates an invisible emitter. $01:9F74 attempts one replacement
   per update, charging another $20 only on allocation. Subtraction that
   lands on zero succeeds. Borrow schedules disposal. The emitter requests
@@ -56,6 +67,15 @@ reflection, exhaustion and 80 replay updates after restoring a save.
 Two jumps from the same restored state, with the player center on a water
 cell, verify three extra pixels of lift on jump entry with the emitter.
 
+The impact check calls reflection twice on one ordinary bubble. It
+requires one independent effect, the initial hidden pose and the next
+24 positions, velocities and poses from the large $31 behavior, followed
+by retirement. It checks that natural expiry, a charged impact and
+exhaustion of the 40 original effect slots create no vapor. The animation
+reference comes from the [existing vapor capture](../x2-speed-burner/native-water.json).
+The test drives the impact directly and does not measure its timing
+against an enemy in an original Bubble Splash recording.
+
 ## Save and transition regressions
 
 The repeat timer is a named field so earlier positional player saves keep
@@ -72,5 +92,5 @@ are XSharp lifecycle checks. Native exit timing still needs a recording.
 These checks use static source data and muted headless execution.
 A full original movie comparison is pending. In particular, verify
 underwater jump displacement against terrain pushout, relative draw order,
-impact spark allocation ($01:9130), exact object-pass scheduling and
+exact object-pass scheduling on impact and
 charged bubbles that outlive the original emitter record.

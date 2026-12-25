@@ -211,6 +211,13 @@ are documented in `ThirdParty/NLayer/README.md`.
 
 ## Original-game regression references
 
+With the LevelSmoke host and the three game packages, the X2/01 phases
+exercise both [Bubble Splash](../parity/x2-bubble-splash/README.md)
+and [Speed Burner](../parity/x2-speed-burner/README.md) with the original
+slot limit enabled and disabled. The weapons share the large $31 vapor
+effect. The managed tests also cover the last available entity slot with
+a new or existing pool. These are controller and packaged-level checks.
+
 The strict X1 clips preserve reviewed source receipts, original controller
 states/animation transitions, stored velocities, subpixel position and imported
 collision geometry. This includes wall stops from the user's Kuwanger movie,

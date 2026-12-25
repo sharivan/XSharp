@@ -1,5 +1,7 @@
 using XSharp.Engine;
 using XSharp.Engine.Collision;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Math.Fixed;
@@ -17,6 +19,8 @@ internal static class BubbleSplashSmoke
         }
         X2BubbleSplashWeapon[] Shots() => engine.Entities.OfType<X2BubbleSplashWeapon>()
             .Where(w => !w.MarkedToRemove && (w.Alive || w.Spawning)).OrderBy(w => w.Slot).ToArray();
+        X2WaterVaporEffect[] Vapor() => engine.Entities.OfType<X2WaterVaporEffect>()
+            .Where(v => !v.MarkedToRemove && (v.Alive || v.Spawning)).ToArray();
         int Energy() => engine.GetWeaponEnergy(id);
         string Snapshot() => Energy() + string.Join("|", Shots().Select(w =>
             $"{w.Slot},{w.Origin},{w.Velocity},{w.CurrentAnimation.CurrentFrame},{w.Visible},{w.Damage},{w.Delay}"));
@@ -45,6 +49,59 @@ internal static class BubbleSplashSmoke
         Tick(Keys.RIGHT);
         Tick();
         int initial = Energy();
+        using (var clean = Save())
+        {
+            Tick(Keys.SHOT);
+            var shot = Shots().Single();
+            var contact = shot.Origin.RoundToFloor();
+            var seed = engine.RNG.Value;
+            shot.Reflect();
+            shot.Reflect();
+            Check(Vapor().Length == 1, "early ordinary burst must request exactly one expanding vapor");
+            var vapor = Vapor().Single();
+            Check(!vapor.Compact && vapor.Origin.RoundToFloor() == contact && vapor.Layer == shot.Layer &&
+                (vapor.NativeSlot.Address != 0) == engine.UseOriginalObjectSlots &&
+                seed == engine.RNG.Value, "impact vapor origin, pool and RNG");
+            Tick();
+            Check(!vapor.Visible && vapor.Velocity.Y == 0 && vapor.CurrentAnimation.CurrentFrame == 3,
+                "impact vapor initializer");
+            var start = vapor.Origin;
+            // Same large $31 subtype 0 as docs/parity/x2-speed-burner/native-water.json.
+            int[] poses = [3,3,3,3,3, 4,4,4,4,4, 5,5,5,5,5, 6,6,6, 7,7,7, 31,31,31];
+            for (int i = 1; i <= poses.Length; i++)
+            {
+                Tick();
+                Check(vapor.Alive && vapor.Visible && vapor.Velocity.Y == FixedSingle.FromSubpixels(-16 * i)
+                    && vapor.Origin.X == start.X && vapor.Origin.Y == start.Y - FixedSingle.FromSubpixels(8 * i * (i + 1))
+                    && vapor.CurrentAnimation.CurrentFrame == poses[i - 1], $"independent expanding vapor tick {i}");
+            }
+            Tick();
+            Check(Vapor().Length == 0, "impact vapor retirement");
+
+            Load(clean);
+            Tick(Keys.SHOT);
+            for (int i = 0; i < 128 && Shots().Length != 0; i++)
+            {
+                Tick();
+                Check(Vapor().Length == 0, "timer expiry must not emit impact vapor");
+            }
+            Check(Shots().Length == 0, "ordinary bubble retirement");
+            Load(clean);
+            if (engine.UseOriginalObjectSlots)
+            {
+                Tick(Keys.SHOT);
+                shot = Shots().Single();
+                // Synthetic owners cannot alias real entities. Restore the clean pool before continuing.
+                var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
+                for (int i = 0; i < 40 && pool.HasFree; i++)
+                    Check(pool.TryAllocate(Consts.MAX_ENTITIES + i, out _), "large effect slot setup");
+                seed = engine.RNG.Value;
+                shot.Reflect();
+                Check(!pool.HasFree && shot.Damage == 0 && Vapor().Length == 0 && seed == engine.RNG.Value,
+                    "a full large effect pool should skip only the vapor");
+                Load(clean);
+            }
+        }
         for (int i = 1; i <= 180; i++)
         {
             Tick(Keys.SHOT);
@@ -137,7 +194,7 @@ internal static class BubbleSplashSmoke
         }
         var bubble = Shots().First(w => w.Orbiting);
         bubble.Reflect();
-        Check(bubble.Damage == 0, "burst");
+        Check(bubble.Damage == 0 && Vapor().Length == 0, "charged orbit burst must not emit impact vapor");
         engine.TrySetWeaponEnergy(id, 32);
         for (int i = 0; i < 200 && Shots().Any(w => w.Emitter); i++) Tick();
         Check(!Shots().Any(w => w.Emitter) && Energy() == 0, "energy exhaustion");
@@ -168,7 +225,7 @@ internal static class BubbleSplashSmoke
         engine.Player.StartTeleporting(false);
         Tick();
         Check(Shots().Contains(left), "released ordinary shot disappeared on departure");
-        Console.WriteLine("PASS Bubble Splash repeat, both directions, water, orbit, replacement, replay, departure, impact and exhaustion.");
+        Console.WriteLine("PASS Bubble Splash repeat, both directions, water, orbit, replacement, replay, departure, early burst vapor, expiry and exhaustion.");
         return 0;
     }
 }
