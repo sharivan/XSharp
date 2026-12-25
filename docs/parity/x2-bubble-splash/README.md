@@ -51,6 +51,23 @@ Neither the runtime nor the X1 demo requires an X2 cartridge.
   after 29 rows terminates the orbit. The two queues are represented by
   moving the bubble in front of or behind the player.
 
+## Waiting bubbles and collision
+
+The X2 child initializer clears +$30 at $01:A033 and installs the hit
+descriptor $B83D at $01:A042. The standard receiver checks its own +$0E
+at $08:D7A8. The loop at $08:D7AC then checks the occupied weapon record
+and its +$30 collision gate. $08:D865 reads both +$20 descriptors. A
+waiting child can already hit a receiver. The separate emitter sets +$30
+to two at $01:9F33 and never supplies such a hit.
+
+The child still follows the emitter while waiting. Both paths at $01:A095
+return at $01:A09D. A countdown of one selects the moving state but skips
+the draw queue on that update. The following pass at $01:A09E moves the
+child by (+6.5, -1.5), advances the animation and calls $00:D859. Rows
+0 through 2 use queue 2. Rows 3 through 6 use queue 4. The predecrement
+of +$3B places the first change on movement tick 6 and the return to
+queue 2 on tick 14.
+
 ## Graphics and verification
 
 Assembly $44 uses 32 poses, each with two 64-byte transfers from the
@@ -66,6 +83,11 @@ directions, changing water material, shield allocation, energy drain,
 reflection, exhaustion and 80 replay updates after restoring a save.
 Two jumps from the same restored state, with the player center on a water
 cell, verify three extra pixels of lift on jump entry with the emitter.
+
+The shield checks force delay values zero and one on a live waiting child,
+save and restore the last wait tick, and compare the first movement and
+relative order through two queue changes. A separate run isolates the
+child with one receiver and verifies contact during the hidden wait.
 
 The impact check calls reflection twice on one ordinary bubble. It
 requires one independent effect, the initial hidden pose and the next

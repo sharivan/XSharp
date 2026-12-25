@@ -101,7 +101,9 @@ public sealed class X2BubbleSplashWeapon : X2SpecialWeapon, INativeWeaponAttack
         Visible = !Emitter && phase != Phase.Wait &&
             (uint)(Origin.X.Floor() - Engine.Camera.Left.Floor() + 32) < 320 &&
             (uint)(Origin.Y.Floor() - Engine.Camera.Top.Floor() + 16) < 256;
-        Damage = Visible && phase is not (Phase.Pop or Phase.Burst or Phase.Dispose) ? BaseDamage : 0;
+        // $08:D7AC checks weapon occupancy and +$30. A charged child has
+        // its +$20 hit descriptor even before its first OAM submission.
+        Damage = !Emitter && phase is not (Phase.Pop or Phase.Burst or Phase.Dispose) ? BaseDamage : 0;
         SetCurrentAnimationByName("Original", animation.Frame);
         Animating = false;
     }
@@ -135,8 +137,8 @@ public sealed class X2BubbleSplashWeapon : X2SpecialWeapon, INativeWeaponAttack
             if ((animation.Flags & 128) != 0) phase = Phase.Dispose;
             Advance();
         }
-        else if (Charged) Orbit();
-        else Fly();
+        else if (!Charged) Fly();
+        else if (!TryAdvanceOrbit()) return;
         Sync();
     }
 
@@ -181,7 +183,7 @@ public sealed class X2BubbleSplashWeapon : X2SpecialWeapon, INativeWeaponAttack
             Priority = PlayerOwner.Priority;
     }
 
-    private void Orbit()
+    private bool TryAdvanceOrbit()
     {
         var current = PlayerOwner.Origin.RoundToFloor();
         Origin += current - lastPlayer;
@@ -191,11 +193,13 @@ public sealed class X2BubbleSplashWeapon : X2SpecialWeapon, INativeWeaponAttack
             // $01:A095 decrements an unsigned byte, including an initial zero.
             Delay = (Delay - 1) & 255;
             if (Delay == 0) phase = Phase.Orbit;
-            return;
+            // $01:A09D returns even after selecting the orbit state.
+            return false;
         }
         if (--timer == 0) NextMotion();
         Origin += Velocity;
         Advance();
+        return true;
     }
 
     private void Sound(byte cue) => Engine.PlayNativeSound(OriginalGame.X2, cue, "Bubble Splash", GetType().FullName);

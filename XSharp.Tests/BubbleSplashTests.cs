@@ -98,6 +98,22 @@ public sealed class BubbleSplashTests
         Assert.Equal(0x01F177, rom.Number(dispatch + 1, 3));
     }
 
+    [X2SourceFact]
+    public void ChargedContactIsEnabledBeforeTheFirstOrbitDraw()
+    {
+        var rom = XSharp.Tools.Enemies.RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
+        Assert.Equal(0xA02B, rom.Number(0x01A01F, 2)); // Child initializer.
+        Assert.Equal(Convert.FromHexString("6430"), rom.Read(0x01A033, 2)); // STZ +$30.
+        Assert.Equal(Convert.FromHexString("A93DB88520"), rom.Read(0x01A042, 5)); // Hit descriptor.
+        // The receiver checks its own +$0E, then each weapon's occupied and disabled bytes.
+        Assert.Equal(Convert.FromHexString("A50EF024A2D810E220BD0000F00EBD3000D0092265D808"), rom.Read(0x08D7A8, 23));
+        Assert.Equal(Convert.FromHexString("BC2000D0037A186B"), rom.Read(0x08D86D, 8));
+        // Both branches return. Only the next dispatch runs motion and submits a sprite.
+        Assert.Equal(Convert.FromHexString("C637D004A90285026B"), rom.Read(0x01A095, 9));
+        Assert.Equal(0x00D9AF, rom.Number(0x01A0AC, 3));
+        Assert.Equal(0x00D859, rom.Number(0x01A0B8, 3));
+    }
+
     [Fact]
     public void MotionAndAnimationSelectorsCoverAllSevenSlotsAndAllLaunchRolls()
     {

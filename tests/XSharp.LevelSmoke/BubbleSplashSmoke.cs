@@ -146,6 +146,49 @@ internal static class BubbleSplashSmoke
         Check(Shots().Length == 8 && Shots().All(w => w.NativeWeaponIndex == 17) && Energy() == before - 256, "seven children");
         using var state = Save();
         void Restore() => Load(state);
+
+        // $01:A095 returns without joining an OAM queue, even on the last wait tick.
+        var waiting = Shots().Where(w => !w.Emitter && !w.Orbiting).OrderByDescending(w => w.Delay).First();
+        int slot = waiting.Slot;
+        // $08:D7AC checks the child record and +$30, not the child's draw flag.
+        Check(!waiting.Visible && waiting.Damage > 0, "initial hidden orbit receiver");
+        waiting.Delay = 0;
+        Tick();
+        Check(waiting.Delay == 255 && !waiting.Orbiting && !waiting.Visible && waiting.Damage > 0, "zero delay wraps");
+        waiting.Delay = 1;
+        var orbitStart = waiting.Origin;
+        Tick();
+        Check(waiting.Orbiting && waiting.Delay == 0 && waiting.Origin == orbitStart && !waiting.Visible && waiting.Damage > 0,
+            "last wait tick must not draw or move");
+        using (var ready = Save())
+        {
+            Tick();
+            Check(waiting.Visible && waiting.Damage > 0 && waiting.Origin == orbitStart + (FixedSingle.FromSubpixels(1664), FixedSingle.FromSubpixels(-384)),
+                "first orbit movement and draw");
+            string first = Snapshot();
+            Load(ready);
+            waiting = Shots().Single(w => w.Slot == slot);
+            Check(waiting.Orbiting && !waiting.Visible && waiting.Damage > 0, "restored last wait tick");
+            for (int tick = 1; tick <= 14; tick++)
+            {
+                Tick();
+                if (tick == 1) Check(Snapshot() == first, "restored first orbit movement and draw");
+                // $06:B85D uses queue 4 behind X on rows 3 through 6.
+                Check(waiting.Visible && waiting.Damage > 0 &&
+                    (waiting.Priority < engine.Player.Priority) == (tick is >= 6 and < 14), $"orbit order {tick}");
+            }
+        }
+        Restore();
+        waiting = Shots().Single(w => w.Slot == slot);
+        foreach (var other in Shots().Where(w => w != waiting)) other.Kill();
+        waiting.Delay = 6;
+        var receiver = engine.Entities.Create<SpinWheelSmoke.Target>(new { Origin = waiting.Origin }).Target;
+        receiver.Spawn();
+        Tick();
+        Tick();
+        Check(receiver.Health < 32 && waiting.Delay > 0 && waiting.Damage == 0,
+            "waiting child should hit once before its first orbit movement");
+
         foreach (bool victory in new[] { false, true })
         {
             Restore();
@@ -225,7 +268,7 @@ internal static class BubbleSplashSmoke
         engine.Player.StartTeleporting(false);
         Tick();
         Check(Shots().Contains(left), "released ordinary shot disappeared on departure");
-        Console.WriteLine("PASS Bubble Splash repeat, both directions, water, orbit, replacement, replay, departure, early burst vapor, expiry and exhaustion.");
+        Console.WriteLine("PASS Bubble Splash repeat, both directions, water, hidden contact, orbit entry and order, replacement, replay, departure, early burst vapor, expiry and exhaustion.");
         return 0;
     }
 }
