@@ -223,6 +223,40 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(1, timer.TickCounter);
     }
 
+    [Fact]
+    public void NumericCheckpointReferencesStayInsideTheOutputScope()
+    {
+        PrepareCheckpointTrigger(null, 0);
+        var allowed = engine.Checkpoints[1].Target;
+        var io = new EntityOutputSystem(engine, () => 0, entity => ReferenceEquals(entity, allowed));
+
+        Assert.Same(allowed, io.ResolveReference(new("1", typeof(Checkpoint))));
+        Assert.Null(io.ResolveReference(new("2", typeof(Checkpoint))));
+        Assert.Null(io.ResolveReference(new("3", typeof(Checkpoint))));
+    }
+
+    [Fact]
+    public void NumericCheckpointReferencesIgnoreRemovalBeforeTheFactoryReleasesTheSlot()
+    {
+        PrepareCheckpointTrigger(null, 0);
+        var point = engine.Checkpoints[1].Target;
+        var io = engine.EntityOutputs;
+        Assert.Same(point, io.ResolveReference(new("1", typeof(Checkpoint))));
+
+        point.Kill();
+        Assert.True(point.MarkedToRemove);
+        Assert.Null(io.ResolveReference(new("1", typeof(Checkpoint))));
+    }
+
+    [Fact]
+    public void NumericCheckpointReferencesAllowMissingHandlesInRestoredTables()
+    {
+        PrepareCheckpointTrigger(null, 0);
+        Get<List<EntityReference<Checkpoint>>>("checkpoints")[1] = null;
+        Assert.Null(engine.EntityOutputs.ResolveReference(new("1", typeof(Checkpoint))));
+        Assert.Same(engine.Checkpoints[2].Target, engine.EntityOutputs.ResolveReference(new("2", typeof(Checkpoint))));
+    }
+
     [Theory]
     [InlineData("trigger_checkpoint_once", "1")]
     [InlineData("trigger_checkpoint_splitter", "2")]

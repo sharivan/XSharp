@@ -223,7 +223,11 @@ public sealed partial class EntityOutputSystem
     {
         // Map checkpoints have a stable point number and do not normally have a targetname.
         if (reference.Type == typeof(Checkpoint) && ushort.TryParse(reference.Target, out ushort point))
-            return engine.Checkpoints != null && point < engine.Checkpoints.Count ? engine.Checkpoints[point].Target : null;
+        {
+            var points = engine.Checkpoints;
+            var checkpoint = points != null && point < points.Count ? points[point]?.Target : null;
+            return Selector.CanTarget(checkpoint) ? checkpoint : null;
+        }
 
         var entity = Selector.FindFirst(reference.Target, context);
         if (entity != null && !reference.Type.IsInstanceOfType(entity))
