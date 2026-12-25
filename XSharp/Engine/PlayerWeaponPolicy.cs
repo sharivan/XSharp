@@ -31,10 +31,17 @@ public abstract partial class BaseEngine
     }
     internal bool TrySelectWeaponFromShoulder(string id) =>
         (AllowSimultaneousWeaponFamilies || !HasSwitchBlockingPlayerShot) && TrySelectWeapon(id);
-    private void RemovePreviousPlayerShots()
+    private void RemovePreviousPlayerShots(bool equipmentRemoved)
     {
         foreach (var weapon in ActivePlayerWeapons(Player).ToArray())
-        { weapon.Visible = false; weapon.Kill(); }
+        {
+            // Removing the helmet gates the next scan. An explicit menu
+            // selection still retires the cursor like any other shot.
+            if (equipmentRemoved && weapon is X2ItemTracerWeapon)
+                continue;
+            weapon.Visible = false;
+            weapon.Kill();
+        }
     }
     private IEnumerable<SpecialWeaponDefinition> OrderWeaponsForMenu(IEnumerable<SpecialWeaponDefinition> available)
     {

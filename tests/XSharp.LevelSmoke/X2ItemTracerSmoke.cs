@@ -58,6 +58,9 @@ internal static class X2ItemTracerSmoke
             Tick();
             expected.Add(Active()!.OriginalState);
         }
+        Require(!engine.AllowSimultaneousWeaponFamilies, "The single-weapon policy is required for this scenario.");
+        Require(engine.TrySelectWeapon(null!) && Active() == null,
+            "An explicit switch to the Buster must retire the previous cursor.");
         state.Position = 0;
         using (var reader = new BinaryReader(state, System.Text.Encoding.UTF8, true))
             engine.Deserialize(reader);
@@ -67,7 +70,11 @@ internal static class X2ItemTracerSmoke
             Tick();
             Require(Active()!.OriginalState == frame, "Scanner state diverged after a full engine save state.");
         }
+        var tracking = Active()!.OriginalState;
         engine.EquipArmor(ArmorParts.Helmet, null);
+        Require(engine.SelectedSpecialWeapon == null && !engine.TrySelectWeapon(BaseEngine.ItemTracerWeaponId),
+            "Losing the helmet must deselect and lock the tool immediately.");
+        Require(Active()?.OriginalState == tracking, "Removing the helmet discarded the active scan.");
         int cues = 0;
         engine.NativeSoundRequested += request => { if (request.Game == OriginalGame.X2 && request.Command == 0x59) cues++; };
         bool locked = false, blinked = false;
@@ -80,7 +87,10 @@ internal static class X2ItemTracerSmoke
                 blinked |= cursor.OriginalState.Phase == 6 && !cursor.Visible;
             }
         }
-        Require(Active() == null && locked && blinked && cues == 7, "Scanner lock, seven source beeps, blink or retirement failed.");
+        Require(locked, "The active scan failed to lock onto the acquired marker.");
+        Require(cues == 7, $"Expected seven target beeps, got {cues}.");
+        Require(blinked, "The locked scanner never entered its hidden blink interval.");
+        Require(Active() == null, "The scanner did not retire after the blink interval.");
         Require(engine.GetWeaponEnergy(BaseEngine.ItemTracerWeaponId) == energy, "Item Tracer consumed energy.");
         Tick(Keys.SHOT);
         Require(Active() == null, "Removing the X2 helmet did not gate a new cast.");
@@ -97,6 +107,8 @@ internal static class X2ItemTracerSmoke
             retirement = true,
             fullStateContinuation = true,
             equipmentGate = true,
+            explicitSwitchRetiresCursor = true,
+            helmetRemovalPreservesScan = true,
             noLateAssets = true,
             noRom = engine.ROMPath == null,
             muted = true

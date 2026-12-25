@@ -56,12 +56,13 @@ The [Sandbox integration test](../../tests/XSharp.LevelSmoke/SandboxProfileSwitc
 
 The [startup checks](../../tools/Test-Regressions.ps1#L247) and [Sandbox map switch](../../tools/Test-Regressions.ps1#L312) are conditional on host availability. [Startup binding tests](../../XSharp.Tests/PlayerHealthSettingsTests.cs#L22) cover slot precedence. The [initial ability test](../../XSharp.Tests/WeaponOptionsTests.cs#L457) uses a test ability named `gamma`. A native startup-selection test should verify each equipped ability, a rejected missing part and the conflict with `XSHARP_WEAPON`.
 
-The [LevelSmoke dispatcher](../../tests/XSharp.LevelSmoke/Program.cs#L493) exposes additional checks. I found no direct invocation of these five switches in the reviewed regression runner. Their source is available for repeatable runs, and historical results alone do not establish that they ran in a given suite.
+The [regression runner](../../tools/Test-Regressions.ps1) invokes the following [LevelSmoke scenarios](../../tests/XSharp.LevelSmoke/Program.cs) when the host and packaged game assets are available. Check the individual phase results in `phases.json` for each run. The X3 capsule contact scenario uses Sponge's floor and ceiling to exercise both sides of the same capsule with X2 physics.
 
 | Switch | Hosted assertion |
 | --- | --- |
 | [`--x1-armor-terrain`](../../tests/XSharp.LevelSmoke/X1ArmorTerrainSmoke.cs) | Imported breakable terrain and a player jump into it |
-| [`--x2-item-tracer`](../../tests/XSharp.LevelSmoke/X2ItemTracerSmoke.cs) | Sponge target, cursor lifetime, restore and equipment removal |
+| [`--x2-item-tracer`](../../tests/XSharp.LevelSmoke/X2ItemTracerSmoke.cs) | Sponge target, explicit switch, restored cursor lifetime and helmet removal |
+| [`--capsule-solid-contacts`](../../tests/XSharp.LevelSmoke/X3CapsuleContactSmoke.cs) | Side contact, wall jump, ceiling collision and restore |
 | [`--x2-giga-crush`](../../tests/XSharp.LevelSmoke/X2GigaCrushSmoke.cs) | Attack and window state with prepared assets |
 | [`--x3-helmet-recovery`](../../tests/XSharp.LevelSmoke/X3HelmetRecoverySmoke.cs) | First heal after 308 updates and the visible flash |
 | [`--x3-hyper-charge`](../../tests/XSharp.LevelSmoke/X3HyperChargeSmoke.cs) | Energy debits, activation, projectiles and restored continuation |

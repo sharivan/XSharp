@@ -3,7 +3,11 @@
 The weapon is selectable as `item_tracer` when an X2 helmet is equipped, including
 mixed loadouts and other Player families. It uses ordinary Shot input, costs no
 energy, permits one active scanner per player and cannot damage enemies. Removing
-the helmet gates new casts; an already emitted cursor completes its lifetime.
+the helmet returns the selection to the Buster and gates new casts. A cursor
+already searching keeps its target, completes the lock, emits the seven
+beeps and blinks before retiring. This is an XSharp equipment rule for
+runtime loadout changes. An explicit switch to the Buster still clears the
+cursor under the default single-weapon policy.
 The native resource is represented by one availability unit in the general
 weapon inventory, with zero shot cost and no energy-drop recovery.
 
@@ -109,7 +113,9 @@ The muted DX9 `--x2-item-tracer` smoke loads the existing imported Sponge level
 without a runtime ROM. It verifies the migrated marker, equipment selection,
 ordinary input, the one-cursor limit, target acquisition, full-engine save/load
 continuation, seven sound requests, blink/retirement, unchanged energy, removal
-of helmet admission and no late sound/sprite loading. The ten source images
+of helmet admission and no late sound/sprite loading. From the same live
+scan, it switches to the Buster, verifies that the cursor is retired, then
+restores the save and removes the helmet instead. The ten source images
 also undergo real D3D9 RGBA pixel comparisons.
 
 Milestone validation:624 armor/buster/profile/package tests passed, with one

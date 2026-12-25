@@ -44,7 +44,7 @@ public abstract partial class BaseEngine
         // ability selected or visible as an independently owned weapon.
         if (GameManager?.Context.SelectedWeaponId is { } id && specialWeapons.TryGetValue(id, out var action) &&
             !IsEquipmentActionAvailable(action.Definition))
-            TrySelectWeapon(null);
+            TrySelectWeaponCore(null, equipmentRemoved: true);
     }
     internal bool CanAllocateGigaWeapon => Entities.Count < Consts.MAX_ENTITIES &&
         (!UseOriginalObjectSlots || Entities.OfType<Weapon>().Count(weapon => (weapon.Alive || weapon.Spawning) && !weapon.MarkedToRemove && weapon.Shooter == Player) < 9);

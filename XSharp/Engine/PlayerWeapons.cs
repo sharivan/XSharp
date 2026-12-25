@@ -104,7 +104,9 @@ public abstract partial class BaseEngine
             .TryAdd(id, weapon.Definition.InitialEnergy ?? weapon.Definition.EnergyCapacity) == true;
     }
 
-    public bool TrySelectWeapon(string id)
+    public bool TrySelectWeapon(string id) => TrySelectWeaponCore(id, equipmentRemoved: false);
+
+    private bool TrySelectWeaponCore(string id, bool equipmentRemoved)
     {
         if (GameManager?.Context is not { } session)
             return false;
@@ -112,8 +114,9 @@ public abstract partial class BaseEngine
             !IsEquipmentActionAvailable(selected.Definition)))
             return false;
 
-        bool changed=session.SelectedWeaponId!=id;
-        if (changed && !AllowSimultaneousWeaponFamilies) RemovePreviousPlayerShots();
+        bool changed = session.SelectedWeaponId != id;
+        if (changed && !AllowSimultaneousWeaponFamilies)
+            RemovePreviousPlayerShots(equipmentRemoved);
         if (changed && (NativeHyperChargeSelected || nativeHyperChargeRegistered && id == HyperChargeWeaponId))
             Player?.ResetHyperCharge();
         if (session.SelectedWeaponId != id)

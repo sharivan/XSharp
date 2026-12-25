@@ -449,6 +449,22 @@ try {
         foreach ($game in 'X1','X2','X3') {
             $enemyAssets += "--asset-package=$(Join-Path $graphicsHost "XSharp.Assets.$game.dll")"
         }
+        $sponge = Join-Path $sandboxLevels 'X2/02.xlevel'
+        $x2Equipment = @{ XSHARP_PLAYER = 'x2'; XSHARP_BUSTER = 'x2' }
+        Invoke-PlayerStartupTest 'x2-item-tracer' (@($sponge, '0', '--x2-item-tracer') + $enemyAssets) $x2Equipment
+        # The capsule contact fixture needs Sponge's floor and ceiling at the spawn point.
+        Invoke-PlayerStartupTest 'x3-capsule-solid-contacts' (@($sponge, '0', '--capsule-solid-contacts') + $enemyAssets) $x2Equipment
+        Invoke-PlayerStartupTest 'x2-giga-crush' (@($sponge, '0', '--x2-giga-crush') + $enemyAssets) $x2Equipment
+        $hornet = Join-Path $sandboxLevels 'X3/01.xlevel'
+        foreach ($ability in 'x3-hyper-charge', 'x3-helmet-recovery') {
+            Invoke-PlayerStartupTest $ability (@($hornet, '0', "--$ability") + $enemyAssets) @{
+                XSHARP_PLAYER = 'x3'
+                XSHARP_BUSTER = 'x3'
+            }
+        }
+        Invoke-PlayerStartupTest 'x1-armor-terrain' (@(
+            (Join-Path $sandboxLevels 'X1/01.xlevel'), '0', '--x1-armor-terrain'
+        ) + $enemyAssets) @{ XSHARP_PLAYER = 'x1'; XSHARP_BUSTER = 'x1' }
         if ($movieFolders.X2) {
             foreach ($fixture in '01 Moth Stage (begin with neons)', '01 Moth Stage (begin with burner)',
                 '02 Basic Movements', '08 Gator Capsule') {
