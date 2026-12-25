@@ -622,6 +622,29 @@ on frame 2030, initializes at 2031 and disappears at 2411. The second
 uses (3444,320) and frames 327, 328 and 685. Both transition through
 the same phase/subphase pairs with different durations.
 
+### Restoring completed encounters
+
+The BSNES start of `X1 Intro Stage (ultil second Bee Blade).bk2`
+has record 40 at $7E:FACA set to 1 and record 48 at $7E:FAF2 set
+to 0. The start of `X1 Intro Stage (falling floor area).bk2` has
+record 48 set to 1. Neither start has an occupied enemy slot claiming
+these completed records through +$0C. See the [placement directory and
+allocator](camera-locks.md#record-contents).
+
+The exported actors use the named class `enemy_bee_blader`. On X1
+movie import a named placement must explicitly opt into one-shot
+camera-column spawning. The record, position, registered actor type
+and map class must match. A live owner, duplicate position, changed
+class or repeatable actor prevents retirement. The legacy placement
+path still checks the native ID and variant.
+
+`X1SavedPlacementTests` checks both saved tables and then moves X to
+the approach side in a controlled reentry test. The camera crosses
+2527 to 2528 or 3167 to 3168 with top 259. This avoids masking an
+incorrect respawn with the normal approach check. The second fight
+remains available in the earlier recording. The controlled reversal
+is a separate regression from uninterrupted movie playback.
+
 ### Bee Blader flight and wreck
 
 `bee-blader.csv` starts at allocation and ends at the release of both

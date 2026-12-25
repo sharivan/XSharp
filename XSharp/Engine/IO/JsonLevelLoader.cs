@@ -38,7 +38,7 @@ internal sealed class JsonLevelLoader
     private readonly List<Action<BaseEngine>> checkpoints = [];
     internal int CheckpointCount => checkpoints.Count;
     internal Content.OriginalGame Game => package.Game;
-    internal HashSet<Vector> ConsumedX1Enemies(Demos.BizHawkStart start) =>
+    internal Dictionary<Vector, Demos.X1PlacementState.Placement> ConsumedX1Enemies(Demos.BizHawkStart start) =>
         Demos.X1PlacementState.ConsumedEnemies(package, start.LowRam.Span, start.X1EventTable.Span);
     internal ushort Stage => package.Stage;
     internal Map ResolveMap(BaseEngine engine, string tilemap, int mapId, bool background)

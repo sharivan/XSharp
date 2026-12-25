@@ -23,7 +23,14 @@ internal static class X1PlacementState
     private static int Number(JsonElement row, string name) =>
         row.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out int n) ? n : -1;
 
-    internal static HashSet<Vector> ConsumedEnemies(LevelPackage package, ReadOnlySpan<byte> ram, ReadOnlySpan<byte> table)
+    private static bool IsOneShotColumn(JsonElement properties) =>
+        properties.TryGetProperty("SpawnOnNear", out var near) && near.ValueKind == JsonValueKind.True &&
+        properties.TryGetProperty("SpawnOnCameraColumn", out var column) && column.ValueKind == JsonValueKind.True &&
+        properties.TryGetProperty("Respawnable", out var respawn) && respawn.ValueKind == JsonValueKind.False;
+
+    internal readonly record struct Placement(ushort EventId, string MapClass);
+
+    internal static Dictionary<Vector, Placement> ConsumedEnemies(LevelPackage package, ReadOnlySpan<byte> ram, ReadOnlySpan<byte> table)
     {
         if (package.Game != OriginalGame.X1 || !package.NativeControllersEnabled || table.Length != 2048 || ram.Length < 8192 ||
             !package.Entries.TryGetValue("events/native.json", out var events) ||
@@ -66,17 +73,24 @@ internal static class X1PlacementState
         }
         if (index != events.GetArrayLength() || pending.Count == 0) return [];
 
-        // Only unambiguous original objects can be linked by position.
-        // Leave moved, replaced and manually placed entities alone.
-        HashSet<Vector> result = [];
+        // Named exports replace native ID fields with editor properties. Only
+        // accept explicit one-shot column placements, then check the registered
+        // actor type and map class in the running level before retiring them.
+        Dictionary<Vector, Placement> result = [];
         foreach (var entry in entities.EnumerateArray())
         {
-            if (entry.GetProperty("ClassName").GetString() != "original_object") continue;
-            var props = entry.GetProperty("Properties");
-            var position = JsonLevelLoader.Position(props.GetProperty("origin"));
+            string name = entry.GetProperty("ClassName").GetString();
+            bool legacy = name == "original_object";
+            if (!entry.TryGetProperty("Properties", out var props) || props.ValueKind != JsonValueKind.Object ||
+                !props.TryGetProperty("origin", out var origin)) continue;
+            if (!legacy && (string.IsNullOrWhiteSpace(name) || !IsOneShotColumn(props))) continue;
+
+            var position = JsonLevelLoader.Position(origin);
             if (!pending.TryGetValue(position, out var expected)) continue;
             if (props.TryGetProperty("game", out var game) && game.GetString() != "X1" ||
-                expected != (Number(props, "id"), Number(props, "subid")) || !result.Add(position))
+                expected.Id is < 0 or > byte.MaxValue ||
+                legacy && expected != (Number(props, "id"), Number(props, "subid")) ||
+                !result.TryAdd(position, new((ushort)expected.Id, legacy ? null : name)))
             {
                 result.Remove(position);
                 pending.Remove(position);

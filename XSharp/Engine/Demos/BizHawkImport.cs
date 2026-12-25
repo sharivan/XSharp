@@ -362,12 +362,17 @@ namespace XSharp.Engine
             // A skipped first scan alone would bring the actor back the next
             // time its row enters the view. Remove only this level's placement.
             foreach (var group in Entities.OfType<Enemy>().Where(actor => actor.SpawnOnNear && actor.SpawnOnCameraColumn &&
-                !IsInterfaceEntity(actor) && spent.Contains(actor.ProximitySpawnOrigin)).GroupBy(actor => actor.ProximitySpawnOrigin))
+                !IsInterfaceEntity(actor) && spent.ContainsKey(actor.ProximitySpawnOrigin)).GroupBy(actor => actor.ProximitySpawnOrigin))
             {
                 if (group.Count() != 1) continue;
                 var actor = group.First();
-                if (!actor.Alive && !actor.Spawning && !actor.Respawnable)
-                    actor.Unplace();
+                if (actor.Alive || actor.Spawning || actor.Respawnable) continue;
+                var placement = spent[group.Key];
+                if (placement.MapClass != null &&
+                    (Content.GetDefaultActorType(OriginalGame.X1, placement.EventId) != actor.GetType() ||
+                     placement.MapClass != (actor.MapClassName ?? IO.EntitySelector.ClassName(actor.GetType()))))
+                    continue;
+                actor.Unplace();
             }
         }
 
