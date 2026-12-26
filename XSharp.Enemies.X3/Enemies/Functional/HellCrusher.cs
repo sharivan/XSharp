@@ -386,7 +386,10 @@ public sealed partial class HellCrusher : Enemy, IX3WeaponTarget, IPlayerControl
             else side = Engine.Entities.GetReferenceTo(drill);
             drill.Spawn();
         }
-        else Signal(vertical);
+        // $3C:A8E7 branches straight to the return on a full $1318 bank.
+        // The animation marker is spent. No drill exists to signal the arm.
+        else if (SnesObjectPoolController.X3EnemyProjectiles(Engine) is not { Pool.HasFree: false })
+            Signal(vertical); // Host entity limit, outside the native pool.
     }
 
     // $06:F375 has six absolute thresholds for the original room at Y = $0500.

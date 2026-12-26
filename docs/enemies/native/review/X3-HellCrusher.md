@@ -19,7 +19,33 @@ X3 USA, SHA-1 `B226F7EC59283B05C1E276E2F433893F45027CAC`. Static review of the r
 - $39:B43A checks the integer distance to the body before reading the launch-relative thresholds at $06:F381. Each successful request reserves one small effect $35. Place it at launch X minus the threshold plus five. With integer launch X, the requests occur on 22, 28, 34, 40 and 47. On refusal the normal 60-visit hold starts immediately. Refusing the first request moves the signal to 85 and idle to 104.
 - $39:B4D5 integrates vertical motion and tests ceiling contact before checking Y strictly below the next word at $06:F375. The six thresholds are 99, 83, 67, 51, 35 and 19 relative to room Y. A failed request at $39:B511 skips the lift without starting a shake. First-request failure gives launch 34, reversal 36, fold 39 and idle 72. During return $39:B565 releases on equality, while horizontal $39:B4A4 requires a smaller distance. Both start with the next unused index.
 - In the normal vertical cycle the lift consumes the ceiling signal at 63. Tracks wind up at 117, depart at 213, stop at 244, turn at 364, align at 416 and attach at 459. Descent begins on 460 and ends on 514. The projectile observes this on its own following pass, then returns. Only its second signal on 583 starts the fold. Idle resumes at 616. The two source sweeps are recorded in research revision `147d3446`, `test_x3_hell_crusher.py`.
-- Terrain probes use the four-pixel lateral inset from the collision tables around $06:C487, $06:C49B and $06:F366. With zero inset the floor at Y 1472 was mistaken for a side wall. Arm and tracks have separate lifetimes linked to the body. An unavailable drill slot signals retraction to avoid locking the room. That fallback and the missing-ceiling guard are engine safeguards.
+- Terrain probes use the four-pixel lateral inset from the collision tables around $06:C487, $06:C49B and $06:F366. With zero inset the floor at Y 1472 was mistaken for a side wall. Arm and tracks have separate lifetimes linked to the body. The missing-ceiling guard and release on exhaustion of the host entity limit are engine safeguards.
+
+### Rejected drill allocation
+
+The USA launchers at $3C:A2FE (body) and $3C:A465 (arm) both call
+$3C:A8E1. The selector is in Y. The pool occupies eight $40-byte
+records from $1318 through $14D8. The allocator at $02:D8DE checks
+the full activity word and returns A=1 on failure.
+
+```asm
+3C:A8E1  REP #$10       ; use a 16-bit record pointer
+3C:A8E3  JSL $02D8DE    ; search the projectile bank
+3C:A8E7  BNE $A937      ; skip record and link writes on failure
+3C:A8E9  INC $0000,X    ; activate the reserved projectile
+; ... successful initialization ...
+3C:A937  SEP #$10       ; restore 8-bit index registers
+3C:A939  RTS
+```
+
+With all eight records busy, the horizontal marker at visit 20 leaves
+signal $7F:CD91 at 01. The vertical marker at 34 leaves 00. The next
+images are $90 and $8A respectively. Freeing $14D8 on the request admits
+the drill. Freeing it one visit later has no effect through visit 640
+in the controlled trace. This differs from an admitted drill that later
+runs out of link effects in the $1818 bank. That path can still signal
+its owner. The tests cover both timings, both axes, the held poses and
+continued vulnerability of the body.
 - $06:E379 selects assembly $B5, graphics $A9, contact 2, HP 32 and receiver $19. All 38 damage columns from $06:E855 were checked. $02:DF64 supplies the 96-count hit response. The delayed room defeat sequence at $3F:E1C9 is shared with Hotareeca.
 
 ## Platform contact

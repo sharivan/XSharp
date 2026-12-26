@@ -293,23 +293,44 @@ public partial class CommonEnemyIntegrationTests
         }
     }
 
-    [Fact]
-    public void HellCrusherCanRetractWhenTheProjectilePoolIsFull()
+    [Theory]
+    [InlineData(false, 20, -1)]
+    [InlineData(false, 20, 20)]
+    [InlineData(false, 20, 21)]
+    [InlineData(true, 34, -1)]
+    [InlineData(true, 34, 34)]
+    [InlineData(true, 34, 35)]
+    public void HellCrusherOnlyAcceptsAProjectileSlotOnTheLaunchMarker(bool vertical, int launch, int freeOn)
     {
         var body = PrepareHellCrusher();
-        engine.Player.Origin = (100, 144);
-        StepGansekiCarrier(body, 60);
-        Assert.Equal(HellCrusher.Phase.Charge, body.Action);
-        StepGansekiCarrier(body, 18);
-        Assert.Equal(15, body.ArmPose);
-        // No projectile could be reserved. Preserve the fallback signal on
-        // the launch update, then consume the normal reset marker.
-        StepGansekiCarrier(body, 19);
-        Assert.Equal(HellCrusher.Phase.Charge, body.Action);
-        StepGansekiCarrier(body);
-        Assert.Equal(HellCrusher.Phase.Idle, body.Action);
-        Assert.Empty(engine.Entities.OfType<HellCrusherDrill>());
-        Assert.Equal(11, body.ArmPose);
+        var pool = SnesObjectPoolController.X3EnemyProjectiles(engine).Pool;
+        engine.Player.Origin = (64, vertical ? 70 : 135);
+        StepGansekiCarrier(body, 59);
+        for (int visit = 1; visit <= 640; visit++)
+        {
+            if (visit == freeOn) pool.Release(2007, Vector.NULL_VECTOR);
+            StepGansekiCarrier(body);
+            Assert.Equal(vertical ? HellCrusher.Phase.Raise : HellCrusher.Phase.Charge, body.Action);
+            Assert.Equal(new Vector(143.25, 144), body.Origin);
+            if (visit >= launch)
+                Assert.Equal(vertical ? visit == launch ? 9 : 10 : visit == launch ? 15 : 16,
+                    vertical ? body.BodyPose : body.ArmPose);
+            if (visit == launch && visit == freeOn)
+            {
+                var drill = Assert.Single(engine.Entities.OfType<HellCrusherDrill>());
+                Assert.Equal(vertical, drill.Vertical);
+                Assert.Equal(vertical ? new Vector(124, 94) : new Vector(126, 155), drill.Origin);
+                Assert.False(pool.HasFree);
+                return;
+            }
+            Assert.Empty(engine.Entities.OfType<HellCrusherDrill>());
+        }
+        Assert.Equal(freeOn > launch, pool.HasFree);
+        // A missed request holds the attack, but the body still takes damage.
+        var saber = new GansekiMineAttack(OriginalGame.X3, 2) { Alive = true };
+        saber.Hurt(body, 1);
+        saber.Hurt(body, 1);
+        Assert.Equal(HellCrusher.Phase.Defeat, body.Action);
     }
 
     [Theory]
@@ -411,6 +432,11 @@ public partial class CommonEnemyIntegrationTests
         Check(0x06E379, 0xB5, 0xA9, 2, 32, 0x19);
         Check(0x06C496, 0, 0, 20, 16, 0);
         Check(0x3CA4D9, 0xA9, 0x80, 0x85, 0x2C, 0x22, 0xAE, 0xBF, 4);
+        Check(0x3CA2FE, 0x20, 0xE1, 0xA8);
+        Check(0x3CA465, 0x20, 0xE1, 0xA8);
+        Check(0x3CA8E1, 0xC2, 0x10, 0x22, 0xDE, 0xD8, 2, 0xD0, 0x4E);
+        Check(0x3CA937, 0xE2, 0x10, 0x60);
+        Check(0x02D8DE, 0xC2, 0x30, 0xA2, 0x18, 0x13, 0xBD, 0, 0, 0xF0, 0x10);
         Check(0x3CA4E9, 0xA5, 0x2C, 0x89, 1, 0xF0, 4, 0x22, 0x7F, 0xC0, 4);
         Check(0x06C4AA, 184, 0, 104, 0, 168, 0, 120, 0, 152, 0, 136, 0, 6, 7, 6, 12, 6, 6);
         Check(0x00D9BB, 0x20, 0x59, 0xDC);
