@@ -183,7 +183,7 @@ def environment(root, portable, temporary):
     return env
 
 
-def capture(root, emulator, movie, rom, firmware, game, mode, timeout):
+def capture(root, emulator, movie, rom, firmware, game, mode, timeout, *, script_text=None):
     """Use a new display, home, core process and portable directory per trial."""
     root.mkdir(mode=0o700)
     portable = root/"emulator"
@@ -201,7 +201,7 @@ def capture(root, emulator, movie, rom, firmware, game, mode, timeout):
     config = root/"config.json"
     config.write_text(json.dumps(settings_for(game)), encoding="utf-8")
     script = root/"read.lua"
-    script.write_text(render(root, game, mode), encoding="utf-8")
+    script.write_text(render(root, game, mode) if script_text is None else script_text, encoding="utf-8")
     cmd = ["xvfb-run", "-a", "-s", "-screen 0 1200x900x24 -nolisten tcp", "mono", "EmuHawk.exe",
            "--gdi", "--chromeless", f"--config={config}", f"--movie={root/'recording.bk2'}",
            f"--lua={script}", str(root/"source.sfc")]
@@ -218,15 +218,16 @@ def capture(root, emulator, movie, rom, firmware, game, mode, timeout):
                 proc.wait()
                 raise
     require(status == 0, f"{mode} exited with {status}. Check the private log")
+    require(not (root/"error.txt").exists(), f"{mode} Lua failure. Check the private error.txt")
     result = (root/"result.txt").read_text(encoding="utf-8")
     require(result == "OK", f"{mode} Lua failure. {result}")
     require(digest(rom) == digest(root/"source.sfc") and digest(movie) == digest(root/"recording.bk2"),
             "Private input copy changed")
 
 
-def read_run(root, mode, game, count):
-    from PIL import Image
-
+def playback_checks(root, mode, game):
+    """Validate the portable configuration, EmuHawk log and Lua completion."""
+    core = CORES[game]
     config = json.loads((root/"config.json").read_text(encoding="utf-8-sig"))
     for key in ("SoundEnabled", "SoundThrottle", "SkipLagFrame", "Unthrottled",
                 "TurboSeek", "FrameSkip", "AutoMinimizeSkipping", "AcceptBackgroundInput"):
@@ -234,12 +235,6 @@ def read_run(root, mode, game, count):
     require(config["ClockThrottle"] and config["SpeedPercent"] == 100 and
             config["PreferredCores"]["SNES"] == CORES[game] and config["StartPaused"],
             f"{mode} clock, core or startup changed")
-    proof = (root/"runtime.txt").read_text(encoding="utf-8").splitlines()
-    core = CORES[game]
-    expected = ("version 2.11 Lua 5.4", f"image SNES {REVISIONS[game].upper()}",
-                f"movie true true {count} PLAY true", f"core {core} {core}",
-                f"verified 61 {'normal' if mode == 'normal' else 'paused'} false 100 true 0")
-    require(all(line in proof for line in expected), f"{mode} invalid Lua receipt")
     log = (root/"process.log").read_text(encoding="utf-8", errors="replace")
     require(f"`{MODULES[core]}`" in log, f"{mode} missing Waterbox module")
     if game in ("X2", "X3"):
@@ -247,6 +242,19 @@ def read_run(root, mode, game, count):
     warnings = dict(waterboxHashMismatch=log.count("Unexpected MemoryBlock hash mismatch."),
                     x11BadMatch=log.count("Error: BadMatch"))
     require((root/"result.txt").read_text(encoding="utf-8") == "OK", f"{mode} incomplete script")
+    return warnings
+
+
+def read_run(root, mode, game, count):
+    from PIL import Image
+
+    warnings = playback_checks(root, mode, game)
+    proof = (root/"runtime.txt").read_text(encoding="utf-8").splitlines()
+    core = CORES[game]
+    expected = ("version 2.11 Lua 5.4", f"image SNES {REVISIONS[game].upper()}",
+                f"movie true true {count} PLAY true", f"core {core} {core}",
+                f"verified 61 {'normal' if mode == 'normal' else 'paused'} false 100 true 0")
+    require(all(line in proof for line in expected), f"{mode} invalid Lua receipt")
     fields, rows = read_trace(root/"domains.csv", mode, VISITS)
     labels, states = read_trace(root/"frames.csv", mode, VISITS)
     require(labels == FIELDS, f"{mode} wrong trace format")

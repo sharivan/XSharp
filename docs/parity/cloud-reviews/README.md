@@ -6,6 +6,7 @@ and [machine-readable cases](engine-findings.json).
 The Windows task owns [engine feedback](engine-feedback.md). Cloud records
 the last revision read and answers in [engine replies](engine-replies.md).
 See the [Linux playback receipts](linux-movies.json) and [paired movie checks](engine-replies.md#linux-reproduction-check-december-26) before comparing an initial display.
+See the [full recording checks](engine-replies.md#full-length-linux-recordings-december-26) and [WRAM and trace hashes](linux-wram.json) for the sixteen compatible recordings.
 The [DMA histories](../native-stage-tails/README.md) trace writes to the
 source bytes beyond the decompressed stage output.
 Use the [JSON ledger](status.json) for exact test names, callers and unresolved work.

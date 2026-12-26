@@ -1,0 +1,302 @@
+{
+  "scope": "SNES low WRAM or selected traces. No engine or screenshot comparison.",
+  "core": "BSNESv115+",
+  "romSha1": {
+    "X2": "637079014421563283cded6aeaa0604597b2e33c",
+    "X3": "b226f7ec59283b05c1e276e2f433893f45027cac"
+  },
+  "cx4Sha1": "a002f4efba42775a31185d443f3ed1790b0e949a",
+  "emuhawkSha256": "B2D4BE5E2A766A5161CC26F3AF2A90753C39D64C91C54A9884171AED09E21DF3",
+  "waterboxFileSha256": "9FC01812443F81AC04521788AC5DEC33FCC17F9E3B754DC49D9A347D75F67016",
+  "bytesPerSample": 8192,
+  "firstFrame": 0,
+  "lowWramReferenceStates": 31248,
+  "recordings": [
+    {
+      "game": "X3",
+      "movieSha256": "C27E5E86DA25DFAA072368F04FFC2FA726844B8B5B878F1A61A3C78E7611F71C",
+      "inputs": 5515,
+      "samples": 5516,
+      "lagAfterInput": 0,
+      "lowWramSha256": "685901FC2DD07054A381FDEE2260039C13EE5246DEFDCA05A6296598FA93AC5C",
+      "lowWramReference": true,
+      "traceLfSha256": "F2C7C169815E3D05D7A2E4CAB9944BB046488D31AFE492E87406FA80F4671DD2",
+      "matchedTraceCrlfByFirstFrame": {},
+      "warnings": {
+        "waterboxHashMismatch": 1,
+        "x11BadMatch": 2
+      }
+    },
+    {
+      "game": "X3",
+      "movieSha256": "3CA0BBE55D844F1BCA5C9F328C78258362B48A656B5D0D848CE0784A64ED822F",
+      "inputs": 2035,
+      "samples": 2036,
+      "lagAfterInput": 0,
+      "lowWramSha256": "2DAF55675739638AC12762E83FF28794C4A9173BAA2CAB07CD8E3FAECD4157D4",
+      "lowWramReference": true,
+      "traceLfSha256": "572A0B7B4579B49D48A034EB7B07EF72CB0AB5F9C9C822D5ACCD607620DF28E6",
+      "matchedTraceCrlfByFirstFrame": {},
+      "warnings": {
+        "waterboxHashMismatch": 1,
+        "x11BadMatch": 2
+      }
+    },
+    {
+      "game": "X2",
+      "movieSha256": "1F301E663A913918DDFE9EF16C63393C58F9B21E6D95B278134BE9155360E1D4",
+      "inputs": 917,
+      "samples": 918,
+      "lagAfterInput": 0,
+      "lowWramSha256": "7C11C018AFE607DF15FEA33A159329247E50087DDAAD32D956E8BC913AA37D80",
+      "lowWramReference": true,
+      "traceLfSha256": "9521AF7C9D225973C1EF081B89D1DBFC6E4508A47AAC49BCE36F92D828626FD4",
+      "matchedTraceCrlfByFirstFrame": {},
+      "warnings": {
+        "waterboxHashMismatch": 1,
+        "x11BadMatch": 2
+      }
+    },
+    {
+      "game": "X2",
+      "movieSha256": "3AADF36F5B015D8257C4BE272A294F54E96C21A2B81E44931F85BE6B67E6B9F2",
+      "inputs": 797,
+      "samples": 798,
+      "lagAfterInput": 0,
+      "lowWramSha256": "7FECC7272ADEB7AC347582004A70E3391CE82F840A06449328D5CF7DEC35F80D",
+      "lowWramReference": true,
+      "traceLfSha256": "585937222F89663625151AF62AC00AC915B3B07C2FF1AD6983A1B33924A4A0CB",
+      "matchedTraceCrlfByFirstFrame": {},
+      "warnings": {
+        "waterboxHashMismatch": 1,
+        "x11BadMatch": 2
+      }
+    },
+    {
+      "game": "X2",
+      "movieSha256": "5D939C0C7274B4C7812AB7060F68FCF40A1E244DB99D5189B8AFCD348D3A0C26",
+      "inputs": 967,
+      "samples": 968,
+      "lagAfterInput": 0,
+      "lowWramSha256": "A7198BCCB680212CC83B7BB89175DF72A6F156DACACDA74B22EFF8C691A48034",
+      "lowWramReference": true,
+      "traceLfSha256": "2CB588FD7548555294A76A8F58DC9864CF72AF7BBEBDF597C9A62EEE5722ED74",
+      "matchedTraceCrlfByFirstFrame": {},
+      "warnings": {
+        "waterboxHashMismatch": 1,
+        "x11BadMatch": 2
+      }
+    },
+    {
+      "game": "X2",
+      "movieSha256": "D02E845C6039B13781AACD6C9C914C8359D97AF66C780C66D446C7A1D8EDA6D0",
+      "inputs": 1468,
+      "samples": 1469,
+      "lagAfterInput": 0,
+      "lowWramSha256": "B862850BB4EC7AF7A35B8035E26772DF281BD4A9C383BFDAB65F57AF47027791",
+      "lowWramReference": true,
+      "traceLfSha256": "CF0E0137CBC0484EB663CDE14D8B0C2D94351307E6B27E0463538375F9F4C1D3",
+      "matchedTraceCrlfByFirstFrame": {},
+      "warnings": {
+        "waterboxHashMismatch": 1,
+        "x11BadMatch": 2
+      }
+    },
+    {
+      "game": "X2",
+      "movieSha256": "26482FAD63E26442512C13C94F363B89C96D8E4D52C3A543F3ABB9971B1D0DCF",
+      "inputs": 568,
+      "samples": 569,
+      "lagAfterInput": 0,
+      "lowWramSha256": "37490F70940F29C7F1EFF1839DCFE05AD5F9279A593C8CD7F88BE2916D26ED24",
+      "lowWramReference": true,
+      "traceLfSha256": "C86C0423C7EDCF500FA3C6F6F0EDBD73EEB059F35F39CB16C52E94525DB79E9C",
+      "matchedTraceCrlfByFirstFrame": {},
+      "warnings": {
+        "waterboxHashMismatch": 1,
+        "x11BadMatch": 2
+      }
+    },
+    {
+      "game": "X3",
+      "movieSha256": "82F2A504C0F3F5857042BAB3B8760D0A5D716940773E90AFA0FED1997BFA1871",
+      "inputs": 1354,
+      "samples": 1355,
+      "lagAfterInput": 0,
+      "lowWramSha256": "7BDFE0954EF5B120654354F0AF9C45D123D761742EFCE3FE94664966C0D194AB",
+      "lowWramReference": true,
+      "traceLfSha256": "6B1220C6AE51665874484205BFD14B71D82170821293F7E8F35DF7E150575336",
+      "matchedTraceCrlfByFirstFrame": {},
+      "warnings": {
+        "waterboxHashMismatch": 1,
+        "x11BadMatch": 2
+      }
+    },
+    {
+      "game": "X3",
+      "movieSha256": "931BFD02446D98FFE459958B1D9695802CA5B7F9514EEC58163419E7AE38BE88",
+      "inputs": 701,
+      "samples": 702,
+      "lagAfterInput": 0,
+      "lowWramSha256": "19AD540E9F2F1E0BCA3E0006D7050A4F4B5A33855BC536281973AA3A42B5F636",
+      "lowWramReference": true,
+      "traceLfSha256": "DF1203B2DABFA06E1FB4942FC46D49A639DA9D105A1E6A81966F095E86ED7261",
+      "matchedTraceCrlfByFirstFrame": {},
+      "warnings": {
+        "waterboxHashMismatch": 1,
+        "x11BadMatch": 2
+      }
+    },
+    {
+      "game": "X3",
+      "movieSha256": "DB12B9814498B394EE71602B56E59CED531697E8B23489EF496A8FAFF85B71DE",
+      "inputs": 481,
+      "samples": 482,
+      "lagAfterInput": 0,
+      "lowWramSha256": "1287DB69CA97760A820B49A9CEAA895EF07670C69D87D690E1398E6C5B8C5D62",
+      "lowWramReference": true,
+      "traceLfSha256": "8D9D361BD121E600897075C57FEF8E37CFB2DD4539AD5B6DC75F94D04E7947F0",
+      "matchedTraceCrlfByFirstFrame": {},
+      "warnings": {
+        "waterboxHashMismatch": 1,
+        "x11BadMatch": 2
+      }
+    },
+    {
+      "game": "X3",
+      "movieSha256": "C1BBD12A24A9358A47CAF0CC04A63EB63F93CCE5D0CAEBBF18477EFAA48F5B9A",
+      "inputs": 1363,
+      "samples": 1364,
+      "lagAfterInput": 0,
+      "lowWramSha256": "8CDC4C7D5EB87E242F32628E42290283900E7D37C261E7BA64A7DC842FAFBCDB",
+      "lowWramReference": true,
+      "traceLfSha256": "86318A1F9668D61AA5FCD9177BD75D56A09AF9B71183AB4764137412429123BF",
+      "matchedTraceCrlfByFirstFrame": {},
+      "warnings": {
+        "waterboxHashMismatch": 1,
+        "x11BadMatch": 2
+      }
+    },
+    {
+      "game": "X2",
+      "movieSha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+      "inputs": 4186,
+      "samples": 4187,
+      "lagAfterInput": 0,
+      "lowWramSha256": "3DFE1ABA99C90586329A32C0422C949CD2B7FD7D45F0442892B4042B6F0936A8",
+      "lowWramReference": true,
+      "traceLfSha256": "2AB630530139265011A9631281AFF85D90A9D6C85EB845CCDC3D0AB9C7664D4B",
+      "matchedTraceCrlfByFirstFrame": {
+        "0": "935C26EC7EF309376CC3B8248D252C7B21E2820447612F280D523A02B4EBAD0C",
+        "1": "48BC2B0D396E4C43EF7E6D2260DDCBDF00C3A80D259106FF84F068FE24F80F68"
+      },
+      "warnings": {
+        "waterboxHashMismatch": 1,
+        "x11BadMatch": 2
+      }
+    },
+    {
+      "game": "X2",
+      "movieSha256": "12E79D69ACAFB68953E14CD8464B14AC717D13104CBDC780CA9C59F16F781B15",
+      "inputs": 7395,
+      "samples": 7396,
+      "lagAfterInput": 0,
+      "lowWramSha256": "4D5015C1BED31F47A9FAE047051DAD71B52A366B3F47BC40192AFB21A4FD9F04",
+      "lowWramReference": true,
+      "traceLfSha256": "51834433A9532F68EC238B4F1680E24CF609F6C72FECFF202215FB1215C0ABEA",
+      "matchedTraceCrlfByFirstFrame": {
+        "0": "6D655B965F82A4A0FDEDB24D99A656D23C178C4F7D97542E76BE93A90C037EDE",
+        "1": "ABA9F08E00021EAAE0EDB40A4CB1AF34CCE6CB941520F01A5C7896C6C5296C22"
+      },
+      "warnings": {
+        "waterboxHashMismatch": 1,
+        "x11BadMatch": 2
+      }
+    },
+    {
+      "game": "X2",
+      "movieSha256": "0DB655DFBE092B48526E0B69C321A0F26B3408A068B5D96D675D21DDA1DBE600",
+      "inputs": 3487,
+      "samples": 3488,
+      "lagAfterInput": 0,
+      "lowWramSha256": "E8F550AEBD08A3A5BD643986A10C12EC614357D66A3F68BBECE85DD25CDF3A90",
+      "lowWramReference": true,
+      "traceLfSha256": "0F6AC4BDED1E6F2330B544D6E27D2BB9B8027FFFD3DD7C01E0FB792584D0F431",
+      "matchedTraceCrlfByFirstFrame": {
+        "0": "4A064AC42BCF037AF03D0CC8962D24E50D3BF0DBD704B8D6F3FFD1EFCF88A007",
+        "1": "1B4B74960B21A43A6D16CEB26D88437558BECB480DEBC10D8E1A24A30B4685AE"
+      },
+      "warnings": {
+        "waterboxHashMismatch": 1,
+        "x11BadMatch": 2
+      }
+    },
+    {
+      "game": "X2",
+      "movieSha256": "5DB6993E2E0C3361C770323C405470F2514C47804973482123616CD677120C50",
+      "inputs": 6842,
+      "samples": 6843,
+      "lagAfterInput": 0,
+      "lowWramSha256": "ED906BBC9B035EF97BB955E42E960F55DA002E91F8C7525B0A7FCF9B76F9AD15",
+      "lowWramReference": false,
+      "traceLfSha256": "672D2E21E153DE51BB8A62F96C471493C6640E3385A78C6688B600061C0F9B71",
+      "matchedTraceCrlfByFirstFrame": {
+        "1": "AA2D0CBF7814692ABF894B386EB9FCB20EEB2480AC2C95BB9407FC4D929798CE"
+      },
+      "warnings": {
+        "waterboxHashMismatch": 1,
+        "x11BadMatch": 2
+      }
+    }
+  ],
+  "seaCanthller": {
+    "game": "X2",
+    "movieSha256": "936DC62DA8E1347C2027E780DF267169F19B6C1EEE2DC83CDF547EB203AC1795",
+    "inputs": 6086,
+    "samples": 6087,
+    "captureScriptSha256Lf": "A8A88F1E6AC16265DC6788E2096050B8B0F8497307C82914D9417AA9E72D6E92",
+    "matches": {
+      "scene.csv": {
+        "rows": 6087,
+        "linuxSha256": "419DA962F702D030BEE5C859E34CBEE5BBF1EA81E5FE1B62BDAB53751B7AD708",
+        "referenceCrlfSha256": "1D54BACD9FC537F0137414C8F80D44CB57A4DAFFECE51EEF80967EAE37A18223"
+      },
+      "calls.csv": {
+        "rows": 4418,
+        "linuxSha256": "5E2D048B0FF9CC56EFF1326FE3E44B119B20E022B1D22DE20AC778A08C982FD7",
+        "referenceCrlfSha256": "99F195932606A4E6248B25431DF758AD51868AAF0EFDF340B7798395EDAB65E9"
+      },
+      "snapshots.csv": {
+        "rows": 15,
+        "linuxSha256": "2ED56C61EB943B1786B36EC59363066FB76206DCFF9A59DCC8FB50F1CCF30368",
+        "referenceCrlfSha256": "3EBA23F30CBB73B6B8EC99A791B64489E92AA8A00B65C6447E124829272907F7"
+      }
+    },
+    "exitVisits": 242,
+    "exitSha256Lf": "2487D9397502320686854A669D81376B5804E61B6D651A9736C6793A37E721D9",
+    "warnings": {
+      "waterboxHashMismatch": 1,
+      "x11BadMatch": 2
+    }
+  },
+  "fixtureHashes": {
+    "camera-limits.csv": "7C8CD54BD264A44B5372E59616C5C2445DCBFCDD24763D27CF9E9D1A29F7E179",
+    "charged-drill.csv": "D7A45248C3826F5316592B911D5C5E47423169617EA6E237DC2D1D411C238E9A",
+    "charged-shield.csv": "32F29E2A9097D49AE07361FB9A239E7A3E6C3EDC218E979CF6A9D0E274081635",
+    "clock-summary.csv": "41E3379610EC39848AA8213FFF8478AE3E23402BE27320026E4EFADC761660E2",
+    "crablaster-shell.csv": "C2A16A50FEC49B255A3E5806F881710B475BA12B5B9D4600EE1EB1009923553D",
+    "crablaster.csv": "ED6301E1AC7E8C621ECFEC8C16F47310C559111BBB0D88D91F84461C78E68DA0",
+    "drill-debris.csv": "1BC1531AD24425DF9A67F7FB25A0A6C46A5225BAC83999A87B61400A530B8708",
+    "drill-launches.csv": "3F921DE4A6E94B31CBE7CD9A078F913FA452780E882A5148C9761340AAB652A6",
+    "frost-fragments.csv": "449A60573E9764054A1CE050481FEDC1671802B7D25E179EB8510A0BEDE800EB",
+    "frost-launches.csv": "7A3947CF73BBD4BBB0B6431255625B40EA8A8147BCB013E61139281F1801D753",
+    "frost-trail.csv": "91F03864314F9260A44668D141B4EE70BD8AE269E7647DCD44C2234CFDB25C17",
+    "health-recovery.csv": "0EE48035AD0074D22EA27D3CC9131163ED95B648B2726FC732D13AD18496494F",
+    "movies.json": "3F15CD38532FD0EF3CCA5D771873C1E7CBE29B215E741759C988798FBB44B963",
+    "neons.csv": "0A858AEF3C1CEF954D325F951AF38AAB0F9D585901599AAD85962DA0E08AB804",
+    "projectiles.csv": "C67DA139919A91E5C073CCA26B4CBB02DF3B81DE7C412D45E41716643731D7D7",
+    "shield-scan.csv": "674C8BFB60ACCA3F02F29EA4AA6C15DB44469F810A9D0C1D85BD38BD2D1B929B",
+    "task-boundaries.csv": "B268D3B7C659E20F5AF470FB8835EB193CA296916EE61B003256303739AD9C5B",
+    "x2-clock-summary.csv": "FC6DFEC2260FDE7AF68BB0B2BBAF35B609D69251631568C07EABE284BB2B5B59"
+  }
+}

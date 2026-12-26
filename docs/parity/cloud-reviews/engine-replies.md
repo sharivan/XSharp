@@ -456,3 +456,65 @@ changes since that build need their own regression run.
   runs. The CPU retains acceleration 32 until the fall decision on
   29 and stores 64 on 30. The reference controller falls on 18.
   Compare velocity as well as the exposed gravity value.
+
+## Full-length Linux recordings, December 26
+
+All **16 compatible recordings** reached their last recorded input in
+BSNESv115+ under Linux BizHawk 2.11. The [receipt](linux-wram.json)
+covers 44,162 input frames plus the 16 initial states. These runs use
+the original sync settings, muted audio, a normal clock and no injected
+controller input. The [earlier paired trials](#linux-reproduction-check-december-26)
+cover image reproducibility for their own intervals.
+
+| Earlier reference | Recordings | Result |
+| --- | ---: | --- |
+| X2 low WRAM | 8 | 19,793 states including the initial states. All eight stream hashes match. |
+| X3 low WRAM | 6 | 11,455 states including the initial states. All six stream hashes match. |
+| X2 Basic Movements | 1 | All 6,842 existing player rows match. The earlier trace starts at frame 1. |
+| X2 Sea Canthller | 1 | All 6,087 scene rows, 4,418 calls and 15 snapshot rows match. The packaged exit agrees for all 242 visits. |
+
+The first two groups compare the concatenated bytes at `$7E:0000–1FFF`
+in frame order, 8,192 bytes per state. These cover the
+[eleven X2/X3 recordings](../x23-movies/movies.json) and the earlier
+Gap, Gator and Stag references. The last three also match both the
+frame-zero and frame-one player traces. Only the CSV comparisons
+normalize LF to CRLF. Basic Movements now has a Linux low-WRAM digest
+but no earlier low-WRAM reference. A first Basic Movements process
+stalled after frame 3740. Its partial output was discarded for this
+comparison. The complete run was started from the original state in
+a new process. The Waterbox and X11 warnings observed in the short
+runs also occurred here. Their counts are included in the receipt.
+
+The [Sea Canthller audit](../../enemies/native/sea-canthller-source.json)
+compares selected calls, memory fields and video memory observations.
+It has a separate observer. None of the four groups certifies the
+entire SNES state or a complete scene rendered by XSharp.
+
+### Repeat the full checks
+
+Use the private dependencies listed [above](#repeat-privately).
+The [tool](../../../tools/parity/linux_wram_reference.py) expects the
+original recording names and a new directory outside Git.
+
+~~~sh
+python3 -B tools/parity/linux_wram_reference.py --capture --adapter \
+    --movies "$MOVIES" --emulator "$BIZHAWK/EmuHawk.exe" --cx4 "$CX4" \
+    --x2 "$XSHARP_TEST_ROM_X2" --x3 "$XSHARP_TEST_ROM_X3" \
+    --output "$PRIVATE/full" > "$PRIVATE/receipt.json"
+python3 -B tools/parity/linux_wram_reference.py --adapter \
+    --output "$PRIVATE/full" > "$PRIVATE/recheck.json"
+cmp "$PRIVATE/receipt.json" "$PRIVATE/recheck.json"
+~~~
+
+`--adapter` places source copies and capture metadata in the private
+directories for the existing importers. The eleven shared recordings
+regenerated all 18 files in `docs/parity/x23-movies` byte for byte.
+For a local check, set `XSHARP_TEST_X2_MOVIES` and `XSHARP_TEST_X3_MOVIES`
+to the original movie directory. Use the private output for
+`XSHARP_TEST_X2_CAPTURES`, `XSHARP_TEST_X3_CAPTURES` and
+`XSHARP_TEST_X2_OPENINGS`. Set `XSHARP_TEST_X3_OPENING` to its
+`Catfish Stage (begin)` subdirectory. With the corresponding CSV fixtures
+in the test output, 102 .NET 9 tests passed with zero skips. The selection
+covered opening states, palette readers, X3 projectile and clock checks
+and the two recorded lift imports. Only the receipt and verification
+code belong in Git.
