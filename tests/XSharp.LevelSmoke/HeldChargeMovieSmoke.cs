@@ -66,7 +66,7 @@ internal static class HeldChargeMovieSmoke
         int Word(int offset) => BinaryPrimitives.ReadUInt16LittleEndian(sample.AsSpan(offset));
         int samples = Word(0x9EC) switch
         {
-            0xA4D1 => 61,  // Moth, through the first dash jump before arm storage
+            0xA4D1 => 105, // Moth, through the first weapon change before a repeated task
             0xCEC3 => 64,  // Catfish, heart tank through the first airborne descent
             0xCEBD => 100, // Catfish, climb to body armor up to the arm shot
             _ => throw new InvalidDataException("Unexpected starting position in the idle animation.")
@@ -101,6 +101,7 @@ internal static class HeldChargeMovieSmoke
             string? weapon = sample[0xA0B] switch
             {
                 0 => null,
+                12 when start.Game == OriginalGame.X2 => BaseEngine.StrikeChainWeaponId,
                 16 when start.Game == OriginalGame.X2 => BaseEngine.SpeedBurnerWeaponId,
                 _ => throw new InvalidDataException("Unexpected initial weapon.")
             };

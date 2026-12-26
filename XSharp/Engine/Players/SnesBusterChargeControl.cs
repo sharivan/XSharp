@@ -53,26 +53,27 @@ public abstract class SnesBusterChargeControl
         Snapshot = default;
     }
 
-    /// <summary>X2 BBD1/BD5D: special weapons require arms, retain the common
-    ///20/80/140/200 clock, and route release from phase8/10 to request04 instead
-    /// of buster stock/firing states. Earlier releases request the ordinary weapon.</summary>
-    public Result StepSpecial(bool held,bool pressed,bool frozen,bool canFire,bool arms,byte nativeCounter=0)
+    // X3 $04:B06E -> $B0C5 restarts the bright half on a new special.
+    // The next blink still runs on the existing +$5A countdown.
+    internal State TransferHeldSpecial(State previous) => previous with
     {
-        if(!arms)
+        SaberStored = 0,
+        PaletteIndex = Game == OriginalGame.X3 && previous.Phase is 8 or 10 ? (byte)12 : previous.PaletteIndex
+    };
+
+    /// <summary>Specials share the arm charge markers while held. On release,
+    /// X2 $08:BD5D and X3 $04:ADAC consume both and route request $04.</summary>
+    public Result StepSpecial(bool held, bool pressed, bool frozen, bool canFire, bool arms, byte nativeCounter = 0)
+    {
+        if (!arms)
         {
-            bool stop=Charging; Cancel();
-            return new(pressed && canFire ? PlayerWeaponKind.Lemon:null,false,stop);
+            bool stop = Charging;
+            Cancel();
+            return new(pressed && canFire ? PlayerWeaponKind.Lemon : null, false, stop);
         }
-        var result=Step(held,pressed,frozen,canFire,arms:true,nativeCounter:nativeCounter);
-        // Special weapons never own buster stocks, including a release rejected
-        // by the firing gate. Otherwise SecondStored would prevent charging again.
-        Snapshot=Snapshot with {FirstStored=0,SecondStored=0,SaberStored=0};
-        if(result.ArmRequest!=0)
-        {
-            Snapshot=Snapshot with {Phase=0,PaletteLevel=0,PaletteTimer=0,FirstStored=0,SecondStored=0,SaberStored=0};
-            return new(PlayerWeaponKind.Charged,result.StartSound,result.StopSound);
-        }
-        return result with {Shot=result.Shot.HasValue?PlayerWeaponKind.Lemon:null,StoredSound=false};
+        if (Snapshot.Phase is not (8 or 10) && (Snapshot.FirstStored != 0 || Snapshot.SecondStored != 0))
+            Snapshot = Snapshot with { FirstStored = 0, SecondStored = 0 };
+        return Advance(held, pressed, frozen, canFire, arms, false, nativeCounter, false, special: true);
     }
 
     public byte ConsumeStored(bool second)
@@ -93,7 +94,11 @@ public abstract class SnesBusterChargeControl
     /// <param name="frozen">Native charged-shot count (+7D), control lock (+6E), or death gate.
     /// Palette runs first; charge dispatch then returns without changing its counter.</param>
     /// <param name="canFire">Host admission/capacity gate for the actual shot.</param>
-    public Result Step(bool held, bool pressed, bool frozen, bool canFire, bool arms = false, bool firing = false, byte nativeCounter = 0, bool saberOwned = false)
+    public Result Step(bool held, bool pressed, bool frozen, bool canFire, bool arms = false, bool firing = false, byte nativeCounter = 0, bool saberOwned = false) =>
+        Advance(held, pressed, frozen, canFire, arms, firing, nativeCounter, saberOwned, special: false);
+
+    private Result Advance(bool held, bool pressed, bool frozen, bool canFire, bool arms, bool firing,
+        byte nativeCounter, bool saberOwned, bool special)
     {
         saberOwned &= Game == OriginalGame.X3;
         if (!arms && (Snapshot.FirstStored != 0 || Snapshot.SecondStored != 0 || Snapshot.Phase > 6 && Snapshot.Phase != 12))
@@ -113,8 +118,8 @@ public abstract class SnesBusterChargeControl
                 palette ^= 2;
             }
         }
-        bool storedSound = level == 1 && first == 0 && (second != 0 || saber != 0) && (nativeCounter & 15) == 0;
-        if (arms && pressed && !firing && first == 0 && second != 0 && canFire)
+        bool storedSound = !special && level == 1 && first == 0 && (second != 0 || saber != 0) && (nativeCounter & 15) == 0;
+        if (!special && arms && pressed && !firing && first == 0 && second != 0 && canFire)
             armRequest = 2;
         PlayerWeaponKind? shot = pressed && canFire && !firing && armRequest == 0 ? PlayerWeaponKind.Lemon : null;
         if (saber != 0 && first == 0 && second == 0 && pressed)
@@ -164,7 +169,8 @@ public abstract class SnesBusterChargeControl
                         stopSound = true;
                         level = timer = 0;
                         if (canFire)
-                            shot = phase == 4 ? PlayerWeaponKind.SemiCharged : PlayerWeaponKind.Charged;
+                            shot = special ? PlayerWeaponKind.Lemon :
+                                phase == 4 ? PlayerWeaponKind.SemiCharged : PlayerWeaponKind.Charged;
                         if (phase == 6 && canFire && saberOwned && !arms)
                         {
                             saber = 1; level = timer = 1; palette = 8; phase = 12;
@@ -195,6 +201,13 @@ public abstract class SnesBusterChargeControl
                     if (!held)
                     {
                         stopSound = true;
+                        if (special)
+                        {
+                            // The firing gate can deny the shot but still consumes the charge.
+                            phase = level = timer = first = second = 0;
+                            shot = canFire ? PlayerWeaponKind.Charged : null;
+                            break;
+                        }
                         phase = saber != 0 ? (byte)12 : (byte)0;
                         if (canFire)
                             armRequest = 1;
@@ -205,8 +218,13 @@ public abstract class SnesBusterChargeControl
                     {
                         phase = 10;
                         first = second = 2;
-                        palette = 4;
-                        if (saberOwned) { saber = 128; palette = 8; }
+                        // X2 $08:BD08 leaves the blink untouched. X3 $04:AD12
+                        // skips the program change if +33 selects a special.
+                        if (Game == OriginalGame.X3 && !special)
+                        {
+                            palette = 4;
+                            if (saberOwned) { saber = 128; palette = 8; }
+                        }
                     }
                     break;
                 case 12:

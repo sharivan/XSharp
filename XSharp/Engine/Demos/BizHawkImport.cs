@@ -579,7 +579,7 @@ namespace XSharp.Engine.Entities
 
             // Charge, palette and stock are independent. In particular a
             // second shot can still be stored when the charge phase is zero.
-            bool stock = HasNativeArmUpgrade && Engine.SelectedSpecialWeapon == null;
+            bool stock = HasNativeArmUpgrade && (Engine.SelectedSpecialWeapon == null || slot[0x58] is 8 or 10);
             bool saber = game == OriginalGame.X3 && Engine.PlayerHasZSaber &&
                 Engine.SaberPrepared && Engine.SelectedSpecialWeapon == null;
             if (slot[0x58] == 12 && !saber)

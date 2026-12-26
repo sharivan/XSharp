@@ -69,6 +69,56 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Empty(engine.Entities.OfType<Weapon>());
     }
 
+    [Theory]
+    [InlineData(OriginalGame.X2, 183, 8, 4, 1)]
+    [InlineData(OriginalGame.X2, 200, 10, 6, 2)]
+    [InlineData(OriginalGame.X3, 150, 8, 12, 1)]
+    [InlineData(OriginalGame.X3, 201, 10, 14, 2)]
+    public void MovieSpecialChargeSurvivesSelectionAndClearsBothMarkersOnRelease(
+        OriginalGame game, byte counter, byte phase, byte palette, byte marker)
+    {
+        var shots = new List<bool>();
+        var player = ChargeSwitchPlayer(game, shots.Add);
+        Assert.True(engine.TrySelectWeapon("charge-a"));
+        byte[] slot = new byte[0xC0];
+        slot[0x37] = 0x40;
+        slot[0x57] = counter;
+        slot[0x58] = phase;
+        slot[0x5A] = 2;
+        slot[0x5B] = 1;
+        slot[0x82] = palette;
+        slot[0x8E] = slot[0x8F] = marker;
+        player.RestoreMovieCharge(game, slot);
+        var expected = new SnesBusterChargeControl.State(counter, phase, 1, 2, palette, marker, marker);
+        Assert.Equal(expected, player.NativeBusterChargeState);
+        Assert.True(engine.TrySelectWeapon("charge-b"));
+        if (game == OriginalGame.X3)
+            expected = expected with { PaletteIndex = 12 };
+        Assert.Equal(expected, player.NativeBusterChargeState);
+        TickOnlyWeaponInput(player, Keys.SHOT);
+        Assert.Equal(expected with { Counter = phase == 8 ? (byte)(counter + 1) : counter, PaletteTimer = 1 },
+            player.NativeBusterChargeState);
+        TickOnlyWeaponInput(player, Keys.NONE);
+        Assert.Equal(new[] { true }, shots);
+        Assert.Equal(0, player.NativeBusterChargeState.FirstStored);
+        Assert.Equal(0, player.NativeBusterChargeState.SecondStored);
+        Assert.False(player.NativeArmFiringState.Active);
+    }
+
+    [Fact]
+    public void FrostShieldToSpecialAndBusterReplaysBothPaletteEventsWithoutLosingCharge()
+    {
+        var player = ChargeSwitchPlayer(OriginalGame.X3, _ => Assert.Fail("Selection emitted a shot."));
+        Assert.True(engine.TrySelectWeapon("charge-a"));
+        player.RestoreNativeBusterCharge(new(201, 10, 1, 2, 14, 2, 2));
+        Assert.True(engine.TrySelectWeapon("charge-b"));
+        TickOnlyWeaponInput(player, Keys.SHOT);
+        Assert.Equal(new SnesBusterChargeControl.State(201, 10, 1, 1, 12, 2, 2), player.NativeBusterChargeState);
+        Assert.True(engine.TrySelectWeapon(null!));
+        TickOnlyWeaponInput(player, Keys.SHOT);
+        Assert.Equal(new SnesBusterChargeControl.State(201, 10, 1, 2, 6, 2, 2), player.NativeBusterChargeState);
+    }
+
     [Fact]
     public void HeldChargeFromMovieStartPreservesAnIdleSecondShotAndRejectsInvalidCharge()
     {

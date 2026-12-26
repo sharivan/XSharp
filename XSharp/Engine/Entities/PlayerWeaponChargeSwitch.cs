@@ -34,6 +34,7 @@ public partial class Player
         }
 
         var oldSound = NativeChargeSoundGame;
+        bool wasSpecial = Engine.UsesSpecialChargeClock;
         var oldGame = native ? NativeChargeGame : (OriginalGame?)null;
         // X1 consumes an extra countdown tick when entering the visible phase.
         // Mixed-game transfers retain accumulated clock time, not a percentage
@@ -83,7 +84,9 @@ public partial class Player
             bool special = Engine.UsesSpecialChargeClock;
             bool canStoreSaber = NativeChargeGame == OriginalGame.X3 && Engine.PlayerHasZSaber &&
                 Engine.SaberPrepared && Engine.SelectedSpecialWeapon == null;
-            if (native && oldGame == NativeChargeGame)
+            if (wasSpecial && special && oldGame == NativeChargeGame)
+                RestoreNativeBusterCharge(NativeCharge.TransferHeldSpecial(previous));
+            else if (native && oldGame == NativeChargeGame)
             {
                 byte stock = !special && HasNativeArmUpgrade && previous.Phase >= 8
                     ? previous.Phase == 10 ? (byte)2 : (byte)1 : (byte)0;
@@ -94,7 +97,9 @@ public partial class Player
                     ? (byte)((saber ? 8 : 4) | (previous.PaletteIndex & 2)) : previous.PaletteIndex;
                 RestoreNativeBusterCharge(previous with
                 {
-                    FirstStored = stock, SecondStored = stock, SaberStored = saber ? (byte)128 : (byte)0,
+                    FirstStored = stock,
+                    SecondStored = stock,
+                    SaberStored = saber ? (byte)128 : (byte)0,
                     PaletteIndex = palette
                 });
             }

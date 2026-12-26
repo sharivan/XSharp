@@ -65,7 +65,7 @@ composited pixels, all entities or complete movies.
 
 | Recording | Inclusive range | Last action covered |
 | --- | --- | --- |
-| Moth Stage (reaching the capsule) | 0–60 | First dash jump and descent before the next charge phase |
+| Moth Stage (reaching the capsule) | 0–104 | First dash jump and switch from Speed Burner to Strike Chain |
 | Catfish Stage (heart tank) | 0–63 | Dash off the ledge and fall before wall contact |
 | Catfish Stage (climbing to body armor) | 0–99 | Second dash jump before the arm shot |
 
@@ -124,6 +124,93 @@ $04:B905 to select $0178. The 11 capture streams include 34 pre-walk to
 walk requests with the previous image retained, 28 with $51 and six
 with $31. Heart samples 56–58 advance the charge counter 159, 160, 161.
 The middle update has action $08/00 with the outgoing dash image.
+
+### Held special weapons
+
+The two bytes at player +$8E/+$8F also mark the strength of a held
+special. Both become 1 at counter $8C and 2 at $C8. Weapon +$33 selects
+the release route. When nonzero, consuming a charge clears both bytes
+even if the current action rejects the shot. The second-shot sound
+requires an empty first byte and a live second shot or saber. Holding a
+special with two equal markers never meets that condition.
+
+~~~asm
+08:BCC8  LDA #$01         ; X2 phase $08, counter $8C
+08:BCCA  STA $8E
+08:BCCC  STA $8F
+08:BD08  LDA #$0A         ; counter $C8, leave the blink selector intact
+08:BD0A  STA $58
+08:BD0C  LDA #$02
+08:BD0E  STA $8E
+08:BD10  STA $8F
+08:BD5D  LDA $33          ; select the release path
+08:BD5F  BEQ $BD78        ; buster
+08:BD61  STZ $5B          ; stop charge effects
+08:BD63  STZ $5A
+08:BD65  STZ $8F
+08:BD67  JSR $BD79        ; validate the outgoing action
+08:BD72  STZ $8E          ; reached even on a denied shot
+08:BD74  STZ $58
+
+04:AD08  LDA #$02         ; X3 phase $0A, counter $C8
+04:AD0A  STA $8E
+04:AD0C  STA $8F
+04:AD0E  LDA $B6
+04:AD10  BNE $AD1B
+04:AD12  LDA $33
+04:AD14  BNE $AD27        ; special keeps $0C/$0E from phase $08
+04:ADAC  LDA $33          ; release
+04:ADAE  BEQ $ADC9
+04:ADB0  STZ $5B
+04:ADB2  STZ $5A
+04:ADB4  STZ $8F
+04:ADB6  STZ $B7          ; also discard the saber marker
+04:ADB8  JSR $ADCA
+04:ADC3  STZ $8E
+04:ADC5  STZ $58
+
+04:B06E  JSR $B0C5        ; after shoulder selection
+04:B0C5  LDA $33
+04:B0C7  BEQ $B0D5        ; buster, test charge counter against $C9
+04:B0C9  CMP #$12
+04:B0CB  BEQ $B0FB        ; Hyper Charge clears the held state
+04:B0CD  STZ $B7
+04:B0CF  LDA #$0C
+04:B0D1  STA $82          ; the +$5A timer survives special selection
+
+04:AB67  JSR $AF13        ; update palette first
+04:AB6A  LDA $7D
+04:AB6C  BNE $AB60        ; charged shot gate
+04:ABAC  LDA $6E
+04:ABAE  BNE $AB60        ; control lock skips the phase dispatcher
+04:AF13  LDA $5B
+04:AF15  BEQ $AF42
+04:AF17  DEC $5A
+04:AF19  BNE $AF42
+04:AF1B  LDA #$02
+04:AF1D  STA $5A
+04:AF3C  LDA $82          ; after palette upload
+04:AF3E  EOR #$02
+04:AF40  STA $82
+~~~
+
+In Frost Shield, samples 881–883 go through 199, 200 and 201. The
+selector at +$82 cycles $0C, $0C, $0E. Changing to another special at
+996 resets $0E to $0C. Returning to the buster at 997 selects $04
+and the expiring timer changes it to $06 on the same update. Samples
+4364–4368 freeze counter 149 while the palette keeps advancing. The X2
+counter stays at 200 until release. These observations cover special to
+special transfers and the return to the buster. The customizable
+buster-to-special transfer policy remains separate.
+
+`SpecialChargeCaptureTests` uses six Frost Shield and six Moth intervals
+from the two capture roots. Only the first sample supplies the controller
+state. Subsequent comparisons use the gameplay clock, mapped buttons,
+weapon selection and previous control gates (+$6E and +$7D).
+The 1,358 intervals include three repeated gameplay clocks, five
+control-locked updates and eleven releases. This checks the charge
+controller in isolation. The complete
+player and camera check above starts at movie sample zero.
 
 ## Neon Jump launch
 
