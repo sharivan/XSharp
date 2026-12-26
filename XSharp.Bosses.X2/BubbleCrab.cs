@@ -180,8 +180,12 @@ public sealed class BubbleCrab : Boss, Body.IHost, IDynamicWaterSource, IX2Backg
         var victim = Engine.Player.MountedVehicle ?? Engine.Player;
         if (!Contact.Overlaps(receiver, victim.Hitbox)) return false;
         Sprite source = receiver.Barrier ? Shield! : this;
+        // $07:C2F9..C300 latches a nonzero $08:D752 result. Both Crab
+        // receivers deal positive damage. An immune player or vehicle
+        // can overlap the claws without accepting a hit.
+        var before = victim.Health;
         source.Hurt(victim, receiver.Damage);
-        return true;
+        return victim.Health < before;
     }
 
     Body.Hit? Body.IHost.ReceiveWeapon(Body.Receiver receiver)
