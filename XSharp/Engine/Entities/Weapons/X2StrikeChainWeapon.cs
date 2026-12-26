@@ -71,13 +71,41 @@ public sealed class X2StrikeChainWeapon : X2SpecialWeapon, INativeWeaponAttack, 
         Visible = control.Visible; SetCurrentAnimationByName("Original", control.Image); Animating = false; PaletteName = BaseEngine.StrikeChainSheet;
     }
     private void PlayCue(byte cue) => Engine.PlayNativeSound(OriginalGame.X2, cue, "Strike Chain", GetType().FullName);
-    protected override Box GetHitbox() => new(Vector.NULL_VECTOR, (-5, -5), (5, 5));
-    protected override Box GetCollisionBox() => GetHitbox();
-    public override bool CanHit(Enemy enemy) => control.CanDamage && X2BusterControl.Intersects(Hitbox, enemy.Hitbox);
+    // $06:B790 and $06:BA17 are the receiver boxes. Both forms use
+    // the same $06:A068 descriptor for the terrain probe.
+    protected override Box GetHitbox() => Charged
+        ? new Box(Vector.NULL_VECTOR, (-8, -8), (8, 8)) : GetCollisionBox();
+    protected override Box GetCollisionBox() => new(Vector.NULL_VECTOR, (-5, -5), (5, 5));
+    public override bool CanHit(Enemy enemy)
+    {
+        if (!control.CanDamage) return false;
+        var tip = Hitbox;
+        for (int i = 0; i < enemy.HitboxPartCount; i++)
+            if (X2BusterControl.Intersects(tip, enemy.GetHitboxPart(i))) return true;
+        return false;
+    }
+    protected override bool CheckTouching(Entity entity) => entity is Enemy enemy
+        ? !enemy.OwnsWeaponCollisionPass && CanHit(enemy) : base.CheckTouching(entity);
     protected override void OnStartTouch(Entity entity) { if (entity is Enemy enemy && CanHit(enemy)) Hit(enemy); }
     protected override void OnTouching(Entity entity) { if (entity is Enemy enemy && CanHit(enemy)) Hit(enemy); }
-    protected override void OnHit(Enemy enemy, FixedSingle damage) { base.OnHit(enemy, damage); control.Hit(); Damage = 0; }
-    public override void Reflect() { control.Hit(true); Damage = 0; if (!Charged) PlayReflectionSound(); }
+    protected override void OnHit(Enemy enemy, FixedSingle damage)
+    {
+        if (!control.CanDamage) return;
+        base.OnHit(enemy, damage);
+        if (!enemy.Invincible && damage > 0 && enemy.Health <= damage)
+            control.HitLethal();
+        else
+            control.Hit();
+        Damage = 0;
+    }
+    public override void Reflect()
+    {
+        if (!control.CanDamage) return;
+        control.Hit(true);
+        Damage = 0;
+        PlayReflectionSound();
+    }
+    void IX2StrikeChainWorld.DropItem(Vector origin) => Engine.DropStrikeChainItem(origin);
     protected override void DoPhysics() { }
     X2StrikeChainPlayer IX2StrikeChainWorld.Player
     {

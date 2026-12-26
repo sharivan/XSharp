@@ -465,6 +465,15 @@ try {
                 (Join-Path $sandboxLevels "$stage.xlevel"), '0', '--player-capture'
             ) + $enemyAssets) @{ XSHARP_PLAYER = $captureProfile; XSHARP_BUSTER = $captureProfile }
         }
+        foreach ($slots in $false, $true) {
+            $chainArgs = @('--penguin', '0', '--strike-chain') + $enemyAssets
+            if ($slots) { $chainArgs += '--original-object-slots' }
+            Invoke-PlayerStartupTest "strike-chain-slots-$slots" $chainArgs @{
+                XSHARP_PLAYER = 'x2'
+                XSHARP_BUSTER = 'x2'
+                XSHARP_ARMOR_ARMS = 'x2'
+            }
+        }
         $desert = Join-Path $sandboxLevels 'X2/07.xlevel'
         foreach ($checkpoint in 0..2) {
             Invoke-PlayerStartupTest "x2-desert-background-$checkpoint" (@($desert, "$checkpoint", '--x2-desert-background', '--original-object-slots') + $enemyAssets) $x2Equipment

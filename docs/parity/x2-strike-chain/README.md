@@ -21,9 +21,9 @@ The controller is adapted from native assembly rather than a generic projectile:
   persistent upgrades are not silently added to that set. Attachment suppresses
   the drop's own physics and uses the source's larger16-by6 half-extents
   (`01:D3ED`, descriptor06:E282), while preserving normal player collection.
-- Normal impact debits0080; charged impact debits0010 and restores the saved
-  phase. Normal reflection resumes after its debit. Charged reflection requests
-  sound07. Ordinary initialization requests46; charged initialization does not.
+- Ordinary contact debits $0080 and charged contact debits $0010 before
+  equipment discounts. Ordinary launch requests sound $46. Reflection
+  requests $2A on either hook. The charged launch has no matching $46.
 - Small actor03 (`01:849D..84E6`) supplies nine independently animated links.
   Placement uses wrapped unsigned dyadic midpoint arithmetic. The optional
   shared12-slot small-object pool can stop allocation partway through a rope.
@@ -31,6 +31,26 @@ The controller is adapted from native assembly rather than a generic projectile:
 Resource admission, base/additional costs and the two armor discounts are
 documented in [player-weapon-energy.md](../../player-weapon-energy.md). Zero
 additional charged cost does not waive the half-point base debit.
+
+## Contact and recovery
+
+The receiver descriptors at $06:B790 and $06:BA17 specify radii 5 and 8
+on both axes. A target with radius 9 admits distances through 14 or 17
+respectively. The shared terrain probe still uses $06:A068.
+
+| Receiver result | Selector | Ordinary | Charged |
+| --- | --- | --- | --- |
+| Reflect ($08:DB7D) | 04 | Retire after debit | Restore and advance |
+| Accepted lethal damage ($08:DB2F) | 06 | Resume on the next visit | Request row 7, restore and advance |
+| Nonlethal damage ($08:DB11) | 08 | Retire after debit | Restore and advance |
+
+$01:A746 saves the phase **after** dispatch. For muzzle (125,94), the
+charged launch marker on visit 12 already saves 02. A reflection before
+visit 13 resumes at (131,94) with timer 17. $01:A868 calls the item
+service only on selector 06. The argument 07 selects row $06:B0CE.
+The low byte of one RNG draw selects small health below 128 and small
+weapon energy otherwise. $00:DA7D checks the sixteen $30-byte slots
+at $1518 after the draw. The item retains the slot's fractional position.
 
 ## Regeneration
 

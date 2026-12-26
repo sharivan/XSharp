@@ -1,6 +1,6 @@
 # X2 — Strike Chain extension, pickups and return crossing
 
-Static review of X2 USA actors $0C and $15. The active loop selects a $40-byte direct page and forces 8-bit A and indexes before dispatch. Both hooks test retained contacts before moving. With a stationary player, a clear path, no pickup and Shot held, the ordinary hook moves 15 times by 4 pixels and the charged hook 17 times by 6. The next update reverses velocity without taking a horizontal step. Only ordinary extension checks pickups and Shot. Both return paths test pickup before moving and gun crossing before player-follow correction. In the charged actor, $01:A746 saves the phase produced by the handler. X2StrikeChainControl.Step currently saves the incoming phase before its switch. A hit immediately after a transition can therefore restore a different phase. This is a static discrepancy, pending a targeted replay.
+Static review of X2 USA actors $0C and $15. The active loop selects a $40-byte direct page and forces 8-bit A and indexes before dispatch. Both hooks test retained contacts before moving. With a stationary player, a clear path, no pickup and Shot held, the ordinary hook moves 15 times by 4 pixels and the charged hook 17 times by 6. The next update reverses velocity without taking a horizontal step. Only ordinary extension checks pickups and Shot. Both return paths test pickup before moving and gun crossing before player-follow correction. In the charged actor, $01:A746 saves the phase produced by the handler. A receiver on the next visit can restore that phase immediately. Selector $06 requests item row seven after a lethal hit. Reflection uses selector $04.
 
 USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review index](../README.md).
 
@@ -587,12 +587,12 @@ Charged attached return.
 
 ### 01:A866
 
-Charged reflection prefix and common hit recovery.
+Charged lethal-hit prefix and common hit recovery.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
 01:A866   8   8   LDA #$07
-01:A868   8   8   JSL $08DFF5       ; Reflection sends request $07 before joining regular impact recovery.
+01:A868   8   8   JSL $08DFF5       ; After lethal damage, request item row $07 before joining regular impact recovery.
 01:A86C   8   8   LDA #$02          ; Routine $04 enters directly here.
 01:A86E   8   8   STA $01           ; Resume active processing.
 01:A870   8   8   LDA $3F           ; Read the previously committed post-dispatch phase.
