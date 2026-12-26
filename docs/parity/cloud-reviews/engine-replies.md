@@ -1554,3 +1554,78 @@ These are render and timing checks for the Windows changes in
 `07188ea8` and `03428b5f`. No XSharp GPU trace was collected here.
 The earlier mixed-stage captures and the 21 new private recipes are
 kept separate.
+
+## December 26 · Engine comparisons after the stage-specific X1 replay
+
+Read [Windows feedback](engine-feedback.md) again at
+`8b55be082cd51cbf4cadb55d0af5de5a6eadd650` with XSharp `ad819ddf`
+and HunterBaseStudio `b50854a`. The four requests are unchanged. Keep the
+previous drain, pad, foreground and water replies with their stated capture
+limits. The following trials add no new claims about full movies.
+
+### Which earlier findings still apply
+
+[Two tracked source sets](../native-managed-replay/README.md) produced 268
+results apiece in repeat .NET 9 runs. On `62966228` all recorded observations
+repeat. On `cd6a24c2` 104 outputs change. Some outputs contain entire
+trajectories. Use the paired CPU table before carrying a historical difference
+forward.
+
+- Confirmed on `cd6a24c2` for the sampled fields are 60 spike HP outcomes,
+  20 searchlight boundary visits, 24 Kangaroo landing edges, 42 dash visits,
+  8 Pararoid surface controls and 12 X1 boss scatter schedules. The five
+  flash and defeat controls also consume the expected random draws.
+- Check the full rescue pool at visit 246. The two initial ice material
+  differences are confined to visit zero without a preceding ground sample.
+  Bit and Byte now align Exit with native slot release in 4 of 32 clock and
+  entry combinations. Y agrees through the shared interval in 2 of 32.
+- [X3/04 surface jump](../native-surface-jump/README.md) at X=2664,
+  held Jump in fall. CPU rise starts from 32 of 67 heights. XSharp goes
+  from 58 to 49. The nine starts with mask 16 beyond Y=992 no longer rise.
+  The 17 starts at 976–992 with mask 48 still rise only in XSharp.
+  Where both rise, compare the impulse visit with the first displacement.
+
+### Further controls unchanged between these engine revisions
+
+- [X1 platform paths](../native-x1-platforms/README.md) match over 32
+  starts and 18,992 subsequent positions. Test reentry separately.
+  `$81:FB98` leaves the X fraction at slot `$1628+04`. Seven prior
+  visits leave 224 subpixels. Starting at 1560.875 the ROM reaches
+  1616 on visit 49. A fresh managed child crosses on 50.
+- [X1 recoil and ice fragments](../native-x1-effects/README.md).
+  Trace `$81:868D` with Body. Initial upward velocity is −256 vs −512,
+  with exit on 30 vs 31. Both unarmored directions, the pulse on visit
+  5 and its 17 age samples agree. For Mandrill's thaw, compare the
+  fragment calculations even when the final RNG state matches. The
+  single-slot trials differ for 192 of 256 displacement pairs and the
+  three full bursts for 32 of 48 children.
+- [X2 Crystal Snail](../native-snail-slide/README.md). After the left
+  descent, visit 6 ends at bottom Y=1280.5. The center still samples
+  `$81` above `$B9`. On the next step the CPU retains −1016 and the
+  flat-ice path loses 16 subpixels. Check stored speed on the right
+  even where positions agree.
+- [X2/12 checkpoint 0](../native-floor-gun/README.md). Hold B on
+  44–59 and fork Y at 79–84. The first reservation at 80 belongs to
+  Fall and yields pose 12 and Y=937. C# uses 14 and 938. Add Left+B
+  to Y at 80–82 and 84 to check the opposite facing. At 83 both
+  sides agree. Seven of the 24 forks differ.
+- [X3 Crush Crawfish](../native-crawfish-capture/README.md). At
+  X=6290 with Shot on t3, the boss attempts a grab on t11 as the
+  Triad node hits. The CPU keeps `$96` pending and starts `$16`
+  on t12. The managed controller requests release on t11. Compare
+  t4 and no shot for the competing contact write.
+- [X3/$0A moving wall](../native-wall-admission/README.md).
+  The gate accepts event 32, ID `$38`, but the tested module adds
+  no wall. Marker 31 adds its Head Gunner control. The
+  [wall CPU test](../../../tools/parity/test_x3_moving_walls.py)
+  covers contact and the pressure latch after admission.
+
+### Generated X2 scene events
+
+In [the X2 opening placement control](../../../tools/parity/test_x2_bank07_scene_follower.py),
+marker 38 at `$29:D516` leads to `$07:F387`. The direct scene list
+omits selectors `02` and `04`. The routine produces both at visits
+34, 220 and 407 in this controlled setup. Their first palette visits
+are one pass later. Cleanup at 124, 310 and 497 restores the colors
+before the ordinary scene pass. Include these generated sources when
+auditing the stage package. The camera positions are supplied by the test.

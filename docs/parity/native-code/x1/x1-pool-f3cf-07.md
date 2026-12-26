@@ -1,6 +1,6 @@
 # X1 — Launch Octopus arm fragments, motion and alternating visibility
 
-X1 USA 1.0 (SHA-1 449a00631208fbcc8d58209e66d0d488674b7fb1) creates type 1 effect $07 dynamically. There are no surveyed direct placements. The Launch Octopus hit handler counts accepted weapon columns $0D and $16. On the third qualifying hit, arm loss is committed before requesting up to four fragments in order 3, 2, 1, 0. Each successful effect applies a signed spawn offset, draws two nine-bit values, then integrates immediately. It moves and advances its script every eligible dispatch. A visibility refresh and possible retirement occur only when the fragment index and global frame byte have opposite parity.
+X1 USA 1.0 (SHA-1 449a00631208fbcc8d58209e66d0d488674b7fb1) creates type 1 effect $07 dynamically. There are no surveyed direct placements. The Launch Octopus hit handler counts accepted weapon columns $0D and $16. On the third qualifying hit, arm loss is committed before requesting up to four fragments in order 3, 2, 1, 0. Each successful effect applies a signed spawn offset, draws two nine-bit values, then integrates immediately. It moves and advances its script every eligible dispatch. A visibility refresh and possible retirement occur only when the fragment index and global frame byte have opposite parity. test_x1_effect_tables runs $81:CAD0 with D=$0E68 for each possible successful prefix, then $80:D35B for a full burst. The four controls at $86:DC4C..DC63 (file $035C4C..035C63) are four parallel arrays. The operand indices are ordinal and twice ordinal with DBR $86. Both owner directions give the same signs. Starting with seed 13, the first ordinal 3 retains accumulator bit eight, yielding +269 horizontal subpixels. The test carries nonzero X and Y fractions across initialization, verifies both draws per slot and checks queue membership under opposite $0B9B and $0B9C parities. After moving the camera out of range it takes two more visits to retire the entire group. The Mandrill burst in x1-pool-f3cf-06 can read words in these first three arrays as upward speeds.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -51,6 +51,17 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `81:CAD3` | `D3 82 82` | encoded | `82:82D3` | `81:CAD2` | Find a free type 1 slot for this fragment. |
 | `81:C5A6` | `03 9B 84` | encoded | `84:9B03` | `81:C5A5` | Shared player interaction after returning from the hit path. |
 | `81:C5B5` | `B4 80 82` | encoded | `82:80B4` | `81:C5B4` | Boss visibility continuation independent of the child. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `86:DC4C` | `035C4C` | `88:E9D3` | 4 | 1 | 1 | 4 | Sequence selector per ordinal. |
+| `86:DC50` | `035C50` | `88:E9CE` | 4 | 1 | 1 | 4 | Orientation flags ORed into +$11. Only ordinals zero and three set bit six. |
+| `86:DC54` | `035C54` | `88:E9E0` | 4 | 2 | 2 | 8 | Signed integer X offsets added before the first movement. |
+| `86:DC5C` | `035C5C` | `88:E9E8` | 4 | 2 | 2 | 8 | Signed integer Y offsets added before the first movement. |
 
 ## Annotated 65C816 instructions
 
@@ -471,9 +482,10 @@ Return to the fragment after its movement.
 - `XSharp.Bosses.X1/Octopus.cs`
 - `docs/parity/native-code/x1/x1-service-8198f2.md`
 - `XSharp.Tests/X1LaunchOctopusControlTests.cs`
+- `tools/parity/test_x1_effect_tables.py`
 
 ## Open questions
 
-- The controller proves a dynamic producer, not a fixed number of live fragments. The allocator can return early and leaves previous successes intact. Initial fractions are retained by the slot rather than copied from the boss. Live slot contents and actual order of random draws across other actors are unresolved.
+- The controller proves a dynamic producer, not a fixed number of live fragments. The allocator can return early and leaves previous successes intact. The children keep the fractions already in each slot. Live slot contents and actual order of random draws across other actors are unresolved.
 - The signed descriptor offsets assume DBR $86 as in the local Launch Octopus review. The producer supplies indices 0 through 3. There is no local bound check for arbitrary other indices. No image, display timing or runtime replay comparison was performed.
 - The C# OctopusFragment.OnThink in OctopusShot.cs checks its camera box before moving on every call. In this ROM the visibility and retirement test follows integration and is skipped on equal parity. Present sets Visible on equal parity against Engine.FrameCounter, whereas the CPU invokes its queue service on opposite parity against $0B9B. Counter alignment and any resulting visible difference are unverified.

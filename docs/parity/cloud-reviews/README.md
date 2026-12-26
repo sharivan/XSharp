@@ -3,6 +3,8 @@
 The [review ledger](status.md) records the current result for every assignment.
 For the implementation handoff, see the [controlled XSharp comparisons](engine-findings.md)
 and [machine-readable cases](engine-findings.json).
+Compare the [managed replays on two engine revisions](../native-managed-replay/README.md)
+before applying an earlier finding to the current game.
 The Windows task owns [engine feedback](engine-feedback.md). Cloud records
 the last revision read and answers in [engine replies](engine-replies.md).
 See the [Linux playback receipts](linux-movies.json) and [paired movie checks](engine-replies.md#linux-reproduction-check-december-26) before comparing an initial display.
@@ -18,6 +20,10 @@ Compare [the last water column](linux-x3-drain.md) across six input routes, acto
 Inspect [the separate X3 foreground event](linux-x3-foreground.md) for the four controlled bounds, the visible OBJ samples and delayed door cleanup.
 For the ID 07 door controls, see the [CPU writes](../native-door-maps/README.md) and [managed geometry](../native-door-geometry/README.md).
 Check the [jump and capture gates in X1](../native-x1-armor-choice/README.md), the X2 [runner](../native-ostrich-runner/README.md), [motion](../native-ostrich-motion/README.md) and [battle gauge](../native-ostrich-battle/README.md), and [charged Triad Thunder](../native-triad-clock/README.md) for measured differences with XSharp.
+For X1 see the [moving platforms and Flamer](../native-x1-platforms/README.md) and [recoil and thaw effects](../native-x1-effects/README.md).
+Check [X2 gun poses on landing](../native-floor-gun/README.md) before comparing the first projectile position.
+Compare the [end of the ice slope in X2](../native-snail-slide/README.md) with the [X3 ice handoff](../native-ice-handoff/README.md).
+In X3, [surface jumps](../native-surface-jump/README.md) and [Crush Crawfish capture](../native-crawfish-capture/README.md) expose differences in contact ordering. The [stage 10 wall](../native-wall-admission/README.md) tests actor registration separately.
 The [DMA histories](../native-stage-tails/README.md) trace writes to the
 source bytes beyond the decompressed stage output.
 Use the [JSON ledger](status.json) for exact test names, callers and unresolved work.

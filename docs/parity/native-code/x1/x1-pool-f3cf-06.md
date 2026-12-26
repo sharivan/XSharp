@@ -1,6 +1,6 @@
 # X1 — Spark Mandrill thaw fragments and overlapping velocity lookups
 
-X1 USA 1.0. No surveyed family 1 placement selects $06. Regular actor $31 reaches a one-shot burst through state four, action $0A and phase six. It attempts ordinals 15 down to 0, stopping on the first full-pool result. Phase eight starts even if no child fits. Using the documented $86 data bank, the Y offsets and 16 sequence selectors agree with MandrillShot.Fragment. Ordinals 4 through 7 read $FFFA at $86:DBE0, adding six pixels to X where the managed code adds ten. The remaining X groups match. The velocity operands index by byte displacement, not a word ordinal. Both masks span $00 through $3C in steps of four. The upper half of $86:DBFC,X reads from the next range at $86:DC1C, and the upper half of $86:DC1C,X crosses into adjacent bytes beginning at $86:DC3C. A static sweep of all 65536 initial seed words for two consecutive calls reached all 256 displacement pairs. Both managed speed formulas agree for 16384 seeds. Each of the other three combinations of component agreement also covers 16384 seeds. Seed $0020 gives two $20 displacements and native components 128 and 3597 versus managed 1088 and 2031 before horizontal sign and gravity. The child integrates immediately. Only odd frame XOR ordinal parity tests visibility and releases an out-of-bounds child.
+X1 USA 1.0. No surveyed family 1 placement selects $06. Regular actor $31 reaches a one-shot burst through state four, action $0A and phase six. It attempts ordinals 15 down to 0, stopping on the first full-pool result. Phase eight starts even if no child fits. Using the documented $86 data bank, the Y offsets and 16 sequence selectors agree with MandrillShot.Fragment. Ordinals 4 through 7 read $FFFA at $86:DBE0, adding six pixels to X where the managed code adds ten. The remaining X groups match. The velocity operands index by byte displacement, not a word ordinal. Both masks span $00 through $3C in steps of four. The upper half of $86:DBFC,X reads from the next range at $86:DC1C, and the upper half of $86:DC1C,X crosses into adjacent bytes beginning at $86:DC3C. A static sweep of all 65536 initial seed words for two consecutive calls reached all 256 displacement pairs. Both managed speed formulas agree for 16384 seeds. Each of the other three combinations of component agreement also covers 16384 seeds. Seed $0020 gives two $20 displacements and native components 128 and 3597 versus managed 1088 and 2031 before horizontal sign and gravity. The child integrates immediately. Only odd frame XOR ordinal parity tests visibility and releases an out-of-bounds child. test_x1_effect_tables runs the phase transition at $88:A2E7 for every capacity from zero through sixteen. Before the command call at $88:A31D the boss already holds phase eight and delay 30. Ordinals 15..0 enter the ordinary small-slot pass in that order. Using one arithmetic witness per displacement pair, the test executes both RNG calls and the word reads for all 256 pairs. Sparse displacements start at $86:DBDC (file $035BDC). The largest observed second operand reads $86:DC58..DC59 (file $035C58..035C59), also an Octopus horizontal offset. With seed $066F and one free slot, ordinal 15 reads signed upward speed −17 and moves down by 65 subpixels on birth. On a full burst the fixture checks all carried fractions, both parities, offscreen retirement and 32 calls to $84:9086 before subsequent motion stops drawing new values.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -68,6 +68,54 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `88:E9AE` | `B4 80 82` | encoded | `82:80B4` | `88:E9AD` | Test padded visibility on odd parity only. |
 | `88:E9B7` | `98 83 82` | encoded | `82:8398` | `88:E9B6` | Release an out-of-bounds fragment. |
 | `82:80EA` | `0B 81` | `82` | `82:810B` | `82:80E7` | Class zero is the initial queue choice. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `86:DBDC` | `035BDC` | `88:E956` | 1 | 2 | 2 | 2 | Horizontal offset before negation for ordinal group 0..3. Only this word is read. |
+| `86:DBE0` | `035BE0` | `88:E956` | 1 | 2 | 2 | 2 | Operand `86:DBDC`, first byte index 4. Horizontal offset before negation for ordinal group 4..7. Only this word is read. |
+| `86:DBE4` | `035BE4` | `88:E956` | 1 | 2 | 2 | 2 | Operand `86:DBDC`, first byte index 8. Horizontal offset before negation for ordinal group 8..11. Only this word is read. |
+| `86:DBE8` | `035BE8` | `88:E956` | 1 | 2 | 2 | 2 | Operand `86:DBDC`, first byte index 12. Horizontal offset before negation for ordinal group 12..15. Only this word is read. |
+| `86:DBEC` | `035BEC` | `88:E964` | 1 | 2 | 2 | 2 | Vertical offset for ordinal group 0..3. Only this word is read. |
+| `86:DBF0` | `035BF0` | `88:E964` | 1 | 2 | 2 | 2 | Operand `86:DBEC`, first byte index 4. Vertical offset for ordinal group 4..7. Only this word is read. |
+| `86:DBF4` | `035BF4` | `88:E964` | 1 | 2 | 2 | 2 | Operand `86:DBEC`, first byte index 8. Vertical offset for ordinal group 8..11. Only this word is read. |
+| `86:DBF8` | `035BF8` | `88:E964` | 1 | 2 | 2 | 2 | Operand `86:DBEC`, first byte index 12. Vertical offset for ordinal group 12..15. Only this word is read. |
+| `86:DBFC` | `035BFC` | `88:E97A` | 1 | 2 | 2 | 2 | Horizontal component before facing for masked RNG displacement $00. Only this word is read. |
+| `86:DC00` | `035C00` | `88:E97A` | 1 | 2 | 2 | 2 | Operand `86:DBFC`, first byte index 4. Horizontal component before facing for masked RNG displacement $04. Only this word is read. |
+| `86:DC04` | `035C04` | `88:E97A` | 1 | 2 | 2 | 2 | Operand `86:DBFC`, first byte index 8. Horizontal component before facing for masked RNG displacement $08. Only this word is read. |
+| `86:DC08` | `035C08` | `88:E97A` | 1 | 2 | 2 | 2 | Operand `86:DBFC`, first byte index 12. Horizontal component before facing for masked RNG displacement $0C. Only this word is read. |
+| `86:DC0C` | `035C0C` | `88:E97A` | 1 | 2 | 2 | 2 | Operand `86:DBFC`, first byte index 16. Horizontal component before facing for masked RNG displacement $10. Only this word is read. |
+| `86:DC10` | `035C10` | `88:E97A` | 1 | 2 | 2 | 2 | Operand `86:DBFC`, first byte index 20. Horizontal component before facing for masked RNG displacement $14. Only this word is read. |
+| `86:DC14` | `035C14` | `88:E97A` | 1 | 2 | 2 | 2 | Operand `86:DBFC`, first byte index 24. Horizontal component before facing for masked RNG displacement $18. Only this word is read. |
+| `86:DC18` | `035C18` | `88:E97A` | 1 | 2 | 2 | 2 | Operand `86:DBFC`, first byte index 28. Horizontal component before facing for masked RNG displacement $1C. Only this word is read. |
+| `86:DC1C` | `035C1C` | `88:E97A` | 1 | 2 | 2 | 2 | Operand `86:DBFC`, first byte index 32. Horizontal component before facing for masked RNG displacement $20. Only this word is read. |
+| `86:DC20` | `035C20` | `88:E97A` | 1 | 2 | 2 | 2 | Operand `86:DBFC`, first byte index 36. Horizontal component before facing for masked RNG displacement $24. Only this word is read. |
+| `86:DC24` | `035C24` | `88:E97A` | 1 | 2 | 2 | 2 | Operand `86:DBFC`, first byte index 40. Horizontal component before facing for masked RNG displacement $28. Only this word is read. |
+| `86:DC28` | `035C28` | `88:E97A` | 1 | 2 | 2 | 2 | Operand `86:DBFC`, first byte index 44. Horizontal component before facing for masked RNG displacement $2C. Only this word is read. |
+| `86:DC2C` | `035C2C` | `88:E97A` | 1 | 2 | 2 | 2 | Operand `86:DBFC`, first byte index 48. Horizontal component before facing for masked RNG displacement $30. Only this word is read. |
+| `86:DC30` | `035C30` | `88:E97A` | 1 | 2 | 2 | 2 | Operand `86:DBFC`, first byte index 52. Horizontal component before facing for masked RNG displacement $34. Only this word is read. |
+| `86:DC34` | `035C34` | `88:E97A` | 1 | 2 | 2 | 2 | Operand `86:DBFC`, first byte index 56. Horizontal component before facing for masked RNG displacement $38. Only this word is read. |
+| `86:DC38` | `035C38` | `88:E97A` | 1 | 2 | 2 | 2 | Operand `86:DBFC`, first byte index 60. Horizontal component before facing for masked RNG displacement $3C. Only this word is read. |
+| `86:DC1C` | `035C1C` | `88:E98D` | 1 | 2 | 2 | 2 | Upward component before gravity for masked RNG displacement $00. Only this word is read. |
+| `86:DC20` | `035C20` | `88:E98D` | 1 | 2 | 2 | 2 | Operand `86:DC1C`, first byte index 4. Upward component before gravity for masked RNG displacement $04. Only this word is read. |
+| `86:DC24` | `035C24` | `88:E98D` | 1 | 2 | 2 | 2 | Operand `86:DC1C`, first byte index 8. Upward component before gravity for masked RNG displacement $08. Only this word is read. |
+| `86:DC28` | `035C28` | `88:E98D` | 1 | 2 | 2 | 2 | Operand `86:DC1C`, first byte index 12. Upward component before gravity for masked RNG displacement $0C. Only this word is read. |
+| `86:DC2C` | `035C2C` | `88:E98D` | 1 | 2 | 2 | 2 | Operand `86:DC1C`, first byte index 16. Upward component before gravity for masked RNG displacement $10. Only this word is read. |
+| `86:DC30` | `035C30` | `88:E98D` | 1 | 2 | 2 | 2 | Operand `86:DC1C`, first byte index 20. Upward component before gravity for masked RNG displacement $14. Only this word is read. |
+| `86:DC34` | `035C34` | `88:E98D` | 1 | 2 | 2 | 2 | Operand `86:DC1C`, first byte index 24. Upward component before gravity for masked RNG displacement $18. Only this word is read. |
+| `86:DC38` | `035C38` | `88:E98D` | 1 | 2 | 2 | 2 | Operand `86:DC1C`, first byte index 28. Upward component before gravity for masked RNG displacement $1C. Only this word is read. |
+| `86:DC3C` | `035C3C` | `88:E98D` | 1 | 2 | 2 | 2 | Operand `86:DC1C`, first byte index 32. Upward component before gravity for masked RNG displacement $20. Only this word is read. |
+| `86:DC40` | `035C40` | `88:E98D` | 1 | 2 | 2 | 2 | Operand `86:DC1C`, first byte index 36. Upward component before gravity for masked RNG displacement $24. Only this word is read. |
+| `86:DC44` | `035C44` | `88:E98D` | 1 | 2 | 2 | 2 | Operand `86:DC1C`, first byte index 40. Upward component before gravity for masked RNG displacement $28. Only this word is read. |
+| `86:DC48` | `035C48` | `88:E98D` | 1 | 2 | 2 | 2 | Operand `86:DC1C`, first byte index 44. Upward component before gravity for masked RNG displacement $2C. Only this word is read. |
+| `86:DC4C` | `035C4C` | `88:E98D` | 1 | 2 | 2 | 2 | Operand `86:DC1C`, first byte index 48. Upward component before gravity for masked RNG displacement $30. Only this word is read. |
+| `86:DC50` | `035C50` | `88:E98D` | 1 | 2 | 2 | 2 | Operand `86:DC1C`, first byte index 52. Upward component before gravity for masked RNG displacement $34. Only this word is read. |
+| `86:DC54` | `035C54` | `88:E98D` | 1 | 2 | 2 | 2 | Operand `86:DC1C`, first byte index 56. Upward component before gravity for masked RNG displacement $38. Only this word is read. |
+| `86:DC58` | `035C58` | `88:E98D` | 1 | 2 | 2 | 2 | Operand `86:DC1C`, first byte index 60. Upward component before gravity for masked RNG displacement $3C. Only this word is read. |
+| `86:DC3C` | `035C3C` | `88:E99A` | 16 | 1 | 1 | 16 | Sequence selectors in ordinal order. The producer requests 15 down to zero. |
 
 ## Annotated 65C816 instructions
 
@@ -633,9 +681,10 @@ Return from motion
 - `XSharp.Bosses.X1/Mandrill.cs`
 - `XSharp.Bosses.X1/MandrillShot.cs`
 - `XSharp/Engine/RNG.cs`
+- `tools/parity/test_x1_effect_tables.py`
 
 ## Open questions
 
-- The seed sweep compares arithmetic over possible inputs. It does not measure live seed frequencies, global draw ordering or timing. The $86 data bank follows the local X1 mapping. The handler does not set DBR itself.
-- The child receives integer origins. Fractional bytes and other payload bytes can survive a prior release. No trace establishes their values or the number of simultaneous free slots.
+- Arithmetic selects representative seeds. The CPU executes each selected pair. It does not measure live seed frequencies, global draw ordering or timing. The $86 data bank follows the local X1 mapping. The handler does not set DBR itself.
+- The producer writes integer origins only. Fixtures supply the retained fractions and the free-slot count. Live values and simultaneous allocation by other controllers remain open.
 - The original test uses a padded integer camera rectangle. AdvanceIce calls the managed camera bounding box. Exact equivalence of that box, frame parity and restricted passes still requires runtime comparison.

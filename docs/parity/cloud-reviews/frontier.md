@@ -9,8 +9,8 @@ The [JSON inventory](frontier.json) includes all direct callers and a separate l
 | Game | Direct targets | Distinct callers | Already documented | Local only | Unknown | Unmapped or outside | Possible successors |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | X1 | 2 | 2 | 0 | 0 | 2 | 0 | 0 |
-| X2 | 1 | 1 | 0 | 0 | 1 | 0 | 56 |
-| X3 | 0 | 0 | 0 | 0 | 0 | 0 | 101 |
+| X2 | 1 | 1 | 0 | 0 | 1 | 0 | 47 |
+| X3 | 0 | 0 | 0 | 0 | 0 | 0 | 96 |
 
 ## X1
 

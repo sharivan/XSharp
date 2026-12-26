@@ -1,0 +1,205 @@
+"""Compare a fixed set of managed controls with the 65C816 probes that produced them."""
+import argparse
+import importlib
+import json
+
+import annotated_routines as asm
+import native_managed_replay as replay
+
+DEST = asm.ROOT/"docs/parity/native-managed-replay"
+REVISIONS = {"historical": "6296622899fcf110fd7c283d3690fdb74bfbf6eb",
+             "current": "cd6a24c2a851480eee2a05b22ff80e66a90ff3db"}
+STUDIES = ("boss_scatter", "event_gates", "frog_swim", "ice_handoff", "kangaroo_inputs",
+           "officer_retreat", "pararoid_surfaces", "searchlight_bounds", "spike_profiles", "surface_jump")
+
+
+def tally(rows, agrees):
+    rows = list(rows)
+    if not rows:
+        raise ValueError("Empty CPU control")
+    return [sum(bool(agrees(row)) for row in rows), len(rows)]
+
+
+def counts(study, data):
+    """Each test counts all stated fields in a row together. Units differ between tests."""
+    if study == "boss_scatter":
+        return {"smoke and draws by visit": tally(data[0], lambda r: not r["ticks"]
+                and r["nativeSmoke"] == r["managedSmoke"] and r["nativeDraws"] == r["managedDraws"])}
+    if study == "event_gates":
+        return {"rescue state": tally(data["rescue"], lambda r: r["firstStateDiff"] is None),
+                "white flash and defeat draws": tally(data["white"]+data["defeat"], lambda r:
+                    not r["differences"] and r["nativeDraws"] == r["managedDraws"] and r["seeds"][0] == r["seeds"][1])}
+    if study == "frog_swim":
+        return {"first dry and fall visits": tally(data[0], lambda r: all(r[k][0] == r[k][1]
+                    for k in ("firstDry", "firstFall"))),
+                "five paired fields on input edges": tally(data[1], lambda r:
+                    len(r) == 11 and all(r[i] == r[i+1] for i in range(1, 10, 2)))}
+    if study == "ice_handoff":
+        return {"position, velocity, slope and flat": tally(data.values(), lambda r:
+                    not any(r["differentVisits"][k] for k in ("x", "bottom", "dx", "dy", "slope", "flat", "vx", "vy"))),
+                "material on every visit": tally(data.values(), lambda r: not r["differentVisits"]["material"])}
+    if study == "kangaroo_inputs":
+        return {"landing action and horizontal motion": tally(data[0], lambda r:
+                    r["native"] == r["managed"] and r["nativeDX"] == r["managedDX"]),
+                "dash action and motion": tally(data[1], lambda r: r[2] == r[6] and r[4:6] == r[7:9])}
+    if study == "officer_retreat":
+        rows = [r for setup in data.values() for actor in setup.values() for r in actor]
+        return {"slot release vs controller exit": tally(rows, lambda r: r["nativeRelease"] == r["controllerExit"]),
+                "Y through shared visits": tally(rows, lambda r: r["firstY"] is None)}
+    if study == "pararoid_surfaces":
+        return {"phase, origin and vertical velocity or wait": tally(data, lambda r:
+                    r["phase"] and r["origin"] and r["verticalOrWait"])}
+    if study == "searchlight_bounds":
+        return {"sampled boundary fields": tally(data, lambda r: not r["differing"])}
+    if study == "spike_profiles":
+        return {"HP after contact": tally(data, lambda r: len(r) == 15 and r[6] == r[14])}
+    if study == "surface_jump":
+        rows = [r for r in data.values() if r["command"] == "hold"]
+        return {"both rise or both stay down": tally(rows, lambda r: (r["cpu"]["firstRise"] is None)
+                    == (r["managed"]["firstRise"] is None)),
+                "first upward visit including no rise": tally(rows, lambda r:
+                    r["cpu"]["firstRise"] == r["managed"]["firstRise"])}
+    raise ValueError(f"Unlisted CPU study {study}")
+
+
+def profiles(report, measured):
+    results = {}
+    for name in STUDIES:
+        module = importlib.import_module("native_"+name)
+        observations = {key: measured[key] for key in module.CASES}
+        if replay.digest(observations) != report["families"][name]["measuredSha256"]:
+            raise ValueError(f"Observation digest changed for {name}")
+        pairs = module.analyze(module.native(), observations)
+        results[name] = dict(sha256=replay.digest(pairs), counts=counts(name, pairs))
+    return dict(inputs=report["inputs"], studies=results)
+
+
+def verify(path, report, measured, output=None):
+    data = profiles(report, measured)
+    if output:
+        with output.open("x", encoding="utf-8", newline="\n") as stream:
+            stream.write(json.dumps(data, indent=2, allow_nan=False)+"\n")
+    if path and replay.digest(data) != replay.digest(json.loads(path.read_text(encoding="utf-8"))):
+        raise ValueError("The CPU comparison changed")
+    print(f"Checked {len(STUDIES)} paired CPU studies")
+
+
+def check_receipts(series, paired):
+    original, latest = (series[tag]["families"] for tag in REVISIONS)
+    if not original or set(original) != set(latest) or set(original) - set(replay.FAMILIES):
+        raise ValueError("Incompatible study lists")
+    if {k for k, row in latest.items() if row["changed"]} != set(STUDIES):
+        raise ValueError("Review the list of paired controls")
+    for tag, report in series.items():
+        rows = report["families"]
+        for key in ("cases", "changed"):
+            if report[key] != sum(row[key] for row in rows.values()):
+                raise ValueError(f"Incorrect {key} count")
+        for name, row in rows.items():
+            if row["recordedSha256"] != original[name]["recordedSha256"] or row["cases"] != original[name]["cases"]:
+                raise ValueError(f"Unrelated recordings for {name}")
+            if not 0 <= row["changed"] == len(row["firstChanges"]) <= row["cases"]:
+                raise ValueError(f"Incorrect delta count for {name}")
+            if bool(row["changed"]) != (row["recordedSha256"] != row["measuredSha256"]):
+                raise ValueError(f"Inconsistent digest for {name}")
+        if paired[tag]["inputs"] != report["inputs"] or set(paired[tag]["studies"]) != set(STUDIES):
+            raise ValueError(f"CPU pairing mismatch for {tag}")
+    if series["historical"]["changed"] or {k for k in original if
+            original[k]["fixtureSha256"] != latest[k]["fixtureSha256"]} != {"x1_armor_choice"}:
+        raise ValueError("Review changes to fixtures or historical results")
+
+
+def read(tag, suffix=""):
+    return json.loads((DEST/(tag+suffix+".json")).read_text(encoding="utf-8"))
+
+
+def guide():
+    series = {tag: read(tag) for tag in REVISIONS}
+    paired = {tag: read(tag, "-cpu") for tag in REVISIONS}
+    check_receipts(series, paired)
+    latest = series["current"]
+    lines = [
+        "# Replaying the managed controls against two engine revisions", "",
+        f'The same {latest["cases"]} outputs were collected twice per revision with .NET 9.0.321 on Linux. '
+        f'Each pair repeated exactly. Of the {len(latest["families"])} studies, {len(STUDIES)} changed on the '
+        f'second revision, affecting {latest["changed"]} outputs. One output can contain many visits or several '
+        "experiments. The revision labels are fixed to this comparison.", "",
+        "| Label | XSharp engine commit | Tracked inputs | Paired CPU counts |",
+        "| --- | --- | ---: | --- |"]
+    for tag, revision in REVISIONS.items():
+        lines.append(f'| [{tag}]({tag}.json) | [`{revision[:8]}`](https://github.com/sharivan/XSharp/commit/{revision}) '
+                     f'| {series[tag]["inputs"]["files"]} | [{tag}-cpu.json]({tag}-cpu.json) |')
+    lines.extend(["", "## Changes since the historical observations", "",
+                  "The historical build reproduced every recorded output. The armor fixture adapts the "
+                  "visibility argument of `Touches` to the two signatures. Its results stayed equal. "
+                  "For Pararoid defeat both builds prepare a device-free drop sheet. "
+                  "The recorded observations and the [original engine handoff](../cloud-reviews/engine-findings.md) "
+                  "are preserved.", "",
+                  "| Original controls | Outputs | Changed |",
+                  "| --- | ---: | ---: |"])
+    for name, row in latest["families"].items():
+        dest = importlib.import_module("native_"+name).DEST
+        target = dest/"README.md"
+        if not target.is_file():
+            raise ValueError(f"Missing study {target}")
+        lines.append(f'| [{name.replace("_", " ")}](../{dest.name}/README.md) | {row["cases"]} | {row["changed"]} |')
+    lines.extend(["", "An output is changed if any measured value or type differs. `firstChanges` gives "
+                  "one path per changed output, in depth-first order with sorted object keys and zero-based "
+                  "array indices. Use each study's schema to identify the visit. An unchanged result "
+                  "can reproduce an earlier discrepancy.", "",
+                  "## Agreement with the 65C816 controls", "",
+                  "Each fraction counts matches for the fields listed. The paired files also hash all fields "
+                  "from the study's original `analyze` function. Rows overlap and use different denominators. "
+                  "These are isolated CPU controls, with no claim about full scenes.", "",
+                  "| Study | Fields or event | Historical | Current |",
+                  "| --- | --- | ---: | ---: |"])
+    for name in STUDIES:
+        before, after = (paired[tag]["studies"][name]["counts"] for tag in REVISIONS)
+        if before.keys() != after.keys():
+            raise ValueError("Different CPU controls")
+        for label, (count, total) in before.items():
+            now, n = after[label]
+            if not (n == total and 0 <= count <= n and 0 <= now <= n and n > 0):
+                raise ValueError("Invalid comparison denominator")
+            lines.append(f'| {name.replace("_", " ")} | {label} | {count}/{total} | {now}/{total} |')
+    lines.extend([
+        "", "### Remaining differences on the later commit", "",
+        "- The occupied rescue pool still diverges at visit 246. On ice the initial material differs "
+        "on visit zero in the two cases without a previous terrain sample.",
+        "- Bit and Byte share the native clock. The controller's Exit is an observable state, "
+        "while the native release is a slot flag. Compare the clocks and Y trajectories separately.",
+        "- In X3 stage 04 at X=2664, holding Jump produces a rise at Y=944–975 on the CPU and "
+        "944–992 on the later build. Mask 16 no longer admits the nine tested starts beyond 992. "
+        "Mask 48 still admits 976–992. Where both rise, check the first upward visit as well.",
+        "", "## Reproduction", "",
+        "Use the research tools and reports from this change with the three configured USA images "
+        "and the .NET 9 SDK. In a separate, clean worktree of the engine revision, overlay only "
+        "`tools/parity` and `docs/parity` from the research checkout. Preserve source bytes and the "
+        "engine Git index. The recorded hashes include the exact tracked C# files, projects, "
+        "`global.json` and enemy definition JSON outside `tools` and `docs`. Line ending conversion "
+        "changes this identifier. The temporary build excludes graphics, sound assets and extraction targets.",
+        "", "Run from that worktree, selecting the matching label.", "", "```sh",
+        "d=docs/parity/native-managed-replay",
+        "python -B tools/parity/native_managed_replay.py --check $d/historical.json --check-cpu $d/historical-cpu.json",
+        "# In the second worktree",
+        "python -B tools/parity/native_managed_replay.py --check $d/current.json --check-cpu $d/current-cpu.json",
+        "```", "",
+        "The stored reference selects the original set of families even if new ones have been added. "
+        "To evaluate a new version, use `--report` and optionally `--cpu-report` with new file names "
+        "instead of the checks. Review any change before adopting it. Without `--check` a difference "
+        "from the historical observations returns a nonzero exit code after saving the files. "
+        "For a small experiment use `--family surface_jump` without the CPU report. "
+        "Run `python -B tools/parity/native_managed_profiles.py` to validate the tables or add "
+        "`--write` to regenerate the guide from the four receipts.", ""])
+    return "\n".join(lines)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--write", action="store_true")
+    path = DEST/"README.md"
+    content = guide()
+    if parser.parse_args().write:
+        path.write_text(content, encoding="utf-8", newline="\n")
+    elif content != path.read_text(encoding="utf-8"):
+        raise SystemExit("Rebuild the managed replay guide")

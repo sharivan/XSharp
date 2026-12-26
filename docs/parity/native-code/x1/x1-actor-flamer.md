@@ -1,6 +1,6 @@
 # X1 — Flamer from the stage 05 crossing to the fourth link
 
-X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Static analysis connects the stage 05 type 2 event $04 to type 0 carrier $0F and enemy $38. No type 0 $0F or type 3 $38 record appeared in the thirteen stage lists. Parameters 05 and 06 select complementary crossings. A returning carrier consumes a one-shot opportunity to allocate a mounted body. Any occupied enemy $38, including a fading link, vetoes that attempt. New bodies receive a slot address but no initial position from this producer. The attack test uses the previous position. The first carrier read occurs in the common body path on a later dispatch. XSharp models the attack and delayed follow, while the optional Carrier reference in Flamer.cs does not by itself establish this producer or the admission check.
+X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Static analysis connects the stage 05 type 2 event $04 to type 0 carrier $0F and enemy $38. No type 0 $0F or type 3 $38 record appeared in the thirteen stage lists. Parameters 05 and 06 select complementary crossings. A returning carrier consumes a one-shot opportunity to allocate a mounted body. Any occupied enemy $38, including a fading link, vetoes that attempt. New bodies receive a slot address but no initial position from this producer. The attack test uses the previous position. The first carrier read occurs in the common body path on a later dispatch. XSharp models the attack and delayed follow, while the optional Carrier reference in Flamer.cs does not by itself establish this producer or the admission check. In test_x1_flamer_handoff, X=1599→1600 at stage 05 event 41 creates twelve carriers. After ten hidden ordinary sweeps, camera X=1728 admits $1838 first, while X=1729 lets $1808 win earlier in slot order. A pre-existing $38 link alone vetoes the request. A full pool of other IDs reaches allocation but fails. Either consumes the opportunity. At X=1728, Y=640 and player (1900,695), t0 is the first admitted sweep, including body initialization. The four link slots first initialize at t4,5,21,37 and reach hold at t5,21,37,53. All fade at t83, the body reloads 60 at t84 and all four slots are clear at t94.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -94,6 +94,17 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `83:E0DD` | `6E 80 82` | encoded | `82:806E` | `83:E0DC` | Evaluate the body window. |
 | `83:F215` | `5D 82 82` | encoded | `82:825D` | `83:F214` | Subtract a positive speed. |
 | `83:F243` | `5D 82 82` | encoded | `82:825D` | `83:F242` | Subtract a negative speed. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `86:DB03` | `035B03` | `83:F1DB` | 11 | 2 | 2 | 22 | Eleven distinct X coordinates. Carrier ordinal 11 actually reads the next column’s first word at $DB19, already credited below. |
+| `86:DB19` | `035B19` | `83:F1E0` | 11 | 2 | 2 | 22 | Y anchors copied to +$29. The twelfth word overlaps the first two Y offsets at $DB2F. It is zero. |
+| `86:DB2F` | `035B2F` | `83:F1C7` | 11 | 1 | 1 | 11 | Eleven offsets from the Y anchor. Ordinal 11 takes offset 2 from $DB3A. |
+| `86:DB3A` | `035B3A` | `83:F1C2` | 12 | 1 | 1 | 12 | Initial phases 2 and 6 alternate. The actual producer includes ordinal 11 at $DB45. It starts at (728,2) and moves downward for 62 visits toward anchor +64. |
 
 ## Annotated 65C816 instructions
 
@@ -1352,10 +1363,12 @@ Face according to unsigned X comparison.
 - `XSharp.Tests/FlamerTests.cs`
 - `XSharp.Tests/FlamerSourceTests.cs`
 - `XSharp.Tests/X1FlamerReviewTests.cs`
+- `tools/parity/test_x1_crossing_platforms.py`
+- `tools/parity/test_x1_flamer_handoff.py`
 
 ## Open questions
 
-- No emulator or controller trace verifies which crossing triggers first, how many carriers fit, or whether slot reuse, stale positions or same-pass initialization change a visible outcome.
+- test_x1_crossing_platforms checks 3,792 post-initialization positions against airport_lifts. test_x1_flamer_handoff holds a synthetic camera at (1648,640), then changes X only. It follows $80:D25A through the ordinary enemy pass with zero hold flags. The first body preserves the free slot’s X,Y and seeds all four Y words there. The next pass follows the carrier, shifting in its current Y minus 19. The shot distance test sees the previous Y. With X=1873, player Y=727 fires at t4 and Y=664 first qualifies at t5. The tests do not establish natural camera timing, graphics or operator input.
 - The subtype $0B reads overlap neighboring data. Their effective values follow the unguarded index. Intent and on-screen reachability of this extra carrier remain open.
 - FlamerFlame.cs checks a typed owner and gates emission on Alive and MarkedToRemove. Its motion receives an additional health test. The native link can attempt a successor before testing the raw owner slot, then fade if invalid. A trace is needed to determine whether this distinction changes play.
 - The absolute data reads use the reset DBR of $86. Program-bank indirect dispatch uses the executing bank independently. No proof here of DBR on every alternate caller or of all possible producers.

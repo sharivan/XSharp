@@ -1,6 +1,6 @@
 # X1 — Three ballistic fragments from a linked component
 
-X1 USA 1.0 has no type 1 / ID $04 stage placement. The verified dynamic path starts at $83:AE81. Its linked $F336/$03 component can request up to three $F3CF/$04 slots in descending subtype order upon retirement. These are distinct from $F336/$04 pickups. Preserve partial batches, facing, the initial stationary update, acceleration before integration and the odd-counter visibility gate. A failed active visibility check still allows a final move, then mode 4 frees the slot on the next controller update.
+X1 USA 1.0 has no type 1 / ID $04 stage placement. The verified dynamic path starts at $83:AE81. Its linked $F336/$03 component can request up to three $F3CF/$04 slots in descending subtype order upon retirement. These are distinct from $F336/$04 pickups. Preserve partial batches, facing, the initial stationary update, acceleration before integration and the odd-counter visibility gate. A failed active visibility check still allows a final move, then mode 4 frees the slot on the next controller update. The verified owner is Hoganmer, actor $01. The three launch pairs at $86:DBBC..DBC7 (file $035BBC..035BC7) use offsets 8, 4, 0 from $81:E2FE, with DBR $86, M16 and X8 at the reads. Bit 6 of +$11 negates the first component. test_x1_effect_tables executes $81:E2E0 from shield D=$1628 with owner D=$0E68 for 0..3 available slots. Even a failed first request increments owner +$37, clears its pointer and releases the shield. For a successful batch at (128,100), fractions $AB/$8E persist through the stationary launch. Moving the camera to X=512 then gives a movement on each of the even and odd counter visits before a separate release on visit three.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -70,6 +70,14 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `81:E1FA` | `7F A3 84` | encoded | `84:A37F` | `81:E1F9` | Separate drop request. |
 | `81:E2F1` | `D3 82 82` | encoded | `82:82D3` | `81:E2F0` | Allocate a fragment. |
 | `81:E326` | `98 83 82` | encoded | `82:8398` | `81:E325` | Release the component. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `86:DBBC` | `035BBC` | `81:EF23`, `81:EF30` | 3 | 4 | 2 + 2 | 12 | Consecutive signed horizontal and upward 8.8 velocities for detached shield pieces. Each accepted child consumes one pair. |
 
 ## Annotated 65C816 instructions
 
@@ -765,9 +773,11 @@ Notify the owner, attempt three children, then release the component even on fai
 - `EnemyExtractor/RomImage.cs`
 - `docs/parity/native-code/x1/x1-drop-motion.md`
 - `docs/parity/native-code/x1/x1-actor-planty.md`
+- `XSharp/Engine/Entities/Enemies/Hoganmer/Hoganmer.cs`
+- `tools/parity/test_x1_effect_tables.py`
 
 ## Open questions
 
 - The zero placement count and immediate selector-store search do not exclude indirect or scripted producers. Fragment is a behavioral description. No visual identification or runtime timing measurement was attempted.
 - The camera result at initialization does not itself cancel the slot. Invalid modes and out-of-range subtypes have no local bounds check. Only the verified producer gives the three velocity rows below.
-- Analysis assumes the normal $86 data bank and binary arithmetic. The external hit test, display queue, animation scripts and the full phase logic of the two owners are outside this review.
+- The CPU fixture exercises both directions and the display list submission. The fixture enters after shield depletion. Which hit selected each route, stale fractions in a live pool, display composition and equivalent managed breakup motion remain open.

@@ -1,0 +1,122 @@
+{
+  "inputs": {
+    "files": 3525,
+    "sha256": "cd9ce2665d32eb6ceed0a32258b59b966e614268db3678e330c30e3536a083e6"
+  },
+  "studies": {
+    "boss_scatter": {
+      "sha256": "91cd4023c57f8e849f21f75e5589dd466104da929df4078df2e0e927224df29f",
+      "counts": {
+        "smoke and draws by visit": [
+          12,
+          12
+        ]
+      }
+    },
+    "event_gates": {
+      "sha256": "3aae8fe1e1101cef0bc65710ffbeab9c3ae050e9526f5291d2113f643ae57d94",
+      "counts": {
+        "rescue state": [
+          2,
+          3
+        ],
+        "white flash and defeat draws": [
+          5,
+          5
+        ]
+      }
+    },
+    "frog_swim": {
+      "sha256": "7ff38d647ba8e6d057656a73fae42c20343185f195cd8dbdf2b15aeee77771eb",
+      "counts": {
+        "first dry and fall visits": [
+          2,
+          2
+        ],
+        "five paired fields on input edges": [
+          20,
+          20
+        ]
+      }
+    },
+    "ice_handoff": {
+      "sha256": "985bf5dc8bbcb40002498119ce5be86190b37f52722bfc23f696e7012ad6e035",
+      "counts": {
+        "position, velocity, slope and flat": [
+          4,
+          4
+        ],
+        "material on every visit": [
+          2,
+          4
+        ]
+      }
+    },
+    "kangaroo_inputs": {
+      "sha256": "48d2370a281c33c3681555daba96311290175e7efc4e1471681eeca1e0e21e6b",
+      "counts": {
+        "landing action and horizontal motion": [
+          24,
+          24
+        ],
+        "dash action and motion": [
+          42,
+          42
+        ]
+      }
+    },
+    "officer_retreat": {
+      "sha256": "5666b38eb264a4ca43012fe6a7bbc1b35cfa27b203bf8133aa6e94d47d046eed",
+      "counts": {
+        "slot release vs controller exit": [
+          4,
+          32
+        ],
+        "Y through shared visits": [
+          2,
+          32
+        ]
+      }
+    },
+    "pararoid_surfaces": {
+      "sha256": "d9fd4b50030570e8d2ff5fed35d3f5c17ee48f3739ebbf0fc6240c4a7ed54fa3",
+      "counts": {
+        "phase, origin and vertical velocity or wait": [
+          8,
+          8
+        ]
+      }
+    },
+    "searchlight_bounds": {
+      "sha256": "4b6be30c46028a169b869731121d8fece91a7d7a0c5371152d099544544dac74",
+      "counts": {
+        "sampled boundary fields": [
+          20,
+          20
+        ]
+      }
+    },
+    "spike_profiles": {
+      "sha256": "0fcdfea3c1f395acf45cc03d866dc6ab64bcc54b83b965f17e82f77a15de8173",
+      "counts": {
+        "HP after contact": [
+          60,
+          60
+        ]
+      }
+    },
+    "surface_jump": {
+      "sha256": "fda3f30a116f95499f00299c787232c6c36d5a7910f48ad3192deb0547915e0b",
+      "counts": {
+        "both rise or both stay down": [
+          50,
+          67
+        ],
+        "first upward visit including no rise": [
+          18,
+          67
+        ]
+      }
+    }
+  }
+}

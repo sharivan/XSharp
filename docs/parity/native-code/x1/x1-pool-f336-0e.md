@@ -1,6 +1,6 @@
 # X1 — Stage 05 platform group and two closed movement paths
 
-No type 0 placement with ID $0E appears in the X1 extraction. The stage 05 crossing logic creates these 48-byte records dynamically. Six follow a rectangle and four follow a five-leg circuit. The parameter selects an initial segment, position and remaining distance. Each movement visit translates first, decrements the segment count next and reaches the visibility gate even when changing direction. A complete rectangle takes 1152 movement visits. The route with a diagonal takes 704. These are per-controller counts, independent of the stage scheduler.
+No type 0 placement with ID $0E appears in the X1 extraction. The stage 05 crossing logic creates these 48-byte records dynamically. Six follow a rectangle and four follow a five-leg circuit. The parameter selects an initial segment, position and remaining distance. Each movement visit translates first, decrements the segment count next and reaches the visibility gate even when changing direction. A complete rectangle takes 1152 movement visits. The route with a diagonal takes 704. These are per-controller counts, independent of the stage scheduler. The ROM probe now starts at $81:F91A on both sides of all five actual gates, stage 05 events 5, 6, 7, 8 and 32. At the low gate, X=255→256 allocates ten slots. At the high gate, X=944→943 does so. At full capacity the parameters in ascending slot order are $89,$88,$87,$86,5,4,3,2,1,0. The real $80:D2F4 pass visits the ten controllers at $83:EFFE in that order. All 11,520 movement samples, including the second lap prefix of each five-leg route, agree with the packaged airport_circuit fields.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -66,6 +66,17 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `84:ABB3` | `0E 9C 84` | encoded | `84:9C0E` | `84:ABB2` | First overlap test against the player. |
 | `84:AB5A` | `0E 9C 84` | encoded | `84:9C0E` | `84:AB59` | Second overlap test against the same player. |
 | `81:FADC` | `B9 82 82` | encoded | `82:82B9` | `81:FADB` | Allocate from the same 48-byte pool scanned by the scheduler. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `86:DAB5` | `035AB5` | `83:F022` | 10 | 1 | 1 | 10 | Initial direction byte. The ten stored parameters select rows 9 through 0 after AND #$0F. The high bit instead picks primary phase 4 or 2. |
+| `86:DABF` | `035ABF` | `83:F02E` | 10 | 2 | 2 | 20 | Starting X word at +$05 after doubling the ordinal. |
+| `86:DAD3` | `035AD3` | `83:F033` | 10 | 2 | 2 | 20 | Starting Y word at +$08. The two integer stores leave fraction bytes +$04 and +$07 intact. |
+| `86:DAE7` | `035AE7` | `83:F038` | 10 | 2 | 2 | 20 | Initial segment distance at +$29. Decrement after moving. Integer X and Y change without writing their fraction bytes. |
 
 ## Annotated 65C816 instructions
 
@@ -799,9 +810,10 @@ Apply a tighter camera test after the two contact passes.
 - `docs/levels/native-spatial-triggers.md`
 - `tools/levels/hooks/X1/05/Crossings.lua`
 - `docs/parity/native-code/x1/x1-drop-motion.md`
+- `tools/parity/test_x1_crossing_platforms.py`
 
 ## Open questions
 
-- The stage association follows the XSharp crossing research and the stage 05 hook. The group constructor and removal loops were checked separately against the image. No runtime crossing, camera timing or player carry test was performed.
+- test_x1_crossing_platforms sweeps the four X=256 placements and the X=944 placement as independent triggers with a fixed camera. It checks every free-slot prefix from zero through ten. Any surviving platform suppresses a new group. The shipping script starts points individually. Real scene admission, interference by other items and player carry remain to be observed.
 - The ROM columns and rectangle offsets assume DBR $86 from $80:801B. The shared overlap listing ends after the first extent sum. The horizontal correction branch and the inner display path were not followed to completion.
 - The regular scan is shown. A restricted dispatch entering $80:D34E skips the coordinate snapshots. The carry behavior in that scheduler mode and the actual availability of all ten records remain unverified.

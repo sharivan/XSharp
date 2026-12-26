@@ -1,0 +1,83 @@
+# Replaying the managed controls against two engine revisions
+
+The same 268 outputs were collected twice per revision with .NET 9.0.321 on Linux. Each pair repeated exactly. Of the 22 studies, 10 changed on the second revision, affecting 104 outputs. One output can contain many visits or several experiments. The revision labels are fixed to this comparison.
+
+| Label | XSharp engine commit | Tracked inputs | Paired CPU counts |
+| --- | --- | ---: | --- |
+| [historical](historical.json) | [`62966228`](https://github.com/sharivan/XSharp/commit/6296622899fcf110fd7c283d3690fdb74bfbf6eb) | 3396 | [historical-cpu.json](historical-cpu.json) |
+| [current](current.json) | [`cd6a24c2`](https://github.com/sharivan/XSharp/commit/cd6a24c2a851480eee2a05b22ff80e66a90ff3db) | 3525 | [current-cpu.json](current-cpu.json) |
+
+## Changes since the historical observations
+
+The historical build reproduced every recorded output. The armor fixture adapts the visibility argument of `Touches` to the two signatures. Its results stayed equal. For Pararoid defeat both builds prepare a device-free drop sheet. The recorded observations and the [original engine handoff](../cloud-reviews/engine-findings.md) are preserved.
+
+| Original controls | Outputs | Changed |
+| --- | ---: | ---: |
+| [x1 armor choice](../native-x1-armor-choice/README.md) | 1 | 0 |
+| [door geometry](../native-door-geometry/README.md) | 1 | 0 |
+| [x1 platform comparison](../native-x1-platforms/README.md) | 1 | 0 |
+| [x1 effect comparison](../native-x1-effects/README.md) | 5 | 0 |
+| [boss scatter](../native-boss-scatter/README.md) | 12 | 5 |
+| [crab waterline](../native-crab-waterline/README.md) | 6 | 0 |
+| [event gates](../native-event-gates/README.md) | 8 | 5 |
+| [frog swim](../native-frog-swim/README.md) | 22 | 21 |
+| [ice handoff](../native-ice-handoff/README.md) | 4 | 4 |
+| [kangaroo inputs](../native-kangaroo-inputs/README.md) | 27 | 22 |
+| [officer retreat](../native-officer-retreat/README.md) | 2 | 2 |
+| [pararoid surfaces](../native-pararoid-surfaces/README.md) | 8 | 8 |
+| [rideroid contact](../native-rideroid-contact/README.md) | 2 | 0 |
+| [searchlight bounds](../native-searchlight-bounds/README.md) | 2 | 2 |
+| [spike profiles](../native-spike-profiles/README.md) | 52 | 26 |
+| [triad clock](../native-triad-clock/README.md) | 4 | 0 |
+| [wire handoff](../native-wire-handoff/README.md) | 3 | 0 |
+| [snail slide](../native-snail-slide/README.md) | 4 | 0 |
+| [surface jump](../native-surface-jump/README.md) | 69 | 9 |
+| [crawfish capture](../native-crawfish-capture/README.md) | 9 | 0 |
+| [wall admission](../native-wall-admission/README.md) | 2 | 0 |
+| [floor gun](../native-floor-gun/README.md) | 24 | 0 |
+
+An output is changed if any measured value or type differs. `firstChanges` gives one path per changed output, in depth-first order with sorted object keys and zero-based array indices. Use each study's schema to identify the visit. An unchanged result can reproduce an earlier discrepancy.
+
+## Agreement with the 65C816 controls
+
+Each fraction counts matches for the fields listed. The paired files also hash all fields from the study's original `analyze` function. Rows overlap and use different denominators. These are isolated CPU controls, with no claim about full scenes.
+
+| Study | Fields or event | Historical | Current |
+| --- | --- | ---: | ---: |
+| boss scatter | smoke and draws by visit | 7/12 | 12/12 |
+| event gates | rescue state | 2/3 | 2/3 |
+| event gates | white flash and defeat draws | 0/5 | 5/5 |
+| frog swim | first dry and fall visits | 0/2 | 2/2 |
+| frog swim | five paired fields on input edges | 16/20 | 20/20 |
+| ice handoff | position, velocity, slope and flat | 0/4 | 4/4 |
+| ice handoff | material on every visit | 1/4 | 2/4 |
+| kangaroo inputs | landing action and horizontal motion | 6/24 | 24/24 |
+| kangaroo inputs | dash action and motion | 39/42 | 42/42 |
+| officer retreat | slot release vs controller exit | 0/32 | 4/32 |
+| officer retreat | Y through shared visits | 1/32 | 2/32 |
+| pararoid surfaces | phase, origin and vertical velocity or wait | 3/8 | 8/8 |
+| searchlight bounds | sampled boundary fields | 12/20 | 20/20 |
+| spike profiles | HP after contact | 30/60 | 60/60 |
+| surface jump | both rise or both stay down | 41/67 | 50/67 |
+| surface jump | first upward visit including no rise | 9/67 | 18/67 |
+
+### Remaining differences on the later commit
+
+- The occupied rescue pool still diverges at visit 246. On ice the initial material differs on visit zero in the two cases without a previous terrain sample.
+- Bit and Byte share the native clock. The controller's Exit is an observable state, while the native release is a slot flag. Compare the clocks and Y trajectories separately.
+- In X3 stage 04 at X=2664, holding Jump produces a rise at Y=944–975 on the CPU and 944–992 on the later build. Mask 16 no longer admits the nine tested starts beyond 992. Mask 48 still admits 976–992. Where both rise, check the first upward visit as well.
+
+## Reproduction
+
+Use the research tools and reports from this change with the three configured USA images and the .NET 9 SDK. In a separate, clean worktree of the engine revision, overlay only `tools/parity` and `docs/parity` from the research checkout. Preserve source bytes and the engine Git index. The recorded hashes include the exact tracked C# files, projects, `global.json` and enemy definition JSON outside `tools` and `docs`. Line ending conversion changes this identifier. The temporary build excludes graphics, sound assets and extraction targets.
+
+Run from that worktree, selecting the matching label.
+
+```sh
+d=docs/parity/native-managed-replay
+python -B tools/parity/native_managed_replay.py --check $d/historical.json --check-cpu $d/historical-cpu.json
+# In the second worktree
+python -B tools/parity/native_managed_replay.py --check $d/current.json --check-cpu $d/current-cpu.json
+```
+
+The stored reference selects the original set of families even if new ones have been added. To evaluate a new version, use `--report` and optionally `--cpu-report` with new file names instead of the checks. Review any change before adopting it. Without `--check` a difference from the historical observations returns a nonzero exit code after saving the files. For a small experiment use `--family surface_jump` without the CPU report. Run `python -B tools/parity/native_managed_profiles.py` to validate the tables or add `--write` to regenerate the guide from the four receipts.

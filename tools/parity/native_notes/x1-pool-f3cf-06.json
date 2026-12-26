@@ -2,14 +2,15 @@
   "id": "x1-pool-f3cf-06",
   "game": "X1",
   "title": "Spark Mandrill thaw fragments and overlapping velocity lookups",
-  "summary": "X1 USA 1.0. No surveyed family 1 placement selects $06. Regular actor $31 reaches a one-shot burst through state four, action $0A and phase six. It attempts ordinals 15 down to 0, stopping on the first full-pool result. Phase eight starts even if no child fits. Using the documented $86 data bank, the Y offsets and 16 sequence selectors agree with MandrillShot.Fragment. Ordinals 4 through 7 read $FFFA at $86:DBE0, adding six pixels to X where the managed code adds ten. The remaining X groups match. The velocity operands index by byte displacement, not a word ordinal. Both masks span $00 through $3C in steps of four. The upper half of $86:DBFC,X reads from the next range at $86:DC1C, and the upper half of $86:DC1C,X crosses into adjacent bytes beginning at $86:DC3C. A static sweep of all 65536 initial seed words for two consecutive calls reached all 256 displacement pairs. Both managed speed formulas agree for 16384 seeds. Each of the other three combinations of component agreement also covers 16384 seeds. Seed $0020 gives two $20 displacements and native components 128 and 3597 versus managed 1088 and 2031 before horizontal sign and gravity. The child integrates immediately. Only odd frame XOR ordinal parity tests visibility and releases an out-of-bounds child.",
+  "summary": "X1 USA 1.0. No surveyed family 1 placement selects $06. Regular actor $31 reaches a one-shot burst through state four, action $0A and phase six. It attempts ordinals 15 down to 0, stopping on the first full-pool result. Phase eight starts even if no child fits. Using the documented $86 data bank, the Y offsets and 16 sequence selectors agree with MandrillShot.Fragment. Ordinals 4 through 7 read $FFFA at $86:DBE0, adding six pixels to X where the managed code adds ten. The remaining X groups match. The velocity operands index by byte displacement, not a word ordinal. Both masks span $00 through $3C in steps of four. The upper half of $86:DBFC,X reads from the next range at $86:DC1C, and the upper half of $86:DC1C,X crosses into adjacent bytes beginning at $86:DC3C. A static sweep of all 65536 initial seed words for two consecutive calls reached all 256 displacement pairs. Both managed speed formulas agree for 16384 seeds. Each of the other three combinations of component agreement also covers 16384 seeds. Seed $0020 gives two $20 displacements and native components 128 and 3597 versus managed 1088 and 2031 before horizontal sign and gravity. The child integrates immediately. Only odd frame XOR ordinal parity tests visibility and releases an out-of-bounds child. test_x1_effect_tables runs the phase transition at $88:A2E7 for every capacity from zero through sixteen. Before the command call at $88:A31D the boss already holds phase eight and delay 30. Ordinals 15..0 enter the ordinary small-slot pass in that order. Using one arithmetic witness per displacement pair, the test executes both RNG calls and the word reads for all 256 pairs. Sparse displacements start at $86:DBDC (file $035BDC). The largest observed second operand reads $86:DC58..DC59 (file $035C58..035C59), also an Octopus horizontal offset. With seed $066F and one free slot, ordinal 15 reads signed upward speed −17 and moves down by 65 subpixels on birth. On a full burst the fixture checks all carried fractions, both parities, offscreen retirement and 32 calls to $84:9086 before subsequent motion stops drawing new values.",
   "sources": [
     "docs/parity/native-code/x1/x1-spark-mandrill.md",
     "docs/bosses/encounters/X1-SparkMandrill.md",
     "docs/bosses/review/X1-SparkMandrill.md",
     "XSharp.Bosses.X1/Mandrill.cs",
     "XSharp.Bosses.X1/MandrillShot.cs",
-    "XSharp/Engine/RNG.cs"
+    "XSharp/Engine/RNG.cs",
+    "tools/parity/test_x1_effect_tables.py"
   ],
   "blocks": [
     {
@@ -947,8 +948,333 @@
     }
   ],
   "gaps": [
-    "The seed sweep compares arithmetic over possible inputs. It does not measure live seed frequencies, global draw ordering or timing. The $86 data bank follows the local X1 mapping. The handler does not set DBR itself.",
-    "The child receives integer origins. Fractional bytes and other payload bytes can survive a prior release. No trace establishes their values or the number of simultaneous free slots.",
+    "Arithmetic selects representative seeds. The CPU executes each selected pair. It does not measure live seed frequencies, global draw ordering or timing. The $86 data bank follows the local X1 mapping. The handler does not set DBR itself.",
+    "The producer writes integer origins only. Fixtures supply the retained fractions and the free-slot count. Live values and simultaneous allocation by other controllers remain open.",
     "The original test uses a padded integer camera rectangle. AdvanceIce calls the managed camera bounding box. Exact equivalence of that box, frame parity and restricted passes still requires runtime comparison."
+  ],
+  "dataReads": [
+    {
+      "at": "86DBDC",
+      "use": "88E956",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Horizontal offset before negation for ordinal group 0..3. Only this word is read."
+    },
+    {
+      "at": "86DBDC",
+      "use": "88E956",
+      "firstIndex": 4,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Horizontal offset before negation for ordinal group 4..7. Only this word is read."
+    },
+    {
+      "at": "86DBDC",
+      "use": "88E956",
+      "firstIndex": 8,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Horizontal offset before negation for ordinal group 8..11. Only this word is read."
+    },
+    {
+      "at": "86DBDC",
+      "use": "88E956",
+      "firstIndex": 12,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Horizontal offset before negation for ordinal group 12..15. Only this word is read."
+    },
+    {
+      "at": "86DBEC",
+      "use": "88E964",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Vertical offset for ordinal group 0..3. Only this word is read."
+    },
+    {
+      "at": "86DBEC",
+      "use": "88E964",
+      "firstIndex": 4,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Vertical offset for ordinal group 4..7. Only this word is read."
+    },
+    {
+      "at": "86DBEC",
+      "use": "88E964",
+      "firstIndex": 8,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Vertical offset for ordinal group 8..11. Only this word is read."
+    },
+    {
+      "at": "86DBEC",
+      "use": "88E964",
+      "firstIndex": 12,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Vertical offset for ordinal group 12..15. Only this word is read."
+    },
+    {
+      "at": "86DBFC",
+      "use": "88E97A",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Horizontal component before facing for masked RNG displacement $00. Only this word is read."
+    },
+    {
+      "at": "86DBFC",
+      "use": "88E97A",
+      "firstIndex": 4,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Horizontal component before facing for masked RNG displacement $04. Only this word is read."
+    },
+    {
+      "at": "86DBFC",
+      "use": "88E97A",
+      "firstIndex": 8,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Horizontal component before facing for masked RNG displacement $08. Only this word is read."
+    },
+    {
+      "at": "86DBFC",
+      "use": "88E97A",
+      "firstIndex": 12,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Horizontal component before facing for masked RNG displacement $0C. Only this word is read."
+    },
+    {
+      "at": "86DBFC",
+      "use": "88E97A",
+      "firstIndex": 16,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Horizontal component before facing for masked RNG displacement $10. Only this word is read."
+    },
+    {
+      "at": "86DBFC",
+      "use": "88E97A",
+      "firstIndex": 20,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Horizontal component before facing for masked RNG displacement $14. Only this word is read."
+    },
+    {
+      "at": "86DBFC",
+      "use": "88E97A",
+      "firstIndex": 24,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Horizontal component before facing for masked RNG displacement $18. Only this word is read."
+    },
+    {
+      "at": "86DBFC",
+      "use": "88E97A",
+      "firstIndex": 28,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Horizontal component before facing for masked RNG displacement $1C. Only this word is read."
+    },
+    {
+      "at": "86DBFC",
+      "use": "88E97A",
+      "firstIndex": 32,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Horizontal component before facing for masked RNG displacement $20. Only this word is read."
+    },
+    {
+      "at": "86DBFC",
+      "use": "88E97A",
+      "firstIndex": 36,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Horizontal component before facing for masked RNG displacement $24. Only this word is read."
+    },
+    {
+      "at": "86DBFC",
+      "use": "88E97A",
+      "firstIndex": 40,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Horizontal component before facing for masked RNG displacement $28. Only this word is read."
+    },
+    {
+      "at": "86DBFC",
+      "use": "88E97A",
+      "firstIndex": 44,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Horizontal component before facing for masked RNG displacement $2C. Only this word is read."
+    },
+    {
+      "at": "86DBFC",
+      "use": "88E97A",
+      "firstIndex": 48,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Horizontal component before facing for masked RNG displacement $30. Only this word is read."
+    },
+    {
+      "at": "86DBFC",
+      "use": "88E97A",
+      "firstIndex": 52,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Horizontal component before facing for masked RNG displacement $34. Only this word is read."
+    },
+    {
+      "at": "86DBFC",
+      "use": "88E97A",
+      "firstIndex": 56,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Horizontal component before facing for masked RNG displacement $38. Only this word is read."
+    },
+    {
+      "at": "86DBFC",
+      "use": "88E97A",
+      "firstIndex": 60,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Horizontal component before facing for masked RNG displacement $3C. Only this word is read."
+    },
+    {
+      "at": "86DC1C",
+      "use": "88E98D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Upward component before gravity for masked RNG displacement $00. Only this word is read."
+    },
+    {
+      "at": "86DC1C",
+      "use": "88E98D",
+      "firstIndex": 4,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Upward component before gravity for masked RNG displacement $04. Only this word is read."
+    },
+    {
+      "at": "86DC1C",
+      "use": "88E98D",
+      "firstIndex": 8,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Upward component before gravity for masked RNG displacement $08. Only this word is read."
+    },
+    {
+      "at": "86DC1C",
+      "use": "88E98D",
+      "firstIndex": 12,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Upward component before gravity for masked RNG displacement $0C. Only this word is read."
+    },
+    {
+      "at": "86DC1C",
+      "use": "88E98D",
+      "firstIndex": 16,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Upward component before gravity for masked RNG displacement $10. Only this word is read."
+    },
+    {
+      "at": "86DC1C",
+      "use": "88E98D",
+      "firstIndex": 20,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Upward component before gravity for masked RNG displacement $14. Only this word is read."
+    },
+    {
+      "at": "86DC1C",
+      "use": "88E98D",
+      "firstIndex": 24,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Upward component before gravity for masked RNG displacement $18. Only this word is read."
+    },
+    {
+      "at": "86DC1C",
+      "use": "88E98D",
+      "firstIndex": 28,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Upward component before gravity for masked RNG displacement $1C. Only this word is read."
+    },
+    {
+      "at": "86DC1C",
+      "use": "88E98D",
+      "firstIndex": 32,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Upward component before gravity for masked RNG displacement $20. Only this word is read."
+    },
+    {
+      "at": "86DC1C",
+      "use": "88E98D",
+      "firstIndex": 36,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Upward component before gravity for masked RNG displacement $24. Only this word is read."
+    },
+    {
+      "at": "86DC1C",
+      "use": "88E98D",
+      "firstIndex": 40,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Upward component before gravity for masked RNG displacement $28. Only this word is read."
+    },
+    {
+      "at": "86DC1C",
+      "use": "88E98D",
+      "firstIndex": 44,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Upward component before gravity for masked RNG displacement $2C. Only this word is read."
+    },
+    {
+      "at": "86DC1C",
+      "use": "88E98D",
+      "firstIndex": 48,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Upward component before gravity for masked RNG displacement $30. Only this word is read."
+    },
+    {
+      "at": "86DC1C",
+      "use": "88E98D",
+      "firstIndex": 52,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Upward component before gravity for masked RNG displacement $34. Only this word is read."
+    },
+    {
+      "at": "86DC1C",
+      "use": "88E98D",
+      "firstIndex": 56,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Upward component before gravity for masked RNG displacement $38. Only this word is read."
+    },
+    {
+      "at": "86DC1C",
+      "use": "88E98D",
+      "firstIndex": 60,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Upward component before gravity for masked RNG displacement $3C. Only this word is read."
+    },
+    {
+      "at": "86DC3C",
+      "use": "88E99A",
+      "count": 16,
+      "stride": 1,
+      "meaning": "Sequence selectors in ordinal order. The producer requests 15 down to zero."
+    }
   ]
 }

@@ -1,6 +1,6 @@
 # X1 — Road Attacker fragments, allocation and alternating retirement
 
-No type 1 ID $0F appears in the default X1 stage tuples. The Road Attacker controller in the enemy pool allocates these effects on transitions from vehicle phase 2 to 4, 4 to 6 and 6 to 8. It selects a group using the old phase and then advances, while RoadAttackerDebris.Group uses the resulting phase. All three reverse allocation sequences and all 19 nine-byte launch descriptors matched the managed definitions in a static comparison. The alternating display rule also gates retirement.
+No type 1 ID $0F appears in the default X1 stage tuples. The Road Attacker controller in the enemy pool allocates these effects on transitions from vehicle phase 2 to 4, 4 to 6 and 6 to 8. It selects a group using the old phase and then advances, while RoadAttackerDebris.Group uses the resulting phase. All three reverse allocation sequences and all 19 nine-byte launch descriptors matched the managed definitions in a static comparison. The alternating display rule also gates retirement. test_x1_effect_tables executes all three dispatches at $81:DB56 with full and short capacities. The lists at $86:C8F5..C90C (file $0348F5..03490C) select 19 distinct descriptors at $86:DC76..DD20 (file $035C76..035D20). At $81:F36E Y is a short byte displacement of nine times the ordinal, bounded by $A2. REP widens Y for the four word reads, then SEP narrows it for the first byte. Separate receipts preserve those widths. Both paths read exactly the same records. The mirrored route uses $81:F37C, $81:F389, $81:F392 and $81:F39B and negates the two horizontal fields. The fixture moves the parent after allocation. Each child uses that later integer position via +$0C and keeps both seeded fractions. No launch visit submits a pose. Moving, opposite-parity pieces use $0B9C and the offscreen cohort disappears over two visits.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -74,6 +74,54 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `81:F3D8` | `EA 8E 84` | encoded | `84:8EEA` | `81:F3D7` | Advance the animation even on parity-skipped updates. |
 | `81:F3E4` | `B4 80 82` | encoded | `82:80B4` | `81:F3E3` | Different parity calls the current-scroll presentation helper. |
 | `81:F3EC` | `98 83 82` | encoded | `82:8398` | `81:F3EB` | Zero releases this slot without treating the vehicle pointer as a placement link. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `86:C8F5` | `0348F5` | `81:DB73` | 6 | 1 | 1 | 6 | First six-piece selection, traversed from index five down to zero. |
+| `86:C8FB` | `0348FB` | `81:DBA5` | 6 | 1 | 1 | 6 | Second six-piece selection, also descending. |
+| `86:C901` | `034901` | `81:DBD7` | 12 | 1 | 1 | 12 | Twelve-piece selection, descending from eleven. |
+| `86:DC76` | `035C76` | `81:F3CC` | 1 | 1 | 1 | 1 | Piece 0 sequence selector. SEP restores short Y for this byte. |
+| `86:DC77` | `035C77` | `81:F3A2`, `81:F3AB`, `81:F3B4`, `81:F3B9` | 1 | 8 | 2 + 2 + 2 + 2 | 8 | Piece 0 integer origin offsets and 8.8 velocities on the unmirrored branch, with M16 and Y16. |
+| `86:DC7F` | `035C7F` | `81:F3CC` | 1 | 1 | 1 | 1 | Operand `86:DC76`, first byte index 9. Piece 1 sequence selector. SEP restores short Y for this byte. |
+| `86:DC80` | `035C80` | `81:F3A2`, `81:F3AB`, `81:F3B4`, `81:F3B9` | 1 | 8 | 2 + 2 + 2 + 2 | 8 | Operand `86:DC77`, first byte index 9. Piece 1 integer origin offsets and 8.8 velocities on the unmirrored branch, with M16 and Y16. |
+| `86:DC88` | `035C88` | `81:F3CC` | 1 | 1 | 1 | 1 | Operand `86:DC76`, first byte index 18. Piece 2 sequence selector. SEP restores short Y for this byte. |
+| `86:DC89` | `035C89` | `81:F3A2`, `81:F3AB`, `81:F3B4`, `81:F3B9` | 1 | 8 | 2 + 2 + 2 + 2 | 8 | Operand `86:DC77`, first byte index 18. Piece 2 integer origin offsets and 8.8 velocities on the unmirrored branch, with M16 and Y16. |
+| `86:DC91` | `035C91` | `81:F3CC` | 1 | 1 | 1 | 1 | Operand `86:DC76`, first byte index 27. Piece 3 sequence selector. SEP restores short Y for this byte. |
+| `86:DC92` | `035C92` | `81:F3A2`, `81:F3AB`, `81:F3B4`, `81:F3B9` | 1 | 8 | 2 + 2 + 2 + 2 | 8 | Operand `86:DC77`, first byte index 27. Piece 3 integer origin offsets and 8.8 velocities on the unmirrored branch, with M16 and Y16. |
+| `86:DC9A` | `035C9A` | `81:F3CC` | 1 | 1 | 1 | 1 | Operand `86:DC76`, first byte index 36. Piece 4 sequence selector. SEP restores short Y for this byte. |
+| `86:DC9B` | `035C9B` | `81:F3A2`, `81:F3AB`, `81:F3B4`, `81:F3B9` | 1 | 8 | 2 + 2 + 2 + 2 | 8 | Operand `86:DC77`, first byte index 36. Piece 4 integer origin offsets and 8.8 velocities on the unmirrored branch, with M16 and Y16. |
+| `86:DCA3` | `035CA3` | `81:F3CC` | 1 | 1 | 1 | 1 | Operand `86:DC76`, first byte index 45. Piece 5 sequence selector. SEP restores short Y for this byte. |
+| `86:DCA4` | `035CA4` | `81:F3A2`, `81:F3AB`, `81:F3B4`, `81:F3B9` | 1 | 8 | 2 + 2 + 2 + 2 | 8 | Operand `86:DC77`, first byte index 45. Piece 5 integer origin offsets and 8.8 velocities on the unmirrored branch, with M16 and Y16. |
+| `86:DCAC` | `035CAC` | `81:F3CC` | 1 | 1 | 1 | 1 | Operand `86:DC76`, first byte index 54. Piece 6 sequence selector. SEP restores short Y for this byte. |
+| `86:DCAD` | `035CAD` | `81:F3A2`, `81:F3AB`, `81:F3B4`, `81:F3B9` | 1 | 8 | 2 + 2 + 2 + 2 | 8 | Operand `86:DC77`, first byte index 54. Piece 6 integer origin offsets and 8.8 velocities on the unmirrored branch, with M16 and Y16. |
+| `86:DCB5` | `035CB5` | `81:F3CC` | 1 | 1 | 1 | 1 | Operand `86:DC76`, first byte index 63. Piece 7 sequence selector. SEP restores short Y for this byte. |
+| `86:DCB6` | `035CB6` | `81:F3A2`, `81:F3AB`, `81:F3B4`, `81:F3B9` | 1 | 8 | 2 + 2 + 2 + 2 | 8 | Operand `86:DC77`, first byte index 63. Piece 7 integer origin offsets and 8.8 velocities on the unmirrored branch, with M16 and Y16. |
+| `86:DCBE` | `035CBE` | `81:F3CC` | 1 | 1 | 1 | 1 | Operand `86:DC76`, first byte index 72. Piece 8 sequence selector. SEP restores short Y for this byte. |
+| `86:DCBF` | `035CBF` | `81:F3A2`, `81:F3AB`, `81:F3B4`, `81:F3B9` | 1 | 8 | 2 + 2 + 2 + 2 | 8 | Operand `86:DC77`, first byte index 72. Piece 8 integer origin offsets and 8.8 velocities on the unmirrored branch, with M16 and Y16. |
+| `86:DCC7` | `035CC7` | `81:F3CC` | 1 | 1 | 1 | 1 | Operand `86:DC76`, first byte index 81. Piece 9 sequence selector. SEP restores short Y for this byte. |
+| `86:DCC8` | `035CC8` | `81:F3A2`, `81:F3AB`, `81:F3B4`, `81:F3B9` | 1 | 8 | 2 + 2 + 2 + 2 | 8 | Operand `86:DC77`, first byte index 81. Piece 9 integer origin offsets and 8.8 velocities on the unmirrored branch, with M16 and Y16. |
+| `86:DCD0` | `035CD0` | `81:F3CC` | 1 | 1 | 1 | 1 | Operand `86:DC76`, first byte index 90. Piece 10 sequence selector. SEP restores short Y for this byte. |
+| `86:DCD1` | `035CD1` | `81:F3A2`, `81:F3AB`, `81:F3B4`, `81:F3B9` | 1 | 8 | 2 + 2 + 2 + 2 | 8 | Operand `86:DC77`, first byte index 90. Piece 10 integer origin offsets and 8.8 velocities on the unmirrored branch, with M16 and Y16. |
+| `86:DCD9` | `035CD9` | `81:F3CC` | 1 | 1 | 1 | 1 | Operand `86:DC76`, first byte index 99. Piece 11 sequence selector. SEP restores short Y for this byte. |
+| `86:DCDA` | `035CDA` | `81:F3A2`, `81:F3AB`, `81:F3B4`, `81:F3B9` | 1 | 8 | 2 + 2 + 2 + 2 | 8 | Operand `86:DC77`, first byte index 99. Piece 11 integer origin offsets and 8.8 velocities on the unmirrored branch, with M16 and Y16. |
+| `86:DCE2` | `035CE2` | `81:F3CC` | 1 | 1 | 1 | 1 | Operand `86:DC76`, first byte index 108. Piece 12 sequence selector. SEP restores short Y for this byte. |
+| `86:DCE3` | `035CE3` | `81:F3A2`, `81:F3AB`, `81:F3B4`, `81:F3B9` | 1 | 8 | 2 + 2 + 2 + 2 | 8 | Operand `86:DC77`, first byte index 108. Piece 12 integer origin offsets and 8.8 velocities on the unmirrored branch, with M16 and Y16. |
+| `86:DCEB` | `035CEB` | `81:F3CC` | 1 | 1 | 1 | 1 | Operand `86:DC76`, first byte index 117. Piece 13 sequence selector. SEP restores short Y for this byte. |
+| `86:DCEC` | `035CEC` | `81:F3A2`, `81:F3AB`, `81:F3B4`, `81:F3B9` | 1 | 8 | 2 + 2 + 2 + 2 | 8 | Operand `86:DC77`, first byte index 117. Piece 13 integer origin offsets and 8.8 velocities on the unmirrored branch, with M16 and Y16. |
+| `86:DCF4` | `035CF4` | `81:F3CC` | 1 | 1 | 1 | 1 | Operand `86:DC76`, first byte index 126. Piece 14 sequence selector. SEP restores short Y for this byte. |
+| `86:DCF5` | `035CF5` | `81:F3A2`, `81:F3AB`, `81:F3B4`, `81:F3B9` | 1 | 8 | 2 + 2 + 2 + 2 | 8 | Operand `86:DC77`, first byte index 126. Piece 14 integer origin offsets and 8.8 velocities on the unmirrored branch, with M16 and Y16. |
+| `86:DCFD` | `035CFD` | `81:F3CC` | 1 | 1 | 1 | 1 | Operand `86:DC76`, first byte index 135. Piece 15 sequence selector. SEP restores short Y for this byte. |
+| `86:DCFE` | `035CFE` | `81:F3A2`, `81:F3AB`, `81:F3B4`, `81:F3B9` | 1 | 8 | 2 + 2 + 2 + 2 | 8 | Operand `86:DC77`, first byte index 135. Piece 15 integer origin offsets and 8.8 velocities on the unmirrored branch, with M16 and Y16. |
+| `86:DD06` | `035D06` | `81:F3CC` | 1 | 1 | 1 | 1 | Operand `86:DC76`, first byte index 144. Piece 16 sequence selector. SEP restores short Y for this byte. |
+| `86:DD07` | `035D07` | `81:F3A2`, `81:F3AB`, `81:F3B4`, `81:F3B9` | 1 | 8 | 2 + 2 + 2 + 2 | 8 | Operand `86:DC77`, first byte index 144. Piece 16 integer origin offsets and 8.8 velocities on the unmirrored branch, with M16 and Y16. |
+| `86:DD0F` | `035D0F` | `81:F3CC` | 1 | 1 | 1 | 1 | Operand `86:DC76`, first byte index 153. Piece 17 sequence selector. SEP restores short Y for this byte. |
+| `86:DD10` | `035D10` | `81:F3A2`, `81:F3AB`, `81:F3B4`, `81:F3B9` | 1 | 8 | 2 + 2 + 2 + 2 | 8 | Operand `86:DC77`, first byte index 153. Piece 17 integer origin offsets and 8.8 velocities on the unmirrored branch, with M16 and Y16. |
+| `86:DD18` | `035D18` | `81:F3CC` | 1 | 1 | 1 | 1 | Operand `86:DC76`, first byte index 162. Piece 18 sequence selector. SEP restores short Y for this byte. |
+| `86:DD19` | `035D19` | `81:F3A2`, `81:F3AB`, `81:F3B4`, `81:F3B9` | 1 | 8 | 2 + 2 + 2 + 2 | 8 | Operand `86:DC77`, first byte index 162. Piece 18 integer origin offsets and 8.8 velocities on the unmirrored branch, with M16 and Y16. |
 
 ## Annotated 65C816 instructions
 
@@ -714,10 +762,11 @@ Report a vacant slot.
 - `docs/parity/x1-intro/README.md`
 - `EnemyExtractor/RomImage.cs`
 - `XSharp.Tests/RoadAttackerSpawnTests.cs`
+- `tools/parity/test_x1_effect_tables.py`
 
 ## Open questions
 
-- Static X1 USA 1.0 SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The project references $81:F36E for a different revision. The verified directory in this image leads to $81:F35E. No emulator execution or movie comparison was performed.
+- X1 USA 1.0 SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The project references $81:F36E for a different revision. The verified directory in this image leads to $81:F35E. No emulator execution or movie comparison was performed.
 - Neither allocator nor effect initialization explicitly resets fractional offsets +$04 and +$07 in the listed paths. RoadAttackerDebris.Launch starts from a floored origin. The history of reused slot bytes, engine pool retention and actual fractional values at dispatch were not reproduced here.
 - Other ID $0F writes use distinct pools. For example $81:FB26 follows the $82:82B9 allocator at $1628 with stride $30. This is not evidence of another $F3CF producer. The vehicle paths are confirmed producers without a claim that every possible indirect producer has been found.
 - Only the vehicle branches needed to establish group provenance, the phase change and linked retirement are traced. Separate driving, shell, hit-stun and rendering procedures are not fully mapped here.

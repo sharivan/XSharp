@@ -2,12 +2,13 @@
   "id": "x1-pool-f336-0e",
   "game": "X1",
   "title": "Stage 05 platform group and two closed movement paths",
-  "summary": "No type 0 placement with ID $0E appears in the X1 extraction. The stage 05 crossing logic creates these 48-byte records dynamically. Six follow a rectangle and four follow a five-leg circuit. The parameter selects an initial segment, position and remaining distance. Each movement visit translates first, decrements the segment count next and reaches the visibility gate even when changing direction. A complete rectangle takes 1152 movement visits. The route with a diagonal takes 704. These are per-controller counts, independent of the stage scheduler.",
+  "summary": "No type 0 placement with ID $0E appears in the X1 extraction. The stage 05 crossing logic creates these 48-byte records dynamically. Six follow a rectangle and four follow a five-leg circuit. The parameter selects an initial segment, position and remaining distance. Each movement visit translates first, decrements the segment count next and reaches the visibility gate even when changing direction. A complete rectangle takes 1152 movement visits. The route with a diagonal takes 704. These are per-controller counts, independent of the stage scheduler. The ROM probe now starts at $81:F91A on both sides of all five actual gates, stage 05 events 5, 6, 7, 8 and 32. At the low gate, X=255→256 allocates ten slots. At the high gate, X=944→943 does so. At full capacity the parameters in ascending slot order are $89,$88,$87,$86,5,4,3,2,1,0. The real $80:D2F4 pass visits the ten controllers at $83:EFFE in that order. All 11,520 movement samples, including the second lap prefix of each five-leg route, agree with the packaged airport_circuit fields.",
   "sources": [
     "EnemyExtractor/RomImage.cs",
     "docs/levels/native-spatial-triggers.md",
     "tools/levels/hooks/X1/05/Crossings.lua",
-    "docs/parity/native-code/x1/x1-drop-motion.md"
+    "docs/parity/native-code/x1/x1-drop-motion.md",
+    "tools/parity/test_x1_crossing_platforms.py"
   ],
   "blocks": [
     {
@@ -1109,8 +1110,38 @@
     }
   ],
   "gaps": [
-    "The stage association follows the XSharp crossing research and the stage 05 hook. The group constructor and removal loops were checked separately against the image. No runtime crossing, camera timing or player carry test was performed.",
+    "test_x1_crossing_platforms sweeps the four X=256 placements and the X=944 placement as independent triggers with a fixed camera. It checks every free-slot prefix from zero through ten. Any surviving platform suppresses a new group. The shipping script starts points individually. Real scene admission, interference by other items and player carry remain to be observed.",
     "The ROM columns and rectangle offsets assume DBR $86 from $80:801B. The shared overlap listing ends after the first extent sum. The horizontal correction branch and the inner display path were not followed to completion.",
     "The regular scan is shown. A restricted dispatch entering $80:D34E skips the coordinate snapshots. The carry behavior in that scheduler mode and the actual availability of all ten records remain unverified."
+  ],
+  "dataReads": [
+    {
+      "at": "86DAB5",
+      "use": "83F022",
+      "count": 10,
+      "stride": 1,
+      "meaning": "Initial direction byte. The ten stored parameters select rows 9 through 0 after AND #$0F. The high bit instead picks primary phase 4 or 2."
+    },
+    {
+      "at": "86DABF",
+      "use": "83F02E",
+      "count": 10,
+      "stride": 2,
+      "meaning": "Starting X word at +$05 after doubling the ordinal."
+    },
+    {
+      "at": "86DAD3",
+      "use": "83F033",
+      "count": 10,
+      "stride": 2,
+      "meaning": "Starting Y word at +$08. The two integer stores leave fraction bytes +$04 and +$07 intact."
+    },
+    {
+      "at": "86DAE7",
+      "use": "83F038",
+      "count": 10,
+      "stride": 2,
+      "meaning": "Initial segment distance at +$29. Decrement after moving. Integer X and Y change without writing their fraction bytes."
+    }
   ]
 }

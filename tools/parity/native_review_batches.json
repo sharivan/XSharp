@@ -3838,5 +3838,204 @@
       "X1 80:9952": "x1-checkpoint-loader",
       "X1 80:8332": "x1-service-8082c8"
     }
+  },
+  {
+    "title": "Repeated platform crossings, route indices and fractional reuse",
+    "tests": "test_x1_crossing_platforms",
+    "targets": {
+      "X1 81:F91A": "x1-pool-f336-13",
+      "X1 80:D2F4": "x1-pool-f336-0e",
+      "X1 82:82B9": "x1-pool-f336-0e",
+      "X1 81:FAB5": "x1-pool-f336-0e",
+      "X1 83:EFFE": "x1-pool-f336-0e",
+      "X1 81:FAF7": "x1-actor-flamer",
+      "X1 83:F137": "x1-actor-flamer",
+      "X1 81:FB5A": "x1-pool-f336-13",
+      "X1 83:F27D": "x1-pool-f336-13",
+      "X1 81:FBBF": "x1-pool-f336-14",
+      "X1 83:F360": "x1-pool-f336-14"
+    }
+  },
+  {
+    "title": "Flamer platform selection, body and trail",
+    "tests": "test_x1_flamer_handoff",
+    "targets": {
+      "X1 80:D25A": "x1-actor-flamer",
+      "X1 80:D500": "x1-actor-flamer",
+      "X1 83:DF7F": "x1-actor-flamer",
+      "X1 83:E0EA": "x1-actor-flamer",
+      "X1 83:E13B": "x1-actor-flamer",
+      "X1 84:A1D0": "x1-actor-flamer"
+    }
+  },
+  {
+    "title": "Stage 01 indirect scroll, double buffering and duplicate admission",
+    "tests": "test_x1_water_scroll",
+    "targets": {
+      "X1 80:F50E": "x1-pool-f3cf-27",
+      "X1 82:F7C1": "x1-pool-f3cf-27",
+      "X1 82:F7CC": "x1-pool-f3cf-27",
+      "X1 82:F7D0": "x1-pool-f3cf-27",
+      "X1 82:F7EB": "x1-pool-f3cf-27",
+      "X1 82:F7FD": "x1-pool-f3cf-27",
+      "X1 82:F84F": "x1-pool-f3cf-27",
+      "X1 82:F882": "x1-pool-f3cf-27",
+      "X1 82:F8AC": "x1-pool-f3cf-27",
+      "X1 82:F8FB": "x1-pool-f3cf-27",
+      "X1 84:A23A": "x1-pool-f3cf-27"
+    }
+  },
+  {
+    "title": "Crystal Snail ice transitions and transfer of sliding speed",
+    "tests": "test_x2_bank08_ice",
+    "targets": {
+      "X2 08:9481": "x2-shared-089481",
+      "X2 08:9493": "x2-shared-089481",
+      "X2 08:94B3": "x2-shared-089481",
+      "X2 08:959F": "x2-shared-089481",
+      "X2 08:C624": "x2-shared-089481",
+      "X2 08:C640": "x2-shared-089481",
+      "X2 08:D432": "x2-shared-08d432",
+      "X2 08:D4C3": "x2-shared-08d432",
+      "X2 08:D4CD": "x2-shared-08d432",
+      "X2 08:D557": "x2-shared-08d432"
+    }
+  },
+  {
+    "title": "Hotarion exit and two light publications in a single visit",
+    "tests": "test_x1_lamp_timing",
+    "targets": {
+      "X1 87:A4A7": "x1-actor-hotarion",
+      "X1 87:A4AF": "x1-actor-hotarion",
+      "X1 87:A4B3": "x1-actor-hotarion",
+      "X1 87:A4B7": "x1-actor-hotarion",
+      "X1 87:A4B9": "x1-actor-hotarion",
+      "X1 87:A4BC": "x1-actor-hotarion",
+      "X1 87:A5AE": "x1-actor-hotarion",
+      "X1 87:A69D": "x1-actor-hotarion",
+      "X1 87:A8DA": "x1-actor-hotarion",
+      "X1 87:A48C": "x1-actor-hotarion",
+      "X1 87:A496": "x1-actor-hotarion",
+      "X1 87:A499": "x1-actor-hotarion"
+    }
+  },
+  {
+    "title": "Crush Crawfish pending capture versus simultaneous weakness",
+    "tests": "test_x3_crawfish_capture",
+    "targets": {
+      "X3 03:D0D4": "x3-actor-54",
+      "X3 03:D1C1": "x3-actor-54",
+      "X3 03:D1E2": "x3-actor-54",
+      "X3 03:D211": "x3-actor-54",
+      "X3 03:D244": "x3-actor-54",
+      "X3 03:D277": "x3-actor-54",
+      "X3 03:D28C": "x3-actor-54",
+      "X3 03:D352": "x3-actor-54",
+      "X3 04:D034": "x3-blizzard-buffalo",
+      "X3 04:D0C0": "x3-blizzard-buffalo"
+    }
+  },
+  {
+    "title": "Bubble Crab rush boundaries and orientation before Spin Wheel contact",
+    "tests": "test_x2_bank07_crab_dash",
+    "targets": {
+      "X2 07:C38D": "x2-shared-07c38d",
+      "X2 07:C6EA": "x2-shared-07c6ea",
+      "X2 07:C6F5": "x2-shared-07c6ea",
+      "X2 07:C720": "x2-shared-07c6ea",
+      "X2 07:C74B": "x2-shared-07c6ea",
+      "X2 07:C846": "x2-shared-07c846",
+      "X2 07:C880": "x2-shared-07c846",
+      "X2 07:C892": "x2-shared-07c846"
+    }
+  },
+  {
+    "title": "Actor and child effect selectors at allocation boundaries",
+    "tests": "test_x1_effect_tables",
+    "targets": {
+      "X1 81:A96F": "x1-actor-01",
+      "X1 81:A8F6": "x1-actor-01",
+      "X1 81:EF6B": "x1-actor-01",
+      "X1 81:E2E0": "x1-pool-f3cf-04",
+      "X1 81:EF0A": "x1-pool-f3cf-04",
+      "X1 88:A2E7": "x1-pool-f3cf-06",
+      "X1 88:E939": "x1-pool-f3cf-06",
+      "X1 81:CAD0": "x1-pool-f3cf-07",
+      "X1 88:E9BA": "x1-pool-f3cf-07",
+      "X1 81:8703": "x1-pool-f3cf-0b",
+      "X1 81:8F1E": "x1-pool-f3cf-0b",
+      "X1 81:8992": "x1-pool-f3cf-0b",
+      "X1 81:911D": "x1-pool-f3cf-0b",
+      "X1 81:9C66": "x1-pool-f3cf-0b",
+      "X1 81:F0C7": "x1-pool-f3cf-0b",
+      "X1 81:8AD0": "x1-pool-f3cf-0e",
+      "X1 81:8B0D": "x1-pool-f3cf-0e",
+      "X1 81:F2C6": "x1-pool-f3cf-0e",
+      "X1 81:DB56": "x1-pool-f3cf-0f",
+      "X1 81:F35E": "x1-pool-f3cf-0f"
+    }
+  },
+  {
+    "title": "Gunner launch, aim and reinforced contact after placement",
+    "tests": "test_x3_gunner_flight",
+    "targets": {
+      "X3 04:F62D": "x3-shared-04f66f",
+      "X3 04:F66F": "x3-shared-04f66f",
+      "X3 04:F68D": "x3-shared-04f66f",
+      "X3 04:F6BD": "x3-shared-04f66f",
+      "X3 04:F6CA": "x3-shared-04f66f",
+      "X3 04:F6D0": "x3-shared-04f66f",
+      "X3 04:F6EF": "x3-shared-04f66f",
+      "X3 04:F72C": "x3-shared-04f66f",
+      "X3 04:F768": "x3-shared-04f66f",
+      "X3 04:F7C9": "x3-shared-04f66f"
+    }
+  },
+  {
+    "title": "Opening item followers, palette teardown and dynamic selectors",
+    "tests": "test_x2_bank07_scene_follower",
+    "targets": {
+      "X2 07:F387": "x2-shared-07f387",
+      "X2 07:F3AA": "x2-shared-07f387",
+      "X2 07:F3D9": "x2-shared-07f387",
+      "X2 07:F3DE": "x2-shared-07f387",
+      "X2 07:F403": "x2-shared-07f387",
+      "X2 07:F419": "x2-shared-07f387"
+    }
+  },
+  {
+    "title": "Player recoil with and without the Body upgrade",
+    "tests": "test_x1_recoil",
+    "targets": {
+      "X1 81:8651": "x1-shared-818651",
+      "X1 81:865A": "x1-shared-818651",
+      "X1 81:8699": "x1-shared-818651"
+    }
+  },
+  {
+    "title": "Buster firing pose and facing on landing in the fortress",
+    "tests": "test_x2_bank08_landing",
+    "targets": {
+      "X2 08:98CD": "x2-shared-0898cd",
+      "X2 08:9962": "x2-shared-0898cd",
+      "X2 08:9979": "x2-shared-0898cd",
+      "X2 08:9982": "x2-shared-0898cd",
+      "X2 08:999B": "x2-shared-0898cd",
+      "X2 08:99BC": "x2-shared-0898cd",
+      "X2 08:BA31": "x2-shared-0898cd"
+    }
+  },
+  {
+    "title": "Moving wall successors, grip release and contact correction",
+    "tests": "test_x3_moving_walls",
+    "targets": {
+      "X3 04:DD69": "x3-shared-04dd88",
+      "X3 04:DD88": "x3-shared-04dd88",
+      "X3 04:DD9D": "x3-shared-04dd88",
+      "X3 04:DDB5": "x3-shared-04dd88",
+      "X3 04:DDEE": "x3-shared-04dd88",
+      "X3 04:DE1E": "x3-shared-04dd88",
+      "X3 04:DE21": "x3-shared-04dd88"
+    }
   }
 ]

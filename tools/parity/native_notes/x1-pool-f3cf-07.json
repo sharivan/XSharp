@@ -2,7 +2,7 @@
   "id": "x1-pool-f3cf-07",
   "game": "X1",
   "title": "Launch Octopus arm fragments, motion and alternating visibility",
-  "summary": "X1 USA 1.0 (SHA-1 449a00631208fbcc8d58209e66d0d488674b7fb1) creates type 1 effect $07 dynamically. There are no surveyed direct placements. The Launch Octopus hit handler counts accepted weapon columns $0D and $16. On the third qualifying hit, arm loss is committed before requesting up to four fragments in order 3, 2, 1, 0. Each successful effect applies a signed spawn offset, draws two nine-bit values, then integrates immediately. It moves and advances its script every eligible dispatch. A visibility refresh and possible retirement occur only when the fragment index and global frame byte have opposite parity.",
+  "summary": "X1 USA 1.0 (SHA-1 449a00631208fbcc8d58209e66d0d488674b7fb1) creates type 1 effect $07 dynamically. There are no surveyed direct placements. The Launch Octopus hit handler counts accepted weapon columns $0D and $16. On the third qualifying hit, arm loss is committed before requesting up to four fragments in order 3, 2, 1, 0. Each successful effect applies a signed spawn offset, draws two nine-bit values, then integrates immediately. It moves and advances its script every eligible dispatch. A visibility refresh and possible retirement occur only when the fragment index and global frame byte have opposite parity. test_x1_effect_tables runs $81:CAD0 with D=$0E68 for each possible successful prefix, then $80:D35B for a full burst. The four controls at $86:DC4C..DC63 (file $035C4C..035C63) are four parallel arrays. The operand indices are ordinal and twice ordinal with DBR $86. Both owner directions give the same signs. Starting with seed 13, the first ordinal 3 retains accumulator bit eight, yielding +269 horizontal subpixels. The test carries nonzero X and Y fractions across initialization, verifies both draws per slot and checks queue membership under opposite $0B9B and $0B9C parities. After moving the camera out of range it takes two more visits to retire the entire group. The Mandrill burst in x1-pool-f3cf-06 can read words in these first three arrays as upward speeds.",
   "sources": [
     "docs/bosses/encounters/X1-LaunchOctopus.md",
     "docs/bosses/review/X1-LaunchOctopus.md",
@@ -11,7 +11,8 @@
     "XSharp.Bosses.X1/OctopusShot.cs",
     "XSharp.Bosses.X1/Octopus.cs",
     "docs/parity/native-code/x1/x1-service-8198f2.md",
-    "XSharp.Tests/X1LaunchOctopusControlTests.cs"
+    "XSharp.Tests/X1LaunchOctopusControlTests.cs",
+    "tools/parity/test_x1_effect_tables.py"
   ],
   "blocks": [
     {
@@ -731,8 +732,38 @@
     }
   ],
   "gaps": [
-    "The controller proves a dynamic producer, not a fixed number of live fragments. The allocator can return early and leaves previous successes intact. Initial fractions are retained by the slot rather than copied from the boss. Live slot contents and actual order of random draws across other actors are unresolved.",
+    "The controller proves a dynamic producer, not a fixed number of live fragments. The allocator can return early and leaves previous successes intact. The children keep the fractions already in each slot. Live slot contents and actual order of random draws across other actors are unresolved.",
     "The signed descriptor offsets assume DBR $86 as in the local Launch Octopus review. The producer supplies indices 0 through 3. There is no local bound check for arbitrary other indices. No image, display timing or runtime replay comparison was performed.",
     "The C# OctopusFragment.OnThink in OctopusShot.cs checks its camera box before moving on every call. In this ROM the visibility and retirement test follows integration and is skipped on equal parity. Present sets Visible on equal parity against Engine.FrameCounter, whereas the CPU invokes its queue service on opposite parity against $0B9B. Counter alignment and any resulting visible difference are unverified."
+  ],
+  "dataReads": [
+    {
+      "at": "86DC4C",
+      "use": "88E9D3",
+      "count": 4,
+      "stride": 1,
+      "meaning": "Sequence selector per ordinal."
+    },
+    {
+      "at": "86DC50",
+      "use": "88E9CE",
+      "count": 4,
+      "stride": 1,
+      "meaning": "Orientation flags ORed into +$11. Only ordinals zero and three set bit six."
+    },
+    {
+      "at": "86DC54",
+      "use": "88E9E0",
+      "count": 4,
+      "stride": 2,
+      "meaning": "Signed integer X offsets added before the first movement."
+    },
+    {
+      "at": "86DC5C",
+      "use": "88E9E8",
+      "count": 4,
+      "stride": 2,
+      "meaning": "Signed integer Y offsets added before the first movement."
+    }
   ]
 }

@@ -1,0 +1,289 @@
+{
+  "id": "x2-shared-089481",
+  "title": "Player slope drift, lock and fractional carry",
+  "game": "X2",
+  "summary": "Entry `$08:9481` at file offset `$041481` in the unheadered image. X2 USA, D=$09D8 and DBR=$06. $00:CE73 saves integer player coordinates. With $1F24 clear it calls $08:9428, runs the state handler and checks the water boundary before this M8 X8 tail. If +$6E is zero, $08:C624 and $08:C640 decay the signed word +$A7 toward zero by eight and add that remainder to 24-bit X. One unit is 1/256 pixel. The later $00:CF10 pass sets $1F2E=$80, gates the player terrain query with $1F2B and +$64 and clears $1F2E on return. The ordinary half-ramp writers at $08:D2C8 and $08:D32F thus prepare motion for the next visit. Binary arithmetic, no saturation of X. The epilogue eventually restores D and P at $08:94C3.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-terrain-slopes.md",
+    "docs/parity/native-code/x2/x2-shared-08949c.md",
+    "docs/parity/native-code/x2/x2-service-08ceb5.md",
+    "docs/parity/native-code/x2/x2-service-08cb60.md",
+    "docs/parity/native-code/x2/x2-service-08b9c8.md",
+    "docs/parity/native-code/x2/x2-player-states.md",
+    "docs/parity/native-code/x2/x2-wheel-gator.md",
+    "docs/parity/native-code/x2/x2-shared-08d509.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-24.md",
+    "docs/parity/native-code/x2/x2-air-dash.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-00.md",
+    "docs/parity/native-code/x3/x3-terrain-motion.md",
+    "tools/parity/native_pose_programs.py",
+    "tools/parity/native_snail_slide.py",
+    "tools/parity/test_x3_slope_motion.py",
+    "XSharp/Engine/Entities/PlayerTerrainMotion.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharpShared/Engine/Collision/CollisionData.cs",
+    "XSharp.Tests/PlayerTerrainMotionTests.cs",
+    "tools/parity/test_x2_bank08_ice.py"
+  ],
+  "gaps": [
+    "Stage 6, neutral standing player, HP 16, shape $06:A153, flag 4 and both ordinary velocities zero. The test takes the initial sample as t0, then runs thirteen complete $00:CE73 visits. Positive starts at (648.25,627.5) and negative at (1880.25,1251.5). The nominal bottom is Y+17. With zero starting drift the first visit is stationary. An additional $00:CF10 terrain pass at t0 instead supplies ±1024, so the first movement already has magnitude 1016. Check the word after the terrain pass and the displacement separately.",
+    "The .NET 9 comparison uses Player.Tick(Keys.NONE) in the X2 profile. Without a prior sample both managed starts move one visit earlier. With a prior sample the rightward positions and bottoms agree across all 14 observations, despite post-tick drift 1016 in the engine and 1024 in WRAM. The leftward route differs at t7 after the base query at $08:D432. The CPU keeps −1016 for that step and the engine uses −1000. These are local matched contact fixtures. No uninterrupted stage traversal is inferred.",
+    "At $08:9481 both $01 and $80 in +$6E preserve nonzero drift without moving, and still reach the auxiliary input, contact and pose cleanup. A prior boss lock can therefore matter. Terrain may separately reset the field later in the same update. The direct wrap tests cover both signs, zero, residuals ±1, ±7, ±8, ±9 and carries across 16- and 24-bit boundaries.",
+    "The 54 bytes at $08:C624..C659 match $04:B876..B8AB of X3. X3 then handles a separate flat-ice field, while this X2 caller proceeds directly to cleanup. X1 has no exact copy of the 54-byte span. That check alone cannot rule out similar logic elsewhere."
+  ],
+  "blocks": [
+    {
+      "at": "089481",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Player pass after the water transition handler",
+      "notes": {
+        "089481": "Read the existing lock byte. Player D is still selected.",
+        "089483": "All nonzero values skip both calls.",
+        "089485": "Predecrement the magnitude by up to eight.",
+        "089488": "Apply the residual, then fall through to $08:948B which clears +$9C and +$9E."
+      }
+    },
+    {
+      "at": "089493",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "After the two auxiliary input words are reset",
+      "notes": {
+        "089493": "Clear the secondary contact byte merged into +$5E at entry.",
+        "089495": "Copy the directional surface index sampled by $08:D71C.",
+        "089497": "Cache at +$66 before $08:C12D and the pose gate at $08:949C."
+      }
+    },
+    {
+      "at": "0894B3",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "After the cached pose comparison",
+      "notes": {
+        "0894B3": "Select bit 3.",
+        "0894B5": "Clear only that bit. TRB also tests the prior value.",
+        "0894B7": "Reset the auxiliary byte before rebuilding +$11 and restoring the caller."
+      }
+    },
+    {
+      "at": "08959F",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Spawn initializes drift and its adjacent control words",
+      "notes": {
+        "08959F": "A16 from $08:958F. Load the normal bank-six shape.",
+        "0895A2": "Store the descriptor word.",
+        "0895A4": "Load signed −1408 for the player movement parameter.",
+        "0895A7": "Save at +$5F. The current sequence establishes its initial value only.",
+        "0895A9": "Drop both bytes of inherited drift.",
+        "0895AB": "Select the player pose table in bank $05.",
+        "0895AE": "Save the table word before $08:95B0 restores A8."
+      }
+    },
+    {
+      "at": "08C624",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Read signed drift and reduce positive values",
+      "notes": {
+        "08C624": "Widen A and clear carry for both signs.",
+        "08C626": "Read the signed drift.",
+        "08C628": "Z skips the store entirely.",
+        "08C62A": "Negative input takes the add-eight arm.",
+        "08C62C": "ADC with C clear subtracts eight modulo 65536.",
+        "08C62F": "N clear includes the exact zero result.",
+        "08C631": "A value 1..7 would cross zero. Clamp instead."
+      }
+    },
+    {
+      "at": "08C633",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Negative values and common store",
+      "notes": {
+        "08C633": "ADC with C clear adds exactly eight.",
+        "08C636": "Negative remainder survives.",
+        "08C638": "Clamp a crossing or exact hit to zero.",
+        "08C63B": "Write the residual, leaving the normal walk velocity unchanged.",
+        "08C63D": "Return to byte A.",
+        "08C63F": "RTS to the separate integrator call."
+      }
+    },
+    {
+      "at": "08C640",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Add the residual to 24-bit X",
+      "notes": {
+        "08C640": "Widen A, clear C again. The decay return flags do not contribute.",
+        "08C642": "Zero the extension word in absolute low WRAM.",
+        "08C645": "Reload +$A7.",
+        "08C647": "Sign-extend a nonnegative value with zero.",
+        "08C649": "DEC gives $FFFF for a negative value and preserves clear C.",
+        "08C64C": "Add to the fractional byte and low integer byte together.",
+        "08C64E": "Commit the low word without changing C.",
+        "08C650": "Restore byte A while retaining carry.",
+        "08C652": "Read the upper integer byte.",
+        "08C654": "Add the low byte of the extension and the previous carry.",
+        "08C657": "Store the high byte. Discard a carry out of the full coordinate.",
+        "08C659": "Return with M8 and unchanged index width."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "24-bit X, fraction first. Integer X occupies +$05..06.",
+      "refs": [
+        "08C64C",
+        "08C64E",
+        "08C652",
+        "08C657"
+      ]
+    },
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$19",
+      "size": 1,
+      "meaning": "Auxiliary byte reset before rebuilding +$11.",
+      "refs": [
+        "0894B7"
+      ]
+    },
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bank $06 shape offset installed on entry.",
+      "refs": [
+        "08959F",
+        "0895A2"
+      ]
+    },
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Secondary contact result, cleared after action handling.",
+      "refs": [
+        "089493"
+      ]
+    },
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Player pose table used later in bank $05.",
+      "refs": [
+        "0895AB",
+        "0895AE"
+      ]
+    },
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$5F",
+      "size": 2,
+      "meaning": "Player movement parameter initialized to $FA80.",
+      "refs": [
+        "0895A4",
+        "0895A7"
+      ]
+    },
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$65",
+      "size": 2,
+      "meaning": "Current and cached directional surface index bytes.",
+      "refs": [
+        "089495",
+        "089497"
+      ]
+    },
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$6E",
+      "size": 1,
+      "meaning": "Nonzero suppresses the signed drift calls.",
+      "refs": [
+        "089481",
+        "089483"
+      ]
+    },
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$7E",
+      "size": 1,
+      "meaning": "Transient bit 3 clears after the pose queue gate.",
+      "refs": [
+        "0894B5"
+      ]
+    },
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$A7",
+      "size": 2,
+      "meaning": "Signed slope drift, zeroed at spawn. Both helpers use 1/256 pixel units.",
+      "refs": [
+        "0895A9",
+        "08C626",
+        "08C63B",
+        "08C645"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Sign extension workspace for the high coordinate byte.",
+      "refs": [
+        "08C642",
+        "08C649",
+        "08C654"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0895A0",
+      "width": 2,
+      "bank": "06",
+      "target": "06A153",
+      "use": "08959F",
+      "meaning": "Normal bank-six player collision shape."
+    },
+    {
+      "at": "0895AC",
+      "width": 2,
+      "bank": "05",
+      "target": "059609",
+      "use": "0895AB",
+      "meaning": "Bank-five pose descriptor table."
+    },
+    {
+      "at": "089486",
+      "width": 2,
+      "bank": "08",
+      "target": "08C624",
+      "use": "089485",
+      "meaning": "Predecrement the magnitude by up to eight."
+    },
+    {
+      "at": "089489",
+      "width": 2,
+      "bank": "08",
+      "target": "08C640",
+      "use": "089488",
+      "meaning": "Apply the residual, then fall through to $08:948B which clears +$9C and +$9E."
+    }
+  ]
+}

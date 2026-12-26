@@ -1,0 +1,2920 @@
+{
+  "romSha1": {
+    "X3": "b226f7ec59283b05c1e276e2f433893f45027cac"
+  },
+  "inputs": {
+    "XSharp/Engine/Entities/Player.cs": "d3f2421bc78bc74c8db9149de0bc84a105e6cc68ed71eb6bfedf4a911ce50ee2",
+    "XSharp/Engine/Entities/Sprite.cs": "24527ebde80298a61ac6c727871b118143de47c8b8df5c980a64ef4341d58a80",
+    "XSharp/Engine/Entities/PlayerWaterEffects.cs": "af794017cbed8b1debd4a2a622c87a01ad90dac1681ac422c2fc9e532ead864c",
+    "XSharp/Engine/Collision/SpriteCollider.cs": "ec4d1c878569c4d3262b44f512a4a02495b14e3c95c8762685ceb20a50af1d9e",
+    "XSharp/Engine/Collision/CollisionChecker.cs": "bc99be8f0170a7274e82f4985d0eaadf2edad98aa62419eb6aa90e30214036a1",
+    "XSharpShared/Engine/PlayerPhysicsProfile.cs": "86efedaae2254dc21816a4c9ac8009a89f6c5b24c9a73c1f10b35273d847cb5b",
+    "XSharpShared/Engine/MegaManX3PhysicsProfile.cs": "bb35dd6bafc88336a87afd8ffea55733e643db3bc75fc35f5275eda411ca5e92",
+    "XSharpShared/Engine/Collision/CollisionData.cs": "a94f91d9114f5b033cf0faf07762336d7cb9c0012f852066058b95af93f59c67",
+    "XSharpShared/Engine/Collision/CollisionFlags.cs": "1420e947d72fbb853ffb644a7f8833a1117bc3d348e3b4b7a756ac899be44ec0",
+    "XSharpShared/Engine/Consts.cs": "c7e722273b0b6e1a3446b25f25767867b52983234155091bbbad02191fdf92c9",
+    "XSharp.Physics/VerticalPhysics.cs": "f099fc9305d2b2a00ea7e85a55c89ba3aa9bfd018cdd6b476eb0293ff5366177",
+    "XSharp.Tests/LadderGapPhysicsTests.cs": "debb37836f5bad5c1cd91d920f3134865747231690664ce61904d5e3e6a219dd",
+    "XSharp.Tests/PlayerTerrainMotionTests.cs": "84d1467d4859cb15479c473ff3dce1959bc131ac609fbfcd5290de4c43fe8d82",
+    "XSharp.Tests/PlayerWaterEffectTests.cs": "e6a667d893db25e7c72743c3f121f273090534454313610ce70368a5a5530036",
+    "tools/parity/test_x3_player_actions.py": "50d790b5c5e4bc5505dfc992e73280960b0a43562433e90268d4bb56b3718ddc",
+    "tools/parity/test_x3_bank01_pickups.py": "a1333d18a66fac80eb0b1ceb65a9e1170c790f5128c05b0ad7389c7104c279bc",
+    "tools/parity/native_surface_jump.py": "4c9b05a45fe23ce49393033c3236f50f3ddb8e44407a38eda0017dfaff3badff",
+    "tools/parity/native_visit_reports.py": "4d1382e663759dd668a0c5a53edd17eebaf333ace4394667839d04736516986e",
+    "tools/parity/native_managed_fixture.py": "f5c80809ca7fc4fd616bbf42558201b8815ab52d853ba5e7205dc27d6c86430c"
+  },
+  "outcomes": {
+    "hold912": {
+      "y": 912,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1792,
+        "samples": 2,
+        "selected": 0,
+        "launch": null
+      },
+      "managed": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1792,
+        "surface": 0,
+        "underwater": 0,
+        "mask": 0,
+        "exact": 0,
+        "jump": null
+      },
+      "unequalY": [],
+      "unequalVY": [],
+      "maxAbsDeltaY": 0
+    },
+    "hold936": {
+      "y": 936,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1606,
+        "samples": 2,
+        "selected": 0,
+        "launch": null
+      },
+      "managed": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1792,
+        "surface": 0,
+        "underwater": 0,
+        "mask": 0,
+        "exact": 0,
+        "jump": null
+      },
+      "unequalY": [
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 186
+    },
+    "hold937": {
+      "y": 937,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1482,
+        "samples": 2,
+        "selected": 0,
+        "launch": null
+      },
+      "managed": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1792,
+        "surface": 0,
+        "underwater": 0,
+        "mask": 0,
+        "exact": 0,
+        "jump": null
+      },
+      "unequalY": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 310
+    },
+    "hold938": {
+      "y": 938,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1141,
+        "samples": 2,
+        "selected": 0,
+        "launch": null
+      },
+      "managed": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1792,
+        "surface": 0,
+        "underwater": 0,
+        "mask": 0,
+        "exact": 0,
+        "jump": null
+      },
+      "unequalY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 651
+    },
+    "hold939": {
+      "y": 939,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1141,
+        "samples": 2,
+        "selected": 0,
+        "launch": null
+      },
+      "managed": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1761,
+        "surface": 0,
+        "underwater": 0,
+        "mask": 0,
+        "exact": 0,
+        "jump": null
+      },
+      "unequalY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 620
+    },
+    "hold940": {
+      "y": 940,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1141,
+        "samples": 2,
+        "selected": 0,
+        "launch": null
+      },
+      "managed": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1761,
+        "surface": 0,
+        "underwater": 0,
+        "mask": 0,
+        "exact": 0,
+        "jump": null
+      },
+      "unequalY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 620
+    },
+    "hold941": {
+      "y": 941,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1141,
+        "samples": 2,
+        "selected": 0,
+        "launch": null
+      },
+      "managed": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1699,
+        "surface": 0,
+        "underwater": 0,
+        "mask": 0,
+        "exact": 0,
+        "jump": null
+      },
+      "unequalY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 558
+    },
+    "hold942": {
+      "y": 942,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1141,
+        "samples": 2,
+        "selected": 0,
+        "launch": null
+      },
+      "managed": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1606,
+        "surface": 0,
+        "underwater": 0,
+        "mask": 0,
+        "exact": 0,
+        "jump": null
+      },
+      "unequalY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 465
+    },
+    "hold943": {
+      "y": 943,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1141,
+        "samples": 2,
+        "selected": 0,
+        "launch": null
+      },
+      "managed": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1482,
+        "surface": 0,
+        "underwater": 0,
+        "mask": 0,
+        "exact": 0,
+        "jump": null
+      },
+      "unequalY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 341
+    },
+    "hold944": {
+      "y": 944,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 3,
+        "firstImpulse": 2,
+        "firstRise": 3,
+        "endDeltaY": -4812,
+        "samples": 1,
+        "selected": 1,
+        "launch": 2
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7020,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 2596
+    },
+    "hold945": {
+      "y": 945,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 3,
+        "firstImpulse": 2,
+        "firstRise": 3,
+        "endDeltaY": -4812,
+        "samples": 1,
+        "selected": 1,
+        "launch": 2
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7020,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 2596
+    },
+    "hold946": {
+      "y": 946,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 3,
+        "firstImpulse": 2,
+        "firstRise": 3,
+        "endDeltaY": -4812,
+        "samples": 1,
+        "selected": 1,
+        "launch": 2
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7020,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 2596
+    },
+    "hold947": {
+      "y": 947,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 3,
+        "firstImpulse": 2,
+        "firstRise": 3,
+        "endDeltaY": -4812,
+        "samples": 1,
+        "selected": 1,
+        "launch": 2
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7020,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 2596
+    },
+    "hold948": {
+      "y": 948,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 3,
+        "firstImpulse": 2,
+        "firstRise": 3,
+        "endDeltaY": -4812,
+        "samples": 1,
+        "selected": 1,
+        "launch": 2
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7020,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 2596
+    },
+    "hold949": {
+      "y": 949,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 3,
+        "firstImpulse": 2,
+        "firstRise": 3,
+        "endDeltaY": -4812,
+        "samples": 1,
+        "selected": 1,
+        "launch": 2
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7020,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 2596
+    },
+    "hold950": {
+      "y": 950,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 3,
+        "firstImpulse": 2,
+        "firstRise": 3,
+        "endDeltaY": -4812,
+        "samples": 1,
+        "selected": 1,
+        "launch": 2
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7175,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 2627
+    },
+    "hold951": {
+      "y": 951,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 3,
+        "firstImpulse": 2,
+        "firstRise": 3,
+        "endDeltaY": -4812,
+        "samples": 1,
+        "selected": 1,
+        "launch": 2
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7175,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 2627
+    },
+    "hold952": {
+      "y": 952,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 3,
+        "firstImpulse": 2,
+        "firstRise": 3,
+        "endDeltaY": -4812,
+        "samples": 1,
+        "selected": 1,
+        "launch": 2
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7175,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 2627
+    },
+    "hold953": {
+      "y": 953,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 3,
+        "firstImpulse": 2,
+        "firstRise": 3,
+        "endDeltaY": -4812,
+        "samples": 1,
+        "selected": 1,
+        "launch": 2
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7175,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 2627
+    },
+    "hold954": {
+      "y": 954,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 3,
+        "firstImpulse": 2,
+        "firstRise": 3,
+        "endDeltaY": -4812,
+        "samples": 1,
+        "selected": 1,
+        "launch": 2
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7175,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 2627
+    },
+    "hold955": {
+      "y": 955,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 3,
+        "firstImpulse": 2,
+        "firstRise": 3,
+        "endDeltaY": -4812,
+        "samples": 1,
+        "selected": 1,
+        "launch": 2
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7299,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 2627
+    },
+    "hold956": {
+      "y": 956,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 3,
+        "firstImpulse": 2,
+        "firstRise": 3,
+        "endDeltaY": -4812,
+        "samples": 1,
+        "selected": 1,
+        "launch": 2
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7299,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 2627
+    },
+    "hold957": {
+      "y": 957,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 3,
+        "firstImpulse": 2,
+        "firstRise": 3,
+        "endDeltaY": -4812,
+        "samples": 1,
+        "selected": 1,
+        "launch": 2
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7299,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 2627
+    },
+    "hold958": {
+      "y": 958,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 3,
+        "firstImpulse": 2,
+        "firstRise": 3,
+        "endDeltaY": -4812,
+        "samples": 1,
+        "selected": 1,
+        "launch": 2
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7299,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 2627
+    },
+    "hold959": {
+      "y": 959,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 3,
+        "firstImpulse": 2,
+        "firstRise": 3,
+        "endDeltaY": -4812,
+        "samples": 1,
+        "selected": 1,
+        "launch": 2
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7299,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 2627
+    },
+    "hold960": {
+      "y": 960,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 3,
+        "firstImpulse": 2,
+        "firstRise": 3,
+        "endDeltaY": -4812,
+        "samples": 2,
+        "selected": 1,
+        "launch": 2
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7392,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 2627
+    },
+    "hold961": {
+      "y": 961,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 3,
+        "firstImpulse": 2,
+        "firstRise": 3,
+        "endDeltaY": -4812,
+        "samples": 2,
+        "selected": 1,
+        "launch": 2
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7392,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 2627
+    },
+    "hold962": {
+      "y": 962,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 3,
+        "firstImpulse": 2,
+        "firstRise": 3,
+        "endDeltaY": -4812,
+        "samples": 2,
+        "selected": 1,
+        "launch": 2
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7392,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 2627
+    },
+    "hold963": {
+      "y": 963,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 3,
+        "firstImpulse": 2,
+        "firstRise": 3,
+        "endDeltaY": -4812,
+        "samples": 2,
+        "selected": 1,
+        "launch": 2
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7392,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 2627
+    },
+    "hold964": {
+      "y": 964,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 3,
+        "firstImpulse": 2,
+        "firstRise": 3,
+        "endDeltaY": -4812,
+        "samples": 2,
+        "selected": 1,
+        "launch": 2
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7392,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 2627
+    },
+    "hold965": {
+      "y": 965,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 3,
+        "firstImpulse": 2,
+        "firstRise": 3,
+        "endDeltaY": -4812,
+        "samples": 2,
+        "selected": 1,
+        "launch": 2
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7454,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 2642
+    },
+    "hold966": {
+      "y": 966,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 3,
+        "firstImpulse": 2,
+        "firstRise": 3,
+        "endDeltaY": -4812,
+        "samples": 2,
+        "selected": 1,
+        "launch": 2
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7454,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 2642
+    },
+    "hold967": {
+      "y": 967,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 3,
+        "firstImpulse": 2,
+        "firstRise": 3,
+        "endDeltaY": -4812,
+        "samples": 2,
+        "selected": 1,
+        "launch": 2
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7454,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 2642
+    },
+    "hold968": {
+      "y": 968,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 3,
+        "firstImpulse": 2,
+        "firstRise": 3,
+        "endDeltaY": -4812,
+        "samples": 2,
+        "selected": 1,
+        "launch": 2
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7454,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 2642
+    },
+    "hold969": {
+      "y": 969,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 3,
+        "firstImpulse": 2,
+        "firstRise": 3,
+        "endDeltaY": -4812,
+        "samples": 2,
+        "selected": 1,
+        "launch": 2
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7485,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 2673
+    },
+    "hold970": {
+      "y": 970,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 3,
+        "firstImpulse": 2,
+        "firstRise": 3,
+        "endDeltaY": -4812,
+        "samples": 2,
+        "selected": 1,
+        "launch": 2
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7485,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 2673
+    },
+    "hold971": {
+      "y": 971,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 3,
+        "firstImpulse": 2,
+        "firstRise": 3,
+        "endDeltaY": -4812,
+        "samples": 2,
+        "selected": 1,
+        "launch": 2
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7485,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 2673
+    },
+    "hold972": {
+      "y": 972,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 3,
+        "firstImpulse": 2,
+        "firstRise": 3,
+        "endDeltaY": -4812,
+        "samples": 2,
+        "selected": 1,
+        "launch": 2
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7485,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 2673
+    },
+    "hold973": {
+      "y": 973,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 3,
+        "firstImpulse": 2,
+        "firstRise": 3,
+        "endDeltaY": -4812,
+        "samples": 2,
+        "selected": 1,
+        "launch": 2
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7485,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 2673
+    },
+    "hold974": {
+      "y": 974,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 3,
+        "firstImpulse": 2,
+        "firstRise": 3,
+        "endDeltaY": -4812,
+        "samples": 2,
+        "selected": 1,
+        "launch": 2
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7485,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 2673
+    },
+    "hold975": {
+      "y": 975,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 3,
+        "firstImpulse": 2,
+        "firstRise": 3,
+        "endDeltaY": -4812,
+        "samples": 2,
+        "selected": 1,
+        "launch": 2
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7485,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 2673
+    },
+    "hold976": {
+      "y": 976,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1141,
+        "samples": 2,
+        "selected": 0,
+        "launch": null
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7485,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 8626
+    },
+    "hold977": {
+      "y": 977,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1141,
+        "samples": 2,
+        "selected": 0,
+        "launch": null
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7485,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 8626
+    },
+    "hold978": {
+      "y": 978,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1141,
+        "samples": 2,
+        "selected": 0,
+        "launch": null
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7485,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 8626
+    },
+    "hold979": {
+      "y": 979,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1141,
+        "samples": 2,
+        "selected": 0,
+        "launch": null
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7485,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 8626
+    },
+    "hold980": {
+      "y": 980,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1141,
+        "samples": 2,
+        "selected": 0,
+        "launch": null
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7485,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 8626
+    },
+    "hold981": {
+      "y": 981,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1141,
+        "samples": 2,
+        "selected": 0,
+        "launch": null
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7485,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 8626
+    },
+    "hold982": {
+      "y": 982,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1141,
+        "samples": 2,
+        "selected": 0,
+        "launch": null
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7485,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 8626
+    },
+    "hold983": {
+      "y": 983,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1141,
+        "samples": 2,
+        "selected": 0,
+        "launch": null
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7485,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 8626
+    },
+    "hold984": {
+      "y": 984,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1141,
+        "samples": 2,
+        "selected": 0,
+        "launch": null
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7485,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 8626
+    },
+    "hold985": {
+      "y": 985,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1141,
+        "samples": 2,
+        "selected": 0,
+        "launch": null
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7485,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 8626
+    },
+    "hold986": {
+      "y": 986,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1141,
+        "samples": 2,
+        "selected": 0,
+        "launch": null
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7485,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 8626
+    },
+    "hold987": {
+      "y": 987,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1141,
+        "samples": 2,
+        "selected": 0,
+        "launch": null
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7485,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 8626
+    },
+    "hold988": {
+      "y": 988,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1141,
+        "samples": 2,
+        "selected": 0,
+        "launch": null
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7485,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 8626
+    },
+    "hold989": {
+      "y": 989,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1141,
+        "samples": 2,
+        "selected": 0,
+        "launch": null
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7485,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 8626
+    },
+    "hold990": {
+      "y": 990,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1141,
+        "samples": 2,
+        "selected": 0,
+        "launch": null
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7485,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 8626
+    },
+    "hold991": {
+      "y": 991,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1141,
+        "samples": 2,
+        "selected": 0,
+        "launch": null
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7485,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 8626
+    },
+    "hold992": {
+      "y": 992,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1141,
+        "samples": 2,
+        "selected": 0,
+        "launch": null
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7485,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 8626
+    },
+    "hold993": {
+      "y": 993,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1141,
+        "samples": 2,
+        "selected": 0,
+        "launch": null
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7485,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 16,
+        "exact": 0,
+        "jump": 0
+      },
+      "unequalY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 8626
+    },
+    "hold994": {
+      "y": 994,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1141,
+        "samples": 2,
+        "selected": 0,
+        "launch": null
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7485,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 16,
+        "exact": 0,
+        "jump": 0
+      },
+      "unequalY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 8626
+    },
+    "hold995": {
+      "y": 995,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1141,
+        "samples": 2,
+        "selected": 0,
+        "launch": null
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7485,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 16,
+        "exact": 0,
+        "jump": 0
+      },
+      "unequalY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 8626
+    },
+    "hold996": {
+      "y": 996,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1141,
+        "samples": 2,
+        "selected": 0,
+        "launch": null
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7485,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 16,
+        "exact": 0,
+        "jump": 0
+      },
+      "unequalY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 8626
+    },
+    "hold997": {
+      "y": 997,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1141,
+        "samples": 2,
+        "selected": 0,
+        "launch": null
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7485,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 16,
+        "exact": 0,
+        "jump": 0
+      },
+      "unequalY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 8626
+    },
+    "hold998": {
+      "y": 998,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1141,
+        "samples": 2,
+        "selected": 0,
+        "launch": null
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7485,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 16,
+        "exact": 0,
+        "jump": 0
+      },
+      "unequalY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 8626
+    },
+    "hold999": {
+      "y": 999,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1141,
+        "samples": 2,
+        "selected": 0,
+        "launch": null
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7485,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 16,
+        "exact": 0,
+        "jump": 0
+      },
+      "unequalY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 8626
+    },
+    "hold1000": {
+      "y": 1000,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1141,
+        "samples": 2,
+        "selected": 0,
+        "launch": null
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7485,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 16,
+        "exact": 0,
+        "jump": 0
+      },
+      "unequalY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 8626
+    },
+    "hold1024": {
+      "y": 1024,
+      "command": "hold",
+      "cpu": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1141,
+        "samples": 2,
+        "selected": 0,
+        "launch": null
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": 1,
+        "endDeltaY": -7485,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 16,
+        "exact": 0,
+        "jump": 0
+      },
+      "unequalY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 8626
+    },
+    "tap950": {
+      "y": 950,
+      "command": "tap",
+      "cpu": {
+        "firstMotion": 3,
+        "firstImpulse": 2,
+        "firstRise": null,
+        "endDeltaY": 454,
+        "samples": 1,
+        "selected": 1,
+        "launch": 2
+      },
+      "managed": {
+        "firstMotion": 1,
+        "firstImpulse": 0,
+        "firstRise": null,
+        "endDeltaY": 693,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": 0
+      },
+      "unequalY": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 239
+    },
+    "none950": {
+      "y": 950,
+      "command": "none",
+      "cpu": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 1141,
+        "samples": 0,
+        "selected": 0,
+        "launch": null
+      },
+      "managed": {
+        "firstMotion": 0,
+        "firstImpulse": null,
+        "firstRise": null,
+        "endDeltaY": 924,
+        "surface": 1,
+        "underwater": 1,
+        "mask": 48,
+        "exact": 1,
+        "jump": null
+      },
+      "unequalY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unequalVY": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "maxAbsDeltaY": 217
+    }
+  }
+}

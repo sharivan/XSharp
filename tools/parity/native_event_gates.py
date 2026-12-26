@@ -102,6 +102,9 @@ public partial class CommonEnemyIntegrationTests
         engine.UseOriginalObjectSlots = true;
         Prepare(typeof(PararoidS38));
         PrepareEnemyExplosion();
+        // The expanded defeat path can create a life drop at the final visit.
+        // Supply the in-memory test sheet so no device or sound bank is opened.
+        PrepareDropSheet(typeof(XSharp.Engine.Entities.Items.LifeUp));
         var actions = Get<Dictionary<string, PrecacheAction>>("precacheActions");
         actions[typeof(PararoidS38Arena).AssemblyQualifiedName!] = new(typeof(PararoidS38Arena)) { Called = true };
         var body = engine.Entities.Create<PararoidS38>().Target;
