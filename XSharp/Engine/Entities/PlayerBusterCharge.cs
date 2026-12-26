@@ -27,9 +27,10 @@ public partial class Player
     public byte? NativeWeaponChargeCounter => UsesNativeCharge ? NativeBusterChargeState.Counter : null;
 
     internal SnesBusterChargeControl.State NativeBusterChargeState => nativeChargeControl?.Snapshot ?? default;
-    internal void RestoreNativeBusterCharge(SnesBusterChargeControl.State state)
+    internal byte AppliedChargePalette => UsesX1Charge ? X1Charge.AppliedPaletteIndex : NativeCharge.AppliedPaletteIndex;
+    internal void RestoreNativeBusterCharge(SnesBusterChargeControl.State state, byte? appliedPalette = null)
     {
-        NativeCharge.Restore(state);
+        NativeCharge.Restore(state, appliedPalette);
         if (UsesNativeCharge)
         {
             charging = NativeCharge.Charging;

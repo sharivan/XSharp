@@ -1,5 +1,6 @@
 using System;
 using XSharp.Engine.Content;
+using XSharp.Gameplay;
 
 namespace XSharp.Engine.Players;
 
@@ -23,10 +24,9 @@ public abstract class SnesBusterChargeControl
     public bool Charging => Snapshot.Phase != 0;
     public bool VisibleCharge => Snapshot.PaletteLevel != 0;
     public int EffectLevel => Snapshot.Phase >= 6 || Snapshot.FirstStored != 0 || Snapshot.SecondStored != 0 ? 2 : 1;
-    // Source palette indices 0/4/12 select a charge program; 2/6/14 restore
-    // normal colors. Testing only Index == 0 loses the stored-shot blink.
-    public bool HighlightPalette => Snapshot.PaletteLevel != 0 && (Snapshot.PaletteIndex & 2) == 0;
-    public int PlayerPaletteLevel => (Snapshot.PaletteIndex & ~2) switch
+    public byte AppliedPaletteIndex { get; private set; } = SnesChargePalette.Normal;
+    public bool HighlightPalette => VisibleCharge && SnesChargePalette.Highlight(AppliedPaletteIndex);
+    public int PlayerPaletteLevel => ((HighlightPalette ? AppliedPaletteIndex : Snapshot.PaletteIndex) & ~2) switch
     {
         4 => Game == OriginalGame.X3 ? 4 : 2,
         12 => 2,
@@ -34,7 +34,7 @@ public abstract class SnesBusterChargeControl
         _ => 1
     };
 
-    public void Restore(State value)
+    public void Restore(State value, byte? appliedPaletteIndex = null)
     {
         if (value.Phase is not (0 or 2 or 4 or 6 or 8 or 10 or 12) || value.PaletteLevel is not (0 or 1 or 2 or 4) ||
             value.PaletteTimer > 4 || value.PaletteIndex is not (0 or 2 or 4 or 6 or 8 or 10 or 12 or 14) ||
@@ -45,12 +45,16 @@ public abstract class SnesBusterChargeControl
             value.Phase == 8 && value.Counter is < 140 or >= 200 || value.Phase == 10 && value.Counter < 200 ||
             value.Phase == 2 && value.Counter >= 20 || value.Phase == 4 && value.Counter is < 20 or >= 80)
             throw new ArgumentException("Invalid SNES charge state.", nameof(value));
+        // Older X2 saves used 12/14 for the level-two pair shared with X3.
+        AppliedPaletteIndex = SnesChargePalette.Restore(appliedPaletteIndex, value.PaletteLevel,
+            value.PaletteIndex, x3: Game == OriginalGame.X3, legacyPair: Game == OriginalGame.X2);
         Snapshot = value;
     }
 
     public void Cancel()
     {
         Snapshot = default;
+        AppliedPaletteIndex = SnesChargePalette.Normal;
     }
 
     // X3 $04:B06E -> $B0C5 restarts the bright half on a new special.
@@ -60,6 +64,26 @@ public abstract class SnesBusterChargeControl
         SaberStored = 0,
         PaletteIndex = Game == OriginalGame.X3 && previous.Phase is 8 or 10 ? (byte)12 : previous.PaletteIndex
     };
+
+    internal State TransferHeldCharge(State previous, bool wasSpecial, bool special, bool arms, bool canStoreSaber)
+    {
+        if (wasSpecial && special)
+            return TransferHeldSpecial(previous);
+        byte stock = !special && arms && previous.Phase >= 8
+            ? previous.Phase == 10 ? (byte) 2 : (byte) 1 : (byte) 0;
+        bool saber = canStoreSaber && previous.Phase == 10;
+        // Bit 1 selects the next request. The new weapon's ordinary colors
+        // are visible until the timer expires.
+        byte palette = previous.Phase == 10 && Game == OriginalGame.X3
+            ? (byte) ((saber ? 8 : 4) | (previous.PaletteIndex & 2)) : previous.PaletteIndex;
+        return previous with
+        {
+            FirstStored = stock,
+            SecondStored = stock,
+            SaberStored = saber ? (byte) 128 : (byte) 0,
+            PaletteIndex = palette
+        };
+    }
 
     /// <summary>Specials share the arm charge markers while held. On release,
     /// X2 $08:BD5D and X3 $04:ADAC consume both and route request $04.</summary>
@@ -88,6 +112,8 @@ public abstract class SnesBusterChargeControl
         {
             FirstStored = 0
         };
+        if (!VisibleCharge)
+            AppliedPaletteIndex = SnesChargePalette.Normal;
         return result;
     }
 
@@ -102,7 +128,7 @@ public abstract class SnesBusterChargeControl
     {
         saberOwned &= Game == OriginalGame.X3;
         if (!arms && (Snapshot.FirstStored != 0 || Snapshot.SecondStored != 0 || Snapshot.Phase > 6 && Snapshot.Phase != 12))
-            Snapshot = default;
+            Cancel();
         if (!saberOwned && Snapshot.SaberStored != 0)
             Snapshot = Snapshot with { SaberStored = 0, Phase = Snapshot.Phase == 12 ? (byte)0 : Snapshot.Phase };
         byte counter = Snapshot.Counter, phase = Snapshot.Phase, level = Snapshot.PaletteLevel,
@@ -110,14 +136,7 @@ public abstract class SnesBusterChargeControl
         byte first = Snapshot.FirstStored, second = Snapshot.SecondStored, armRequest = 0;
         byte saber = Snapshot.SaberStored;
         if (level != 0)
-        {
-            timer = unchecked((byte)(timer - 1));
-            if (timer == 0)
-            {
-                timer = 2;
-                palette ^= 2;
-            }
-        }
+            AppliedPaletteIndex = SnesChargePalette.Advance(ref timer, ref palette, AppliedPaletteIndex);
         bool storedSound = !special && level == 1 && first == 0 && (second != 0 || saber != 0) && (nativeCounter & 15) == 0;
         if (!special && arms && pressed && !firing && first == 0 && second != 0 && canFire)
             armRequest = 2;
@@ -127,6 +146,7 @@ public abstract class SnesBusterChargeControl
             shot = null;
             if (!frozen && canFire && !firing)
             {
+                AppliedPaletteIndex = SnesChargePalette.Normal;
                 Snapshot = new(counter, 0, 0, 0, palette, 0, 0, 0);
                 return new(null, false, true, StoredSound: storedSound, SaberRequest: true);
             }
@@ -201,6 +221,9 @@ public abstract class SnesBusterChargeControl
                     if (!held)
                     {
                         stopSound = true;
+                        // $08:BD44 and $04:AD76 request ordinary colors even when
+                        // the second shot stays stored and its blink keeps ticking.
+                        AppliedPaletteIndex = SnesChargePalette.Normal;
                         if (special)
                         {
                             // The firing gate can deny the shot but still consumes the charge.
@@ -232,6 +255,8 @@ public abstract class SnesBusterChargeControl
                     break;
             }
         }
+        if (level == 0)
+            AppliedPaletteIndex = SnesChargePalette.Normal;
         Snapshot = new(counter, phase, level, timer, palette, first, second, saber);
         return new(shot, startSound, stopSound, armRequest, storedSound);
     }

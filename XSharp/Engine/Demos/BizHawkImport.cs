@@ -10,6 +10,7 @@ using XSharp.Engine.Entities.Items;
 using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Entities.Triggers;
 using XSharp.Engine.Players;
+using XSharp.Gameplay;
 using XSharp.Gameplay.X1;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -513,14 +514,16 @@ namespace XSharp.Engine.Entities
                 PushKeys((ram[0xBDF] & 64) != 0 ? Keys.SHOT : Keys.NONE);
                 byte phase = ram[0xC00];
                 RestoreX1BusterCharge(phase == 0 ? default : new X1BusterChargeControl.State(ram[0xBFF], phase, ram[0xC03],
-                    ram[0xC02], ram[0xC2A], phase == 4));
+                    ram[0xC02], ram[0xC2A], phase == 4), MovieChargePalette(start.Game, ram));
+                if (X1BusterChargeState.PaletteLevel != 0)
+                    UpdateX1ChargeEffects();
             }
             else
             {
                 CancelBusterCharge();
                 if (start.PlayerInitialized)
                 {
-                    RestoreMovieCharge(start.Game, slot);
+                    RestoreMovieCharge(start.Game, slot, MovieChargePalette(start.Game, ram));
                     if (MovieIdleFrame(start.Game, slot) is { } frame)
                     {
                         if (Shooting)
@@ -566,7 +569,28 @@ namespace XSharp.Engine.Entities
             return elapsed;
         }
 
-        internal void RestoreMovieCharge(OriginalGame game, ReadOnlySpan<byte> slot)
+        // +$82 is the next request. Recover the current program from the
+        // player's WRAM palette, including the frame of a weapon or tier change.
+        // Unknown signatures fall back to the ordinary selector pair.
+        internal static byte? MovieChargePalette(OriginalGame game, ReadOnlySpan<byte> ram)
+        {
+            if (ram.Length < 0x42C)
+                return null;
+            uint pair = BinaryPrimitives.ReadUInt32LittleEndian(ram[0x428..]);
+            return pair switch
+            {
+                0x7B6A7BD4 => 0, // $0136
+                0x7ED97F9C => game == OriginalGame.X3 ? (byte) 12 : (byte) 4, // $0138
+                0x3E9E4F5F when game == OriginalGame.X3 => 4, // $0144
+                0x53897BFA when game == OriginalGame.X3 => 8, // $013A
+                0x7A8A7B6F when game == OriginalGame.X1 => SnesChargePalette.Normal,
+                _ when game != OriginalGame.X1 && BinaryPrimitives.ReadUInt16LittleEndian(ram[0x420..]) == 0x35D0
+                    => SnesChargePalette.Normal,
+                _ => null
+            };
+        }
+
+        internal void RestoreMovieCharge(OriginalGame game, ReadOnlySpan<byte> slot, byte? appliedPalette = null)
         {
             // $0A0E is the player's mapped held input. A held Y at the
             // boundary of the savestate must not become a second shot edge.
@@ -595,7 +619,8 @@ namespace XSharp.Engine.Entities
             try
             {
                 RestoreNativeBusterCharge(new(slot[0x57], slot[0x58], slot[0x5B], slot[0x5A], slot[0x82],
-                    stock ? slot[0x8E] : (byte)0, stock ? slot[0x8F] : (byte)0, saber ? slot[0xB7] : (byte)0));
+                    stock ? slot[0x8E] : (byte)0, stock ? slot[0x8F] : (byte)0, saber ? slot[0xB7] : (byte)0),
+                    appliedPalette);
             }
             catch (ArgumentException error)
             {

@@ -1,6 +1,7 @@
 using System;
 using XSharp.Engine.Content;
 using XSharp.Engine.Players;
+using XSharp.Gameplay;
 
 namespace XSharp.Engine.Entities;
 
@@ -70,13 +71,13 @@ public partial class Player
         if (UsesX1Charge)
         {
             if (x1)
-                RestoreX1BusterCharge(previousX1);
+                RestoreX1BusterCharge(previousX1, SnesChargePalette.Normal);
             else
             {
                 X1Charge.Step(true, X1ChargeArms, false, originalTiming: OriginalX1ChargeRules);
                 for (int tick = 0; tick < System.Math.Clamp(elapsed, 0, 200); tick++)
                     X1Charge.Step(true, X1ChargeArms, false, originalTiming: OriginalX1ChargeRules);
-                RestoreX1BusterCharge(X1Charge.Snapshot);
+                RestoreX1BusterCharge(X1Charge.Snapshot, SnesChargePalette.Normal);
             }
         }
         else if (UsesNativeCharge)
@@ -84,24 +85,10 @@ public partial class Player
             bool special = Engine.UsesSpecialChargeClock;
             bool canStoreSaber = NativeChargeGame == OriginalGame.X3 && Engine.PlayerHasZSaber &&
                 Engine.SaberPrepared && Engine.SelectedSpecialWeapon == null;
-            if (wasSpecial && special && oldGame == NativeChargeGame)
-                RestoreNativeBusterCharge(NativeCharge.TransferHeldSpecial(previous));
-            else if (native && oldGame == NativeChargeGame)
+            if (native && oldGame == NativeChargeGame)
             {
-                byte stock = !special && HasNativeArmUpgrade && previous.Phase >= 8
-                    ? previous.Phase == 10 ? (byte)2 : (byte)1 : (byte)0;
-                bool saber = canStoreSaber && previous.Phase == 10;
-                // At full charge the program depends on the new selection.
-                // Bit 1 is the current half of the blink and stays in phase.
-                byte palette = previous.Phase == 10 && NativeChargeGame == OriginalGame.X3
-                    ? (byte)((saber ? 8 : 4) | (previous.PaletteIndex & 2)) : previous.PaletteIndex;
-                RestoreNativeBusterCharge(previous with
-                {
-                    FirstStored = stock,
-                    SecondStored = stock,
-                    SaberStored = saber ? (byte)128 : (byte)0,
-                    PaletteIndex = palette
-                });
+                RestoreNativeBusterCharge(NativeCharge.TransferHeldCharge(previous, wasSpecial,
+                    special, HasNativeArmUpgrade, canStoreSaber), SnesChargePalette.Normal);
             }
             else
             {
@@ -112,7 +99,7 @@ public partial class Player
                     else
                         NativeCharge.Step(true, false, false, false, HasNativeArmUpgrade, saberOwned: canStoreSaber);
                 }
-                RestoreNativeBusterCharge(NativeCharge.Snapshot);
+                RestoreNativeBusterCharge(NativeCharge.Snapshot, SnesChargePalette.Normal);
             }
         }
         else

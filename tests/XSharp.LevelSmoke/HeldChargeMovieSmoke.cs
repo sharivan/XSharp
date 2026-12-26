@@ -65,6 +65,7 @@ internal static class HeldChargeMovieSmoke
         var start = movie.BizHawk ?? throw new InvalidDataException("Missing initial savestate.");
         using var scene = File.OpenRead(Path.Combine(folder, "scene-memory.bin"));
         byte[] sample = new byte[8192];
+        var playerColors = new XSharp.Graphics.Color[16];
         scene.ReadExactly(sample);
         if (!start.LowRam.Span.SequenceEqual(sample))
             throw new InvalidDataException("The reference and BK2 disagree at frame zero.");
@@ -224,6 +225,16 @@ internal static class HeldChargeMovieSmoke
             };
             Check(engine.SelectedSpecialWeapon?.Id == weapon, "weapon", $"{engine.SelectedSpecialWeapon?.Id} vs {weapon}");
             Check(state == expected, "charge", $"{state} vs {expected}");
+            x.Palette.CopyColors(playerColors);
+            for (int c = 1; c < 16; c++)
+            {
+                // X3's native palette exchanges indices 1 and 13 relative to the X1/X2 atlas.
+                int slot = start.Game == OriginalGame.X3 ? c switch { 1 => 13, 13 => 1, _ => c } : c;
+                var color = playerColors[slot];
+                int bgr = (color.R >> 3) | (color.G >> 3) << 5 | (color.B >> 3) << 10;
+                Check(bgr == Word(0x420 + c * 2), "player palette",
+                    $"{x.PaletteName} color {c}: {bgr:X4} vs {Word(0x420 + c * 2):X4}");
+            }
             var active = engine.Entities.OfType<Weapon>().Where(w => w.Alive && !w.MarkedToRemove).ToArray();
             if (start.Game == OriginalGame.X3 && released)
             {
@@ -307,7 +318,7 @@ internal static class HeldChargeMovieSmoke
             Check(engine.Demo.Mode == DemoMode.Completed, "end", $"expected prefix completion, got {engine.Demo.Mode}");
         if (frame != samples || mismatches.Count != 0)
             throw new InvalidDataException($"Compared {frame}/{samples} samples. " + string.Join(" | ", mismatches.Values));
-        Console.WriteLine($"Matched {frame} initial snapshots including charge, weapon, pose, HP, motion and camera.");
+        Console.WriteLine($"Matched {frame} initial snapshots including charge, weapon, palette, pose, HP, motion and camera.");
         return 0;
     }
 }

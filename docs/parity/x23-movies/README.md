@@ -1315,3 +1315,29 @@ previous XSharp profile inserted a stationary turn on releasing wall
 jump control. The original moves from X 1741 + 218/256 to 1738 + 101/256
 with VX -885 subpixels. The X3 profile now maintains horizontal motion
 when changing facing in the air. Ground turns retain their own setting.
+
+### Charge palette applied on each update
+
+The cloud finding at `2c93aabe` identifies X2 $08:BE18. X1 $81:9801
+and X3 $04:AF17 use the same order. The refresh copies the request
+selected by +$82 and then toggles bit 1 for the next refresh. A later
+change of tier can replace that next request without changing the colors
+already in WRAM. X2 $08:BD44 and X3 $04:AD76 also request ordinary
+colors on firing even when a second shot stays in stock.
+
+At sample 330 of Moth (begin with neons), selector 4 is pending while
+program $0136 is still visible. At 331 the request becomes $0138 and
+the pending selector is 6. Frost Shield samples 822 and 823 show the
+same transition with selectors 12 and 14. The runtime extension retains
+the displayed program separately. A BizHawk start can identify it from
+the palette at $0420. Old snapshots without this field can only infer
+the other half of the blink.
+
+`SpecialChargeCaptureTests` checks 5,516 active samples across the five
+Moth, four Catfish and two weapon recordings. It seeds each continuous
+charge interval and consumes the controller, clock, weapon selection
+and charge gates. All 15 opaque palette entries are compared during the
+2,731 highlighted samples. This measures the charge controller and
+source colors. `HeldChargeMovieSmoke` independently reads the live
+player palette including ordinary colors inside the shorter playback
+intervals. Neither check certifies complete scene parity.
