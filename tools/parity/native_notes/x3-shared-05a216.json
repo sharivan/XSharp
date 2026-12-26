@@ -12,7 +12,10 @@
     "XSharp.Bosses.X3/Module.cs",
     "XSharp.Enemies.X3/Module.cs",
     "XSharp/Engine/IO/LevelEntityLoader.cs",
-    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/SigmaVirus.cs"
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/SigmaVirus.cs",
+    "tools/parity/native_cx4_inputs.py",
+    "tools/parity/test_native_cx4_inputs.py",
+    "docs/parity/native-cx4-inputs/README.md"
   ],
   "blocks": [
     {
@@ -182,6 +185,21 @@
         "04DAF7": "Reset count after the last call.",
         "04DAFA": "Increment the transfer gate once for the entire batch. N/Z are from this byte increment."
       }
+    },
+    {
+      "at": "05A018",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Initial CX4 list counts in the two live producer records. DBR 06 selects low WRAM. The long reads do not depend on DBR or D. Neither register width changes.",
+      "notes": {
+        "05A018": "Load 114 from the count byte at 08:E002. N and Z clear.",
+        "05A01C": "Save the initial count for the first row.",
+        "05A01F": "The producer later reads this copy into $1E2F.",
+        "05A022": "Load 31 from 08:E006. N and Z clear. Carry is preserved.",
+        "05A026": "Retain the initial count for the second row.",
+        "05A029": "Copy 31 to $0897 for $1E37. A remains 31 at the fragment boundary."
+      }
     }
   ],
   "fields": [
@@ -337,6 +355,26 @@
         "04DAC9",
         "04DACC"
       ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0882",
+      "size": 2,
+      "meaning": "First initial count and its working copy. Both start at 114.",
+      "refs": [
+        "05A01C",
+        "05A01F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0896",
+      "size": 2,
+      "meaning": "Second initial count and its working copy. Both start at 31.",
+      "refs": [
+        "05A026",
+        "05A029"
+      ]
     }
   ],
   "pointers": [
@@ -444,6 +482,7 @@
   "gaps": [
     "Regression. Fill all 16 event headers and force action zero, step four and timer zero. Confirm publication and unchanged retry state. Give $0881 and $1E38 distinct nonzero values. Verify the two $6296 writes use four then $1E38. Exercise an initial count $F0, which wraps to zero and suppresses consumption.",
     "The optional interrupt worker at $7E:2388, copied from $08:8388, tests $1F67 and uses $1F73 as the VRAM word destination for a $0900-byte DMA from $00:6300. Whether this route runs after each publication and what the CX4 produces require an interrupt and hardware trace.",
-    "Neither the reviewed X3 registrations nor the SigmaVirus shell establish this two-record update in XSharp. Compare the actor $60 counters, admission of event $20 and the consumption order of simultaneous producers before assigning a visible effect to each channel."
+    "Neither the reviewed X3 registrations nor the SigmaVirus shell establish this two-record update in XSharp. Compare the actor $60 counters, admission of event $20 and the consumption order of simultaneous producers before assigning a visible effect to each channel.",
+    "The paired CX4 input study joins this seed fragment to the two-row producer and its consumer in isolation. The X2 actor 5E and X3 actor 60 lists have matching normalized record hashes. The live count can be changed independently of the directory pointer. Intervening gameplay and device output are separate questions."
   ]
 }

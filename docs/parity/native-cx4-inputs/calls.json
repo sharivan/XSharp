@@ -1,0 +1,182 @@
+{
+  "X2": [
+    {
+      "label": "Chop Register",
+      "raw": null,
+      "producer": "29:8534",
+      "initializer": null,
+      "header": 0,
+      "source": "28:E014",
+      "count": 73,
+      "index": 0,
+      "nextByte": 205
+    },
+    {
+      "label": "Actor 5E",
+      "raw": null,
+      "producer": "2A:D939",
+      "initializer": "2A:D162",
+      "header": 4,
+      "source": "28:E28F",
+      "count": 114,
+      "index": 0,
+      "nextByte": 8
+    },
+    {
+      "label": "Actor 5E",
+      "raw": null,
+      "producer": "2A:D939",
+      "initializer": "2A:D162",
+      "header": 8,
+      "source": "28:E6A3",
+      "count": 31,
+      "index": 1,
+      "nextByte": 205
+    },
+    {
+      "label": "Actor 6D",
+      "raw": null,
+      "producer": "04:CB8E",
+      "initializer": null,
+      "header": 16,
+      "source": "28:EECA",
+      "count": 13,
+      "index": 0,
+      "nextByte": 12
+    },
+    {
+      "label": "Actor 6D",
+      "raw": null,
+      "producer": "04:CB8E",
+      "initializer": null,
+      "header": 12,
+      "source": "28:E7DA",
+      "count": 204,
+      "index": 1,
+      "nextByte": 205
+    }
+  ],
+  "X3": [
+    {
+      "label": "Actor 60",
+      "raw": null,
+      "producer": "05:A216",
+      "initializer": "05:A018",
+      "header": 0,
+      "source": "08:E163",
+      "count": 114,
+      "index": 0,
+      "nextByte": 4
+    },
+    {
+      "label": "Actor 60",
+      "raw": null,
+      "producer": "05:A216",
+      "initializer": "05:A018",
+      "header": 4,
+      "source": "08:E02C",
+      "count": 31,
+      "index": 1,
+      "nextByte": 205
+    },
+    {
+      "label": "Actor 4F",
+      "raw": null,
+      "producer": "3C:C3C9",
+      "initializer": "3C:BF7C",
+      "header": 8,
+      "source": "08:F170",
+      "count": 48,
+      "index": 0,
+      "nextByte": 205
+    },
+    {
+      "label": "Actor 10",
+      "raw": 1,
+      "producer": "07:B641",
+      "initializer": "07:B4CC",
+      "header": 16,
+      "source": "08:E757",
+      "count": 78,
+      "index": 0,
+      "nextByte": 205
+    },
+    {
+      "label": "Actor 10",
+      "raw": 2,
+      "producer": "07:B641",
+      "initializer": "07:B4CC",
+      "header": 36,
+      "source": "08:EF2C",
+      "count": 64,
+      "index": 0,
+      "nextByte": 205
+    },
+    {
+      "label": "Actor 10",
+      "raw": 3,
+      "producer": "07:B641",
+      "initializer": "07:B4CC",
+      "header": 32,
+      "source": "08:EDCE",
+      "count": 70,
+      "index": 0,
+      "nextByte": 205
+    },
+    {
+      "label": "Actor 10",
+      "raw": 4,
+      "producer": "07:B641",
+      "initializer": "07:B4CC",
+      "header": 12,
+      "source": "08:E577",
+      "count": 96,
+      "index": 0,
+      "nextByte": 205
+    },
+    {
+      "label": "Actor 10",
+      "raw": 5,
+      "producer": "07:B641",
+      "initializer": "07:B4CC",
+      "header": 20,
+      "source": "08:E8DD",
+      "count": 84,
+      "index": 0,
+      "nextByte": 205
+    },
+    {
+      "label": "Actor 10",
+      "raw": 6,
+      "producer": "07:B641",
+      "initializer": "07:B4CC",
+      "header": 24,
+      "source": "08:EA81",
+      "count": 97,
+      "index": 0,
+      "nextByte": 205
+    },
+    {
+      "label": "Actor 10",
+      "raw": 7,
+      "producer": "07:B641",
+      "initializer": "07:B4CC",
+      "header": 40,
+      "source": "08:F06C",
+      "count": 52,
+      "index": 0,
+      "nextByte": 205
+    },
+    {
+      "label": "Actor 10",
+      "raw": 8,
+      "producer": "07:B641",
+      "initializer": "07:B4CC",
+      "header": 28,
+      "source": "08:EC66",
+      "count": 72,
+      "index": 0,
+      "nextByte": 205
+    }
+  ]
+}

@@ -308,6 +308,8 @@ def coverage(games):
         "readers to their inputs and waits. "
         "See the [linked group comparison](parity/native-linked-roles/README.md) for the X2 CF-0 "
         "caller schedule and isolated X3 reader. "
+        "The [CX4 input directories](parity/native-cx4-inputs/README.md) connect X2 and X3 queue "
+        "writers to CPU port writes and referenced records. "
         "The dated audits below this section are historical snapshots.", "",
         "### Verified offsets", "",
         f"Deltas use the {total['baseDocuments']:,} reviews at `{BASE[:12]}`. "

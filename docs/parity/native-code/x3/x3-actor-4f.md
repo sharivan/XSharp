@@ -1622,9 +1622,12 @@ Long-call bridge in bank $80, mirrored in bank zero.
 - `docs/bosses/review/x3-room-doors/Rooms.md`
 - `XSharp.Bosses.X3/Module.cs`
 - `XSharp.Enemies.X3/Roster.cs`
+- `tools/parity/native_cx4_inputs.py`
+- `tools/parity/test_native_cx4_inputs.py`
+- `docs/parity/native-cx4-inputs/README.md`
 
 ## Open questions
 
 - The supplied catalog identifies the parent. It does not independently identify ID $4F as Shurikein. No explicit registration for these selectors was located in the reviewed X3 module and roster.
 - An exhausted enemy pool skips the only timed request in this parent phase. No retry or fallback player unlock appears in this sequence. Other systems and actual slot availability were not tested.
-- The $1E28 consumer, special status transitions, live collision timing and visual results remain unverified. All evidence here is static, including the assumed standard DBR $06 for absolute tables.
+- The CX4 input probes join $3C:BF7C and $3C:C3C9 to $04:DA7E with DBR $06. Header eight selects $08:F170. The live count seeded from $08:E00A is 48 in this controlled case. Special status transitions, live scheduling, collision timing and device output remain unverified.

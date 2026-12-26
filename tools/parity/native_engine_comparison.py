@@ -5,6 +5,7 @@ import re
 import annotated_routines as asm
 from native_stream_comparison import run_managed
 
+ADMISSION = "XSharp/Engine/Players/X3ArmorCapsulePolicy.cs"
 CHIMERA = "XSharp/Engine/Entities/Objects/ChimeraRideArmor.Combat.cs"
 PLAYER = "XSharp/Engine/Entities/PlayerGigaCrush.cs"
 CHARGE = "XSharp/Engine/Players/SnesBusterChargeControl.cs"
@@ -14,8 +15,10 @@ ROUTE = "XSharp.Enemies.X2/Enemies/Functional/SeaCanthllerRoute.cs"
 SHARED = "XSharpShared/"
 X2 = SHARED+"Engine/Players/X2/"
 SOURCES = [
+    "XSharp.Bosses.X3/Controllers/PressDisposerControl.cs",
     "XSharp.Bosses.X3/Controllers/BlastHornetControl.cs",
     "XSharp.Bosses.X3/Controllers/BlastHornetGravityControl.cs",
+    "XSharp/Engine/Players/X3ArmorCapsuleHologramControl.cs", "XSharp/Engine/Players/X3CapsuleHologramData.g.cs",
     BOSS, ROUTE, CHARGE, "XSharp/Engine/Players/X3BusterChargeControl.cs",
     "XSharp.Bosses.X1/Controllers/X1BossCombat.cs",
     SHARED+"Engine/Parity/X2Cx4Geometry.cs", SHARED+"Serialization/SerializableAttribute.cs",
@@ -190,6 +193,24 @@ for(int tick = 0; tick <= 200; ++tick) {
 }
 Console.WriteLine(JsonSerializer.Serialize(new {id = "hornet", bees, zeroWait, firstEnd}));
 
+var stages = new[] {1,2,3,4,5,6,7,8,10};
+var mirrored = stages.Where(stage => new X3ArmorCapsuleHologramControl(stage).MirrorSourceFacing).ToArray();
+Console.WriteLine(JsonSerializer.Serialize(new {id = "hologram", stages, mirrored}));
+
+var gates = new List<string>();
+var timers = new List<int>();
+var inputs = new[] { new[]{208,127,192}, new[]{207,127,192}, new[]{208,128,100}, new[]{207,128,191} };
+foreach (var point in inputs) {
+    var press = new XSharp.Bosses.X3.PressDisposerControl();
+    for (int n = 0; n < 94; ++n) press.Advance(new(0,0));
+    if (press.Fill != 32 || press.Phase != XSharp.Bosses.X3.PressPhase.Waiting || press.Timer != 2)
+        throw new InvalidOperationException("Expected the press to finish filling with timer two");
+    press.Advance(new(point[0],point[1]), cargoX:point[2]);
+    gates.Add(press.Phase.ToString());
+    timers.Add(press.Timer);
+}
+Console.WriteLine(JsonSerializer.Serialize(new {id = "press", inputs, gates, timers}));
+
 class Warning {
     public int warningInterval, warningTicks;
     public void BeginOverheat() {
@@ -198,6 +219,9 @@ class Warning {
     public void UpdateWarning() {
         /* warning */
     }
+}
+namespace XSharp.Engine.Players {
+    /* admission */
 }
 namespace XSharp.Engine.Content {
     /* enums */
@@ -221,6 +245,11 @@ def compare():
     begin = prefix(source, "BeginOverheat", "foreach (var entity")
     warning = prefix(source, "UpdateWarning", "Rider?.DismountVehicle(")
     code = PROGRAM.replace("/* begin */", begin).replace("/* warning */", warning)
+    policy = (asm.ROOT/ADMISSION).read_text(encoding="utf-8")
+    admission, = re.findall(r"public enum ArmorCapsuleAdmission\s*\{[^{}]+\}", policy)
+    refusal, = re.findall(r"public static byte NativeRefusalReason\(ArmorCapsuleAdmission admission\).*?\n    \}", policy, re.S)
+    wrapper = "public static class X3ArmorCapsulePolicy { "+refusal+" }"
+    code = code.replace("/* admission */", admission+"\n"+wrapper)
     types = (asm.ROOT/ENUMS).read_text(encoding="utf-8")
     definitions = []
     for name in ("PlayerWeaponKind", "OriginalGame"):

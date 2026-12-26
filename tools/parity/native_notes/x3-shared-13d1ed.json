@@ -1,0 +1,478 @@
+{
+  "id": "x3-shared-13d1ed",
+  "game": "X3",
+  "title": "Press Disposer queues two tasks and prepares the flood window before enabling it",
+  "summary": "$13:D1ED (headerless file offset $09D1ED). Core $5A enters through $13:C623 with D on an enemy record, DBR=$06 and byte A and indices. The display setup schedules both workers, requests an indexed palette, builds two indirect window descriptors and seeds four word ranges. Both enables remain zero until the flood projectile receives its first animation marker. The attachment requests which follow have a distinct exhausted-pool width hazard.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-5a.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-pool-f8d8-1b.md",
+    "docs/parity/native-code/x3/x3-shared-008824.md",
+    "docs/parity/native-code/x3/x3-shared-08d53f.md",
+    "XSharp.Bosses.X3/PressDisposer.cs",
+    "XSharp.Bosses.X3/PressDisposerPart.cs",
+    "XSharp.Bosses.X3/PressDisposerShot.cs"
+  ],
+  "blocks": [
+    {
+      "at": "13C5FD",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Main actor dispatch.",
+      "notes": {
+        "13C5FD": "Main phase zero enters the introduction. The index is an unscaled byte offset."
+      }
+    },
+    {
+      "at": "13C60F",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Nested setup.",
+      "notes": {
+        "13C60F": "The first three offsets initialize the core, install the timer and run the fill."
+      }
+    },
+    {
+      "at": "13C623",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "First core visit.",
+      "notes": {
+        "13C627": "CPU request before loading actor defaults.",
+        "13C633": "Remain in the introduction even though the common initializer normally selects active mode.",
+        "13C637": "Start with no flash countdown.",
+        "13C63F": "Release any prior nozzle or tether request.",
+        "13C643": "Run display setup before requesting children."
+      }
+    },
+    {
+      "at": "13D1ED",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Task launch and temporary direct page.",
+      "notes": {
+        "13D1EF": "Publish the stage setup selector.",
+        "13D1F2": "On empty task records this posts entry $B5CC at $0052 with $0050=$0101.",
+        "13D1FA": "Select D=0 temporarily. Absolute $00F2 always uses DBR.",
+        "13D200": "Post entry $B51C at $0042 after supplying selector $70. The tasks have not executed yet.",
+        "13D204": "Restore the actor D."
+      }
+    },
+    {
+      "at": "13D205",
+      "m": 8,
+      "x": 8,
+      "count": 27,
+      "role": "Initial display state.",
+      "notes": {
+        "13D20C": "Window 1 left coordinate 255, right coordinate zero.",
+        "13D21A": "Palette request X=0 and Y=$54 using word indices and byte A.",
+        "13D222": "Set bit 7 without replacing the low bits.",
+        "13D22F": "Set two further shadow bytes $C9/$CA to $02/$7F.",
+        "13D237": "Write layer bit 2 for both window masks and mirror each into low RAM.",
+        "13D242": "The value 3 at $C4 is temporary. The interrupt loop reconstructs the mask from record heads.",
+        "13D247": "Initialize the main and sub screen masks to $13. The later hit branch changes bit 1 of the main mask."
+      }
+    },
+    {
+      "at": "13D24D",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Prepare tables with byte counts encoded as length minus one.",
+      "notes": {
+        "13D255": "Zero the two BG3 scroll words before the flood initializes.",
+        "13D265": "Fourteen bytes from $06:CEC1 to $00:08ED, then DBR=0.",
+        "13D271": "Twenty-six bytes from $06:CECF to $7F:D000, then DBR=$7F.",
+        "13D274": "Restore DBR=$06 before low absolute stores."
+      }
+    },
+    {
+      "at": "13D275",
+      "m": 16,
+      "x": 16,
+      "count": 14,
+      "role": "Descending fill and release.",
+      "notes": {
+        "13D275": "Start at byte offset 40, inclusive.",
+        "13D27B": "Two $FFFF words followed by two zero words at the corresponding offset.",
+        "13D283": "Increment wraps in 16 bits.",
+        "13D28E": "Repeat at offsets 40,38,...,0 for 21 words per range.",
+        "13D292": "Zero both live bytes without destroying mode and pointer fields.",
+        "13D298": "Return A=$0000, X=$FE, Y=$1A, N set, Z clear, M8/X8. No final carry or overflow normalization."
+      }
+    },
+    {
+      "at": "08D1D6",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Later projectile $1B, parameter 4.",
+      "notes": {
+        "08D1D8": "A negative marker starts the 96-update pour.",
+        "08D1E6": "Turn on channel three.",
+        "08D1E9": "Turn on channel two with the same value. In the isolated two-record fixture the real WRAM routine $7E:2156 now constructs mask $0C."
+      }
+    },
+    {
+      "at": "13C646",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Attachment calls in the normal byte-index path.",
+      "notes": {
+        "13C648": "Subtype one. Every successful call restores X8. Exhaustion leaves X16.",
+        "13C64B": "After failure on call one the same bytes instead form LDY #$2002 at X16. The $20 byte belongs to the following JSR on the ordinary path.",
+        "13C650": "After failure on call two this is LDY #$2003.",
+        "13C655": "After failure on call three this is LDY #$2004.",
+        "13C65A": "If only the last request fails, the RTS is reached with X16."
+      }
+    },
+    {
+      "at": "13CD2D",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Common slot request.",
+      "notes": {
+        "13CD2D": "Read a zero header in the fifteen-slot enemy range. The allocator returns M8/X16 in either case.",
+        "13CD31": "Failure branches directly to RTS, bypassing SEP."
+      }
+    },
+    {
+      "at": "13CD33",
+      "m": 8,
+      "x": 16,
+      "count": 15,
+      "role": "Successful child.",
+      "notes": {
+        "13CD3E": "Y low is 1,2,3 or 4.",
+        "13CD45": "Initial role is twice subtype plus four.",
+        "13CD4B": "The parent direct page becomes a 16-bit owner pointer.",
+        "13CD50": "On exhaustion the path enters this return with X=$10D8."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Task slots",
+      "offset": "$0040",
+      "size": 20,
+      "meaning": "Empty records receive $0101 plus the local worker pointer at offsets +2 and +18.",
+      "refs": [
+        "13D1F2",
+        "13D200"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00F2",
+      "size": 1,
+      "meaning": "Selector $70 for the second worker.",
+      "refs": [
+        "13D1FD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C1",
+      "size": 2,
+      "meaning": "Main and sub masks initialized equally.",
+      "refs": [
+        "13D247",
+        "13D24A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C4",
+      "size": 1,
+      "meaning": "Pending mask later rebuilt from the live descriptors.",
+      "refs": [
+        "13D242",
+        "08D1E6",
+        "08D1E9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FA9",
+      "size": 2,
+      "meaning": "Window layer masks also published to $212E and $212F.",
+      "refs": [
+        "13D234",
+        "13D237",
+        "13D23A",
+        "13D23D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08ED",
+      "size": 14,
+      "meaning": "Two seven-byte descriptors. Live, mode $40, register $26 or $27, long table address, indirect bank $7F.",
+      "refs": [
+        "13D265",
+        "13D292",
+        "13D295",
+        "08D1E6",
+        "08D1E9"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$D000",
+      "size": 26,
+      "meaning": "Two source groups copied without relocation. The second group starts at $D00D.",
+      "refs": [
+        "13D271"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$D040",
+      "size": 42,
+      "meaning": "All bytes initialized to 255.",
+      "refs": [
+        "13D27B"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$D080",
+      "size": 42,
+      "meaning": "All bytes initialized to 255.",
+      "refs": [
+        "13D27F"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$D0C0",
+      "size": 42,
+      "meaning": "All bytes initialized to 0.",
+      "refs": [
+        "13D284"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$D100",
+      "size": 42,
+      "meaning": "All bytes initialized to 0.",
+      "refs": [
+        "13D288"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Parent slot offset.",
+      "refs": [
+        "13CD4B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "13C603",
+      "width": 2,
+      "bank": "13",
+      "target": "13C60F",
+      "use": "13C5FF",
+      "meaning": "Introduction phase."
+    },
+    {
+      "at": "13C615",
+      "width": 2,
+      "bank": "13",
+      "target": "13C623",
+      "use": "13C611",
+      "meaning": "First setup."
+    },
+    {
+      "at": "13C617",
+      "width": 2,
+      "bank": "13",
+      "target": "13C65B",
+      "use": "13C611",
+      "meaning": "Set up the core."
+    },
+    {
+      "at": "13C619",
+      "width": 2,
+      "bank": "13",
+      "target": "13C6AC",
+      "use": "13C611",
+      "meaning": "Fill HP."
+    },
+    {
+      "at": "13C628",
+      "width": 3,
+      "target": "00856D",
+      "use": "13C627",
+      "meaning": "CPU request."
+    },
+    {
+      "at": "13C62C",
+      "width": 3,
+      "target": "02E15C",
+      "use": "13C62B",
+      "meaning": "Actor defaults."
+    },
+    {
+      "at": "13C63A",
+      "width": 3,
+      "target": "04D1CA",
+      "use": "13C639",
+      "meaning": "Player restraint."
+    },
+    {
+      "at": "13C644",
+      "width": 2,
+      "bank": "13",
+      "target": "13D1ED",
+      "use": "13C643",
+      "meaning": "Stage setup."
+    },
+    {
+      "at": "13D1F3",
+      "width": 3,
+      "target": "00B5A5",
+      "use": "13D1F2",
+      "meaning": "First task request."
+    },
+    {
+      "at": "13D201",
+      "width": 3,
+      "target": "00B4FF",
+      "use": "13D200",
+      "meaning": "Second task request."
+    },
+    {
+      "at": "13D21B",
+      "width": 3,
+      "target": "01804A",
+      "use": "13D21A",
+      "meaning": "Palette loader."
+    },
+    {
+      "at": "08D1DD",
+      "width": 3,
+      "target": "04B967",
+      "use": "08D1DC",
+      "meaning": "Select pour animation."
+    },
+    {
+      "at": "13CD2E",
+      "width": 3,
+      "target": "02D8A7",
+      "use": "13CD2D",
+      "meaning": "Enemy slot search."
+    },
+    {
+      "at": "13C649",
+      "width": 2,
+      "bank": "13",
+      "target": "13CD2D",
+      "use": "13C648",
+      "meaning": "Child subtype 1."
+    },
+    {
+      "at": "13C64E",
+      "width": 2,
+      "bank": "13",
+      "target": "13CD2D",
+      "use": "13C64D",
+      "meaning": "Child subtype 2."
+    },
+    {
+      "at": "13C653",
+      "width": 2,
+      "bank": "13",
+      "target": "13CD2D",
+      "use": "13C652",
+      "meaning": "Child subtype 3."
+    },
+    {
+      "at": "13C658",
+      "width": 2,
+      "bank": "13",
+      "target": "13CD2D",
+      "use": "13C657",
+      "meaning": "Child subtype 4."
+    },
+    {
+      "at": "06CEC4",
+      "width": 3,
+      "target": "7FD000",
+      "use": "13D265",
+      "meaning": "The first record programs $4332..34 for the $2126 target."
+    },
+    {
+      "at": "06CECB",
+      "width": 3,
+      "target": "7FD004",
+      "use": "13D265",
+      "meaning": "The second programs $4322..24 for the $2127 target. This points four bytes into the first group."
+    },
+    {
+      "at": "06CED0",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FD040",
+      "use": "13D271",
+      "meaning": "Word in the copied triplets. Indirect bank $7F."
+    },
+    {
+      "at": "06CED9",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FD080",
+      "use": "13D271",
+      "meaning": "Word in the copied triplets. Indirect bank $7F."
+    },
+    {
+      "at": "06CEDD",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FD0C0",
+      "use": "13D271",
+      "meaning": "Word in the copied triplets. Indirect bank $7F."
+    },
+    {
+      "at": "06CEE6",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FD100",
+      "use": "13D271",
+      "meaning": "Word in the copied triplets. Indirect bank $7F."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_banks13_3f.py checks task slots, register writes and exact memory boundaries. The marker test supplies the projectile state directly and executes the actual WRAM descriptor consumer before and after enabling. The full flood path in the same module exercises the marker through normal projectile dispatch.",
+    "The second pointer is $7F:D004 even though the next four-triplet group starts at $7F:D00D. The CPU programs that literal $D004. Capture the active tables and any intervening writers on hardware before drawing conclusions about the scanlines. PressDisposer uses a scrolling background and PressDisposerShot computes a surface in software. The CPU checks cover register order, not rendered output.",
+    "Capacity regression. With 0,1,2,3,4 vacancies the creator is called 1,2,3,4,4 times. With zero vacant slots, X16 produces $C64E AND $A0CD, $C651 ORA $20,S, $C653 AND $A0CD, $C656 TSB $20, then $C658 AND $60CD. One free slot joins at $C653 and two at $C658. The probe stops before the $06:60CD device read. Keep the ordinary X8 decode in the listing. PressDisposerPart.Attach handles a failed TryCreate by returning. A failed early allocation can change native instruction boundaries. The fixture does not establish exhaustion in the original room."
+  ],
+  "dataReads": [
+    {
+      "at": "06CEC1",
+      "use": "13D265",
+      "count": 14,
+      "stride": 1,
+      "meaning": "Two seven-byte descriptor records for channels 3 and 2."
+    },
+    {
+      "at": "06CECF",
+      "use": "13D271",
+      "count": 26,
+      "stride": 1,
+      "meaning": "Two groups of four $A8 triplets, each followed by a zero."
+    }
+  ]
+}

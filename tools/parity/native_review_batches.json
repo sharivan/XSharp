@@ -1160,5 +1160,102 @@
       "X3 02:F717": "x3-shared-08c69c",
       "X3 07:F0E3": "x3-shared-08c69c"
     }
+  },
+  {
+    "title": "X2 and X3 CX4 input counts, producers and command writes",
+    "tests": "test_native_cx4_inputs",
+    "targets": {
+      "X2 29:8534": "x2-actor-chop-register",
+      "X2 29:8568": "x2-shared-04cb8e",
+      "X2 2A:D162": "x2-shared-04cb8e",
+      "X2 2A:D16C": "x2-shared-04cb8e",
+      "X2 04:CB8E": "x2-shared-04cb8e",
+      "X2 08:E48E": "x2-shared-04cb8e",
+      "X2 08:E49D": "x2-shared-04cb8e",
+      "X2 2A:D939": "x2-shared-2ada71",
+      "X3 05:A018": "x3-shared-05a216",
+      "X3 05:A022": "x3-shared-05a216",
+      "X3 05:A216": "x3-shared-05a216",
+      "X3 04:DA7E": "x3-shared-05a216",
+      "X3 04:DA8D": "x3-shared-05a216",
+      "X3 07:B4CC": "x3-actor-10",
+      "X3 07:B4D3": "x3-actor-10",
+      "X3 07:B641": "x3-actor-10",
+      "X3 3C:BF7C": "x3-actor-4f",
+      "X3 3C:C3C9": "x3-actor-4f"
+    }
+  },
+  {
+    "title": "X2 stage seven sequence and NMI request timing",
+    "tests": "test_x2_bank00_scenes",
+    "targets": {
+      "X2 00:A58E": "x2-shared-00a58e",
+      "X2 00:A59D": "x2-shared-00a58e",
+      "X2 00:A5B4": "x2-shared-00a58e",
+      "X2 00:A5BF": "x2-shared-00a58e",
+      "X2 00:A651": "x2-shared-00a58e",
+      "X2 00:A652": "x2-shared-00a652",
+      "X2 00:A66F": "x2-shared-00a652",
+      "X2 00:A680": "x2-shared-00a652",
+      "X2 00:A691": "x2-shared-00a652",
+      "X2 00:A6AA": "x2-shared-00a652",
+      "X2 00:A6B4": "x2-shared-00a652",
+      "X2 00:A765": "x2-shared-00a652",
+      "X2 2F:FB93": "x2-shared-2ffb93",
+      "X2 2F:FBE2": "x2-shared-2ffb93",
+      "X2 2F:FC0A": "x2-shared-2ffb93",
+      "X2 2F:FC26": "x2-shared-2ffb93",
+      "X2 2F:FC44": "x2-shared-2ffb93",
+      "X2 2F:FC6D": "x2-shared-2ffb93",
+      "X2 2F:FC72": "x2-shared-2ffc72",
+      "X2 2F:FC94": "x2-shared-2ffc72",
+      "X2 2F:FD67": "x2-shared-2ffc72",
+      "X2 2F:FCB8": "x2-shared-2ffcb8",
+      "X2 2F:FD1D": "x2-shared-2ffd1d"
+    }
+  },
+  {
+    "title": "X1 permanent items, heart timing and health pickups",
+    "tests": "test_x1_bank81_effects",
+    "targets": {
+      "X1 81:E4CD": "x1-shared-81e4cd",
+      "X1 81:E998": "x1-shared-81e998",
+      "X1 81:EAC1": "x1-shared-81e998",
+      "X1 81:EC07": "x1-shared-81ec07",
+      "X1 81:EC1F": "x1-shared-81ec07",
+      "X1 81:F01A": "x1-shared-81f01a",
+      "X1 81:F05B": "x1-shared-81f01a",
+      "X1 82:E3FF": "x1-shared-82e3ff",
+      "X1 82:E466": "x1-shared-82e3ff",
+      "X1 82:E4C9": "x1-shared-82e3ff"
+    }
+  },
+  {
+    "title": "X3 capsule facing, Press Disposer admission and flood timing",
+    "tests": "test_x3_banks13_3f",
+    "targets": {
+      "X3 13:C591": "x3-shared-13c591",
+      "X3 13:C1B9": "x3-shared-13c591",
+      "X3 13:C1FE": "x3-shared-13c591",
+      "X3 05:C837": "x3-shared-13c591",
+      "X3 05:C842": "x3-shared-13c591",
+      "X3 13:D17E": "x3-shared-13d17e",
+      "X3 13:CA89": "x3-shared-13d17e",
+      "X3 13:D002": "x3-shared-13d17e",
+      "X3 13:D1ED": "x3-shared-13d1ed",
+      "X3 13:C623": "x3-shared-13d1ed",
+      "X3 13:C646": "x3-shared-13d1ed",
+      "X3 13:CD2D": "x3-shared-13d1ed",
+      "X3 08:D1D6": "x3-shared-13d1ed",
+      "X3 13:D299": "x3-shared-13d299",
+      "X3 13:C84B": "x3-shared-13d299",
+      "X3 13:C86F": "x3-shared-13d299",
+      "X3 13:CEC4": "x3-shared-13d299",
+      "X3 13:CE11": "x3-shared-13d299",
+      "X3 13:C967": "x3-shared-13d299",
+      "X3 08:D1FD": "x3-shared-13d299",
+      "X3 08:D215": "x3-shared-13d299",
+      "X3 08:D42C": "x3-shared-13d299"
+    }
   }
 ]

@@ -8,9 +8,9 @@ The [JSON inventory](frontier.json) includes all direct callers and a separate l
 
 | Game | Direct targets | Distinct callers | Already documented | Local only | Unknown | Unmapped or outside | Possible successors |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 2 | 2 | 0 | 0 | 2 | 0 | 55 |
-| X2 | 0 | 0 | 0 | 0 | 0 | 0 | 177 |
-| X3 | 10 | 10 | 1 | 3 | 6 | 0 | 177 |
+| X1 | 2 | 2 | 0 | 0 | 2 | 0 | 45 |
+| X2 | 0 | 0 | 0 | 0 | 0 | 0 | 174 |
+| X3 | 6 | 6 | 0 | 0 | 6 | 0 | 177 |
 
 ## X1
 
@@ -34,10 +34,6 @@ The [call index](../native-code/x3-calls.md) links the remaining sites. Rows are
 
 | Target | File | Evidence | Sites | Example caller | M/X |
 | --- | --- | --- | ---: | --- | --- |
-| `13:C591` | `09C591` | documented byte | 1 | [JMP 13:C20C](../native-code/x3/x3-service-04d4c9.md) | 8/8 |
-| `13:D17E` | `09D17E` | local only | 1 | [JSR 13:CA98](../native-code/x3/x3-actor-5a.md) | 8/8 |
-| `13:D1ED` | `09D1ED` | local only | 1 | [JSR 13:C643](../native-code/x3/x3-actor-5a.md) | 8/8 |
-| `13:D299` | `09D299` | local only | 1 | [JSR 13:C7DD](../native-code/x3/x3-actor-5a.md) | 8/8 |
 | `3C:A73B` | `1E273B` | unaccounted | 1 | [JSR 3C:A0CD](../native-code/x3/x3-pool-f527-20.md) | 8/8 |
 | `3C:A8AA` | `1E28AA` | unaccounted | 1 | [JSR 3C:A51E](../native-code/x3/x3-actor-hell-crusher.md) | 8/8 |
 | `3C:A9CA` | `1E29CA` | unaccounted | 1 | [JSR 3C:A616](../native-code/x3/x3-actor-hell-crusher.md) | 8/8 |

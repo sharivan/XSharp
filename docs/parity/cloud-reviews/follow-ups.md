@@ -1,6 +1,6 @@
 # Additional routine probes
 
-After the [41 original assignments](status.md), 1036 additional test methods exercise the 838 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
+After the [41 original assignments](status.md), 1074 additional test methods exercise the 911 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
 
 Follow the entry link for the contract, dependencies, known engine differences and unanswered questions. The [JSON inventory](frontier.json) records every qualifying test name and local control-flow boundary. A local gap is a missing instruction before an exit or a jump to another contract. Open direct destinations remain in the [live queue](frontier.md).
 
@@ -1111,5 +1111,98 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X3 | [`08:C4A7`](../native-code/x3/x3-shared-08c69c.md) | `08:C4A7` | `0444A7` | 8/8 | 3 | — | Drill Waying ceiling contact, fixed pose and the base release signal |
 | X3 | [`02:F717`](../native-code/x3/x3-shared-08c69c.md) | `02:F717` | `017717` | 8/8 | 1 | — | Drill Waying ceiling contact, fixed pose and the base release signal |
 | X3 | [`07:F0E3`](../native-code/x3/x3-shared-08c69c.md) | `07:F0E3` | `03F0E3` | 8/8 | 1 | — | Drill Waying ceiling contact, fixed pose and the base release signal |
+
+## X2 and X3 CX4 input counts, producers and command writes
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`29:8534`](../native-code/x2/x2-actor-chop-register.md) | `29:8534` | `148534` | 8/8 | 2 | — | Chop Register state, room limits and projected contacts |
+| X2 | [`29:8568`](../native-code/x2/x2-shared-04cb8e.md) | `29:8568` | `148568` | 8/8 | 2 | — | Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000 |
+| X2 | [`2A:D162`](../native-code/x2/x2-shared-04cb8e.md) | `2A:D162` | `155162` | 8/8 | 2 | 2A:D197 | Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000 |
+| X2 | [`2A:D16C`](../native-code/x2/x2-shared-04cb8e.md) | `2A:D16C` | `15516C` | 8/8 | 2 | 2A:D197 | Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000 |
+| X2 | [`04:CB8E`](../native-code/x2/x2-shared-04cb8e.md) | `04:CB8E` | `024B8E` | 8/8 | 2 | — | Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000 |
+| X2 | [`08:E48E`](../native-code/x2/x2-shared-04cb8e.md) | `08:E48E` | `04648E` | 8/8 | 2 | — | Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000 |
+| X2 | [`08:E49D`](../native-code/x2/x2-shared-04cb8e.md) | `08:E49D` | `04649D` | 16/8 | 2 | — | Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000 |
+| X2 | [`2A:D939`](../native-code/x2/x2-shared-2ada71.md) | `2A:D939` | `155939` | 8/8 | 2 | — | Sigma Virus three-channel return to phase zero |
+| X3 | [`05:A018`](../native-code/x3/x3-shared-05a216.md) | `05:A018` | `02A018` | 8/8 | 2 | 05:A02C | Actor $60, paired CX4 records and the dynamic event $20 retry |
+| X3 | [`05:A022`](../native-code/x3/x3-shared-05a216.md) | `05:A022` | `02A022` | 8/8 | 2 | 05:A02C | Actor $60, paired CX4 records and the dynamic event $20 retry |
+| X3 | [`05:A216`](../native-code/x3/x3-shared-05a216.md) | `05:A216` | `02A216` | 8/8 | 2 | — | Actor $60, paired CX4 records and the dynamic event $20 retry |
+| X3 | [`04:DA7E`](../native-code/x3/x3-shared-05a216.md) | `04:DA7E` | `025A7E` | 8/8 | 2 | — | Actor $60, paired CX4 records and the dynamic event $20 retry |
+| X3 | [`04:DA8D`](../native-code/x3/x3-shared-05a216.md) | `04:DA8D` | `025A8D` | 16/8 | 2 | — | Actor $60, paired CX4 records and the dynamic event $20 retry |
+| X3 | [`07:B4CC`](../native-code/x3/x3-actor-10.md) | `07:B4CC` | `03B4CC` | 8/8 | 2 | — | Fixed screen and palette controller at $0D58 |
+| X3 | [`07:B4D3`](../native-code/x3/x3-actor-10.md) | `07:B4D3` | `03B4D3` | 8/8 | 2 | — | Fixed screen and palette controller at $0D58 |
+| X3 | [`07:B641`](../native-code/x3/x3-actor-10.md) | `07:B641` | `03B641` | 8/8 | 2 | — | Fixed screen and palette controller at $0D58 |
+| X3 | [`3C:BF7C`](../native-code/x3/x3-actor-4f.md) | `3C:BF7C` | `1E3F7C` | 8/8 | 2 | — | Actor $4F spawned by the stage 01 room controller |
+| X3 | [`3C:C3C9`](../native-code/x3/x3-actor-4f.md) | `3C:C3C9` | `1E43C9` | 8/8 | 2 | — | Actor $4F spawned by the stage 01 room controller |
+
+## X2 stage seven sequence and NMI request timing
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`00:A58E`](../native-code/x2/x2-shared-00a58e.md) | `00:A58E` | `00258E` | 8/8 | 1 | — | Stage seven point four resumes into a second display setup |
+| X2 | [`00:A59D`](../native-code/x2/x2-shared-00a58e.md) | `00:A59D` | `00259D` | 8/8 | 1 | — | Stage seven point four resumes into a second display setup |
+| X2 | [`00:A5B4`](../native-code/x2/x2-shared-00a58e.md) | `00:A5B4` | `0025B4` | 8/8 | 2 | — | Stage seven point four resumes into a second display setup |
+| X2 | [`00:A5BF`](../native-code/x2/x2-shared-00a58e.md) | `00:A5BF` | `0025BF` | 8/8 | 1 | — | Stage seven point four resumes into a second display setup |
+| X2 | [`00:A651`](../native-code/x2/x2-shared-00a58e.md) | `00:A651` | `002651` | 8/8 | 1 | — | Stage seven point four resumes into a second display setup |
+| X2 | [`00:A652`](../native-code/x2/x2-shared-00a652.md) | `00:A652` | `002652` | 8/8 | 2 | — | A scene checks three launch counts before it visits six fixed records |
+| X2 | [`00:A66F`](../native-code/x2/x2-shared-00a652.md) | `00:A66F` | `00266F` | 8/8 | 2 | — | A scene checks three launch counts before it visits six fixed records |
+| X2 | [`00:A680`](../native-code/x2/x2-shared-00a652.md) | `00:A680` | `002680` | 8/8 | 2 | — | A scene checks three launch counts before it visits six fixed records |
+| X2 | [`00:A691`](../native-code/x2/x2-shared-00a652.md) | `00:A691` | `002691` | 8/8 | 2 | — | A scene checks three launch counts before it visits six fixed records |
+| X2 | [`00:A6AA`](../native-code/x2/x2-shared-00a652.md) | `00:A6AA` | `0026AA` | 8/8 | 2 | — | A scene checks three launch counts before it visits six fixed records |
+| X2 | [`00:A6B4`](../native-code/x2/x2-shared-00a652.md) | `00:A6B4` | `0026B4` | 8/8 | 2 | — | A scene checks three launch counts before it visits six fixed records |
+| X2 | [`00:A765`](../native-code/x2/x2-shared-00a652.md) | `00:A765` | `002765` | 8/8 | 2 | — | A scene checks three launch counts before it visits six fixed records |
+| X2 | [`2F:FB93`](../native-code/x2/x2-shared-2ffb93.md) | `2F:FB93` | `17FB93` | 8/8 | 2 | — | Zero part flags, approach and three launch markers in the fixed scene |
+| X2 | [`2F:FBE2`](../native-code/x2/x2-shared-2ffb93.md) | `2F:FBE2` | `17FBE2` | 8/8 | 1 | — | Zero part flags, approach and three launch markers in the fixed scene |
+| X2 | [`2F:FC0A`](../native-code/x2/x2-shared-2ffb93.md) | `2F:FC0A` | `17FC0A` | 8/8 | 2 | — | Zero part flags, approach and three launch markers in the fixed scene |
+| X2 | [`2F:FC26`](../native-code/x2/x2-shared-2ffb93.md) | `2F:FC26` | `17FC26` | 8/8 | 2 | — | Zero part flags, approach and three launch markers in the fixed scene |
+| X2 | [`2F:FC44`](../native-code/x2/x2-shared-2ffb93.md) | `2F:FC44` | `17FC44` | 8/8 | 2 | — | Zero part flags, approach and three launch markers in the fixed scene |
+| X2 | [`2F:FC6D`](../native-code/x2/x2-shared-2ffb93.md) | `2F:FC6D` | `17FC6D` | 8/8 | 1 | — | Zero part flags, approach and three launch markers in the fixed scene |
+| X2 | [`2F:FC72`](../native-code/x2/x2-shared-2ffc72.md) | `2F:FC72` | `17FC72` | 8/8 | 2 | — | Two followers track the same actor but draw on different visits |
+| X2 | [`2F:FC94`](../native-code/x2/x2-shared-2ffc72.md) | `2F:FC94` | `17FC94` | 8/8 | 2 | — | Two followers track the same actor but draw on different visits |
+| X2 | [`2F:FD67`](../native-code/x2/x2-shared-2ffc72.md) | `2F:FD67` | `17FD67` | 8/8 | 1 | — | Two followers track the same actor but draw on different visits |
+| X2 | [`2F:FCB8`](../native-code/x2/x2-shared-2ffcb8.md) | `2F:FCB8` | `17FCB8` | 8/8 | 2 | — | Three fixed launch slots use a pre-motion removal test |
+| X2 | [`2F:FD1D`](../native-code/x2/x2-shared-2ffd1d.md) | `2F:FD1D` | `17FD1D` | 8/8 | 2 | — | The seven-step scene palette signals completion only on the seventh copy |
+
+## X1 permanent items, heart timing and health pickups
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`81:E4CD`](../native-code/x1/x1-shared-81e4cd.md) | `81:E4CD` | `00E4CD` | 8/8 | 6 | — | Permanent sub-tank motion and the uncommitted contact visit |
+| X1 | [`81:E998`](../native-code/x1/x1-shared-81e998.md) | `81:E998` | `00E998` | 8/8 | 5 | — | Heart-tank admission, motion and same-visit acquisition |
+| X1 | [`81:EAC1`](../native-code/x1/x1-shared-81e998.md) | `81:EAC1` | `00EAC1` | 8/8 | 2 | — | Heart-tank admission, motion and same-visit acquisition |
+| X1 | [`81:EC07`](../native-code/x1/x1-shared-81ec07.md) | `81:EC07` | `00EC07` | 8/8 | 1 | — | Stage 09 timed door command order and stack on closure |
+| X1 | [`81:EC1F`](../native-code/x1/x1-shared-81ec07.md) | `81:EC1F` | `00EC1F` | 8/8 | 1 | — | Stage 09 timed door command order and stack on closure |
+| X1 | [`81:F01A`](../native-code/x1/x1-shared-81f01a.md) | `81:F01A` | `00F01A` | 8/8 | 1 | — | Small effect nine, signed drift and one extra rightward visit |
+| X1 | [`81:F05B`](../native-code/x1/x1-shared-81f01a.md) | `81:F05B` | `00F05B` | 8/8 | 1 | — | Small effect nine, signed drift and one extra rightward visit |
+| X1 | [`82:E3FF`](../native-code/x1/x1-shared-82e3ff.md) | `82:E3FF` | `0163FF` | 8/8 | 3 | — | Placed and dropped health before recovery |
+| X1 | [`82:E466`](../native-code/x1/x1-shared-82e3ff.md) | `82:E466` | `016466` | 8/8 | 5 | — | Placed and dropped health before recovery |
+| X1 | [`82:E4C9`](../native-code/x1/x1-shared-82e3ff.md) | `82:E4C9` | `0164C9` | 8/8 | 3 | — | Placed and dropped health before recovery |
+
+## X3 capsule facing, Press Disposer admission and flood timing
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`13:C591`](../native-code/x3/x3-shared-13c591.md) | `13:C591` | `09C591` | 8/8 | 3 | — | The capsule spends one enemy slot and the hologram reverses facing in stages $06 and $0A |
+| X3 | [`13:C1B9`](../native-code/x3/x3-shared-13c591.md) | `13:C1B9` | `09C1B9` | 8/8 | 2 | — | The capsule spends one enemy slot and the hologram reverses facing in stages $06 and $0A |
+| X3 | [`13:C1FE`](../native-code/x3/x3-shared-13c591.md) | `13:C1FE` | `09C1FE` | 8/8 | 3 | 13:C20F | The capsule spends one enemy slot and the hologram reverses facing in stages $06 and $0A |
+| X3 | [`05:C837`](../native-code/x3/x3-shared-13c591.md) | `05:C837` | `02C837` | 8/8 | 2 | — | The capsule spends one enemy slot and the hologram reverses facing in stages $06 and $0A |
+| X3 | [`05:C842`](../native-code/x3/x3-shared-13c591.md) | `05:C842` | `02C842` | 8/8 | 1 | — | The capsule spends one enemy slot and the hologram reverses facing in stages $06 and $0A |
+| X3 | [`13:D17E`](../native-code/x3/x3-shared-13d17e.md) | `13:D17E` | `09D17E` | 8/8 | 2 | — | Press Disposer nozzle expiry patches eight live cells before four independent debris requests |
+| X3 | [`13:CA89`](../native-code/x3/x3-shared-13d17e.md) | `13:CA89` | `09CA89` | 8/8 | 2 | — | Press Disposer nozzle expiry patches eight live cells before four independent debris requests |
+| X3 | [`13:D002`](../native-code/x3/x3-shared-13d17e.md) | `13:D002` | `09D002` | 8/8 | 2 | — | Press Disposer nozzle expiry patches eight live cells before four independent debris requests |
+| X3 | [`13:D1ED`](../native-code/x3/x3-shared-13d1ed.md) | `13:D1ED` | `09D1ED` | 8/8 | 6 | — | Press Disposer queues two tasks and prepares the flood window before enabling it |
+| X3 | [`13:C623`](../native-code/x3/x3-shared-13d1ed.md) | `13:C623` | `09C623` | 8/8 | 5 | — | Press Disposer queues two tasks and prepares the flood window before enabling it |
+| X3 | [`13:C646`](../native-code/x3/x3-shared-13d1ed.md) | `13:C646` | `09C646` | 8/8 | 6 | — | Press Disposer queues two tasks and prepares the flood window before enabling it |
+| X3 | [`13:CD2D`](../native-code/x3/x3-shared-13d1ed.md) | `13:CD2D` | `09CD2D` | 8/8 | 6 | — | Press Disposer queues two tasks and prepares the flood window before enabling it |
+| X3 | [`08:D1D6`](../native-code/x3/x3-shared-13d1ed.md) | `08:D1D6` | `0451D6` | 8/8 | 2 | — | Press Disposer queues two tasks and prepares the flood window before enabling it |
+| X3 | [`13:D299`](../native-code/x3/x3-shared-13d299.md) | `13:D299` | `09D299` | 8/8 | 6 | — | Press Disposer changes the main screen after the flash countdown and before checking cargo |
+| X3 | [`13:C84B`](../native-code/x3/x3-shared-13d299.md) | `13:C84B` | `09C84B` | 8/8 | 1 | — | Press Disposer changes the main screen after the flash countdown and before checking cargo |
+| X3 | [`13:C86F`](../native-code/x3/x3-shared-13d299.md) | `13:C86F` | `09C86F` | 8/8 | 3 | — | Press Disposer changes the main screen after the flash countdown and before checking cargo |
+| X3 | [`13:CEC4`](../native-code/x3/x3-shared-13d299.md) | `13:CEC4` | `09CEC4` | 8/8 | 3 | — | Press Disposer changes the main screen after the flash countdown and before checking cargo |
+| X3 | [`13:CE11`](../native-code/x3/x3-shared-13d299.md) | `13:CE11` | `09CE11` | 8/8 | 2 | — | Press Disposer changes the main screen after the flash countdown and before checking cargo |
+| X3 | [`13:C967`](../native-code/x3/x3-shared-13d299.md) | `13:C967` | `09C967` | 8/8 | 2 | — | Press Disposer changes the main screen after the flash countdown and before checking cargo |
+| X3 | [`08:D1FD`](../native-code/x3/x3-shared-13d299.md) | `08:D1FD` | `0451FD` | 8/8 | 1 | — | Press Disposer changes the main screen after the flash countdown and before checking cargo |
+| X3 | [`08:D215`](../native-code/x3/x3-shared-13d299.md) | `08:D215` | `045215` | 8/8 | 1 | — | Press Disposer changes the main screen after the flash countdown and before checking cargo |
+| X3 | [`08:D42C`](../native-code/x3/x3-shared-13d299.md) | `08:D42C` | `04542C` | 8/8 | 1 | — | Press Disposer changes the main screen after the flash countdown and before checking cargo |
 
 Add the entry, canonical review and test module to `tools/parity/native_review_batches.json` and run `python -B tools/parity/native_review_queue.py --write`. A skipped test, a mocked entry or a stale address cannot satisfy the execution check.

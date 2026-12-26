@@ -614,6 +614,132 @@
       "limitations": "The paired measurement uses the synthetic upper-only terrain case. The stage test uses native foreground data and a fixed camera. It does not run a managed stage.",
       "nextCheck": "Test both facing directions with neither, either and both cells occupied. Revisit the upper-only assertion and preserve the signed waiting delay.",
       "targets": {}
+    },
+    {
+      "id": "tank",
+      "title": "Sub-tank ownership waits until the next slot visit",
+      "game": "X1",
+      "scope": "Persistent item",
+      "evidence": "native-code/x1/x1-shared-81e4cd.md",
+      "tests": {
+        "test_x1_bank81_effects": [
+          "test_original_foreground_all_health_sub_tank_and_heart_positions",
+          "test_sub_tank_can_be_lost_between_edge_contact_and_claim",
+          "test_inclusive_contact_and_heart_reward_begin_on_the_same_visit"
+        ]
+      },
+      "managedFiles": [
+        "XSharp/Engine/Entities/Items/Item.cs",
+        "XSharp/Engine/Entities/Items/SubTankItem.cs",
+        "XSharp/Engine/Games/GameManager.cs"
+      ],
+      "setup": "Let the parameter 20 hex sub-tank settle on a flat platform. On visit 14 put the standing player at (128,119) with 16 HP. Change just one condition before visit 15.",
+      "observed": "Contact changes phase to 6 with no ownership bit, new slot or locks. On the following visit moving away still allows acquisition. Zero effective HP, a full set of four or retirement outside the active region prevents the new mask bit. A heart tank starts its reward at contact.",
+      "implementation": "Calling Item.OnStartTouch writes the session key, sets Collected, adds the sub-tank and invokes the callback during the first call. A second call does not add another. See [all 29 placements and the contact cases](../native-x1-pickups/README.md).",
+      "limitations": "The C# fixture injects a key and a touch into a sub-tank subclass, recording the callback before audiovisual work. It bypasses overlap detection, entity removal and scene scheduling.",
+      "nextCheck": "Preserve the distinction between touching and owning. Exercise removal, loss of health, a complete inventory, a newly free slot and delayed unlock. Check other item kinds separately.",
+      "targets": {}
+    },
+    {
+      "id": "hologram",
+      "title": "The Hyper Chip hologram also mirrors its source facing",
+      "game": "X3",
+      "scope": "Facing at initialization",
+      "evidence": "native-code/x3/x3-shared-13c591.md",
+      "tests": {
+        "test_x3_banks13_3f": [
+          "test_hologram_stage_facing_includes_hyper_chip_and_the_opposite_player_request",
+          "test_hologram_earlier_slot_defers_dispatch_one_enemy_sweep",
+          "test_hologram_preserving_cleanup_last_vacancy_or_failure_with_refusal"
+        ]
+      },
+      "managedFiles": [
+        "XSharp/Engine/Players/X3ArmorCapsuleHologramControl.cs",
+        "XSharp/Engine/Players/X3CapsuleHologramData.g.cs",
+        "XSharp/Engine/Entities/Effects/X3ArmorCapsuleHologramEffect.cs",
+        "XSharp.Tests/X3CapsuleHologramTests.cs"
+      ],
+      "setup": "Load the original object lists for stages 1 through 8 and 10 and run the opening marker through the child sweep to 00:856D. Compare the nine available-admission controllers.",
+      "observed": "The shared input byte is 2F hex. At 05:C837 the child yields (+11, $0A41) = (61,00) hex on stages 6 and 10. The other seven yield (21,40) hex.",
+      "implementation": "MirrorSourceFacing is true only on stage 6. The generated table follows tools/parity/extract_x3_capsule_hologram.py, which sets stage == 6. The effect reapplies the chosen direction after spawn.",
+      "limitations": "The CPU measurement stops at the request. This checks the orientation rule with a known source byte. Player facing requests and final rendered orientation require separate verification.",
+      "nextCheck": "Test stage 10 alongside 6 when regenerating the table. Retain an unmirrored stage and inspect the initial direction after placement settings have been reapplied.",
+      "targets": {
+        "stages": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          10
+        ],
+        "mirrored": [
+          6,
+          10
+        ]
+      }
+    },
+    {
+      "id": "press",
+      "title": "Press Disposer checks cargo only on one side of the player boundary",
+      "game": "X3",
+      "scope": "Waiting to warning",
+      "evidence": "native-code/x3/x3-shared-13d299.md",
+      "tests": {
+        "test_x3_banks13_3f": [
+          "test_press_waiting_cargo_only_on_the_x_below_208_path",
+          "test_press_waiting_request_three_cancels_tether_before_latched_warning"
+        ]
+      },
+      "managedFiles": [
+        "XSharp.Bosses.X3/Controllers/PressDisposerControl.cs",
+        "XSharp.Bosses.X3/PressDisposer.cs",
+        "XSharp.Tests/PressDisposerTests.cs"
+      ],
+      "setup": "Run two native setup visits then 94 fill visits. The C# controller starts filling and uses 94 advances. Both enter Waiting with timer 2 and 32 health. Compare one visit for each (player X, player Y, cargo X) in the listed order.",
+      "observed": "For (208,127,192) stay in Waiting at 1. For (207,127,192) and (208,128,100) enter Warning at 48. For (207,128,191) remain in Waiting at 1.",
+      "implementation": "PressDisposerControl.Advance enters Warning at 48 on the first vector as well. The cargo test is an independent alternative to the player condition in this controller.",
+      "limitations": "The native fixture admits only the core at the decision and intercepts 00:84BC. These are local chamber coordinates. The comparison leaves the nozzle intact.",
+      "nextCheck": "Retain X=207/208, Y=127/128 and cargo X=191/192 boundary vectors. Check nozzle destruction and the timer underflow path independently.",
+      "targets": {
+        "inputs": [
+          [
+            208,
+            127,
+            192
+          ],
+          [
+            207,
+            127,
+            192
+          ],
+          [
+            208,
+            128,
+            100
+          ],
+          [
+            207,
+            128,
+            191
+          ]
+        ],
+        "gates": [
+          "Waiting",
+          "Warning",
+          "Warning",
+          "Waiting"
+        ],
+        "timers": [
+          1,
+          48,
+          48,
+          1
+        ]
+      }
     }
   ],
   "measurements": {
@@ -757,6 +883,58 @@
       ],
       "zeroWait": [],
       "firstEnd": 174
+    },
+    "hologram": {
+      "stages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        10
+      ],
+      "mirrored": [
+        6
+      ]
+    },
+    "press": {
+      "inputs": [
+        [
+          208,
+          127,
+          192
+        ],
+        [
+          207,
+          127,
+          192
+        ],
+        [
+          208,
+          128,
+          100
+        ],
+        [
+          207,
+          128,
+          191
+        ]
+      ],
+      "gates": [
+        "Warning",
+        "Warning",
+        "Warning",
+        "Waiting"
+      ],
+      "timers": [
+        48,
+        48,
+        48,
+        1
+      ]
     }
   },
   "differences": {
@@ -969,6 +1147,47 @@
       "firstEnd": {
         "native": 200,
         "managed": 174
+      }
+    },
+    "hologram": {
+      "mirrored": {
+        "native": [
+          6,
+          10
+        ],
+        "managed": [
+          6
+        ]
+      }
+    },
+    "press": {
+      "gates": {
+        "native": [
+          "Waiting",
+          "Warning",
+          "Warning",
+          "Waiting"
+        ],
+        "managed": [
+          "Warning",
+          "Warning",
+          "Warning",
+          "Waiting"
+        ]
+      },
+      "timers": {
+        "native": [
+          1,
+          48,
+          48,
+          1
+        ],
+        "managed": [
+          48,
+          48,
+          48,
+          1
+        ]
       }
     }
   }

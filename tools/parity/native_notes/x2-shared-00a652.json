@@ -1,0 +1,370 @@
+{
+  "id": "x2-shared-00a652",
+  "title": "A scene checks three launch counts before it visits six fixed records",
+  "game": "X2",
+  "summary": "Entry `$00:A652` at file offset `$002652` in the unheadered image. In the scene following stage seven point four, $D3=$D4=4 selects this inner loop. D=0, DBR=$06, M8/X8, binary arithmetic. It increments $09CC, dispatches $D5, visits records, prepares display data and waits. The loop resumes without rereading $D3 or $D4. Values 0, 2 and 4 of $D5 require $1F54 exactly 1, 2 and 3 respectively. Each equality produces an inline transfer group. The last one also starts a 75-visit counter. At offset six the seventh palette publication moves $D5 to eight, whose RTS ends only that subroutine. The enclosing loop keeps running.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-additional-checkpoints-07.md",
+    "docs/parity/native-code/x2/x2-shared-008641.md",
+    "docs/parity/native-code/x2/x2-shared-0085f7.md",
+    "docs/parity/native-code/x2/x2-service-00d25a.md",
+    "docs/parity/native-code/x2/x2-service-018011.md",
+    "docs/parity/native-code/x2/x2-service-7e219d.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "XSharp.Gameplay.X2/X2NormalNmiWorkPlanner.cs",
+    "docs/parity/native-code/x2/x2-shared-0084f5.md",
+    "tools/parity/test_x2_bank00_scenes.py"
+  ],
+  "gaps": [
+    "The integrated test starts with zero counters and active first, second and sixth slots. We count the first INC as visit one. The primary raises $1F54 on visits 84, 111 and 131. The corresponding calls to $8669 occur on visits 85, 112 and 132. A forced signal larger than the expected value stalls the selector. Visit 231 selects offset eight and visit 232 still runs both actor and packing passes.",
+    "Starting from empty $A5, template $48 produces one 40-byte payload for VRAM word $08E6. Template $49 produces 24 bytes at $09AA. Template $4A produces three 24-byte payloads at $51EA, $520A and $522A. Including four header bytes per item gives end offsets 44, 28 and 84. The regression executes the relocated $7E:227F reader after each group and checks DMA requests and cursor reset. Placement on a real NMI and visible results remain open.",
+    "X2NormalNmiWorkPlanner.Run accounts for $0500 and $7E:F000 work in its documented ordinary mode. Its tileUploadByteCounts path models the latter with a limit of $0800 and a $7E:2451 transfer. The measured producer uses $0600, byte indexes and $7E:22BC. Keep that shorter path distinct in any extension of the planner to this scene. No elapsed time follows from this CPU-only test."
+  ],
+  "blocks": [
+    {
+      "at": "00A652",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "One iteration independent of the outer phase dispatch.",
+      "notes": {
+        "00A652": "Wrap the low byte each visit, including the first.",
+        "00A655": "The signal is read before actor processing.",
+        "00A657": "Select a handler by byte offset 0 through 8 in steps of two.",
+        "00A65A": "Visit the six fixed records in ascending address order.",
+        "00A65D": "Pack the display and issue its device requests.",
+        "00A660": "Yield once, including when the selector points at RTS.",
+        "00A663": "Resume at the counter increment."
+      }
+    },
+    {
+      "at": "00A66F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Require exactly 1 before issuing the next request.",
+      "notes": {
+        "00A66F": "Read the number of launches before this pass.",
+        "00A674": "Reject both smaller and larger values. C distinguishes them.",
+        "00A678": "Request short inline template $48.",
+        "00A67D": "Advance D5 by selecting offset 2."
+      }
+    },
+    {
+      "at": "00A680",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Require exactly 2 before issuing the next request.",
+      "notes": {
+        "00A680": "Read the number of launches before this pass.",
+        "00A685": "Reject both smaller and larger values. C distinguishes them.",
+        "00A689": "Request short inline template $49.",
+        "00A68E": "Advance D5 by selecting offset 4."
+      }
+    },
+    {
+      "at": "00A691",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Require exactly 3 before issuing the next request.",
+      "notes": {
+        "00A691": "Read the number of launches before this pass.",
+        "00A696": "Reject both smaller and larger values. C distinguishes them.",
+        "00A69A": "Request short inline template $4A.",
+        "00A6A7": "Advance D5 by selecting offset 6.",
+        "00A69D": "Start palette indexing at zero.",
+        "00A6A2": "Delay the first copy by 75 later visits."
+      }
+    },
+    {
+      "at": "00A6AA",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "The final selector points directly to this RTS.",
+      "notes": {
+        "00A6AA": "Run the palette counter and row copier.",
+        "00A6AE": "A.low=0 means keep offset six.",
+        "00A6B2": "Completion changes D5 to eight.",
+        "00A6B4": "Return to the record pass even after the last copy."
+      }
+    },
+    {
+      "at": "00A765",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Use each record as the direct page for its long call.",
+      "notes": {
+        "00A765": "Preserve the caller D, including a nonzero one.",
+        "00A76A": "Visit $0D18 even if its active byte is zero.",
+        "00A772": "Five following records require a nonzero active byte.",
+        "00A776": "Update follower $0D58.",
+        "00A782": "Update launch slot $0D98 if the primary has just enabled it.",
+        "00A78E": "Check $0DD8 independently.",
+        "00A79A": "Check $0E18 independently.",
+        "00A7A6": "Last follower at $0E58 uses a parity gate.",
+        "00A7AA": "Restore D. N and Z reflect the restored word, not the last actor."
+      }
+    },
+    {
+      "at": "008669",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Reuse the producer prefix to identify its three DBR-relative directory entries.",
+      "notes": {
+        "00866D": "All three selectors have their high bit clear.",
+        "008671": "Load the low byte of the word pointer from bank $06.",
+        "008676": "The second load supplies its high byte."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D",
+      "offset": "$D5",
+      "size": 1,
+      "meaning": "Even byte displacement into the five-entry handler table.",
+      "refs": [
+        "00A655",
+        "00A657",
+        "00A67D",
+        "00A68E",
+        "00A6A7",
+        "00A6B2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Visit counter driving the last follower gate.",
+      "refs": [
+        "00A652"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F54",
+      "size": 1,
+      "meaning": "Current count. The producers require consecutive values.",
+      "refs": [
+        "00A66F",
+        "00A680",
+        "00A691"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F55",
+      "size": 2,
+      "meaning": "Palette step index then countdown, initialized on the third matching visit.",
+      "refs": [
+        "00A69D",
+        "00A6A2",
+        "00A6AA"
+      ]
+    },
+    {
+      "base": "D",
+      "offset": "$10",
+      "size": 2,
+      "meaning": "Short template pointer relative to DBR $06.",
+      "refs": [
+        "008674",
+        "008679"
+      ]
+    },
+    {
+      "base": "D",
+      "offset": "$A5",
+      "size": 1,
+      "meaning": "End of the short inline transfer queue after template conversion.",
+      "refs": [
+        "00A678",
+        "00A689",
+        "00A69A"
+      ]
+    },
+    {
+      "base": "Six records from $0D18 stride $40",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "The first call is unconditional. All other calls read this byte at their own turn.",
+      "refs": [
+        "00A76A",
+        "00A772",
+        "00A77E",
+        "00A78A",
+        "00A796",
+        "00A7A2"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00A665",
+      "width": 2,
+      "bank": "00",
+      "target": "00A66F",
+      "use": "00A657",
+      "meaning": "Require one."
+    },
+    {
+      "at": "00A667",
+      "width": 2,
+      "bank": "00",
+      "target": "00A680",
+      "use": "00A657",
+      "meaning": "Require two."
+    },
+    {
+      "at": "00A669",
+      "width": 2,
+      "bank": "00",
+      "target": "00A691",
+      "use": "00A657",
+      "meaning": "Require three."
+    },
+    {
+      "at": "00A66B",
+      "width": 2,
+      "bank": "00",
+      "target": "00A6AA",
+      "use": "00A657",
+      "meaning": "Palette sequence."
+    },
+    {
+      "at": "00A66D",
+      "width": 2,
+      "bank": "00",
+      "target": "00A6B4",
+      "use": "00A657",
+      "meaning": "Immediate return."
+    },
+    {
+      "at": "068CFF",
+      "width": 2,
+      "bank": "06",
+      "target": "069563",
+      "use": "008671",
+      "meaning": "Directory entry for template $48. The adjacent high byte is read at $8676."
+    },
+    {
+      "at": "068D01",
+      "width": 2,
+      "bank": "06",
+      "target": "06957C",
+      "use": "008671",
+      "meaning": "Directory entry for template $49. The adjacent high byte is read at $8676."
+    },
+    {
+      "at": "068D03",
+      "width": 2,
+      "bank": "06",
+      "target": "06958D",
+      "use": "008671",
+      "meaning": "Directory entry for template $4A. The adjacent high byte is read at $8676."
+    },
+    {
+      "at": "00A65B",
+      "width": 2,
+      "bank": "00",
+      "target": "00A765",
+      "use": "00A65A",
+      "meaning": "Visit the six fixed records in ascending address order."
+    },
+    {
+      "at": "00A65E",
+      "width": 2,
+      "bank": "00",
+      "target": "00D25A",
+      "use": "00A65D",
+      "meaning": "Pack the display and issue its device requests."
+    },
+    {
+      "at": "00A661",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00A660",
+      "meaning": "Yield once, including when the selector points at RTS."
+    },
+    {
+      "at": "00A679",
+      "width": 2,
+      "bank": "00",
+      "target": "008669",
+      "use": "00A678",
+      "meaning": "Request short inline template $48."
+    },
+    {
+      "at": "00A68A",
+      "width": 2,
+      "bank": "00",
+      "target": "008669",
+      "use": "00A689",
+      "meaning": "Request short inline template $49."
+    },
+    {
+      "at": "00A69B",
+      "width": 2,
+      "bank": "00",
+      "target": "008669",
+      "use": "00A69A",
+      "meaning": "Request short inline template $4A."
+    },
+    {
+      "at": "00A6AB",
+      "width": 3,
+      "target": "2FFD1D",
+      "use": "00A6AA",
+      "meaning": "Run the palette counter and row copier."
+    },
+    {
+      "at": "00A76B",
+      "width": 3,
+      "target": "2FFB93",
+      "use": "00A76A",
+      "meaning": "Visit $0D18 even if its active byte is zero."
+    },
+    {
+      "at": "00A777",
+      "width": 3,
+      "target": "2FFC72",
+      "use": "00A776",
+      "meaning": "Update follower $0D58."
+    },
+    {
+      "at": "00A783",
+      "width": 3,
+      "target": "2FFCB8",
+      "use": "00A782",
+      "meaning": "Update launch slot $0D98 if the primary has just enabled it."
+    },
+    {
+      "at": "00A78F",
+      "width": 3,
+      "target": "2FFCB8",
+      "use": "00A78E",
+      "meaning": "Check $0DD8 independently."
+    },
+    {
+      "at": "00A79B",
+      "width": 3,
+      "target": "2FFCB8",
+      "use": "00A79A",
+      "meaning": "Check $0E18 independently."
+    },
+    {
+      "at": "00A7A7",
+      "width": 3,
+      "target": "2FFC94",
+      "use": "00A7A6",
+      "meaning": "Last follower at $0E58 uses a parity gate."
+    }
+  ]
+}

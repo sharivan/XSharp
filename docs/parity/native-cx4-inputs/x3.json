@@ -1,0 +1,165 @@
+{
+  "game": "X3",
+  "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
+  "directory": "08:E000",
+  "fileOffset": "046000",
+  "entries": [
+    {
+      "header": 0,
+      "entry": "08:E000",
+      "source": "08:E163",
+      "fileOffset": "046163",
+      "records": 114,
+      "continuationMarkers": 30,
+      "distinctPoints": 77,
+      "attributeCount": 3,
+      "normalizedSha256": "2fa34083af8c83a13c91dbd2596751c439a7f53f63ca5ba74efd97aedc023c37"
+    },
+    {
+      "header": 4,
+      "entry": "08:E004",
+      "source": "08:E02C",
+      "fileOffset": "04602C",
+      "records": 31,
+      "continuationMarkers": 5,
+      "distinctPoints": 26,
+      "attributeCount": 1,
+      "normalizedSha256": "daa5629c22c039d3c37ecc8a1cb9014eab097fd168c3c485cd69415366e3256c"
+    },
+    {
+      "header": 8,
+      "entry": "08:E008",
+      "source": "08:F170",
+      "fileOffset": "047170",
+      "records": 48,
+      "continuationMarkers": 37,
+      "distinctPoints": 28,
+      "attributeCount": 1,
+      "normalizedSha256": "0c99b524da1adb41b1dd16ce23afe77978bd17a20724ed2bf4a6f82928cf9a4a"
+    },
+    {
+      "header": 12,
+      "entry": "08:E00C",
+      "source": "08:E577",
+      "fileOffset": "046577",
+      "records": 96,
+      "continuationMarkers": 79,
+      "distinctPoints": 48,
+      "attributeCount": 1,
+      "normalizedSha256": "06d6c1f7cd09e8025e0d249c8903f28713be925660bf563ac8d5a1a9202479a9"
+    },
+    {
+      "header": 16,
+      "entry": "08:E010",
+      "source": "08:E757",
+      "fileOffset": "046757",
+      "records": 78,
+      "continuationMarkers": 46,
+      "distinctPoints": 48,
+      "attributeCount": 1,
+      "normalizedSha256": "85c38ba1c317097097b18efd8ad9534d3c33b9f1f78d2ff5a81128deadf05078"
+    },
+    {
+      "header": 20,
+      "entry": "08:E014",
+      "source": "08:E8DD",
+      "fileOffset": "0468DD",
+      "records": 84,
+      "continuationMarkers": 46,
+      "distinctPoints": 52,
+      "attributeCount": 1,
+      "normalizedSha256": "fb5671d2ad5d92b30475c54a4bf26c8e93f3695df4d313a5781ab7627fc3e8c1"
+    },
+    {
+      "header": 24,
+      "entry": "08:E018",
+      "source": "08:EA81",
+      "fileOffset": "046A81",
+      "records": 97,
+      "continuationMarkers": 80,
+      "distinctPoints": 54,
+      "attributeCount": 1,
+      "normalizedSha256": "954f2f705e347e62fdec08b5a77f7db04b04ffb37a7324e61f096359fd5246d5"
+    },
+    {
+      "header": 28,
+      "entry": "08:E01C",
+      "source": "08:EC66",
+      "fileOffset": "046C66",
+      "records": 72,
+      "continuationMarkers": 64,
+      "distinctPoints": 58,
+      "attributeCount": 1,
+      "normalizedSha256": "312da6fe5af53716aee96bffbbbab8666b5f76d3db8bd51df9ece29331b63f56"
+    },
+    {
+      "header": 32,
+      "entry": "08:E020",
+      "source": "08:EDCE",
+      "fileOffset": "046DCE",
+      "records": 70,
+      "continuationMarkers": 57,
+      "distinctPoints": 38,
+      "attributeCount": 1,
+      "normalizedSha256": "5db3162e6d0723768b300c9f2f2e0bbeaa33cb7e921a599b60b4beb35857713d"
+    },
+    {
+      "header": 36,
+      "entry": "08:E024",
+      "source": "08:EF2C",
+      "fileOffset": "046F2C",
+      "records": 64,
+      "continuationMarkers": 51,
+      "distinctPoints": 31,
+      "attributeCount": 1,
+      "normalizedSha256": "a0bcb689128500f687bd9fedae9dea22d0c7d6d18a6f44f42d291bdf244501ba"
+    },
+    {
+      "header": 40,
+      "entry": "08:E028",
+      "source": "08:F06C",
+      "fileOffset": "04706C",
+      "records": 52,
+      "continuationMarkers": 43,
+      "distinctPoints": 31,
+      "attributeCount": 1,
+      "normalizedSha256": "b0b9626e4dc1b864b8048529026cffbda8663a1e431075908aa00e4632dc9aa1"
+    }
+  ],
+  "distinctPoints": 482,
+  "sharedPoints": 9,
+  "directoryBytes": 44,
+  "listBytes": 4030,
+  "pointBytes": 2892,
+  "uniqueBytes": 6966,
+  "unreferenced": [
+    {
+      "address": "08:E469",
+      "length": 6
+    },
+    {
+      "address": "08:E547",
+      "length": 6
+    }
+  ],
+  "spans": [
+    {
+      "address": "08:E000",
+      "length": 1129,
+      "sha256": "19b6ea7113bc976358eacc5bf1fcf05eaff6f186db95c54578e97d79fc5101c3",
+      "fileOffset": "046000"
+    },
+    {
+      "address": "08:E46F",
+      "length": 216,
+      "sha256": "e7cb040ed75d303f992a1a4380495fd4e6c6b73ee131763914cc561410a25198",
+      "fileOffset": "04646F"
+    },
+    {
+      "address": "08:E54D",
+      "length": 5621,
+      "sha256": "05553a960f8b5fc98d038d4d122868839584fab0a8615d431ebde0dffe4d1313",
+      "fileOffset": "04654D"
+    }
+  ]
+}

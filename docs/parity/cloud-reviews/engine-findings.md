@@ -24,6 +24,9 @@ Reference checkout `50d53ff6b73b8b4611e7d1a6542c8309c4d9ae0c`. The [machine-read
 | X2 | [Defeat palette timing differs from the shared fade controller](#boss-fade) | Wait counts and level updates | Separate tool |
 | X3 | [Blast Hornet waits after a failed tracker and the last bee](#hornet) | Projectile capacity | zeroWait, firstEnd |
 | X3 | [Snow Rider stops when the upper probe succeeds](#snow-rider) | Forward support | Separate tool |
+| X1 | [Sub-tank ownership waits until the next slot visit](#tank) | Persistent item | Separate tool |
+| X3 | [The Hyper Chip hologram also mirrors its source facing](#hologram) | Facing at initialization | mirrored |
+| X3 | [Press Disposer checks cargo only on one side of the player boundary](#press) | Waiting to warning | gates, timers |
 
 ## Run from the XSharp root
 
@@ -37,7 +40,7 @@ python -B tools/parity/native_engine_comparison.py
 
 The managed comparison prints the current differences from the native targets and flags changed measurements for review. The Python suite checks the historical handoff independently, so a local fix does not need to preserve the old result. To publish a revised comparison, review the two sides, update `tools/parity/native_engine_findings.json` and regenerate with `python -B tools/parity/native_engine_findings.py --write`.
 
-The .NET fixture compiles the controllers for pursuit, exit drops, Blast Hornet and Giga Crush, the window controller and the X2 charge policy with their source dependencies. It extracts two enum declarations from the content registry and the two Chimera counter prefixes. Inputs use public state restoration or fixture-only field access. No engine assembly, live level, renderer or music system is started.
+The .NET fixture compiles the controllers for pursuit, exit drops, Blast Hornet and Giga Crush, Press Disposer, capsule facing, the window controller and the X2 charge policy with their source dependencies. It extracts two enum declarations from the content registry, the admission enum and refusal helper from the X3 capsule policy and the two Chimera counter prefixes. Inputs use public state restoration or fixture-only field access. No engine assembly, live level, renderer or music system is started.
 
 <a id="pursuit"></a>
 
@@ -715,3 +718,108 @@ Test both facing directions with neither, either and both cells occupied. Revisi
 - `XSharp.Tests/X3SnowRiderReviewTests.cs`
 - `test_x3_banks08_3f.X3Banks08To3FTests.test_snow_rider_mounted_upper_hit_blocks_lower_probe_and_129_wait_visits`
 - `test_x3_banks08_3f.X3Banks08To3FTests.test_snow_rider_marker_91_stops_on_move_45_with_both_loaded_foregrounds`
+
+<a id="tank"></a>
+
+## X1 · Sub-tank ownership waits until the next slot visit
+
+[Native evidence](../native-code/x1/x1-shared-81e4cd.md)
+
+**Setup**
+
+Let the parameter 20 hex sub-tank settle on a flat platform. On visit 14 put the standing player at (128,119) with 16 HP. Change just one condition before visit 15.
+
+**Native result**
+
+Contact changes phase to 6 with no ownership bit, new slot or locks. On the following visit moving away still allows acquisition. Zero effective HP, a full set of four or retirement outside the active region prevents the new mask bit. A heart tank starts its reward at contact.
+
+**XSharp**
+
+Calling Item.OnStartTouch writes the session key, sets Collected, adds the sub-tank and invokes the callback during the first call. A second call does not add another. See [all 29 placements and the contact cases](../native-x1-pickups/README.md).
+
+**Scope**
+
+The C# fixture injects a key and a touch into a sub-tank subclass, recording the callback before audiovisual work. It bypasses overlap detection, entity removal and scene scheduling.
+
+**Next check**
+
+Preserve the distinction between touching and owning. Exercise removal, loss of health, a complete inventory, a newly free slot and delayed unlock. Check other item kinds separately.
+
+### Files and tests
+
+- `XSharp/Engine/Entities/Items/Item.cs`
+- `XSharp/Engine/Entities/Items/SubTankItem.cs`
+- `XSharp/Engine/Games/GameManager.cs`
+- `test_x1_bank81_effects.PickupTests.test_original_foreground_all_health_sub_tank_and_heart_positions`
+- `test_x1_bank81_effects.PickupTests.test_sub_tank_can_be_lost_between_edge_contact_and_claim`
+- `test_x1_bank81_effects.PickupTests.test_inclusive_contact_and_heart_reward_begin_on_the_same_visit`
+
+<a id="hologram"></a>
+
+## X3 · The Hyper Chip hologram also mirrors its source facing
+
+[Native evidence](../native-code/x3/x3-shared-13c591.md)
+
+**Setup**
+
+Load the original object lists for stages 1 through 8 and 10 and run the opening marker through the child sweep to 00:856D. Compare the nine available-admission controllers.
+
+**Native result**
+
+The shared input byte is 2F hex. At 05:C837 the child yields (+11, $0A41) = (61,00) hex on stages 6 and 10. The other seven yield (21,40) hex.
+
+**XSharp**
+
+MirrorSourceFacing is true only on stage 6. The generated table follows tools/parity/extract_x3_capsule_hologram.py, which sets stage == 6. The effect reapplies the chosen direction after spawn.
+
+**Scope**
+
+The CPU measurement stops at the request. This checks the orientation rule with a known source byte. Player facing requests and final rendered orientation require separate verification.
+
+**Next check**
+
+Test stage 10 alongside 6 when regenerating the table. Retain an unmirrored stage and inspect the initial direction after placement settings have been reapplied.
+
+### Files and tests
+
+- `XSharp/Engine/Players/X3ArmorCapsuleHologramControl.cs`
+- `XSharp/Engine/Players/X3CapsuleHologramData.g.cs`
+- `XSharp/Engine/Entities/Effects/X3ArmorCapsuleHologramEffect.cs`
+- `XSharp.Tests/X3CapsuleHologramTests.cs`
+- `test_x3_banks13_3f.X3Banks13To3FTests.test_hologram_stage_facing_includes_hyper_chip_and_the_opposite_player_request`
+- `test_x3_banks13_3f.X3Banks13To3FTests.test_hologram_earlier_slot_defers_dispatch_one_enemy_sweep`
+- `test_x3_banks13_3f.X3Banks13To3FTests.test_hologram_preserving_cleanup_last_vacancy_or_failure_with_refusal`
+
+<a id="press"></a>
+
+## X3 · Press Disposer checks cargo only on one side of the player boundary
+
+[Native evidence](../native-code/x3/x3-shared-13d299.md)
+
+**Setup**
+
+Run two native setup visits then 94 fill visits. The C# controller starts filling and uses 94 advances. Both enter Waiting with timer 2 and 32 health. Compare one visit for each (player X, player Y, cargo X) in the listed order.
+
+**Native result**
+
+For (208,127,192) stay in Waiting at 1. For (207,127,192) and (208,128,100) enter Warning at 48. For (207,128,191) remain in Waiting at 1.
+
+**XSharp**
+
+PressDisposerControl.Advance enters Warning at 48 on the first vector as well. The cargo test is an independent alternative to the player condition in this controller.
+
+**Scope**
+
+The native fixture admits only the core at the decision and intercepts 00:84BC. These are local chamber coordinates. The comparison leaves the nozzle intact.
+
+**Next check**
+
+Retain X=207/208, Y=127/128 and cargo X=191/192 boundary vectors. Check nozzle destruction and the timer underflow path independently.
+
+### Files and tests
+
+- `XSharp.Bosses.X3/Controllers/PressDisposerControl.cs`
+- `XSharp.Bosses.X3/PressDisposer.cs`
+- `XSharp.Tests/PressDisposerTests.cs`
+- `test_x3_banks13_3f.X3Banks13To3FTests.test_press_waiting_cargo_only_on_the_x_below_208_path`
+- `test_x3_banks13_3f.X3Banks13To3FTests.test_press_waiting_request_three_cancels_tether_before_latched_warning`

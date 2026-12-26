@@ -1,0 +1,432 @@
+{
+  "id": "x2-shared-00a58e",
+  "title": "Stage seven point four resumes into a second display setup",
+  "game": "X2",
+  "summary": "Entry `$00:A58E` at file offset `$00258E` in the unheadered image. The path with $D1=6 and $D2=4 has already selected stage seven and checkpoint four. It resumes from $00:A563 with $D3=0 and nonzero $D4. With D=0, DBR=$06, M8/X8 and binary arithmetic the request selector $30 precedes registration of a brightness task. Each $D3=2 visit tests the sign of $1F36 before deciding whether to run the normal object and display passes. A negative sample selects $D3=4 for a separate setup on the next visit. Three of six records are activated and the camera words reset. The synchronous brightness path starts with a fourteen-count wait already installed in $E0. The countdown runs on subsequent returns through $A556, reaching $D4=4 on the fourteenth decrement.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-additional-checkpoints-07.md",
+    "docs/parity/native-code/x2/x2-shared-008641.md",
+    "docs/parity/native-code/x2/x2-shared-0085f7.md",
+    "docs/parity/native-code/x2/x2-service-00d25a.md",
+    "docs/parity/native-code/x2/x2-service-018011.md",
+    "docs/parity/native-code/x2/x2-shared-00859d.md",
+    "docs/parity/native-code/x2/x2-service-008457.md",
+    "XSharp.Bosses.X2/Controllers/OverdriveOstrichControl.cs",
+    "XSharp.Tests/X2CheckpointTeleportTests.cs",
+    "tools/parity/test_x2_bank00_scenes.py"
+  ],
+  "gaps": [
+    "Regression starts at $A556. With empty objects and ready device inputs, $00 and $7F each execute $CE73 and $D25A and advance $09CC. With $80 and $FF neither service runs. Verify scheduler slot $40, two list requests and two waits, the three real $01:8011 calls, all six first words and the countdown. An injected zero in $E0 decrements to $FF and stays in phase two.",
+    "The initial visit isolates its checkpoint and list calls. The second setup isolates $A1CC, the $AFB6 lists, scheduler waits and the two command interfaces. Bytes at record offset two survive these explicit first-word writes. A separate execution of $A1CC through the final jump to $815F, intercepting only the $AFB6 list, verifies that $DA55 clears all 384 bytes of these records and preserves the three recovered part bytes. Capture the actual $1F36 writer, the resume schedule and the starting camera to bind the timeline to screen output.",
+    "X2CheckpointTeleportTests.CheckPackages enumerates shipped checkpoint IDs. In stage seven the extra selector four is outside the shipped set. OverdriveOstrichControl covers event $35 with its own defeat and room requests. That model alone cannot initialize these six fixed addresses or identify the producer of the sign bit."
+  ],
+  "blocks": [
+    {
+      "at": "00A556",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Reuse the reviewed scene branch to fix the program bank of its jump table.",
+      "notes": {
+        "00A556": "D3 is a byte displacement.",
+        "00A558": "Index three little-endian words without multiplying X."
+      }
+    },
+    {
+      "at": "00A561",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Reuse the checkpoint setup gate.",
+      "notes": {
+        "00A563": "The previous visit incremented D4 before yielding."
+      }
+    },
+    {
+      "at": "00A58E",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Resume after the first setup.",
+      "notes": {
+        "00A58E": "A.low is the CPU request selector.",
+        "00A590": "Issue selector $30 before changing phase.",
+        "00A596": "Select the test of $1F36.",
+        "00A59A": "Register $864D in slot $40 and return through the scheduler helper."
+      }
+    },
+    {
+      "at": "00A59D",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Exit the update pass only when the sampled byte is negative.",
+      "notes": {
+        "00A59D": "Includes the exact $80 case.",
+        "00A5A0": "All nonnegative values retain the current phase.",
+        "00A5A2": "Clear the brightness shadow.",
+        "00A5A7": "Offset four reaches $A5B4 on the next dispatch.",
+        "00A5AD": "A.low=4, N=Z=0. The stores did not change flags."
+      }
+    },
+    {
+      "at": "00A5AE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Nonnegative sample.",
+      "notes": {
+        "00A5AE": "Run the frame update before preparing display data.",
+        "00A5B1": "Tail through the display and Cx4 pass."
+      }
+    },
+    {
+      "at": "00A5B4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Second setup table.",
+      "notes": {
+        "00A5B4": "Read the direct-page substate.",
+        "00A5B6": "Byte displacements 0, 2 and 4 cover setup, wait and scene loop."
+      }
+    },
+    {
+      "at": "00A5BF",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Program display controls, request order and camera reset.",
+      "notes": {
+        "00A5BF": "Run the shared reset and initial display preparation.",
+        "00A5C4": "Use 4,4 after the leading 6 in the three control bytes.",
+        "00A5D1": "Submit list $2C.",
+        "00A5D4": "Wait before the next list.",
+        "00A5D9": "Submit list $5E.",
+        "00A5DC": "Wait again.",
+        "00A5E1": "First palette-list request with Y=$5E.",
+        "00A5E7": "Second request with Y=$12.",
+        "00A5ED": "Last request with Y=$D0.",
+        "00A5F1": "Clear six words with byte indexes.",
+        "00A5F6": "Both camera words now zero.",
+        "00A605": "Restore byte A before the control requests.",
+        "00A609": "Enter the $F9 request interface with A=$63.",
+        "00A60F": "Pass selector $1C to the table-driven interface."
+      }
+    },
+    {
+      "at": "00A613",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Six first-word assignments.",
+      "notes": {
+        "00A615": "Primary record active with initialization byte zero.",
+        "00A61B": "First follower enabled.",
+        "00A621": "Three initially inactive launch records.",
+        "00A633": "Last follower enabled.",
+        "00A639": "Reset the count seen by the inline queue producer."
+      }
+    },
+    {
+      "at": "00A63C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Existing brightness caller, repeated here for the installed count.",
+      "notes": {
+        "00A63E": "Fourteen future decrements.",
+        "00A642": "Select the wait before entering the ramp.",
+        "00A644": "Run the synchronous brightness service."
+      }
+    },
+    {
+      "at": "00A647",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Countdown and shared return.",
+      "notes": {
+        "00A647": "A zero input wraps.",
+        "00A649": "Nonzero count returns immediately.",
+        "00A64D": "Select the inner loop for the next dispatch.",
+        "00A64F": "Reset its own upload selector.",
+        "00A651": "RTS leaves the last decrement flags on the waiting path and N=Z=0 on transition."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D",
+      "offset": "$D3",
+      "size": 3,
+      "meaning": "Phase and two nested byte offsets. Only even values appear after setup.",
+      "refs": [
+        "00A556",
+        "00A596",
+        "00A5A7",
+        "00A5B4",
+        "00A64D",
+        "00A64F"
+      ]
+    },
+    {
+      "base": "D",
+      "offset": "$E0",
+      "size": 1,
+      "meaning": "Fourteen-count wait, independent of the brightness delay.",
+      "refs": [
+        "00A63E",
+        "00A647"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "Bit seven suppresses both normal passes on the sampled visit.",
+      "refs": [
+        "00A59D",
+        "00A5A0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F21",
+      "size": 3,
+      "meaning": "Three setup bytes, final values 6,4,4.",
+      "refs": [
+        "00A5C4",
+        "00A5C7",
+        "00A5CC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B4",
+      "size": 1,
+      "meaning": "Brightness shadow cleared on exit from the update phase.",
+      "refs": [
+        "00A5A2",
+        "00A644"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B5",
+      "size": 8,
+      "meaning": "Four cleared display position words.",
+      "refs": [
+        "00A5F9",
+        "00A5FC",
+        "00A5FF",
+        "00A602"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera X cleared before object setup.",
+      "refs": [
+        "00A5F3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera Y cleared before object setup.",
+      "refs": [
+        "00A5F6"
+      ]
+    },
+    {
+      "base": "Six records from $0D18 stride $40",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Active byte followed by initialization byte. Only these two bytes per record are assigned here.",
+      "refs": [
+        "00A615",
+        "00A61B",
+        "00A621",
+        "00A627",
+        "00A62D",
+        "00A633"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F54",
+      "size": 1,
+      "meaning": "Completed launch count initially zero.",
+      "refs": [
+        "00A639"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00A55B",
+      "width": 2,
+      "bank": "00",
+      "target": "00A561",
+      "use": "00A558",
+      "meaning": "Initial setup or resumed command."
+    },
+    {
+      "at": "00A55D",
+      "width": 2,
+      "bank": "00",
+      "target": "00A59D",
+      "use": "00A558",
+      "meaning": "Test sign before normal update."
+    },
+    {
+      "at": "00A55F",
+      "width": 2,
+      "bank": "00",
+      "target": "00A5B4",
+      "use": "00A558",
+      "meaning": "Select the second pass."
+    },
+    {
+      "at": "00A5B9",
+      "width": 2,
+      "bank": "00",
+      "target": "00A5BF",
+      "use": "00A5B6",
+      "meaning": "Initialize six slots."
+    },
+    {
+      "at": "00A5BB",
+      "width": 2,
+      "bank": "00",
+      "target": "00A647",
+      "use": "00A5B6",
+      "meaning": "Decrement the wait."
+    },
+    {
+      "at": "00A5BD",
+      "width": 2,
+      "bank": "00",
+      "target": "00A652",
+      "use": "00A5B6",
+      "meaning": "Run until interrupted externally."
+    },
+    {
+      "at": "00A591",
+      "width": 3,
+      "target": "008457",
+      "use": "00A590",
+      "meaning": "Issue selector $30 before changing phase."
+    },
+    {
+      "at": "00A59B",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "00A59A",
+      "meaning": "Register $864D in slot $40 and return through the scheduler helper."
+    },
+    {
+      "at": "00A5AF",
+      "width": 2,
+      "bank": "00",
+      "target": "00CE73",
+      "use": "00A5AE",
+      "meaning": "Run the frame update before preparing display data."
+    },
+    {
+      "at": "00A5B2",
+      "width": 2,
+      "bank": "00",
+      "target": "00D25A",
+      "use": "00A5B1",
+      "meaning": "Tail through the display and Cx4 pass."
+    },
+    {
+      "at": "00A5C0",
+      "width": 2,
+      "bank": "00",
+      "target": "00A1CC",
+      "use": "00A5BF",
+      "meaning": "Run the shared reset and initial display preparation."
+    },
+    {
+      "at": "00A5D2",
+      "width": 2,
+      "bank": "00",
+      "target": "00AFB6",
+      "use": "00A5D1",
+      "meaning": "Submit list $2C."
+    },
+    {
+      "at": "00A5D5",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00A5D4",
+      "meaning": "Wait before the next list."
+    },
+    {
+      "at": "00A5DA",
+      "width": 2,
+      "bank": "00",
+      "target": "00AFB6",
+      "use": "00A5D9",
+      "meaning": "Submit list $5E."
+    },
+    {
+      "at": "00A5DD",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00A5DC",
+      "meaning": "Wait again."
+    },
+    {
+      "at": "00A5E2",
+      "width": 3,
+      "target": "018011",
+      "use": "00A5E1",
+      "meaning": "First palette-list request with Y=$5E."
+    },
+    {
+      "at": "00A5E8",
+      "width": 3,
+      "target": "018011",
+      "use": "00A5E7",
+      "meaning": "Second request with Y=$12."
+    },
+    {
+      "at": "00A5EE",
+      "width": 3,
+      "target": "018011",
+      "use": "00A5ED",
+      "meaning": "Last request with Y=$D0."
+    },
+    {
+      "at": "00A60A",
+      "width": 3,
+      "target": "00849D",
+      "use": "00A609",
+      "meaning": "Enter the $F9 request interface with A=$63."
+    },
+    {
+      "at": "00A610",
+      "width": 3,
+      "target": "008457",
+      "use": "00A60F",
+      "meaning": "Pass selector $1C to the table-driven interface."
+    },
+    {
+      "at": "00A645",
+      "width": 2,
+      "bank": "00",
+      "target": "0085F7",
+      "use": "00A644",
+      "meaning": "Run the synchronous brightness service."
+    }
+  ]
+}

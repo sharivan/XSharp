@@ -29,6 +29,8 @@ USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review inde
 | Cx4 window | $7F86 | 3 | Offsets one, two and three. | `08:E4B5`, `08:E4BB`, `08:E4C1` |
 | Cx4 window | $7F8F | 3 | Zero followed by offsets four and five. | `08:E4C4`, `08:E4CA`, `08:E4D0` |
 | Cx4 window | $7FA4 | 3 | Zero, offset six and zero. | `08:E4D3`, `08:E4D9`, `08:E4DC` |
+| Low WRAM | $0882 | 2 | First initial count and its working copy. Both start at 114. | `2A:D166`, `2A:D169` |
+| Low WRAM | $0896 | 2 | Second initial count and its working copy. Both start at 31. | `2A:D170`, `2A:D173` |
 
 ## Pointers
 
@@ -560,6 +562,20 @@ Executed from `7E:2388` after the boot copy. Relative targets in the listing use
 08:83BF  7E:23BF   8   8   RTS
 ```
 
+### 2A:D162
+
+Initial CX4 list counts in the two live producer records. DBR 06 selects low WRAM. The long reads do not depend on DBR or D. Neither register width changes.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+2A:D162   8   8   LDA $28E006       ; Load 114 from the count byte at 28:E006. N and Z clear.
+2A:D166   8   8   STA $0882         ; Save the initial count for the first row.
+2A:D169   8   8   STA $0883         ; The producer later reads this copy into $1E2F.
+2A:D16C   8   8   LDA $28E00A       ; Load 31 from 28:E00A. N and Z clear. Carry is preserved.
+2A:D170   8   8   STA $0896         ; Retain the initial count for the second row.
+2A:D173   8   8   STA $0897         ; Copy 31 to $0897 for $1E37. A remains 31 at the fragment boundary.
+```
+
 ## Sources
 
 - `docs/parity/native-code/x2/x2-additional-checkpoints-06.md`
@@ -576,9 +592,13 @@ Executed from `7E:2388` after the boot copy. Relative targets in the listing use
 - `XSharp.Bosses.X2/Module.cs`
 - `XSharpShared/Engine/Parity/X2SceneMemory.cs`
 - `tools/parity/test_x2_shared_queue.py`
+- `tools/parity/native_cx4_inputs.py`
+- `tools/parity/test_native_cx4_inputs.py`
+- `docs/parity/native-cx4-inputs/README.md`
 
 ## Open questions
 
 - The fixture gives +$34,$36,$38,$3A,$3B distinct values. Expect two commands with Y=1 then 0, parameters at $7F86..88 and $7F90..91, and a word write to $6295 on each. Its first high byte is the second selector $0C. Its second high byte comes from $1E38, which this writer leaves alone. A pending count of $F0 wraps to zero and suppresses the consumer. The tests observe CPU writes, with the copied Cx4 entries intercepted. No device output, IRQ timing or pixel equivalence has been measured.
 - The phase bytes and scale-like value match the layout used by Chop Register and actor $5E. The implied axes and hardware interpretation remain hypotheses here. Duplicate producer calls before a drain would overwrite the same slots while increasing the count. The reader terminates on equality with a byte advancing by eight. A stable nonmultiple of eight cannot match, and multiple producers would need scheduling checks. No collision of producers is claimed.
 - The placements at $29:D438 and $29:E94D are type 3 $6D/00 in stages $00 and $06. No $6D registration was found in the inspected X2 enemy roster or boss module. X2SceneMemory describes a low-WRAM frame, sufficient for the row and camera values but insufficient for Cx4 port traffic. Capture $1F69 before $08:E48E and $1F67 before the interrupt. Neither placement proves a route to checkpoint 06/4.
+- The paired CX4 input study joins this seed fragment to the two-row producer and its consumer in isolation. The X2 actor 5E and X3 actor 60 lists have matching normalized record hashes. The live count can be changed independently of the directory pointer. Intervening gameplay and device output are separate questions.

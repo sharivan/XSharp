@@ -1,0 +1,150 @@
+{
+  "id": "x1-shared-81ec07",
+  "game": "X1",
+  "title": "Stage 09 timed door command order and stack on closure",
+  "summary": "X1 USA v1.0, $81:EC07 at headerless file offset $00EC07. Both argument loads missing between the reviewed branches in x1-pool-f336-15 feed the same CPU queue service. With the signal already high, opening submits once on visit 44 and closing once on visit 118. The final return on visit 202 discards the local state call and leaves the bank $80 long return intact. These counts include initialization.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-pool-f336-15.md",
+    "docs/parity/native-code/x1/x1-boss-door.md",
+    "docs/parity/native-code/x1/x1-service-8088cd.md",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/Entities/Objects/BossDoor.cs",
+    "docs/levels/x1-09-event-writer.md",
+    "tools/parity/native_placements.py",
+    "tools/parity/native_layouts.py",
+    "tools/parity/test_x1_bank81_effects.py"
+  ],
+  "blocks": [
+    {
+      "at": "80D358",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Type zero, at the tail of $80:D344. D is the $30-byte slot, DBR $86, binary mode and byte registers. X is twice the selector.",
+      "notes": {
+        "80D358": "Program bank $80, local bridge table."
+      }
+    },
+    {
+      "at": "80F3C5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The selected long call returns to this RTS.",
+      "notes": {
+        "80F3C5": "Enter the handler with D unchanged."
+      }
+    },
+    {
+      "at": "81EC05",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Opening, inside the $81:EBAA short call. After $84:8EEA the marker was negative and its high bit was consumed. A holds +$0F AND $7F.",
+      "notes": {
+        "81EC05": "Z set skips the request. Either route still tests the independent end bit.",
+        "81EC07": "Byte payload $40. The value is independent of the nonzero opening flag.",
+        "81EC09": "Queue with zero auxiliary byte. Resume at $81:EC0D, which reloads +$0F."
+      }
+    },
+    {
+      "at": "81EC17",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Hold, the second argument load. The 63 nonzero results repeatedly restart selector one without advancing it.",
+      "notes": {
+        "81EC17": "Byte countdown starts at 64.",
+        "81EC19": "Branch on Z clear to $81:EC26. Only the zero result selects closing.",
+        "81EC1D": "Select state eight before publishing.",
+        "81EC1F": "Load the same byte as opening without a marker test.",
+        "81EC21": "Publish the second request.",
+        "81EC25": "RTS resumes the $81:EBAD presentation tail."
+      }
+    },
+    {
+      "at": "81EC36",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Final closure in x1-pool-f336-15, repeated to explain the observed stack.",
+      "notes": {
+        "81EC36": "Write six closed map words and request six corresponding transfers.",
+        "81EC39": "Release without touching the latch.",
+        "81EC3D": "Discard the two-byte return to the presentation tail, low byte first.",
+        "81EC3F": "The next stacked address is $80:F3C8. RTL would resume at $80:F3C9."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = current type-zero slot, $1628 in the probes",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Door state byte, distinct from the co-located selector seven.",
+      "refs": [
+        "81EC1D"
+      ]
+    },
+    {
+      "base": "D = current type-zero slot, $1628 in the probes",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Remaining eligible hold visits.",
+      "refs": [
+        "81EC17"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F360",
+      "width": 2,
+      "bank": "80",
+      "target": "80F3C5",
+      "use": "80D358",
+      "meaning": "Selector $15."
+    },
+    {
+      "at": "80F3C6",
+      "width": 3,
+      "target": "81EBA8",
+      "use": "80F3C5",
+      "meaning": "Enter the handler with D unchanged."
+    },
+    {
+      "at": "81EC0A",
+      "width": 3,
+      "target": "8088CD",
+      "use": "81EC09",
+      "meaning": "Queue with zero auxiliary byte. Resume at $81:EC0D, which reloads +$0F."
+    },
+    {
+      "at": "81EC22",
+      "width": 3,
+      "target": "8088CD",
+      "use": "81EC21",
+      "meaning": "Publish the second request."
+    },
+    {
+      "at": "81EC37",
+      "width": 2,
+      "bank": "81",
+      "target": "81E82C",
+      "use": "81EC36",
+      "meaning": "Write six closed map words and request six corresponding transfers."
+    },
+    {
+      "at": "81EC3A",
+      "width": 3,
+      "target": "828398",
+      "use": "81EC39",
+      "meaning": "Release without touching the latch."
+    }
+  ],
+  "gaps": [
+    "Regression case. Load the original $85:9E2C placement and foreground. Pre-set $1F3F, then count dispatches from admission. Opening edits the left column before the right on visit 2. The CPU producer runs on 44 and 118. The hold is entered on 54. Closed map pairs are written by row on 202. At $81:EC3F the stack pointer is $01FC and the three-byte return frame remains intact.",
+    "MMXCoreLoader exports the ordinary type-zero $07 door. Its overlapping placement alone does not verify the separate $15 hold, two command sites and asymmetric map write order. Compare the host room script and door as two potential event owners before adding another entity.",
+    "The test supplies the nonzero latch and omits competing slots. The actual writer's timing and transfer delivery remain open. Only the CPU-side command records are examined. The probe stops before the nonlocal RTL and makes no claim about X2 or X3 door protocols."
+  ]
+}

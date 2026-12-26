@@ -1,0 +1,558 @@
+{
+  "id": "x1-shared-81e4cd",
+  "game": "X1",
+  "title": "Permanent sub-tank motion and the uncommitted contact visit",
+  "summary": "X1 USA v1.0, $81:E4CD at headerless file offset $00E4CD. Selector $05. The falling and supported routes only set a marker and select acquisition. The following admitted visit still checks the camera window, effective HP and reserve ownership. It does not repeat the physical contact test. A player who leaves contact can still claim the item. Losing the slot to camera culling can leave the shared marker set.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-sub-tanks.md",
+    "docs/parity/native-code/x1/x1-proximity.md",
+    "docs/parity/native-code/x1/x1-drop-motion.md",
+    "XSharp/Engine/Entities/Items/Item.cs",
+    "XSharp/Engine/Entities/Items/SubTankItem.cs",
+    "XSharp/Engine/Games/GameManager.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "tools/parity/native_placements.py",
+    "tools/parity/native_layouts.py",
+    "tools/parity/test_x1_bank81_effects.py"
+  ],
+  "blocks": [
+    {
+      "at": "80D358",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Type zero, at the tail of $80:D344. D is the $30-byte slot, DBR $86, binary mode and byte registers. X is twice the selector.",
+      "notes": {
+        "80D358": "Program bank $80, local bridge table."
+      }
+    },
+    {
+      "at": "80F379",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The selected long call returns to this RTS.",
+      "notes": {
+        "80F379": "Enter the handler with D unchanged."
+      }
+    },
+    {
+      "at": "81E4CD",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Initialization after the unowned-mask branch at $81:E4BC in x1-sub-tanks. The enclosing $81:E4AD JSR consumes +$01 as a byte offset.",
+      "notes": {
+        "81E4CD": "Initial lifetime and terrain mode both $FF.",
+        "81E4D3": "Copy the resource byte at index $8C.",
+        "81E4D9": "Keep only player attribute bits four and five, then add bit two.",
+        "81E4E2": "TSB ORs in only bit zero. Its zero result is unused.",
+        "81E4EC": "Two-byte pointer into bank $86.",
+        "81E4F3": "Submit before initializing pose zero.",
+        "81E4F9": "Group $96.",
+        "81E501": "Return with the previous slot velocities unchanged."
+      }
+    },
+    {
+      "at": "81E502",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Active state, including the acquisition visit.",
+      "notes": {
+        "81E502": "C clear accepts relative integer X from -64 to 319 and Y from -64 to 287.",
+        "81E506": "Only admitted visits reach the phase table.",
+        "81E508": "Clear any nonzero +$0C link via bank $7E and release the slot. X stays 16-bit. This exit skips the $1F3B clear."
+      }
+    },
+    {
+      "at": "81E50F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Table site from x1-sub-tanks. Values in +$02 are byte offsets.",
+      "notes": {
+        "81E50F": "Inner states return through the outer short call."
+      }
+    },
+    {
+      "at": "81E51A",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "First motion visit.",
+      "notes": {
+        "81E51C": "The one-shot latch survives into the falling and supported states.",
+        "81E522": "Clear both old rates.",
+        "81E52A": "Vertical gravity 55 subpixels per visit. No movement or player probe here."
+      }
+    },
+    {
+      "at": "81E52F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Initial vertical motion.",
+      "notes": {
+        "81E533": "Previous ceiling bit skips both integration and submission.",
+        "81E535": "Subtract 55 from upward velocity then integrate. With the normal zero seed, Y increases by 55 subpixels.",
+        "81E539": "Submit the new position.",
+        "81E53F": "A nonnegative rate can reach contact. Ordinary activation already has a negative rate.",
+        "81E543": "Select falling, clearing the rate after the displacement."
+      }
+    },
+    {
+      "at": "81E54A",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Only for a nonnegative rate after motion.",
+      "notes": {
+        "81E54A": "Probe terrain unless +$28 is set.",
+        "81E553": "Masked HP zero skips player contact.",
+        "81E55A": "Word X = $0BA8. The contact helper returns carry set for inclusive integer overlap.",
+        "81E560": "SEP preserved carry.",
+        "81E564": "Schedule acquisition, clear its substate and publish the shared marker.",
+        "81E56B": "Advance the pose even on contact."
+      }
+    },
+    {
+      "at": "81E570",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Falling. A previous floor result changes the phase before one more integration.",
+      "notes": {
+        "81E574": "Bit two clear keeps the airborne settings.",
+        "81E576": "Clear terrain mode and advance to phase four.",
+        "81E57E": "Only a negative timer is replaced by 240.",
+        "81E586": "Move with the accelerated rate before testing its limit.",
+        "81E58E": "N of the word subtraction controls the cap at -1280. No overflow correction.",
+        "81E596": "Limit stored speed, retaining displacement."
+      }
+    },
+    {
+      "at": "81E59A",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Falling contact can supersede the tentative landing.",
+      "notes": {
+        "81E59E": "Unsigned 60 and above always submits.",
+        "81E5A4": "Below 60 only odd global ticks submit.",
+        "81E5A6": "Narrow presentation window, independent of contact.",
+        "81E5AA": "Terrain can adjust the submitted center.",
+        "81E5BA": "Word X selects the player. Carry clear or zero HP leaves phase unchanged.",
+        "81E5C4": "Queue phase six without claiming a slot.",
+        "81E5C8": "Marker six is observable before ownership.",
+        "81E5CB": "Pose advancement is unconditional here."
+      }
+    },
+    {
+      "at": "81E5D0",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Supported.",
+      "notes": {
+        "81E5D0": "Recheck support without integrating the stored velocity.",
+        "81E5D8": "Without a floor, switch to falling and return before contact.",
+        "81E5DE": "Clear the vertical rate."
+      }
+    },
+    {
+      "at": "81E5E3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Supported lifetime.",
+      "notes": {
+        "81E5E5": "A nonzero exemption byte skips both counters.",
+        "81E5E9": "All four real masks are nonzero, so their timer does not run.",
+        "81E5EF": "Blink starts with pre-decrement values below 60.",
+        "81E5F3": "If the zero-mask timer expires, request release before another collision check."
+      }
+    },
+    {
+      "at": "81E5FC",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Continue to the existing supported contact report at $81:E606.",
+      "notes": {
+        "81E600": "An odd blink counter only suppresses submission.",
+        "81E602": "Present before checking player overlap."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Group $96 at $AF:E130",
+      "offset": "+$0000",
+      "size": 2,
+      "meaning": "Selector $00. Add the word to the group base for $AF:E132. Initial duration 4, marker $00 and image $00.",
+      "refs": [
+        "81E4FD"
+      ]
+    },
+    {
+      "base": "D = current type-zero slot, $1628 in the probes",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Motion or acquisition phase.",
+      "refs": [
+        "81E543",
+        "81E564",
+        "81E57A",
+        "81E5C4",
+        "81E5DC"
+      ]
+    },
+    {
+      "base": "D = current type-zero slot, $1628 in the probes",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "One-shot initialization, then acquisition substate.",
+      "refs": [
+        "81E51A",
+        "81E51E",
+        "81E566",
+        "81E5C6"
+      ]
+    },
+    {
+      "base": "D = current type-zero slot, $1628 in the probes",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Permanent acquisition mask, also a lifetime exemption.",
+      "refs": [
+        "81E5E7"
+      ]
+    },
+    {
+      "base": "D = current type-zero slot, $1628 in the probes",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attributes assembled from player, constant and resource flag.",
+      "refs": [
+        "81E4E0",
+        "81E4E8"
+      ]
+    },
+    {
+      "base": "D = current type-zero slot, $1628 in the probes",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Resource byte.",
+      "refs": [
+        "81E4D7"
+      ]
+    },
+    {
+      "base": "D = current type-zero slot, $1628 in the probes",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal subpixel rate.",
+      "refs": [
+        "81E522"
+      ]
+    },
+    {
+      "base": "D = current type-zero slot, $1628 in the probes",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward subpixel rate.",
+      "refs": [
+        "81E524",
+        "81E53D",
+        "81E58C",
+        "81E596",
+        "81E5DE"
+      ]
+    },
+    {
+      "base": "D = current type-zero slot, $1628 in the probes",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Vertical and horizontal acceleration bytes.",
+      "refs": [
+        "81E52A",
+        "81E52C"
+      ]
+    },
+    {
+      "base": "D = current type-zero slot, $1628 in the probes",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision definition.",
+      "refs": [
+        "81E4EF"
+      ]
+    },
+    {
+      "base": "D = current type-zero slot, $1628 in the probes",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Lifetime while supported.",
+      "refs": [
+        "81E4CF",
+        "81E57C",
+        "81E582",
+        "81E59A",
+        "81E5EB",
+        "81E5F3"
+      ]
+    },
+    {
+      "base": "D = current type-zero slot, $1628 in the probes",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Blink parity counter, reused as a hold countdown.",
+      "refs": [
+        "81E584",
+        "81E5F1",
+        "81E5FC"
+      ]
+    },
+    {
+      "base": "D = current type-zero slot, $1628 in the probes",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Terrain bypass and lifetime exemption.",
+      "refs": [
+        "81E5E3"
+      ]
+    },
+    {
+      "base": "D = current type-zero slot, $1628 in the probes",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Ceiling bit three and floor bit two.",
+      "refs": [
+        "81E52F",
+        "81E570",
+        "81E5D4"
+      ]
+    },
+    {
+      "base": "D = current type-zero slot, $1628 in the probes",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Terrain mode.",
+      "refs": [
+        "81E4D1",
+        "81E576"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB9",
+      "size": 1,
+      "meaning": "Player attributes.",
+      "refs": [
+        "81E4D9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BCF",
+      "size": 1,
+      "meaning": "Effective HP in low seven bits.",
+      "refs": [
+        "81E54E",
+        "81E5AE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3B",
+      "size": 1,
+      "meaning": "Shared acquisition marker, preceding the ownership write.",
+      "refs": [
+        "81E568",
+        "81E5C8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F340",
+      "width": 2,
+      "bank": "80",
+      "target": "80F379",
+      "use": "80D358",
+      "meaning": "Selector $05."
+    },
+    {
+      "at": "80F37A",
+      "width": 3,
+      "target": "81E4AB",
+      "use": "80F379",
+      "meaning": "Enter the handler with D unchanged."
+    },
+    {
+      "at": "81E4F4",
+      "width": 3,
+      "target": "8280B4",
+      "use": "81E4F3",
+      "meaning": "Submit before initializing pose zero."
+    },
+    {
+      "at": "81E4FE",
+      "width": 3,
+      "target": "848F07",
+      "use": "81E4FD",
+      "meaning": "Pose selection."
+    },
+    {
+      "at": "81E503",
+      "width": 3,
+      "target": "82806E",
+      "use": "81E502",
+      "meaning": "C clear accepts relative integer X from -64 to 319 and Y from -64 to 287."
+    },
+    {
+      "at": "81E509",
+      "width": 3,
+      "target": "828387",
+      "use": "81E508",
+      "meaning": "Clear any nonzero +$0C link via bank $7E and release the slot. X stays 16-bit. This exit skips the $1F3B clear."
+    },
+    {
+      "at": "81E536",
+      "width": 3,
+      "target": "828174",
+      "use": "81E535",
+      "meaning": "Subtract 55 from upward velocity then integrate. With the normal zero seed, Y increases by 55 subpixels."
+    },
+    {
+      "at": "81E53A",
+      "width": 3,
+      "target": "8280B4",
+      "use": "81E539",
+      "meaning": "Submit the new position."
+    },
+    {
+      "at": "81E54B",
+      "width": 3,
+      "target": "81E0F9",
+      "use": "81E54A",
+      "meaning": "Probe terrain unless +$28 is set."
+    },
+    {
+      "at": "81E55B",
+      "width": 3,
+      "target": "849C0E",
+      "use": "81E55A",
+      "meaning": "Word X = $0BA8. The contact helper returns carry set for inclusive integer overlap."
+    },
+    {
+      "at": "81E56C",
+      "width": 3,
+      "target": "848EEA",
+      "use": "81E56B",
+      "meaning": "Advance the pose even on contact."
+    },
+    {
+      "at": "81E587",
+      "width": 3,
+      "target": "828174",
+      "use": "81E586",
+      "meaning": "Move with the accelerated rate before testing its limit."
+    },
+    {
+      "at": "81E5A7",
+      "width": 3,
+      "target": "8280B4",
+      "use": "81E5A6",
+      "meaning": "Narrow presentation window, independent of contact."
+    },
+    {
+      "at": "81E5AB",
+      "width": 3,
+      "target": "81E0F9",
+      "use": "81E5AA",
+      "meaning": "Terrain can adjust the submitted center."
+    },
+    {
+      "at": "81E5BB",
+      "width": 3,
+      "target": "849C0E",
+      "use": "81E5BA",
+      "meaning": "Word X selects the player. Carry clear or zero HP leaves phase unchanged."
+    },
+    {
+      "at": "81E5CC",
+      "width": 3,
+      "target": "848EEA",
+      "use": "81E5CB",
+      "meaning": "Pose advancement is unconditional here."
+    },
+    {
+      "at": "81E5D1",
+      "width": 3,
+      "target": "81E0F9",
+      "use": "81E5D0",
+      "meaning": "Recheck support without integrating the stored velocity."
+    },
+    {
+      "at": "81E603",
+      "width": 3,
+      "target": "8280B4",
+      "use": "81E602",
+      "meaning": "Present before checking player overlap."
+    },
+    {
+      "at": "81E512",
+      "width": 2,
+      "bank": "81",
+      "target": "81E51A",
+      "use": "81E50F",
+      "meaning": "Offset $00. Initial motion."
+    },
+    {
+      "at": "81E514",
+      "width": 2,
+      "bank": "81",
+      "target": "81E570",
+      "use": "81E50F",
+      "meaning": "Offset $02. Fall."
+    },
+    {
+      "at": "81E516",
+      "width": 2,
+      "bank": "81",
+      "target": "81E5D0",
+      "use": "81E50F",
+      "meaning": "Offset $04. Support."
+    },
+    {
+      "at": "81E518",
+      "width": 2,
+      "bank": "81",
+      "target": "81E628",
+      "use": "81E50F",
+      "meaning": "Offset $06. Claim and hold in x1-sub-tanks."
+    },
+    {
+      "at": "81E4ED",
+      "width": 2,
+      "bank": "86",
+      "target": "86D8BD",
+      "use": "81E4EC",
+      "meaning": "DBR-relative collision descriptor. Zero offsets, half extents 6 by 8."
+    },
+    {
+      "at": "AFA1C2",
+      "width": 3,
+      "target": "AFE130",
+      "use": "81E4FD",
+      "meaning": "Group $96. Each selector addresses a relative word from this base."
+    }
+  ],
+  "gaps": [
+    "Regression case. With the real stage 03 foreground, X 2580 and initial Y 880, visit thirteen commits support at Y 887 plus 8/256. On the synthetic platform, set HP to $80 or fill all four slots between contact and acquisition. Both cases select retirement without ownership. Moving only the player away still allows a claim. A camera shift to relative X -65 instead clears the placement link immediately and leaves marker six.",
+    "Item.OnStartTouch calls GameManager.TryCollect before SubTankItem.OnCollecting starts the 84-frame host freeze. This order cannot express the observed deferred recheck. The successful probe sees 80 decrement visits after the claim, followed by lock release. Compare admission, UI and retirement separately before assigning a total gameplay duration.",
+    "No full stage scheduler was run. The synthetic camera and HP changes test branch contracts, not the likelihood of those transitions during play. Restoration stops at $84:9FAD before device-dependent work. X2 and X3 require separate placement and phase checks."
+  ]
+}

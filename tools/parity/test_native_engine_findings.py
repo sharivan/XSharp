@@ -18,9 +18,13 @@ class Findings(unittest.TestCase):
         handoff.asm.verify(handoff.documents(self.data), handoff.DEST)
         sources = set(managed.SOURCES)
         self.assertEqual(len(sources), len(managed.SOURCES))
-        for path in sources | {managed.CHIMERA, managed.ENUMS}:
+        for path in sources | {managed.CHIMERA, managed.ENUMS, managed.ADMISSION}:
             handoff.check_path(path, handoff.asm.ROOT, ".cs")
         delta = handoff.differences(self.data, self.data["measurements"])
+        self.assertEqual(delta["hologram"], {"mirrored": dict(native=[6, 10], managed=[6])})
+        self.assertEqual(delta["press"]["timers"], dict(native=[1, 48, 48, 1], managed=[48, 48, 48, 1]))
+        self.assertEqual(delta["press"]["gates"]["native"][0], "Waiting")
+        self.assertEqual(delta["press"]["gates"]["managed"][0], "Warning")
         self.assertEqual(delta["hornet"]["firstEnd"], dict(native=200, managed=174))
         self.assertNotIn("bees", delta["hornet"])
         self.assertEqual(delta["hornet"]["zeroWait"], dict(native=list(range(174, 200)), managed=[]))

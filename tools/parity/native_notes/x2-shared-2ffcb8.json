@@ -1,0 +1,228 @@
+{
+  "id": "x2-shared-2ffcb8",
+  "title": "Three fixed launch slots use a pre-motion removal test",
+  "game": "X2",
+  "summary": "Entry `$2F:FCB8` at file offset `$17FCB8` in the unheadered image. The walker at $00:A765 passes D=$0D98, $0DD8 or $0E18, DBR=$06 and M8/X8. The variant at +$0B is doubled for three word tables and used directly for the selector byte. In binary mode the initial integer position is (primary X minus the first signed table entry, primary Y plus the second). Horizontal speed is positive 8.8. Vertical speed is zero. After setup a carry from $00:D813 retires a hardcoded slot according to variant. Otherwise the record moves, advances and tries the tighter draw gate. No movement or drawing occurs on the initialization or release call.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-shared-29c7a7.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-service-00851e.md",
+    "docs/parity/native-code/x2/x2-service-00d25a.md",
+    "tools/parity/test_x2_shared_services.py",
+    "XSharpShared/Engine/Players/X2/NativeAnimation.cs",
+    "XSharp.Enemies.X2/X2ActorCulling.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/TiranosProjectile.cs",
+    "tools/parity/test_x2_bank00_scenes.py"
+  ],
+  "gaps": [
+    "The integrated launches see primary (36,128). Initial positions are (77,128), (63,126) and (77,128), speeds 6, 6 and 6.5, variants 0, 1 and 2. The release calls see integer X=323,321,324 at scene visits 126,155,170. The integration starts with zero fractions, matching the separate execution of $A1CC. These assignments leave fractions untouched. A forced variant-zero record in $0DD8 clears $0D98 while preserving itself.",
+    "The X2ActorCulling checks agree with the broad removal and narrow draw arithmetic. The different TiranosProjectile.OnThink integrates velocity before checking the camera. Using that call order for this record would remove it one visit early at X=319 with a step of six. The regression observes 325 and only then sees release on the next call.",
+    "There is no local validation of the initialization index or guarantee of an available slot. The active release path maps any variant above one to the final fixed address. Establish any intervening overwrites and whether the last in-range submissions were accepted by the device."
+  ],
+  "blocks": [
+    {
+      "at": "2FFCB8",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize immediately after activation by the primary.",
+      "notes": {
+        "2FFCB8": "Branch on the initialization byte, independently of the earlier active check.",
+        "2FFCBE": "Set sheet $3A.",
+        "2FFCC2": "Use attribute $74.",
+        "2FFCC8": "Variant is a byte index.",
+        "2FFCCB": "X is twice that index with byte wrap.",
+        "2FFCCE": "Read signed X offset.",
+        "2FFCD1": "Complement then increment for the negative.",
+        "2FFCD5": "Clear carry before adding primary X.",
+        "2FFCDB": "Read the signed Y offset without negation.",
+        "2FFCE4": "Read signed 8.8 horizontal speed.",
+        "2FFCE9": "Zero upward speed.",
+        "2FFCEF": "Reload the unscaled index after restoring byte A.",
+        "2FFCF1": "Use $10, $10 or $11.",
+        "2FFCF4": "Set the script and return."
+      }
+    },
+    {
+      "at": "2FFCF8",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Retain only when the old position passes the broad window.",
+      "notes": {
+        "2FFCF8": "Test integer coordinates before integrating speed.",
+        "2FFCFC": "Carry set skips movement and animation.",
+        "2FFCFE": "Integrate fixed-point position.",
+        "2FFD02": "Tick the animation.",
+        "2FFD06": "Test the narrower window after movement."
+      }
+    },
+    {
+      "at": "2FFD0A",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release by variant.",
+      "notes": {
+        "2FFD0A": "Zero maps to the first fixed slot.",
+        "2FFD0E": "Only one becomes zero.",
+        "2FFD11": "All remaining values clear the last slot."
+      }
+    },
+    {
+      "at": "2FFD15",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Variant one.",
+      "notes": {
+        "2FFD15": "Clear only the enabled byte of the second slot."
+      }
+    },
+    {
+      "at": "2FFD19",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Variant zero.",
+      "notes": {
+        "2FFD19": "Clear only the enabled byte of the first slot."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Launch D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialization byte remains set after retirement.",
+      "refs": [
+        "2FFCB8",
+        "2FFCED"
+      ]
+    },
+    {
+      "base": "Launch D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Variant used twice for lookup and once for hardcoded release.",
+      "refs": [
+        "2FFCC8",
+        "2FFCEF",
+        "2FFD0A"
+      ]
+    },
+    {
+      "base": "Launch D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. The offset table contains -41, -27, -41.",
+      "refs": [
+        "2FFCCE",
+        "2FFCD6",
+        "2FFCD9"
+      ]
+    },
+    {
+      "base": "Launch D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Signed additions are 0, -2, 0.",
+      "refs": [
+        "2FFCDB",
+        "2FFCDF",
+        "2FFCE2"
+      ]
+    },
+    {
+      "base": "Launch D",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Horizontal and upward 8.8 velocities.",
+      "refs": [
+        "2FFCE4",
+        "2FFCE7",
+        "2FFCE9",
+        "2FFCFE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0D98 + $40*i",
+      "size": 1,
+      "meaning": "Variant, independent of D, selects the release target.",
+      "refs": [
+        "2FFD11",
+        "2FFD15",
+        "2FFD19"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "2FFCF5",
+      "width": 3,
+      "target": "08C690",
+      "use": "2FFCF4",
+      "meaning": "Set the script and return."
+    },
+    {
+      "at": "2FFCF9",
+      "width": 3,
+      "target": "00D813",
+      "use": "2FFCF8",
+      "meaning": "Test integer coordinates before integrating speed."
+    },
+    {
+      "at": "2FFCFF",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "2FFCFE",
+      "meaning": "Integrate fixed-point position."
+    },
+    {
+      "at": "2FFD03",
+      "width": 3,
+      "target": "08C673",
+      "use": "2FFD02",
+      "meaning": "Tick the animation."
+    },
+    {
+      "at": "2FFD07",
+      "width": 3,
+      "target": "00D859",
+      "use": "2FFD06",
+      "meaning": "Test the narrower window after movement."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06DDC6",
+      "use": "2FFCCE",
+      "count": 3,
+      "stride": 2,
+      "meaning": "Signed X offset before negation."
+    },
+    {
+      "at": "06DDCC",
+      "use": "2FFCDB",
+      "count": 3,
+      "stride": 2,
+      "meaning": "Signed Y adjustment."
+    },
+    {
+      "at": "06DDD2",
+      "use": "2FFCE4",
+      "count": 3,
+      "stride": 2,
+      "meaning": "Horizontal speed in 8.8 format."
+    },
+    {
+      "at": "06DDD8",
+      "use": "2FFCF1",
+      "count": 3,
+      "stride": 1,
+      "meaning": "Selector for the common sheet."
+    }
+  ]
+}
