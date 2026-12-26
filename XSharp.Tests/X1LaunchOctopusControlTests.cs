@@ -149,7 +149,7 @@ public sealed class X1LaunchOctopusControlTests
         Assert.Equal(Attack.StandingVolley, boss.Action);
     }
 
-    private static Boss Descend()
+    internal static Boss Descend()
     {
         var boss = AfterJump(6);
         Assert.Equal(Attack.Whirlpool, boss.Action);

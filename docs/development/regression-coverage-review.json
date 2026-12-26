@@ -4114,7 +4114,7 @@
       "receipt": "docs/player-capture-validation.json",
       "receiptSha256": "24FACEE87A65087D77AFD1845FBF9BB3EDBB7951359C19B319D91DD6910DD86B",
       "testSource": "XSharp.Tests/PlayerCaptureTests.cs",
-      "testSourceSha256": "4B4819FAF2567386CD7ED2783C3182637DF214DF8D15D49C90BC9B46DA38CFDD",
+      "testSourceSha256": "74200F4C99799AE0EC4894F7BE17BB8751E01A53792BA1032470DE64B4683577",
       "methods": [
         "CaptureKeepsPhysicalInputButSuppressesPlayerMotionAndOtherCollisionControllers",
         "OnlyTheCurrentCaptorCanRepositionOrReleaseAndReleaseRestoresPriorFlagsAndVelocity",

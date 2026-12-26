@@ -316,6 +316,7 @@ internal sealed class IntroStunShot : Sprite
             Kill();
             return;
         }
+        bool previouslyVisible = Visible;
         motion.Advance(motion.Attached ? actor.AttachmentPoint : player.Origin);
         Origin = motion.Position;
         x = Origin.X.Floor() - camera.Left.Floor();
@@ -330,10 +331,10 @@ internal sealed class IntroStunShot : Sprite
         if (motion.Attached)
             return;
         var box = player.Hitbox;
-        if (motion.Touches(box.Center, box.Width.Floor() / 2, box.Height.Floor() / 2) && actor.TryStun(player))
+        if (motion.Touches(box.Center, box.Width.Floor() / 2, box.Height.Floor() / 2, previouslyVisible) && actor.TryStun(player))
         {
             motion.Attached = true;
-            // $81:B47B selects script $13 and immediately consumes its first tick.
+            // $81:B471 selects script $13 and $81:B479 consumes its first tick.
             SetCurrentAnimationByName("Shock", 0);
             Animating = false;
             imageTicks = 1;

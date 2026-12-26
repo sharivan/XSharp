@@ -137,15 +137,21 @@ internal static class OctopusSmoke
         engine.RNG.UpdateSeed(7);
         Until(() => player.CaptureOwner == boss, 260, "No capture.");
         int capture = frame;
+        var playerFraction = player.Origin - player.Origin.RoundToFloor();
+        var anchor = new Vector(boss.Control.X, boss.Control.Y + 32) + playerFraction;
         int beforeHealth = player.Health.Floor();
         int drains = sounds.Count(c => c == 0x4F);
-        for (int i = 0; i < 31; i++) Tick();
+        for (int i = 0; i < 31; i++)
+        {
+            Tick();
+            Require(player.Origin == anchor, $"Incorrect capture anchor on hold {i + 1}, expected {anchor}.");
+        }
         Require(player.Health == beforeHealth && boss.Control.DrainClock == 1, "Early drain.");
         using var held = Save();
         Tick();
         Require(player.Health == beforeHealth - 1 && boss.Health == 32 && sounds.Count(c => c == 0x4F) == drains + 1,
             "Wrong drain at maximum boss health.");
-        Require(player.Origin == new Vector(boss.Control.X, boss.Control.Y + 32), "Incorrect capture anchor.");
+        Require(player.Origin == anchor, "Incorrect capture anchor.");
         int escapeTimer = boss.Control.Timer;
         input(Keys.JUMP);
         try
@@ -161,9 +167,9 @@ internal static class OctopusSmoke
             }
         }
         finally { input(Keys.NONE); }
-        Require(!player.IsCaptured && boss.Control.Step == 8 && !player.InputLocked, "Failed to escape.");
+        Require(!player.IsCaptured && boss.Control.Step == 8 && !player.InputLocked && player.Origin == anchor, "Failed to escape at the held position.");
         Restore(held, capture + 31);
-        Require(player.CaptureOwner == boss, "Lost capture owner.");
+        Require(player.CaptureOwner == boss && player.Origin == anchor, "Lost capture owner or position.");
         player.GodMode = true;
         Tick();
         Require(!player.IsCaptured && player.Health == beforeHealth && boss.Control.Step == 8 &&

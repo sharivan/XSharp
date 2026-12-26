@@ -7,6 +7,28 @@ namespace XSharp.Tests;
 public sealed class IntroRoadAttackerTests
 {
     [Theory]
+    [InlineData(6, 14)]
+    [InlineData(6, 8)]
+    public void StunContactIncludesEveryEdgeAndCornerAfterMovement(int halfWidth, int halfHeight)
+    {
+        var shot = new IntroStunMotion(new Vector(128.75, 128.25)) { Horizontal = 512 };
+        shot.Advance(Vector.NULL_VECTOR);
+        int contacts = 0;
+        for (int y = -halfHeight - 9; y <= halfHeight + 9; y++)
+        for (int x = -halfWidth - 9; x <= halfWidth + 9; x++)
+        {
+            var center = new Vector(130.25 + x, 128.75 + y);
+            bool inside = System.Math.Abs(x) <= halfWidth + 8 && System.Math.Abs(y) <= halfHeight + 8;
+            Assert.False(shot.Touches(center, halfWidth, halfHeight, previouslyVisible: false));
+            bool touches = shot.Touches(center, halfWidth, halfHeight, previouslyVisible: true);
+            Assert.Equal(inside, touches);
+            if (touches)
+                contacts++;
+        }
+        Assert.Equal((2 * halfWidth + 17) * (2 * halfHeight + 17), contacts);
+    }
+
+    [Theory]
     [InlineData(-13, -4, 0, -17)] // TAScar frame 581, relative to the chassis
     [InlineData(16, -4, 0, -17)]
     [InlineData(17, -4, 18, 0)] // equal depth resolves horizontally
@@ -138,7 +160,7 @@ public sealed class IntroRoadAttackerTests
                 if (frame > start + 1)
                 {
                     shot.Advance(shot.Attached ? capture!.AttachmentPoint : player);
-                    if (stunned < 0 && shot.Touches(player, 6, 14))
+                    if (stunned < 0 && shot.Touches(player, 6, 14, previouslyVisible: frame > start + 2))
                     {
                         stunned = frame;
                         capture = new(player, player.X < armor.Position.X);

@@ -89,6 +89,11 @@ public sealed class Octopus : Boss, LaunchOctopusControl.IFrame
     internal static Vector Offset(int x, int y) =>
         new(FixedSingle.FromRawValue(x << 8), FixedSingle.FromRawValue(y << 8));
 
+    // $81:C7AB writes only the integer words at $0BAD and $0BB0.
+    // The player keeps both fractions, even on the final hold before release.
+    internal static Vector HeldPosition(Vector player, ushort x, ushort y) =>
+        new Vector(x, y + 32) + (player - player.RoundToFloor());
+
     protected override void OnThink()
     {
         bool dying = Exploding;
@@ -119,7 +124,7 @@ public sealed class Octopus : Boss, LaunchOctopusControl.IFrame
             Rematch: Fortress, CancelCapture: cancel) { Frame = this };
         // Hold at the position before the release lift, including the final drain update.
         if (Control.DrainClock != 0 && !cancel)
-            player.SetCapturedPose(this, (Control.X, Control.Y + 32), false, false);
+            player.SetCapturedPose(this, HeldPosition(player.Origin, Control.X, Control.Y), false, false);
 
         fired = false;
         var effects = Control.Advance(input, Probe, Allocate);
