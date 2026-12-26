@@ -1,0 +1,305 @@
+{
+  "id": "x2-shared-08e9e9",
+  "title": "Overdrive Ostrich damage, recoil and first defeat submission",
+  "game": "X2",
+  "summary": "Entry `$08:E9E9` at file offset `$0469E9` in the unheadered image. X2 USA. Type three ID $35, D at the body, DBR=$06, M8 X8, decimal clear. $08:E9DD latches a weapon inhibit on literal zero player HP, services pending player displacement, then calls the receiver at $08:E9E9. A successful hit sends command $21 before testing remaining HP. A lethal hit bypasses flash and recoil, applies the hit direction and submits pose $15 immediately. Both tails mirror +$0E into $7F:CD96. Mode four checks the completion sign before each subsequent animation and shared defeat visit.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "docs/parity/native-code/x2/x2-shared-2ac082.md",
+    "docs/parity/native-code/x2/x2-shared-0093a8.md",
+    "docs/parity/native-code/x2/x2-boss-victory.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-12.md",
+    "tools/parity/test_x2_bank00_defeat.py",
+    "XSharp/Engine/Entities/Enemies/Bosses/Boss.cs",
+    "docs/parity/native-code/x2/x2-overdrive-ostrich.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-07.md",
+    "XSharp.Bosses.X2/Controllers/OverdriveOstrichControl.cs",
+    "XSharp.Bosses.X2/OverdriveOstrich.cs",
+    "tools/parity/test_x2_boss_victory.py"
+  ],
+  "gaps": [
+    "Use event 99 at (6184,908) and a centered post-launch buster against one HP. The lethal hit at t0 gives +$14=$CDD9, frame $31, Cx4 packet source $0F:F0FB. The first shared callback is t1. Under continuous admission registration is t62, the first $02/$05 request is t63 and the first $09/$80 opportunity is t64 when $09CC=t. The final palette step occurs at t582 and the stage signal at t644. The isolated rematch control sets bit six and selects reload.",
+    "At raw $09FF=0 with no pending displacement, +$30 becomes one and the aligned shot is ignored. Weapon seven at 24 HP leaves $95, sets the hit timer to 60 and exits with 59. It enters action two only if not there already. At three HP the same weapon leaves $80 and enters mode four without the action-two store.",
+    "OverdriveOstrichControl.AcceptHit selects pose 21 on zero health. Advance decrements HitTimer on surviving hits even in recoil. The host feeds DefeatComplete from its Exploding state. Check that completion separately against the ordinary positive signal, rematch reload and the subsequent player update. The controlled pose does not exercise every arena approach or moving-background phase."
+  ],
+  "blocks": [
+    {
+      "at": "08E708",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Body callback dispatch.",
+      "notes": {
+        "08E708": "Read the top-level byte offset.",
+        "08E70A": "Dispatch through the current program bank. The lethal receiver stores offset four."
+      }
+    },
+    {
+      "at": "08E9DD",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Pre-contact gate, successful damage and the surviving-hit tail.",
+      "notes": {
+        "08E9DD": "Read raw player HP.",
+        "08E9E4": "Set the receiver inhibit only on literal zero.",
+        "08E9E6": "Apply pending player displacement before testing weapons.",
+        "08E9E9": "Scan for an accepted hit.",
+        "08E9ED": "Z skips the hit command and state changes.",
+        "08E9F1": "Request command $21.",
+        "08E9F7": "Ignore the pending-hit sign.",
+        "08E9F9": "Zero health takes precedence over recoil.",
+        "08E9FD": "Load the 60-count hit timer.",
+        "08EA03": "Do not restart action two.",
+        "08EA05": "Read the accepted weapon column.",
+        "08EA0A": "Only column seven selects recoil.",
+        "08EA0E": "Clear the old horizontal direction.",
+        "08EA13": "Merge the hit-facing bits.",
+        "08EA17": "Enter action two.",
+        "08EA19": "Clear its nested offset.",
+        "08EA1B": "Refresh the flash. The common decrement still runs during recoil.",
+        "08EA1E": "Submit the current body.",
+        "08EA24": "Publish its presentation flag to the shared long mirror."
+      }
+    },
+    {
+      "at": "08EA29",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Lethal receiver tail.",
+      "notes": {
+        "08EA2B": "Clear the old facing bit.",
+        "08EA30": "Apply the hit-facing bits.",
+        "08EA34": "Lock player control.",
+        "08EA37": "Clear completion.",
+        "08EA3B": "Switch to mode four.",
+        "08EA3D": "Reset the common action and phase.",
+        "08EA43": "Select pose $15.",
+        "08EA47": "Submit the selected frame on this same visit.",
+        "08EA4D": "Publish the same presentation flag as on the ordinary tail."
+      }
+    },
+    {
+      "at": "08F089",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Pretest completion before advancing mode four.",
+      "notes": {
+        "08F089": "Read the shared completion byte.",
+        "08F08B": "Negative takes the separately traced $08:F095 ordinary or rematch finish.",
+        "08F08D": "Tick the selected animation via $08:F6C9.",
+        "08F090": "Run the common defeat machine.",
+        "08F094": "A newly negative result is tested on the next visit."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D at body",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Body mode four selects defeat.",
+      "refs": [
+        "08E708",
+        "08EA3B"
+      ]
+    },
+    {
+      "base": "D at body",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Recoil action and nested phase, reset on defeat.",
+      "refs": [
+        "08E9FF",
+        "08EA17",
+        "08EA19",
+        "08EA3D",
+        "08EA3F"
+      ]
+    },
+    {
+      "base": "D at body",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Presentation flag mirrored on both tails.",
+      "refs": [
+        "08EA22",
+        "08EA4B"
+      ]
+    },
+    {
+      "base": "D at body",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Body attribute bit six tracks accepted-hit facing.",
+      "refs": [
+        "08EA0E",
+        "08EA13",
+        "08EA2B",
+        "08EA30"
+      ]
+    },
+    {
+      "base": "D at body",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Remaining health in low seven bits.",
+      "refs": [
+        "08E9F5"
+      ]
+    },
+    {
+      "base": "D at body",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Weapon inhibit on literal zero player HP.",
+      "refs": [
+        "08E9E4"
+      ]
+    },
+    {
+      "base": "D at body",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Shared status and completion sign.",
+      "refs": [
+        "08EA37",
+        "08F089"
+      ]
+    },
+    {
+      "base": "D at body",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Surviving-hit flash timer.",
+      "refs": [
+        "08E9FD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "Raw player HP.",
+      "refs": [
+        "08E9DD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1D",
+      "size": 1,
+      "meaning": "Player control lock.",
+      "refs": [
+        "08EA34"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2D",
+      "size": 1,
+      "meaning": "Accepted-hit facing bits.",
+      "refs": [
+        "08EA10",
+        "08EA2D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2F",
+      "size": 1,
+      "meaning": "Weapon damage column.",
+      "refs": [
+        "08EA05"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:CD96",
+      "size": 1,
+      "meaning": "Mirror of the body presentation flag.",
+      "refs": [
+        "08EA24",
+        "08EA4D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08E711",
+      "width": 2,
+      "bank": "08",
+      "target": "08F089",
+      "use": "08E70A",
+      "meaning": "Overdrive Ostrich defeat callback at offset four."
+    },
+    {
+      "at": "08E9E7",
+      "width": 2,
+      "bank": "08",
+      "target": "08F66D",
+      "use": "08E9E6",
+      "meaning": "Apply pending player displacement before testing weapons."
+    },
+    {
+      "at": "08E9EA",
+      "width": 3,
+      "target": "08D79A",
+      "use": "08E9E9",
+      "meaning": "Scan for an accepted hit."
+    },
+    {
+      "at": "08E9F2",
+      "width": 3,
+      "target": "00851E",
+      "use": "08E9F1",
+      "meaning": "Request command $21."
+    },
+    {
+      "at": "08EA1C",
+      "width": 2,
+      "bank": "08",
+      "target": "08F477",
+      "use": "08EA1B",
+      "meaning": "Refresh the flash. The common decrement still runs during recoil."
+    },
+    {
+      "at": "08EA1F",
+      "width": 3,
+      "target": "00D859",
+      "use": "08EA1E",
+      "meaning": "Submit the current body."
+    },
+    {
+      "at": "08EA44",
+      "width": 3,
+      "target": "08C690",
+      "use": "08EA43",
+      "meaning": "Select pose $15."
+    },
+    {
+      "at": "08EA48",
+      "width": 3,
+      "target": "00D859",
+      "use": "08EA47",
+      "meaning": "Submit the selected frame on this same visit."
+    },
+    {
+      "at": "08F08E",
+      "width": 2,
+      "bank": "08",
+      "target": "08F6C9",
+      "use": "08F08D",
+      "meaning": "Tick the selected animation via $08:F6C9."
+    },
+    {
+      "at": "08F091",
+      "width": 3,
+      "target": "2ABFCB",
+      "use": "08F090",
+      "meaning": "Run the common defeat machine."
+    }
+  ]
+}

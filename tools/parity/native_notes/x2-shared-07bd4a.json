@@ -1,0 +1,184 @@
+{
+  "id": "x2-shared-07bd4a",
+  "title": "Crystal Snail defeat, task publication and the eight stage clocks",
+  "game": "X2",
+  "summary": "Entry `$07:BD4A` at file offset `$03BD4A` in the unheadered image. X2 USA. Type three ID $1D, D at the body, DBR=$06, M8 X8, decimal clear. $07:B630 enters the common damage receiver. On a lethal result $07:B638 clears $1F24, selects body mode four, resets both nested offsets and +$33, and writes four to $1F1D. Selector $18 becomes $17 if +$3A is negative. Terrain precedes submission. Each subsequent $07:BD4A visit pretests the sign of +$33 and jumps straight to the shared machine until completion. No additional pose tick runs in this callback. Completing outside stage $0C increments $1F36 and grants $40 at $1FBB.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "docs/parity/native-code/x2/x2-shared-2ac082.md",
+    "docs/parity/native-code/x2/x2-shared-0093a8.md",
+    "docs/parity/native-code/x2/x2-boss-victory.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-12.md",
+    "tools/parity/test_x2_bank00_defeat.py",
+    "XSharp/Engine/Entities/Enemies/Bosses/Boss.cs",
+    "docs/parity/native-code/x2/x2-crystal-snail.md",
+    "docs/parity/native-code/x2/x2-shared-15f9d3.md",
+    "docs/parity/native-code/x2/x2-pool-f653-09.md",
+    "docs/parity/native-code/x2/x2-pool-f653-02.md",
+    "docs/parity/native-code/x2/x2-actor-4b.md",
+    "docs/parity/native-code/x2/x2-morph-moth.md",
+    "docs/parity/native-code/x2/x2-actor-3c.md",
+    "docs/parity/native-code/x2/x2-magna-centipede.md",
+    "docs/parity/native-code/x2/x2-wire-sponge.md",
+    "docs/parity/native-code/x2/x2-flame-stag.md",
+    "docs/parity/native-code/x2/x2-bubble-crab.md",
+    "docs/parity/native-code/x2/x2-overdrive-ostrich.md",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailControl.cs",
+    "XSharp.Bosses.X2/CrystalSnail.cs",
+    "tools/parity/test_x2_boss_victory.py"
+  ],
+  "gaps": [
+    "The linked test uses a genuine buster launch in $10D8. For each stage 01..08 seed active type-three $0D18 with the indicated vulnerable descriptor, positive player HP and boss HP one. At t0 the aligned hit reaches $08:DA9B. Body HP writes are $01 then zero at $08:DB28 then $80 at $08:DB36. $1F30 retains $10D8. At HP 24 the result is $97, and moving the shot 78 pixels right leaves HP one unchanged. This exercises the receiver and its tail independently of the preceding AI. Moth uses the adult successor of event 158. Flame Stag uses Y=560.",
+    "The first defeat-pose packet for stages 01..08 appears at t1,2,0,1,1,0,0,0. Pointers copied by $00:D42A into $6227..29 are respectively $0F:FB33, $0F:AE3C, $0E:ECD7, $10:9A2C, $0F:C84D, $0E:CB8A, $0F:F0FB and $10:D067. Crystal Snail snaps from X=5584 to 5586. Its separated control gives $0E:D64E. Wire and Stag also submit their prior poses at t0. The CPU reaches the $7E:2680 command with device reads held at zero. These are queue observations. Actual Cx4 output, OAM and visibility require separate measurement.",
+    "Under continuous admission with player grounded, $2A:BFCB first runs at t2,2,1,1,1,1,1,1. Release follows after 60 visits. Registration R at $2A:C016 occurs at t63,63,62,89,62,62,62,62. Moth first meets the floor at t102 and double-submits at t2. Wire weapon $0B settles at t78, splits at 108, emits a fragment at 114 and finishes drifting at 174, so R moves to 175. Weapon $14 retains the ordinary schedule. These numbers depend on the fixture positions, map and active callbacks.",
+    "R stores task word $0101 and entry $93A8 at $0050..53. Slot $20 runs after the body in slot zero. The first dispatch saves a wait of two and a return to $00:93D3. Elapsed 0,62,154,246,368,488,520 publish $0058=0,1,2,3,4,5,$FF. The body sees these one visit later. The test joins the previously measured waits to admitted actor visits and runs all 32 final palette steps with only the delay hook. At R+519 sample words $0300 and $0480 are $1655 and $7C21. At R+520 they return to $1234 and $7C00, $0400 stays unchanged, $A1 is set and the transfer path consumes it at $7E:2093. CGRAM visibility is a later boundary.",
+    "First burst request at $15:F9E3 occurs at R+1. It costs three random draws including the command choice even with no slots free. A separate $09/$80 request at $2A:C0E3 needs status below three and $09CC divisible by four. With $09CC=t its first opportunity is (R+4) rounded down to a multiple of four. Successful allocation costs two draws before the burst. At coincidence with one free slot this effect takes it and $02/$05 fails. With two free, both can submit on the ensuing $00:D008 scan. No visual identity for either effect is inferred from timing alone.",
+    "The normal body sees status five at R+489 and $FF at R+521. After a further 60 visits the shared code stores $FF at +$33. Pretest callbacks raise $1F36 at R+582. Moth tests after the call, gaining one visit. Thus V is 644,645,644,671,644,644,644,644 for the eight controlled ordinary kills and 757 for split Wire. $00:990B selects phase eight with 480 remaining on V. On V+1 $08:95DC reaches $08:BA9D and $08:C664 to set player $09DA..DB to $1A/$00. The first $08:B0C2 dispatch is V+2 and gives $1A/$04 when grounded. A terminal stage-$0C control instead writes $1FB4=1, $1F36=$80 and the corresponding bit at $1FD9. Its stage phase is $0E. The test intercepts the command call at $00:8457 and omits rematch traversal.",
+    "CrystalSnailControl selects 23 or 24 and requests a terrain sweep. Its DefeatFinished input comes from the host explosion ending. Boss.ExplosionFinished defaults to 542 on the non-X1 branch. Align the start of that counter, the distinct R event, final status publication, room signal and player visits when testing the engine. A single fixed delay cannot encode all eight measured paths."
+  ],
+  "blocks": [
+    {
+      "at": "07B3D3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Body callback dispatch.",
+      "notes": {
+        "07B3D3": "Read the top-level byte offset.",
+        "07B3D5": "Dispatch through the current program bank. The lethal receiver stores offset four."
+      }
+    },
+    {
+      "at": "07BD4A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Pretest the completion byte.",
+      "notes": {
+        "07BD4A": "Shared status one suppresses presentation but still needs updates.",
+        "07BD4C": "Only a negative value exits the machine.",
+        "07BD4E": "Tail directly into the common machine. A new $FF is consumed on the next visit."
+      }
+    },
+    {
+      "at": "07BD52",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the ordinary room completion.",
+      "notes": {
+        "07BD52": "Read the stage byte.",
+        "07BD57": "Stage $0C takes the rematch route.",
+        "07BD59": "Advance the ordinary stage signal.",
+        "07BD5E": "Publish the $40 completion byte.",
+        "07BD61": "Tail through body retirement."
+      }
+    },
+    {
+      "at": "07BD65",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Signal rematch reload and retire.",
+      "notes": {
+        "07BD65": "Set the reload fields, including negative $1F36.",
+        "07BD6B": "Merge the sixth stage bit without disturbing earlier clears.",
+        "07BD6E": "Retire the body without granting the ordinary byte."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D at body",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Body mode four dispatches here.",
+      "refs": [
+        "07B3D3"
+      ]
+    },
+    {
+      "base": "D at body",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Completion sign checked before advancing the task.",
+      "refs": [
+        "07BD4A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Stage identifier $0C selects rematch.",
+      "refs": [
+        "07BD52"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "Positive stage completion signal.",
+      "refs": [
+        "07BD59"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FBB",
+      "size": 1,
+      "meaning": "Ordinary stage-six award $40.",
+      "refs": [
+        "07BD5E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD9",
+      "size": 1,
+      "meaning": "Rematch mask bit five.",
+      "refs": [
+        "07BD6B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07B3DC",
+      "width": 2,
+      "bank": "07",
+      "target": "07BD4A",
+      "use": "07B3D5",
+      "meaning": "Crystal Snail defeat callback at offset four."
+    },
+    {
+      "at": "07BD4F",
+      "width": 3,
+      "target": "2ABFCB",
+      "use": "07BD4E",
+      "meaning": "Tail directly into the common machine. A new $FF is consumed on the next visit."
+    },
+    {
+      "at": "07BD62",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "07BD61",
+      "meaning": "Tail through body retirement."
+    },
+    {
+      "at": "07BD66",
+      "width": 3,
+      "target": "08E2F1",
+      "use": "07BD65",
+      "meaning": "Set the reload fields, including negative $1F36."
+    },
+    {
+      "at": "07BD6F",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "07BD6E",
+      "meaning": "Retire the body without granting the ordinary byte."
+    }
+  ]
+}

@@ -1,0 +1,339 @@
+{
+  "id": "x2-shared-04c250",
+  "title": "Flame Stag airborne defeat and the two landing gates",
+  "game": "X2",
+  "summary": "Entry `$04:C250` at file offset `$024250` in the unheadered image. X2 USA. Type three ID $38, $04:BE9E offset four. DBR=$06, D at the body, M8 X8, decimal clear. The lethal exit at $04:C0FE switches modes and submits the current frame. On the next actor visit, defeat offset zero selects pose $14 and immediately erases both launch speeds. The shared freeze and release run before either grounding check. Every further call requires player and body floor bits, even while polling the palette status or completing the room. Failed checks submit a frame and return without advancing the common machine.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "docs/parity/native-code/x2/x2-shared-2ac082.md",
+    "docs/parity/native-code/x2/x2-shared-0093a8.md",
+    "docs/parity/native-code/x2/x2-boss-victory.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-12.md",
+    "tools/parity/test_x2_bank00_defeat.py",
+    "XSharp/Engine/Entities/Enemies/Bosses/Boss.cs",
+    "docs/parity/native-code/x2/x2-flame-stag.md",
+    "XSharp.Bosses.X2/Controllers/FlameStagControl.cs",
+    "XSharp.Bosses.X2/FlameStag.cs",
+    "tools/parity/test_x2_boss_victory.py"
+  ],
+  "gaps": [
+    "Use defeat_samples(image, 4) with event 103 X=3456, controlled Y=560 and one HP. Time zero is the $04:C0C6 receiver visit. The display list contains $10:8BDD then $10:9A2C at t1. Common entry is t1 and release is t61. With the player grounded, the stage map admits registration R at t89. The same body lands at t89 but waits until t101 if player ground is withheld through t100. The ordinary case signals victory at t671, equal to R+582. These are admitted visits with measured task status supplied before the body, without a recorded input movie.",
+    "Place the player one pixel left, level or one pixel right. Temporary horizontal stores are $0100, $0100 and $FF00. All three end the visit with zero velocities and gravity. A synthetic falling speed $F710 clamps to $F800 after terrain. Set only the high player-contact byte bit two to admit the body-floor test.",
+    "Once R registers task $93A8, the normal next poll seeing status five is at R+489. It advances +$33 to one. The sign test at R+521 then admits the final 60 visits. A deliberately skipped window with +$35 held at two for one probe leaves +$03=2 and +$33=0 on status $FF. This demonstrates the exact comparison. It does not prove that the missed window occurs in normal gameplay.",
+    "FlameStagControl.Defeat performs the dual ground check and wait for exactly five. FlameStag derives the two signals from ExplodingFrameCounter at 489 and 521 and overrides the finish gate. Boss.OnThink uses a generic non-X1 modulo-five effect pattern and starts the first flash at tick 150. Compare those clocks separately against the ROM task and allocation order. Engine drawing and device output are outside this CPU probe."
+  ],
+  "blocks": [
+    {
+      "at": "04BE9E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Body callback dispatch.",
+      "notes": {
+        "04BE9E": "Read the top-level byte offset.",
+        "04BEA0": "Dispatch through the current program bank. The lethal receiver stores offset four."
+      }
+    },
+    {
+      "at": "04C250",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch inside mode four.",
+      "notes": {
+        "04C250": "Index the two words with the local phase byte.",
+        "04C252": "The target returns to the caller of the body dispatcher."
+      }
+    },
+    {
+      "at": "04C259",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the death frame, facing and transient launch.",
+      "notes": {
+        "04C259": "Merge the cached attribute mask without clearing other bits.",
+        "04C25F": "Keep player input locked.",
+        "04C262": "Shared completion starts at zero.",
+        "04C266": "Retain the second callback on later visits.",
+        "04C268": "Word A only. Clear bit six of +$11 without changing +$12.",
+        "04C271": "N from body X minus player X controls facing within the room.",
+        "04C279": "Set bit six when the player is farther right.",
+        "04C27E": "Word BIT takes V from bit six of +$11.",
+        "04C282": "Negative one pixel per visit on the right-facing branch.",
+        "04C285": "Store the temporary horizontal speed.",
+        "04C28A": "Vertical speed $0221 is also erased on the action-zero path.",
+        "04C290": "Install pose $14 and continue on this same visit."
+      }
+    },
+    {
+      "at": "04C294",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Freeze bypasses motion. Later visits probe terrain before limiting the fall.",
+      "notes": {
+        "04C294": "Action zero enters shared freeze unconditionally.",
+        "04C29A": "Restore gravity $40.",
+        "04C29C": "Apply movement.",
+        "04C2A0": "Resolve terrain and publish contact bits.",
+        "04C2A9": "Use N from $F800 minus the post-contact speed in the expected falling range.",
+        "04C2AD": "Clamp a fall to eight pixels per visit.",
+        "04C2B1": "Accept bit two of either player contact byte.",
+        "04C2B9": "An airborne player goes to submission alone.",
+        "04C2BF": "A grounded player also needs body floor contact.",
+        "04C2C3": "Negative +$33 completes on the next admitted poll.",
+        "04C2C5": "Erase both velocity words even on the first setup.",
+        "04C2CD": "Clear gravity before advancing the sprite.",
+        "04C2CF": "Advance the animation.",
+        "04C2D3": "Run one visit of the common freeze, palette and burst machine.",
+        "04C2D7": "Return without rechecking +$33."
+      }
+    },
+    {
+      "at": "04C2D8",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Terminal room decision and shared retirement.",
+      "notes": {
+        "04C2D8": "Compare the stage with the rematch stage.",
+        "04C2DC": "Z selects the reload path.",
+        "04C2E0": "Write the stage-specific reward byte.",
+        "04C2E3": "Increment the stage signal from zero.",
+        "04C2E6": "Retire the body on either terminal path."
+      }
+    },
+    {
+      "at": "04C2EB",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Rematch completion.",
+      "notes": {
+        "04C2EB": "Set the negative reload signal.",
+        "04C2F1": "Merge bit three into the rematch mask.",
+        "04C2F4": "Join the shared retirement path."
+      }
+    },
+    {
+      "at": "04C2F6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Airborne return.",
+      "notes": {
+        "04C2F6": "Submit the current frame. Neither the animation tick nor the common callback executes here."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D at body",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Mode four selects defeat.",
+      "refs": [
+        "04BE9E"
+      ]
+    },
+    {
+      "base": "D at body",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Nested callback offset zero then two.",
+      "refs": [
+        "04C250",
+        "04C266"
+      ]
+    },
+    {
+      "base": "D at body",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Shared status zero, one and finally $FF.",
+      "refs": [
+        "04C262",
+        "04C2C1"
+      ]
+    },
+    {
+      "base": "D at body",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Sprite attributes and horizontal-facing bit six.",
+      "refs": [
+        "04C25B",
+        "04C26D",
+        "04C279"
+      ]
+    },
+    {
+      "base": "D at body",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal velocity.",
+      "refs": [
+        "04C285",
+        "04C2C7"
+      ]
+    },
+    {
+      "base": "D at body",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 upward speed.",
+      "refs": [
+        "04C28A",
+        "04C2A9",
+        "04C2AD",
+        "04C2C9"
+      ]
+    },
+    {
+      "base": "D at body",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Gravity $40 while resolving terrain.",
+      "refs": [
+        "04C29A",
+        "04C2CD"
+      ]
+    },
+    {
+      "base": "D at body",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Body floor contact bit two.",
+      "refs": [
+        "04C2BB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A03",
+      "size": 2,
+      "meaning": "Player contact pair. Either bit two admits the body check.",
+      "refs": [
+        "04C2B1",
+        "04C2B4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "Positive ordinary stage completion signal.",
+      "refs": [
+        "04C2E3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FC9",
+      "size": 1,
+      "meaning": "Ordinary stage-four completion byte.",
+      "refs": [
+        "04C2E0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD9",
+      "size": 1,
+      "meaning": "Rematch bit three.",
+      "refs": [
+        "04C2F1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04BEA7",
+      "width": 2,
+      "bank": "04",
+      "target": "04C250",
+      "use": "04BEA0",
+      "meaning": "Flame Stag defeat callback at offset four."
+    },
+    {
+      "at": "04C255",
+      "width": 2,
+      "bank": "04",
+      "target": "04C259",
+      "use": "04C252",
+      "meaning": "Offset zero sets the defeat pose and falls through to the poll."
+    },
+    {
+      "at": "04C257",
+      "width": 2,
+      "bank": "04",
+      "target": "04C294",
+      "use": "04C252",
+      "meaning": "Offset two resumes the poll without selecting the pose."
+    },
+    {
+      "at": "04C291",
+      "width": 3,
+      "target": "08C690",
+      "use": "04C290",
+      "meaning": "Install pose $14 and continue on this same visit."
+    },
+    {
+      "at": "04C29D",
+      "width": 3,
+      "target": "00D98D",
+      "use": "04C29C",
+      "meaning": "Apply movement."
+    },
+    {
+      "at": "04C2A1",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "04C2A0",
+      "meaning": "Resolve terrain and publish contact bits."
+    },
+    {
+      "at": "04C2D0",
+      "width": 3,
+      "target": "08C673",
+      "use": "04C2CF",
+      "meaning": "Advance the animation."
+    },
+    {
+      "at": "04C2D4",
+      "width": 3,
+      "target": "2ABFCB",
+      "use": "04C2D3",
+      "meaning": "Run one visit of the common freeze, palette and burst machine."
+    },
+    {
+      "at": "04C2D9",
+      "width": 3,
+      "target": "08E2DF",
+      "use": "04C2D8",
+      "meaning": "Compare the stage with the rematch stage."
+    },
+    {
+      "at": "04C2E7",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "04C2E6",
+      "meaning": "Retire the body on either terminal path."
+    },
+    {
+      "at": "04C2EC",
+      "width": 3,
+      "target": "08E2F1",
+      "use": "04C2EB",
+      "meaning": "Set the negative reload signal."
+    },
+    {
+      "at": "04C2F7",
+      "width": 3,
+      "target": "00D859",
+      "use": "04C2F6",
+      "meaning": "Submit the current frame. Neither the animation tick nor the common callback executes here."
+    }
+  ]
+}

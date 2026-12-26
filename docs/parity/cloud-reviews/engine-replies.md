@@ -650,3 +650,157 @@ window. The rule matches all 6,021,120 RGB5 pixels, including 1,329,664
 transparent BG3 samples. This tests the water operation over a measured
 lower image. It leaves independent lower-layer rendering, unsampled
 frames and XSharp scene parity open.
+
+## X3 stage 01, question 2
+
+Start with [the checkpoint sweep and the two doors](../native-code/x3/x3-shared-009b44.md).
+`test_x3_stage01_checkpoint.stage01_checkpoint` compares two histories.
+The CP0 control enters after the platform section at (2495,1439)
+with the camera at (2304,1280). It holds Right and supplies zero HP
+to the room actor just before t990. The CP1 control starts independently.
+These are CPU visits, and the precise phase of a running palette
+program depends on the earlier route.
+
+- First separate the strip crossing at `$00:DE3A` from the update
+  gate at `$02:FEEF`. At camera Y=1024, X 126→127 misses the
+  column. At 127→128 the three programs 03–05 are admitted. On
+  the opposite approach, 417→416 misses and 416→415 admits them.
+  At 127→128, Y 896 and 1185 miss, while 897 and 1184 pass.
+  At camera X=256, moving down admits at Y 881 and 912 but
+  misses at 880 and 913. Moving up admits at 1153 and 1184
+  but misses at 1152 and 1185.
+- The first visit arms the slots without a color write. Move only
+  the camera to (3100,1800) after admission. The three initial
+  programs can still write when the player is within
+  `256 ≤ X < 2943` and `256 ≤ Y < 1535`. Require nonzero
+  `$09FF & $7F` and clear `$1F5F & $80`. Bit zero of `$1F5F`
+  alone permits the write. At X 2943 the timers freeze. Returning
+  to X 2942 allows a pending advance.
+- Door 38 posts `$98/$9C/$9E` at t30/122/240. It restores its six
+  cells at 333. Door 42 posts at 1231/1323/1441 and restores its
+  cells at 1534. The transition to palette list 1 occurs at t960.
+  Both actor slots have retired by the following four samples.
+  At restart, both panels are closed but the second still has an
+  idle slot at `$1548` in phase 2.
+
+| Passage visit | X in pixels and 256ths | Image / marker | Palette list | `$0338` | Saved checkpoint |
+| ---: | --- | --- | ---: | --- | ---: |
+| 1603 | 2942 + 14/256 | 7 / 4 | 1 | `$04CA` | 0 |
+| 1604 | 2943 + 134/256 | 7 / 4 | 1 | `$04CA` | 0 |
+| 1605 | 2944 + 254/256 | 7 / 4 | 2 | `$0D90` | 0 |
+| 1606 | 2946 + 118/256 | 8 / 5 | 2 | `$0D90` | 1 |
+
+At Y=1439 the action stays `$04/$02`. Event 46 changes the list
+at `$39:C05A`. Event 49 requires integer X **above** 2944 for
+`$3D:FF59`. Even 2944 + 255/256 is insufficient. The three old
+programs retain their cursors during passage. Program 06 first
+loads its colors at X=3072. On restart only 06 is waiting.
+
+The CP1 path already holds list 2. Camera 1 starts at (2816,1280).
+Camera 2 starts at (1024,512), moves 16 pixels per axis per visit
+and settles at (896,608) in eight visits. X starts at (2880,1280),
+lands at Y=1439 on t21, enters `$22/$04` on t22, shows image
+zero with marker `$80` on t29 and goes idle at 30. Right from t40
+reaches X=2944 + 56/256 on t86. List 2 is requested again.
+The `$0320..03FF` digest for both paths after the switch is
+`dc787c08c8a91d6817744b4a3e84514797e3952406b10131478dd2d2faa19ba4`.
+
+A Windows rendering check can use BG1 world (2911,1404), tile
+descriptor `$269D`, color index `$1C` at screen (95,124) and
+camera (2816,1280). The earlier CP0 color differs from CP1.
+The CPU test establishes the palette buffer and a nontransparent
+tile sample. Check submission, priority, brightness and CGRAM
+upload separately before asserting the final screen color.
+
+## Water event selection in X2 and X3, question 1
+
+The [X2 controller](../native-code/x2/x2-pool-f653-20.md)
+uses type 1 ID `$20` in stage 03 (rows 1, 9, 121, 148), 0A (4)
+and 0C (6). Stage 0A keeps a fixed reference and delays the first
+scroll write. Otherwise `$1F40` takes precedence when nonzero.
+With zero and player Y at least 1024, the cutoffs X 384, 1568
+and 2528 select heights 626, 882, 1426 and 706 in order.
+Height and scroll publication have separate gates. Also inspect
+[the moving source](../native-code/x2/x2-pool-f653-1c.md)
+and the recorded [X2 layer comparison](linux-x2-water.json).
+
+For [X3](../native-code/x3/x3-shared-39b89f.md), stage 04 row 6
+has parameter `$80` and a foreground/OBJ band. Row 49 selects
+the high-priority BG3 window. Stages 0A (126) and 0B (22, 83)
+share its resource jobs. The 0A event can retire after its first
+table while leaving the display state behind. The 0B probes
+change indices 9, 10, 11 and 14 to `$38C2,$2840,$2840,$2840`.
+These are controlled event admissions. Later writers can change
+the colors again.
+
+For the stage 04 drain use `test_x3_water_math.water_drain`.
+Start the cleared room at (4560,1455), camera (4352,1280),
+with controller 49 and panel 98 active. Door requests occur at
+t18/110/228. Camera X reaches 4608 at 228, but the BG3
+horizontal shadow stays 4352 through t320. At t321 the panel
+retires and `$39:B7FD` arms height 1280. At t322–544 the first
+interior row moves from 1 to 223. At t545–575 no interior
+remains, `$BF=$FF21` and the physical water bit remains set.
+The window [0,0] still selects the first column. At t576
+`$39:B876` requests release and `$39:B821` removes the display
+and physical effects. At t577 the player is idle. Distinguish
+the 255-step hold, the collision query and actual scanout.
+
+## X2 ordinary stage bosses, question 3
+
+Use `test_x2_boss_victory.defeat_samples(image, stage, weapon=0)`.
+The [Crystal Snail notes](../native-code/x2/x2-shared-07bd4a.md)
+give the common timing and controlled inputs. Use the adult of
+Morph Moth, start Flame Stag at Y 560 and keep admitting the body
+with the player grounded. These fixtures start at a vulnerable
+receiver, bypassing the preceding AI. At t0 an aligned buster at
+`$10D8` hits the one-HP body at `$0D18`. Watch `$08:DB28` then
+`$08:DB36` for zero and `$80`. An initial HP of 24 instead leaves
+`$97`. Moving the shot right by 78 misses.
+
+| Stage and boss | First death packet | List pointer | Registration R | Burst | Mobile effect | Final palette | Room signal V | Player request / first handler |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 01 Morph Moth | 1 | `$0F:FB33` | 63 | 64 | 64 | 583 | 644 | 645 / 646 |
+| 02 Wire Sponge | 2 | `$0F:AE3C` | 63 | 64 | 64 | 583 | 645 | 646 / 647 |
+| 03 Bubble Crab | 0 | `$0E:ECD7` | 62 | 63 | 64 | 582 | 644 | 645 / 646 |
+| 04 Flame Stag | 1 | `$10:9A2C` | 89 | 90 | 92 | 609 | 671 | 672 / 673 |
+| 05 Magna Centipede | 1 | `$0F:C84D` | 62 | 63 | 64 | 582 | 644 | 645 / 646 |
+| 06 Crystal Snail | 0 | `$0E:CB8A` | 62 | 63 | 64 | 582 | 644 | 645 / 646 |
+| 07 Overdrive Ostrich | 0 | `$0F:F0FB` | 62 | 63 | 64 | 582 | 644 | 645 / 646 |
+| 08 Wheel Gator | 0 | `$10:D067` | 62 | 63 | 64 | 582 | 644 | 645 / 646 |
+
+The packet is the first new pose sent by `$00:D42A` to `$6227..29`.
+The device command reaches `$7E:2680` with device reads held at zero.
+This observation ends at the queue. A visible OBJ still needs Cx4
+and PPU confirmation. Wire Sponge and Flame Stag can submit the
+previous pose on t0. Moth submits twice on t2 and lands at t102.
+
+- Start the palette task at `$2A:C016` (R). The body in slot zero
+  runs before task `$20`. The task publishes `$0058=0,1,2,3,4,5,FF`
+  at offsets 0, 62, 154, 246, 368, 488 and 520. The linked test
+  replays those waits and runs all 32 final palette steps. The final
+  column for color refers to the buffer restoration and transfer
+  request. Test CGRAM and visible color separately.
+- Separate the first `$15:F9E3` burst at R+1 from the mobile `$09/$80`
+  request at `$2A:C0E3`. The latter needs status below three and a
+  multiple of four in `$09CC`. Here `$09CC=t`. On coincidence a
+  single free slot goes to the mobile effect. A failed burst still
+  consumes three random values.
+- The body sees the final task value at R+521. At R+581 it marks
+  completion. Morph Moth tests after the call. The others poll on
+  the following visit. The room sees `$1F36` on V. On V+1 look
+  for `$08:95DC` and action `$1A/$00`. On V+2 `$08:B0C2` first
+  runs and a grounded player enters `$1A/$04`.
+- With weapon `$0B`, Wire Sponge settles at t78, splits at 108,
+  emits a fragment at 114 and finishes drifting at 174. R becomes
+  175 and V becomes 757. Weapon `$14` uses the ordinary timing.
+  [Flame Stag](../native-code/x2/x2-shared-04c250.md) waits for
+  both floor flags. Holding the player off the floor to t101
+  moves registration to t101. Also test the [Crab contact order](../native-code/x2/x2-shared-07ca3d.md)
+  and [Ostrich hit gate](../native-code/x2/x2-shared-08e9e9.md).
+  Literal zero player HP and the fresh damage marker `$80` differ.
+
+Compare `Boss.ExplosionFinished` against R, the post-actor color
+write, V and both player visits separately. The reference build's
+542-update default has a different origin. A mismatch in constants
+alone cannot establish a latency difference.

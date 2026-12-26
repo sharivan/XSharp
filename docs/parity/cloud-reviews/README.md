@@ -20,6 +20,8 @@ in [execution.json](execution.json) to locate tested paths without a listing.
 The rows below preserve the original classifications for reproducible comparisons.
 
 See [X1 water and powered sections](../native-x1-stage-composition/README.md) for layer masks, color operands and ordered window samples.
+See the [actor headers](../native-actor-headers/README.md) for the first type 3 initializer and its resource keys.
+The [palette cycles](../native-palette-cycles/README.md) distinguish event selectors from directory entries and compare the exported programs.
 The [HDMA review](../native-hdma-tables/README.md) traces the sources and channel enables for windows, colors and screen transitions.
 For maps and terrain, see the [auxiliary X1 descriptors](../native-aux-maps/README.md)
 and the [palette changes at stage boundaries](../native-stage-palettes/README.md).

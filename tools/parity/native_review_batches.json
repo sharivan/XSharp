@@ -2149,5 +2149,103 @@
       "X3 04:C892": "x3-shared-04c7ff",
       "X3 04:C89C": "x3-shared-04c7ff"
     }
+  },
+  {
+    "title": "Stage 03 water selection, BG3 placement and moving heights",
+    "tests": "test_x2_water",
+    "targets": {
+      "X2 02:E389": "x2-pool-f653-20",
+      "X2 04:D924": "x2-pool-f653-1c",
+      "X2 2A:F533": "x2-pool-f59a-10",
+      "X2 29:D30E": "x2-pool-f653-36"
+    }
+  },
+  {
+    "title": "Boss damage, alternate defeat paths and the victory handoff",
+    "tests": "test_x2_boss_victory",
+    "targets": {
+      "X2 04:C250": "x2-shared-04c250",
+      "X2 04:C259": "x2-shared-04c250",
+      "X2 04:C294": "x2-shared-04c250",
+      "X2 07:BD4A": "x2-shared-07bd4a",
+      "X2 07:C2EF": "x2-shared-07ca3d",
+      "X2 07:C30A": "x2-shared-07ca3d",
+      "X2 07:C360": "x2-shared-07ca3d",
+      "X2 07:CA3D": "x2-shared-07ca3d",
+      "X2 08:E9DD": "x2-shared-08e9e9",
+      "X2 08:E9E9": "x2-shared-08e9e9",
+      "X2 08:F089": "x2-shared-08e9e9",
+      "X2 29:890B": "x2-actor-4b",
+      "X2 04:9CE7": "x2-wire-sponge",
+      "X2 04:C0C6": "x2-flame-stag",
+      "X2 04:ACB5": "x2-magna-centipede",
+      "X2 07:B630": "x2-crystal-snail",
+      "X2 03:B806": "x2-actor-3c"
+    }
+  },
+  {
+    "title": "Stage 01 traversal, restart, door closure and palette programs",
+    "tests": "test_x3_stage01_checkpoint",
+    "targets": {
+      "X3 00:9B44": "x3-shared-009b44",
+      "X3 00:9B5C": "x3-shared-009b44",
+      "X3 00:9B72": "x3-shared-009b44",
+      "X3 00:9C09": "x3-shared-009b44",
+      "X3 00:9C40": "x3-shared-009b44",
+      "X3 00:DE3A": "x3-shared-009b44",
+      "X3 00:DED3": "x3-shared-009b44",
+      "X3 00:DF75": "x3-shared-009b44",
+      "X3 02:FE6C": "x3-shared-009b44",
+      "X3 02:FED1": "x3-shared-009b44",
+      "X3 02:FEE1": "x3-shared-009b44",
+      "X3 02:FEEF": "x3-shared-009b44",
+      "X3 04:BC2D": "x3-shared-009b44",
+      "X3 04:BC80": "x3-shared-009b44",
+      "X3 01:E0F1": "x3-shared-009b44",
+      "X3 01:E182": "x3-shared-009b44",
+      "X3 01:E1D2": "x3-shared-009b44",
+      "X3 01:E217": "x3-shared-009b44",
+      "X3 01:E269": "x3-shared-009b44",
+      "X3 01:E053": "x3-shared-009b44",
+      "X3 39:C030": "x3-shared-009b44",
+      "X3 39:C05A": "x3-shared-009b44",
+      "X3 3D:FF1D": "x3-shared-009b44",
+      "X3 3D:FF59": "x3-shared-009b44",
+      "X3 00:A25B": "x3-shared-009b44",
+      "X3 01:806B": "x3-shared-009b44",
+      "X3 03:F6AD": "x3-shared-009b44",
+      "X3 04:861C": "x3-shared-009b44",
+      "X3 04:8637": "x3-shared-009b44",
+      "X3 04:8680": "x3-shared-009b44",
+      "X3 04:86CD": "x3-shared-009b44",
+      "X3 04:AF67": "x3-shared-009b44"
+    }
+  },
+  {
+    "title": "Water window and drain",
+    "tests": "test_x3_water_math",
+    "targets": {
+      "X3 39:B89F": "x3-shared-39b89f",
+      "X3 39:B6C4": "x3-shared-39b89f",
+      "X3 39:B6EB": "x3-shared-39b89f",
+      "X3 39:B78B": "x3-shared-39b89f",
+      "X3 39:B79A": "x3-shared-39b89f",
+      "X3 39:B7B2": "x3-shared-39b89f",
+      "X3 39:B7CC": "x3-shared-39b89f",
+      "X3 39:B7F3": "x3-shared-39b89f",
+      "X3 39:B81C": "x3-shared-39b89f",
+      "X3 39:B84F": "x3-shared-39b89f",
+      "X3 39:B861": "x3-shared-39b89f",
+      "X3 39:B876": "x3-shared-39b89f",
+      "X3 39:B885": "x3-shared-39b89f",
+      "X3 39:B9DF": "x3-shared-39b89f",
+      "X3 39:BA03": "x3-shared-39b89f",
+      "X3 39:BA4D": "x3-shared-39b89f",
+      "X3 39:BA6D": "x3-shared-39b89f",
+      "X3 39:BA84": "x3-shared-39b89f",
+      "X3 39:BAB5": "x3-shared-39b89f",
+      "X3 02:DF16": "x3-shared-39b89f",
+      "X3 03:8FE2": "x3-shared-39b89f"
+    }
   }
 ]

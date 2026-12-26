@@ -478,7 +478,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 
 ## X2
 
-[Call index](x2-calls.md). 93,705 distinct instruction addresses covering 212,854 bytes, 12,035 pointer locations and 10,816 field descriptions. Descriptions can refer to the same field in different contexts.
+[Call index](x2-calls.md). 93,865 distinct instruction addresses covering 213,244 bytes, 12,070 pointer locations and 10,859 field descriptions. Descriptions can refer to the same field in different contexts.
 
 | Review | Instructions | Fields | Pointers |
 | --- | ---: | ---: | ---: |
@@ -522,6 +522,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Bubble Crab creates small-slot ID $1C for a moving level and two transient variants](x2/x2-pool-f653-1c.md) | 296 | 18 | 37 |
 | [Bubble Crab projectile $09 links, spread and summon shields](x2/x2-pool-fa37-09.md) | 637 | 30 | 65 |
 | [Bubble Crab shield edge runs and BG2 transfer](x2/x2-service-07cff4.md) | 234 | 21 | 9 |
+| [Bubble Crab simultaneous contact, death pose and water shutdown](x2/x2-shared-07ca3d.md) | 40 | 12 | 11 |
 | [Bubble Crab summons, individual shields and the transition from ascent to pursuit](x2/x2-actor-25.md) | 384 | 38 | 70 |
 | [Bubble Splash orbit, visibility and receiver contacts](x2/x2-bubble-splash-orbit.md) | 120 | 17 | 20 |
 | [Building row and column transfers for the large inline queue](x2/x2-shared-00b441.md) | 349 | 19 | 11 |
@@ -569,6 +570,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Crystal Hunter hit admission, retained enemy and frozen platform](x2/x2-crystal-hunter.md) | 360 | 32 | 20 |
 | [Crystal Snail burst, capture latch and escape timing](x2/x2-pool-fa37-0b.md) | 533 | 48 | 31 |
 | [Crystal Snail checkpoint 4 and player state $18](x2/x2-additional-checkpoints-06.md) | 361 | 24 | 28 |
+| [Crystal Snail defeat, task publication and the eight stage clocks](x2/x2-shared-07bd4a.md) | 16 | 6 | 5 |
 | [Crystal Snail facing at the end of the opening animation](x2/x2-shared-07bdb4.md) | 11 | 3 | 2 |
 | [Crystal Snail five-step armor push before the flash update](x2/x2-shared-07bd97.md) | 20 | 4 | 1 |
 | [Crystal Snail flash reload, frame mask and expiry](x2/x2-shared-07bd72.md) | 34 | 5 | 2 |
@@ -610,6 +612,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Five $F0 call sites and their inherited argument bytes](x2/x2-shared-0084f5.md) | 138 | 10 | 31 |
 | [Five drive classes and the asymmetric speed limit on descents](x2/x2-shared-02a4ca.md) | 181 | 13 | 42 |
 | [Fixed stage-end palette controls outside the placement set](x2/x2-shared-00f4a4.md) | 71 | 7 | 4 |
+| [Flame Stag airborne defeat and the two landing gates](x2/x2-shared-04c250.md) | 71 | 12 | 12 |
 | [Flame Stag combat dispatch, forced choices and recoil](x2/x2-flame-stag.md) | 299 | 31 | 26 |
 | [Flame Stag followers and the two projectile trajectories](x2/x2-pool-fa37-1a.md) | 855 | 26 | 61 |
 | [Flame Stag trail companion and shared volley gate](x2/x2-pool-f653-26.md) | 262 | 16 | 22 |
@@ -741,6 +744,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Ostrich wall conversion, map changes and ramp contact](x2/x2-actor-52.md) | 398 | 34 | 40 |
 | [Overdrive Ostrich and the two extra stage 07 checkpoint selectors](x2/x2-additional-checkpoints-07.md) | 471 | 24 | 46 |
 | [Overdrive Ostrich blade release, aiming and slot allocation](x2/x2-overdrive-ostrich.md) | 190 | 25 | 25 |
+| [Overdrive Ostrich damage, recoil and first defeat submission](x2/x2-shared-08e9e9.md) | 56 | 13 | 10 |
 | [Overdrive Ostrich lower-route background switch](x2/x2-event-0e.md) | 305 | 31 | 22 |
 | [Overdrive Ostrich type 1 children, two rise rates and a timed follower](x2/x2-pool-f653-24.md) | 313 | 23 | 39 |
 | [Overdrive Rocket activation, boarding, flight and current-contact carry](x2/x2-shared-01cb41.md) | 158 | 17 | 27 |
@@ -1026,7 +1030,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 
 ## X3
 
-[Call index](x3-calls.md). 96,312 distinct instruction addresses covering 216,551 bytes, 12,470 pointer locations and 10,342 field descriptions. Descriptions can refer to the same field in different contexts.
+[Call index](x3-calls.md). 96,412 distinct instruction addresses covering 216,771 bytes, 12,482 pointer locations and 10,372 field descriptions. Descriptions can refer to the same field in different contexts.
 
 | Review | Instructions | Fields | Pointers |
 | --- | ---: | ---: | ---: |
@@ -1391,6 +1395,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Stage 00 opening camera effect and asynchronous setup](x3/x3-pool-f527-12.md) | 220 | 18 | 13 |
 | [Stage 00 scripted checkpoint selection](x3/x3-additional-checkpoints-00.md) | 668 | 22 | 67 |
 | [Stage 01 carrier and its timed actor $4F release](x3/x3-actor-2c.md) | 402 | 30 | 28 |
+| [Stage 01 checkpoint one after both doors and on restart](x3/x3-shared-009b44.md) | 601 | 15 | 23 |
 | [Stage 03 scrolling BG3 overlay](x3/x3-event-1e.md) | 296 | 23 | 24 |
 | [Stage 06 delayed terrain clear after a Triad Thunder field hit](x3/x3-actor-3c.md) | 431 | 22 | 29 |
 | [Stage 0C weapon-triggered pickup dispenser](x3/x3-actor-65.md) | 517 | 26 | 49 |
@@ -1419,6 +1424,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [The capsule resolves each solid before checking that piece’s expanded side box](x3/x3-shared-13c0b2.md) | 119 | 5 | 13 |
 | [The capsule spends one enemy slot and the hologram reverses facing in stages $06 and $0A](x3/x3-shared-13c591.md) | 104 | 10 | 19 |
 | [The posted defeat palette task advances $0058 before both three-flash groups](x3/x3-shared-0096f6.md) | 281 | 9 | 35 |
+| [The stage 04 water window, shared BG3 loads and the 255-step door drain](x3/x3-shared-39b89f.md) | 665 | 15 | 19 |
 | [Three Dr. Doppler helper variants and their shared owner word](x3/x3-pool-f527-06.md) | 381 | 35 | 35 |
 | [Three fixed armor records, one-time assembly setup and live pose mirroring](x3/x3-shared-00da7f.md) | 125 | 11 | 7 |
 | [Three linked actors follow commands from actor $5F](x3/x3-actor-44.md) | 253 | 25 | 27 |

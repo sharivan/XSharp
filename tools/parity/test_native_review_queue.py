@@ -189,6 +189,12 @@ class ReviewTests(unittest.TestCase):
         for game, ranges, count in (("X1", 36, 2448), ("X2", 2, 80), ("X3", 2, 80)):
             row = report["games"][game]
             self.assertEqual((row["hdmaRanges"], row["hdmaBytes"]), (ranges, count))
+        actor_keys = ("actorInitializations", "actorSetPairs", "actorHeaders", "actorHeaderBytes",
+                      "paletteCycleEvents", "paletteCycleSelectors", "paletteCycleBytes")
+        for game, expected in (("X1", (441, 871, 78, 156, 28, 30, 3788)),
+                               ("X2", (470, 1704, 64, 128, 123, 75, 5277)),
+                               ("X3", (506, 993, 65, 325, 189, 104, 6776))):
+            self.assertEqual(tuple(report["games"][game][k] for k in actor_keys), expected)
         inventory = report["frontier"]
         self.assertTrue(inventory["followUps"])
         for item in inventory["followUps"]:

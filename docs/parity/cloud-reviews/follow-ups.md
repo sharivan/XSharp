@@ -1,6 +1,6 @@
 # Additional routine probes
 
-After the [41 original assignments](status.md), 1417 additional test methods exercise the 1545 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
+After the [41 original assignments](status.md), 1458 additional test methods exercise the 1619 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
 
 Follow the entry link for the contract, dependencies, known engine differences and unanswered questions. The [JSON inventory](frontier.json) records every qualifying test name and local control-flow boundary. A local gap is a missing instruction before an exit or a jump to another contract. Open direct destinations remain in the [live queue](frontier.md).
 
@@ -1802,9 +1802,9 @@ Follow the entry link for the contract, dependencies, known engine differences a
 
 | Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
 | --- | --- | --- | --- | --- | ---: | --- | --- |
-| X2 | [`07:C310`](../native-code/x2/x2-shared-07c34d.md) | `07:C310` | `03C310` | 8/8 | 1 | 07:C338, 07:C360 | Compact Giga Crush windows from live room writers and Bubble Crab shield release |
-| X2 | [`07:C33F`](../native-code/x2/x2-shared-07c34d.md) | `07:C33F` | `03C33F` | 8/8 | 1 | 07:C360 | Compact Giga Crush windows from live room writers and Bubble Crab shield release |
-| X2 | [`07:C34D`](../native-code/x2/x2-shared-07c34d.md) | `07:C34D` | `03C34D` | 8/8 | 1 | 07:C360 | Compact Giga Crush windows from live room writers and Bubble Crab shield release |
+| X2 | [`07:C310`](../native-code/x2/x2-shared-07c34d.md) | `07:C310` | `03C310` | 8/8 | 1 | — | Compact Giga Crush windows from live room writers and Bubble Crab shield release |
+| X2 | [`07:C33F`](../native-code/x2/x2-shared-07c34d.md) | `07:C33F` | `03C33F` | 8/8 | 1 | — | Compact Giga Crush windows from live room writers and Bubble Crab shield release |
+| X2 | [`07:C34D`](../native-code/x2/x2-shared-07c34d.md) | `07:C34D` | `03C34D` | 8/8 | 1 | — | Compact Giga Crush windows from live room writers and Bubble Crab shield release |
 | X2 | [`08:9E96`](../native-code/x2/x2-shared-07c34d.md) | `08:9E96` | `041E96` | 8/8 | 4 | — | Compact Giga Crush windows from live room writers and Bubble Crab shield release |
 | X2 | [`08:A012`](../native-code/x2/x2-shared-07c34d.md) | `08:A012` | `042012` | 8/8 | 4 | — | Compact Giga Crush windows from live room writers and Bubble Crab shield release |
 | X2 | [`08:A0BD`](../native-code/x2/x2-shared-07c34d.md) | `08:A0BD` | `0420BD` | 8/8 | 4 | — | Compact Giga Crush windows from live room writers and Bubble Crab shield release |
@@ -1921,7 +1921,7 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X3 | [`00:88C4`](../native-code/x3/x3-shared-0081e2.md) | `00:88C4` | `0008C4` | 8/8 | 2 | — | Cold task continuation and the first stage-zero DMA source |
 | X3 | [`00:9149`](../native-code/x3/x3-shared-0081e2.md) | `00:9149` | `001149` | 8/8 | 1 | — | Cold task continuation and the first stage-zero DMA source |
 | X3 | [`00:9ACA`](../native-code/x3/x3-shared-0081e2.md) | `00:9ACA` | `001ACA` | 8/8 | 1 | — | Cold task continuation and the first stage-zero DMA source |
-| X3 | [`00:A295`](../native-code/x3/x3-shared-0081e2.md) | `00:A295` | `002295` | 8/8 | 1 | 00:A2AA | Cold task continuation and the first stage-zero DMA source |
+| X3 | [`00:A295`](../native-code/x3/x3-shared-0081e2.md) | `00:A295` | `002295` | 8/8 | 1 | 00:A2CD | Cold task continuation and the first stage-zero DMA source |
 | X3 | [`00:B4B2`](../native-code/x3/x3-shared-0081e2.md) | `00:B4B2` | `0034B2` | 16/16 | 2 | — | Cold task continuation and the first stage-zero DMA source |
 | X3 | [`00:B812`](../native-code/x3/x3-shared-0081e2.md) | `00:B812` | `003812` | 8/16 | 2 | — | Cold task continuation and the first stage-zero DMA source |
 | X3 | [`00:832C`](../native-code/x3/x3-shared-00832c.md) | `00:832C` | `00032C` | 8/8 | 3 | — | Opening palette sequence and the interrupted index push |
@@ -2053,5 +2053,99 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X3 | [`04:C88C`](../native-code/x3/x3-shared-04c7ff.md) | `04:C88C` | `02488C` | 8/16 | 1 | — | Slope bases resample an upper cell and can recurse through several rows |
 | X3 | [`04:C892`](../native-code/x3/x3-shared-04c7ff.md) | `04:C892` | `024892` | 8/16 | 3 | — | Slope bases resample an upper cell and can recurse through several rows |
 | X3 | [`04:C89C`](../native-code/x3/x3-shared-04c7ff.md) | `04:C89C` | `02489C` | 8/16 | 2 | — | Slope bases resample an upper cell and can recurse through several rows |
+
+## Stage 03 water selection, BG3 placement and moving heights
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`02:E389`](../native-code/x2/x2-pool-f653-20.md) | `02:E389` | `016389` | 8/8 | 7 | — | BG3 waterline bands and duplicate suppression |
+| X2 | [`04:D924`](../native-code/x2/x2-pool-f653-1c.md) | `04:D924` | `025924` | 8/8 | 4 | — | Bubble Crab creates small-slot ID $1C for a moving level and two transient variants |
+| X2 | [`2A:F533`](../native-code/x2/x2-pool-f59a-10.md) | `2A:F533` | `157533` | 8/8 | 1 | — | Stage 03 waterline descent and camera hold |
+| X2 | [`29:D30E`](../native-code/x2/x2-pool-f653-36.md) | `29:D30E` | `14D30E` | 8/8 | 1 | — | Stage $03 camera convergence and ID $36 handoff |
+
+## Boss damage, alternate defeat paths and the victory handoff
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`04:C250`](../native-code/x2/x2-shared-04c250.md) | `04:C250` | `024250` | 8/8 | 5 | — | Flame Stag airborne defeat and the two landing gates |
+| X2 | [`04:C259`](../native-code/x2/x2-shared-04c250.md) | `04:C259` | `024259` | 8/8 | 4 | — | Flame Stag airborne defeat and the two landing gates |
+| X2 | [`04:C294`](../native-code/x2/x2-shared-04c250.md) | `04:C294` | `024294` | 8/8 | 5 | — | Flame Stag airborne defeat and the two landing gates |
+| X2 | [`07:BD4A`](../native-code/x2/x2-shared-07bd4a.md) | `07:BD4A` | `03BD4A` | 8/8 | 5 | — | Crystal Snail defeat, task publication and the eight stage clocks |
+| X2 | [`07:C2EF`](../native-code/x2/x2-shared-07ca3d.md) | `07:C2EF` | `03C2EF` | 8/8 | 2 | — | Bubble Crab simultaneous contact, death pose and water shutdown |
+| X2 | [`07:C30A`](../native-code/x2/x2-shared-07ca3d.md) | `07:C30A` | `03C30A` | 8/8 | 6 | — | Bubble Crab simultaneous contact, death pose and water shutdown |
+| X2 | [`07:C360`](../native-code/x2/x2-shared-07ca3d.md) | `07:C360` | `03C360` | 8/8 | 6 | — | Bubble Crab simultaneous contact, death pose and water shutdown |
+| X2 | [`07:CA3D`](../native-code/x2/x2-shared-07ca3d.md) | `07:CA3D` | `03CA3D` | 8/8 | 4 | — | Bubble Crab simultaneous contact, death pose and water shutdown |
+| X2 | [`08:E9DD`](../native-code/x2/x2-shared-08e9e9.md) | `08:E9DD` | `0469DD` | 8/8 | 1 | — | Overdrive Ostrich damage, recoil and first defeat submission |
+| X2 | [`08:E9E9`](../native-code/x2/x2-shared-08e9e9.md) | `08:E9E9` | `0469E9` | 8/8 | 5 | — | Overdrive Ostrich damage, recoil and first defeat submission |
+| X2 | [`08:F089`](../native-code/x2/x2-shared-08e9e9.md) | `08:F089` | `047089` | 8/8 | 3 | — | Overdrive Ostrich damage, recoil and first defeat submission |
+| X2 | [`29:890B`](../native-code/x2/x2-actor-4b.md) | `29:890B` | `14890B` | 8/16 | 4 | — | Morph Moth adult handoff, wing link, scatter, beam and defeat |
+| X2 | [`04:9CE7`](../native-code/x2/x2-wire-sponge.md) | `04:9CE7` | `021CE7` | 8/8 | 4 | — | Wire Sponge attack choices and storm timing |
+| X2 | [`04:C0C6`](../native-code/x2/x2-flame-stag.md) | `04:C0C6` | `0240C6` | 8/8 | 6 | — | Flame Stag combat dispatch, forced choices and recoil |
+| X2 | [`04:ACB5`](../native-code/x2/x2-magna-centipede.md) | `04:ACB5` | `022CB5` | 8/8 | 4 | — | Magna Centipede event routing and attack selection |
+| X2 | [`07:B630`](../native-code/x2/x2-crystal-snail.md) | `07:B630` | `03B630` | 8/8 | 6 | — | Crystal Snail shell recovery, kick dispatch and time gates |
+| X2 | [`03:B806`](../native-code/x2/x2-actor-3c.md) | `03:B806` | `01B806` | 8/8 | 4 | — | Wheel Gator admission, combat and rematch routing |
+
+## Stage 01 traversal, restart, door closure and palette programs
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`00:9B44`](../native-code/x3/x3-shared-009b44.md) | `00:9B44` | `001B44` | 8/8 | 3 | — | Stage 01 checkpoint one after both doors and on restart |
+| X3 | [`00:9B5C`](../native-code/x3/x3-shared-009b44.md) | `00:9B5C` | `001B5C` | 8/8 | 3 | — | Stage 01 checkpoint one after both doors and on restart |
+| X3 | [`00:9B72`](../native-code/x3/x3-shared-009b44.md) | `00:9B72` | `001B72` | 16/8 | 3 | — | Stage 01 checkpoint one after both doors and on restart |
+| X3 | [`00:9C09`](../native-code/x3/x3-shared-009b44.md) | `00:9C09` | `001C09` | 8/8 | 2 | — | Stage 01 checkpoint one after both doors and on restart |
+| X3 | [`00:9C40`](../native-code/x3/x3-shared-009b44.md) | `00:9C40` | `001C40` | 8/8 | 1 | — | Stage 01 checkpoint one after both doors and on restart |
+| X3 | [`00:DE3A`](../native-code/x3/x3-shared-009b44.md) | `00:DE3A` | `005E3A` | 8/8 | 4 | — | Stage 01 checkpoint one after both doors and on restart |
+| X3 | [`00:DED3`](../native-code/x3/x3-shared-009b44.md) | `00:DED3` | `005ED3` | 16/16 | 4 | — | Stage 01 checkpoint one after both doors and on restart |
+| X3 | [`00:DF75`](../native-code/x3/x3-shared-009b44.md) | `00:DF75` | `005F75` | 8/16 | 4 | — | Stage 01 checkpoint one after both doors and on restart |
+| X3 | [`02:FE6C`](../native-code/x3/x3-shared-009b44.md) | `02:FE6C` | `017E6C` | 8/8 | 3 | — | Stage 01 checkpoint one after both doors and on restart |
+| X3 | [`02:FED1`](../native-code/x3/x3-shared-009b44.md) | `02:FED1` | `017ED1` | 8/8 | 3 | — | Stage 01 checkpoint one after both doors and on restart |
+| X3 | [`02:FEE1`](../native-code/x3/x3-shared-009b44.md) | `02:FEE1` | `017EE1` | 8/8 | 2 | — | Stage 01 checkpoint one after both doors and on restart |
+| X3 | [`02:FEEF`](../native-code/x3/x3-shared-009b44.md) | `02:FEEF` | `017EEF` | 8/8 | 3 | — | Stage 01 checkpoint one after both doors and on restart |
+| X3 | [`04:BC2D`](../native-code/x3/x3-shared-009b44.md) | `04:BC2D` | `023C2D` | 8/8 | 2 | — | Stage 01 checkpoint one after both doors and on restart |
+| X3 | [`04:BC80`](../native-code/x3/x3-shared-009b44.md) | `04:BC80` | `023C80` | 16/8 | 2 | — | Stage 01 checkpoint one after both doors and on restart |
+| X3 | [`01:E0F1`](../native-code/x3/x3-shared-009b44.md) | `01:E0F1` | `00E0F1` | 8/8 | 1 | — | Stage 01 checkpoint one after both doors and on restart |
+| X3 | [`01:E182`](../native-code/x3/x3-shared-009b44.md) | `01:E182` | `00E182` | 8/8 | 1 | — | Stage 01 checkpoint one after both doors and on restart |
+| X3 | [`01:E1D2`](../native-code/x3/x3-shared-009b44.md) | `01:E1D2` | `00E1D2` | 8/8 | 1 | — | Stage 01 checkpoint one after both doors and on restart |
+| X3 | [`01:E217`](../native-code/x3/x3-shared-009b44.md) | `01:E217` | `00E217` | 8/8 | 1 | — | Stage 01 checkpoint one after both doors and on restart |
+| X3 | [`01:E269`](../native-code/x3/x3-shared-009b44.md) | `01:E269` | `00E269` | 8/8 | 1 | — | Stage 01 checkpoint one after both doors and on restart |
+| X3 | [`01:E053`](../native-code/x3/x3-shared-009b44.md) | `01:E053` | `00E053` | 8/8 | 1 | — | Stage 01 checkpoint one after both doors and on restart |
+| X3 | [`39:C030`](../native-code/x3/x3-shared-009b44.md) | `39:C030` | `1CC030` | 8/8 | 1 | — | Stage 01 checkpoint one after both doors and on restart |
+| X3 | [`39:C05A`](../native-code/x3/x3-shared-009b44.md) | `39:C05A` | `1CC05A` | 8/8 | 1 | — | Stage 01 checkpoint one after both doors and on restart |
+| X3 | [`3D:FF1D`](../native-code/x3/x3-shared-009b44.md) | `3D:FF1D` | `1EFF1D` | 8/8 | 2 | — | Stage 01 checkpoint one after both doors and on restart |
+| X3 | [`3D:FF59`](../native-code/x3/x3-shared-009b44.md) | `3D:FF59` | `1EFF59` | 8/8 | 2 | — | Stage 01 checkpoint one after both doors and on restart |
+| X3 | [`00:A25B`](../native-code/x3/x3-shared-009b44.md) | `00:A25B` | `00225B` | 8/8 | 3 | 00:A2CD | Stage 01 checkpoint one after both doors and on restart |
+| X3 | [`01:806B`](../native-code/x3/x3-shared-009b44.md) | `01:806B` | `00806B` | 8/16 | 3 | — | Stage 01 checkpoint one after both doors and on restart |
+| X3 | [`03:F6AD`](../native-code/x3/x3-shared-009b44.md) | `03:F6AD` | `01F6AD` | 16/8 | 1 | — | Stage 01 checkpoint one after both doors and on restart |
+| X3 | [`04:861C`](../native-code/x3/x3-shared-009b44.md) | `04:861C` | `02061C` | 8/8 | 1 | 04:862B, 04:862F | Stage 01 checkpoint one after both doors and on restart |
+| X3 | [`04:8637`](../native-code/x3/x3-shared-009b44.md) | `04:8637` | `020637` | 8/8 | 1 | — | Stage 01 checkpoint one after both doors and on restart |
+| X3 | [`04:8680`](../native-code/x3/x3-shared-009b44.md) | `04:8680` | `020680` | 8/8 | 1 | 04:86A7 | Stage 01 checkpoint one after both doors and on restart |
+| X3 | [`04:86CD`](../native-code/x3/x3-shared-009b44.md) | `04:86CD` | `0206CD` | 8/8 | 1 | — | Stage 01 checkpoint one after both doors and on restart |
+| X3 | [`04:AF67`](../native-code/x3/x3-shared-009b44.md) | `04:AF67` | `022F67` | 8/8 | 1 | — | Stage 01 checkpoint one after both doors and on restart |
+
+## Water window and drain
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`39:B89F`](../native-code/x3/x3-shared-39b89f.md) | `39:B89F` | `1CB89F` | 8/8 | 8 | — | The stage 04 water window, shared BG3 loads and the 255-step door drain |
+| X3 | [`39:B6C4`](../native-code/x3/x3-shared-39b89f.md) | `39:B6C4` | `1CB6C4` | 8/8 | 9 | — | The stage 04 water window, shared BG3 loads and the 255-step door drain |
+| X3 | [`39:B6EB`](../native-code/x3/x3-shared-39b89f.md) | `39:B6EB` | `1CB6EB` | 8/8 | 8 | — | The stage 04 water window, shared BG3 loads and the 255-step door drain |
+| X3 | [`39:B78B`](../native-code/x3/x3-shared-39b89f.md) | `39:B78B` | `1CB78B` | 8/8 | 8 | — | The stage 04 water window, shared BG3 loads and the 255-step door drain |
+| X3 | [`39:B79A`](../native-code/x3/x3-shared-39b89f.md) | `39:B79A` | `1CB79A` | 8/8 | 8 | — | The stage 04 water window, shared BG3 loads and the 255-step door drain |
+| X3 | [`39:B7B2`](../native-code/x3/x3-shared-39b89f.md) | `39:B7B2` | `1CB7B2` | 8/8 | 8 | — | The stage 04 water window, shared BG3 loads and the 255-step door drain |
+| X3 | [`39:B7CC`](../native-code/x3/x3-shared-39b89f.md) | `39:B7CC` | `1CB7CC` | 8/8 | 8 | — | The stage 04 water window, shared BG3 loads and the 255-step door drain |
+| X3 | [`39:B7F3`](../native-code/x3/x3-shared-39b89f.md) | `39:B7F3` | `1CB7F3` | 8/8 | 8 | — | The stage 04 water window, shared BG3 loads and the 255-step door drain |
+| X3 | [`39:B81C`](../native-code/x3/x3-shared-39b89f.md) | `39:B81C` | `1CB81C` | 8/8 | 1 | — | The stage 04 water window, shared BG3 loads and the 255-step door drain |
+| X3 | [`39:B84F`](../native-code/x3/x3-shared-39b89f.md) | `39:B84F` | `1CB84F` | 8/8 | 2 | — | The stage 04 water window, shared BG3 loads and the 255-step door drain |
+| X3 | [`39:B861`](../native-code/x3/x3-shared-39b89f.md) | `39:B861` | `1CB861` | 8/8 | 1 | — | The stage 04 water window, shared BG3 loads and the 255-step door drain |
+| X3 | [`39:B876`](../native-code/x3/x3-shared-39b89f.md) | `39:B876` | `1CB876` | 8/8 | 1 | — | The stage 04 water window, shared BG3 loads and the 255-step door drain |
+| X3 | [`39:B885`](../native-code/x3/x3-shared-39b89f.md) | `39:B885` | `1CB885` | 8/8 | 4 | — | The stage 04 water window, shared BG3 loads and the 255-step door drain |
+| X3 | [`39:B9DF`](../native-code/x3/x3-shared-39b89f.md) | `39:B9DF` | `1CB9DF` | 8/8 | 1 | — | The stage 04 water window, shared BG3 loads and the 255-step door drain |
+| X3 | [`39:BA03`](../native-code/x3/x3-shared-39b89f.md) | `39:BA03` | `1CBA03` | 8/8 | 1 | — | The stage 04 water window, shared BG3 loads and the 255-step door drain |
+| X3 | [`39:BA4D`](../native-code/x3/x3-shared-39b89f.md) | `39:BA4D` | `1CBA4D` | 8/8 | 1 | — | The stage 04 water window, shared BG3 loads and the 255-step door drain |
+| X3 | [`39:BA6D`](../native-code/x3/x3-shared-39b89f.md) | `39:BA6D` | `1CBA6D` | 8/8 | 1 | — | The stage 04 water window, shared BG3 loads and the 255-step door drain |
+| X3 | [`39:BA84`](../native-code/x3/x3-shared-39b89f.md) | `39:BA84` | `1CBA84` | 8/8 | 8 | — | The stage 04 water window, shared BG3 loads and the 255-step door drain |
+| X3 | [`39:BAB5`](../native-code/x3/x3-shared-39b89f.md) | `39:BAB5` | `1CBAB5` | 8/8 | 8 | — | The stage 04 water window, shared BG3 loads and the 255-step door drain |
+| X3 | [`02:DF16`](../native-code/x3/x3-shared-39b89f.md) | `02:DF16` | `015F16` | 16/8 | 2 | — | The stage 04 water window, shared BG3 loads and the 255-step door drain |
+| X3 | [`03:8FE2`](../native-code/x3/x3-shared-39b89f.md) | `03:8FE2` | `018FE2` | 8/16 | 2 | — | The stage 04 water window, shared BG3 loads and the 255-step door drain |
 
 Add the entry, canonical review and test module to `tools/parity/native_review_batches.json` and run `python -B tools/parity/native_review_queue.py --write`. A skipped test, a mocked entry or a stale address cannot satisfy the execution check.

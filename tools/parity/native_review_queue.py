@@ -26,6 +26,8 @@ import native_stage_jobs as jobs
 import native_aux_maps as auxiliary
 import native_stage_palettes as palettes
 import native_hdma_tables as hdma
+import native_actor_headers as actor_headers
+import native_palette_cycles as cycles
 import native_resource_streams as streams
 from native_probe import Probe
 import verified_movies
@@ -350,6 +352,21 @@ def coverage(games):
         lines.append(f"| {game} | {row['auxiliaryMapBytes']:,} | {row['paletteBytes']:,} | "
                      f"{row['palettePrograms']:,} | {row['paletteRequests']:,} | {row['paletteTransfers']:,} | "
                      f"{row['paletteCrossings']:,} | {row['paletteDifferences']:,} |")
+    lines += ["", "### Actor initialization and palette cycles", "",
+              "The [type 3 actor study](parity/native-actor-headers/README.md) counts placed "
+              "events that reached the initializer in a controlled first visit. Header bytes "
+              "also include direct tests of dispatch slots. A matching resource set supplies "
+              "a possible mapping, not proof of its presence during play.", "",
+              "The [palette cycles](parity/native-palette-cycles/README.md) cover type 1 ID "
+              "`$33`. Counts include directory selectors without placements and the reads before "
+              "a probe stopped. Both reports can overlap other documented ranges.", "",
+              "| Game | Initializations | Event/set pairs | Distinct headers | Header bytes | Cycle events | Selectors | Cycle bytes |",
+              "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
+    for game, row in rows.items():
+        lines.append(f"| {game} | {row['actorInitializations']:,} | {row['actorSetPairs']:,} | "
+                     f"{row['actorHeaders']:,} | {row['actorHeaderBytes']:,} | "
+                     f"{row['paletteCycleEvents']:,} | {row['paletteCycleSelectors']:,} | "
+                     f"{row['paletteCycleBytes']:,} |")
     lines += ["", "### HDMA sources within the documented bytes", "",
               "The [HDMA review](parity/native-hdma-tables/README.md) follows the producers, "
               "descriptors, staged data and channel enables. The counts cover distinct source "
@@ -530,6 +547,18 @@ def build(images, *, check_history=False):
                            paletteTransfers=sum(palette["transfers"].values()),
                            paletteBytes=sum(s["length"] for s in palette["ranges"]),
                            paletteCrossings=palette["transitions"], paletteDifferences=palette["differences"])
+    header_files = actor_headers.documents(images)
+    cycle_files = cycles.documents(images)
+    asm.verify(header_files, actor_headers.DEST)
+    asm.verify(cycle_files, cycles.DEST)
+    for game, row in games.items():
+        filename = game.lower() + ".json"
+        headers = json.loads(header_files[filename])["counts"]
+        cycle = json.loads(cycle_files[filename])["counts"]
+        row.update(actorHeaderBytes=headers["headerBytes"], actorHeaders=headers["distinctHeaders"],
+                   actorInitializations=headers["placements"]["initialized"],
+                   actorSetPairs=headers["placementSetPairs"], paletteCycleBytes=cycle["bytes"],
+                   paletteCycleEvents=cycle["events"], paletteCycleSelectors=cycle["selectors"])
     hdma_files = hdma.documents(images)
     asm.verify(hdma_files, hdma.DEST)
     for game, row in games.items():
