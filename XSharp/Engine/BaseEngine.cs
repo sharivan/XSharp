@@ -1307,6 +1307,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             PrecacheNativeSettingsPresentation();
         PrecacheHUDLayoutImages();
         PrepareHighwayLighting();
+        RestoreX2DefeatTiles(pendingDevicePalettes);
         if (clock.IsRunning) simulationClock.Reset();
         pendingDevicePalettes = null;
     }
@@ -3521,6 +3522,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         {
             RenderBackgroundPalette = RenderForegroundPalette = null;
             flashSteps = 0;
+            x2ActorTint = null;
             highwayIntensity = null;
             renderingShakenWorld = false;
         }
@@ -4371,6 +4373,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 PrecacheNativeSoundContext(game, context);
         CompleteLevelPrecache();
         savedPalettes?.Apply(this);
+        RestoreX2DefeatTiles(savedPalettes);
     }
 
     public void Serialize(BinaryWriter writer)

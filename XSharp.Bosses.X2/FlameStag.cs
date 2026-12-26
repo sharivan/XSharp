@@ -102,7 +102,7 @@ public sealed class FlameStag : Boss, ICameraShakeSource
             TrailActive = trail,
             CheckBelowGrab = static (x, y) => FlameStagTerrain.SolidBelowGrab(x, y, MaterialAt),
             ResolveContacts = ResolveContacts,
-            DefeatEffectStatus = ExplodingFrameCounter >= 521 ? (byte)0xFF : ExplodingFrameCounter >= 489 ? (byte)5 : (byte)0
+            DefeatEffectStatus = X2DefeatStatus
         }, static probe => FlameStagTerrain.Resolve(probe, MaterialAt));
 
         var flags = result.Signals;

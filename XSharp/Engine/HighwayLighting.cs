@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies.Bosses;
 using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.Entities.HUD;
 using XSharp.Engine.Graphics;
@@ -17,6 +18,10 @@ public abstract partial class BaseEngine
     private HighwayPalette escapeForeground, escapeBackground;
     private HighwayPalette[] flashPalettes;
     private int flashSteps;
+    private HighwayPalette[] x2DefeatPalettes;
+    private Boss x2DefeatOwner;
+    private int x2DefeatCount;
+    private X2DefeatPalette? x2ActorTint;
     private HighwayLight highwayLight;
     private PowerPlantLight[] plantLights = [];
     private X3IntroPulse[] introPulses = [];
@@ -29,6 +34,14 @@ public abstract partial class BaseEngine
     private void PrepareHighwayLighting()
     {
         DisposeHighwayLighting();
+        if (Entities.OfType<Boss>().Any(boss => boss.UsesX2Defeat))
+        {
+            // Tile planes, four OBJ banks and the boss's combined atlas.
+            x2DefeatPalettes = new HighwayPalette[7];
+            for (int i = 0; i < x2DefeatPalettes.Length; i++)
+                x2DefeatPalettes[i] = new HighwayPalette(CreatePalette(
+                    CreateEmptyTexture(256, 1, Format.A8R8G8B8), -1, $"X2 defeat {i}", 256));
+        }
         if (Entities.OfType<IStagePaletteFlash>().Any())
         {
             // $02:E219/$02:E232 cover CGRAM 16..127 and 192..223.
@@ -69,6 +82,11 @@ public abstract partial class BaseEngine
 
     private void DisposeHighwayLighting()
     {
+        if (x2DefeatPalettes != null)
+            foreach (var entry in x2DefeatPalettes) entry?.Target.Dispose();
+        x2DefeatPalettes = null;
+        x2DefeatOwner = null;
+        x2ActorTint = default;
         if (flashPalettes != null)
             foreach (var entry in flashPalettes) entry?.Target.Dispose();
         flashPalettes = null;
@@ -94,6 +112,8 @@ public abstract partial class BaseEngine
 
     private void BeginHighwayLighting()
     {
+        if (x2DefeatPalettes != null)
+            BeginX2DefeatPalette();
         flashSteps = flashPalettes != null && Boss is IStagePaletteFlash flash ? flash.WhiteSteps : 0;
         if (flashSteps > 0)
         {
@@ -133,9 +153,59 @@ public abstract partial class BaseEngine
             RenderForegroundPalette = highwayPalettes[0].Apply(ForegroundPalette, level);
     }
 
+    internal int[] CaptureX2DefeatTiles()
+    {
+        if (x2DefeatOwner == null || x2DefeatOwner != Boss || !x2DefeatOwner.Exploding)
+            return null;
+        var saved = new int[256];
+        x2DefeatPalettes[0].SaveColors(saved.AsSpan(0, 128));
+        x2DefeatPalettes[1].SaveColors(saved.AsSpan(128));
+        return saved;
+    }
+
+    internal void RestoreX2DefeatTiles(LevelPaletteSnapshot snapshot)
+    {
+        if (snapshot?.X2DefeatTiles is not { } saved || x2DefeatPalettes == null ||
+            Boss is not { Exploding: true, UsesX2Defeat: true } boss)
+            return;
+        x2DefeatOwner = boss;
+        x2DefeatCount = boss.ExplodingFrameCounter - 1;
+        if (ForegroundPalette != null) x2DefeatPalettes[0].RestoreColors(ForegroundPalette, saved.AsSpan(0, 128));
+        if (BackgroundPalette != null) x2DefeatPalettes[1].RestoreColors(BackgroundPalette, saved.AsSpan(128));
+    }
+
+    private void BeginX2DefeatPalette()
+    {
+        x2ActorTint = default;
+        if (Boss is not { Exploding: true, UsesX2Defeat: true, ExplodingFrameCounter: <= 521 } boss)
+        {
+            x2DefeatOwner = null;
+            return;
+        }
+
+        int count = boss.ExplodingFrameCounter - 1;
+        if (boss != x2DefeatOwner || count < x2DefeatCount)
+            foreach (var entry in x2DefeatPalettes) entry.ResetSnapshot();
+        x2DefeatOwner = boss;
+        x2DefeatCount = count;
+        var (tiles, actors) = X2DefeatPalette.At(count);
+        x2ActorTint = actors;
+        if (ForegroundPalette != null)
+            RenderForegroundPalette = x2DefeatPalettes[0].ApplyDefeat(ForegroundPalette, tiles, 128);
+        if (BackgroundPalette != null)
+            RenderBackgroundPalette = x2DefeatPalettes[1].ApplyDefeat(BackgroundPalette, tiles, 128);
+    }
+
     internal Palette WorldSpritePalette(Sprite sprite)
     {
         var source = sprite.Palette;
+        if (x2ActorTint is { } tint && source != null)
+        {
+            if (sprite == x2DefeatOwner)
+                return x2DefeatPalettes[6].ApplyDefeat(source, tint, 256);
+            if (sprite.OriginalObjectPalette is byte obj && obj is >= 4 and <= 7)
+                return x2DefeatPalettes[obj - 2].ApplyDefeat(source, tint, 16);
+        }
         if (flashSteps > 0 && source != null && sprite.OriginalObjectPalette is 4 or 5)
             return flashPalettes[sprite.OriginalObjectPalette.Value - 2].Apply(source, flashSteps);
         if (!highwayIntensity.HasValue || source == null || sprite.OriginalObjectPalette is not byte bank ||
@@ -154,6 +224,55 @@ public abstract partial class BaseEngine
         private Palette source;
         private long revision;
         private (int Red, int Green, int Blue) intensity;
+        private X2DefeatPalette? lastDefeatTint;
+
+        internal void ResetSnapshot() => source = null;
+
+        internal void SaveColors(Span<int> colors)
+        {
+            for (int i = 0; i < colors.Length; i++)
+                colors[i] = original[i].ToBgra();
+        }
+
+        internal void RestoreColors(Palette palette, ReadOnlySpan<int> colors)
+        {
+            CopySource(palette);
+            for (int i = 0; i < colors.Length; i++)
+                original[i] = Color.FromBgra(colors[i]);
+            revision = long.MinValue;
+            lastDefeatTint = null;
+        }
+
+        internal Palette ApplyDefeat(Palette palette, X2DefeatPalette tint, int length)
+        {
+            // $00:93B7 saves the starting colors once. Animation revisions
+            // during this defeat must not change the restoration baseline.
+            if (source != palette)
+            {
+                CopySource(palette);
+                lastDefeatTint = default;
+            }
+            if (tint == default && revision == palette.ContentRevision)
+                return palette;
+            if (tint != lastDefeatTint)
+            {
+                Span<Color> colors = stackalloc Color[256];
+                original.CopyTo(colors);
+                tint.Apply(colors[..length]);
+                Target.SetColors(0, colors);
+                lastDefeatTint = tint;
+            }
+            return Target;
+        }
+
+        private void CopySource(Palette palette)
+        {
+            int length = System.Math.Min(original.Length, palette.Capacity);
+            palette.CopyColors(original.AsSpan(0, length));
+            original.AsSpan(length).Clear();
+            source = palette;
+            revision = palette.ContentRevision;
+        }
 
         internal Palette Apply(Palette palette, int level) =>
             Apply(palette, (level, level, neutral ? level : level >> 1));
@@ -165,11 +284,7 @@ public abstract partial class BaseEngine
 
             if (source != palette || revision != palette.ContentRevision)
             {
-                int length = System.Math.Min(original.Length, palette.Capacity);
-                palette.CopyColors(original.AsSpan(0, length));
-                original.AsSpan(length).Clear();
-                source = palette;
-                revision = palette.ContentRevision;
+                CopySource(palette);
                 intensity = default;
             }
             if (amount == intensity)

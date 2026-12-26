@@ -373,57 +373,11 @@ public abstract class Boss : Enemy
                 }
             }
 
-            // $84:A793..A9EE flashes for three two-tick pairs. Palette
-            // components change by one 5-bit level on each active step.
             bool x1 = UseX1DefeatSequence;
-            int tick = ExplodingFrameCounter;
-            int flashStart = x1 ? 120 : 150;
-            if (tick >= flashStart && tick < flashStart + 12)
-            {
-                int frame = tick - flashStart;
-                if (frame % 4 is 0 or 1)
-                {
-                    Engine.FadingControl.FadingLevel = new Vector4(1, 1, 1, 0);
-                    Engine.FadingControl.FadingColor = Color.White;
-                }
-                else
-                {
-                    Engine.FadingControl.FadingLevel = Vector4.Zero;
-                }
-            }
-            else if (x1 ? tick is >= 132 and <= 192 : tick is >= 165 and < 225)
-            {
-                float fadingLevel = x1 ? ((tick - 130) / 2) / 31f : (tick - 165) / 59f;
+            if (!UsesX2Defeat)
+                AdvanceDefeatFading(x1, ExplodingFrameCounter);
 
-                var level = new Vector4(fadingLevel, fadingLevel, fadingLevel, 0);
-
-                Engine.World.ForegroundLayout.FadingControl.FadingLevel = level;
-                Engine.World.ForegroundLayout.FadingControl.FadingColor = Color.White;
-
-                Engine.World.BackgroundLayout.FadingControl.FadingLevel = level;
-                Engine.World.BackgroundLayout.FadingControl.FadingColor = Color.White;
-
-                FadingControl.FadingLevel = new Vector4(fadingLevel, fadingLevel, fadingLevel, 0);
-                FadingControl.FadingColor = Color.Black;
-            }
-            else if (x1 ? tick is >= 283 and <= 313 : tick is >= 355 and < 385)
-            {
-                float fadingLevel = x1 ? (tick - 282) / 31f : (tick - 355) / 29f;
-                FadingControl.FadingLevel = new Vector4(1, 1, 1, fadingLevel);
-                FadingControl.FadingColor = Color.Transparent;
-            }
-            else if (x1 ? tick is >= 353 and <= 413 : tick is >= 390 and < 422)
-            {
-                float fadingLevel = x1 ? (30 - (tick - 353) / 2) / 31f : 1 - (tick - 390) / 31f;
-                var level = new Vector4(fadingLevel, fadingLevel, fadingLevel, 0);
-
-                Engine.World.ForegroundLayout.FadingControl.FadingLevel = level;
-                Engine.World.ForegroundLayout.FadingControl.FadingColor = Color.White;
-
-                Engine.World.BackgroundLayout.FadingControl.FadingLevel = level;
-                Engine.World.BackgroundLayout.FadingControl.FadingColor = Color.White;
-            }
-            else if (ExplosionFinished)
+            if (ExplosionFinished)
             {
                 Exploding = false;
                 if (holdingDefeatedPlayer)
@@ -439,6 +393,71 @@ public abstract class Boss : Enemy
             ExplodingFrameCounter++;
             if (ExplodingFrameCounter == (x1 ? 314 : EXPLOSION_ORIGIN_OFFSETS.Length * 5))
                 PlayExplosionEnd();
+        }
+    }
+
+    internal bool UsesX2Defeat => !UseX1DefeatSequence && SoundGame == XSharp.Engine.Content.OriginalGame.X2;
+
+    // The encounter reads $0058 after the base update increments the counter.
+    protected byte X2DefeatStatus => X2DefeatPalette.Status(ExplodingFrameCounter - 1);
+
+    public override void Render(IRenderTarget target)
+    {
+        // $2A:C02C stops submitting the body when the task reaches five.
+        if (Exploding && UsesX2Defeat && X2DefeatStatus >= 5)
+            return;
+        base.Render(target);
+    }
+
+    private void AdvanceDefeatFading(bool x1, int tick)
+    {
+        // $84:A793..A9EE flashes for three two-tick pairs. Palette
+        // components change by one 5-bit level on each active step.
+        int flashStart = x1 ? 120 : 150;
+        if (tick >= flashStart && tick < flashStart + 12)
+        {
+            int frame = tick - flashStart;
+            if (frame % 4 is 0 or 1)
+            {
+                Engine.FadingControl.FadingLevel = new Vector4(1, 1, 1, 0);
+                Engine.FadingControl.FadingColor = Color.White;
+            }
+            else
+            {
+                Engine.FadingControl.FadingLevel = Vector4.Zero;
+            }
+        }
+        else if (x1 ? tick is >= 132 and <= 192 : tick is >= 165 and < 225)
+        {
+            float fadingLevel = x1 ? ((tick - 130) / 2) / 31f : (tick - 165) / 59f;
+
+            var level = new Vector4(fadingLevel, fadingLevel, fadingLevel, 0);
+
+            Engine.World.ForegroundLayout.FadingControl.FadingLevel = level;
+            Engine.World.ForegroundLayout.FadingControl.FadingColor = Color.White;
+
+            Engine.World.BackgroundLayout.FadingControl.FadingLevel = level;
+            Engine.World.BackgroundLayout.FadingControl.FadingColor = Color.White;
+
+            FadingControl.FadingLevel = new Vector4(fadingLevel, fadingLevel, fadingLevel, 0);
+            FadingControl.FadingColor = Color.Black;
+        }
+        else if (x1 ? tick is >= 283 and <= 313 : tick is >= 355 and < 385)
+        {
+            float fadingLevel = x1 ? (tick - 282) / 31f : (tick - 355) / 29f;
+            FadingControl.FadingLevel = new Vector4(1, 1, 1, fadingLevel);
+            FadingControl.FadingColor = Color.Transparent;
+        }
+        else if (x1 ? tick is >= 353 and <= 413 : tick is >= 390 and < 422)
+        {
+            float fadingLevel = x1 ? (30 - (tick - 353) / 2) / 31f : 1 - (tick - 390) / 31f;
+            var level = new Vector4(fadingLevel, fadingLevel, fadingLevel, 0);
+
+            Engine.World.ForegroundLayout.FadingControl.FadingLevel = level;
+            Engine.World.ForegroundLayout.FadingControl.FadingColor = Color.White;
+
+            Engine.World.BackgroundLayout.FadingControl.FadingLevel = level;
+            Engine.World.BackgroundLayout.FadingControl.FadingColor = Color.White;
         }
     }
 

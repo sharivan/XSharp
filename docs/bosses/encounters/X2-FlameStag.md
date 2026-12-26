@@ -1,5 +1,56 @@
 # X2 Flame Stag integration
 
+## Ordinary X2 defeat palette
+
+The regular encounter calls the shared task at `$00:93A8` with `$1F72` clear.
+The timeline below comes from the X2 CPU tests reviewed at research commit
+`3710007c`. A count measures requested waits since the task first ran.
+The boss adapter sees the completed step after the base increment, so its
+counter is one higher. Rendering the same step again consumes no time.
+
+| Count | Tile words 0–127 | Object words 192–255 | Status at end |
+| --- | --- | --- | --- |
+| 0–62 | Raise blue every two counts starting at 2 | Same | 1 |
+| 70, 80, 90 | Two counts of white each | Same | 1 |
+| 94–154 | Raise green every two counts | Hold | 2 |
+| 162, 172, 182 | Two counts of white each | Same | 2 |
+| 186–246 | Raise red every two counts | Darken all channels to black | 3 |
+| 308–368 | Hold white | Raise all channels to white | 4 |
+| 488 | Last hold | Stop drawing body and request cue 29 | 5 |
+| 489–520 | Restore from saved colors plus 31 down to 0 | Same | FF |
+
+Selected instructions and data flow
+
+```asm
+00:93A8  STZ $0058      ; Clear the shared status on entry
+00:93B7  MVN $00,$7F    ; Save $0300..03FF at $7F:A400
+00:93C3  MVN $00,$7F    ; Save $0480..04FF at $7F:A500
+00:93D0  JSR $816B      ; Wait two counts per ramp step
+00:93E1  JSR $9545      ; Saturate each five-bit channel
+00:93FC  JSR $95FA      ; First group of three pulses
+00:9424  JSR $95FA      ; Second group
+00:9453  JSR $95A3      ; Clamp the actor subtraction to zero
+00:949C  INC $0058      ; Release $2A:C02C at status five
+00:94AC  JSR $951D      ; Restart each restoration step from the snapshot
+00:94CF  SBC #$0421     ; Subtract one from each component of the delta
+00:94DB  STA $0058      ; Publish FF after applying the zero delta
+```
+
+XSharp keeps the two tile planes in separate textures and filters the four
+participating object banks plus the boss atlas. The unmodified palettes
+remain available to menus and HUDs. The optional `X2DefeatTiles` array in
+the palette save extension carries both pre-effect tile ranges through
+reload or device recreation. Older states fall back to the restored live
+colors. The body uses its existing indexed atlas.
+
+`X2DefeatPaletteTests.cs` compares the direct calculation to incremental
+channel updates for 32 starting colors at each of 521 counts. The DX9
+Flame Stag test checks a 32 by 32 grid inside the arena at 20 distinct
+counts plus a repeated sample across a save restoration. These are
+regional color checks. Pixel parity with the console remains unverified.
+The alternate task at `$2A:D8B2` with nonzero `$1F72` can exit at status
+four on count 246 and needs its own caller before enabling that route.
+
 Static review of the supplied X2 USA image and XSharp.LevelSandbox/Assets/Levels/X2 packages.
 Addresses are hexadecimal bank and offset. Stage numbers and map coordinates are decimal. This pre-integration survey is complemented by the [stage 04 implementation and validation](../review/flame-stag/README.md).
 

@@ -139,21 +139,75 @@ internal static class FlameStagSmoke
         ShootDownTo(0);
         Require(boss.Control.Mode == Body.Behavior.Defeat && player.InputLocked, "X was not locked on defeat.");
         Until(() => boss.Exploding, 250, "Explosion never began.");
-        Advance(488);
+        int[] samples = [0, 62, 69, 70, 71, 72, 80, 90, 150, 162, 172, 182, 184, 246, 308, 368, 487];
+        int checkedPalettes = 0;
+        (int, int, int) beforeReload = default;
+        foreach (int count in samples)
+        {
+            Advance(count + 1 - boss.ExplodingFrameCounter);
+            var counts = MeasurePalette(count);
+            if (count == 184)
+            {
+                using var defeat = new MemoryStream();
+                using (var writer = new BinaryWriter(defeat, Encoding.UTF8, true)) engine.Serialize(writer);
+                Advance(62);
+                beforeReload = MeasurePalette(246);
+                defeat.Position = 0;
+                using (var reader = new BinaryReader(defeat, Encoding.UTF8, true)) engine.Deserialize(reader);
+                frame -= 62;
+                player = engine.Player;
+                camera = engine.Camera;
+                boss = engine.Entities.OfType<FlameStag>().Single(b => b.Alive);
+                Require(boss.ExplodingFrameCounter == 185 && ReferenceEquals(engine.Boss, boss), "Lost defeat state.");
+            }
+            else if (count == 246)
+                Require(counts == beforeReload, "Defeat colors changed after restore.");
+        }
         Require(!sounds.Contains(0x29), "Early effect cue.");
         Tick();
         Require(sounds.Contains(0x29) && boss.Control.Phase == Body.Step.WaitForEnd, "Missing effect cue.");
-        Advance(32);
+        MeasurePalette(488);
+        Advance(31);
+        MeasurePalette(519);
+        Tick();
+        MeasurePalette(520);
         Require(boss.Control.Phase == Body.Step.Fade && boss.Control.Timer == 60, "Incorrect fade gate.");
         Until(() => !boss.Alive, 70, "Boss did not clear.");
         Require(!engine.Entities.OfType<FlameStagShot>().Any(s => s.Alive), "Stray child after defeat.");
         Console.WriteLine(JsonSerializer.Serialize(new
         {
             flameStag = true, admitted, descent, wall, landing, filling, battle, volley, dash, powered, grab,
-            cleared = frame, noRom = engine.ROMPath == null
+            cleared = frame, checkedPalettes, noRom = engine.ROMPath == null
         }));
         replay.Verify(engine);
         return 0;
+
+        (int, int, int) MeasurePalette(int count)
+        {
+            Require(boss.ExplodingFrameCounter == count + 1, "Defeat palette clock diverged.");
+            using var surface = ((DX9Engine)engine).Device.GetRenderTarget(0);
+            using var stream = SharpDX.Direct3D9.Surface.ToStream(surface, SharpDX.Direct3D9.ImageFileFormat.Png);
+            using var image = new System.Drawing.Bitmap(stream);
+            int blue = 0, white = 0, black = 0, total = 0;
+            for (int x = 32; x < 224; x += 6)
+            for (int y = 16; y < 208; y += 6)
+            {
+                var pixel = image.GetPixel((2 * x + 1) * image.Width / 512, (2 * y + 1) * image.Height / 448);
+                if (pixel.B >= 247) blue++;
+                if (pixel.R >= 247 && pixel.G >= 247 && pixel.B >= 247) white++;
+                if (pixel.R < 8 && pixel.G < 8 && pixel.B < 8) black++;
+                total++;
+            }
+            // Most of this interior grid is tile scenery. The player, effects
+            // and both HUDs can keep their own colors during a pulse.
+            bool saturated = count is 70 or 71 or 80 or 90 or 162 or 172 or 182 or >= 246 and <= 488;
+            bool blueRaised = count is >= 62 and <= 488;
+            Require((saturated ? white > total * 9 / 10 : white < total / 10) &&
+                (blueRaised ? blue > total * 9 / 10 : blue < total / 10) && black < total / 10,
+                $"Palette {count} has {blue} blue, {white} white and {black} black samples of {total}.");
+            checkedPalettes++;
+            return (blue, white, black);
+        }
 
         string Observe() => $"{boss.Control.Mode}/{boss.Control.Phase}/{boss.Control.Animation}/{boss.Control.AnimationAge}/" +
             $"{boss.Origin}/{boss.Velocity}/{boss.Health}/{player.Origin}/{player.Velocity}/{camera.LeftTop}/{engine.RNG.Value}/" +
