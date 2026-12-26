@@ -99,6 +99,9 @@ public sealed class PressDisposer : Boss, IBackgroundScrollSource
     protected override void OnThink()
     {
         bool dying = Exploding;
+        // $13:CCC5 runs map program $0D on the first defeat visit,
+        // before $13:CCE6 toggles BG2. The lethal scan keeps the old floor.
+        if (dying && ExplodingFrameCounter == 0) Convey(false);
         base.OnThink();
         if (dying)
         {
@@ -221,7 +224,6 @@ public sealed class PressDisposer : Boss, IBackgroundScrollSource
     protected override void OnDying()
     {
         Engine.Player?.ReleaseCapture(this, Vector.NULL_VECTOR);
-        Convey(false);
         if (NozzleOpen) SetNozzle(false);
         if (TetherOpen) SetTether(false);
         Control.Defeat();
