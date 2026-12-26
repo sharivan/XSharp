@@ -4,6 +4,7 @@ using XSharp.Engine.Content;
 using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Parity;
 using XSharp.Engine.Players;
 using Xunit;
 
@@ -132,6 +133,47 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal(new SnesBusterChargeControl.State(0, 0, 1, 2, 4, 0, 2), player.NativeBusterChargeState);
         slot[0x58] = 7;
         Assert.Throws<InvalidDataException>(() => player.RestoreMovieCharge(OriginalGame.X3, slot));
+    }
+
+    [Theory]
+    [InlineData(OriginalGame.X2, true)]
+    [InlineData(OriginalGame.X3, true)]
+    [InlineData(OriginalGame.X2, false)]
+    [InlineData(OriginalGame.X3, false)]
+    public void MovieStartRetainsOnlyVacantWeaponFractions(OriginalGame game, bool bounded)
+    {
+        var player = PrepareEquippedX3Arms(game == OriginalGame.X2 ? "x2" : "x3");
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.RNG))!.SetValue(engine, new RNG(1));
+        Set("aliveEntities", new EntitySet<Entity>());
+        engine.UseOriginalObjectSlots = bounded;
+        var ram = new byte[8192];
+        ram[0x9D9] = ram[0x9DB] = 2;
+        ram[0x9FF] = ram[game == OriginalGame.X2 ? 0x1FD1 : 0x1FD2] = 16;
+        // Moth, reaching the capsule. $10D8 is free but still has +04 and +07.
+        ram[0x10DC] = 64;
+        ram[0x10DF] = 16;
+        // An unsupported live actor must neither reserve nor seed a vacant slot.
+        ram[0x1118] = 1;
+        ram[0x111C] = 81;
+        ram[0x111F] = 34;
+        var movie = DemoMovieTests.SavedMovie(1, "|..|............|", ram, cx4Game: game);
+        var start = Assert.IsType<BizHawkStart>(movie.BizHawk);
+        Assert.Equal(game, start.Game);
+        engine.ApplyBizHawkStart(start, player.Origin);
+        var slots = game == OriginalGame.X2 ? engine.X2WeaponPool() : engine.X3WeaponPool();
+        if (!bounded)
+        {
+            Assert.Null(slots);
+            Assert.DoesNotContain(engine.Entities.OfType<SnesObjectPoolController>(), s => s.StartAddress == 0x10D8);
+            return;
+        }
+        Assert.True(slots.Pool.TryAllocate(301, out var first));
+        Assert.Equal(new SnesObjectSlot(0x10D8, 64, 16), first);
+        Assert.True(slots.Pool.TryAllocate(302, out var second));
+        Assert.Equal(new SnesObjectSlot(0x1118, 0, 0), second);
+        var other = game == OriginalGame.X2 ? engine.X3WeaponPool() : engine.X2WeaponPool();
+        Assert.True(other.Pool.TryAllocate(303, out var separate));
+        Assert.Equal(new SnesObjectSlot(0x10D8, 0, 0), separate);
     }
 
     [Theory]

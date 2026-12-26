@@ -57,17 +57,57 @@ With XSHARP_TEST_X2_CAPTURES or XSHARP_TEST_X3_CAPTURES set, the Windows
 regression runner passes each capture folder to LevelSmoke via
 `--movie-held-charge=<folder>`. Only sample zero supplies player state.
 The paired X2/X3 clock can hold a task on a repeated capture. Each sample checks the
-input cursor, charge and palette registers, stock, selected weapon, absence
-of shots, HP, facing, controller, presentation image, subpixel position,
+input cursor, charge and palette registers, stock, selected weapon, active
+shots, HP, facing, controller, presentation image, subpixel position,
 velocity and camera. The check includes countdowns for idle, walk and air
 cells. It compares the selected image before drawing. It does not compare
 composited pixels, all entities or complete movies.
 
 | Recording | Inclusive range | Last action covered |
 | --- | --- | --- |
-| Moth Stage (reaching the capsule) | 0–266 | Two task holds, two magnetic-field jump releases, both landings and weapon changes through Spin Wheel |
+| Moth Stage (reaching the capsule) | 0–282 | Three task holds, three magnetic-field releases, weapon changes, charged Spin Wheel and all eight fragments |
 | Catfish Stage (heart tank) | 0–63 | Dash off the ledge and fall before wall contact |
 | Catfish Stage (climbing to body armor) | 0–99 | Second dash jump before the arm shot |
+
+### Weapon allocation after a saved start
+
+With original object slots enabled, X2 and X3 each own nine $40-byte
+weapon records at $10D8..$1317. The allocator tests word +$00 for zero.
+The two coordinate words start at +$05 and +$08. Each has a fractional
+byte immediately before it. A new shot inherits the **free record's**
+fractions, even when the player's position and facing have changed.
+
+~~~asm
+00:DB02  REP #$30          ; X2, 16-bit first-free search
+00:DB04  LDX #$10D8
+00:DB07  LDA $0000,X
+00:DB0A  BEQ $DAFF         ; X is the free record
+07:8978  JSL $01892B       ; charged Spin Wheel, parent only
+01:8955  STA $05           ; gun X word, preserves +$04
+01:895E  STA $08           ; gun Y word, preserves +$07
+07:8A1F  JSL $00DB02       ; repeat for children numbered 8 down to 1
+07:8A48  STA $0005,X       ; parent integer X plus child offset
+07:8A51  STA $0008,X       ; parent integer Y plus child offset
+02:D8C6  LDX #$10D8        ; X3, separate address space
+02:D8C9  LDA $0000,X
+01:8BFE  STA $0008,X       ; X3 gun Y word after looking up the player image
+01:8C1C  STA $0005,X       ; X3 gun X word after applying facing
+~~~
+
+In Moth the free first record contains ($40,$10) at sample zero.
+The parent at 267 appears at (1390.25,896.0625) and consumes two units.
+It can hit at 268 and draws at 269. Sample 281 allocates the other eight
+records. Sample 282 repeats this task. The smoke test checks addresses,
+subpixel positions, speeds, contact state, visibility, image, script and
+countdown for each actor. At 283 the player and weapons have advanced
+but camera X is still 1250. At 284 the camera writes 1253 without a
+new player update. The comparison stops before this split task.
+
+X3's first free X fractions are $58 in Frost Shield, $68 in Tornado Fang
+and $98 in both of the Catfish recordings above. The new actors still
+have these values at samples 168, 276, 265 and 107 respectively. These
+observations concern allocation only. Partial import skips occupied source
+records and existing destination owners. It never reserves a phantom shot.
 
 ### X2 jump release under the magnetic field
 

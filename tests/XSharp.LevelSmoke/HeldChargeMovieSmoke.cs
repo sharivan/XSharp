@@ -5,6 +5,7 @@ using XSharp.Engine.Content;
 using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Parity;
 using XSharp.Engine.Players;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -21,6 +22,8 @@ internal static class HeldChargeMovieSmoke
     private static readonly PropertyInfo Air = PlayerProperty("AirPresentation");
     private static readonly PropertyInfo Walk = PlayerProperty("WalkingPresentationIndex");
     private static readonly PropertyInfo WalkTimer = PlayerProperty("WalkingPresentationTicks");
+    private static readonly PropertyInfo WheelSlot = typeof(X2SpecialWeapon)
+        .GetProperty("WeaponSlot", BindingFlags.Instance | BindingFlags.NonPublic)!;
 
     private static (int Image, int? Ticks) MovementPose(Player x)
     {
@@ -60,7 +63,7 @@ internal static class HeldChargeMovieSmoke
         int Word(int offset) => BinaryPrimitives.ReadUInt16LittleEndian(sample.AsSpan(offset));
         int samples = Word(0x9EC) switch
         {
-            0xA4D1 => 267, // Moth, through the hold preceding the Spin Wheel release
+            0xA4D1 => 283, // Moth, through the first eight fragments and the following task hold
             0xCEC3 => 64,  // Catfish, heart tank through the first airborne descent
             0xCEBD => 100, // Catfish, climb to body armor up to the arm shot
             _ => throw new InvalidDataException("Unexpected starting position in the idle animation.")
@@ -71,8 +74,8 @@ internal static class HeldChargeMovieSmoke
             string clock = Path.Combine(folder, "scene-memory.bin");
             engine.Console.Enqueue($"playdemo \"{source}\" partial --clock \"{clock}\" --inputs {samples - 1}");
             engine.Console.AdvanceFrame();
-            if (engine.Demo.Mode != DemoMode.Playback || engine.Demo.CapturedHolds != 2)
-                throw new InvalidDataException("Moth requires a paired prefix with both observed task holds.");
+            if (engine.Demo.Mode != DemoMode.Playback || engine.Demo.CapturedHolds != 3)
+                throw new InvalidDataException("Moth requires a paired prefix with three observed task holds.");
         }
         else
         {
@@ -86,14 +89,53 @@ internal static class HeldChargeMovieSmoke
                 mismatches.TryAdd(field, $"{field} at {frame}: {detail}");
         }
 
+        void CheckWheel(Weapon[] active)
+        {
+            int count = sample[0xA0D];
+            Check(active.Length == count && count == (frame < 281 ? 1 : 9), "weapon count", $"{active.Length} vs {count}");
+            var seen = new HashSet<int>();
+            foreach (var weapon in active)
+            {
+                if (weapon is not X2SpinWheelWeapon { Charged: true } wheel)
+                {
+                    Check(false, "weapon actor", weapon.GetType().Name);
+                    continue;
+                }
+                var slot = (SnesObjectSlot)WheelSlot.GetValue(wheel)!;
+                int address = slot.Address;
+                int fragment = wheel.FragmentNumber;
+                var actual = wheel.ChargedState;
+                if (!seen.Add(address) || address != 0x10D8 + (fragment == 0 ? 0 : 9 - fragment) * 64 ||
+                    sample[address] != 1 || sample[address + 10] != 0x13 || sample[address + 11] != fragment)
+                {
+                    Check(false, "weapon slot", $"fragment {fragment} in {address:X4}");
+                    continue;
+                }
+                int expectedX = (Word(address + 5) << 8) | sample[address + 4];
+                int expectedY = (Word(address + 8) << 8) | sample[address + 7];
+                Check(actual.X == expectedX && actual.Y == expectedY && wheel.Origin ==
+                    new Vector(FixedSingle.FromSubpixels(expectedX), FixedSingle.FromSubpixels(expectedY)),
+                    "wheel position", $"{address:X4} ({actual.X},{actual.Y}) vs ({expectedX},{expectedY})");
+                Check(actual.Vx == (short)Word(address + 0x1A) && actual.Vy == (short)Word(address + 0x1C),
+                    "wheel velocity", $"{address:X4} ({actual.Vx},{actual.Vy})");
+                Check(actual.Alive && actual.Fragment == fragment && actual.Routine == sample[address + 1] &&
+                    actual.Phase == sample[address + 3] && actual.CanDamage == (sample[address + 0x30] == 0),
+                    "wheel controller", $"{address:X4} {actual}");
+                int image = sample[address + 0x17] & 127;
+                Check(actual.Script == Word(address + 0x14) && actual.Remaining == sample[address + 0x13] &&
+                    actual.Visible == ((sample[address + 14] & 128) != 0) && wheel.Visible == actual.Visible &&
+                    wheel.CurrentAnimation.CurrentFrame == image, "wheel pose", $"{address:X4} {actual}, frame {wheel.CurrentAnimation.CurrentFrame} vs {image}");
+            }
+        }
+
         // Compare the initial hold through movement. No later sample is
         // supplied to the player, camera, palette or animation controllers.
         for (; frame < samples && frame <= movie.FrameCount; frame++)
         {
             byte previousTask = sample[0x9CB];
             scene.ReadExactly(sample);
-            if ((Word(0xA0E) & 0x4000) == 0)
-                break;
+            bool released = start.Game == OriginalGame.X2 && frame >= 267;
+            Check(((Word(0xA0E) & 0x4000) != 0) == !released, "fire input", $"{Word(0xA0E):X4}");
             if (frame > 0)
             {
                 long before = engine.FrameCounter;
@@ -124,8 +166,17 @@ internal static class HeldChargeMovieSmoke
             };
             Check(engine.SelectedSpecialWeapon?.Id == weapon, "weapon", $"{engine.SelectedSpecialWeapon?.Id} vs {weapon}");
             Check(state == expected, "charge", $"{state} vs {expected}");
-            Check(!x.Shooting && !engine.Entities.OfType<Weapon>().Any(w => w.Alive && !w.MarkedToRemove),
-                "shot", $"unexpected shot during hold, shooting={x.Shooting}");
+            var active = engine.Entities.OfType<Weapon>().Where(w => w.Alive && !w.MarkedToRemove).ToArray();
+            Check(x.Shooting == (sample[0xA55] != 0) && x.Shooting == released && (active.Length != 0) == released,
+                "shot", $"shooting={x.Shooting}, {active.Length} active");
+            if (start.Game == OriginalGame.X2 && engine.SelectedSpecialWeapon is { Id: BaseEngine.SpinWheelWeaponId } spin)
+            {
+                int energy = engine.GetWeaponEnergy(spin.Id);
+                int expectedEnergy = (Word(0x1FC0) & 0x3FFF) * spin.EnergyUnitsPerPoint / 256;
+                Check(energy == expectedEnergy, "energy", $"{energy} vs {expectedEnergy}");
+            }
+            if (released)
+                CheckWheel(active);
             Check(x.Origin == position, "position", $"{x.Origin} vs {position}");
             Check(x.Velocity == velocity, "velocity", $"{x.Velocity} vs {velocity}");
             Check(engine.Camera.LeftTop == camera, "camera", $"{engine.Camera.LeftTop} vs {camera}");

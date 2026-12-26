@@ -32,19 +32,25 @@ public class DemoMovieTests
         writer.Write(value);
     }
 
-    internal static DemoMovie SavedMovie(byte stage, string input, byte[]? x3Ram = null, byte[]? x1EventTable = null)
+    internal static DemoMovie SavedMovie(byte stage, string input, byte[]? cx4Ram = null, byte[]? x1EventTable = null,
+        OriginalGame cx4Game = OriginalGame.X3)
     {
-        int offset = x3Ram == null ? 0x2F048 : 0x33048;
-        string revision = x3Ram == null ? "C65216760BA99178100A10D98457CF11496C2097" : "B226F7EC59283B05C1E276E2F433893F45027CAC";
+        var (offset, levelAddress, revision) = (cx4Ram == null ? OriginalGame.X1 : cx4Game) switch
+        {
+            OriginalGame.X1 => (0x2F048, 0x1F7A, "C65216760BA99178100A10D98457CF11496C2097"),
+            OriginalGame.X2 => (0x33048, 0x1FAD, "637079014421563283CDED6AEAA0604597B2E33C"),
+            OriginalGame.X3 => (0x33048, 0x1FAE, "B226F7EC59283B05C1E276E2F433893F45027CAC"),
+            _ => throw new ArgumentOutOfRangeException(nameof(cx4Game))
+        };
         byte[] state = new byte[offset + (x1EventTable == null ? 8192 : 0x10000)];
         "ActivatedWaterboxHost_v1"u8.CopyTo(state);
         ReadOnlySpan<byte> timing = [6,1,0,0,84,5,0,0,225,0,0,0,0,0,0,0,6,1,0,0,84,5,0,0];
         timing.CopyTo(state.AsSpan(offset - timing.Length));
-        x3Ram?.CopyTo(state, offset);
-        state[offset + (x3Ram == null ? 0x1F7A : 0x1FAE)] = stage;
+        cx4Ram?.CopyTo(state, offset);
+        state[offset + levelAddress] = stage;
         if (x1EventTable != null)
         {
-            Assert.Null(x3Ram);
+            Assert.Null(cx4Ram);
             Assert.Equal(2048, x1EventTable.Length);
             state[offset + 0xBA9] = 2;
             x1EventTable.CopyTo(state, offset + 0xF800);

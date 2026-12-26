@@ -247,6 +247,14 @@ namespace XSharp.Engine
                         light.RestoreIntro(ram, start.ReadyFrames > 0 ? new X1StageOpening(start.ReadyFrames) : null);
                 cameraY = RestoreX1CameraState(ram, start.CameraX, start.CameraY, position.X.Floor());
             }
+            else if (!start.LoadingCheckpoint && start.Game is OriginalGame.X2 or OriginalGame.X3)
+            {
+                // X2 $01:892B and X3 $01:8BA0 replace only the pixel words.
+                // Seed +04/+07 before the first shot. The pools share addresses
+                // but not owners. An interrupted load still has the old scene.
+                var weapons = start.Game == OriginalGame.X2 ? X2WeaponPool() : X3WeaponPool();
+                weapons?.Pool.RestoreVacantRecords(ram);
+            }
             // Changing the arm part can reset charge, so restore charge last.
             EquipArmor(start.Armor);
             if (start.Game == OriginalGame.X3)
