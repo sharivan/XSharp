@@ -1,0 +1,289 @@
+{
+  "id": "x2-shared-29c447",
+  "title": "Zero, post-combat player rendezvous and approach reversal",
+  "game": "X2",
+  "summary": "Entry `$29:C447` at file offset `$14C447` in the unheadered image. A positive weapon hit leaving fewer than two HP routes the $68 actor to mode eight with one HP. Its existing 60-count freeze consumes the first tick on entry and waits through zero. The ground check at $29:C440 gates the request at $29:C447. D points to the actor, DBR=$06 and byte registers widen locally. Command $BA asks the player to approach camera X plus 48. The actor clears vertical speed. From X below 3776 it moves right at 1408 subpixels until reaching at least 3792. Starting at or above 3776 instead takes the waiting pose directly. The first 30 visits are a minimum. The wait polls player step eight before the actor can reverse.",
+  "sources": [
+    "docs/bosses/X2.md",
+    "XSharp.Bosses.X2/Module.cs",
+    "docs/parity/native-code/x2/x2-player-states.md",
+    "docs/parity/native-code/x2/x2-shared-29c7a7.md",
+    "docs/parity/native-code/x2/x2-shared-29c740.md",
+    "docs/parity/native-code/x2/x2-shared-02e7b4.md",
+    "docs/parity/native-code/x2/x2-shared-2ac082.md",
+    "docs/parity/native-code/x2/x2-pool-f653-3f.md",
+    "tools/parity/native_map_programs.py",
+    "tools/parity/test_x2_bank29_violen.py",
+    "tools/parity/test_x2_bank29_reunion.py"
+  ],
+  "gaps": [
+    "The post-combat trial follows stage 05 event 47 with the player active from visit four. It supplies a controlled 2 HP actor and an ID $01 shot from the first weapon slot on visit 922. Aiming places the player at (3735,447). The scan enters mode eight, sets $1F1D and keeps one HP. On 923 the freeze counter is 59. On 983 command $9E is pending. The grounded request on 984 is consumed on 985. Six moves take X from 3760 to 3793 on 990. Timer expiry on 1020 hits the player wait. Action ten starts only on 1056 after $08:B6B4 publishes step eight in the same scan.",
+    "The actor reverses on 1057 with rate -1408. The strict comparison against 3680 accepts X=3677 on 1078. The later animation clears the meter pointer on 1112. Selector $34 is requested on 1152, registers its worker on 1243 and releases the actor into the common approach on 1580. This branch uses $29:C70B during the wait and the existing $29:C740 trail from the post-action test.",
+    "The regression also checks unsupported ground, exact initial boundary 3776 and repeated waits at timer one. The engine has no registered $68 room sequence here. A longer natural fight, a different weapon path or a frozen player can change the handshake. These visit numbers are for the specified launch, independent task and loader acknowledgements."
+  ],
+  "blocks": [
+    {
+      "at": "29C447",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Issue the player rendezvous and choose whether to run right",
+      "notes": {
+        "29C447": "Request command $BA after the floor gate.",
+        "29C44B": "Widen A.",
+        "29C44D": "Clear vertical velocity.",
+        "29C44F": "Load the body's current X.",
+        "29C451": "Compare with 3776.",
+        "29C454": "At or above the threshold, use the existing direct wait.",
+        "29C456": "Otherwise choose +1408 subpixels.",
+        "29C459": "Set horizontal velocity.",
+        "29C45B": "Restore byte A.",
+        "29C45D": "Select the rightward movement.",
+        "29C45F": "Store action six.",
+        "29C461": "Load the facing bit.",
+        "29C463": "Face right.",
+        "29C465": "Select pose six.",
+        "29C467": "Install it.",
+        "29C46B": "Attempt the attached effects.",
+        "29C46E": "Prepare one.",
+        "29C470": "Set the travel flag.",
+        "29C474": "Join the animation tail."
+      }
+    },
+    {
+      "at": "29C48E",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Move to the second X threshold and start the 30-visit wait",
+      "notes": {
+        "29C48E": "Integrate the movement.",
+        "29C492": "Widen A.",
+        "29C494": "Load the moved X.",
+        "29C496": "Compare with 3792.",
+        "29C499": "Narrow A while keeping N.",
+        "29C49B": "Wait for the threshold.",
+        "29C49D": "Read the attributes.",
+        "29C49F": "Reverse facing.",
+        "29C4A1": "Store the new attributes.",
+        "29C4A3": "Select action eight.",
+        "29C4A5": "Publish the wait.",
+        "29C4A7": "Select pose nine.",
+        "29C4A9": "Install it.",
+        "29C4AD": "Prepare zero.",
+        "29C4AF": "Clear the active effect.",
+        "29C4B3": "Load 30.",
+        "29C4B5": "Arm the minimum wait.",
+        "29C4B7": "Return."
+      }
+    },
+    {
+      "at": "29C4F5",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "The reverse leg ends strictly left of X=3680",
+      "notes": {
+        "29C4F5": "Integrate the leftward motion.",
+        "29C4F9": "Widen A.",
+        "29C4FB": "Load moved X.",
+        "29C4FD": "Compare with 3680.",
+        "29C500": "Narrow A while keeping N.",
+        "29C502": "Equality or a positive difference keeps moving.",
+        "29C504": "Attempt the effect at the crossing point.",
+        "29C508": "Select action fourteen.",
+        "29C50A": "Commit it.",
+        "29C50C": "Load pose thirteen.",
+        "29C50E": "Install it.",
+        "29C512": "Prepare zero.",
+        "29C514": "Clear the travel flag.",
+        "29C518": "Return."
+      }
+    },
+    {
+      "at": "29C546",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the mode-eight window, then join the common route",
+      "notes": {
+        "29C546": "Read the window lock.",
+        "29C549": "Negative selects the existing alternate dialogue helper.",
+        "29C54B": "Select action twenty.",
+        "29C54D": "Commit the first common approach.",
+        "29C54F": "Widen A for the velocity.",
+        "29C551": "Load +896 subpixels.",
+        "29C554": "Set horizontal movement.",
+        "29C556": "Restore byte A.",
+        "29C558": "Select the facing bit.",
+        "29C55A": "Face right.",
+        "29C55C": "Select pose six.",
+        "29C55E": "Install it.",
+        "29C562": "Attempt paired attachments.",
+        "29C565": "Load one.",
+        "29C567": "Set the active effect flag.",
+        "29C56B": "Return before any more dialogue animation."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Post-combat actions, sharing travel with mode six at action twenty.",
+      "refs": [
+        "29C45F",
+        "29C4A5",
+        "29C50A",
+        "29C54D"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Body X before or after the horizontal services.",
+      "refs": [
+        "29C44F",
+        "29C494",
+        "29C4FB"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Right-facing bit set then toggled.",
+      "refs": [
+        "29C463",
+        "29C49D",
+        "29C4A1",
+        "29C55A"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity on the two rightward legs.",
+      "refs": [
+        "29C459",
+        "29C554"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical velocity cleared at the player request.",
+      "refs": [
+        "29C44D"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Minimum wait before the player step check.",
+      "refs": [
+        "29C4B5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Window sign bit checked after selector $34.",
+      "refs": [
+        "29C546"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:CD90",
+      "size": 1,
+      "meaning": "Travel flag reset at the end of each leg.",
+      "refs": [
+        "29C470",
+        "29C4AF",
+        "29C514",
+        "29C567"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "29C448",
+      "width": 3,
+      "target": "08DD27",
+      "use": "29C447",
+      "meaning": "Request command $BA after the floor gate."
+    },
+    {
+      "at": "29C468",
+      "width": 3,
+      "target": "08C690",
+      "use": "29C467",
+      "meaning": "Install it."
+    },
+    {
+      "at": "29C46C",
+      "width": 2,
+      "bank": "29",
+      "target": "29C631",
+      "use": "29C46B",
+      "meaning": "Attempt the attached effects."
+    },
+    {
+      "at": "29C48F",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "29C48E",
+      "meaning": "Integrate the movement."
+    },
+    {
+      "at": "29C4AA",
+      "width": 3,
+      "target": "08C690",
+      "use": "29C4A9",
+      "meaning": "Install it."
+    },
+    {
+      "at": "29C4F6",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "29C4F5",
+      "meaning": "Integrate the leftward motion."
+    },
+    {
+      "at": "29C505",
+      "width": 3,
+      "target": "08E0F0",
+      "use": "29C504",
+      "meaning": "Attempt the effect at the crossing point."
+    },
+    {
+      "at": "29C50F",
+      "width": 3,
+      "target": "08C690",
+      "use": "29C50E",
+      "meaning": "Install it."
+    },
+    {
+      "at": "29C55F",
+      "width": 3,
+      "target": "08C690",
+      "use": "29C55E",
+      "meaning": "Install it."
+    },
+    {
+      "at": "29C563",
+      "width": 2,
+      "bank": "29",
+      "target": "29C631",
+      "use": "29C562",
+      "meaning": "Attempt paired attachments."
+    }
+  ]
+}

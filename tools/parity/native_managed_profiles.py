@@ -188,6 +188,33 @@ def check_additional(prefix, names, series, delta=None, *, apply=changed_shots, 
     return expected
 
 
+def equipment_controls(series):
+    names = {
+        "bomb_seek": "Parasitic Bomb search and return",
+        "fang_ricochet": "Tornado Fang attachment and release",
+        "x3_heart_timing": "Heart Tank capacity and release",
+    }
+    report = check_additional("equipment", tuple(names), series)
+    groups = [replay.load(name) for name in names]
+    actual = replay.compare(groups, {k: rows for family in groups for k, rows in family.recorded.items()})
+    if actual["cases"] != 22 or report["changed"]:
+        raise ValueError("Review the three X3 equipment studies")
+    for tag in REVISIONS:
+        record = read("equipment-"+tag)
+        if record != dict(inputs=series[tag]["inputs"], **actual):
+            raise ValueError(f"Changed fixture or managed output for {tag}")
+    lines = ["", "## X3 weapon contacts and Heart Tank timing", "",
+             "Three .NET tests produced 22 outputs on each of the [historical](equipment-historical.json) "
+             "and [later](equipment-current.json) builds. The last column compares the builds. "
+             "Each linked study compares the individual visits with the CPU tests.", "",
+             "| Study | Outputs | Changed |", "| --- | ---: | ---: |"]
+    for name, title in names.items():
+        row = report["families"][name]
+        folder = "native-"+name.replace("_", "-")
+        lines.append(f"| [{title}](../{folder}/README.md) | {row['cases']} | {row['changed']} |")
+    return lines
+
+
 def scene_controls(series):
     names = {
         "bee_admission": ("X1", "Bee Blader admission and first rotor request"),
@@ -331,6 +358,7 @@ def guide():
     lines.extend(shot_table(series))
     lines.extend(switch_table(series))
     lines.extend(scene_controls(series))
+    lines.extend(equipment_controls(series))
     lines.extend(["", "## Changes since the historical observations", "",
                   "The historical build reproduced every recorded output. The armor fixture adapts the "
                   "visibility argument of `Touches` to the two signatures. Its results stayed equal. "
@@ -387,12 +415,14 @@ def guide():
         "python -B tools/parity/native_managed_replay.py --check $d/secondary-historical.json",
         "python -B tools/parity/native_managed_replay.py --check $d/switch-historical.json",
         "python -B tools/parity/native_managed_replay.py --check $d/scene-historical.json",
+        "python -B tools/parity/native_managed_replay.py --check $d/equipment-historical.json",
         "# In the second worktree",
         "python -B tools/parity/native_managed_replay.py --check $d/current.json --check-cpu $d/current-cpu.json",
         "python -B tools/parity/native_managed_replay.py --check $d/contact-current.json",
         "python -B tools/parity/native_managed_replay.py --check $d/secondary-current.json",
         "python -B tools/parity/native_managed_replay.py --check $d/switch-current.json",
         "python -B tools/parity/native_managed_replay.py --check $d/scene-current.json",
+        "python -B tools/parity/native_managed_replay.py --check $d/equipment-current.json",
         "```", "",
         "The stored reference selects the original set of families even if new ones have been added. "
         "To evaluate a new version, use `--report` and optionally `--cpu-report` with new file names "

@@ -293,6 +293,9 @@ def documents(reports):
         "For X3, [the power-on trace](movie.md) follows checkpoint 1 through seven reads. "
         "The first input is accepted on visit 176 at frame 11930. The [CPU setup]"
         "(../native-code/x3/x3-shared-008c65.md) explains the sweep and READY transition.", "",
+        "A [longer opening trace](intro.md) identifies the high byte left in camera scratch. "
+        "The [first natural exit](exit.md) follows all 6,417 X3 calls across 6,419 video frames. "
+        "The two other games still have isolated reader counts here.", "",
         "XSharp's `DemoController` consumes external recordings through `BaseEngine`. That API alone "
         "does not establish the title reader's first-word rule or admission gates. Compare actual input "
         "words immediately before and after the first accepted call and the final active pass in a title trace.",

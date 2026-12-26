@@ -1,6 +1,6 @@
 # X1 — Actor $23 creates a timed type 2 emitter
 
-X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. No direct type 2 $12 placement appears among 417 records in the 13 X1 streams. Stage 01 has type 2 $14 at (6032,1168) with parameter 1 and (6400,608) with parameter 0. Its continuation writes actor family $23. That actor can dynamically allocate $12 at integer (X,Y+16) or (X,Y-24). The event initializes a 120-count timer and returns. Subsequent active visits decrement first, retire on zero and otherwise try one family $20 effect only when ($0B9C & 7) is zero. There are 119 eligible countdown visits, hence 14 or 15 attempts if the global counter advances once per visit. A successful attempt copies event Y and adds an unsigned random 0 through 31 to X. The small-effect pass precedes the event pass, so the new effect cannot update in that earlier pass. Its own 120-step timer is independent of the event.
+X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. No direct type 2 $12 placement appears among 417 records in the 13 X1 streams. Stage 01 has type 2 $14 at (6032,1168) with parameter 1 and (6400,608) with parameter 0. Its continuation writes actor family $23. That actor can dynamically allocate $12 at integer (X,Y+16) or (X,Y-24). The event initializes a 120-count timer and returns. Subsequent active visits decrement first, retire on zero and otherwise try one family $20 effect only when ($0B9C & 7) is zero. There are 119 eligible countdown visits, hence 14 or 15 attempts if the global counter advances once per visit. A successful attempt copies event Y and adds an unsigned random 0 through 31 to X. The small-effect pass precedes the event pass, so the new effect cannot update in that earlier pass. Its own 120-step timer is independent of the event. Stage 01 record 52 at $85:8743 (file $028743) is admitted by the ordinary rightward scanner. In the controlled sequence it supplies event $14, then head $23, then the two event $12 records. $82:FDC6 and $82:F4E0 (file $017DC6 and $0174E0) run M8/X8 with DBR $86 and D at the 16-byte event or the 32-byte effect, respectively. $86:DE8B..DE9A (file $035E8B..035E9A) is read by two independent masked draws. The first event emits 15 times and the second 14 with the clock aligned to the original marker. Starting that clock at the later head call gives the 15 plus 15 requests of the earlier head-only test.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -71,6 +71,15 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `82:F542` | `B4 80 82` | encoded | `82:80B4` | `82:F541` | Position service on odd global ticks. |
 | `82:F546` | `EA 8E 84` | encoded | `84:8EEA` | `82:F545` | Advance the child sequence. |
 | `82:F54A` | `98 83 82` | encoded | `82:8398` | `82:F549` | Long tail transfer to effect release. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `86:DE8B` | `035E8B` | `82:F507` | 4 | 2 | 2 | 8 | Signed horizontal subpixel rates at byte offsets 0,2,4,6 from the first child draw. |
+| `86:DE93` | `035E93` | `82:F514` | 4 | 2 | 2 | 8 | Upward subpixel rates selected separately by the next draw. Four subpixels of gravity apply before the first displacement. |
 
 ## Annotated 65C816 instructions
 
@@ -165,12 +174,12 @@ Allocate family $20 and write only integer positions.
 82:FDEB   8  16   STA $000A,X       ; Set effect family $20. This request does not copy an event subtype or an owner pointer.
 82:FDEE   8  16   REP #$21          ; Use word coordinate stores with carry clear.
 82:FDF0  16  16   LDA $08
-82:FDF2  16  16   STA $0008,X       ; Copy integer Y, preserving the child slot's fractional byte.
+82:FDF2  16  16   STA $0008,X       ; Copy integer Y only. Released slots keep fractional byte $70 into the second wave under seed zero.
 82:FDF5  16  16   JSL $849086       ; Advance the random state once after allocation. PHP and PLP in the helper preserve the word widths.
 82:FDF9  16  16   AND #$001F        ; Keep five low bits, yielding 0 through 31.
 82:FDFC  16  16   CLC               ; Discard any carry before the unsigned offset addition.
 82:FDFD  16  16   ADC $05
-82:FDFF  16  16   STA $0005,X       ; Store event X plus offset modulo 65536 without changing the child X fraction.
+82:FDFF  16  16   STA $0005,X       ; Store event X plus the independently drawn low-five-bit offset without replacing the X fraction.
 82:FE02  16  16   SEP #$20          ; Restore the byte accumulator.
 ```
 
@@ -642,7 +651,7 @@ Effect birth falls through into its first movement step.
 82:F527   8   8   STA $16           ; Set the effect's sequence family.
 82:F529   8   8   LDA #$00
 82:F52B   8   8   JSL $848F07       ; Initialize the sequence and immediately fall through.
-82:F52F   8   8   DEC $10           ; Count down on birth as well as on subsequent active visits.
+82:F52F   8   8   DEC $10           ; Move on the first child dispatch. In a normal pass this is one call after publication, because small effects run before events.
 82:F531   8   8   BNE $82:F537      ; A nonzero remainder keeps state two.
 82:F533   8   8   LDA #$04
 82:F535   8   8   STA $01           ; At zero select state four without skipping this last movement.
@@ -672,9 +681,13 @@ Effect release on the visit following timer expiry.
 - `XSharp/Engine/IO/LevelEntityLoader.cs`
 - `XSharp/Engine/BaseEngine.cs`
 - `docs/parity/native-code/x1/x1-boot-scheduler.md`
+- `tools/parity/test_x1_stage01_emitter.py`
+- `tools/parity/test_x1_anglerge.py`
+- `tools/parity/test_x1_bank82_successors.py`
 
 ## Open questions
 
-- Static analysis of USA 1.0 only. No live activation, encounter timing, random sequence, rendering or other ROM revision was tested. Placements of $14 and a path through actor $23 establish a conditional producer, not a guaranteed count of $12 events per visit.
 - The X1 runtime coverage inventory marks $14 open and $12 unplaced. No corresponding factory route was established in the inspected exporter, loader or engine. The $12 intro case for game index 2 in MMXCoreLoader.cs is unrelated. The absence of direct X1 rows does not imply that the ROM handler is unreachable.
-- The actor's full encounter, alternate producers and screen acceptance of effects are outside this review. Velocity table values assume the normal $86 data bank set at $80:801E. Frame skips, restricted dispatch, slot pressure and earlier retirement can invalidate the uninterrupted-update count.
+- The test fixes the current camera at (6272,496), player at (6400,608), seed zero and $1F19=1 for the ordered actor, effect and event passes. It applies the requested room bounds after visit three and uses object-set six metadata. It does not model preceding room streaming or a live input sequence. The first event starts at (6400,752) on t4. Material $0D admits the second at (6400,695) on t280. The events retire at t124 and t400 before a terminal emission can occur.
+- Between initialization and the terminal decrement only 119 calls can emit. With $0B9C=t mod 256, successes occur every eight calls on t8..120 and t288..392. The earlier head-only test aligns the event starts to clocks 2 and 278, giving one more eligible second-wave call. A full event pool loses the head request. A full effect pool consumes the eligible timer decrement without drawing and waits for the next eligible clock. Restricting the event sweep omits an ordinary positive activity byte.
+- Effects first move on the visit after publication and finish after 120 moves, releasing on the following visit. With the fixed camera the first odd-visit submission flags are zero in wave one and $81 in wave two. These flags describe CPU queue admission. The second wave reuses the first fourteen slots and keeps fractional Y=112 from wave one. The integer copy therefore starts the next move 112 subpixels below the clean-slot prediction. The next release leaves 224. The controlled seed $1234 separately demonstrates distinct child offsets four and six. No verbatim 16-byte copy of the two complete arrays was found in X2 or X3 by test_x1_anglerge.

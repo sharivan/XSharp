@@ -1,0 +1,298 @@
+{
+  "id": "x2-shared-29bd94",
+  "title": "Zero idle decision, global alignment and byte-sized horizontal thresholds",
+  "game": "X2",
+  "summary": "Entry `$29:BD94` at file offset `$14BD94` in the unheadered image. The mode-two table word at $29:BD7F sends action zero to $29:BD8B. Its two entries at $29:BD90 select initialization or the active countdown. D points to the actor, DBR=$06 and registers enter and leave in byte mode. Initialization sets the counter to eight and immediately tests for a guard. A global clock divisible by 32, nonzero $0A0D and ground bit two take priority over decrement. Otherwise, on expiration, the sign after comparing actor Y minus player Y against 40 chooses the distance table. $29:C620 computes the magnitude in word A and narrows A before returning. Every horizontal threshold therefore sees the low byte.",
+  "sources": [
+    "docs/bosses/X2.md",
+    "XSharp.Bosses.X2/Module.cs",
+    "docs/parity/native-code/x2/x2-shared-298083.md",
+    "docs/parity/native-code/x2/x2-shared-29c7a7.md",
+    "docs/parity/native-code/x2/x2-pool-f653-3f.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-2e.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "tools/parity/test_x2_bank29_fortress.py"
+  ],
+  "gaps": [
+    "With an ordinary room displacement and the player less than 40 pixels above the actor, absolute X distance 0..47 selects action six, 48..95 selects two and 96..255 selects four. At least 40 above selects eight. Here distance below 32 enters directly at step six with pose eight. The other distances start that action at step zero. The sign tests are literal N tests and do not correct for signed overflow.",
+    "At global tick 32 and grounded, a nonzero player signal selects action ten before consuming the initial eight. Tick 31, no signal or no ground leaves seven. Controls check both sides of equality in Y, horizontal 31/32, 47/48 and 95/96 and facing at X equality. Artificial separations of 256, 287 and 288 isolate byte truncation. They do not establish that these separations occur during play.",
+    "The action table at $29:BD7F points in order to $BD8B, $BE28, $BE7D, $BEDB, $BFA8 and $C0A1. In this revision the engine has no $68 assignment. A future controller needs the global tick and the player's actual signal to model the interruption. The full effect of user input on that signal is outside this test."
+  ],
+  "blocks": [
+    {
+      "at": "29BD94",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Step zero enters step two in the same visit and tests guard priority",
+      "notes": {
+        "29BD94": "Select the active timer step.",
+        "29BD96": "Publish it.",
+        "29BD98": "Load pose nine.",
+        "29BD9A": "Select the idle pose.",
+        "29BD9E": "Load zero.",
+        "29BDA0": "Clear the previous active effect.",
+        "29BDA4": "Load eight.",
+        "29BDA6": "Arm the countdown.",
+        "29BDA8": "Read the global tick. This is also the recurring entry.",
+        "29BDAB": "Isolate five low bits.",
+        "29BDAD": "Outside a 32-visit boundary, count down.",
+        "29BDAF": "Read the player signal.",
+        "29BDB2": "Zero does not interrupt.",
+        "29BDB4": "Read player contacts.",
+        "29BDB7": "Test floor support.",
+        "29BDB9": "A clear bit also declines the interrupt.",
+        "29BDBB": "Reset the local step.",
+        "29BDBD": "Select action ten.",
+        "29BDBF": "Skip the timer and distance decisions."
+      }
+    },
+    {
+      "at": "29BDC1",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "On expiry separate the high target, optionally skipping its approach",
+      "notes": {
+        "29BDC1": "Consume one of eight visits.",
+        "29BDC3": "A positive remainder enters the common health and animation tail.",
+        "29BDC5": "Reset the next action's step.",
+        "29BDC7": "Widen A for Y.",
+        "29BDC9": "Load body Y.",
+        "29BDCB": "Set carry before subtraction.",
+        "29BDCC": "Subtract player Y.",
+        "29BDCF": "Compare the vertical displacement with 40.",
+        "29BDD2": "Narrow A while preserving N.",
+        "29BDD4": "A negative comparison selects the lower-target distance table.",
+        "29BDD6": "Compute horizontal magnitude.",
+        "29BDD9": "Compare its low byte with 32.",
+        "29BDDB": "Larger or equal starts from step zero.",
+        "29BDDD": "For a closer target select step six.",
+        "29BDDF": "Publish the step.",
+        "29BDE1": "Use pose eight.",
+        "29BDE3": "Install it immediately.",
+        "29BDE7": "Select action eight.",
+        "29BDE9": "Join the facing setup."
+      }
+    },
+    {
+      "at": "29BDEB",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Near band on the lower-target branch",
+      "notes": {
+        "29BDEB": "Compute horizontal magnitude.",
+        "29BDEE": "Compare its low byte with 96.",
+        "29BDF0": "The far band selects four.",
+        "29BDF2": "Compare with 48.",
+        "29BDF4": "The middle band selects two.",
+        "29BDF6": "The close band selects six.",
+        "29BDF8": "Join the facing setup."
+      }
+    },
+    {
+      "at": "29BDFA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Middle band",
+      "notes": {
+        "29BDFA": "Select action two.",
+        "29BDFC": "Join the facing setup."
+      }
+    },
+    {
+      "at": "29BDFE",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Far band and common descriptor and facing setup",
+      "notes": {
+        "29BDFE": "Select action four.",
+        "29BE00": "Commit the chosen action.",
+        "29BE02": "Widen A for the descriptor.",
+        "29BE04": "Load the normal descriptor in bank $06.",
+        "29BE07": "Install it.",
+        "29BE09": "Return to byte A.",
+        "29BE0B": "Check whether the current facing is appropriate.",
+        "29BE0F": "Keep it on carry.",
+        "29BE11": "Read attributes.",
+        "29BE13": "Toggle facing.",
+        "29BE15": "Save before the shared health and animation tail."
+      }
+    },
+    {
+      "at": "29C620",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Word horizontal magnitude returned with byte A",
+      "notes": {
+        "29C620": "Use word A.",
+        "29C622": "Load actor X.",
+        "29C624": "Set carry.",
+        "29C625": "Subtract player X.",
+        "29C628": "A nonnegative difference needs no negation.",
+        "29C62A": "Complement the negative difference.",
+        "29C62D": "Add one for two's complement magnitude.",
+        "29C62E": "Return to byte A with high byte retained in B.",
+        "29C630": "Return to the threshold comparison."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Combat action committed once after selection.",
+      "refs": [
+        "29BE00"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Countdown step or destination step for the high target.",
+      "refs": [
+        "29BD96",
+        "29BDBB",
+        "29BDC5",
+        "29BDDF"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Body X before horizontal subtraction.",
+      "refs": [
+        "29C622"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Body Y before vertical subtraction.",
+      "refs": [
+        "29BDC9"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing is toggled if the direction helper returns clear carry.",
+      "refs": [
+        "29BE11",
+        "29BE15"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Normal receiver descriptor $06:DC7F.",
+      "refs": [
+        "29BE07"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Eight active idle visits unless interrupted.",
+      "refs": [
+        "29BDA6",
+        "29BDC1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Global tick modulo 32.",
+      "refs": [
+        "29BDA8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player X.",
+      "refs": [
+        "29C625"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player Y.",
+      "refs": [
+        "29BDCC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A03",
+      "size": 1,
+      "meaning": "Player floor support bit.",
+      "refs": [
+        "29BDB4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A0D",
+      "size": 1,
+      "meaning": "Any nonzero value can trigger a grounded interruption.",
+      "refs": [
+        "29BDAF"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "29BD9B",
+      "width": 3,
+      "target": "08C690",
+      "use": "29BD9A",
+      "meaning": "Select the idle pose."
+    },
+    {
+      "at": "29BDD7",
+      "width": 2,
+      "bank": "29",
+      "target": "29C620",
+      "use": "29BDD6",
+      "meaning": "Compute horizontal magnitude."
+    },
+    {
+      "at": "29BDE4",
+      "width": 3,
+      "target": "08C690",
+      "use": "29BDE3",
+      "meaning": "Install it immediately."
+    },
+    {
+      "at": "29BDEC",
+      "width": 2,
+      "bank": "29",
+      "target": "29C620",
+      "use": "29BDEB",
+      "meaning": "Compute horizontal magnitude."
+    },
+    {
+      "at": "29BE0C",
+      "width": 3,
+      "target": "08F625",
+      "use": "29BE0B",
+      "meaning": "Check whether the current facing is appropriate."
+    }
+  ]
+}

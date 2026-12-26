@@ -1,0 +1,34 @@
+{
+  "inputs": {
+    "files": 3396,
+    "sha256": "c9d2360b7ca7874b38d668cb5806c8a890dfc5eddffadb55748bee465d02fae0"
+  },
+  "cases": 22,
+  "changed": 0,
+  "families": {
+    "bomb_seek": {
+      "cases": 9,
+      "fixtureSha256": "5a38f0b434ea8c21c54e5ebfc93b65d69852000ee845d40618110fe7a20d3926",
+      "recordedSha256": "11f71b7c26777bdfcab91c4e653f41dc1df5a29a6ba44ba61430c8de10f8411e",
+      "measuredSha256": "11f71b7c26777bdfcab91c4e653f41dc1df5a29a6ba44ba61430c8de10f8411e",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "fang_ricochet": {
+      "cases": 8,
+      "fixtureSha256": "445f1537a79b83490bff85741e2f49562cbbad2ad929435864bfdf32ab39ce9d",
+      "recordedSha256": "607e2c4d853de77b261e2b34243740b78e3f140c28ab55b345ba3819a3b57eed",
+      "measuredSha256": "607e2c4d853de77b261e2b34243740b78e3f140c28ab55b345ba3819a3b57eed",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "x3_heart_timing": {
+      "cases": 5,
+      "fixtureSha256": "e6b44f88fa0f82dbb331ca0af299bba7ea6e923d41ea14810f324f13c3b6cb39",
+      "recordedSha256": "b244e25e61b0cbff2a212f8450902e020822f23f25dfc3f549b592d9c2125b29",
+      "measuredSha256": "b244e25e61b0cbff2a212f8450902e020822f23f25dfc3f549b592d9c2125b29",
+      "changed": 0,
+      "firstChanges": {}
+    }
+  }
+}

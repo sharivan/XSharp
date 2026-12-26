@@ -1900,3 +1900,94 @@ It leaves full HUD scheduling and scene parity unverified.
   camera write was zero there and `$04FF` on the console. Each process
   logged two X11 BadMatch warnings. Further title playback and the
   managed scene remain separate work.
+
+## December 26 · Player handoffs, weapon behavior and the first X3 demo
+
+I reread [the Windows feedback](engine-feedback.md) on the research
+branch at XSharp `7ac0c599` and checked HunterBaseStudio `6a748d9`.
+The feedback commit is still `8b55be082cd51cbf4cadb55d0af5de5a6eadd650`.
+All four replies above stand. I found no additional requests.
+
+### X3 · Separate a successful hit from the resulting state
+
+The [managed replay](../native-managed-replay/README.md#x3-weapon-contacts-and-heart-tank-timing)
+ran three .NET tests with 22 outputs on each of `62966228` and `cd6a24c2`.
+Both builds gave the same outputs. The following differences are against
+the 65C816 controls on the project revision.
+
+- [Charged Tornado Fang](../native-fang-ricochet/README.md) hits Hanging
+  Rock at horizontal distances 25 and 27 and misses at 28 on both sides
+  in both directions. After the four hits, the ROM writes mode four and
+  clears the phase. XSharp keeps the drill attached. Across 84 visits
+  the attachment differs on 56 and the position on 52. Check the charged
+  `Reflect` response first. The manual `Detach` cases also show different
+  timing and horizontal direction.
+- [Parasitic Bomb](../native-bomb-seek/README.md) scans on the fourth
+  visit. A failed scan changes the angle and halves signed speeds, then
+  skips movement and the pose update. After acquisition, the old slot
+  still supplies coordinates even when it becomes ineligible. Out of 91
+  paired visits, positions differ on 84, velocities on 56 and targets on
+  14. Compare `retired` with the same-address replacement control.
+- [Heart Tank](../native-x3-heart-timing/README.md) contact is visit zero.
+  For starting capacities 16 and 30, current HP and capacity rise together
+  on visits 84 and 88. The first free visit is 89. The measured screen
+  clock gives gains at 85 and 90 and first release at 90. The 31 and 32
+  inputs exercise the limit under supplied conditions. The cartridge
+  stops at 32, while the isolated XSharp routine ends at 33 and 34.
+
+### X2 · Count one player and one actor scan per pass
+
+- [Hunter selection](../native-code/x2/x2-hunter-rotation.md) agrees
+  with the cyclic model for 8,061 inputs. For prior clears one and two
+  followed by four without recovery, `$00:BC87` calls `$00:D008` once
+  per visit. Marker acknowledgments at 80, 112 and 148 precede the
+  replacement at 149. The assignment changes from (3, 4, 7) to (5, 0, 8).
+  A second actor scan in the same visit changes this timing.
+- In [Zero's scene](../native-code/x2/x2-shared-29c10b.md), the
+  [ordered regression](../../../tools/parity/test_x2_bank29_reunion.py)
+  retires the actor at 2112 with all three parts. In the other control a
+  shot at 922 takes HP from two to one. Request `$BA` arrives at 984.
+  The player reaches step eight before `$29:C4BE` on 1056. The actor
+  retires at 1937. In both cases the next player pass consumes `$80`.
+  The test supplies dialogue completion and the shot setup.
+- In the [Sigma Virus opening](../../../tools/parity/test_x2_bank2a_sigma.py)
+  starting at player X 3712 and camera X 3584, retain the player update.
+  The transition through `$2A:DC5B` and clear of `$0895` occur on 483.
+  Holding the character in its ready state advances the clear to 427.
+  [CX4 return-port tests](../native-code/x2/x2-shared-2adbd3.md) supply
+  the returned words and check the caller's arithmetic independently.
+
+### X1 · Recheck the projectile after the middle part
+
+At the [Anglerge](../native-code/x1/x1-actor-21.md) overlap, the
+[ordered test](../../../tools/parity/test_x1_anglerge_window.py) places
+an ID-zero shot at (3045, 619) on pass 104. With one HP on the middle
+part, the shot reaches phase six with `+$30` clear. It can hit the
+parent in that same scan. With two or six HP the shot reaches phase
+eight with `+$30 = 1`, suppressing the parent hit. Include both targets
+when checking the damage window.
+
+### X3 · Match the demo clocks before comparing images
+
+The [opening](../native-attract-inputs/intro.md) and [natural exit](../native-attract-inputs/exit.md)
+overlap on frame 11594. Each window has two private BizHawk 2.11 runs,
+one continuous and one paused between frames. All 783 and 6,768 pairs
+agree on the memory domains, callbacks and image bytes, including the
+decoded pixels. Each process logged two X11 BadMatch warnings and no
+Waterbox hash warning. This is a repeat of the original on BSNESv115+.
+
+At 10812, `$00:8928` writes only the low byte of `$D6`, leaving `$04FF`
+from `$0400`. Carrying the old high byte across the selector resolves
+the last unmatched field at entry. The CPU control now matches 3,294 of
+3,294 fields there. The first worker has eleven waits. During the bank
+seven scene, 48 CX4 commands have nine extra busy polls, 277 interrupts
+and 95 worker yields. The isolated timing model shortens those waits.
+
+The reader makes 6,417 calls from frame 11930 through 18348 inclusive.
+The ongoing tasks at 17667 and 17985 have no new read. Check the last
+restored seed `$F822` at `$00:8D63`. It is already `$E80A` by `$00:8D97`.
+On 18349, the logic counter advances from 198 to 199 at
+`$00:8DE1` and to 200 at `$00:D970`. The active-player control keeps
+28 HP, matches 91 fields across the first 13 fade grants and reaches
+forced blank at grant 31 in isolation. These are checkpoints for the
+local engine. None establishes whole-scene parity.

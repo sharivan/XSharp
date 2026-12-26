@@ -1,6 +1,6 @@
 # X1 — Anglerge entrance, camera lock and attack selection
 
-X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The X1 catalog identifies regular type $21 as Anglerge. Stage 01 records 19 and 33 at $85:8640 and $85:86AD carry $80 at (3022,633) and $82 at (4382,633). Both request the rising entrance and use the same pair of vertical limits. Their attack rows differ. Once the camera has advanced past body X minus 256, the controller saves and replaces four camera bounds, then enters combat after the offset crosses below zero. Actions include a window scan, direct player displacement and a four-slot projectile attempt. The defeat countdown restores the saved bounds and requests drops before clearing the parent. The linked ID $0A component has six HP. Its independent lethal path clears body +$29, excluding the scan choice or aborting a scan already underway. Small $1C reacts to depleted parent HP. Small $1E remains until the parent activity byte clears.
+X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The X1 catalog identifies regular type $21 as Anglerge. Stage 01 records 19 and 33 at $85:8640 and $85:86AD carry $80 at (3022,633) and $82 at (4382,633). Both request the rising entrance and use the same pair of vertical limits. Their attack rows differ. Once the camera has advanced past body X minus 256, the controller saves and replaces four camera bounds, then enters combat after the offset crosses below zero. Actions include a window scan, direct player displacement and a four-slot projectile attempt. The defeat countdown restores the saved bounds and requests drops before clearing the parent. The linked ID $0A component has six HP. Its independent lethal path clears body +$29, excluding the scan choice or aborting a scan already underway. Small $1C reacts to depleted parent HP. Small $1E remains until the parent activity byte clears. The body starts at $82:AE11 (file $012E11) with D=$0E68 for the first actor, DBR $86 and M8/X8. The two markers at file $028640 and $0286AD supply the normal variants. Numeric and HDMA controls from $86:CB74 through $86:CBF7 (file $034B74..034BF7) have separate read receipts. The two placements do not establish the middle selector. That input and a zero history word are directed controls. In the ordered stage 01 probe the item runs before the body, then the small effects and events. The item first runs on visit two. The paired small parts run from visit one. The first locked-camera attack is selected on visit 102. Visits are one-based and $0B9C receives the low byte.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -124,6 +124,29 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `82:F3CE` | `D4 F3` | `82` | `82:F3D4` | `82:F3CB` | Initialize. |
 | `82:F3D0` | `EC F3` | `82` | `82:F3EC` | `82:F3CB` | Monitor parent activity. |
 | `82:F3D2` | `5A F4` | `82` | `82:F45A` | `82:F3CB` | Clear slot. |
+| `82:AE2D` | `AA CB` | `86` | `86:CBAA` | `82:AE2F` | Word immediate installed for the short-index rectangle reader. $84:9C4E/59 read the radii and $84:9C80/CE read the signed offsets. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `86:CB74` | `034B74` | `82:AE3A` | 14 | 1 | 1 | 14 | Two disabled seven-byte channel records copied to $00:0AA1. Scan entry enables their leading bytes. |
+| `86:CB82` | `034B82` | `82:B15B` | 20 | 1 | 1 | 20 | Two indirect-HDMA templates for the all-zero word at +$17. Observed under forced zero previous choice only. |
+| `86:CB96` | `034B96` | `82:B181` | 20 | 1 | 1 | 20 | Normal templates copied to $00:0B22, pointing to the two 225-byte edge buffers at $7F:D3FC and $7F:D4FB. |
+| `86:CBAE` | `034BAE` | `82:B114` | 4 | 2 | 2 | 8 | Signed X displacements for attack six, indexed by player bit two and nonzero mode. The four controlled combinations use X=0,2,4,6. |
+| `86:CBB6` | `034BB6` | `82:B033` | 12 | 1 | 1 | 12 | Proposal byte for two distance intervals and two RNG outcomes. The middle group of four uses a synthetic $81 marker. $82:B075 toggles the low index after rejection. |
+| `86:CBC2` | `034BC2` | `82:B29A`, `82:B2AB` | 5 | 2 | 1 + 1 | 10 | Direction and duration in calls for the five timed sweeps. Detection can cut this sequence short. |
+| `86:CBCC` | `034BCC` | `82:B29A` | 1 | 1 | 1 | 1 | Operand `86:CBC2`, first byte index 10. Negative direction sentinel. The duration byte after this offset is not consumed by the script. |
+| `86:CBCD` | `034BCD` | `82:B6AC` | 8 | 1 | 1 | 8 | One draw before the allocation loop supplies the shared +$02 action of up to four projectile $0F records. |
+| `86:CBD5` | `034BD5` | `82:B6E0` | 4 | 2 | 2 | 8 | Four descending X offsets. The word load includes the Y byte and AND discards it. |
+| `86:CBD6` | `034BD6` | `82:B6EC` | 4 | 2 | 2 | 8 | Y offsets before subtracting 32. Word reads overlap the next X byte or, for index six, the first byte of the drop table. |
+| `86:CBDD` | `034BDD` | `82:B806` | 3 | 2 | 2 | 6 | Cumulative X increments from Y=4,2,0 at the final defeat count. The next two words are also used by the Y reader. |
+| `86:CBDF` | `034BDF` | `82:B80E` | 3 | 2 | 2 | 6 | Signed Y increments before subtracting 32 on each step. The verified range ends at $CBE4. |
+| `86:CBE9` | `034BE9` | `82:B81C` | 3 | 1 | 1 | 3 | Three drop rows passed to $84:A37F in reverse order. No claim on $CBE5..CBE8. |
+| `86:CBEC` | `034BEC` | `82:AEAD` | 3 | 2 | 2 | 6 | Lower bound at $1F28. Index two is a direct unplaced control between the observed word offsets zero and four. |
+| `86:CBF2` | `034BF2` | `82:AEB3` | 3 | 2 | 2 | 6 | Upper bound at $1F2A, with the same artificial middle read. The last word also lies at the base of later, separately indexed data. |
 
 ## Annotated 65C816 instructions
 
@@ -180,7 +203,7 @@ Initialize the body, stage the window descriptors and reserve three independent 
 82:AE29   8   8   PHB               ; Preserve DB around the block transfer.
 82:AE2A   8   8   REP #$31          ; Word accumulator and indices with carry clear.
 82:AE2C  16  16   LDA #$CBAA
-82:AE2F  16  16   STA $20           ; Install contact descriptor offset $CBAA.
+82:AE2F  16  16   STA $20           ; Install $86:CBAA. The pellet test observes signed offsets (+53,+9) and radii (46,25) at $84:9C0E.
 82:AE31  16  16   LDX #$CB74
 82:AE34  16  16   LDY #$0AA1
 82:AE37  16  16   LDA #$000D
@@ -802,7 +825,7 @@ Build a two-choice index from parameter, player X and a two-bit draw.
 82:B055   8   8   BIT $1F2C         ; BIT tests global mask bit six via V.
 82:B058   8   8   BVS $82:B061      ; An existing reservation also forces the sibling.
 82:B05A   8   8   LDA #$40
-82:B05C   8   8   TSB $1F2C         ; Set bit six before the later detection override.
+82:B05C   8   8   TSB $1F2C         ; Set bit six before the detection override. The demonstrated second decision keeps this bit despite changing the actual attack to six.
 82:B05F   8   8   BRA $82:B064      ; Proceed to the final override.
 ```
 
@@ -1036,7 +1059,7 @@ Dispatch before reading the transfer selector as a word.
 82:B148   8   8   JSR ($B1A6,X)     ; Call one of seven bank-local steps.
 82:B14B   8   8   PHB               ; Save DB across the block moves.
 82:B14C   8   8   REP #$30
-82:B14E  16  16   LDA $17           ; Word A reads the low toggle at +$17 together with the last attack at +$18.
+82:B14E  16  16   LDA $17           ; The word includes both +$17 and +$18. Normal choice two keeps the word nonzero for every publication even as the low byte toggles.
 82:B150  16  16   BNE $82:B178      ; Either nonzero byte chooses the second template. Ordinary entry from the chooser saved $02 at +$18.
 82:B152  16  16   LDX #$CB82
 82:B155  16  16   LDY #$0B22
@@ -2087,7 +2110,7 @@ Independent component death removes the parent scan option.
 82:EB68   8   8   STA $01           ; Select detached phase four.
 82:EB6A   8   8   REP #$10
 82:EB6C   8  16   LDX $0C           ; Follow the stored word parent address.
-82:EB6E   8  16   STZ $0029,X       ; Clear parent +$29 as a byte. Both decision entry and active scan consult this value.
+82:EB6E   8  16   STZ $0029,X       ; Clear parent +$29 before the body runs. A fatal middle-part pellet can disable the pending window on the same ordered pass.
 82:EB71   8  16   SEP #$10
 82:EB73   8   8   LDA $2A
 82:EB75   8   8   STA $30           ; Restore the saved local status.
@@ -2362,11 +2385,14 @@ Small $1E phase four.
 - `XSharp/Engine/BaseEngine.cs`
 - `XSharp/Engine/IO/LevelEntityLoader.cs`
 - `XSharp.Bosses.X1/Module.cs`
+- `tools/parity/test_x1_anglerge.py`
+- `tools/parity/test_x1_anglerge_window.py`
 
 ## Open questions
 
 - Both records are present as original_object. BaseEngine.AddObjectEvent first tries registered content. The examined X1 enemy roster, X1 boss module and fallback switch have no $21 creation route. This agrees with docs/bosses/X1.md. The static path does not prove gameplay parity.
 - Only placement bytes $80 and $82 were found for this selector. A high-bit-clear start goes directly to combat without saving bounds here. No assumption is made about external initialization for that branch.
-- The three initial helper reservations write through the resulting indices without checking the allocator result. Full-pool behavior and cross-controller timing were not measured. No emulator, rendering or timing tests were performed.
-- A literal width check matters at $82:B767, B77F and B797. SEP #$30 clears the high half of X before each high-coordinate adjustment. The preceding two-byte write still targets the full child pointer. The effect of that low-memory access on a live encounter was not tested.
-- At $82:B14E the word test includes the previous-choice byte. Ordinary scan entry stores $02 there, so the alternate publication branch remains selected despite the low toggle. The zero-word template exists, but its use on another route has not been observed.
+- At both entrances the camera left edge equal to X minus 256 waits. One pixel farther locks X minus 160 through X minus 144 and Y=425..505. Three child pointers receive an 80-pixel offset. The rise subtracts 264 subpixels on 78 calls through t81. SEP #$30 reduces X before each high-byte adjustment, directing page writes to $31,$31,$51. The normal child coordinates do not borrow across pages. A forced Y of 512 exposes the missed high-byte update. Under synthetic saturation an item search can return $1928, aliasing the first part and writing +$2B into the next small slot. Two failed small searches can write to $1D08, the event lane. The pressure controls stop before dispatching artificial occupants.
+- With row 19, X=2959, camera (2862,505), seed zero and $0C32=1, attack two opens on t103. The original publisher stages channels 7 and 6 for $2128/$2129 with runs of 112,112,1 and mask $C0. Row 106 alone has an ordered pair of 162 and 162. On t104 the body writes $88,$08,$00 to $2123..25 and $07,$00 to $212E..2F. The script begins on t153, changes on t213,303,333,363 and ends on t423. After the hold through t439 the close finishes on t460 with mask zero. The ordinary low toggle never selects the $CB82 template. These counts describe the fixed-camera CPU trial. Ordered pairs are not a measurement of clipped pixels or display latency.
+- Clearing $0C32 at t156 with the player at (2974,653) admits both angle tests at threshold 18. (2942,663) misses. The latch increments on further qualifying calls and reaches 28 at cleanup on t190. A fresh reservation on t211 precedes the late override to six and remains set through the exit at X=2862 on t241 after 28 moves of -1024 subpixels. Returning X to 2960 on t262 gives four, versus two when only the reservation is cleared. No external player or camera updates run in this branch. The high byte of +$3B remains one when the low byte reaches zero at t125.
+- A centered ID zero pellet against one body HP on t104 allows the window setup first. Body phase four closes it on t105. Horizontal and vertical boundaries are inclusive at 50 and 29 pixels, with one more pixel missing. The 64 HP control leaves $BF with the damage flag set and timer nine. A one-HP middle part instead closes the window on the same t104 before setup. Body defeat stops before the unmapped $84:A46D write at t112. An independent terminal timer of one restores the saved bounds, makes three drop requests and clears the body. Its clock label 225 extrapolates the timer, without simulating the intervening device work.

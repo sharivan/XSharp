@@ -27,6 +27,7 @@ STANDARD = (
     "zero_admission", "wall_water", "frost_float", "arm_secondary",
     "charge_switch", "bee_capacity", "serges_slots", "drop_rows",
     "victoroid_drop", "bee_admission", "violen_particles", "gravity_reactions", "traffic_reentry", "hologram_window",
+    "bomb_seek", "fang_ricochet", "x3_heart_timing",
 )
 ADAPTERS = ("x1_armor_choice", "door_geometry", "x1_platform_comparison", "x1_effect_comparison")
 FAMILIES = ADAPTERS + STANDARD

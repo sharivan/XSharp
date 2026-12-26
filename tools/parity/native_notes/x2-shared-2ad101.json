@@ -1,0 +1,157 @@
+{
+  "id": "x2-shared-2ad101",
+  "title": "Sigma Virus admission, forced player walk and delayed gate",
+  "game": "X2",
+  "summary": "Entry `$2A:D101` at file offset `$155101` in the unheadered image. Type 3 ID $5E reaches this tail through $2A:D0D4 and the mode-zero jump at $D0E5. D addresses the actor, DBR=$06, A and indices are bytes. If $0A03 bit two is clear, $D0F7 branches directly to $D109. Otherwise $D0FB clears $0880..$08BF in descending order and $D101 requests player action $3A. The direct call to $08:DD27 skips the test at $08:DD20. The second phase waits for literal $09DB=8. Clearing $1F45 and $1F4F advances to phase four. Only the following actor dispatch publishes $1F72=1 at $D124. After that phase initializes HP, the receiver and the first graphics request, the tail at $D197 sets up the two HDMA tables and starts the first 126-visit wait. These are short returns to the shared $D0D9 tail. It can replace N/Z.",
+  "sources": [
+    "docs/bosses/X2.md",
+    "XSharp.Bosses.X2/Module.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/SigmaVirus.cs",
+    "tools/parity/test_x2_room_effects.py",
+    "docs/parity/native-code/x2/x2-shared-2ad674.md",
+    "docs/parity/native-code/x2/x2-shared-2ada71.md",
+    "docs/parity/native-code/x2/x2-shared-2adcb8.md",
+    "docs/parity/native-code/x2/x2-shared-008707.md",
+    "docs/parity/native-code/x2/x2-shared-2add04.md",
+    "tools/parity/test_x2_bank2a_sigma.py"
+  ],
+  "gaps": [
+    "Reproduce with stage 05 event 50 ($29:E71A), loader clear, $67 replacing itself with $5E at $0D58, player at (3712,3456), HP eight, camera (3584,3328), grounded. Supply the preceding command through $08:DCDD. Count from the first $00:CE8C scan of $5E. Player acts before this owner. The player word $09DA is $041E on visit one with $0A7B=$BA after the actor. It becomes $043A on visit two and $063A on three. Visits 4..57 apply -376 units of 1/256 pixel each, reaching X=3632 plus 176/256. Visit 58 takes the player to $083A, then $D10A observes eight. On 59 the owner first sets $1F72 and $0895. The $D1A6 countdown issues request $A4 on 185, then $D1B5 reaches active mode two on 186.",
+    "The separate stationary control holds $09DB=8 from the start and skips player scans. That accounts for the earlier visit-three result. Both gates lead to the same 424-visit delay between setup and vulnerability. Direct controls cover $09DB=0,7,8,9,$88 and $0A7D=$90. Even that last value accepts $BA and leaves $10. Keep the caller-specific entry address when sharing the walk with other rooms.",
+    "The test seeds a grounded pose and fixed device reads. It acknowledges output queues and omits the interrupt, audio service and later small-effect pass. Verify actual landing, loader latency and camera position in a live transition. SigmaVirus is empty in this engine revision and the X2 boss module has no corresponding controller. Compare the pending command, player step and first gate publication separately."
+  ],
+  "blocks": [
+    {
+      "at": "2AD101",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Issue the forced action after the workspace clear",
+      "notes": {
+        "2AD101": "Write $BA to $0A7B, clear bit seven in $0A7D, write $80 to $0A46 and clear $0A60 regardless of bit four.",
+        "2AD105": "Start the two-byte selector advance.",
+        "2AD107": "Finish at phase two with N/Z from INC.",
+        "2AD109": "Also return here from the unsupported branch at $D0F7."
+      }
+    },
+    {
+      "at": "2AD10A",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Accept exactly the terminal player step",
+      "notes": {
+        "2AD10A": "Read the step byte following player action $09DA.",
+        "2AD10D": "Test for eight. C alone cannot establish completion.",
+        "2AD10F": "Any unequal value leaves the owner waiting.",
+        "2AD111": "Clear the first room byte on acceptance.",
+        "2AD114": "Clear the second, still before gate publication.",
+        "2AD117": "Advance the selector by one.",
+        "2AD119": "Finish phase four and return N/Z from INC.",
+        "2AD11B": "Return to the common mode tail."
+      }
+    },
+    {
+      "at": "2AD197",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Complete phase four and arm the first delay",
+      "notes": {
+        "2AD197": "Initialize the six color and window shadows.",
+        "2AD19A": "Stage the direct tables for channels four and three.",
+        "2AD19D": "Advance toward phase six.",
+        "2AD19F": "Finish the phase update.",
+        "2AD1A1": "Load 126 with N/Z clear.",
+        "2AD1A3": "Store the initial countdown without consuming a visit.",
+        "2AD1A5": "Return before the $D1A6 decrement."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Byte offset in the five-word $D0E8 phase table.",
+      "refs": [
+        "2AD105",
+        "2AD107",
+        "2AD117",
+        "2AD119",
+        "2AD19D",
+        "2AD19F"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Initial graphics delay.",
+      "refs": [
+        "2AD1A3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DB",
+      "size": 1,
+      "meaning": "Player step must equal eight.",
+      "refs": [
+        "2AD10A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A7B",
+      "size": 1,
+      "meaning": "Pending forced action written by $08:DD27.",
+      "refs": [
+        "2AD101"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F45",
+      "size": 1,
+      "meaning": "First byte cleared only on acknowledgement. Its wider purpose is unresolved.",
+      "refs": [
+        "2AD111"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F4F",
+      "size": 1,
+      "meaning": "Second byte cleared on the same path.",
+      "refs": [
+        "2AD114"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "2AD102",
+      "width": 3,
+      "target": "08DD27",
+      "use": "2AD101",
+      "meaning": "Write $BA to $0A7B, clear bit seven in $0A7D, write $80 to $0A46 and clear $0A60 regardless of bit four."
+    },
+    {
+      "at": "2AD198",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADA86",
+      "use": "2AD197",
+      "meaning": "Initialize the six color and window shadows."
+    },
+    {
+      "at": "2AD19B",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADA9D",
+      "use": "2AD19A",
+      "meaning": "Stage the direct tables for channels four and three."
+    }
+  ]
+}

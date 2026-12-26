@@ -1,0 +1,336 @@
+{
+  "id": "x2-shared-08b634",
+  "title": "Zero scene, player movement command and the same-visit release test",
+  "game": "X2",
+  "summary": "Entry `$08:B634` at file offset `$043634` in the unheadered image. Player request $BA selects action $3A through $08:966E on the eligible $08:9428 scan. D=$09D8, DBR=$06, byte A and indices. The five-word step table at $08:B639 waits for floor support from +$5E, then picks signed velocity ±376 subpixels toward camera X plus 48. Step six tests absolute integer displacement before motion, accepting distances zero or one. It changes to step eight without snapping, selects pose $49 and faces right. The final table word points to the RTS at $08:B6C6.",
+  "sources": [
+    "docs/bosses/X2.md",
+    "XSharp.Bosses.X2/Module.cs",
+    "docs/parity/native-code/x2/x2-player-states.md",
+    "docs/parity/native-code/x2/x2-shared-29c7a7.md",
+    "docs/parity/native-code/x2/x2-shared-29c740.md",
+    "docs/parity/native-code/x2/x2-shared-02e7b4.md",
+    "docs/parity/native-code/x2/x2-shared-2ac082.md",
+    "docs/parity/native-code/x2/x2-pool-f653-3f.md",
+    "tools/parity/native_map_programs.py",
+    "docs/parity/native-code/x2/x2-shared-08949c.md",
+    "tools/parity/test_x2_bank29_reunion.py"
+  ],
+  "gaps": [
+    "The regression takes camera X=3584 and starts player X=3648 with zero fraction. The first command is issued after player processing on visit three. Grounded step four starts on four, step six on five and step eight on sixteen. The retained coordinate is 3633 plus 80/256. Isolated controls cover positions on both sides of the target at distances one and two. The direction is chosen once. Starting exactly on target sets the leftward rate, then the near test exits before any move.",
+    "In the incomplete-inventory scene the controlled weapon trial has already placed the player at X=3735 when $29:C447 requests this movement again. It starts on 985 and advances to step six on 986. The actor waits at $29:C4BE while the player is moving. On 1055 the last move reaches X=3633, but step six remains. On 1056 the player writes step eight at $08:B6B4 before the actor reads $09DB. Action ten therefore begins on the same scan. Omitting the player would leave the actor's timer repeating at one.",
+    "The engine has no registered $68 encounter in the reviewed revision. Preserve command consumption before the actor scan, the retained fraction and the separate support wait. The airborne control supplies the contact transition. Free movement, input and delays outside this scripted placement are unmeasured."
+  ],
+  "blocks": [
+    {
+      "at": "08B634",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch player action $3A by its even step",
+      "notes": {
+        "08B634": "Read the player step.",
+        "08B636": "Tail-dispatch through five bank-local addresses."
+      }
+    },
+    {
+      "at": "08B643",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the grounded path or start the airborne wait",
+      "notes": {
+        "08B643": "Load standing pose $49.",
+        "08B645": "Store the pose reference.",
+        "08B647": "Read the cached player contact.",
+        "08B649": "Test ground bit two.",
+        "08B64B": "Grounded enters step four.",
+        "08B64D": "Otherwise select step two.",
+        "08B64F": "Publish the support wait.",
+        "08B651": "Load pose $4F.",
+        "08B653": "Select this airborne pose.",
+        "08B656": "Tail-call the action motion setup."
+      }
+    },
+    {
+      "at": "08B659",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Already supported",
+      "notes": {
+        "08B659": "Select step four.",
+        "08B65B": "Publish the direction setup for the next visit.",
+        "08B65D": "Return immediately."
+      }
+    },
+    {
+      "at": "08B65E",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for landing before approaching the target",
+      "notes": {
+        "08B65E": "Reload cached support.",
+        "08B660": "Isolate floor.",
+        "08B662": "A clear bit keeps airborne motion.",
+        "08B664": "Select step four.",
+        "08B666": "Publish the direction setup.",
+        "08B668": "Return after landing."
+      }
+    },
+    {
+      "at": "08B669",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Airborne continuation",
+      "notes": {
+        "08B669": "Tail-call the movement wrapper for $00:D919."
+      }
+    },
+    {
+      "at": "08B66C",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the signed walk rate and initial facing",
+      "notes": {
+        "08B66C": "Select the approach step.",
+        "08B66E": "Publish it.",
+        "08B670": "Clear the motion byte.",
+        "08B672": "Select pose $52.",
+        "08B674": "Install the walking pose.",
+        "08B677": "Widen A and indices.",
+        "08B679": "Start with positive 376.",
+        "08B67C": "Read player X.",
+        "08B67E": "Set carry for subtraction.",
+        "08B67F": "Subtract camera X.",
+        "08B682": "Compare the unsigned result with 48.",
+        "08B685": "Values below 48 retain the positive rate.",
+        "08B687": "Otherwise use negative 376.",
+        "08B68A": "Save signed horizontal motion.",
+        "08B68C": "Restore byte widths.",
+        "08B68E": "Prepare left orientation.",
+        "08B690": "Read velocity sign in N.",
+        "08B692": "A negative rate keeps zero.",
+        "08B694": "Otherwise face right.",
+        "08B696": "Store the player direction contribution.",
+        "08B698": "Return before moving."
+      }
+    },
+    {
+      "at": "08B699",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Test the current integer position and accept a one-pixel residual",
+      "notes": {
+        "08B699": "Widen A.",
+        "08B69B": "Read integer player X.",
+        "08B69D": "Set carry.",
+        "08B69E": "Subtract camera X.",
+        "08B6A1": "Set carry independently of that subtraction.",
+        "08B6A2": "Subtract the 48-pixel target.",
+        "08B6A5": "Keep nonnegative displacement.",
+        "08B6A7": "Complement a negative value.",
+        "08B6AA": "Add one to obtain magnitude.",
+        "08B6AB": "Test for at least two pixels.",
+        "08B6AE": "Restore byte A, retaining carry.",
+        "08B6B0": "Outside the accepted band, move and keep step six.",
+        "08B6B2": "Select the terminal step.",
+        "08B6B4": "Write player step eight for the actor's later comparison.",
+        "08B6B6": "Select the standing pose.",
+        "08B6B8": "Install it.",
+        "08B6BB": "Load right orientation.",
+        "08B6BD": "Store the direction without altering position.",
+        "08B6BF": "Return."
+      }
+    },
+    {
+      "at": "08B6C0",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Move before the next comparison or return directly from step eight",
+      "notes": {
+        "08B6C0": "Integrate X through $00:D9E3.",
+        "08B6C3": "Advance walking animation.",
+        "08B6C6": "Common return and direct hold entry."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even step selector, final value eight is also $09DB.",
+      "refs": [
+        "08B634",
+        "08B64F",
+        "08B65B",
+        "08B666",
+        "08B66E",
+        "08B6B4"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Player integer X, checked before motion.",
+      "refs": [
+        "08B67C",
+        "08B69B"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed walk rate in subpixels.",
+      "refs": [
+        "08B68A",
+        "08B690"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Cached floor bit.",
+      "refs": [
+        "08B647",
+        "08B65E"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$69",
+      "size": 1,
+      "meaning": "Facing contribution.",
+      "refs": [
+        "08B696",
+        "08B6BD"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$6F",
+      "size": 1,
+      "meaning": "Standing pose reference.",
+      "refs": [
+        "08B645"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera X origin.",
+      "refs": [
+        "08B67F",
+        "08B69E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08B639",
+      "width": 2,
+      "bank": "08",
+      "target": "08B643",
+      "use": "08B636",
+      "meaning": "Check previously sampled support."
+    },
+    {
+      "at": "08B63B",
+      "width": 2,
+      "bank": "08",
+      "target": "08B65E",
+      "use": "08B636",
+      "meaning": "Wait for landing."
+    },
+    {
+      "at": "08B63D",
+      "width": 2,
+      "bank": "08",
+      "target": "08B66C",
+      "use": "08B636",
+      "meaning": "Choose a walk direction."
+    },
+    {
+      "at": "08B63F",
+      "width": 2,
+      "bank": "08",
+      "target": "08B699",
+      "use": "08B636",
+      "meaning": "Test distance before advancing."
+    },
+    {
+      "at": "08B641",
+      "width": 2,
+      "bank": "08",
+      "target": "08B6C6",
+      "use": "08B636",
+      "meaning": "Hold at the accepted coordinate."
+    },
+    {
+      "at": "08B654",
+      "width": 2,
+      "bank": "08",
+      "target": "08C65A",
+      "use": "08B653",
+      "meaning": "Select this airborne pose."
+    },
+    {
+      "at": "08B657",
+      "width": 2,
+      "bank": "08",
+      "target": "08BE74",
+      "use": "08B656",
+      "meaning": "Tail-call the action motion setup."
+    },
+    {
+      "at": "08B66A",
+      "width": 2,
+      "bank": "08",
+      "target": "08C61A",
+      "use": "08B669",
+      "meaning": "Tail-call the movement wrapper for $00:D919."
+    },
+    {
+      "at": "08B675",
+      "width": 2,
+      "bank": "08",
+      "target": "08C65A",
+      "use": "08B674",
+      "meaning": "Install the walking pose."
+    },
+    {
+      "at": "08B6B9",
+      "width": 2,
+      "bank": "08",
+      "target": "08C65A",
+      "use": "08B6B8",
+      "meaning": "Install it."
+    },
+    {
+      "at": "08B6C1",
+      "width": 2,
+      "bank": "08",
+      "target": "08C610",
+      "use": "08B6C0",
+      "meaning": "Integrate X through $00:D9E3."
+    },
+    {
+      "at": "08B6C4",
+      "width": 2,
+      "bank": "08",
+      "target": "08C65F",
+      "use": "08B6C3",
+      "meaning": "Advance walking animation."
+    }
+  ]
+}

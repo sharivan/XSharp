@@ -1,7 +1,7 @@
 """Receipts for X1 contact descriptors observed from an executed store through the rectangle check."""
 import argparse
 from collections import defaultdict
-from hashlib import sha256
+from hashlib import sha1, sha256
 import json
 from pathlib import Path
 import unittest
@@ -13,6 +13,7 @@ from native_probe import Probe
 
 DEST = asm.ROOT / "docs/parity/native-x1-contact-boxes"
 CASES = (
+    "test_x1_anglerge_window.AnglergeWindow.test_middle_part_is_scanned_before_its_parent_and_can_cancel_the_window",
     "test_x1_bank81_actors.Bank81Actors.test_stun_inclusive_edges_before_device_boundary_and_previous_visibility",
     "test_x1_bank81_effects.PickupTests.test_inclusive_contact_and_heart_reward_begin_on_the_same_visit",
     "test_x1_bank82_successors.Bank82Tests.test_all_five_single_slabs_release_with_byte_indexes",
@@ -51,6 +52,7 @@ ORIGINS = {
     0x81E4EF: "x1-shared-81e4cd",
     0x81E9BE: "x1-shared-81e998",
     0x8283F4: "x1-boomerang-cutter",
+    0x82AE2F: "x1-actor-21",
     0x82BCE3: "x1-shared-82bca9",
     0x82C3D7: "x1-shared-82c533",
     0x82DBC4: "x1-shared-82de86",
@@ -58,6 +60,7 @@ ORIGINS = {
     0x82E765: "x1-pool-f336-09",
     0x82E79C: "x1-pool-f336-09",
     0x82E7A5: "x1-pool-f336-09",
+    0x82EAE1: "x1-pool-f336-0a",
     0x8389EB: "x1-pool-f6a5-02",
     0x83BF8F: "x1-actor-mole-borer",
     0x83BFFD: "x1-actor-mole-borer",
@@ -233,7 +236,7 @@ class ContactReceipts(unittest.TestResult):
 
 def hashes():
     base = asm.ROOT / "tools/parity"
-    names = {"native_probe", *(case.split(".")[0] for case in CASES)}
+    names = {"native_probe", "test_x1_anglerge", *(case.split(".")[0] for case in CASES)}
     files = [base / f"{name}.py" for name in sorted(names)] + [Path(__file__)]
     return {p.name: sha256(p.read_bytes()).hexdigest() for p in files}
 
@@ -302,6 +305,8 @@ def _receipt(image, role, base, instructions):
 
 def report(image, evidence):
     """Validate named runs and assemble unique physical spans. Never credit the synthetic controls."""
+    if sha1(image).hexdigest() != asm.REVISIONS["X1"]:
+        raise ValueError("Contact receipts require the reviewed X1 revision")
     if {row["test"] for row in evidence} != set(CASES):
         raise ValueError("Unexpected contact witness set")
     instructions = _instructions(image, "x1-drop-motion", set(READS))
@@ -353,7 +358,8 @@ def report(image, evidence):
             raise ValueError("Overlapping data ranges must be reconciled before counting")
         offsets |= span
         ranges.append(receipt)
-    return dict(game="X1", tests=len(CASES), hashes=hashes(), distinctBytes=len(offsets),
+    return dict(game="X1", romSha1=asm.REVISIONS["X1"], tests=len(CASES), hashes=hashes(),
+                distinctBytes=len(offsets),
                 descriptorCount=len(boxes), producerCount=len(sources), controls=controls,
                 ranges=ranges, boxes=boxes, witnesses=evidence)
 

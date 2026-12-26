@@ -192,7 +192,7 @@ def environment(root, portable, temporary):
 
 
 def capture(root, emulator, movie, rom, firmware, game, mode, timeout, *, script_text=None,
-            core_override=None):
+            core_override=None, x11_shm=True):
     """Use a new display, home, core process and portable directory per trial."""
     require(movie is None or core_override is None, "Cannot override the recording core")
     config_data = settings_for(game, core_override=core_override)
@@ -216,7 +216,10 @@ def capture(root, emulator, movie, rom, firmware, game, mode, timeout, *, script
     config.write_text(json.dumps(config_data), encoding="utf-8")
     script = root/"read.lua"
     script.write_text(render(root, game, mode) if script_text is None else script_text, encoding="utf-8")
-    cmd = ["xvfb-run", "-a", "-s", "-screen 0 1200x900x24 -nolisten tcp", "mono", "EmuHawk.exe",
+    display = "-screen 0 1200x900x24 -nolisten tcp"
+    if not x11_shm:
+        display += " -extension MIT-SHM"
+    cmd = ["xvfb-run", "-a", "-s", display, "mono", "EmuHawk.exe",
            "--gdi", "--chromeless", f"--config={config}",
            *([f"--movie={root/'recording.bk2'}"] if movie is not None else []),
            f"--lua={script}", str(root/"source.sfc")]

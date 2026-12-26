@@ -10,6 +10,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import annotated_routines as asm
 import native_x1_contact_boxes as boxes
+from audit_research_symbols import evidence_ranges, verify
 from native_probe import Probe, C, M, X
 
 
@@ -42,11 +43,11 @@ class ContactBoxes(unittest.TestCase):
         data = boxes.recorded(self.image)
         self.assertEqual(data, self.expected)
         asm.verify(boxes.documents(data), boxes.DEST, False)
-        self.assertEqual((data["tests"], data["producerCount"], data["descriptorCount"]), (19, 37, 37))
+        self.assertEqual((data["tests"], data["producerCount"], data["descriptorCount"]), (20, 39, 39))
         self.assertEqual(Counter(w["origin"] for w in data["witnesses"]),
-                         {"immediate": 42, "sum": 4, "branch": 1, "input": 26, "unresolved": 1})
-        self.assertEqual(sum(b["calls"] for b in data["boxes"]), 595)
-        self.assertEqual(sum(b["vertical"] for b in data["boxes"]), 221)
+                         {"immediate": 45, "sum": 4, "branch": 1, "input": 26, "unresolved": 1})
+        self.assertEqual(sum(b["calls"] for b in data["boxes"]), 651)
+        self.assertEqual(sum(b["vertical"] for b in data["boxes"]), 269)
         self.assertEqual({b["at"] for b in data["boxes"] if not b["vertical"]},
                          {"86C03A", "86CE79", "86D643", "86D64D"})
         self.assertEqual(set(data["controls"]), {i for i, row in enumerate(data["witnesses"])
@@ -60,7 +61,23 @@ class ContactBoxes(unittest.TestCase):
             start = int(region["fileOffset"], 16)
             self.assertEqual((start, region["length"]), (asm.offset(int(b["at"], 16)), 4))
             physical.update(range(start, start + 4))
-        self.assertEqual((data["distinctBytes"], len(physical)), (148, 148))
+        self.assertEqual((data["distinctBytes"], len(physical)), (156, 156))
+
+    def test_audit_requires_the_recorded_revision_for_each_contact_span(self):
+        data = boxes.recorded(self.image)
+        origin = "docs/parity/native-x1-contact-boxes/x1.json"
+        self.assertEqual(data["romSha1"], asm.REVISIONS["X1"])
+        expected = [("X1", r["address"], r["length"], r["sha256"]) for r in data["ranges"]]
+        self.assertEqual(list(evidence_ranges(data, origin)), expected)
+        physical = {k for _, at, size, digest in expected for k in verify(self.image, at, size, digest, origin)}
+        self.assertEqual(len(physical), data["distinctBytes"])
+        # A game name at the root is insufficient for the byte ledger.
+        omitted = dict(data)
+        del omitted["romSha1"]
+        self.assertEqual(list(evidence_ranges(omitted, origin)), [])
+        self.assertEqual(list(evidence_ranges(dict(data, romSha1="0"*40), origin)), [])
+        with self.assertRaisesRegex(ValueError, "revision"):
+            boxes.report(b"unrecognized", data["witnesses"])
 
     def test_excluded_and_corrupt_receipts_cannot_expand_coverage(self):
         for origin, change in (

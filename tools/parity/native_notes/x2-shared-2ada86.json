@@ -1,0 +1,283 @@
+{
+  "id": "x2-shared-2ada86",
+  "title": "Sigma Virus color shadows, HDMA preparation and alternate windows",
+  "game": "X2",
+  "summary": "Entry `$2A:DA86` at file offset `$155A86` in the unheadered image. The two short helpers called in sequence by $2A:D197 and $D19A stage the color controls, a channel-four $2131 table at $00:0972 and two interchangeable channel-three $2126/$2127 tables at $00:097A and $00:098A. D is the actor, though these helpers use absolute operands throughout. DBR=$06, A8, X8. $DA86 returns A=$30 and $DA9D returns A=1 with N/Z clear. No status save, channel enable or hardware write occurs here. Direct records transfer once at the start of each 120-, 72- and one-line run. A zero count then terminates each program. The middle record changes math to $33 and contains the window pair later modified by the sweep.",
+  "sources": [
+    "docs/bosses/X2.md",
+    "XSharp.Bosses.X2/Module.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/SigmaVirus.cs",
+    "tools/parity/test_x2_room_effects.py",
+    "docs/parity/native-code/x2/x2-shared-2ad674.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-2d.md",
+    "docs/parity/native-code/x2/x2-service-7e2043.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "tools/parity/test_x2_bank00_services.py",
+    "tools/parity/test_x2_bank2a_sigma.py"
+  ],
+  "gaps": [
+    "Start the probe with $00:801A copying the original interrupt code. The $7E:20FF register path emits $2130=$20, $2131=0, $2125=$30 and three single-component zero requests to $2132. $7E:2156 sees both enables clear. $7E:2314 still issues $420C=0 in this otherwise idle fixture. The bytes at $0979 and $0984..$0989 retain sentinels. Check all three initial tables separately before any runtime updates.",
+    "For the firing path use $2A:D469 with actor action $0C, substep $0C, X=3712, Y=3456, $0898=0, direction byte zero, clock zero and +$39=3. The ninth $D56F visit creates type $2D at $1318 and (3712,3520) if free. This sets $08E6, $08ED and $C4 to one. The copied interrupt then builds mask $18, writes channel four before three and transfers $18 to $420C. $D589 next advances X by 448/256 pixels each visit. At integer 3713, 3715 and 3717 the packed low-byte limits become $8979 at $097E, $8B7B at $098E and $8D7D back at $097E. The corresponding table low bytes are $7A, $8A, $7A.",
+    "At timer zero the third update immediately calls $DCE0, so the third pair is in RAM but the subsequent interrupt already sees both enable bytes clear. The intermediate AND #$ED at $DCF9 leaves $C4=8 from $18. The rebuild at $7E:2156 yields zero before $420C. Filling all eight slots still advances the substep and toggles $08A6 while leaving both limit words and both enables zero. The test restores D and DBR after interrupt slices and does not assert real interrupt alignment. Verify scanline placement, overlap and color output on hardware or a full PPU model. The engine's empty SigmaVirus class supplies no matching lifecycle."
+  ],
+  "blocks": [
+    {
+      "at": "2ADA86",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Set shadow values for the NMI register pass",
+      "notes": {
+        "2ADA86": "Select $20 for CGWSEL.",
+        "2ADA88": "Store the $2130 shadow.",
+        "2ADA8B": "Select $30 for the window configuration.",
+        "2ADA8D": "Store the $2125 shadow.",
+        "2ADA90": "Clear the red fixed-color field.",
+        "2ADA93": "Clear green.",
+        "2ADA96": "Clear blue.",
+        "2ADA99": "Clear the base $2131 shadow.",
+        "2ADA9C": "Return A=$30 with N/Z clear."
+      }
+    },
+    {
+      "at": "2ADA9D",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Build two direct-mode channel descriptions",
+      "notes": {
+        "2ADA9D": "Channel four mode zero, one byte to one register.",
+        "2ADAA0": "Select the math port.",
+        "2ADAA2": "Target $2131.",
+        "2ADAA5": "Select the low byte of $0972.",
+        "2ADAA7": "Install that offset.",
+        "2ADAAA": "Select the table page.",
+        "2ADAAC": "Install high byte nine.",
+        "2ADAAF": "Select bank zero.",
+        "2ADAB1": "Store it, leaving enable and indirect bank untouched.",
+        "2ADAB4": "Channel three mode one, a pair of adjacent registers.",
+        "2ADAB6": "Store the mode.",
+        "2ADAB9": "Choose the first window limit port.",
+        "2ADABB": "Target $2126 then $2127.",
+        "2ADABE": "Start with the first limit table.",
+        "2ADAC0": "Set low pointer byte $7A.",
+        "2ADAC3": "Prepare high pointer byte nine.",
+        "2ADAC5": "Point to page $09.",
+        "2ADAC8": "Use the low WRAM mirror.",
+        "2ADACA": "Set bank zero."
+      }
+    },
+    {
+      "at": "2ADACD",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Color-math HDMA direct table",
+      "notes": {
+        "2ADACD": "First run is 120 lines.",
+        "2ADACF": "Set count without repeat bit.",
+        "2ADAD2": "Send zero on the first transfer.",
+        "2ADAD5": "Second run is 72 lines.",
+        "2ADAD7": "Install the second count.",
+        "2ADADA": "Select math mask $33.",
+        "2ADADC": "Store the second data byte.",
+        "2ADADF": "Prepare one final line.",
+        "2ADAE1": "Install the third count.",
+        "2ADAE4": "Send zero again.",
+        "2ADAE7": "End the stream before $0979."
+      }
+    },
+    {
+      "at": "2ADAEA",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "First direct window table",
+      "notes": {
+        "2ADAEA": "Start with 120 lines.",
+        "2ADAEC": "Store the first count.",
+        "2ADAEF": "Clear the first left limit.",
+        "2ADAF2": "Clear the first right limit.",
+        "2ADAF5": "Select a 72-line middle run.",
+        "2ADAF7": "Store the middle count.",
+        "2ADAFA": "Clear the left byte of the first writable pair.",
+        "2ADAFD": "Clear the matching right byte.",
+        "2ADB00": "Select a final one-line run.",
+        "2ADB02": "Store that count.",
+        "2ADB05": "Reset the left limit.",
+        "2ADB08": "Reset the right limit.",
+        "2ADB0B": "Terminate the first stream."
+      }
+    },
+    {
+      "at": "2ADB0E",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Second direct window table",
+      "notes": {
+        "2ADB0E": "Duplicate the 120-line first run.",
+        "2ADB10": "Store it at the alternate base.",
+        "2ADB13": "Clear initial left limit.",
+        "2ADB16": "Clear initial right limit.",
+        "2ADB19": "Prepare the 72-line band.",
+        "2ADB1B": "Install its count.",
+        "2ADB1E": "Clear the left byte of the alternate writable pair.",
+        "2ADB21": "Clear the matching right byte.",
+        "2ADB24": "Prepare the final run.",
+        "2ADB26": "Store a count of one.",
+        "2ADB29": "Reset left.",
+        "2ADB2C": "Reset right.",
+        "2ADB2F": "Terminate the alternate table.",
+        "2ADB32": "Return A=1 with N/Z clear."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$00C8",
+      "size": 1,
+      "meaning": "WOBJSEL shadow.",
+      "refs": [
+        "2ADA8D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C9",
+      "size": 1,
+      "meaning": "CGWSEL shadow.",
+      "refs": [
+        "2ADA88"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CA",
+      "size": 1,
+      "meaning": "Base CGADSUB shadow.",
+      "refs": [
+        "2ADA99"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CB",
+      "size": 3,
+      "meaning": "Individual fixed-color components, with channel tags added by NMI.",
+      "refs": [
+        "2ADA90",
+        "2ADA93",
+        "2ADA96"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08E7",
+      "size": 5,
+      "meaning": "Channel four mode, B-bus register and long table address.",
+      "refs": [
+        "2ADA9D",
+        "2ADAA2",
+        "2ADAA7",
+        "2ADAAC",
+        "2ADAB1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08EE",
+      "size": 5,
+      "meaning": "Equivalent fields for channel three.",
+      "refs": [
+        "2ADAB6",
+        "2ADABB",
+        "2ADAC0",
+        "2ADAC5",
+        "2ADACA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0972",
+      "size": 7,
+      "meaning": "Three count/data pairs plus terminator.",
+      "refs": [
+        "2ADACF",
+        "2ADAD2",
+        "2ADAD7",
+        "2ADADC",
+        "2ADAE1",
+        "2ADAE4",
+        "2ADAE7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$097A",
+      "size": 10,
+      "meaning": "Window records with the first writable pair at $097E.",
+      "refs": [
+        "2ADAEC",
+        "2ADAFA",
+        "2ADAFD",
+        "2ADB0B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$098A",
+      "size": 10,
+      "meaning": "Alternate records with the second pair at $098E.",
+      "refs": [
+        "2ADB10",
+        "2ADB1E",
+        "2ADB21",
+        "2ADB2F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "2ADAA8",
+      "width": 2,
+      "bank": "06",
+      "target": "0608E9",
+      "use": "2ADAA7",
+      "meaning": "Channel four table pointer low byte."
+    },
+    {
+      "at": "2ADAC1",
+      "width": 2,
+      "bank": "06",
+      "target": "0608F0",
+      "use": "2ADAC0",
+      "meaning": "Channel three table pointer low byte."
+    },
+    {
+      "at": "2ADAD0",
+      "width": 2,
+      "bank": "06",
+      "target": "060972",
+      "use": "2ADACF",
+      "meaning": "Direct color program."
+    },
+    {
+      "at": "2ADAED",
+      "width": 2,
+      "bank": "06",
+      "target": "06097A",
+      "use": "2ADAEC",
+      "meaning": "First window program."
+    },
+    {
+      "at": "2ADB11",
+      "width": 2,
+      "bank": "06",
+      "target": "06098A",
+      "use": "2ADB10",
+      "meaning": "Alternate window program."
+    }
+  ]
+}

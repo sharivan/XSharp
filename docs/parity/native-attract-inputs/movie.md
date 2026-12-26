@@ -44,6 +44,8 @@ button word, seed, player action and HP. All 3,293 applicable values
 agree. The one excluded field is $D6 at visit zero. It still holds $04FF
 on the console and zero in the CPU fixture. Both contain 1024 after the
 first camera store at $00:8C78. A separate assertion preserves this difference.
+The [opening trace](intro.md) identifies the earlier byte write. Starting
+there brings the [continuous CPU comparison](exit.md) to 3,294 matched fields.
 
 The two captures contain 343 matching consecutive images from frame
 11594 through 11936. Compare the PNG files, decoded RGBA, WRAM, VRAM, CGRAM,

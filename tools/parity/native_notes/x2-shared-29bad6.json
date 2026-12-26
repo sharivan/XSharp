@@ -1,0 +1,288 @@
+{
+  "id": "x2-shared-29bad6",
+  "title": "Zero replacement, exact camera gate and 32-step boss meter",
+  "game": "X2",
+  "summary": "Entry `$29:BAD6` at file offset `$14BAD6` in the unheadered image. Stage $05 event 47 at $29:E704 places ID $08. The variant check at $29:8000 rewrites +$0A to $68 only when $1FAE=4. The following scan enters $29:BA44 with D on this actor, DBR=$06 and byte registers. Its argument, mode and action are initially zero. After the signed X comparison at $29:BA74 admits player X=3648 the actor places two walls. Action two requires grounded bit two and exact camera X=3584. Its local BNE testing $0A7D bit four has displacement zero. Two player callees still inspect that bit. Resource request four follows. Action four waits on $0040 then $1F38. The other zero-displacement branch at $29:BB1F permits the same fallthrough for both $1F39 values.",
+  "sources": [
+    "docs/bosses/X2.md",
+    "XSharp.Bosses.X2/Module.cs",
+    "docs/parity/native-code/x2/x2-shared-298083.md",
+    "docs/parity/native-code/x2/x2-shared-29c7a7.md",
+    "docs/parity/native-code/x2/x2-pool-f653-3f.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-2e.md",
+    "docs/parity/native-code/x2/x2-shared-02e7b4.md",
+    "tools/parity/test_x2_bank29_hologram.py",
+    "tools/parity/test_x2_shared_services.py",
+    "XSharp.Tests/GameManagerTests.cs",
+    "tools/parity/test_x2_bank29_fortress.py"
+  ],
+  "gaps": [
+    "The stage 05 regression starts at the first event scan with player (3648,440), grounded, 16 HP, camera (3584,272), seed $634B and $1F39=1. Visits one through four change ID, place both $3F/$0C walls, request the loader and enter the drop sequence. The test acknowledges the loader between visits, holds player movement and camera still, intercepts two command calls, clears the transfer cursors and runs both large and small scans. No elapsed time for a real load is assumed. Both wall allocations at $29:BA8D and $29:BAAE continue writing through X when $00:DA97 fails. With one free slot $1D18 increments once and with none twice. The second record's ID, argument and coordinates reach the next region in both controls. Full occupancy in play remains unverified.",
+    "The prior animation study used supplied floor contacts. Here the original foreground and the two wall edits yield Y=441 on visits 240, 270, 295, 317, 336, 353, 369 and 383. Visit 384 requests selector $31 before the three high inventory bits select a route at $29:BC23. With none set, a separate Start-held text worker registers on 475. Its status is replayed after each small scan. The window lock clears on 695. Step twelve starts on 696 and the delay expires on 796.",
+    "Action ten starts on 797 with D published to $1F1F. HP increments on 857, 859 and every other visit through 919. The extra comparison on 921 installs combat mode and command $80. Only the next receiver visit on 922 clears the high bit from $A0. The stationary target selects action four on 929. GameManagerTests checks inventory persistence. Module.cs lacks the corresponding encounter in this revision. Verify the selector and both release clocks in a complete run before assigning frame parity."
+  ],
+  "blocks": [
+    {
+      "at": "29BAD6",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Action two, require ground and exact camera position",
+      "notes": {
+        "29BAD6": "Load player contact.",
+        "29BAD9": "Isolate floor support.",
+        "29BADB": "Wait if airborne.",
+        "29BADD": "Read the player control flags.",
+        "29BAE0": "Test bit four.",
+        "29BAE2": "The target is the next instruction either way.",
+        "29BAE4": "Use word camera coordinates.",
+        "29BAE6": "Load the camera X origin.",
+        "29BAE9": "Compare with 3584.",
+        "29BAEC": "Both 3583 and 3585 wait.",
+        "29BAEE": "Return to byte A.",
+        "29BAF0": "Request player control. A living player with bit four set gains bit five.",
+        "29BAF4": "Without bit four, command $BA supersedes the preceding command.",
+        "29BAF8": "Choose resource four.",
+        "29BAFA": "Publish its selector.",
+        "29BAFD": "Submit the loader.",
+        "29BB01": "Select the loader wait.",
+        "29BB03": "Set the next action.",
+        "29BB05": "Normalize the accumulator. The camera failure path arrives in word mode.",
+        "29BB07": "Return to the actor dispatcher."
+      }
+    },
+    {
+      "at": "29BB08",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Action four, wait for both loader and transfer cursor",
+      "notes": {
+        "29BB08": "Read the loader slot.",
+        "29BB0B": "Wait while occupied.",
+        "29BB0D": "Read the transfer cursor.",
+        "29BB10": "Any nonzero cursor also defers.",
+        "29BB12": "Select initialization.",
+        "29BB14": "Write action six.",
+        "29BB16": "Load four.",
+        "29BB18": "Set the room control.",
+        "29BB1B": "Fetch the global gate with long addressing.",
+        "29BB1F": "Both outcomes enter $29:BB21 immediately."
+      }
+    },
+    {
+      "at": "29BC7C",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Step fourteen, start the meter and issue commands",
+      "notes": {
+        "29BC7C": "Select action ten.",
+        "29BC7E": "Publish the new action.",
+        "29BC80": "Reset the substep.",
+        "29BC82": "Load the initial 60 visits.",
+        "29BC84": "Arm the countdown.",
+        "29BC86": "Widen A to copy D.",
+        "29BC88": "Take the actor address.",
+        "29BC89": "Publish the meter owner.",
+        "29BC8C": "Restore byte A.",
+        "29BC8E": "Use word indices.",
+        "29BC90": "Source pointer-table byte offset $013C.",
+        "29BC93": "Destination color offset $0040.",
+        "29BC96": "Invoke the palette service.",
+        "29BC9A": "Restore byte indices.",
+        "29BC9C": "Select command $63.",
+        "29BC9E": "Call the command interface.",
+        "29BCA2": "Read the gate again.",
+        "29BCA6": "A zero now skips the second command and clear.",
+        "29BCA8": "Select command $21.",
+        "29BCAA": "Call the second interface.",
+        "29BCAE": "Clear the byte held at $7F during the drop.",
+        "29BCB1": "Return without consuming a meter visit."
+      }
+    },
+    {
+      "at": "29BCB2",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Action ten, increment the meter or release on the extra tick",
+      "notes": {
+        "29BCB2": "Predecrement the initial or repeated timer.",
+        "29BCB4": "Submit and return while positive.",
+        "29BCB6": "Set the repeat delay to two.",
+        "29BCB8": "Reload even on the final comparison.",
+        "29BCBA": "Load the actor meter.",
+        "29BCBC": "Ignore the high update bit.",
+        "29BCBE": "Compare the old value with 32.",
+        "29BCC0": "Equality transfers to the combat setup at $29:BCCF.",
+        "29BCC2": "Increment the masked value.",
+        "29BCC3": "Mark the meter update.",
+        "29BCC5": "Publish HP.",
+        "29BCC7": "Load the update command.",
+        "29BCC9": "Queue the command.",
+        "29BCCD": "Join the common submission tail."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action in mode zero. The drop and text chain precedes the separate HP countdown.",
+      "refs": [
+        "29BB03",
+        "29BB14",
+        "29BC7E"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Step zero on entry to the meter loop.",
+      "refs": [
+        "29BC80"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Low seven HP bits, high update marker.",
+      "refs": [
+        "29BCBA",
+        "29BCC5"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Meter delay, initially 60 then two.",
+      "refs": [
+        "29BC84",
+        "29BCB2",
+        "29BCB8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A03",
+      "size": 1,
+      "meaning": "Floor bit required for the first resource request.",
+      "refs": [
+        "29BAD6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A7D",
+      "size": 1,
+      "meaning": "Bit four influences the callees despite the local zero displacement.",
+      "refs": [
+        "29BADD",
+        "29BAF0",
+        "29BAF4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Exact camera X origin.",
+      "refs": [
+        "29BAE6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0040",
+      "size": 1,
+      "meaning": "First busy gate.",
+      "refs": [
+        "29BB08"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F38",
+      "size": 1,
+      "meaning": "Second busy gate.",
+      "refs": [
+        "29BB0D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F39",
+      "size": 1,
+      "meaning": "Ignored by the initialization branch but tested again before the command.",
+      "refs": [
+        "29BB1B",
+        "29BCA2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1F",
+      "size": 2,
+      "meaning": "Meter owner pointer in low WRAM.",
+      "refs": [
+        "29BC89"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "29BAF1",
+      "width": 3,
+      "target": "08DCDD",
+      "use": "29BAF0",
+      "meaning": "Request player control. A living player with bit four set gains bit five."
+    },
+    {
+      "at": "29BAF5",
+      "width": 3,
+      "target": "08DD20",
+      "use": "29BAF4",
+      "meaning": "Without bit four, command $BA supersedes the preceding command."
+    },
+    {
+      "at": "29BAFE",
+      "width": 3,
+      "target": "00AD18",
+      "use": "29BAFD",
+      "meaning": "Submit the loader."
+    },
+    {
+      "at": "29BC97",
+      "width": 3,
+      "target": "018000",
+      "use": "29BC96",
+      "meaning": "Invoke the palette service."
+    },
+    {
+      "at": "29BC9F",
+      "width": 3,
+      "target": "00849D",
+      "use": "29BC9E",
+      "meaning": "Call the command interface."
+    },
+    {
+      "at": "29BCAB",
+      "width": 3,
+      "target": "008457",
+      "use": "29BCAA",
+      "meaning": "Call the second interface."
+    },
+    {
+      "at": "29BCCA",
+      "width": 3,
+      "target": "00851E",
+      "use": "29BCC9",
+      "meaning": "Queue the command."
+    }
+  ]
+}

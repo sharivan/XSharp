@@ -1,0 +1,239 @@
+{
+  "id": "x3-shared-008913",
+  "game": "X3",
+  "title": "Opening selector, stage $11 and return from the bank-seven task",
+  "summary": "At $00:8913 (file $000913), the X3 title family uses the unscaled byte at $3A to choose setup, animation or a return to the attract loader. The first route sets only the low byte of $D6 before it starts the worker. The previous high byte and the logic clock survive the entire opening on the tested path. Entry has D zero, DBR $06, binary M8/X8. The jump reuses the caller's return address at $00:88BD. The later $00:8969 widens A, clears two scroll words and installs the other two at 256.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-0085c5.md",
+    "docs/parity/native-code/x3/x3-shared-008b7c.md",
+    "docs/parity/native-code/x3/x3-shared-008a40.md",
+    "docs/parity/native-code/x3/x3-shared-008641.md",
+    "docs/parity/native-code/x3/x3-service-00b1dc.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-0088a2.md",
+    "docs/parity/native-code/x3/x3-shared-008bb4.md",
+    "docs/parity/native-code/x3/x3-shared-078321.md",
+    "docs/parity/native-code/x3/x3-shared-07839e.md",
+    "docs/parity/native-code/x3/x3-shared-008c65.md",
+    "docs/parity/native-code/x3/x3-service-0089f3.md",
+    "docs/parity/native-code/x1/x1-shared-80e3df.md",
+    "docs/parity/native-code/x2/x2-shared-008fdb.md",
+    "tools/parity/test_x3_title_transition.py",
+    "tools/parity/test_x3_attract_entry.py",
+    "XSharp/Engine/Demos/DemoController.cs"
+  ],
+  "blocks": [
+    {
+      "at": "008913",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The outer selector $39=4 enters with an existing JSR return address.",
+      "notes": {
+        "008913": "Load the substate as a byte offset, setting N and Z.",
+        "008915": "Read a near destination in program bank zero without advancing the stack."
+      }
+    },
+    {
+      "at": "00891E",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Opening setup at offset zero. No timeout in the $0040 loop. Execution continues into $8969.",
+      "notes": {
+        "00891E": "Check the interrupt latch, force blank and update its shadow.",
+        "008922": "Prepare the next even selector.",
+        "008924": "Publish it before starting or polling the worker.",
+        "008926": "Load all ones into the low accumulator.",
+        "008928": "Replace only $D6. The byte at $D7 is still inherited.",
+        "00892A": "Choose scene number 17.",
+        "00892C": "Assign the stage byte before the worker runs.",
+        "00892F": "Clear the alternate entry flag.",
+        "008932": "Start the $B1FC job in the first auxiliary slot.",
+        "008935": "Give control back at least once, even for a short job.",
+        "008938": "Use the first slot's activity byte to set Z.",
+        "00893B": "Any nonzero activity repeats the grant. Never launch a second worker here.",
+        "00893D": "Select the word at $06:F409, using a byte offset.",
+        "00893F": "Read list $06:F571 starting with selector $43.",
+        "008942": "Pass the separate command parameter in Y.",
+        "008944": "Cross the audio boundary. The CPU probe records the call site only.",
+        "008948": "Yield once more before the screen writes.",
+        "00894B": "Select BG1, BG2 and OBJ.",
+        "00894D": "Set the main-screen shadow.",
+        "008950": "Select BG2 and OBJ.",
+        "008952": "Set the sub-screen shadow.",
+        "008955": "Prepare color math selection $63.",
+        "008957": "Replace the CGADSUB shadow.",
+        "00895A": "Select the subscreen operand.",
+        "00895C": "Update the CGWSEL shadow.",
+        "00895F": "Set the BG1 screen base and vertical size flag.",
+        "008961": "Issue a byte write to BG1SC through DBR $06.",
+        "008964": "Set the distinct BG2 screen base and the same size flag.",
+        "008966": "Write BG2SC and fall through with A low $5A, N and Z clear."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D zero",
+      "offset": "$3A",
+      "size": 1,
+      "meaning": "Byte offset in the three-word table. The observed values are 0, 2 and 4.",
+      "refs": [
+        "008913",
+        "008924"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "$D6",
+      "size": 1,
+      "meaning": "Low byte only. Neither the opening nor the title loader owns the adjacent byte as a camera goal.",
+      "refs": [
+        "008928"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Stage $11 during the opening, replaced by the attract loader.",
+      "refs": [
+        "00892C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F18",
+      "size": 1,
+      "meaning": "Alternate route disabled before queuing the stage.",
+      "refs": [
+        "00892F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0040",
+      "size": 1,
+      "meaning": "Active flag of task $40. The exit requires the entire byte to be zero.",
+      "refs": [
+        "008938"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C1",
+      "size": 2,
+      "meaning": "Main and sub-screen layer masks, in this order.",
+      "refs": [
+        "00894D",
+        "008952"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C9",
+      "size": 2,
+      "meaning": "Color math shadows. Write the upper byte before the lower one.",
+      "refs": [
+        "008957",
+        "00895C"
+      ]
+    },
+    {
+      "base": "PPU",
+      "offset": "$2107",
+      "size": 2,
+      "meaning": "BG1SC and BG2SC. Both request a 32 by 64 map.",
+      "refs": [
+        "008961",
+        "008966"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "008916",
+      "width": 2,
+      "bank": "00",
+      "target": "008918",
+      "use": "008915",
+      "meaning": "Base of the indexed jump table, file $000918."
+    },
+    {
+      "at": "008918",
+      "width": 2,
+      "bank": "00",
+      "target": "00891E",
+      "use": "008915",
+      "meaning": "Offset zero. Enter blanking and open stage $11."
+    },
+    {
+      "at": "00891A",
+      "width": 2,
+      "bank": "00",
+      "target": "0089A8",
+      "use": "008915",
+      "meaning": "Offset two. Wait for the two animation records, then publish family four."
+    },
+    {
+      "at": "00891C",
+      "width": 2,
+      "bank": "00",
+      "target": "0089E0",
+      "use": "008915",
+      "meaning": "Offset four. Select index six, clear $3A and reach $89EC after the two service calls."
+    },
+    {
+      "at": "00891F",
+      "width": 3,
+      "target": "04DA51",
+      "use": "00891E",
+      "meaning": "Forced blank and brightness shadow."
+    },
+    {
+      "at": "008933",
+      "width": 2,
+      "bank": "00",
+      "target": "00B1E0",
+      "use": "008932",
+      "meaning": "Post the worker job."
+    },
+    {
+      "at": "008936",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "008935",
+      "meaning": "Cooperative wait before reading task $40."
+    },
+    {
+      "at": "008940",
+      "width": 2,
+      "bank": "00",
+      "target": "00B47A",
+      "use": "00893F",
+      "meaning": "Process the selected list."
+    },
+    {
+      "at": "008945",
+      "width": 3,
+      "target": "01805B",
+      "use": "008944",
+      "meaning": "External command boundary."
+    },
+    {
+      "at": "008949",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "008948",
+      "meaning": "Wait again before publishing layer masks."
+    }
+  ],
+  "gaps": [
+    "The no-Start CPU path reaches $00:89BE 150 times. It returns to $00:8869 with bytes 4,0,0 at $38. The next dispatch calls $07:8000. The test executes 48 iterations through $07:80E4 and supplies 54 one-sample device responses per iteration. It invokes the installed $7E:24AE handler twice per grant there. Its odd half acknowledges the pending transfer. These synthetic counts describe the probe and do not predict the duration on hardware.",
+    "The same CPU path waits 163 times at $07:814F for $0D55 and 126 times at $07:8165. At $07:816E it restores 0,4,4. The third trip through $00:8913 uses $89E0 and the next loader sees 0,6,0. The isolated test also varies the high byte of $D6 and 0, 1, 2 or 255 busy polls. No out-of-table selector, Start escape or real raster timing is inferred.",
+    "X1 and X2 use separate title loaders at $80:901C and $00:8C2C. This test does not transplant the X3 selector or measure their opening timings. The managed demo controller handles external recordings. In-game title scheduling and scene parity remain open."
+  ]
+}

@@ -56,6 +56,16 @@ The [X3 attract entry](../native-code/x3/x3-shared-008c65.md) follows the scene 
 The [X2 dialogue timeline](../native-hologram-window/README.md) tests the queue state read at the capsule.
 The [capsule recording](../native-hologram-window/movie.md) dates the request and font transfer to separate frames.
 The [X3 cold boot](../native-attract-inputs/movie.md) identifies the first automatic input and the wait through READY.
+
+The [Anglerge contact records](../native-x1-contact-boxes/README.md) test when one projectile can reach two receivers.
+The [X2 fortress encounter](../native-code/x2/x2-shared-29bad6.md) leads to [two reunion routes](../native-code/x2/x2-shared-29c10b.md).
+The [X3 opening selector](../native-code/x3/x3-shared-008913.md) follows the handoff from the title to stage 00.
+[Parasitic Bomb](../native-bomb-seek/README.md) tests the X3 target search and motion.
+[Tornado Fang](../native-fang-ricochet/README.md) checks the attachment deadline and release direction.
+The [X3 Heart Tank timing](../native-x3-heart-timing/README.md) separates the two increases from release.
+The [X2 Hunter rotation](../native-code/x2/x2-hunter-rotation.md) now tests the short branch through the live map path.
+The [Sigma Virus controls](../native-code/x2/x2-shared-2adbd3.md) trace the CPU reads after the CX4 request.
+The [X3 opening](../native-attract-inputs/intro.md) and [natural exit](../native-attract-inputs/exit.md) cover the cold title scene on BSNESv115+.
 The [DMA histories](../native-stage-tails/README.md) trace writes to the
 source bytes beyond the decompressed stage output.
 Use the [JSON ledger](status.json) for exact test names, callers and unresolved work.
