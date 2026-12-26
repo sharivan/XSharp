@@ -515,14 +515,17 @@ try {
                 }
             }
         }
+        $x3Profile = @{ XSHARP_PLAYER = 'x3'; XSHARP_BUSTER = 'x3'; XSHARP_PHYSICS = 'x3' }
+        Invoke-PlayerStartupTest 'x3-buster-trails' (@(
+            (Join-Path $sandboxLevels 'X3/09.xlevel'), '0', '--x3-buster-trails'
+        ) + $enemyAssets) $x3Profile
         # Run the Catfish movie groups once, independently of the stage's enemy cases.
         $catfishLevel = Join-Path $sandboxLevels 'X3/05.xlevel'
-        $catfishProfile = @{ XSHARP_PLAYER = 'x3'; XSHARP_BUSTER = 'x3'; XSHARP_PHYSICS = 'x3' }
         if ($env:XSHARP_TEST_X3_OPENING) {
             $playback = @($catfishLevel, '0', "--catfish-opening=$env:XSHARP_TEST_X3_OPENING") + $enemyAssets
-            Invoke-PlayerStartupTest 'catfish-opening' $playback $catfishProfile
-            Invoke-PlayerStartupTest 'catfish-opening-slots' ($playback + '--original-object-slots') $catfishProfile
-            Invoke-PlayerStartupTest 'catfish-controllers' ($playback + '--original-object-slots' + '--catfish-controllers') $catfishProfile
+            Invoke-PlayerStartupTest 'catfish-opening' $playback $x3Profile
+            Invoke-PlayerStartupTest 'catfish-opening-slots' ($playback + '--original-object-slots') $x3Profile
+            Invoke-PlayerStartupTest 'catfish-controllers' ($playback + '--original-object-slots' + '--catfish-controllers') $x3Profile
         }
         if ($movieFolders.X3) {
             foreach ($movie in $x3PaletteMovies) {
@@ -531,7 +534,7 @@ try {
                 if (-not (Test-MovieFixture "catfish-palette-$label" $path)) { continue }
                 $playback = @($catfishLevel, '0', "--catfish-palette-movie=$path") + $enemyAssets
                 if ($movie -ne 'Tornado Fang') { $playback += '--original-object-slots' }
-                Invoke-PlayerStartupTest "catfish-palette-$label" $playback $catfishProfile
+                Invoke-PlayerStartupTest "catfish-palette-$label" $playback $x3Profile
             }
         }
         $previousBuster = $env:XSHARP_BUSTER

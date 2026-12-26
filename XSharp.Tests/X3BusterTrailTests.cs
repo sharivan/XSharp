@@ -95,11 +95,9 @@ public sealed class X3BusterTrailTests
 
 public partial class CommonEnemyIntegrationTests
 {
-    [Fact]
-    public void AParentThatPassesTheParticleBeforeLateInitializationCannotLeaveAGhostAndStillAdvancesRngOnce()
+    private RNG PrepareX3BusterTrail()
     {
         PrepareBusterSheet();
-        var owner = Target();
         var sheet = new MemorySheet();
         var sequence = sheet.AddFrameSquence("Trail");
         for (int image = 0; image < 4; image++)
@@ -109,6 +107,68 @@ public partial class CommonEnemyIntegrationTests
         sheets.Add(sheet);
         var rng = new RNG();
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.RNG))!.SetValue(engine, rng);
+        return rng;
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void X3BusterTrailKeepsEmissionStateWhenTheProjectileIsRemovedBeforeSpawn(bool compound, bool right)
+    {
+        PrepareEventSpawning();
+        var rng = PrepareX3BusterTrail();
+        var owner = Target();
+        BusterWeapon shot = compound
+            ? engine.Entities.Create<X3CrossShotWeapon>(new { PlayerOwner = owner }).Target
+            : engine.Entities.Create<NativeX3Buster>(new { PlayerOwner = owner, WeaponId = (byte)3 }).Target;
+        shot.Direction = right ? Direction.RIGHT : Direction.LEFT;
+        shot.Layer = 1;
+        int slot = shot.Index;
+        int advances = 0;
+        rng.Advanced += (_, _) => advances++;
+        var origin = new Vector(128.75, 100.5);
+        var trail = engine.EmitX3BusterTrail(shot, 3, compound, origin).Target;
+        Assert.True(trail.Spawning);
+        Assert.Same(shot, trail.Emitter);
+        engine.Entities.Remove(shot);
+        var replacement = engine.Entities.Create<NativeX3Buster>(new { PlayerOwner = owner, WeaponId = (byte)3 }).Target;
+        Assert.Equal(slot, replacement.Index);
+        replacement.Direction = right ? Direction.LEFT : Direction.RIGHT;
+        replacement.Origin = (right ? 20 : 240, 100);
+        Assert.Null(trail.Emitter);
+
+        engine.CompleteGameplaySpawns();
+        var expected = new X3BusterTrailControl();
+        expected.Initialize(3, compound, right, origin.RoundToFloor());
+        expected.Step(128);
+        Assert.Null(trail.Emitter);
+        Assert.Equal(right ? Direction.RIGHT : Direction.LEFT, trail.Direction);
+        Assert.Equal(1, trail.Layer);
+        Assert.Contains(trail, Get<List<Sprite>[]>("sprites")[1]);
+        for (int tick = 1; expected.Alive && tick <= 40; tick++)
+        {
+            Assert.True(trail.Alive && !trail.MarkedToRemove);
+            Assert.Equal(expected.Origin, trail.Origin);
+            Assert.Equal(expected.Velocity, trail.Velocity);
+            Assert.Equal(expected.Image - 12, trail.CurrentAnimation.CurrentFrame);
+            typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, (long)tick);
+            trail.PreThink();
+            trail.DoFrame();
+            expected.Step(128);
+        }
+        Assert.False(expected.Alive);
+        Assert.True(trail.MarkedToRemove);
+        Assert.Equal(1, advances);
+        Assert.Same(replacement, engine.Entities[slot]);
+    }
+
+    [Fact]
+    public void AParentThatPassesTheParticleBeforeLateInitializationCannotLeaveAGhostAndStillAdvancesRngOnce()
+    {
+        var rng = PrepareX3BusterTrail();
+        var owner = Target();
         int advances = 0;
         rng.Advanced += (_, _) => advances++;
         NativeX3Buster parent = engine.Entities.Create<NativeX3Buster>(new
