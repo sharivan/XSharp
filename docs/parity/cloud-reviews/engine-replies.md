@@ -1285,3 +1285,33 @@ Two corrections affect the earlier Linux references.
   still starts with `$41`. `$08D1` and the wet bit are zero, while
   `$C4` remains `$80`. The `$39:B84A` jump to `$02:D917` follows
   the return and clears the slot. The next NMI rolls a zero mask.
+
+## X3 stage 04, last column and master clocks
+
+Read `8b55be082cd51cbf4cadb55d0af5de5a6eadd650` again at `6d321a5e`.
+For follow-up 1 see [six exits and controlled variations](linux-x3-drain.md)
+and the [per-NMI visits, registers and timings](linux-x3-drain.json).
+Two independent runs matched all 105 CSV files, 208 images, 464 memory
+blocks and 52 event logs. No recorded movie or XSharp playback is involved.
+
+- Walk exits on 4996, 109668 master clocks after `$7E:2000` at
+  V=43, H=170. Five input variations including the original walk
+  retain 43 pixels, and holding Y retains 46 on 5026 at 114002 clocks,
+  V=46, H=226. All six take 970 clocks from `$39:B861`. On the
+  charged path include the active `$0B48` record and a 96-byte
+  palette transfer before the event.
+- For the fast PPU and this single-column window, use the completed
+  TM store and retain the **raw horizontal phase**. The observed
+  prefix length is V minus one through clock 512, then V. The
+  length-528 walk and length-500 charge controls report H=128
+  at raw clocks 512 and 514. They leave 42 of V=43 and 46 of V=46
+  rows respectively. These OAM lengths were deliberate interventions.
+  Do not use them as gameplay constants.
+- Actor budget, branch and transfer controls move the boundary.
+  Omitting one or eight type `$33` records gives 42 or 36 rows.
+  At `$04:D1EF`, both the `$09DA=$1C` and `$0A7D=$10` alternatives
+  give 42 rows on the walking route and change the pending action.
+  The write hook precedes the actual store by six clocks. Individual
+  DMA and HDMA reductions depend on alignment. The report records
+  raw PC intervals and distinguishes inferred refresh delays.
+  Hardware behavior outside this core and scene remains unverified.
