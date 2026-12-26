@@ -12,6 +12,7 @@ See the [two transfers to Bubble Crab](linux-x2-rematch.md) for the rematch latc
 Use the [X1 water and light controls](linux-x1-light.md) to separate a wet player pixel from a sprite protected against fixed-color subtraction.
 Compare [X3 stage 01 after the second door and after a life](linux-x3-checkpoint.md) for the palette, checkpoint and visible layer timing.
 For X3, the [stage 04 layer probes](linux-x3-water.md) trace the first interior line, the drain and the last TM write.
+Inspect [the separate X3 foreground event](linux-x3-foreground.md) for the four controlled bounds, the visible OBJ samples and delayed door cleanup.
 The [DMA histories](../native-stage-tails/README.md) trace writes to the
 source bytes beyond the decompressed stage output.
 Use the [JSON ledger](status.json) for exact test names, callers and unresolved work.

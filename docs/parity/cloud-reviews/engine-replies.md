@@ -1221,3 +1221,31 @@ encounter at Entry when stage 3 is cleared. Even with `cleared=false`
 it omits the 64-pixel offset at Waiting. For this room, expect
 (464,1088) and a linked barrier. This is a source comparison.
 The Windows route and any local changes still need a replay.
+
+## X3 foreground at both ends of the interval, December 26
+
+Read `8b55be08` again, including follow-up 3. For `foreground-04`,
+X3 USA, use the [two routes and paired views](linux-x3-foreground.md).
+Family 2 `$08/80` at (1152,1920) enters `$1D28` when the camera
+reaches 897 on advance 1518. Start logging at `$39:B9DF` on 1519.
+The first screen with `$13/$10/$02/$4B` is 1520. The `$39:BA72`
+controls admit X=1024 and 2031 and reject 1023 and 2032.
+
+Use image 2104 at camera (1536,2048). X is displayed at (1668,2191),
+pose `$0C`, marker `$89`. At (131,137) the disabled color is `$0905`
+and OBJ slot 24 gives `$40C4`. Expect `$24E4`. On that same advance
+WRAM already has X=1670 and pose `$16` for 2105. The 33 normal
+images and controls have 6,127 changes, all explained by the RGB5
+half sum. Two independent series matched on 309 PNGs, 328 memory
+blocks, 19 CSVs and 17 receipts. The isolated background check
+covers 3,784,704 pixels.
+
+Check the event lifetime before changing `ForegroundBlend.Composite`.
+The arithmetic agrees on these samples. At `462fd2fa` the X3/04
+entity list lacks the foreground blend entity. The first expected
+activation is the visit after admission. On the climb the door
+suspends `$39:B9FD` at advance 4790. X crosses 2032 on 4905 in
+action `$1C`. Keep the effect until `$39:BA03` on 5093, then clear
+the video values on 5094. A horizontal crossing alone would turn
+it off 188 advances early. The edge views have no changed pixels,
+so use the register taps there. Windows scene parity remains open.
