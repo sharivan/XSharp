@@ -279,6 +279,9 @@ public abstract partial class SdlEngine : BaseEngine
             ResetDevice(); // Reflow menu canvases and prepare brightness uploads while loading.
             return false;
         }
+        // Present leaves the window contents undefined. Clear the entire
+        // back buffer before the stage is scaled and blended onto it.
+        Device.Clear(BackgroundColor);
         return true;
     }
     protected override void EndScene()

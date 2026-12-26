@@ -1,0 +1,126 @@
+#nullable enable
+using System.Dynamic;
+using System.Reflection;
+using System.Runtime.ExceptionServices;
+using XSharp.Engine;
+using XSharp.Engine.Content;
+using XSharp.Engine.Games;
+using XSharp.Engine.Graphics;
+using XSharp.Engine.Levels;
+using XSharp.Engine.Players;
+using Xunit;
+using GameKeys = XSharp.Engine.Keys;
+using Pixel = XSharp.Graphics.Color;
+
+namespace XSharp.Render.Tests;
+
+internal static class StageRenderProbe
+{
+    internal sealed class HostTheoryAttribute : TheoryAttribute
+    {
+        public HostTheoryAttribute()
+        {
+            if (!Directory.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_GRAPHICS_HOST")))
+                Skip = "Requires the complete graphics host prepared by Test-Regressions.ps1.";
+        }
+    }
+
+    internal static readonly Pixel WorldColor = new(95, 201, 141);
+    internal interface IProbe
+    {
+        void IsolateWorld(bool actors = false);
+        int[] ReadStage();
+    }
+
+    private sealed class SdlProbe : SdlEngine, IProbe
+    {
+        private string driver = "direct3d11";
+        protected override string RendererDriver => driver;
+        protected override void Initialize(dynamic initializers)
+        {
+            driver = initializers.rendererDriver;
+            base.Initialize((object)initializers);
+        }
+        protected override GameKeys ReadFrameInput(out bool nextFrame) { nextFrame = true; return GameKeys.NONE; }
+        protected override XSharp.Engine.Sound.SoundChannel CreateSoundChannel(float volume = 1)
+            => new XSharp.Engine.Sound.NAudioSoundChannel(volume) { Muted = true };
+        public void IsolateWorld(bool actors = false)
+        {
+            drawBackground = drawDownLayer = drawUpLayer = false;
+            drawSprites = actors;
+        }
+        protected override void Clear(Pixel color) =>
+            base.Clear(!drawBackground && GetRenderTarget(0) == stageTexture.RenderTarget ? WorldColor : color);
+        public int[] ReadStage()
+        {
+            int[] result = new int[stageTexture.Width * stageTexture.Height];
+            ReadSnesColorPixels(stageTexture, result);
+            return result;
+        }
+    }
+
+    private sealed class DxProbe : DX9Engine, IProbe
+    {
+        protected override GameKeys ReadFrameInput(out bool nextFrame) { nextFrame = true; return GameKeys.NONE; }
+        protected override XSharp.Engine.Sound.SoundChannel CreateSoundChannel(float volume = 1)
+            => new XSharp.Engine.Sound.NAudioSoundChannel(volume) { Muted = true };
+        public void IsolateWorld(bool actors = false)
+        {
+            drawBackground = drawDownLayer = drawUpLayer = false;
+            drawSprites = actors;
+        }
+        protected override void Clear(Pixel color) =>
+            base.Clear(!drawBackground && GetRenderTarget(0) == stageTexture.RenderTarget ? WorldColor : color);
+        public int[] ReadStage()
+        {
+            int[] result = new int[stageTexture.Width * stageTexture.Height];
+            ReadSnesColorPixels(stageTexture, result);
+            return result;
+        }
+    }
+
+    internal static void CheckStage(string driver, string game, string stage, PlayerProfile profile,
+        Action<BaseEngine, IProbe> check)
+    {
+        Exception? failure = null;
+        var thread = new Thread(() =>
+        {
+            string previous = Environment.CurrentDirectory;
+            try
+            {
+                string root = Path.GetFullPath(Environment.GetEnvironmentVariable("XSHARP_TEST_GRAPHICS_HOST")!);
+                Environment.CurrentDirectory = root;
+                using var form = new Form { ClientSize = new System.Drawing.Size(768, 672), ShowInTaskbar = false };
+                dynamic init = new ExpandoObject();
+                init.control = form;
+                init.rendererDriver = driver;
+                var level = LevelDefinition.FromFile(Path.Combine(root, "Assets/Levels", game, stage + ".xlevel"));
+                BaseEngine.Initialize(driver == "dx9" ? typeof(DxProbe) : typeof(SdlProbe), (object)init,
+                    XSharp.LevelSandbox.SandboxContent.CreateModules(),
+                    new LevelTestGameManager(level), engine =>
+                    {
+                        engine.ConsoleAutoConfig = false;
+                        foreach (string package in new[] { "X1", "X2", "X3" })
+                            engine.RegisterAssetAssembly(Assembly.LoadFrom(Path.Combine(root, $"XSharp.Assets.{package}.dll")));
+                        engine.PlayerProfile = profile;
+                    });
+                try
+                {
+                    var engine = BaseEngine.Engine;
+                    for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();
+                    engine.Player.GodMode = engine.Player.NoClip = true;
+                    engine.NoCameraConstraints = true;
+                    engine.Camera.FocusOn = null!;
+                    check(engine, (IProbe)engine);
+                }
+                finally { BaseEngine.DisposeEngine(); }
+            }
+            catch (Exception ex) { failure = ex; }
+            finally { Environment.CurrentDirectory = previous; }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        Assert.True(thread.Join(TimeSpan.FromSeconds(120)), "The stage composition host timed out.");
+        if (failure != null) ExceptionDispatchInfo.Capture(failure).Throw();
+    }
+}

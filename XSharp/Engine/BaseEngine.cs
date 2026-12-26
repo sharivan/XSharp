@@ -3466,7 +3466,13 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         SetRenderTarget(0, stageRenderTarget);
         bool background = !Editing && drawBackground && GameplayLayerVisible("background");
         var scroll = background ? BackgroundLayout.FindScroll() : null;
-        Clear(scroll?.BackdropColor is { } backdrop ? FadingControl.Apply(backdrop, FadingControl) : Color.Transparent);
+        // Sparse scenery and camera shake can expose the bottom of the world.
+        // Only the intermediate layer passes need a transparent clear.
+        var backdropColor = scroll?.BackdropColor is { } backdrop
+            ? FadingControl.Apply(backdrop, FadingControl)
+            : background && World.BackgroundLayout.Visible && BackgroundColor == Color.Black && customLevel?.NativeBackdrop is { } native
+                ? native : BackgroundColor;
+        Clear(PreparePowerPlantLighting(backdropColor));
 
         RefreshEntityCameraShake();
         renderingShakenWorld = !Editing;
@@ -3483,17 +3489,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 bool priorityBackground = blend == null && scroll?.UpperBackgroundOverActors == true;
                 bool middleBackground = background && blend == null && !priorityBackground &&
                     scroll?.UpperBackgroundOverTerrain == true;
-                if (background)
-                {
-                    RenderParallaxPlanes();
-                    World.RenderBackground(0, scroll);
-                    if (!blendBackground && !priorityBackground && !middleBackground) World.RenderBackground(1, scroll);
-                }
-
-                if (lower && !blendBackground)
-                    RenderScrolledForeground(0);
-                if (middleBackground)
-                    World.RenderBackground(1, scroll);
+                RenderMapPlanes(0, background, lower && !blendBackground,
+                    background && !blendBackground && !priorityBackground, middleBackground, scroll, backdropColor);
 
                 if (blendBackground)
                 {
@@ -3505,8 +3502,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 else
                 {
                     if (actors) DrawWorldActors(0);
-                    if (priorityBackground) World.RenderBackground(1, scroll);
-                    if (upper) RenderScrolledForeground(1);
+                    RenderMapPlanes(1, false, upper, priorityBackground, false, scroll, Color.Transparent);
                 }
                 if (actors) DrawWorldActors(1);
 

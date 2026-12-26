@@ -10,6 +10,24 @@ public readonly record struct X1HotarionStep(bool Trail, bool LampSound)
     public bool RepeatLampSound { get; init; }
 }
 
+/// <summary>One scene's shared $7F:D000/$7F:D0FF planes. The two published
+/// HDMA pairs stay independent, including when both reuse this same raster.</summary>
+[XSharp.Serialization.Serializable]
+public sealed class X1HotarionWindowScratch
+{
+    internal byte[] Memory { get; } = new byte[768];
+
+    public X1HotarionWindowScratch() { }
+
+    /// <summary>Recover a missing scratch plane from a retained pair of edge arrays.</summary>
+    public X1HotarionWindowScratch(X1HotarionControl? published)
+    {
+        if (published == null) return;
+        published.Left.CopyTo(Memory, 0);
+        published.RightEdge.CopyTo(Memory, 255);
+    }
+}
+
 /// <summary>X1 USA87:A45F..A9DE, including the native232-line window rasterizer.
 /// Window arrays retain hardware byte wrapping; presentation chooses their composition.</summary>
 [XSharp.Serialization.Serializable]
@@ -45,6 +63,20 @@ public sealed class X1HotarionControl
         vertex = top = 0; Array.Fill(Left, (byte)255); Array.Clear(RightEdge);
         Array.Clear(windowMemory);
         Animation.Set(X1HotarionData.AnimationTable, 0, X1HotarionData.Read);
+    }
+
+    // Borrow the scene's planes for this dispatch only. The mask serializes them
+    // once. Standalone controllers retain their own rasterizer and snapshot state.
+    public X1HotarionStep Advance(X1HotarionWindowScratch? scratch, int playerX, int cameraX,
+        int cameraY, int cameraDeltaY, bool retireOutside = true, int width = 256, int height = 224)
+    {
+        var local = windowMemory;
+        windowMemory = scratch?.Memory ?? local;
+        try
+        {
+            return Advance(playerX, cameraX, cameraY, cameraDeltaY, retireOutside, width, height);
+        }
+        finally { windowMemory = local; }
     }
 
     public X1HotarionStep Advance(int playerX, int cameraX, int cameraY, int cameraDeltaY, bool retireOutside = true, int width = 256, int height = 224)
@@ -98,11 +130,14 @@ public sealed class X1HotarionControl
     {
         if (LightPhase == 0)
         {
-            if ((ushort)((x >> 8) + (Right ? -32 : 32) - cx) >= 256) return true;
+            // $87:A6B9 also returns to the copier, with the lane still disabled.
+            if ((ushort)((x >> 8) + (Right ? -32 : 32) - cx) >= 256) { Publish(); return true; }
             LightPhase = 2; ClosingPosition(cx, cy, dy, initial: true);
             curveRadius = shutter = 0; contourHeight = 49; Rasterize(); return true;
         }
-        if (LightPhase == 2) { LightPhase = 4; return false; }
+        // $87:A740 sets CGWSEL and returns to the $87:A5EB copy sequence.
+        // No rasterization here. Another slot or $87:A94B may have written last.
+        if (LightPhase == 2) { LightPhase = 4; Publish(); return false; }
         vertex = unchecked((short)((x >> 8) + (Right ? 232 : 24) - cx));
         if (Right) { if (vertex >= 512) vertex = 255; }
         else if (vertex < 1) vertex = 0;
@@ -131,6 +166,9 @@ public sealed class X1HotarionControl
             if (shutter == 240) top = 232;
         }
         else contourHeight = (byte)size;
+        // $87:A94B runs before publication. Phase two enables the gate
+        // without recomputing these edges. Phase four rasterizes again.
+        Rasterize();
     }
 
     private void Rasterize()

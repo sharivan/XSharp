@@ -391,7 +391,12 @@ internal static class Program
             if (args.Contains("--god-abyss")) return GodRecoverySmoke.Run(engine,keys=>((ScriptedLevelEngine)engine).Input=keys);
             if (args.Contains("--sea-attacker")) return SeaAttackerSmoke.Run(engine);
             if (args.Contains("--sky-claw")) return SkyClawSmoke.Run(engine,keys=>((ScriptedLevelEngine)engine).Input=keys);
-            if (args.Contains("--hotarion")) return HotarionSmoke.Run(engine,keys=>((ScriptedLevelEngine)engine).Input=keys);
+            if (args.Contains("--hotarion"))
+            {
+                var host = (ScriptedLevelEngine)engine;
+                return HotarionSmoke.Run(engine, keys => host.Input = keys, host.ReadStagePixels,
+                    callback => host.BeforePresent = callback);
+            }
             if (args.Contains("--lift-cannon")) return LiftCannonSmoke.Run(engine,keys=>((ScriptedLevelEngine)engine).Input=keys);
             if (args.Contains("--ladder-yadder")) return LadderYadderSmoke.Run(engine);
             if (args.Contains("--gulpfer")) return GulpferSmoke.Run(engine,keys=>((ScriptedLevelEngine)engine).Input=keys);

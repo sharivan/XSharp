@@ -29,7 +29,7 @@ internal static class SdlNativePauseMenuSmoke
         init.control = form;
         init.rendererDriver = driver;
         LevelDefinition level = LevelDefinition.FromResource("X1/Penguin", Assembly.Load("XSharpDemo"), "XSharp.Demo.Assets.Levels.Penguin.xlevel");
-        if(args.Contains("--hotarion")) level = new HotarionLevel(level);
+        if(args.Contains("--hotarion")) level = LevelDefinition.FromFile(Path.Combine(Environment.CurrentDirectory,"Assets/Levels/X1/06.xlevel"));
         if(args.Contains("--missile")) level=LevelDefinition.FromFile(Path.Combine(Environment.CurrentDirectory,"Assets/Levels/X1/05.xlevel"));
         if(args.Contains("--level-animation")) level=LevelDefinition.FromFile(Path.Combine(Environment.CurrentDirectory,"Assets/Levels/X2/08.xlevel"));
         if(args.Contains("--stage07-palette")) level=LevelDefinition.FromFile(Path.Combine(Environment.CurrentDirectory,"Assets/Levels/X2/07.xlevel"));
@@ -208,14 +208,6 @@ internal static class SdlNativePauseMenuSmoke
     {
         if (!condition)
             throw new InvalidOperationException(message);
-    }
-
-    private sealed class HotarionLevel(LevelDefinition inner) : LevelDefinition(inner.Id,inner.OpenPackage)
-    {
-        public override void OnLoaded(BaseEngine engine)
-        {
-            inner.OnLoaded(engine);engine.PrecacheEntityAssets<XSharp.Enemies.X1.Hotarion>();
-        }
     }
 
     private sealed class ProbeEngine : SdlEngine

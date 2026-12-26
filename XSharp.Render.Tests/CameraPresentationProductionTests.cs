@@ -221,6 +221,36 @@ public sealed class CameraPresentationProductionTests
         }
 
         public Action<FadingControl, Palette>? InspectColors { get; set; }
+        private bool letterbox;
+        private int[]? letterboxedWindow;
+
+        public (int[] Stage, int[] Window) ReadLetterboxedFrame()
+        {
+            // Simulate stale swap-chain contents even on drivers that discard them.
+            Device.Clear(new Pixel(253, 1, 251));
+            letterboxedWindow = null;
+            letterbox = true;
+            try { BaseEngine.RunSingleFrame(); }
+            finally { letterbox = false; }
+            Assert.NotNull(letterboxedWindow);
+            var stage = new int[stageTexture.Width * stageTexture.Height];
+            ReadSnesColorPixels(stageTexture, stage);
+            return (stage, letterboxedWindow);
+        }
+
+        public override void DrawTexture(Box box, XSharp.Graphics.ITexture texture, Palette? palette = null, bool linear = false)
+        {
+            if (!letterbox || texture != stageTexture)
+            {
+                base.DrawTexture(box, texture, palette, linear);
+                return;
+            }
+            // Leave a strip above and below the stage. Read before Present, while
+            // the back buffer is still defined and contains no host overlays.
+            base.DrawTexture((0, StageSize.Y / 4, StageSize.X, StageSize.Y / 2), texture, palette, linear);
+            letterboxedWindow = Device.ReadPixels(Control.ClientSize.Width, Control.ClientSize.Height);
+        }
+
         public Vector PresentedPlayer { get; private set; }
         public Vector PresentedCamera { get; private set; }
         protected override GameKeys ReadFrameInput(out bool nextFrame) { nextFrame = true; return Input; }
@@ -249,6 +279,50 @@ public sealed class CameraPresentationProductionTests
             if (!Observe) return;
             PresentedPlayer = Player.Origin; PresentedCamera = Camera.LeftTop;
         }
+    }
+
+    [HostTheory]
+    [InlineData("direct3d11")]
+    [InlineData("opengl")]
+    public void StormEagleBackdropClearsExposedStageAndWindowPixelsOnEveryFrame(string driver)
+    {
+        RunHost(driver, "05", engine =>
+        {
+            engine.Player.GodMode = engine.Player.NoClip = true;
+            engine.Camera.FocusOn = null!;
+            engine.NoCameraConstraints = true;
+            // The first checkpoint follows the airport floor at Y=1536. At
+            // the top of the level that background is outside the viewport.
+            engine.Camera.SetOrigin((128, 128), false);
+            engine.Player.Origin = (128, 128);
+            engine.BeginPillarImpactShake();
+            bool sawShake = false;
+            for (int i = 0; i < 4; ++i)
+            {
+                if (i == 2) engine.World.BackgroundLayout.Visible = false;
+                if (i == 3) engine.FadingControl.Start(Pixel.White, 2, FadingFlags.COLORS);
+                engine.Player.Origin += (8, 0);
+                if (i > 0) engine.BackgroundColor = i % 2 == 0 ? Pixel.Black : new Pixel(17, 45, 91);
+                var (stage, window) = engine.ReadLetterboxedFrame();
+                sawShake |= engine.WorldCameraLeftTop != engine.Camera.LeftTop;
+                // $85:DC40 holds CGRAM[0] = $7ECB. The window bars use the
+                // host color, independent of the sky in the airport itself.
+                var backdropColor = i == 0 ? new Pixel(88, 176, 248) : engine.BackgroundColor;
+                int expected = backdropColor.ToBgra();
+                int rgb = engine.BackgroundColor.ToBgra() & 0xFFFFFF;
+                int edge = window.Length / 4;
+                int backdrop = stage.Count(pixel => pixel == expected);
+                int outside = window.Take(edge).Concat(window.TakeLast(edge)).Count(pixel => (pixel & 0xFFFFFF) != rgb);
+                int presented = FadingControl.Apply(backdropColor, engine.FadingControl).ToBgra() & 0xFFFFFF;
+                int inside = window.Skip(edge).Take(2 * edge).Count(pixel => (pixel & 0xFFFFFF) == presented);
+                Assert.True(backdrop > stage.Length / 2 && outside == 0 && inside > edge,
+                    $"{driver} frame {i}, expected {expected:X8}. Stage backdrop pixels {backdrop}/{stage.Length}, " +
+                    $"unused strip mismatches {outside}, presented backdrop pixels {inside}/{edge * 2}.");
+                Assert.True(inside < 2 * edge, "The player and HUD should remain visible.");
+                Assert.DoesNotContain(window, pixel => (pixel & 0xFFFFFF) == 0xFD01FB);
+            }
+            Assert.True(sawShake);
+        });
     }
 
     [HostTheory]

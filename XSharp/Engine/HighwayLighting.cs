@@ -125,16 +125,12 @@ public abstract partial class BaseEngine
             if (ForegroundPalette != null) RenderForegroundPalette = escapeForeground.Apply(ForegroundPalette, countdown.PaletteSteps);
             if (BackgroundPalette != null) RenderBackgroundPalette = escapeBackground.Apply(BackgroundPalette, countdown.PaletteSteps);
         }
-        // CGADSUB $AF subtracts the same five-bit value from all three
-        // channels on the tile planes. OBJ palettes and the HUD are unaffected.
-        foreach (var light in plantLights)
-        {
-            int amount = light.Subtraction;
-            if (amount == 0) continue;
-            if (ForegroundPalette != null) RenderForegroundPalette = tileForeground.Apply(ForegroundPalette, amount);
-            if (BackgroundPalette != null) RenderBackgroundPalette = tileBackground.Apply(BackgroundPalette, amount);
-            break;
-        }
+        int foreground = plantWindows.SubtractionFor(SnesColorLayer.Bg1);
+        int background = plantWindows.SubtractionFor(SnesColorLayer.Bg2);
+        if (foreground != 0 && ForegroundPalette != null)
+            RenderForegroundPalette = tileForeground.Apply(ForegroundPalette, foreground);
+        if (background != 0 && BackgroundPalette != null)
+            RenderBackgroundPalette = tileBackground.Apply(BackgroundPalette, background);
         // X3 $08:8104 writes CGADSUB $83. Only BG1 and BG2 subtract the fixed color.
         foreach (var pulse in introPulses)
         {
