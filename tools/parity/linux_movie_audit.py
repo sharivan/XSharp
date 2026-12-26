@@ -185,6 +185,8 @@ def environment(root, portable, temporary):
 
 def capture(root, emulator, movie, rom, firmware, game, mode, timeout, *, script_text=None):
     """Use a new display, home, core process and portable directory per trial."""
+    if movie is None:
+        require(script_text is not None and mode == "normal", "Cold starts require a normal-speed observer")
     root.mkdir(mode=0o700)
     portable = root/"emulator"
     portable.mkdir()
@@ -197,13 +199,15 @@ def capture(root, emulator, movie, rom, firmware, game, mode, timeout, *, script
         shutil.copyfile(firmware, portable/"Firmware/SNES_cx4.rom")
     shutil.copyfile(rom, root/"source.sfc")
     (root/"source.sfc").chmod(0o400)
-    shutil.copyfile(movie, root/"recording.bk2")
+    if movie is not None:
+        shutil.copyfile(movie, root/"recording.bk2")
     config = root/"config.json"
     config.write_text(json.dumps(settings_for(game)), encoding="utf-8")
     script = root/"read.lua"
     script.write_text(render(root, game, mode) if script_text is None else script_text, encoding="utf-8")
     cmd = ["xvfb-run", "-a", "-s", "-screen 0 1200x900x24 -nolisten tcp", "mono", "EmuHawk.exe",
-           "--gdi", "--chromeless", f"--config={config}", f"--movie={root/'recording.bk2'}",
+           "--gdi", "--chromeless", f"--config={config}",
+           *([f"--movie={root/'recording.bk2'}"] if movie is not None else []),
            f"--lua={script}", str(root/"source.sfc")]
     # Mono creates a Unix socket under TMPDIR. Long run paths can exceed
     # the kernel's sockaddr_un limit, independently of the movie filename.
@@ -221,7 +225,8 @@ def capture(root, emulator, movie, rom, firmware, game, mode, timeout, *, script
     require(not (root/"error.txt").exists(), f"{mode} Lua failure. Check the private error.txt")
     result = (root/"result.txt").read_text(encoding="utf-8")
     require(result == "OK", f"{mode} Lua failure. {result}")
-    require(digest(rom) == digest(root/"source.sfc") and digest(movie) == digest(root/"recording.bk2"),
+    require(digest(rom) == digest(root/"source.sfc") and
+            (movie is None or digest(movie) == digest(root/"recording.bk2")),
             "Private input copy changed")
 
 

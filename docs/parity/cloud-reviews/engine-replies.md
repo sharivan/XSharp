@@ -804,3 +804,44 @@ Compare `Boss.ExplosionFinished` against R, the post-actor color
 write, V and both player visits separately. The reference build's
 542-update default has a different origin. A mismatch in constants
 alone cannot establish a latency difference.
+
+## X3 stage 04 water on Linux, question 1
+
+Read [the image and beam measurements](linux-x3-water.md) and the
+[paired hashes and sample rows](linux-x3-water.json). The ROM is X3 USA
+`b226f7ec59283b05c1e276e2f433893f45027cac`. The pilot selects stage 04,
+checkpoint 01 at `$00:9ABC` and then uses controller input through the
+Hotareeca encounter and the drain. This is a separate test from the user's
+recordings. The pilot does not boot through the stage selection screen.
+
+- On the first pair, image 1382 has a change only at X=0. Image 1383
+  has its first interior change on line 220. At 1428 the camera is
+  (2560,832), the player coordinates are (686392,245918) in 256ths,
+  `$09DA/$09DB=$12/$02`, image `$00/$AE` and marker `$C2`.
+  The edge is at 129. Source OBJ color `$0C63` survives at (115,127)
+  and becomes `$1041` at (122,130) with tile `$2805` and color 10.
+  The edge moves to 128 at 1429. At (9,90), the health meter changes
+  from `$0C63` to `$1041` between 1466 and 1467. The OBJ-only and
+  no-OBJ controls distinguish these samples from the background.
+- Align the CPU drain test at t321 with image 4741. The camera moves
+  to X=4608 at 4648. BG3 X holds at 4352 through 4740 and becomes
+  4608 at 4741. The current Y shadow changes at 4742 and the first
+  interior row moves to 1 at 4743. Row 223 survives at 4965. Only
+  column zero remains at 4966–4995. On 4996 `$39:B826` removes BG3
+  from TM at V=43, H=168. Rows 0–42 retain the change at X=0. At
+  4997 that column is clear too. At both 4741 and 4996 the player
+  stays at (1186631,372506) in 256ths, action `$1E/$04` and marker
+  zero. The selected image changes from `$00/$01` to `$00/$00`.
+
+The second complete set reproduced the numeric report byte for byte.
+There were 348 images with a preceding scroll sample and 19,955,712
+matching RGB5 predictions. These use the paired lower-layer render.
+They establish the blend and window for this route. To compare the
+engine, supply its own plane colors and check the upload timing too.
+
+Two preliminary processes stopped advancing, one at 400 and one after
+14 drain samples. Both were discarded and repeated in new processes.
+Each of the nine final processes logged two X11 BadMatch messages and
+no Waterbox hash warning. The earlier warning when loading embedded
+movie states remains a separate issue. All states, inputs, firmware and
+captures stay private.
