@@ -6343,10 +6343,10 @@
       "sha1": "637079014421563283cded6aeaa0604597b2e33c",
       "romBytes": 1572864,
       "totals": {
-        "instructions": 207753,
-        "otherDocumented": 1232980,
-        "localOnly": 13854,
-        "unaccounted": 118277
+        "instructions": 208428,
+        "otherDocumented": 1232761,
+        "localOnly": 13785,
+        "unaccounted": 117890
       },
       "banks": [
         {
@@ -6392,10 +6392,10 @@
         {
           "bank": "81",
           "fileOffset": "008000",
-          "instructions": 29750,
-          "otherDocumented": 1445,
-          "localOnly": 12,
-          "unaccounted": 1561,
+          "instructions": 30163,
+          "otherDocumented": 1166,
+          "localOnly": 0,
+          "unaccounted": 1439,
           "unaccountedFileRanges": [
             "00806E..008097",
             "00AE0F..00AE15",
@@ -6403,8 +6403,7 @@
             "00B8E2..00B8EE",
             "00C47F..00C486",
             "00C489..00C5F1",
-            "00C67C..00C681",
-            "00C6C3..00C833",
+            "00C726..00C822",
             "00C918..00C980",
             "00DAFF..00DB04",
             "00DB07..00DBD6",
@@ -6601,9 +6600,9 @@
           "bank": "86",
           "fileOffset": "030000",
           "instructions": 12,
-          "otherDocumented": 16130,
+          "otherDocumented": 16142,
           "localOnly": 1185,
-          "unaccounted": 15441,
+          "unaccounted": 15429,
           "unaccountedFileRanges": [
             "030087..030179",
             "030742..030744",
@@ -6702,7 +6701,8 @@
             "035B09..035B0A",
             "035B11..035B12",
             "035B19..035B1A",
-            "035B23..035BA1",
+            "035B23..035B46",
+            "035B53..035BA1",
             "035BAC..035BCC",
             "035BED..035C0A",
             "035C13..035CCD",
@@ -6752,9 +6752,9 @@
         {
           "bank": "87",
           "fileOffset": "038000",
-          "instructions": 26138,
+          "instructions": 26195,
           "otherDocumented": 1674,
-          "localOnly": 3999,
+          "localOnly": 3942,
           "unaccounted": 957,
           "unaccountedFileRanges": [
             "03833F..03833F",
@@ -7548,10 +7548,10 @@
         {
           "bank": "AA",
           "fileOffset": "150000",
-          "instructions": 15658,
-          "otherDocumented": 15393,
+          "instructions": 15863,
+          "otherDocumented": 15409,
           "localOnly": 0,
-          "unaccounted": 1717,
+          "unaccounted": 1496,
           "unaccountedFileRanges": [
             "152780..1527FF",
             "152C7E..152C7F",
@@ -7578,11 +7578,6 @@
             "1553C4..1553C7",
             "15543F..155468",
             "155639..155673",
-            "1556B4..1556BF",
-            "1556C6..1556C7",
-            "1556CC..1556CD",
-            "155766..1557A3",
-            "1557E3..155871",
             "1558EA..1558EA",
             "155A86..155B32",
             "155BD3..155BE9",
@@ -7648,12 +7643,12 @@
           "bank": "AF",
           "fileOffset": "178000",
           "instructions": 1439,
-          "otherDocumented": 29528,
+          "otherDocumented": 29560,
           "localOnly": 0,
-          "unaccounted": 1801,
+          "unaccounted": 1769,
           "unaccountedFileRanges": [
             "178240..1783FF",
-            "179F40..179FFF",
+            "179F40..179FDF",
             "17BCF7..17BCF9",
             "17C73E..17C7CE",
             "17EC38..17EC61",
@@ -7699,6 +7694,22 @@
               "review": "x2-shared-01cb41"
             }
           ]
+        },
+        {
+          "target": "2A:DC1E",
+          "fileOffset": "155C1E",
+          "evidence": "unaccounted",
+          "callers": [
+            {
+              "source": "2A:D792",
+              "site": "2A:D792",
+              "fileOffset": "155792",
+              "operation": "JSR",
+              "m": 8,
+              "x": 8,
+              "review": "x2-shared-2ad674"
+            }
+          ]
         }
       ],
       "possibleSuccessors": [
@@ -7708,24 +7719,6 @@
           "edges": {
             "fallthrough": [
               "00:EE98"
-            ]
-          }
-        },
-        {
-          "target": "01:C8B7",
-          "fileOffset": "00C8B7",
-          "edges": {
-            "return site": [
-              "01:C8B4"
-            ]
-          }
-        },
-        {
-          "target": "01:E32F",
-          "fileOffset": "00E32F",
-          "edges": {
-            "fallthrough": [
-              "01:E32D"
             ]
           }
         },
@@ -8422,6 +8415,15 @@
           }
         },
         {
+          "target": "07:C338",
+          "fileOffset": "03C338",
+          "edges": {
+            "fallthrough": [
+              "07:C336"
+            ]
+          }
+        },
+        {
           "target": "07:C360",
           "fileOffset": "03C360",
           "edges": {
@@ -8991,15 +8993,6 @@
           }
         },
         {
-          "target": "2A:D766",
-          "fileOffset": "155766",
-          "edges": {
-            "fallthrough": [
-              "2A:D764"
-            ]
-          }
-        },
-        {
           "target": "2A:DBD3",
           "fileOffset": "155BD3",
           "edges": {
@@ -9037,8 +9030,8 @@
         }
       ],
       "gapSurvey": {
-        "uniformBytes": 65572,
-        "remainingBytes": 52705,
+        "uniformBytes": 65571,
+        "remainingBytes": 52319,
         "uniformRuns": [
           {
             "fileOffset": "007E77",
@@ -9675,10 +9668,10 @@
           {
             "fileOffset": "179F40",
             "highMirror": "AF:9F40",
-            "size": 161,
+            "size": 160,
             "targets": [],
             "value": "FF",
-            "digest": "657a1b27954dde1191f6ca14fffd345b33ace502a2353fa07329f638b1c81d36"
+            "digest": "0052516839b94ee314a4e3b398c8036de3790d672194987a394ee60323848539"
           },
           {
             "fileOffset": "17FDF5",
@@ -9869,12 +9862,6 @@
             ]
           },
           {
-            "fileOffset": "00C6C3",
-            "highMirror": "81:C6C3",
-            "size": 369,
-            "targets": []
-          },
-          {
             "fileOffset": "010200",
             "highMirror": "82:8200",
             "size": 366,
@@ -10042,6 +10029,12 @@
             "fileOffset": "034E00",
             "highMirror": "86:CE00",
             "size": 254,
+            "targets": []
+          },
+          {
+            "fileOffset": "00C726",
+            "highMirror": "81:C726",
+            "size": 253,
             "targets": []
           },
           {
@@ -10319,12 +10312,6 @@
             "targets": []
           },
           {
-            "fileOffset": "1557E3",
-            "highMirror": "AA:D7E3",
-            "size": 143,
-            "targets": []
-          },
-          {
             "fileOffset": "014501",
             "highMirror": "82:C501",
             "size": 137,
@@ -10376,12 +10363,6 @@
             "fileOffset": "02DA60",
             "highMirror": "85:DA60",
             "size": 128,
-            "targets": []
-          },
-          {
-            "fileOffset": "035B23",
-            "highMirror": "86:DB23",
-            "size": 127,
             "targets": []
           },
           {
@@ -10648,6 +10629,12 @@
             "targets": []
           },
           {
+            "fileOffset": "035B53",
+            "highMirror": "86:DB53",
+            "size": 79,
+            "targets": []
+          },
+          {
             "fileOffset": "044182",
             "highMirror": "88:C182",
             "size": 78,
@@ -10877,14 +10864,6 @@
             ]
           },
           {
-            "fileOffset": "155766",
-            "highMirror": "AA:D766",
-            "size": 62,
-            "targets": [
-              "2A:D766"
-            ]
-          },
-          {
             "fileOffset": "0233B0",
             "highMirror": "84:B3B0",
             "size": 59,
@@ -10938,7 +10917,9 @@
             "fileOffset": "155C1E",
             "highMirror": "AA:DC1E",
             "size": 56,
-            "targets": []
+            "targets": [
+              "2A:DC1E"
+            ]
           },
           {
             "fileOffset": "15CF20",
@@ -11286,6 +11267,12 @@
             "targets": []
           },
           {
+            "fileOffset": "035B23",
+            "highMirror": "86:DB23",
+            "size": 36,
+            "targets": []
+          },
+          {
             "fileOffset": "14C4F5",
             "highMirror": "A9:C4F5",
             "size": 36,
@@ -11402,12 +11389,6 @@
           {
             "fileOffset": "04650E",
             "highMirror": "88:E50E",
-            "size": 31,
-            "targets": []
-          },
-          {
-            "fileOffset": "179FE1",
-            "highMirror": "AF:9FE1",
             "size": 31,
             "targets": []
           },
@@ -12286,12 +12267,6 @@
             "targets": []
           },
           {
-            "fileOffset": "1556B4",
-            "highMirror": "AA:D6B4",
-            "size": 12,
-            "targets": []
-          },
-          {
             "fileOffset": "0137A4",
             "highMirror": "82:B7A4",
             "size": 11,
@@ -13086,12 +13061,6 @@
             "fileOffset": "154FDA",
             "highMirror": "AA:CFDA",
             "size": 7,
-            "targets": []
-          },
-          {
-            "fileOffset": "00C67C",
-            "highMirror": "81:C67C",
-            "size": 6,
             "targets": []
           },
           {
@@ -13941,18 +13910,6 @@
             "targets": []
           },
           {
-            "fileOffset": "1556C6",
-            "highMirror": "AA:D6C6",
-            "size": 2,
-            "targets": []
-          },
-          {
-            "fileOffset": "1556CC",
-            "highMirror": "AA:D6CC",
-            "size": 2,
-            "targets": []
-          },
-          {
             "fileOffset": "1571C9",
             "highMirror": "AA:F1C9",
             "size": 2,
@@ -14710,19 +14667,19 @@
       "sha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
       "romBytes": 2097152,
       "totals": {
-        "instructions": 212310,
-        "otherDocumented": 1689726,
-        "localOnly": 2446,
-        "unaccounted": 192670
+        "instructions": 214188,
+        "otherDocumented": 1689820,
+        "localOnly": 2414,
+        "unaccounted": 190730
       },
       "banks": [
         {
           "bank": "80",
           "fileOffset": "000000",
-          "instructions": 25802,
+          "instructions": 25812,
           "otherDocumented": 1384,
           "localOnly": 0,
-          "unaccounted": 5582,
+          "unaccounted": 5572,
           "unaccountedFileRanges": [
             "0001E2..0001EF",
             "000204..000225",
@@ -14808,7 +14765,7 @@
             "004B9A..004BB1",
             "004C03..004C29",
             "0056D5..0056D5",
-            "00575D..005767",
+            "00575D..00575D",
             "0058D2..005946",
             "005953..005956",
             "005F9F..005FC5",
@@ -14902,36 +14859,21 @@
         {
           "bank": "83",
           "fileOffset": "018000",
-          "instructions": 17975,
-          "otherDocumented": 6591,
+          "instructions": 19843,
+          "otherDocumented": 6629,
           "localOnly": 605,
-          "unaccounted": 7597,
+          "unaccounted": 5691,
           "unaccountedFileRanges": [
             "018078..01807C",
             "0180DA..0180F0",
             "018122..018138",
             "01822C..01822C",
             "018437..018439",
-            "01874C..018758",
-            "018778..0187B0",
-            "0187B6..0187DC",
-            "0187DF..018873",
-            "01889B..018AA7",
-            "018B1B..018D9F",
             "018E50..018EA6",
-            "019532..019539",
             "01953C..01953D",
             "019540..019541",
             "019544..019595",
             "0195A6..0195D9",
-            "019767..019781",
-            "01978C..0197CD",
-            "0197F4..019814",
-            "01981A..01981B",
-            "01981E..01985F",
-            "019885..019955",
-            "019963..01996B",
-            "019976..0199AF",
             "019AFF..019B4A",
             "019C4F..019C7F",
             "019CA7..019CD7",
@@ -15152,9 +15094,9 @@
           "bank": "86",
           "fileOffset": "030000",
           "instructions": 12,
-          "otherDocumented": 15011,
-          "localOnly": 469,
-          "unaccounted": 17276,
+          "otherDocumented": 15067,
+          "localOnly": 437,
+          "unaccounted": 17252,
           "unaccountedFileRanges": [
             "030081..03017F",
             "0307F8..0307FA",
@@ -15175,7 +15117,8 @@
             "031C5E..031C7D",
             "031C96..031CB1",
             "031CC4..031F64",
-            "032190..0326D6",
+            "032190..032618",
+            "032629..0326D6",
             "0326DB..0326E6",
             "0326EF..032706",
             "03270B..032841",
@@ -15208,7 +15151,7 @@
             "033E51..034116",
             "034129..034470",
             "034482..0344A9",
-            "0344BC..0344CB",
+            "0344BC..0344C3",
             "0344CF..0344DB",
             "03451A..0345F7",
             "0345FE..034641",
@@ -17035,69 +16978,6 @@
           }
         },
         {
-          "target": "03:8778",
-          "fileOffset": "018778",
-          "edges": {
-            "fallthrough": [
-              "03:8776"
-            ]
-          }
-        },
-        {
-          "target": "03:87B6",
-          "fileOffset": "0187B6",
-          "edges": {
-            "return site": [
-              "03:87B3"
-            ]
-          }
-        },
-        {
-          "target": "03:889B",
-          "fileOffset": "01889B",
-          "edges": {
-            "fallthrough": [
-              "03:8899"
-            ]
-          }
-        },
-        {
-          "target": "03:978C",
-          "fileOffset": "01978C",
-          "edges": {
-            "branch": [
-              "03:9785"
-            ]
-          }
-        },
-        {
-          "target": "03:9885",
-          "fileOffset": "019885",
-          "edges": {
-            "branch": [
-              "03:987E"
-            ]
-          }
-        },
-        {
-          "target": "03:9963",
-          "fileOffset": "019963",
-          "edges": {
-            "branch": [
-              "03:9958"
-            ]
-          }
-        },
-        {
-          "target": "03:9976",
-          "fileOffset": "019976",
-          "edges": {
-            "branch": [
-              "03:996F"
-            ]
-          }
-        },
-        {
           "target": "03:9AFF",
           "fileOffset": "019AFF",
           "edges": {
@@ -17795,7 +17675,7 @@
       ],
       "gapSurvey": {
         "uniformBytes": 122989,
-        "remainingBytes": 69681,
+        "remainingBytes": 67741,
         "uniformRuns": [
           {
             "fileOffset": "007D20",
@@ -18750,15 +18630,15 @@
             "targets": []
           },
           {
-            "fileOffset": "032190",
-            "highMirror": "86:A190",
-            "size": 1351,
-            "targets": []
-          },
-          {
             "fileOffset": "064A6A",
             "highMirror": "8C:CA6A",
             "size": 1298,
+            "targets": []
+          },
+          {
+            "fileOffset": "032190",
+            "highMirror": "86:A190",
+            "size": 1161,
             "targets": []
           },
           {
@@ -18903,12 +18783,6 @@
             "targets": []
           },
           {
-            "fileOffset": "018B1B",
-            "highMirror": "83:8B1B",
-            "size": 645,
-            "targets": []
-          },
-          {
             "fileOffset": "035BBC",
             "highMirror": "86:DBBC",
             "size": 621,
@@ -18937,14 +18811,6 @@
             "highMirror": "AE:FBE0",
             "size": 576,
             "targets": []
-          },
-          {
-            "fileOffset": "01889B",
-            "highMirror": "83:889B",
-            "size": 525,
-            "targets": [
-              "03:889B"
-            ]
           },
           {
             "fileOffset": "025D88",
@@ -19265,14 +19131,6 @@
             "targets": []
           },
           {
-            "fileOffset": "019885",
-            "highMirror": "83:9885",
-            "size": 209,
-            "targets": [
-              "03:9885"
-            ]
-          },
-          {
             "fileOffset": "02A115",
             "highMirror": "85:A115",
             "size": 208,
@@ -19337,6 +19195,12 @@
             "targets": []
           },
           {
+            "fileOffset": "032629",
+            "highMirror": "86:A629",
+            "size": 174,
+            "targets": []
+          },
+          {
             "fileOffset": "0061A3",
             "highMirror": "80:E1A3",
             "size": 167,
@@ -19396,12 +19260,6 @@
             "fileOffset": "01737D",
             "highMirror": "82:F37D",
             "size": 151,
-            "targets": []
-          },
-          {
-            "fileOffset": "0187DF",
-            "highMirror": "83:87DF",
-            "size": 149,
             "targets": []
           },
           {
@@ -20001,20 +19859,6 @@
             ]
           },
           {
-            "fileOffset": "01978C",
-            "highMirror": "83:978C",
-            "size": 66,
-            "targets": [
-              "03:978C"
-            ]
-          },
-          {
-            "fileOffset": "01981E",
-            "highMirror": "83:981E",
-            "size": 66,
-            "targets": []
-          },
-          {
             "fileOffset": "0242BA",
             "highMirror": "84:C2BA",
             "size": 66,
@@ -20115,22 +19959,6 @@
             "highMirror": "86:B3C6",
             "size": 62,
             "targets": []
-          },
-          {
-            "fileOffset": "019976",
-            "highMirror": "83:9976",
-            "size": 58,
-            "targets": [
-              "03:9976"
-            ]
-          },
-          {
-            "fileOffset": "018778",
-            "highMirror": "83:8778",
-            "size": 57,
-            "targets": [
-              "03:8778"
-            ]
           },
           {
             "fileOffset": "042123",
@@ -20441,14 +20269,6 @@
             "targets": []
           },
           {
-            "fileOffset": "0187B6",
-            "highMirror": "83:87B6",
-            "size": 39,
-            "targets": [
-              "03:87B6"
-            ]
-          },
-          {
             "fileOffset": "021672",
             "highMirror": "84:9672",
             "size": 39,
@@ -20604,12 +20424,6 @@
             "fileOffset": "1CB35F",
             "highMirror": "B9:B35F",
             "size": 34,
-            "targets": []
-          },
-          {
-            "fileOffset": "0197F4",
-            "highMirror": "83:97F4",
-            "size": 33,
             "targets": []
           },
           {
@@ -20865,12 +20679,6 @@
             "targets": [
               "00:8F52"
             ]
-          },
-          {
-            "fileOffset": "019767",
-            "highMirror": "83:9767",
-            "size": 27,
-            "targets": []
           },
           {
             "fileOffset": "023ED8",
@@ -21470,12 +21278,6 @@
             "targets": []
           },
           {
-            "fileOffset": "0344BC",
-            "highMirror": "86:C4BC",
-            "size": 16,
-            "targets": []
-          },
-          {
             "fileOffset": "0422FA",
             "highMirror": "88:A2FA",
             "size": 16,
@@ -21832,12 +21634,6 @@
             "targets": []
           },
           {
-            "fileOffset": "01874C",
-            "highMirror": "83:874C",
-            "size": 13,
-            "targets": []
-          },
-          {
             "fileOffset": "02A00B",
             "highMirror": "85:A00B",
             "size": 13,
@@ -21995,12 +21791,6 @@
             "targets": []
           },
           {
-            "fileOffset": "00575D",
-            "highMirror": "80:D75D",
-            "size": 11,
-            "targets": []
-          },
-          {
             "fileOffset": "006D4F",
             "highMirror": "80:ED4F",
             "size": 11,
@@ -22149,14 +21939,6 @@
             "targets": []
           },
           {
-            "fileOffset": "019963",
-            "highMirror": "83:9963",
-            "size": 9,
-            "targets": [
-              "03:9963"
-            ]
-          },
-          {
             "fileOffset": "022774",
             "highMirror": "84:A774",
             "size": 9,
@@ -22261,12 +22043,6 @@
             "targets": []
           },
           {
-            "fileOffset": "019532",
-            "highMirror": "83:9532",
-            "size": 8,
-            "targets": []
-          },
-          {
             "fileOffset": "01D6BC",
             "highMirror": "83:D6BC",
             "size": 8,
@@ -22343,6 +22119,12 @@
           {
             "fileOffset": "032797",
             "highMirror": "86:A797",
+            "size": 8,
+            "targets": []
+          },
+          {
+            "fileOffset": "0344BC",
+            "highMirror": "86:C4BC",
             "size": 8,
             "targets": []
           },
@@ -24042,12 +23824,6 @@
             "targets": []
           },
           {
-            "fileOffset": "01981A",
-            "highMirror": "83:981A",
-            "size": 2,
-            "targets": []
-          },
-          {
             "fileOffset": "01B38C",
             "highMirror": "83:B38C",
             "size": 2,
@@ -24484,6 +24260,12 @@
           {
             "fileOffset": "0056D5",
             "highMirror": "80:D6D5",
+            "size": 1,
+            "targets": []
+          },
+          {
+            "fileOffset": "00575D",
+            "highMirror": "80:D75D",
             "size": 1,
             "targets": []
           },
@@ -25410,7 +25192,7 @@
       }
     }
   },
-  "probeTests": 1294,
+  "probeTests": 1339,
   "followUps": [
     {
       "game": "X2",
@@ -29733,15 +29515,17 @@
       "tests": [
         "test_x3_bank00_high.X3Bank00HighTests.test_alternate_primary_bridge_uses_both_axes_even_when_control_zero"
       ],
-      "localInstructions": 17,
-      "missing": [
-        "03:889B"
+      "localInstructions": 33,
+      "missing": [],
+      "exits": [
+        "RTS 03:88C0"
       ],
-      "exits": [],
       "calls": [
         "JSL 00:D768",
         "JSL 00:D76C",
-        "JSR 03:8AA8"
+        "JSR 03:8AA8",
+        "JSR 03:8B1B",
+        "JSR 03:8C38"
       ]
     },
     {
@@ -55834,6 +55618,1919 @@
       "calls": [
         "JSL 02:D928"
       ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:9767",
+      "source": "03:9767",
+      "fileOffset": "019767",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-039767",
+      "group": "Frog swim and surface transitions",
+      "title": "Frog ground steps and the two marker-gated leaps",
+      "tests": [
+        "test_x3_frog_motion.X3FrogMotionTests.test_frog_turn_in_water_and_sign_of_a_dry_launch",
+        "test_x3_frog_motion.X3FrogMotionTests.test_ground_steps_hop_and_dual_dry_launch_paths"
+      ],
+      "localInstructions": 44,
+      "missing": [],
+      "exits": [
+        "JMP 03:A272",
+        "JMP 03:A289",
+        "JMP 03:A29B",
+        "RTS 03:97CD"
+      ],
+      "calls": [
+        "JSL 02:D7F3",
+        "JSL 04:B94A",
+        "JSL 04:B967",
+        "JSR 03:A25C",
+        "JSR 03:A267",
+        "JSR 03:A338",
+        "JSR 03:A389"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:9782",
+      "source": "03:9782",
+      "fileOffset": "019782",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-039767",
+      "group": "Frog swim and surface transitions",
+      "title": "Frog ground steps and the two marker-gated leaps",
+      "tests": [
+        "test_x3_frog_motion.X3FrogMotionTests.test_frog_turn_in_water_and_sign_of_a_dry_launch",
+        "test_x3_frog_motion.X3FrogMotionTests.test_ground_steps_hop_and_dual_dry_launch_paths"
+      ],
+      "localInstructions": 32,
+      "missing": [],
+      "exits": [
+        "JMP 03:A272",
+        "JMP 03:A289",
+        "JMP 03:A29B",
+        "RTS 03:97CD"
+      ],
+      "calls": [
+        "JSL 02:D7F3",
+        "JSL 04:B94A",
+        "JSR 03:A25C",
+        "JSR 03:A338",
+        "JSR 03:A389"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:98CF",
+      "source": "03:98CF",
+      "fileOffset": "0198CF",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-039767",
+      "group": "Frog swim and surface transitions",
+      "title": "Frog ground steps and the two marker-gated leaps",
+      "tests": [
+        "test_x3_frog_motion.X3FrogMotionTests.test_frog_turn_in_water_and_sign_of_a_dry_launch",
+        "test_x3_frog_motion.X3FrogMotionTests.test_ground_steps_hop_and_dual_dry_launch_paths",
+        "test_x3_frog_motion.X3FrogMotionTests.test_leap_speed_clamp_precedes_gravity_and_ceiling_precedes_support"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "JMP ($98D4,X)"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "03:98DA",
+      "source": "03:98DA",
+      "fileOffset": "0198DA",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-039767",
+      "group": "Frog swim and surface transitions",
+      "title": "Frog ground steps and the two marker-gated leaps",
+      "tests": [
+        "test_x3_frog_motion.X3FrogMotionTests.test_frog_turn_in_water_and_sign_of_a_dry_launch",
+        "test_x3_frog_motion.X3FrogMotionTests.test_ground_steps_hop_and_dual_dry_launch_paths"
+      ],
+      "localInstructions": 20,
+      "missing": [],
+      "exits": [
+        "JMP 03:99D1"
+      ],
+      "calls": [
+        "JSR 03:A7B2"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:9908",
+      "source": "03:9908",
+      "fileOffset": "019908",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-039767",
+      "group": "Frog swim and surface transitions",
+      "title": "Frog ground steps and the two marker-gated leaps",
+      "tests": [
+        "test_x3_frog_motion.X3FrogMotionTests.test_frog_turn_in_water_and_sign_of_a_dry_launch",
+        "test_x3_frog_motion.X3FrogMotionTests.test_ground_steps_hop_and_dual_dry_launch_paths",
+        "test_x3_frog_motion.X3FrogMotionTests.test_leap_speed_clamp_precedes_gravity_and_ceiling_precedes_support"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "JMP ($990D,X)"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "03:9913",
+      "source": "03:9913",
+      "fileOffset": "019913",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-039767",
+      "group": "Frog swim and surface transitions",
+      "title": "Frog ground steps and the two marker-gated leaps",
+      "tests": [
+        "test_x3_frog_motion.X3FrogMotionTests.test_frog_turn_in_water_and_sign_of_a_dry_launch",
+        "test_x3_frog_motion.X3FrogMotionTests.test_ground_steps_hop_and_dual_dry_launch_paths"
+      ],
+      "localInstructions": 20,
+      "missing": [],
+      "exits": [
+        "JMP 03:99D1"
+      ],
+      "calls": [
+        "JSR 03:A7B2"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:9941",
+      "source": "03:9941",
+      "fileOffset": "019941",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-039767",
+      "group": "Frog swim and surface transitions",
+      "title": "Frog ground steps and the two marker-gated leaps",
+      "tests": [
+        "test_x3_frog_motion.X3FrogMotionTests.test_frog_turn_in_water_and_sign_of_a_dry_launch",
+        "test_x3_frog_motion.X3FrogMotionTests.test_ground_steps_hop_and_dual_dry_launch_paths"
+      ],
+      "localInstructions": 50,
+      "missing": [],
+      "exits": [
+        "JMP 03:A272",
+        "JMP 03:A2B6",
+        "RTS 03:994B",
+        "RTS 03:99AF"
+      ],
+      "calls": [
+        "JSL 02:D6F8",
+        "JSL 04:B94A",
+        "JSR 03:9B4B",
+        "JSR 03:A25C",
+        "JSR 03:A35B"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:9956",
+      "source": "03:9956",
+      "fileOffset": "019956",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-039767",
+      "group": "Frog swim and surface transitions",
+      "title": "Frog ground steps and the two marker-gated leaps",
+      "tests": [
+        "test_x3_frog_motion.X3FrogMotionTests.test_frog_turn_in_water_and_sign_of_a_dry_launch",
+        "test_x3_frog_motion.X3FrogMotionTests.test_ground_steps_hop_and_dual_dry_launch_paths",
+        "test_x3_frog_motion.X3FrogMotionTests.test_leap_speed_clamp_precedes_gravity_and_ceiling_precedes_support"
+      ],
+      "localInstructions": 40,
+      "missing": [],
+      "exits": [
+        "JMP 03:A272",
+        "JMP 03:A2B6",
+        "RTS 03:99AF"
+      ],
+      "calls": [
+        "JSL 02:D6F8",
+        "JSL 04:B94A",
+        "JSR 03:9B4B",
+        "JSR 03:A25C",
+        "JSR 03:A35B"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:999E",
+      "source": "03:999E",
+      "fileOffset": "01999E",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-039767",
+      "group": "Frog swim and surface transitions",
+      "title": "Frog ground steps and the two marker-gated leaps",
+      "tests": [
+        "test_x3_frog_motion.X3FrogMotionTests.test_frog_turn_in_water_and_sign_of_a_dry_launch",
+        "test_x3_frog_motion.X3FrogMotionTests.test_ground_steps_hop_and_dual_dry_launch_paths",
+        "test_x3_frog_motion.X3FrogMotionTests.test_leap_speed_clamp_precedes_gravity_and_ceiling_precedes_support"
+      ],
+      "localInstructions": 8,
+      "missing": [],
+      "exits": [
+        "RTS 03:99AF"
+      ],
+      "calls": [
+        "JSL 02:D6F8"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:97F4",
+      "source": "03:97F4",
+      "fileOffset": "0197F4",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-0397f4",
+      "group": "Frog swim and surface transitions",
+      "title": "Ground ranged pose publishes the accumulator left by the water check",
+      "tests": [
+        "test_x3_frog_motion.X3FrogMotionTests.test_ground_shot_uses_the_pre_dispatch_accumulator_and_ignores_mid_script_jump"
+      ],
+      "localInstructions": 14,
+      "missing": [],
+      "exits": [
+        "JMP 03:A272",
+        "RTS 03:9814"
+      ],
+      "calls": [
+        "JSL 04:B94A",
+        "JSL 04:B967",
+        "JSR 03:A267"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:9807",
+      "source": "03:9807",
+      "fileOffset": "019807",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-0397f4",
+      "group": "Frog swim and surface transitions",
+      "title": "Ground ranged pose publishes the accumulator left by the water check",
+      "tests": [
+        "test_x3_frog_motion.X3FrogMotionTests.test_ground_shot_uses_the_pre_dispatch_accumulator_and_ignores_mid_script_jump"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "JMP 03:A272",
+        "RTS 03:9814"
+      ],
+      "calls": [
+        "JSL 04:B94A"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:9810",
+      "source": "03:9810",
+      "fileOffset": "019810",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-0397f4",
+      "group": "Frog swim and surface transitions",
+      "title": "Ground ranged pose publishes the accumulator left by the water check",
+      "tests": [
+        "test_x3_frog_motion.X3FrogMotionTests.test_ground_shot_uses_the_pre_dispatch_accumulator_and_ignores_mid_script_jump"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTS 03:9814"
+      ],
+      "calls": [
+        "JSL 04:B94A"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:9815",
+      "source": "03:9815",
+      "fileOffset": "019815",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-039815",
+      "group": "Frog swim and surface transitions",
+      "title": "Frog swimming uses strict descent, a sixteen-visit Dash window and five renewals",
+      "tests": [
+        "test_x3_frog_motion.X3FrogMotionTests.test_ground_steps_hop_and_dual_dry_launch_paths",
+        "test_x3_frog_motion.X3FrogMotionTests.test_swim_ceiling_precedes_support_and_refresh_requires_negative_speed",
+        "test_x3_frog_motion.X3FrogMotionTests.test_swim_limits_strokes_even_when_every_eligible_first_edge_arrives",
+        "test_x3_frog_motion.X3FrogMotionTests.test_swim_pulse_window_and_gravity_when_crossing_the_surface"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "JMP ($981A,X)"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "03:981E",
+      "source": "03:981E",
+      "fileOffset": "01981E",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-039815",
+      "group": "Frog swim and surface transitions",
+      "title": "Frog swimming uses strict descent, a sixteen-visit Dash window and five renewals",
+      "tests": [
+        "test_x3_frog_motion.X3FrogMotionTests.test_ground_steps_hop_and_dual_dry_launch_paths",
+        "test_x3_frog_motion.X3FrogMotionTests.test_swim_ceiling_precedes_support_and_refresh_requires_negative_speed",
+        "test_x3_frog_motion.X3FrogMotionTests.test_swim_limits_strokes_even_when_every_eligible_first_edge_arrives",
+        "test_x3_frog_motion.X3FrogMotionTests.test_swim_pulse_window_and_gravity_when_crossing_the_surface"
+      ],
+      "localInstructions": 30,
+      "missing": [],
+      "exits": [
+        "JMP 03:9908",
+        "RTS 03:985F"
+      ],
+      "calls": [
+        "JSL 04:B967",
+        "JSR 03:A267",
+        "JSR 03:A7B2"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:982B",
+      "source": "03:982B",
+      "fileOffset": "01982B",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-039815",
+      "group": "Frog swim and surface transitions",
+      "title": "Frog swimming uses strict descent, a sixteen-visit Dash window and five renewals",
+      "tests": [
+        "test_x3_frog_motion.X3FrogMotionTests.test_swim_ceiling_precedes_support_and_refresh_requires_negative_speed",
+        "test_x3_frog_motion.X3FrogMotionTests.test_swim_limits_strokes_even_when_every_eligible_first_edge_arrives",
+        "test_x3_frog_motion.X3FrogMotionTests.test_swim_pulse_window_and_gravity_when_crossing_the_surface"
+      ],
+      "localInstructions": 24,
+      "missing": [],
+      "exits": [
+        "RTS 03:985F"
+      ],
+      "calls": [
+        "JSL 04:B967",
+        "JSR 03:A267",
+        "JSR 03:A7B2"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:9840",
+      "source": "03:9840",
+      "fileOffset": "019840",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-039815",
+      "group": "Frog swim and surface transitions",
+      "title": "Frog swimming uses strict descent, a sixteen-visit Dash window and five renewals",
+      "tests": [
+        "test_x3_frog_motion.X3FrogMotionTests.test_swim_ceiling_precedes_support_and_refresh_requires_negative_speed",
+        "test_x3_frog_motion.X3FrogMotionTests.test_swim_limits_strokes_even_when_every_eligible_first_edge_arrives",
+        "test_x3_frog_motion.X3FrogMotionTests.test_swim_pulse_window_and_gravity_when_crossing_the_surface"
+      ],
+      "localInstructions": 15,
+      "missing": [],
+      "exits": [
+        "RTS 03:985F"
+      ],
+      "calls": [
+        "JSR 03:A7B2"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:9860",
+      "source": "03:9860",
+      "fileOffset": "019860",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-039815",
+      "group": "Frog swim and surface transitions",
+      "title": "Frog swimming uses strict descent, a sixteen-visit Dash window and five renewals",
+      "tests": [
+        "test_x3_frog_motion.X3FrogMotionTests.test_swim_ceiling_precedes_support_and_refresh_requires_negative_speed",
+        "test_x3_frog_motion.X3FrogMotionTests.test_swim_limits_strokes_even_when_every_eligible_first_edge_arrives",
+        "test_x3_frog_motion.X3FrogMotionTests.test_swim_pulse_window_and_gravity_when_crossing_the_surface"
+      ],
+      "localInstructions": 49,
+      "missing": [],
+      "exits": [
+        "JMP 03:9840",
+        "JMP 03:A272",
+        "RTS 03:98CE"
+      ],
+      "calls": [
+        "JSL 02:D6F8",
+        "JSL 04:B94A",
+        "JSR 03:9B4B",
+        "JSR 03:A25C",
+        "JSR 03:A2F7",
+        "JSR 03:A301"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:9885",
+      "source": "03:9885",
+      "fileOffset": "019885",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-039815",
+      "group": "Frog swim and surface transitions",
+      "title": "Frog swimming uses strict descent, a sixteen-visit Dash window and five renewals",
+      "tests": [
+        "test_x3_frog_motion.X3FrogMotionTests.test_swim_ceiling_precedes_support_and_refresh_requires_negative_speed",
+        "test_x3_frog_motion.X3FrogMotionTests.test_swim_limits_strokes_even_when_every_eligible_first_edge_arrives",
+        "test_x3_frog_motion.X3FrogMotionTests.test_swim_pulse_window_and_gravity_when_crossing_the_surface"
+      ],
+      "localInstructions": 34,
+      "missing": [],
+      "exits": [
+        "JMP 03:9840",
+        "JMP 03:A272",
+        "RTS 03:98CE"
+      ],
+      "calls": [
+        "JSL 02:D6F8",
+        "JSL 04:B94A"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:989C",
+      "source": "03:989C",
+      "fileOffset": "01989C",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-039815",
+      "group": "Frog swim and surface transitions",
+      "title": "Frog swimming uses strict descent, a sixteen-visit Dash window and five renewals",
+      "tests": [
+        "test_x3_frog_motion.X3FrogMotionTests.test_swim_limits_strokes_even_when_every_eligible_first_edge_arrives",
+        "test_x3_frog_motion.X3FrogMotionTests.test_swim_pulse_window_and_gravity_when_crossing_the_surface"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "JMP 03:A272"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "03:98A1",
+      "source": "03:98A1",
+      "fileOffset": "0198A1",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-039815",
+      "group": "Frog swim and surface transitions",
+      "title": "Frog swimming uses strict descent, a sixteen-visit Dash window and five renewals",
+      "tests": [
+        "test_x3_frog_motion.X3FrogMotionTests.test_swim_ceiling_precedes_support_and_refresh_requires_negative_speed"
+      ],
+      "localInstructions": 23,
+      "missing": [],
+      "exits": [
+        "JMP 03:9840",
+        "JMP 03:A272",
+        "RTS 03:98CE"
+      ],
+      "calls": [
+        "JSL 02:D6F8",
+        "JSL 04:B94A"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:98A5",
+      "source": "03:98A5",
+      "fileOffset": "0198A5",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-039815",
+      "group": "Frog swim and surface transitions",
+      "title": "Frog swimming uses strict descent, a sixteen-visit Dash window and five renewals",
+      "tests": [
+        "test_x3_frog_motion.X3FrogMotionTests.test_swim_ceiling_precedes_support_and_refresh_requires_negative_speed",
+        "test_x3_frog_motion.X3FrogMotionTests.test_swim_limits_strokes_even_when_every_eligible_first_edge_arrives",
+        "test_x3_frog_motion.X3FrogMotionTests.test_swim_pulse_window_and_gravity_when_crossing_the_surface"
+      ],
+      "localInstructions": 21,
+      "missing": [],
+      "exits": [
+        "JMP 03:9840",
+        "JMP 03:A272",
+        "RTS 03:98CE"
+      ],
+      "calls": [
+        "JSL 02:D6F8",
+        "JSL 04:B94A"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:98C4",
+      "source": "03:98C4",
+      "fileOffset": "0198C4",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-039815",
+      "group": "Frog swim and surface transitions",
+      "title": "Frog swimming uses strict descent, a sixteen-visit Dash window and five renewals",
+      "tests": [
+        "test_x3_frog_motion.X3FrogMotionTests.test_swim_pulse_window_and_gravity_when_crossing_the_surface"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTS 03:98CE"
+      ],
+      "calls": [
+        "JSL 02:D6F8",
+        "JSL 04:B94A"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "3C:A8E1",
+      "source": "3C:A8E1",
+      "fileOffset": "1E28E1",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-3ca8e1",
+      "group": "Hell Crusher projectile capacity and failed launch",
+      "title": "Hell Crusher consumes the launch marker even when all eight projectile records are occupied",
+      "tests": [
+        "test_x3_drill_capacity.X3DrillCapacityTests.test_failed_request_preserves_both_links_with_active_or_reserved_slots",
+        "test_x3_drill_capacity.X3DrillCapacityTests.test_full_projectile_bank_no_retry_and_raised_arm_exception"
+      ],
+      "localInstructions": 41,
+      "missing": [],
+      "exits": [
+        "RTS 3C:A939"
+      ],
+      "calls": [
+        "JSL 02:D8DE"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "3C:A8E7",
+      "source": "3C:A8E7",
+      "fileOffset": "1E28E7",
+      "m": 8,
+      "x": 16,
+      "review": "x3-shared-3ca8e1",
+      "group": "Hell Crusher projectile capacity and failed launch",
+      "title": "Hell Crusher consumes the launch marker even when all eight projectile records are occupied",
+      "tests": [
+        "test_x3_drill_capacity.X3DrillCapacityTests.test_failed_request_preserves_both_links_with_active_or_reserved_slots",
+        "test_x3_drill_capacity.X3DrillCapacityTests.test_full_projectile_bank_no_retry_and_raised_arm_exception"
+      ],
+      "localInstructions": 39,
+      "missing": [],
+      "exits": [
+        "RTS 3C:A939"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "3C:A937",
+      "source": "3C:A937",
+      "fileOffset": "1E2937",
+      "m": 8,
+      "x": 16,
+      "review": "x3-shared-3ca8e1",
+      "group": "Hell Crusher projectile capacity and failed launch",
+      "title": "Hell Crusher consumes the launch marker even when all eight projectile records are occupied",
+      "tests": [
+        "test_x3_drill_capacity.X3DrillCapacityTests.test_failed_request_preserves_both_links_with_active_or_reserved_slots",
+        "test_x3_drill_capacity.X3DrillCapacityTests.test_full_projectile_bank_no_retry_and_raised_arm_exception"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTS 3C:A939"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "3C:A45D",
+      "source": "3C:A45D",
+      "fileOffset": "1E245D",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-3ca8e1",
+      "group": "Hell Crusher projectile capacity and failed launch",
+      "title": "Hell Crusher consumes the launch marker even when all eight projectile records are occupied",
+      "tests": [
+        "test_x3_drill_capacity.X3DrillCapacityTests.test_full_projectile_bank_no_retry_and_raised_arm_exception"
+      ],
+      "localInstructions": 13,
+      "missing": [],
+      "exits": [
+        "RTS 3C:A46E",
+        "RTS 3C:A479"
+      ],
+      "calls": [
+        "JSL 01:802B",
+        "JSL 04:B967",
+        "JSR 3C:A8E1"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "3C:A47A",
+      "source": "3C:A47A",
+      "fileOffset": "1E247A",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-3ca8e1",
+      "group": "Hell Crusher projectile capacity and failed launch",
+      "title": "Hell Crusher consumes the launch marker even when all eight projectile records are occupied",
+      "tests": [
+        "test_x3_drill_capacity.X3DrillCapacityTests.test_full_projectile_bank_no_retry_and_raised_arm_exception"
+      ],
+      "localInstructions": 10,
+      "missing": [],
+      "exits": [
+        "RTS 3C:A492"
+      ],
+      "calls": [
+        "JSL 01:802B",
+        "JSL 04:B967"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "3C:A2CD",
+      "source": "3C:A2CD",
+      "fileOffset": "1E22CD",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-3ca8e1",
+      "group": "Hell Crusher projectile capacity and failed launch",
+      "title": "Hell Crusher consumes the launch marker even when all eight projectile records are occupied",
+      "tests": [
+        "test_x3_drill_capacity.X3DrillCapacityTests.test_full_projectile_bank_no_retry_and_raised_arm_exception"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "RTS 3C:A2D9"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "02:D8DE",
+      "source": "02:D8DE",
+      "fileOffset": "0158DE",
+      "m": 8,
+      "x": 16,
+      "review": "x3-shared-3ca8e1",
+      "group": "Hell Crusher projectile capacity and failed launch",
+      "title": "Hell Crusher consumes the launch marker even when all eight projectile records are occupied",
+      "tests": [
+        "test_x3_drill_capacity.X3DrillCapacityTests.test_failed_request_preserves_both_links_with_active_or_reserved_slots",
+        "test_x3_drill_capacity.X3DrillCapacityTests.test_full_projectile_bank_no_retry_and_raised_arm_exception"
+      ],
+      "localInstructions": 18,
+      "missing": [],
+      "exits": [
+        "RTL 02:D8F7",
+        "RTL 02:D901"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "02:D8F3",
+      "source": "02:D8F3",
+      "fileOffset": "0158F3",
+      "m": 16,
+      "x": 16,
+      "review": "x3-shared-3ca8e1",
+      "group": "Hell Crusher projectile capacity and failed launch",
+      "title": "Hell Crusher consumes the launch marker even when all eight projectile records are occupied",
+      "tests": [
+        "test_x3_drill_capacity.X3DrillCapacityTests.test_failed_request_preserves_both_links_with_active_or_reserved_slots",
+        "test_x3_drill_capacity.X3DrillCapacityTests.test_full_projectile_bank_no_retry_and_raised_arm_exception"
+      ],
+      "localInstructions": 3,
+      "missing": [],
+      "exits": [
+        "RTL 02:D8F7"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "02:D8F8",
+      "source": "02:D8F8",
+      "fileOffset": "0158F8",
+      "m": 16,
+      "x": 16,
+      "review": "x3-shared-3ca8e1",
+      "group": "Hell Crusher projectile capacity and failed launch",
+      "title": "Hell Crusher consumes the launch marker even when all eight projectile records are occupied",
+      "tests": [
+        "test_x3_drill_capacity.X3DrillCapacityTests.test_full_projectile_bank_no_retry_and_raised_arm_exception"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "RTL 02:D901"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "01:C823",
+      "source": "01:C823",
+      "fileOffset": "00C823",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01c8b7",
+      "group": "Pararoid assembly, terrain queries and handoff",
+      "title": "Pararoid S-38 pulse gates, transformation, flight and off-center landing",
+      "tests": [
+        "test_x2_bank01_handoffs.X2Bank01Handoffs.test_opening_fixture_on_original_terrain_and_first_attachment",
+        "test_x2_bank01_handoffs.X2Bank01Handoffs.test_threshold_then_alignment_ignores_player_retreat"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "JMP ($C828,X)"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "01:C834",
+      "source": "01:C834",
+      "fileOffset": "00C834",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01c8b7",
+      "group": "Pararoid assembly, terrain queries and handoff",
+      "title": "Pararoid S-38 pulse gates, transformation, flight and off-center landing",
+      "tests": [
+        "test_x2_bank01_handoffs.X2Bank01Handoffs.test_opening_fixture_on_original_terrain_and_first_attachment",
+        "test_x2_bank01_handoffs.X2Bank01Handoffs.test_threshold_then_alignment_ignores_player_retreat"
+      ],
+      "localInstructions": 61,
+      "missing": [],
+      "exits": [
+        "RTS 01:C8CD"
+      ],
+      "calls": [
+        "JSL 00:851E",
+        "JSL 08:C673",
+        "JSL 08:C690",
+        "JSL 2A:A800",
+        "JSL 2A:D034",
+        "JSR 01:CA3A",
+        "JSR 01:CA6B"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "01:C86A",
+      "source": "01:C86A",
+      "fileOffset": "00C86A",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01c8b7",
+      "group": "Pararoid assembly, terrain queries and handoff",
+      "title": "Pararoid S-38 pulse gates, transformation, flight and off-center landing",
+      "tests": [
+        "test_x2_bank01_handoffs.X2Bank01Handoffs.test_opening_fixture_on_original_terrain_and_first_attachment",
+        "test_x2_bank01_handoffs.X2Bank01Handoffs.test_threshold_then_alignment_ignores_player_retreat"
+      ],
+      "localInstructions": 37,
+      "missing": [],
+      "exits": [
+        "RTS 01:C8CD"
+      ],
+      "calls": [
+        "JSL 00:851E",
+        "JSL 08:C673",
+        "JSL 08:C690",
+        "JSL 2A:A800",
+        "JSL 2A:D034",
+        "JSR 01:CA3A",
+        "JSR 01:CA6B"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "01:C8B7",
+      "source": "01:C8B7",
+      "fileOffset": "00C8B7",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01c8b7",
+      "group": "Pararoid assembly, terrain queries and handoff",
+      "title": "Pararoid S-38 pulse gates, transformation, flight and off-center landing",
+      "tests": [
+        "test_x2_bank01_handoffs.X2Bank01Handoffs.test_opening_fixture_on_original_terrain_and_first_attachment"
+      ],
+      "localInstructions": 10,
+      "missing": [],
+      "exits": [
+        "RTS 01:C8CD"
+      ],
+      "calls": [
+        "JSL 08:C673",
+        "JSL 08:C690"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "01:C8CE",
+      "source": "01:C8CE",
+      "fileOffset": "00C8CE",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01c8b7",
+      "group": "Pararoid assembly, terrain queries and handoff",
+      "title": "Pararoid S-38 pulse gates, transformation, flight and off-center landing",
+      "tests": [
+        "test_x2_bank01_handoffs.X2Bank01Handoffs.test_opening_fixture_on_original_terrain_and_first_attachment"
+      ],
+      "localInstructions": 14,
+      "missing": [],
+      "exits": [
+        "RTS 01:C8EC"
+      ],
+      "calls": [
+        "JSL 00:D98D",
+        "JSL 08:CD5E"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "01:C8ED",
+      "source": "01:C8ED",
+      "fileOffset": "00C8ED",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01c8b7",
+      "group": "Pararoid assembly, terrain queries and handoff",
+      "title": "Pararoid S-38 pulse gates, transformation, flight and off-center landing",
+      "tests": [
+        "test_x2_bank01_handoffs.X2Bank01Handoffs.test_opening_fixture_on_original_terrain_and_first_attachment"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "RTS 01:C905"
+      ],
+      "calls": [
+        "JSL 00:D98D",
+        "JSL 08:CB5C"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "01:C906",
+      "source": "01:C906",
+      "fileOffset": "00C906",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01c8b7",
+      "group": "Pararoid assembly, terrain queries and handoff",
+      "title": "Pararoid S-38 pulse gates, transformation, flight and off-center landing",
+      "tests": [
+        "test_x2_bank01_handoffs.X2Bank01Handoffs.test_opening_fixture_on_original_terrain_and_first_attachment"
+      ],
+      "localInstructions": 8,
+      "missing": [],
+      "exits": [
+        "RTS 01:C917"
+      ],
+      "calls": [
+        "JSL 08:DD02"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "01:C666",
+      "source": "01:C666",
+      "fileOffset": "00C666",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01c666",
+      "group": "Pararoid assembly, terrain queries and handoff",
+      "title": "Pararoid S-38 chassis attachment and delayed pose selection",
+      "tests": [
+        "test_x2_bank01_handoffs.X2Bank01Handoffs.test_linked_pose_samples_a_change_then_applies_on_the_next_parent_visit",
+        "test_x2_bank01_handoffs.X2Bank01Handoffs.test_opening_fixture_on_original_terrain_and_first_attachment"
+      ],
+      "localInstructions": 10,
+      "missing": [],
+      "exits": [
+        "RTS 01:C67B"
+      ],
+      "calls": [
+        "JSR ($C67C,X)"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "01:C682",
+      "source": "01:C682",
+      "fileOffset": "00C682",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01c666",
+      "group": "Pararoid assembly, terrain queries and handoff",
+      "title": "Pararoid S-38 chassis attachment and delayed pose selection",
+      "tests": [
+        "test_x2_bank01_handoffs.X2Bank01Handoffs.test_opening_fixture_on_original_terrain_and_first_attachment"
+      ],
+      "localInstructions": 29,
+      "missing": [],
+      "exits": [
+        "RTS 01:C6C2"
+      ],
+      "calls": [
+        "JSL 08:C690"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "01:C69B",
+      "source": "01:C69B",
+      "fileOffset": "00C69B",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01c666",
+      "group": "Pararoid assembly, terrain queries and handoff",
+      "title": "Pararoid S-38 chassis attachment and delayed pose selection",
+      "tests": [
+        "test_x2_bank01_handoffs.X2Bank01Handoffs.test_opening_fixture_on_original_terrain_and_first_attachment"
+      ],
+      "localInstructions": 18,
+      "missing": [],
+      "exits": [
+        "RTS 01:C6C2"
+      ],
+      "calls": [
+        "JSL 08:C690"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "01:C6C3",
+      "source": "01:C6C3",
+      "fileOffset": "00C6C3",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01c666",
+      "group": "Pararoid assembly, terrain queries and handoff",
+      "title": "Pararoid S-38 chassis attachment and delayed pose selection",
+      "tests": [
+        "test_x2_bank01_handoffs.X2Bank01Handoffs.test_linked_pose_samples_a_change_then_applies_on_the_next_parent_visit",
+        "test_x2_bank01_handoffs.X2Bank01Handoffs.test_opening_fixture_on_original_terrain_and_first_attachment"
+      ],
+      "localInstructions": 14,
+      "missing": [],
+      "exits": [
+        "JMP ($C6E2,X)"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "01:C6EE",
+      "source": "01:C6EE",
+      "fileOffset": "00C6EE",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01c666",
+      "group": "Pararoid assembly, terrain queries and handoff",
+      "title": "Pararoid S-38 chassis attachment and delayed pose selection",
+      "tests": [
+        "test_x2_bank01_handoffs.X2Bank01Handoffs.test_linked_pose_samples_a_change_then_applies_on_the_next_parent_visit",
+        "test_x2_bank01_handoffs.X2Bank01Handoffs.test_opening_fixture_on_original_terrain_and_first_attachment"
+      ],
+      "localInstructions": 8,
+      "missing": [],
+      "exits": [
+        "RTS 01:C6FE"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "01:C6FF",
+      "source": "01:C6FF",
+      "fileOffset": "00C6FF",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01c666",
+      "group": "Pararoid assembly, terrain queries and handoff",
+      "title": "Pararoid S-38 chassis attachment and delayed pose selection",
+      "tests": [
+        "test_x2_bank01_handoffs.X2Bank01Handoffs.test_linked_pose_samples_a_change_then_applies_on_the_next_parent_visit"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTS 01:C707"
+      ],
+      "calls": [
+        "JSL 08:C690"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "01:C708",
+      "source": "01:C708",
+      "fileOffset": "00C708",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01c666",
+      "group": "Pararoid assembly, terrain queries and handoff",
+      "title": "Pararoid S-38 chassis attachment and delayed pose selection",
+      "tests": [
+        "test_x2_bank01_handoffs.X2Bank01Handoffs.test_linked_pose_samples_a_change_then_applies_on_the_next_parent_visit"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTS 01:C710"
+      ],
+      "calls": [
+        "JSL 08:C690"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "01:C711",
+      "source": "01:C711",
+      "fileOffset": "00C711",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01c666",
+      "group": "Pararoid assembly, terrain queries and handoff",
+      "title": "Pararoid S-38 chassis attachment and delayed pose selection",
+      "tests": [
+        "test_x2_bank01_handoffs.X2Bank01Handoffs.test_linked_pose_samples_a_change_then_applies_on_the_next_parent_visit"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTS 01:C719"
+      ],
+      "calls": [
+        "JSL 08:C690"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "01:C71A",
+      "source": "01:C71A",
+      "fileOffset": "00C71A",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01c666",
+      "group": "Pararoid assembly, terrain queries and handoff",
+      "title": "Pararoid S-38 chassis attachment and delayed pose selection",
+      "tests": [
+        "test_x2_bank01_handoffs.X2Bank01Handoffs.test_linked_pose_samples_a_change_then_applies_on_the_next_parent_visit"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTS 01:C71C"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "01:C71D",
+      "source": "01:C71D",
+      "fileOffset": "00C71D",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01c666",
+      "group": "Pararoid assembly, terrain queries and handoff",
+      "title": "Pararoid S-38 chassis attachment and delayed pose selection",
+      "tests": [
+        "test_x2_bank01_handoffs.X2Bank01Handoffs.test_linked_pose_samples_a_change_then_applies_on_the_next_parent_visit"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTS 01:C725"
+      ],
+      "calls": [
+        "JSL 08:C690"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "01:E32F",
+      "source": "01:E32F",
+      "fileOffset": "00E32F",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01e32f",
+      "group": "Pararoid assembly, terrain queries and handoff",
+      "title": "Wheel Gator room initialization between Cx4 clearing and command publication",
+      "tests": [
+        "test_x2_bank01_handoffs.X2Bank01Handoffs.test_room_setup_predicates_at_door_and_checkpoint",
+        "test_x2_bank01_handoffs.X2Bank01Handoffs.test_task_post_and_descending_device_setup_then_real_relocated_submission"
+      ],
+      "localInstructions": 9,
+      "missing": [],
+      "exits": [
+        "RTL 01:E344"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D674",
+      "source": "2A:D674",
+      "fileOffset": "155674",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-2ad674",
+      "group": "Sigma Virus defeat clock and handoff",
+      "title": "Sigma Virus defeat, nonzero palette gate and final progression handoff",
+      "tests": [
+        "test_x2_room_effects.X2RoomEffects.test_sigma_virus_defeat_retains_ff_to_the_status_four_handoff"
+      ],
+      "localInstructions": 20,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D6A7"
+      ],
+      "calls": [
+        "JSL 00:851E",
+        "JSR ($D6A8,X)",
+        "JSR 2A:D8EB",
+        "JSR 2A:D939",
+        "JSR 2A:DA18",
+        "JSR 2A:DB72",
+        "JSR 2A:DD04"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D766",
+      "source": "2A:D766",
+      "fileOffset": "155766",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-2ad674",
+      "group": "Sigma Virus defeat clock and handoff",
+      "title": "Sigma Virus defeat, nonzero palette gate and final progression handoff",
+      "tests": [
+        "test_x2_room_effects.X2RoomEffects.test_rotation_boundaries_with_zero_device_displacement",
+        "test_x2_room_effects.X2RoomEffects.test_sigma_virus_defeat_retains_ff_to_the_status_four_handoff"
+      ],
+      "localInstructions": 44,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D7AA",
+        "RTS 2A:D7C4"
+      ],
+      "calls": [
+        "JSR 2A:D9E3",
+        "JSR 2A:DC1E"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D7E3",
+      "source": "2A:D7E3",
+      "fileOffset": "1557E3",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-2ad674",
+      "group": "Sigma Virus defeat clock and handoff",
+      "title": "Sigma Virus defeat, nonzero palette gate and final progression handoff",
+      "tests": [
+        "test_x2_room_effects.X2RoomEffects.test_sigma_virus_defeat_retains_ff_to_the_status_four_handoff"
+      ],
+      "localInstructions": 15,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D805"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D806",
+      "source": "2A:D806",
+      "fileOffset": "155806",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-2ad674",
+      "group": "Sigma Virus defeat clock and handoff",
+      "title": "Sigma Virus defeat, nonzero palette gate and final progression handoff",
+      "tests": [
+        "test_x2_room_effects.X2RoomEffects.test_sigma_virus_defeat_retains_ff_to_the_status_four_handoff"
+      ],
+      "localInstructions": 16,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D82C"
+      ],
+      "calls": [
+        "JSL 00:851E"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D82D",
+      "source": "2A:D82D",
+      "fileOffset": "15582D",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-2ad674",
+      "group": "Sigma Virus defeat clock and handoff",
+      "title": "Sigma Virus defeat, nonzero palette gate and final progression handoff",
+      "tests": [
+        "test_x2_room_effects.X2RoomEffects.test_sigma_virus_defeat_retains_ff_to_the_status_four_handoff"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D843"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D844",
+      "source": "2A:D844",
+      "fileOffset": "155844",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-2ad674",
+      "group": "Sigma Virus defeat clock and handoff",
+      "title": "Sigma Virus defeat, nonzero palette gate and final progression handoff",
+      "tests": [
+        "test_x2_room_effects.X2RoomEffects.test_sigma_virus_defeat_retains_ff_to_the_status_four_handoff"
+      ],
+      "localInstructions": 8,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D852"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D853",
+      "source": "2A:D853",
+      "fileOffset": "155853",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-2ad674",
+      "group": "Sigma Virus defeat clock and handoff",
+      "title": "Sigma Virus defeat, nonzero palette gate and final progression handoff",
+      "tests": [
+        "test_x2_room_effects.X2RoomEffects.test_sigma_virus_defeat_retains_ff_to_the_status_four_handoff"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D868"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D869",
+      "source": "2A:D869",
+      "fileOffset": "155869",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-2ad674",
+      "group": "Sigma Virus defeat clock and handoff",
+      "title": "Sigma Virus defeat, nonzero palette gate and final progression handoff",
+      "tests": [
+        "test_x2_room_effects.X2RoomEffects.test_sigma_virus_defeat_retains_ff_to_the_status_four_handoff"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D871"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "03:874C",
+      "source": "03:874C",
+      "fileOffset": "01874C",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-03874c",
+      "group": "Runtime map inspection, materials and upload",
+      "title": "Map inspection, optional setup, display bridge and label queue",
+      "tests": [
+        "test_x3_map_inspector.X3MapInspectorTests.test_first_point_is_retained_and_copy_can_cross_a_cell_boundary",
+        "test_x3_map_inspector.X3MapInspectorTests.test_live_stage_two_sample_then_replacement_precedes_refresh",
+        "test_x3_map_inspector.X3MapInspectorTests.test_optional_setup_original_wram_vector_and_exit_wait",
+        "test_x3_map_inspector.X3MapInspectorTests.test_original_queue_reader_observes_labels_points_and_row_descriptors",
+        "test_x3_map_inspector.X3MapInspectorTests.test_row_origins_signed_nibbles_and_viewport_order"
+      ],
+      "localInstructions": 60,
+      "missing": [],
+      "exits": [
+        "RTL 03:87DA"
+      ],
+      "calls": [
+        "JSL 00:D75E",
+        "JSL 01:805B",
+        "JSR ($87DB,X)",
+        "JSR 03:8C25"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:88C1",
+      "source": "03:88C1",
+      "fileOffset": "0188C1",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-0388c1",
+      "group": "Runtime map inspection, materials and upload",
+      "title": "Map inspection, signed row alignment, map and material views",
+      "tests": [
+        "test_x3_map_inspector.X3MapInspectorTests.test_original_directory_rows_and_fifteenth_read",
+        "test_x3_map_inspector.X3MapInspectorTests.test_original_queue_reader_observes_labels_points_and_row_descriptors",
+        "test_x3_map_inspector.X3MapInspectorTests.test_row_origins_signed_nibbles_and_viewport_order"
+      ],
+      "localInstructions": 38,
+      "missing": [],
+      "exits": [
+        "RTS 03:8915"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "03:8B1B",
+      "source": "03:8B1B",
+      "fileOffset": "018B1B",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-038b1b",
+      "group": "Runtime map inspection, materials and upload",
+      "title": "Map inspection, previous point, new cursor and shared map writes",
+      "tests": [
+        "test_x3_map_inspector.X3MapInspectorTests.test_first_point_is_retained_and_copy_can_cross_a_cell_boundary",
+        "test_x3_map_inspector.X3MapInspectorTests.test_live_stage_two_sample_then_replacement_precedes_refresh",
+        "test_x3_map_inspector.X3MapInspectorTests.test_optional_setup_original_wram_vector_and_exit_wait",
+        "test_x3_map_inspector.X3MapInspectorTests.test_original_queue_reader_observes_labels_points_and_row_descriptors",
+        "test_x3_map_inspector.X3MapInspectorTests.test_reused_scene_and_out_of_view_write",
+        "test_x3_map_inspector.X3MapInspectorTests.test_row_origins_signed_nibbles_and_viewport_order"
+      ],
+      "localInstructions": 54,
+      "missing": [],
+      "exits": [
+        "RTS 03:8BA0"
+      ],
+      "calls": [
+        "JSL 04:BF1B",
+        "JSR 03:8BA1"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:D75E",
+      "source": "00:D75E",
+      "fileOffset": "00575E",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-03874c",
+      "group": "Runtime map inspection, materials and upload",
+      "title": "Map inspection, optional setup, display bridge and label queue",
+      "tests": [
+        "test_x3_map_inspector.X3MapInspectorTests.test_first_point_is_retained_and_copy_can_cross_a_cell_boundary",
+        "test_x3_map_inspector.X3MapInspectorTests.test_live_stage_two_sample_then_replacement_precedes_refresh",
+        "test_x3_map_inspector.X3MapInspectorTests.test_optional_setup_original_wram_vector_and_exit_wait",
+        "test_x3_map_inspector.X3MapInspectorTests.test_original_queue_reader_observes_labels_points_and_row_descriptors",
+        "test_x3_map_inspector.X3MapInspectorTests.test_row_origins_signed_nibbles_and_viewport_order"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "RTL 00:D767"
+      ],
+      "calls": [
+        "JSR 00:DD59"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:87B6",
+      "source": "03:87B6",
+      "fileOffset": "0187B6",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-03874c",
+      "group": "Runtime map inspection, materials and upload",
+      "title": "Map inspection, optional setup, display bridge and label queue",
+      "tests": [
+        "test_x3_map_inspector.X3MapInspectorTests.test_first_point_is_retained_and_copy_can_cross_a_cell_boundary",
+        "test_x3_map_inspector.X3MapInspectorTests.test_live_stage_two_sample_then_replacement_precedes_refresh",
+        "test_x3_map_inspector.X3MapInspectorTests.test_optional_setup_original_wram_vector_and_exit_wait",
+        "test_x3_map_inspector.X3MapInspectorTests.test_original_directory_rows_and_fifteenth_read",
+        "test_x3_map_inspector.X3MapInspectorTests.test_original_queue_reader_observes_labels_points_and_row_descriptors",
+        "test_x3_map_inspector.X3MapInspectorTests.test_row_origins_signed_nibbles_and_viewport_order"
+      ],
+      "localInstructions": 21,
+      "missing": [],
+      "exits": [
+        "RTL 03:87DA"
+      ],
+      "calls": [
+        "JSR ($87DB,X)",
+        "JSR 03:8C25"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:8C38",
+      "source": "03:8C38",
+      "fileOffset": "018C38",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-038b1b",
+      "group": "Runtime map inspection, materials and upload",
+      "title": "Map inspection, previous point, new cursor and shared map writes",
+      "tests": [
+        "test_x3_map_inspector.X3MapInspectorTests.test_cursor_bounds_priority_and_marker_wrap",
+        "test_x3_map_inspector.X3MapInspectorTests.test_first_point_is_retained_and_copy_can_cross_a_cell_boundary",
+        "test_x3_map_inspector.X3MapInspectorTests.test_live_stage_two_sample_then_replacement_precedes_refresh",
+        "test_x3_map_inspector.X3MapInspectorTests.test_optional_setup_original_wram_vector_and_exit_wait",
+        "test_x3_map_inspector.X3MapInspectorTests.test_original_queue_reader_observes_labels_points_and_row_descriptors",
+        "test_x3_map_inspector.X3MapInspectorTests.test_refresh_uses_the_map_descriptor_bank_for_the_tail_cursor",
+        "test_x3_map_inspector.X3MapInspectorTests.test_reused_scene_and_out_of_view_write",
+        "test_x3_map_inspector.X3MapInspectorTests.test_row_origins_signed_nibbles_and_viewport_order"
+      ],
+      "localInstructions": 98,
+      "missing": [],
+      "exits": [
+        "RTS 03:8D0E"
+      ],
+      "calls": [
+        "JSL 00:BB6C",
+        "JSL 04:BEC0"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:892C",
+      "source": "03:892C",
+      "fileOffset": "01892C",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-0388c1",
+      "group": "Runtime map inspection, materials and upload",
+      "title": "Map inspection, signed row alignment, map and material views",
+      "tests": [
+        "test_x3_map_inspector.X3MapInspectorTests.test_original_directory_rows_and_fifteenth_read",
+        "test_x3_map_inspector.X3MapInspectorTests.test_original_queue_reader_observes_labels_points_and_row_descriptors"
+      ],
+      "localInstructions": 67,
+      "missing": [],
+      "exits": [
+        "JMP 03:8936",
+        "RTS 03:89D7"
+      ],
+      "calls": [
+        "JSR 03:8C0A",
+        "JSR 03:8D0F",
+        "JSR 03:8D53"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:89D8",
+      "source": "03:89D8",
+      "fileOffset": "0189D8",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-0388c1",
+      "group": "Runtime map inspection, materials and upload",
+      "title": "Map inspection, signed row alignment, map and material views",
+      "tests": [
+        "test_x3_map_inspector.X3MapInspectorTests.test_original_directory_rows_and_fifteenth_read"
+      ],
+      "localInstructions": 61,
+      "missing": [],
+      "exits": [
+        "RTS 03:8A70"
+      ],
+      "calls": [
+        "JSR 03:8C0A",
+        "JSR 03:8D0F",
+        "JSR 03:8D53"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:8D0F",
+      "source": "03:8D0F",
+      "fileOffset": "018D0F",
+      "m": 16,
+      "x": 16,
+      "review": "x3-shared-0388c1",
+      "group": "Runtime map inspection, materials and upload",
+      "title": "Map inspection, signed row alignment, map and material views",
+      "tests": [
+        "test_x3_map_inspector.X3MapInspectorTests.test_original_directory_rows_and_fifteenth_read",
+        "test_x3_map_inspector.X3MapInspectorTests.test_original_queue_reader_observes_labels_points_and_row_descriptors"
+      ],
+      "localInstructions": 33,
+      "missing": [],
+      "exits": [
+        "RTS 03:8D52"
+      ],
+      "calls": [
+        "JSL 04:BF1B"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:8D53",
+      "source": "03:8D53",
+      "fileOffset": "018D53",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-0388c1",
+      "group": "Runtime map inspection, materials and upload",
+      "title": "Map inspection, signed row alignment, map and material views",
+      "tests": [
+        "test_x3_map_inspector.X3MapInspectorTests.test_original_directory_rows_and_fifteenth_read",
+        "test_x3_map_inspector.X3MapInspectorTests.test_original_queue_reader_observes_labels_points_and_row_descriptors",
+        "test_x3_map_inspector.X3MapInspectorTests.test_pair_ending_at_zero_is_invisible_to_the_original_consumer"
+      ],
+      "localInstructions": 35,
+      "missing": [],
+      "exits": [
+        "RTS 03:8D9F"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "02:D9F4",
+      "source": "02:D9F4",
+      "fileOffset": "0159F4",
+      "m": 8,
+      "x": 16,
+      "review": "x3-shared-03a4d0",
+      "group": "Chimera ejection and seven fragment requests",
+      "title": "Ride Armor destruction phases, release routes and effect attempts",
+      "tests": [
+        "test_x3_ejection.X3EjectionTests.test_all_velocity_words_are_selected_and_expiring_markers_loop",
+        "test_x3_ejection.X3EjectionTests.test_distinct_camera_edges_and_queue_saturation",
+        "test_x3_ejection.X3EjectionTests.test_four_vehicle_groups_share_seven_pose_records_in_both_directions",
+        "test_x3_ejection.X3EjectionTests.test_full_scheduler_orders_release_and_all_requests_before_first_effect_scan",
+        "test_x3_ejection.X3EjectionTests.test_motion_masks_and_first_removal_for_all_seven_fragments",
+        "test_x3_ejection.X3EjectionTests.test_pending_child_claims_low_byte_and_participates_in_later_rng_order",
+        "test_x3_ejection.X3EjectionTests.test_restricted_pass_defers_first_draw_pair_and_preserves_selector",
+        "test_x3_ejection.X3EjectionTests.test_reuse_keeps_fraction_bytes_and_the_local_vertical_limit",
+        "test_x3_ejection.X3EjectionTests.test_sparse_holes_with_every_capacity_and_tail_failure_carry",
+        "test_x3_ejection.X3EjectionTests.test_terminal_warning_uses_already_updated_chassis_position"
+      ],
+      "localInstructions": 16,
+      "missing": [],
+      "exits": [
+        "RTL 02:DA17"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "00:DB17",
+      "source": "00:DB17",
+      "fileOffset": "005B17",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-03a4d0",
+      "group": "Chimera ejection and seven fragment requests",
+      "title": "Ride Armor destruction phases, release routes and effect attempts",
+      "tests": [
+        "test_x3_ejection.X3EjectionTests.test_all_velocity_words_are_selected_and_expiring_markers_loop",
+        "test_x3_ejection.X3EjectionTests.test_distinct_camera_edges_and_queue_saturation",
+        "test_x3_ejection.X3EjectionTests.test_four_vehicle_groups_share_seven_pose_records_in_both_directions",
+        "test_x3_ejection.X3EjectionTests.test_full_scheduler_orders_release_and_all_requests_before_first_effect_scan",
+        "test_x3_ejection.X3EjectionTests.test_motion_masks_and_first_removal_for_all_seven_fragments",
+        "test_x3_ejection.X3EjectionTests.test_pending_child_claims_low_byte_and_participates_in_later_rng_order",
+        "test_x3_ejection.X3EjectionTests.test_restricted_pass_defers_first_draw_pair_and_preserves_selector",
+        "test_x3_ejection.X3EjectionTests.test_reuse_keeps_fraction_bytes_and_the_local_vertical_limit",
+        "test_x3_ejection.X3EjectionTests.test_sparse_holes_with_every_capacity_and_tail_failure_carry",
+        "test_x3_ejection.X3EjectionTests.test_terminal_warning_uses_already_updated_chassis_position"
+      ],
+      "localInstructions": 17,
+      "missing": [],
+      "exits": [
+        "RTS 00:DB2B"
+      ],
+      "calls": [
+        "JSR ($F527,X)"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:F67C",
+      "source": "00:F67C",
+      "fileOffset": "00767C",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-03a4d0",
+      "group": "Chimera ejection and seven fragment requests",
+      "title": "Ride Armor destruction phases, release routes and effect attempts",
+      "tests": [
+        "test_x3_ejection.X3EjectionTests.test_all_velocity_words_are_selected_and_expiring_markers_loop",
+        "test_x3_ejection.X3EjectionTests.test_distinct_camera_edges_and_queue_saturation",
+        "test_x3_ejection.X3EjectionTests.test_four_vehicle_groups_share_seven_pose_records_in_both_directions",
+        "test_x3_ejection.X3EjectionTests.test_full_scheduler_orders_release_and_all_requests_before_first_effect_scan",
+        "test_x3_ejection.X3EjectionTests.test_motion_masks_and_first_removal_for_all_seven_fragments",
+        "test_x3_ejection.X3EjectionTests.test_pending_child_claims_low_byte_and_participates_in_later_rng_order",
+        "test_x3_ejection.X3EjectionTests.test_restricted_pass_defers_first_draw_pair_and_preserves_selector",
+        "test_x3_ejection.X3EjectionTests.test_reuse_keeps_fraction_bytes_and_the_local_vertical_limit",
+        "test_x3_ejection.X3EjectionTests.test_sparse_holes_with_every_capacity_and_tail_failure_carry",
+        "test_x3_ejection.X3EjectionTests.test_terminal_warning_uses_already_updated_chassis_position"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTS 00:F680"
+      ],
+      "calls": [
+        "JSL 02:FD2B"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "02:FD5D",
+      "source": "02:FD5D",
+      "fileOffset": "017D5D",
+      "m": 8,
+      "x": 16,
+      "review": "x3-shared-03a4d0",
+      "group": "Chimera ejection and seven fragment requests",
+      "title": "Ride Armor destruction phases, release routes and effect attempts",
+      "tests": [
+        "test_x3_ejection.X3EjectionTests.test_all_velocity_words_are_selected_and_expiring_markers_loop",
+        "test_x3_ejection.X3EjectionTests.test_distinct_camera_edges_and_queue_saturation",
+        "test_x3_ejection.X3EjectionTests.test_four_vehicle_groups_share_seven_pose_records_in_both_directions",
+        "test_x3_ejection.X3EjectionTests.test_full_scheduler_orders_release_and_all_requests_before_first_effect_scan",
+        "test_x3_ejection.X3EjectionTests.test_motion_masks_and_first_removal_for_all_seven_fragments",
+        "test_x3_ejection.X3EjectionTests.test_pending_child_claims_low_byte_and_participates_in_later_rng_order",
+        "test_x3_ejection.X3EjectionTests.test_restricted_pass_defers_first_draw_pair_and_preserves_selector",
+        "test_x3_ejection.X3EjectionTests.test_reuse_keeps_fraction_bytes_and_the_local_vertical_limit",
+        "test_x3_ejection.X3EjectionTests.test_sparse_holes_with_every_capacity_and_tail_failure_carry",
+        "test_x3_ejection.X3EjectionTests.test_terminal_warning_uses_already_updated_chassis_position"
+      ],
+      "localInstructions": 25,
+      "missing": [],
+      "exits": [
+        "RTL 02:FD94"
+      ],
+      "calls": [
+        "JSL 04:B967",
+        "JSL 04:BE35"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "04:B97C",
+      "source": "04:B97C",
+      "fileOffset": "02397C",
+      "m": 16,
+      "x": 16,
+      "review": "x3-shared-03a4d0",
+      "group": "Chimera ejection and seven fragment requests",
+      "title": "Ride Armor destruction phases, release routes and effect attempts",
+      "tests": [
+        "test_x3_ejection.X3EjectionTests.test_all_velocity_words_are_selected_and_expiring_markers_loop",
+        "test_x3_ejection.X3EjectionTests.test_distinct_camera_edges_and_queue_saturation",
+        "test_x3_ejection.X3EjectionTests.test_four_vehicle_groups_share_seven_pose_records_in_both_directions",
+        "test_x3_ejection.X3EjectionTests.test_full_scheduler_orders_release_and_all_requests_before_first_effect_scan",
+        "test_x3_ejection.X3EjectionTests.test_motion_masks_and_first_removal_for_all_seven_fragments",
+        "test_x3_ejection.X3EjectionTests.test_pending_child_claims_low_byte_and_participates_in_later_rng_order",
+        "test_x3_ejection.X3EjectionTests.test_restricted_pass_defers_first_draw_pair_and_preserves_selector",
+        "test_x3_ejection.X3EjectionTests.test_reuse_keeps_fraction_bytes_and_the_local_vertical_limit",
+        "test_x3_ejection.X3EjectionTests.test_sparse_holes_with_every_capacity_and_tail_failure_carry",
+        "test_x3_ejection.X3EjectionTests.test_terminal_warning_uses_already_updated_chassis_position"
+      ],
+      "localInstructions": 28,
+      "missing": [],
+      "exits": [
+        "RTL 04:B9B1"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "07:C310",
+      "source": "07:C310",
+      "fileOffset": "03C310",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-07c34d",
+      "group": "Giga Crush compact window producers and hardware writes",
+      "title": "Compact Giga Crush windows from live room writers and Bubble Crab shield release",
+      "tests": [
+        "test_x2_compact_windows.X2CompactWindows.test_bubble_crab_linked_shield_and_body_clear_in_both_rooms"
+      ],
+      "localInstructions": 32,
+      "missing": [
+        "07:C338",
+        "07:C360"
+      ],
+      "exits": [],
+      "calls": [
+        "JSL 00:851E"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "07:C33F",
+      "source": "07:C33F",
+      "fileOffset": "03C33F",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-07c34d",
+      "group": "Giga Crush compact window producers and hardware writes",
+      "title": "Compact Giga Crush windows from live room writers and Bubble Crab shield release",
+      "tests": [
+        "test_x2_compact_windows.X2CompactWindows.test_bubble_crab_linked_shield_and_body_clear_in_both_rooms"
+      ],
+      "localInstructions": 14,
+      "missing": [
+        "07:C360"
+      ],
+      "exits": [],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "07:C34D",
+      "source": "07:C34D",
+      "fileOffset": "03C34D",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-07c34d",
+      "group": "Giga Crush compact window producers and hardware writes",
+      "title": "Compact Giga Crush windows from live room writers and Bubble Crab shield release",
+      "tests": [
+        "test_x2_compact_windows.X2CompactWindows.test_bubble_crab_linked_shield_and_body_clear_in_both_rooms"
+      ],
+      "localInstructions": 8,
+      "missing": [
+        "07:C360"
+      ],
+      "exits": [],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "08:9E96",
+      "source": "08:9E96",
+      "fileOffset": "041E96",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-07c34d",
+      "group": "Giga Crush compact window producers and hardware writes",
+      "title": "Compact Giga Crush windows from live room writers and Bubble Crab shield release",
+      "tests": [
+        "test_x2_compact_windows.X2CompactWindows.test_flame_stag_parent_gate_and_next_visit_release",
+        "test_x2_compact_windows.X2CompactWindows.test_gator_scenery_sets_the_hold_but_still_uses_extended_windows",
+        "test_x2_compact_windows.X2CompactWindows.test_wire_sponge_admission_edges_and_clearing_in_the_outer_band",
+        "test_x2_compact_windows.X2CompactWindows.test_wire_sponge_hold_and_overdrive_exception_through_register_publication"
+      ],
+      "localInstructions": 53,
+      "missing": [],
+      "exits": [
+        "JMP 08:A1B6"
+      ],
+      "calls": [
+        "JSL 00:8549",
+        "JSL 08:A59F",
+        "JSR 08:A236"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "08:A012",
+      "source": "08:A012",
+      "fileOffset": "042012",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-07c34d",
+      "group": "Giga Crush compact window producers and hardware writes",
+      "title": "Compact Giga Crush windows from live room writers and Bubble Crab shield release",
+      "tests": [
+        "test_x2_compact_windows.X2CompactWindows.test_flame_stag_parent_gate_and_next_visit_release",
+        "test_x2_compact_windows.X2CompactWindows.test_gator_scenery_sets_the_hold_but_still_uses_extended_windows",
+        "test_x2_compact_windows.X2CompactWindows.test_wire_sponge_admission_edges_and_clearing_in_the_outer_band",
+        "test_x2_compact_windows.X2CompactWindows.test_wire_sponge_hold_and_overdrive_exception_through_register_publication"
+      ],
+      "localInstructions": 30,
+      "missing": [],
+      "exits": [
+        "JMP 08:C65F"
+      ],
+      "calls": [
+        "JSR 08:A256"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "08:A0BD",
+      "source": "08:A0BD",
+      "fileOffset": "0420BD",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-07c34d",
+      "group": "Giga Crush compact window producers and hardware writes",
+      "title": "Compact Giga Crush windows from live room writers and Bubble Crab shield release",
+      "tests": [
+        "test_x2_compact_windows.X2CompactWindows.test_flame_stag_parent_gate_and_next_visit_release",
+        "test_x2_compact_windows.X2CompactWindows.test_gator_scenery_sets_the_hold_but_still_uses_extended_windows",
+        "test_x2_compact_windows.X2CompactWindows.test_wire_sponge_admission_edges_and_clearing_in_the_outer_band",
+        "test_x2_compact_windows.X2CompactWindows.test_wire_sponge_hold_and_overdrive_exception_through_register_publication"
+      ],
+      "localInstructions": 34,
+      "missing": [],
+      "exits": [
+        "RTS 08:A10C"
+      ],
+      "calls": [
+        "JSL 00:8549"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "7E:2109",
+      "source": "08:8109",
+      "fileOffset": "040109",
+      "m": 8,
+      "x": 16,
+      "review": "x2-shared-07c34d",
+      "group": "Giga Crush compact window producers and hardware writes",
+      "title": "Compact Giga Crush windows from live room writers and Bubble Crab shield release",
+      "tests": [
+        "test_x2_compact_windows.X2CompactWindows.test_flame_stag_parent_gate_and_next_visit_release",
+        "test_x2_compact_windows.X2CompactWindows.test_gator_scenery_sets_the_hold_but_still_uses_extended_windows",
+        "test_x2_compact_windows.X2CompactWindows.test_wire_sponge_admission_edges_and_clearing_in_the_outer_band",
+        "test_x2_compact_windows.X2CompactWindows.test_wire_sponge_hold_and_overdrive_exception_through_register_publication"
+      ],
+      "localInstructions": 64,
+      "missing": [],
+      "exits": [
+        "RTS 7E:219C"
+      ],
+      "calls": []
     }
   ]
 }

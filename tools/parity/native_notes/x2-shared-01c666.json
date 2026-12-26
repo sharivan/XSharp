@@ -1,0 +1,383 @@
+{
+  "id": "x2-shared-01c666",
+  "title": "Pararoid S-38 chassis attachment and delayed pose selection",
+  "game": "X2",
+  "summary": "Entry `$01:C666` at file offset `$00C666` in the unheadered image. The last $01:C828 directory word enters here at substep ten. The same target also appears at $01:C5FD in the other body route. A8/X8 and DBR=$06 on entry and return. D is the body and +$3C a word pointing at the chassis. The outer indirect JSR selects an attachment phase by +$39. After every return the body copies only the two integer coordinates. A second dispatcher in the active phase delays the chassis pose request until the next parent visit.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-pararoid-s38.md",
+    "docs/parity/native-code/x2/x2-actor-15.md",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Arena.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Junk.cs",
+    "XSharp.Tests/PararoidS38OpeningTests.cs",
+    "tools/parity/test_x2_bank01_handoffs.py"
+  ],
+  "gaps": [
+    "The first-room regression runs the complete ordinary enemy pass, including the newly allocated chassis after the body. On fixture frame 2535 the body is still at (3017.75,443.25). Frame 2536 copies integer (3022,444), preserving fractions (192,64)/256. Frame 2547 ends with a negative marker. Frame 2548 opens the damage gate, saves 36 to $7F:CDB7, and selects the next script. These frame numbers extend the opening fixture with controlled CPU visits.",
+    "Force each even chassis pose from two through ten. Equal current and comparison bytes leave the request clear. A change writes +$3E on one parent visit. Even if the chassis changes back, the next visit consumes that saved request. Pose eight clears the request without selecting a script. Low bit one at chassis +$39 increments the parent gate, including a byte wrap from 255 to zero.",
+    "PararoidS38Arena.AdvanceAttachment retains parent fractions and checks the marker before advancing. PararoidS38Junk.UpdateBodyPose maps the same four selectors but compares previousPose against Motion.Pose after Motion.Advance. Check this ordering against the per-visit delay when the active combat path changes poses. This local probe does not establish a visible timing difference, linked-slot loss behavior or an X1/X3 equivalent."
+  ],
+  "blocks": [
+    {
+      "at": "01C666",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Call the indexed attachment phase then copy the chassis integer coordinates.",
+      "notes": {
+        "01C668": "Three program-bank words, indexed by even byte offset.",
+        "01C66B": "Both widths become 16 before loading the link and integer fields.",
+        "01C672": "Replace only X integer, keeping the body fraction at +$04.",
+        "01C677": "Replace only Y integer, keeping +$07.",
+        "01C679": "Return in A8/X8 independent of the selected path."
+      }
+    },
+    {
+      "at": "01C682",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Phase zero wakes the linked actor and enters the marker test.",
+      "notes": {
+        "01C684": "Publish phase two before signaling the chassis.",
+        "01C68A": "Increment the linked +$0E byte. In the first room its low bit becomes one.",
+        "01C68F": "Increment the body gate from one to two.",
+        "01C693": "Set +$12 to six.",
+        "01C697": "Select script $1A, preserving the wide index registers."
+      }
+    },
+    {
+      "at": "01C69B",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Phase two tests the existing marker. The first fallthrough from $C697 has X16. Later direct entries have X8 as listed. No operand depends on X width in this span.",
+      "notes": {
+        "01C69D": "Continue waiting while the sign bit is clear.",
+        "01C69F": "Clear the gate before replacing the collision descriptor.",
+        "01C6A3": "DBR $06 supplies the new descriptor bank.",
+        "01C6AC": "Save the current HP byte before setting contact damage to four.",
+        "01C6B6": "Enter active phase four with a clear pending request.",
+        "01C6BE": "Select script $1B before returning to the integer coordinate copy."
+      }
+    },
+    {
+      "at": "01C6C3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Phase four mirrors direction and consumes the prior pending request.",
+      "notes": {
+        "01C6C7": "Clear only bit six in the parent.",
+        "01C6D0": "Merge the corresponding bit from the chassis.",
+        "01C6D7": "A clear chassis low bit skips the gate increment.",
+        "01C6DB": "Narrow both index registers before loading a byte offset.",
+        "01C6DF": "Tail dispatch, so each RTS returns to $C66B."
+      }
+    },
+    {
+      "at": "01C6EE",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "No pending request. Sample the two linked pose bytes.",
+      "notes": {
+        "01C6F2": "Read +$37 from the chassis.",
+        "01C6F5": "Compare with +$38 in the same slot.",
+        "01C6FA": "SEP preserves Z. Equal bytes end the call without a new request.",
+        "01C6FC": "Save the current even byte for the next dispatch."
+      }
+    },
+    {
+      "at": "01C6FF",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Apply script $1B.",
+      "notes": {
+        "01C701": "Set the parent animation before the outer advance.",
+        "01C705": "Return to sampling on the following visit."
+      }
+    },
+    {
+      "at": "01C708",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Apply script $1D.",
+      "notes": {
+        "01C70A": "Set the parent animation before the outer advance.",
+        "01C70E": "Return to sampling on the following visit."
+      }
+    },
+    {
+      "at": "01C711",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Apply script $1E.",
+      "notes": {
+        "01C713": "Set the parent animation before the outer advance.",
+        "01C717": "Return to sampling on the following visit."
+      }
+    },
+    {
+      "at": "01C71D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Apply script $1F.",
+      "notes": {
+        "01C71F": "Set the parent animation before the outer advance.",
+        "01C723": "Return to sampling on the following visit."
+      }
+    },
+    {
+      "at": "01C71A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Byte offset eight consumes the request alone.",
+      "notes": {
+        "01C71A": "Clear +$3E and return with the current script unchanged."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Body D",
+      "offset": "+$04",
+      "size": 6,
+      "meaning": "X fraction and integer word followed by Y fraction and integer word. Only the integer words follow the chassis.",
+      "refs": [
+        "01C672",
+        "01C677"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit six mirrors the active chassis. Other bits survive the merge.",
+      "refs": [
+        "01C6C7",
+        "01C6D0"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision descriptor switched from $06:C320 to $06:C33E.",
+      "refs": [
+        "01C6A3",
+        "01C6A6"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$26",
+      "size": 3,
+      "meaning": "Contact damage, HP and following byte. Save HP, set damage to four and clear the third byte.",
+      "refs": [
+        "01C6AA",
+        "01C6B0",
+        "01C6B4"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Damage gate incremented at attachment, cleared on the end marker and conditionally incremented in the active phase.",
+      "refs": [
+        "01C68F",
+        "01C69F",
+        "01C6D9"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Even attachment phase 0, 2 or 4.",
+      "refs": [
+        "01C666",
+        "01C684",
+        "01C6B8"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Low WRAM chassis pointer. The first free slot in the fixture is $0D58.",
+      "refs": [
+        "01C66D",
+        "01C688",
+        "01C6C9",
+        "01C6F0"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "One pending pose change. Sampling and consumption occur on different visits.",
+      "refs": [
+        "01C6BA",
+        "01C6DD",
+        "01C6FC",
+        "01C705",
+        "01C70E",
+        "01C717",
+        "01C71A",
+        "01C723"
+      ]
+    },
+    {
+      "base": "Chassis linked by +$3C",
+      "offset": "+$37",
+      "size": 3,
+      "meaning": "Pose, comparison byte, and status whose bit zero gates the parent increment.",
+      "refs": [
+        "01C6D2",
+        "01C6F2",
+        "01C6F5"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CDB7",
+      "size": 1,
+      "meaning": "Saved HP on attachment completion.",
+      "refs": [
+        "01C6AC"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01C67C",
+      "width": 2,
+      "bank": "01",
+      "target": "01C682",
+      "use": "01C668",
+      "meaning": "Wake and attach."
+    },
+    {
+      "at": "01C67E",
+      "width": 2,
+      "bank": "01",
+      "target": "01C69B",
+      "use": "01C668",
+      "meaning": "Wait for the end marker."
+    },
+    {
+      "at": "01C680",
+      "width": 2,
+      "bank": "01",
+      "target": "01C6C3",
+      "use": "01C668",
+      "meaning": "Mirror the active chassis and dispatch the saved pose."
+    },
+    {
+      "at": "01C6A4",
+      "width": 2,
+      "bank": "06",
+      "target": "06C33E",
+      "use": "01C6A3",
+      "meaning": "Active descriptor in DBR $06."
+    },
+    {
+      "at": "01C6E2",
+      "width": 2,
+      "bank": "01",
+      "target": "01C6EE",
+      "use": "01C6DF",
+      "meaning": "Sample chassis pose."
+    },
+    {
+      "at": "01C6E4",
+      "width": 2,
+      "bank": "01",
+      "target": "01C6FF",
+      "use": "01C6DF",
+      "meaning": "Consume pending byte 2."
+    },
+    {
+      "at": "01C6E6",
+      "width": 2,
+      "bank": "01",
+      "target": "01C708",
+      "use": "01C6DF",
+      "meaning": "Consume pending byte 4."
+    },
+    {
+      "at": "01C6E8",
+      "width": 2,
+      "bank": "01",
+      "target": "01C711",
+      "use": "01C6DF",
+      "meaning": "Consume pending byte 6."
+    },
+    {
+      "at": "01C6EA",
+      "width": 2,
+      "bank": "01",
+      "target": "01C71A",
+      "use": "01C6DF",
+      "meaning": "Consume pending byte 8."
+    },
+    {
+      "at": "01C6EC",
+      "width": 2,
+      "bank": "01",
+      "target": "01C71D",
+      "use": "01C6DF",
+      "meaning": "Consume pending byte 10."
+    },
+    {
+      "at": "01C698",
+      "width": 3,
+      "target": "08C690",
+      "use": "01C697",
+      "meaning": "Select script $1A, preserving the wide index registers."
+    },
+    {
+      "at": "01C6BF",
+      "width": 3,
+      "target": "08C690",
+      "use": "01C6BE",
+      "meaning": "Select script $1B before returning to the integer coordinate copy."
+    },
+    {
+      "at": "01C702",
+      "width": 3,
+      "target": "08C690",
+      "use": "01C701",
+      "meaning": "Set the parent animation before the outer advance."
+    },
+    {
+      "at": "01C70B",
+      "width": 3,
+      "target": "08C690",
+      "use": "01C70A",
+      "meaning": "Set the parent animation before the outer advance."
+    },
+    {
+      "at": "01C714",
+      "width": 3,
+      "target": "08C690",
+      "use": "01C713",
+      "meaning": "Set the parent animation before the outer advance."
+    },
+    {
+      "at": "01C720",
+      "width": 3,
+      "target": "08C690",
+      "use": "01C71F",
+      "meaning": "Set the parent animation before the outer advance."
+    }
+  ]
+}

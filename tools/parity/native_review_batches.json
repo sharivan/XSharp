@@ -1768,5 +1768,126 @@
       "X3 01:D81B": "x3-shared-01d6cc",
       "X3 01:D92E": "x3-shared-01d6cc"
     }
+  },
+  {
+    "title": "Frog swim and surface transitions",
+    "tests": "test_x3_frog_motion",
+    "targets": {
+      "X3 03:9767": "x3-shared-039767",
+      "X3 03:9782": "x3-shared-039767",
+      "X3 03:98CF": "x3-shared-039767",
+      "X3 03:98DA": "x3-shared-039767",
+      "X3 03:9908": "x3-shared-039767",
+      "X3 03:9913": "x3-shared-039767",
+      "X3 03:9941": "x3-shared-039767",
+      "X3 03:9956": "x3-shared-039767",
+      "X3 03:999E": "x3-shared-039767",
+      "X3 03:97F4": "x3-shared-0397f4",
+      "X3 03:9807": "x3-shared-0397f4",
+      "X3 03:9810": "x3-shared-0397f4",
+      "X3 03:9815": "x3-shared-039815",
+      "X3 03:981E": "x3-shared-039815",
+      "X3 03:982B": "x3-shared-039815",
+      "X3 03:9840": "x3-shared-039815",
+      "X3 03:9860": "x3-shared-039815",
+      "X3 03:9885": "x3-shared-039815",
+      "X3 03:989C": "x3-shared-039815",
+      "X3 03:98A1": "x3-shared-039815",
+      "X3 03:98A5": "x3-shared-039815",
+      "X3 03:98C4": "x3-shared-039815"
+    }
+  },
+  {
+    "title": "Hell Crusher projectile capacity and failed launch",
+    "tests": "test_x3_drill_capacity",
+    "targets": {
+      "X3 3C:A8E1": "x3-shared-3ca8e1",
+      "X3 3C:A8E7": "x3-shared-3ca8e1",
+      "X3 3C:A937": "x3-shared-3ca8e1",
+      "X3 3C:A45D": "x3-shared-3ca8e1",
+      "X3 3C:A47A": "x3-shared-3ca8e1",
+      "X3 3C:A2CD": "x3-shared-3ca8e1",
+      "X3 02:D8DE": "x3-shared-3ca8e1",
+      "X3 02:D8F3": "x3-shared-3ca8e1",
+      "X3 02:D8F8": "x3-shared-3ca8e1"
+    }
+  },
+  {
+    "title": "Pararoid assembly, terrain queries and handoff",
+    "tests": "test_x2_bank01_handoffs",
+    "targets": {
+      "X2 01:C823": "x2-shared-01c8b7",
+      "X2 01:C834": "x2-shared-01c8b7",
+      "X2 01:C86A": "x2-shared-01c8b7",
+      "X2 01:C8B7": "x2-shared-01c8b7",
+      "X2 01:C8CE": "x2-shared-01c8b7",
+      "X2 01:C8ED": "x2-shared-01c8b7",
+      "X2 01:C906": "x2-shared-01c8b7",
+      "X2 01:C666": "x2-shared-01c666",
+      "X2 01:C682": "x2-shared-01c666",
+      "X2 01:C69B": "x2-shared-01c666",
+      "X2 01:C6C3": "x2-shared-01c666",
+      "X2 01:C6EE": "x2-shared-01c666",
+      "X2 01:C6FF": "x2-shared-01c666",
+      "X2 01:C708": "x2-shared-01c666",
+      "X2 01:C711": "x2-shared-01c666",
+      "X2 01:C71A": "x2-shared-01c666",
+      "X2 01:C71D": "x2-shared-01c666",
+      "X2 01:E32F": "x2-shared-01e32f"
+    }
+  },
+  {
+    "title": "Sigma Virus defeat clock and handoff",
+    "tests": "test_x2_room_effects",
+    "targets": {
+      "X2 2A:D674": "x2-shared-2ad674",
+      "X2 2A:D766": "x2-shared-2ad674",
+      "X2 2A:D7E3": "x2-shared-2ad674",
+      "X2 2A:D806": "x2-shared-2ad674",
+      "X2 2A:D82D": "x2-shared-2ad674",
+      "X2 2A:D844": "x2-shared-2ad674",
+      "X2 2A:D853": "x2-shared-2ad674",
+      "X2 2A:D869": "x2-shared-2ad674"
+    }
+  },
+  {
+    "title": "Runtime map inspection, materials and upload",
+    "tests": "test_x3_map_inspector",
+    "targets": {
+      "X3 03:874C": "x3-shared-03874c",
+      "X3 03:88C1": "x3-shared-0388c1",
+      "X3 03:8B1B": "x3-shared-038b1b",
+      "X3 00:D75E": "x3-shared-03874c",
+      "X3 03:87B6": "x3-shared-03874c",
+      "X3 03:8C38": "x3-shared-038b1b",
+      "X3 03:892C": "x3-shared-0388c1",
+      "X3 03:89D8": "x3-shared-0388c1",
+      "X3 03:8D0F": "x3-shared-0388c1",
+      "X3 03:8D53": "x3-shared-0388c1"
+    }
+  },
+  {
+    "title": "Chimera ejection and seven fragment requests",
+    "tests": "test_x3_ejection",
+    "targets": {
+      "X3 02:D9F4": "x3-shared-03a4d0",
+      "X3 00:DB17": "x3-shared-03a4d0",
+      "X3 00:F67C": "x3-shared-03a4d0",
+      "X3 02:FD5D": "x3-shared-03a4d0",
+      "X3 04:B97C": "x3-shared-03a4d0"
+    }
+  },
+  {
+    "title": "Giga Crush compact window producers and hardware writes",
+    "tests": "test_x2_compact_windows",
+    "targets": {
+      "X2 07:C310": "x2-shared-07c34d",
+      "X2 07:C33F": "x2-shared-07c34d",
+      "X2 07:C34D": "x2-shared-07c34d",
+      "X2 08:9E96": "x2-shared-07c34d",
+      "X2 08:A012": "x2-shared-07c34d",
+      "X2 08:A0BD": "x2-shared-07c34d",
+      "X2 7E:2109": "x2-shared-07c34d"
+    }
   }
 ]

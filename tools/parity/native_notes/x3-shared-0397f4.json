@@ -1,0 +1,281 @@
+{
+  "id": "x3-shared-0397f4",
+  "game": "X3",
+  "title": "Ground ranged pose publishes the accumulator left by the water check",
+  "summary": "$03:97F4 (headerless file offset $0197F4). Action $1C runs after the request for the pair. Its first visit increments the low accumulator byte inherited from the outer dispatch, writes that byte to $1F1E and starts selector $10. The observed values differ for dry and submerged Frogs. The actor waits for a negative marker before returning to idle. The fixed vehicle uses D=$0CC8, DBR=$06, binary M8 X8. $03:93ED copies mapped held and edge words before the active controller indexes actions. Normal returns to $03:94ED leave the accumulator, indexes and arithmetic flags as scratch. The dispatcher then runs recoil and contact work.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-039683.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-03a25c.md",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.cs",
+    "docs/parity/native-code/x3/x3-shared-03a7bf.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-24.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-19.md",
+    "XSharp/Engine/Entities/Weapons/X3RideArmorShotControl.cs",
+    "XSharp.Tests/X3RideArmorShotTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "0394E8",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Active mode in the fixed slot.",
+      "notes": {
+        "0394E8": "The action byte is already a byte offset.",
+        "0394EA": "Read the word from program bank $03. A tail transfer inside the selected action can use this same return address.",
+        "0394ED": "Resume without rereading the action."
+      }
+    },
+    {
+      "at": "00D96E",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Outer clear.",
+      "notes": {
+        "00D973": "Reset the byte before advancing the fixed slot. Later writers can change the same address."
+      }
+    },
+    {
+      "at": "03A29B",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Earlier selection.",
+      "notes": {
+        "03A29D": "Bit one distinguishes the two ranged models.",
+        "03A2A3": "The other models go to action six."
+      }
+    },
+    {
+      "at": "03A2A8",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Earlier request.",
+      "notes": {
+        "03A2AB": "On carry set return without committing this action.",
+        "03A2AF": "Queue action $1C and clear its step.",
+        "03A2B3": "Request the pair now. The next visit enters the new action."
+      }
+    },
+    {
+      "at": "0394DC",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Preparation immediately before dispatch.",
+      "notes": {
+        "0394DE": "The traced, active route has +$3E zero.",
+        "0394E3": "A dry result retains A=0 through the indexed call.",
+        "0394E5": "The wet route can return a different accumulator."
+      }
+    },
+    {
+      "at": "03A7BF",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Wet bit and carry.",
+      "notes": {
+        "03A7C8": "Sample the actor Y coordinate minus sixteen.",
+        "03A7D1": "Save the result of the water test.",
+        "03A7D2": "Isolate the previous carry as a byte in A.",
+        "03A7D5": "TSB preserves A while setting the wet bit.",
+        "03A7D7": "Restore the comparison flags, including carry."
+      }
+    },
+    {
+      "at": "03A7D8",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Sample return.",
+      "notes": {
+        "03A7D8": "M8, A=0 or 1."
+      }
+    },
+    {
+      "at": "03A7D9",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Wet model test.",
+      "notes": {
+        "03A7D9": "Load the model, replacing the wet sample.",
+        "03A7DD": "Frog leaves with A=3. Other wet models have a longer path documented separately."
+      }
+    },
+    {
+      "at": "03A821",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Frog return.",
+      "notes": {
+        "03A821": "No change to A."
+      }
+    },
+    {
+      "at": "0397F4",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Shooting action.",
+      "notes": {
+        "0397F4": "The dispatcher read the action with LDX and this code reads the step with LDX too.",
+        "0397F8": "INC memory changes the step, leaving A untouched.",
+        "0397FA": "Increment A modulo 256, independent of carry.",
+        "0397FB": "Publish one on the traced dry route, four on the wet Frog route.",
+        "039800": "Select the same pilot and vehicle pose.",
+        "039807": "Inspect the existing marker before advancing the script.",
+        "03980D": "A negative byte queues action two and clears step without a final advance."
+      }
+    },
+    {
+      "at": "039810",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Pose update.",
+      "notes": {
+        "039810": "Advance on each nonterminal dispatch including the setup visit."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Vehicle",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Raw action offset and step byte. $03:A272 sets the action and clears the step.",
+      "refs": [
+        "0394E8",
+        "0397F4"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sign bit set ends the pose on the following visit.",
+      "refs": [
+        "039807"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$4B",
+      "size": 1,
+      "meaning": "Model byte. Model three can return from the wet path early.",
+      "refs": [
+        "03A29B",
+        "03A7D9"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$4C",
+      "size": 1,
+      "meaning": "Wet sample in bit zero.",
+      "refs": [
+        "03A7C1",
+        "03A7D5"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F1E",
+      "size": 1,
+      "meaning": "Frame-local byte cleared before the fixed slot. Meaning to later consumers remains open.",
+      "refs": [
+        "00D973",
+        "0397FB"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "039532",
+      "width": 2,
+      "bank": "03",
+      "target": "0397F4",
+      "use": "0394EA",
+      "meaning": "Ground shooting for models two and three."
+    },
+    {
+      "at": "03A2A9",
+      "width": 2,
+      "bank": "03",
+      "target": "03A2F7",
+      "use": "03A2A8",
+      "meaning": "Read the weapon count."
+    },
+    {
+      "at": "03A2B4",
+      "width": 2,
+      "bank": "03",
+      "target": "03A301",
+      "use": "03A2B3",
+      "meaning": "Request the ranged pair before action $1C."
+    },
+    {
+      "at": "0394E1",
+      "width": 2,
+      "bank": "03",
+      "target": "03A7BF",
+      "use": "0394E0",
+      "meaning": "Water sample."
+    },
+    {
+      "at": "0394E6",
+      "width": 2,
+      "bank": "03",
+      "target": "03A7D9",
+      "use": "0394E5",
+      "meaning": "Underwater model handling."
+    },
+    {
+      "at": "03A7CC",
+      "width": 3,
+      "target": "02DF16",
+      "use": "03A7CB",
+      "meaning": "Stage-dependent wet test."
+    },
+    {
+      "at": "039801",
+      "width": 2,
+      "bank": "03",
+      "target": "03A267",
+      "use": "039800",
+      "meaning": "Update the pilot selector unless +$3E is nonzero."
+    },
+    {
+      "at": "039804",
+      "width": 3,
+      "target": "04B967",
+      "use": "039803",
+      "meaning": "Install the selected vehicle script."
+    },
+    {
+      "at": "03980E",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "03980D",
+      "meaning": "Change action and clear step."
+    },
+    {
+      "at": "039811",
+      "width": 3,
+      "target": "04B94A",
+      "use": "039810",
+      "meaning": "Advance the current vehicle script."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_frog_motion.py boards a dry stage 7 and a wet stage 4 Frog. A single Shot on the first idle visit already creates weapon ID $24, subtypes one then zero, in $10D8 and $1118. On visit two the observed $06:1F1E write sequences are [0,1] and [0,4] respectively. Up plus Jump on visit four leaves the state unchanged. The marker becomes $80 on 18 and idle is selected on 19. The observed write values describe these two routes. Wet Hawk and other writers require separate tracing.",
+    "XSharp. ChimeraRideArmor.FirePair followed by Shooting uses the same launch-before-pose ordering. UpdateVehicle exits that state at age 17 and handles it before the ordinary dismount check. This is consistent with these dispatch counts. The role of the transient native byte is unresolved and its differing values alone do not establish a visible discrepancy."
+  ]
+}

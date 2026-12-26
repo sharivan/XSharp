@@ -1,6 +1,6 @@
 # Additional routine probes
 
-After the [41 original assignments](status.md), 1294 additional test methods exercise the 1272 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
+After the [41 original assignments](status.md), 1339 additional test methods exercise the 1351 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
 
 Follow the entry link for the contract, dependencies, known engine differences and unanswered questions. The [JSON inventory](frontier.json) records every qualifying test name and local control-flow boundary. A local gap is a missing instruction before an exit or a jump to another contract. Open direct destinations remain in the [live queue](frontier.md).
 
@@ -267,7 +267,7 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X3 | [`00:D768`](../native-code/x3/x3-shared-00b87b.md) | `00:D768` | `005768` | 16/8 | 1 | — | Eight-pixel scroll gates, one strip per changed axis and fixed secondary rows |
 | X3 | [`00:D76C`](../native-code/x3/x3-shared-00b87b.md) | `00:D76C` | `00576C` | 16/8 | 1 | — | Eight-pixel scroll gates, one strip per changed axis and fixed secondary rows |
 | X3 | [`00:E24A`](../native-code/x3/x3-shared-00b87b.md) | `00:E24A` | `00624A` | 16/8 | 1 | — | Eight-pixel scroll gates, one strip per changed axis and fixed secondary rows |
-| X3 | [`03:8874`](../native-code/x3/x3-shared-00b87b.md) | `03:8874` | `018874` | 8/8 | 1 | 03:889B | Eight-pixel scroll gates, one strip per changed axis and fixed secondary rows |
+| X3 | [`03:8874`](../native-code/x3/x3-shared-00b87b.md) | `03:8874` | `018874` | 8/8 | 1 | — | Eight-pixel scroll gates, one strip per changed axis and fixed secondary rows |
 | X3 | [`00:CA81`](../native-code/x3/x3-shared-00ca81.md) | `00:CA81` | `004A81` | 8/8 | 4 | — | Pause slide edges dispatch through the current cursor twice |
 | X3 | [`00:CAA9`](../native-code/x3/x3-shared-00ca81.md) | `00:CAA9` | `004AA9` | 8/8 | 3 | — | Pause slide edges dispatch through the current cursor twice |
 | X3 | [`00:CC88`](../native-code/x3/x3-shared-00cc88.md) | `00:CC88` | `004C88` | 8/8 | 1 | — | Pause close, background DMA, worker waits and optional restore lists |
@@ -1690,5 +1690,119 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X3 | [`01:D7EA`](../native-code/x3/x3-shared-01d6cc.md) | `01:D7EA` | `00D7EA` | 8/8 | 3 | — | Placed health recovery from launch through contact, belt release and slot reuse |
 | X3 | [`01:D81B`](../native-code/x3/x3-shared-01d6cc.md) | `01:D81B` | `00D81B` | 8/8 | 3 | — | Placed health recovery from launch through contact, belt release and slot reuse |
 | X3 | [`01:D92E`](../native-code/x3/x3-shared-01d6cc.md) | `01:D92E` | `00D92E` | 8/8 | 1 | — | Placed health recovery from launch through contact, belt release and slot reuse |
+
+## Frog swim and surface transitions
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`03:9767`](../native-code/x3/x3-shared-039767.md) | `03:9767` | `019767` | 8/8 | 2 | — | Frog ground steps and the two marker-gated leaps |
+| X3 | [`03:9782`](../native-code/x3/x3-shared-039767.md) | `03:9782` | `019782` | 8/8 | 2 | — | Frog ground steps and the two marker-gated leaps |
+| X3 | [`03:98CF`](../native-code/x3/x3-shared-039767.md) | `03:98CF` | `0198CF` | 8/8 | 3 | — | Frog ground steps and the two marker-gated leaps |
+| X3 | [`03:98DA`](../native-code/x3/x3-shared-039767.md) | `03:98DA` | `0198DA` | 8/8 | 2 | — | Frog ground steps and the two marker-gated leaps |
+| X3 | [`03:9908`](../native-code/x3/x3-shared-039767.md) | `03:9908` | `019908` | 8/8 | 3 | — | Frog ground steps and the two marker-gated leaps |
+| X3 | [`03:9913`](../native-code/x3/x3-shared-039767.md) | `03:9913` | `019913` | 8/8 | 2 | — | Frog ground steps and the two marker-gated leaps |
+| X3 | [`03:9941`](../native-code/x3/x3-shared-039767.md) | `03:9941` | `019941` | 8/8 | 2 | — | Frog ground steps and the two marker-gated leaps |
+| X3 | [`03:9956`](../native-code/x3/x3-shared-039767.md) | `03:9956` | `019956` | 8/8 | 3 | — | Frog ground steps and the two marker-gated leaps |
+| X3 | [`03:999E`](../native-code/x3/x3-shared-039767.md) | `03:999E` | `01999E` | 8/8 | 3 | — | Frog ground steps and the two marker-gated leaps |
+| X3 | [`03:97F4`](../native-code/x3/x3-shared-0397f4.md) | `03:97F4` | `0197F4` | 8/8 | 1 | — | Ground ranged pose publishes the accumulator left by the water check |
+| X3 | [`03:9807`](../native-code/x3/x3-shared-0397f4.md) | `03:9807` | `019807` | 8/8 | 1 | — | Ground ranged pose publishes the accumulator left by the water check |
+| X3 | [`03:9810`](../native-code/x3/x3-shared-0397f4.md) | `03:9810` | `019810` | 8/8 | 1 | — | Ground ranged pose publishes the accumulator left by the water check |
+| X3 | [`03:9815`](../native-code/x3/x3-shared-039815.md) | `03:9815` | `019815` | 8/8 | 4 | — | Frog swimming uses strict descent, a sixteen-visit Dash window and five renewals |
+| X3 | [`03:981E`](../native-code/x3/x3-shared-039815.md) | `03:981E` | `01981E` | 8/8 | 4 | — | Frog swimming uses strict descent, a sixteen-visit Dash window and five renewals |
+| X3 | [`03:982B`](../native-code/x3/x3-shared-039815.md) | `03:982B` | `01982B` | 8/8 | 3 | — | Frog swimming uses strict descent, a sixteen-visit Dash window and five renewals |
+| X3 | [`03:9840`](../native-code/x3/x3-shared-039815.md) | `03:9840` | `019840` | 8/8 | 3 | — | Frog swimming uses strict descent, a sixteen-visit Dash window and five renewals |
+| X3 | [`03:9860`](../native-code/x3/x3-shared-039815.md) | `03:9860` | `019860` | 8/8 | 3 | — | Frog swimming uses strict descent, a sixteen-visit Dash window and five renewals |
+| X3 | [`03:9885`](../native-code/x3/x3-shared-039815.md) | `03:9885` | `019885` | 8/8 | 3 | — | Frog swimming uses strict descent, a sixteen-visit Dash window and five renewals |
+| X3 | [`03:989C`](../native-code/x3/x3-shared-039815.md) | `03:989C` | `01989C` | 8/8 | 2 | — | Frog swimming uses strict descent, a sixteen-visit Dash window and five renewals |
+| X3 | [`03:98A1`](../native-code/x3/x3-shared-039815.md) | `03:98A1` | `0198A1` | 8/8 | 1 | — | Frog swimming uses strict descent, a sixteen-visit Dash window and five renewals |
+| X3 | [`03:98A5`](../native-code/x3/x3-shared-039815.md) | `03:98A5` | `0198A5` | 8/8 | 3 | — | Frog swimming uses strict descent, a sixteen-visit Dash window and five renewals |
+| X3 | [`03:98C4`](../native-code/x3/x3-shared-039815.md) | `03:98C4` | `0198C4` | 8/8 | 1 | — | Frog swimming uses strict descent, a sixteen-visit Dash window and five renewals |
+
+## Hell Crusher projectile capacity and failed launch
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`3C:A8E1`](../native-code/x3/x3-shared-3ca8e1.md) | `3C:A8E1` | `1E28E1` | 8/8 | 2 | — | Hell Crusher consumes the launch marker even when all eight projectile records are occupied |
+| X3 | [`3C:A8E7`](../native-code/x3/x3-shared-3ca8e1.md) | `3C:A8E7` | `1E28E7` | 8/16 | 2 | — | Hell Crusher consumes the launch marker even when all eight projectile records are occupied |
+| X3 | [`3C:A937`](../native-code/x3/x3-shared-3ca8e1.md) | `3C:A937` | `1E2937` | 8/16 | 2 | — | Hell Crusher consumes the launch marker even when all eight projectile records are occupied |
+| X3 | [`3C:A45D`](../native-code/x3/x3-shared-3ca8e1.md) | `3C:A45D` | `1E245D` | 8/8 | 1 | — | Hell Crusher consumes the launch marker even when all eight projectile records are occupied |
+| X3 | [`3C:A47A`](../native-code/x3/x3-shared-3ca8e1.md) | `3C:A47A` | `1E247A` | 8/8 | 1 | — | Hell Crusher consumes the launch marker even when all eight projectile records are occupied |
+| X3 | [`3C:A2CD`](../native-code/x3/x3-shared-3ca8e1.md) | `3C:A2CD` | `1E22CD` | 8/8 | 1 | — | Hell Crusher consumes the launch marker even when all eight projectile records are occupied |
+| X3 | [`02:D8DE`](../native-code/x3/x3-shared-3ca8e1.md) | `02:D8DE` | `0158DE` | 8/16 | 2 | — | Hell Crusher consumes the launch marker even when all eight projectile records are occupied |
+| X3 | [`02:D8F3`](../native-code/x3/x3-shared-3ca8e1.md) | `02:D8F3` | `0158F3` | 16/16 | 2 | — | Hell Crusher consumes the launch marker even when all eight projectile records are occupied |
+| X3 | [`02:D8F8`](../native-code/x3/x3-shared-3ca8e1.md) | `02:D8F8` | `0158F8` | 16/16 | 1 | — | Hell Crusher consumes the launch marker even when all eight projectile records are occupied |
+
+## Pararoid assembly, terrain queries and handoff
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`01:C823`](../native-code/x2/x2-shared-01c8b7.md) | `01:C823` | `00C823` | 8/8 | 2 | — | Pararoid S-38 pulse gates, transformation, flight and off-center landing |
+| X2 | [`01:C834`](../native-code/x2/x2-shared-01c8b7.md) | `01:C834` | `00C834` | 8/8 | 2 | — | Pararoid S-38 pulse gates, transformation, flight and off-center landing |
+| X2 | [`01:C86A`](../native-code/x2/x2-shared-01c8b7.md) | `01:C86A` | `00C86A` | 8/8 | 2 | — | Pararoid S-38 pulse gates, transformation, flight and off-center landing |
+| X2 | [`01:C8B7`](../native-code/x2/x2-shared-01c8b7.md) | `01:C8B7` | `00C8B7` | 8/8 | 1 | — | Pararoid S-38 pulse gates, transformation, flight and off-center landing |
+| X2 | [`01:C8CE`](../native-code/x2/x2-shared-01c8b7.md) | `01:C8CE` | `00C8CE` | 8/8 | 1 | — | Pararoid S-38 pulse gates, transformation, flight and off-center landing |
+| X2 | [`01:C8ED`](../native-code/x2/x2-shared-01c8b7.md) | `01:C8ED` | `00C8ED` | 8/8 | 1 | — | Pararoid S-38 pulse gates, transformation, flight and off-center landing |
+| X2 | [`01:C906`](../native-code/x2/x2-shared-01c8b7.md) | `01:C906` | `00C906` | 8/8 | 1 | — | Pararoid S-38 pulse gates, transformation, flight and off-center landing |
+| X2 | [`01:C666`](../native-code/x2/x2-shared-01c666.md) | `01:C666` | `00C666` | 8/8 | 2 | — | Pararoid S-38 chassis attachment and delayed pose selection |
+| X2 | [`01:C682`](../native-code/x2/x2-shared-01c666.md) | `01:C682` | `00C682` | 8/8 | 1 | — | Pararoid S-38 chassis attachment and delayed pose selection |
+| X2 | [`01:C69B`](../native-code/x2/x2-shared-01c666.md) | `01:C69B` | `00C69B` | 8/8 | 1 | — | Pararoid S-38 chassis attachment and delayed pose selection |
+| X2 | [`01:C6C3`](../native-code/x2/x2-shared-01c666.md) | `01:C6C3` | `00C6C3` | 8/8 | 2 | — | Pararoid S-38 chassis attachment and delayed pose selection |
+| X2 | [`01:C6EE`](../native-code/x2/x2-shared-01c666.md) | `01:C6EE` | `00C6EE` | 8/8 | 2 | — | Pararoid S-38 chassis attachment and delayed pose selection |
+| X2 | [`01:C6FF`](../native-code/x2/x2-shared-01c666.md) | `01:C6FF` | `00C6FF` | 8/8 | 1 | — | Pararoid S-38 chassis attachment and delayed pose selection |
+| X2 | [`01:C708`](../native-code/x2/x2-shared-01c666.md) | `01:C708` | `00C708` | 8/8 | 1 | — | Pararoid S-38 chassis attachment and delayed pose selection |
+| X2 | [`01:C711`](../native-code/x2/x2-shared-01c666.md) | `01:C711` | `00C711` | 8/8 | 1 | — | Pararoid S-38 chassis attachment and delayed pose selection |
+| X2 | [`01:C71A`](../native-code/x2/x2-shared-01c666.md) | `01:C71A` | `00C71A` | 8/8 | 1 | — | Pararoid S-38 chassis attachment and delayed pose selection |
+| X2 | [`01:C71D`](../native-code/x2/x2-shared-01c666.md) | `01:C71D` | `00C71D` | 8/8 | 1 | — | Pararoid S-38 chassis attachment and delayed pose selection |
+| X2 | [`01:E32F`](../native-code/x2/x2-shared-01e32f.md) | `01:E32F` | `00E32F` | 8/8 | 2 | — | Wheel Gator room initialization between Cx4 clearing and command publication |
+
+## Sigma Virus defeat clock and handoff
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`2A:D674`](../native-code/x2/x2-shared-2ad674.md) | `2A:D674` | `155674` | 8/8 | 1 | — | Sigma Virus defeat, nonzero palette gate and final progression handoff |
+| X2 | [`2A:D766`](../native-code/x2/x2-shared-2ad674.md) | `2A:D766` | `155766` | 8/8 | 2 | — | Sigma Virus defeat, nonzero palette gate and final progression handoff |
+| X2 | [`2A:D7E3`](../native-code/x2/x2-shared-2ad674.md) | `2A:D7E3` | `1557E3` | 8/8 | 1 | — | Sigma Virus defeat, nonzero palette gate and final progression handoff |
+| X2 | [`2A:D806`](../native-code/x2/x2-shared-2ad674.md) | `2A:D806` | `155806` | 8/8 | 1 | — | Sigma Virus defeat, nonzero palette gate and final progression handoff |
+| X2 | [`2A:D82D`](../native-code/x2/x2-shared-2ad674.md) | `2A:D82D` | `15582D` | 8/8 | 1 | — | Sigma Virus defeat, nonzero palette gate and final progression handoff |
+| X2 | [`2A:D844`](../native-code/x2/x2-shared-2ad674.md) | `2A:D844` | `155844` | 8/8 | 1 | — | Sigma Virus defeat, nonzero palette gate and final progression handoff |
+| X2 | [`2A:D853`](../native-code/x2/x2-shared-2ad674.md) | `2A:D853` | `155853` | 8/8 | 1 | — | Sigma Virus defeat, nonzero palette gate and final progression handoff |
+| X2 | [`2A:D869`](../native-code/x2/x2-shared-2ad674.md) | `2A:D869` | `155869` | 8/8 | 1 | — | Sigma Virus defeat, nonzero palette gate and final progression handoff |
+
+## Runtime map inspection, materials and upload
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`03:874C`](../native-code/x3/x3-shared-03874c.md) | `03:874C` | `01874C` | 8/8 | 5 | — | Map inspection, optional setup, display bridge and label queue |
+| X3 | [`03:88C1`](../native-code/x3/x3-shared-0388c1.md) | `03:88C1` | `0188C1` | 8/8 | 3 | — | Map inspection, signed row alignment, map and material views |
+| X3 | [`03:8B1B`](../native-code/x3/x3-shared-038b1b.md) | `03:8B1B` | `018B1B` | 8/8 | 6 | — | Map inspection, previous point, new cursor and shared map writes |
+| X3 | [`00:D75E`](../native-code/x3/x3-shared-03874c.md) | `00:D75E` | `00575E` | 8/8 | 5 | — | Map inspection, optional setup, display bridge and label queue |
+| X3 | [`03:87B6`](../native-code/x3/x3-shared-03874c.md) | `03:87B6` | `0187B6` | 8/8 | 6 | — | Map inspection, optional setup, display bridge and label queue |
+| X3 | [`03:8C38`](../native-code/x3/x3-shared-038b1b.md) | `03:8C38` | `018C38` | 8/8 | 8 | — | Map inspection, previous point, new cursor and shared map writes |
+| X3 | [`03:892C`](../native-code/x3/x3-shared-0388c1.md) | `03:892C` | `01892C` | 8/8 | 2 | — | Map inspection, signed row alignment, map and material views |
+| X3 | [`03:89D8`](../native-code/x3/x3-shared-0388c1.md) | `03:89D8` | `0189D8` | 8/8 | 1 | — | Map inspection, signed row alignment, map and material views |
+| X3 | [`03:8D0F`](../native-code/x3/x3-shared-0388c1.md) | `03:8D0F` | `018D0F` | 16/16 | 2 | — | Map inspection, signed row alignment, map and material views |
+| X3 | [`03:8D53`](../native-code/x3/x3-shared-0388c1.md) | `03:8D53` | `018D53` | 8/8 | 3 | — | Map inspection, signed row alignment, map and material views |
+
+## Chimera ejection and seven fragment requests
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`02:D9F4`](../native-code/x3/x3-shared-03a4d0.md) | `02:D9F4` | `0159F4` | 8/16 | 10 | — | Ride Armor destruction phases, release routes and effect attempts |
+| X3 | [`00:DB17`](../native-code/x3/x3-shared-03a4d0.md) | `00:DB17` | `005B17` | 8/8 | 10 | — | Ride Armor destruction phases, release routes and effect attempts |
+| X3 | [`00:F67C`](../native-code/x3/x3-shared-03a4d0.md) | `00:F67C` | `00767C` | 8/8 | 10 | — | Ride Armor destruction phases, release routes and effect attempts |
+| X3 | [`02:FD5D`](../native-code/x3/x3-shared-03a4d0.md) | `02:FD5D` | `017D5D` | 8/16 | 10 | — | Ride Armor destruction phases, release routes and effect attempts |
+| X3 | [`04:B97C`](../native-code/x3/x3-shared-03a4d0.md) | `04:B97C` | `02397C` | 16/16 | 10 | — | Ride Armor destruction phases, release routes and effect attempts |
+
+## Giga Crush compact window producers and hardware writes
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`07:C310`](../native-code/x2/x2-shared-07c34d.md) | `07:C310` | `03C310` | 8/8 | 1 | 07:C338, 07:C360 | Compact Giga Crush windows from live room writers and Bubble Crab shield release |
+| X2 | [`07:C33F`](../native-code/x2/x2-shared-07c34d.md) | `07:C33F` | `03C33F` | 8/8 | 1 | 07:C360 | Compact Giga Crush windows from live room writers and Bubble Crab shield release |
+| X2 | [`07:C34D`](../native-code/x2/x2-shared-07c34d.md) | `07:C34D` | `03C34D` | 8/8 | 1 | 07:C360 | Compact Giga Crush windows from live room writers and Bubble Crab shield release |
+| X2 | [`08:9E96`](../native-code/x2/x2-shared-07c34d.md) | `08:9E96` | `041E96` | 8/8 | 4 | — | Compact Giga Crush windows from live room writers and Bubble Crab shield release |
+| X2 | [`08:A012`](../native-code/x2/x2-shared-07c34d.md) | `08:A012` | `042012` | 8/8 | 4 | — | Compact Giga Crush windows from live room writers and Bubble Crab shield release |
+| X2 | [`08:A0BD`](../native-code/x2/x2-shared-07c34d.md) | `08:A0BD` | `0420BD` | 8/8 | 4 | — | Compact Giga Crush windows from live room writers and Bubble Crab shield release |
+| X2 | [`7E:2109`](../native-code/x2/x2-shared-07c34d.md) | `08:8109` | `040109` | 8/16 | 4 | — | Compact Giga Crush windows from live room writers and Bubble Crab shield release |
 
 Add the entry, canonical review and test module to `tools/parity/native_review_batches.json` and run `python -B tools/parity/native_review_queue.py --write`. A skipped test, a mocked entry or a stale address cannot satisfy the execution check.

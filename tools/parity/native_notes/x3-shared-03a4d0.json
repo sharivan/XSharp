@@ -2,7 +2,7 @@
   "id": "x3-shared-03a4d0",
   "game": "X3",
   "title": "Ride Armor destruction phases, release routes and effect attempts",
-  "summary": "$03:A4D0 (headerless file offset $01A4D0). X3 vehicle +$3E is a raw offset into three words. Offset two initiates destruction, releases any pilot and attempts seven fragments immediately. Offset four counts 30 further visits. The last visit requests a final effect and selects main mode four, whose handler retires the fixed record on the next dispatch. The camera gate at $03:A549 affects only the intermediate requests. D=$0CC8, DBR=$06, binary M8/X8 at entry and exit.",
+  "summary": "$03:A4D0 (headerless file offset $01A4D0). X3 vehicle +$3E is a raw offset into three words. Offset two initiates destruction, releases any pilot and attempts seven fragments immediately. Offset four counts 30 further visits. The last visit requests a final effect and selects main mode four, whose handler retires the fixed record on the next dispatch. The camera gate at $03:A549 affects only the intermediate requests. D=$0CC8, DBR=$06, binary M8/X8 at entry and exit. X3-CHIMERA-EJECT-7 follows the seven requests from $03:A63D (file $01A63D) through the small-effect dispatcher. On an unrestricted pass, the same scheduler visit resolves all successful requests into animation records. Motion and alternating submissions begin one pass later.",
   "sources": [
     "docs/parity/native-code/x3/x3-pool-f7a8-19.md",
     "docs/parity/native-code/x3/x3-boot-scheduler.md",
@@ -13,7 +13,17 @@
     "docs/parity/native-code/x3/x3-actor-14.md",
     "docs/parity/native-code/x3/x3-shared-07cb3f.md",
     "XSharp/Engine/Entities/Objects/ChimeraRideArmor.Combat.cs",
-    "XSharp/Engine/Entities/SnesObjectPoolController.cs"
+    "XSharp/Engine/Entities/SnesObjectPoolController.cs",
+    "docs/parity/native-code/x3/x3-shared-039683.md",
+    "docs/parity/native-code/x3/x3-event-dispatch.md",
+    "docs/parity/native-code/x3/x3-actor-mud-pourer.md",
+    "docs/parity/native-code/x3/x3-pool-f527-36.md",
+    "docs/parity/native-code/x3/x3-actor-notor-banger.md",
+    "docs/parity/native-code/x3/x3-actor-caterkiller.md",
+    "docs/parity/native-code/x1/x1-shared-83cc52.md",
+    "docs/parity/native-code/x2/x2-shared-038ab1.md",
+    "tools/parity/test_x3_banks01_03.py",
+    "tools/parity/test_x3_ejection.py"
   ],
   "blocks": [
     {
@@ -100,13 +110,18 @@
       "m": 8,
       "x": 8,
       "count": 21,
-      "role": "Seven attempts at $03:A63D, file $01A63D.",
+      "role": "Seven attempts at $03:A63D, file $01A63D. D still points to the vehicle. $02:D9C0 allocates with X16, using the caller’s M8/X8 again on return. The fragment constructor is shared with x3-actor-mud-pourer but the incoming scratch bytes and positions differ.",
       "notes": {
         "03A63F": "Issue CPU command $29 before the first attempt.",
         "03A645": "Supply category through absolute byte zero.",
         "03A64A": "Supply the live flags through byte one. The constructor XORs its high-two-bit mask with those same flags, clearing those bits in the child.",
-        "03A64F": "Type $2B, first variant $13. No carry branch between constructors.",
-        "03A673": "Variant $19 is attempted even after six failures.",
+        "03A64F": "ID $2B, selector $13. $3F:D6FF gives marker $80, image $2F latched as $AF. No carry branch between constructors.",
+        "03A655": "ID $2B, selector $14. $3F:D704 gives marker $80, image $30 latched as $B0.",
+        "03A65B": "ID $2B, selector $15. $3F:D709 gives marker $80, image $31 latched as $B1.",
+        "03A661": "ID $2B, selector $16. $3F:D70E gives marker $80, image $32 latched as $B2.",
+        "03A667": "ID $2B, selector $17. $3F:D713 gives marker $80, image $33 latched as $B3.",
+        "03A66D": "ID $2B, selector $18. $3F:D718 gives marker $80, image $34 latched as $B4.",
+        "03A673": "ID $2B, selector $19. $3F:D71D gives marker $80, image $35 latched as $B5. Attempted even after six failures.",
         "03A677": "C reports the final constructor’s failure only."
       }
     },
@@ -138,6 +153,80 @@
         "03A54D": "Skip the burst on camera rejection, after already spending the countdown tick.",
         "03A54F": "The existing helper separately draws a CPU command on $09CC multiples of 16, then positions on multiples of eight. Capacity is checked after those draws.",
         "03A553": "No returned success contract. A, X, Y and arithmetic flags can change. D, DBR and M8/X8 survive."
+      }
+    },
+    {
+      "at": "02D9F4",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Constructor excerpt, successful allocation. D = $0CC8, X = chosen slot. The vehicle never offsets its own position between attempts.",
+      "notes": {
+        "02D9F4": "$03:A64A saved the same vehicle flags read at $02:D9F9.",
+        "02D9F9": "($0001 AND $C0) XOR vehicle +$11, giving $29 for either normal facing.",
+        "02DA00": "Absolute word $000C. The slot’s +$0C word survives.",
+        "02DA05": "Copy the integer X word only. The old +$04 fraction survives.",
+        "02DA0A": "Copy the integer Y word only. The old +$07 fraction survives."
+      }
+    },
+    {
+      "at": "00DB17",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Unrestricted small-effect pass. The scheduler at $00:D957 processes the fixed vehicle at $00:D980 before this later pass at $00:DA20. D now identifies one $20-byte effect. The high byte of the activity word did matter to allocation but only the low byte gates dispatch.",
+      "notes": {
+        "00DB17": "ID $2B, independent of the hostile projectile with the same numeric ID.",
+        "00DB1B": "X=$56 addresses $00:F57D, program bank $00."
+      }
+    },
+    {
+      "at": "00F67C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The $2B bridge bypasses the $02:FD23 override used by effects $36 and $37. The shared initialization and update are in x3-pool-f527-36.",
+      "notes": {
+        "00F67C": "An inactive +$01 takes the initialization path. A nonzero byte updates."
+      }
+    },
+    {
+      "at": "02FD5D",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Selector and motion excerpt for this vehicle. Y holds +$0B AND $7F. Inherited +$11=$29 already supplies a nonzero low nibble. This first pass initializes without moving or submitting.",
+      "notes": {
+        "02FD5D": "Selectors $13 through $19 in allocation order.",
+        "02FD5E": "Resolve a script through the inherited group. DBR returns to $06.",
+        "02FD62": "Zero the alternating submission counter.",
+        "02FD66": "Word BIT tests original +$0B bit seven as N. It is clear in all seven requests.",
+        "02FD6D": "Gravity $30 and horizontal deceleration zero.",
+        "02FD6F": "First draw for this slot. No parent-side velocity draws.",
+        "02FD77": "Eight signed horizontal words at $06:DAE6.",
+        "02FD7C": "Second draw for this slot.",
+        "02FD84": "Eight upward-positive words at $06:DAF6.",
+        "02FD8B": "Subtract the first small-effect address from D.",
+        "02FD92": "Replace the selector with physical slot parity ($00 or $20).",
+        "02FD94": "M8/X16. The dispatcher narrows the indexes at the next iteration or at loop exit."
+      }
+    },
+    {
+      "at": "04B97C",
+      "count": 25,
+      "m": 16,
+      "x": 16,
+      "role": "Directory excerpt. X is three times the inherited group. $000E contains the selector supplied to $04:B967. All four vehicle groups share a single script base.",
+      "notes": {
+        "04B97C": "Low word at $3F:8000 plus X.",
+        "04B984": "Bank at $3F:8002 plus X.",
+        "04B989": "Use bank $3F temporarily.",
+        "04B994": "Relative word at $3F:D5AF through $3F:D5BB in steps of two.",
+        "04B996": "Add $D589. The doubled byte selector did not set carry.",
+        "04B99E": "Load duration $FF.",
+        "04B9A4": "Load marker $80. The negative marker selects a relative loop on expiry.",
+        "04B9A9": "Load image index $2F through $35.",
+        "04B9AD": "Set bit seven of the stored image. The loader then restores DBR and P."
       }
     }
   ],
@@ -247,6 +336,196 @@
         "03A53F",
         "03A546"
       ]
+    },
+    {
+      "base": "Small effect $1818 + $20 × slot",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "$02:D859 scans physical slots 0 through 39 on every attempt. Only word $0000 is free. The constructor stores $01 in the low byte. Initialization increments the high byte from zero to one.",
+      "refs": [
+        "03A64F",
+        "03A673",
+        "00DB1B"
+      ]
+    },
+    {
+      "base": "Small effect $1818 + $20 × slot",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "24-bit X in subpixels. Only the upper two bytes come from vehicle +$05. There is no per-piece displacement.",
+      "refs": [
+        "02DA05"
+      ]
+    },
+    {
+      "base": "Small effect $1818 + $20 × slot",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "24-bit Y in subpixels. Only the upper two bytes come from vehicle +$08, after the current action and terrain work if entered from the warning pass.",
+      "refs": [
+        "02DA0A"
+      ]
+    },
+    {
+      "base": "Small effect $1818 + $20 × slot",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID $2B and selector $13..$19. Once the script is latched, +$0B becomes $00 for even slots or $20 for odd slots. It no longer identifies the requested piece.",
+      "refs": [
+        "03A64F",
+        "03A673",
+        "00DB17",
+        "02FD92"
+      ]
+    },
+    {
+      "base": "Small effect $1818 + $20 × slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "A previous vertical limit may survive release at $02:D928. If nonzero and unsigned below Y, $02:FDAD clamps Y, clears the limit and replaces the upward velocity with the logical half of its 16-bit negation before motion.",
+      "refs": [
+        "02DA00",
+        "00F67C"
+      ]
+    },
+    {
+      "base": "Small effect $1818 + $20 × slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "The regular scan clears bit seven. A successful position check at $02:D636 sets $81 before checking the output queue capacity. Inspect the queue to establish actual insertion.",
+      "refs": [
+        "00DB1B",
+        "00F67C"
+      ]
+    },
+    {
+      "base": "Small effect $1818 + $20 × slot",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Marker $80 for all seven. On forced expiry $04:B963 uses a signed displacement of −3 from the next triplet to reload the same record.",
+      "refs": [
+        "04B9A4"
+      ]
+    },
+    {
+      "base": "Small effect $1818 + $20 × slot",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Cleared on setup. Incremented before the retention check on subsequent visits. An odd result admits even physical slots to submission, an even result admits odd ones.",
+      "refs": [
+        "02FD62",
+        "02FD92"
+      ]
+    },
+    {
+      "base": "Small effect $1818 + $20 × slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Both normal orientations yield $29. Body bit six is not inherited as a fragment flip.",
+      "refs": [
+        "03A64A",
+        "02D9F9"
+      ]
+    },
+    {
+      "base": "Small effect $1818 + $20 × slot",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Copied vehicle category. Models 0, 1 and 2 use $04, selecting count $00EB and pointers $07C0. Model 3 uses $02, selecting $00EA and $0780. Both queues hold 32 pointers.",
+      "refs": [
+        "03A645",
+        "00F67C"
+      ]
+    },
+    {
+      "base": "Small effect $1818 + $20 × slot",
+      "offset": "+$13",
+      "size": 3,
+      "meaning": "Timer $FF and 16-bit cursor $D6FF + 5 × request index. Motion visits decrement the timer via $04:B94A.",
+      "refs": [
+        "04B998",
+        "04B99E"
+      ]
+    },
+    {
+      "base": "Small effect $1818 + $20 × slot",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Inherited group from the vehicle’s $06:B517 table in x3-shared-039683. Model order is $1E, $22, $3B, $3C.",
+      "refs": [
+        "04B97C",
+        "04B984"
+      ]
+    },
+    {
+      "base": "Small effect $1818 + $20 × slot",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Raw image $AF..$B5 includes bit seven. The index before that flag is $2F..$35. This is independent of the adjacent animation marker.",
+      "refs": [
+        "04B9A9",
+        "04B9AD"
+      ]
+    },
+    {
+      "base": "Small effect $1818 + $20 × slot",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Vehicle +$18 copied from the runtime byte at $7F:8225. The regression uses a synthetic $6D to distinguish inheritance from a hardcoded value.",
+      "refs": [
+        "03A64F",
+        "03A673"
+      ]
+    },
+    {
+      "base": "Small effect $1818 + $20 × slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed. $02:D6F8 adds it to X after subtracting zero horizontal deceleration.",
+      "refs": [
+        "02FD77",
+        "02FD7A"
+      ]
+    },
+    {
+      "base": "Small effect $1818 + $20 × slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed. Subtract $30 before subtracting the result from Y. A nonpositive incoming value sets activity bit six for $2B.",
+      "refs": [
+        "02FD84",
+        "02FD87"
+      ]
+    },
+    {
+      "base": "Small effect $1818 + $20 × slot",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Two acceleration bytes $30 and $00. The first application is on the pass after initialization.",
+      "refs": [
+        "02FD6D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Selector and ID while searching. A successful constructor replaces both bytes with its chosen slot address. A refusal leaves the original pair and returns low A=$01 with C set.",
+      "refs": [
+        "03A64F",
+        "03A673",
+        "03A677"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$000C",
+      "size": 2,
+      "meaning": "Cleared on successful construction. Reused by the script selector as separate scratch storage.",
+      "refs": [
+        "02DA00",
+        "04B97C"
+      ]
     }
   ],
   "pointers": [
@@ -354,54 +633,139 @@
       "width": 3,
       "target": "02D9C0",
       "use": "03A64F",
-      "meaning": "Variant $13."
+      "meaning": "Selector $13. At $3F:D5AF, the relative word $0176 selects $3F:D6FF from $3F:D589."
     },
     {
       "at": "03A656",
       "width": 3,
       "target": "02D9C0",
       "use": "03A655",
-      "meaning": "Variant $14."
+      "meaning": "Selector $14. At $3F:D5B1, the relative word $017B selects $3F:D704 from $3F:D589."
     },
     {
       "at": "03A65C",
       "width": 3,
       "target": "02D9C0",
       "use": "03A65B",
-      "meaning": "Variant $15."
+      "meaning": "Selector $15. At $3F:D5B3, the relative word $0180 selects $3F:D709 from $3F:D589."
     },
     {
       "at": "03A662",
       "width": 3,
       "target": "02D9C0",
       "use": "03A661",
-      "meaning": "Variant $16."
+      "meaning": "Selector $16. At $3F:D5B5, the relative word $0185 selects $3F:D70E from $3F:D589."
     },
     {
       "at": "03A668",
       "width": 3,
       "target": "02D9C0",
       "use": "03A667",
-      "meaning": "Variant $17."
+      "meaning": "Selector $17. At $3F:D5B7, the relative word $018A selects $3F:D713 from $3F:D589."
     },
     {
       "at": "03A66E",
       "width": 3,
       "target": "02D9C0",
       "use": "03A66D",
-      "meaning": "Variant $18."
+      "meaning": "Selector $18. At $3F:D5B9, the relative word $018F selects $3F:D718 from $3F:D589."
     },
     {
       "at": "03A674",
       "width": 3,
       "target": "02D9C0",
       "use": "03A673",
-      "meaning": "Variant $19."
+      "meaning": "Selector $19. At $3F:D5BB, the relative word $0194 selects $3F:D71D from $3F:D589."
+    },
+    {
+      "at": "00F57D",
+      "width": 2,
+      "bank": "00",
+      "target": "00F67C",
+      "use": "00DB1B",
+      "meaning": "Small-effect ID $2B. The directory is mirrored at $80:F527."
+    },
+    {
+      "at": "00F67D",
+      "width": 3,
+      "target": "02FD2B",
+      "use": "00F67C",
+      "meaning": "Enter directly at the latch test."
+    },
+    {
+      "at": "02FD5F",
+      "width": 3,
+      "target": "04B967",
+      "use": "02FD5E",
+      "meaning": "Select the pose only once for this slot."
+    },
+    {
+      "at": "02FD70",
+      "width": 3,
+      "target": "04BE35",
+      "use": "02FD6F",
+      "meaning": "Horizontal index draw."
+    },
+    {
+      "at": "02FD7D",
+      "width": 3,
+      "target": "04BE35",
+      "use": "02FD7C",
+      "meaning": "Vertical index draw."
+    },
+    {
+      "at": "3F805A",
+      "width": 3,
+      "target": "3FD589",
+      "use": "04B97C",
+      "meaning": "Vehicle model 0, group $1E. The adjacent bank byte is consumed at $04:B984."
+    },
+    {
+      "at": "3F8066",
+      "width": 3,
+      "target": "3FD589",
+      "use": "04B97C",
+      "meaning": "Vehicle model 1, group $22. The adjacent bank byte is consumed at $04:B984."
+    },
+    {
+      "at": "3F80B1",
+      "width": 3,
+      "target": "3FD589",
+      "use": "04B97C",
+      "meaning": "Vehicle model 2, group $3B. The adjacent bank byte is consumed at $04:B984."
+    },
+    {
+      "at": "3F80B4",
+      "width": 3,
+      "target": "3FD589",
+      "use": "04B97C",
+      "meaning": "Vehicle model 3, group $3C. The adjacent bank byte is consumed at $04:B984."
     }
   ],
   "gaps": [
     "Regression. Exercise both release entries, rejection through $0A7D bit four, an unoccupied vehicle in each orientation, and zero through seven free records. Verify all seven attempts and the final constructor carry, the first signed base offsets, the separate random draw gates and the camera-independent terminal request.",
     "ChimeraRideArmor.Combat.UpdateWarning dismounts and plays $29 but does not request seven type $2B fragments there. UpdateExplosion centers every intermediate burst at X−13 before randomness. That matches occupied release. Test an empty vehicle and both facings for the other native bases, and check the special target action with a pilot.",
-    "The camera-independent statement concerns the local final phase only. The earlier vehicle retention gate can still retire an offscreen record. The probe verifies CPU-side requests without inferring rendered or audible output."
+    "The camera-independent statement concerns the local final phase only. The earlier vehicle retention gate can still retire an offscreen record. The probe verifies CPU-side requests without inferring rendered or audible output.",
+    "X3-CHIMERA-EJECT-7. Run test_x3_ejection.py. Set vehicle model zero, action two, +$0B=$C0, +$3E=2, integer position (112,80), fractions $AB and $CD, camera (0,0), seed $1234 and zeroed slots. Gate unrelated passes with $1F24=$1F2B=1. At $00:D957 the unrestricted vehicle and effect passes run in that order. The first differing field against UpdateWarning is the setup write of $01 at $1818. The managed code requests no corresponding small effect.",
+    "Capacity. Each request restarts its scan at $1818. $02:D9D1 takes the failure branch to $02:DA18 on Z clear. PLP then SEC returns without reserving a slot. Success restores P and clears C at $02:DA16. No caller retry or cancellation occurs. With n free slots the first min(n,7) selectors succeed in physical order. An older uninitialized child in slot one between new slots zero and two consumes the second velocity pair, so the second new effect takes the third pair. All seven requests run even for n=0. $1F29 nonzero selects $00:DB2C and defers initialization of the fresh positive activities.",
+    "Trace. With seven admissions, age zero has origins (28672,20480) in subpixels. The seed reaches $5C9B after fourteen draws. Initial (vx,vy) pairs with screen Y positive down are (−384,−1280), (384,−1024), (256,−896), (−512,−1152), (384,−512), (128,−1152), (512,−1152). No motion occurs on initialization. Then vy increases by 48 before integration. At age one slot zero is at (28288,19248).",
+    "Presentation. In ejection_trace the next scans isolate $00:DB07 with empty output queues. The insertion masks for ages 0..3 are $00, $55, $2A, $55. With the fixed camera, the seven records retire at ages 82, 74, 70, 78, 60, 78, 78. The pre-motion retention gate accepts X in [−64,320) and Y in [−64,288). Post-motion submission needs X in [−32,288) and Y in [−32,256), the matching slot parity and queue space.",
+    "Comparison. X1’s fixed Ride Armor can make 18 pieces and stops each group on refusal (x1-shared-83cc52). The X2 Rabbit source gate in x2-shared-038ab1 accepts Y in [−128,352), wider than the X3 vehicle gate [−96,320) at $03:A5EC. Neither source gate specifies fragment visibility. XSharp’s SnesObjectPoolController.ReserveAtUntilDeath already applies retained fractions. Verify retained +$0C in real rooms and measure actual rendered presentation separately. A synthetic stale limit and forced script expiry only establish CPU behavior."
+  ],
+  "dataReads": [
+    {
+      "at": "06DAE6",
+      "use": "02FD77",
+      "count": 8,
+      "stride": 2,
+      "meaning": "Signed X subpixels per visit. Mask the first draw with $000E. The three seeded runs exercise all eight distinct words."
+    },
+    {
+      "at": "06DAF6",
+      "use": "02FD84",
+      "count": 8,
+      "stride": 2,
+      "meaning": "Upward Y subpixels per visit before gravity. Mask the second draw with $000E. All eight distinct words occur in the same runs."
+    }
   ]
 }

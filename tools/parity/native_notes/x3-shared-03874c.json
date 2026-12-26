@@ -1,0 +1,701 @@
+{
+  "id": "x3-shared-03874c",
+  "game": "X3",
+  "title": "Map inspection, optional setup, display bridge and label queue",
+  "summary": "X3 USA, $03:874C at headerless file offset $01874C. Direct invocation at $03:874C distinguishes two setup paths. Both create a record at $1E18, run the display bridge with D zero and wait for external signals. Nine phase entries select labels, point inspection and two row views. The short bridge calls the real display pass and copied WRAM vector. The test supplies idle Cx4 status. The CPU outputs do not establish any coprocessor result.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-00b87b.md",
+    "docs/parity/native-code/x3/x3-service-04be4f.md",
+    "docs/parity/native-code/x3/x3-shared-00dd55.md",
+    "docs/parity/native-code/x3/x3-service-7e26a0.md",
+    "docs/parity/native-code/x3/x3-service-04b6d6.md",
+    "docs/parity/native-code/x3/x3-shared-00d415.md",
+    "docs/parity/native-code/x3/x3-service-7e219d.md",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/World/Layout.cs",
+    "XSharp/Engine/World/Map.cs",
+    "tools/parity/native_layouts.py",
+    "docs/parity/native-code/x1/x1-shared-848373.md",
+    "tools/parity/test_x1_map_inspector.py",
+    "tools/parity/test_native_relocation.py",
+    "tools/parity/test_x3_map_inspector.py"
+  ],
+  "blocks": [
+    {
+      "at": "03874C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Start with M8/X8 and DBR $06. The previous routine ends in RTL at $03:874B. No ordinary gameplay entry is established.",
+      "notes": {
+        "03874C": "Read the same input byte used to leave.",
+        "038751": "Bit four skips only the initial resource call.",
+        "038753": "Y = $12.",
+        "038755": "Use the shared service from x3-service-04b6d6."
+      }
+    },
+    {
+      "at": "038759",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "The viewport setup in x3-shared-00b87b continues here through material and cursor initialization. The point at +$1B/1D is left alone.",
+      "notes": {
+        "03875B": "Keep the calling D on the stack throughout the loop.",
+        "03875F": "D = $1E18.",
+        "038760": "Reset active flag and phase together.",
+        "038764": "Clear selection.",
+        "038766": "Clear last map sample.",
+        "038768": "Activate, with phase zero.",
+        "03876D": "Initial viewport X.",
+        "03876F": "Save another copy.",
+        "038774": "Initial viewport Y.",
+        "038776": "Save another copy.",
+        "03877B": "Low word of the current material table.",
+        "038780": "Cursor X = 128, Y = 112.",
+        "038787": "Complete the long material pointer after narrowing."
+      }
+    },
+    {
+      "at": "038789",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Select the display mode, issue a single display pass and wait. Two more bytes remain on the stack while waiting.",
+      "notes": {
+        "03878B": "Request four.",
+        "038791": "Keep both prior masks.",
+        "03879A": "Install $17 and clear the second byte.",
+        "0387A2": "Write $09 to BGMODE.",
+        "0387A5": "Call the D-zero display wrapper.",
+        "0387A9": "Clear the latch before every visit.",
+        "0387AF": "Wait until an external writer sets it."
+      }
+    },
+    {
+      "at": "00D75E",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Program bank zero. x3-shared-00dd55 explains the call from $00:DD59 into $03:8DA0 and x3-service-7e26a0 covers the copied entry used by this display pass.",
+      "notes": {
+        "00D75E": "Save mode D.",
+        "00D75F": "Push literal zero.",
+        "00D762": "Install D = 0 for the common display pass.",
+        "00D763": "Short bridge to $03:8DA0.",
+        "00D766": "Restore the inspection direct page."
+      }
+    },
+    {
+      "at": "0387B1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "One signaled update with D at $1E18, DBR $06, M8/X8 and binary mode. The camera study x3-shared-00b87b identifies the same phase-two entry.",
+      "notes": {
+        "0387B1": "Even byte offset.",
+        "0387B3": "Short call through program bank $03. No bounds check."
+      }
+    },
+    {
+      "at": "0387B6",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "All short phase calls return here. Exit restores both saved bytes and D before the second wait.",
+      "notes": {
+        "0387B6": "Apply the optional display cycle.",
+        "0387BC": "Only bits four through six matter.",
+        "0387C0": "All three must be set to leave.",
+        "0387C4": "Restore first mask.",
+        "0387C9": "Restore second mask.",
+        "0387CC": "Recover caller D."
+      }
+    },
+    {
+      "at": "0387CD",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Fresh signal at the end.",
+      "notes": {
+        "0387CD": "Clear the latch even if the previous signal is still high.",
+        "0387D3": "No timeout.",
+        "0387D7": "Issue request four again.",
+        "0387DA": "Return long. No BGMODE restore here."
+      }
+    },
+    {
+      "at": "038C25",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Optional mask cycle after the selected phase runs.",
+      "notes": {
+        "038C28": "Test $00AC bit seven.",
+        "038C2F": "Increment before masking.",
+        "038C30": "Retain bit four and the low pair.",
+        "038C34": "$17 cycles to $14, $15, $16 and $17."
+      }
+    },
+    {
+      "at": "0387ED",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Offsets zero and $10 both lead to the same five labels.",
+      "notes": {
+        "0387EF": "Set phase two before queueing."
+      }
+    },
+    {
+      "at": "0387F1",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Label POS X.",
+      "notes": {
+        "0387F1": "Destination word $0844 split across two byte loads.",
+        "0387FB": "Character count 6.",
+        "038800": "Low byte of $06:A5F2.",
+        "038804": "High byte of the same short pointer.",
+        "038808": "Append inline record."
+      }
+    },
+    {
+      "at": "03880B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Label POS Y.",
+      "notes": {
+        "03880B": "Destination word $0864 split across two byte loads.",
+        "038815": "Character count 6.",
+        "03881A": "Low byte of $06:A5F8.",
+        "03881E": "High byte of the same short pointer.",
+        "038822": "Append inline record."
+      }
+    },
+    {
+      "at": "038825",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Label CH CELL NO.",
+      "notes": {
+        "038825": "Destination word $0884 split across two byte loads.",
+        "03882F": "Character count 11.",
+        "038834": "Low byte of $06:A5FE.",
+        "038838": "High byte of the same short pointer.",
+        "03883C": "Append inline record."
+      }
+    },
+    {
+      "at": "03883F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Label CELL NO.",
+      "notes": {
+        "03883F": "Destination word $084F split across two byte loads.",
+        "038849": "Character count 8.",
+        "03884E": "Low byte of $06:A609.",
+        "038852": "High byte of the same short pointer.",
+        "038856": "Append inline record."
+      }
+    },
+    {
+      "at": "038859",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Label HIT  NO.",
+      "notes": {
+        "038859": "Destination word $086F split across two byte loads.",
+        "038863": "Character count 8.",
+        "038868": "Low byte of $06:A611.",
+        "03886C": "High byte of the same short pointer.",
+        "038870": "Append inline record."
+      }
+    },
+    {
+      "at": "038873",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Label phase complete.",
+      "notes": {
+        "038873": "Return to the common mask cycle."
+      }
+    },
+    {
+      "at": "038A71",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Inline data at $0600. Each X increment wraps separately in eight bits. x3-shared-00d415 documents the corresponding reader at $7E:227F.",
+      "notes": {
+        "038A71": "Existing byte cursor.",
+        "038A76": "Control $80.",
+        "038A7C": "Destination low byte.",
+        "038A82": "Destination high byte.",
+        "038A88": "Double character count for payload bytes.",
+        "038A90": "Start at character zero.",
+        "038A92": "Read one character through D+$19 and DBR $06.",
+        "038A99": "Attribute $20.",
+        "038A9F": "Compare characters consumed.",
+        "038AA4": "Publish the byte cursor."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = $1E18, inspection state",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even dispatch offset.",
+      "refs": [
+        "0387B1"
+      ]
+    },
+    {
+      "base": "DBR $06",
+      "offset": "$A5F2",
+      "size": 6,
+      "meaning": "ASCII POS X. The two pointer bytes are loaded separately.",
+      "refs": [
+        "038802",
+        "038806",
+        "038A92"
+      ]
+    },
+    {
+      "base": "DBR $06",
+      "offset": "$A5F8",
+      "size": 6,
+      "meaning": "ASCII POS Y. The two pointer bytes are loaded separately.",
+      "refs": [
+        "03881C",
+        "038820",
+        "038A92"
+      ]
+    },
+    {
+      "base": "DBR $06",
+      "offset": "$A5FE",
+      "size": 11,
+      "meaning": "ASCII CH CELL NO. The two pointer bytes are loaded separately.",
+      "refs": [
+        "038836",
+        "03883A",
+        "038A92"
+      ]
+    },
+    {
+      "base": "DBR $06",
+      "offset": "$A609",
+      "size": 8,
+      "meaning": "ASCII CELL NO. The two pointer bytes are loaded separately.",
+      "refs": [
+        "038850",
+        "038854",
+        "038A92"
+      ]
+    },
+    {
+      "base": "DBR $06",
+      "offset": "$A611",
+      "size": 8,
+      "meaning": "ASCII HIT  NO. The two pointer bytes are loaded separately.",
+      "refs": [
+        "03886A",
+        "03886E",
+        "038A92"
+      ]
+    },
+    {
+      "base": "D = $1E18, inspection state",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Active byte and phase.",
+      "refs": [
+        "038760",
+        "038768",
+        "0387EF"
+      ]
+    },
+    {
+      "base": "D = $1E18, inspection state",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Inspection X.",
+      "refs": [
+        "03876D"
+      ]
+    },
+    {
+      "base": "D = $1E18, inspection state",
+      "offset": "+$07",
+      "size": 2,
+      "meaning": "Inspection Y.",
+      "refs": [
+        "038774"
+      ]
+    },
+    {
+      "base": "D = $1E18, inspection state",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "Saved display masks.",
+      "refs": [
+        "038791",
+        "038796",
+        "0387C2",
+        "0387C7"
+      ]
+    },
+    {
+      "base": "D = $1E18, inspection state",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Initial X copy.",
+      "refs": [
+        "03876F"
+      ]
+    },
+    {
+      "base": "D = $1E18, inspection state",
+      "offset": "+$12",
+      "size": 2,
+      "meaning": "Initial Y copy.",
+      "refs": [
+        "038776"
+      ]
+    },
+    {
+      "base": "D = $1E18, inspection state",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Selected map.",
+      "refs": [
+        "038764"
+      ]
+    },
+    {
+      "base": "D = $1E18, inspection state",
+      "offset": "+$16",
+      "size": 3,
+      "meaning": "Long material pointer.",
+      "refs": [
+        "03877B",
+        "038787"
+      ]
+    },
+    {
+      "base": "D = $1E18, inspection state",
+      "offset": "+$19",
+      "size": 2,
+      "meaning": "Short label pointer in DBR $06.",
+      "refs": [
+        "038802",
+        "038806",
+        "038A92"
+      ]
+    },
+    {
+      "base": "D = $1E18, inspection state",
+      "offset": "+$1F",
+      "size": 2,
+      "meaning": "Cursor X and Y.",
+      "refs": [
+        "038780"
+      ]
+    },
+    {
+      "base": "D = $1E18, inspection state",
+      "offset": "+$21",
+      "size": 2,
+      "meaning": "Sampled map.",
+      "refs": [
+        "038766"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera X.",
+      "refs": [
+        "03876A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera Y.",
+      "refs": [
+        "038771"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09C2",
+      "size": 3,
+      "meaning": "Active material table.",
+      "refs": [
+        "038778",
+        "038784"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CE",
+      "size": 1,
+      "meaning": "External frame signal.",
+      "refs": [
+        "0387A9",
+        "0387AC",
+        "0387CD",
+        "0387D0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A3",
+      "size": 1,
+      "meaning": "Request byte.",
+      "refs": [
+        "03878B",
+        "0387D7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A5",
+      "size": 1,
+      "meaning": "Inline cursor.",
+      "refs": [
+        "038A71",
+        "038AA4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A8",
+      "size": 1,
+      "meaning": "Initial skip bit and exit mask.",
+      "refs": [
+        "03874C",
+        "0387B9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00AC",
+      "size": 1,
+      "meaning": "Cycle mask.",
+      "refs": [
+        "038C25"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C1",
+      "size": 2,
+      "meaning": "Active display masks.",
+      "refs": [
+        "03878E",
+        "038793",
+        "03879A",
+        "03879D",
+        "0387C4",
+        "0387C9",
+        "038C2C",
+        "038C34"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Label destination.",
+      "refs": [
+        "0387F3",
+        "0387F8",
+        "038A79",
+        "038A7F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 1,
+      "meaning": "Count in characters.",
+      "refs": [
+        "0387FD",
+        "038A85",
+        "038A9F"
+      ]
+    },
+    {
+      "base": "I/O",
+      "offset": "$2105",
+      "size": 1,
+      "meaning": "BGMODE write.",
+      "refs": [
+        "0387A2"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0387DB",
+      "width": 2,
+      "bank": "03",
+      "target": "0387ED",
+      "use": "0387B3",
+      "meaning": "Offset $00. Queue labels."
+    },
+    {
+      "at": "0387DD",
+      "width": 2,
+      "bank": "03",
+      "target": "038874",
+      "use": "0387B3",
+      "meaning": "Offset $02. Viewport, point and cursor."
+    },
+    {
+      "at": "0387DF",
+      "width": 2,
+      "bank": "03",
+      "target": "0388C1",
+      "use": "0387B3",
+      "meaning": "Offset $04. Start map rows."
+    },
+    {
+      "at": "0387E1",
+      "width": 2,
+      "bank": "03",
+      "target": "03892C",
+      "use": "0387B3",
+      "meaning": "Offset $06. Publish map IDs."
+    },
+    {
+      "at": "0387E3",
+      "width": 2,
+      "bank": "03",
+      "target": "038916",
+      "use": "0387B3",
+      "meaning": "Offset $08. Wait after map rows."
+    },
+    {
+      "at": "0387E5",
+      "width": 2,
+      "bank": "03",
+      "target": "0388C1",
+      "use": "0387B3",
+      "meaning": "Offset $0A. Start material rows."
+    },
+    {
+      "at": "0387E7",
+      "width": 2,
+      "bank": "03",
+      "target": "0389D8",
+      "use": "0387B3",
+      "meaning": "Offset $0C. Publish material IDs."
+    },
+    {
+      "at": "0387E9",
+      "width": 2,
+      "bank": "03",
+      "target": "038916",
+      "use": "0387B3",
+      "meaning": "Offset $0E. Wait after material rows."
+    },
+    {
+      "at": "0387EB",
+      "width": 2,
+      "bank": "03",
+      "target": "0387ED",
+      "use": "0387B3",
+      "meaning": "Offset $10. Restore labels."
+    },
+    {
+      "at": "038756",
+      "width": 3,
+      "target": "01805B",
+      "use": "038755",
+      "meaning": "Use the shared service from x3-service-04b6d6."
+    },
+    {
+      "at": "0387A6",
+      "width": 3,
+      "target": "00D75E",
+      "use": "0387A5",
+      "meaning": "Call the D-zero display wrapper."
+    },
+    {
+      "at": "00D764",
+      "width": 2,
+      "bank": "00",
+      "target": "00DD59",
+      "use": "00D763",
+      "meaning": "Short bridge to $03:8DA0."
+    },
+    {
+      "at": "0387B7",
+      "width": 2,
+      "bank": "03",
+      "target": "038C25",
+      "use": "0387B6",
+      "meaning": "Apply the optional display cycle."
+    },
+    {
+      "at": "038809",
+      "width": 2,
+      "bank": "03",
+      "target": "038A71",
+      "use": "038808",
+      "meaning": "Append inline record."
+    },
+    {
+      "at": "038823",
+      "width": 2,
+      "bank": "03",
+      "target": "038A71",
+      "use": "038822",
+      "meaning": "Append inline record."
+    },
+    {
+      "at": "03883D",
+      "width": 2,
+      "bank": "03",
+      "target": "038A71",
+      "use": "03883C",
+      "meaning": "Append inline record."
+    },
+    {
+      "at": "038857",
+      "width": 2,
+      "bank": "03",
+      "target": "038A71",
+      "use": "038856",
+      "meaning": "Append inline record."
+    },
+    {
+      "at": "038871",
+      "width": 2,
+      "bank": "03",
+      "target": "038A71",
+      "use": "038870",
+      "meaning": "Append inline record."
+    }
+  ],
+  "gaps": [
+    "Regression case. Enter with D = $0D18 and masks $A7/$B6, testing $00A8 equal to zero or $10. Both call $00:D75E then $00:DD59 and $03:8DA0. With idle status the original vector at $7E:26A0 executes and returns. A $60 input keeps the loop active. $F0 restores D and the saved masks but another signal is required for RTL.",
+    "Starting at a zero cursor, the five labels occupy 98 bytes. The relocated reader issues five channel-zero requests with payload lengths 12, 12, 22, 16 and 16, then clears $00A5. The tests run the queue reader directly with D and DBR zero. DMA and interrupts are not simulated.",
+    "X1 $84:833D starts at the resource call setup corresponding to X3 $03:8753. x1-shared-848373 and test_x1_map_inspector confirm identical text in all three revisions. In X3 the third string crosses $06:A5FF into $06:A600. No X2 controller is inferred from the shared text.",
+    "BaseEngine's D1 and D3 toggles concern hitboxes and bounds. There is no verified managed counterpart for this nine-phase mode. No explicit 24-bit pointer to $03:874C or its high mirror was found in the pinned image. Find a caller, confirm the external signal and capture the actual device state before making a reachability claim."
+  ]
+}
