@@ -6,7 +6,7 @@ namespace XSharp.Enemies.X3;
 // destruction ends before the actor releases its room and slot.
 internal static class X3RoomDefeat
 {
-    private static readonly X3DefeatSchedule Schedule = new(1 + 30 + 1);
+    internal static readonly X3DefeatSchedule Schedule = new(1 + 30 + 1);
     internal enum Step { Active, Hide, Done }
 
     internal static Step Advance(ref int defeatTick, ref int nextBurst, out int radius)

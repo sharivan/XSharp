@@ -228,18 +228,25 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(0, body.CurrentAnimation.CurrentFrame);
     }
 
-    [Fact]
-    public void HotareecaLethalHitCancelsContactAndDefersTheDropUntilTheRoomSequenceEnds()
+    [Theory]
+    [InlineData(0, 96, 336)]
+    [InlineData(1, 95, 339)]
+    [InlineData(2, 94, 338)]
+    [InlineData(3, 97, 337)]
+    public void HotareecaLethalHitCancelsContactAndDefersTheDropUntilTheRoomSequenceEnds(
+        int clockAtHit, int firstSmoke, int lastSmoke)
     {
         Floor();
         var player = CreateX3ContactTarget();
         var body = SpawnHotareeca();
         PrepareVictoroidEffects();
+        PrepareFacingSprite<BossDefeatSmoke>("Smoke", "Smoke", 24);
         PrepareDropSheet(typeof(SmallHealthRecover));
         RunHotareeca(body, 31);
         engine.UpdatePlayerPhysicsBeforeActors = true;
         player.Origin = body.Origin;
         body.Health = 2;
+        player.AlignX3LogicClock((byte)clockAtHit);
         var attack = ArmNotorProbe(body.Origin, 3);
         RunHotareeca(body, 1);
         Assert.Equal(1, attack.Hits);
@@ -251,30 +258,112 @@ public partial class CommonEnemyIntegrationTests
         Assert.InRange(pose, 10, 11);
         var cues = new List<NativeSoundRequest>();
         engine.NativeSoundRequested += cues.Add;
-        RunHotareeca(body, 93);
+        // X3 USA, test_x3_background_defeat.py. The lethal scan is t0.
+        // Only the body runs here, so each allocated effect remains in the list.
+        long hitFrame = engine.FrameCounter;
+        var clock = typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!;
+        int visit = 0, smoke = 0;
+        void AdvanceTo(int target)
+        {
+            while (visit < target)
+            {
+                visit++;
+                clock.SetValue(engine, hitFrame + visit);
+                RunHotareeca(body, 1);
+                if (visit >= firstSmoke && visit <= lastSmoke && (visit - firstSmoke) % 4 == 0)
+                    smoke++;
+                Assert.Equal(smoke, engine.Entities.OfType<BossDefeatSmoke>().Count());
+            }
+        }
+
+        AdvanceTo(93);
         Assert.Empty(cues);
-        RunHotareeca(body, 1);
+        AdvanceTo(94);
         Assert.Contains((int)Assert.Single(cues).Command, new[] { 0x23, 0x26 });
         var blast = Assert.Single(engine.Entities.OfType<X3SmallExplosionEffect>());
         Assert.InRange((blast.Origin.X - position.X.Floor()).Floor(), -7, 8);
-        RunHotareeca(body, 15);
+        AdvanceTo(109);
         Assert.Single(cues);
-        RunHotareeca(body, 1);
+        AdvanceTo(110);
         Assert.Equal(2, cues.Count);
-        RunHotareeca(body, 471);
+        AdvanceTo(581);
         Assert.True(body.Visible);
         Assert.Equal(position, body.Origin);
         Assert.Equal(pose, body.CurrentAnimation.CurrentFrame);
-        RunHotareeca(body, 1);
+        AdvanceTo(582);
         Assert.False(body.Visible);
         Assert.Equal(0x29, cues.Last().Command);
-        RunHotareeca(body, 91);
+        // $02:E0F6 advances the selector at t674. $3D:FBC1 runs at t675.
+        AdvanceTo(674);
+        Assert.Equal(43, engine.Entities.OfType<X3SmallExplosionEffect>().Count());
+        Assert.Equal(44, cues.Count);
         Assert.Empty(engine.Entities.OfType<Item>());
         Assert.False(body.MarkedToRemove);
         engine.RNG.UpdateSeed(0);
-        RunHotareeca(body, 1);
+        AdvanceTo(675);
         Assert.True(body.MarkedToRemove);
         Assert.IsType<SmallHealthRecover>(Assert.Single(engine.Entities.OfType<Item>()));
+    }
+
+    [Theory]
+    [InlineData(0, false, 0x97A8)]
+    [InlineData(1, false, 0x53C1)]
+    [InlineData(2, false, 0x53C1)]
+    [InlineData(1, true, 0x97A8)]
+    public void HotareecaReservesMovingSmokeBeforeTheBurstAndKeepsTheNativeDrift(int free, bool intro, int seed)
+    {
+        var player = Target();
+        var body = SpawnHotareeca();
+        PrepareVictoroidEffects();
+        PrepareFacingSprite<BossDefeatSmoke>("Smoke", "Smoke", 24);
+        RunHotareeca(body, 31);
+        body.Health = 1;
+        new Receiver02Shot(OriginalGame.X3, 0, true) { Alive = true }.Hurt(body, 1);
+        RunHotareeca(body, 93);
+
+        // $3F:E249 skips smoke on stage zero. Else $3F:E2FC precedes $3F:E34A.
+        if (intro)
+        {
+            using var archive = OpenCameraPackage("00");
+            typeof(BaseEngine).GetProperty(nameof(BaseEngine.CurrentLevelPackage))!
+                .SetValue(engine, LevelPackage.ReadArchive(archive));
+        }
+        var type = typeof(SnesObjectPoolController);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
+        engine.UseOriginalObjectSlots = true;
+        var pool = ReserveCarrierRecords(free, effects: true);
+        player.AlignX3LogicClock(0);
+        engine.RNG.UpdateSeed(0x8A95);
+        var cues = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += cues.Add;
+        RunHotareeca(body, 1);
+        Assert.Equal(seed, (int)engine.RNG.Value);
+        Assert.Equal(0x26, Assert.Single(cues).Command);
+        Assert.Equal(0, pool.FreeCount);
+        bool moving = free > 0 && !intro;
+        Assert.Equal(free - (moving ? 1 : 0), engine.Entities.OfType<X3SmallExplosionEffect>().Count());
+        if (!moving)
+        {
+            Assert.Empty(engine.Entities.OfType<BossDefeatSmoke>());
+            return;
+        }
+
+        var puff = Assert.Single(engine.Entities.OfType<BossDefeatSmoke>());
+        Assert.Equal(OriginalGame.X3, puff.Game);
+        var start = body.Origin.RoundToFloor() + (10.25, 0.75);
+        Assert.Equal(start, puff.Origin);
+        puff.NotifySpawn();
+        puff.PostSpawn();
+        Assert.Equal(start + (0.75, -2), puff.Origin);
+        Assert.Equal(new Vector(FixedSingle.FromSubpixels(186), -2), puff.Velocity);
+        RunHotareeca(puff, 31);
+        Assert.False(puff.MarkedToRemove);
+        Assert.Equal(start + (12.375, -64), puff.Origin);
+        Assert.Equal(new Vector(0, -2), puff.Velocity);
+        RunHotareeca(puff, 1);
+        Assert.True(puff.MarkedToRemove);
+        Assert.Equal(start + (12.375, -66), puff.Origin);
+        Assert.Equal(1, pool.FreeCount);
     }
 
     [Theory]

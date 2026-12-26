@@ -86,22 +86,7 @@ public abstract partial class Boss
         defeatMusic = null;
     }
 
-    private void EmitDefeatSmoke()
-    {
-        // X2 $2A:C0E3 reserves $09/$80 before drawing either offset.
-        // The allocator retains the previous owner's subpixel position.
-        var smoke = Engine.CreateSmallPoolEffect<BossDefeatSmoke>(Origin.RoundToFloor());
-        if (smoke == null)
-            return;
-        int x = SignedHalf(Engine.RNG.NextValue() & 31);
-        int y = SignedHalf(Engine.RNG.NextValue() & 15);
-        smoke.Origin += (x, y);
-        smoke.DriftRight = Direction == Direction.LEFT;
-        smoke.Game = SoundGame;
-        smoke.Spawn();
-
-        static int SignedHalf(int value) => (value & 1) == 0 ? value >> 1 : -(value >> 1);
-    }
+    private void EmitDefeatSmoke() => EmitMovingDefeatSmoke(Direction == Direction.LEFT);
 
     private void EmitDefeatBurst(byte status)
     {

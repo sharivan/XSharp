@@ -81,12 +81,13 @@ two groups of three eight-plus-two flashes ($00:9948), and holds of
 60 and 120 give 488 updates. $06:B799 and $06:B7C1 widen the burst
 area and shorten the spacing. $07:FE09 selects cue 23 or 26 before
 $07:FE19 rolls both coordinates. Phase 05 hides the body and queues
-cue 29. After 32 fade steps and a final 60-count hold, the controller
+cue 29. After 32 fade steps and a final 60-count hold, $3F:E28B writes
+$FF. $02:E0F6 advances the selector. The next dispatch at $3D:FBC1
 rolls row 01 at $06:B47B and removes the body.
 
-Hell Crusher and Hotareeca share this schedule. The first two palette
-ramps advance the phase before the following flashes. Actor $3F:E34A
-therefore sees a new radius even while the screen is still flashing.
+Hell Crusher and Hotareeca share the periodic burst schedule. The first
+two palette ramps advance the phase before the following flashes. Actor
+$3F:E34A therefore sees a new radius while the screen is still flashing.
 
 ~~~asm
 00:9747 INC $0058   ; publish the phase to the actor
@@ -104,20 +105,32 @@ therefore sees a new radius even while the screen is still flashing.
 | 256 | 7 | 12 | -23 to 24 |
 | 340 | 25 | 10 | -31 to 32 |
 
-The normal sequence issues 43 periodic requests, ending at 580. The
-body hides at 582 and the worker finishes at 674. These counts exclude
-the separate moving effects. `X3RoomDefeatTests` checks every visit.
+Counting the lethal contact as t0, the normal sequence issues 43 periodic
+requests, ending at t580. The body hides at t582, the worker finishes at
+t674 and Hotareeca retires at t675. `X3RoomDefeatTests` checks the shared
+worker. The X3 USA probe in `tools/parity/test_x3_background_defeat.py`
+at `29f8925c` distinguishes the worker marker from actor retirement.
+
+During t94 through t339 in stage 04, $3F:E2FC also requests moving smoke
+on multiples of four of $09CC. A zero clock at contact yields 61 requests
+from t96 through t336. Smoke reserves a small slot before either random
+draw and before the periodic burst. With one vacancy it wins the slot.
+With none the burst still consumes three draws. The $39 attributes select
+the positive start at $01:F516. Smoke moves right 192 subpixels and up
+two pixels on entry, then loses six horizontal subpixels per update.
+It survives zero speed on visit 32 and retires on visit 33.
 
 Focused regressions in X3HotareecaReviewTests read the level placement,
 simulate the resource gate and rise, check both boxes and terrain response,
 sample damage columns, exercise lethal and rejected contacts, and check
-the hurt pose, burst spacing, disappearance and delayed item.
+the hurt pose, burst spacing, smoke timing across all clock residues,
+slot contention, initial smoke motion, disappearance and delayed item.
 
 ## Remaining checks
 
 The controller does not own the $0040 load gate, helper $1E, temporary
-object-set swap, player lock, palette writes, smoke helper or restoration
-of global room state. Tests do not replay the doors or the full fight.
+object-set swap, player lock, palette writes or restoration of global
+room state. Tests do not replay the doors or the full fight.
 Task scheduling relative to the CPU, wall and floor corners, competing
 slots and rendered effects still need live verification. No full-scene
 parity claim follows from these controller tests.

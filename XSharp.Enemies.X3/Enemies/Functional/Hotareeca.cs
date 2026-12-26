@@ -137,7 +137,7 @@ public sealed class Hotareeca : ContentEnemy
             InitializeBody();
 
         elapsed++;
-        if (defeatTick > 0)
+        if (defeatTick != 0)
         {
             AdvanceDefeat();
             return;
@@ -394,6 +394,17 @@ public sealed class Hotareeca : ContentEnemy
     // synchronizes with the normal room palette task ($00:96F6).
     private void AdvanceDefeat()
     {
+        // $02:E0F6 increments the selector on completion. Only the next
+        // dispatch enters $3D:FBC1 to roll the drop and retire the body.
+        if (defeatTick < 0)
+        {
+            Break();
+            return;
+        }
+
+        // $3D:F911 installs $39 in both attribute bytes. The directional
+        // hurt scripts change the image but leave the $40 flip bit clear.
+        EmitX3RoomDefeatSmoke(X3RoomDefeat.Schedule, defeatTick, driftRight: true);
         var state = X3RoomDefeat.Advance(ref defeatTick, ref nextBurst, out int radius);
         if (radius > 0) EmitX3RoomDestructionBurst(1 - radius, 2 * radius - 1);
         if (state == X3RoomDefeat.Step.Hide)
@@ -401,8 +412,6 @@ public sealed class Hotareeca : ContentEnemy
             Visible = false;
             PlayNativeSound(0x29, "Room defeat");
         }
-        if (state != X3RoomDefeat.Step.Done) return;
-        Break();
     }
 
     protected override void OnTakeDamagePost(Sprite attacker, FixedSingle damage)
