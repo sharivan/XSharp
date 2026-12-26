@@ -572,3 +572,81 @@ A black pass over the entire world would darken the winning OBJ.
 Preserve the original tile colors inside the union and the original
 OBJ colors on both sides. Check frame order against the CPU writes
 before comparing the projected screen samples.
+
+## X2 stage 03 water in the recorded scene
+
+For question 1, the [layer controls](linux-x2-water.json) isolate
+the effect of BG3 on both the HUD and a world sprite. The coordinate
+origin is the top left of the 256 × 224 image. All colors below are
+SNES words with five bits per channel. Frame zero is the loaded state.
+
+- The [water controller](../native-code/x2/x2-pool-f653-20.md) at
+  `$02:E389` survives in slot `$1838`. All 110 samples have `$1F40=0`,
+  `BGMODE=$09`, `BG3SC=$0A`, `TM=$17`, `TS=$13`, `$C9=$02` and `$C7=0`.
+  `$CA` reads `$5F` early and `$7F` later. The main screen can put BG3
+  above OBJ. The sub screen omits BG3. Removing BG3 provides the
+  measured lower color in this experiment.
+- The height word at `+$14` persists. At frame 117, X has passed
+  384 (X=397, Y=882), the camera is (272,754) and height is still
+  626. A fresh selection by X alone would give 882. Check the Y test
+  at `$02:E421` and the word table at `$06:EADF` before updating it.
+- The rising edge uses map words `$2802..$2805` and CGRAM indices
+  9–11. The following area uses `$2C01` and index 13 (`$1840`).
+  Distinguish controller ID `$20` from type 1 ID `$33`. In stage 03,
+  rows 7, 27, 119 and 150 select palette program `$0E`. Its header at
+  `$05:81CC` selects three colors. `$01:F1BB` reaches `$08:C956`
+  for setup and `$08:C92B` on advance. Four phases last 14 eligible
+  visits each. Three calls to `$08:C9A3` replace `$0312..$0317`.
+  Index 13 stays fixed.
+- For the measured scroll range, image `t` starts changing at row
+  `max(0, -signedVOFS(t-1) - 1)`. Sample BG3 at
+  `((x + HOFS(t-1)) & 255, (y + 1 + VOFS(t-1)) & 511)`.
+  A zero texel leaves the lower operand alone. Otherwise take
+  `floor((lower + BG3) / 2)` per channel. Use the current CGRAM.
+  Using current VOFS instead changes the predicted row on 13 images.
+
+| Frame | Camera Y | Height | Current VOFS | Displayed VOFS | First changed row |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 5967 | 614 | 706 | −92 | −87 | 86 |
+| 5968 | 610 | 706 | −96 | −92 | 91 |
+| 5969 | 606 | 706 | −100 | −96 | 95 |
+
+At 5968, player X and Y in 1/256 units are 814616 and 180880.
+Action and step are `$10/$04`, image bytes `+$16..17` are `$00/$2B`,
+marker `+$0F=$81` and camera X is 3072. Both wet samples below
+select map word `$2803`, palette 2, texel 2, index 10, color `$1840`.
+
+| Target | OAM slot | Tile / attributes | CGRAM | Source | Wet result | Dry control |
+| --- | ---: | --- | --- | --- | --- | --- |
+| HUD at (10,87) | 0 | `$86/$34` | `$A1` | `$7FFF` | `$4A0F` at 5967 | `$7FFF` at 5968 |
+| World at X=105, frame 5968 | 24 | `$11/$22` | `$97` | `$7E00` | `$4920` at Y=91 | `$7E00` at Y=90 |
+
+Both source colors match the OBJ-only control. Removing OBJ changes
+each final sample. A blanket HUD exemption would miss the first case.
+
+### Repeat the X2 water comparison
+
+Use the earlier private Sea Canthller scene CSV and a fresh directory
+outside Git. This requires Pillow and the Linux playback prerequisites.
+
+```sh
+python3 -B tools/parity/linux_x2_water.py --capture \
+  --output "$PRIVATE/water" --scene "$PRIVATE/full/Sea Canthller/scene.csv" \
+  --movie "$MOVIES/Sea Canthller.bk2" --emulator "$BIZHAWK/EmuHawk.exe" \
+  --rom "$XSHARP_TEST_ROM_X2" --cx4 "$CX4"
+```
+
+To recheck offline, specify only `--output` and `--scene`. The four
+processes run at 100% with muted output on private Xvfb displays.
+For the selected windows they agree on the player trace and all five
+full domain logs. All 110 observations also match the corresponding
+scene fields and CGRAM hash. The first normal pass stalled after 51
+selected images. A complete replacement matched those 51 images and
+domain records and supplied the entire normal sequence. The existing
+Waterbox and X11 warnings are counted separately in the receipt.
+
+Of the 110 images per process, 105 have a predecessor in the same
+window. The rule matches all 6,021,120 RGB5 pixels, including 1,329,664
+transparent BG3 samples. This tests the water operation over a measured
+lower image. It leaves independent lower-layer rendering, unsampled
+frames and XSharp scene parity open.
